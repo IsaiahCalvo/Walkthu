@@ -1,6 +1,6 @@
 "use client";
 
-import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { useRef, useState } from "react";
@@ -52,7 +52,7 @@ export function PageGridButton({
   // the menu and still does its job, and Escape closes this menu before the
   // card or strip under it (R5).
   useLightPopover(menuOpen, { refs: [rootRef], close: () => setMenuOpen(false) });
-  useBackLayer(menuOpen, () => setMenuOpen(false));
+  usePhoneBackLayer(menuOpen, () => setMenuOpen(false));
   const menuExitRef = useExitCopyRef<HTMLDivElement>("menu");
 
   const gridOn = size !== "off";

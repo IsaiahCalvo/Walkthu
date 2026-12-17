@@ -1,6 +1,6 @@
 "use client";
 
-import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -286,7 +286,7 @@ function SheetPageMenu({
       }
     },
   });
-  useBackLayer(true, onClose);
+  usePhoneBackLayer(true, onClose);
   useEffect(() => {
     ref.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
   }, []);

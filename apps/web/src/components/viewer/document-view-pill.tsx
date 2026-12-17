@@ -1,6 +1,6 @@
 "use client";
 
-import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -118,7 +118,7 @@ export function DocumentViewPill({
       (wasPicker ? pickerButtonRef : viewButtonRef).current?.focus();
     },
   });
-  useBackLayer(pickerOpen || viewOpen, () => {
+  usePhoneBackLayer(pickerOpen || viewOpen, () => {
     setPickerOpen(false);
     setViewOpen(false);
   });

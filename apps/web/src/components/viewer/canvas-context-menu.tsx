@@ -1,6 +1,6 @@
 "use client";
 
-import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { watchLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -176,7 +176,7 @@ export function CanvasContextMenu({
   // gesture closes it before it leaves the walk.
   const menuExitRef = useExitCopyRef("menu", ref);
   const subExitRef = useExitCopyRef("menu", subRef);
-  useBackLayer(true, onClose);
+  usePhoneBackLayer(true, onClose);
   const [open, setOpen] = useState<{ index: number; row: RowBox; focusFirst: boolean } | null>(null);
   const openRowRef = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<number | null>(null);

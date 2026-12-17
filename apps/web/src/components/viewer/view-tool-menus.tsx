@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import {
@@ -29,7 +29,7 @@ function useToolCard() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useExitCopyRef<HTMLDivElement>("menu");
   useLightPopover(open, { refs: [rootRef], close: () => setOpen(false) });
-  useBackLayer(open, () => setOpen(false));
+  usePhoneBackLayer(open, () => setOpen(false));
   return { open, setOpen, rootRef, cardRef };
 }
 

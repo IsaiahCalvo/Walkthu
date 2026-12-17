@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseIcon } from "@/components/ui/action-icons";
-import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { watchLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
@@ -142,7 +142,7 @@ function useDismiss(
       close: () => closeRef.current(),
     });
   }, [open, ref]);
-  useBackLayer(open, () => closeRef.current());
+  usePhoneBackLayer(open, () => closeRef.current());
 }
 
 function Popover({

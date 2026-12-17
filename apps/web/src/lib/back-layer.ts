@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePhoneLayout } from "./phone-layout";
 
 /**
  * The back gesture (and Android's back button) closes the top open sheet or
@@ -168,6 +169,17 @@ export function useBackLayer(open: boolean, close: () => void) {
     if (!open) return undefined;
     return pushBackLayer(() => closeRef.current());
   }, [open]);
+}
+
+/**
+ * A layer for a phone flyout only (a menu, a card, a popover). Survey uses
+ * back layers for phone flyouts only: on a desktop a menu writes no history,
+ * so a right-click or an open menu never leaves an entry behind for a later
+ * Back to spend doing nothing.
+ */
+export function usePhoneBackLayer(open: boolean, close: () => void) {
+  const phone = usePhoneLayout();
+  useBackLayer(phone && open, close);
 }
 
 /** How many layers are open (tests). */

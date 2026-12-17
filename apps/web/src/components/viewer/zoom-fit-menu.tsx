@@ -1,6 +1,6 @@
 "use client";
 
-import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import {
   useCallback,
@@ -93,7 +93,7 @@ export function ZoomFitMenu({
       if (reason === "escape") fitButtonRef.current?.focus();
     },
   });
-  useBackLayer(fitOpen, () => setFitOpen(false));
+  usePhoneBackLayer(fitOpen, () => setFitOpen(false));
 
   const updateRailMenuStyle = useCallback(() => {
     const buttonRect = fitButtonRef.current?.getBoundingClientRect();
