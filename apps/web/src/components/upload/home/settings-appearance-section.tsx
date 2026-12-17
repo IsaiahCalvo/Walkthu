@@ -13,6 +13,7 @@ import {
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SettingsActions, SettingsBlock } from "./settings-controls";
+import { PrefRow, SettingsSection } from "./settings-row-primitives";
 
 export function AppearanceSection({ user }: { user: SettingsUser }) {
   const initialPrefs = user.preferences;
@@ -95,31 +96,34 @@ export function AppearanceSection({ user }: { user: SettingsUser }) {
 
 /**
  * Light, Dark or Match system, the same row in Survey's, Walkthru's and
- * Plot's General tab (KAL-907). Kept on the device and taking hold at once,
- * so it sits outside Save changes, and follows a change made in another tab.
+ * Plot's General tab (KAL-907): Survey's Display section, one row, its
+ * words on the left and the compact Light | Dark | Match system on the
+ * right. Kept on the device and taking hold at once, so it sits outside
+ * Save changes, and follows a change made in another tab.
  */
 export function AppearanceBlock() {
   const [appearance, setAppearance] = useState<Appearance>(loadAppearance);
   useEffect(() => watchAppearance(setAppearance), []);
 
   return (
-    <SettingsBlock
-      title="Appearance"
-      sub="Pick how Walkthru looks on this device. Drawings, node colours and marks keep their own colours."
-    >
-      <FieldRow label="Appearance" hint="This device">
+    <SettingsSection title="Display" labelId="settings-display-heading">
+      <PrefRow
+        title="Appearance"
+        titleId="settings-pref-appearance"
+        rowKey="appearance"
+        description="Light, dark, or the same as this device. Saved on this device."
+      >
         <Segment
+          size="sm"
+          labelledBy="settings-pref-appearance"
           value={appearance}
           onChange={(value) => {
             setAppearance(value);
             saveAppearance(value);
           }}
-          options={[...APPEARANCE_OPTIONS]}
+          options={APPEARANCE_OPTIONS}
         />
-        <FieldDesc>
-          Match system follows your device&rsquo;s light or dark setting. Saved on this device, not on your account.
-        </FieldDesc>
-      </FieldRow>
-    </SettingsBlock>
+      </PrefRow>
+    </SettingsSection>
   );
 }

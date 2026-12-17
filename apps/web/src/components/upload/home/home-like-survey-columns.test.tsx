@@ -84,9 +84,12 @@ describe("Documents list columns, as Survey's (KAL-907)", () => {
       expect(cell("project").textContent).toBe("Hospital wing");
       expect(Array.from(cell("edited").children).map((line) => line.textContent)).toEqual(["4:41 PM", "Dec 12, 2026"]);
       expect(cell("size").textContent).toBe("3.1 KB");
-      // A document in no project leaves the cell empty, as Survey's does.
-      const first = document.querySelector("[data-walkthrough-card='w1'] [data-ledger-cell='project']");
-      expect(first?.textContent).toBe("");
+      // A document in no project shows a dash, the list's empty cell
+      // (KAL-907 Home parity), and an unknown size shows one too.
+      const first = document.querySelector<HTMLElement>("[data-walkthrough-card='w1'] [data-ledger-cell='project']")!;
+      expect(first.textContent).toBe("—");
+      expect(first.hasAttribute("data-empty")).toBe(true);
+      expect(cell("project").hasAttribute("data-empty")).toBe(false);
     } finally {
       if (originalTimezone === undefined) delete process.env.TZ;
       else process.env.TZ = originalTimezone;
