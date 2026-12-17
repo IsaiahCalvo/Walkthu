@@ -123,6 +123,19 @@ export const BRIDGE_TOOLS: readonly BridgeTool[] = [
 
 export type BridgeFit = "page" | "width";
 
+/**
+ * How long the page waits on "node.delete": native may ask the person first
+ * (a Node with photos, notes or audio), so it is a person's answer, not a save.
+ * Native answers `{ deleted: false }` when they keep the Node.
+ */
+export const NODE_DELETE_TIMEOUT_MS = 10 * 60_000;
+
+/** The tool the page runs: with marks view only, every mark tool is Pan; Place Node stays. */
+export function bridgeToolFor(tool: BridgeTool, readOnly: boolean | undefined): BridgeTool {
+  if (!readOnly) return tool;
+  return tool === "place-node" ? "place-node" : "pan";
+}
+
 export type WalkOpenPayload = {
   walkthroughId: string;
   floorId: string;
@@ -135,6 +148,11 @@ export type WalkOpenPayload = {
   nodeTypeId: string | null;
   /** Open on this page (its key), else the first. */
   pageKey?: string | null;
+  /**
+   * Marks are view only here (native lets only the walkthrough's owner edit
+   * marks on the phone). Nodes still place and move, as on native's own plan
+   * screen. See bridgeToolFor.
+   */
   readOnly?: boolean;
   darkPages?: boolean;
   /** Only a pen draws; one finger pans (Survey's Annotate with: Stylus only). */

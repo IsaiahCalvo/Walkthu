@@ -43,13 +43,17 @@ vi.mock("@/lib/releaseChannel", () => ({ mobileReleaseChannel: () => "nightly" }
 const fx = vi.hoisted(() => ({ bundle: vi.fn(), source: vi.fn() }));
 vi.mock("@/lib/phonePlanBundle", () => ({ phonePlanBundle: fx.bundle }));
 vi.mock("@/lib/planSource", () => ({ planSource: fx.source }));
+vi.mock("@/lib/phonePlanIcons", () => ({
+  iconsForPage: async (urls: Record<string, string>, root: string) =>
+    Object.fromEntries(Object.entries(urls).map(([path]) => [path, `${root}icons/${path}`])),
+}));
 
 import { EnginePlanView, type EnginePlanViewProps } from "./EnginePlanView";
 
 const bundle = {
-  documents: "file:///docs/",
-  folder: "file:///docs/phone-plan/abc/",
-  entry: "file:///docs/phone-plan/abc/phone-plan.html",
+  root: "file:///docs/phone-plan-root/",
+  folder: "file:///docs/phone-plan-root/page/abc/",
+  entry: "file:///docs/phone-plan-root/page/abc/phone-plan.html",
   manifest: { hash: "abc", bridgeVersion: 1, entry: "phone-plan.html", files: 1, bytes: 1, build: "b" },
 };
 const node = {
@@ -67,7 +71,7 @@ function props(overrides: Partial<EnginePlanViewProps> = {}): EnginePlanViewProp
     onTapNode: vi.fn(),
     onPlaceNode: vi.fn(async (p) => ({ ...node, id: "n2", page_index: p.pageIndex, x: p.xPct * 100, y: p.yPct * 100 })),
     onMoveNode: vi.fn(async () => node),
-    onDeleteNode: vi.fn(async () => undefined),
+    onDeleteNode: vi.fn(async () => true),
     onMutateMarks: vi.fn(async (m) => ({ ok: true as const, mutationId: m.mutationId, annotations: [], marks: [] })),
     onFallback: vi.fn(),
     ...overrides,
@@ -96,7 +100,7 @@ beforeEach(() => {
   page.injected = [];
   page.mounts = 0;
   fx.bundle.mockResolvedValue(bundle);
-  fx.source.mockResolvedValue({ kind: "pdf", url: "file:///docs/plans/f/source-a.pdf", local: true });
+  fx.source.mockResolvedValue({ kind: "pdf", url: "file:///docs/phone-plan-root/plans/f/source-a.pdf", local: true });
 });
 afterEach(cleanup);
 
@@ -114,9 +118,13 @@ it("loads the page from the phone's files and opens the floor once the page says
   expect(page.props).toMatchObject({
     source: { uri: bundle.entry },
     allowFileAccess: true,
-    allowingReadAccessToURL: "file:///docs/",
+    allowFileAccessFromFileURLs: true,
+    // The page reads its own root, never the rest of the app's files.
+    allowingReadAccessToURL: "file:///docs/phone-plan-root/",
+    setSupportMultipleWindows: false,
     injectedJavaScriptBeforeContentLoaded: 'window.__WALKTHRU_RELEASE_CHANNEL__="nightly";true;',
   });
+  expect(page.props).not.toHaveProperty("allowUniversalAccessFromFileURLs");
   const stay = page.props!.onShouldStartLoadWithRequest as (r: { url: string }) => boolean;
   expect(stay({ url: bundle.entry })).toBe(true);
   expect(stay({ url: "https://example.com/" })).toBe(false);
@@ -127,7 +135,7 @@ it("loads the page from the phone's files and opens the floor once the page says
   expect(open?.payload).toMatchObject({
     walkthroughId: "w",
     floorId: "f",
-    source: { pdfUrl: "file:///docs/plans/f/source-a.pdf", assetId: "a" },
+    source: { pdfUrl: "file:///docs/phone-plan-root/plans/f/source-a.pdf", assetId: "a" },
     pageKey: "f:1",
     tool: "select",
     pages: [
@@ -201,4 +209,56 @@ it("reloads the page after a lost page process, and gives up after two in a minu
     (page.props!.onContentProcessDidTerminate as () => void)();
   });
   expect(p.onFallback).toHaveBeenCalledWith("crashed", undefined);
+});
+
+it("goes back to the native plan screen when the page opens the floor but never paints", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const p = props();
+    await mount(p);
+    await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+    expect(received().some((m) => m.type === "walk.open")).toBe(true);
+    await act(async () => {
+      vi.advanceTimersByTime(14_000);
+    });
+    expect(p.onFallback).not.toHaveBeenCalled();
+    await act(async () => {
+      vi.advanceTimersByTime(1_500);
+    });
+    expect(p.onFallback).toHaveBeenCalledWith("timeout", "The plan didn't draw in time.");
+    cleanup();
+
+    // A page that paints in time stays.
+    const drawn = props();
+    await mount(drawn);
+    await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+    await fromPage("page.firstPaint", { pageKey: "f:1" });
+    await act(async () => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(drawn.onFallback).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("draws Category icons from copies under the page's root, and keeps Place Node with view-only marks", async () => {
+  const p = props({
+    readOnly: true,
+    tool: "place-node",
+    iconUrls: { "cam.png": "file:///docs/category-icons/cam.png" },
+    nodeTypes: [{ id: "c", walkthrough_id: null, template_id: "t", name: "Camera", color: "#f00", sort_order: 0, icon_storage_path: "cam.png" }],
+  });
+  const view = await mount(p);
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  const open = received().find((m) => m.type === "walk.open");
+  expect(open?.payload).toMatchObject({ tool: "place-node", readOnly: true });
+  const icons = received()
+    .filter((m) => m.type === "walk.open" || m.type === "nodeTypes.set")
+    .map((m) => (m.payload as { nodeTypes: Array<{ iconUrl: string | null }> }).nodeTypes[0]?.iconUrl);
+  expect(icons.at(-1)).toBe("file:///docs/phone-plan-root/icons/cam.png");
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, tool: "pen" }));
+  });
+  expect(received().filter((m) => m.type === "tool.set").at(-1)?.payload).toMatchObject({ tool: "pan" });
 });

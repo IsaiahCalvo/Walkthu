@@ -3,12 +3,24 @@
 // scripts/pack-phone-plan.mjs zips the built page (apps/web/phone-plan.html)
 // into assets/phone-plan/phone-plan.zip with a manifest (phone-plan.json:
 // hash, bridge version). The app carries both as assets; the first time a
-// zip is opened it is unpacked into <documents>/phone-plan/<hash>/, which the
-// WebView loads from file://, offline. Neither asset is committed: a
+// zip is opened it is unpacked into <documents>/phone-plan-root/page/<hash>/
+// (phonePlanRoot.ts), which the WebView loads from file://, offline, and may
+// read nothing outside phone-plan-root. Neither asset is committed: a
 // checkout or build that never packed the page has none, and the plan
 // screen stays native (null here).
+//
+// The page's Content-Security-Policy (apps/web/phone-plan.html) lets it fetch
+// only its own files and the one storage server a floor's signed PDF link
+// points at. That server is this app's own setting, so the unpack writes it
+// into the page in place of STORAGE_ORIGIN_TOKEN, and unpacks again if the
+// setting changes.
 import * as FileSystem from "expo-file-system/legacy";
 import { PHONE_PLAN_BRIDGE_VERSION } from "@walkthrough/shared";
+import { supabaseEnv } from "./env";
+import { legacyPageRoot, phonePlanPageFolder, phonePlanRoot } from "./phonePlanRoot";
+
+/** In the packed page's CSP, where the storage server's origin goes. */
+export const STORAGE_ORIGIN_TOKEN = "__PHONE_PLAN_STORAGE_ORIGIN__";
 
 export type PhonePlanManifest = {
   hash: string;
@@ -20,8 +32,8 @@ export type PhonePlanManifest = {
 };
 
 export type PhonePlanBundle = {
-  /** The app's documents folder: the page's own files and the floors' PDFs are under it. */
-  documents: string;
+  /** The one folder the page may read: its own files and the floors' PDFs and pictures. */
+  root: string;
   /** The folder the page is unpacked in (file://...). */
   folder: string;
   /** The page itself (file://.../phone-plan.html). */
@@ -29,7 +41,7 @@ export type PhonePlanBundle = {
   manifest: PhonePlanManifest;
 };
 
-type ZipFile = { name: string; dir: boolean; async: (type: "base64") => Promise<string> };
+type ZipFile = { name: string; dir: boolean; async: (type: "base64" | "string") => Promise<string> };
 type Zip = { files: Record<string, ZipFile> };
 
 export type BundleDeps = {
@@ -40,11 +52,14 @@ export type BundleDeps = {
   readBase64: (uri: string) => Promise<string>;
   writeBase64: (path: string, data: string) => Promise<void>;
   writeText: (path: string, text: string) => Promise<void>;
+  readText: (path: string) => Promise<string | null>;
   exists: (path: string) => Promise<boolean>;
   makeDir: (path: string) => Promise<void>;
   readDir: (path: string) => Promise<string[]>;
   remove: (path: string) => Promise<void>;
   loadZip: (base64: string) => Promise<Zip>;
+  /** The storage server a signed PDF link points at (the page may fetch from it), or null. */
+  storageOrigin: () => string | null;
 };
 
 /* eslint-disable @typescript-eslint/no-require-imports */
@@ -81,6 +96,7 @@ const defaults: BundleDeps = {
   readBase64: (uri) => FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 }),
   writeBase64: (path, data) => FileSystem.writeAsStringAsync(path, data, { encoding: FileSystem.EncodingType.Base64 }),
   writeText: (path, text) => FileSystem.writeAsStringAsync(path, text),
+  readText: (path) => FileSystem.readAsStringAsync(path).catch(() => null),
   exists: async (path) => (await FileSystem.getInfoAsync(path)).exists,
   makeDir: (path) => FileSystem.makeDirectoryAsync(path, { intermediates: true }),
   readDir: (path) => FileSystem.readDirectoryAsync(path),
@@ -89,10 +105,23 @@ const defaults: BundleDeps = {
     const { default: JSZip } = await import("jszip");
     return (await JSZip.loadAsync(base64, { base64: true })) as unknown as Zip;
   },
+  storageOrigin: () => {
+    try {
+      return new URL(supabaseEnv().url).origin;
+    } catch {
+      return null;
+    }
+  },
 };
 
 const DONE = ".unpacked";
 const HASH = /^[0-9a-f]{16,64}$/;
+const ORIGIN = /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/;
+
+/** The storage origin as a CSP source, or nothing when it isn't a plain origin. */
+export function cspOrigin(origin: string | null): string {
+  return origin && ORIGIN.test(origin) ? origin : "";
+}
 
 /** The bundled page's manifest when it is one this app can talk to, else null. */
 export function readPhonePlanManifest(raw: unknown, bridgeVersion = PHONE_PLAN_BRIDGE_VERSION): PhonePlanManifest | null {
@@ -136,10 +165,14 @@ async function unpack(deps: BundleDeps): Promise<PhonePlanBundle | null> {
   try {
     const manifest = readPhonePlanManifest(deps.manifest());
     if (!manifest || !deps.documentDirectory) return null;
-    const root = `${deps.documentDirectory}phone-plan/`;
-    const folder = `${root}${manifest.hash}/`;
-    const bundle = { documents: deps.documentDirectory, folder, entry: folder + manifest.entry, manifest };
-    if (await deps.exists(folder + DONE)) return bundle;
+    const root = phonePlanRoot(deps.documentDirectory);
+    const pages = `${root}page/`;
+    const folder = phonePlanPageFolder(deps.documentDirectory, manifest.hash);
+    const bundle = { root, folder, entry: folder + manifest.entry, manifest };
+    const origin = cspOrigin(deps.storageOrigin());
+    // Unpacked once per pack and storage server.
+    const done = `${manifest.hash} ${origin}`;
+    if ((await deps.readText(folder + DONE)) === done) return bundle;
     const uri = await deps.zipUri();
     if (!uri) return null;
     await deps.remove(folder);
@@ -156,14 +189,19 @@ async function unpack(deps: BundleDeps): Promise<PhonePlanBundle | null> {
         await deps.makeDir(dir);
         made.add(dir);
       }
-      await deps.writeBase64(target, await file.async("base64"));
+      if (name === manifest.entry) {
+        await deps.writeText(target, (await file.async("string")).split(STORAGE_ORIGIN_TOKEN).join(origin));
+      } else {
+        await deps.writeBase64(target, await file.async("base64"));
+      }
     }
     if (!(await deps.exists(bundle.entry))) throw new Error("The plan page pack has no page.");
-    await deps.writeText(folder + DONE, manifest.hash);
-    // Older packs go.
-    for (const name of await deps.readDir(root).catch(() => [] as string[])) {
-      if (name !== manifest.hash) await deps.remove(root + name);
+    await deps.writeText(folder + DONE, done);
+    // Older packs go, and the page's folder from before it moved under the root.
+    for (const name of await deps.readDir(pages).catch(() => [] as string[])) {
+      if (name !== manifest.hash) await deps.remove(pages + name);
     }
+    await deps.remove(legacyPageRoot(deps.documentDirectory)).catch(() => undefined);
     return bundle;
   } catch {
     return null;

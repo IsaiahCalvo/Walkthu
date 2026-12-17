@@ -4,6 +4,9 @@
 // screens for now.
 import type { BridgeReply } from "@walkthrough/shared";
 
+/** The person kept the Node at native's question: no error, nothing to show. */
+export const NODE_KEPT = "Kept.";
+
 export const NOT_ON_PHONE_PLAN = "This isn't on the phone plan yet. Use the web app for it.";
 
 export function notOnPhonePlan<T>(): Promise<T> {

@@ -167,6 +167,31 @@ describe("the phone plan page", () => {
     );
   });
 
+  it("streams a signed link in ranges even though the page itself runs from a file", async () => {
+    const { host, opened } = mount();
+    const link = "https://project.supabase.co/storage/v1/object/sign/a.pdf?token=t";
+    await act(async () => {
+      host.__walkthruPhonePlan!.receive(
+        encodeBridgeMessage("walk.open", { ...walkOpen(), source: { pdfUrl: link, assetId: "asset-1" } }),
+      );
+    });
+    await waitFor(() => expect(opened).toHaveLength(1));
+    expect(opened[0]).toMatchObject({ url: link, disableRange: false, disableStream: false });
+  });
+
+  it("keeps Place Node, and only Place Node, when marks are view only", async () => {
+    const { host } = mount();
+    await act(async () => {
+      host.__walkthruPhonePlan!.receive(encodeBridgeMessage("walk.open", { ...walkOpen(), tool: "pen", readOnly: true }));
+    });
+    const viewport = () => document.querySelector("[data-testid='viewer-viewport']");
+    await waitFor(() => expect(viewport()).toHaveAttribute("data-interaction-mode", "Pan"));
+    await act(async () => {
+      host.__walkthruPhonePlan!.receive(encodeBridgeMessage("tool.set", { tool: "place-node" }));
+    });
+    await waitFor(() => expect(viewport()).toHaveAttribute("data-interaction-mode", "place-node"));
+  });
+
   it("says what went wrong when the floor's PDF isn't there", async () => {
     const { sent, host } = mount();
     await act(async () => {

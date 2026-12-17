@@ -127,7 +127,7 @@ import { useIconUrls } from "../templates/useIconUrls";
 import type { PaperGuide } from "./PlanPaper";
 import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { EnginePlanView } from "./EnginePlanView";
-import { bridgeToolOf } from "./phonePlanData";
+import { bridgeToolOf, saveEngineMarks } from "./phonePlanData";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
@@ -1614,19 +1614,23 @@ export function CaptureScreen({
       confirmLabel: "Delete",
       danger: true,
     });
-    if (!ok) throw new Error("Kept.");
+    // Kept: the page's eraser just leaves it, with no error.
+    if (!ok) return false;
     await deleteNode({ id: nodeId, ownerId: session.user.id, walkthroughId: walkthrough.id });
     if (pickedNodeId === nodeId) setSelectedNodeId(null);
     await reloadLocalContent();
+    return true;
   }
 
-  async function mutateEngineMarks(mutation: { walkthroughId: string; mutationId: string; operations: unknown[] }) {
-    if (mutation.walkthroughId !== walkthrough.id) return { ok: false as const, reason: "This walkthrough isn't open." };
-    const result = await applyAnnotationMutation(session.user.id, mutation);
-    if (result.ok) {
-      void syncOutbox(session.user.id, { afterWrite: true }).catch(() => undefined);
-    }
-    return result;
+  function mutateEngineMarks(mutation: { walkthroughId: string; mutationId: string; operations: unknown[] }) {
+    return saveEngineMarks(mutation, {
+      walkthroughId: walkthrough.id,
+      apply: change => applyAnnotationMutation(session.user.id, change, { floorIds: floors.map(floor => floor.id) }),
+      // Native's list reads the save back, so a crash reload or a floor
+      // switch opens the page with it, offline too.
+      reload: annotations.reload,
+      sync: () => syncOutbox(session.user.id, { afterWrite: true }),
+    });
   }
 
   function tapNode(node: LocalNode) {
@@ -2062,7 +2066,7 @@ export function CaptureScreen({
           tool={bridgeToolOf(tool)}
           nodeTypeId={newNodeTypeId}
           penOnly={drawMode === "pen"}
-          readOnly={false}
+          readOnly={walkthrough.owner_id !== session.user.id || Boolean(walkthrough.archived_at)}
           darkPages={darkPagesOn && pageLook.darkPages && enginePhoto === false}
           selectedNodeId={selectedNodeId}
           jump={pageJump}

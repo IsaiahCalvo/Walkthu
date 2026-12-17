@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   PHONE_PLAN_BRIDGE_VERSION,
+  bridgeToolFor,
   type BridgeFit,
   type BridgeMark,
   type BridgeNode,
@@ -51,7 +52,7 @@ import {
   phoneSheetSpecs,
 } from "./phone-plan-model";
 import { PhonePinLayer } from "./phone-pin-layer";
-import { startPhonePdfWorker, runsFromFile, type PhonePdfWorker } from "./pdf-worker";
+import { isLocalPdf, startPhonePdfWorker, type PhonePdfWorker } from "./pdf-worker";
 
 export type PhonePlanEngine = {
   pdfjs: {
@@ -260,7 +261,9 @@ export function PhonePlanApp({
     workerRef.current ??= startPhonePdfWorker(engine.pdfjs);
     void Promise.resolve(workerRef.current).then((worker) => {
       if (cancelled) return;
-      const fromFile = runsFromFile() || pdfUrl.startsWith("file:") || pdfUrl.startsWith("blob:");
+      // By the PDF's own address: the page always runs from a file, but a
+      // signed link (no copy on the phone yet) streams in ranges.
+      const fromFile = isLocalPdf(pdfUrl);
       const task = engine.pdfjs.getDocument({
         url: pdfUrl,
         // A file on the phone is read whole; a link online streams in ranges.
@@ -335,7 +338,8 @@ export function PhonePlanApp({
     [pageInfos, specs],
   );
   const visibleKeys = useMemo(() => (specs ?? []).map((spec) => spec.key), [specs]);
-  const activeTool = (open?.readOnly ? "pan" : tool) as ToolId;
+  // View-only marks (readOnly): mark tools are Pan; Nodes still place and move.
+  const activeTool = bridgeToolFor(tool, open?.readOnly) as ToolId;
 
   // Undo and Redo for native's buttons.
   useEffect(() => {
@@ -384,16 +388,19 @@ export function PhonePlanApp({
     [bridge],
   );
 
+  // Always "edit": the web's read-only mode would also stop Nodes moving,
+  // which native allows whoever owns the walkthrough. readOnly only takes the
+  // mark tools away (activeTool), and native refuses a mark save it doesn't allow.
   const viewerMode = useMemo(
     () => ({
-      mode: (open?.readOnly ? "readonly" : "edit") as ViewerMode,
+      mode: "edit" as ViewerMode,
       shareCreatedAt: null,
       shareExpiresAt: null,
       deviceFile: false,
       invite: false,
       editInvite: false,
     }),
-    [open?.readOnly],
+    [],
   );
   const onSelectTool = useCallback(() => setTool("select"), []);
 

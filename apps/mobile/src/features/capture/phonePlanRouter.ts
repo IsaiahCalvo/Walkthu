@@ -20,7 +20,8 @@ export type PhonePlanHandlers = {
   placeNode: (point: { floorId: string; pageIndex: number; xPct: number; yPct: number; nodeTypeId: string | null }) =>
     Promise<BridgeNode>;
   moveNode: (move: { nodeId: string; xPct: number; yPct: number; floorId?: string; pageIndex?: number }) => Promise<BridgeNode>;
-  deleteNode: (nodeId: string) => Promise<void>;
+  /** False when the person kept the Node at native's question (an answer, not an error). */
+  deleteNode: (nodeId: string) => Promise<boolean>;
   restoreNode?: (nodeId: string) => Promise<BridgeNode>;
   mutateMarks: (mutation: WebToNativePayloads["marks.mutate"]) => Promise<{ mutationId: string; annotations: unknown[] }>;
   comment?: (annotationId: string) => void;
@@ -89,8 +90,7 @@ export async function routePhonePlanMessage(raw: unknown, on: PhonePlanHandlers)
     case "node.delete":
       return answer(async () => {
         if (typeof message.payload.nodeId !== "string") throw new Error("Node not found.");
-        await on.deleteNode(message.payload.nodeId);
-        return null;
+        return { deleted: await on.deleteNode(message.payload.nodeId) };
       });
     case "node.restore":
       return answer(async () => {

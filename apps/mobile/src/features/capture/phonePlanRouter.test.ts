@@ -1,7 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { encodeBridgeMessage, parseNativeToWeb } from "@walkthrough/shared";
 import { createCrashGate, routePhonePlanMessage, type PhonePlanHandlers } from "./phonePlanRouter";
-import { bridgeMarkOf, bridgeNodeOf, bridgeNodeTypeOf, bridgeToolOf, floorMarks, mergeSavedMarks } from "./phonePlanData";
+import {
+  bridgeMarkOf,
+  bridgeNodeOf,
+  bridgeNodeTypeOf,
+  bridgeToolOf,
+  floorMarks,
+  mergeSavedMarks,
+  saveEngineMarks,
+} from "./phonePlanData";
 
 function handlers(overrides: Partial<PhonePlanHandlers> = {}): PhonePlanHandlers {
   return {
@@ -9,7 +17,7 @@ function handlers(overrides: Partial<PhonePlanHandlers> = {}): PhonePlanHandlers
     tapNode: vi.fn(),
     placeNode: vi.fn(async (p) => ({ id: "n", title: "Node 1", updatedAt: "t", ...p })),
     moveNode: vi.fn(async (m) => ({ id: m.nodeId, floorId: "f", pageIndex: 0, title: "x", nodeTypeId: null, updatedAt: "u", ...m })),
-    deleteNode: vi.fn(async () => undefined),
+    deleteNode: vi.fn(async () => true),
     mutateMarks: vi.fn(async (m) => ({
       mutationId: m.mutationId,
       annotations: [{ id: (m.operations[0] as { annotationId: string }).annotationId, revision: 1, updatedAt: "t", deletedAt: null }],
@@ -57,6 +65,18 @@ describe("routePhonePlanMessage", () => {
     });
     expect(reply(await routePhonePlanMessage(encodeBridgeMessage("node.restore", { nodeId: "n" }, "w4"), on)).payload).toMatchObject({
       ok: false,
+    });
+  });
+
+  it("answers a Node delete the person kept at the question as kept, not as an error", async () => {
+    const kept = handlers({ deleteNode: vi.fn(async () => false) });
+    expect(reply(await routePhonePlanMessage(encodeBridgeMessage("node.delete", { nodeId: "n" }, "w5"), kept)).payload).toEqual({
+      ok: true,
+      value: { deleted: false },
+    });
+    expect(reply(await routePhonePlanMessage(encodeBridgeMessage("node.delete", { nodeId: "n" }, "w6"), handlers())).payload).toEqual({
+      ok: true,
+      value: { deleted: true },
     });
   });
 
@@ -138,9 +158,46 @@ describe("phone plan data", () => {
     expect(floorMarks(marks, "w", "f", true)).toEqual([]);
     const newer = { ...bridgeMarkOf(marks[0]!), revision: 3 };
     const fresh = { ...bridgeMarkOf(marks[0]!), id: "z", revision: 1 };
-    expect(mergeSavedMarks(listed, new Map([["a", newer], ["z", fresh]]))).toEqual([newer, fresh]);
-    expect(mergeSavedMarks([newer], new Map([["a", listed[0]!]]))).toEqual([newer]);
-    expect(mergeSavedMarks(listed, new Map([["a", null]]))).toEqual([]);
+    const kept = (mark: typeof newer) => ({ mark, revision: mark.revision });
+    expect(mergeSavedMarks(listed, new Map([["a", kept(newer)], ["z", kept(fresh)]]))).toEqual([newer, fresh]);
+    expect(mergeSavedMarks([newer], new Map([["a", kept(listed[0]!)]]))).toEqual([newer]);
+    expect(mergeSavedMarks(listed, new Map([["a", { mark: null, revision: 3 }]]))).toEqual([]);
+  });
+
+  it("lets a later revision in the list beat a delete saved this visit", () => {
+    const stroke = { points: [], color: "#000", widthPx: 1, opacity: 1 };
+    const listed = bridgeMarkOf({ id: "a", walkthrough_id: "w", floor_id: "f", page_index: 0, version: 5, deleted_at: null, stroke });
+    // Deleted here at revision 3, brought back (revision 5) since: the mark shows.
+    expect(mergeSavedMarks([listed], new Map([["a", { mark: null, revision: 3 }]]))).toEqual([listed]);
+    // Deleted here at revision 5 over the listed revision 4: it stays gone.
+    expect(mergeSavedMarks([{ ...listed, revision: 4 }], new Map([["a", { mark: null, revision: 5 }]]))).toEqual([]);
+  });
+
+  it("saves the engine plan's marks, then has native's list read them back and sync", async () => {
+    const order: string[] = [];
+    const deps = {
+      walkthroughId: "w",
+      apply: vi.fn(async () => {
+        order.push("apply");
+        return { ok: true as const, mutationId: "m" };
+      }),
+      reload: vi.fn(async () => void order.push("reload")),
+      sync: vi.fn(async () => void order.push("sync")),
+    };
+    const mutation = { walkthroughId: "w", mutationId: "m", operations: [{}] };
+    await expect(saveEngineMarks(mutation, deps)).resolves.toEqual({ ok: true, mutationId: "m" });
+    expect(order).toEqual(["apply", "reload", "sync"]);
+
+    // A refused save reads nothing back; another walkthrough's change is refused outright.
+    deps.apply.mockResolvedValueOnce({ ok: false, reason: "no" } as never);
+    await expect(saveEngineMarks(mutation, deps)).resolves.toEqual({ ok: false, reason: "no" });
+    await expect(saveEngineMarks({ ...mutation, walkthroughId: "x" }, deps)).resolves.toMatchObject({ ok: false });
+    expect(deps.reload).toHaveBeenCalledTimes(1);
+    expect(deps.apply).toHaveBeenCalledTimes(2);
+
+    // A failed read-back never fails the save.
+    deps.reload.mockRejectedValueOnce(new Error("busy"));
+    await expect(saveEngineMarks(mutation, deps)).resolves.toMatchObject({ ok: true });
   });
 
   it("names native's tools as the web viewer does", () => {

@@ -29,6 +29,15 @@ export function readText(url: string, request: () => XMLHttpRequest = () => new 
   });
 }
 
+/**
+ * True when a PDF address is a file on the phone (or a blob the page made):
+ * read whole. A signed link online streams in ranges, even though the page
+ * itself always runs from a file.
+ */
+export function isLocalPdf(url: string): boolean {
+  return /^(file|blob):/i.test(url);
+}
+
 /** True when the page itself runs from a file (the app's bundled copy). */
 export function runsFromFile(location: Pick<Location, "protocol"> = globalThis.location): boolean {
   return location?.protocol === "file:";

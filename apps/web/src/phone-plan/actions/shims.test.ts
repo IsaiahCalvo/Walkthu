@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { bridgeReply, parseWebToNative } from "@walkthrough/shared";
 import { createPhonePlanBridge, setPhonePlanBridgeForTests } from "../bridge";
 import { createAnnotationAction, mutateSavedAnnotationsAction } from "./annotation-actions";
 import { createNodeAction, deleteNodeAction, restoreNodeAction, updateNodeAction } from "./node-actions";
 import { attachMediaAction } from "./media-actions";
 import { createClient } from "./supabase-client";
-import { NOT_ON_PHONE_PLAN } from "./shim-result";
+import { NODE_KEPT, NOT_ON_PHONE_PLAN } from "./shim-result";
 
 type Host = NonNullable<Parameters<typeof createPhonePlanBridge>[0]>;
 
@@ -49,7 +49,7 @@ describe("the phone page's server stand-ins", () => {
   });
 
   it("moves, erases and brings back a Node; other Node edits stay in native's sheet", async () => {
-    const seen = nativeAnswers((type) => ({ ok: true, value: type === "node.delete" ? null : { updatedAt: "u" } }));
+    const seen = nativeAnswers((type) => ({ ok: true, value: type === "node.delete" ? { deleted: true } : { updatedAt: "u" } }));
     await expect(updateNodeAction({ nodeId: "n", xPct: 0.1, yPct: 0.2, pageIndex: 3, floorId: "f" })).resolves.toEqual({
       ok: true,
       updatedAt: "u",
@@ -58,6 +58,24 @@ describe("the phone page's server stand-ins", () => {
     await expect(restoreNodeAction({ nodeId: "n" })).resolves.toEqual({ ok: true, updatedAt: "u" });
     expect(seen.map((m) => m.type)).toEqual(["node.move", "node.delete", "node.restore"]);
     await expect(updateNodeAction({ nodeId: "n", title: "x" })).resolves.toEqual({ ok: false, reason: NOT_ON_PHONE_PLAN });
+  });
+
+  it("waits on native's question for a Node delete, and takes Keep as no error", async () => {
+    vi.useFakeTimers();
+    try {
+      const host: Host = {};
+      const bridge = createPhonePlanBridge(host);
+      let id = "";
+      host.ReactNativeWebView = { postMessage: (raw) => void (id = parseWebToNative(raw)!.id!) };
+      setPhonePlanBridgeForTests(bridge);
+      const pending = deleteNodeAction({ nodeId: "n" });
+      // Past a save's 20 s the person may still be reading the question.
+      await vi.advanceTimersByTimeAsync(60_000);
+      bridge.receive(bridgeReply(id, { ok: true, value: { deleted: false } }));
+      await expect(pending).resolves.toEqual({ ok: false, reason: NODE_KEPT });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("never reports a failed save as offline (the web's own queue isn't on the phone)", async () => {

@@ -1133,13 +1133,15 @@ function readOperation(value: unknown): LocalAnnotationOperation | null {
 /**
  * Saves the phone plan page's mark changes (KAL-953 step 2): every operation
  * of one mutation in one local transaction, each checked against the mark
- * as stored (its revision, not deleted for an edit), and each its own outbox
- * operation, as storePlanMarks queues them. Nothing is saved when any
- * operation is refused.
+ * as stored (its revision, not deleted for an edit, not locked, as native's
+ * own mark editing refuses a locked mark), a new mark only on one of the
+ * walkthrough's floors (`floorIds`, the floors the capture screen has), and
+ * each its own outbox operation, as storePlanMarks queues them. Nothing is
+ * saved when any operation is refused.
  */
 export async function applyAnnotationMutation(userId: string, input: {
   walkthroughId: string; mutationId: string; operations: readonly unknown[];
-}): Promise<LocalAnnotationMutationResult> {
+}, scope: { floorIds: readonly string[] }): Promise<LocalAnnotationMutationResult> {
   if (!userId || !annotationUuid.test(input.walkthroughId)) return { ok: false, reason: "Missing walkthrough." };
   if (!Array.isArray(input.operations) || input.operations.length === 0 || input.operations.length > MAX_MUTATION_OPERATIONS) {
     return { ok: false, reason: "Invalid annotation mutation." };
@@ -1173,7 +1175,7 @@ export async function applyAnnotationMutation(userId: string, input: {
         let operation: Record<string, unknown>;
         if (op.type === "create") {
           if (stored) throw new Error("This mark is already saved.");
-          if (!op.floorId) throw new Error("Plan not found.");
+          if (!op.floorId || !scope.floorIds.includes(op.floorId)) throw new Error("Plan not found.");
           mark = { id: op.annotationId, walkthrough_id: input.walkthroughId, floor_id: op.floorId,
             page_index: op.pageIndex, kind: op.kind, version: 1, deleted_at: null,
             stroke: op.stroke as PlanMark["stroke"], updated_at: now };
@@ -1181,6 +1183,7 @@ export async function applyAnnotationMutation(userId: string, input: {
             kind: op.kind, stroke: op.stroke };
         } else {
           if (!stored || stored.version !== op.expectedRevision) throw new Error("This mark changed. Select it again.");
+          if (stored.stroke?.locked) throw new Error("This mark is locked.");
           if (op.type === "restore" ? stored.deleted_at === null : stored.deleted_at !== null) {
             throw new Error("This mark changed. Select it again.");
           }

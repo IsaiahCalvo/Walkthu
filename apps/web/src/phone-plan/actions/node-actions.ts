@@ -2,9 +2,9 @@
 // step 2, aliased in vite.phone-plan.config.ts): Nodes are placed, moved,
 // erased and brought back by native's offline store over the bridge.
 import type * as Server from "@/app/actions/node-actions";
-import type { BridgeNode } from "@walkthrough/shared";
+import { NODE_DELETE_TIMEOUT_MS, type BridgeNode } from "@walkthrough/shared";
 import { phonePlanBridge } from "../bridge";
-import { failed, notOnPhonePlan } from "./shim-result";
+import { failed, NODE_KEPT, notOnPhonePlan } from "./shim-result";
 
 export type * from "@/app/actions/node-actions";
 
@@ -55,8 +55,12 @@ export const updateNodeAction: typeof Server.updateNodeAction = async (input) =>
 };
 
 export const deleteNodeAction: typeof Server.deleteNodeAction = async (input) => {
-  const reply = await phonePlanBridge().request("node.delete", { nodeId: input.nodeId });
-  return reply.ok ? { ok: true } : failed(reply);
+  // Native may ask the person first; their answer isn't held to a save's time.
+  const reply = await phonePlanBridge().request("node.delete", { nodeId: input.nodeId }, NODE_DELETE_TIMEOUT_MS);
+  if (!reply.ok) return failed(reply);
+  // They kept it: not an error, the Node just stays.
+  if ((reply.value as { deleted?: boolean } | null)?.deleted === false) return { ok: false, reason: NODE_KEPT };
+  return { ok: true };
 };
 
 export const restoreNodeAction: typeof Server.restoreNodeAction = async (input) => {

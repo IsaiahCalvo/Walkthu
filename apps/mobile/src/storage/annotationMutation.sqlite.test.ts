@@ -32,6 +32,7 @@ const floor = "bbffee00-0000-4000-b000-000000000002";
 const a = "bbffee00-0000-4000-b000-000000000003";
 const b = "bbffee00-0000-4000-b000-000000000004";
 const mutation = "bbffee00-0000-4000-b000-000000000009";
+const scope = { floorIds: [floor] };
 const stroke = { points: [{ xPct: 0.1, yPct: 0.2 }, { xPct: 0.3, yPct: 0.4 }], color: "#000000", widthPx: 2, opacity: 1 };
 
 function queued() {
@@ -54,19 +55,19 @@ it("creates, changes, deletes and brings back marks, each change its own outbox 
       { type: "create", annotationId: a, floorId: floor, pageIndex: 2, kind: "pen", stroke },
       { type: "create", annotationId: b, floorId: floor, pageIndex: 2, kind: "highlighter", stroke },
     ],
-  });
+  }, scope);
   expect(created).toMatchObject({ ok: true, mutationId: mutation, annotations: [{ id: a, revision: 1, deletedAt: null }, { id: b, revision: 1 }] });
   const moved = { ...stroke, points: [{ xPct: 0.5, yPct: 0.5 }] };
   await expect(applyAnnotationMutation("me", {
     walkthroughId: walk, mutationId: mutation,
     operations: [{ type: "update", annotationId: a, expectedRevision: 1, stroke: moved }],
-  })).resolves.toMatchObject({ ok: true, annotations: [{ id: a, revision: 2, stroke: moved }] });
+  }, scope)).resolves.toMatchObject({ ok: true, annotations: [{ id: a, revision: 2, stroke: moved }] });
   await expect(applyAnnotationMutation("me", {
     walkthroughId: walk, mutationId: mutation, operations: [{ type: "delete", annotationId: b, expectedRevision: 1 }],
-  })).resolves.toMatchObject({ ok: true, annotations: [{ id: b, revision: 2 }] });
+  }, scope)).resolves.toMatchObject({ ok: true, annotations: [{ id: b, revision: 2 }] });
   await expect(applyAnnotationMutation("me", {
     walkthroughId: walk, mutationId: mutation, operations: [{ type: "restore", annotationId: b, expectedRevision: 2 }],
-  })).resolves.toMatchObject({ ok: true, annotations: [{ id: b, revision: 3, deletedAt: null }] });
+  }, scope)).resolves.toMatchObject({ ok: true, annotations: [{ id: b, revision: 3, deletedAt: null }] });
 
   const marks = await listPlanMarks("me", walk);
   expect(marks.find((m) => m.id === a)).toMatchObject({ version: 2, floor_id: floor, page_index: 2, kind: "pen", stroke: moved });
@@ -82,23 +83,46 @@ it("saves nothing when any change is refused", async () => {
   await applyAnnotationMutation("me", {
     walkthroughId: walk, mutationId: mutation,
     operations: [{ type: "create", annotationId: a, floorId: floor, pageIndex: 0, kind: "pen", stroke }],
-  });
+  }, scope);
   const stale = await applyAnnotationMutation("me", {
     walkthroughId: walk, mutationId: mutation,
     operations: [
       { type: "create", annotationId: b, floorId: floor, pageIndex: 0, kind: "pen", stroke },
       { type: "update", annotationId: a, expectedRevision: 7, stroke },
     ],
-  });
+  }, scope);
   expect(stale).toEqual({ ok: false, reason: "This mark changed. Select it again." });
   expect((await listPlanMarks("me", walk)).map((m) => m.id)).toEqual([a]);
   expect(queued()).toHaveLength(1);
 
   await expect(applyAnnotationMutation("me", {
     walkthroughId: walk, mutationId: mutation, operations: [{ type: "explode", annotationId: a }],
-  })).resolves.toEqual({ ok: false, reason: "Invalid annotation mutation." });
+  }, scope)).resolves.toEqual({ ok: false, reason: "Invalid annotation mutation." });
   await expect(applyAnnotationMutation("someone-else", {
     walkthroughId: walk, mutationId: mutation,
     operations: [{ type: "create", annotationId: b, floorId: floor, pageIndex: 0, kind: "pen", stroke }],
-  })).resolves.toEqual({ ok: false, reason: "This walkthrough is no longer available to edit." });
+  }, scope)).resolves.toEqual({ ok: false, reason: "This walkthrough is no longer available to edit." });
+});
+
+it("refuses a new mark on a floor the walkthrough doesn't have, and a change to a locked mark", async () => {
+  const elsewhere = "bbffee00-0000-4000-b000-0000000000ff";
+  await expect(applyAnnotationMutation("me", {
+    walkthroughId: walk, mutationId: mutation,
+    operations: [{ type: "create", annotationId: a, floorId: elsewhere, pageIndex: 0, kind: "pen", stroke }],
+  }, scope)).resolves.toEqual({ ok: false, reason: "Plan not found." });
+  expect(await listPlanMarks("me", walk)).toEqual([]);
+
+  await expect(applyAnnotationMutation("me", {
+    walkthroughId: walk, mutationId: mutation,
+    operations: [{ type: "create", annotationId: a, floorId: floor, pageIndex: 0, kind: "pen", stroke: { ...stroke, locked: true } }],
+  }, scope)).resolves.toMatchObject({ ok: true });
+  for (const op of [
+    { type: "update", annotationId: a, expectedRevision: 1, stroke },
+    { type: "delete", annotationId: a, expectedRevision: 1 },
+  ]) {
+    await expect(applyAnnotationMutation("me", { walkthroughId: walk, mutationId: mutation, operations: [op] }, scope))
+      .resolves.toEqual({ ok: false, reason: "This mark is locked." });
+  }
+  expect((await listPlanMarks("me", walk))[0]).toMatchObject({ version: 1, deleted_at: null, stroke: { locked: true } });
+  expect(queued()).toHaveLength(1);
 });

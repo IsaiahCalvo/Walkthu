@@ -11,8 +11,8 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } f
 import { ActivityIndicator, Platform, View } from "react-native";
 import { WebView } from "react-native-webview";
 import {
+  bridgeToolFor,
   encodeBridgeMessage,
-  type BridgeMark,
   type BridgeNode,
   type BridgeTool,
   type NativeToWebPayloads,
@@ -29,11 +29,13 @@ import type { PlanSheet } from "@/lib/planLayout";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import type { PlanMark } from "./marks";
 import type { PlanZoomControls } from "./PlanView";
-import { bridgeNodeOf, bridgeNodeTypeOf, floorMarks, mergeSavedMarks } from "./phonePlanData";
+import { bridgeMarkOf, bridgeNodeOf, bridgeNodeTypeOf, floorMarks, mergeSavedMarks, type SavedMark } from "./phonePlanData";
 import { createCrashGate, routePhonePlanMessage } from "./phonePlanRouter";
 
 /** The page says ready within this, or the native plan screen takes over. */
 const READY_TIMEOUT_MS = 15_000;
+/** Once the floor is sent, the page paints within this, or the native plan screen takes over. */
+export const PAINT_TIMEOUT_MS = 15_000;
 
 export type EngineFallbackReason = "no-pack" | "bridge-version" | "no-source" | "too-large" | "crashed" | "timeout";
 
@@ -57,6 +59,7 @@ export type EnginePlanViewProps = {
   tool: BridgeTool;
   nodeTypeId: string | null;
   penOnly: boolean;
+  /** Marks are view only (not the walkthrough's owner, or archived); Nodes still place and move. */
   readOnly: boolean;
   darkPages: boolean;
   selectedNodeId: string | null;
@@ -69,7 +72,8 @@ export type EnginePlanViewProps = {
   onTapNode: (nodeId: string) => void;
   onPlaceNode: (point: { pageIndex: number; xPct: number; yPct: number; nodeTypeId: string | null }) => Promise<LocalNode>;
   onMoveNode: (nodeId: string, xPct: number, yPct: number) => Promise<LocalNode>;
-  onDeleteNode: (nodeId: string) => Promise<void>;
+  /** False when the person kept the Node at the question. */
+  onDeleteNode: (nodeId: string) => Promise<boolean>;
   onMutateMarks: (mutation: WebToNativePayloads["marks.mutate"]) => Promise<
     { ok: true; mutationId: string; annotations: unknown[]; marks: PlanMark[] } | { ok: false; reason: string }
   >;
@@ -94,6 +98,9 @@ export function EnginePlanView(props: EnginePlanViewProps) {
   const [source, setSource] = useState<Source | null>(null);
   const [ready, setReady] = useState(false);
   const [painted, setPainted] = useState(false);
+  // Counts each walk.open sent; the first-paint limit runs from each.
+  const [openCount, setOpenCount] = useState(0);
+  const [pageIcons, setPageIcons] = useState<Readonly<Record<string, string>>>({});
   const [crashGate] = useState(() => createCrashGate());
   const [reloadKey, setReloadKey] = useState(0);
   const calls = useRef(props);
@@ -104,8 +111,9 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     fellBack.current = true;
     calls.current.onFallback(reason, detail);
   };
-  // Marks the page saved this visit, by id (null: deleted), over native's list.
-  const saved = useRef(new Map<string, BridgeMark | null>());
+  // Marks the page saved this visit, by id, over native's list until it
+  // reads them back (CaptureScreen reloads it after each save).
+  const saved = useRef(new Map<string, SavedMark>());
 
   const { userId, walkthroughId, floorId, assetId, photo } = props;
 
@@ -173,6 +181,31 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bundle, ready, reloadKey]);
 
+  // Once the floor is sent, the page paints in time (a PDF streamed on a weak
+  // signal, a pdf.js that never starts), or native takes the screen back.
+  useEffect(() => {
+    if (!openCount || painted) return;
+    const timer = setTimeout(() => fallBack("timeout", "The plan didn't draw in time."), PAINT_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openCount, painted]);
+
+  // Category icons the page may load (copies under its root).
+  const iconKey = JSON.stringify(props.iconUrls);
+  useEffect(() => {
+    if (!bundle) return;
+    let live = true;
+    void import("@/lib/phonePlanIcons")
+      .then(({ iconsForPage }) => iconsForPage(JSON.parse(iconKey) as Record<string, string>, bundle.root))
+      .then((icons) => {
+        if (live) setPageIcons((was) => (JSON.stringify(was) === JSON.stringify(icons) ? was : icons));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [bundle, iconKey]);
+
   const post = <T extends NativeToWebType>(type: T, payload: NativeToWebPayloads[T]) => {
     web.current?.injectJavaScript(receiveScript(encodeBridgeMessage(type, payload)));
   };
@@ -186,8 +219,8 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     [floorId, props.nodes],
   );
   const nodeTypes = useMemo(
-    () => props.nodeTypes.map((type) => bridgeNodeTypeOf(type, props.iconUrls)),
-    [props.iconUrls, props.nodeTypes],
+    () => props.nodeTypes.map((type) => bridgeNodeTypeOf(type, pageIcons)),
+    [pageIcons, props.nodeTypes],
   );
   const marks = useMemo(
     () => mergeSavedMarks(floorMarks(props.marks, walkthroughId, floorId, props.marksHidden), props.marksHidden ? new Map() : saved.current),
@@ -210,7 +243,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       nodes,
       nodeTypes,
       marks,
-      tool: current.readOnly ? "pan" : current.tool,
+      tool: bridgeToolFor(current.tool, current.readOnly),
       nodeTypeId: current.nodeTypeId,
       pageKey: `${floorId}:${current.pageIndex}`,
       readOnly: current.readOnly,
@@ -218,6 +251,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       penOnly: current.penOnly,
     };
     post("walk.open", open);
+    setOpenCount((count) => count + 1);
     // The rest follow from here as they change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, source, pages, floorId, assetId, walkthroughId, reloadKey]);
@@ -236,7 +270,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marks]);
   useEffect(() => {
-    if (isOpen) post("tool.set", { tool: props.readOnly ? "pan" : props.tool, nodeTypeId: props.nodeTypeId, penOnly: props.penOnly });
+    if (isOpen) post("tool.set", { tool: bridgeToolFor(props.tool, props.readOnly), nodeTypeId: props.nodeTypeId, penOnly: props.penOnly });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.tool, props.nodeTypeId, props.penOnly, props.readOnly]);
   useEffect(() => {
@@ -291,15 +325,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       const result = await calls.current.onMutateMarks(mutation);
       if (!result.ok) throw new Error(result.reason);
       for (const mark of result.marks) {
-        saved.current.set(mark.id, mark.deleted_at ? null : {
-          id: mark.id,
-          floorId: mark.floor_id,
-          pageIndex: mark.page_index,
-          kind: mark.kind ?? "pen",
-          stroke: mark.stroke,
-          revision: mark.version,
-          updatedAt: mark.updated_at ?? "",
-        });
+        saved.current.set(mark.id, { mark: mark.deleted_at ? null : bridgeMarkOf(mark), revision: mark.version });
       }
       return { mutationId: result.mutationId, annotations: result.annotations };
     },
@@ -331,11 +357,14 @@ export function EnginePlanView(props: EnginePlanViewProps) {
           ref={web}
           source={{ uri: bundle.entry }}
           originWhitelist={["file://*"]}
-          // The page reads its own files and the floor's PDF under documents.
+          // The page reads its own files and the floor's PDF, all under its
+          // root (iOS reads nothing else). File pages may read files (pdf.js's
+          // worker source, the PDF), but no file page may reach other
+          // origins as if it were theirs; the page's CSP limits the rest.
           allowFileAccess
           allowFileAccessFromFileURLs
-          allowUniversalAccessFromFileURLs
-          allowingReadAccessToURL={bundle.documents}
+          allowingReadAccessToURL={bundle.root}
+          setSupportMultipleWindows={false}
           // Navigation never leaves the page.
           onShouldStartLoadWithRequest={(request) => request.url.startsWith(bundle.folder)}
           injectedJavaScriptBeforeContentLoaded={`window.__WALKTHRU_RELEASE_CHANNEL__=${JSON.stringify(channel)};true;`}

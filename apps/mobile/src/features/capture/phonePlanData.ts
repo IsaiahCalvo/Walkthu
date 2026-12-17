@@ -56,22 +56,53 @@ export function floorMarks(marks: readonly PlanMark[], walkthroughId: string, fl
     .map(bridgeMarkOf);
 }
 
+/** A mark the page saved through native this visit: its newest copy, or its delete, at the revision saved. */
+export type SavedMark = { mark: BridgeMark | null; revision: number };
+
 /**
  * Marks the page saved through native this visit, kept over the list native
  * last read: native's own mark list catches up only on its next read, and an
- * older copy must never take a newer mark back off the page.
+ * older copy must never take a newer mark back off the page. A delete saved
+ * here loses to a later revision in the list (the mark was brought back
+ * since, here or elsewhere), as a saved copy does.
  */
-export function mergeSavedMarks(listed: readonly BridgeMark[], saved: ReadonlyMap<string, BridgeMark | null>): BridgeMark[] {
+export function mergeSavedMarks(listed: readonly BridgeMark[], saved: ReadonlyMap<string, SavedMark>): BridgeMark[] {
   const byId = new Map(listed.map((mark) => [mark.id, mark]));
-  for (const [id, mark] of saved) {
+  for (const [id, { mark, revision }] of saved) {
     const current = byId.get(id);
-    if (mark === null) {
-      byId.delete(id);
-      continue;
-    }
-    if (!current || current.revision <= mark.revision) byId.set(id, mark);
+    if (current && current.revision > revision) continue;
+    if (mark === null) byId.delete(id);
+    else byId.set(id, mark);
   }
   return [...byId.values()];
+}
+
+/** What saving the engine plan's mark changes needs from the capture screen. */
+export type EngineMarkSaveDeps<Result extends { ok: boolean }> = {
+  walkthroughId: string;
+  apply: (mutation: { walkthroughId: string; mutationId: string; operations: readonly unknown[] }) => Promise<Result>;
+  /** Native's own mark list reads the phone again, so a later open sends what was saved. */
+  reload: () => Promise<unknown>;
+  sync: () => Promise<unknown>;
+};
+
+/**
+ * Saves one mark change from the engine plan on the phone, then has native's
+ * mark list read it back (a crash reload or floor switch re-opens the page
+ * from that list, which only catches up on its own otherwise) and starts a
+ * sync. Neither follow-up holds up the page's answer.
+ */
+export async function saveEngineMarks<Result extends { ok: boolean }>(
+  mutation: { walkthroughId: string; mutationId: string; operations: readonly unknown[] },
+  deps: EngineMarkSaveDeps<Result>,
+): Promise<Result | { ok: false; reason: string }> {
+  if (mutation.walkthroughId !== deps.walkthroughId) return { ok: false, reason: "This walkthrough isn't open." };
+  const result = await deps.apply(mutation);
+  if (result.ok) {
+    void deps.reload().catch(() => undefined);
+    void deps.sync().catch(() => undefined);
+  }
+  return result;
 }
 
 const DRAW_TOOLS: Partial<Record<DrawTool, BridgeTool>> = {

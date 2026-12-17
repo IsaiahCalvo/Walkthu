@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   PHONE_PLAN_SHIMS,
@@ -38,5 +40,30 @@ describe("the phone plan page's build guard", () => {
         '<script type="module" crossorigin src="./assets/a.js"></script><link rel="stylesheet" crossorigin href="./assets/a.css">',
       ),
     ).toBe('<script defer src="./assets/a.js"></script><link rel="stylesheet" href="./assets/a.css">');
+  });
+});
+
+describe("the phone plan page's Content-Security-Policy", () => {
+  const html = readFileSync(fileURLToPath(new URL("../../phone-plan.html", import.meta.url)), "utf8");
+  const policy = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/.exec(html)?.[1] ?? "";
+  const directive = (name: string) =>
+    policy
+      .split(";")
+      .map((part) => part.trim().split(/\s+/))
+      .find(([key]) => key === name)
+      ?.slice(1) ?? [];
+
+  it("lets the page reach only its own files and the storage server the phone app writes in", () => {
+    expect(directive("default-src")).toEqual(["'self'", "file:", "blob:"]);
+    // The phone app replaces the placeholder with its storage origin (phonePlanBundle.ts).
+    expect(directive("connect-src")).toEqual(["'self'", "file:", "blob:", "data:", "__PHONE_PLAN_STORAGE_ORIGIN__"]);
+    expect(directive("img-src")).toContain("__PHONE_PLAN_STORAGE_ORIGIN__");
+    for (const name of ["object-src", "frame-src", "base-uri", "form-action"]) expect(directive(name)).toEqual(["'none'"]);
+  });
+
+  it("runs no eval and no outside script", () => {
+    expect(policy).not.toContain("'unsafe-eval'");
+    expect(directive("script-src")).toEqual(["'self'", "file:", "blob:", "'wasm-unsafe-eval'"]);
+    expect(policy).not.toMatch(/https?:\/\//);
   });
 });

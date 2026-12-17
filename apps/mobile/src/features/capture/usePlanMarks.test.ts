@@ -188,3 +188,15 @@ it("stores the chosen pen paint without changing other tools or the callout lead
   expect(saved[2]).toMatchObject({ ...pen, text: { format: { borderWidth: pen.widthPx } } });
   expect(saved[2].geometry?.segments).toHaveLength(2);
 });
+
+it("reads the walkthrough's marks again on reload, for a save made outside the hook (the engine plan)", async () => {
+  await vi.waitFor(() => expect(db.listPlanMarks).toHaveBeenCalled());
+  const saved = {
+    id: "m", walkthrough_id: "walk", floor_id: "floor", page_index: 0, version: 1, deleted_at: null,
+    stroke: { points, color: "#000", widthPx: 2, opacity: 1 },
+  } as PlanMark;
+  db.listPlanMarks.mockResolvedValueOnce([saved]);
+  await view.reload();
+  await vi.waitFor(() => expect(view.all).toEqual([saved]));
+  expect(fail).not.toHaveBeenCalled();
+});

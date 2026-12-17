@@ -3,6 +3,7 @@ import {
   BRIDGE_MAX_MESSAGE_BYTES,
   PHONE_PLAN_BRIDGE_VERSION,
   bridgePageKey,
+  bridgeToolFor,
   bridgePagePoint,
   bridgeReply,
   bridgeVersionSupported,
@@ -118,5 +119,15 @@ describe("createBridgeRequester", () => {
     });
     await expect(broken.request("node.move", {})).resolves.toMatchObject({ ok: false, reason: "gone" });
     expect(broken.pending()).toBe(0);
+  });
+});
+
+describe("view-only marks", () => {
+  it("keeps Place Node and turns every mark tool into Pan", () => {
+    expect(bridgeToolFor("pen", true)).toBe("pan");
+    expect(bridgeToolFor("select", true)).toBe("pan");
+    expect(bridgeToolFor("place-node", true)).toBe("place-node");
+    expect(bridgeToolFor("pen", false)).toBe("pen");
+    expect(bridgeToolFor("shape-rect", undefined)).toBe("shape-rect");
   });
 });
