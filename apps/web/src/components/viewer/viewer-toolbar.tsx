@@ -11,7 +11,7 @@ import { useToolRowRoom } from "./use-tool-row-room";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { PenTypeMenu } from "./pen-type-picker";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -355,6 +355,10 @@ const TEXT_MARKUP_BUTTONS: Array<{
   },
 ];
 
+// Which side a tool's tip opens on: below the top bar's row, to the right of
+// the phone rail's column, where a tip below would cover the next tool.
+const ToolTipSide = createContext<"below" | "right">("below");
+
 function ToolButtonTooltip({
   label,
   children,
@@ -362,9 +366,10 @@ function ToolButtonTooltip({
   label: string;
   children: ReactNode;
 }) {
+  const side = useContext(ToolTipSide);
   // The app's one tooltip (lib/tooltip-host.ts) reads data-tip.
   return (
-    <span className="inline-flex shrink-0" data-tip={label} data-tip-side="below">
+    <span className="inline-flex shrink-0" data-tip={label} data-tip-side={side}>
       {children}
     </span>
   );
@@ -483,7 +488,9 @@ export function ViewerToolbar({
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
   const [lastInsertTool, setLastInsertTool] = useState<ToolId>("stamp");
-  const { ref: toolRowRef, style: toolRowStyle } = useScrollEdgeFade();
+  // Phone with the rail's column: the tools scroll up and down there.
+  const railColumn = usePhoneWidth() && Boolean(phoneToolRail);
+  const { ref: toolRowRef, style: toolRowStyle } = useScrollEdgeFade(railColumn ? "y" : "x");
   const selectedStrokeStyle = useSelectedStrokeStyle(
     activeViewer.walkthroughId,
     activeViewer.isActive,
@@ -1047,7 +1054,9 @@ export function ViewerToolbar({
           ? createPortal(subRow, subRowPortalTarget)
           : null}
       {moreSheet}
-      {toolsInRail && phoneToolRail ? createPortal(toolRow, phoneToolRail) : null}
+      {toolsInRail && phoneToolRail
+        ? createPortal(<ToolTipSide.Provider value="right">{toolRow}</ToolTipSide.Provider>, phoneToolRail)
+        : null}
     </div>
   );
 }

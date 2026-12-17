@@ -17,37 +17,46 @@ export function revealToolStrip(row: HTMLElement, strip: HTMLElement, active: HT
   row.scrollLeft = Math.min(max, Math.max(0, row.scrollLeft + Math.max(start, end)));
 }
 
+/** For a column ("y"), `left` is its top and `right` its bottom. */
 export type ScrollEdges = { left: boolean; right: boolean };
+export type ScrollAxis = "x" | "y";
 
-/** Which sides of a sideways-scrolling row still hide content. */
-export function readScrollEdges(el: Pick<HTMLElement, "scrollLeft" | "scrollWidth" | "clientWidth">): ScrollEdges {
-  const max = el.scrollWidth - el.clientWidth;
+type Scrollable = Pick<HTMLElement, "scrollLeft" | "scrollWidth" | "clientWidth">
+  & Partial<Pick<HTMLElement, "scrollTop" | "scrollHeight" | "clientHeight">>;
+
+/** Which ends of a scrolling row (or, "y", column) still hide content. */
+export function readScrollEdges(el: Scrollable, axis: ScrollAxis = "x"): ScrollEdges {
+  const pos = axis === "y" ? el.scrollTop ?? 0 : el.scrollLeft;
+  const max = axis === "y"
+    ? (el.scrollHeight ?? 0) - (el.clientHeight ?? 0)
+    : el.scrollWidth - el.clientWidth;
   if (max <= 1) return { left: false, right: false };
-  return { left: el.scrollLeft > 1, right: el.scrollLeft < max - 1 };
+  return { left: pos > 1, right: pos < max - 1 };
 }
 
-/** A mask that fades a side out only while more content waits past it. */
-export function scrollEdgeMask({ left, right }: ScrollEdges): CSSProperties | undefined {
+/** A mask that fades an end out only while more content waits past it. */
+export function scrollEdgeMask({ left, right }: ScrollEdges, axis: ScrollAxis = "x"): CSSProperties | undefined {
   if (!left && !right) return undefined;
   const start = left ? `transparent, black ${FADE_PX}px` : "black, black";
   const end = right ? `black calc(100% - ${FADE_PX}px), transparent` : "black, black";
-  const mask = `linear-gradient(to right, ${start}, ${end})`;
+  const mask = `linear-gradient(${axis === "y" ? "to bottom" : "to right"}, ${start}, ${end})`;
   return { maskImage: mask, WebkitMaskImage: mask };
 }
 
 /**
  * On a phone the tool row is wider than its slot and scrolls sideways. A
  * hard cut left half an icon at the edge, which read as a broken button;
- * a short fade says "more this way" instead.
+ * a short fade says "more this way" instead. The rail's tool column ("y")
+ * fades its top and bottom the same way.
  */
-export function useScrollEdgeFade() {
+export function useScrollEdgeFade(axis: ScrollAxis = "x") {
   const [el, setEl] = useState<HTMLElement | null>(null);
   const [edges, setEdges] = useState<ScrollEdges>({ left: false, right: false });
 
   useEffect(() => {
     if (!el) return;
     const update = () => {
-      const next = readScrollEdges(el);
+      const next = readScrollEdges(el, axis);
       setEdges(prev => (prev.left === next.left && prev.right === next.right ? prev : next));
     };
     update();
@@ -59,10 +68,10 @@ export function useScrollEdgeFade() {
       el.removeEventListener("scroll", update);
       observer?.disconnect();
     };
-  }, [el]);
+  }, [el, axis]);
 
   const ref = useCallback((node: HTMLElement | null) => setEl(node), []);
-  return { ref, style: scrollEdgeMask(edges) };
+  return { ref, style: scrollEdgeMask(edges, axis) };
 }
 
 /** The phone rail's column: bring a newly opened group's tools into view,

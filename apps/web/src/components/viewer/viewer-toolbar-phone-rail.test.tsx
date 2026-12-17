@@ -77,6 +77,14 @@ describe("on a phone with the rail's tool column", () => {
     expect(within(railBox).getByTestId("viewer-set-tools")).toBeTruthy();
   });
 
+  it("opens the rail tools' tips to the right, and Undo's below (KAL-948)", () => {
+    renderToolbar("pan");
+    const tipOf = (name: string, root: HTMLElement) =>
+      within(root).getByRole("button", { name }).closest("[data-tip]")?.getAttribute("data-tip-side");
+    expect(tipOf("Draw tools", railBox)).toBe("right");
+    expect(tipOf("Undo", screen.getByTestId("viewer-toolbar"))).toBe("below");
+  });
+
   it("keeps the tools in the top bar when no rail is given", () => {
     renderToolbar("pan", false);
     const toolbar = screen.getByTestId("viewer-toolbar");
