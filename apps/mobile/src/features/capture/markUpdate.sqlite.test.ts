@@ -2,14 +2,15 @@ import { quadFromRect } from "../../../../web/src/lib/text-markup";
 import { dragMark } from "./adjustMarkGeometry";
 // @vitest-environment jsdom
 import { createRequire } from "node:module";
-import { createElement, useState, type ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { initializeLocalDatabase, listPlanMarks, storePlanMarks } from "@/storage/localDatabase";
 import { calloutFrame, lineDashes, makeStroke, markPoint, type PlanMark, type MarkStroke } from "./marks";
 import { updatablePlanMark, updatedPlanMark } from "./markSelection";
-import { MarkEditFields, editedStroke, markFields } from "./MarkEditFields";
+import { editedStroke, markFields } from "./markFields";
+import { paintedStroke, selectionPaint } from "./selectionPaint";
 import { usePlanMarks } from "./usePlanMarks";
 
 vi.mock("react", async () => {
@@ -313,62 +314,40 @@ it("keeps history for equal JSON in a different key order, then drops Redo when 
   expect(operations()).toEqual([]);
 });
 
-function Editor({ mark, save, busy }: { mark: PlanMark; save: (stroke: MarkStroke) => void; busy: boolean }) {
-  const [draft, change] = useState(markFields(mark.stroke));
-  const next = editedStroke(mark.stroke, draft);
-  return createElement("div", null,
-    createElement(MarkEditFields, { mark, draft, change, busy }),
-    createElement("button", { disabled: busy || !next, onClick: () => next && save(next), "aria-label": "Save" }));
-}
-
 it.each(["pen", "highlighter", "line", "arrow", "rectangle", "ellipse", "callout"] as const)(
-  "previews each line style on %s, saves it in place and reverses it through SQLite", async tool => {
+  "writes each line style on %s live, in place, and reverses it through SQLite", async tool => {
     const initial = makeStroke(tool, points, "Label", 600);
     if (initial.text) initial.text.format = { borderWidth: 2, borderColor: "#331122" };
     incoming.push({ ...source, kind: tool === "highlighter" ? "highlighter" : "pen", stroke: initial, version: 7 });
     await view.refresh();
     await vi.waitFor(() => expect(current().version).toBe(7));
-    const host = document.createElement("div");
-    const editor = createRoot(host);
-    const prefix = initial.text ? "Border style " : "Line style ";
-    const button = (label: string) => host.querySelector<HTMLButtonElement>('[aria-label="' + label + '"]')!;
-    const save = (stroke: MarkStroke) => { void view.update(current(), stroke); };
-    try {
-      for (const [i, [label, value]] of ([
-        ["Dash", "dashed"], ["Dot", "dotted"], ["Long dash", "longDash"], ["Dash-dot", "dashDot"], ["Solid", undefined],
-      ] as const).entries()) {
-        const before = current().stroke;
-        const version = current().version;
-        const mount = (busy: boolean) => flushSync(() => editor.render(createElement(Editor, { key: i, mark: current(), save, busy })));
-        mount(true);
-        expect(button(prefix + label).disabled).toBe(true);
-        mount(false);
-        expect(button("Save").disabled).toBe(true);
-        flushSync(() => button(prefix + label).click());
-        expect(button(prefix + label).getAttribute("aria-pressed")).toBe("true");
-        expect(button("Save").disabled).toBe(false);
-        flushSync(() => button("Save").click());
-        await view.waitForWrites();
-        const after = (await read())!.stroke;
-        expect(after.geometry).toEqual(initial.geometry);
-        if (after.text) {
-          expect(after.text.format).toEqual({ ...initial.text!.format, ...(value && { lineStyle: value }) });
-          expect(calloutFrame(after)?.border?.dashArray).toEqual(lineDashes(value, 2));
-          expect(after.lineStyle).toBeUndefined();
-        } else {
-          expect(after).toEqual({ ...initial, ...(value && { lineStyle: value }) });
-        }
-        await replay("undo");
-        expect((await read())?.stroke).toEqual(before);
-        await replay("redo");
-        expect(operations().slice(-3)).toEqual([after, before, after].map((stroke, j) =>
-          ({ type: "update", annotationId: id, expectedRevision: version + j, stroke })));
-        await vi.waitFor(() => expect(current().version).toBe(version + 3));
+    for (const value of ["dashed", "dotted", "longDash", "dashDot", undefined] as const) {
+      const before = current().stroke;
+      const version = current().version;
+      const { paint } = selectionPaint(current())!;
+      const next = paintedStroke(before, { ...paint, lineStyle: value ?? "solid" })!;
+      expect(next).not.toBeNull();
+      await view.update(current(), next);
+      await view.waitForWrites();
+      const after = (await read())!.stroke;
+      expect(after.geometry).toEqual(initial.geometry);
+      if (after.text) {
+        expect(after.text.format).toEqual({ ...initial.text!.format, ...(value && { lineStyle: value }) });
+        expect(calloutFrame(after)?.border?.dashArray).toEqual(lineDashes(value, 2));
+        expect(after.lineStyle).toBeUndefined();
+      } else {
+        expect(after).toEqual({ ...initial, ...(value && { lineStyle: value }) });
       }
-      expect((await read())?.stroke).toEqual(initial);
-    } finally {
-      editor.unmount();
+      // The same style again writes nothing.
+      expect(paintedStroke(after, selectionPaint({ ...current(), stroke: after })!.paint)).toBeNull();
+      await replay("undo");
+      expect((await read())?.stroke).toEqual(before);
+      await replay("redo");
+      expect(operations().slice(-3)).toEqual([after, before, after].map((stroke, j) =>
+        ({ type: "update", annotationId: id, expectedRevision: version + j, stroke })));
+      await vi.waitFor(() => expect(current().version).toBe(version + 3));
     }
+    expect((await read())?.stroke).toEqual(initial);
   },
 );
 
