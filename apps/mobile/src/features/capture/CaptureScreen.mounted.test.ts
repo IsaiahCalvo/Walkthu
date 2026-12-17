@@ -1756,7 +1756,7 @@ it("asks before the dock drops an edited note that has nothing to save", async (
 
 // Review 2, blocker 2: iOS will not present a Modal while the More popover's
 // Modal is still dismissing, so its rows act only once the popover is gone.
-it("opens a More row's sheet only after the popover has gone, and drops it if the popover reopens", async () => {
+it("opens a More row's sheet only after the popover has gone, and a menu tapped meanwhile neither opens nor drops it", async () => {
   fx.holdPopoverExit = true;
   await ready();
   const webSheet = () => screen.queryByRole("heading", { name: "More tools on web" });
@@ -1767,14 +1767,21 @@ it("opens a More row's sheet only after the popover has gone, and drops it if th
   act(() => fx.popoverGone!());
   expect(webSheet()).toBeTruthy();
   tap("Done");
-  // Reopened before the exit was reported: the earlier choice is void.
+  // Tapped again before the exit was reported: iOS would show the closing
+  // Modal again and the row's action would be lost. The tap is ignored and
+  // the action still runs once the popover is gone (KAL-945).
   fx.popoverGone = null;
   tap("More document options");
   tap("More tools on web");
-  const stale = fx.popoverGone as null | (() => void);
+  const pending = fx.popoverGone as null | (() => void);
   tap("More document options");
-  act(() => stale?.());
-  expect(webSheet()).toBeNull();
+  expect(screen.queryByText("Close More document options")).toBeNull();
+  act(() => pending?.());
+  expect(webSheet()).toBeTruthy();
+  tap("Done");
+  // Gone: the menu opens again.
+  tap("More document options");
+  expect(screen.getByText("Close More document options")).toBeTruthy();
 });
 
 // Review 2, major 3: iOS's number pad has no return key, so a blur commits.

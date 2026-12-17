@@ -55,17 +55,33 @@ export function watchModalExit(done: () => void, { ios, fallbackMs = MODAL_DISMI
   };
 }
 
+/**
+ * How long a closing menu blocks a new one at most: past this the exit is
+ * taken as lost (its Modal unmounted before reporting), so menus never stay
+ * shut for good. Well past the 80ms exit plus iOS's 450ms fallback.
+ */
+export const MODAL_CLOSING_LIMIT_MS = 1500;
+
 /** One action held until a Modal's exit is reported. A newer hold replaces an older one. */
-export function afterExit() {
+export function afterExit(now: () => number = Date.now) {
   let held: (() => void) | null = null;
+  let closingSince: number | null = null;
   return {
-    hold(action: () => void) { held = action; },
+    hold(action: () => void) { held = action; closingSince = now(); },
+    /** The Modal is closing with no action held: still not ready to open again. */
+    closing() { closingSince = now(); },
+    /**
+     * True while the Modal is still leaving. A menu opened now would show the
+     * Modal again mid-dismissal on iOS and drop the held row action (Upload).
+     */
+    waiting() { return closingSince !== null && now() - closingSince < MODAL_CLOSING_LIMIT_MS; },
     /** Drop a held action (the menu opened again, so the old choice is void). */
     drop() { held = null; },
     /** The Modal is gone: run what was held, once. */
     run() {
       const action = held;
       held = null;
+      closingSince = null;
       action?.();
     },
   };

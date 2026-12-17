@@ -234,6 +234,10 @@ export function CaptureScreen({
   const viewButton = useRef<ComponentRef<typeof View>>(null);
   const statusButton = useRef<ComponentRef<typeof View>>(null);
   function openPopover(kind: "more" | "view" | "status", ref: typeof moreButton) {
+    // The last menu is still leaving (its row action, such as Upload, waits
+    // for it): opening now would show a Modal mid-dismissal on iOS and drop
+    // that action. The press is ignored; the menu opens on the next one.
+    if (popoverExit.waiting()) return;
     if (kind === "view") {
       setZoomPercent(zoomControls.current?.percent() ?? null);
       if (zoomControls.current?.fit) { const controls = zoomControls.current; setFit(current => controls.fit(current)); }
@@ -241,7 +245,10 @@ export function CaptureScreen({
     popoverExit.drop();
     measureAnchor(ref, anchor => setPopover({ kind, anchor }));
   }
-  const closePopover = () => setPopover(null);
+  const closePopover = () => {
+    if (popover) popoverExit.closing();
+    setPopover(null);
+  };
   // A row that opens a sheet, a native Modal, a picker or a dialog runs only
   // once the popover's own Modal is gone (modalExit.ts): iOS will not present
   // one Modal while another is still dismissing.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { afterExit, watchModalExit } from "./modalExit";
+import { afterExit, MODAL_CLOSING_LIMIT_MS, watchModalExit } from "./modalExit";
 
 function fakeTimers() {
   const pending = new Map<number, () => void>();
@@ -50,6 +50,27 @@ describe("watchModalExit", () => {
 });
 
 describe("afterExit", () => {
+  it("says a menu is still leaving until its exit is reported, so a new one waits", () => {
+    let clock = 0;
+    const queue = afterExit(() => clock);
+    expect(queue.waiting()).toBe(false);
+    const upload = vi.fn();
+    queue.hold(upload);
+    expect(queue.waiting()).toBe(true);
+    queue.run();
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(queue.waiting()).toBe(false);
+    // A plain close (no row action) also waits for the Modal to go.
+    queue.closing();
+    expect(queue.waiting()).toBe(true);
+    queue.run();
+    expect(queue.waiting()).toBe(false);
+    // An exit that is never reported stops blocking after the limit.
+    queue.closing();
+    clock += MODAL_CLOSING_LIMIT_MS;
+    expect(queue.waiting()).toBe(false);
+  });
+
   it("runs the newest held action once the Modal is gone", () => {
     const queue = afterExit();
     const older = vi.fn();
