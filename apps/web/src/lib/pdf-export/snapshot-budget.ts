@@ -65,7 +65,10 @@ export function assertCombinedPdfExportSnapshotBounds(
   let bytes: number;
   try {
     bytes = new TextEncoder().encode(
-      JSON.stringify([annotationsByPage, importedEdits]),
+      // Node photos have their own limits (node-photo-export.ts) and are
+      // bytes, not snapshot data.
+      JSON.stringify([annotationsByPage, importedEdits], (key, value) =>
+        key === "photos" && Array.isArray(value) ? undefined : value),
     ).byteLength;
   } catch {
     throw new PdfExportError("The confirmed PDF snapshot data is invalid.");

@@ -18,9 +18,10 @@ function escapeCell(value: string) {
 }
 
 export async function buildNodeListXlsx(input: NodeListInput) {
-  const floorNames = new Map(input.floors.map((floor) => [floor.id, floor.name]));
+  // Without a Floor of its own, a Node's row names its plan as the node list
+  // does: after the walk when it has one plan, so a rename shows (#376).
   const rows = buildNodeListRows(input, (node, row, index) => [
-    node.floorLabel || floorNames.get(node.floor_id) || row[2]!,
+    node.floorLabel || row[2]!,
     String(index + 1),
     node.title,
     row[1]!,

@@ -18,6 +18,7 @@ import {
   type WalkPackagePageInput,
   type WalkPackagePageLocation,
 } from "./walk-package";
+import { planDisplayName } from "@/lib/plan-display-name";
 
 /**
  * Writes a walk's `.kvjob` file (KAL-616): `package.json`, `library.json` and
@@ -159,7 +160,8 @@ async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<P
       continue;
     }
     const count = source.kind === "pdf" ? source.doc.getPageCount() : 1;
-    const base = { floorId: floor.id, assetId: asset.id, floorName: floor.name, source };
+    // A walk with one plan names its pages after the walk, so a rename shows (#376).
+    const base = { floorId: floor.id, assetId: asset.id, floorName: planDisplayName(input.walk.name, input.floors, floor), source };
     for (let pageIndex = 0; pageIndex < count; pageIndex += 1) {
       all.push({ ...base, pageIndex, sourceIndex: pageIndex, blank: false });
     }

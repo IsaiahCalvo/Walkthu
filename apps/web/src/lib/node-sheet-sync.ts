@@ -17,6 +17,7 @@
  */
 
 import { noteToPlainText } from "@/lib/node-list-export";
+import { planDisplayName } from "@/lib/plan-display-name";
 import type { NoteRecord, WalkthroughDetails } from "@/lib/walkthrough-read-model/types";
 
 export const SHEET_NAME = "Nodes";
@@ -263,12 +264,12 @@ const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 /** Each node as one workbook row, in plan, page and name order. */
 export function appSheetRows(
-  details: Pick<WalkthroughDetails, "floors" | "nodes" | "nodeTypes" | "nodeNotes">,
+  details: Pick<WalkthroughDetails, "floors" | "nodes" | "nodeTypes" | "nodeNotes"> & { name?: string },
 ): AppSheetRow[] {
   const floorOrder = new Map(
     [...details.floors]
       .sort((a, b) => a.level_index - b.level_index)
-      .map((floor, index) => [floor.id, { index, name: floor.name }]),
+      .map((floor, index) => [floor.id, { index, name: planDisplayName(details.name, details.floors, floor) }]),
   );
   const typeNames = new Map(details.nodeTypes.map((type) => [type.id, type.name]));
   return details.nodes

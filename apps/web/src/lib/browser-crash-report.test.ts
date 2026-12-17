@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { installBrowserCrashReporter } from "./browser-crash-report";
+import { installBrowserCrashReporter, isInjectedScriptError } from "./browser-crash-report";
 
 describe("browser crash reporter", () => {
   it("sends uncaught errors and rejections, scrubbed, once each", async () => {
@@ -38,5 +38,26 @@ describe("browser crash reporter", () => {
     ).not.toThrow();
     stop();
     await Promise.resolve();
+  });
+});
+
+describe("errors from code that isn't Walkthru's", () => {
+  it("tells a console or test-tool script from Walkthru's own code", () => {
+    expect(isInjectedScriptError("TypeError: Cannot read properties of undefined (reading 'click')\n    at <anonymous>:1:212")).toBe(true);
+    expect(isInjectedScriptError("Error: x\n    at run (<anonymous>:3:9)\n    at <anonymous>:5:1")).toBe(true);
+    expect(isInjectedScriptError("Error: x\n    at onClick (https://walkthru.kalvoe.com/assets/app-1.js:1:2)\n    at <anonymous>:1:5")).toBe(false);
+    expect(isInjectedScriptError("Error: no frames")).toBe(false);
+    expect(isInjectedScriptError(null)).toBe(false);
+  });
+
+  it("does not report a test tool's own script error as a crash (2026-12-17 /try mail)", async () => {
+    const rpc = vi.fn(async () => ({ data: true, error: null }));
+    const stop = installBrowserCrashReporter({ rpc }, window);
+    const injected = new TypeError("Cannot read properties of undefined (reading 'click')");
+    injected.stack = "TypeError: Cannot read properties of undefined (reading 'click')\n    at <anonymous>:1:212";
+    window.dispatchEvent(new ErrorEvent("error", { error: injected, message: injected.message }));
+    stop();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

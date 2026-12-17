@@ -52,3 +52,18 @@ it.each([
   const sheet = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
   expect(sheet).toContain('<c r="C2" s="2" t="inlineStr"><is><t xml:space="preserve">' + expected + "</t></is></c>");
 });
+
+it("names a renamed walk's only plan after the walk in the Floor column (#376)", async () => {
+  const bytes = await buildNodeListXlsx({
+    walkthroughName: "Chain-1216B Alpine",
+    floors: [{ id: "f1", name: "Chain-1216B-Alpine-plan", level_index: 0 } as never],
+    nodes: [{
+      id: "n1", floor_id: "f1", floorLabel: null, title: "CAM1", nodeTypeId: null,
+      pageIndex: 0, xPct: 0, yPct: 0, updated_at: "2026-12-07T00:00:00Z",
+    } as never],
+    nodeTypes: [], nodeMedia: {}, nodeAudio: {}, nodeNotes: {}, audioRanges: [], transcriptCues: [],
+  });
+  const sheet = await (await JSZip.loadAsync(bytes)).file("xl/worksheets/sheet1.xml")!.async("string");
+  expect(sheet).toContain('<c r="A2" s="2" t="inlineStr"><is><t xml:space="preserve">Chain-1216B Alpine</t>');
+  expect(sheet).not.toContain("Chain-1216B-Alpine-plan");
+});

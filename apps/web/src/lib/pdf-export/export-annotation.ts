@@ -152,7 +152,13 @@ export type ExportText = {
   /** Point-sized compact Node label anchored beside its pin, with a baked /AP stream. */
   nodeLabel?: {
     anchor: PctPoint;
-    note?: { title: string; text: string };
+    note?: {
+      title: string;
+      text: string;
+      /** JPEGs drawn under the note (#844). */
+      photos?: ReadonlyArray<{ jpeg: Uint8Array; width: number; height: number }>;
+      photosLeftOut?: number;
+    };
   };
 };
 

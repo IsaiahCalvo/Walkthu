@@ -10,6 +10,8 @@ import { flushPendingGlobalMedia } from "./global-media-outbox";
 import { flushPendingMedia } from "./media-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
 
+export const PENDING_NODE_RETRY_MS = 20_000;
+
 /**
  * Shows Nodes placed offline again after a reload, and sends them when the
  * walkthrough opens and whenever the connection comes back (KAL-687). What
@@ -116,12 +118,30 @@ export function usePendingNodes({
       event.preventDefault();
       event.returnValue = "";
     };
+    // A Node or a change kept because the server didn't answer in time (a
+    // short backend stall, not only no connection) went up only on the next
+    // load or "online", which never comes while the device is online. Until
+    // then the page asked "Changes you made may not be saved?" on any reload
+    // (Walkthu #1107). Try again now and then, and when the page comes back
+    // into view, while anything waits.
+    const retry = () => {
+      if (document.visibilityState === "hidden") return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      if (listPendingNodes(walkthroughId).length === 0 && listPendingNodeChanges(walkthroughId).length === 0) return;
+      flush();
+    };
+    const retryTimer = window.setInterval(retry, PENDING_NODE_RETRY_MS);
     flush();
     window.addEventListener("online", flush);
+    window.addEventListener("focus", retry);
+    document.addEventListener("visibilitychange", retry);
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => {
       cancelled = true;
+      window.clearInterval(retryTimer);
       window.removeEventListener("online", flush);
+      window.removeEventListener("focus", retry);
+      document.removeEventListener("visibilitychange", retry);
       window.removeEventListener("beforeunload", onBeforeUnload);
     };
   }, [walkthroughId, dispatch, enabled]);

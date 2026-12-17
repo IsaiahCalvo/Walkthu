@@ -6,6 +6,7 @@ import type {
   WalkthroughDetails,
 } from "@/lib/walkthrough-read-model/types";
 import { pageOrderKey, type PageOrderReference } from "@/lib/page-order";
+import { planDisplayName } from "@/lib/plan-display-name";
 
 /**
  * The node list a design engineer takes into Plot: one row per node with
@@ -138,12 +139,10 @@ export function buildNodeListRows(
   input: NodeListInput,
   mapRow: (node: NodeListInput["nodes"][number], row: string[], index: number) => string[] = (_, row) => row,
 ): string[][] {
-  const singlePlanName =
-    input.floors.length === 1 ? input.walkthroughName?.trim() || "" : "";
   const floorOrder = new Map(
     [...input.floors]
       .sort((a, b) => a.level_index - b.level_index)
-      .map((floor, index) => [floor.id, { index, name: singlePlanName || floor.name }]),
+      .map((floor, index) => [floor.id, { index, name: planDisplayName(input.walkthroughName, input.floors, floor) }]),
   );
   const typeNames = new Map(input.nodeTypes.map((type) => [type.id, type.name]));
   const rangesByNode = new Map<string, AudioRangeRecord[]>();
