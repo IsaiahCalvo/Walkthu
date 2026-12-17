@@ -227,6 +227,20 @@ describe("phone layout (decision 13)", () => {
   });
 });
 
+describe("drop (decision 16)", () => {
+  it("takes every dropped file, anywhere on Documents", () => {
+    const onUpload = vi.fn();
+    const onUploadMany = vi.fn();
+    render(<HomeIndex {...props({ onUpload, onUploadMany })} />);
+    const files = [new File(["a"], "a.pdf"), new File(["b"], "b.pdf")];
+    const head = document.querySelector("header") as HTMLElement;
+    fireEvent.drop(head, { dataTransfer: { files, types: ["Files"] } });
+    expect(onUploadMany).toHaveBeenCalledWith(files);
+    fireEvent.drop(head, { dataTransfer: { files: [files[0]], types: ["Files"] } });
+    expect(onUpload).toHaveBeenCalledWith(files[0]);
+  });
+});
+
 describe("Preview glide and dialog exits", () => {
   it("keeps the leaving pane as a picture that takes no clicks", () => {
     vi.useFakeTimers();

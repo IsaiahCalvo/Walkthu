@@ -289,7 +289,7 @@ export function SelectCheckbox({ checked, mixed = false }: { checked: boolean; m
       data-testid="walkthrough-card-checkbox"
       data-checked={checked ? "true" : mixed ? "mixed" : "false"}
       aria-hidden="true"
-      className={`inline-grid h-[14px] w-[14px] shrink-0 place-items-center rounded-[3px] border-[1.4px] transition-[background-color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${
+      className={`inline-grid h-[14px] w-[14px] shrink-0 place-items-center rounded-[var(--radius-check,3px)] border-[1.4px] transition-[background-color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${
         on
           ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
           : "border-[var(--border-strong)] bg-transparent [@media(hover:hover)_and_(pointer:fine)]:group-hover:border-[var(--text-2)]"

@@ -269,7 +269,7 @@ describe("Survey's search hint and Preview footer", () => {
       "text-[11px]", "font-normal", "text-[var(--ink-muted)]", "bg-[var(--surface-2)]",
       "px-[5px]", "py-px", "rounded-[4px]", "border", "border-[var(--rule)]", "right-[10px]", "phone:hidden",
     ]) expect(hint.className.split(/\s+/)).toContain(cls);
-    expect(hint.className).toContain("JetBrains_Mono");
+    expect(hint.className).toContain("font-[var(--font-mono)]");
     // Never the old light edge line.
     expect(hint.className).not.toContain("border-[var(--edge)]");
     expect(SEARCH_HINT).toBe(hint.className);

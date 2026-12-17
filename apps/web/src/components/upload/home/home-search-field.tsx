@@ -7,13 +7,11 @@ import { HomeIcon } from "./home-icons";
  * 4px corners and a 1px line in the border grey, which reads as almost
  * none. It sits where Survey's does, 10px in from the field's right edge
  * (its 1px line and 9px padding). Gone on a phone or a touch-only screen.
- * The face is Survey's own stack, word for word ("JetBrains Mono", then the
- * system mono), so the hint draws in the same face as Survey's on every
- * computer (KAL-907 round 5); it stays while the field has words, as
- * Survey's does.
+ * The face is Survey's --font-mono, Geist Mono (round 5 S9); it stays
+ * while the field has words, as Survey's does.
  */
 export const SEARCH_HINT =
-  "pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 rounded-[4px] border border-[var(--rule)] bg-[var(--surface-2)] px-[5px] py-px font-['JetBrains_Mono',ui-monospace,Menlo,monospace] text-[11px] font-normal leading-[1.4] text-[var(--ink-muted)] phone:hidden [@media(hover:none)_and_(pointer:coarse)]:hidden";
+  "pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 rounded-[4px] border border-[var(--rule)] bg-[var(--surface-2)] px-[5px] py-px font-[var(--font-mono)] text-[11px] font-normal leading-[1.4] text-[var(--ink-muted)] phone:hidden [@media(hover:none)_and_(pointer:coarse)]:hidden";
 
 /**
  * The search field in Survey's page head (KAL-851), shared by Documents,

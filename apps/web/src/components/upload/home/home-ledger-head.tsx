@@ -59,8 +59,10 @@ export function LedgerHead({
       </button>
     );
   };
+  // Survey's head is 32.4px (round 5 S6): the 24px List view button pulls
+  // 5px into the padding above and below, so the 11px labels set its height.
   const viewCell = (
-    <span className="flex items-center justify-center">
+    <span className="-my-[5px] flex items-center justify-center" data-ledger-head="view">
       <ListViewButton density={density} onChange={onDensity} />
     </span>
   );
@@ -88,7 +90,7 @@ export function LedgerHead({
       style={{ gridTemplateColumns: columns.template }}
     >
       <span className="flex items-center justify-center" data-ledger-head="select">
-        {selectAll ? <span className="-my-[7px] flex"><SelectAllBox {...selectAll} /></span> : null}
+        {selectAll ? <span className="-my-2 flex"><SelectAllBox {...selectAll} /></span> : null}
       </span>
       <span data-ledger-head="picture" />
       {label("name", "File", "px-[14px]")}

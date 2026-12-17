@@ -94,7 +94,7 @@ const GLYPHS: Record<HomeIconName, ReactNode> = {
   ),
   // Connected Storage (KAL-907 round 5 decision 4): one neutral cloud in
   // all three apps, never a maker's logo.
-  cloud: <path {...STROKE} d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />,
+  cloud: <path {...STROKE} d="M7 18.5H17.5C19.9853 18.5 22 16.4853 22 14C22 11.5147 19.9853 9.5 17.5 9.5C17.3605 9.5 17.2225 9.50634 17.0862 9.51876C16.3412 6.63168 13.7193 4.5 10.6 4.5C6.90589 4.5 3.9 7.50589 3.9 11.2C3.9 11.4067 3.90936 11.611 3.92767 11.8129C2.76549 12.6278 2 13.9774 2 15.5C2 17.1569 3.34315 18.5 5 18.5H7Z" />,
   keyboard: (
     <g {...STROKE}>
       <rect x="2.75" y="5.75" width="18.5" height="12.5" rx="1.39" />
@@ -137,7 +137,8 @@ const GLYPHS: Record<HomeIconName, ReactNode> = {
   ),
   // The List view button's own glyph (KAL-907 round 5 decision 7): rows
   // led by dots, never Select's checklist.
-  listView: <path {...STROKE} d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />,
+  // Survey's listRows (Icons.jsx, round 5 S7).
+  listView: <path {...STROKE} d="M4 6H4.01M4 12H4.01M4 18H4.01M9 6H20M9 12H20M9 18H20" />,
   editListDone: (
     <g {...STROKE}>
       <path d="M3 6h18M3 12h9M3 18h5" />

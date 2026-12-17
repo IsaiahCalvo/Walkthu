@@ -22,7 +22,7 @@ import { HomeIcon } from "./home-icons";
  * plate. With a filter on it takes 0 4px 0 5px and a 3px gap for its count.
  * A finger gets 44px round it without moving the row. */
 export const COUNT_ROW_BUTTON =
-  "home-count-btn relative inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-[3px] rounded-[6px] px-0 text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-[14px] [&>svg]:w-[14px] [&>svg]:shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
+  "home-count-btn relative inline-flex h-6 min-w-6 shrink-0 cursor-pointer items-center justify-center gap-[3px] rounded-[6px] px-0 text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 phone:min-h-[44px] phone:min-w-[44px] phone:[&>svg]:h-[18px] phone:[&>svg]:w-[18px]";
 
 /** Survey's filter glyph: three shortening lines (Icons.jsx filter). */
 export function FunnelGlyph() {

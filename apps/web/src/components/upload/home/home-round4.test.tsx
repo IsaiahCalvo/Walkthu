@@ -153,7 +153,8 @@ describe("the count row: N files, Filter, Select on one line", () => {
       expect(button.className).toContain("items-center");
       expect(button.className).toContain("home-count-btn");
     }
-    expect(filter.className).toContain("[&>svg]:h-[14px]");
+    // Survey round 5 S4: Filter's glyph is 16px, the same as Select's.
+    expect(filter.className).toContain("[&>svg]:h-4");
     expect(select.className).toContain("[&>svg]:h-4");
   });
 

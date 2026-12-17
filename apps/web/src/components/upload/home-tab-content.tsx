@@ -1091,6 +1091,14 @@ export function HomeTabContent({
               void handleUpload(f);
             });
           }}
+          onUploadMany={(files) => {
+            // One after another, so each finishes before the next starts.
+            startTransition(() => {
+              void (async () => {
+                for (const f of files) await handleUpload(f);
+              })();
+            });
+          }}
           uploadDisabled={phase === "in-flight" || phase === "opening"}
           uploadError={errorMessage}
           onRetryUpload={() => {

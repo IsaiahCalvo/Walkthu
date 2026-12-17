@@ -479,7 +479,9 @@ function ProfileMenu({ user, onChange, onStorage }: {
 export function accountName(user: Pick<SettingsUser, "displayName" | "email">): string {
   const email = user.email?.trim() ?? "";
   const display = user.displayName?.trim() ?? "";
-  if (display && display !== email) return display;
+  // Survey's accountName (round 5 S2): the profile name unless it is empty
+  // or shaped like an email, else the email's part before the @ as typed.
+  if (display && !/^[^\s@]+@[^\s@]+$/.test(display)) return display;
   return email.split("@")[0] || "Account";
 }
 

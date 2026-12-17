@@ -110,6 +110,7 @@ export function HomeIndex({
   onLoadMoreWalkthroughs,
   onJumpToTemplates,
   onUpload,
+  onUploadMany,
   onNewImport,
   uploadDisabled,
   uploadError,
@@ -161,6 +162,8 @@ export function HomeIndex({
   onLoadMoreWalkthroughs: () => void;
   onJumpToTemplates: () => void;
   onUpload: (f: File) => void;
+  /** Several files dropped at once: upload each in turn. */
+  onUploadMany?: (files: File[]) => void;
   onNewImport?: () => void;
   uploadDisabled: boolean;
   uploadError: string | null;
@@ -202,6 +205,12 @@ export function HomeIndex({
   const pickFile = (file: File | null | undefined) => {
     if (!file || uploadDisabled) return;
     onUpload(file);
+  };
+  // Every dropped file, one after another (Survey's drop takes them all).
+  const pickFiles = (files: File[]) => {
+    if (!files.length || uploadDisabled) return;
+    if (files.length > 1 && onUploadMany) onUploadMany(files);
+    else pickFile(files[0]);
   };
   const onDragOver = (event: DragEvent<HTMLElement>) => {
     if (!Array.from(event.dataTransfer.types).includes("Files")) return;
@@ -607,6 +616,19 @@ export function HomeIndex({
       data-home-docs=""
       className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col focus:outline-none"
       style={{ background: "var(--paper-deep)" }}
+      // Files dropped anywhere on Documents are taken, every one of them, as
+      // Survey's hub takes them (decision 16); the list card shows the drop.
+      onDragEnter={onDragOver}
+      onDragOver={onDragOver}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
+      onDrop={(e) => {
+        if (!Array.from(e.dataTransfer.types ?? []).includes("Files") && !e.dataTransfer.files?.length) return;
+        e.preventDefault();
+        setOver(false);
+        pickFiles(Array.from(e.dataTransfer.files ?? []));
+      }}
     >
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
           band, and every control 28px tall on one line, the coral one last. */}
@@ -752,16 +774,6 @@ export function HomeIndex({
           // the pane slides in and out from the right at its open width.
           ...(twoPane ? { gridTemplateColumns: showPreview ? "minmax(0, 2.2fr) minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 0fr)" } : {}),
           ...(over ? { background: "var(--bg-elev-3)", outline: "2px solid var(--accent)", outlineOffset: -2 } : {}),
-        }}
-        onDragEnter={onDragOver}
-        onDragOver={onDragOver}
-        onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          pickFile(e.dataTransfer.files?.[0]);
         }}
       >
         {/* The list scrolls under its sticky column heads, inside the
