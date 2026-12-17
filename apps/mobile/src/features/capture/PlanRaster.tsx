@@ -14,16 +14,23 @@ type Props = {
   uri: string; frame: Size; box: Size; source: Size; rotation: number;
   transform: SharedValue<PlanTransform>; scope?: DocumentScope;
   pageIndex: number; sourceIndex: number;
+  /** A page of the column that is not the one in use: its picture is drawn at screen density only, and never asks for sharper detail. */
+  lite?: boolean;
 };
 
 // Keep the image outside the scaled annotation view. iOS otherwise shrinks
 // the bitmap to fit the page before zooming that entire layer back up.
 type Placement = Pick<Props, "transform" | "rotation" | "frame">;
-function Raster({ uri, frame, source, transform, rotation, region, onLoad, onError }: Placement & {
-  uri: string; source: Size; region?: Detail; onLoad?: () => void; onError?: () => void;
+function Raster({ uri, frame, source, transform, rotation, region, lite, onLoad, onError }: Placement & {
+  uri: string; source: Size; region?: Detail; lite?: boolean; onLoad?: () => void; onError?: () => void;
 }) {
   const size = region ? { width: region.width * frame.width, height: region.height * frame.height } : frame;
-  const { width, height, scale } = rasterLayout(size, source, PixelRatio.get());
+  const density = PixelRatio.get();
+  const full = rasterLayout(size, source, density);
+  // Several pages of the column draw at once: each holds no more than its
+  // size on screen at fit width, so memory stays near one page's.
+  const ratio = lite ? Math.min(full.width / Math.max(1, size.width), Math.max(1, density)) : 0;
+  const { width, height, scale } = lite ? { width: size.width * ratio, height: size.height * ratio, scale: 1 / ratio } : full;
   const origin = turnPoint(region?.left ?? 0, region?.top ?? 0, rotation);
   const turned = rotation === 90 || rotation === 270;
   const left = origin.x * (turned ? frame.height : frame.width);
@@ -39,7 +46,7 @@ function Raster({ uri, frame, source, transform, rotation, region, onLoad, onErr
     style={[{ position: "absolute", left: 0, top: 0, width, height, transformOrigin: "top left" }, placement]} />;
 }
 
-export function PlanRaster({ uri, frame, source, transform, box, rotation, scope, pageIndex, sourceIndex }: Props) {
+export function PlanRaster({ uri, frame, source, transform, box, rotation, scope, pageIndex, sourceIndex, lite }: Props) {
   const [view, setView] = useState<PlanTransform | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastRequest = useRef(-Infinity);
@@ -55,9 +62,9 @@ export function PlanRaster({ uri, frame, source, transform, box, rotation, scope
     else timer.current = setTimeout(publish, Math.min(70, remaining));
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
-  useAnimatedReaction(() => transform.value, (next, previous) => {
-    if (next.scale !== previous?.scale || next.x !== previous.x || next.y !== previous.y) scheduleOnRN(settle, next);
-  });
+  useAnimatedReaction(() => lite ? null : transform.value, (next, previous) => {
+    if (next && (next.scale !== previous?.scale || next.x !== previous.x || next.y !== previous.y)) scheduleOnRN(settle, next);
+  }, [lite]);
   const { width, height } = frame;
   const detail = useMemo(() => {
     const density = PixelRatio.get();
@@ -75,9 +82,19 @@ export function PlanRaster({ uri, frame, source, transform, box, rotation, scope
   const key = useMemo(() => JSON.stringify([scope?.userId, scope?.walkthroughId, scope?.floorId,
     scope?.assetId, pageIndex, sourceIndex, uri]),
   [scope?.userId, scope?.walkthroughId, scope?.floorId, scope?.assetId, pageIndex, sourceIndex, uri]);
+  // A page that becomes the one in use (or stops being it) changes how dense
+  // its picture is drawn. Keep the picture it had, the same native view, under
+  // the new one until the new one has decoded, so the page never blanks.
+  const mode = lite ? "lite" : "full";
+  const [layers, setLayers] = useState<{ mode: typeof mode; held: typeof mode | null }>({ mode, held: null });
+  if (layers.mode !== mode) setLayers({ mode, held: layers.held === mode ? null : layers.mode });
+  const drop = useCallback(() => setLayers(current => current.held ? { mode: current.mode, held: null } : current), []);
   return <>
-    <Raster rotation={rotation} transform={transform} uri={uri} frame={frame} source={source} />
-    {scope && detail && <PdfDetail key={key}
+    {layers.held && layers.held !== mode ? <Raster key={layers.held} rotation={rotation} transform={transform} uri={uri}
+      frame={frame} source={source} lite={layers.held === "lite"} /> : null}
+    <Raster key={mode} rotation={rotation} transform={transform} uri={uri} frame={frame} source={source} lite={lite}
+      onLoad={layers.held ? drop : undefined} onError={layers.held ? drop : undefined} />
+    {scope && !lite && detail && <PdfDetail key={key}
       transform={transform} rotation={rotation} scope={scope} pageIndex={pageIndex} sourceIndex={sourceIndex} frame={frame} source={source} detail={detail} />}
   </>;
 }

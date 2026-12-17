@@ -4,7 +4,8 @@ import { useReducer } from "react";
 import { StyleSheet, Text as NativeText, View } from "react-native";
 import Svg, { Circle, G, Path, Text } from "react-native-svg";
 import { markLines } from "./markLines";
-import { acceptMarkLines, calloutFrame, lineDashes, markFill, markTextLayout, measureMarkLine, type MarkPoint, type MarkStroke } from "./marks";
+import { fontFace } from "./fontFace";
+import { acceptMarkLines, calloutFrame, lineAnchor, lineDashes, markFill, markTextLayout, measureMarkLine, textDecorations, type MarkPoint, type MarkStroke } from "./marks";
 
 type Props = { paperSize?: PaperSize; strokes: MarkStroke[]; width: number; height: number; onMeasured?: (stroke: MarkStroke) => void };
 
@@ -64,13 +65,19 @@ export function PlanMarksLayer({ strokes: source, width, height, paperSize, refr
           {measurement ? <Text x={labelX} y={labelY - 4} fill={stroke.color} fontSize={12} textAnchor="middle"
             transform={`rotate(${measurement.angle} ${labelX} ${labelY})`}>{measurement.text}</Text> : null}
           {layout?.lines.map((line) => (
-            <Text key={line.index} x={layout.x + layout.pad} y={line.baseline} fill={stroke.color} fontSize={layout.size}
+            <Text key={line.index} {...lineAnchor(layout)} y={line.baseline} fill={stroke.color} fontSize={layout.size}
+              fontFamily={fontFace(layout.look.font)} fontWeight={layout.look.fontWeight} fontStyle={layout.look.fontStyle}
               transform={layout.angle ? `rotate(${layout.angle} ${layout.x} ${layout.y})` : undefined}
               onLayout={({ nativeEvent: { layout: bounds } }) =>
                 measureMarkLine(layout, line, bounds.width, bounds.height)}>
               {line.text}
             </Text>
           ))}
+          {layout ? textDecorations(layout).map((rule) => (
+            <Path key={`${rule.kind}:${rule.index}`} d={`M${rule.x1},${rule.y} L${rule.x2},${rule.y}`} stroke={stroke.color}
+              strokeWidth={rule.thickness} fill="none"
+              transform={layout.angle ? `rotate(${layout.angle} ${layout.x} ${layout.y})` : undefined} />
+          )) : null}
         </G>;
       })}
     </Svg>
@@ -80,7 +87,8 @@ export function PlanMarksLayer({ strokes: source, width, height, paperSize, refr
       if (!layout?.pending || !stroke.text?.value) return null;
       return <NativeText key={`${index}:${layout.key}`} accessible={false} accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants" allowFontScaling={false}
-        style={{ position: "absolute", left: 0, top: 0, opacity: 0, width: layout.inner, fontSize: layout.size }}
+        style={{ position: "absolute", left: 0, top: 0, opacity: 0, width: layout.inner, fontSize: layout.size,
+          fontFamily: fontFace(layout.look.font), fontWeight: layout.look.fontWeight, fontStyle: layout.look.fontStyle }}
         onTextLayout={({ nativeEvent: { lines } }) => {
           if (acceptMarkLines(stroke, layout, lines)) {
             refresh();

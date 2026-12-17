@@ -10,7 +10,54 @@ type Options = {
   rejectTouch?: (contact: { width?: number; height?: number }) => boolean;
   onPenStart?: (event: PointerEvent) => void;
   onPinchStart?: () => void;
+  /**
+   * A one-finger pan carries on after the finger lifts and slows to a stop,
+   * as a phone's own scroll does (Survey's phone viewer is a native scroll
+   * view). Asked at each lift; false or absent keeps the old dead stop.
+   */
+  momentum?: () => boolean;
+  /**
+   * A one-finger touch that starts here never throws a flick, even though it
+   * may still pan: a selection handle, a vertex or a picked mark's body, whose
+   * drag belongs to the mark. A touch whose pointerdown someone claimed
+   * (preventDefault, as a mark's move does) throws none either.
+   */
+  noFlick?: (target: EventTarget | null) => boolean;
 };
+
+/** How fast a flick slows: iOS's normal scroll deceleration, per millisecond. */
+export const PAN_MOMENTUM_DECAY_PER_MS = 0.998;
+/** A flick slower than this at lift (px per ms) just stops. */
+export const PAN_MOMENTUM_MIN_START = 0.25;
+/** The glide stops once it is slower than this (px per ms). */
+export const PAN_MOMENTUM_MIN_SPEED = 0.02;
+/** Only the last stretch of a drag sets the flick's speed. */
+export const PAN_MOMENTUM_WINDOW_MS = 100;
+
+type PanSample = { t: number; x: number; y: number };
+
+/** The speed of a drag's last stretch, in px per ms; none if it had stopped. */
+export function flickVelocity(samples: readonly PanSample[], liftAt: number): { vx: number; vy: number } | null {
+  if (samples.length < 2) return null;
+  const last = samples[samples.length - 1];
+  // A finger that held still before it lifted throws nothing.
+  if (liftAt - last.t > 50) return null;
+  const first = samples.find((sample) => last.t - sample.t <= PAN_MOMENTUM_WINDOW_MS) ?? samples[0];
+  const dt = last.t - first.t;
+  if (dt <= 0) return null;
+  const vx = (last.x - first.x) / dt;
+  const vy = (last.y - first.y) / dt;
+  return Math.hypot(vx, vy) >= PAN_MOMENTUM_MIN_START ? { vx, vy } : null;
+}
+
+/** One frame of a flick's glide: the distance it moves and its new speed. */
+export function momentumStep(v: { vx: number; vy: number }, dt: number) {
+  const decay = PAN_MOMENTUM_DECAY_PER_MS ** dt;
+  // The exact distance under exponential decay over dt.
+  const k = Math.log(PAN_MOMENTUM_DECAY_PER_MS);
+  const travel = (decay - 1) / k;
+  return { dx: v.vx * travel, dy: v.vy * travel, vx: v.vx * decay, vy: v.vy * decay };
+}
 
 /** Own each touch from its starting canvas, including moves outside its bounds. */
 export function installCanvasTouchNavigation(host: HTMLElement, options: Options): () => void {
@@ -24,6 +71,49 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
   let start: { ids: number[]; x: number; y: number; distance: number; transform: CanvasTouchTransform } | null = null;
   let pending: CanvasTouchTransform | null = null;
   let frame: number | null = null;
+  let samples: PanSample[] = [];
+  /** This gesture began on a mark's own drag: no flick when it lifts. */
+  let flickBlocked = false;
+  let glideFrame: number | null = null;
+  const stopGlide = () => {
+    if (glideFrame !== null) page.cancelAnimationFrame(glideFrame);
+    glideFrame = null;
+  };
+  const reducedMotion = () => {
+    try {
+      return Boolean(page.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    } catch {
+      return false;
+    }
+  };
+  const startGlide = (velocity: { vx: number; vy: number }) => {
+    let v = velocity;
+    let last: number | null = null;
+    // The view the glide last read or wrote. Anything else there means
+    // someone else placed the view (a zoom button, a fit, a page jump): the
+    // flick stops at once and leaves it to them.
+    let seen = options.getTransform();
+    const tick = (now: number) => {
+      glideFrame = null;
+      if (!enabled() || owned.size) return;
+      const before = options.getTransform();
+      if (before !== seen) return;
+      const dt = last === null ? 16 : Math.min(64, Math.max(1, now - last));
+      last = now;
+      const step = momentumStep(v, dt);
+      options.applyTransform({ ...before, tx: before.tx + step.dx, ty: before.ty + step.dy });
+      const after = options.getTransform();
+      seen = after;
+      // An edge the view cannot pass stops that axis.
+      v = {
+        vx: Math.abs(after.tx - before.tx) < Math.abs(step.dx) * 0.5 ? 0 : step.vx,
+        vy: Math.abs(after.ty - before.ty) < Math.abs(step.dy) * 0.5 ? 0 : step.vy,
+      };
+      if (Math.hypot(v.vx, v.vy) < PAN_MOMENTUM_MIN_SPEED) return;
+      glideFrame = page.requestAnimationFrame(tick);
+    };
+    glideFrame = page.requestAnimationFrame(tick);
+  };
   const enabled = () => options.canNavigate?.() !== false;
   const flush = () => {
     if (frame !== null) page.cancelAnimationFrame(frame);
@@ -33,7 +123,7 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
   };
   const reset = () => {
     if (frame !== null) page.cancelAnimationFrame(frame);
-    frame = null; pending = null; start = null;
+    frame = null; pending = null; start = null; samples = []; flickBlocked = false;
     owned.clear(); pointers.clear(); pinching = false; heldAfterPinch = false;
   };
   const beginPinch = () => {
@@ -78,6 +168,8 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     (!options.onPenStart || (touch as Touch & { touchType?: string }).touchType !== "stylus") &&
     !options.rejectTouch?.({ width: touch.radiusX * 2, height: touch.radiusY * 2 });
   const down = (event: TouchEvent) => {
+    // A finger on the page catches a flick's glide where it is.
+    stopGlide();
     if (!enabled()) return;
     const changed = Array.from(event.changedTouches ?? event.targetTouches).filter(acceptsTouch);
     if (!changed.length) return;
@@ -89,6 +181,12 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     );
     if (Math.max(touchesAfterAdd.length, down.length) === 1 && isInteractiveTouchTarget(event.target)) {
       return;
+    }
+    if (!owned.size && options.momentum) {
+      // The pointerdown for this touch has run its course by now, so a
+      // handler that claimed it (a mark's move) has said so.
+      flickBlocked = Boolean(options.noFlick?.(event.target)) ||
+        [...pointers.values()].some((pointer) => pointer.defaultPrevented);
     }
     for (const touch of down.length >= 2 ? down : changed) owned.add(touch.identifier);
     const touches = points(event);
@@ -118,6 +216,12 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
       tx: current.x - (start.x - base.tx) * scale / base.scale,
       ty: current.y - (start.y - base.ty) * scale / base.scale,
     };
+    if (start.ids.length === 1 && !heldAfterPinch) {
+      samples.push({ t: event.timeStamp || page.performance.now(), x: current.x, y: current.y });
+      if (samples.length > 8) samples.shift();
+    } else {
+      samples = [];
+    }
     if (frame === null) frame = page.requestAnimationFrame(flush);
   };
   const end = (event: TouchEvent) => {
@@ -127,7 +231,14 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     const touches = points(event);
     const remaining = new Set(touches.map(t => t.identifier));
     for (const id of owned) if (!remaining.has(id)) owned.delete(id);
-    if (!owned.size) { reset(); return; }
+    if (!owned.size) {
+      const flick = !heldAfterPinch && !flickBlocked && start?.ids.length === 1 && options.momentum?.() && !reducedMotion()
+        ? flickVelocity(samples, event.timeStamp || page.performance.now())
+        : null;
+      reset();
+      if (flick) startGlide(flick);
+      return;
+    }
     // A lifted finger must not turn the rest of a pinch into an edit or a pan.
     if (heldAfterPinch && touches.length < 2) start = null;
     else if (start?.ids.some(id => !remaining.has(id))) rebase(touches);
@@ -185,8 +296,15 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
   for (const name of ["gesturestart", "gesturechange", "gestureend"]) host.addEventListener(name, gesture, active);
   page.addEventListener("blur", blur);
   root.addEventListener("visibilitychange", visibility);
+  // A wheel or a mouse press stops a flick too.
+  const interrupt = () => stopGlide();
+  host.addEventListener("wheel", interrupt, { passive: true });
+  host.addEventListener("mousedown", interrupt, true);
   return () => {
     reset();
+    stopGlide();
+    host.removeEventListener("wheel", interrupt);
+    host.removeEventListener("mousedown", interrupt, true);
     host.removeEventListener("touchstart", down, true);
     root.removeEventListener("touchmove", move, true);
     root.removeEventListener("touchend", end, true);

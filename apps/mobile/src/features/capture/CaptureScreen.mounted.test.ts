@@ -19,7 +19,7 @@ vi.mock("react", async () => {
 
 const fx = vi.hoisted(() => ({
   loadComments: vi.fn(), postComment: vi.fn(),
-  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), undo: vi.fn(),
+  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), column: vi.fn(), undo: vi.fn(), draft: vi.fn(), percent: vi.fn(), minPercent: vi.fn(), fitAfter: vi.fn(),
   webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
   zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), writeStorage: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
   start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(), backHandler: vi.fn(() => ({ remove: vi.fn() })),
@@ -60,6 +60,7 @@ vi.mock("@/components/ui", () => ({
     h("button", { onClick: onClose }, "Dismiss"), h("button", { onClick: onDone ?? onClose }, "Done")) : null,
 }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("react-native-svg", () => ({ default: () => null, Circle: () => null, Path: () => null }));
 // The app's own toast and confirm (was the system Alert). fx.alert records
 // what the person is told: a toast as its one line, a confirm as its title,
 // message and two answers, each answer resolving the question.
@@ -101,6 +102,10 @@ vi.mock("./PlanPopover", () => ({
   MenuRule: () => null,
 }));
 vi.mock("./PlanControls", () => ({ FadeSwap: block, PlanSlider: () => null }));
+vi.mock("./PageGlide", () => ({ PageGlide: block }));
+vi.mock("./MarksHiddenChip", () => ({
+  MarksHiddenChip: ({ show }: { show: () => void }) => h("div", {}, "Marks hidden", h("button", { onClick: show }, "Show marks")),
+}));
 vi.mock("./ColorSheet", () => ({
   ColorSheet: ({ visible, title, onColor, onClose }: { visible: boolean; title: string; onColor: (color: string) => void; onClose: () => void }) =>
     visible ? h("section", {}, h("h2", {}, title), h("button", { onClick: () => onColor("#3b82f6") }, "Pick blue"),
@@ -114,8 +119,12 @@ vi.mock("./Segmented", () => ({
     })),
 }));
 vi.mock("./ToolSettingsSheet", () => ({
-  ToolSettingsSheet: ({ tool, panel, onClose }: { tool: string | null; panel: string; onClose: () => void }) =>
-    tool ? h("section", {}, "Tool settings " + tool + " " + panel, h("button", { onClick: onClose }, "Close tool settings")) : null,
+  ToolSettingsSheet: ({ tool, panel, onClose, paint, change }: { tool: string | null; panel: string; onClose: () => void;
+    paint: { opacity?: number } | null; change: (paint: object) => void }) =>
+    tool ? h("section", {}, "Tool settings " + tool + " " + panel,
+      h("button", { onClick: () => paint && change({ ...paint, opacity: 0.75 }) }, "Set opacity 75%"),
+      h("button", { onClick: () => paint && change({ ...paint, opacity: 0.5 }) }, "Set opacity 50%"),
+      h("button", { onClick: onClose }, "Close tool settings")) : null,
 }));
 vi.mock("./RecordingPanel", () => ({ RecordingPanel: () => null }));
 vi.mock("./PdfPageSearch", () => ({ PdfPageSearch: () => null }));
@@ -127,25 +136,28 @@ vi.mock("./MeasurePageSize", () => ({
 vi.mock("./SavedPdfPage", () => ({ SavedPdfPage: () => null }));
 vi.mock("./pdfDocument", () => ({ loadComments: fx.loadComments, postComment: fx.postComment }));
 vi.mock("./PlanView", () => ({
-  PlanView: ({ panOnly, nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment }: {
-    panOnly?: boolean; adjustment?: { mark: PlanMark; readOnly?: boolean; actions?: Record<string, (() => void) | undefined> };
-    onDraw: (path: unknown[], width: number, height: number, zoom: number) => void;
+  PlanView: ({ panOnly, nodes, onTapNode, selectedNodeId, zoomControls, paper, drawTool, marks, onSelectMark, onDraw, adjustment, pageIndex, column }: {
+    pageIndex: number; column?: unknown;
+    panOnly?: boolean; adjustment?: { mark: PlanMark; readOnly?: boolean; barHidden?: boolean; actions?: Record<string, (() => void) | undefined> };
+    onDraw: (path: unknown[], width: number, height: number, zoom: number, page: number) => void;
     marks: { id: string }[]; onSelectMark?: (mark: unknown) => void;
     drawTool?: string;
     paper: string;
-    zoomControls: Ref<{ percent: () => number; apply: () => void }>;
+    zoomControls: Ref<{ percent: () => number; apply: () => void; minPercent?: () => number; fitAfter?: (target: unknown) => unknown }>;
     nodes: { id: string; title: string }[]; onTapNode: (node: unknown) => void; selectedNodeId: string | null;
   }) => {
     fx.adjustment(adjustment);
-    useImperativeHandle(zoomControls, () => ({ percent: () => 175, apply: fx.zoom }));
+    fx.column(column, pageIndex);
+    useImperativeHandle(zoomControls, () => ({ percent: () => fx.percent() ?? 175, apply: fx.zoom,
+      ...(fx.minPercent() ? { minPercent: fx.minPercent, fitAfter: fx.fitAfter } : {}) }));
     return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment && !adjustment.readOnly ? adjustment.mark.id : undefined,
       "data-picked": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
-    adjustment?.actions ? [["duplicate", "Duplicate"], ["remove", "Delete"], ["more", "More markup actions"]].map(([key, label]) =>
+    adjustment?.actions && !adjustment.barHidden ? [["comment", "Comment on mark"], ["duplicate", "Duplicate"], ["remove", "Delete"], ["more", "More markup actions"]].map(([key, label]) =>
       adjustment.actions![key!] ? h("button", { key, onClick: adjustment.actions![key!] }, label) : null) : null,
     drawTool === "polygon" || drawTool === "polyline" ? [
       { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
-    ].map((point, index) => h("button", { key: index, onClick: () => onDraw([point], 800, 400, 2) }, "Corner " + (index + 2))) : null,
-    drawTool ? h("button", { onClick: () => onDraw([{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2) }, "Draw on test plan") : null,
+    ].map((point, index) => h("button", { key: index, onClick: () => onDraw([point], 800, 400, 2, pageIndex) }, "Corner " + (index + 2))) : null,
+    drawTool ? h("button", { onClick: () => onDraw([{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2, pageIndex) }, "Draw on test plan") : null,
     onSelectMark ? marks.map(mark => h("button", { key: mark.id, onClick: () => onSelectMark(mark) }, "Select " + mark.id)) : null,
     nodes.map(node => h("button", { key: node.id, onClick: () => onTapNode(node) }, "Pin " + node.title)));
   },
@@ -157,10 +169,12 @@ vi.mock("lucide-react-native", () => ({
   ChevronLeft: () => null, ChevronRight: () => null, CirclePlus: () => null, ClipboardPaste: () => null,
   List: () => null, Copy: () => null, MessageSquareText: () => null, MousePointer2: () => null,
   RefreshCw: () => null, Redo2: () => null, StickyNote: () => null, Trash2: () => null, Undo2: () => null,
+  BringToFront: () => null, SendToBack: () => null, RotateCw: () => null, MessageSquare: () => null,
 }));
+vi.mock("./SheetControls", () => ({ LineSample: () => null, RainbowRing: () => null }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {} }) }));
 vi.mock("@/theme", () => ({ fonts: {}, radii: {}, radius: {} }));
-vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () => false }));
+vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () => false, railGroupGlideConfig: () => ({}) }));
 vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://walkthru.kalvoe.com" }));
 vi.mock("@/lib/releaseChannel", () => ({ mobileReleaseChannel: fx.channel, isMobileFeatureOn: (feature: string) => feature === "suite" }));
 vi.mock("@/lib/planImage", () => ({ planImageUri: async () => null, planPageCount: async () => 2, savePlanPagesForOffline: async () => null }));
@@ -191,8 +205,14 @@ vi.mock("./masterAudioCapture", () => ({}));
 vi.mock("./usePlanMarks", () => ({
   usePlanMarks: () => ({
     saveMeasurement: fx.saveMeasurement, count: fx.count, create: fx.create, draw: fx.draw, waitForWrites: fx.writes, history: fx.history() ?? { undo: fx.markRemove.mock.calls.length ? ["mark"] : [], redo: [] },
-    restoreHistory: fx.undo, visible: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove, duplicate: fx.markDuplicate,
-    draft: null, refresh: vi.fn(), setDraft: vi.fn(),
+    restoreHistory: fx.undo, visible: fx.marks(), all: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove,
+    // The real one applies the change to the newest row inside the write queue (markUpdate.sqlite.test).
+    updateLatest: async (mark: { id: string; stroke: unknown }, change: (row: unknown) => unknown) => {
+      const row = (fx.marks() as { id: string }[] | undefined)?.find(candidate => candidate.id === mark.id) ?? mark;
+      const next = change(row);
+      if (next) return fx.markUpdate(mark, next);
+    }, duplicate: fx.markDuplicate,
+    draft: fx.draft() ?? null, refresh: vi.fn(), setDraft: vi.fn(),
   }),
 }));
 vi.mock("./planUpload", () => ({}));
@@ -251,8 +271,9 @@ async function ready() {
   await waitFor(() => expect(fx.loadFloors).toHaveBeenCalled());
 }
 function tap(name: string | RegExp) { fireEvent.click(screen.getByRole("button", { name })); }
-/** Selects a mark in place, then opens its menu from the quick bar's More. */
+/** Selects a mark in place, then opens its menu (Survey's rows) from the quick bar's More. */
 function openMark(id: string) { tap("Select " + id); tap("More markup actions"); }
+const menuOpen = () => screen.queryByRole("button", { name: "Close Markup actions" }) !== null;
 function type(input: HTMLElement, value: string) { fireEvent.change(input, { target: { value } }); }
 
 it("saves an off-page synced note by ID without changing the node for the next note", async () => {
@@ -761,6 +782,20 @@ it("shows the current zoom, applies each fit mode and blocks invalid numeric zoo
   expect(fx.zoom).toHaveBeenCalledTimes(5);
 });
 
+// KAL-949: Survey's phone View card: a "View" title, the Fit row of pictures
+// with the chosen value under its name, and a pick leaves the card open.
+it("keeps the View card open on a fit pick and names the fit in use", async () => {
+  await ready();
+  tap("View options");
+  expect(screen.getByText("View")).toBeTruthy();
+  tap("Fit width");
+  expect(fx.zoom).toHaveBeenLastCalledWith("width");
+  expect(screen.getByRole("button", { name: "Close View options" })).toBeTruthy();
+  expect(screen.getByText("Width")).toBeTruthy();
+  tap("Close View options");
+  expect(screen.queryByRole("button", { name: "Close View options" })).toBeNull();
+});
+
 it("changes grid density without changing the active page or page identities", async () => {
   await ready();
   tap("Pages");
@@ -930,39 +965,42 @@ const planMark = {
   stroke: { widthPx: 3, opacity: 0.5, shape: { kind: "rect" } },
 };
 
-it("keeps recording, cancels Delete, and confirms only the chosen mark with Undo available", async () => {
+it("keeps recording and deletes only the chosen mark from its menu at once, with Undo available", async () => {
   fx.marks.mockReturnValue([planMark, { ...planMark, id: "another" }]);
   await mountRecording();
   openMark("box");
-  expect(screen.getByText("Rectangle")).toBeTruthy();
-  expect(screen.getByText("2.25 pt · 50% opacity")).toBeTruthy();
-  tap("Delete");
-  tap("Cancel");
+  expect(menuOpen()).toBe(true);
+  // Survey's menu: rows, never a sheet with a title and a style summary.
+  expect(screen.queryByText("Rectangle")).toBeNull();
+  tap("Close Markup actions");
   expect(fx.markRemove).not.toHaveBeenCalled();
   openMark("box");
-  tap("Delete");
-  await act(async () => tap("Delete markup"));
+  await act(async () => tap("Delete"));
   expect(fx.markRemove.mock.calls).toEqual([[planMark]]);
+  expect(fx.alert).not.toHaveBeenCalled();
+  // The deleted mark leaves the page (as the next read shows).
+  fx.marks.mockReturnValue([{ ...planMark, id: "another" }]);
+  tap("Select another");
   tap("Undo markup");
   expect(fx.undo).toHaveBeenCalledWith("undo");
   expect(fx.stop).not.toHaveBeenCalled();
   expect(fx.deleteNode).not.toHaveBeenCalled();
 });
 
-it("does not overlap Duplicate actions and leaves a failed action visible for retry or dismissal", async () => {
+it("does not overlap Duplicate actions and leaves a failed action visible for retry", async () => {
   fx.marks.mockReturnValue([planMark]);
   const pending = Promise.withResolvers<void>();
   fx.markDuplicate.mockReturnValueOnce(pending.promise);
   await ready();
   openMark("box");
-  tap("Duplicate");
-  tap("Duplicate");
+  await act(async () => tap("Duplicate"));
+  expect(menuOpen()).toBe(false);
+  await act(async () => tap("Duplicate"));
   expect(fx.markDuplicate.mock.calls).toEqual([[planMark]]);
   await act(async () => pending.reject(new Error("Storage full")));
   expect(screen.getByText("Storage full")).toBeTruthy();
   await act(async () => tap("Duplicate"));
   expect(fx.markDuplicate).toHaveBeenCalledTimes(2);
-  expect(screen.queryByText("Rectangle")).toBeNull();
   expect(fx.markRemove).not.toHaveBeenCalled();
 });
 
@@ -971,7 +1009,7 @@ it.each([true, false])("offers no edits on a view-only markup (locked %s)", asyn
   fx.markEdit.mockReturnValue(locked);
   await ready();
   openMark("box");
-  expect(screen.getByText(locked ? "Locked markup" : "View only on this device.")).toBeTruthy();
+  expect(screen.getByText(locked ? "Locked markup" : "View only on this device")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
   tap("More tools on web");
@@ -979,20 +1017,18 @@ it.each([true, false])("offers no edits on a view-only markup (locked %s)", asyn
   expect(screen.getByRole("button", { name: "Open document on web" })).toBeTruthy();
 });
 
-it("does not retarget a Delete confirmation after a revision change or page turn", async () => {
+it("closes the mark menu when its mark changes revision or the page turns", async () => {
   fx.marks.mockReturnValue([planMark]);
   await ready();
   openMark("box");
-  tap("Delete");
   fx.marks.mockReturnValue([{ ...planMark, version: 8 }]);
   tap(/Save status/);
   await act(async () => tap("Retry now"));
-  expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
+  expect(menuOpen()).toBe(false);
   openMark("box");
-  expect(screen.queryByRole("button", { name: "Delete markup" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Duplicate" })).toBeTruthy();
+  expect(menuOpen()).toBe(true);
   tap("Next page");
-  expect(screen.queryByText("Rectangle")).toBeNull();
+  expect(menuOpen()).toBe(false);
   expect(fx.markRemove).not.toHaveBeenCalled();
 });
 
@@ -1007,9 +1043,9 @@ it("allows a tap in Pan or Select and keeps node taps on their original sheet", 
   expect(screen.queryByText("Select box")).toBeNull();
   tap("Select");
   openMark("box");
-  tap("Dismiss");
+  tap("Close Markup actions");
   tap("Pin Lobby");
-  expect(screen.queryByText("Rectangle")).toBeNull();
+  expect(menuOpen()).toBe(false);
   expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
   expect(fx.markRemove).not.toHaveBeenCalled();
 });
@@ -1069,16 +1105,15 @@ const existingCallout: PlanMark = {
   ...planMark, id: "callout", kind: "pen", stroke: makeStroke("callout", linePoints, "Original"),
 };
 
-it("edits a selected callout in place, retaining its frame, path, leader and identity", async () => {
+it("edits a selected callout's words in its text sheet and its frame live from the strip, keeping its path, leader and identity", async () => {
   const format = { fillColor: "#ffffff", fillOpacity: 0.75, borderColor: "#223344" };
   const mark = { ...existingCallout, stroke: { ...existingCallout.stroke, stackOrder: 8,
     text: { ...existingCallout.stroke.text!, format } } };
   fx.marks.mockReturnValue([planMark, mark]);
   await ready();
   openMark("callout");
-  expect(screen.getByText("0.75 pt border · 100% opacity")).toBeTruthy();
-  tap("Edit");
-  const save = () => screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
+  tap("Edit text");
+  const save = () => screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
   expect(save().disabled).toBe(true);
   const input = screen.getByLabelText("Callout text");
   expect((input as HTMLInputElement).value).toBe("Original");
@@ -1086,54 +1121,63 @@ it("edits a selected callout in place, retaining its frame, path, leader and ide
   expect(save().disabled).toBe(true);
   expect(screen.getByText("Enter callout text.")).toBeTruthy();
   type(input, " Check ceiling ");
-  tap("Blue");
-  tap("Border width 1.5 pt");
-  tap("Border opacity 50%");
-  await act(async () => tap("Save changes"));
-  expect(fx.markUpdate.mock.calls).toEqual([[mark, { ...mark.stroke, color: "#3b82f6",
-    text: { ...mark.stroke.text, value: "Check ceiling", format: { ...format, borderWidth: 2, borderOpacity: 0.5 } } }]]);
+  await act(async () => tap("Save"));
+  expect(fx.markUpdate.mock.calls).toEqual([[mark, { ...mark.stroke,
+    text: { ...mark.stroke.text, value: "Check ceiling" } }]]);
   expect(updatedPlanMark(mark, fx.markUpdate.mock.calls[0]![1])).toMatchObject({ id: "callout", version: 8 });
   expect(mark.stroke.text.value).toBe("Original");
-  expect(screen.queryByText("Save changes")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  // Survey: the strip is the picked mark's; each change is one write.
+  tap("Line width");
+  await act(async () => tap("1.5 pt"));
+  expect(fx.markUpdate.mock.calls[1]).toEqual([mark, { ...mark.stroke, text: { ...mark.stroke.text, format: { ...format, borderWidth: 2 } } }]);
+  tap("Border and fill colors");
+  expect(screen.getByText("Tool settings callout stroke")).toBeTruthy();
+  tap("Close tool settings");
+  tap("More callout settings");
+  await act(async () => tap("Set opacity 75%"));
+  expect(fx.markUpdate.mock.calls[2]).toEqual([mark, { ...mark.stroke, text: { ...mark.stroke.text, format: { ...format, borderOpacity: 0.75 } } }]);
   expect(fx.markDuplicate).not.toHaveBeenCalled();
   expect(fx.markRemove).not.toHaveBeenCalled();
 });
 
 it.each(["rectangle", "ellipse", "pen", "line", "arrow", "highlighter"] as const)(
-  "applies style to the selected %s only and preserves geometry", async tool => {
+  "applies style to the selected %s only, live from its strip, and preserves geometry", async tool => {
     const stroke = makeStroke(tool, linePoints);
     const mark: PlanMark = { ...planMark, kind: tool === "highlighter" ? "highlighter" : "pen", stroke };
     fx.marks.mockReturnValue([mark, existingCallout]);
     await ready();
-    openMark("box");
-    tap("Edit");
+    tap("Select box");
     const highlighter = tool === "highlighter";
-    tap(highlighter ? "Pink" : "Blue");
-    tap("Line width " + (highlighter ? "9" : "3") + " pt");
-    tap("Opacity 75%");
-    await act(async () => tap("Save changes"));
-    expect(fx.markUpdate.mock.calls).toEqual([[mark,
-      { ...stroke, widthPx: highlighter ? 12 : 4, opacity: 0.75, color: highlighter ? "#f9a8d4" : "#3b82f6" }]]);
-    expect(fx.markUpdate.mock.calls[0]![1].geometry).toBe(stroke.geometry);
-    expect(updatedPlanMark(mark, fx.markUpdate.mock.calls[0]![1])).toMatchObject({ id: mark.id, version: 8 });
+    const two = tool === "rectangle" || tool === "ellipse";
+    if (!two) await act(async () => tap(highlighter ? "Pink" : "Blue"));
+    tap("Line width");
+    await act(async () => tap((highlighter ? "9" : "5") + " pt"));
+    const calls = fx.markUpdate.mock.calls;
+    expect(calls).toEqual([
+      ...(two ? [] : [[mark, { ...stroke, color: highlighter ? "#f472b6" : "#0000ff" }]]),
+      [mark, { ...stroke, widthPx: highlighter ? 12 : 6.667 }],
+    ]);
+    for (const [, next] of calls) expect(next.geometry).toBe(stroke.geometry);
+    expect(updatedPlanMark(mark, calls[0]![1])).toMatchObject({ id: mark.id, version: 8 });
   });
 
-it("keeps an edit through a failed save, prevents double writes and lets the owner retry", async () => {
+it("keeps a text edit through a failed save, prevents double writes and lets the owner retry", async () => {
   fx.marks.mockReturnValue([existingCallout]);
   const pending = Promise.withResolvers<void>();
   fx.markUpdate.mockReturnValueOnce(pending.promise);
   await ready();
   openMark("callout");
-  tap("Edit");
+  tap("Edit text");
   type(screen.getByLabelText("Callout text"), "Replace sign");
-  tap("Save changes");
-  tap("Save changes");
+  tap("Save");
+  tap("Save");
   tap("Dismiss");
   expect(fx.markUpdate).toHaveBeenCalledTimes(1);
   await act(async () => pending.reject(new Error("No storage space")));
   expect(screen.getByText("No storage space")).toBeTruthy();
   expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("Replace sign");
-  await act(async () => tap("Save changes"));
+  await act(async () => tap("Save"));
   expect(fx.markUpdate).toHaveBeenCalledTimes(2);
   expect(fx.markUpdate.mock.calls[1]).toEqual([existingCallout, { ...existingCallout.stroke,
     text: { ...existingCallout.stroke.text, value: "Replace sign" } }]);
@@ -1145,7 +1189,7 @@ it.each(["locked", "unsupported", "viewer"] as const)("hides edits and adjustmen
   fx.canUpdate.mockReturnValue(mode !== "unsupported");
   await ready();
   openMark("callout");
-  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit text" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Adjust" })).toBeNull();
   expect(screen.getByRole("button", { name: "More tools on web" })).toBeTruthy();
   expect(fx.markUpdate).not.toHaveBeenCalled();
@@ -1155,34 +1199,34 @@ it("never reuses drafts across a same-version content replacement", async () => 
   fx.marks.mockReturnValue([existingCallout]);
   await ready();
   openMark("callout");
-  tap("Edit");
+  tap("Edit text");
   type(screen.getByLabelText("Callout text"), "Old draft");
   fx.marks.mockReturnValue([{ ...existingCallout, stroke: makeStroke("callout", linePoints, "New server text") }]);
   tap(/Save status/);
   await act(async () => tap("Retry now"));
-  expect(screen.queryByText("Save changes")).toBeNull();
+  expect(screen.queryByLabelText("Callout text")).toBeNull();
   openMark("callout");
-  tap("Edit");
+  tap("Edit text");
   expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("New server text");
   tap("Cancel");
   expect(fx.markUpdate).not.toHaveBeenCalled();
 });
 
-it("a late save never closes a newer selection", async () => {
+it("a late save never closes a newer selection's menu", async () => {
   const pending = Promise.withResolvers<void>();
   fx.markUpdate.mockReturnValueOnce(pending.promise);
   fx.marks.mockReturnValue([existingCallout, planMark]);
   await ready();
   openMark("callout");
-  tap("Edit");
-  tap("Blue");
-  tap("Save changes");
+  tap("Edit text");
+  type(screen.getByLabelText("Callout text"), "Late");
+  tap("Save");
   fx.marks.mockReturnValue([planMark]);
   tap(/Save status/);
   await act(async () => tap("Retry now"));
   openMark("box");
   await act(async () => pending.resolve());
-  expect(screen.getByText("Rectangle")).toBeTruthy();
+  expect(menuOpen()).toBe(true);
 });
 
 it("preserves a hidden callout border and significant whitespace when changing only color", async () => {
@@ -1191,37 +1235,27 @@ it("preserves a hidden callout border and significant whitespace when changing o
   fx.marks.mockReturnValue([mark]);
   fx.canUpdate.mockImplementation(updatablePlanMark);
   await ready();
-  openMark("callout");
-  expect(screen.getByText("No border")).toBeTruthy();
-  tap("Edit");
-  expect(screen.queryByText("Border width")).toBeNull();
-  expect(screen.queryByText("Border opacity")).toBeNull();
-  tap("Red");
-  tap("Original color");
-  expect((screen.getByText("Save changes") as HTMLButtonElement).disabled).toBe(true);
-  tap("Blue");
-  tap("Dismiss");
-  const buttons = fx.alert.mock.calls[0]![2];
-  expect(buttons.map((b: { text: string }) => b.text)).toEqual(["Keep editing", "Discard changes"]);
-  expect(fx.markUpdate).not.toHaveBeenCalled();
-  await act(async () => tap("Save changes"));
-  expect(fx.markUpdate.mock.calls).toEqual([[mark, { ...mark.stroke, color: "#3b82f6" }]]);
+  tap("Select callout");
+  // No border: the strip is a text box's, with no width.
+  expect(screen.queryByRole("button", { name: "Line width" })).toBeNull();
+  await act(async () => tap("Blue"));
+  expect(fx.markUpdate.mock.calls).toEqual([[mark, { ...mark.stroke, color: "#0000ff" }]]);
 });
 
-it("discarding edits cancels without making a local change", async () => {
+it("discarding text edits cancels without making a local change", async () => {
   fx.marks.mockReturnValue([existingCallout]);
   await ready();
   openMark("callout");
-  tap("Edit");
+  tap("Edit text");
   type(screen.getByLabelText("Callout text"), "Draft");
   tap("Cancel");
   await act(async () => fx.alert.mock.calls[0]![2][1].onPress());
-  expect(screen.queryByText("Save changes")).toBeNull();
+  expect(screen.queryByLabelText("Callout text")).toBeNull();
   expect(fx.markUpdate).not.toHaveBeenCalled();
-  // Closing the menu leaves the callout selected in place.
+  // Closing the sheet leaves the callout selected in place.
   expect(screen.getByTestId("plan").dataset.picked).toBe("callout");
   tap("More markup actions");
-  tap("Edit");
+  tap("Edit text");
   expect((screen.getByLabelText("Callout text") as HTMLInputElement).value).toBe("Original");
 });
 
@@ -1262,7 +1296,7 @@ it("keeps malformed open polygons out of both native edit modes", async () => {
   tap("Select box");
   expect(screen.getByTestId("plan").dataset.adjusting).toBeUndefined();
   tap("More markup actions");
-  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit text" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Rotate" })).toBeNull();
   expect(screen.getByRole("button", { name: "More tools on web" })).toBeTruthy();
 });
@@ -1319,7 +1353,8 @@ it.each(["page", "permission", "stroke"] as const)("drops a stale adjustment aft
     tap("View options");
     if (reason === "permission") fx.canUpdate.mockReturnValue(false);
     else fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, color: "#008000" } }]);
-    tap("Fit page");
+    // The fit in use is a no-op (Survey's View card); another fit re-renders.
+    tap("Fit width");
   }
   expect(screen.getByTestId("plan").dataset.adjusting).toBeUndefined();
   expect(fx.markUpdate).not.toHaveBeenCalled();
@@ -1433,15 +1468,15 @@ it("edits plain text without adding a callout frame or a leader", async () => {
   fx.marks.mockReturnValue([mark]);
   await ready();
   openMark("label");
-  tap("Edit");
+  tap("Edit text");
   const input = screen.getByLabelText("Text");
   type(input, "   ");
   expect(screen.getByText("Enter text.")).toBeTruthy();
-  expect((screen.getByRole("button", {name: "Save changes"}) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByRole("button", {name: "Save"}) as HTMLButtonElement).disabled).toBe(true);
   expect(screen.queryByText("Border width")).toBeNull();
   expect(screen.queryByText("Line style")).toBeNull();
   type(input, "Lobby\nSuite 101");
-  await act(async () => tap("Save changes"));
+  await act(async () => tap("Save"));
   expect(fx.markUpdate).toHaveBeenCalledExactlyOnceWith(mark, { ...mark.stroke,
     text: { ...mark.stroke.text, value: "Lobby\nSuite 101" } });
 });
@@ -1522,10 +1557,13 @@ it("opens the floating tools from the plan and keeps pen settings separate from 
   await ready();
   tap("Show drawing tools");
   tap("pen");
-  tap("Stroke color");
-  expect(screen.getByText("Tool settings pen color")).toBeTruthy();
+  tap("Open color picker");
+  expect(screen.getByText("Tool settings pen stroke")).toBeTruthy();
   tap("Close tool settings");
-  tap("Stroke width");
+  tap("More pen settings");
+  expect(screen.getByText("Tool settings pen settings")).toBeTruthy();
+  tap("Close tool settings");
+  tap("Line width");
   tap("5 pt");
   expect(screen.getByText("5 pt")).toBeTruthy();
   tap("highlighter");
@@ -1533,7 +1571,7 @@ it("opens the floating tools from the plan and keeps pen settings separate from 
   tap("pen");
   expect(screen.getByText("5 pt")).toBeTruthy();
   tap("Pan");
-  expect(screen.queryByRole("button", { name: "Stroke width" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Line width" })).toBeNull();
   expect(screen.getByTestId("plan").getAttribute("data-pan")).toBe("true");
 });
 
@@ -1626,7 +1664,7 @@ it("pins two pen styles, changes their order, recalls one from Pan and unpins it
   await act(async () => tap("Pin current tool"));
   expect(screen.getByText("Already pinned")).toBeTruthy();
   tap("Done");
-  tap("Stroke width");
+  tap("Line width");
   tap("5 pt");
   tap("Pinned tools");
   await act(async () => tap("Pin current tool"));
@@ -1801,17 +1839,77 @@ it("goes to the page typed in the header field when the field loses focus", asyn
 });
 
 // Review 2, item 7: with a mark selected, the strip is that mark's.
-it("shows the selected mark's colour in the strip and writes a new colour to that mark", async () => {
+it("opens the picked mark's colour and settings from its strip and writes each change to that mark", async () => {
   const box = { ...planMark, id: "full", stroke: makeStroke("rectangle", [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 }]) };
   fx.marks.mockReturnValue([box]);
   fx.markUpdate.mockResolvedValue(undefined);
   await ready();
-  expect(screen.queryByRole("button", { name: "Stroke color" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Border and fill colors" })).toBeNull();
   tap("Select full");
-  tap("Stroke color");
-  expect(screen.getByRole("heading", { name: "Color" })).toBeTruthy();
-  await act(async () => tap("Pick blue"));
-  expect(fx.markUpdate).toHaveBeenCalledWith(box, expect.objectContaining({ color: "#3b82f6", points: box.stroke.points }));
+  tap("Border and fill colors");
+  expect(screen.getByText("Tool settings rectangle stroke")).toBeTruthy();
+  await act(async () => tap("Set opacity 75%"));
+  expect(fx.markUpdate).toHaveBeenCalledWith(box, expect.objectContaining({ opacity: 0.75, points: box.stroke.points }));
+  tap("Close tool settings");
+  tap("More rectangle settings");
+  expect(screen.getByText("Tool settings rectangle settings")).toBeTruthy();
+  // Survey hides the quick bar while a sheet is open over the selection.
+  expect(screen.queryByRole("button", { name: "More markup actions" })).toBeNull();
+  tap("Close tool settings");
+  expect(screen.getByRole("button", { name: "More markup actions" })).toBeTruthy();
+});
+
+it("keeps the picked mark's settings sheet open while its own write lands, and closes it with the selection", async () => {
+  const box = { ...planMark, id: "full", stroke: makeStroke("rectangle", [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 }]) };
+  fx.marks.mockReturnValue([box]);
+  fx.markUpdate.mockResolvedValue(undefined);
+  await ready();
+  tap("Select full");
+  tap("More rectangle settings");
+  await act(async () => tap("Set opacity 75%"));
+  const written = fx.markUpdate.mock.calls[0]![1];
+  fx.marks.mockReturnValue([{ ...box, version: box.version + 1, stroke: written }]);
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
+  expect(screen.getByText("Tool settings rectangle settings")).toBeTruthy();
+  expect(screen.getByTestId("plan").dataset.picked).toBe("full");
+  fx.marks.mockReturnValue([]);
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
+  expect(screen.queryByText(/Tool settings/)).toBeNull();
+});
+
+// Review: a second change while the sheet follows our own landing write was dropped.
+it("writes a second settings change while the first one lands, keeping the first", async () => {
+  const box = { ...planMark, id: "full", stroke: makeStroke("rectangle", [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 }]) };
+  fx.marks.mockReturnValue([box]);
+  fx.markUpdate.mockResolvedValue(undefined);
+  await ready();
+  tap("Select full");
+  tap("More rectangle settings");
+  await act(async () => tap("Set opacity 75%"));
+  const written = fx.markUpdate.mock.calls[0]![1];
+  fx.marks.mockReturnValue([{ ...box, version: box.version + 1, stroke: written }]);
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
+  await act(async () => tap("Set opacity 50%"));
+  expect(fx.markUpdate).toHaveBeenCalledTimes(2);
+  expect(fx.markUpdate.mock.calls[1]![1]).toMatchObject({ opacity: 0.5, points: box.stroke.points });
+});
+
+// Survey's Annotations list in the hub: every mark, searchable, and a tap picks it.
+it("lists the floor's marks in the Annotations tab and picks one from the list", async () => {
+  const label = { ...existingCallout, id: "label", stroke: makeStroke("callout", linePoints, "Check ceiling") };
+  fx.marks.mockReturnValue([existingCallout, label]);
+  await ready();
+  tap("Pages");
+  tap("Annotations");
+  expect(screen.getByText("2 annotations")).toBeTruthy();
+  type(screen.getByLabelText("Search annotations"), "ceiling");
+  expect(screen.getByText("1 of 2 annotations")).toBeTruthy();
+  tap("Check ceiling, page 1");
+  expect(screen.queryByLabelText("Search annotations")).toBeNull();
+  expect(screen.getByTestId("plan").dataset.picked).toBe("label");
 });
 
 // Review 2, item 14: Survey's View card has Hide marks.
@@ -1820,8 +1918,131 @@ it("hides the drawn marks from the View card and shows them again", async () => 
   await ready();
   expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
   tap("View options");
-  tap("Hide marks");
+  tap("Hide all marks");
   expect(screen.queryByRole("button", { name: "Select box" })).toBeNull();
-  tap("Hide marks");
+  tap("Hide all marks");
   expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
+  // Survey's "Marks hidden · Show" notice brings them back from the plan.
+  tap("Hide all marks");
+  tap("Close View options");
+  expect(screen.getByText("Marks hidden")).toBeTruthy();
+  tap("Show marks");
+  expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
+  expect(screen.queryByText("Marks hidden")).toBeNull();
+});
+
+type ColumnProps = {
+  pages: { pageIndex: number }[];
+  nodesFor: (page: number) => { id: string }[];
+  onCurrentPage: (page: number) => void;
+  onActivatePage: (page: number) => boolean;
+  jump: { pageIndex: number; key: number; reveal?: boolean } | null;
+};
+const lastColumn = () => fx.column.mock.calls.at(-1)![0] as ColumnProps;
+const pageInUse = () => fx.column.mock.calls.at(-1)![1] as number;
+
+it("shows every page in one column: the count follows the page on screen, and the page in use follows it", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages.map(page => page.pageIndex)).toEqual([0, 1]));
+  expect(lastColumn().nodesFor(1).map(node => node.id)).toEqual(["two"]);
+  expect(screen.getByRole("button", { name: "Page 1 of 2. Go to page" })).toBeTruthy();
+  // A scroll that brings page 2 up: the header counts it, and with nothing
+  // held its Nodes become the live ones.
+  act(() => lastColumn().onCurrentPage(1));
+  expect(screen.getByRole("button", { name: "Page 2 of 2. Go to page" })).toBeTruthy();
+  await waitFor(() => expect(pageInUse()).toBe(1));
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
+});
+
+it("glides the column for the arrows and keeps the page in use while a Node is open", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  tap("Next page");
+  expect(lastColumn().jump).toEqual({ pageIndex: 1, key: 1 });
+  expect(pageInUse()).toBe(1);
+  tap("Previous page");
+  expect(lastColumn().jump).toEqual({ pageIndex: 0, key: 2 });
+  // A Node opened on page 1 holds it as the page in use while page 2 scrolls into view.
+  tap("Pin Lobby");
+  act(() => lastColumn().onCurrentPage(1));
+  expect(screen.getByRole("button", { name: "Page 2 of 2. Go to page" })).toBeTruthy();
+  expect(pageInUse()).toBe(0);
+});
+
+it("makes the page a touch begins on the one in use", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  act(() => lastColumn().onCurrentPage(0));
+  let accepted = false;
+  act(() => { accepted = lastColumn().onActivatePage(1); });
+  expect(accepted).toBe(true);
+  expect(pageInUse()).toBe(1);
+  // The count stays on the page with the most of it on screen.
+  expect(screen.getByRole("button", { name: "Page 1 of 2. Go to page" })).toBeTruthy();
+  expect(lastColumn().onActivatePage(7)).toBe(false);
+});
+
+// Review (KAL-950): Undo acted on the page in use, which follows the counter,
+// not on the user's last change. Survey's history covers the whole document
+// and its Undo shows the page it changes.
+it.each(["undo", "redo"] as const)("%s acts on the page of the last change: it becomes the page in use and is revealed", async direction => {
+  fx.history.mockReturnValue(direction === "undo" ? { undo: [0], redo: [] } : { undo: [], redo: [0] });
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  act(() => lastColumn().onCurrentPage(1));
+  await waitFor(() => expect(pageInUse()).toBe(1));
+  tap(direction === "undo" ? "Undo markup" : "Redo markup");
+  expect(fx.undo).toHaveBeenCalledWith(direction);
+  expect(pageInUse()).toBe(0);
+  // The column glides there only when none of page 1 is on screen.
+  expect(lastColumn().jump).toMatchObject({ pageIndex: 0, reveal: true });
+  // The count still follows the screen, and the page stays in use till it moves.
+  expect(screen.getByRole("button", { name: "Page 2 of 2. Go to page" })).toBeTruthy();
+});
+
+// Review (KAL-950): a touch on a neighbouring page threw away work in progress.
+it("keeps the page in use while a measurement's corners or a callout's text are open", async () => {
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  tap("Measure");
+  tap("Draw on test plan");
+  expect(lastColumn().onActivatePage(1)).toBe(false);
+  expect(pageInUse()).toBe(0);
+  cleanup();
+  fx.draft.mockReturnValue([{ xPct: 0.2, yPct: 0.2 }]);
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  expect(lastColumn().onActivatePage(1)).toBe(false);
+  fx.draft.mockReturnValue(null);
+  cleanup();
+  await ready();
+  await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
+  act(() => { expect(lastColumn().onActivatePage(1)).toBe(true); });
+  expect(pageInUse()).toBe(1);
+});
+
+// Review (KAL-950): the View card took 100% for fit page. In the column 100% is
+// fit width, the view zooms out to its whole tallest page, and a step can land
+// on a fit or leave it.
+it("lets the View card zoom out under 100% in the column and marks the fit a step lands on", async () => {
+  fx.percent.mockReturnValue(100);
+  fx.minPercent.mockReturnValue(62);
+  fx.fitAfter.mockImplementation((target: number) => target === 62 ? "page" : null);
+  await ready();
+  tap("View options");
+  const zoomOut = () => screen.getByRole<HTMLButtonElement>("button", { name: "Zoom out" });
+  expect(zoomOut().disabled).toBe(false);
+  tap("Zoom out");
+  expect(fx.zoom).toHaveBeenLastCalledWith(80);
+  expect(screen.getByText("Custom")).toBeTruthy();
+  tap("Zoom out");
+  expect(fx.zoom).toHaveBeenLastCalledWith(64);
+  tap("Zoom out");
+  expect(fx.zoom).toHaveBeenLastCalledWith(62);
+  expect(screen.getByText("Page")).toBeTruthy();
+  expect(zoomOut().disabled).toBe(true);
+  tap("Zoom in");
+  expect(fx.zoom).toHaveBeenLastCalledWith(78);
+  expect(screen.getByText("Custom")).toBeTruthy();
 });

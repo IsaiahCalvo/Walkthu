@@ -6,7 +6,9 @@ import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import type { Pin } from "./PinnedTools";
 import { eraserRadii, type DrawTool, type EraserRadius } from "./marks";
-import { fontSizes, opacitySteps, paintFor, samePaint, pixels, points, widthSteps, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
+import { fontSizes, paintFor, patterns, samePaint, pixels, points, takesLineStyle, twoColours, widthSteps, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
+import { checkInk, COLOUR_NAMES, HIGHLIGHT_QUICK_COLOURS, needsHairline, QUICK_COLOURS, sameColour } from "./colorMath";
+import { LineSample, RainbowRing } from "./SheetControls";
 
 type Option = {
   label: string; value?: string; sample?: ReactNode; selected: boolean; choose: () => void;
@@ -15,8 +17,10 @@ type Option = {
 // Survey's strip dropdowns: a 72pt pill opens a popover menu just below it,
 // on the suite's menu motion (100ms in, 80ms out, an 8pt slide), with 44pt
 // rows. The strip and its controls stay where they are while it is open.
-function PropertyMenu({ title, value, options, children, compact = false }: {
+function PropertyMenu({ title, value, options, children, compact = false, wide = false }: {
   title: string; value: string; options: Option[]; children: ReactNode; compact?: boolean;
+  /** Survey's 92pt line style pill. */
+  wide?: boolean;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -27,7 +31,7 @@ function PropertyMenu({ title, value, options, children, compact = false }: {
   useLayoutEffect(() => setAnchor(null), [width, height]);
   return <>
     <Pressable ref={trigger} accessibilityRole="button" accessibilityLabel={title} accessibilityValue={{ text: value }}
-      accessibilityState={{ expanded: !!anchor }} style={({ pressed }) => [compact ? styles.choice : styles.width, pressed && styles.pressed]}
+      accessibilityState={{ expanded: !!anchor }} style={({ pressed }) => [compact ? styles.choice : styles.width, wide && { width: 92 }, pressed && styles.pressed]}
       hitSlop={{ top: 12, bottom: 12 }} onPress={() => measureAnchor(trigger, setAnchor)}>
       {children}
       {!compact && <SurveyIcon name="down" size={10} color={colors.inkSoft} />}
@@ -61,40 +65,93 @@ export function EraserStrip({ radius, change }: { radius: EraserRadius; change: 
   </>;
 }
 
-// Survey's strip (mobilePdfViewer.css): centred, never scrolls; every control
-// is 20pt with 11pt words and 4pt gaps; the colour is a 16pt disc in a 22pt
-// box that opens the colour sheet. Only colour, size and opacity stay here;
-// line style and fill live in the tool settings sheet behind the strip's "…".
-export function PaintStrip({ tool, paint, change, openColor }: {
-  tool: PaintTool; paint: ToolPaint; change: (value: ToolPaint) => void; openColor: () => void;
+// Survey's strip (mobilePdfViewer.css, MobileActiveToolProperties): centred,
+// never scrolls; every control is 20pt with 11pt words and 4pt gaps. Order:
+// colour, a divider, the line's controls (width, line style), a divider,
+// "…". A one-colour tool leads with three quick colours and a rainbow disc
+// for any other; a two-colour tool (a shape, a callout) with ONE swatch, its
+// fill in the centre and its border as a ring. Opacity and fill live in the
+// "…" settings sheet.
+export function PaintStrip({ tool, paint, change, openColor, openSettings, settingsOpen = false }: {
+  tool: PaintTool; paint: ToolPaint; change: (value: ToolPaint) => void;
+  /** Open the colour picker on the line (or border), the fill or a callout's words. */
+  openColor: (channel: "stroke" | "fill" | "text") => void;
+  openSettings: () => void; settingsOpen?: boolean;
 }) {
   const styles = useStyles();
+  const { colors } = useTheme();
   const apply = (value: Partial<ToolPaint>) => change({ ...paint, ...value });
 
-  function choices(key: "width" | "font" | "opacity", title: string, selected: number, options: number[]) {
-    const percent = key === "opacity";
-    const label = (value: number) => percent ? Math.round(value * 100) + "%" : value + " pt";
+  function choices(key: "width" | "font", title: string, selected: number, options: number[]) {
+    const label = (value: number) => value + " pt";
     const sample = (value: number) => key === "width" &&
       <View style={[styles.stroke, { height: Math.min(10, Math.max(1, pixels(value))) }]} />;
-    return <PropertyMenu title={title} value={label(selected)} options={options.map(value => ({
+    const list = options.includes(selected) ? options : [selected, ...options];
+    return <PropertyMenu title={title} value={label(selected)} options={list.map(value => ({
       label: label(value), selected: value === selected, sample: sample(value),
-      choose: () => apply(key === "width" ? { widthPx: pixels(value) } : key === "font" ? { fontSizePx: pixels(value) } : { [key]: value }),
+      choose: () => apply(key === "width" ? { widthPx: pixels(value) } : { fontSizePx: pixels(value) }),
     }))}>
-      {key === "width" ? <View style={[styles.stroke, { height: Math.min(8, Math.max(1, pixels(selected))) }]} /> : null}
       {key === "font" && <Text style={styles.value}>Aa</Text>}
       <Text style={styles.value} numberOfLines={1}>{label(selected)}</Text>
     </PropertyMenu>;
   }
 
+  const two = twoColours(tool);
+  const quick = tool === "highlighter" ? HIGHLIGHT_QUICK_COLOURS : QUICK_COLOURS;
+  const custom = !quick.some(color => sameColour(color, paint.color));
+  const style = paint.lineStyle ?? "solid";
+  const border = tool === "callout" ? paint.borderColor ?? paint.color : paint.color;
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="Stroke color" accessibilityValue={{ text: paint.color }}
-      hitSlop={11} onPress={openColor} style={({ pressed }) => [styles.choice, pressed && styles.pressed]}>
-      <View style={[styles.dot, { backgroundColor: paint.color }]} />
-    </Pressable>
+    {two ? <Pressable accessibilityRole="button" accessibilityLabel="Border and fill colors"
+      accessibilityValue={{ text: border + (paint.fillColor ? ", fill " + paint.fillColor : ", no fill") }}
+      hitSlop={11} onPress={() => openColor("stroke")} style={({ pressed }) => [styles.choice, pressed && styles.pressed]}>
+      <View style={[styles.ring, { borderColor: border, opacity: Math.max(0.35, paint.opacity ?? 1) }]}>
+        <View style={[styles.centre, paint.fillColor ? { backgroundColor: paint.fillColor, opacity: Math.max(0.2, paint.fillOpacity ?? 1) } : styles.noFill]} />
+      </View>
+    </Pressable> : <View accessibilityRole="radiogroup" accessibilityLabel="Quick colors" style={styles.quick}>
+      {quick.map(color => {
+        const chosen = sameColour(color, paint.color);
+        return <Pressable key={color} accessibilityRole="radio" accessibilityLabel={COLOUR_NAMES[color] ?? color}
+          accessibilityState={{ selected: chosen, checked: chosen }} hitSlop={{ top: 11, bottom: 11, left: 2, right: 2 }}
+          onPress={() => apply({ color })} style={styles.choice}>
+          <View style={[styles.quickRing, chosen && { borderColor: needsHairline(color) ? colors.inkSoft : color }]}>
+            <View style={[styles.quickDot, { backgroundColor: color }, needsHairline(color) && styles.hairline]}>
+              {chosen ? <SurveyIcon name="check" size={8} color={checkInk(color)} /> : null}
+            </View>
+          </View>
+        </Pressable>;
+      })}
+      <Pressable accessibilityRole="button" accessibilityLabel="Open color picker" accessibilityValue={{ text: paint.color }}
+        accessibilityState={{ selected: custom }} hitSlop={{ top: 11, bottom: 11, left: 2, right: 2 }}
+        onPress={() => openColor(tool === "text" ? "text" : "stroke")} style={styles.choice}>
+        {custom ? <View style={[styles.quickRing, { borderColor: needsHairline(paint.color) ? colors.inkSoft : paint.color }]}>
+          <View style={[styles.quickDot, { backgroundColor: paint.color }, needsHairline(paint.color) && styles.hairline]}>
+            <SurveyIcon name="check" size={8} color={checkInk(paint.color)} />
+          </View>
+        </View> : <RainbowRing size={16} />}
+      </Pressable>
+    </View>}
+    <View style={styles.divider} />
     {paint.fontSizePx !== undefined && choices("font", "Font size", points(paint.fontSizePx), fontSizes)}
-    {tool !== "text" && choices("width", "Stroke width", points(paint.widthPx), widthSteps(tool))}
-    {tool !== "text" && tool !== "callout" && choices("opacity", "Stroke opacity", paint.opacity ?? 1, opacitySteps)}
+    {tool !== "text" && choices("width", "Line width", points(paint.widthPx), widthSteps(tool))}
+    {takesLineStyle(tool) && tool !== "callout" ? <PropertyMenu title="Line style" value={patterns.find(([key]) => key === style)?.[1] ?? "Solid"}
+      wide options={patterns.map(([value, label]) => ({
+        label, selected: value === style, sample: <LineSample style={value} width={24} />, choose: () => apply({ lineStyle: value }),
+      }))}>
+      <LineSample style={style} width={18} color={colors.ink} />
+      <Text style={styles.value} numberOfLines={1}>{patterns.find(([key]) => key === style)?.[1] ?? "Solid"}</Text>
+    </PropertyMenu> : null}
+    <View style={styles.divider} />
+    <Pressable accessibilityRole="button" accessibilityLabel={"More " + toolName(tool) + " settings"}
+      accessibilityState={{ expanded: settingsOpen }} hitSlop={11} onPress={openSettings}
+      style={({ pressed }) => [styles.more, settingsOpen && styles.moreOpen, pressed && styles.pressed]}>
+      <SurveyIcon name="moreHorizontal" size={15} color={settingsOpen ? colors.ink : colors.inkSoft} />
+    </Pressable>
   </>;
+}
+
+function toolName(tool: PaintTool) {
+  return tool === "text" ? "text box" : tool;
 }
 
 export function DrawingPalette({ tool, tools, paints, pick, raised, pins = [], choosePin, manage, eraserRadius }: {
@@ -202,8 +259,16 @@ const useStyles = makeStyles(colors => ({
   nib: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
   stroke: { width: 10, borderRadius: 3, backgroundColor: colors.ink },
   divider: { width: 1, height: 16, backgroundColor: colors.ruleStrong, marginHorizontal: 5 },
+  quick: { flexDirection: "row", alignItems: "center", gap: 4 },
+  quickRing: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
+  quickDot: { width: 14, height: 14, borderRadius: 7, alignItems: "center", justifyContent: "center" },
+  hairline: { borderWidth: 1, borderColor: colors.ruleStrong },
+  ring: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  centre: { width: 10, height: 10, borderRadius: 5 },
+  noFill: { backgroundColor: "transparent" },
+  more: { width: 28, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  moreOpen: { backgroundColor: colors.paperRaised2 },
   option: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, minHeight: 44 },
   optionText: { fontFamily: fonts.medium, color: colors.ink, fontSize: 13 },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: colors.ruleStrong },
   value: { fontFamily: fonts.semibold, color: colors.ink, fontSize: 11 },
 }));

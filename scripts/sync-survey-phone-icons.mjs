@@ -14,7 +14,7 @@ const names = {
   measure: "tapeMeasure", node: "record-node", more: "more", moreHorizontal: "moreHorizontal",
   back: "chevronLeft", previous: "chevronLeft", next: "chevronRight", down: "chevronDown",
   undo: "undo", redo: "redo", pages: "pages", search: "search", bookmarks: "bookmark",
-  notes: "note", media: "image", audio: "mic", summary: "document", nodes: "annotations",
+  notes: "note", media: "image", audio: "mic", summary: "document", nodes: "annotations", annotations: "annotations",
   sync: "rotate", category: "tag", close: "close", plus: "plus", share: "share", history: "history",
   check: "check", camera: "camera", spaces: "spaces", insert: "insertGroup",
   pen: "pen", highlighter: "highlighter", rectangle: "rect", ellipse: "ellipse", cloud: "shapeCloud",
@@ -25,6 +25,8 @@ const names = {
   signOut: "signout", download: "download", trash: "trash", duplicate: "duplicate", moveTo: "moveTo",
   copy: "copy", paste: "paste", edit: "edit", folder: "folder", template: "template", document: "document",
   listChecks: "listChecks", done: "editListDone", lock: "lock", users: "users",
+  // The View card (KAL-949): the zoom steps and the Fit row's pictures.
+  minus: "minus", fitPage: "fitPage", fitWidth: "fitWidth", fitHeight: "fitHeight",
 };
 
 const survey = resolve(process.argv[2] || "../Survey", "src/Icons.jsx");

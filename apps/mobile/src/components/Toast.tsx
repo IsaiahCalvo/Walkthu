@@ -17,6 +17,7 @@ import { EASE_IN, EASE_OUT, MOTION_MS, TOAST_EXIT_SHIFT, TOAST_SHIFT, useReduceM
 import { ICON_STROKE } from "@/phoneLayout";
 import { toastStore, type ToastItem, type ToastStore } from "./toastStore";
 import { firstAnnouncement, firstEntrance, useTopHost } from "./hostStack";
+import { TOAST_GUTTER, toastPlace, useToastChrome, type ToastPlace } from "./toastChrome";
 
 export { toast } from "./toastStore";
 
@@ -24,18 +25,19 @@ export { toast } from "./toastStore";
 const TOAST_SWIPE_DY = 24;
 
 /** Where the last host that showed put its stack, for a host told to "keep" it. */
-let lastShownTop = 0;
+let lastShown: ToastPlace = { top: 0, left: TOAST_GUTTER };
 
-export function ToastHost({ top: asked, store = toastStore }: {
+export function ToastHost({ top: asked, store = toastStore, screen = false }: {
   /**
    * Points below the safe area where the stack starts: the bottom of the
    * screen's top bar. "keep": where the host it takes over from put it.
    */
   top: number | "keep";
   store?: ToastStore;
+  /** The screens' own host (App.tsx), the one a screen's chrome places (toastChrome.ts). */
+  screen?: boolean;
 }) {
-  const [kept] = useState(() => lastShownTop);
-  const top = asked === "keep" ? kept : asked;
+  const [kept] = useState(() => lastShown);
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const reduced = useReduceMotion();
@@ -49,13 +51,21 @@ export function ToastHost({ top: asked, store = toastStore }: {
     LayoutAnimation.configureNext({ duration: MOTION_MS.state, update: { type: LayoutAnimation.Types.easeOut } });
   }
   last.current = count;
-  if (showing && asked !== "keep") lastShownTop = asked;
+  // A screen's own top chrome (the viewer's header and tool strip, its rail)
+  // places the screen's own host's stack while it shows (toastChrome.ts).
+  const chrome = useToastChrome();
+  const place = toastPlace(asked, chrome, screen, kept);
+  if (showing && asked !== "keep") lastShown = place;
   if (!items.length || !showing) return null;
   return (
     <View
       pointerEvents="box-none"
       accessibilityLiveRegion="polite"
-      style={[styles.host, { top: insets.top + top + 8, left: insets.left + 16, right: insets.right + 16 }]}
+      style={[styles.host, {
+        top: insets.top + place.top + 8,
+        left: insets.left + place.left,
+        right: insets.right + 16,
+      }]}
     >
       {items.map((item) => (
         <ToastCard key={item.id} item={item} store={store} reduced={reduced} />

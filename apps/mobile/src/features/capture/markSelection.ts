@@ -3,6 +3,7 @@ import { isValidAnnotationMeasure } from "../../../../web/src/lib/measure/measur
 import { validVertices } from "./vertexPath";
 import { markHitTest, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { markLines } from "./markLines";
+import { TEXT_STYLE_KEYS, textStyleOf, validTextStyle } from "./textStyle";
 
 function onSheet(p: MarkPoint) {
   return p && Number.isFinite(p.xPct) && Number.isFinite(p.yPct) &&
@@ -56,8 +57,8 @@ export function editablePlanMark(mark: PlanMark) {
     if (s.shape || !["text", "callout"].includes(kind) || !only(s.text, ["kind", "value", "fontSizePx", "format"]) ||
         first.length !== 5 || typeof s.text.value !== "string" || !s.text.value.trim() || s.text.value.length > 4000 ||
         !(s.text.fontSizePx >= 6 && s.text.fontSizePx <= 200) ||
-        (format && (!only(format, ["borderColor", "borderOpacity", "borderWidth", "fillColor", "fillOpacity", "lineStyle"]) ||
-          !style(format.lineStyle)))) return false;
+        (format && (!only(format, ["borderColor", "borderOpacity", "borderWidth", "fillColor", "fillOpacity", "lineStyle", ...TEXT_STYLE_KEYS]) ||
+          !style(format.lineStyle) || !validTextStyle(textStyleOf(format) ?? {})))) return false;
   }
   const shape = s.shape;
   if (!shape) return true;
@@ -101,7 +102,9 @@ export function updatablePlanMark(mark: PlanMark) {
   const closed = first.xPct === last.xPct && first.yPct === last.yPct;
   if (text) {
     const f = text.format;
-    if (text.kind === "text") return !f && paths.length === 1 && Number.isFinite(text.fontSizePx) && closed;
+    // A plain text box carries only its words' look (the web's style keys); the phone draws no frame for it.
+    if (text.kind === "text") return (!f || (record(f) && only(f, [...TEXT_STYLE_KEYS]))) &&
+      paths.length === 1 && Number.isFinite(text.fontSizePx) && closed;
     return text.kind === "callout" && Number.isFinite(text.fontSizePx) && closed &&
       (paths.length === 1 || (paths.length === 2 && paths[1]!.length === 3)) &&
       (f === undefined || (record(f) &&

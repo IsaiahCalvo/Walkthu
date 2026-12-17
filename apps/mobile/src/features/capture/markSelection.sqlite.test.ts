@@ -88,7 +88,8 @@ it("duplicates with a fresh ID and undoes on the correct page, even after openin
     kind: "highlighter", stroke: copy.stroke }]);
   open(1, "me");
   expect(pick()?.id).toBe("other");
-  expect(view.history.undo).toHaveLength(0);
+  // The floor's history: the copy's step, on page 0.
+  expect(view.history.undo).toEqual([0]);
   await expect(view.remove(mark)).rejects.toThrow(/changed/);
   open(0, "me");
   view.restoreHistory("undo");

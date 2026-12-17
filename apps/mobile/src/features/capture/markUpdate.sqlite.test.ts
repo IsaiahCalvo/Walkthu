@@ -2,14 +2,15 @@ import { quadFromRect } from "../../../../web/src/lib/text-markup";
 import { dragMark } from "./adjustMarkGeometry";
 // @vitest-environment jsdom
 import { createRequire } from "node:module";
-import { createElement, useState, type ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { initializeLocalDatabase, listPlanMarks, storePlanMarks } from "@/storage/localDatabase";
 import { calloutFrame, lineDashes, makeStroke, markPoint, type PlanMark, type MarkStroke } from "./marks";
 import { updatablePlanMark, updatedPlanMark } from "./markSelection";
-import { MarkEditFields, editedStroke, markFields } from "./MarkEditFields";
+import { editedStroke, markFields } from "./markFields";
+import { paintedStroke, selectionPaint } from "./selectionPaint";
 import { usePlanMarks } from "./usePlanMarks";
 
 vi.mock("react", async () => {
@@ -116,6 +117,8 @@ afterEach(() => {
   expect(fail).not.toHaveBeenCalled();
 });
 
+// Survey's history covers the whole document: Undo and Redo act on the
+// newest step of the floor, whichever page is in use.
 it("keeps identity, hidden record data and revision order through sheet switches, delete, undo and redo", async () => {
   expect(view.canUpdate(current())).toBe(true);
   await view.update(current(), styled);
@@ -123,14 +126,17 @@ it("keeps identity, hidden record data and revision order through sheet switches
   await vi.waitFor(() => expect(current().version).toBe(5));
   await view.remove(current());
   open(1);
-  expect(view.history.undo).toHaveLength(0);
+  expect(view.history.undo).toEqual([0, 0]);
   await view.update(current(), styled);
   open();
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0, 0, 1]));
+  // The newest step is page 1's, though page 0 is in use.
   await replay("undo");
   await replay("undo");
-  expect(await read()).toMatchObject({ ...source, version: 8 });
+  expect(await read()).toMatchObject({ ...source, stroke: styled, version: 7 });
   open(1);
-  expect(view.history.undo).toHaveLength(1);
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0]));
+  // And page 0's oldest step undoes from page 1.
   await replay("undo");
   open();
   await replay("redo");
@@ -139,9 +145,9 @@ it("keeps identity, hidden record data and revision order through sheet switches
     { type: "update", annotationId: id, expectedRevision: 4, stroke: styled },
     { type: "delete", annotationId: id, expectedRevision: 5 },
     { type: "update", annotationId: otherId, expectedRevision: 4, stroke: styled },
+    { type: "update", annotationId: otherId, expectedRevision: 5, stroke: source.stroke },
     { type: "restore", annotationId: id, expectedRevision: 6 },
     { type: "update", annotationId: id, expectedRevision: 7, stroke: source.stroke },
-    { type: "update", annotationId: otherId, expectedRevision: 5, stroke: source.stroke },
     { type: "update", annotationId: id, expectedRevision: 8, stroke: styled },
   ]);
 });
@@ -161,6 +167,31 @@ it("holds a copy while queued and rejects a second save or old gesture at the sa
   expect(operations()).toHaveLength(1);
 });
 
+// Review: a second strip change while the first still saved failed, or was lost.
+it("applies quick strip changes to the newest row: one write and one Undo step each, none lost", async () => {
+  const { paintChange, repaintedStroke } = await import("./selectionPaint");
+  const mark = current();
+  const shown = selectionPaint(mark)!.paint;
+  // Three changes from the same shown paint, all before the first lands.
+  const writes = [{ ...shown, color: "#3b82f6" }, { ...shown, widthPx: 9 }, { ...shown, opacity: 0.4 }]
+    .map(paint => view.updateLatest(mark, row => repaintedStroke(row, paintChange(shown, paint))));
+  await Promise.all(writes);
+  expect((await read())).toMatchObject({ version: 7, stroke: { color: "#3b82f6", widthPx: 9, opacity: 0.4 } });
+  expect(operations().map(op => op.expectedRevision)).toEqual([4, 5, 6]);
+  await vi.waitFor(() => expect(view.history.undo).toHaveLength(3));
+  await replay("undo");
+  expect((await read())?.stroke).toMatchObject({ color: "#3b82f6", widthPx: 9, opacity: source.stroke.opacity });
+  await replay("undo");
+  await replay("undo");
+  expect((await read())?.stroke).toEqual(source.stroke);
+  // A change that changes nothing writes nothing; a deleted mark is stale.
+  await view.updateLatest(mark, () => null);
+  expect(operations()).toHaveLength(6);
+  await vi.waitFor(() => expect(current().version).toBe(10));
+  await view.remove(current());
+  await expect(view.updateLatest(mark, row => repaintedStroke(row, { color: "#000000" }))).rejects.toThrow(/changed/);
+});
+
 it("keeps pending updates through refresh and clears only the affected sheet on a same-version sync conflict", async () => {
   await view.update(current(), styled);
   open(1);
@@ -172,12 +203,12 @@ it("keeps pending updates through refresh and clears only the affected sheet on 
   db.exec("delete from outbox");
   await view.refresh();
   await vi.waitFor(() => expect(current().stroke.color).toBe("#008800"));
-  expect(view.history.undo).toHaveLength(0);
+  // Page 0's step is gone; page 1's stays, and Undo from page 0 reaches it.
+  expect(view.history.undo).toEqual([1]);
   await replay("undo");
-  expect(operations()).toEqual([]);
-  open(1);
-  await replay("undo");
-  expect(operations()[0]).toMatchObject({ annotationId: otherId, expectedRevision: 5, stroke: source.stroke });
+  expect(operations()).toEqual([{ type: "update", annotationId: otherId, expectedRevision: 5, stroke: source.stroke }]);
+  await vi.waitFor(() => expect(view.history.redo).toEqual([1]));
+  expect(view.history.undo).toEqual([]);
 });
 
 it.each([
@@ -313,62 +344,40 @@ it("keeps history for equal JSON in a different key order, then drops Redo when 
   expect(operations()).toEqual([]);
 });
 
-function Editor({ mark, save, busy }: { mark: PlanMark; save: (stroke: MarkStroke) => void; busy: boolean }) {
-  const [draft, change] = useState(markFields(mark.stroke));
-  const next = editedStroke(mark.stroke, draft);
-  return createElement("div", null,
-    createElement(MarkEditFields, { mark, draft, change, busy }),
-    createElement("button", { disabled: busy || !next, onClick: () => next && save(next), "aria-label": "Save" }));
-}
-
 it.each(["pen", "highlighter", "line", "arrow", "rectangle", "ellipse", "callout"] as const)(
-  "previews each line style on %s, saves it in place and reverses it through SQLite", async tool => {
+  "writes each line style on %s live, in place, and reverses it through SQLite", async tool => {
     const initial = makeStroke(tool, points, "Label", 600);
     if (initial.text) initial.text.format = { borderWidth: 2, borderColor: "#331122" };
     incoming.push({ ...source, kind: tool === "highlighter" ? "highlighter" : "pen", stroke: initial, version: 7 });
     await view.refresh();
     await vi.waitFor(() => expect(current().version).toBe(7));
-    const host = document.createElement("div");
-    const editor = createRoot(host);
-    const prefix = initial.text ? "Border style " : "Line style ";
-    const button = (label: string) => host.querySelector<HTMLButtonElement>('[aria-label="' + label + '"]')!;
-    const save = (stroke: MarkStroke) => { void view.update(current(), stroke); };
-    try {
-      for (const [i, [label, value]] of ([
-        ["Dash", "dashed"], ["Dot", "dotted"], ["Long dash", "longDash"], ["Dash-dot", "dashDot"], ["Solid", undefined],
-      ] as const).entries()) {
-        const before = current().stroke;
-        const version = current().version;
-        const mount = (busy: boolean) => flushSync(() => editor.render(createElement(Editor, { key: i, mark: current(), save, busy })));
-        mount(true);
-        expect(button(prefix + label).disabled).toBe(true);
-        mount(false);
-        expect(button("Save").disabled).toBe(true);
-        flushSync(() => button(prefix + label).click());
-        expect(button(prefix + label).getAttribute("aria-pressed")).toBe("true");
-        expect(button("Save").disabled).toBe(false);
-        flushSync(() => button("Save").click());
-        await view.waitForWrites();
-        const after = (await read())!.stroke;
-        expect(after.geometry).toEqual(initial.geometry);
-        if (after.text) {
-          expect(after.text.format).toEqual({ ...initial.text!.format, ...(value && { lineStyle: value }) });
-          expect(calloutFrame(after)?.border?.dashArray).toEqual(lineDashes(value, 2));
-          expect(after.lineStyle).toBeUndefined();
-        } else {
-          expect(after).toEqual({ ...initial, ...(value && { lineStyle: value }) });
-        }
-        await replay("undo");
-        expect((await read())?.stroke).toEqual(before);
-        await replay("redo");
-        expect(operations().slice(-3)).toEqual([after, before, after].map((stroke, j) =>
-          ({ type: "update", annotationId: id, expectedRevision: version + j, stroke })));
-        await vi.waitFor(() => expect(current().version).toBe(version + 3));
+    for (const value of ["dashed", "dotted", "longDash", "dashDot", undefined] as const) {
+      const before = current().stroke;
+      const version = current().version;
+      const { paint } = selectionPaint(current())!;
+      const next = paintedStroke(before, { ...paint, lineStyle: value ?? "solid" })!;
+      expect(next).not.toBeNull();
+      await view.update(current(), next);
+      await view.waitForWrites();
+      const after = (await read())!.stroke;
+      expect(after.geometry).toEqual(initial.geometry);
+      if (after.text) {
+        expect(after.text.format).toEqual({ ...initial.text!.format, ...(value && { lineStyle: value }) });
+        expect(calloutFrame(after)?.border?.dashArray).toEqual(lineDashes(value, 2));
+        expect(after.lineStyle).toBeUndefined();
+      } else {
+        expect(after).toEqual({ ...initial, ...(value && { lineStyle: value }) });
       }
-      expect((await read())?.stroke).toEqual(initial);
-    } finally {
-      editor.unmount();
+      // The same style again writes nothing.
+      expect(paintedStroke(after, selectionPaint({ ...current(), stroke: after })!.paint)).toBeNull();
+      await replay("undo");
+      expect((await read())?.stroke).toEqual(before);
+      await replay("redo");
+      expect(operations().slice(-3)).toEqual([after, before, after].map((stroke, j) =>
+        ({ type: "update", annotationId: id, expectedRevision: version + j, stroke })));
+      await vi.waitFor(() => expect(current().version).toBe(version + 3));
     }
+    expect((await read())?.stroke).toEqual(initial);
   },
 );
 

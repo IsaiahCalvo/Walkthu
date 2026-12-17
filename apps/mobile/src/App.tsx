@@ -284,7 +284,7 @@ function AppShell() {
               </View>
             </HomeNavContext.Provider>
           )}
-          <ToastHost top={toastTop} />
+          <ToastHost top={toastTop} screen />
           <DialogHost />
         </AccountAvatarContext.Provider>
       </SafeAreaProvider>

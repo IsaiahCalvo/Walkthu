@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { createElement, createRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { LocalNode } from "@/storage/localDatabase";
-import { PlanView, type PlanZoomControls } from "./PlanView";
+import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { makeStroke, markPoint, type PlanMark } from "./marks";
 
 vi.mock("react", async () => {
@@ -46,7 +47,7 @@ vi.mock("react-native", () => ({
   Pressable: (props: PagePress & { children: ReactNode }) => { host.press = props; return props.children; },
   Image: { getSize: host.size },
   PanResponder: { create: () => ({ panHandlers: {} }) },
-  StyleSheet: { absoluteFill: {} }, ActivityIndicator: () => null, Text: () => null,
+  StyleSheet: { absoluteFill: {} }, useWindowDimensions: () => ({ width: 390, height: 844 }), ActivityIndicator: () => null, Text: () => null,
 }));
 vi.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: ReactNode }) => children,
@@ -80,10 +81,14 @@ vi.mock("react-native-reanimated", async () => {
       return animation.current;
     },
     useAnimatedProps: (get: () => object) => get(),
+    useDerivedValue: (get: () => unknown) => ({ value: get() }),
     useAnimatedStyle: (get: () => object) => get, withTiming: (value: unknown) => value,
   };
 });
-vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: () => void) => fn() }));
+vi.mock("react-native-worklets", () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+  scheduleOnUI: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
+}));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({}));
@@ -107,14 +112,21 @@ vi.mock("./MarkAdjustment", () => ({
 const pick = vi.fn(), select = vi.fn(), page = vi.fn();
 const zoom = createRef<PlanZoomControls>();
 let root: Root;
+// A floor of one page is a column of one (Survey's phone pages).
+const turnedSheet = { pageIndex: 0, blank: true, aspect: 2, rotation: 90 as const };
+function oneColumn(sheet: PlanColumn["pages"][number], previews?: PlanColumn["previews"]): PlanColumn {
+  return { pages: [sheet], previews, marksFor: () => [], nodesFor: () => [], onCurrentPage: vi.fn(), onActivatePage: () => true, jump: null };
+}
 function mount(changes: Partial<Parameters<typeof PlanView>[0]> = {}) {
+  const sheet = changes.sheet ?? turnedSheet;
   flushSync(() => root.render(createElement(PlanView, {
     zoomControls: zoom, floorId: "floor", pageIndex: 0, nodes: [], nodeTypes: [], selectedNodeId: null,
-    sheet: { pageIndex: 0, blank: true, aspect: 2, rotation: 90 }, marks: [mark],
+    sheet, marks: [mark], column: oneColumn(sheet),
     onTapPage: page, onTapNode: vi.fn(), onMoveNode: vi.fn(), pickMark: pick, onSelectMark: select,
     ...changes,
   })));
-  flushSync(() => host.layout({ nativeEvent: { layout: { width: 224, height: 424 } } }));
+  // 200 x 400 as turned: 14pt from each side and 12pt from the top of the column.
+  flushSync(() => host.layout({ nativeEvent: { layout: { width: 228, height: 424 } } }));
 }
 function tap(x = 100, y = 50) {
   host.pinch.onTouchesDown({ numberOfTouches: 1 });
@@ -155,7 +167,7 @@ it.each(["pan", "pinch", "twoPan", "second finger"] as const)(
 
 it("keeps zoom when the selection toolbar changes the viewport", () => {
   zoom.current!.apply(300);
-  flushSync(() => host.layout({ nativeEvent: { layout: { width: 224, height: 380 } } }));
+  flushSync(() => host.layout({ nativeEvent: { layout: { width: 228, height: 380 } } }));
   expect(zoom.current!.percent()).toBe(300);
 });
 
@@ -242,37 +254,39 @@ it.each([false, true])("springs back after cancellation and respects reduced mot
   host.pan.onUpdate({ numberOfPointers: 1, translationX: 20, translationY: 100 });
   host.pan.onDeactivate({ canceled: true, velocityX: 800, velocityY: 1200 });
   const frames = host.release.mock.calls.map(call => call[0]);
-  expect(frames.at(-1)).toEqual({ x: 12, y: 12, scale: 1 });
+  expect(frames.at(-1)).toEqual({ x: 0, y: 0, scale: 1 });
   if (reduced) expect(frames).toHaveLength(1);
   else {
     expect(frames[0].y).toBeGreaterThan(frames[1].y);
-    expect(frames[1].y).toBeGreaterThan(12);
-    expect(frames[0].x).toBe(12);
+    expect(frames[1].y).toBeGreaterThan(0);
+    expect(frames[0].x).toBe(0);
   }
 });
 
-it("keeps the previous picture and zoom during a same-source refresh, but resets for a new source", async () => {
+it("keeps the previous picture and zoom while a page's picture refreshes, and when the refresh fails", async () => {
   const sheet = { pageIndex: 0, sourcePageIndex: 4 };
-  mount({ sheet, editedPreview: "old" });
-  await Promise.resolve();
+  const settle = async () => { for (let n = 0; n < 4; n++) await act(async () => { await Promise.resolve(); }); };
+  mount({ sheet, column: oneColumn(sheet, { 0: "old" }) });
+  await settle();
   flushSync(() => host.size.mock.calls.at(-1)![1](600, 1200));
+  await settle();
+  expect(host.raster.mock.calls.at(-1)![0].uri).toBe("old");
   zoom.current!.apply(300);
-  mount({ sheet, editedPreview: "new", revision: 1 });
-  await Promise.resolve();
+  mount({ sheet, column: oneColumn(sheet, { 0: "new" }), revision: 1 });
+  await settle();
   expect(host.raster.mock.calls.at(-1)![0].uri).toBe("old");
   expect(zoom.current!.percent()).toBe(300);
   flushSync(() => host.size.mock.calls.at(-1)![1](1200, 2400));
+  await settle();
   expect(host.raster.mock.calls.at(-1)![0].uri).toBe("new");
   expect(zoom.current!.percent()).toBe(300);
-  mount({ sheet, editedPreview: "unreadable", revision: 2 });
-  await Promise.resolve();
+  mount({ sheet, column: oneColumn(sheet, { 0: "unreadable" }), revision: 2 });
+  await settle();
+  host.raster.mockClear();
   flushSync(() => host.size.mock.calls.at(-1)![2]());
+  await settle();
   expect(host.raster.mock.calls.at(-1)![0].uri).toBe("new");
   expect(zoom.current!.percent()).toBe(300);
-  mount({ sheet: { ...sheet, sourcePageIndex: 5 }, editedPreview: "other" });
-  await Promise.resolve();
-  flushSync(() => host.size.mock.calls.at(-1)![1](600, 1200));
-  expect(zoom.current!.percent()).toBe(100);
 });
 
 it.each([.5, 10, 50] as const)("tracks eraser radius %s in screen points at 4× and hides it on lift", eraserRadius => {

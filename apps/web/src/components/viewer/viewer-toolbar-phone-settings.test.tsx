@@ -6,6 +6,8 @@ import { resetBackLayersForTests } from "@/lib/back-layer";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { toolHasMoreSettings } from "./annotation-tool-dock";
+import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
+import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 const phone = vi.hoisted(() => ({ on: true }));
 vi.mock("./use-phone-width", () => ({
@@ -42,21 +44,29 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(row).getByRole("button", { name: "More settings for Rectangle" })).toBeTruthy();
   });
 
-  it("opens every setting of that tool in a bottom sheet, reusing the same controls", async () => {
+  it("opens Survey's tool sheet: the tool's name, no X, a preview, then 44px rows", async () => {
     renderToolbar("shape-rect");
     const more = screen.getByRole("button", { name: "More settings for Rectangle" });
     expect(more.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(more);
     const sheet = await screen.findByRole("dialog", { name: "Rectangle settings" });
     expect(more.getAttribute("aria-expanded")).toBe("true");
-    const dock = within(sheet).getByTestId("annotation-tool-dock");
-    expect(dock.dataset.part).toBeUndefined();
-    // It wraps in the sheet instead of scrolling sideways.
-    expect(dock.className).toContain("flex-wrap");
-    expect(dock.className).not.toContain("min-w-max");
-    // The sheet holds more controls than the strip does.
-    const stripDock = within(screen.getByTestId("viewer-tool-subrow")).getByTestId("annotation-tool-dock");
-    expect(dock.querySelectorAll("button").length).toBeGreaterThan(stripDock.querySelectorAll("button").length);
+    // The title is the tool's name alone, and there is no close X.
+    expect(sheet.querySelector(".phone-tool-sheet__header")?.textContent).toBe("Rectangle");
+    expect(within(sheet).queryByRole("button", { name: /^close/i })).toBeNull();
+    // Not the desktop pills: nothing in it opens a list outside the sheet.
+    expect(within(sheet).queryByTestId("annotation-tool-dock")).toBeNull();
+    expect(within(sheet).getByTestId("tool-sheet-preview").dataset.previewKind).toBe("shape");
+    expect(within(sheet).getByRole("tablist", { name: "Shape color section" })).toBeTruthy();
+    expect(within(sheet).getByRole("group", { name: "Fill color" })).toBeTruthy();
+    // No fill yet: no fill opacity. The border has its own.
+    expect(within(sheet).queryByRole("slider", { name: "Opacity" })).toBeNull();
+    fireEvent.click(within(sheet).getByRole("tab", { name: "Border color" }));
+    expect(within(sheet).getByRole("group", { name: "Border color" })).toBeTruthy();
+    expect(within(sheet).getByRole("slider", { name: "Opacity" })).toBeTruthy();
+    expect(within(sheet).getByRole("slider", { name: "Line width" })).toBeTruthy();
+    expect(within(sheet).getByRole("textbox", { name: "Width" })).toBeTruthy();
+    expect(within(sheet).getByRole("radiogroup", { name: "Stroke style" })).toBeTruthy();
   });
 
   it("closes the sheet on Escape and when the tool changes", async () => {
@@ -79,13 +89,16 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(screen.getByRole("button", { name: "More settings for Highlighter" }).getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("puts the eraser and the stamp on the strip whole, with no …", () => {
-    expect(toolHasMoreSettings("eraser")).toBe(false);
+  it("puts the stamp on the strip whole; the eraser's … opens its own card", async () => {
+    expect(toolHasMoreSettings("eraser")).toBe(true);
     expect(toolHasMoreSettings("stamp")).toBe(false);
     expect(toolHasMoreSettings("text")).toBe(true);
     renderToolbar("eraser");
-    expect(screen.queryByTestId("tool-settings-more")).toBeNull();
     expect(screen.getByRole("button", { name: "Partial Eraser" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "More settings for Eraser" }));
+    const sheet = await screen.findByRole("dialog", { name: "Eraser settings" });
+    expect(within(sheet).getByRole("radiogroup", { name: "Eraser mode" })).toBeTruthy();
+    expect(within(sheet).getByRole("slider", { name: "Eraser size" })).toBeTruthy();
   });
 
   it("text highlight keeps only its colour on the strip; the mark kinds are in the sheet", async () => {
@@ -94,7 +107,63 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(row).queryByRole("button", { name: "Mark: Underline" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "More settings for Highlight text" }));
     const sheet = await screen.findByRole("dialog", { name: "Highlight text settings" });
-    expect(within(sheet).getByRole("button", { name: "Mark: Underline" })).toBeTruthy();
+    const marks = within(sheet).getByRole("radiogroup", { name: "Text mark" });
+    expect(within(marks).getByRole("radio", { name: "Underline" })).toBeTruthy();
+  });
+
+  it("opens the text box's sheet on its Text side from Aa", async () => {
+    renderToolbar("text");
+    fireEvent.click(screen.getByRole("button", { name: "Text formatting" }));
+    const sheet = await screen.findByRole("dialog", { name: "Text settings" });
+    const tabs = within(sheet).getByRole("tablist", { name: "Annotation settings section" });
+    expect(within(tabs).getByRole("tab", { name: "Text settings" }).getAttribute("aria-selected")).toBe("true");
+    expect(within(sheet).getByRole("radiogroup", { name: "Font" })).toBeTruthy();
+    expect(within(sheet).getByRole("button", { name: "Bold" })).toBeTruthy();
+    fireEvent.click(within(tabs).getByRole("tab", { name: "Shape settings" }));
+    expect(within(sheet).getByRole("radiogroup", { name: "Border width" })).toBeTruthy();
+  });
+
+  it("opens the strip's custom colour as a bottom sheet with a Done, not a floating card", async () => {
+    renderToolbar("pen");
+    const row = screen.getByTestId("viewer-tool-subrow");
+    fireEvent.click(within(row).getByRole("button", { name: "Custom color" }));
+    const sheet = await screen.findByRole("dialog", { name: "Color picker" });
+    expect(within(sheet).getByTestId("compact-color-picker").getAttribute("data-color-picker-platform")).toBe("phone");
+    expect(document.querySelector("[data-annotation-color-picker]")).toBeNull();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Color picker" })).toBeNull());
+  });
+
+  it("writes a colour circle's pick to the armed tool", async () => {
+    renderToolbar("pen");
+    fireEvent.click(screen.getByRole("button", { name: "More settings for Pen" }));
+    const sheet = await screen.findByRole("dialog", { name: "Pen settings" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "Set color #22c55e" }));
+    expect(getStrokeStyleStore().getState().pen.color).toBe("#22c55e");
+    expect(within(sheet).getByRole("button", { name: "Set color #22c55e" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("shows a picked mark's colour and width on the strip, and … opens the same sheet for the mark", async () => {
+    const requests: unknown[] = [];
+    const stop = addWalkthroughEventListener("walkthrough.stroke.style.requested", ({ detail }) => requests.push(detail.patch));
+    renderToolbar("select");
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.stroke.selectionStyle.changed", {
+        walkthroughId: "walk-a",
+        selection: { kind: "pen", color: "#ff0000", widthPx: 4, opacity: 1, shapeKind: "line", lineStyle: "solid" },
+      });
+    });
+    const row = screen.getByTestId("viewer-tool-subrow");
+    const strip = within(row).getByTestId("stroke-style-panel");
+    expect(strip.dataset.part).toBe("quick");
+    expect(within(row).queryByTestId("markup-style-pill")).toBeNull();
+    fireEvent.click(within(row).getByRole("button", { name: "More settings for Line" }));
+    const sheet = await screen.findByRole("dialog", { name: "Line settings" });
+    fireEvent.click(within(sheet).getByRole("radio", { name: "Dashed" }));
+    expect(requests).toContainEqual({ lineStyle: "dashed" });
+    fireEvent.click(within(sheet).getByRole("radio", { name: "End: Closed arrow" }));
+    expect(requests).toContainEqual({ endArrowhead: "solidTriangle" });
+    stop();
   });
 });
 

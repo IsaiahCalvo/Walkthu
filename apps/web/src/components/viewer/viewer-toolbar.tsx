@@ -31,7 +31,12 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
-import { PhoneSheet } from "@/components/phone-sheet";
+import {
+  PhoneToolSheet,
+  pickedToolSheetBinding,
+  useArmedToolSheetBinding,
+  type ToolSheetTab,
+} from "./phone-tool-sheet";
 import {
   AnnotationToolDock,
   toolHasMoreSettings,
@@ -687,23 +692,45 @@ export function ViewerToolbar({
   // the armed tool's colour and width stay on the strip, and "…" at its end
   // opens every setting of that tool in a bottom sheet, so the strip never
   // scrolls sideways. The sheet closes when the tool changes.
+  // The sheet is Survey's tool sheet (phone-tool-sheet.tsx): the tool's name
+  // as its title, a preview, then colour, opacity, width and the rest as
+  // 44px rows. A picked mark opens the same sheet, bound to the mark.
   const dockTool = activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"];
-  const phoneMoreOn = isPhone && annotationToolOn && toolHasMoreSettings(dockTool);
+  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle) && !annotationToolOn;
+  const phoneMoreOn = isPhone && ((annotationToolOn && toolHasMoreSettings(dockTool)) || phonePickedOn);
+  const sheetTool = phonePickedOn ? (pickedTool ?? "pen") : activeTool;
   const [moreFor, setMoreFor] = useState<string | null>(null);
-  const moreOpen = phoneMoreOn && moreFor === activeTool;
-  const toolName = VIEWER_TOOLS.find((tool) => tool.id === activeTool)?.label ?? "this tool";
+  const [sheetTab, setSheetTab] = useState<ToolSheetTab>("shape");
+  const moreOpen = phoneMoreOn && moreFor === sheetTool;
+  const toolName = VIEWER_TOOLS.find((tool) => tool.id === sheetTool)?.label ?? "this tool";
   const moreLabel = `More settings for ${toolName}`;
+  const armedSheet = useArmedToolSheetBinding(activeTool);
+  const applyPickedInk = (patch: WalkthroughStrokeStylePatch) => {
+    if (activeViewer.isActive && activeViewer.walkthroughId) {
+      dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
+        walkthroughId: activeViewer.walkthroughId,
+        patch,
+      });
+    }
+  };
+  const sheetBinding = phonePickedOn && selectedStrokeStyle
+    ? pickedToolSheetBinding(selectedStrokeStyle, sheetTool, applyPickedInk, opacityMarks.length > 0)
+    : armedSheet;
+  const openSheet = (tab: ToolSheetTab) => {
+    setSheetTab(tab);
+    setMoreFor(sheetTool);
+  };
+  const sheetIsText = sheetTool === "text" || sheetTool === "callout";
   const moreSheet = phoneMoreOn && typeof document !== "undefined"
     ? createPortal(
-        <PhoneSheet
+        <PhoneToolSheet
           open={moreOpen}
           onClose={() => setMoreFor(null)}
-          label={`${toolName} settings`}
-          title={`${toolName} settings`}
-          testId="tool-settings-sheet"
-        >
-          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part="sheet" />
-        </PhoneSheet>,
+          title={toolName}
+          binding={sheetBinding}
+          tab={sheetTab}
+          onTab={setSheetTab}
+        />,
         document.body,
       )
     : null;
@@ -986,6 +1013,31 @@ export function ViewerToolbar({
         {annotationToolOn ? (
           <AnnotationToolDock activeTool={dockTool} placement="command-bar" part={isPhone ? "quick" : "all"} />
         ) : null}
+        {phonePickedOn && selectedStrokeStyle ? (
+          <PhonePickedStrip selectedStyle={selectedStrokeStyle} apply={applyPickedInk} />
+        ) : null}
+        {phoneMoreOn && sheetIsText ? (
+          <>
+            <span className="chrome-divider" aria-hidden="true" />
+            <ToolButtonTooltip label="Text formatting">
+              <button
+                type="button"
+                aria-label="Text formatting"
+                aria-haspopup="dialog"
+                aria-expanded={moreOpen && sheetTab === "text"}
+                data-active={moreOpen && sheetTab === "text"}
+                data-testid="tool-settings-text"
+                className={TOOL_BUTTON}
+                onClick={() => {
+                  if (moreOpen && sheetTab === "text") setMoreFor(null);
+                  else openSheet("text");
+                }}
+              >
+                <span aria-hidden="true" className="text-[13px] font-semibold leading-none">Aa</span>
+              </button>
+            </ToolButtonTooltip>
+          </>
+        ) : null}
         {phoneMoreOn ? (
           <ToolButtonTooltip label={moreLabel}>
             <button
@@ -996,7 +1048,10 @@ export function ViewerToolbar({
               data-active={moreOpen}
               data-testid="tool-settings-more"
               className={TOOL_BUTTON}
-              onClick={() => setMoreFor(moreOpen ? null : activeTool)}
+              onClick={() => {
+                if (moreOpen) setMoreFor(null);
+                else openSheet("shape");
+              }}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="5" cy="12" r="1.6" fill="currentColor" />
@@ -1006,7 +1061,7 @@ export function ViewerToolbar({
             </button>
           </ToolButtonTooltip>
         ) : null}
-        {strokePicked && selectedStrokeStyle ? (
+        {strokePicked && selectedStrokeStyle && !phonePickedOn ? (
           <StrokeStyleFlyout
             activeTool={activeTool}
             activeWalkthroughId={activeViewer.walkthroughId}
@@ -1175,6 +1230,61 @@ function SelectionOpacityPill({
         });
       }}
     />
+  );
+}
+
+/**
+ * A picked mark on a phone: Survey's strip keeps its colour and width, and
+ * "…" opens the tool sheet bound to the mark (SelectionQuickBar.jsx: "the
+ * phone has its own selection strip for colour and line").
+ */
+function PhonePickedStrip({
+  selectedStyle,
+  apply,
+}: {
+  selectedStyle: WalkthroughStrokeSelectionStyle;
+  apply: (patch: WalkthroughStrokeStylePatch) => void;
+}) {
+  const shapeTool = selectedStyle.shapeKind ? `shape-${selectedStyle.shapeKind}` : null;
+  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool) && !selectedStyle.measure);
+  const colourTool =
+    selectedStyle.kind === "highlighter"
+      ? "highlighter"
+      : fillable && shapeTool
+        ? shapeTool
+        : selectedStyle.textKind ?? shapeTool ?? "pen";
+  const text = Boolean(selectedStyle.textKind);
+  return (
+    <div data-testid="stroke-style-panel" data-panel-tool="select" data-part="quick" className="flex items-center gap-1.5">
+      <ColourCluster
+        tool={colourTool}
+        color={selectedStyle.color}
+        opacity={selectedStyle.opacity ?? 1}
+        fillColor={fillable ? selectedStyle.fillColor : undefined}
+        fillOpacity={fillable ? selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
+        hasFill={fillable}
+        swatch={fillable}
+        firstPreset={text ? "none" : undefined}
+        lineStyle={selectedStyle.lineStyle}
+        onChange={(change) => {
+          const patch: WalkthroughStrokeStylePatch = {};
+          if (change.color) patch.color = change.color.toLowerCase();
+          if (change.opacity !== undefined) patch.opacity = change.opacity;
+          if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
+          if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
+          apply(patch);
+        }}
+      />
+      <span className="chrome-divider" aria-hidden="true" />
+      <WidthPill
+        value={text ? (selectedStyle.fontSizePx ?? selectedStyle.widthPx) : selectedStyle.widthPx}
+        onChange={(value) => apply(text ? { fontSizePx: value } : { widthPx: value })}
+        label={text ? "Font size" : "Width"}
+        presets={text ? TEXT_FONT_SIZE_PRESETS : undefined}
+        min={text ? 6 : undefined}
+        max={text ? 144 : undefined}
+      />
+    </div>
   );
 }
 

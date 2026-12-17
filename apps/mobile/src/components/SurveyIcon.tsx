@@ -32,6 +32,7 @@ export type SurveyIconName =
   | "audio"
   | "summary"
   | "nodes"
+  | "annotations"
   | "sync"
   | "category"
   | "close"
@@ -74,7 +75,11 @@ export type SurveyIconName =
   | "listChecks"
   | "done"
   | "lock"
-  | "users";
+  | "users"
+  | "minus"
+  | "fitPage"
+  | "fitWidth"
+  | "fitHeight";
 
 export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1.5 }: {
   name: SurveyIconName;
@@ -330,6 +335,7 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
         </Svg>
       );
     case "nodes":
+    case "annotations":
       return (
         <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
           <G stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
@@ -686,6 +692,33 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
         <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
           <Circle cx="9" cy="8" r="3.5" stroke={color} strokeWidth={strokeWidth} />
           <Path d="M2 20A7 7 0 0 1 16 20M17 11A3 3 0 1 0 15 6M22 19A5 5 0 0 0 17 14" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+        </Svg>
+      );
+    case "minus":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Path d="M5 12H19" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+        </Svg>
+      );
+    case "fitPage":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Rect x="6" y="3" width="12" height="18" rx="1.33" stroke={color} strokeWidth={strokeWidth} />
+          <Path d="M9 7H15M9 11H15M9 15H13" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+        </Svg>
+      );
+    case "fitWidth":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Rect x="4" y="5" width="16" height="14" rx="1.56" stroke={color} strokeWidth={strokeWidth} />
+          <Path d="M7 12H17M7 12L10 9M7 12L10 15M17 12L14 9M17 12L14 15" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case "fitHeight":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Rect x="5" y="4" width="14" height="16" rx="1.56" stroke={color} strokeWidth={strokeWidth} />
+          <Path d="M12 7V17M12 7L9 10M12 7L15 10M12 17L9 14M12 17L15 14" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
   }

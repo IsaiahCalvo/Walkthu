@@ -30,7 +30,7 @@ const native = vi.hoisted(() => ({ dot: {} as Grip, tag: {} as Grip, left: 0, to
 vi.mock("react-native-svg", () => ({ default: "svg", Path: "path" }));
 vi.mock("./MarkAdjustment", () => ({ MarkAdjustment: () => null }));
 vi.mock("react-native", () => ({
-  StyleSheet: { absoluteFill: {} },
+  StyleSheet: { absoluteFill: {} }, useWindowDimensions: () => ({ width: 390, height: 844 }),
   View: ({ children, style }: Grip) => {
     // The node's wrap is the View placed with left and top.
     if (Array.isArray(style) && style[1] && "left" in style[1]) {

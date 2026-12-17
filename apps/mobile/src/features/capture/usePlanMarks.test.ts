@@ -71,7 +71,8 @@ it.each(["turn page", "close", "switch account"])("saves both strokes if you %s 
   expect(fail).not.toHaveBeenCalled();
   if (root) {
     expect(view.visible).toEqual([]);
-    expect(view.history.undo).toEqual([]);
+    // The floor's history covers every page: both strokes, on page 0.
+    expect(view.history.undo).toEqual(exit === "turn page" ? [0, 0] : []);
   }
   if (exit === "turn page") {
     open(0);

@@ -204,6 +204,17 @@ export const VIEWER = {
   hubPillHeight: 30,
 } as const;
 
+/**
+ * Where the plan's toasts start, below the safe area: under the header, and
+ * under the tool strip too while one shows (Survey's ToastHost measures
+ * `.mobile-pdf-header` and `.mobile-pdf-properties`), right of the rail.
+ */
+export function viewerToastChrome(stripShown: boolean, railShown: boolean): { top: number; left: number } {
+  // With the rail covered (the Pages panel is up, its scrim over the rail),
+  // the stack keeps the ordinary 16pt gutter.
+  return { top: VIEWER.headerMinHeight + (stripShown ? VIEWER.stripHeight : 0), left: railShown ? VIEWER.railWidth + 8 : 16 };
+}
+
 /** Icons: Survey draws its own Lucide-like set at stroke 1.5. */
 export const ICON_STROKE = 1.5;
 
@@ -249,9 +260,14 @@ export function avatarInitials(name: string | null | undefined, email: string | 
 
 /** Survey's page pill text: "n / N". */
 export function pagePillLabel(pageIndex: number, pageCount: number): string {
-  const total = Math.max(1, pageCount);
-  const current = Math.min(Math.max(1, pageIndex + 1), total);
+  const { current, total } = pagePillParts(pageIndex, pageCount);
   return `${current} / ${total}`;
+}
+
+/** The pill's two parts: Survey draws the ordinal in text-1 and "/ N" in text-2. */
+export function pagePillParts(pageIndex: number, pageCount: number): { current: number; total: number } {
+  const total = Math.max(1, pageCount);
+  return { current: Math.min(Math.max(1, pageIndex + 1), total), total };
 }
 
 /** Survey's Home count beside the title, e.g. "3 walkthroughs". */

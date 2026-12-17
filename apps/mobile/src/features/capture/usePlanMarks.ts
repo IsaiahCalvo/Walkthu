@@ -18,6 +18,9 @@ type Change = { ids: string[]; deleted: boolean } | { id: string; before: MarkSt
 const stale = "This mark changed or is no longer editable. Select it again.";
 type History = { undo: Change[]; redo: Change[] };
 const emptyHistory: History = { undo: [], redo: [] };
+/** One page's step in the floor's order of changes: Undo and Redo act on the newest, whichever page it is on. */
+type Step = { key: string; floorId: string | null; pageIndex: number };
+type Order = { undo: Step[]; redo: Step[] };
 
 function sheetKey(floorId: string | null, pageIndex: number) {
   return JSON.stringify([floorId, pageIndex]);
@@ -30,6 +33,9 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   const cache = useMemo(() => ({
     marks: [] as PlanMark[],
     histories: new Map<string, History>(),
+    // Survey's history covers the whole document: each page keeps its own
+    // steps, and this keeps the order they were made in across the floor.
+    order: { undo: [], redo: [] } as Order,
     needsReload: false,
     latestWrite: Promise.resolve(),
   }), [userId, walkthroughId, ownerId]);
@@ -44,7 +50,12 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   // A fresh scope rejects gestures from a prior visit, but a return to the
   // same sheet resumes the history of its last committed write.
   const key = sheetKey(floorId, pageIndex);
-  const history = cache.histories.get(key) ?? emptyHistory;
+  const here: Step = { key, floorId, pageIndex };
+  // The floor's Undo and Redo steps, oldest first, each by the page it changes.
+  const history = {
+    undo: cache.order.undo.filter(step => step.floorId === floorId).map(step => step.pageIndex),
+    redo: cache.order.redo.filter(step => step.floorId === floorId).map(step => step.pageIndex),
+  };
 
   function publish(rows: PlanMark[]) {
     cache.marks = rows;
@@ -65,6 +76,8 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
             old.page_index !== row.page_index || old.walkthrough_id !== row.walkthrough_id ||
             Boolean(old.deleted_at) !== Boolean(row.deleted_at) || old.kind !== row.kind || !sameStroke(old.stroke, row.stroke)) {
           cache.histories.delete(sheet);
+          cache.order.undo = cache.order.undo.filter(step => step.key !== sheet);
+          cache.order.redo = cache.order.redo.filter(step => step.key !== sheet);
         }
       }
     }
@@ -104,12 +117,37 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     };
   }, [scope]);
 
-  const onPage = (mark: PlanMark) => mark.walkthrough_id === walkthroughId && mark.floor_id === floorId && mark.page_index === pageIndex;
+  const onPage = (mark: PlanMark, page = pageIndex) => mark.walkthrough_id === walkthroughId && mark.floor_id === floorId && mark.page_index === page;
   const visible = marks.filter((mark) => onPage(mark) && !mark.deleted_at);
 
-  type Edit = { rows: PlanMark[]; action: "create" | "delete" | "restore"; next: History }
-    | { rows: [PlanMark]; action: "update"; previous: PlanMark; next: History };
-  function enqueue(buildEdit: (stacks: History) => Edit | undefined, verify?: () => Promise<void>) {
+  type Edit = ({ rows: PlanMark[]; action: "create" | "delete" | "restore"; next: History }
+    | { rows: [PlanMark]; action: "update"; previous: PlanMark; next: History }) & { step?: "undo" | "redo" };
+
+  /** Keep the floor's order of changes in step with a page's committed history. */
+  function record(at: Step, step?: "undo" | "redo") {
+    const order = cache.order;
+    if (!step) {
+      // A new change ends every Redo on the floor, as in one document.
+      for (const entry of order.redo) {
+        if (entry.floorId !== at.floorId || entry.key === at.key) continue;
+        const stacks = cache.histories.get(entry.key);
+        if (stacks) cache.histories.set(entry.key, { undo: stacks.undo, redo: [] });
+      }
+      order.redo = order.redo.filter(entry => entry.floorId !== at.floorId);
+      order.undo.push(at);
+      return;
+    }
+    const from = order[step], to = order[step === "undo" ? "redo" : "undo"];
+    for (let index = from.length - 1; index >= 0; index--) {
+      if (from[index]!.key !== at.key) continue;
+      from.splice(index, 1);
+      break;
+    }
+    to.push(at);
+  }
+
+  function enqueue(buildEdit: (stacks: History, at: Step) => Edit | undefined, verify?: () => Promise<void>,
+    target?: () => Step | undefined) {
     // Reject late gestures here. Once accepted, the edit belongs to this
     // page even if the user navigates away before it reaches the queue head.
     if (activeScope.current !== scope) return;
@@ -118,7 +156,9 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
       // undo, erase or redo against the old cache before retrying that read.
       if (verify) await verify();
       if (cache.needsReload) await load();
-      const edit = buildEdit(cache.histories.get(key) ?? emptyHistory);
+      const at = target ? target() : here;
+      if (!at) return;
+      const edit = buildEdit(cache.histories.get(at.key) ?? emptyHistory, at);
       if (!edit || !edit.rows.length) return;
       if (edit.action === "update") {
         try {
@@ -135,7 +175,8 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
       }
       // Advance history only after SQLite commits. Each queued edit uses the
       // last committed revision and history, even if React has not rendered yet.
-      cache.histories.set(key, edit.next);
+      cache.histories.set(at.key, edit.next);
+      record(at, edit.step);
       void syncOutbox(userId, { afterWrite: true }).then((result) => {
         if (result.deadLettered) fail(new Error("Some marks couldn’t sync."));
       }).catch(fail);
@@ -146,13 +187,13 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     return cache.latestWrite;
   }
 
-  function save(buildEdit: (stacks: History) => Edit | undefined) {
-    void enqueue(buildEdit)?.catch(fail);
+  function save(buildEdit: (stacks: History, at: Step) => Edit | undefined, target?: () => Step | undefined) {
+    void enqueue(buildEdit, undefined, target)?.catch(fail);
   }
 
-  function changed(ids: string[], deleted: boolean) {
+  function changed(ids: string[], deleted: boolean, page = pageIndex) {
     const selected = new Set(ids);
-    const rows = cache.marks.filter((mark) => onPage(mark) && selected.has(mark.id) && !mark.stroke.locked);
+    const rows = cache.marks.filter((mark) => onPage(mark, page) && selected.has(mark.id) && !mark.stroke.locked);
     if (rows.length !== selected.size) return [];
     return rows.map((mark) => ({
       ...mark, deleted_at: deleted ? new Date().toISOString() : null, version: mark.version + 1,
@@ -195,6 +236,34 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
       if (sameStroke(row.stroke, after)) return;
       const change = { id: row.id, before: row.stroke, after };
       return { rows: [next], action: "update", previous: row, next: { undo: [...stacks.undo, change], redo: [] } };
+    });
+  }
+
+  /** The newest row of a mark on this page that may still be changed, matched by id only. */
+  function latestRow(id: string) {
+    if (!floorId || !userId || ownerId !== userId) return null;
+    const row = cache.marks.find(candidate => candidate.id === id);
+    return row && onPage(row) && !row.deleted_at && editablePlanMark(row) && updatablePlanMark(row) ? row : null;
+  }
+
+  /**
+   * A strip or sheet change to the picked mark. Several can come before the
+   * first lands, so each is applied inside the write queue to the newest row
+   * of that mark (matched by id, not by version): one write and one Undo step
+   * each, none lost and none failing because an earlier one is still saving.
+   */
+  async function updateLatest(mark: PlanMark, change: (row: PlanMark) => MarkStroke | null) {
+    if (!userId || userId !== ownerId) throw new Error("View only here. Open this walkthrough on the web to check edit access.");
+    if (activeScope.current !== scope || !latestRow(mark.id)) throw new Error(stale);
+    await enqueue(stacks => {
+      const row = latestRow(mark.id);
+      if (!row) throw new Error(stale);
+      const next = change(row);
+      if (!next || sameStroke(row.stroke, next)) return;
+      const after: MarkStroke = JSON.parse(JSON.stringify(next));
+      const step = { id: row.id, before: row.stroke, after };
+      return { rows: [updatedPlanMark(row, after)], action: "update", previous: row,
+        next: { undo: [...stacks.undo, step], redo: [] } };
     });
   }
 
@@ -331,8 +400,12 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     }
   }
 
+  /**
+   * Undo or Redo the floor's newest step, on whichever page it was made (the
+   * screen brings that page into use and into view).
+   */
   function restoreHistory(direction: "undo" | "redo") {
-    save((stacks) => {
+    save((stacks, at) => {
       const entries = stacks[direction];
       const entry = entries.at(-1);
       if (!entry) return;
@@ -340,21 +413,23 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
         ? { undo: entries.slice(0, -1), redo: [...stacks.redo, entry] }
         : { redo: entries.slice(0, -1), undo: [...stacks.undo, entry] };
       if ("before" in entry) {
-        const row = cache.marks.find(candidate => candidate.id === entry.id && onPage(candidate));
+        const row = cache.marks.find(candidate => candidate.id === entry.id && onPage(candidate, at.pageIndex));
         const undo = direction === "undo";
         if (!row || !userId || ownerId !== userId || !sameStroke(row.stroke, undo ? entry.after : entry.before)) {
           throw new Error(stale);
         }
-        return { rows: [updatedPlanMark(row, undo ? entry.before : entry.after)], action: "update", previous: row, next };
+        return { rows: [updatedPlanMark(row, undo ? entry.before : entry.after)], action: "update", previous: row, next, step: direction };
       }
       const deleted = direction === "redo" ? entry.deleted : !entry.deleted;
-      return { rows: changed(entry.ids, deleted), action: deleted ? "delete" : "restore", next };
-    });
+      return { rows: changed(entry.ids, deleted, at.pageIndex), action: deleted ? "delete" : "restore", next, step: direction };
+    }, () => [...cache.order[direction]].reverse().find(step => step.floorId === floorId));
   }
 
   return {
+    /** Every mark of the walkthrough read so far, deleted ones included (the Annotations list filters them). */
+    all: marks,
     visible, refresh, waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMarkup, saveMeasurement, draw, history, restoreHistory,
-    pick, canEdit, canUpdate, update, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
+    pick, canEdit, canUpdate, update, updateLatest, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
     remove: (mark: PlanMark) => editSelection(mark, "delete"),
   };
 }

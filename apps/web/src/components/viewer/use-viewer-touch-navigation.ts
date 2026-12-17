@@ -7,6 +7,7 @@ import { clampTransform, MIN_SCALE, MAX_SCALE, phoneTopInset, type ViewerTransfo
 
 import { createStylusPalmGuard } from "./stroke-layer/stylus-palm-rejection";
 import { useDrawInputSettings } from "./stroke-layer/draw-input-settings";
+import { isPhoneWidth } from "./use-phone-width";
 
 type Size = { w: number; h: number };
 type Options = {
@@ -22,6 +23,19 @@ type Options = {
   notifyViewerInteraction: () => void;
   setZoomMode: (mode: "custom" | "fit-page") => void;
 };
+
+const MARK_DRAG_TARGETS = "[data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-picked-ink]";
+
+/** A touch on a handle, a vertex or the picked mark's body starts that mark's drag. */
+export function startsMarkDrag(target: EventTarget | null, host: ParentNode): boolean {
+  const element = target as Element | null;
+  if (!element || typeof element.closest !== "function") return false;
+  if (element.closest(MARK_DRAG_TARGETS)) return true;
+  const hit = element.closest("[data-stroke-hit-segment]")?.getAttribute("data-stroke-hit-segment");
+  if (!hit) return false;
+  const id = hit.slice(0, hit.lastIndexOf(":"));
+  return [...host.querySelectorAll("[data-stroke-selection]")].some((frame) => frame.getAttribute("data-stroke-selection") === id);
+}
 
 export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSizeRef, layerNaturalRef,
   canPan, panTool, zoomLayerRef, isActive, applyLiveTransform, notifyViewerInteraction, setZoomMode }: Options) {
@@ -44,6 +58,13 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSi
     const uninstall = installCanvasTouchNavigation(host, {
       minScale: MIN_SCALE, maxScale: MAX_SCALE,
       canPan: () => canPan || stylusOnly,
+      // Phone: a flick carries on and slows to a stop, as Survey's phone
+      // viewer (a native scroll view) does. The desk keeps its dead stop.
+      momentum: () => isPhoneWidth(),
+      // Phone only (momentum is off on the desk): a drag that started on a
+      // handle, a vertex or the picked mark moves the mark, so its lift must
+      // not throw the plan.
+      noFlick: (target) => startsMarkDrag(target, host),
       rejectTouch: guard.rejectsTouch,
       onPenStart: (event) => guard.penDown(event.pointerId),
       getTransform: () => transformRef.current,

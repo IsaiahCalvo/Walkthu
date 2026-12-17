@@ -23,13 +23,23 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-secondary);
+  /* Survey's page chevrons: the quiet ink (text-3), and the disabled ink
+     when there is no page that way, never a see-through copy. */
+  color: var(--text-3);
   cursor: pointer;
 }
 
 .phone-header-pages__nav:disabled {
-  opacity: 0.35;
+  color: var(--text-disabled);
   cursor: default;
+}
+
+/* A one-page plan has nowhere to go: on the smallest phones the two
+   chevrons give their room to the jump and View controls (Survey). */
+@media (max-width: 353px) {
+  .phone-header-pages:not(:has(.phone-header-pages__nav:enabled)) .phone-header-pages__nav {
+    display: none;
+  }
 }
 
 .phone-header-pages__pill {

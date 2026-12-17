@@ -21,6 +21,13 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/release-channel", () => ({ isWebFeatureOn: () => true }));
 
+const phone = vi.hoisted(() => ({ on: false }));
+vi.mock("./use-phone-width", () => ({
+  PHONE_WIDTH_QUERY: "(max-width: 599px)",
+  isPhoneWidth: () => phone.on,
+  usePhoneWidth: () => phone.on,
+}));
+
 vi.mock("./use-active-page-observer", () => ({
   useActivePageObserver: () => ({
     activePageKey: "floor-1:0",
@@ -195,6 +202,9 @@ function renderNavigationHarness({
     },
   );
 
+  const applyLiveTransform = vi.fn((next: ViewerTransform) => {
+    transformRef.current = next;
+  });
   const hook = renderHook(() =>
     useViewerPageNavigation({
       isActive: true,
@@ -209,14 +219,14 @@ function renderNavigationHarness({
       layerNaturalRef,
       userMovedRef,
       setTransform,
-      applyLiveTransform: vi.fn(),
+      applyLiveTransform,
       setZoomMode: vi.fn() as Dispatch<SetStateAction<ZoomMode>>,
       notifyViewerInteraction: vi.fn(),
     }),
   );
   act(() => hook.result.current.handlePagesLoaded("floor-1", 36));
 
-  return { ...hook, transformRef, layerNaturalRef, setTransform };
+  return { ...hook, transformRef, layerNaturalRef, setTransform, applyLiveTransform };
 }
 
 function renderMultiFloorNavigationHarness(
@@ -327,6 +337,35 @@ describe("useViewerPageNavigation", () => {
     await act(() => result.current.handleJump(floor.id, 19, () => true));
     expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:19");
     expect(setTransform).toHaveBeenCalledOnce();
+  });
+
+  it("glides to a typed page on a phone, landing a long jump one screen short first", async () => {
+    phone.on = true;
+    const frames: Array<(now: number) => void> = [];
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    try {
+      const { result, setTransform, applyLiveTransform, transformRef } = renderNavigationHarness({ offsets: { 19: 18_000 }, layerHeight: { current: 40_000 } });
+      await act(() => result.current.handlePageNumberChange(20));
+      expect(setTransform).not.toHaveBeenCalled();
+      // A jump this far lands one screen (628px) short first.
+      const first = applyLiveTransform.mock.calls[0][0] as ViewerTransform;
+      expect(first.ty + 18_000).toBeCloseTo(24 + 628);
+      for (let i = 0; i < 30 && frames.length; i += 1) {
+        clock += 16;
+        const due = frames.splice(0);
+        act(() => due.forEach((callback) => callback(clock)));
+      }
+      expect(transformRef.current.ty + 18_000).toBe(24);
+      expect(applyLiveTransform).toHaveBeenLastCalledWith(transformRef.current, { immediate: true });
+    } finally {
+      phone.on = false;
+      vi.restoreAllMocks();
+    }
   });
 
   it("steps a full spread with Page Down and keeps direct page jumps", async () => {
