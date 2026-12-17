@@ -468,7 +468,15 @@ export function PlanView({
       return;
     }
     if (previous.layout === layout && previous.box.width === box.width && previous.box.height === box.height) return;
-    transform.value = keepAnchor(previous.layout, layout, transform.get(), currentIndex.current, box);
+    const kept = keepAnchor(previous.layout, layout, transform.get(), currentIndex.current, box);
+    transform.value = kept;
+    // A page move under way carries on to where its page lands now.
+    const held = hold.value;
+    if (held) {
+      const to = pageLandingY(layout, held.index, kept, box.height);
+      hold.value = { index: held.index, y: to };
+      transform.value = withPageGlide(null, to);
+    }
   }, [columnReady, layout, box.width, box.height]); // eslint-disable-line react-hooks/exhaustive-deps
   // Arrows, the page field and Pages: Survey's 250ms glide down the column;
   // the count holds on the page asked for while it glides.

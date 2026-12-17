@@ -1912,8 +1912,8 @@ export function CaptureScreen({
           </View>
         </View>
         <View style={styles.grow}>
-        {/* Survey's page move: the next page glides up from below over 250ms
-            ease out while this one leaves; a floor switch fades. */}
+        {/* The floor's pages scroll in one column (PlanView `column`), and a
+            page move glides down it; a floor switch fades. */}
         <PageGlide swapKey={`${floorId}`} order={0} group={floorId ?? ""}
           leavingProps={LEAVING_PAGE} style={styles.pageFade}>
         {!activePage ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : <PlanView
