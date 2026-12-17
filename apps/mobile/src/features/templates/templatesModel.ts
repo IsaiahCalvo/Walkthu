@@ -156,6 +156,21 @@ export function swipeOutcome(offset: number, vx: number, actionsWidth: number, r
   return left > actionsWidth / 2 ? "open" : "shut";
 }
 
+/** Survey's SWIPE_FULL_HYSTERESIS: once past the full-swipe line, it stays past until the finger comes back this far. */
+export const FULL_SWIPE_HYSTERESIS = 20;
+
+/**
+ * Whether a row slid to `offset` stands past its full-swipe line (the line
+ * swipeOutcome reads), with Survey's hysteresis once it is past: the row
+ * taps the phone each time this turns true (Survey's 8ms tick,
+ * SwipeActionsRow.jsx:291), not while it stays there.
+ */
+export function fullSwipeArmed(offset: number, rowWidth: number, canFull: boolean, armed: boolean): boolean {
+  if (!canFull || rowWidth <= 0) return false;
+  const line = rowWidth * ROW_SWIPE.fullShare;
+  return -offset > (armed ? line - FULL_SWIPE_HYSTERESIS : line);
+}
+
 // --------------------------------------------------------- Drag to reorder
 
 /** Where a row dragged from `from` by `dy` points would land. */

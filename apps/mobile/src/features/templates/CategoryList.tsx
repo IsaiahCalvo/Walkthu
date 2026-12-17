@@ -6,6 +6,7 @@
 // and the row glides into it when let go. Near the top or bottom of the
 // screen the list scrolls on its own (step 8). The screen reader moves a row
 // with Move up and Move down on its grip.
+import { haptics } from "@/lib/haptics";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 import { Check, Ellipsis, GripVertical } from "lucide-react-native";
@@ -120,7 +121,11 @@ function CategoryRow({
       accessibilityLabel={selectMode ? `${category.name}, ${selected ? "selected" : "not selected"}` : `${category.name}, Node look`}
       accessibilityState={selectMode ? { selected } : undefined}
       onPress={selectMode ? onToggle : onOpen}
-      onLongPress={selectMode || readOnly ? undefined : onMenu}
+      onLongPress={selectMode || readOnly ? undefined : () => {
+        // A long press opens the row menu with a light tap (Survey ticks on its long press).
+        haptics.light();
+        onMenu();
+      }}
       delayLongPress={500}
       style={({ pressed }) => [styles.row, (selected || dragging) && styles.selected, dragging && styles.liftedRow, pressed && !dragging && styles.pressed]}
     >

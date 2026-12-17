@@ -67,6 +67,11 @@
   pointer-events: none;
 }
 
+/* Shut but kept in the page (keepMounted): out of sight and out of reach. */
+.phone-sheet[hidden] {
+  display: none;
+}
+
 .phone-sheet__handle {
   display: flex;
   flex: 0 0 auto;
@@ -152,6 +157,24 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 12px 16px 0;
+}
+
+/* The sheet's own row in place of the title (the hub's tabs): it draws its
+   own line and room. */
+.phone-sheet__head--own {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border-bottom: 0;
+  touch-action: auto;
+}
+
+/* Panels that scroll their own lists fill the body edge to edge. */
+.phone-sheet[data-flush] .phone-sheet__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
 }
 
 /* A browse sheet (expandable) has Survey's two heights

@@ -371,3 +371,13 @@ export function calculateSearchBounds(
     centerY: (minY + maxY) / 2,
   };
 }
+
+/**
+ * On a phone, does the hub sheet stay up after a pick in this panel?
+ * Survey (PDFSidebar.jsx) passes its sheet's close only to Search,
+ * Annotations and Comments: a page or a bookmark picked there moves the
+ * page above the sheet and leaves the sheet up to pick again.
+ */
+export function phoneKeepsSheetOpen(panel: string): boolean {
+  return panel === "sheets" || panel === "bookmarks";
+}

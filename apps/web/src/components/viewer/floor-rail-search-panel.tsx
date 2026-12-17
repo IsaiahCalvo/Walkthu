@@ -143,6 +143,7 @@ const SearchResultRow = memo(function SearchResultRow({
 
 export function SearchPanel({
   visible = true,
+  autoFocus = true,
   entries,
   searchResults,
   activeSearchResultId,
@@ -153,6 +154,9 @@ export function SearchPanel({
   pageTextCache,
 }: {
   visible?: boolean;
+  /** Focus the field when the panel shows. Off on a phone: the keyboard
+   * comes up only when the field is tapped (Survey's focusRequestToken). */
+  autoFocus?: boolean;
   entries: SheetEntry[];
   searchResults: RailSearchResult[];
   activeSearchResultId: string | null;
@@ -177,9 +181,10 @@ export function SearchPanel({
   }, [pageTextCache, query, options]);
 
   useEffect(() => {
-    if (visible && activeViewer.isActive) inputRef.current?.focus({ preventScroll: true });
-    else pendingFirstMatch.current = false;
-  }, [visible, activeViewer.isActive]);
+    if (visible && activeViewer.isActive) {
+      if (autoFocus) inputRef.current?.focus({ preventScroll: true });
+    } else pendingFirstMatch.current = false;
+  }, [visible, activeViewer.isActive, autoFocus]);
   const activeIndex = activeSearchResultId
     ? searchResults.findIndex((result) => result.id === activeSearchResultId)
     : searchResults.length > 0
@@ -405,6 +410,15 @@ export function SearchPanel({
             value={query}
             aria-label="Search text in PDF"
             onChange={(event) => changeQuery(event.target.value)}
+            onKeyDown={(event) => {
+              // One Escape does one thing: with a query it only clears it;
+              // with none it goes on to close the sheet or panel around it.
+              if (event.key !== "Escape" || event.nativeEvent.isComposing || !query) return;
+              event.preventDefault();
+              event.stopPropagation();
+              event.nativeEvent.stopPropagation();
+              clearSearch();
+            }}
             placeholder="Search text in PDF..."
             className={`w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] ${FIELD_FOCUS}`}
           />
