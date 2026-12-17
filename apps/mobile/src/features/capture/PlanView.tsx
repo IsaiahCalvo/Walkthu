@@ -26,7 +26,7 @@ import {
   GestureDetector, PointerType, type GestureTouchEvent, useManualGesture,
   usePanGesture, usePinchGesture, useSimultaneousGestures,
 } from "react-native-gesture-handler";
-import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { turnPoint, turnedFrame, unturnTravel, type PlanSheet } from "@/lib/planLayout";
@@ -40,6 +40,7 @@ import type { NodeLook } from "@/lib/templateAppearance";
 import { boundPlan, dropSpot, fitInUse, fitPage, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
+import { startZoomGlide, zoomGlideFrame, type ZoomGlide, type ZoomView } from "./zoomGlide";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
 
 // One UI-thread clock drives both axes and zoom, so cancelling an
@@ -71,13 +72,39 @@ function withPlanRelease(motion: Motion): Motion["start"] {
 }
 
 const DRAG_SLOP = 8;
-// Survey's zoom glide (utils/zoomGlide.js): 220ms ease out. The suite's ease
-// out, cubic-bezier(0.33, 1, 0.68, 1), is the cubic ease out.
-function easeOutCubic(t: number) {
+
+// Survey's zoom glide (utils/zoomGlide.js): 220ms ease out in log scale, and
+// a tap during a glide carries on at the speed shown (zoomGlide.ts).
+type GlideAnimation = AnimationObject<ZoomView> & { startTime: number; glide: ZoomGlide | null; velocity: number };
+function withZoomGlide(target: ZoomView): ZoomView {
   "worklet";
-  return 1 - Math.pow(1 - t, 3);
+  return defineAnimation<GlideAnimation>(target, () => {
+    "worklet";
+    return {
+      isHigherOrder: true,
+      current: target,
+      startTime: 0,
+      glide: null,
+      velocity: 0,
+      onStart(animation: GlideAnimation, value, timestamp, previous) {
+        const running = previous as Partial<GlideAnimation> | null | undefined;
+        animation.glide = startZoomGlide(value as ZoomView, target, running?.glide ? running.velocity ?? 0 : 0);
+        animation.startTime = timestamp;
+        animation.current = value as ZoomView;
+      },
+      onFrame(animation: GlideAnimation, timestamp) {
+        if (animation.reduceMotion || !animation.glide) {
+          animation.current = target;
+          return true;
+        }
+        const frame = zoomGlideFrame(animation.glide, timestamp - animation.startTime);
+        animation.current = frame.view;
+        animation.velocity = frame.velocity;
+        return frame.done;
+      },
+    };
+  }) as unknown as ZoomView;
 }
-const ZOOM_GLIDE = { duration: 220, easing: easeOutCubic };
 type InkContact = Pick<PointerEvent["nativeEvent"],
   "offsetX" | "offsetY" | "pointerId" | "pointerType" | "button" | "width" | "height">;
 
@@ -254,7 +281,7 @@ export function PlanView({
   useImperativeHandle<PlanZoomControls | null, PlanZoomControls | null>(zoomControls, () => page && !loading && uriPage === pageIndex ? {
     percent: () => Math.round(transform.get().scale * 100),
     apply: (target: ZoomTarget) => {
-      transform.value = withTiming(setPlanZoom(target, transform.get(), page, box), ZOOM_GLIDE);
+      transform.value = withZoomGlide(setPlanZoom(target, transform.get(), page, box));
     },
     fit: preferred => fitInUse(transform.get(), page, box, preferred),
   } : null, [page, box, loading, uriPage, pageIndex, transform]);
@@ -283,7 +310,7 @@ export function PlanView({
 
   useEffect(() => {
     if (!focus) {
-      if (viewBeforeFocus.current) transform.value = withTiming(viewBeforeFocus.current, ZOOM_GLIDE);
+      if (viewBeforeFocus.current) transform.value = withZoomGlide(viewBeforeFocus.current);
       viewBeforeFocus.current = null;
       focusedKey.current = null;
       return;
@@ -293,11 +320,11 @@ export function PlanView({
     viewBeforeFocus.current ??= transform.value;
     const scale = Math.max(transform.value.scale, 2);
     const focusPoint = turnPoint(focusNode.x / 100, focusNode.y / 100, rotation);
-    transform.value = withTiming({
+    transform.value = withZoomGlide({
       scale,
       x: box.width / 2 - page.width * focusPoint.x * scale,
       y: box.height * 0.28 - page.height * focusPoint.y * scale,
-    }, ZOOM_GLIDE);
+    });
   }, [focus, focusNode, page, box, loading, uriPage, pageIndex, rotation, transform]);
 
   const pageSize = { width: page?.width ?? 0, height: page?.height ?? 0 };
