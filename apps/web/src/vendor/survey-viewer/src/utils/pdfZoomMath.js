@@ -1,6 +1,3 @@
-// Vendored from Survey: src/utils/pdfZoomMath.js at Survey commit 033270b (KAL-953).
-// Copied as-is so Walkthru's viewer moves with Survey's own numbers. Do not edit here;
-// copy the file from Survey again (see README.md).
 const ABSOLUTE_MIN_SCALE = 0.01;
 const ABSOLUTE_MAX_SCALE = 40;
 const WHEEL_LINE_HEIGHT_PX = 16;

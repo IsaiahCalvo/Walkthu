@@ -1,6 +1,3 @@
-// Vendored from Survey: src/utils/elasticEdges.js at Survey commit 033270b (KAL-953).
-// Copied as-is so Walkthru's viewer moves with Survey's own numbers. Do not edit here;
-// copy the file from Survey again (see README.md).
 // Edge "rubber band" + zoom-limit overshoot, shared by the phone (touch) and
 // desktop (wheel / trackpad) viewers (owner 2026-10-02, Drawboard PDF iPhone
 // parity; desktop added the same day: "I wish the desktop version had the same

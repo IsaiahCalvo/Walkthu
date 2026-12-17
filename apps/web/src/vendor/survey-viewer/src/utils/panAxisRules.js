@@ -1,6 +1,3 @@
-// Vendored from Survey: src/utils/panAxisRules.js at Survey commit 033270b (KAL-953).
-// Copied as-is so Walkthru's viewer moves with Survey's own numbers. Do not edit here;
-// copy the file from Survey again (see README.md).
 // Which way the page may move when you pan (owner 2026-10-27: "when a page's
 // horizontal extents fit within the viewport, panning is restricted to just
 // the vertical axis"). Pure math only; PdfjsViewerContainer owns the DOM. The

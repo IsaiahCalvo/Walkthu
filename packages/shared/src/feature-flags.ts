@@ -133,6 +133,13 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: "rollout",
     defaultOn: true,
   }),
+  // KAL-953: the web plan viewer on Survey's own page engine (pdf.js 6.4,
+  // Survey's pinch, pan, zoom and sharpness; apps/web vendor/survey-viewer).
+  "survey-page-engine": Object.freeze({
+    label:
+      "Survey's page engine: the plan's pages, pinch, pan, zoom and sharpness are Survey's own code",
+    stage: "beta",
+  }),
 } satisfies Record<string, FeatureFlag>);
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

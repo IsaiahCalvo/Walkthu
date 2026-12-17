@@ -3,9 +3,9 @@ import {
   rubberScale,
   stepRubberScale,
   zoomLimitSpring,
-} from "@/vendor/survey-viewer-motion/elasticEdges";
-import { getWheelZoomScale, normalizeWheelDelta } from "@/vendor/survey-viewer-motion/pdfZoomMath";
-import { createZoomGlide, retargetZoomGlide, stepZoomGlide, type ZoomGlide } from "@/vendor/survey-viewer-motion/zoomGlide";
+} from "@/vendor/survey-viewer/src/utils/elasticEdges";
+import { getWheelZoomScale, normalizeWheelDelta } from "@/vendor/survey-viewer/src/utils/pdfZoomMath";
+import { createZoomGlide, retargetZoomGlide, stepZoomGlide, type ZoomGlide } from "@/vendor/survey-viewer/src/utils/zoomGlide";
 import type { ViewerTransform } from "./viewer-transform";
 import type { ZoomLimits } from "./viewer-zoom-limits";
 

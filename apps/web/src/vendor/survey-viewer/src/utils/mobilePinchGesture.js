@@ -1,6 +1,3 @@
-// Vendored from Survey: src/utils/mobilePinchGesture.js at Survey commit 033270b (KAL-953).
-// Copied as-is so Walkthru's viewer moves with Survey's own numbers. Do not edit here;
-// copy the file from Survey again (see README.md).
 export function resolvePinchCommitCursor(gesture) {
   return {
     x: Number.isFinite(gesture?.currentCursorX) ? gesture.currentCursorX : gesture?.originCursorX,

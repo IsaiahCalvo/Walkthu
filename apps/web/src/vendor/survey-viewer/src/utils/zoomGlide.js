@@ -1,6 +1,3 @@
-// Vendored from Survey: src/utils/zoomGlide.js at Survey commit 033270b (KAL-953).
-// Copied as-is so Walkthru's viewer moves with Survey's own numbers. Do not edit here;
-// copy the file from Survey again (see README.md).
 /**
  * zoomGlide.js — the smooth zoom glide (owner 2026-10-07, Drawboard parity:
  * "you can see it grow into it and shrink out of it ... as if you're actually

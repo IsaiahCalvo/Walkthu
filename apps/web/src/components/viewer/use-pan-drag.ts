@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { createPanVelocityTracker, panEventTime } from "@/vendor/survey-viewer-motion/panMomentum";
+import { createPanVelocityTracker, panEventTime } from "@/vendor/survey-viewer/src/utils/panMomentum";
 
 /**
  * Plan 02-23 — click-and-drag pan on a virtual-canvas viewport.

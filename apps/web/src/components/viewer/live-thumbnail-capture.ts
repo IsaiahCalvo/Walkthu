@@ -51,6 +51,14 @@ function findBaseRaster(page: HTMLElement): CanvasImageSource | null {
   if (sharp && sharp.width > 0 && sharp.height > 0) return sharp;
   const base = page.querySelector<HTMLCanvasElement>(".react-pdf__Page canvas");
   if (base && base.width > 0 && base.height > 0) return base;
+  // Survey's page engine (KAL-953): the page box sits over the engine's page
+  // canvas. That canvas is drawn turned, so it stands in for an upright page only.
+  if (page.hasAttribute("data-survey-engine-page") && !page.dataset.viewRotation) {
+    const engine = page
+      .closest(".survey-pdfjs-page-div")
+      ?.querySelector<HTMLCanvasElement>("canvas.survey-pdfjs-page-canvas");
+    if (engine && engine.width > 0 && engine.height > 0) return engine;
+  }
   const image = page.querySelector<HTMLImageElement>("img");
   if (image && image.complete && image.naturalWidth > 0) return image;
   return null;

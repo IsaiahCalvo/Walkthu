@@ -1,6 +1,3 @@
-// Vendored from Survey: src/utils/panMomentum.js at Survey commit 033270b (KAL-953).
-// Copied as-is so Walkthru's viewer moves with Survey's own numbers. Do not edit here;
-// copy the file from Survey again (see README.md).
 // Shared pan momentum ("flick") physics for every pointer surface.
 //
 // UX intent: releasing a pan drag while the pointer is still moving keeps the

@@ -53,7 +53,7 @@ describe("imported shape paint", () => {
     expect(Buffer.from(decodePDFRawStream(reopened.context.lookup(form) as PDFRawStream).decode()).toString())
       .toBe("0.3 g 13 5 60 20 re f");
 
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     const rendered = await pdfjs.getDocument({ data: bytes }).promise;
     try {
       const page = await rendered.getPage(1);
@@ -89,7 +89,7 @@ describe("imported shape paint", () => {
     const { doc, edit, target } = await fixture(subtype);
     // PDF.js synthesizes an appearance for an otherwise valid ellipse without /AP.
     if (subtype === "Circle") doc.context.lookup(target, PDFDict).delete(key("AP"));
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     applyImportedPdfAnnotationEdits(doc, [{ ...edit, rotationDeg: 37, style: { lineStyle, widthPx: 8 } }]);
     const parsed = await pdfjs.getDocument({ data: await doc.save() }).promise;
     try {
@@ -109,7 +109,7 @@ describe("imported shape paint", () => {
   it("restyles a turned circle twice and preserves its editable frame and center on reopen", async () => {
     const { doc, edit } = await fixture("Circle");
     let bytes: Uint8Array = await doc.save();
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     for (const rotationDeg of [37, 81]) {
       const reopened = await PDFDocument.load(bytes);
       applyImportedPdfAnnotationEdits(reopened, [{ ...edit, rotationDeg, style: {

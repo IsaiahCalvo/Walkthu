@@ -298,7 +298,7 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
     ).toBe(4);
     expect(updated.has(PDFName.of("RD"))).toBe(false);
 
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     const loadingTask = pdfjs.getDocument({ data: result.bytes.slice() });
     const pdfjsDocument = await loadingTask.promise;
     const pdfjsPage = await pdfjsDocument.getPage(1);
@@ -382,7 +382,7 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
       ],
     })) as BakeResult;
 
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     const loadingTask = pdfjs.getDocument({ data: result.bytes.slice() });
     const pdfjsDocument = await loadingTask.promise;
     const pdfjsPage = await pdfjsDocument.getPage(1);
@@ -439,7 +439,7 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
       Contents: PDFString.of("Keep the survey note"), AP: { N: form, R: form },
     }));
     page.node.set(PDFName.of("Annots"), document.context.obj([target]));
-    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const pdfjs = await import("pdfjs-dist-v5/legacy/build/pdf.mjs");
     let bytes: Uint8Array = await document.save();
     for (const angle of [37, 68, 0]) {
       const result = (await bakeAnnotationsIntoPdf(bytes, {}, {

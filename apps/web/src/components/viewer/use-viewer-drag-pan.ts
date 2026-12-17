@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, type MutableRefObject, type RefObject } from "react";
-import { createPanMomentumRunner, type PanMomentumRunner } from "@/vendor/survey-viewer-motion/panMomentum";
-import { createAxisSnap, DRAG_AXIS_SNAP, type AxisSnap } from "@/vendor/survey-viewer-motion/panAxisRules";
+import { createPanMomentumRunner, type PanMomentumRunner } from "@/vendor/survey-viewer/src/utils/panMomentum";
+import { createAxisSnap, DRAG_AXIS_SNAP, type AxisSnap } from "@/vendor/survey-viewer/src/utils/panAxisRules";
 import {
   capBounceVelocity,
   criticallyDampedSpring,
   inverseRubberBand,
   rubberBand,
-} from "@/vendor/survey-viewer-motion/elasticEdges";
+} from "@/vendor/survey-viewer/src/utils/elasticEdges";
 import { prefersReducedMotion } from "./transform-glide";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import { usePanDrag } from "./use-pan-drag";
