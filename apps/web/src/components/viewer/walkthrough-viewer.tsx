@@ -68,6 +68,14 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useResendDraftsWhenOnline } from "./pin-layer/draft-resend";
 import { notifyViewerInteraction, refuseNodeTool } from "./viewer-interaction";
 import { FloorRailWithPageActions } from "./floor-rail-with-page-actions";
+import dynamic from "next/dynamic";
+import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
+
+// Survey's page engine and its pdf.js 6.4 load only when the flag is on.
+const EngineWalkthroughViewer = dynamic(
+  () => import("./survey-engine/engine-walkthrough-viewer").then((m) => m.EngineWalkthroughViewer),
+  { ssr: false, loading: () => <WalkthroughLoading /> },
+);
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -97,9 +105,14 @@ const viewerEditorialStyle = {
   color: "var(--text-primary)",
 } satisfies CSSProperties;
 
-/** The walkthrough viewer (KAL-953: the react-pdf viewer for now). */
+/**
+ * The walkthrough viewer. Survey's page engine (KAL-953, Nightly flag
+ * "survey-page-engine") and the react-pdf viewer have the same chrome; the
+ * flag picks one when the viewer first renders.
+ */
 export const WalkthroughViewer = memo(function WalkthroughViewer(props: Props) {
-  return <LegacyWalkthroughViewer {...props} />;
+  const surveyEngine = useWebFeatureOn("survey-page-engine");
+  return surveyEngine ? <EngineWalkthroughViewer {...props} /> : <LegacyWalkthroughViewer {...props} />;
 });
 
 WalkthroughViewer.displayName = "WalkthroughViewer";
