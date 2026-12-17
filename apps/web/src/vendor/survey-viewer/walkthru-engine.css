@@ -1,0 +1,51 @@
+/*
+ * Walkthru's side of Survey's page engine (KAL-953): the rules the engine's
+ * pictures need that live in stylesheets, not in Survey's components. The
+ * engine's page canvas and deep-zoom tile take the same looks as the
+ * react-pdf page pictures (app/globals.css, components/viewer/thin-lines.css).
+ */
+
+/* Layers: the page picture's strength (Survey src/styles.css "PDF content"). */
+.survey-pdfjs-page-canvas,
+.survey-pdfjs-detail-tile {
+  opacity: var(--walkthru-pdf-content-opacity, var(--survey-pdf-content-opacity, 1));
+}
+
+/* Survey src/styles.css: the page holding the selection paints above the
+   other pages, so a grabber hanging past its edge is seen and grabbed. */
+.survey-pdfjs-page-div:has([data-stroke-selection]),
+.survey-pdfjs-page-div:has([data-page-has-selection="true"]) {
+  z-index: 50;
+}
+
+/* Dark pages. */
+html[data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+/* Thin PDF lines, alone and with Dark pages. */
+html[data-thin-lines="thin"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+  filter: url(#walkthrough-thin-lines-thin);
+}
+html[data-thin-lines="medium"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+  filter: url(#walkthrough-thin-lines-medium);
+}
+html[data-thin-lines="thick"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+  filter: url(#walkthrough-thin-lines-thick);
+}
+html[data-thin-lines="thin"][data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+  filter: url(#walkthrough-thin-lines-thin) invert(0.9) hue-rotate(180deg);
+}
+html[data-thin-lines="medium"][data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+  filter: url(#walkthrough-thin-lines-medium) invert(0.9) hue-rotate(180deg);
+}
+html[data-thin-lines="thick"][data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+  filter: url(#walkthrough-thin-lines-thick) invert(0.9) hue-rotate(180deg);
+}
+
+@media print {
+  html :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
+    filter: none;
+  }
+}
+
