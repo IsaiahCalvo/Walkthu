@@ -13,7 +13,8 @@ vi.mock("react", async () => {
 
 type Handlers = Record<string, (event: unknown, gesture?: unknown) => void>;
 const grab = vi.hoisted(() => ({ square: null as null | Handlers, hue: null as null | { onChange: (v: number) => void; onCommit: (v: number) => void },
-  view: null as null | ((mode: string) => void), opacity: null as null | ((v: number) => void), tabs: null as null | ((tab: string) => void) }));
+  view: null as null | ((mode: string) => void), opacity: null as null | ((v: number) => void), tabs: null as null | ((tab: string) => void),
+  hex: null as null | { onChangeText: (text: string) => void; onEndEditing: () => void }, opacityMin: null as null | number, percentMin: null as null | number }));
 vi.mock("react-native", () => ({
   View: (p: { children?: ReactNode; accessibilityLabel?: string; onLayout?: (e: unknown) => void } & Handlers) => {
     if (p.accessibilityLabel === "Saturation and brightness") {
@@ -23,7 +24,11 @@ vi.mock("react-native", () => ({
     return createElement("div", {}, p.children);
   },
   Pressable: (p: { accessibilityLabel?: string; onPress?: () => void }) => createElement("button", { "aria-label": p.accessibilityLabel, onClick: p.onPress }),
-  Text: () => null, TextInput: () => null,
+  Text: () => null,
+  TextInput: (p: { accessibilityLabel?: string; onChangeText: (text: string) => void; onEndEditing: () => void }) => {
+    if (p.accessibilityLabel === "Hex color") grab.hex = p;
+    return null;
+  },
   PanResponder: { create: (handlers: Handlers) => ({ panHandlers: handlers }) },
 }));
 vi.mock("react-native-svg", () => ({ default: () => null, Defs: () => null, LinearGradient: () => null, Rect: () => null, Stop: () => null }));
@@ -36,8 +41,8 @@ vi.mock("./SheetControls", () => ({
     if (p.label === "Color target") grab.tabs = p.onChange;
     return null;
   },
-  OpacityRow: (p: { onChange: (v: number) => void }) => { grab.opacity = p.onChange; return null; },
-  SizeField: () => null,
+  OpacityRow: (p: { onChange: (v: number) => void; min?: number }) => { grab.opacity = p.onChange; grab.opacityMin = p.min ?? null; return null; },
+  SizeField: (p: { label: string; min: number }) => { if (p.label === "Opacity percent") grab.percentMin = p.min; return null; },
 }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, theme: "dark" }) }));
@@ -87,4 +92,29 @@ it("picks from Survey's presets and grid, writes opacity once, and offers Fill a
   expect(onOpacity).toHaveBeenCalledExactlyOnceWith(0.4);
   flushSync(() => grab.tabs!("fill"));
   expect(select).toHaveBeenCalledWith("fill");
+});
+
+// Review: typing a hex sent it on the sixth character and again when typing ended.
+it("sends a typed hex once, and a short form once when typing ends", () => {
+  const onColor = vi.fn();
+  flushSync(() => root.render(createElement(ColorPicker, { color: "#ff0000", onColor })));
+  flushSync(() => grab.hex!.onChangeText("00ff0"));
+  expect(onColor).not.toHaveBeenCalled();
+  flushSync(() => grab.hex!.onChangeText("00ff00"));
+  flushSync(() => grab.hex!.onEndEditing());
+  expect(onColor.mock.calls).toEqual([["#00ff00"]]);
+  flushSync(() => grab.hex!.onChangeText("abc"));
+  flushSync(() => grab.hex!.onEndEditing());
+  flushSync(() => grab.hex!.onEndEditing());
+  expect(onColor.mock.calls).toEqual([["#00ff00"], ["#aabbcc"]]);
+  // The colour it already shows is not sent again.
+  flushSync(() => grab.hex!.onChangeText("aabbcc"));
+  expect(onColor).toHaveBeenCalledTimes(2);
+});
+
+it("lets a fill go to 0% opacity, while a line stops at 5%", () => {
+  flushSync(() => root.render(createElement(ColorPicker, { color: "#ff0000", opacity: 0.4, onColor: vi.fn(), onOpacity: vi.fn() })));
+  expect([grab.opacityMin, grab.percentMin]).toEqual([0.05, 5]);
+  flushSync(() => root.render(createElement(ColorPicker, { color: "#ff0000", opacity: 0.4, onColor: vi.fn(), onOpacity: vi.fn(), opacityMin: 0, allowNone: true })));
+  expect([grab.opacityMin, grab.percentMin]).toEqual([0, 0]);
 });

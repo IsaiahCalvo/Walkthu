@@ -6,7 +6,7 @@ import { Sheet } from "@/components/ui";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import { PlanSlider } from "./PlanControls";
-import { checkInk, clamp01, colorGrid, COLOR_PRESETS, hexToHsv, hsvToHex, needsHairline, normalizeHex, rememberColour, sameColour, type Hsv } from "./colorMath";
+import { checkInk, clamp01, colorGrid, COLOR_PRESETS, hexToSend, hexToHsv, hsvToHex, needsHairline, normalizeHex, rememberColour, sameColour, type Hsv } from "./colorMath";
 import { OpacityRow, SheetSegmented, SizeField, Swatch } from "./SheetControls";
 
 const HUES = [0, 60, 120, 180, 240, 300, 360];
@@ -25,6 +25,8 @@ type PickerProps = {
   onColor: (color: string | null) => void; onOpacity?: (opacity: number) => void;
   /** A fill can be None. */
   allowNone?: boolean;
+  /** The lowest opacity: a fill can go to 0, a line or words stop at 5%. */
+  opacityMin?: number;
 };
 
 export function ColorSheet({ visible, title = "Color", onClose, bottomInset, ...picker }: PickerProps & {
@@ -59,7 +61,7 @@ function useRecentColours(): [string[], (hex: string) => void] {
 }
 
 /** The sheet's body, also shown inside the tool settings sheet (one sheet, its content swapped). */
-export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, onOpacity, allowNone, tabs }: PickerProps) {
+export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, onOpacity, allowNone, tabs, opacityMin = 0.05 }: PickerProps) {
   const styles = useStyles();
   const { colors, theme } = useTheme();
   const current = color ? normalizeHex(color) : null;
@@ -69,7 +71,10 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
   const [mode, setMode] = useState<"grid" | "gradient">("grid");
   const [recent, remember] = useRecentColours();
   const grid = useMemo(() => colorGrid(12), []);
+  // The colour last sent, so the hex field never sends the same one twice.
+  const sent = useRef<string | null>(current);
   function pick(next: string | null) {
+    sent.current = next;
     if (next) {
       setHsv(hexToHsv(next));
       setHex(next);
@@ -87,6 +92,7 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
   function fromHsv(next: Hsv) {
     previewHsv(next);
     remember(hsvToHex(next));
+    sent.current = hsvToHex(next);
     onColor(hsvToHex(next));
   }
   function setOpacity(value: number) {
@@ -172,7 +178,7 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#hues)" />
         </Svg>} />
     </>}
-    {onOpacity ? <OpacityRow color={shownHex} value={alpha} min={0.05} onChange={setOpacity} /> : null}
+    {onOpacity ? <OpacityRow color={shownHex} value={alpha} min={opacityMin} onChange={setOpacity} /> : null}
     <View style={styles.bottom}>
       <SheetSegmented label="Picker view" compact value={mode} onChange={setMode} options={[
         { value: "grid", label: "Grid" }, { value: "gradient", label: "Gradient" }]} />
@@ -183,13 +189,17 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
           keyboardAppearance={theme} placeholder="rrggbb" placeholderTextColor={colors.inkMuted} selectTextOnFocus
           onChangeText={text => {
             setHex(text);
-            const value = normalizeHex(text);
-            if (value && text.replace("#", "").length === 6) pick(value);
+            const value = text.replace("#", "").length === 6 ? hexToSend(text, sent.current) : null;
+            if (value) pick(value);
           }}
-          onEndEditing={() => { const value = normalizeHex(hex); if (value) pick(value); else setHex(current ?? ""); }}
+          onEndEditing={() => {
+            const value = hexToSend(hex, sent.current);
+            if (value) pick(value);
+            else if (!normalizeHex(hex)) setHex(current ?? "");
+          }}
           style={styles.hexInput} />
       </View>
-      {onOpacity ? <SizeField label="Opacity percent" value={Math.round(alpha * 100)} min={5} max={100} unit="%" decimals={0}
+      {onOpacity ? <SizeField label="Opacity percent" value={Math.round(alpha * 100)} min={Math.round(opacityMin * 100)} max={100} unit="%" decimals={0}
         onCommit={percent => setOpacity(percent / 100)} /> : null}
     </View>
     {recent.length ? <View style={styles.recentRow} accessibilityRole="radiogroup" accessibilityLabel="Recent colors">

@@ -110,3 +110,14 @@ export function hsvToHex({ h, s, v }: Hsv): string {
 }
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
+
+/**
+ * The colour the hex field should send, or null. The field sends a full
+ * six-digit colour as it is typed, and again when typing ends (which catches a
+ * three-digit short form): either sends only a colour not sent already, so one
+ * typed colour is one write.
+ */
+export function hexToSend(text: string, lastSent: string | null | undefined): string | null {
+  const value = normalizeHex(text);
+  return value && !sameColour(value, lastSent) ? value : null;
+}

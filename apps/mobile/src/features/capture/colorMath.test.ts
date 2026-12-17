@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkInk, colorGrid, COLOR_PRESETS, hexToHsv, hsvToHex, needsHairline, normalizeHex, rememberColour, RECENT_MAX, sameColour } from "./colorMath";
+import { checkInk, colorGrid, COLOR_PRESETS, hexToHsv, hexToSend, hsvToHex, needsHairline, normalizeHex, rememberColour, RECENT_MAX, sameColour } from "./colorMath";
 
 describe("phone colour sheet maths", () => {
   it("offers Survey's eight presets", () => {
@@ -39,5 +39,15 @@ describe("phone colour sheet maths", () => {
     for (let i = 0; i < 12; i++) recent = rememberColour(recent, "#0000" + String(i).padStart(2, "0"));
     expect(recent).toHaveLength(RECENT_MAX);
     expect(rememberColour(recent, "nope")).toEqual(recent);
+  });
+});
+
+describe("hexToSend", () => {
+  it("sends a valid colour only when it differs from the one last sent", () => {
+    expect(hexToSend("00FF00", "#ff0000")).toBe("#00ff00");
+    expect(hexToSend("#00ff00", "#00FF00")).toBeNull();
+    expect(hexToSend("abc", "#00ff00")).toBe("#aabbcc");
+    expect(hexToSend("abcd", null)).toBeNull();
+    expect(hexToSend("123456", null)).toBe("#123456");
   });
 });
