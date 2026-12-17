@@ -151,18 +151,21 @@ describe("Settings > General, as Survey's", () => {
     expect(within(group).getByRole("button", { name: "Light" }).className).toContain("px-2.5");
   });
 
-  it("lays the Account actions out as Survey's rows, Delete last and red", () => {
+  it("lays the Account actions out as Survey's rows, Your data first, Delete last and red", () => {
     render(<AccountSection user={user} />);
     const account = screen.getByRole("heading", { name: "Account" }).closest("section")!;
     const rows = Array.from(account.querySelectorAll<HTMLElement>("[data-pref-row]"));
-    expect(rows.map((row) => row.getAttribute("data-pref-row"))).toEqual(["sign-out", "delete-account"]);
-    expect(within(rows[0]!).getByText("Sign out of Walkthru on this device.")).toBeTruthy();
-    expect(within(rows[0]!).getByRole("button", { name: "Sign out" }).getAttribute("type")).toBe("submit");
-    expect(within(rows[1]!).getByText("Permanently remove your account and its data.")).toBeTruthy();
-    expect(within(rows[1]!).getByRole("button", { name: "Delete account" }).className).toContain("text-[var(--danger-text)]");
+    expect(rows.map((row) => row.getAttribute("data-pref-row"))).toEqual(["your-data", "sign-out", "delete-account"]);
+    expect(within(rows[0]!).getByText("Your data")).toBeTruthy();
+    expect(within(rows[0]!).getByRole("button", { name: "Download my data" }).getAttribute("type")).toBe("button");
+    expect(within(rows[1]!).getByText("Sign out of Walkthru on this device.")).toBeTruthy();
+    expect(within(rows[1]!).getByRole("button", { name: "Sign out" }).getAttribute("type")).toBe("submit");
+    expect(within(rows[2]!).getByText("Permanently remove your account and its data.")).toBeTruthy();
+    expect(within(rows[2]!).getByRole("button", { name: "Delete account" }).className).toContain("text-[var(--danger-text)]");
     for (const row of rows) expect(row.className).toContain("items-center");
-    // Walkthru has no data export, so Survey's Your data row is left out.
-    expect(within(account).queryByText("Your data")).toBeNull();
+    // Survey's 18px between rows, across the wrappers each row sits in.
+    expect(account.querySelector("form")!.className).toContain("mt-[18px]");
+    expect(account.querySelector("[data-account-delete]")!.className).toContain("mt-[18px]");
   });
 
   it("keeps Sharing defaults in the same row pattern after Display", () => {

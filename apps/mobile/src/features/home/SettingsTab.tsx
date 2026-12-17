@@ -23,6 +23,8 @@ import { isSheetDrag, sheetReleaseAction, sheetSpringConfig } from "@/lib/sheetG
 import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletion";
 import { StoreLegalLinks, openInApp } from "@/components/StoreLegalLinks";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
+import { accountExportDoneText, type ExportProgress } from "@walkthrough/shared";
+import { runDownloadMyData } from "./accountExport";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { ICON_STROKE, hitPad } from "@/phoneLayout";
@@ -45,7 +47,18 @@ function providerName(session: Session) {
  * Android Back, the screen reader's escape and a pull down on the header past
  * 82pt close it.
  */
-export function SettingsTab({ session, onClose, visible = true }: { session: Session; onClose: () => void; visible?: boolean }) {
+export function SettingsTab({
+  session,
+  onClose,
+  visible = true,
+  exportData = runDownloadMyData,
+}: {
+  session: Session;
+  onClose: () => void;
+  visible?: boolean;
+  /** Tests pass their own; the app uses Survey's export (accountExport.ts). */
+  exportData?: (onProgress: (progress: ExportProgress) => void) => ReturnType<typeof runDownloadMyData>;
+}) {
   const { colors, type, appearance, setAppearance } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -59,10 +72,14 @@ export function SettingsTab({ session, onClose, visible = true }: { session: Ses
   const [deleteTyped, setDeleteTyped] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // null, or { done, total } while "Download my data" runs (Survey's exportProgress).
+  const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
+  const [exportNote, setExportNote] = useState<{ kind: "done" | "error"; text: string } | null>(null);
   // Sync feedback and the delete error glide in instead of shoving what
   // follows (native collapse time, lib/motion.ts).
   useLayoutGlide(syncText ?? "", reduceMotion);
   useLayoutGlide(deleteError ? "delete-error" : "", reduceMotion);
+  useLayoutGlide(exportNote?.text ?? "", reduceMotion);
   const email = session.user.email ?? "";
   const deleteConfirmed = confirmsAccountEmail(deleteTyped, email);
   const name = String(session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? "").trim();
@@ -144,6 +161,24 @@ export function SettingsTab({ session, onClose, visible = true }: { session: Ses
       setDeleteError("Could not complete the request. Check your connection and try again.");
     } finally {
       setDeleting(false);
+    }
+  }
+
+  async function downloadMyData() {
+    if (exportProgress) return;
+    setExportNote(null);
+    setExportProgress({ done: 0, total: 0 });
+    try {
+      const result = await exportData((progress) => setExportProgress(progress));
+      if (result) {
+        setExportNote({ kind: "done", text: accountExportDoneText(result) });
+        haptics.success();
+      }
+    } catch (err) {
+      setExportNote({ kind: "error", text: (err instanceof Error && err.message) || "Your data couldn’t be downloaded." });
+      haptics.error();
+    } finally {
+      setExportProgress(null);
     }
   }
 
@@ -317,6 +352,30 @@ export function SettingsTab({ session, onClose, visible = true }: { session: Ses
 
               <Text style={styles.sectionLabel}>Account</Text>
               <View style={[styles.well, styles.flush]}>
+                {/* KAL-907: Survey's and the web's row, first, in the same words. */}
+                <AccountRow
+                  label="Your data"
+                  note="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."
+                  status={exportNote ? (
+                    <Text
+                      accessibilityLiveRegion="polite"
+                      accessibilityRole={exportNote.kind === "error" ? "alert" : undefined}
+                      style={[type.meta, exportNote.kind === "error" ? styles.exportError : styles.exportDone]}
+                    >
+                      {exportNote.text}
+                    </Text>
+                  ) : null}
+                >
+                  <Button
+                    label={exportProgress === null
+                      ? "Download my data"
+                      : exportProgress.total
+                        ? `Downloading files ${exportProgress.done} of ${exportProgress.total}…`
+                        : "Gathering your data…"}
+                    busy={exportProgress !== null}
+                    onPress={() => void downloadMyData()}
+                  />
+                </AccountRow>
                 <AccountRow label="Sign out" note={`Signed in with ${providerName(session)}.`}>
                   <Button label="Sign out" onPress={() => void confirmSignOut()} />
                 </AccountRow>
@@ -415,7 +474,14 @@ function Row({ label, value, last }: { label: string; value: string; last?: bool
 }
 
 /** Survey's account rows: words on the left, one button on the right. */
-function AccountRow({ label, note, last, children }: { label: string; note?: string; last?: boolean; children: ReactNode }) {
+function AccountRow({ label, note, status, last, children }: {
+  label: string;
+  note?: string;
+  /** A result line under the note (Your data's saved or error words). */
+  status?: ReactNode;
+  last?: boolean;
+  children: ReactNode;
+}) {
   const { type } = useTheme();
   const styles = useStyles();
   return (
@@ -423,6 +489,7 @@ function AccountRow({ label, note, last, children }: { label: string; note?: str
       <View style={styles.rowWords}>
         <Text style={styles.rowLabel}>{label}</Text>
         {note ? <Text style={type.meta}>{note}</Text> : null}
+        {status}
       </View>
       {children}
     </View>
@@ -475,6 +542,8 @@ const useStyles = makeStyles((colors) => ({
   rowLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   deleteActions: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: 8 },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
+  exportDone: { color: colors.inkSoft, marginTop: 4 },
+  exportError: { color: colors.dangerText, marginTop: 4 },
   // The web's Settings segment (Survey's ButtonGroup): one edge line round
   // the row, a line between picks, the chosen pick raised-2 in full ink.
   segment: {

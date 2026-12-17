@@ -8,6 +8,15 @@ import {
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
 import { signOutAction } from "@/app/auth/actions";
+import { Spinner } from "@/components/spinner";
+import { saveBlob } from "@/components/viewer/export-download";
+import {
+  accountExportDoneText,
+  downloadMyData,
+  type ExportProgress,
+} from "@/lib/account-export";
+import { getPublicSupabaseEnv } from "@/lib/env";
+import { createClient } from "@/utils/supabase/client";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { FIELD, buttonClass } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
@@ -44,7 +53,31 @@ const FORM_INPUT = `w-full rounded-[6px] px-2.5 py-2 text-[13px] pointer-coarse:
 /** Survey's .account-form-group label: 11px/500 in --text-3. */
 const FORM_LABEL = "text-[11px] font-medium";
 
-export function AccountSection({ user, children }: { user: SettingsUser; children?: React.ReactNode }) {
+/**
+ * Survey's "Download my data" (KAL-907): Survey's export-account function,
+ * which covers the whole Kal Voe account, zipped on this device and saved.
+ */
+export async function runDownloadMyData(onProgress: (progress: ExportProgress) => void) {
+  const db = createClient();
+  const { url } = getPublicSupabaseEnv("Download my data");
+  return downloadMyData({
+    functionsClient: { invoke: (name, options) => db.functions.invoke(name, options) },
+    storageBase: url,
+    onProgress,
+    save: (bytes, fileName) => saveBlob(new Blob([bytes as BlobPart], { type: "application/zip" }), fileName),
+  });
+}
+
+export function AccountSection({
+  user,
+  children,
+  exportData = runDownloadMyData,
+}: {
+  user: SettingsUser;
+  children?: React.ReactNode;
+  /** Tests pass their own; the app uses Survey's export. */
+  exportData?: typeof runDownloadMyData;
+}) {
   const [savedName, setSavedName] = useState(user.displayName ?? "");
   const [initialPrefs, setInitialPrefs] = useState(user.preferences);
   const email = user.email ?? "";
@@ -70,6 +103,22 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletePending, startDeleteTransition] = useTransition();
   const router = useRouter();
+  // null, or { done, total } while an export runs (Survey's exportProgress).
+  const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
+  const [exportNote, setExportNote] = useState<{ kind: "done" | "error"; text: string } | null>(null);
+
+  async function handleDownloadMyData() {
+    setExportNote(null);
+    setExportProgress({ done: 0, total: 0 });
+    try {
+      const result = await exportData((progress) => setExportProgress(progress));
+      setExportNote({ kind: "done", text: accountExportDoneText(result) });
+    } catch (err) {
+      setExportNote({ kind: "error", text: (err instanceof Error && err.message) || "Your data couldn’t be downloaded." });
+    } finally {
+      setExportProgress(null);
+    }
+  }
 
   const saved = splitDisplayName(savedName);
   const editedName = joinDisplayName(firstName, lastName);
@@ -339,10 +388,42 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
       {children}
 
       {/* Survey's Account rows: words on the left, the button on the right,
-          Delete last, away from the everyday one. Walkthru has no data
-          export yet, so Survey's "Your data" row is not here. */}
+          Your data first, Delete last, away from the everyday ones. */}
       <SettingsSection title="Account" labelId="settings-account-heading">
-        <form action={signOutAction}>
+        <div data-account-data-export="">
+          <PrefRow
+            title="Your data"
+            description="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."
+            action
+            rowKey="your-data"
+          >
+            <button
+              type="button"
+              disabled={exportProgress !== null}
+              aria-busy={exportProgress !== null || undefined}
+              onClick={() => void handleDownloadMyData()}
+              className={SETTINGS_BUTTON_SM}
+            >
+              {exportProgress !== null ? <Spinner size={14} /> : null}
+              {exportProgress === null
+                ? "Download my data"
+                : exportProgress.total
+                  ? `Downloading files ${exportProgress.done} of ${exportProgress.total}…`
+                  : "Gathering your data…"}
+            </button>
+          </PrefRow>
+          {exportNote?.kind === "done" ? (
+            <p role="status" className="mt-2 text-[12px] leading-[1.45]" style={{ color: "var(--text-3)" }} data-export-note="done">
+              {exportNote.text}
+            </p>
+          ) : null}
+          {exportNote?.kind === "error" ? (
+            <p role="alert" className="mt-2 text-[12px] leading-[1.45]" style={{ color: "var(--danger-text)" }} data-export-note="error">
+              {exportNote.text}
+            </p>
+          ) : null}
+        </div>
+        <form action={signOutAction} className="mt-[18px]">
           <PrefRow title="Sign out" description="Sign out of Walkthru on this device." action rowKey="sign-out">
             <button type="submit" className={SETTINGS_BUTTON_SM}>
               Sign out
