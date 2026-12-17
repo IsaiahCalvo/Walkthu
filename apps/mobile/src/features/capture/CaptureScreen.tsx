@@ -2064,7 +2064,7 @@ export function CaptureScreen({
           penOnly={drawMode === "pen"}
           readOnly={false}
           darkPages={darkPagesOn && pageLook.darkPages && enginePhoto === false}
-          selectedNodeId={pageSelection?.id ?? null}
+          selectedNodeId={selectedNodeId}
           jump={pageJump}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
           history={engineHistoryAsk}
