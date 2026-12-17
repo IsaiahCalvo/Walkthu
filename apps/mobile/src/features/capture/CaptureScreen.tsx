@@ -122,7 +122,7 @@ import type { PaperGuide } from "./PlanPaper";
 import { PlanView, type PlanZoomControls } from "./PlanView";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
-import { ViewCard, type FitChoice } from "./ViewCard";
+import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
 import { FadeSwap } from "./PlanControls";
 import { Segmented } from "./Segmented";
@@ -1962,10 +1962,18 @@ export function CaptureScreen({
             onPress={() => closePopoverThen(() => { if (floor.id !== floorId) switchFloor(floor.id); })} />)}
         </> : null}
       </Popover>
-      <Popover anchor={popover?.kind === "view" ? popover.anchor : null} width={248} label="View options" onClose={closePopover} onExited={popoverExit.run}>
+      {/* Survey's phone View card: min(264, screen - 16) wide, 6pt under the
+          top bar (the 28pt pill sits 8pt and a hairline above its foot), centred on the
+          pill. A pick leaves it open. */}
+      <Popover anchor={popover?.kind === "view" ? popover.anchor : null} width={viewCardWidth(screenWidth)} gap={15}
+        label="View options" onClose={closePopover} onExited={popoverExit.run} scroll>
         <ViewCard percent={zoomPercent} fit={fit} paper={paper}
           zoom={percent => { zoomControls.current?.apply(percent); setZoomPercent(percent); setFit(percent === 100 ? "page" : null); }}
-          chooseFit={target => { zoomControls.current?.apply(target); setFit(target); closePopover(); }}
+          chooseFit={target => {
+            zoomControls.current?.apply(target);
+            setFit(target);
+            setZoomPercent(zoomControls.current?.percentOf?.(target) ?? zoomPercent);
+          }}
           choosePaper={setPaper} hideMarks={hideMarks}
           toggleMarks={() => { setHideMarks(!hideMarks); setPickedMark(null); }} />
       </Popover>

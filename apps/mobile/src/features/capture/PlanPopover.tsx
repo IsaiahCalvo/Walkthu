@@ -36,11 +36,13 @@ export function popoverFrame(anchor: PopoverAnchor, placement: PopoverPlacement,
   return { left, top, maxHeight: Math.max(120, window.height - top - 24) };
 }
 
-export function Popover({ anchor, placement = "below", width = 232, label, onClose, onExited, scroll, children, style }: {
+export function Popover({ anchor, placement = "below", width = 232, gap, label, onClose, onExited, scroll, children, style }: {
   /** Null closes it (with its exit motion). */
   anchor: PopoverAnchor | null;
   placement?: PopoverPlacement;
   width?: number;
+  /** Points between the trigger and a popover placed below it (9 by default). */
+  gap?: number;
   label: string;
   onClose: () => void;
   /**
@@ -93,7 +95,7 @@ export function Popover({ anchor, placement = "below", width = 232, label, onClo
   }, [anchor, motion, reduced]);
   useEffect(() => () => exit.current?.cancel(), []);
   if (!held || !kept.current) return null;
-  const frame = popoverFrame(kept.current.anchor, placement, width, window);
+  const frame = popoverFrame(kept.current.anchor, placement, width, window, gap);
   const slide = motion.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 0 : -MENU_MOTION.slide, 0] });
   const rows = kept.current.children;
   return <Modal visible={shown !== null} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}

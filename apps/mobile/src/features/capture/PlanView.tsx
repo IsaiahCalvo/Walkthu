@@ -110,6 +110,8 @@ type InkContact = Pick<PointerEvent["nativeEvent"],
 
 export type PlanZoomControls = {
   percent: () => number; apply: (target: ZoomTarget) => void;
+  /** The percent `target` lands on (the View card shows it while the glide runs). */
+  percentOf?: (target: ZoomTarget) => number;
   /** The fit the view shows now (fitInUse), preferring `preferred`. */
   fit: (preferred: Exclude<ZoomTarget, number> | null) => Exclude<ZoomTarget, number> | null;
 };
@@ -283,6 +285,7 @@ export function PlanView({
     apply: (target: ZoomTarget) => {
       transform.value = withZoomGlide(setPlanZoom(target, transform.get(), page, box));
     },
+    percentOf: (target: ZoomTarget) => Math.round(setPlanZoom(target, transform.get(), page, box).scale * 100),
     fit: preferred => fitInUse(transform.get(), page, box, preferred),
   } : null, [page, box, loading, uriPage, pageIndex, transform]);
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;

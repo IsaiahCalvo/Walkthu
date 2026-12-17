@@ -60,6 +60,7 @@ vi.mock("@/components/ui", () => ({
     h("button", { onClick: onClose }, "Dismiss"), h("button", { onClick: onDone ?? onClose }, "Done")) : null,
 }));
 vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
+vi.mock("react-native-svg", () => ({ default: () => null, Circle: () => null, Path: () => null }));
 // The app's own toast and confirm (was the system Alert). fx.alert records
 // what the person is told: a toast as its one line, a confirm as its title,
 // message and two answers, each answer resolving the question.
@@ -761,6 +762,20 @@ it("shows the current zoom, applies each fit mode and blocks invalid numeric zoo
   expect(fx.zoom).toHaveBeenCalledTimes(5);
 });
 
+// KAL-949: Survey's phone View card: a "View" title, the Fit row of pictures
+// with the chosen value under its name, and a pick leaves the card open.
+it("keeps the View card open on a fit pick and names the fit in use", async () => {
+  await ready();
+  tap("View options");
+  expect(screen.getByText("View")).toBeTruthy();
+  tap("Fit width");
+  expect(fx.zoom).toHaveBeenLastCalledWith("width");
+  expect(screen.getByRole("button", { name: "Close View options" })).toBeTruthy();
+  expect(screen.getByText("Width")).toBeTruthy();
+  tap("Close View options");
+  expect(screen.queryByRole("button", { name: "Close View options" })).toBeNull();
+});
+
 it("changes grid density without changing the active page or page identities", async () => {
   await ready();
   tap("Pages");
@@ -1319,7 +1334,8 @@ it.each(["page", "permission", "stroke"] as const)("drops a stale adjustment aft
     tap("View options");
     if (reason === "permission") fx.canUpdate.mockReturnValue(false);
     else fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, color: "#008000" } }]);
-    tap("Fit page");
+    // The fit in use is a no-op (Survey's View card); another fit re-renders.
+    tap("Fit width");
   }
   expect(screen.getByTestId("plan").dataset.adjusting).toBeUndefined();
   expect(fx.markUpdate).not.toHaveBeenCalled();
@@ -1820,8 +1836,8 @@ it("hides the drawn marks from the View card and shows them again", async () => 
   await ready();
   expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
   tap("View options");
-  tap("Hide marks");
+  tap("Hide all marks");
   expect(screen.queryByRole("button", { name: "Select box" })).toBeNull();
-  tap("Hide marks");
+  tap("Hide all marks");
   expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
 });
