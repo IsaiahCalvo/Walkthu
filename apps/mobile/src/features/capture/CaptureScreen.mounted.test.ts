@@ -1806,3 +1806,15 @@ it("shows the selected mark's colour in the strip and writes a new colour to tha
   await act(async () => tap("Pick blue"));
   expect(fx.markUpdate).toHaveBeenCalledWith(box, expect.objectContaining({ color: "#3b82f6", points: box.stroke.points }));
 });
+
+// Review 2, item 14: Survey's View card has Hide marks.
+it("hides the drawn marks from the View card and shows them again", async () => {
+  fx.marks.mockReturnValue([planMark]);
+  await ready();
+  expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
+  tap("View options");
+  tap("Hide marks");
+  expect(screen.queryByRole("button", { name: "Select box" })).toBeNull();
+  tap("Hide marks");
+  expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
+});

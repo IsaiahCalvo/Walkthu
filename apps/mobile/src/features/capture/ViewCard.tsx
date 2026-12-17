@@ -13,10 +13,12 @@ export type FitChoice = Exclude<ZoomTarget, number>;
 // Survey's View card (MobilePdfViewerChrome, the page pill's chevron): a
 // − 125% + stepper in steps of 1.25x, the fit choices with a check on the
 // one in use, then the view choices. Walkthru's are the paper guides.
-export function ViewCard({ percent, fit, zoom, chooseFit, paper, choosePaper }: {
+export function ViewCard({ percent, fit, zoom, chooseFit, paper, choosePaper, hideMarks, toggleMarks }: {
   percent: number | null; fit: FitChoice | null;
   zoom: (percent: number) => void; chooseFit: (fit: FitChoice) => void;
   paper: PaperGuide; choosePaper: (paper: PaperGuide) => void;
+  /** Survey's view choice: the plan without its drawn marks (Nodes stay). */
+  hideMarks?: boolean; toggleMarks?: () => void;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -38,6 +40,7 @@ export function ViewCard({ percent, fit, zoom, chooseFit, paper, choosePaper }: 
     <MenuRow label="Fit page" checked={fit === "page"} disabled={percent === null} onPress={() => chooseFit("page")} />
     <MenuRow label="Fit width" checked={fit === "width"} disabled={percent === null} onPress={() => chooseFit("width")} />
     <MenuRow label="Fit height" checked={fit === "height"} disabled={percent === null} onPress={() => chooseFit("height")} />
+    {toggleMarks ? <MenuRow label="Hide marks" checked={Boolean(hideMarks)} onPress={toggleMarks} /> : null}
     <MenuRule />
     <MenuHeading>Paper</MenuHeading>
     <View style={styles.paper}>

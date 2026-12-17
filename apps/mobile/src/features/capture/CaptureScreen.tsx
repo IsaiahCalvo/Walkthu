@@ -225,6 +225,8 @@ export function CaptureScreen({
   const [paper, setPaper] = useState<PaperGuide>("Plain");
   const [zoomPercent, setZoomPercent] = useState<number | null>(null);
   const [fit, setFit] = useState<FitChoice | null>("page");
+  // Survey's View card "Hide marks": the plan without its drawn marks.
+  const [hideMarks, setHideMarks] = useState(false);
   // Survey's popovers: More at the rail foot, the View card under the page
   // pill, and the save status on your picture. One is open at a time.
   const [popover, setPopover] = useState<{ kind: "more" | "view" | "status"; anchor: PopoverAnchor } | null>(null);
@@ -1752,7 +1754,7 @@ export function CaptureScreen({
           onUpload={() => void startPlanUpload()}
           paint={drawTool && drawTool !== "eraser" && !measuring && !counting ? paints[drawTool] : undefined}
           eraserRadius={eraserRadius} drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
-          marks={annotations.visible}
+          marks={hideMarks ? NO_MARKS : annotations.visible}
           onDraw={(points, width, height, zoom) => {
             if (counting) {
               if (points[0]) annotations.count(points[0], width / zoom, height / zoom);
@@ -1778,7 +1780,7 @@ export function CaptureScreen({
           nodeTypes={nodeTypes}
           selectedNodeId={pageSelection?.id ?? null}
           onTapPage={tapPage}
-          pickMark={annotations.pick}
+          pickMark={hideMarks ? undefined : annotations.pick}
           batch={batch.gesture}
           adjustment={selection ? {
             mark: selection.mark,
@@ -1937,7 +1939,7 @@ export function CaptureScreen({
         <MenuRow icon="pen" label="Stylus only" checked={drawMode === "pen"} onPress={() => { closePopover(); chooseDrawMode("pen"); }} />
         <MenuRule />
         <MenuRow icon="insert" label="Pinned tools" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("pins"))} />
-        {canStartBatch ? <MenuRow icon="select" label="Select multiple marks" onPress={() => closePopoverThen(beginBatch)} /> : null}
+        {canStartBatch && !hideMarks ? <MenuRow icon="select" label="Select multiple marks" onPress={() => closePopoverThen(beginBatch)} /> : null}
         {currentFloor?.active_asset_id && pdfStart >= 0 ? <MenuRow icon="textBox" label="PDF text and shapes"
           disabled={Boolean(dirtyAdjustment || recording || savingForWeb)} onPress={() => closePopoverThen(() => { setReadText(false); setSheet("pdf"); })} /> : null}
         <MenuRow icon="spaces" label="More tools on web" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("webTools"))} />
@@ -1955,7 +1957,8 @@ export function CaptureScreen({
         <ViewCard percent={zoomPercent} fit={fit} paper={paper}
           zoom={percent => { zoomControls.current?.apply(percent); setZoomPercent(percent); setFit(percent === 100 ? "page" : null); }}
           chooseFit={target => { zoomControls.current?.apply(target); setFit(target); closePopover(); }}
-          choosePaper={setPaper} />
+          choosePaper={setPaper} hideMarks={hideMarks}
+          toggleMarks={() => { setHideMarks(!hideMarks); setPickedMark(null); }} />
       </Popover>
       <Popover anchor={popover?.kind === "status" ? popover.anchor : null} placement="right" width={248} label="Save status" onClose={closePopover} onExited={popoverExit.run}>
         <View style={styles.statusHead}>
@@ -2447,6 +2450,8 @@ const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getSta
       style={[styles.levelBar, { height: 3 + 9 * Math.min(1, Math.max(0, level * 1.4 - bar * 0.25)) }]} />)}
   </View>;
 });
+
+const NO_MARKS: PlanMark[] = [];
 
 // The strip's 20pt chips reach 44pt to the finger, and stay clear of their neighbours sideways.
 const STRIP_SLOP = { top: 12, bottom: 12, left: 4, right: 4 };
