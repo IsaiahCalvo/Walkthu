@@ -100,6 +100,23 @@ builds don't take that update; publish them one without `WALKTHRU_EXPO_GO`.
 or a config plugin that changes native code, breaks Expo Go: check Expo Go's
 module list first.
 
+### The plan page on Survey's engine (Nightly `phone-plan-engine`)
+
+With `phone-plan-engine` on, the plan screen is the web page
+`apps/web/phone-plan.html` running in a WebView from the phone's own files
+(KAL-953 step 2). The page is built and zipped into the app by
+`npm run pack:phone-plan -w @walkthrough/mobile`, which `npm start` runs first
+(`prestart`) and EAS runs after its install (`eas-build-post-install`). An
+over-the-air update carries the zip only if it was packed before publishing:
+
+```sh
+npm run pack:phone-plan -w @walkthrough/mobile
+cd apps/mobile && npx eas-cli update ...
+```
+
+The zip is never committed. Without it, or when the page speaks another
+bridge version, the phone shows its own plan screen.
+
 Recording after the phone locks or the app goes to the background relies on the
 installed app's background audio mode; in Expo Go it may stop. Keep the screen
 on during a walk in Expo Go until that is tested on a real phone.
