@@ -16,10 +16,8 @@ import { isPhoneWidth } from "./use-phone-width";
 import type { ZoomMode } from "./zoom-controls";
 import type { FitMode } from "./zoom-controls-model";
 import { FIT_MARGIN_PX, findFitPageRect, fitTransformForPage } from "./viewer-fit";
+import { clampToZoomLimits, readZoomLimits } from "./viewer-zoom-limits";
 import {
-  MAX_SCALE,
-  MIN_SCALE,
-  clamp,
   clampTransform,
   phoneTopInset,
   type ViewerTransform,
@@ -68,6 +66,15 @@ export function phoneGlideOn(): boolean {
   return isPhoneWidth() && !prefersReducedMotion();
 }
 
+/**
+ * A zoom button, a zoom key or a fit glides there on the desk too, as
+ * Survey's does (PDFViewer.jsx zoomIn: setScale(next, { animate: true }),
+ * zoomGlide.js 220 ms ease out; KAL-953). Reduce motion lands at once.
+ */
+export function zoomGlideOn(): boolean {
+  return !prefersReducedMotion();
+}
+
 export function useViewerZoomControls({
   viewportRef,
   zoomLayerRef,
@@ -80,8 +87,8 @@ export function useViewerZoomControls({
   notifyViewerInteraction,
   debugLogs = false,
 }: UseViewerZoomControlsArgs) {
-  // Phone: the view glides to each step and fit, as Survey's phone does
-  // (transform-glide.ts). The desktop still lands at once.
+  // The view glides to each step and fit, as Survey's does on the phone and
+  // the desk (transform-glide.ts).
   const liveRef = useRef(applyLiveTransform);
   useEffect(() => {
     liveRef.current = applyLiveTransform;
@@ -98,7 +105,7 @@ export function useViewerZoomControls({
 
   const applyZoomButton = useCallback(
     (computeNext: (oldScale: number) => number) => {
-      const glideOn = phoneGlideOn();
+      const glideOn = zoomGlideOn();
       const viewport = viewportRef.current;
       if (!viewport) return;
       const cw = viewport.clientWidth;
@@ -127,12 +134,16 @@ export function useViewerZoomControls({
 
       // A press during a glide steps on from where the glide is going.
       const prev = (glideOn ? glider().target() : null) ?? transformRef.current;
-      const newScale = clamp(
-        computeNext(prev.scale),
-        MIN_SCALE,
-        MAX_SCALE,
+      // Survey's limits for this page and device (viewer-zoom-limits.ts).
+      const wanted = computeNext(prev.scale);
+      const newScale = clampToZoomLimits(
+        wanted,
+        readZoomLimits(viewport, zoomLayerRef?.current),
       );
       if (newScale === prev.scale) return;
+      // A view already past a limit (an old saved view) never steps the
+      // wrong way: Zoom out below the floor does nothing, not a jump in.
+      if ((wanted < prev.scale) !== (newScale < prev.scale)) return;
       const docX = (cx - prev.tx) / prev.scale;
       const docY = (cy - prev.ty) / prev.scale;
       const raw = {
@@ -236,7 +247,7 @@ export function useViewerZoomControls({
         applyZoomButton(() => 1);
       } else {
         notifyViewerInteraction();
-        if (phoneGlideOn()) glider().glideTo(next);
+        if (zoomGlideOn()) glider().glideTo(next);
         else applyLiveTransform(next, { immediate: true });
         recordViewerPerfEvent("zoom", {
           source: mode,

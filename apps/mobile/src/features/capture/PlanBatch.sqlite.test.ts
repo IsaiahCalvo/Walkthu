@@ -54,8 +54,8 @@ function operations() {
 vi.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: ReactNode }) => children,
   usePanGesture: (config: Gesture) => { if (config.minPointers) host.pan = config; },
-  usePinchGesture: (config: Gesture) => { host.pinch = config; },
-  useManualGesture: () => ({}),
+  GestureStateManager: { activate: () => {}, deactivate: () => {} },
+  useManualGesture: (config: Nav & { runOnJS?: boolean }) => { if (!config.runOnJS) host.nav = config; return {}; },
   useSimultaneousGestures: () => ({}),
 }));
 vi.mock("react-native-reanimated", async () => {
@@ -74,6 +74,8 @@ vi.mock("react-native-reanimated", async () => {
       return animation.current;
     },
     useAnimatedReaction: () => {},
+    useDerivedValue: (get: () => unknown) => ({ value: get() }),
+    cancelAnimation: () => {},
   };
 });
 vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: () => void) => fn() }));
@@ -88,11 +90,12 @@ vi.mock("./PlanPaper", () => ({ PlanPaper: () => null }));
 
 vi.mock("./MarkAdjustment", () => ({ MarkAdjustment: () => null }));
 type Gesture = { onActivate: (e: object) => void; minPointers?: number };
+type Nav = { onTouchesDown: (e: { handlerTag: number; changedTouches: { id: number; x: number; y: number }[] }) => void };
 type Press = (event: { nativeEvent: Record<string, unknown> }) => void;
 type Overlay = Record<"onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onPointerLeave", Press>;
 const host = vi.hoisted(() => ({
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
-  overlay: {} as Overlay, pan: {} as Gesture, pinch: {} as Gesture,
+  overlay: {} as Overlay, pan: {} as Gesture, nav: {} as Nav,
 }));
 vi.mock("react-native", () => ({
   View: (props: Overlay & { onLayout?: typeof host.layout; children: ReactNode }) => {
@@ -241,7 +244,7 @@ it.each(["pinch", "two fingers", "cancel", "leave", "tool"])("discards an unfini
   send("onPointerDown", 0.28, 0.27);
   send("onPointerMove", 0.66, 0.68);
   if (kind === "two fingers") send("onPointerDown", 0.6, 0.58, 2);
-  if (kind === "pinch") flushSync(() => host.pinch.onActivate({ focalX: 130, focalY: 200 }));
+  if (kind === "pinch") flushSync(() => host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 200 }, { id: 2, x: 160, y: 200 }] }));
   if (kind === "cancel") send("onPointerCancel", 0.66, 0.68);
   if (kind === "leave") send("onPointerLeave", 0.66, 0.68);
   if (kind === "tool") press("Lasso");

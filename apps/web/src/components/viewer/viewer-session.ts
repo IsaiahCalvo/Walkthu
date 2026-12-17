@@ -90,6 +90,24 @@ export function readViewerSession(
   }
 }
 
+/**
+ * The saved view a walk opens with. On a phone a walk always opens fitted
+ * to the room between the header and the bottom dock, as Survey's phone
+ * does (#1098): a view saved in this tab keeps its tool and page but drops
+ * its zoom and place. A view saved at a desk's size, or before the dock and
+ * the one-row header took their bands, opened at 100% with the plan cut off
+ * on the right and at the foot, and kept that zoom from then on.
+ */
+export function openingViewerSession(
+  snapshot: ViewerSessionSnapshot | null,
+  phone: boolean,
+): ViewerSessionSnapshot | null {
+  if (!snapshot || !phone || !snapshot.transform) return snapshot;
+  const { transform: _transform, ...rest } = snapshot;
+  void _transform;
+  return { ...rest, zoomMode: "fit-page" };
+}
+
 export function writeViewerSession(
   walkthroughId: string,
   snapshot: ViewerSessionSnapshot,

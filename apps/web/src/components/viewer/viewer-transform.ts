@@ -1,9 +1,14 @@
 export type ViewerTransform = { tx: number; ty: number; scale: number };
 
-// Low enough to fit a 36 x 24 in sheet on a phone (about 8%).
-export const MIN_SCALE = 0.05;
-export const MAX_SCALE = 14;
-export const MAX_SETTLED_RASTER_SCALE = MAX_SCALE;
+// The outer bounds any view may hold, Survey's (PdfjsViewerContainer.jsx:174-175):
+// 1% to 4000%. A gesture or a zoom button stops at the tighter limits for the
+// page and the device (viewer-zoom-limits.ts: 800% on a phone, a quarter of
+// fit width at the bottom).
+export const MIN_SCALE = 0.01;
+export const MAX_SCALE = 40;
+// The full-page raster never draws past 1400%: deeper, one viewport-sized
+// detail tile owns sharpness (pdf-high-fidelity-tiles.ts).
+export const MAX_SETTLED_RASTER_SCALE = 14;
 export const WHEEL_ZOOM_SENSITIVITY_MOUSE = 0.00145;
 export const WHEEL_ZOOM_SENSITIVITY_PINCH = 0.0125;
 export const PINCH_DELTA_THRESHOLD = 50;
@@ -11,8 +16,10 @@ export const PAGE_LAYOUT_SCALE = 1;
 export const RASTERIZE_SETTLE_MS = 180;
 export const LOW_ZOOM_DETAIL_RASTER_SCALE = 1.5;
 export const MIN_RASTER_TARGET = 0.25;
-export const WHEEL_PAN_SPEED = 1.35;
-export const WHEEL_SHIFT_PAN_SPEED = 1.6;
+// A wheel or touchpad scroll moves the page 1:1, as Survey's native scroll
+// does (KAL-953; it was 1.35x and 1.6x with Shift).
+export const WHEEL_PAN_SPEED = 1;
+export const WHEEL_SHIFT_PAN_SPEED = 1;
 export const WHEEL_DELTA_LINE_PX = 40;
 
 const DOM_DELTA_LINE = 1;

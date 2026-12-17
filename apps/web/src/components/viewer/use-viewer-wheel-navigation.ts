@@ -3,15 +3,15 @@
 import { useEffect, useRef, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
+import { createWheelZoomController } from "./viewer-wheel-zoom";
+import { createAxisSnap, WHEEL_AXIS_SNAP } from "@/vendor/survey-viewer-motion/panAxisRules";
+import { createWheelOverscroll, WHEEL_OVERSCROLL_IDLE_MS } from "@/vendor/survey-viewer-motion/elasticEdges";
+import { readZoomLimits } from "./viewer-zoom-limits";
+import { isPhoneWidth } from "./use-phone-width";
+import { prefersReducedMotion } from "./transform-glide";
 import {
-  MAX_SCALE,
-  MIN_SCALE,
-  PINCH_DELTA_THRESHOLD,
   WHEEL_PAN_SPEED,
   WHEEL_SHIFT_PAN_SPEED,
-  WHEEL_ZOOM_SENSITIVITY_MOUSE,
-  WHEEL_ZOOM_SENSITIVITY_PINCH,
-  clamp,
   clampTransform,
   normalizeWheelDelta,
   phoneTopInset,
@@ -80,12 +80,6 @@ export function useViewerWheelNavigation({
     const el = viewportRef.current;
     if (!el) return;
 
-    let pendingFactor = 1;
-    let pendingClientX = 0;
-    let pendingClientY = 0;
-    let pendingEventAt = 0;
-    let zoomRafId: number | null = null;
-    let applyLogCounter = 0;
     let zoomFrameRafId: number | null = null;
     let zoomFrameLastAt = 0;
     let zoomWorstFrameMs = 0;
@@ -94,6 +88,47 @@ export function useViewerWheelNavigation({
     let pendingPanDx = 0;
     let pendingPanDy = 0;
     let panRafId: number | null = null;
+
+    // Survey's desk edge bounce (elasticEdges.js createWheelOverscroll,
+    // PdfjsViewerContainer.jsx:4386): a wheel or touchpad scroll that runs
+    // past the top, the bottom or a side stretches with resistance and
+    // springs home; a fling into an edge bounces off it; a mouse notch gives
+    // a small pulse. `rest` is the view inside the edges, the stretch is
+    // drawn on top of it. Anything else placing the view drops the stretch.
+    const overscroll = createWheelOverscroll();
+    let rest: ViewerTransform | null = null;
+    let lastShown: ViewerTransform | null = null;
+    let bounceRafId: number | null = null;
+    let bounceIdleTimer: number | null = null;
+    const bounceOn = () => !isPhoneWidth() && !prefersReducedMotion();
+    const panBase = () => {
+      if (rest && lastShown && transformRef.current === lastShown) return rest;
+      if (overscroll.active()) overscroll.reset();
+      rest = null;
+      return transformRef.current;
+    };
+    const showWithStretch = (inside: ViewerTransform, now: number) => {
+      const shift = overscroll.frame(now);
+      rest = inside;
+      applyLiveTransform(
+        shift.active ? { scale: inside.scale, tx: inside.tx - shift.x, ty: inside.ty - shift.y } : inside,
+      );
+      lastShown = transformRef.current;
+      return shift.active;
+    };
+    const paintBounce = (now: number) => {
+      bounceRafId = null;
+      if (!rest || transformRef.current !== lastShown) {
+        overscroll.reset();
+        rest = null;
+        return;
+      }
+      notifyViewerInteraction();
+      if (showWithStretch(rest, now)) bounceRafId = requestAnimationFrame(paintBounce);
+    };
+    const scheduleBounce = () => {
+      if (bounceRafId === null && overscroll.active()) bounceRafId = requestAnimationFrame(paintBounce);
+    };
 
     const stopZoomFrameMonitor = () => {
       if (zoomFrameRafId !== null) {
@@ -124,91 +159,55 @@ export function useViewerWheelNavigation({
       zoomFrameRafId = requestAnimationFrame(tick);
     };
 
-    const applyPending = () => {
-      zoomRafId = null;
-      if (pendingFactor === 1) return;
-      const factor = pendingFactor;
-      pendingFactor = 1;
-      const cx = pendingClientX;
-      const cy = pendingClientY;
-      const inputDelayMs = pendingEventAt
-        ? Math.round((performance.now() - pendingEventAt) * 10) / 10
-        : 0;
-
-      const viewport = viewportRef.current;
-      if (!viewport) return;
-      const rect = viewport.getBoundingClientRect();
-      const localX = cx - rect.left;
-      const localY = cy - rect.top;
-
-      const prev = transformRef.current;
-      const newScale = clamp(prev.scale * factor, MIN_SCALE, MAX_SCALE);
-      if (newScale !== prev.scale) {
-        const docX = (localX - prev.tx) / prev.scale;
-        const docY = (localY - prev.ty) / prev.scale;
-        const raw = {
-          tx: localX - docX * newScale,
-          ty: localY - docY * newScale,
-          scale: newScale,
-        };
-        const vw = viewportSizeRef.current.w;
-        const vh = viewportSizeRef.current.h;
-        const lw = layerNaturalRef.current.w;
-        const lh = layerNaturalRef.current.h;
-        const next = clampTransform(raw, vw, vh, lw, lh, 0, phoneTopInset(vw));
-        if (
-          debugLogs &&
-          (next.tx !== raw.tx || next.ty !== raw.ty)
-        ) {
-          console.log("[pan:clamp]", {
-            source: "wheel-zoom",
-            rawTx: raw.tx,
-            rawTy: raw.ty,
-            clampedTx: next.tx,
-            clampedTy: next.ty,
-            contentW: lw * newScale,
-            contentH: lh * newScale,
-            viewportW: vw,
-            viewportH: vh,
-          });
-        }
+    // Ctrl/Cmd + wheel and Safari's trackpad pinch zoom as Survey's do
+    // (viewer-wheel-zoom.ts): pinch rate, rubber band past the limits and
+    // the spring home, the mouse-wheel notch chase and its bounce.
+    const clampView = (raw: ViewerTransform) => {
+      const vw = viewportSizeRef.current.w || el.clientWidth;
+      const vh = viewportSizeRef.current.h || el.clientHeight;
+      const lw = layerNaturalRef.current.w;
+      const lh = layerNaturalRef.current.h;
+      const next = clampTransform(raw, vw, vh, lw, lh, 0, phoneTopInset(vw));
+      if (debugLogs && (next.tx !== raw.tx || next.ty !== raw.ty)) {
+        console.log("[pan:clamp]", { source: "wheel-zoom", rawTx: raw.tx, rawTy: raw.ty, clampedTx: next.tx, clampedTy: next.ty });
+      }
+      return next;
+    };
+    const rails = createAxisSnap(WHEEL_AXIS_SNAP);
+    let applyLogCounter = 0;
+    const zoom = createWheelZoomController({
+      read: () => transformRef.current,
+      clamp: clampView,
+      limits: () => readZoomLimits(el, el),
+      elasticAllowed: () => !isPhoneWidth(),
+      reducedMotion: prefersReducedMotion,
+      write: (next) => {
+        const prev = transformRef.current;
         applyLiveTransform(next);
+        setZoomMode("custom");
         const now = performance.now();
         const previousSampleAt = zoomPerfRef.current.lastAt || now;
         const elapsedMs = Math.max(1, now - previousSampleAt);
         const previousSampleScale = zoomPerfRef.current.lastScale;
-        const zoomSpeedPercentPerSecond =
-          ((newScale - previousSampleScale) * 100) / (elapsedMs / 1000);
-        zoomPerfRef.current = { lastAt: now, lastScale: newScale };
+        zoomPerfRef.current = { lastAt: now, lastScale: next.scale };
         recordViewerPerfEvent("zoom", {
           source: "wheel",
-          gesture: Math.abs(factor - 1) < 0.05 ? "pinch-or-small-wheel" : "wheel",
-          percentZoom: Math.round(newScale * 100),
-          scale: roundMetric(newScale),
+          percentZoom: Math.round(next.scale * 100),
+          scale: roundMetric(next.scale),
           previousScale: roundMetric(prev.scale),
-          deltaPercent: roundMetric((newScale - prev.scale) * 100),
-          zoomSpeedPercentPerSecond: roundMetric(zoomSpeedPercentPerSecond),
-          inputDelayMs,
+          deltaPercent: roundMetric((next.scale - prev.scale) * 100),
+          zoomSpeedPercentPerSecond: roundMetric(((next.scale - previousSampleScale) * 100) / (elapsedMs / 1000)),
           worstFrameMs: roundMetric(zoomWorstFrameMs),
-          inputBlockedOrDelayed: inputDelayMs > 80 || zoomWorstFrameMs > 80,
+          inputBlockedOrDelayed: zoomWorstFrameMs > 80,
         });
-
         if (debugLogs && applyLogCounter++ % 10 === 0) {
-          console.log("[zoom:apply]", {
-            newScale,
-            tx: next.tx,
-            ty: next.ty,
-            cursorClientX: cx,
-            cursorClientY: cy,
-            cursorLocalX: localX,
-            cursorLocalY: localY,
-            inputDelayMs,
-            inputBlockedOrDelayed: inputDelayMs > 80,
-          });
+          console.log("[zoom:apply]", { newScale: next.scale, tx: next.tx, ty: next.ty });
         }
-      }
-      setZoomMode("custom");
-    };
+      },
+    });
+    let lastCtrlWheelAt = -Infinity;
+    let touchesDown = 0;
+    let gestureScale = 1;
 
     const applyPanPending = () => {
       panRafId = null;
@@ -217,7 +216,7 @@ export function useViewerWheelNavigation({
       const dy = pendingPanDy;
       pendingPanDx = 0;
       pendingPanDy = 0;
-      const prev = transformRef.current;
+      const prev = panBase();
       const raw = {
         tx: prev.tx + dx,
         ty: prev.ty + dy,
@@ -244,8 +243,8 @@ export function useViewerWheelNavigation({
           viewportH: vh,
         });
       }
-      applyLiveTransform(next);
       const now = performance.now();
+      if (showWithStretch(next, now)) scheduleBounce();
       const elapsedMs = Math.max(1, now - (scrollPerfRef.current.lastAt || now));
       scrollPerfRef.current.lastAt = now;
       const distancePx = Math.hypot(dx, dy);
@@ -267,32 +266,21 @@ export function useViewerWheelNavigation({
       if (event.ctrlKey || event.metaKey) {
         event.preventDefault();
         notifyViewerInteraction();
-        const isPinch = Math.abs(event.deltaY) < PINCH_DELTA_THRESHOLD;
-        const sensitivity = isPinch
-          ? WHEEL_ZOOM_SENSITIVITY_PINCH
-          : WHEEL_ZOOM_SENSITIVITY_MOUSE;
-        const eventFactor = Math.exp(-event.deltaY * sensitivity);
+        // Zoom owns the gesture: a stretch springs home under it.
+        if (overscroll.active()) {
+          overscroll.release(performance.now());
+          scheduleBounce();
+        }
+        lastCtrlWheelAt = performance.now();
         if (debugLogs) {
-          console.log("[zoom:wheel]", {
-            mode: "zoom",
-            gesture: isPinch ? "pinch" : "wheel",
-            deltaY: event.deltaY,
-            sensitivity,
-            eventFactor,
-            ctrlKey: event.ctrlKey,
-            scale: transformRef.current.scale,
-            tx: transformRef.current.tx,
-            ty: transformRef.current.ty,
-          });
+          console.log("[zoom:wheel]", { mode: "zoom", deltaY: event.deltaY, deltaMode: event.deltaMode, scale: transformRef.current.scale });
         }
         startZoomFrameMonitor();
-        pendingFactor *= eventFactor;
-        pendingClientX = event.clientX;
-        pendingClientY = event.clientY;
-        pendingEventAt = performance.now();
-        if (zoomRafId === null) {
-          zoomRafId = requestAnimationFrame(applyPending);
-        }
+        const rect = el.getBoundingClientRect();
+        zoom.wheel(
+          { deltaY: event.deltaY, deltaMode: event.deltaMode, viewportHeight: el.clientHeight },
+          { x: event.clientX - rect.left, y: event.clientY - rect.top },
+        );
         return;
       }
 
@@ -322,14 +310,55 @@ export function useViewerWheelNavigation({
         !event.shiftKey &&
         event.deltaX === 0 &&
         el.querySelector('[data-page-scroll="across"]') !== null;
+      // This event's scroll, in scroll terms (positive: down / right).
+      let scrollX = 0;
+      let scrollY = 0;
+      const notch = event.deltaMode !== 0 || Math.max(Math.abs(wheelDeltaX), Math.abs(wheelDeltaY)) >= 50;
       if (event.shiftKey) {
-        pendingPanDx -= wheelDeltaY * WHEEL_SHIFT_PAN_SPEED;
+        scrollX = wheelDeltaY * WHEEL_SHIFT_PAN_SPEED;
       } else if (acrossWheel) {
-        pendingPanDx -= wheelDeltaY * WHEEL_PAN_SPEED;
+        scrollX = wheelDeltaY * WHEEL_PAN_SPEED;
       } else {
-        pendingPanDy -= wheelDeltaY * WHEEL_PAN_SPEED;
-        if (event.deltaX !== 0) pendingPanDx -= wheelDeltaX * WHEEL_PAN_SPEED;
+        // Survey's rails (panAxisRules.js, WHEEL_AXIS_SNAP): a touchpad
+        // scroll that is almost straight runs exactly straight while the
+        // page is wider than the view. Mouse-wheel notches are left alone.
+        const fitsAcross = layerNaturalRef.current.w * transformRef.current.scale <= el.clientWidth;
+        const railed = notch || fitsAcross
+          ? { dx: wheelDeltaX, dy: wheelDeltaY }
+          : rails.step(wheelDeltaX, wheelDeltaY, event.timeStamp || performance.now());
+        scrollY = railed.dy * WHEEL_PAN_SPEED;
+        scrollX = railed.dx * WHEEL_PAN_SPEED;
       }
+      if (bounceOn() && (scrollX || scrollY)) {
+        // How far the view can still scroll each way before an edge.
+        const base = panBase();
+        const vw = viewportSizeRef.current.w || el.clientWidth;
+        const vh = viewportSizeRef.current.h || el.clientHeight;
+        const lw = layerNaturalRef.current.w;
+        const lh = layerNaturalRef.current.h;
+        const at = { scale: base.scale, tx: base.tx + pendingPanDx, ty: base.ty + pendingPanDy };
+        const far = clampTransform({ ...at, tx: -1e9, ty: -1e9 }, vw, vh, lw, lh, 0, phoneTopInset(vw));
+        const near = clampTransform({ ...at, tx: 1e9, ty: 1e9 }, vw, vh, lw, lh, 0, phoneTopInset(vw));
+        // The overscroll's clock is the frame clock (performance.now()).
+        const now = performance.now();
+        const feed = (axis: "x" | "y", delta: number, position: number, min: number, max: number, dimension: number) => {
+          const room = Math.max(0, delta > 0 ? position - min : max - position);
+          const result = overscroll.wheel(axis, { delta, room, dimension, notch, cancelable: true, now });
+          return result.prevent ? result.scrollBy : delta;
+        };
+        // A page that fits across never stretches across (Survey's rule 1).
+        if (scrollX && near.tx - far.tx > 0.5) scrollX = feed("x", scrollX, at.tx, far.tx, near.tx, vw);
+        if (scrollY) scrollY = feed("y", scrollY, at.ty, far.ty, near.ty, vh);
+        scheduleBounce();
+        if (bounceIdleTimer !== null) window.clearTimeout(bounceIdleTimer);
+        bounceIdleTimer = window.setTimeout(() => {
+          bounceIdleTimer = null;
+          overscroll.idle(performance.now());
+          scheduleBounce();
+        }, WHEEL_OVERSCROLL_IDLE_MS);
+      }
+      pendingPanDx -= scrollX;
+      pendingPanDy -= scrollY;
       if (debugLogs) {
         console.log("[zoom:wheel]", {
           mode: "pan",
@@ -343,10 +372,56 @@ export function useViewerWheelNavigation({
       }
     };
 
+    // Safari's trackpad pinch on a Mac or an iPad trackpad: when no
+    // ctrl+wheel stream carries it, its gesture events zoom at the pointer,
+    // and its gestureend lets the pinch go at once (Survey springs back at
+    // gestureend, PdfjsViewerContainer.jsx:4355). A touch pinch on the glass
+    // is the touch navigation's, never this.
+    type SafariGesture = Event & { scale?: number; clientX?: number; clientY?: number };
+    const onGestureStart = (event: Event) => {
+      event.preventDefault();
+      gestureScale = 1;
+    };
+    const onGestureChange = (event: Event) => {
+      event.preventDefault();
+      const scale = Number((event as SafariGesture).scale) || 1;
+      const factor = scale / gestureScale;
+      gestureScale = scale;
+      if (touchesDown > 0 || performance.now() - lastCtrlWheelAt < 250) return;
+      const rect = el.getBoundingClientRect();
+      const x = Number((event as SafariGesture).clientX);
+      const y = Number((event as SafariGesture).clientY);
+      notifyViewerInteraction();
+      zoom.pinchBy(factor, {
+        x: Number.isFinite(x) ? x - rect.left : el.clientWidth / 2,
+        y: Number.isFinite(y) ? y - rect.top : el.clientHeight / 2,
+      });
+    };
+    const onGestureEnd = (event: Event) => {
+      event.preventDefault();
+      gestureScale = 1;
+      zoom.release();
+    };
+    const root = el.ownerDocument;
+    const countTouches = (event: TouchEvent) => { touchesDown = event.touches.length; };
     el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("gesturestart", onGestureStart, { passive: false });
+    el.addEventListener("gesturechange", onGestureChange, { passive: false });
+    el.addEventListener("gestureend", onGestureEnd, { passive: false });
+    for (const name of ["touchstart", "touchend", "touchcancel"] as const) {
+      root.addEventListener(name, countTouches, { capture: true, passive: true });
+    }
     return () => {
       el.removeEventListener("wheel", onWheel);
-      if (zoomRafId !== null) cancelAnimationFrame(zoomRafId);
+      el.removeEventListener("gesturestart", onGestureStart);
+      el.removeEventListener("gesturechange", onGestureChange);
+      el.removeEventListener("gestureend", onGestureEnd);
+      for (const name of ["touchstart", "touchend", "touchcancel"] as const) {
+        root.removeEventListener(name, countTouches, true);
+      }
+      zoom.cancel();
+      if (bounceRafId !== null) cancelAnimationFrame(bounceRafId);
+      if (bounceIdleTimer !== null) window.clearTimeout(bounceIdleTimer);
       if (panRafId !== null) cancelAnimationFrame(panRafId);
       if (zoomIdleTimer !== null) window.clearTimeout(zoomIdleTimer);
       if (zoomFrameRafId !== null) cancelAnimationFrame(zoomFrameRafId);

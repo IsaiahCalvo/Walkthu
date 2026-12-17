@@ -67,9 +67,10 @@ export function zoomAt(
   focal: { x: number; y: number },
   requestedScale: number,
   min = 1,
+  max = MAX_PLAN_ZOOM,
 ) {
   "worklet";
-  const scale = Math.min(MAX_PLAN_ZOOM, Math.max(min, requestedScale));
+  const scale = Math.min(max, Math.max(min, requestedScale));
   const ratio = scale / (current.scale > 0 ? current.scale : 1);
   return {
     scale,
@@ -78,18 +79,64 @@ export function zoomAt(
   };
 }
 
+/**
+ * What the pan, pinch and their settle move. `width` and `height` are the
+ * moved content at scale 1. A page column also gives its pages' own width
+ * (`pageWidth`, centred in `width`) and Survey's side margin `pad`, which
+ * stays the same on screen at every zoom (Survey's column is
+ * max(view, widest page * zoom + 2 * padX) wide, utils/pdfPageColumn.js
+ * resolveDocumentScrollLeftMax; PdfjsViewerContainer MOBILE_PAD_X 14).
+ */
+export type PlanNav = { width: number; height: number; pageWidth?: number; pad?: number };
+
+/**
+ * Whether the pages fit across the view at `scale` (Survey's
+ * docs/VIEWER-PAN-ZOOM-RULES.md rule 1: the widest page fits, so nothing
+ * moves or stretches sideways, and a pinch zooms about the centre line).
+ */
+export function fitsSideways(scale: number, page: PlanNav, viewport: { width: number }) {
+  "worklet";
+  // Same test as planLimits: a page column fits with its side margins.
+  if (page.pageWidth === undefined) return page.width * scale <= viewport.width;
+  return page.pageWidth * scale + 2 * Math.max(0, page.pad ?? 0) <= viewport.width;
+}
+
+/** Where the content may rest at `scale`: the least and most x and y. */
+export function planLimits(scale: number, page: PlanNav, viewport: { width: number; height: number }) {
+  "worklet";
+  const freeY = viewport.height - page.height * scale;
+  let minX: number, maxX: number;
+  if (page.pageWidth === undefined) {
+    const freeX = viewport.width - page.width * scale;
+    minX = freeX >= 0 ? freeX / 2 : freeX;
+    maxX = freeX >= 0 ? freeX / 2 : 0;
+  } else {
+    const shown = page.pageWidth * scale;
+    const pad = Math.max(0, page.pad ?? 0);
+    const left = (page.width - page.pageWidth) / 2 * scale;
+    if (shown + 2 * pad <= viewport.width) {
+      minX = maxX = (viewport.width - page.width * scale) / 2;
+    } else {
+      // The page's left edge sits between `pad` from the view's left and
+      // `pad` from its right, on screen, at any zoom.
+      minX = viewport.width - pad - shown - left;
+      maxX = pad - left;
+    }
+  }
+  return { minX, maxX, minY: freeY >= 0 ? freeY / 2 : freeY, maxY: freeY >= 0 ? freeY / 2 : 0 };
+}
+
 export function boundPlan(
   transform: { scale: number; x: number; y: number },
-  page: { width: number; height: number },
+  page: PlanNav,
   viewport: { width: number; height: number },
 ) {
   "worklet";
-  const freeX = viewport.width - page.width * transform.scale;
-  const freeY = viewport.height - page.height * transform.scale;
+  const limits = planLimits(transform.scale, page, viewport);
   return {
     scale: transform.scale,
-    x: freeX >= 0 ? freeX / 2 : Math.min(0, Math.max(freeX, transform.x)),
-    y: freeY >= 0 ? freeY / 2 : Math.min(0, Math.max(freeY, transform.y)),
+    x: Math.min(limits.maxX, Math.max(limits.minX, transform.x)),
+    y: Math.min(limits.maxY, Math.max(limits.minY, transform.y)),
   };
 }
 

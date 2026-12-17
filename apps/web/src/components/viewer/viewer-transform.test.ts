@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_SCALE,
+  MAX_SETTLED_RASTER_SCALE,
   WHEEL_DELTA_LINE_PX,
   clamp,
   clampTransform,
@@ -20,7 +20,9 @@ describe("viewer transform model", () => {
     expect(rasterTargetForDisplayScale(0.05)).toBe(0.25);
     expect(rasterTargetForDisplayScale(1)).toBe(1.5);
     expect(rasterTargetForDisplayScale(3)).toBe(3);
-    expect(rasterTargetForDisplayScale(99)).toBe(MAX_SCALE);
+    // The full-page raster stops at 1400%; deeper, the detail tile owns sharpness.
+    expect(rasterTargetForDisplayScale(99)).toBe(MAX_SETTLED_RASTER_SCALE);
+    expect(MAX_SETTLED_RASTER_SCALE).toBe(14);
   });
 
   it("normalizes wheel deltas from pixel, line, and page modes", () => {

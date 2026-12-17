@@ -205,7 +205,6 @@ export function GlobalWorkspacePanel({
       open={open}
       activeTab={activeTab}
       phoneDockShown={dockShown}
-      walkthroughId={walkthroughId}
       railControls={railControls}
       onOpenChange={(nextOpen) => {
         dispatch({ type: "DRAWER_TOGGLED", force: nextOpen });

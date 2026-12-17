@@ -15,7 +15,9 @@ import {
   MIN_SCALE,
   type ViewerTransform,
 } from "./viewer-transform";
+import { isPhoneLayout } from "@/lib/phone-layout";
 import {
+  openingViewerSession,
   readViewerSession,
   writeViewerSession,
   type ViewerSessionSnapshot,
@@ -44,10 +46,13 @@ const WILL_CHANGE_IDLE_MS = 160;
 
 export function useInitialViewerSession(walkthroughId: string) {
   const [initialViewerSession] = useState<ViewerSessionSnapshot | null>(() =>
-    readViewerSession(walkthroughId, {
-      min: MIN_SCALE,
-      max: MAX_SCALE,
-    }),
+    openingViewerSession(
+      readViewerSession(walkthroughId, {
+        min: MIN_SCALE,
+        max: MAX_SCALE,
+      }),
+      isPhoneLayout(),
+    ),
   );
   return initialViewerSession;
 }

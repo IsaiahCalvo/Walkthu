@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GlobalWorkspaceRail } from "./global-workspace-rail";
 
@@ -65,7 +65,7 @@ describe("GlobalWorkspaceRail", () => {
     expect(body.className).toContain("desk:w-[min(320px,calc(100vw-96px))]");
   });
 
-  it("stops at the phone's 44px left rail on a phone (#1096)", () => {
+  it("is a bottom sheet over the full width on a phone, never a side panel by the rail (#1096)", async () => {
     phoneLayout.on = true;
     render(
       <GlobalWorkspaceRail
@@ -78,7 +78,10 @@ describe("GlobalWorkspaceRail", () => {
         <div>Panel body</div>
       </GlobalWorkspaceRail>,
     );
-    expect(screen.getByTestId("global-workspace-panel").style.maxWidth).toBe("calc(100vw - 44px)");
+    await act(async () => {});
+    expect(screen.queryByTestId("global-workspace-panel")).toBeNull();
+    expect(screen.getByTestId("global-workspace-sheet").className).toBe("phone-sheet");
+    expect(screen.getByText("Panel body")).toBeTruthy();
   });
 
   it("closes the panel when the open tab's icon is tapped again", () => {
