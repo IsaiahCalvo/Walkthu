@@ -14,6 +14,8 @@ import {
   bridgeToolFor,
   encodeBridgeMessage,
   type BridgeNode,
+  type BridgeStyles,
+  type BridgeThinLines,
   type BridgeTool,
   type NativeToWebPayloads,
   type NativeToWebType,
@@ -62,6 +64,11 @@ export type EnginePlanViewProps = {
   /** Marks are view only (not the walkthrough's owner, or archived); Nodes still place and move. */
   readOnly: boolean;
   darkPages: boolean;
+  /** The View card's Thin PDF lines and Paper (a web paper id, bridgePaperOf). */
+  thinLines: BridgeThinLines;
+  paper: string;
+  /** Native's palette and eraser (bridgeStylesOf). */
+  styles: BridgeStyles;
   selectedNodeId: string | null;
   /** Glide to this page; a new key asks again. */
   jump: { pageIndex: number; key: number } | null;
@@ -69,11 +76,21 @@ export type EnginePlanViewProps = {
   focus: { nodeId: string; key: number } | null;
   /** Undo / Redo from native's own buttons; a new key asks again. */
   history: { direction: "undo" | "redo"; key: number } | null;
+  /** Pick this mark and bring it into view (native's Annotations list); a new key asks again. */
+  focusMark?: { annotationId: string; key: number } | null;
+  /** Measure's Page scale: ask for the known distance on the page in view; a new key asks again. */
+  measureScale?: { key: number } | null;
   onTapNode: (nodeId: string) => void;
   onPlaceNode: (point: { pageIndex: number; xPct: number; yPct: number; nodeTypeId: string | null }) => Promise<LocalNode>;
   onMoveNode: (nodeId: string, xPct: number, yPct: number) => Promise<LocalNode>;
   /** False when the person kept the Node at the question. */
   onDeleteNode: (nodeId: string) => Promise<boolean>;
+  /** Bring back a Node the page's eraser deleted (Undo). */
+  onRestoreNode?: (nodeId: string) => Promise<LocalNode>;
+  /** A mark's Comment: native's comments sheet. */
+  onCommentMark?: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => void;
+  /** A tap on a page while Counter is the tool (page.tap, checked). */
+  onCountTap?: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => void;
   onMutateMarks: (mutation: WebToNativePayloads["marks.mutate"]) => Promise<
     { ok: true; mutationId: string; annotations: unknown[]; marks: PlanMark[] } | { ok: false; reason: string }
   >;
@@ -249,6 +266,9 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       readOnly: current.readOnly,
       darkPages: current.darkPages,
       penOnly: current.penOnly,
+      thinLines: current.thinLines,
+      paper: current.paper,
+      styles: current.styles,
     };
     post("walk.open", open);
     setOpenCount((count) => count + 1);
@@ -278,9 +298,22 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.selectedNodeId]);
   useEffect(() => {
-    if (isOpen) post("look.set", { darkPages: props.darkPages });
+    if (isOpen) post("look.set", { darkPages: props.darkPages, thinLines: props.thinLines, paper: props.paper });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.darkPages]);
+  }, [props.darkPages, props.thinLines, props.paper]);
+  const stylesKey = JSON.stringify(props.styles);
+  useEffect(() => {
+    if (isOpen) post("style.set", calls.current.styles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stylesKey]);
+  useEffect(() => {
+    if (isOpen && props.focusMark) post("view.focusMark", { annotationId: props.focusMark.annotationId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.focusMark?.key]);
+  useEffect(() => {
+    if (isOpen && props.measureScale) post("measure.setScale", {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.measureScale?.key]);
   useEffect(() => {
     if (isOpen && props.jump) post("view.page", { pageKey: `${floorId}:${props.jump.pageIndex}` });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -321,6 +354,15 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       return bridgeNodeOf(node, calls.current.floorId);
     },
     deleteNode: (nodeId: string) => calls.current.onDeleteNode(nodeId),
+    restoreNode: async (nodeId: string): Promise<BridgeNode> => {
+      const restore = calls.current.onRestoreNode;
+      if (!restore) throw new Error("Undo for a deleted Node isn't on the phone yet.");
+      return bridgeNodeOf(await restore(nodeId), calls.current.floorId);
+    },
+    comment: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => calls.current.onCommentMark?.(target),
+    pageTap: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => {
+      if (tap.floorId === calls.current.floorId) calls.current.onCountTap?.(tap);
+    },
     mutateMarks: async (mutation: WebToNativePayloads["marks.mutate"]) => {
       const result = await calls.current.onMutateMarks(mutation);
       if (!result.ok) throw new Error(result.reason);
@@ -383,6 +425,9 @@ export function EnginePlanView(props: EnginePlanViewProps) {
           setBuiltInZoomControls={false}
           textZoom={100}
           javaScriptEnabled
+          // The web's text tools focus their box from script after the tap
+          // lands (a save, a layout pass); iOS would keep the keyboard down.
+          keyboardDisplayRequiresUserAction={false}
           // The engine's own pinch; the WebView's page zoom stays off.
           scalesPageToFit={false}
           automaticallyAdjustContentInsets={false}

@@ -104,6 +104,7 @@ import {
   updateNote,
   cacheFirstFloor,
   applyAnnotationMutation,
+  restoreDeletedNode,
 } from "@/storage/localDatabase";
 import {
   copyIntoWalkthroughMedia,
@@ -127,7 +128,7 @@ import { useIconUrls } from "../templates/useIconUrls";
 import type { PaperGuide } from "./PlanPaper";
 import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { EnginePlanView } from "./EnginePlanView";
-import { bridgeToolOf, saveEngineMarks } from "./phonePlanData";
+import { bridgePaperOf, bridgeStylesOf, bridgeToolOf, engineCommentTarget, engineCountStep, saveEngineMarks } from "./phonePlanData";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
@@ -360,6 +361,9 @@ export function CaptureScreen({
   const [engineOff, setEngineOff] = useState<string | null>(null);
   const [engineHistory, setEngineHistory] = useState({ canUndo: false, canRedo: false });
   const [engineHistoryAsk, setEngineHistoryAsk] = useState<{ direction: "undo" | "redo"; key: number } | null>(null);
+  // The engine plan's mark pick from the Annotations list, and Measure's Page scale.
+  const [engineMarkFocus, setEngineMarkFocus] = useState<{ annotationId: string; key: number } | null>(null);
+  const [engineScaleAsk, setEngineScaleAsk] = useState<{ key: number } | null>(null);
   const uploadLock = useRef(false);
   const pendingPreview = useRef<SelectedPlan | null>(null);
   const [callout, setCallout] = useState("");
@@ -630,6 +634,14 @@ export function CaptureScreen({
   // Survey's Annotations list: a tap goes to the mark's page and picks it.
   const pendingPick = useRef<string | null>(null);
   function openListedMark(mark: PlanMark) {
+    if (engineOn) {
+      // The page glides to the mark and picks it with the web's Select tool.
+      setSheet(null);
+      setDrawTray(false);
+      setTool("select");
+      setEngineMarkFocus(current => ({ annotationId: mark.id, key: (current?.key ?? 0) + 1 }));
+      return;
+    }
     setSheet(null);
     if (tool !== "select" && tool !== "pan") { setTool("pan"); setDrawTray(false); }
     pendingPick.current = mark.id;
@@ -1633,6 +1645,44 @@ export function CaptureScreen({
     });
   }
 
+  async function restoreEngineNode(nodeId: string) {
+    await restoreDeletedNode({ id: nodeId, ownerId: session.user.id, walkthroughId: walkthrough.id });
+    await reloadLocalContent();
+    const node = engineNode(nodeId);
+    if (!node) throw new Error("The Node is back but can't be shown yet.");
+    return node;
+  }
+
+  /** A mark's Comment on the engine page: native's comments sheet, for a mark native may not have read back yet. */
+  function commentOnEngineMark(target: { annotationId: string; floorId?: string; pageIndex?: number }) {
+    const thread = engineCommentTarget(annotations.all, target, { userId: session.user.id, walkthroughId: walkthrough.id });
+    if (!thread) return;
+    setThread(thread);
+    setPickedMark(null);
+    setSheet(null);
+  }
+
+  // Counter on the engine page: the page sends each tap; the number goes on
+  // the tapped page, which becomes the page in use first.
+  const pendingCount = useRef<{ pageIndex: number; point: MarkPoint; widthPx: number; heightPx: number } | null>(null);
+  function countOnEngine(tap: { pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) {
+    const step = engineCountStep(tap, { counting, pageIndex, shown: positions });
+    if (!step) return;
+    const count = { pageIndex: tap.pageIndex, point: { xPct: tap.xPct, yPct: tap.yPct }, widthPx: tap.widthPx, heightPx: tap.heightPx };
+    if (step === "here") {
+      annotations.count(count.point, count.widthPx, count.heightPx);
+      return;
+    }
+    pendingCount.current = count;
+    leavePage(tap.pageIndex);
+  }
+  useEffect(() => {
+    const count = pendingCount.current;
+    if (!count || count.pageIndex !== pageIndex) return;
+    pendingCount.current = null;
+    annotations.count(count.point, count.widthPx, count.heightPx);
+  }, [pageIndex, annotations]);
+
   function tapNode(node: LocalNode) {
     openedNode.current = node;
     nodeWrite.current = nodeFieldWriter(node, () => latestNodes.current.find(entry => entry.id === node.id && !entry.deleted_at));
@@ -1887,7 +1937,8 @@ export function CaptureScreen({
       {drawTray ? (
         <View key={measuring || counting || multiPoint ? tool : tool === "eraser" ? "eraser" : shapeTool ? "shape" : textTool ? "text" : "draw"}
           style={[styles.strip, styles.stripContent]}>
-          {measuring || counting ? <>
+          {measuring && engineOn ? <Text style={styles.stripText}>{measureKind}</Text> : null}
+          {(measuring && !engineOn) || counting ? <>
             {measuring ? <>
               {exact ? <Pressable accessibilityRole="button" accessibilityLabel="Save measurement"
                 hitSlop={6} onPress={() => void saveMeasure()} style={styles.stripChip}>
@@ -1913,7 +1964,8 @@ export function CaptureScreen({
               </> : null}
             </> : <Text style={styles.stripText}>Tap to add numbered text</Text>}
           </> : null}
-          {multiPoint ? <>
+          {/* On the engine page a shape's corners are the web's own (its handles finish it). */}
+          {multiPoint && !engineOn ? <>
             <Text accessibilityLiveRegion="polite" style={styles.stripText}>{corners.length} points</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Finish shape" disabled={!canFinish} hitSlop={STRIP_SLOP}
               onPress={() => { if (canFinish) { annotations.create(tool, corners); setCorners([]); } }}
@@ -1930,7 +1982,7 @@ export function CaptureScreen({
             </Pressable>
           </> : null}
           {tool === "eraser" && <EraserStrip radius={eraserRadius} change={setEraserRadius} />}
-          {drawTool && !measuring && !counting && !multiPoint && drawTool !== "eraser" && (
+          {drawTool && !measuring && !counting && (!multiPoint || engineOn) && drawTool !== "eraser" && (
             <PaintStrip key={drawTool} tool={drawTool} paint={paintFor(drawTool, paints)}
               openColor={channel => setToolSheet({ panel: channel, entry: channel })}
               openSettings={() => setToolSheet(current => current?.entry === "settings" && !current.target ? null : { panel: "settings", entry: "settings" })}
@@ -1990,9 +2042,14 @@ export function CaptureScreen({
             {drawTray && <View style={styles.railGroup}>
               {group ? group.map(entry => railChoice(entry === "text" ? "Text box" : entry[0]!.toUpperCase() + entry.slice(1),
                 entry === "text" ? "textBox" : entry, entry === tool, () => setTool(entry))) : <>
-                {measures.map(([kind, icon]) => railChoice(kind, icon, measuring && kind === mode,
-                  () => { setCorners([]); setMeasureKind(kind); setTool("measure"); },
-                  !scale && kind !== "Page scale" && kind !== "Angle"))}
+                {measures.map(([kind, icon]) => railChoice(kind, icon, measuring && kind === (engineOn ? measureKind : mode),
+                  () => {
+                    setCorners([]); setMeasureKind(kind); setTool("measure");
+                    // The engine page asks for the known distance itself (the web's Set scale).
+                    if (engineOn && kind === "Page scale") setEngineScaleAsk(current => ({ key: (current?.key ?? 0) + 1 }));
+                  },
+                  // The engine page measures without a scale too: its own chip asks for one.
+                  !engineOn && !scale && kind !== "Page scale" && kind !== "Angle"))}
                 {railChoice("Counter", "counter", counting, () => setTool("counter"))}
               </>}
             </View>}
@@ -2063,11 +2120,16 @@ export function CaptureScreen({
           iconUrls={railIcons}
           marks={annotations.all}
           marksHidden={hideMarks}
-          tool={bridgeToolOf(tool)}
+          tool={bridgeToolOf(tool, measureKind)}
           nodeTypeId={newNodeTypeId}
           penOnly={drawMode === "pen"}
           readOnly={walkthrough.owner_id !== session.user.id || Boolean(walkthrough.archived_at)}
           darkPages={darkPagesOn && pageLook.darkPages && enginePhoto === false}
+          thinLines={thinLinesOn && enginePhoto === false ? pageLook.thinLines : "off"}
+          paper={bridgePaperOf(paper)}
+          styles={bridgeStylesOf(paints, eraserRadius)}
+          focusMark={engineMarkFocus}
+          measureScale={engineScaleAsk}
           selectedNodeId={selectedNodeId}
           jump={pageJump}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
@@ -2076,6 +2138,9 @@ export function CaptureScreen({
           onPlaceNode={placeEngineNode}
           onMoveNode={moveEngineNode}
           onDeleteNode={deleteEngineNode}
+          onRestoreNode={restoreEngineNode}
+          onCommentMark={commentOnEngineMark}
+          onCountTap={countOnEngine}
           onMutateMarks={mutateEngineMarks}
           onCurrentPage={setViewPage}
           onHistoryState={setEngineHistory}

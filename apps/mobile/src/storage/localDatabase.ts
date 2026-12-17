@@ -1802,6 +1802,61 @@ export async function deleteNode(input: {
   });
 }
 
+/**
+ * Undo for a Node the plan's eraser just deleted (the engine plan's
+ * node.restore): while its delete is still waiting to leave the phone, the
+ * queued delete is taken back and the Node, with the notes and media its
+ * delete hid, shows again. Once the delete has reached the server the phone
+ * can't bring it back (the server has no restore for an offline replay), and
+ * this says so.
+ */
+export async function restoreDeletedNode(input: { id: string; walkthroughId: string; ownerId: string }) {
+  const db = await database();
+  const nodeEntities = MOBILE_REVISION_ENTITY_REGISTRY.nodes.outboxAliases;
+  const entityPlaceholders = nodeEntities.map(() => "?").join(", ");
+  await runInLocalTransaction(db, async (transaction) => {
+    const local = await transaction.getFirstAsync<LocalNode>(
+      `select n.* from nodes n
+       where n.id = ? and n.walkthrough_id = ? and n.deleted_at is not null
+         and exists (
+           select 1 from walkthrough_cache_access access
+           where access.walkthrough_id = n.walkthrough_id and access.user_id = ?
+         )`,
+      [input.id, input.walkthroughId, input.ownerId],
+    );
+    if (!local?.deleted_at) throw new Error("Node not found.");
+    const queued = await transaction.getFirstAsync<{ id: string }>(
+      `select id from outbox
+       where owner_id = ? and entity in (${entityPlaceholders}) and entity_id = ?
+         and operation = 'delete' and state in ('pending', 'retrying')
+       order by rowid desc limit 1`,
+      [input.ownerId, ...nodeEntities, input.id],
+    );
+    if (!queued) throw new Error("This Node's delete has already synced, so Undo can't bring it back on the phone.");
+    const deletedAt = local.deleted_at;
+    await transaction.runAsync("delete from outbox where id = ?", [queued.id]);
+    // Clean again where nothing else of the row waits to leave the phone.
+    const stillQueued = (table: string) => `case when exists (
+        select 1 from outbox o where o.entity_id = ${table}.id and o.state in ('pending', 'retrying', 'dead_letter')
+      ) then 0 else 1 end`;
+    await transaction.runAsync(
+      `update nodes set deleted_at = null, synced = ${stillQueued("nodes")}
+       where id = ? and deleted_at = ?`,
+      [input.id, deletedAt],
+    );
+    await transaction.runAsync(
+      `update notes set deleted_at = null, synced = ${stillQueued("notes")}
+       where node_id = ? and walkthrough_id = ? and deleted_at = ?`,
+      [input.id, input.walkthroughId, deletedAt],
+    );
+    await transaction.runAsync(
+      `update media_assets set deleted_at = null, synced = ${stillQueued("media_assets")}
+       where node_id = ? and walkthrough_id = ? and deleted_at = ?`,
+      [input.id, input.walkthroughId, deletedAt],
+    );
+  });
+}
+
 export async function deleteNote(input: {
   id: string;
   walkthroughId: string;
