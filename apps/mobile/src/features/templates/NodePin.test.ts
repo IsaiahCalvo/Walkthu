@@ -21,12 +21,13 @@ vi.mock("react-native", () => ({
 vi.mock("@/theme", () => ({ fonts: { monoMedium: "mono" } }));
 
 import { NodePin } from "./NodePin";
+import type { NodeLook } from "@/lib/templateAppearance";
 
 it("falls back to the glyph when the icon fails to load", () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.createElement("div");
   const root = createRoot(host);
-  const look = { name: "Camera", color: "#ff0000", iconUrl: "https://example.test/icon.png" };
+  const look: NodeLook = { name: "Camera", color: "#ff0000", fill: null, textColor: null, glyph: null, iconUrl: "https://example.test/icon.png" };
   act(() => root.render(createElement(NodePin, { look })));
   expect(host.querySelector("img")).not.toBeNull();
   act(() => seen.onError?.());
