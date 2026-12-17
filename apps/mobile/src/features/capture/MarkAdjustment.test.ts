@@ -236,7 +236,7 @@ it("offers Retry after a failed save and sends the same change again", async () 
   flushSync(() => area.onPanResponderRelease({}, { dx: 30, dy: 0, numberActiveTouches: 0 }));
   await vi.waitFor(() => expect(element.textContent).toContain("Retry"));
   const moved = save.mock.calls[0]![0];
-  const retry = [...element.querySelectorAll("button")].find(button => button.textContent === "Retry")!;
+  const retry = Array.from(element.querySelectorAll("button")).find(button => button.textContent === "Retry")!;
   flushSync(() => retry.click());
   await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
   expect(save.mock.calls[1]![0]).toBe(moved);

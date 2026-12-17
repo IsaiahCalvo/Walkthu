@@ -196,7 +196,9 @@ vi.mock("./usePlanMarks", () => ({
   }),
 }));
 vi.mock("./planUpload", () => ({}));
-vi.mock("./CategoryChips", () => ({ CategoryChips: () => null, DEFAULT_NODE_RING: "#000" }));
+vi.mock("./CategoryChips", () => ({ CategoryChips: () => null, DEFAULT_NODE_RING: "#000", nodeTypeLook: (type: { name: string }) => ({ name: type.name }) }));
+vi.mock("../templates/NodePin", () => ({ NodePin: () => null }));
+vi.mock("../templates/useIconUrls", () => ({ useIconUrls: () => ({}) }));
 vi.mock("react-native-webview", () => ({ WebView: () => null }));
 vi.mock("./PdfPlanPreview", () => ({ PdfPlanPreview: () => null }));
 vi.mock("./CameraCapture", () => ({

@@ -114,7 +114,9 @@ import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
 import { capturePage, NodeEditConflict, nodeFieldWriter, noteSwitch, pageFieldTarget } from "./captureEditing";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
-import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
+import { CategoryChips, DEFAULT_NODE_RING, nodeTypeLook } from "./CategoryChips";
+import { NodePin } from "../templates/NodePin";
+import { useIconUrls } from "../templates/useIconUrls";
 import type { PaperGuide } from "./PlanPaper";
 import { PlanView, type PlanZoomControls } from "./PlanView";
 import { PageCard, PageJump } from "./PageCard";
@@ -239,6 +241,7 @@ export function CaptureScreen({
   // once the popover's own Modal is gone (modalExit.ts): iOS will not present
   // one Modal while another is still dismissing.
   const [popoverExit] = useState(afterExit);
+  const railIcons = useIconUrls(nodeTypes.map(nodeType => nodeType.icon_storage_path));
   function closePopoverThen(action: () => void) {
     popoverExit.hold(action);
     setPopover(null);
@@ -1592,11 +1595,11 @@ export function CaptureScreen({
                 <Text accessibilityLiveRegion="polite" style={styles.stripTextSelected}>{preview}</Text>
               </Pressable>
               {corners.length ? <>
-                <Pressable accessibilityRole="button" accessibilityLabel="Undo measurement point" hitSlop={6}
+                <Pressable accessibilityRole="button" accessibilityLabel="Undo measurement point" hitSlop={STRIP_SLOP}
                   onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
                   <Text style={styles.stripText}>Undo</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Clear measurement" hitSlop={6}
+                <Pressable accessibilityRole="button" accessibilityLabel="Clear measurement" hitSlop={STRIP_SLOP}
                   onPress={() => setCorners([])} style={styles.stripChip}>
                   <Text style={styles.stripText}>Clear</Text>
                 </Pressable>
@@ -1605,16 +1608,16 @@ export function CaptureScreen({
           </> : null}
           {multiPoint ? <>
             <Text accessibilityLiveRegion="polite" style={styles.stripText}>{corners.length} points</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Finish shape" disabled={!canFinish}
+            <Pressable accessibilityRole="button" accessibilityLabel="Finish shape" disabled={!canFinish} hitSlop={STRIP_SLOP}
               onPress={() => { if (canFinish) { annotations.create(tool, corners); setCorners([]); } }}
               style={[styles.stripChip, { opacity: canFinish ? 1 : 0.45 }]}>
               <Text style={styles.stripTextSelected}>Finish</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Undo point" disabled={!corners.length}
+            <Pressable accessibilityRole="button" accessibilityLabel="Undo point" disabled={!corners.length} hitSlop={STRIP_SLOP}
               onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
               <Text style={styles.stripText}>Undo point</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Cancel shape"
+            <Pressable accessibilityRole="button" accessibilityLabel="Cancel shape" hitSlop={STRIP_SLOP}
               onPress={() => openTools(true, tool)} style={styles.stripChip}>
               <Text style={styles.stripText}>Cancel</Text>
             </Pressable>
@@ -1691,16 +1694,16 @@ export function CaptureScreen({
               {[null, ...nodeTypes.slice(0, RAIL_CATEGORIES)].map(type => {
                 const armed = (type?.id ?? null) === newNodeTypeId;
                 return <Pressable key={type?.id ?? "none"} accessibilityRole="radio" accessibilityState={{ selected: armed }}
-                  accessibilityLabel={type ? type.name : "No Category"} hitSlop={4}
+                  accessibilityLabel={type ? type.name : "No Category"} hitSlop={8}
                   onPress={() => setNewNodeTypeId(armed && type ? null : type?.id ?? null)}
                   style={({ pressed }) => [styles.railChoice, armed && styles.railChoiceArmed, pressed && styles.pressed]}>
-                  <View style={[styles.disc, { borderColor: type?.color ?? DEFAULT_NODE_RING }]}>
-                    <Text style={styles.discLetter}>{type ? type.name.trim().charAt(0).toUpperCase() : ""}</Text>
-                  </View>
+                  {/* One icon for one thing: the rail draws the same pin as the plan. */}
+                  {type ? <NodePin look={nodeTypeLook(type, type.icon_storage_path ? railIcons[type.icon_storage_path] ?? null : null)} size={22} />
+                    : <View style={[styles.disc, { borderColor: DEFAULT_NODE_RING }]} />}
                 </Pressable>;
               })}
               {nodeTypes.length > RAIL_CATEGORIES ? <Pressable accessibilityRole="button" accessibilityLabel={`All ${nodeTypes.length} Categories`}
-                onPress={() => setSheet("category")} style={({ pressed }) => [styles.railChoice, pressed && styles.pressed]}>
+                hitSlop={8} onPress={() => setSheet("category")} style={({ pressed }) => [styles.railChoice, pressed && styles.pressed]}>
                 <Text style={styles.allText}>All</Text>
               </Pressable> : null}
             </View> : null}
@@ -2441,6 +2444,9 @@ const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getSta
   </View>;
 });
 
+// The strip's 20pt chips reach 44pt to the finger, and stay clear of their neighbours sideways.
+const STRIP_SLOP = { top: 12, bottom: 12, left: 4, right: 4 };
+
 function formatElapsed(ms: number) {
   const totalSeconds = Math.floor(ms / 1000);
   const minutes = Math.floor(totalSeconds / 60);
@@ -2551,7 +2557,6 @@ const useStyles = makeStyles((colors) => ({
   disc: { width: 22, height: 22, borderRadius: 11, borderWidth: 3, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
   // The armed Category: an accent ring round its disc (the chosen tool is accent).
   railChoiceArmed: { borderWidth: 1.5, borderColor: colors.accent, borderRadius: 14 },
-  discLetter: { fontFamily: fonts.bold, fontSize: 9, color: "#1c1c1e" },
   allText: { fontFamily: fonts.semibold, fontSize: 10, color: colors.inkSoft },
   railFoot: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
   notice: {
