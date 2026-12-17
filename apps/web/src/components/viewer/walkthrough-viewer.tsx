@@ -15,33 +15,24 @@ import {
   type CSSProperties,
 } from "react";
 import type { PinLayerAction } from "./pin-layer/pin-state";
-import type { PageLocationRecord, WalkthroughDetails } from "@/lib/walkthroughs";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { pageOrderKey } from "@/lib/page-order";
-import { savePageLocationAction } from "@/app/actions/page-location-actions";
-import type { SheetPageActions } from "./floor-rail-sheets-panel";
-import type { PageLocationValues } from "./page-location-dialog";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
-import {
-  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
-  dispatchWalkthroughSignal,
-} from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { PhoneRailFoot } from "./phone-rail-foot";
 import { ViewerSaveBackProvider } from "./viewer-save-back";
-import { FloorRail } from "./floor-rail";
 import { resolveActiveFloorAsset } from "./floor-rail-model";
 import { PageOrderDisplayProvider } from "./page-order-display";
 import { PageOrderHistoryHandler } from "./page-order-history";
 import { usePageRasterBackfill } from "./use-page-raster-backfill";
-import { useSheetPageActions, usePageOrderLayout } from "./use-sheet-page-actions";
+import { usePageOrderLayout } from "./use-sheet-page-actions";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import { ViewerHistoryProvider } from "./viewer-history";
 import type { ImportedCommentTarget } from "@/lib/annotation-comments";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import type { MarkupRow } from "./markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { publishCanvasPageActions } from "./canvas-page-actions";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
@@ -56,7 +47,6 @@ import { useNodeDockSelection } from "./use-node-dock-selection";
 import { useViewerAudioSession } from "./use-viewer-audio-session";
 import { useViewerDragPan } from "./use-viewer-drag-pan";
 import { useViewerInitialCentering } from "./use-viewer-initial-centering";
-import { reloadViewerFitted } from "./viewer-session";
 import { MobileSheetHandoff } from "./mobile-sheet-handoff";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
@@ -74,9 +64,10 @@ import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
-import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useResendDraftsWhenOnline } from "./pin-layer/draft-resend";
+import { notifyViewerInteraction, refuseNodeTool } from "./viewer-interaction";
+import { FloorRailWithPageActions } from "./floor-rail-with-page-actions";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -101,117 +92,20 @@ type Props = {
 };
 
 const ENABLE_VIEWER_DEBUG_LOGS = false;
-let viewerInteractionRafId: number | null = null;
 
 const viewerEditorialStyle = {
   color: "var(--text-primary)",
 } satisfies CSSProperties;
 
-function notifyViewerInteraction() {
-  if (viewerInteractionRafId !== null) return;
-  viewerInteractionRafId = window.requestAnimationFrame(() => {
-    viewerInteractionRafId = null;
-    dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
-  });
-}
+/** The walkthrough viewer (KAL-953: the react-pdf viewer for now). */
+export const WalkthroughViewer = memo(function WalkthroughViewer(props: Props) {
+  return <LegacyWalkthroughViewer {...props} />;
+});
 
-/** A no-account file has no nodes: say so instead of arming the Node tool. */
-function refuseNodeTool(tool: string): boolean {
-  if (tool !== "place-node") return false;
-  askForAccount("nodes");
-  return true;
-}
+WalkthroughViewer.displayName = "WalkthroughViewer";
 
-type FloorRailProps = Parameters<typeof FloorRail>[0];
-
-/** The rail's page menu and drag, inside the undo list's provider. */
-function FloorRailWithPageActions({
-  pageActionsInput,
-  pageLocations,
-  onPageLocationSaved,
-  ...railProps
-}: FloorRailProps & {
-  pageActionsInput: Parameters<typeof useSheetPageActions>[0];
-  /** Present only when the `suite` flag is on (KAL-587). */
-  pageLocations?: PageLocationRecord[];
-  onPageLocationSaved: (page: PageLocationRecord) => void;
-}) {
-  const { walkthroughId } = pageActionsInput;
-  const onPageCopied = useCallback(
-    () => dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId }),
-    [walkthroughId],
-  );
-  const basePageActions = useSheetPageActions({ ...pageActionsInput, onPageCopied });
-  const locatedPageActions = usePageLocationActions(
-    walkthroughId,
-    basePageActions,
-    pageLocations,
-    onPageCopied,
-    onPageLocationSaved,
-  );
-  // A new drawing version changes the page's file, which the open viewer
-  // loaded at start, so the page reloads with it (KAL-600), fitted afresh
-  // because the new file may be a different size.
-  const pageActions = useMemo<SheetPageActions | undefined>(
-    () =>
-      locatedPageActions && {
-        ...locatedPageActions,
-        // A no-account file has one version: the file on this device.
-        ...(isDeviceWalkthrough(walkthroughId)
-          ? {}
-          : { drawingVersions: { walkthroughId, onRevised: () => reloadViewerFitted(walkthroughId) } }),
-      },
-    [locatedPageActions, walkthroughId],
-  );
-  useEffect(
-    () => publishCanvasPageActions(walkthroughId, pageActions),
-    [pageActions, walkthroughId],
-  );
-  return <FloorRail {...railProps} pageActions={pageActions} />;
-}
-
-/** Adds the page Building, Wing and Floor editor when the suite flag is on. */
-function usePageLocationActions(
-  walkthroughId: string,
-  pageActions: SheetPageActions | undefined,
-  pageLocations: PageLocationRecord[] | undefined,
-  onSaved: () => void,
-  remember: (page: PageLocationRecord) => void,
-): SheetPageActions | undefined {
-  return useMemo(() => {
-    if (!pageActions || !pageLocations) return pageActions;
-    const known = new Map<string, PageLocationValues>(
-      pageLocations.map((page) => [
-        pageOrderKey(page),
-        { building: page.building, wing: page.wing, floorLabel: page.floorLabel },
-      ]),
-    );
-    return {
-      ...pageActions,
-      pageLocationFor: (key) => known.get(key) ?? null,
-      onSavePageLocation: async (key, values) => {
-        const [floorId, rawIndex] = key.split(":");
-        const pageIndex = Number(rawIndex);
-        if (!floorId || !Number.isSafeInteger(pageIndex)) {
-          return { ok: false, reason: "Page not found." };
-        }
-        const result = await savePageLocationAction({
-          walkthroughId,
-          floorId,
-          pageIndex,
-          ...values,
-        });
-        if (!result.ok) return result;
-        remember({ floorId, pageIndex, ...result.location });
-        // Nodes on the page now carry the new values; reload to show them.
-        onSaved();
-        return { ok: true };
-      },
-    };
-  }, [onSaved, pageActions, pageLocations, remember, walkthroughId]);
-}
-
-export const WalkthroughViewer = memo(function WalkthroughViewer({
+/** The viewer on react-pdf pages, with Walkthru's own transform, pinch and pan. */
+const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
   initialData,
   isActive = true,
   accountPlan = "free",
@@ -855,4 +749,4 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   );
 });
 
-WalkthroughViewer.displayName = "WalkthroughViewer";
+LegacyWalkthroughViewer.displayName = "LegacyWalkthroughViewer";
