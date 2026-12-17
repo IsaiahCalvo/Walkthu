@@ -36,7 +36,7 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
   const [busy, setBusy] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [comments, setComments] = useState<CommentTarget | null>(null);
-  const commentDismiss = useRef<(() => void) | null>(null);
+  const commentDismiss = useRef<((after?: () => void) => void) | null>(null);
   const active = useRef(false);
   const pending = useRef(false);
   const page = pages[index];

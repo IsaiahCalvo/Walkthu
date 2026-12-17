@@ -59,6 +59,7 @@ vi.mock("./PlanRaster", () => ({ PlanRaster: () => null }));
 vi.mock("./PlanMarks", () => ({}));
 
 let root: Root;
+const flat = (style: unknown): Record<string, unknown> => Object.assign({}, ...[style].flat(3).filter(Boolean));
 beforeEach(() => { root = createRoot(document.createElement("div")); });
 afterEach(() => { flushSync(() => root.unmount()); });
 
@@ -160,8 +161,8 @@ it("draws a Category's whole look on the plan, keeping the dot's size and drag",
   const { onMove } = mount(2, 50, 0, false, look);
   expect(native.pin).toBe("Camera");
   // The touch target is the dot's size, with no ring of its own over the pin.
-  expect(native.dot.style).toMatchObject({ width: 22, height: 22 });
-  expect(native.dot.style).not.toHaveProperty("borderColor");
+  expect(flat(native.dot.style)).toMatchObject({ width: 22, height: 22 });
+  expect(flat(native.dot.style)).not.toHaveProperty("borderColor");
   flushSync(() => native.dot.onPanResponderGrant());
   flushSync(() => native.dot.onPanResponderRelease(null, { dx: 40, dy: 0 }));
   expect(onMove).toHaveBeenCalledOnce();
@@ -171,5 +172,21 @@ it("keeps a default node (no Category) as the plain ring", () => {
   native.pin = null;
   mount(1);
   expect(native.pin).toBeNull();
-  expect(native.dot.style[1]).toEqual({ borderColor: "#f00" });
+  expect(flat(native.dot.style)).toMatchObject({ borderColor: "#f00", width: 22, borderWidth: 3 });
+});
+
+// Review 2, item 6: Nodes stay page content (they grow with the plan, as
+// Survey's markers do) and are drawn finer at high zoom so they stay sharp.
+it("draws a Node finer at high zoom without changing its size on the page, its padding or its label room", () => {
+  const node = { title: "Drill room", x: 50, y: 50 } as LocalNode;
+  const onTagLayout = vi.fn();
+  flushSync(() => root.render(createElement(NodeMarker, {
+    node, page: { width: 200, height: 100 }, ring: "#f00", selected: false, detail: 4, onTagLayout,
+    zoom: { value: { scale: 8 } }, onDragging: vi.fn(), onMove: vi.fn(), onTap: vi.fn(),
+  })));
+  expect(flat(native.dot.style)).toMatchObject({ width: 88, height: 88, borderWidth: 12 });
+  // Scaled back by 1/4, then by the page's 8x: 11 screen points of padding.
+  expect(native.dot.animatedProps.hitSlop / 4 * 8).toBeCloseTo(11);
+  flushSync(() => native.tag.onLayout({ nativeEvent: { layout: { width: 224 } } }));
+  expect(onTagLayout).toHaveBeenCalledWith(expect.objectContaining({ width: 56 }));
 });

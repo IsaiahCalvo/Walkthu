@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Animated, Easing, PanResponder, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { makeStyles, useTheme } from "@/appearance";
 import { useReduceMotion } from "@/lib/motion";
-import { sliderValue } from "./sliderValue";
+import { sliderValue, trackX } from "./sliderValue";
 
 // A slider that keeps its own drag (a sheet swipe never takes it): 4pt track,
 // accent fill, a 16pt thumb, 44pt to touch. `onCommit` runs on release.
@@ -17,22 +17,44 @@ export function PlanSlider({ value, min, max, step, label, onChange, onCommit, v
   const [width, setWidth] = useState(0);
   const latest = useRef({ width, min, max, step, onChange, onCommit, value });
   latest.current = { width, min, max, step, onChange, onCommit, value };
+  const host = useRef<ComponentRef<typeof View>>(null);
   const responder = useMemo(() => {
     let last = 0;
-    let startX = 0;
-    const at = (x: number) => {
+    // The slider's left edge in the window, measured as the finger lands: a
+    // touch on the track or the hue strip reports locationX against that
+    // child, not the slider, so only pageX is trusted (review 2, item 13).
+    let left: number | null = null;
+    let pending: number | null = null;
+    const at = (pageX: number) => {
+      if (left === null) { pending = pageX; return; }
       const { width: w, min: lo, max: hi, step: s } = latest.current;
-      last = sliderValue(x, w, lo, hi, s);
+      last = sliderValue(trackX(pageX, left), w, lo, hi, s);
       latest.current.onChange(last);
+    };
+    const end = () => {
+      if (left !== null) latest.current.onCommit?.(last);
+      left = null;
+      pending = null;
     };
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: event => { startX = event.nativeEvent.locationX - 14; at(startX); },
-      onPanResponderMove: (_event, gesture) => at(startX + gesture.dx),
-      onPanResponderRelease: () => latest.current.onCommit?.(last),
-      onPanResponderTerminate: () => latest.current.onCommit?.(last),
+      onPanResponderGrant: event => {
+        left = null;
+        last = latest.current.value;
+        pending = event.nativeEvent.pageX;
+        const node = host.current;
+        if (!node?.measureInWindow) return;
+        node.measureInWindow(x => {
+          left = x;
+          if (pending !== null) at(pending);
+          pending = null;
+        });
+      },
+      onPanResponderMove: (_event, gesture) => at(gesture.moveX),
+      onPanResponderRelease: end,
+      onPanResponderTerminate: end,
     });
   }, []);
   const ratio = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
@@ -46,7 +68,7 @@ export function PlanSlider({ value, min, max, step, label, onChange, onCommit, v
       onChange(next);
       onCommit?.(next);
     }}
-    style={styles.slider} {...responder.panHandlers}>
+    ref={host} collapsable={false} style={styles.slider} {...responder.panHandlers}>
     <View onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)} style={styles.track}>
       {track ?? <View style={[styles.fill, { width: `${ratio * 100}%`, backgroundColor: colors.accent }]} />}
     </View>

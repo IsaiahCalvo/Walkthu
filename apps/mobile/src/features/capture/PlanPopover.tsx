@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { Animated, Easing, Modal, Pressable, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, Easing, Modal, Platform, Pressable, ScrollView, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
+import { ModalHosts } from "@/components/ModalHosts";
+import { watchModalExit, type ModalExitWatch } from "./modalExit";
 import { makeStyles, useTheme } from "@/appearance";
 import { useReduceMotion } from "@/lib/motion";
 import { fonts } from "@/theme";
@@ -34,13 +36,22 @@ export function popoverFrame(anchor: PopoverAnchor, placement: PopoverPlacement,
   return { left, top, maxHeight: Math.max(120, window.height - top - 24) };
 }
 
-export function Popover({ anchor, placement = "below", width = 232, label, onClose, children, style }: {
+export function Popover({ anchor, placement = "below", width = 232, label, onClose, onExited, scroll, children, style }: {
   /** Null closes it (with its exit motion). */
   anchor: PopoverAnchor | null;
   placement?: PopoverPlacement;
   width?: number;
   label: string;
   onClose: () => void;
+  /**
+   * Runs once the popover's native Modal is gone: after its exit motion and,
+   * on iOS, its onDismiss. A row that opens another Modal, a picker or a
+   * camera runs its action here (modalExit.ts), since iOS will not present
+   * one while this one is still dismissing.
+   */
+  onExited?: () => void;
+  /** Rows scroll inside the panel when they are taller than the window allows. */
+  scroll?: boolean;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -48,29 +59,54 @@ export function Popover({ anchor, placement = "below", width = 232, label, onClo
   const window = useWindowDimensions();
   const reduced = useReduceMotion();
   const [shown, setShown] = useState(anchor);
+  // The Modal stays mounted, hidden, until it reports it is gone, so iOS's
+  // onDismiss can arrive.
+  const [held, setHeld] = useState(anchor !== null);
+  if (anchor && !held) setHeld(true);
   const kept = useRef<{ anchor: PopoverAnchor; children: ReactNode } | null>(null);
   if (anchor) kept.current = { anchor, children };
   const [motion] = useState(() => new Animated.Value(0));
+  const exit = useRef<ModalExitWatch | null>(null);
+  const exited = useRef(onExited);
+  exited.current = onExited;
   useEffect(() => {
-    if (anchor) setShown(anchor);
+    if (anchor) {
+      setShown(anchor);
+      exit.current?.cancel();
+      exit.current = null;
+    }
     const run = Animated.timing(motion, {
       toValue: anchor ? 1 : 0, useNativeDriver: true,
       duration: reduced ? 0 : anchor ? MENU_MOTION.inMs : MENU_MOTION.outMs, easing: anchor ? EASE_OUT : EASE_IN,
     });
-    run.start(({ finished }) => { if (finished && !anchor) setShown(null); });
+    run.start(({ finished }) => {
+      if (!finished || anchor) return;
+      setShown(null);
+      exit.current?.cancel();
+      exit.current = watchModalExit(() => {
+        exit.current = null;
+        setHeld(false);
+        exited.current?.();
+      }, { ios: Platform.OS === "ios" });
+    });
     return () => run.stop();
   }, [anchor, motion, reduced]);
-  if (!shown || !kept.current) return null;
+  useEffect(() => () => exit.current?.cancel(), []);
+  if (!held || !kept.current) return null;
   const frame = popoverFrame(kept.current.anchor, placement, width, window);
   const slide = motion.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 0 : -MENU_MOTION.slide, 0] });
-  return <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}
+  const rows = kept.current.children;
+  return <Modal visible={shown !== null} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}
+    onDismiss={() => exit.current?.dismissed()}
     supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}>
     <Pressable accessibilityRole="button" accessibilityLabel={"Close " + label} onPress={onClose} style={styles.fill} />
     <Animated.View accessibilityViewIsModal onAccessibilityEscape={onClose} accessibilityLabel={label}
       style={[styles.panel, { width, ...frame, opacity: reduced ? 1 : motion,
         transform: [placement === "right" ? { translateX: slide } : { translateY: slide }] }, style]}>
-      {kept.current.children}
+      {scroll ? <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator>{rows}</ScrollView> : rows}
     </Animated.View>
+    {/* A toast or confirm raised while the menu is up shows over it. */}
+    {shown ? <ModalHosts /> : null}
   </Modal>;
 }
 

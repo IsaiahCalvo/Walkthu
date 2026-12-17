@@ -6,7 +6,7 @@ import { useTheme } from "@/appearance";
 import { Button } from "@/components/ui";
 import { SurveyIcon } from "@/components/SurveyIcon";
 import { Copy, Trash2 } from "lucide-react-native";
-import { adjustmentGrips, closestGrip, handlePosition, dragMark, type Grip, type MarkView } from "./adjustMarkGeometry";
+import { adjustmentGrips, closestGrip, handlePosition, dragMark, quickBarPlace, twoTouchFrame, type Grip, type MarkView } from "./adjustMarkGeometry";
 import { turnPoint } from "@/lib/planLayout";
 import { degrees, rotateMark, rotationPosition, rotationCenter } from "./markRotation";
 import type { MarkStroke } from "./marks";
@@ -116,31 +116,59 @@ function selectionBox(anchors: Anchor[], t: Transform, page: Frame) {
   return { left: cx - width / 2, top: cy - height / 2, width, height };
 }
 
+/** What the plan lends the selection box, so touches that are not for the mark still work on the plan. */
+export type PlanPassThrough = {
+  /** True when a canvas point lands on the selected mark itself. */
+  hits: (x: number, y: number) => boolean;
+  /** A still tap off the mark: pick the mark underneath, or clear the selection, as a tap on the page does. */
+  tapAt: (x: number, y: number) => void;
+  /** A drag or pinch that is not for the mark moves the plan instead. */
+  pan: (dx: number, dy: number) => void;
+  pinch: (from: { x: number; y: number; scale: number }, to: { x: number; y: number; scale: number }) => void;
+  settle: () => void;
+};
+
 // Drag the mark itself to move it (no move puck). A still tap passes on (a
 // second tap on a text mark opens its editor); a 380ms hold opens the menu.
-function MoveArea({ anchors, drag: dragState, onTap, onHold, ...props }: Props & {
-  anchors: Anchor[]; drag: DragState; onTap: () => void; onHold: () => void;
+// The box is a sibling of the plan's gesture detector, so it hands on what
+// is not for the mark: a touch off the stroke taps or pans the plan, and a
+// second finger anywhere pinches it (review 2, item 4).
+function MoveArea({ anchors, drag: dragState, onTap, onHold, plan, ...props }: Props & {
+  anchors: Anchor[]; drag: DragState; onTap: () => void; onHold: () => void; plan?: PlanPassThrough;
 }) {
   const { zoom, page } = props;
-  const latest = useRef({ ...props, dragState, onTap, onHold });
-  latest.current = { ...props, dragState, onTap, onHold };
+  const latest = useRef({ ...props, anchors, dragState, onTap, onHold, plan });
+  latest.current = { ...props, anchors, dragState, onTap, onHold, plan };
   const handlers = useMemo(() => {
     let origin: { stroke: MarkStroke; transform: Transform; view: MarkView } | null = null;
     let moving = false;
     let held = false;
+    let onMark = true;
+    let navigating = false;
+    let point = { x: 0, y: 0 };
+    let offset = { x: 0, y: 0 };
+    let travel = { dx: 0, dy: 0 };
+    let pinchFrom: { x: number; y: number; scale: number } | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stop = () => { clearTimeout(timer); timer = undefined; };
+    const dropMarkDrag = () => {
+      if (origin && moving) latest.current.preview(origin.stroke);
+      if (origin && moving) latest.current.dragState.end();
+      origin = null;
+      moving = false;
+    };
     const cancel = () => {
       stop();
-      if (origin && moving) latest.current.preview(origin.stroke);
-      if (origin) latest.current.dragState.end();
-      origin = null;
+      dropMarkDrag();
+      if (navigating) latest.current.plan?.settle();
+      navigating = false;
+      pinchFrom = null;
     };
     function drag(dx: number, dy: number, touches: number) {
       if (!origin) return null;
       const now = latest.current.zoom.get();
       if (touches > 1 || origin.transform.scale !== now.scale || origin.transform.x !== now.x || origin.transform.y !== now.y) {
-        cancel();
+        dropMarkDrag();
         return null;
       }
       const next = dragMark(origin.stroke, "move", dx, dy, now.scale, origin.view);
@@ -149,32 +177,63 @@ function MoveArea({ anchors, drag: dragState, onTap, onHold, ...props }: Props &
     }
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onPanResponderGrant: () => {
+      onPanResponderGrant: (e) => {
         const p = latest.current;
-        origin = { stroke: p.stroke, view: p.view, transform: p.zoom.get() };
+        const transform = p.zoom.get();
+        const frame = selectionBox(p.anchors, transform, p.page);
+        const { locationX = 0, locationY = 0, pageX = 0, pageY = 0, touches } = e.nativeEvent ?? {};
+        point = { x: frame.left + locationX, y: frame.top + locationY };
+        offset = { x: pageX - point.x, y: pageY - point.y };
+        onMark = !p.plan || ((touches?.length ?? 1) <= 1 && p.plan.hits(point.x, point.y));
+        origin = onMark ? { stroke: p.stroke, view: p.view, transform } : null;
         moving = false;
         held = false;
+        navigating = false;
+        pinchFrom = null;
+        travel = { dx: 0, dy: 0 };
         stop();
-        timer = setTimeout(() => { held = true; latest.current.onHold(); }, LONG_PRESS_MS);
+        if (onMark) timer = setTimeout(() => { held = true; latest.current.onHold(); }, LONG_PRESS_MS);
       },
-      onPanResponderMove: (_, g) => {
+      onPanResponderMove: (e, g) => {
         if (held) return;
-        const travel = Math.hypot(g.dx, g.dy);
-        if (travel > LONG_PRESS_SLOP || g.numberActiveTouches > 1) stop();
-        if (!moving && travel > TAP_SLOP) { moving = true; latest.current.dragState.start(); }
+        const plan = latest.current.plan;
+        const pair = g.numberActiveTouches > 1 ? twoTouchFrame(e.nativeEvent?.touches ?? [], offset) : null;
+        if (pair && plan) {
+          // A second finger: the mark is left where it was and the plan pinches.
+          stop();
+          dropMarkDrag();
+          navigating = true;
+          if (pinchFrom) plan.pinch(pinchFrom, pair);
+          pinchFrom = pair;
+          return;
+        }
+        if (pinchFrom) return;
+        const distance = Math.hypot(g.dx, g.dy);
+        if (distance > LONG_PRESS_SLOP || g.numberActiveTouches > 1) stop();
+        if (!onMark) {
+          if (!plan || (!navigating && distance <= TAP_SLOP)) return;
+          navigating = true;
+          plan.pan(g.dx - travel.dx, g.dy - travel.dy);
+          travel = { dx: g.dx, dy: g.dy };
+          return;
+        }
+        if (!moving && distance > TAP_SLOP) { moving = true; latest.current.dragState.start(); }
         if (moving) drag(g.dx, g.dy, g.numberActiveTouches);
       },
       onPanResponderRelease: (_, g) => {
         stop();
         const start = origin;
+        if (navigating) { cancel(); return; }
+        if (!onMark) { origin = null; latest.current.plan?.tapAt(point.x, point.y); return; }
         if (held || !start) { origin = null; return; }
         if (!moving) { origin = null; latest.current.onTap(); return; }
         const moved = drag(g.dx, g.dy, g.numberActiveTouches);
         origin = null;
+        moving = false;
         latest.current.dragState.end();
         if (moved && moved !== start.stroke) latest.current.dragState.commit(moved);
       },
-      onPanResponderTerminationRequest: () => !moving,
+      onPanResponderTerminationRequest: () => !moving && !navigating,
       onPanResponderTerminate: cancel,
     });
   }, []);
@@ -258,24 +317,19 @@ export type SelectionActions = {
 // Survey's selection quick bar (SelectionQuickBar.css): 44 tall, 40pt buttons,
 // the panel fill, a line border, 8pt corners and the popover shadow, above
 // the selection (below it when there is no room). It hides while dragging.
-function QuickBar({ anchors, zoom, page, actions, hidden }: Pick<Props, "zoom" | "page"> & {
+function QuickBar({ anchors, zoom, page, box, actions, hidden }: Pick<Props, "zoom" | "page" | "box"> & {
   anchors: Anchor[]; actions: SelectionActions; hidden: boolean;
 }) {
   const { colors } = useTheme();
   const count = 1 + (actions.duplicate ? 1 : 0) + (actions.remove ? 1 : 0);
   const width = count * 40 + 8;
-  const place = useAnimatedStyle(() => {
-    const frame = selectionBox(anchors, zoom.value, page);
-    const above = frame.top - 44 - 12;
-    return {
-      opacity: hidden ? 0 : 1,
-      left: Math.max(8, frame.left + frame.width / 2 - width / 2),
-      top: above >= 8 ? above : frame.top + frame.height + 12,
-    };
-  });
+  const place = useAnimatedStyle(() => ({
+    opacity: hidden ? 0 : 1,
+    ...quickBarPlace(selectionBox(anchors, zoom.value, page), width, box),
+  }));
   const button = (label: string, icon: ReactNode, onPress: () => void) =>
     <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={hidden}
-      style={({ pressed }) => ({ width: 40, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 6,
+      style={({ pressed }) => ({ width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 6,
         backgroundColor: pressed ? colors.pressed : "transparent" })}>
       {icon}
     </Pressable>;
@@ -295,8 +349,10 @@ function QuickBar({ anchors, zoom, page, actions, hidden }: Pick<Props, "zoom" |
  * Duplicate, Delete and More. `readOnly` shows the bar only. A new `rotate`
  * number turns on the angle grip and field, which save with Done.
  */
-export function MarkAdjustment({ save, close, changed, readOnly = false, rotating = false, endRotation, actions, ...props }: Props & {
+export function MarkAdjustment({ save, close, changed, readOnly = false, rotating = false, endRotation, actions, plan, ...props }: Props & {
   changed: boolean;
+  /** Touches in the selection box that are not for the mark go to the plan. */
+  plan?: PlanPassThrough;
   save: (stroke: MarkStroke) => Promise<void>;
   close: () => void;
   readOnly?: boolean;
@@ -310,6 +366,8 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const pending = useRef(false);
+  // The change that failed to save, so Retry sends the same one again.
+  const failed = useRef<{ stroke: MarkStroke; after?: () => void } | null>(null);
   const canTurn = !readOnly && !props.stroke.text;
   const [rotation, setRotation] = useState<{ base: MarkStroke; input: string } | null>(() =>
     rotating && canTurn ? { base: props.stroke, input: String(degrees(props.stroke.rotationDeg ?? 0)) } : null);
@@ -347,8 +405,10 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
     setError("");
     try {
       await save(stroke);
+      failed.current = null;
       after?.();
     } catch {
+      failed.current = { stroke, after };
       setError("Could not save. Try again.");
     } finally {
       pending.current = false;
@@ -362,12 +422,12 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
   };
   const editable = !readOnly && !busy;
   return <>
-    {editable && !rotation && actions ? <MoveArea {...props} anchors={grips} drag={drag} onTap={actions.tap} onHold={actions.more} /> : null}
+    {editable && !rotation && actions ? <MoveArea {...props} anchors={grips} drag={drag} onTap={actions.tap} onHold={actions.more} plan={plan} /> : null}
     {editable && rotation && <RotationGrip {...props} input={warning ? String(props.stroke.rotationDeg ?? 0) : rotation.input}
       setAngle={setAngle} />}
     {editable && !rotation && anchors.filter(anchor => anchor.id !== "move").map(anchor =>
       <Handle key={anchor.id} anchor={anchor} others={anchors} drag={drag} {...props} />)}
-    {actions && !rotation ? <QuickBar anchors={grips} zoom={props.zoom} page={props.page} hidden={dragging || busy || changed}
+    {actions && !rotation ? <QuickBar anchors={grips} zoom={props.zoom} page={props.page} box={props.box} hidden={dragging || busy || changed}
       actions={readOnly ? { more: actions.more, tap: actions.tap, duplicate: actions.duplicate } : actions} /> : null}
     {rotation || error || (vertexCount > perPage && !readOnly) ? (
       <View style={{ position: "absolute", bottom: 6, maxWidth: "100%", padding: 6, gap: 4,
@@ -389,7 +449,11 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
             <Button label="Cancel" disabled={busy} onPress={() => { props.preview(rotation.base); stopRotating(); }} />
             <Button label={busy ? "Saving…" : "Done"} kind="primary" disabled={busy || !changed || !!warning}
               onPress={() => void commit(props.stroke, stopRotating)} />
-          </> : error ? <Button label="Deselect" disabled={busy} onPress={close} /> : null}
+          </> : error ? <>
+            <Button label="Deselect" disabled={busy} onPress={close} />
+            {failed.current ? <Button label="Retry" kind="primary" disabled={busy}
+              onPress={() => { const last = failed.current; if (last) void commit(last.stroke, last.after); }} /> : null}
+          </> : null}
         </View>
       </View>
     ) : null}

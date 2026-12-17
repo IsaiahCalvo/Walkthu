@@ -190,3 +190,54 @@ it.each(["polygon", "polyline"] as const)("moves only one %s vertex at 8×, then
   if (tool === "polygon") expect(current.points.at(-1)).toEqual(current.points[0]);
   await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
 });
+
+// Review 2, item 4: the selection box hands touches that are not for the mark
+// back to the plan.
+it("hands an off-mark tap, an off-mark drag and a two-finger pinch to the plan", () => {
+  const plan = { hits: vi.fn(() => false), tapAt: vi.fn(), pan: vi.fn(), pinch: vi.fn(), settle: vi.fn() };
+  zoom.value = { x: 0, y: 0, scale: 1 };
+  root = createRoot(element);
+  flushSync(() => root.render(createElement(MarkAdjustment, { stroke: rectangle, view, zoom, page: view, box: view,
+    preview: vi.fn(), close, actions, save, changed: false, plan })));
+  const area = capture.get("Move markup")!;
+  const at = (x: number, y: number, touches?: object[]) => ({ nativeEvent: { locationX: x, locationY: y, pageX: x + 100, pageY: y + 50, touches } });
+  // A still tap off the stroke: picks underneath or clears, never the mark's own tap.
+  area.onPanResponderGrant(at(5, 6));
+  area.onPanResponderRelease({}, { dx: 0, dy: 0, numberActiveTouches: 0 });
+  expect(plan.tapAt).toHaveBeenCalledOnce();
+  expect(actions.tap).not.toHaveBeenCalled();
+  // A drag off the stroke pans the plan by each step, then lets it settle.
+  area.onPanResponderGrant(at(5, 6));
+  area.onPanResponderMove({}, { dx: 12, dy: 0, numberActiveTouches: 1 });
+  area.onPanResponderMove({}, { dx: 20, dy: 4, numberActiveTouches: 1 });
+  area.onPanResponderRelease({}, { dx: 20, dy: 4, numberActiveTouches: 0 });
+  expect(plan.pan.mock.calls).toEqual([[12, 0], [8, 4]]);
+  expect(plan.settle).toHaveBeenCalledOnce();
+  // On the stroke, a second finger drops the move and pinches the plan.
+  plan.hits.mockReturnValue(true);
+  area.onPanResponderGrant(at(5, 6));
+  flushSync(() => area.onPanResponderMove({}, { dx: 15, dy: 0, numberActiveTouches: 1 }));
+  const two = (spread: number) => ({ nativeEvent: { touches: [{ pageX: 100, pageY: 100 }, { pageX: 100 + spread, pageY: 100 }] } });
+  flushSync(() => area.onPanResponderMove(two(40), { dx: 15, dy: 0, numberActiveTouches: 2 }));
+  flushSync(() => area.onPanResponderMove(two(80), { dx: 15, dy: 0, numberActiveTouches: 2 }));
+  area.onPanResponderRelease({}, { dx: 15, dy: 0, numberActiveTouches: 0 });
+  expect(plan.pinch).toHaveBeenCalledOnce();
+  expect(plan.pinch.mock.calls[0]![1].scale / plan.pinch.mock.calls[0]![0].scale).toBe(2);
+  expect(plan.settle).toHaveBeenCalledTimes(2);
+  expect(save).not.toHaveBeenCalled();
+});
+
+it("offers Retry after a failed save and sends the same change again", async () => {
+  save.mockRejectedValueOnce(new Error("offline"));
+  mount(1, rectangle);
+  const area = capture.get("Move markup")!;
+  area.onPanResponderGrant({});
+  flushSync(() => area.onPanResponderMove({}, { dx: 30, dy: 0, numberActiveTouches: 1 }));
+  flushSync(() => area.onPanResponderRelease({}, { dx: 30, dy: 0, numberActiveTouches: 0 }));
+  await vi.waitFor(() => expect(element.textContent).toContain("Retry"));
+  const moved = save.mock.calls[0]![0];
+  const retry = Array.from(element.querySelectorAll("button")).find(button => button.textContent === "Retry")!;
+  flushSync(() => retry.click());
+  await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+  expect(save.mock.calls[1]![0]).toBe(moved);
+});

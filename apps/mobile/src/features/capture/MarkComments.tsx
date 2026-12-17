@@ -12,7 +12,7 @@ export function MarkComments({ target, close, visible = true, dismissRef, bottom
   /** The plan's dock, which the sheet stands on (none in the PDF editor). */
   bottomInset?: number;
   /** Filled with this sheet's dismiss, so Android Back keeps a typed comment the same way a tap outside does. */
-  dismissRef?: MutableRefObject<(() => void) | null>;
+  dismissRef?: MutableRefObject<((after?: () => void) => void) | null>;
 }) {
   const { colors, type } = useTheme();
   const [rows, setRows] = useState<Reply[] | null>(null);
@@ -32,13 +32,14 @@ export function MarkComments({ target, close, visible = true, dismissRef, bottom
     return () => { live = false; };
   }, [target, refresh]);
 
-  function dismiss() {
+  /** `after` runs once the sheet has closed (a dock press waits for it). */
+  function dismiss(after?: () => void) {
     if (writing.current) return;
-    if (!draft.trim()) return close();
+    if (!draft.trim()) { close(); after?.(); return; }
     if (asking.current) return;
     asking.current = true;
     void confirm({ title: "Discard this comment?", message: "Your comment hasn’t been posted.", cancelLabel: "Keep writing", confirmLabel: "Discard", danger: true })
-      .then(ok => { if (ok) close(); })
+      .then(ok => { if (ok) { close(); after?.(); } })
       .finally(() => { asking.current = false; });
   }
   if (dismissRef) dismissRef.current = visible ? dismiss : null;
@@ -63,7 +64,7 @@ export function MarkComments({ target, close, visible = true, dismissRef, bottom
       setBusy(false);
     }
   }
-  return <Sheet visible={visible} title="Markup comments" onClose={dismiss} hideDone bottomInset={bottomInset}>
+  return <Sheet visible={visible} title="Markup comments" onClose={() => dismiss()} hideDone bottomInset={bottomInset}>
     {!rows && !error && <SkeletonRows count={2} height={52} label="Loading comments" />}
     {rows?.length === 0 && <Text style={type.body}>No comments on this mark yet.</Text>}
     {rows?.filter(row => !row.thread_id).map(root => <View key={root.id} style={{ gap: 6 }}>
@@ -82,7 +83,7 @@ export function MarkComments({ target, close, visible = true, dismissRef, bottom
       placeholder={reply ? "Write a reply" : "Add a comment"} placeholderTextColor={colors.inkMuted} maxLength={4000}
       style={[type.body, { minHeight: 70, maxHeight: 160, padding: 12, backgroundColor: colors.paperDeep, borderRadius: 8 }]} />}
     <View style={{ flexDirection: "row", gap: 8 }}>
-      <Button label="Close" disabled={busy} onPress={dismiss} />
+      <Button label="Close" disabled={busy} onPress={() => dismiss()} />
       <Button kind="primary" label={reply ? "Post reply" : "Post comment"} disabled={!rows || !draft.trim() || busy} onPress={() => void send()} />
     </View>
   </Sheet>;

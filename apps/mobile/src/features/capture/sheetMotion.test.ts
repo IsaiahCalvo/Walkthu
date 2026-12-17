@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closeDuration, dockHeight, drawerHeights, drawerRelease } from "./sheetMotion";
+import { closeDuration, dockHeight, drawerHeights, drawerRelease, drawerTakesDrag } from "./sheetMotion";
 
 const heights = { standard: 448, full: 700 };
 
@@ -46,5 +46,14 @@ describe("one sheet physics for the Sheet and the Pages drawer", () => {
     expect(SHEET_DRAG.closeCurve).toEqual(gesture.SHEET_FLING_CURVE);
     // The drawer's thrown close and the Sheet's are the same rule.
     expect(closeDuration(300, 3000)).toBe(gesture.sheetFlingMs(300, 3));
+  });
+});
+
+describe("drawerTakesDrag", () => {
+  it("lets the list scroll at both stops and moves the panel from its grip and tabs", () => {
+    expect(drawerTakesDrag(10, 80, 0, -20)).toBe(true);
+    expect(drawerTakesDrag(200, 80, 0, -20)).toBe(false);
+    expect(drawerTakesDrag(200, 80, 0, 20)).toBe(true);
+    expect(drawerTakesDrag(200, 80, 140, 20)).toBe(false);
   });
 });

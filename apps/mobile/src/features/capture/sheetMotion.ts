@@ -85,3 +85,14 @@ export function closeDuration(remaining: number, velocity: number) {
   "worklet";
   return sheetFlingMs(remaining, velocity / 1000);
 }
+
+/**
+ * Whether a drag that just started moves the Pages drawer rather than its
+ * list (Survey: the list scrolls at both stops). The grip and the tabs above
+ * the list always move the panel; on the list, only a pull down with the list
+ * already at its top does.
+ */
+export function drawerTakesDrag(y: number, listTop: number, scrollY: number, travel: number) {
+  "worklet";
+  return y < listTop || (scrollY <= 0 && travel > 0);
+}

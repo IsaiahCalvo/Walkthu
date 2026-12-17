@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement as h, useImperativeHandle, type Ref, type ReactNode } from "react";
+import { createElement as h, useEffect, useImperativeHandle, useRef, type Ref, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Session } from "@supabase/supabase-js";
@@ -26,6 +26,7 @@ const fx = vi.hoisted(() => ({
   pick: vi.fn(), copy: vi.fn(), saveMedia: vi.fn(), listMedia: vi.fn(), camera: vi.fn(),
   alert: vi.fn(), paste: vi.fn(), nodes: vi.fn(), notes: vi.fn(), createNote: vi.fn(),
   deleteNode: vi.fn(), updateNote: vi.fn(), updateNode: vi.fn(), pull: vi.fn(), loadFloors: vi.fn(), deleteNote: vi.fn(),
+  holdPopoverExit: false, popoverGone: null as null | (() => void),
 }));
 
 type ButtonProps = {
@@ -81,14 +82,30 @@ vi.mock("./PlanDrawer", () => ({
 vi.mock("./HubMedia", () => ({ HubMedia: () => h("div", {}, "Media panel") }));
 vi.mock("./PlanPopover", () => ({
   measureAnchor: (_ref: unknown, done: (anchor: object) => void) => done({ x: 0, y: 0, width: 28, height: 28 }),
-  Popover: ({ anchor, label, onClose, children }: { anchor: object | null; label: string; onClose: () => void; children: ReactNode }) =>
-    anchor ? h("section", {}, h("button", { onClick: onClose }, "Close " + label), children) : null,
+  // Like the real one: onExited runs only after the popover has gone, and
+  // fx.popoverGone can hold it back to show nothing opens before then.
+  Popover: ({ anchor, label, onClose, onExited, children }: { anchor: object | null; label: string; onClose: () => void; onExited?: () => void; children: ReactNode }) => {
+    const was = useRef(anchor);
+    useEffect(() => {
+      if (was.current && !anchor && onExited) {
+        if (fx.holdPopoverExit) fx.popoverGone = onExited;
+        else onExited();
+      }
+      was.current = anchor;
+    });
+    return anchor ? h("section", {}, h("button", { onClick: onClose }, "Close " + label), children) : null;
+  },
   MenuRow: ({ label, onPress, disabled, checked }: { label: string; onPress: () => void; disabled?: boolean; checked?: boolean }) =>
     h("button", { disabled, onClick: onPress, "aria-label": label, "aria-checked": checked }, label),
   MenuHeading: ({ children }: { children: ReactNode }) => h("h3", {}, children),
   MenuRule: () => null,
 }));
 vi.mock("./PlanControls", () => ({ FadeSwap: block, PlanSlider: () => null }));
+vi.mock("./ColorSheet", () => ({
+  ColorSheet: ({ visible, title, onColor, onClose }: { visible: boolean; title: string; onColor: (color: string) => void; onClose: () => void }) =>
+    visible ? h("section", {}, h("h2", {}, title), h("button", { onClick: () => onColor("#3b82f6") }, "Pick blue"),
+      h("button", { onClick: onClose }, "Close color")) : null,
+}));
 vi.mock("./Segmented", () => ({
   Segmented: ({ options, value, onChange }: { options: (string | { value: string; label: string })[]; value: string; onChange: (value: string) => void }) =>
     h("div", {}, options.map(entry => {
@@ -179,7 +196,9 @@ vi.mock("./usePlanMarks", () => ({
   }),
 }));
 vi.mock("./planUpload", () => ({}));
-vi.mock("./CategoryChips", () => ({ CategoryChips: () => null, DEFAULT_NODE_RING: "#000" }));
+vi.mock("./CategoryChips", () => ({ CategoryChips: () => null, DEFAULT_NODE_RING: "#000", nodeTypeLook: (type: { name: string }) => ({ name: type.name }) }));
+vi.mock("../templates/NodePin", () => ({ NodePin: () => null }));
+vi.mock("../templates/useIconUrls", () => ({ useIconUrls: () => ({}) }));
 vi.mock("react-native-webview", () => ({ WebView: () => null }));
 vi.mock("./PdfPlanPreview", () => ({ PdfPlanPreview: () => null }));
 vi.mock("./CameraCapture", () => ({
@@ -200,6 +219,8 @@ const notes = [
 ];
 beforeEach(() => {
   vi.resetAllMocks();
+  fx.holdPopoverExit = false;
+  fx.popoverGone = null;
   fx.writeStorage.mockResolvedValue(undefined);
   fx.order.mockResolvedValue({ data: { page_order: [] } });
   fx.marks.mockReturnValue([]);
@@ -1653,9 +1674,8 @@ it("closes the newest plan layer on Android Back before leaving the document", a
   expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
   back();
   expect(screen.queryByRole("button", { name: "Close drawer" })).toBeNull();
+  // An armed tool is not a layer (Survey): Back leaves the document.
   tap("Draw");
-  back();
-  expect(screen.getByTestId("plan").dataset.pan).toBe("true");
   expect(fx.back).not.toHaveBeenCalled();
   back();
   expect(fx.back).toHaveBeenCalledTimes(1);
@@ -1684,4 +1704,117 @@ it("saves a typed note when Notes is closed by a tap outside, with no discard pr
   await act(async () => tap("Dismiss"));
   expect(fx.alert).not.toHaveBeenCalled();
   expect(fx.createNote).toHaveBeenCalledWith(expect.objectContaining({ text: "Check the riser" }));
+});
+
+// Review 2, blocker 1: the dock stays live under the plan's sheets, so a dock
+// press leaves the open Node or Notes through its own close (which saves).
+it("saves a typed Tag and Location before the dock opens All nodes over a Node", async () => {
+  await ready();
+  tap("Pin Lobby");
+  type(screen.getByLabelText("Tag"), "Lobby east");
+  type(screen.getByLabelText("Location"), "Room 2");
+  await act(async () => tap("All nodes"));
+  await waitFor(() => expect(fx.updateNode).toHaveBeenCalledWith(
+    { id: first.id, ownerId: "me", walkthroughId: "walk", title: "Lobby east", location: "Room 2" }));
+  await screen.findByText(/^Nodes · /);
+});
+
+it("keeps the Node open when its save fails from a dock press", async () => {
+  await ready();
+  tap("Pin Lobby");
+  fx.updateNode.mockRejectedValueOnce(new Error("No space"));
+  type(screen.getByLabelText("Tag"), "Lobby east");
+  await act(async () => tap("Pages"));
+  await waitFor(() => expect(fx.alert).toHaveBeenCalled());
+  expect(screen.getByDisplayValue("Lobby east")).toBeTruthy();
+  expect(screen.queryByText("Close drawer")).toBeNull();
+});
+
+it("saves a typed note before the dock opens All nodes", async () => {
+  await ready();
+  tap("Pin Lobby");
+  tap("Note");
+  type(await screen.findByPlaceholderText("A note for Lobby"), "Check the riser");
+  await act(async () => tap("All nodes"));
+  await waitFor(() => expect(fx.createNote).toHaveBeenCalledWith(expect.objectContaining({ nodeId: first.id, text: "Check the riser" })));
+  await screen.findByText(/^Nodes · /);
+});
+
+it("asks before the dock drops an edited note that has nothing to save", async () => {
+  await ready();
+  tap("Pin Lobby");
+  tap("Note");
+  await screen.findByPlaceholderText("A note for Lobby");
+  tap(/First note/);
+  type(await screen.findByDisplayValue("First note"), "");
+  await act(async () => tap("Pages"));
+  expect(fx.alert).toHaveBeenCalledWith("Discard draft?", expect.anything(), expect.any(Array));
+  expect(screen.queryByText("Close drawer")).toBeNull();
+  await act(async () => fx.alert.mock.calls.at(-1)![2][1].onPress());
+  expect(screen.getByText("Close drawer")).toBeTruthy();
+});
+
+// Review 2, blocker 2: iOS will not present a Modal while the More popover's
+// Modal is still dismissing, so its rows act only once the popover is gone.
+it("opens a More row's sheet only after the popover has gone, and drops it if the popover reopens", async () => {
+  fx.holdPopoverExit = true;
+  await ready();
+  const webSheet = () => screen.queryByRole("heading", { name: "More tools on web" });
+  tap("More document options");
+  tap("More tools on web");
+  expect(screen.queryByText("Close More document options")).toBeNull();
+  expect(webSheet()).toBeNull();
+  act(() => fx.popoverGone!());
+  expect(webSheet()).toBeTruthy();
+  tap("Done");
+  // Reopened before the exit was reported: the earlier choice is void.
+  fx.popoverGone = null;
+  tap("More document options");
+  tap("More tools on web");
+  const stale = fx.popoverGone as null | (() => void);
+  tap("More document options");
+  act(() => stale?.());
+  expect(webSheet()).toBeNull();
+});
+
+// Review 2, major 3: iOS's number pad has no return key, so a blur commits.
+it("goes to the page typed in the header field when the field loses focus", async () => {
+  await ready();
+  tap("Page 1 of 2. Go to page");
+  expect(screen.getByText("/ 2")).toBeTruthy();
+  type(screen.getByLabelText("Page number"), "2");
+  fireEvent.blur(screen.getByLabelText("Page number"));
+  expect(await screen.findByText("Pin Riser")).toBeTruthy();
+  // Back closes the field without going anywhere.
+  tap("Page 2 of 2. Go to page");
+  type(screen.getByLabelText("Page number"), "1");
+  act(() => { handleAppBack(); });
+  expect(screen.queryByLabelText("Page number")).toBeNull();
+  expect(screen.getByText("Pin Riser")).toBeTruthy();
+});
+
+// Review 2, item 7: with a mark selected, the strip is that mark's.
+it("shows the selected mark's colour in the strip and writes a new colour to that mark", async () => {
+  const box = { ...planMark, id: "full", stroke: makeStroke("rectangle", [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 }]) };
+  fx.marks.mockReturnValue([box]);
+  fx.markUpdate.mockResolvedValue(undefined);
+  await ready();
+  expect(screen.queryByRole("button", { name: "Stroke color" })).toBeNull();
+  tap("Select full");
+  tap("Stroke color");
+  expect(screen.getByRole("heading", { name: "Color" })).toBeTruthy();
+  await act(async () => tap("Pick blue"));
+  expect(fx.markUpdate).toHaveBeenCalledWith(box, expect.objectContaining({ color: "#3b82f6", points: box.stroke.points }));
+});
+
+// Review 2, item 14: Survey's View card has Hide marks.
+it("hides the drawn marks from the View card and shows them again", async () => {
+  fx.marks.mockReturnValue([planMark]);
+  await ready();
+  expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
+  tap("View options");
+  tap("Hide marks");
+  expect(screen.queryByRole("button", { name: "Select box" })).toBeNull();
+  tap("Hide marks");
+  expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
 });
