@@ -6,7 +6,7 @@ import { useTheme } from "@/appearance";
 import { Button } from "@/components/ui";
 import { SurveyIcon } from "@/components/SurveyIcon";
 import { Copy, Trash2 } from "lucide-react-native";
-import { adjustmentGrips, closestGrip, handlePosition, dragMark, twoTouchFrame, type Grip, type MarkView } from "./adjustMarkGeometry";
+import { adjustmentGrips, closestGrip, handlePosition, dragMark, quickBarPlace, twoTouchFrame, type Grip, type MarkView } from "./adjustMarkGeometry";
 import { turnPoint } from "@/lib/planLayout";
 import { degrees, rotateMark, rotationPosition, rotationCenter } from "./markRotation";
 import type { MarkStroke } from "./marks";
@@ -317,24 +317,19 @@ export type SelectionActions = {
 // Survey's selection quick bar (SelectionQuickBar.css): 44 tall, 40pt buttons,
 // the panel fill, a line border, 8pt corners and the popover shadow, above
 // the selection (below it when there is no room). It hides while dragging.
-function QuickBar({ anchors, zoom, page, actions, hidden }: Pick<Props, "zoom" | "page"> & {
+function QuickBar({ anchors, zoom, page, box, actions, hidden }: Pick<Props, "zoom" | "page" | "box"> & {
   anchors: Anchor[]; actions: SelectionActions; hidden: boolean;
 }) {
   const { colors } = useTheme();
   const count = 1 + (actions.duplicate ? 1 : 0) + (actions.remove ? 1 : 0);
   const width = count * 40 + 8;
-  const place = useAnimatedStyle(() => {
-    const frame = selectionBox(anchors, zoom.value, page);
-    const above = frame.top - 44 - 12;
-    return {
-      opacity: hidden ? 0 : 1,
-      left: Math.max(8, frame.left + frame.width / 2 - width / 2),
-      top: above >= 8 ? above : frame.top + frame.height + 12,
-    };
-  });
+  const place = useAnimatedStyle(() => ({
+    opacity: hidden ? 0 : 1,
+    ...quickBarPlace(selectionBox(anchors, zoom.value, page), width, box),
+  }));
   const button = (label: string, icon: ReactNode, onPress: () => void) =>
     <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={hidden}
-      style={({ pressed }) => ({ width: 40, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 6,
+      style={({ pressed }) => ({ width: 40, height: 40, alignItems: "center", justifyContent: "center", borderRadius: 6,
         backgroundColor: pressed ? colors.pressed : "transparent" })}>
       {icon}
     </Pressable>;
@@ -371,6 +366,8 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const pending = useRef(false);
+  // The change that failed to save, so Retry sends the same one again.
+  const failed = useRef<{ stroke: MarkStroke; after?: () => void } | null>(null);
   const canTurn = !readOnly && !props.stroke.text;
   const [rotation, setRotation] = useState<{ base: MarkStroke; input: string } | null>(() =>
     rotating && canTurn ? { base: props.stroke, input: String(degrees(props.stroke.rotationDeg ?? 0)) } : null);
@@ -408,8 +405,10 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
     setError("");
     try {
       await save(stroke);
+      failed.current = null;
       after?.();
     } catch {
+      failed.current = { stroke, after };
       setError("Could not save. Try again.");
     } finally {
       pending.current = false;
@@ -428,7 +427,7 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
       setAngle={setAngle} />}
     {editable && !rotation && anchors.filter(anchor => anchor.id !== "move").map(anchor =>
       <Handle key={anchor.id} anchor={anchor} others={anchors} drag={drag} {...props} />)}
-    {actions && !rotation ? <QuickBar anchors={grips} zoom={props.zoom} page={props.page} hidden={dragging || busy || changed}
+    {actions && !rotation ? <QuickBar anchors={grips} zoom={props.zoom} page={props.page} box={props.box} hidden={dragging || busy || changed}
       actions={readOnly ? { more: actions.more, tap: actions.tap, duplicate: actions.duplicate } : actions} /> : null}
     {rotation || error || (vertexCount > perPage && !readOnly) ? (
       <View style={{ position: "absolute", bottom: 6, maxWidth: "100%", padding: 6, gap: 4,
@@ -450,7 +449,11 @@ export function MarkAdjustment({ save, close, changed, readOnly = false, rotatin
             <Button label="Cancel" disabled={busy} onPress={() => { props.preview(rotation.base); stopRotating(); }} />
             <Button label={busy ? "Saving…" : "Done"} kind="primary" disabled={busy || !changed || !!warning}
               onPress={() => void commit(props.stroke, stopRotating)} />
-          </> : error ? <Button label="Deselect" disabled={busy} onPress={close} /> : null}
+          </> : error ? <>
+            <Button label="Deselect" disabled={busy} onPress={close} />
+            {failed.current ? <Button label="Retry" kind="primary" disabled={busy}
+              onPress={() => { const last = failed.current; if (last) void commit(last.stroke, last.after); }} /> : null}
+          </> : null}
         </View>
       </View>
     ) : null}

@@ -16,7 +16,9 @@ it("highlights each occurrence with the search's own case and whole-word rules",
 
 it("matches whole words without lookbehind or Unicode property escapes (Hermes)", async () => {
   const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("./searchMatches.ts", import.meta.url), "utf8");
+  const { dirname, join } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "searchMatches.ts"), "utf8");
   expect(source).not.toMatch(/\(\?<[!=]/);
   expect(source).not.toMatch(/\\\\?p\{/);
   expect(highlightParts("Riser riser-2 Rísers río", "ri", false, true).filter(part => part.hit)).toEqual([]);

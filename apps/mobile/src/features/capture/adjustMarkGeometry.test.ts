@@ -1,6 +1,6 @@
 import { updatedPlanMark } from "./markSelection";
 import { describe, expect, it } from "vitest";
-import { adjustmentGrips, closestGrip, dragMark, handlePosition, screenToSource, twoTouchFrame } from "./adjustMarkGeometry";
+import { adjustmentGrips, closestGrip, dragMark, handlePosition, quickBarPlace, screenToSource, twoTouchFrame } from "./adjustMarkGeometry";
 import { makeStroke, markPoint } from "./marks";
 import { turnPoint } from "@/lib/planLayout";
 
@@ -163,5 +163,16 @@ describe("twoTouchFrame", () => {
     expect(twoTouchFrame([{ pageX: 110, pageY: 220 }, { pageX: 150, pageY: 250 }], { x: 10, y: 20 }))
       .toEqual({ x: 120, y: 215, scale: 50 });
     expect(twoTouchFrame([{ pageX: 1, pageY: 1 }], { x: 0, y: 0 })).toBeNull();
+  });
+});
+
+describe("quickBarPlace", () => {
+  const box = { width: 390, height: 600 };
+  it("sits above the selection, centred", () => {
+    expect(quickBarPlace({ left: 100, top: 200, width: 80, height: 40 }, 128, box)).toEqual({ left: 76, top: 144 });
+  });
+  it("stays 8pt inside the right and bottom edges", () => {
+    expect(quickBarPlace({ left: 360, top: 20, width: 80, height: 700 }, 128, box)).toEqual({ left: 254, top: 548 });
+    expect(quickBarPlace({ left: -60, top: 30, width: 40, height: 40 }, 128, box).left).toBe(8);
   });
 });

@@ -226,3 +226,18 @@ it("hands an off-mark tap, an off-mark drag and a two-finger pinch to the plan",
   expect(plan.settle).toHaveBeenCalledTimes(2);
   expect(save).not.toHaveBeenCalled();
 });
+
+it("offers Retry after a failed save and sends the same change again", async () => {
+  save.mockRejectedValueOnce(new Error("offline"));
+  mount(1, rectangle);
+  const area = capture.get("Move markup")!;
+  area.onPanResponderGrant({});
+  flushSync(() => area.onPanResponderMove({}, { dx: 30, dy: 0, numberActiveTouches: 1 }));
+  flushSync(() => area.onPanResponderRelease({}, { dx: 30, dy: 0, numberActiveTouches: 0 }));
+  await vi.waitFor(() => expect(element.textContent).toContain("Retry"));
+  const moved = save.mock.calls[0]![0];
+  const retry = [...element.querySelectorAll("button")].find(button => button.textContent === "Retry")!;
+  flushSync(() => retry.click());
+  await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+  expect(save.mock.calls[1]![0]).toBe(moved);
+});
