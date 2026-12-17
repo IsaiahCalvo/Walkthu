@@ -43,7 +43,7 @@ vi.mock("react-native", () => {
 vi.mock("@/lib/motion", () => ({ useReduceMotion: () => rn.reduced }));
 
 import { PageGlide } from "./PageGlide";
-import { PAGE_GLIDE_MS, pageGlideDirection } from "./pageGlideMath";
+import { PAGE_GLIDE_MS, carryOnGlide, cubicBezier, freshGlide, pageGlideDirection, pageGlideEase } from "./pageGlideMath";
 
 function Page({ name, zoomControls }: { name: string; zoomControls?: object }) {
   return h("p", { "data-zoom": zoomControls ? "yes" : "no" }, name);
@@ -94,4 +94,40 @@ it("lands at once under Reduce motion, and fades a floor switch instead of glidi
 
 it("knows which way a move goes", () => {
   expect([pageGlideDirection(2, 5), pageGlideDirection(5, 2), pageGlideDirection(3, 3), pageGlideDirection(NaN, 1)]).toEqual([1, -1, 0, 0]);
+});
+
+// Review: a second page move mid-glide reset the glide to its start (a jump).
+it("carries a second move on from where the pages are, as Survey's scroll does", () => {
+  const now = vi.spyOn(Date, "now").mockReturnValue(10_000);
+  const view = render(show(0));
+  act(() => rn.layout?.({ nativeEvent: { layout: { height: 600 } } }));
+  view.rerender(show(1));
+  now.mockReturnValue(10_000 + PAGE_GLIDE_MS / 2);
+  view.rerender(show(2));
+  const e = pageGlideEase(0.5);
+  const at = 600 * (1 - e);
+  // Page 1 is still a sliver at the top, page 2 below it; both keep their
+  // places and page 3 comes in right under page 2.
+  expect(layers()).toEqual([
+    `leaving:Page 1:${-600 * e},${-600 * e - at - 600}`,
+    `leaving:Page 2:${at},${-600}`,
+    `current:Page 3:${at + 600},0`,
+  ]);
+  expect(rn.runs.at(-1)?.duration).toBe(250);
+  act(() => rn.runs.at(-1)?.done?.());
+  expect(layers()).toEqual(["current:Page 3:"]);
+});
+
+it("eases out on the suite's curve and keeps the moving pages side by side", () => {
+  expect(pageGlideEase(0)).toBe(0);
+  expect(pageGlideEase(1)).toBe(1);
+  expect(pageGlideEase(0.5)).toBeGreaterThan(0.8);
+  expect(cubicBezier(0, 0, 1, 1)(0.3)).toBeCloseTo(0.3, 5);
+  expect(freshGlide("a", 1, 600)).toEqual({ leaving: [{ key: "a", from: 0, to: -600 }], incomingFrom: 600 });
+  // Turned back at 75%: page b goes back down, page a comes back from where it is.
+  expect(carryOnGlide(freshGlide("a", 1, 600), "b", 0.75, "a", -1, 600))
+    .toEqual({ leaving: [{ key: "b", from: 150, to: 600 }], incomingFrom: -450 });
+  // A move after the glide has landed starts fresh; a page out of view all the way is dropped.
+  expect(carryOnGlide(freshGlide("a", 1, 600), "b", 1, "c", 1, 600))
+    .toEqual({ leaving: [{ key: "b", from: 0, to: -600 }], incomingFrom: 600 });
 });

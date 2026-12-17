@@ -1,13 +1,14 @@
 import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useReduceMotion } from "@/lib/motion";
-import { PAGE_GLIDE_MS, pageGlideDirection } from "./pageGlideMath";
+import { PAGE_GLIDE_MS, carryOnGlide, freshGlide, pageGlideDirection, pageGlideEase, type PageGlidePath } from "./pageGlideMath";
 
 const EASE_OUT = Easing.bezier(0.33, 1, 0.68, 1);
 /** A floor switch is not a move along the pages: the new plan fades in. */
 const FLOOR_FADE_MS = 220;
 
-type Leaving = { key: string; node: ReactNode; direction: 1 | -1 };
+/** The pages gliding out (each with its node, frozen) and the path every page takes. */
+type Glide = { nodes: Record<string, ReactNode>; path: PageGlidePath };
 
 /**
  * Survey's page move (utils/pageScrollGlide.js): Previous and Next, a typed
@@ -34,38 +35,45 @@ export function PageGlide({ swapKey, order, group, leavingProps, style, children
   const [height, setHeight] = useState(0);
   const [progress] = useState(() => new Animated.Value(1));
   const [fade] = useState(() => new Animated.Value(1));
-  const [shown, setShown] = useState<{ key: string; order: number; group: string; leaving: Leaving | null; fading: boolean }>(
-    { key: swapKey, order, group, leaving: null, fading: false });
+  const [shown, setShown] = useState<{ key: string; order: number; group: string; glide: Glide | null; fading: boolean }>(
+    { key: swapKey, order, group, glide: null, fading: false });
   const lastNode = useRef<ReactNode>(children);
+  /** When the running glide started, to know where it has got to. */
+  const glideStart = useRef(0);
   let state = shown;
   if (swapKey !== shown.key) {
     const direction = group === shown.group ? pageGlideDirection(shown.order, order) : 0;
     const glide = !reduced && height > 0 && direction !== 0;
     const previous = lastNode.current;
+    // A move during a glide carries on from where the pages are (Survey).
+    const running = shown.glide;
+    const path = !glide ? null : running
+      ? carryOnGlide(running.path, shown.key, pageGlideEase((Date.now() - glideStart.current) / PAGE_GLIDE_MS),
+        swapKey, direction, height)
+      : freshGlide(shown.key, direction, height);
+    const nodes: Record<string, ReactNode> = { ...running?.nodes,
+      [shown.key]: leavingProps && isValidElement(previous) ? cloneElement(previous, leavingProps) : previous };
     state = {
       key: swapKey, order, group, fading: !reduced && !glide && group !== shown.group,
-      leaving: glide ? {
-        key: shown.key,
-        node: leavingProps && isValidElement(previous) ? cloneElement(previous, leavingProps) : previous,
-        direction,
-      } : null,
+      glide: path ? { path, nodes: Object.fromEntries(path.leaving.map(layer => [layer.key, nodes[layer.key]])) } : null,
     };
     // Park the layers before this frame paints, so the new page never shows
     // for a frame where it will land before it glides or fades there.
-    if (state.leaving) progress.setValue(0);
+    if (state.glide) progress.setValue(0);
     if (state.fading) fade.setValue(0);
     setShown(state);
   }
   lastNode.current = children;
 
-  const leaving = state.leaving;
+  const glide = state.glide;
   useEffect(() => {
-    if (!leaving) return;
+    if (!glide) return;
     progress.setValue(0);
+    glideStart.current = Date.now();
     const run = Animated.timing(progress, { toValue: 1, duration: PAGE_GLIDE_MS, easing: EASE_OUT, useNativeDriver: true });
-    run.start(() => setShown(current => current.leaving === leaving ? { ...current, leaving: null } : current));
+    run.start(() => setShown(current => current.glide === glide ? { ...current, glide: null } : current));
     return () => run.stop();
-  }, [leaving, progress]);
+  }, [glide, progress]);
   const fading = state.fading;
   const fadeKey = state.key;
   useEffect(() => {
@@ -76,13 +84,13 @@ export function PageGlide({ swapKey, order, group, leavingProps, style, children
     return () => run.stop();
   }, [fading, fadeKey, fade]);
 
-  const travel = leaving ? leaving.direction * height : 0;
+  const slide = (from: number, to: number) => ({ transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [from, to] }) }] });
   const layers: { key: string; node: ReactNode; leaving: boolean; style: object }[] = [];
-  if (leaving) layers.push({ key: leaving.key, node: leaving.node, leaving: true,
-    style: { transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [0, -travel] }) }] } });
+  for (const layer of glide?.path.leaving ?? []) {
+    layers.push({ key: layer.key, node: glide!.nodes[layer.key], leaving: true, style: slide(layer.from, layer.to) });
+  }
   layers.push({ key: state.key, node: children, leaving: false,
-    style: leaving ? { transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [travel, 0] }) }] }
-      : fading ? { opacity: fade } : {} });
+    style: glide ? slide(glide.path.incomingFrom, 0) : fading ? { opacity: fade } : {} });
   return <View style={[styles.frame, style]} onLayout={event => setHeight(event.nativeEvent.layout.height)}>
     {layers.map(layer => <Animated.View key={layer.key} pointerEvents={layer.leaving ? "none" : "auto"}
       accessibilityElementsHidden={layer.leaving} importantForAccessibility={layer.leaving ? "no-hide-descendants" : "auto"}
