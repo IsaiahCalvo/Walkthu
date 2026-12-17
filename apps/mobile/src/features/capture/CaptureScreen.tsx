@@ -64,7 +64,7 @@ import { toast } from "@/components/toastStore";
 import { confirm } from "@/components/dialogStore";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
-import { ICON_STROKE, SHEET, VIEWER, avatarInitials, pagePillParts } from "@/phoneLayout";
+import { ICON_STROKE, SHEET, VIEWER, avatarInitials, pagePillParts, viewerToastChrome } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -126,6 +126,7 @@ import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
 import { FadeSwap } from "./PlanControls";
 import { PageGlide } from "./PageGlide";
+import { setToastChrome } from "@/components/toastChrome";
 import { Segmented } from "./Segmented";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
@@ -1501,6 +1502,14 @@ export function CaptureScreen({
     runBack(back.current.backLayers, back.current.leave);
     return true;
   });
+
+  // Survey's phone toasts hang under the lowest top bar (the tool strip
+  // included, so a toast never covers its Save or Finish) and, in the
+  // viewer, start right of the rail (ToastHost PHONE_TOP_CHROME_SELECTORS).
+  const stripShown = tool === "node" || drawTray || Boolean(batch.controls)
+    || Boolean(markPaint && !batch.gesture && !dirtyAdjustment);
+  useEffect(() => { setToastChrome(viewerToastChrome(stripShown)); }, [stripShown]);
+  useEffect(() => () => setToastChrome(null), []);
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>

@@ -11,3 +11,4 @@ export function pageGlideDirection(from: number, to: number): 1 | -1 | 0 {
   if (!Number.isFinite(from) || !Number.isFinite(to) || from === to) return 0;
   return to > from ? 1 : -1;
 }
+

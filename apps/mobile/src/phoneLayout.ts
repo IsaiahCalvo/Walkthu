@@ -204,6 +204,15 @@ export const VIEWER = {
   hubPillHeight: 30,
 } as const;
 
+/**
+ * Where the plan's toasts start, below the safe area: under the header, and
+ * under the tool strip too while one shows (Survey's ToastHost measures
+ * `.mobile-pdf-header` and `.mobile-pdf-properties`), right of the rail.
+ */
+export function viewerToastChrome(stripShown: boolean): { top: number; left: number } {
+  return { top: VIEWER.headerMinHeight + (stripShown ? VIEWER.stripHeight : 0), left: VIEWER.railWidth + 8 };
+}
+
 /** Icons: Survey draws its own Lucide-like set at stroke 1.5. */
 export const ICON_STROKE = 1.5;
 

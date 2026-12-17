@@ -15,6 +15,7 @@ import {
   homeTabs,
   pagePillLabel,
   pagePillParts,
+  viewerToastChrome,
 } from "./phoneLayout";
 
 const SRC = dirname(fileURLToPath(import.meta.url));
@@ -64,6 +65,11 @@ describe("Walkthru's phone layout follows Survey's (KAL-906)", () => {
     expect(pagePillLabel(2, 3)).toBe("3 / 3");
     expect(pagePillLabel(0, 0)).toBe("1 / 1");
     expect(pagePillLabel(9, 3)).toBe("3 / 3");
+  });
+
+  it("hangs the plan's toasts under the header and the strip, right of the rail, as Survey's", () => {
+    expect(viewerToastChrome(false)).toEqual({ top: 44, left: 44 });
+    expect(viewerToastChrome(true)).toEqual({ top: 80, left: 44 });
   });
 
   it("splits the pill into the ordinal (text-1) and the total (text-2), as Survey draws it", () => {
