@@ -21,8 +21,11 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/app/actions/account-actions", () => ({
   updateAccountSettingsAction: vi.fn(),
+  updateDisplayNameAction: vi.fn(),
   deleteAccountAction: vi.fn(),
 }));
+
+vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
 
 const user = {
   id: "user-1",
@@ -94,13 +97,16 @@ describe("Appearance (KAL-907)", () => {
 
   it("sits in Settings → General with Light, Dark and Match system, Dark by default", () => {
     render(<AccountSection user={user} />);
-    const block = screen.getByRole("heading", { name: "Appearance" }).closest("section") as HTMLElement;
-    const choices = within(block).getAllByRole("button");
+    // Survey's Display section: one Appearance row, the choices at its right.
+    const block = screen.getByRole("heading", { name: "Display" }).closest("section") as HTMLElement;
+    const group = within(block).getByRole("group", { name: "Appearance" });
+    const choices = within(group).getAllByRole("button");
     expect(choices.map((b) => b.textContent)).toEqual(["Light", "Dark", "Match system"]);
     expect(within(block).getByRole("button", { name: "Dark" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(block).getByText("Light, dark, or the same as this device. Saved on this device.")).toBeTruthy();
     // Right under Profile, as Survey's and Plot's General.
     const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-    expect(headings.slice(0, 2)).toEqual(["Profile", "Appearance"]);
+    expect(headings.slice(0, 2)).toEqual(["Profile", "Display"]);
   });
 
   it("saves the choice on the device under kalvoe.appearance and paints it at once", () => {

@@ -207,6 +207,13 @@ export function EditorialSidebar({
         />
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
+      {/* Survey's .nav: a grid of rows 2px apart (KAL-907). A grid, not the
+          rail's flex column, because the fold pulls up by -2px: an empty grid
+          row can't be shorter than nothing, so with the fold shut Projects
+          sits 4px under Documents, as in Survey; a flex column let the -2px
+          through and drew every row below it 2px high. On a phone the rows
+          are hidden and the grid steps aside (display: contents). */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 phone:contents" data-home-nav-rows="">
       {/* Documents with its fold (Survey's .nav-docs-row): the row, its All
           files count while folded, the chevron over the row's right end (a
           sibling: a button can't hold a button), then the fold, which glides
@@ -303,6 +310,7 @@ export function EditorialSidebar({
       {item("projects", "Projects", <ProjectsIcon />, null, "phone:hidden")}
       <ProjectDropList />
       {item("templates", "Templates", <TemplatesIcon />, null, "phone:hidden")}
+      </div>
 
       <div className="mt-auto phone:ml-auto phone:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}

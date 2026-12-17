@@ -15,8 +15,11 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/app/actions/account-actions", () => ({
   updateAccountSettingsAction: vi.fn(),
+  updateDisplayNameAction: vi.fn(),
   deleteAccountAction: (...args: unknown[]) => deleteAccountAction(...args),
 }));
+
+vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
 
 const user = {
   id: "user-1",
@@ -34,26 +37,27 @@ describe("AccountSection account deletion", () => {
     vi.clearAllMocks();
   });
 
-  it("shows save and discard only when the form differs from the saved settings", () => {
+  it("shows save and discard only when the sharing defaults differ from the saved ones", () => {
     render(<AccountSection user={user}><p>Connected sign-in methods</p></AccountSection>);
-    const name = screen.getByDisplayValue("Owner");
+    const watermark = screen.getByRole("switch", { name: "Watermark" });
     expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
-    fireEvent.change(name, { target: { value: "Updated Owner" } });
+    fireEvent.click(watermark);
     const save = screen.getByRole("button", { name: "Save changes" });
-    expect(screen.getByText("Connected sign-in methods").compareDocumentPosition(save))
+    // The bar sits in Sharing defaults, before anything passed in.
+    expect(save.compareDocumentPosition(screen.getByText("Connected sign-in methods")))
       .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    fireEvent.change(name, { target: { value: "Owner" } });
+    fireEvent.click(watermark);
     expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
-    fireEvent.change(name, { target: { value: "Updated Owner" } });
+    fireEvent.click(watermark);
     fireEvent.click(screen.getByRole("button", { name: "Discard" }));
-    expect(screen.getByDisplayValue("Owner")).toBe(name);
+    expect(watermark.getAttribute("aria-checked")).toBe(String(DEFAULT_USER_PREFERENCES.watermark));
     expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
   });
 
   it("requires the exact email and explains what happens to shared Company content", () => {
     render(<AccountSection user={user} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete this account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
 
     expect(
       screen.getByText(/shared Company content passes to another member/i),
@@ -75,7 +79,7 @@ describe("AccountSection account deletion", () => {
       <AccountSection user={{ ...user, verifiedDeletionEmail: null }} />,
     );
 
-    const button = screen.getByRole("button", { name: "Delete this account" });
+    const button = screen.getByRole("button", { name: "Delete account" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
     expect(button.getAttribute("aria-describedby")).toBe(
       "delete-account-verification-unavailable",
@@ -91,7 +95,7 @@ describe("AccountSection account deletion", () => {
       reason: "Couldn’t delete account. Try again or contact support.",
     });
     render(<AccountSection user={user} />);
-    fireEvent.click(screen.getByRole("button", { name: "Delete this account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
     fireEvent.change(
       screen.getByRole("textbox", { name: /type owner@example\.com to confirm/i }),
       { target: { value: "owner@example.com" } },
@@ -111,7 +115,7 @@ describe("AccountSection account deletion", () => {
       new Error("Failed to find Server Action: deployment rotated"),
     );
     render(<AccountSection user={user} />);
-    fireEvent.click(screen.getByRole("button", { name: "Delete this account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
     fireEvent.change(
       screen.getByRole("textbox", { name: /type owner@example\.com to confirm/i }),
       { target: { value: "owner@example.com" } },
@@ -134,7 +138,7 @@ describe("AccountSection account deletion", () => {
       }),
     );
     render(<AccountSection user={user} />);
-    fireEvent.click(screen.getByRole("button", { name: "Delete this account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
     fireEvent.change(
       screen.getByRole("textbox", { name: /type owner@example\.com to confirm/i }),
       { target: { value: "owner@example.com" } },

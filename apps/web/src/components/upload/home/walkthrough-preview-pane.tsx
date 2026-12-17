@@ -53,15 +53,7 @@ export function WalkthroughPreviewPane({
   /** Now, for Last opened. */
   nowMs?: number;
 }) {
-  // Survey's meta line: "Project · size · N pages", each part when known.
-  const pages = w.stats?.floors ?? 0;
-  const meta = [
-    w.project?.name || null,
-    fmtSize(w.size_bytes) || null,
-    pages > 0 ? `${pages} page${pages === 1 ? "" : "s"}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const meta = previewMeta(w);
 
   return (
     <aside
@@ -166,6 +158,24 @@ export function WalkthroughPreviewPane({
       </p>
     </aside>
   );
+}
+
+/**
+ * Survey's meta line under the name ("On this device · 3.1 KB", Plot's
+ * "On this device · 353.9 KB · 24 pages"): where it is, its size and its
+ * pages, each part when known. A walkthrough's place is its project, or the
+ * site address when it is in none. Never an empty line: with nothing known
+ * it says so, as the phone card does.
+ */
+export function previewMeta(w: Pick<Walkthrough, "project" | "address" | "size_bytes" | "stats">): string {
+  const pages = w.stats?.floors ?? 0;
+  return [
+    w.project?.name?.trim() || w.address?.trim() || null,
+    fmtSize(w.size_bytes) || null,
+    pages > 0 ? `${pages} page${pages === 1 ? "" : "s"}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ") || "No details";
 }
 
 function Fact({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
