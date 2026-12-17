@@ -51,7 +51,7 @@ import { useFavoriteReorder } from "./favorite-tools-reorder";
 import { pagePxToPt } from "./markup-units";
 import { usePhoneWidth } from "./use-phone-width";
 import { useToolDockRoom } from "./use-tool-dock-room";
-import { watchLightPopover } from "@/lib/dismiss-rules";
+import { registerModalLayer, watchLightPopover } from "@/lib/dismiss-rules";
 
 type Props = {
   activeTool: ToolId;
@@ -219,8 +219,13 @@ export function FavoriteToolsDock({
   // closes it (R2: no stroke, no Node), and Escape closes only the topmost
   // layer (R5). A field or a row menu inside that owns Escape is marked
   // data-own-escape.
+  // Only the open menu is a light popover. Edit pinned tools outlives the
+  // menu, and while it runs with the menu shut it must not take bare-page
+  // presses (R2), or drawing, selecting and placing Nodes would stop until
+  // Escape. It joins the stack as an Escape-only layer instead: Escape ends
+  // editing and returns focus to the settings control.
   useEffect(() => {
-    if (!menuOpen && !editing) return undefined;
+    if (!menuOpen) return undefined;
     return watchLightPopover({
       contains: (target) => Boolean(dockRef.current?.contains(target)),
       close: (_event, reason) => {
@@ -231,6 +236,17 @@ export function FavoriteToolsDock({
         setToolSetActionsId(null);
         setRenamingToolSetId(null);
         if (reason === "escape") queueMicrotask(() => controlRef.current?.focus());
+      },
+    });
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!editing || menuOpen) return undefined;
+    return registerModalLayer({
+      contains: (target) => Boolean(dockRef.current?.contains(target)),
+      close: () => {
+        setEditing(false);
+        queueMicrotask(() => controlRef.current?.focus());
       },
     });
   }, [editing, menuOpen]);
