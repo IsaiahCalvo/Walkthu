@@ -140,6 +140,13 @@ export const FEATURE_FLAGS = Object.freeze({
       "Survey's page engine: the plan's pages, pinch, pan, zoom and sharpness are Survey's own code",
     stage: "beta",
   }),
+  // KAL-953 step 2: the phone app's plan screen on Survey's page engine, in a
+  // WebView running the app-bundled phone-plan page (apps/web/phone-plan.html).
+  "phone-plan-engine": Object.freeze({
+    label:
+      "Phone plan on Survey's page engine: the phone's plan pages, pinch, pan, zoom, Nodes and marks run Survey's own engine",
+    stage: "beta",
+  }),
 } satisfies Record<string, FeatureFlag>);
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;
