@@ -80,10 +80,15 @@ describe("the Node panel on a phone is the shared bottom sheet", () => {
     const dispatch = vi.fn();
     render(<PinSidebar walkthroughId="w1" open node={node} notes={null} nodeMedia={[]} nodeAudio={[]} dispatch={dispatch} />);
     await screen.findByTestId("pin-sidebar");
+    // Back only once the sheet's own history entry is on top; a back taken
+    // before that pops the page under it and nothing is asked to close.
+    await waitFor(() =>
+      expect((window.history.state as Record<string, unknown> | null)?.walkthruBackLayer).toBeTruthy(),
+    );
     // The browser's popstate lands on its own clock; wait for it, not a fixed time.
     await act(async () => {
       window.history.back();
     });
-    await waitFor(() => expect(dispatch).toHaveBeenCalledWith({ type: "SIDEBAR_CLOSED" }));
+    await waitFor(() => expect(dispatch).toHaveBeenCalledWith({ type: "SIDEBAR_CLOSED" }), { timeout: 3000 });
   });
 });
