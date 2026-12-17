@@ -4,8 +4,8 @@ import { useEffect, useRef, type Dispatch, type MutableRefObject, type RefObject
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
 import { createWheelZoomController } from "./viewer-wheel-zoom";
-import { createAxisSnap, WHEEL_AXIS_SNAP } from "@/vendor/survey-viewer-motion/panAxisRules";
-import { createWheelOverscroll, WHEEL_OVERSCROLL_IDLE_MS } from "@/vendor/survey-viewer-motion/elasticEdges";
+import { createAxisSnap, WHEEL_AXIS_SNAP } from "@/vendor/survey-viewer/src/utils/panAxisRules";
+import { createWheelOverscroll, WHEEL_OVERSCROLL_IDLE_MS } from "@/vendor/survey-viewer/src/utils/elasticEdges";
 import { readZoomLimits } from "./viewer-zoom-limits";
 import { isPhoneWidth } from "./use-phone-width";
 import { prefersReducedMotion } from "./transform-glide";

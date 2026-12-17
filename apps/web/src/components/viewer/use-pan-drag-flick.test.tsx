@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { usePanDrag } from "./use-pan-drag";
 import { useViewerDragPan } from "./use-viewer-drag-pan";
 import type { ViewerTransform } from "./viewer-transform";
-import { flickLaunchSpeed } from "@/vendor/survey-viewer-motion/panMomentum";
+import { flickLaunchSpeed } from "@/vendor/survey-viewer/src/utils/panMomentum";
 
 let clock = 1000;
 beforeEach(() => {

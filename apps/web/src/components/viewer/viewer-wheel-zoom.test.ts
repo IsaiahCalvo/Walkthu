@@ -8,7 +8,7 @@ import {
   createWheelZoomController,
 } from "./viewer-wheel-zoom";
 import type { ViewerTransform } from "./viewer-transform";
-import { WHEEL_NOTCH_STEP_FACTOR } from "@/vendor/survey-viewer-motion/pdfZoomMath";
+import { WHEEL_NOTCH_STEP_FACTOR } from "@/vendor/survey-viewer/src/utils/pdfZoomMath";
 
 function rig({ start = { tx: 0, ty: 0, scale: 1 }, limits = { min: 0.25, max: 40 }, elastic = true, reduced = false } = {}) {
   let view: ViewerTransform = start;

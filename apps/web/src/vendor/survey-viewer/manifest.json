@@ -110,5 +110,12 @@
     "spotlight",
     "zoom-to-area"
   ],
-  "types": []
+  "types": [
+    "src/utils/elasticEdges.d.ts",
+    "src/utils/mobilePinchGesture.d.ts",
+    "src/utils/panAxisRules.d.ts",
+    "src/utils/panMomentum.d.ts",
+    "src/utils/pdfZoomMath.d.ts",
+    "src/utils/zoomGlide.d.ts"
+  ]
 }

@@ -7,16 +7,16 @@ import {
   rubberBand,
   rubberScale,
   zoomLimitSpring,
-} from "@/vendor/survey-viewer-motion/elasticEdges";
+} from "@/vendor/survey-viewer/src/utils/elasticEdges";
 import {
   createPanMomentumRunner,
   createPanVelocityTracker,
   panEventTime,
-} from "@/vendor/survey-viewer-motion/panMomentum";
-import { createAxisSnap, DRAG_AXIS_SNAP } from "@/vendor/survey-viewer-motion/panAxisRules";
+} from "@/vendor/survey-viewer/src/utils/panMomentum";
+import { createAxisSnap, DRAG_AXIS_SNAP } from "@/vendor/survey-viewer/src/utils/panAxisRules";
 
 /**
- * Survey's touch motion, from its own files (vendor/survey-viewer-motion):
+ * Survey's touch motion, from its own files (vendor/survey-viewer):
  * the rubber band past the zoom limits and the page edges, the springs home
  * the flick and the rails a near-straight drag runs on (KAL-953). The shared
  * touch navigation runs it.

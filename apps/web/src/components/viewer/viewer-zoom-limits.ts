@@ -1,4 +1,4 @@
-import { getWidthFitMinimumScale } from "@/vendor/survey-viewer-motion/pdfZoomMath";
+import { getWidthFitMinimumScale } from "@/vendor/survey-viewer/src/utils/pdfZoomMath";
 import { FIT_MARGIN_PX } from "./viewer-fit";
 import { isPhoneWidth } from "./use-phone-width";
 

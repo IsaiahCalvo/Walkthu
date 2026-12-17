@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 // KAL-953: a pinch, a pan and a flick on Walkthru's web viewer move as
-// Survey's do, with Survey's own numbers (vendor/survey-viewer-motion).
+// Survey's do, with Survey's own numbers (vendor/survey-viewer).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installCanvasTouchNavigation } from "@walkthrough/shared";
 import { surveyTouchMotion } from "./survey-touch-motion";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
 import { zoomLimitsFor } from "./viewer-zoom-limits";
-import { flickLaunchSpeed, IOS_DECELERATION_TAU_MS } from "@/vendor/survey-viewer-motion/panMomentum";
+import { flickLaunchSpeed, IOS_DECELERATION_TAU_MS } from "@/vendor/survey-viewer/src/utils/panMomentum";
 
 let frames: FrameRequestCallback[] = [];
 let clock = 1000;
