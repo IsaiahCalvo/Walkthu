@@ -7,7 +7,7 @@
 // that saves when it closes. Writes follow the web's server actions
 // (lib/templateEdits.ts); simple edits made offline wait in a queue
 // (lib/templateOutbox.ts) and send themselves later.
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   Animated,
   AppState,
@@ -76,7 +76,7 @@ import { removeIconPatch, type LookPatch } from "@/lib/templateAppearance";
 import { singleFlight } from "@/lib/singleFlight";
 import { settingsLink } from "./settingsLinks";
 import { ActionMenu } from "../templates/ActionMenu";
-import { CategoryList } from "../templates/CategoryList";
+import { CategoryList, type EdgeScroller } from "../templates/CategoryList";
 import { NodeLookSheet } from "../templates/NodeLookSheet";
 import { NodePin, lookOf } from "../templates/NodePin";
 import { SwipeRow, shutSwipeRows, type SwipeAction } from "../templates/SwipeRow";
@@ -418,6 +418,10 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
 
   /** A rename, description, look or order: sent now, or kept for later when offline. */
   async function saveEdit(edit: QueuedTemplateEdit): Promise<Outcome> {
+    // Shown at once, in the same commit as the change that asked for it (a
+    // dropped row stays where it landed); a refusal reads the server's copy back.
+    const before = serverRows;
+    setServerRows((current) => (current ? applyQueuedEdits(current, [edit]) : current));
     const queueIt = async (): Promise<Outcome> => {
       setQueue(await enqueueTemplateEdit(userId, edit));
       say(QUEUED_NOTE);
@@ -432,16 +436,13 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       void refresh();
       return { ok: true };
     }
-    // Shown at once (a dropped row stays where it landed); a refusal reads the server's copy back.
-    const before = serverRows;
-    setServerRows((current) => (current ? applyQueuedEdits(current, [edit]) : current));
     const result = await sendQueuedEdit(userId, edit);
     if (result.ok) {
       void refresh();
       return { ok: true };
     }
     if (result.offline) {
-      setServerRows(before);
+      // Kept as shown; the queue sends it later.
       setOffline(true);
       return queueIt();
     }
@@ -751,6 +752,11 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   );
 
   const detailReadOnly = openTemplate ? templateIsReadOnly(openTemplate, userId) : true;
+  const scrollerRef = useRef<EdgeScroller | null>(null);
+  const [edgeScroller] = useState<EdgeScroller>(() => ({
+    bounds: () => scrollerRef.current?.bounds() ?? null,
+    scrollBy: (dy) => scrollerRef.current?.scrollBy(dy) ?? 0,
+  }));
   const shownCategories = openTemplate ? filterCategories(openTemplate.categories, detailSearch) : [];
   const detail = openTemplate ? (
     <TemplateCard
@@ -767,6 +773,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
       onTemplateMenu={() => openMenu({ kind: "template", template: openTemplate })}
       refreshControl={refreshControl}
       scrollEnabled={!dragging}
+      scrollerRef={scrollerRef}
     >
       {shownCategories.length === 0 ? (
         <Text style={styles.emptyCategories}>{emptyCategoriesText({ readOnly: detailReadOnly, searching: Boolean(detailSearch.trim()) })}</Text>
@@ -785,6 +792,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
             if (!result.ok) say(result.reason, "danger");
           })}
           onDragging={setDragging}
+          scroller={edgeScroller}
         />
       )}
     </TemplateCard>
@@ -909,6 +917,7 @@ function TemplateCard({
   onTemplateMenu,
   refreshControl,
   scrollEnabled,
+  scrollerRef,
   children,
 }: {
   template: TemplateView;
@@ -923,6 +932,8 @@ function TemplateCard({
   onTemplateMenu: () => void;
   refreshControl: ReactElement<ComponentProps<typeof RefreshControl>>;
   scrollEnabled: boolean;
+  /** Filled with this screen's scroll view, so a dragged row can scroll it at its edges. */
+  scrollerRef: { current: EdgeScroller | null };
   children: ReactNode;
 }) {
   const { colors, theme } = useTheme();
@@ -933,6 +944,28 @@ function TemplateCard({
   const [error, setError] = useState<string | null>(null);
   const editingName = useRef(false);
   const editingDescription = useRef(false);
+  const scrollView = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const scrollState = useRef({ offset: 0, viewport: 0, content: 0, top: 0 });
+  useEffect(() => {
+    scrollerRef.current = {
+      bounds: () => {
+        const { top, viewport } = scrollState.current;
+        return viewport > 0 ? { top, bottom: top + viewport } : null;
+      },
+      scrollBy: (dy) => {
+        const state = scrollState.current;
+        const next = Math.max(0, Math.min(Math.max(0, state.content - state.viewport), state.offset + dy));
+        const moved = next - state.offset;
+        if (moved === 0) return 0;
+        state.offset = next;
+        scrollView.current?.scrollTo({ y: next, animated: false });
+        return moved;
+      },
+    };
+    return () => {
+      scrollerRef.current = null;
+    };
+  }, [scrollerRef]);
   useLayoutGlide(error ?? "", reduceMotion, template.id);
   useEffect(() => {
     if (!editingName.current) setName(template.name);
@@ -968,7 +1001,20 @@ function TemplateCard({
 
   const tooLong = nameTooLongHint(name, "Template name");
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refreshControl} scrollEnabled={scrollEnabled} onScrollBeginDrag={shutSwipeRows}>
+    <ScrollView
+      ref={scrollView}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={refreshControl}
+      scrollEnabled={scrollEnabled}
+      onScrollBeginDrag={shutSwipeRows}
+      scrollEventThrottle={16}
+      onScroll={(event) => { scrollState.current.offset = event.nativeEvent.contentOffset.y; }}
+      onContentSizeChange={(_width, height) => { scrollState.current.content = height; }}
+      onLayout={(event) => {
+        scrollState.current.viewport = event.nativeEvent.layout.height;
+        scrollView.current?.measureInWindow?.((_x, y) => { scrollState.current.top = y; });
+      }}
+    >
       <View style={styles.templateCard}>
         <View style={styles.nameLine}>
           <TextInput

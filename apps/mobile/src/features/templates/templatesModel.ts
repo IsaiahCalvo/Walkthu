@@ -220,3 +220,26 @@ export function shareOutcomeText(
 export function wentOnline(was: boolean | null | undefined, now: boolean | null | undefined): boolean {
   return was === false && now === true;
 }
+
+// ------------------------------------------------------ Drag: edge scroll
+
+/** Survey's list auto-scroll near an edge (SUITE-RULES Drag step 8). */
+export const EDGE_SCROLL = { zone: 56, maxPerFrame: 14 } as const;
+
+/**
+ * How far a list scrolls this frame while a lifted row's finger is at
+ * `pageY`: faster the nearer the edge, nothing away from it. Negative is up.
+ */
+export function edgeScrollSpeed(pageY: number, top: number, bottom: number, zone: number = EDGE_SCROLL.zone, max: number = EDGE_SCROLL.maxPerFrame): number {
+  if (bottom - top <= zone * 2) return 0;
+  if (pageY < top + zone) return -Math.ceil(max * Math.min(1, (top + zone - pageY) / zone));
+  if (pageY > bottom - zone) return Math.ceil(max * Math.min(1, (pageY - (bottom - zone)) / zone));
+  return 0;
+}
+
+/** A reorder from the screen reader's Move up / Move down: the new order, or null at an end. */
+export function stepOrder<T>(items: readonly T[], index: number, step: -1 | 1): T[] | null {
+  const to = index + step;
+  if (index < 0 || index >= items.length || to < 0 || to >= items.length) return null;
+  return moveItem(items, index, to);
+}

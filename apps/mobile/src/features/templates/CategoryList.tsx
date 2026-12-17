@@ -3,8 +3,10 @@
 // ticks and drag to reorder on the grip. The drag follows the suite's rules:
 // hold the grip, the row lifts (the selected fill, a soft shadow, 6px
 // corners, no scale), its neighbours slide apart over 200ms to open the gap,
-// and the row glides into it when let go.
-import { useEffect, useRef, useState } from "react";
+// and the row glides into it when let go. Near the top or bottom of the
+// screen the list scrolls on its own (step 8). The screen reader moves a row
+// with Move up and Move down on its grip.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Animated, PanResponder, Pressable, Text, View } from "react-native";
 import { Check, Ellipsis, GripVertical } from "lucide-react-native";
 import { fonts } from "@/theme";
@@ -14,12 +16,20 @@ import { ICON_STROKE, SHEET } from "@/phoneLayout";
 import type { CategoryView } from "@/lib/templateOutbox";
 import { NodePin, lookOf } from "./NodePin";
 import { SwipeRow, shutSwipeRows, type SwipeAction } from "./SwipeRow";
-import { dragTarget, moveItem, neighbourShift } from "./templatesModel";
+import { dragTarget, edgeScrollSpeed, moveItem, neighbourShift, stepOrder } from "./templatesModel";
 
 export const CATEGORY_ROW = SHEET.row;
 const LIFT_MS = 200;
 
 type Drag = { id: string; from: number; to: number };
+
+/** The scroll view a list sits in, for scrolling at its edges during a drag. */
+export type EdgeScroller = {
+  /** The window Y of the scroll view's visible top and bottom, or null before it is measured. */
+  bounds(): { top: number; bottom: number } | null;
+  /** Scrolls by `dy` as far as it can; returns how far it moved. */
+  scrollBy(dy: number): number;
+};
 
 function CategoryRow({
   category,
@@ -39,6 +49,8 @@ function CategoryRow({
   onLift,
   onMove,
   onDrop,
+  onStep,
+  count,
 }: {
   category: CategoryView;
   index: number;
@@ -55,8 +67,11 @@ function CategoryRow({
   onToggle: () => void;
   swipeActions: SwipeAction[];
   onLift: (index: number) => void;
-  onMove: (dy: number) => void;
+  onMove: (dy: number, pageY: number) => void;
   onDrop: () => void;
+  /** Screen reader: one step up (-1) or down (1). */
+  onStep: (step: -1 | 1) => void;
+  count: number;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -83,7 +98,7 @@ function CategoryRow({
         }
         return;
       }
-      handlers.current.onMove(g.dy);
+      handlers.current.onMove(g.dy, g.moveY);
     },
     onPanResponderRelease: () => {
       if (timer.current) clearTimeout(timer.current);
@@ -114,7 +129,25 @@ function CategoryRow({
           <View style={[styles.check, selected && styles.checked]}>{selected ? <Check size={11} color={colors.onAccent} strokeWidth={2.2} /> : null}</View>
         </View>
       ) : canReorder ? (
-        <View {...grip.panHandlers} style={styles.lead} accessibilityLabel={`Drag to reorder ${category.name}`} accessibilityRole="adjustable">
+        <View
+          {...grip.panHandlers}
+          style={styles.lead}
+          accessible
+          accessibilityLabel={`Reorder ${category.name}`}
+          accessibilityRole="adjustable"
+          accessibilityValue={{ text: `Position ${index + 1} of ${count}` }}
+          accessibilityActions={[
+            { name: "increment", label: "Move down" },
+            { name: "decrement", label: "Move up" },
+            { name: "moveUp", label: "Move up" },
+            { name: "moveDown", label: "Move down" },
+          ]}
+          onAccessibilityAction={(event) => {
+            const name = event.nativeEvent.actionName;
+            if (name === "decrement" || name === "moveUp") onStep(-1);
+            else if (name === "increment" || name === "moveDown") onStep(1);
+          }}
+        >
           <GripVertical size={14} color={colors.inkMuted} strokeWidth={ICON_STROKE} />
         </View>
       ) : <View style={styles.leadPad} />}
@@ -154,6 +187,7 @@ export function CategoryList({
   swipeActions,
   onReorder,
   onDragging,
+  scroller,
 }: {
   categories: CategoryView[];
   readOnly: boolean;
@@ -167,12 +201,31 @@ export function CategoryList({
   onReorder: (ids: string[]) => void;
   /** True while a row is lifted, so the list stops scrolling. */
   onDragging: (on: boolean) => void;
+  /** The scroll view the list sits in: it scrolls at its edges during a drag. */
+  scroller?: EdgeScroller;
 }) {
   const reduceMotion = useReduceMotion();
   const shifts = useRef(new Map<string, Animated.Value>()).current;
   const dragY = useRef(new Animated.Value(0)).current;
   const [drag, setDrag] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
+  // The finger's pull and where it is, and how far the list has scrolled
+  // under it since the lift (the row moves with the finger, not the list).
+  const finger = useRef({ dy: 0, pageY: 0 });
+  const scrolled = useRef(0);
+  const frame = useRef<ReturnType<typeof requestAnimationFrame> | null>(null);
+  // Set when a drop has handed over its order: the neighbours' shifts go
+  // back to 0 only once the new order is on screen, so no row jumps back.
+  const resetAfterCommit = useRef(false);
+  useLayoutEffect(() => {
+    if (!resetAfterCommit.current) return;
+    resetAfterCommit.current = false;
+    for (const value of shifts.values()) value.setValue(0);
+    dragY.setValue(0);
+  });
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+  }, []);
   const shiftOf = (id: string) => {
     let value = shifts.get(id);
     if (!value) {
@@ -192,14 +245,41 @@ export function CategoryList({
     if (!category) return;
     const next = { id: category.id, from: index, to: index };
     dragRef.current = next;
+    finger.current = { dy: 0, pageY: 0 };
+    scrolled.current = 0;
     dragY.setValue(0);
     setDrag(next);
     onDragging(true);
+    if (scroller && frame.current === null) frame.current = requestAnimationFrame(edgeTick);
   }
 
-  function move(dy: number) {
+  // While a row is lifted: near an edge, scroll the list a little each frame
+  // and keep the row under the finger.
+  function edgeTick() {
+    frame.current = null;
+    if (!dragRef.current || !scroller) return;
+    const bounds = scroller.bounds();
+    const { pageY, dy } = finger.current;
+    const speed = bounds && pageY > 0 ? edgeScrollSpeed(pageY, bounds.top, bounds.bottom) : 0;
+    if (speed !== 0) {
+      const moved = scroller.scrollBy(speed);
+      if (moved !== 0) {
+        scrolled.current += moved;
+        place(dy);
+      }
+    }
+    frame.current = requestAnimationFrame(edgeTick);
+  }
+
+  function move(dy: number, pageY: number) {
+    finger.current = { dy, pageY };
+    place(dy);
+  }
+
+  function place(fingerDy: number) {
     const current = dragRef.current;
     if (!current) return;
+    const dy = fingerDy + scrolled.current;
     dragY.setValue(dy);
     const to = dragTarget(current.from, dy, CATEGORY_ROW, categories.length);
     if (to === current.to) return;
@@ -212,15 +292,23 @@ export function CategoryList({
   function drop() {
     const current = dragRef.current;
     if (!current) return;
-    // The row glides into its gap, then the list takes the new order.
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    // The row glides into its gap, then the list takes the new order: the
+    // order and the reset land in the same commit (the parent shows the new
+    // order at once), so the rows never flash back to the old one.
     glide(dragY, (current.to - current.from) * CATEGORY_ROW, () => {
       dragRef.current = null;
-      for (const value of shifts.values()) value.setValue(0);
-      dragY.setValue(0);
+      resetAfterCommit.current = true;
       setDrag(null);
       onDragging(false);
       if (current.to !== current.from) onReorder(moveItem(categories, current.from, current.to).map((category) => category.id));
     });
+  }
+
+  function step(index: number, by: -1 | 1) {
+    const next = stepOrder(categories, index, by);
+    if (next) onReorder(next.map((category) => category.id));
   }
 
   return (
@@ -245,6 +333,8 @@ export function CategoryList({
           onLift={lift}
           onMove={move}
           onDrop={drop}
+          onStep={(by) => step(index, by)}
+          count={categories.length}
         />
       ))}
     </View>

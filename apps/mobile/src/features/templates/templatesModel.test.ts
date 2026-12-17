@@ -6,8 +6,10 @@ import {
   edgeSwipeCommits,
   emptyCategoriesText,
   filterTemplates,
+  edgeScrollSpeed,
   moveItem,
   neighbourShift,
+  stepOrder,
   shareOutcomeText,
   wentOnline,
   swipeOutcome,
@@ -80,5 +82,18 @@ describe("the phone's Templates rules", () => {
     expect(shareOutcomeText([{ name: "A", reason: null }, { name: "B", reason: "Already waiting." }, { name: "C", reason: null }], "pat@x.com"))
       .toEqual({ ok: true, partial: true, text: "Shared 2 of 3 with pat@x.com. Not shared: “B” (Already waiting.)." });
     expect(shareOutcomeText([{ name: "A", reason: "No account." }], "pat@x.com")).toEqual({ ok: false, partial: false, text: "No account." });
+  });
+
+  it("scrolls a long list near its edges while a row is lifted, and moves a row one step for the screen reader", () => {
+    expect(edgeScrollSpeed(400, 100, 700)).toBe(0);
+    expect(edgeScrollSpeed(100, 100, 700)).toBe(-14);
+    expect(edgeScrollSpeed(128, 100, 700)).toBe(-7);
+    expect(edgeScrollSpeed(700, 100, 700)).toBe(14);
+    expect(edgeScrollSpeed(900, 100, 700)).toBe(14);
+    expect(edgeScrollSpeed(110, 100, 180)).toBe(0);
+    expect(stepOrder(["a", "b", "c"], 1, -1)).toEqual(["b", "a", "c"]);
+    expect(stepOrder(["a", "b", "c"], 1, 1)).toEqual(["a", "c", "b"]);
+    expect(stepOrder(["a", "b", "c"], 0, -1)).toBeNull();
+    expect(stepOrder(["a", "b", "c"], 2, 1)).toBeNull();
   });
 });
