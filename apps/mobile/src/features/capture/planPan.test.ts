@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { MAX_PLAN_ZOOM } from "./planGeometry";
-import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
+import { elasticPlan, inverseRubberScale, planFrame, planRelease, railStep, rubberScale, startRail, ZOOM_SPRING_DECAY } from "./planPan";
+import { beginPinch, pinchView } from "./pinchGesture";
 
 const page = { width: 400, height: 800 };
 const view = { scale: 4, x: -400, y: -800 };
@@ -54,24 +55,44 @@ it("glides along one axis during edge impact, and can be caught without jumping"
   expect(planFrame(slow, 1400).view.x).toBe(0);
 });
 
-it("tracks both fingertips in bounds and returns to the zoom limit about the last focal point", () => {
+it("gives past the zoom limits as Survey's rubberScale: x1.40, x1.57, x1.70 for 2x, 3x, 5x past the max", () => {
+  // elasticEdges.js: ceilings x1.8 over the max and x0.43 under the min.
+  expect(rubberScale(2 * 20, 0.25, 20) / 20).toBeCloseTo(1.3986, 3);
+  expect(rubberScale(3 * 20, 0.25, 20) / 20).toBeCloseTo(1.5753, 3);
+  expect(rubberScale(5 * 20, 0.25, 20) / 20).toBeCloseTo(1.7035, 3);
+  expect(rubberScale(1e9, 0.25, 20) / 20).toBeLessThan(1.8);
+  expect(rubberScale(0.25 / 1e9, 0.25, 20) / 0.25).toBeGreaterThan(0.43);
+  expect(rubberScale(3, 0.25, 20)).toBe(3);
+  for (const shown of [21, 30, 0.2, 0.12]) {
+    expect(rubberScale(inverseRubberScale(shown, 0.25, 20), 0.25, 20)).toBeCloseTo(shown, 6);
+  }
+});
+
+it("settles a pinch let go past the max with Survey's zoomLimitSpring, the point under the fingers held still", () => {
   const focal = { x: 160, y: 300 };
-  const next = pinchPlan(view, center, focal, 1.2, page, page);
-  expect((focal.x - next.x) / next.scale).toBeCloseTo((center.x - view.x) / view.scale);
-  expect((focal.y - next.y) / next.scale).toBeCloseTo((center.y - view.y) / view.scale);
-  // The same page point under the centre, at 16x, pinched past the 20x limit.
   const deep = { scale: 16, x: -2200, y: -4400 };
-  const over = pinchPlan(deep, center, center, 2.5, page, page);
+  const fingers = (spread: number) => [{ id: 1, x: focal.x - spread / 2, y: focal.y }, { id: 2, x: focal.x + spread / 2, y: focal.y }] as const;
+  const anchor = beginPinch(deep, ...fingers(100), page, page, 1);
+  const over = pinchView(anchor, ...fingers(250), page, page, 1);
   expect(over.scale).toBeGreaterThan(MAX_PLAN_ZOOM);
-  expect(over.scale).toBeLessThan(40);
-  const release = planRelease(over, page, page, 0, 0, 0, center);
-  expect(planFrame(release, 100).view.scale).toBeCloseTo(MAX_PLAN_ZOOM * Math.pow(over.scale / MAX_PLAN_ZOOM, Math.exp(-1.4)));
-  expect(planFrame(release, 1200)).toEqual({ done: true, view: { x: -2800, y: -5600, scale: MAX_PLAN_ZOOM } });
-  const under = pinchPlan({ scale: 1, x: 0, y: 0 }, center, center, 0.1, page, page);
+  expect(over.scale).toBeLessThan(MAX_PLAN_ZOOM * 1.8);
+  const release = planRelease(over, page, page, 0, 0, 0, focal);
+  const at = (time: number) => planFrame(release, time).view;
+  const content = (view: { scale: number; x: number; y: number }) => ({ x: (focal.x - view.x) / view.scale, y: (focal.y - view.y) / view.scale });
+  expect(ZOOM_SPRING_DECAY).toBe(14);
+  expect(at(100).scale).toBeCloseTo(MAX_PLAN_ZOOM * Math.pow(over.scale / MAX_PLAN_ZOOM, Math.exp(-1.4)));
+  for (const time of [0, 50, 100, 200]) {
+    expect(content(at(time)).x).toBeCloseTo(content(over).x, 6);
+    expect(content(at(time)).y).toBeCloseTo(content(over).y, 6);
+  }
+  expect(planFrame(release, 1200)).toEqual({ done: true, view: release.target });
+  expect(release.target.scale).toBe(MAX_PLAN_ZOOM);
+  const fit = { scale: 1, x: 0, y: 0 };
+  const under = pinchView(beginPinch(fit, ...fingers(200), page, page, 1), ...fingers(20), page, page, 1);
   expect(under.scale).toBeGreaterThan(0.43);
   expect(under.scale).toBeLessThan(1);
-  const settled = planFrame(planRelease(under, page, page, 0, 0, 0, center), 1200);
-  expect(settled.view).toEqual({ x: 0, y: 0, scale: 1 });
+  const settled = planFrame(planRelease(under, page, page, 0, 0, 0, focal), 1200);
+  expect(settled.view).toEqual(fit);
 });
 
 it("keeps slight wobble on a straight rail, then frees a deliberate diagonal", () => {

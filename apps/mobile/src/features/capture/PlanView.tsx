@@ -24,10 +24,10 @@ import {
   type PointerEvent,
 } from "react-native";
 import {
-  GestureDetector, PointerType, type GestureTouchEvent, useManualGesture,
-  usePanGesture, usePinchGesture, useSimultaneousGestures,
+  GestureDetector, GestureStateManager, PointerType, type GestureTouchEvent, useManualGesture,
+  usePanGesture, useSimultaneousGestures,
 } from "react-native-gesture-handler";
-import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { turnPoint, turnedFrame, unturnTravel, type PlanSheet } from "@/lib/planLayout";
@@ -38,11 +38,12 @@ import { DEFAULT_NODE_RING, nodeTypeColor, nodeTypeLook } from "./CategoryChips"
 import { NodePin } from "../templates/NodePin";
 import { useIconUrls } from "../templates/useIconUrls";
 import type { NodeLook } from "@/lib/templateAppearance";
-import { boundPlan, dropSpot, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, tagShift, zoomAt, type ZoomTarget } from "./planGeometry";
+import { boundPlan, dropSpot, fitsSideways, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, tagShift, zoomAt, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
 import { startZoomGlide, zoomGlideFrame, type ZoomGlide, type ZoomView } from "./zoomGlide";
-import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
+import { elasticPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
+import { beginPinch, keepTouches, pinchFingers, pinchView, touchPair, updateTouches, type PinchAnchor, type Touch } from "./pinchGesture";
 import {
   anchorPage, columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageInView, pageLandingY, pageView, planPageGlide,
   type ColumnLayout, type ColumnView,
@@ -343,12 +344,29 @@ export function PlanView({
   }));
   const panTravel = useSharedValue({ x: 0, y: 0 });
   const rail = useSharedValue(startRail());
-  const twoFingerStart = useSharedValue({ x: 0, y: 0 });
+  // Survey's phone pinch (pinchGesture.ts): the fingers down, the pinch
+  // they make, and the selection box's handed-on pinch.
+  const touchesDown = useSharedValue<Touch[]>([]);
+  const pinchAnchor = useSharedValue<PinchAnchor | null>(null);
+  const passPinch = useSharedValue<PinchAnchor | null>(null);
   const drawPath = useRef<MarkPoint[]>([]);
   const traceZoom = useRef(1);
   const [pointerGuard] = useState(() => createMarkupPointerGuard());
   const [preview, setPreview] = useState<MarkPoint[]>([]);
   const pinching = useSharedValue(false);
+  // A pinch is live (the plan's own or one the selection box hands on):
+  // the page pictures draw no new detail till it ends (Survey: no raster
+  // while a touch pinch is live; the tile re-sharpens once, on release).
+  const pinchLive = useSharedValue(false);
+  const claimed = useSharedValue(false);
+  // While a pinch is live, or its settle is still bringing the zoom back
+  // inside the limits (Survey waits for ELASTIC_SETTLED_EVENT), the page's
+  // detail is held: a request mid-gesture cost the JS thread frames and drew
+  // for a view about to change.
+  const rasterHold = useDerivedValue(() => {
+    const scale = transform.value.scale;
+    return pinchLive.value || scale < minScale || scale > MAX_PLAN_ZOOM;
+  }, [minScale]);
   const caughtEdge = useSharedValue(false);
   const penDrawing = useSharedValue(false);
   const [dragging, setDragging] = useState(false);
@@ -364,7 +382,9 @@ export function PlanView({
   const page = columnReady ? { width: layout.pageWidth, height: layout.heights[activeIndex] ?? 0 } : null;
   const frame = turnedFrame(page?.width ?? 0, page?.height ?? 0, rotation);
   // What the pan, pinch and their settle move: the whole column.
-  const navSize = { width: layout.width, height: layout.height };
+  // The pages' own width and Survey's 14px side margin, which stays 14px on
+  // screen at every zoom (planLimits).
+  const navSize = { width: layout.width, height: layout.height, pageWidth: layout.pageWidth, pad: metrics.padX };
   // The page in use as shown now: its place in the column.
   const activeView = (view = transform.get()): ColumnView => pageView(layout, activeIndex, view);
   const columnZoom = (target: ZoomTarget): ColumnView => {
@@ -420,7 +440,9 @@ export function PlanView({
     if (previous.layout === layout && previous.box.width === box.width && previous.box.height === box.height
       && previous.pages.join(",") === pageKey) return;
     const anchor = anchorPage(previous.pages, pageOrder, currentPage.current);
-    const kept = anchor ? keepAnchor(previous.layout, layout, transform.get(), anchor.before, box, anchor.after) : transform.get();
+    const anchored = anchor ? keepAnchor(previous.layout, layout, transform.get(), anchor.before, box, anchor.after) : transform.get();
+    // Sideways, within Survey's margins (planLimits), which stay 14px at any zoom.
+    const kept = { ...anchored, x: boundPlan(anchored, navSize, box).x };
     transform.value = kept;
     if (anchor) {
       currentPage.current = anchor.page;
@@ -509,7 +531,7 @@ export function PlanView({
   const release = (vx = 0, vy = 0) => {
     "worklet";
     const motion = planRelease(transform.value, navSize, box, vx, vy,
-      performance.now() - lastPan.value, pinchStart.value, minScale);
+      performance.now() - lastPan.value, pinchStart.value, minScale, MAX_PLAN_ZOOM);
     lastPan.value = -1;
     caughtEdge.value = false;
     transform.value = withPlanRelease(motion);
@@ -524,15 +546,29 @@ export function PlanView({
     const current = elasticPlan(transform.value, navSize, box, true);
     transform.value = elasticPlan({ ...current, x: current.x + dx, y: current.y + dy }, navSize, box);
   };
+  // `scale` is the two fingers' spread (twoTouchFrame). The first step of a
+  // handed-on pinch starts it from the view shown, as the plan's own does.
   const pinchStep = (from: { x: number; y: number; scale: number }, to: { x: number; y: number; scale: number }) => {
     "worklet";
     cancelAnimation(transform);
     lastPan.value = -1;
-    transform.value = pinchPlan(transform.value, from, to, to.scale / from.scale, navSize, box, minScale);
-    pinchStart.value = to;
+    const fingers = (at: { x: number; y: number; scale: number }): [Touch, Touch] =>
+      [{ id: 0, x: at.x - at.scale / 2, y: at.y }, { id: 1, x: at.x + at.scale / 2, y: at.y }];
+    if (!passPinch.value) {
+      const [a, b] = fingers(from);
+      passPinch.value = beginPinch(transform.value, a, b, navSize, box, minScale, MAX_PLAN_ZOOM);
+    }
+    const [a, b] = fingers(to);
+    const anchor = passPinch.value;
+    if (!anchor) return;
+    pinchLive.value = true;
+    transform.value = pinchView(anchor, a, b, navSize, box, minScale, MAX_PLAN_ZOOM);
+    pinchStart.value = { scale: to.scale, x: to.x, y: to.y };
   };
   const settleStep = () => {
     "worklet";
+    passPinch.value = null;
+    pinchLive.value = false;
     release();
   };
   // Nodes redraw only when their own props change (review 2, item 5): the
@@ -549,44 +585,111 @@ export function PlanView({
     if (next !== previous) scheduleOnRN(setMarkerScale, next);
   });
 
-  const pinch = usePinchGesture({
+  // Survey's phone touch contract (PdfjsViewerContainer.jsx onTouchStart /
+  // onTouchMove / onTouchEnd): two fingers always pan and pinch the plan,
+  // whatever tool is armed, and never draw. The pinch starts the moment the
+  // second finger lands (no recognizer slop to swallow the first spread or
+  // jump at activation) and runs on the UI thread from raw touches, so every
+  // frame is one shared-value write. Panning with two fingers is the pinch's
+  // midpoint moving; letting go has no fling (Survey commits a pinch with no
+  // momentum). Past a limit or an edge it settles with Survey's springs.
+  // With one finger left the plan stays put until every finger is up
+  // (Survey's 'pinch-release'); a second finger back down pinches again.
+  const startPinchFrom = (down: readonly Touch[], handlerTag: number) => {
+    "worklet";
+    const pair = pinchFingers(down, null);
+    if (!pair) return;
+    const [a, b] = pair;
+    const view = transform.value;
+    pinchAnchor.value = beginPinch(view, a, b, navSize, box, minScale, MAX_PLAN_ZOOM);
+    const mid = touchPair(a, b);
+    pinchStart.value = { scale: mid.distance, x: mid.x, y: mid.y };
+    if (!pinching.value) {
+      pinching.value = true;
+      pinchLive.value = true;
+      lastPan.value = -1;
+      // Claim the touches, so a Node or the page under them is not pressed.
+      if (!claimed.value) {
+        claimed.value = true;
+        GestureStateManager.activate(handlerTag);
+      }
+    }
+  };
+  const endPinch = () => {
+    "worklet";
+    if (!pinching.value) return;
+    pinching.value = false;
+    pinchLive.value = false;
+    pinchAnchor.value = null;
+    release();
+  };
+  const letGo = (handlerTag: number) => {
+    "worklet";
+    if (!claimed.value) return;
+    claimed.value = false;
+    GestureStateManager.deactivate(handlerTag);
+  };
+  const navTouch = useManualGesture({
     enabled: Boolean(page),
     cancelsTouchesInView: !tracing,
     onTouchesDown: event => {
       cancelAnimation(transform);
       // A touch stops a page glide where it is, and the count follows the view again.
       hold.value = null;
+      passPinch.value = null;
+      const down = updateTouches(keepTouches(touchesDown.value, event.allTouches), event.changedTouches, false);
+      touchesDown.value = down;
       const view = transform.value;
       const rest = boundPlan(view, navSize, box);
       caughtEdge.value = view.scale < minScale || view.scale > MAX_PLAN_ZOOM || view.x !== rest.x || view.y !== rest.y;
-      multiTouch.value = event.numberOfTouches > 1;
+      multiTouch.value = down.length > 1;
       navigated.value = multiTouch.value || caughtEdge.value;
-      if (multiTouch.value && tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
+      if (down.length < 2) return;
+      if (tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
+      // A pinch under way keeps its two fingers: a third is not part of it.
+      // Fingers resting while the pen writes neither pan nor pinch (Survey's
+      // 'ignore'); a pinch already under way when the pen lands goes on.
+      if (!pinching.value && !penDrawing.value) startPinchFrom(down, event.handlerTag);
     },
-    onActivate: (event) => {
-      if (penDrawing.value) return;
-      multiTouch.value = true;
-      navigated.value = true;
-      if (tracing) scheduleOnRN(cancelMarkupForNavigation);
-      lastPan.value = -1;
-      pinching.value = true;
-      pinchStart.value = {
-        scale: event.scale > 0 && Number.isFinite(event.scale) ? event.scale : 1,
-        x: Number.isFinite(event.focalX) ? event.focalX : box.width / 2,
-        y: Number.isFinite(event.focalY) ? event.focalY : box.height / 2,
-      };
+    onTouchesMove: event => {
+      const down = updateTouches(keepTouches(touchesDown.value, event.allTouches), event.changedTouches, false);
+      touchesDown.value = down;
+      const anchor = pinchAnchor.value;
+      if (!pinching.value || !anchor) return;
+      const pair = pinchFingers(down, anchor.ids);
+      if (!pair || pair[0].id !== anchor.ids[0] || pair[1].id !== anchor.ids[1]) return;
+      const [a, b] = pair;
+      transform.value = pinchView(anchor, a, b, navSize, box, minScale, MAX_PLAN_ZOOM);
+      const mid = touchPair(a, b);
+      pinchStart.value = { scale: mid.distance, x: mid.x, y: mid.y };
     },
-    onUpdate: (event) => {
-      if (!pinching.value || penDrawing.value) return;
-      const start = pinchStart.value;
-      if (!(event.scale > 0) || !Number.isFinite(event.scale) || !Number.isFinite(event.focalX) || !Number.isFinite(event.focalY)) return;
-      const next = { x: event.focalX, y: event.focalY, scale: event.scale };
-      transform.value = pinchPlan(transform.value, start, next, event.scale / start.scale, navSize, box, minScale);
-      pinchStart.value = next;
+    onTouchesUp: event => {
+      const down = updateTouches(keepTouches(touchesDown.value, event.allTouches), event.changedTouches, true);
+      touchesDown.value = down;
+      const anchor = pinchAnchor.value;
+      const held = anchor !== null && down.some(touch => touch.id === anchor.ids[0]) && down.some(touch => touch.id === anchor.ids[1]);
+      if (pinching.value && !held) {
+        // One of the pinch's fingers lifted. Two still down: go on with them
+        // from what is shown. Fewer: the pinch ends and settles.
+        if (down.length >= 2) startPinchFrom(down, event.handlerTag);
+        else endPinch();
+      }
+      if (down.length) return;
+      letGo(event.handlerTag);
+      // A touch that caught the plan mid-settle and lifted without a pan
+      // (the pan settles its own): spring home from where it was caught.
+      if (caughtEdge.value) release();
+    },
+    onTouchesCancel: event => {
+      touchesDown.value = [];
+      endPinch();
+      letGo(event.handlerTag);
     },
     onFinalize: () => {
-      if (pinching.value || caughtEdge.value) release();
-      pinching.value = false;
+      touchesDown.value = [];
+      claimed.value = false;
+      if (pinching.value) endPinch();
+      else if (caughtEdge.value) release();
     },
   });
 
@@ -607,7 +710,7 @@ export function PlanView({
       const dx = event.translationX - panTravel.value.x, dy = event.translationY - panTravel.value.y;
       panTravel.value = { x: event.translationX, y: event.translationY };
       const current = elasticPlan(transform.value, navSize, box, true);
-      if (current.scale * navSize.width > box.width) rail.value = railStep(rail.value, dx, dy, lastPan.value);
+      if (!fitsSideways(current.scale, navSize, box)) rail.value = railStep(rail.value, dx, dy, lastPan.value);
       transform.value = elasticPlan({
         scale: current.scale,
         x: current.x + (rail.value.axis === "vertical" ? 0 : dx),
@@ -622,39 +725,6 @@ export function PlanView({
       }
       release(rail.value.axis === "vertical" ? 0 : event.velocityX,
         rail.value.axis === "horizontal" ? 0 : event.velocityY);
-    },
-  });
-
-  const twoFingerPan = usePanGesture({
-    enabled: Boolean(page),
-    cancelsTouchesInView: !tracing,
-    minPointers: 2,
-    maxPointers: 2,
-    averageTouches: true,
-    onActivate: (event) => {
-      multiTouch.value = true;
-      navigated.value = true;
-      lastPan.value = -1;
-      if (tracing && !penDrawing.value) scheduleOnRN(cancelMarkupForNavigation);
-      twoFingerStart.value = { x: event.translationX, y: event.translationY };
-    },
-    onUpdate: (event) => {
-      const previous = twoFingerStart.value;
-      twoFingerStart.value = { x: event.translationX, y: event.translationY };
-      if (pinching.value || penDrawing.value || event.numberOfPointers !== 2) return;
-      lastPan.value = performance.now();
-      caughtEdge.value = false;
-      const current = elasticPlan(transform.value, navSize, box, true);
-      transform.value = elasticPlan({
-        ...current,
-        x: current.x + event.translationX - previous.x,
-        y: current.y + event.translationY - previous.y,
-      }, navSize, box);
-    },
-    onDeactivate: event => {
-      if (pinching.value || penDrawing.value || lastPan.value < 0) return;
-      if (event.canceled) release();
-      else release(event.velocityX, event.velocityY);
     },
   });
 
@@ -833,7 +903,7 @@ export function PlanView({
     onTouchesUp: event => contacts(event, contact => finishMarkup(contact, "up")),
     onTouchesCancel: event => contacts(event, contact => finishMarkup(contact, "cancel")),
   });
-  const gestures = useSimultaneousGestures(pinch, pan, twoFingerPan, ink);
+  const gestures = useSimultaneousGestures(navTouch, pan, ink);
   const [, refreshHandles] = useState(0);
   const [edit, setEdit] = useState<{ original: PlanMark; stroke: PlanMark["stroke"] } | null>(null);
   const adjusting = adjustment?.mark;
@@ -1061,7 +1131,7 @@ export function PlanView({
                 dark={darkPages} thinLines={thinLines}
                 thick={own && own.stamp === image.key ? own : undefined}
                 thinPages={index === activeIndex ? thinPages : undefined} onThinPage={detailScope ? takeThick : undefined}
-                transform={transform} layout={layout} index={index} />;
+                transform={transform} layout={layout} index={index} hold={rasterHold} />;
             })}
             </ColumnPictures>
             <Animated.View style={[styles.positionedPage, { width: layout.width, height: layout.height }, animatedPage]}>
