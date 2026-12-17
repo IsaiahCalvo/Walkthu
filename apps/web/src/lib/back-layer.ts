@@ -64,7 +64,14 @@ function pushMark(win: Window) {
   const state = stateOf(win) ?? {};
   tokenCount += 1;
   liveToken = `${Date.now().toString(36)}-${tokenCount}`;
-  win.history.pushState({ ...state, [MARK]: liveToken }, "");
+  try {
+    win.history.pushState({ ...state, [MARK]: liveToken }, "");
+  } catch {
+    // Safari throttles pushState (too many calls in a short time) and a
+    // sandboxed frame may refuse it: then there is no entry, and back does
+    // what it always did. Never throw inside a React effect for this.
+    liveToken = null;
+  }
 }
 
 function onPopState(event: PopStateEvent) {
@@ -82,12 +89,16 @@ function onPopState(event: PopStateEvent) {
     if (hasStaleMark(win)) clearStaleMark(win);
     return;
   }
-  // The user's back popped our entry: it closes the top layer, and nothing
-  // else hears it (the address is the same).
+  // The user's back popped our entry: it asks the top layer to close, and
+  // nothing else hears it (the address is the same). As Survey's
+  // closeTopBackLayer: the layer is NOT dropped here. It leaves the list in
+  // its own cleanup once it has really closed; a close that refuses (a dialog
+  // that is uploading or saving) keeps it, and the entry is put back, so the
+  // next back asks it again instead of leaving the page under it.
   event.stopImmediatePropagation();
   liveToken = null;
   if (hasStaleMark(win)) clearStaleMark(win);
-  const top = layers.pop()!;
+  const top = layers[layers.length - 1];
   top.close();
   sync(win);
 }
