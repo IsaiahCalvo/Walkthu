@@ -42,31 +42,71 @@ export function erode(data: Uint8ClampedArray, width: number, height: number, ra
   return data;
 }
 
-/** Survey's sizes are device pixels; `pixelsPerDevice` is how many picture pixels make one. Never less than one pixel. */
+/**
+ * Survey's sizes are device pixels; `pixelsPerDevice` is how many picture
+ * pixels make one. Survey's erode runs on the page as the screen shows it, so
+ * on a picture drawn coarser than the screen (`pixelsPerDevice` under 1, a
+ * capped crop) one device pixel is less than one picture pixel: the radius
+ * stays fractional here, never rounded up to a whole picture pixel, or lines
+ * would come out thicker than Survey's. A radius within 0.05 of a whole number
+ * is that number (no blend for float noise).
+ */
 export function erodeRadius(devicePixels: number, pixelsPerDevice: number) {
-  if (devicePixels <= 0) return 0;
-  return Math.max(1, Math.round(devicePixels * (pixelsPerDevice > 0 && Number.isFinite(pixelsPerDevice) ? pixelsPerDevice : 1)));
+  if (!(devicePixels > 0)) return 0;
+  const radius = devicePixels * (pixelsPerDevice > 0 && Number.isFinite(pixelsPerDevice) ? pixelsPerDevice : 1);
+  const whole = Math.round(radius);
+  return Math.abs(radius - whole) < 0.05 ? whole : radius;
+}
+
+/**
+ * How much of each whole-pixel erode makes up an erode of `radius`, a
+ * fractional radius as the blend of the two whole radii either side (its
+ * darkness spread over the extra pixel, as the screen's resampling does).
+ */
+function erodeWeights(radius: number, weight: number, into: Map<number, number>) {
+  if (!(weight > 0)) return into;
+  const below = Math.floor(radius), share = radius - below;
+  into.set(below, (into.get(below) ?? 0) + weight * (1 - share));
+  if (share > 0) into.set(below + 1, (into.get(below + 1) ?? 0) + weight * share);
+  return into;
 }
 
 /**
  * Thicken the lines of an RGBA picture at a level, in place: `mix` of the
- * `to` erode over the `from` erode, as Survey's filter shows it.
+ * `to` erode over the `from` erode, as Survey's filter shows it, each erode
+ * sized in device pixels (see erodeRadius).
  */
 export function thickenThinLines(data: Uint8ClampedArray, width: number, height: number, value: unknown, pixelsPerDevice = 1) {
   const level = normalizeThinLines(value) as ThinLinesLevel;
   const spec = THIN_LINE_LEVELS.find(entry => entry.id === level);
   if (!spec || level === "off") return data;
-  const from = erodeRadius(spec.from ?? 0, pixelsPerDevice);
-  const to = erodeRadius(spec.to ?? 0, pixelsPerDevice);
   const mix = spec.mix ?? 1;
-  if (mix >= 1 || from === to) return erode(data, width, height, to);
-  const a = erode(Uint8ClampedArray.from(data), width, height, from);
-  const b = erode(Uint8ClampedArray.from(a), width, height, to - from);
+  const weights = new Map<number, number>();
+  if (mix >= 1 || spec.from === spec.to) erodeWeights(erodeRadius(spec.to ?? 0, pixelsPerDevice), 1, weights);
+  else {
+    erodeWeights(erodeRadius(spec.from ?? 0, pixelsPerDevice), 1 - mix, weights);
+    erodeWeights(erodeRadius(spec.to ?? 0, pixelsPerDevice), mix, weights);
+  }
+  const radii = [...weights.entries()].filter(([, weight]) => weight > 0).sort((a, b) => a[0] - b[0]);
+  if (radii.length === 1) return erode(data, width, height, radii[0]![0]);
+  // Each whole erode grows from the one before, so the blend costs no more
+  // steps than the largest radius.
+  const sum = new Float32Array(data.length);
+  const work = Uint8ClampedArray.from(data);
+  let at = 0;
+  for (const [radius, weight] of radii) {
+    erode(work, width, height, radius - at);
+    at = radius;
+    for (let i = 0; i < data.length; i += 4) {
+      sum[i] += weight * work[i];
+      sum[i + 1] += weight * work[i + 1];
+      sum[i + 2] += weight * work[i + 2];
+    }
+  }
   for (let i = 0; i < data.length; i += 4) {
-    data[i] = (1 - mix) * a[i] + mix * b[i];
-    data[i + 1] = (1 - mix) * a[i + 1] + mix * b[i + 1];
-    data[i + 2] = (1 - mix) * a[i + 2] + mix * b[i + 2];
-    data[i + 3] = a[i + 3];
+    data[i] = sum[i];
+    data[i + 1] = sum[i + 1];
+    data[i + 2] = sum[i + 2];
   }
   return data;
 }

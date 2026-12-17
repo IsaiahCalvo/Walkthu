@@ -45,12 +45,29 @@ describe("the PDF host's Thin PDF lines (Survey's erode)", () => {
     expect(greys(thickenThinLines(dot(5, 1, 2, 0), 5, 1, "bold"), 5)).toEqual([[255, 255, 0, 255, 255]]);
   });
 
-  it("sizes the erode in device pixels, never under one pixel", () => {
+  it("sizes the erode in device pixels, fractional where the picture is coarser than the screen", () => {
     expect(erodeRadius(0, 1)).toBe(0);
     expect(erodeRadius(1, 1)).toBe(1);
-    expect(erodeRadius(1, 0.4)).toBe(1);
-    expect(erodeRadius(2, 0.75)).toBe(2);
+    expect(erodeRadius(1, 0.4)).toBeCloseTo(0.4);
+    expect(erodeRadius(2, 0.75)).toBeCloseTo(1.5);
     expect(erodeRadius(1, 2)).toBe(2);
+    expect(erodeRadius(1, 0.98)).toBe(1);
     expect(erodeRadius(1, Number.NaN)).toBe(1);
+  });
+
+  // Review (KAL-951): a capped crop (fewer picture pixels than device pixels)
+  // used to round Survey's one device pixel up to one picture pixel, which on
+  // screen is more than one device pixel, so lines came out thicker.
+  it("blends whole erodes for a fractional radius, matching Survey's one device pixel on a capped crop", () => {
+    // Half a picture pixel per device pixel: Medium (1 device pixel) is half of a 1-pixel erode.
+    expect(greys(thickenThinLines(dot(5, 1, 2, 0), 5, 1, "medium", 0.5), 5)).toEqual([[255, 128, 0, 128, 255]]);
+    // Thin at that scale: a quarter.
+    expect(greys(thickenThinLines(dot(5, 1, 2, 0), 5, 1, "thin", 0.5), 5)).toEqual([[255, 191, 0, 191, 255]]);
+    // Thick: half of 0.5 and half of 1 picture pixels, so 0.75 of one pixel.
+    expect(greys(thickenThinLines(dot(5, 1, 2, 0), 5, 1, "thick", 0.5), 5)).toEqual([[255, 64, 0, 64, 255]]);
+    // Never darker than Survey's full-size erode would be.
+    const full = greys(thickenThinLines(dot(5, 1, 2, 0), 5, 1, "medium", 1), 5)[0]!;
+    const coarse = greys(thickenThinLines(dot(5, 1, 2, 0), 5, 1, "medium", 0.3), 5)[0]!;
+    coarse.forEach((value, x) => expect(value).toBeGreaterThanOrEqual(full[x]!));
   });
 });
