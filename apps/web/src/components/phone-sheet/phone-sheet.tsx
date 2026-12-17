@@ -65,6 +65,15 @@ export { SHEET_DISMISS_DY, SHEET_DISMISS_VY, releaseOutcome };
  *    goes back to what had it.
  *  - The back gesture closes it before it leaves the page (lib/back-layer.ts).
  *  - It keeps clear of the home bar and the notch on its own.
+ *  - A sheet whose panels must live on while it is shut (`keepMounted`:
+ *    the Pages, Search and Bookmarks hub, whose Comments panel listens for
+ *    requests to open it) stays in the page, hidden, inert and out of the
+ *    accessibility tree, instead of unmounting.
+ *  - `head` puts the sheet's own row (the hub's tabs) under the handle in
+ *    place of the title and the cross, as Survey's hub has no title and no
+ *    cross (owner 2026-09-30: a phone sheet closes by a tap outside, a swipe
+ *    down or Back). `flush` hands the body's room to panels that scroll
+ *    their own lists.
  */
 
 /** Scrolls `scroller` (only) so `target` sits inside it, with a little room. */
@@ -109,12 +118,16 @@ export function PhoneSheet({
   expandable = false,
   contentKey,
   closeLabel,
+  keepMounted = false,
+  head,
+  flush = false,
 }: {
   open: boolean;
   onClose: () => void;
   /** Read by screen readers as the sheet's name. */
   label: string;
-  title: ReactNode;
+  /** The head's title. Not shown when `head` takes the head's place. */
+  title?: ReactNode;
   subtitle?: ReactNode;
   testId?: string;
   children: ReactNode;
@@ -128,6 +141,12 @@ export function PhoneSheet({
   contentKey?: string;
   /** The cross's name; "Close <label>" by default. */
   closeLabel?: string;
+  /** Stays in the page while shut (hidden and inert), so its panels keep their state and listeners. */
+  keepMounted?: boolean;
+  /** The sheet's own row under the handle, in place of the title and the cross. */
+  head?: ReactNode;
+  /** The body has no padding and no scroll of its own: the panels in it scroll their lists. */
+  flush?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>(open ? "entering" : "closed");
   const [detent, setDetentState] = useState<Detent>("standard");
@@ -157,10 +176,18 @@ export function PhoneSheet({
     phaseRef.current = phase;
   }, [phase]);
 
+  /** The owner's latest word: a sheet asked open counts as open before its first frame. */
+  const openRef = useRef(open);
+  useLayoutEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
   const requestClose = useCallback((velocity = 0) => {
     // A sheet already sliding out is gone: a second Escape, Enter or tap
-    // never closes it again (or closes what is under it).
-    if (phaseRef.current === "closing" || phaseRef.current === "closed" || closeAsked.current) return;
+    // never closes it again (or closes what is under it). One just asked
+    // open (a Back in the same moment) still closes.
+    const gone = phaseRef.current === "closing" || (phaseRef.current === "closed" && !openRef.current);
+    if (gone || closeAsked.current) return;
     // Until the owner's answer lands (it closes in the next render, or
     // refuses and stays open), a second ask in the same moment is the same ask.
     closeAsked.current = true;
@@ -235,6 +262,17 @@ export function PhoneSheet({
     }, reduced ? 0 : ms + 30);
     return () => window.clearTimeout(timer);
   }, [phase, setDetent]);
+
+  // A sheet kept in the page while shut drops the slide's leftovers once it
+  // is hidden, so the next open starts from the bottom edge as a new one.
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    if (phase !== "closed" || !sheet) return;
+    settleAnim.current?.cancel();
+    settleAnim.current = null;
+    sheet.style.transition = "";
+    sheet.style.transform = "";
+  }, [phase]);
 
   // Modal focus: in on open (first button, never a field), back on close.
   useEffect(() => {
@@ -604,7 +642,7 @@ export function PhoneSheet({
     };
   }, [mounted, beginDrag, moveDrag, endDrag]);
 
-  if (!mounted) return null;
+  if (!mounted && !keepMounted) return null;
 
   const grabHandlers = {
     onPointerDown: onGrabDown,
@@ -615,47 +653,59 @@ export function PhoneSheet({
 
   return (
     <>
-      <div
-        className="phone-sheet-backdrop"
-        data-phase={phase}
-        data-testid={testId ? `${testId}-backdrop` : undefined}
-        aria-hidden="true"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={() => requestClose()}
-      />
+      {mounted ? (
+        <div
+          className="phone-sheet-backdrop"
+          data-phase={phase}
+          data-testid={testId ? `${testId}-backdrop` : undefined}
+          aria-hidden="true"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={() => requestClose()}
+        />
+      ) : null}
       <div
         ref={sheetRef}
-        role="dialog"
-        aria-modal="true"
+        // Shut but kept in the page: no dialog for the page's Escape and
+        // key rules to find, and nothing in it can be reached.
+        role={mounted ? "dialog" : undefined}
+        aria-modal={mounted ? "true" : undefined}
         aria-label={label}
         tabIndex={-1}
+        hidden={!mounted || undefined}
         className="phone-sheet"
         data-phase={phase}
         // Leaving, it takes no keys and no presses: nothing on it can be
         // pressed (Enter) or closed again (Escape) while it slides out.
-        inert={phase === "closing" || undefined}
+        inert={phase === "closing" || !mounted || undefined}
         data-size={tall ? "tall" : undefined}
         data-detent={expandable ? detent : undefined}
+        data-flush={flush ? "" : undefined}
         data-testid={testId}
         // Floating bars on the page keep clear of the open sheet.
-        data-viewer-occluder=""
+        data-viewer-occluder={mounted ? "" : undefined}
         onKeyDown={onKeyDown}
       >
         <div className="phone-sheet__handle" data-testid={testId ? `${testId}-handle` : undefined} {...grabHandlers} />
-        <header className="phone-sheet__head" {...grabHandlers}>
-          <div className="phone-sheet__titles">
-            <h2 className="phone-sheet__title">{title}</h2>
-            {subtitle ? <p className="phone-sheet__subtitle">{subtitle}</p> : null}
+        {head ? (
+          <div className="phone-sheet__head phone-sheet__head--own" {...grabHandlers}>
+            {head}
           </div>
-          <button
-            type="button"
-            className="phone-sheet__close"
-            aria-label={closeLabel ?? `Close ${label.toLowerCase()}`}
-            onClick={() => requestClose()}
-          >
-            <CloseIcon size={18} />
-          </button>
-        </header>
+        ) : (
+          <header className="phone-sheet__head" {...grabHandlers}>
+            <div className="phone-sheet__titles">
+              <h2 className="phone-sheet__title">{title}</h2>
+              {subtitle ? <p className="phone-sheet__subtitle">{subtitle}</p> : null}
+            </div>
+            <button
+              type="button"
+              className="phone-sheet__close"
+              aria-label={closeLabel ?? `Close ${label.toLowerCase()}`}
+              onClick={() => requestClose()}
+            >
+              <CloseIcon size={18} />
+            </button>
+          </header>
+        )}
         <div ref={bodyRef} className="phone-sheet__body">{children}</div>
         {footer ? <div className="phone-sheet__foot">{footer}</div> : null}
       </div>
