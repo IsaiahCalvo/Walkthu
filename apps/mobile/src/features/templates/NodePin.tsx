@@ -2,6 +2,7 @@
 // the glyph (picked, or the name's first letter) or the uploaded icon, framed
 // the same way. Used by the Templates rows, the Node look sheet and the
 // Category chips, so a Node reads the same on the phone and on the web.
+import { useState } from "react";
 import { Image, Text, View } from "react-native";
 import { fonts } from "@/theme";
 import { pinPaint, type NodeLook } from "@/lib/templateAppearance";
@@ -24,7 +25,12 @@ export function lookOf(category: Pick<CategoryView, "name" | "color"> & Partial<
 }
 
 export function NodePin({ look, size = 28 }: { look: NodeLook; size?: number }) {
-  const paint = pinPaint(look, size);
+  // An icon that fails to load (an expired address, a missing file offline)
+  // falls back to the glyph, so a pin is never empty.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const iconFailed = !!look.iconUrl && failedUrl === look.iconUrl;
+  const paint = pinPaint(iconFailed ? { ...look, iconUrl: null } : look, size);
+  const onIconError = () => setFailedUrl(look.iconUrl ?? null);
   const iconTransform = [
     { translateX: paint.offsetX * size * 0.5 },
     { translateY: paint.offsetY * size * 0.5 },
@@ -33,7 +39,7 @@ export function NodePin({ look, size = 28 }: { look: NodeLook; size?: number }) 
   if (paint.fullbleed && paint.glyph.kind === "icon") {
     return (
       <View style={{ width: size, height: size }} accessible={false}>
-        <Image source={{ uri: paint.glyph.url }} resizeMode="contain" style={{ width: size, height: size, transform: iconTransform }} />
+        <Image source={{ uri: paint.glyph.url }} onError={onIconError} resizeMode="contain" style={{ width: size, height: size, transform: iconTransform }} />
       </View>
     );
   }
@@ -55,6 +61,7 @@ export function NodePin({ look, size = 28 }: { look: NodeLook; size?: number }) 
       {paint.glyph.kind === "icon" ? (
         <Image
           source={{ uri: paint.glyph.url }}
+          onError={onIconError}
           resizeMode="cover"
           style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, transform: iconTransform }}
         />
