@@ -119,4 +119,44 @@ describe("EngineViewer on Survey's engine", () => {
     expect(box?.contains(turned)).toBe(true);
     host.remove();
   });
+
+  it("marks a hidden tab's engine as behind and lets a text drag through the page boxes", async () => {
+    const sheet = createSheetDocument({
+      pages: [{ key: "f1:0", kind: "pdf", floorId: "f1", sourcePageIndex: 0 }],
+      floorDocs: new Map([["f1", floor([{ width: 612, height: 792 }])]]),
+      fingerprint: "behind",
+    });
+    const pages = new Map<string, SheetPageInfo>(
+      sheet.specs.map((spec, index) => [
+        spec.key,
+        { spec, pageIndex: index, assetId: "asset-1", copyOf: null, blank: false },
+      ]),
+    );
+    const loaded = vi.fn();
+    const props = {
+      viewerId: "engine-behind",
+      document: sheet,
+      pages,
+      panTool: false,
+      selectionOwner: "w1",
+      engineRef: { current: null as SurveyEngineHandle | null },
+      userScale: 0.75,
+      searchResultsByPage: {},
+      activeSearchResultId: null,
+      onDocumentLoaded: loaded,
+    };
+    let view!: ReturnType<typeof render>;
+    await act(async () => {
+      view = render(<EngineViewer {...props} tabActive={false} textSelect />);
+    });
+    // Survey's own keys (Space, PageUp/PageDown, Home/End) skip it.
+    expect(document.querySelector('[data-survey-page-engine]')).toHaveAttribute("data-tab-behind", "");
+    await waitFor(() => expect(document.querySelector('[data-page-key="f1:0"]')).not.toBeNull());
+    expect(document.querySelector<HTMLElement>('[data-page-key="f1:0"]')!.style.pointerEvents).toBe("none");
+    await act(async () => {
+      view.rerender(<EngineViewer {...props} tabActive textSelect={false} />);
+    });
+    expect(document.querySelector('[data-survey-page-engine]')).not.toHaveAttribute("data-tab-behind");
+    expect(document.querySelector<HTMLElement>('[data-page-key="f1:0"]')!.style.pointerEvents).toBe("auto");
+  });
 });

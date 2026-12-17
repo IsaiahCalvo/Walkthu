@@ -27,7 +27,9 @@ import {
 /** As pdf-renderer.tsx: stream the first response, 512 KiB range chunks after. */
 const RANGE_OPTIONS = {
   disableStream: false,
-  disableAutoFetch: false,
+  // Every floor opens at once, so fetch only the ranges the engine draws
+  // (a phone holds many floors; the old viewer opened one page at a time).
+  disableAutoFetch: true,
   rangeChunkSize: 512 * 1024,
   isEvalSupported: false,
 } as const;
@@ -38,6 +40,8 @@ type PdfjsModule = {
     destroy: () => unknown;
   };
   GlobalWorkerOptions: { workerSrc: string };
+  /** One worker thread for all of a viewer's floors (pdf.js PDFWorker). */
+  PDFWorker?: new (params?: Record<string, unknown>) => { destroy: () => void };
   version?: string;
 };
 
@@ -170,6 +174,17 @@ export function useSheetDocument({
     new Map<string, { floorId: string; cancel: () => void; destroy: () => void }>(),
   );
 
+  // One pdf.js worker thread shared by every floor of this viewer, not one
+  // per floor; it goes when the viewer does.
+  const workerRef = useRef<{ engine: SheetEngineModule; worker: { destroy: () => void } } | null>(null);
+  const sharedWorker = (current: SheetEngineModule) => {
+    if (!current.pdfjs.PDFWorker) return null;
+    if (workerRef.current?.engine !== current) {
+      workerRef.current?.worker.destroy();
+      workerRef.current = { engine: current, worker: new current.pdfjs.PDFWorker({ name: "walkthru-survey-engine" }) };
+    }
+    return workerRef.current.worker;
+  };
   const identities = files.map(fileIdentity).join("\u0001");
   useEffect(() => {
     if (!engine) return;
@@ -216,7 +231,8 @@ export function useSheetDocument({
         );
         continue;
       }
-      const params = { ...RANGE_OPTIONS, ...engine.assetOptions(engine.pdfjs) };
+      const worker = sharedWorker(engine);
+      const params = { ...RANGE_OPTIONS, ...engine.assetOptions(engine.pdfjs), ...(worker ? { worker } : {}) };
       void openFloorPdf({
         signedUrl: file.signedUrl,
         assetId: file.asset.id,
@@ -252,6 +268,8 @@ export function useSheetDocument({
         session.destroy();
       }
       open.clear();
+      workerRef.current?.worker.destroy();
+      workerRef.current = null;
     };
   }, []);
 

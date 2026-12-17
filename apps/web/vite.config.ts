@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { walkthruServerActionsPlugin } from "./vite-plugin-server-actions.mjs";
-import { surveyPdfjsPlugins, surveyPdfjsRoot } from "./scripts/vite-survey-pdfjs.mjs";
+import { surveyPdfjsPlugins, surveyPdfjsPolyfillPlugin, surveyPdfjsRoot } from "./scripts/vite-survey-pdfjs.mjs";
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
 const srcRoot = path.join(webRoot, "src");
@@ -42,6 +42,9 @@ export default defineConfig(({ mode }) => {
   return {
     root: webRoot,
     envPrefix: ["VITE_", "NEXT_PUBLIC_"],
+    // Survey's page-thumbnail worker is its own bundle; Vite runs no app
+    // plugins there, so it needs the Promise.withResolvers polyfill itself.
+    worker: { plugins: () => [surveyPdfjsPolyfillPlugin(webRoot)] },
     plugins: [
       walkthruServerActionsPlugin({ srcRoot }),
       react(),

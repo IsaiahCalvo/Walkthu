@@ -57,8 +57,10 @@ const SheetPageHost = memo(function SheetPageHost({
   userScale,
   searchResults,
   activeSearchResultId,
+  textSelect,
 }: {
   info: SheetPageInfo;
+  textSelect: boolean;
   geometry: EnginePageGeometry;
   /** Walkthru's zoom for this page box (the engine's committed zoom x 0.75). */
   userScale: number;
@@ -123,7 +125,8 @@ const SheetPageHost = memo(function SheetPageHost({
           // The engine's canvas is the page: this box only carries the layers.
           backgroundColor: "transparent",
           overflow: "visible",
-          pointerEvents: "auto",
+          // In text select the drag goes through to the engine's text layer.
+          pointerEvents: textSelect ? "none" : "auto",
         }}
       >
         {searchResults?.length ? (
@@ -199,6 +202,7 @@ export function EngineViewer({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const editCancelRef = useRef<ReturnType<typeof installEditCancelOnPinch> | null>(null);
   const [overlayHosts, setOverlayHosts] = useState<Record<number, HTMLElement>>({});
+  const failedPages = useRef<{ doc: SheetDocument | null; pages: Set<number> }>({ doc: null, pages: new Set() });
   const [geometry, setGeometry] = useState<{ doc: SheetDocument | null; pages: Record<number, EnginePageGeometry> }>({
     doc: null,
     pages: {},
@@ -242,8 +246,13 @@ export function EngineViewer({
       .map(Number)
       .filter((n) => !(geometry.doc === sheet && geometry.pages[n]));
     if (!wanted.length) return;
+    // Failures are kept per sheet document; a new document asks again.
+    if (failedPages.current.doc !== sheet) failedPages.current = { doc: sheet, pages: new Set() };
+    const failed = failedPages.current.pages;
+    const fresh = wanted.filter((n) => !failed.has(n));
+    if (!fresh.length) return;
     void Promise.all(
-      wanted.map((n) =>
+      fresh.map((n) =>
         readPageGeometry(sheet, n).then(
           (g) => [n, g] as const,
           () => null,
@@ -251,6 +260,12 @@ export function EngineViewer({
       ),
     ).then((results) => {
       if (cancelled) return;
+      // A page that can't be read (a broken page, an index past the end)
+      // is asked once, so its failure never loops this effect.
+      fresh.forEach((n, i) => {
+        if (!results[i]) failed.add(n);
+      });
+      if (!results.some(Boolean)) return;
       setGeometry((prev) => {
         const pagesNow = prev.doc === sheet ? { ...prev.pages } : {};
         for (const result of results) if (result) pagesNow[result[0]] = result[1];
@@ -336,18 +351,22 @@ export function EngineViewer({
           userScale={userScale}
           searchResults={searchResultsByPage[pageKey!]}
           activeSearchResultId={activeSearchResultId}
+          textSelect={textSelect}
         />,
         overlay,
         `${pageKey}@${n}`,
       );
     });
-  }, [activeSearchResultId, geometry, overlayHosts, pages, searchResultsByPage, sheet, userScale]);
+  }, [activeSearchResultId, geometry, overlayHosts, pages, searchResultsByPage, sheet, textSelect, userScale]);
 
+  // Survey's keys skip a viewer behind another tab (utils/tabBehind.js);
+  // Walkthru's tab shell only hides it, so the host says so (data-tab-behind).
   return (
     <div
       ref={hostRef}
       data-survey-page-engine=""
       data-testid="survey-page-engine"
+      data-tab-behind={tabActive ? undefined : ""}
       className="absolute inset-0"
     >
       <PdfjsViewerContainer
