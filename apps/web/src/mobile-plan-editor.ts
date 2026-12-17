@@ -1,5 +1,6 @@
 import { sheetTextPick } from "./lib/sheet-text-pick";
 import { detailCanvas, type Detail } from "./mobile-plan-detail";
+import { thickenThinLines } from "./mobile-plan-thin-lines";
 import { pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import { pdfjsFontOptions, pdfWorkerUrl } from "./lib/pdfjs-assets";
@@ -17,7 +18,11 @@ import { copyOrigin, type CopyScope } from "./lib/imported-copy-origin";
 import { parsePersistedImportedPdfAnnotationEdit, validateImportedPdfAnnotationEditProposal } from "./lib/imported-pdf-annotation-edit-contract";
 
 type Sheet = CopyScope & { pageIndex: number; sourcePageIndex: number; rotation?: number };
-type Input = { liveDetail?: boolean; detail?: Detail; sizeOnly?: boolean; previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[] };
+type Input = {
+  liveDetail?: boolean; detail?: Detail; sizeOnly?: boolean; previewOnly?: boolean; url: string; sheet: Sheet; rows: Record<string, unknown>[];
+  /** The phone's Thin PDF lines level (KAL-951): thicken the PDF's lines in the picture, in device pixels. */
+  thinLines?: string;
+};
 type SearchInput = {
   id: number; url: string; sources: number[]; query: string; matchCase: boolean; wholeWord: boolean;
 };
@@ -96,7 +101,7 @@ bridge.searchPages = async ({ id, url, sources, query, matchCase, wholeWord }) =
   }
 };
 
-bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail, liveDetail }) => {
+bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail, liveDetail, thinLines }) => {
   const attempt = ++generation;
   cleanup();
   bridge.pdfCommand = undefined;
@@ -147,6 +152,14 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail, liv
       transform: crop ? [1, 0, 0, 1, -crop.x, -crop.y] : undefined,
       operationsFilter: shapes.length ? i => !skip[i] || ops.fnArray[i] === PDF_OP_DEPENDENCY : undefined }).promise;
     if (generation !== attempt) return;
+    // The phone asks for crops at its screen density (`detail.pixels` across
+    // the whole page); the crop may be drawn coarser to bound memory.
+    if (crop && detail && thinLines && thinLines !== "off") {
+      const picture = bitmap.getContext("2d")!;
+      const pixels = picture.getImageData(0, 0, bitmap.width, bitmap.height);
+      thickenThinLines(pixels.data, pixels.width, pixels.height, thinLines, crop.ratio * width / detail.pixels);
+      picture.putImageData(pixels, 0, 0);
+    }
     const edits = rows.map(row => {
       const edit = parsePersistedImportedPdfAnnotationEdit({
         sourceId: row.source_annotation_id, copySourceId: row.copy_source_id ?? undefined,

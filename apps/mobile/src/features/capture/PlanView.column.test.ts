@@ -28,7 +28,10 @@ type Watch = { onCurrent: (index: number) => void; onRange: (first: number, last
 const host = vi.hoisted(() => ({
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
   ink: {} as Ink, pan: {} as Gesture, twoPan: {} as Gesture, pinch: {} as Gesture,
-  watch: null as Watch | null, rasters: [] as { pageIndex: number; lite?: boolean; scope?: unknown }[],
+  watch: null as Watch | null, rasters: [] as {
+    pageIndex: number; lite?: boolean; scope?: unknown; thick?: { pageIndex: number; uri: string };
+    thinPages?: { pageIndex: number; pixels: number; stamp: string }[]; onThinPage?: (picture: object) => void;
+  }[],
   pages: [] as { entry: { pageIndex: number }; onTap: (page: number, x: number, y: number) => void }[],
   frame: 0, buttons: [] as string[],
 }));
@@ -40,7 +43,7 @@ vi.mock("react-native", () => ({
   Pressable: (props: { children: ReactNode }) => props.children,
   Image: { getSize: vi.fn() },
   PanResponder: { create: () => ({ panHandlers: {} }) },
-  StyleSheet: { absoluteFill: {} }, Text: () => null, Platform: { OS: "ios" },
+  StyleSheet: { absoluteFill: {} }, Text: () => null, Platform: { OS: "ios" }, PixelRatio: { get: () => 2 },
   useWindowDimensions: () => ({ width: 375, height: 812 }),
 }));
 vi.mock("react-native-gesture-handler", () => ({
@@ -235,6 +238,31 @@ it("gives the page in use its PDF detail and the others a light picture", async 
   host.rasters = [];
   await act(async () => host.watch!.onRange(0, 0));
   expect(new Set(host.rasters.map(raster => raster.pageIndex))).toEqual(new Set([0]));
+});
+
+// Review (KAL-951): only the page in use had thick lines, so they thickened
+// after each scroll settled. Its host draws the page either side too, and the
+// column keeps those pictures for whichever page draws them.
+it("has the page in use's host draw it and its neighbour whole with Thin PDF lines, and gives each its picture", async () => {
+  const { Image } = await import("react-native");
+  vi.mocked(Image.getSize).mockImplementation((_uri, done) => (done as (w: number, h: number) => void)(200, 100));
+  const photoPages = [{ pageIndex: 0 }, { pageIndex: 1 }];
+  const scope = { userId: "me", walkthroughId: "walk", floorId: "floor", assetId: "asset" };
+  await mount({ column: { ...column(), pages: photoPages }, sheet: photoPages[0], detailScope: scope, thinLines: "medium" });
+  await act(async () => host.watch!.onRange(0, 1));
+  await act(async () => { for (let n = 0; n < 6; n++) await Promise.resolve(); });
+  const latest = () => new Map(host.rasters.map(raster => [raster.pageIndex, raster]));
+  const active = latest().get(0)!;
+  expect(active.thinPages?.map(page => page.pageIndex)).toEqual([0, 1]);
+  expect(latest().get(1)!.thinPages).toBeUndefined();
+  const asked = active.thinPages!.find(page => page.pageIndex === 1)!;
+  await act(async () => active.onThinPage!({ ...asked, id: 1, uri: "thick-1", source: { width: 1, height: 1 }, level: "medium" }));
+  expect(latest().get(1)!.thick).toMatchObject({ uri: "thick-1" });
+  // Drawn: no longer asked for.
+  expect(latest().get(0)!.thinPages?.map(page => page.pageIndex)).toEqual([0]);
+  // Off drops every picture.
+  await mount({ column: { ...column(), pages: photoPages }, sheet: photoPages[0], detailScope: scope, thinLines: "off" });
+  expect(latest().get(1)!.thick).toBeUndefined();
 });
 
 // Survey's revealUndoneHistoryPage: Undo and Redo show the page they change,

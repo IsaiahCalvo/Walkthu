@@ -1,7 +1,9 @@
 import { type ComponentProps, type ReactNode } from "react";
+import { Platform, StyleSheet, View } from "react-native";
 import { defineAnimation, type AnimationObject, type SharedValue, useAnimatedReaction, useDerivedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { PlanRaster } from "./PlanRaster";
+import { DARK_PAGES_FILTER } from "./pageLook";
 import { MarkAdjustment } from "./MarkAdjustment";
 import { PAGE_GLIDE_MS } from "./pageGlideMath";
 import { easeOutCubic, mountedPages, mountedWithHeld, pageView, pickCurrentPage, type ColumnLayout, type ColumnView } from "./pageColumn";
@@ -83,6 +85,22 @@ export function ColumnWatch({ transform, layout, boxHeight, current, hold, onCur
     if (next.first !== previous?.first || next.last !== previous?.last) scheduleOnRN(onRange, next.first, next.last);
   }, [layout, boxHeight, onCurrent, onRange]);
   return null;
+}
+
+/**
+ * The column's page pictures, under the marks. On Android, Survey's Dark
+ * pages is one colour filter on this one screen-sized layer, not one on each
+ * picture: every filtered view gets an offscreen layer its own size, and a
+ * page picture can be thousands of pixels across, so a filter per picture
+ * held a layer per page (the lite pages, a held picture, each sharp crop) for
+ * the same look. Here it costs one screen, pages off screen cost nothing,
+ * and a toggle redraws no picture. iOS builds the look per picture (DarkRaster).
+ */
+export function ColumnPictures({ dark, children }: { dark: boolean; children: ReactNode }) {
+  return <View collapsable={false} pointerEvents="none"
+    style={[StyleSheet.absoluteFill, dark && Platform.OS === "android" && { filter: DARK_PAGES_FILTER }]}>
+    {children}
+  </View>;
 }
 
 /** One page's picture in the column, placed by the column's view. */

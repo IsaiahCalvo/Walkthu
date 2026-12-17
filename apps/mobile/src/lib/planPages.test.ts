@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageCountFor, pagesFor, pickRaster } from "./planPages";
+import { pageCountFor, pageIsPhoto, pagesFor, pickRaster } from "./planPages";
 
 const row = (id: string, source: string, name: string) => ({
   id,
@@ -41,5 +41,18 @@ describe("pageCountFor", () => {
     expect(pageCountFor(0, [])).toBe(1);
     expect(pageCountFor(3, [{ page_index: 0 }])).toBe(3);
     expect(pageCountFor(1, [{ page_index: 4 }])).toBe(5);
+  });
+});
+
+// KAL-951: a page list saved before the `photo` flag still tells a picture
+// plan from a PDF by where its picture sits in Storage.
+describe("pageIsPhoto", () => {
+  it("takes the flag, else the Storage kind and ending", () => {
+    expect(pageIsPhoto({ storage_path: "x", photo: true })).toBe(true);
+    expect(pageIsPhoto({ storage_path: "owner/walk/source/asset/v1/plan.PNG" })).toBe(true);
+    expect(pageIsPhoto({ storage_path: "owner/walk/source/asset/v2/plan.jpeg" })).toBe(true);
+    expect(pageIsPhoto({ storage_path: "owner/walk/raster/asset/v1/first-page.jpg" })).toBe(false);
+    expect(pageIsPhoto({ storage_path: "owner/walk/source/asset/v1/plan.pdf" })).toBe(false);
+    expect(pageIsPhoto({ storage_path: "first.jpg" })).toBe(false);
   });
 });

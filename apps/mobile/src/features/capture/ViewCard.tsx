@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
@@ -8,6 +8,7 @@ import type { PaperGuide } from "./PlanPaper";
 import { MAX_PLAN_ZOOM } from "./planGeometry";
 import { fitWord, type FitChoice } from "./viewCardLayout";
 import { zoomStep } from "./zoomStep";
+import { THIN_LINE_LEVELS, THIN_LINES_HINT, type ThinLinesLevel } from "./pageLook";
 
 export { viewCardWidth, type FitChoice } from "./viewCardLayout";
 
@@ -23,8 +24,12 @@ const PAPERS = ["Plain", "Graph", "Ruled"] as const;
 // the − 125% + zoom steps (1.25x a tap), then rows of one shape (the name
 // over the chosen value, one segmented control on the right): Fit, and
 // Walkthru's Paper guides. The view switches sit on the foot, each a picture
-// over its word. A pick changes the view and leaves the card open.
-export function ViewCard({ percent, minPercent = 100, fit, zoom, chooseFit, paper, choosePaper, hideMarks, toggleMarks }: {
+// over its word, in Survey's order: Thin lines, Dark pages, Hide marks
+// (AppShell viewButtons; Paper is a row here). Thin lines opens its levels
+// under the foot, as Survey's button opens its card. A pick changes the view
+// and leaves the card open.
+export function ViewCard({ percent, minPercent = 100, fit, zoom, chooseFit, paper, choosePaper, hideMarks, toggleMarks,
+  thinLines = "off", pickThinLines, darkPages = false, toggleDarkPages }: {
   percent: number | null; fit: FitChoice | null;
   /** How far the view zooms out (the page column: its whole tallest page; fit width is 100%). */
   minPercent?: number;
@@ -32,9 +37,15 @@ export function ViewCard({ percent, minPercent = 100, fit, zoom, chooseFit, pape
   paper: PaperGuide; choosePaper: (paper: PaperGuide) => void;
   /** Survey's view choice: the plan without its drawn marks (Nodes stay). */
   hideMarks?: boolean; toggleMarks?: () => void;
+  /** Survey's Thin PDF lines (Off, Thin, Medium, Thick), saved on this phone. */
+  thinLines?: ThinLinesLevel; pickThinLines?: (level: ThinLinesLevel) => void;
+  /** Survey's Dark pages, saved on this phone. */
+  darkPages?: boolean; toggleDarkPages?: () => void;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const [linesOpen, setLinesOpen] = useState(false);
+  const linesOn = thinLines !== "off";
   const now = percent ?? 100;
   const max = MAX_PLAN_ZOOM * 100;
   const off = percent === null;
@@ -64,14 +75,70 @@ export function ViewCard({ percent, minPercent = 100, fit, zoom, chooseFit, pape
           onPick={() => choosePaper(option)} />)}
       </ViewRow>
     </View>
-    {toggleMarks ? <View accessibilityRole="toolbar" accessibilityLabel="View options" style={styles.toggles}>
-      <Pressable accessibilityRole="switch" accessibilityLabel="Hide all marks" accessibilityState={{ checked: Boolean(hideMarks) }}
-        onPress={toggleMarks} style={({ pressed }) => [styles.toggle, hideMarks && styles.toggleOn, pressed && styles.togglePressed]}>
-        <EyeGlyph open={!hideMarks} color={hideMarks ? colors.accent : colors.inkMuted} />
-        <Text numberOfLines={1} style={[styles.toggleWord, hideMarks && { color: colors.ink }]}>Hide marks</Text>
-      </Pressable>
+    {toggleMarks || pickThinLines || toggleDarkPages ? <View accessibilityRole="toolbar" accessibilityLabel="View options" style={styles.toggles}>
+      {pickThinLines ? <Toggle word="Thin lines" label="Thin PDF lines" on={linesOn || linesOpen} expanded={linesOpen}
+        onPress={() => setLinesOpen(open => !open)}>
+        {ink => <ThinLinesGlyph color={ink} />}
+      </Toggle> : null}
+      {toggleDarkPages ? <Toggle word="Dark pages" label="Dark pages" on={darkPages} checked={darkPages} onPress={toggleDarkPages}>
+        {ink => <DarkPagesGlyph color={ink} />}
+      </Toggle> : null}
+      {toggleMarks ? <Toggle word="Hide marks" label="Hide all marks" on={Boolean(hideMarks)} checked={Boolean(hideMarks)} onPress={toggleMarks}>
+        {ink => <EyeGlyph open={!hideMarks} color={ink} />}
+      </Toggle> : null}
+    </View> : null}
+    {pickThinLines && linesOpen ? <View accessibilityLabel="Thin PDF lines" style={styles.lines}>
+      <Text accessibilityRole="header" style={styles.linesTitle}>Thin PDF lines</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Line boost">
+        {THIN_LINE_LEVELS.map(level => {
+          const checked = level.id === thinLines;
+          return <Pressable key={level.id} accessibilityRole="radio" accessibilityLabel={level.label}
+            accessibilityState={{ checked }} onPress={() => { if (!checked) pickThinLines(level.id); }}
+            style={({ pressed }) => [styles.level, pressed && styles.levelPressed]}>
+            <Text style={[styles.levelWord, checked && { color: colors.ink }]}>{level.label}</Text>
+            {checked ? <SurveyIcon name="check" size={14} color={colors.accent} /> : null}
+          </Pressable>;
+        })}
+      </View>
+      <Text style={styles.linesHint}>{THIN_LINES_HINT}</Text>
     </View> : null}
   </View>;
+}
+
+/**
+ * One view switch on the foot: a picture over its word, on = the selected
+ * fill and an accent picture. A switch reports `checked`; Thin lines, which
+ * opens its levels, reports `expanded`.
+ */
+function Toggle({ word, label, on, checked, expanded, onPress, children }: {
+  word: string; label: string; on: boolean; checked?: boolean; expanded?: boolean; onPress: () => void;
+  children: (ink: string) => ReactNode;
+}) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const isSwitch = checked !== undefined;
+  return <Pressable accessibilityRole={isSwitch ? "switch" : "button"} accessibilityLabel={label}
+    accessibilityState={isSwitch ? { checked } : { expanded }} onPress={onPress}
+    style={({ pressed }) => [styles.toggle, on && styles.toggleOn, pressed && styles.togglePressed]}>
+    {children(on ? colors.accent : colors.inkMuted)}
+    <Text numberOfLines={1} style={[styles.toggleWord, on && { color: colors.ink }]}>{word}</Text>
+  </Pressable>;
+}
+
+/** Survey's ThinLinesGlyph (ThinLinesMenu.jsx): a hairline, then two bars, each heavier. */
+function ThinLinesGlyph({ color }: { color: string }) {
+  return <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.5}>
+    <Path d="M4 5.5h16" strokeLinecap="round" />
+    <Rect x={4} y={10} width={16} height={2.5} rx={1.25} />
+    <Rect x={4} y={16} width={16} height={4} rx={2} fill={color} />
+  </Svg>;
+}
+
+/** Survey's DarkPagesGlyph (DarkPagesToggle.jsx): an outline moon. */
+function DarkPagesGlyph({ color }: { color: string }) {
+  return <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
+    <Path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
+  </Svg>;
 }
 
 /** One row: the name over the chosen value, then one segmented control. */
@@ -146,4 +213,13 @@ const useStyles = makeStyles(colors => ({
   toggleOn: { backgroundColor: colors.paperRaised2 },
   togglePressed: { backgroundColor: colors.pressed },
   toggleWord: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 13, color: colors.inkSoft },
+  // Survey's Thin PDF lines card (ThinLinesMenu.jsx), here under the foot:
+  // the title, the levels (suite menu rows: 13/16 words, 10pt inset) with a
+  // tick on the one in use, then its hint.
+  lines: { marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderColor: colors.rule },
+  linesTitle: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.ink, paddingHorizontal: 2, paddingBottom: 2 },
+  level: { minHeight: 36, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 6, paddingHorizontal: 10 },
+  levelPressed: { backgroundColor: colors.pressed },
+  levelWord: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 16, color: colors.inkSoft },
+  linesHint: { fontFamily: fonts.regular, fontSize: 11, lineHeight: 15, color: colors.inkMuted, paddingHorizontal: 10, paddingTop: 4, paddingBottom: 2 },
 }));

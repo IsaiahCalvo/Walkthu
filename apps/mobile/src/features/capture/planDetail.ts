@@ -33,7 +33,11 @@ export function detailRegion(view: PlanTransform, frame: Size, box: Size, rotati
 
 // A JPEG preview is already lossy, and iOS may have decoded it below its
 // reported size. Start warming the PDF before a pinch exhausts either size.
-export function requestedDetail(detail: Detail, frame: Size, source: Size, density: number) {
+// With Thin PDF lines on (`thin`), every view comes from the PDF host, which
+// thickens lines in device pixels, so the crop is asked for at screen
+// density exactly: no denser, or the thickening would shrink on screen.
+export function requestedDetail(detail: Detail, frame: Size, source: Size, density: number, thin = false) {
+  if (thin) return detail;
   const decoded = rasterLayout(frame, source, density);
   const basePixels = Math.ceil(Math.min(source.width, decoded.width * density));
   if (detail.pixels < .75 * basePixels) return null;
@@ -55,4 +59,16 @@ export function coversView(tile: Detail, target: Detail, frame: Size, density: n
     tile.top <= (target.top === 0 ? 0 : target.top + dy) &&
     tile.left + tile.width >= (right >= 1 ? 1 : right - dx) &&
     tile.top + tile.height >= (bottom >= 1 ? 1 : bottom - dy);
+}
+
+/**
+ * The whole page at rest (no zoom), drawn by the PDF host at screen density,
+ * or null to keep the saved picture alone. Asked for when the saved picture
+ * is only a thumbnail (a readable first frame, and PDF.js warm for the first
+ * pinch), and with Thin PDF lines on (`thin`), which only the host can draw.
+ */
+export function restDetail(view: PlanTransform, frame: Size, source: Size, density: number, thin = false): Detail | null {
+  if (view.scale > 1.05 || !(frame.width > 0 && frame.height > 0)) return null;
+  if (!thin && !(source.width > 0 && source.width < frame.width * density)) return null;
+  return { left: 0, top: 0, width: 1, height: 1, pixels: Math.ceil(frame.width * density) };
 }

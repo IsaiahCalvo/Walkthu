@@ -13,6 +13,7 @@ import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, use
 import {
   Image,
   PanResponder,
+  PixelRatio,
   Platform,
   Pressable,
   StyleSheet,
@@ -46,7 +47,10 @@ import {
   anchorPage, columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageInView, pageLandingY, pageView, planPageGlide,
   type ColumnLayout, type ColumnView,
 } from "./pageColumn";
-import { ColumnAdjustment, ColumnRaster, ColumnWatch, withPageGlide } from "./PlanColumnParts";
+import { ColumnAdjustment, ColumnPictures, ColumnRaster, ColumnWatch, withPageGlide } from "./PlanColumnParts";
+import type { ThinPicture } from "./PlanRaster";
+import { keptThinPictures, thinPageOrder, thinPageRequests } from "./thinPages";
+import { DARK_PAGE_FILL, type ThinLinesLevel } from "./pageLook";
 
 // One UI-thread clock drives both axes and zoom, so cancelling an
 // animation catches the exact transform used by the raster and marks.
@@ -174,7 +178,13 @@ export function PlanView({
   onMoveNode,
   focus = null,
   column,
+  darkPages = false,
+  thinLines = "off",
 }: {
+  /** Survey's Dark pages: the page pictures light on dark; marks, Nodes and the paper round the pages keep their colours. */
+  darkPages?: boolean;
+  /** Survey's Thin PDF lines, drawn by the PDF host (PDF pages only). */
+  thinLines?: ThinLinesLevel;
   paper?: PaperGuide;
   zoomControls?: Ref<PlanZoomControls | null>;
   marks?: PlanMark[];
@@ -941,7 +951,7 @@ export function PlanView({
         const { locationX, locationY } = event.nativeEvent;
         tapSource(locationX / frame.width, locationY / frame.height);
       }}
-      style={[!activeImage?.uri && styles.page, frame]}
+      style={[!activeImage?.uri && (darkPages ? styles.darkPage : styles.page), frame]}
     >
       <PlanPaper paper={paper} width={frame.width} height={frame.height} />
       <PlanMarks paperSize={paperSize} strokes={strokes} width={frame.width} height={frame.height}
@@ -1001,6 +1011,31 @@ export function PlanView({
     for (let index = first; index <= last; index++) shown.push(index);
     if (!shown.includes(activeIndex)) shown.push(activeIndex);
   }
+  // Thin PDF lines on the page in use and the page either side (thinPages.ts):
+  // the in-use page's PDF host draws them whole when the view needs nothing,
+  // and they are kept here, so a page keeps its thick lines as it stops or
+  // starts being the one in use.
+  const thinOrder = thinPageOrder(activeIndex, shown).map(index => columnPages[index]!.pageIndex);
+  const thinOrderKey = thinOrder.join(",");
+  const [thick, setThick] = useState<Readonly<Record<number, ThinPicture>>>({});
+  const thickScope = JSON.stringify([detailScope?.userId, detailScope?.walkthroughId, detailScope?.floorId, detailScope?.assetId]);
+  const [thickFor, setThickFor] = useState(thickScope);
+  if (thickFor !== thickScope) { setThickFor(thickScope); setThick({}); }
+  useEffect(() => {
+    if (thinLines === "off") setThick(current => Object.keys(current).length ? {} : current);
+  }, [thinLines]);
+  useEffect(() => {
+    const keep = thinOrderKey ? thinOrderKey.split(",").map(Number) : [];
+    setThick(current => keptThinPictures(current, keep));
+  }, [thinOrderKey]);
+  const takeThick = useCallback((picture: ThinPicture) => {
+    setThick(current => ({ ...current, [picture.pageIndex]: picture }));
+  }, []);
+  const thinPages = useMemo(() => thinPageRequests({ active: activeIndex, shown, pages: columnPages, images,
+    pageWidth: layout.pageWidth, heights: layout.heights, density: thinLines === "off" ? 1 : PixelRatio.get(), level: thinLines, have: thick }),
+  // `shown` is a new array each render; its pages near the one in use are `thinOrderKey`.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [activeIndex, thinOrderKey, columnPages, images, layout.pageWidth, layout.heights, thinLines, thick]);
 
   return (
     <View style={styles.canvas} onLayout={onLayout}>
@@ -1012,17 +1047,23 @@ export function PlanView({
           <View style={StyleSheet.absoluteFill} collapsable={false}>
             <ColumnWatch transform={transform} layout={layout} boxHeight={box.height} current={currentShared} hold={hold}
               onCurrent={reportCurrent} onRange={reportRange} />
+            <ColumnPictures dark={darkPages}>
             {shown.map(index => {
               const entry = columnPages[index]!;
               const image = images[entry.pageIndex];
               if (!image?.uri) return null;
               const turn = entry.rotation ?? 0;
+              const own = thick[entry.pageIndex];
               return <ColumnRaster key={entry.pageIndex} uri={image.uri} source={{ width: image.width, height: image.height }}
                 frame={turnedFrame(layout.pageWidth, layout.heights[index] ?? 0, turn)} box={box}
                 pageIndex={entry.pageIndex} sourceIndex={entry.sourcePageIndex ?? entry.pageIndex} rotation={turn}
                 scope={index === activeIndex ? detailScope : undefined} lite={index !== activeIndex}
+                dark={darkPages} thinLines={thinLines}
+                thick={own && own.stamp === image.key ? own : undefined}
+                thinPages={index === activeIndex ? thinPages : undefined} onThinPage={detailScope ? takeThick : undefined}
                 transform={transform} layout={layout} index={index} />;
             })}
+            </ColumnPictures>
             <Animated.View style={[styles.positionedPage, { width: layout.width, height: layout.height }, animatedPage]}>
               {shown.map(index => {
                 const entry = columnPages[index]!;
@@ -1032,6 +1073,7 @@ export function PlanView({
                     width={layout.pageWidth} height={layout.heights[index] ?? 0} image={images[entry.pageIndex]}
                     paper={paper} paperSize={paperSize} marks={column.marksFor(entry.pageIndex)} nodes={column.nodesFor(entry.pageIndex)}
                     nodeTypes={nodeTypes} looks={looks} panOnly={panOnly} tracing={tracing} markerScale={markerScale} zoom={transform}
+                    dark={darkPages}
                     onTap={tapOtherPage} onLongPress={holdOtherPage} onTapNode={tapOtherNode} onMoveNode={moveNode}
                     onDragging={setDragging} onTagLayout={nodeTagLayout} onRetry={retryPages} />}
                 </View>;
@@ -1095,9 +1137,10 @@ function PageNote({ number, count = 2, onRetry }: { number: number; count?: numb
  */
 const ColumnPassivePage = memo(function ColumnPassivePage({
   entry, number, width, height, image, paper, paperSize, marks, nodes, nodeTypes, looks, panOnly, tracing, markerScale, zoom,
-  onTap, onLongPress, onTapNode, onMoveNode, onDragging, onTagLayout, onRetry,
+  dark, onTap, onLongPress, onTapNode, onMoveNode, onDragging, onTagLayout, onRetry,
 }: {
   entry: PlanSheet; number: number; width: number; height: number; image: ColumnImage | undefined;
+  dark: boolean;
   paper: PaperGuide; paperSize?: PaperSize; marks: readonly PlanMark[]; nodes: readonly LocalNode[];
   nodeTypes: readonly LocalNodeType[]; looks: ReadonlyMap<string, NodeLook>;
   panOnly: boolean; tracing: boolean; markerScale: number; zoom: { value: { scale: number } };
@@ -1119,7 +1162,7 @@ const ColumnPassivePage = memo(function ColumnPassivePage({
       delayLongPress={LONG_PRESS_MS}
       onLongPress={event => onLongPress(entry.pageIndex, event.nativeEvent.locationX / frame.width, event.nativeEvent.locationY / frame.height)}
       onPress={event => onTap(entry.pageIndex, event.nativeEvent.locationX / frame.width, event.nativeEvent.locationY / frame.height)}
-      style={[!image?.uri && styles.page, frame]}
+      style={[!image?.uri && (dark ? styles.darkPage : styles.page), frame]}
     >
       <PlanPaper paper={paper} width={frame.width} height={frame.height} />
       <PlanMarks paperSize={paperSize} strokes={strokes} width={frame.width} height={frame.height} />
@@ -1310,6 +1353,8 @@ const useStyles = makeStyles((colors) => ({
   canvas: { flex: 1, backgroundColor: colors.paperDeep, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   positionedPage: { position: "absolute", top: 0, left: 0 },
   page: { backgroundColor: colors.pageWhite },
+  // Dark pages: a page still loading is the dark paper its picture will be (web: globals.css).
+  darkPage: { backgroundColor: DARK_PAGE_FILL },
   pageNote: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", gap: 8, padding: 12 },
   message: { maxWidth: 280, textAlign: "center", fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkMuted },
   nodeWrap: { position: "absolute", width: 100, alignItems: "flex-start" },

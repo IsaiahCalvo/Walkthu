@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { planImageUri, planPageCount, savePlanPagesForOffline } from "./planImage";
+import { planImageUri, planIsPhoto, planPageCount, savePlanPagesForOffline } from "./planImage";
 import { pagesFor } from "./planPages";
 
 const fs = vi.hoisted(() => ({
@@ -88,6 +88,26 @@ it("uses the current PNG when old PDF previews still exist", async () => {
   expect(await planImageUri("f")).toBe(folder + "png.jpg");
   expect(fs.eq).toHaveBeenCalledWith("source_asset_id", "png");
   expect(fs.sign).toHaveBeenCalledWith("new.png", 600);
+});
+
+// KAL-951: Dark pages and Thin PDF lines change PDF pages only, as on the web.
+it("knows a picture plan from a PDF, offline too", async () => {
+  expect(await planIsPhoto("f")).toBe(false);
+  fs.files.clear();
+  fs.active.mockResolvedValueOnce({ data: { active_asset_id: "png" } })
+    .mockResolvedValueOnce({ data: { id: "png", format: "png", storage_path: "new.png" } });
+  expect(await planIsPhoto("f")).toBe(true);
+  fs.active.mockRejectedValue(new Error("offline"));
+  expect(await planIsPhoto("f")).toBe(true);
+});
+
+it("reads a picture plan from where a saved list's pictures sit when the list has no photo flag", async () => {
+  fs.active.mockRejectedValue(new Error("offline"));
+  expect(await planIsPhoto("f")).toBeNull();
+  fs.files.set(folder + "pages.json", JSON.stringify([{ id: "png", storage_path: "o/w/source/png/v1/plan.png", page: 0 }]));
+  expect(await planIsPhoto("f")).toBe(true);
+  fs.files.set(folder + "pages.json", JSON.stringify([{ id: "r", storage_path: "o/w/raster/r/v1/first-page.jpg", page: 0 }]));
+  expect(await planIsPhoto("f")).toBe(false);
 });
 
 function largePlan(count: number) {

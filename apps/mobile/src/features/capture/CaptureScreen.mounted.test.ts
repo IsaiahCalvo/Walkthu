@@ -177,7 +177,7 @@ vi.mock("@/theme", () => ({ fonts: {}, radii: {}, radius: {} }));
 vi.mock("@/lib/motion", () => ({ useLayoutGlide: vi.fn(), useReduceMotion: () => false, railGroupGlideConfig: () => ({}) }));
 vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://walkthru.kalvoe.com" }));
 vi.mock("@/lib/releaseChannel", () => ({ mobileReleaseChannel: fx.channel, isMobileFeatureOn: (feature: string) => feature === "suite" }));
-vi.mock("@/lib/planImage", () => ({ planImageUri: async () => null, planPageCount: async () => 2, savePlanPagesForOffline: async () => null }));
+vi.mock("@/lib/planImage", () => ({ planImageUri: async () => null, planIsPhoto: async () => false, planPageCount: async () => 2, savePlanPagesForOffline: async () => null }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: { getItem: fx.cachedLayout, setItem: fx.writeStorage } }));
 vi.mock("@/lib/supabase", () => {
   const query = { select: () => query, eq: () => query, maybeSingle: fx.order, is: () => query, order: () => ({ order: fx.loadFloors }) };

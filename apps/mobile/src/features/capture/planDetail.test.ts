@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { turnPoint } from "@/lib/planLayout";
-import { coversView, detailRegion, requestedDetail, rasterLayout } from "./planDetail";
+import { coversView, detailRegion, requestedDetail, rasterLayout, restDetail } from "./planDetail";
 
 it("uses the cached image pixels at 3x density without moving the page or hit targets", () => {
   const frame = { width: 320, height: 240 };
@@ -56,4 +56,22 @@ it("requires coverage through the page edge even when the crop margin is clipped
   const nearEdge = detailRegion({ scale: 4, x: -60, y: 0 }, frame, frame, 0, 3)!;
   const atEdge = detailRegion({ scale: 4, x: 0, y: 0 }, frame, frame, 0, 3)!;
   expect(coversView(nearEdge, atEdge, frame, 3)).toBe(false);
+});
+
+// KAL-951: Thin PDF lines are drawn by the PDF host in device pixels, so with
+// them on every view, the page at rest too, comes from the host at screen density.
+it("asks the PDF host at screen density for every view while Thin PDF lines are on", () => {
+  const frame = { width: 320, height: 240 };
+  const sharp = { width: 2560, height: 1920 };
+  const detail = detailRegion({ scale: 1.2, x: 0, y: 0 }, frame, frame, 0, 3)!;
+  expect(requestedDetail(detail, frame, sharp, 3)).toBeNull();
+  expect(requestedDetail(detail, frame, sharp, 3, true)).toEqual(detail);
+  const deep = detailRegion({ scale: 4, x: 0, y: 0 }, frame, frame, 0, 3)!;
+  expect(requestedDetail(deep, frame, { width: 8000, height: 6000 }, 3, true)?.pixels).toBe(3840);
+  const whole = { left: 0, top: 0, width: 1, height: 1, pixels: 960 };
+  expect(restDetail({ scale: 1, x: 0, y: 0 }, frame, sharp, 3)).toBeNull();
+  expect(restDetail({ scale: 1, x: 0, y: 0 }, frame, sharp, 3, true)).toEqual(whole);
+  expect(restDetail({ scale: 1, x: 0, y: 0 }, frame, frame, 3)).toEqual(whole);
+  expect(restDetail({ scale: 1.5, x: 0, y: 0 }, frame, sharp, 3, true)).toBeNull();
+  expect(restDetail({ scale: 1, x: 0, y: 0 }, { width: 0, height: 0 }, sharp, 3, true)).toBeNull();
 });
