@@ -267,19 +267,43 @@ export function EngineViewer({
     callbacks.current = { onDocumentLoaded, onPageChanged, onZoomChanged, onZoomPhase, onPageRendered };
   });
 
-  const handlePageContainers = useCallback((map: Record<number, HTMLElement>) => {
-    const next: Record<number, HTMLElement> = {};
-    for (const [key, page] of Object.entries(map)) {
-      const overlay = page.querySelector<HTMLElement>('[data-pdfjs-page-overlay-host="true"]');
-      if (overlay) next[Number(key)] = overlay;
-    }
-    setOverlayHosts((prev) => {
-      const a = Object.keys(prev);
-      const b = Object.keys(next);
-      if (a.length === b.length && b.every((k) => prev[Number(k)] === next[Number(k)])) return prev;
-      return next;
+  // The engine's overlay hosts, one per page div (mounted or not), found in
+  // the DOM. The engine's own onPageContainersChange only fires when its
+  // mounted window moves, so a page div that arrives with the page sizes is
+  // picked up here too, at most once a frame.
+  const scanFrameRef = useRef<number | null>(null);
+  const scanOverlayHosts = useCallback(() => {
+    if (scanFrameRef.current !== null) return;
+    scanFrameRef.current = requestAnimationFrame(() => {
+      scanFrameRef.current = null;
+      const host = hostRef.current;
+      if (!host) return;
+      const next: Record<number, HTMLElement> = {};
+      host.querySelectorAll<HTMLElement>('[data-pdfjs-page-overlay-host="true"]').forEach((overlay) => {
+        const n = Number(overlay.getAttribute("data-overlay-page"));
+        if (Number.isInteger(n) && n > 0) next[n] = overlay;
+      });
+      setOverlayHosts((prev) => {
+        const a = Object.keys(prev);
+        const b = Object.keys(next);
+        if (a.length === b.length && b.every((k) => prev[Number(k)] === next[Number(k)])) return prev;
+        return next;
+      });
     });
   }, []);
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    scanOverlayHosts();
+    const observer = new MutationObserver(scanOverlayHosts);
+    observer.observe(host, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (scanFrameRef.current !== null) cancelAnimationFrame(scanFrameRef.current);
+      scanFrameRef.current = null;
+    };
+  }, [scanOverlayHosts]);
+  const handlePageContainers = useCallback(() => scanOverlayHosts(), [scanOverlayHosts]);
   const handlePageChanged = useCallback((event: SurveyEnginePageChange) => {
     callbacks.current.onPageChanged?.(event.currentPageNumber);
   }, []);
