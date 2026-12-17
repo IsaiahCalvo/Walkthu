@@ -135,4 +135,43 @@ describe("the back gesture closes the top layer first (Survey's useBackLayer)", 
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect((window.history.state as Record<string, unknown>).page).toBe("elsewhere");
   });
+
+  it("leaves no extra entry when a back closes a layer whose close goes to another page (KAL-945)", async () => {
+    window.history.pushState({ page: "origin" }, "");
+    window.history.pushState({ page: "before" }, "");
+    let remove: () => void = () => {};
+    remove = pushBackLayer(() => {
+      // The router goes elsewhere a moment later, and the layer unmounts.
+      setTimeout(() => {
+        window.history.pushState({ page: "next" }, "", "?next");
+        remove();
+      }, 10);
+    });
+    await back();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect((window.history.state as Record<string, unknown>).page).toBe("next");
+    expect(marked()).toBe(false);
+    // The new page sits right on the page before it: one back reaches it,
+    // and the next goes on past it (no copy of it left between).
+    await back();
+    expect((window.history.state as Record<string, unknown>).page).toBe("before");
+    await back();
+    expect((window.history.state as Record<string, unknown>).page).toBe("origin");
+    window.history.replaceState(null, "", window.location.pathname);
+  });
+
+  it("keeps a fresh entry over a page reached while a layer stays open", async () => {
+    window.history.pushState({ page: "before" }, "");
+    const start = window.history.length;
+    const closed = vi.fn();
+    pushBackLayer(closed);
+    window.history.pushState({ page: "next" }, "");
+    // The new page took our entry's place, and the open layer has its own on top.
+    expect(window.history.length).toBe(start + 2);
+    expect(marked()).toBe(true);
+    expect((window.history.state as Record<string, unknown>).page).toBe("next");
+    await back();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect((window.history.state as Record<string, unknown>).page).toBe("next");
+  });
 });

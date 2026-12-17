@@ -30,6 +30,9 @@ let installedOn: Window | null = null;
 /** The token on the one entry this page pushed and still owns, if any. */
 let liveToken: string | null = null;
 let tokenCount = 0;
+/** True while pushMark itself pushes (not a navigation). */
+let pushingOwn = false;
+let nativePush: { history: History; native: History["pushState"] } | null = null;
 
 function stateOf(win: Window): Record<string, unknown> | null {
   // A page being torn down (or a test's window after it closes) has no
@@ -66,13 +69,36 @@ function pushMark(win: Window) {
   tokenCount += 1;
   liveToken = `${Date.now().toString(36)}-${tokenCount}`;
   try {
+    pushingOwn = true;
     win.history.pushState({ ...state, [MARK]: liveToken }, "");
   } catch {
     // Safari throttles pushState (too many calls in a short time) and a
     // sandboxed frame may refuse it: then there is no entry, and back does
     // what it always did. Never throw inside a React effect for this.
     liveToken = null;
+  } finally {
+    pushingOwn = false;
   }
+}
+
+/**
+ * A navigation while our entry is on top (a layer's close that goes to
+ * another page, or a link pressed while a sheet is open) would leave our
+ * entry under the new page, a copy of the page before it: leaving the new
+ * page would then take two backs. Our entry only repeats the one under it,
+ * so the new page takes its place instead, and a layer still open gets a
+ * fresh entry on top of the new page.
+ */
+function takeOverPush(win: Window) {
+  const history = win.history;
+  const native = history.pushState;
+  nativePush = { history, native };
+  history.pushState = function pushState(this: History, ...args: Parameters<History["pushState"]>) {
+    if (pushingOwn || !hasMark(win)) return native.apply(this, args);
+    liveToken = null;
+    history.replaceState(...args);
+    if (layers.length > 0) pushMark(win);
+  };
 }
 
 function onPopState(event: PopStateEvent) {
@@ -108,6 +134,7 @@ function install(win: Window) {
   if (installedOn === win) return;
   installedOn = win;
   win.addEventListener("popstate", onPopState, true);
+  takeOverPush(win);
   // A reload while a sheet was open leaves its entry marked; nothing is open
   // now, so it is just a page entry again.
   if (layers.length === 0 && hasStaleMark(win)) clearStaleMark(win);
@@ -196,4 +223,6 @@ export function resetBackLayersForTests() {
   liveToken = null;
   installedOn?.removeEventListener("popstate", onPopState, true);
   installedOn = null;
+  if (nativePush) nativePush.history.pushState = nativePush.native;
+  nativePush = null;
 }
