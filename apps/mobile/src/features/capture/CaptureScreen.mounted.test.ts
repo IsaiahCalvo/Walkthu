@@ -1829,6 +1829,26 @@ it("opens the picked mark's colour and settings from its strip and writes each c
   expect(screen.getByRole("button", { name: "More markup actions" })).toBeTruthy();
 });
 
+it("keeps the picked mark's settings sheet open while its own write lands, and closes it with the selection", async () => {
+  const box = { ...planMark, id: "full", stroke: makeStroke("rectangle", [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 }]) };
+  fx.marks.mockReturnValue([box]);
+  fx.markUpdate.mockResolvedValue(undefined);
+  await ready();
+  tap("Select full");
+  tap("More rectangle settings");
+  await act(async () => tap("Set opacity 75%"));
+  const written = fx.markUpdate.mock.calls[0]![1];
+  fx.marks.mockReturnValue([{ ...box, version: box.version + 1, stroke: written }]);
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
+  expect(screen.getByText("Tool settings rectangle settings")).toBeTruthy();
+  expect(screen.getByTestId("plan").dataset.picked).toBe("full");
+  fx.marks.mockReturnValue([]);
+  tap(/Save status/);
+  await act(async () => tap("Retry now"));
+  expect(screen.queryByText(/Tool settings/)).toBeNull();
+});
+
 // Survey's Annotations list in the hub: every mark, searchable, and a tap picks it.
 it("lists the floor's marks in the Annotations tab and picks one from the list", async () => {
   const label = { ...existingCallout, id: "label", stroke: makeStroke("callout", linePoints, "Check ceiling") };

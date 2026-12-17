@@ -515,6 +515,13 @@ export function CaptureScreen({
   // Survey: with a mark selected, the strip is that mark's (review 2, item 7).
   const markPaint = adjusting && !adjusting.mark.stroke.locked && annotations.canEdit(adjusting.mark) && !rotating
     ? selectionPaint(adjusting.mark) : null;
+  // While our own write lands, the picked mark is for a moment an older
+  // version: the settings sheet keeps showing the newest one rather than
+  // closing and sliding up again after every change.
+  const followed = !pickedLive && pickedMark && followSelection.current === pickedMark.mark.id
+    ? annotations.visible.find(mark => mark.id === pickedMark.mark.id && !mark.deleted_at && mark.version >= pickedMark.mark.version) ?? null
+    : null;
+  const sheetPaint = markPaint ?? (followed && annotations.canEdit(followed) && !followed.stroke.locked ? selectionPaint(followed) : null);
   function paintSelected(paint: ToolPaint) {
     if (!adjusting) return;
     const next = paintedStroke(adjusting.mark.stroke, paint);
@@ -602,6 +609,10 @@ export function CaptureScreen({
     catch (error) { setSyncMessage(error instanceof Error ? error.message : "Couldn’t change the mark. Try again."); }
     finally { markActionBusy.current = false; }
   }
+  // The picked mark's settings sheet goes with its selection.
+  useEffect(() => {
+    if (toolSheet?.target && !pickedMark) setToolSheet(null);
+  }, [toolSheet, pickedMark]);
   // The menu belongs to its mark: a new revision, another page or another tool closes it.
   useEffect(() => {
     if (markMenu && !pickedLive) setMarkMenu(null);
@@ -1699,7 +1710,7 @@ export function CaptureScreen({
           )}
           {/* Survey: the "…" at the end of the eraser's strip opens its settings. */}
           {tool === "eraser" && !measuring && !counting ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Tool settings" hitSlop={11}
+            <Pressable accessibilityRole="button" accessibilityLabel="More eraser settings" hitSlop={11}
               onPress={() => setToolSheet({ panel: "settings", entry: "settings" })}
               style={({ pressed }) => [styles.stripMore, pressed && styles.pressed]}>
               <SurveyIcon name="moreHorizontal" size={16} color={colors.inkSoft} />
@@ -2055,8 +2066,8 @@ export function CaptureScreen({
         <MenuRow icon="sync" label={syncBusy ? "Syncing…" : "Retry now"} disabled={syncBusy || dirtyAdjustment}
           onPress={() => closePopoverThen(() => void runSync())} />
       </Popover>
-      <ToolSettingsSheet tool={toolSheet?.target ? markPaint?.tool ?? null : toolSheet && drawTool && !measuring && !counting ? drawTool : null}
-        panel={toolSheet?.panel ?? "settings"} paint={toolSheet?.target ? markPaint?.paint ?? null : toolPaint}
+      <ToolSettingsSheet tool={toolSheet?.target ? sheetPaint?.tool ?? null : toolSheet && drawTool && !measuring && !counting ? drawTool : null}
+        panel={toolSheet?.panel ?? "settings"} paint={toolSheet?.target ? sheetPaint?.paint ?? null : toolPaint}
         eraserRadius={eraserRadius} changeEraser={setEraserRadius}
         change={paint => {
           if (toolSheet?.target) paintSelected(paint);
