@@ -188,8 +188,9 @@ export function WalkthroughCard({
   const cell = (key: LedgerColumns["keys"][number]) => {
     if (key === "project") {
       return (
-        <span key={key} className="min-w-0 truncate pr-3 text-[12px] phone:hidden" style={{ color: "var(--ink-muted)" }} data-ledger-cell="project">
-          {project}
+        // No project: Survey's empty cell, a dash in the cell's own words.
+        <span key={key} className="min-w-0 truncate pr-3 text-[12px] phone:hidden" style={{ color: "var(--ink-muted)" }} data-ledger-cell="project" data-empty={project ? undefined : ""}>
+          {project || "—"}
         </span>
       );
     }
@@ -221,8 +222,9 @@ export function WalkthroughCard({
     }
     if (key === "size") {
       return (
-        <span key={key} className="min-w-0 text-[11px] tabular-nums phone:hidden" style={{ color: "var(--ink)" }} data-ledger-cell="size">
-          {size}
+        // The plan files' size when the server could read it; a dash when not.
+        <span key={key} className="min-w-0 text-[11px] tabular-nums phone:hidden" style={{ color: size ? "var(--ink)" : "var(--ink-muted)" }} data-ledger-cell="size" data-empty={size ? undefined : ""}>
+          {size || "—"}
         </span>
       );
     }

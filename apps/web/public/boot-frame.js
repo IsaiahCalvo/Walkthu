@@ -18,3 +18,21 @@
     }
   } catch (error) {}
 })();
+
+// Appearance (lib/appearance.ts, KAL-907): Light, Dark or Match system, saved
+// on this device under the key all three suite apps read. Set on <html>
+// before the first paint so the app never flashes the wrong mode. Dark until
+// the user picks; Match system follows the system's light or dark.
+(function () {
+  try {
+    var choice = window.localStorage.getItem("kalvoe.appearance");
+    var theme = "dark";
+    if (choice === "light") theme = "light";
+    else if (choice === "system" && window.matchMedia) {
+      var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var light = window.matchMedia("(prefers-color-scheme: light)").matches;
+      theme = !dark && light ? "light" : "dark";
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  } catch (error) {}
+})();

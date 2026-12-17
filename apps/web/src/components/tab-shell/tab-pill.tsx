@@ -22,7 +22,7 @@ function tabClass(active: boolean) {
     ? base +
         " border-t-[var(--accent)] bg-[var(--surface-2)] text-[var(--text-primary)] font-medium"
     : base +
-        " border-t-transparent bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--hover)] active:bg-[var(--pressed)]";
+        " border-t-transparent bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)]";
 }
 
 function DrawingTab({

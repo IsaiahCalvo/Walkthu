@@ -1,11 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import {
+  APPEARANCE_OPTIONS,
+  loadAppearance,
+  saveAppearance,
+  watchAppearance,
+  type Appearance,
+} from "@/lib/appearance";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SettingsActions, SettingsBlock } from "./settings-controls";
+import { PrefRow, SettingsSection } from "./settings-row-primitives";
 
 export function AppearanceSection({ user }: { user: SettingsUser }) {
   const initialPrefs = user.preferences;
@@ -83,5 +91,39 @@ export function AppearanceSection({ user }: { user: SettingsUser }) {
         }}
       />
     </>
+  );
+}
+
+/**
+ * Light, Dark or Match system, the same row in Survey's, Walkthru's and
+ * Plot's General tab (KAL-907): Survey's Display section, one row, its
+ * words on the left and the compact Light | Dark | Match system on the
+ * right. Kept on the device and taking hold at once, so it sits outside
+ * Save changes, and follows a change made in another tab.
+ */
+export function AppearanceBlock() {
+  const [appearance, setAppearance] = useState<Appearance>(loadAppearance);
+  useEffect(() => watchAppearance(setAppearance), []);
+
+  return (
+    <SettingsSection title="Display" labelId="settings-display-heading">
+      <PrefRow
+        title="Appearance"
+        titleId="settings-pref-appearance"
+        rowKey="appearance"
+        description="Light, dark, or the same as this device. Saved on this device."
+      >
+        <Segment
+          size="sm"
+          labelledBy="settings-pref-appearance"
+          value={appearance}
+          onChange={(value) => {
+            setAppearance(value);
+            saveAppearance(value);
+          }}
+          options={APPEARANCE_OPTIONS}
+        />
+      </PrefRow>
+    </SettingsSection>
   );
 }

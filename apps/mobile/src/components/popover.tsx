@@ -21,7 +21,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, radii } from "@/theme";
+import { fonts, radii, shadowsFor } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { useReduceMotion } from "@/lib/motion";
 import { MENU, MENU_MOTION, TOUCH_TARGET } from "@/phoneLayout";
@@ -248,11 +248,7 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.rule,
     backgroundColor: colors.paper,
-    shadowColor: "#000",
-    shadowOpacity: 0.5,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 12,
+    ...shadowsFor(colors).popover,
     overflow: "hidden",
   },
   measuring: { left: -9999, top: 0 },

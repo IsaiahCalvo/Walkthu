@@ -14,6 +14,7 @@ import {
   wentOnline,
   readsAgainOnNet,
   swipeOutcome,
+  fullSwipeArmed,
   templateIsReadOnly,
   templateMenuItems,
   templatesCountLabel,
@@ -58,6 +59,20 @@ describe("the phone's Templates rules", () => {
     expect(swipeOutcome(-230, 0, 228, 390, true)).toBe("full");
     expect(swipeOutcome(-20, -1, 228, 390, true)).toBe("open");
     expect(swipeOutcome(-200, 1, 228, 390, true)).toBe("shut");
+  });
+
+  it("arms the full swipe past the same line, with Survey's 20px hysteresis, so the phone taps once per crossing", () => {
+    // 56% of a 390px row is 218.4px.
+    expect(fullSwipeArmed(-218, 390, true, false)).toBe(false);
+    expect(fullSwipeArmed(-219, 390, true, false)).toBe(true);
+    // Once armed it holds until the finger comes back 20px.
+    expect(fullSwipeArmed(-200, 390, true, true)).toBe(true);
+    expect(fullSwipeArmed(-198, 390, true, true)).toBe(false);
+    // Agrees with where the row settles on release.
+    expect(swipeOutcome(-219, 0, 228, 390, true)).toBe("full");
+    // Never for a last action that can't run here, or before the row is measured.
+    expect(fullSwipeArmed(-300, 390, false, false)).toBe(false);
+    expect(fullSwipeArmed(-300, 0, true, false)).toBe(false);
   });
 
   it("opens the gap a dragged row will land in", () => {

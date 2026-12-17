@@ -37,7 +37,7 @@ vi.mock("./popover", () => ({
   },
 }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
-vi.mock("@/theme", () => ({ fonts: {}, radii: {}, shadows: {} }));
+vi.mock("@/theme", () => ({ fonts: {}, radii: {}, shadows: {}, shadowsFor: () => ({}) }));
 
 const props = {
   name: "Taylor Test", avatar: "TT", userId: "user-1", visible: true, anchor: null, email: "taylor@example.com",

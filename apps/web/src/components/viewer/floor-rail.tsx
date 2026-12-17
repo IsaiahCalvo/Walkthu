@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { beginPanelGlide } from "@/lib/panel-glide";
 import { NodeSearchPanel } from "./floor-rail-node-search";
 import type { FloorRecord, NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
@@ -22,10 +23,11 @@ import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { usePhoneWidth } from "./use-phone-width";
 import { isPanelsOverlay, usePanelsOverlay } from "@/lib/phone-layout";
-import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
-import { useBackLayer } from "@/lib/back-layer";
-import { useSwipeToClose } from "@/components/phone-sheet/use-swipe-to-close";
+import { PhoneSheet } from "@/components/phone-sheet";
 import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
+import { useViewerActiveState } from "./viewer-active-state";
+import { PhoneHubTabs } from "./phone-hub-tabs";
+import { phoneKeepsSheetOpen } from "./floor-rail-model";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
@@ -89,20 +91,16 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
  * mount (#958). A clip-path glide waited on the main thread and fell a
  * frame or two behind. It starts shut each time it is drawn
  * (@starting-style) and glides on the panel time, which Reduce motion sets
- * to 0. A phone does the same beside its slim strip (phone-rail-look.ts).
- * The travel is the panel's own width (100%): 320px on a desk
- * (SIDE_PANEL_WIDTH), the rest of the screen past the strip on a phone.
+ * to 0. The travel is the panel's own width (100%, SIDE_PANEL_WIDTH). A
+ * phone has no side panel: its panels rise in the hub sheet (KAL-946).
  */
 const PANEL_SLIDE = {
-  // A phone's panel moves as Survey's phone sheets do: 260ms in and 220ms
-  // out on the iOS sheet curve (--motion-sheet, --motion-sheet-exit; Reduce
-  // motion sets both to 0).
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet)] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:-100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet-exit)] phone:ease-[var(--ease-sheet)] [translate:-100%_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:-100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:-100%_0px]",
 };
 const PANEL_CONTENTS_HOLD = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet)] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet-exit)] phone:ease-[var(--ease-sheet)] [translate:100%_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:100%_0px]",
 };
 export function FloorRail({
   walkthroughId,
@@ -160,22 +158,23 @@ export function FloorRail({
     // Once per walk: the tab list is read only to check the saved tab still exists.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walkthroughId]);
-  // On a phone the open rail covers the sheet, so picking a place in it
-  // closes the rail to show that place.
-  const showComments = useCallback(() => {
-    setIsCollapsed(false);
-    setActiveTab("comments");
-  }, []);
-  const closeOnPhone = () => {
-    if (isPanelsOverlay()) setIsCollapsed(true);
+  // Where the open panel covers the drawing, picking a place in it closes
+  // the panel to show that place. On a phone the panels are Survey's bottom
+  // sheet, which keeps the top of the page in view: Pages and Bookmarks
+  // stay open after a pick there, and Search, Annotations and Comments
+  // close (Survey PDFSidebar.jsx, onRequestSheetClose).
+  const closeOnPick = (from: RailTabId) => {
+    if (isPhone ? phoneKeepsSheetOpen(from) : !isPanelsOverlay()) return;
+    setIsCollapsed(true);
   };
+  const closeOnPhone = () => closeOnPick(activeTab);
   const jump = (floorId: string, pageIndex: number) => {
     onJump(floorId, pageIndex);
     closeOnPhone();
   };
   const jumpToSearchResult = (result: RailSearchResult) => {
     onJumpToSearchResult(result);
-    closeOnPhone();
+    closeOnPick("search");
   };
   const { caches, thumbnails, handleThumbnailVisible } = useFloorRailThumbnails({
     floors,
@@ -190,22 +189,30 @@ export function FloorRail({
   const slotRef = useRef<HTMLDivElement | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
   const closeSheet = useCallback(() => setIsCollapsed(true), [setIsCollapsed]);
-  // On a phone the open panel is the sheet: opening it from a strip tab
-  // takes focus into it, and Escape hands focus back to that tab.
   const panelRef = useRef<HTMLDivElement | null>(null);
-  usePhoneSheetEscape({
-    open: !isCollapsed,
-    sheetRef: panelRef,
-    onClose: closeSheet,
-    reopenTestId: `floor-rail-tab-${activeTab}`,
-  });
-  // On a phone the open panel covers the page: the back gesture closes it
-  // first, as Survey's (useBackLayer), before it leaves the walk. A swipe
-  // toward the strip anywhere on it closes it too, as Survey's sheets close
-  // on a swipe (use-swipe-to-close.ts), and a dim over the page behind it takes
-  // a tap to close it.
-  useBackLayer(isPhone && !isCollapsed, closeSheet);
-  useSwipeToClose(panelRef, isPhone && panelShown && !panelLeaving, closeSheet, "left");
+  // On a phone the panels are not beside the strip: they are Survey's hub,
+  // a bottom sheet (PhoneSheet, below) that rises from the bottom edge at
+  // Standard height (448px) and pulls up to Full, with the panel tabs in a
+  // row under its handle. A tap outside, a swipe down anywhere on it,
+  // Escape and Back close it; focus goes in and comes back to the strip tab
+  // that opened it. A walk kept open in another tab never shows its sheet.
+  const viewerActive = useViewerActiveState();
+  const onScreen = viewerActive.walkthroughId === null || viewerActive.isActive;
+  const hubOpen = isPhone && !isCollapsed && onScreen;
+  // A request to show Comments from a walk kept open in another tab is
+  // ignored on a phone, so the sheet never rises on return (Survey listens
+  // only while its tab is shown, PDFSidebar.jsx).
+  const showComments = useCallback(() => {
+    if (isPhone && !onScreen) return;
+    setIsCollapsed(false);
+    setActiveTab("comments");
+  }, [isPhone, onScreen]);
+  // Leaving the walk for another tab shuts its sheet, as Survey's phone
+  // panels shut when the viewer goes (AppShell), so coming back shows the page.
+  useEffect(() => {
+    if (!isPhone || onScreen) return;
+    queueMicrotask(() => setIsCollapsed(true));
+  }, [isPhone, onScreen]);
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;
@@ -213,14 +220,14 @@ export function FloorRail({
     const slot = slotRef.current;
     // Where the panel covers the drawing the slot keeps the strip's width
     // and the rail floats over the drawing: nothing beside it moves.
-    if (wasCollapsed === isCollapsed || !slot || overlay) return;
+    if (wasCollapsed === isCollapsed || !slot || overlay || isPhone) return;
     // React already gave the slot its new width: put the old one back for
     // one measure, so the column beside it knows where it was drawn.
     slot.style.width = `${wasCollapsed ? SIDE_STRIP_WIDTH : SIDE_OPEN_WIDTH}px`;
     const glide = beginPanelGlide(viewerScopeFor(slot));
     slot.style.width = "";
     glide?.play();
-  }, [isCollapsed, overlay]);
+  }, [isCollapsed, overlay, isPhone]);
 
   // A walk with no pages yet has no panels to open. A desk shows no rail
   // then; a phone keeps its slim strip for the foot (Share, More), which
@@ -228,7 +235,8 @@ export function FloorRail({
   const hasPages = entries.length > 0;
   if (!hasPages && !(isPhone && phoneFoot)) return null;
 
-  const actionsFor = (id: RailTabId) => (activeTab === id ? headActions : null);
+  // A phone sheet has no head row: a panel's own actions stay at its top.
+  const actionsFor = (id: RailTabId) => (isPhone ? undefined : activeTab === id ? headActions : null);
   const activeLabel = railTabs.find((tab) => tab.id === activeTab)?.label ?? "";
   const pickTab = (id: RailTabId) => {
     // Survey's strip: a tap on the open tab's icon closes its panel.
@@ -239,6 +247,122 @@ export function FloorRail({
     setActiveTab(id);
     setIsCollapsed(false);
   };
+
+  // The panels: beside the strip on a desk, in the hub sheet on a phone.
+  // Every one stays mounted while hidden (and the sheet stays in the page
+  // while shut): the Comments panel listens for requests to open it, and
+  // each keeps its place, its search and its scroll.
+  const panelBodies = (
+    <>
+      <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+        <SheetsPanel
+          entries={entries}
+          activePageKey={activePageKey}
+          thumbnails={thumbnails}
+          onThumbnailVisible={handleThumbnailVisible}
+          onJump={jump}
+          pageActions={pageActions}
+        />
+      </div>
+      <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+        {!deviceFile && nodeTypes && onJumpToNode ? (
+          <div role="group" aria-label="Search in" className="mx-3 mt-2 flex rounded-md bg-[var(--bg-elev-2)] p-1">
+            {["PDF text", "Nodes"].map((label, index) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={showNodes === (index === 1)}
+                className="min-h-9 flex-1 rounded text-[13px] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:font-medium"
+                onClick={() => setSearchNodes(index === 1)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {showNodes && nodeTypes && onJumpToNode && activeTab === "search" ? (
+          <NodeSearchPanel
+            key={walkthroughId}
+            walkthroughId={walkthroughId}
+            entries={entries}
+            nodeTypes={nodeTypes}
+            nodes={nodes}
+            onJump={(node) => {
+              onJumpToNode(node);
+              closeOnPhone();
+            }}
+          />
+        ) : null}
+        <div className={showNodes ? "hidden" : "min-h-0 flex-1"}>
+          <SearchPanel
+            visible={!isCollapsed && activeTab === "search" && !showNodes}
+            autoFocus={!isPhone}
+            entries={entries}
+            searchResults={searchResults}
+            activeSearchResultId={activeSearchResultId}
+            onSearchResultsChange={onSearchResultsChange}
+            onActiveSearchResultChange={onActiveSearchResultChange}
+            onJumpToSearchResult={jumpToSearchResult}
+            pdfCache={caches.pdf}
+            pageTextCache={caches.pageText}
+          />
+        </div>
+      </div>
+      <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+        <SidePanelActionsProvider value={actionsFor("bookmarks")}>
+          <BookmarksPanel
+            key={walkthroughId}
+            walkthroughId={walkthroughId}
+            entries={entries}
+            activePageKey={activePageKey}
+            onJump={jump}
+          />
+        </SidePanelActionsProvider>
+      </div>
+      <div className={activeTab === "markups" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+        <MarkupsPanel
+          walkthroughId={walkthroughId}
+          entries={entries}
+          isActive={activeTab === "markups"}
+          onOpenMarkup={(row) => {
+            if (onOpenMarkup) onOpenMarkup(row);
+            else if (row.floorId) onJump(row.floorId, row.pageIndex);
+            closeOnPhone();
+          }}
+        />
+      </div>
+      {commentsOn ? (
+        <div className={activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+          <SidePanelActionsProvider value={actionsFor("comments")}>
+          <CommentsPanel
+            walkthroughId={walkthroughId}
+            entries={entries}
+            activePageKey={activePageKey}
+            canWrite={Boolean(pageActions)}
+            isActive={!isCollapsed && activeTab === "comments"}
+            onOpenMarkup={(row) => {
+              if (onOpenMarkup) onOpenMarkup(row);
+              else if (row.floorId) onJump(row.floorId, row.pageIndex);
+              closeOnPhone();
+            }}
+            onOpenImportedComment={(target) => {
+              if (onOpenImportedComment) onOpenImportedComment(target);
+              else onJump(target.floorId, target.pageIndex);
+              closeOnPhone();
+            }}
+            onJump={jump}
+            onRequestShow={showComments}
+          />
+          </SidePanelActionsProvider>
+        </div>
+      ) : null}
+      {layersOn ? (
+        <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+          <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />
+        </div>
+      ) : null}
+    </>
+  );
 
   return (
     // The slot holds the rail's place in the row. On a phone it is the slim
@@ -255,31 +379,15 @@ export function FloorRail({
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 ${
         isCollapsed || overlay ? "w-12 phone:w-11" : "w-[368px] phone:w-11"
       }`}
-      style={overlay && panelShown ? { zIndex: 91 } : undefined}
+      style={overlay && !isPhone && panelShown ? { zIndex: 91 } : undefined}
     >
-    {/* A phone's open panel dims the page behind it, as Survey's sheets do;
-        a tap there closes it (R4: the press never reaches the page). */}
-    {isPhone && panelShown ? (
-      <div
-        aria-hidden="true"
-        data-testid="floor-rail-scrim"
-        data-leaving={panelLeaving ? "" : undefined}
-        className="phone-panel-scrim"
-        onPointerDown={(event) => {
-          event.stopPropagation();
-          event.preventDefault();
-        }}
-        onClick={closeSheet}
-      />
-    ) : null}
     <aside
       ref={railRef}
       data-testid="floor-rail"
       data-open={!isCollapsed}
-      // Phone: the slim strip always shows, and the panel slides out from
-      // under it over the drawing, as on a desk (PANEL_SLIDE), never the
-      // whole rail from the screen's edge.
-      data-leaving={panelLeaving ? "" : undefined}
+      // Phone: the slim strip always shows; its panels rise in the hub
+      // sheet from the bottom edge (below), never across from the side.
+      data-leaving={panelLeaving && !isPhone ? "" : undefined}
       // z-50 (on the slot) so the rail paints OVER the pin popup (popup is
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
       // popup is intentionally allowed to extend leftward into rail
@@ -289,12 +397,14 @@ export function FloorRail({
       // strip (PANEL_SLIDE); the other three sides reach far out, so menus
       // are never cut.
       className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] phone:bg-[var(--bg-chrome)] [clip-path:inset(-9999px_-9999px_-9999px_0px)] ${
-        overlay && (!isCollapsed || panelLeaving) ? "shadow-[var(--shadow-float)]" : ""
+        overlay && !isPhone && (!isCollapsed || panelLeaving) ? "shadow-[var(--shadow-float)]" : ""
       }`}
       style={{
-        width: railHoldsOpenWidth(!isCollapsed, panelLeaving)
-          ? `${SIDE_OPEN_WIDTH}px`
-          : `${isPhone ? PHONE_RAIL_WIDTH : SIDE_STRIP_WIDTH}px`,
+        width: isPhone
+          ? `${PHONE_RAIL_WIDTH}px`
+          : railHoldsOpenWidth(!isCollapsed, panelLeaving)
+            ? `${SIDE_OPEN_WIDTH}px`
+            : `${SIDE_STRIP_WIDTH}px`,
         fontFamily: FONT_FAMILY,
       }}
     >
@@ -337,10 +447,11 @@ export function FloorRail({
         ) : null}
       </div>
 
-      {/* The panel stays mounted while closed: the Comments panel listens
-          for requests to open it. Its contents keep the full panel width
-          while the rail widens or narrows, so nothing rewraps mid-glide; the
-          outer box clips them. */}
+      {/* Desk: the panel beside the strip. It stays mounted while closed:
+          the Comments panel listens for requests to open it. Its contents
+          keep the full panel width while the rail widens or narrows, so
+          nothing rewraps mid-glide; the outer box clips them. */}
+          {isPhone ? null : (
           <div
             ref={panelRef}
             data-testid="floor-rail-panel"
@@ -365,115 +476,38 @@ export function FloorRail({
               closeLabel={`Close ${activeLabel}`}
               actionsRef={setHeadActions}
             />
-            <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <SheetsPanel
-                entries={entries}
-                activePageKey={activePageKey}
-                thumbnails={thumbnails}
-                onThumbnailVisible={handleThumbnailVisible}
-                onJump={jump}
-                pageActions={pageActions}
-              />
-            </div>
-            <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              {!deviceFile && nodeTypes && onJumpToNode ? (
-                <div role="group" aria-label="Search in" className="mx-3 mt-2 flex rounded-md bg-[var(--bg-elev-2)] p-1">
-                  {["PDF text", "Nodes"].map((label, index) => (
-                    <button
-                      key={label}
-                      type="button"
-                      aria-pressed={showNodes === (index === 1)}
-                      className="min-h-9 flex-1 rounded text-[13px] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:font-medium"
-                      onClick={() => setSearchNodes(index === 1)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              {showNodes && nodeTypes && onJumpToNode && activeTab === "search" ? (
-                <NodeSearchPanel
-                  key={walkthroughId}
-                  walkthroughId={walkthroughId}
-                  entries={entries}
-                  nodeTypes={nodeTypes}
-                  nodes={nodes}
-                  onJump={(node) => {
-                    onJumpToNode(node);
-                    closeOnPhone();
-                  }}
-                />
-              ) : null}
-              <div className={showNodes ? "hidden" : "min-h-0 flex-1"}>
-                <SearchPanel
-                  visible={!isCollapsed && activeTab === "search" && !showNodes}
-                  entries={entries}
-                  searchResults={searchResults}
-                  activeSearchResultId={activeSearchResultId}
-                  onSearchResultsChange={onSearchResultsChange}
-                  onActiveSearchResultChange={onActiveSearchResultChange}
-                  onJumpToSearchResult={jumpToSearchResult}
-                  pdfCache={caches.pdf}
-                  pageTextCache={caches.pageText}
-                />
-              </div>
-            </div>
-            <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <SidePanelActionsProvider value={actionsFor("bookmarks")}>
-                <BookmarksPanel
-                  key={walkthroughId}
-                  walkthroughId={walkthroughId}
-                  entries={entries}
-                  activePageKey={activePageKey}
-                  onJump={jump}
-                />
-              </SidePanelActionsProvider>
-            </div>
-            <div className={activeTab === "markups" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <MarkupsPanel
-                walkthroughId={walkthroughId}
-                entries={entries}
-                isActive={activeTab === "markups"}
-                onOpenMarkup={(row) => {
-                  if (onOpenMarkup) onOpenMarkup(row);
-                  else if (row.floorId) onJump(row.floorId, row.pageIndex);
-                  closeOnPhone();
-                }}
-              />
-            </div>
-            {commentsOn ? (
-              <div className={activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-                <SidePanelActionsProvider value={actionsFor("comments")}>
-                <CommentsPanel
-                  walkthroughId={walkthroughId}
-                  entries={entries}
-                  activePageKey={activePageKey}
-                  canWrite={Boolean(pageActions)}
-                  isActive={!isCollapsed && activeTab === "comments"}
-                  onOpenMarkup={(row) => {
-                    if (onOpenMarkup) onOpenMarkup(row);
-                    else if (row.floorId) onJump(row.floorId, row.pageIndex);
-                    closeOnPhone();
-                  }}
-                  onOpenImportedComment={(target) => {
-                    if (onOpenImportedComment) onOpenImportedComment(target);
-                    else onJump(target.floorId, target.pageIndex);
-                    closeOnPhone();
-                  }}
-                  onJump={jump}
-                  onRequestShow={showComments}
-                />
-                </SidePanelActionsProvider>
-              </div>
-            ) : null}
-            {layersOn ? (
-              <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-                <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />
-              </div>
-            ) : null}
+            {panelBodies}
           </div>
           </div>
+          )}
     </aside>
+    {/* Phone: Survey's hub (PDFSidebar.jsx, mobilePdfViewer.css
+        .mobile-pdf-sheet), on the shared phone sheet. It lives on document
+        body, over every bar of the viewer, and stays there while shut so
+        its panels keep their state. */}
+    {isPhone && hasPages && typeof document !== "undefined"
+      ? createPortal(
+          <PhoneSheet
+            open={hubOpen}
+            onClose={closeSheet}
+            label={activeLabel}
+            testId="floor-rail-sheet"
+            keepMounted
+            expandable
+            flush
+            head={
+              <PhoneHubTabs
+                tabs={railTabs}
+                activeTab={activeTab}
+                onPick={(id) => setActiveTab(id)}
+              />
+            }
+          >
+            {panelBodies}
+          </PhoneSheet>,
+          document.body,
+        )
+      : null}
     </div>
   );
 }

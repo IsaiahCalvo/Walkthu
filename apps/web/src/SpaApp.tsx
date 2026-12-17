@@ -6,6 +6,7 @@ import React, { useEffect, useLayoutEffect, useState } from "react";
 import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
+import { AppearanceSync } from "@/components/appearance-sync";
 import { CrashReporter } from "@/components/crash/crash-reporter";
 import DevLogger from "@/components/dev/dev-logger";
 import { FocusRingSource } from "@/components/focus-ring-source";
@@ -229,6 +230,7 @@ function SpaShell() {
       ) : (
         <AppViewport>{content}</AppViewport>
       )}
+      <AppearanceSync />
       <CrashReporter />
       <FocusRingSource />
       <KeepOnScreen />

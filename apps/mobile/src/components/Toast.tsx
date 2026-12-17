@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AccessibilityInfo, Animated, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TriangleAlert } from "lucide-react-native";
-import { fonts, radii, shadows } from "@/theme";
+import { fonts, radii, shadowsFor } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { EASE_IN, EASE_OUT, MOTION_MS, TOAST_EXIT_SHIFT, TOAST_SHIFT, useReduceMotion } from "@/lib/motion";
 import { ICON_STROKE } from "@/phoneLayout";
@@ -133,7 +133,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.paper,
     borderWidth: 1,
     borderRadius: radii.card,
-    ...shadows.toast,
+    ...shadowsFor(colors).toast,
   },
   row: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 9, paddingHorizontal: 14 },
   icon: { marginRight: -8 },

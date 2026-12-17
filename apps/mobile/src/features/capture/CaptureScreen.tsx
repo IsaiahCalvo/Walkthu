@@ -1,4 +1,5 @@
 import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
+import { haptics } from "@/lib/haptics";
 import { PlanDrawer } from "./PlanDrawer";
 import { PinnedTools, preset, usePins, type Pin } from "./PinnedTools";
 import { DrawingPalette, EraserStrip, PaintStrip } from "./DrawingPalette";
@@ -1814,6 +1815,7 @@ export function CaptureScreen({
             setPickedMark(current => current?.mark.id === mark.id && current.mark.version === mark.version ? current : { scope: markScope, mark });
           } : undefined}
           onLongPressMark={(tool === "select" || tool === "pan") && sheet === null && !dirtyAdjustment && !cameraOpen && !pdfPlan ? mark => {
+            haptics.light();
             setPickedMark({ scope: markScope, mark });
             openMarkMenu(false);
           } : undefined}

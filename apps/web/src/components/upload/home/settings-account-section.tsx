@@ -1,29 +1,67 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   deleteAccountAction,
   updateAccountSettingsAction,
+  updateDisplayNameAction,
 } from "@/app/actions/account-actions";
+import { signOutAction } from "@/app/auth/actions";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { FIELD, buttonClass } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
-import { FieldDesc, FieldRow, Segment, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
+import { Segment } from "./settings-controls";
+import { AppearanceBlock } from "./settings-appearance-section";
+import {
+  PrefRow,
+  PrefSwitch,
+  ProfileRow,
+  SETTINGS_BUTTON,
+  SETTINGS_BUTTON_PRIMARY,
+  SETTINGS_BUTTON_SM,
+  SETTINGS_DANGER_SM,
+  SettingsSection,
+  SettingsSectionHead,
+} from "./settings-row-primitives";
+
+/**
+ * Walkthru keeps one display name; Survey's Profile shows it as First name
+ * and Last name. The first word is the first name, the rest the last name,
+ * and saving puts them back together, so a name round-trips unchanged.
+ */
+export function splitDisplayName(name: string | null | undefined): { first: string; last: string } {
+  const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  return { first: words[0] ?? "", last: words.slice(1).join(" ") };
+}
+
+export function joinDisplayName(first: string, last: string): string {
+  return [first.trim(), last.trim()].filter(Boolean).join(" ");
+}
+
+/** Survey's .account-form-group input: 8px 10px, 13px, on raised-1. */
+const FORM_INPUT = `w-full rounded-[6px] px-2.5 py-2 text-[13px] pointer-coarse:min-h-[44px] phone:min-h-[44px] ${FIELD}`;
+/** Survey's .account-form-group label: 11px/500 in --text-3. */
+const FORM_LABEL = "text-[11px] font-medium";
 
 export function AccountSection({ user, children }: { user: SettingsUser; children?: React.ReactNode }) {
-  const [initialName, setInitialName] = useState(user.displayName ?? "");
+  const [savedName, setSavedName] = useState(user.displayName ?? "");
   const [initialPrefs, setInitialPrefs] = useState(user.preferences);
-  const [displayName, setDisplayName] = useState(initialName);
   const email = user.email ?? "";
   const verifiedDeletionEmail = user.verifiedDeletionEmail ?? "";
+
+  const [editing, setEditing] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profilePending, startProfileTransition] = useTransition();
 
   const [studio, setStudio] = useState(initialPrefs.studio);
   const [shareExpiry, setShareExpiry] = useState(initialPrefs.shareExpiry);
   const [watermark, setWatermark] = useState(initialPrefs.watermark);
   const [download, setDownload] = useState(initialPrefs.download);
 
-  const dirty = displayName !== initialName || studio !== initialPrefs.studio ||
+  const dirty = studio !== initialPrefs.studio ||
     shareExpiry !== initialPrefs.shareExpiry || watermark !== initialPrefs.watermark || download !== initialPrefs.download;
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savePending, startSaveTransition] = useTransition();
@@ -32,6 +70,33 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletePending, startDeleteTransition] = useTransition();
   const router = useRouter();
+
+  const saved = splitDisplayName(savedName);
+  const editedName = joinDisplayName(firstName, lastName);
+  const nameChanged = editedName !== savedName.trim();
+
+  function openProfileEdit() {
+    setFirstName(saved.first);
+    setLastName(saved.last);
+    setProfileError(null);
+    setEditing(true);
+  }
+
+  function handleSaveProfile(event: FormEvent) {
+    event.preventDefault();
+    if (!nameChanged || profilePending) return;
+    setProfileError(null);
+    startProfileTransition(async () => {
+      const result = await updateDisplayNameAction(editedName);
+      if (!result.ok) {
+        setProfileError(result.reason);
+        return;
+      }
+      setSavedName(result.displayName);
+      setEditing(false);
+      router.refresh();
+    });
+  }
 
   // Only what this page edits: the other settings stay as saved, even when
   // another tab changed them after this page opened (#565).
@@ -42,24 +107,14 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
   function handleSave() {
     setSaveError(null);
     const prefs = currentPrefs();
-    console.log("[settings] save:start", { displayName, ...prefs });
     startSaveTransition(async () => {
-      const result = await updateAccountSettingsAction({
-        displayName,
-        preferences: prefs,
-      });
+      // The name is saved from Edit profile, so it is left out here.
+      const result = await updateAccountSettingsAction({ preferences: prefs });
       if (!result.ok) {
-        console.error("[settings] save:failed", { reason: result.reason });
         setSaveError(result.reason);
         return;
       }
-      console.log("[settings] save:ok", {
-        displayName: result.displayName,
-        preferences: result.preferences,
-      });
       setInitialPrefs(result.preferences);
-      setInitialName(result.displayName);
-      setDisplayName(result.displayName);
       setStudio(result.preferences.studio);
       setShareExpiry(result.preferences.shareExpiry);
       setWatermark(result.preferences.watermark);
@@ -69,7 +124,6 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
   }
 
   function handleDiscard() {
-    setDisplayName(initialName);
     setStudio(initialPrefs.studio);
     setShareExpiry(initialPrefs.shareExpiry);
     setWatermark(initialPrefs.watermark);
@@ -101,34 +155,107 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
     deleteConfirmation.trim().toLowerCase() ===
       verifiedDeletionEmail.trim().toLowerCase();
 
+  // Survey's General, section for section (KAL-907): Profile as read-only
+  // rows with Edit profile in its heading line; Display with Appearance;
+  // Walkthru's own Sharing defaults in the same row pattern; then Account,
+  // with Sign out and Delete account. Editing the profile shows the form in
+  // Profile's place and nothing else, as Survey's does.
+  if (editing) {
+    return (
+      <section className="mb-0" aria-labelledby="settings-profile-heading">
+        <form onSubmit={handleSaveProfile} data-profile-form="">
+          <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold leading-[1.3] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
+            Profile
+          </h3>
+          <div className="mb-3 grid grid-cols-2 gap-4 phone:grid-cols-1">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="settings-first-name" className={FORM_LABEL} style={{ color: "var(--text-3)" }}>First name</label>
+              <input
+                id="settings-first-name"
+                type="text"
+                value={firstName}
+                onChange={(event) => setFirstName(event.target.value)}
+                disabled={profilePending}
+                autoComplete="given-name"
+                className={FORM_INPUT}
+                style={{ background: "var(--surface-2)", color: "var(--ink)" }}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="settings-last-name" className={FORM_LABEL} style={{ color: "var(--text-3)" }}>Last name</label>
+              <input
+                id="settings-last-name"
+                type="text"
+                value={lastName}
+                onChange={(event) => setLastName(event.target.value)}
+                disabled={profilePending}
+                autoComplete="family-name"
+                className={FORM_INPUT}
+                style={{ background: "var(--surface-2)", color: "var(--ink)" }}
+              />
+            </div>
+          </div>
+          <div className="mb-3 flex flex-col gap-1.5">
+            <label htmlFor="settings-email" className={FORM_LABEL} style={{ color: "var(--text-3)" }}>Email</label>
+            <input
+              id="settings-email"
+              type="email"
+              value={email}
+              disabled
+              autoComplete="email"
+              className={FORM_INPUT}
+              style={{ background: "var(--surface-1)" }}
+            />
+            <span className="mt-1 text-[11px]" style={{ color: "var(--text-3)" }}>You can&rsquo;t change your email.</span>
+          </div>
+          {profileError ? (
+            <p role="alert" className="mt-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
+              Couldn&rsquo;t save: {profileError}
+            </p>
+          ) : null}
+          <div className="mt-5 flex gap-2">
+            <button type="submit" disabled={!nameChanged || profilePending} aria-busy={profilePending || undefined} className={SETTINGS_BUTTON_PRIMARY}>
+              {profilePending ? "Saving…" : "Save changes"}
+            </button>
+            <button type="button" disabled={profilePending} onClick={() => setEditing(false)} className={SETTINGS_BUTTON}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+    );
+  }
+
   return (
     <>
-      {/* Survey's General starts at Profile, with no paragraph above it. */}
-      <SettingsBlock
-        title="Profile"
-        sub="Your name and email are visible on shared walkthroughs and in audit logs."
+      <section
+        aria-labelledby="settings-profile-heading"
+        className="mb-[14px] border-b pb-[14px]"
+        style={{ borderColor: "var(--rule)" }}
       >
-        <FieldRow label="Display name" hint="Shown on shares">
-          <TextInput
-            value={displayName}
-            onChange={setDisplayName}
-            placeholder="Your name"
-          />
-        </FieldRow>
-        <FieldRow label="Email" hint="Used to sign in">
-          <TextInput value={email} onChange={() => {}} type="email" readOnly />
-          <FieldDesc>
-            The email you sign in with. You can&rsquo;t change it here yet.
-          </FieldDesc>
-        </FieldRow>
-      </SettingsBlock>
+        <SettingsSectionHead title="Profile" id="settings-profile-heading">
+          <button type="button" onClick={openProfileEdit} className={SETTINGS_BUTTON_SM}>
+            Edit profile
+          </button>
+        </SettingsSectionHead>
+        <dl className="m-0">
+          <ProfileRow label="First name" value={saved.first} />
+          <ProfileRow label="Last name" value={saved.last} />
+          <ProfileRow label="Email" value={email} hint="You can’t change your email." />
+        </dl>
+      </section>
 
-      <SettingsBlock
-        title="Sharing defaults"
-        sub="Apply to every new share link unless you override at send time."
-      >
-        <FieldRow label="Default expiry" hint="Per share">
+      <AppearanceBlock />
+
+      <SettingsSection title="Sharing defaults" labelId="settings-sharing-heading">
+        <PrefRow
+          title="Default expiry"
+          titleId="settings-pref-expiry"
+          description="How long a new share link works, unless you change it when you send."
+        >
           <Segment
+            size="sm"
+            labelledBy="settings-pref-expiry"
             value={shareExpiry}
             onChange={setShareExpiry}
             options={[
@@ -139,16 +266,22 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
               { id: "never", label: "Never" },
             ]}
           />
-        </FieldRow>
-        <FieldRow label="Watermark" hint="On shared canvas">
-          <Toggle
-            checked={watermark}
-            onChange={setWatermark}
-            label="Show recipient email + document name"
-          />
-        </FieldRow>
-        <FieldRow label="Download" hint="Recipient permission">
+        </PrefRow>
+        <PrefRow
+          title="Watermark"
+          titleId="settings-pref-watermark"
+          description="Show the recipient’s email and the document name on the shared plan."
+        >
+          <PrefSwitch checked={watermark} onChange={setWatermark} labelledBy="settings-pref-watermark" />
+        </PrefRow>
+        <PrefRow
+          title="Download"
+          titleId="settings-pref-download"
+          description="What a recipient may download from a new share link."
+        >
           <Segment
+            size="sm"
+            labelledBy="settings-pref-download"
             value={download}
             onChange={setDownload}
             options={[
@@ -157,52 +290,106 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
               { id: "pdf+img", label: "PDF + images" },
             ]}
           />
-        </FieldRow>
-      </SettingsBlock>
-
-      <SettingsBlock
-        title="Sessions"
-        sub="Devices currently signed in to this account."
-      >
-        <SessionRow
-          device="This browser"
-          meta={user.email ?? "—"}
-          when="Active now"
-          current
-        />
-      </SettingsBlock>
-
-      <SettingsBlock title="Danger zone" tone="danger">
-        <p
-          className="mb-6 max-w-[56ch] text-[14px] leading-[1.5]"
-          style={{ color: "var(--ink-muted)" }}
-        >
-          These actions can&rsquo;t be undone. Please read carefully.
-        </p>
-        <div className="p-6" style={{ border: "1px solid var(--destructive)", borderRadius: 8 }}>
-          <h4
-            className="mb-1 text-[14px] font-medium"
-            style={{ color: "var(--danger-text)" }}
+        </PrefRow>
+        {saveError ? (
+          <div
+            role="alert"
+            className="mt-4 px-3 py-2 text-[12.5px]"
+            style={{
+              border: "1px solid var(--destructive)",
+              borderRadius: 8,
+              background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
+              color: "var(--ink)",
+            }}
           >
-            Delete account
-          </h4>
-          <p
-            className="mb-4 max-w-[56ch] text-[13px] leading-[1.5]"
-            style={{ color: "var(--ink-muted)" }}
+            Couldn&rsquo;t save: {saveError}
+          </div>
+        ) : null}
+        {dirty ? (
+          <div
+            className="mt-4 flex flex-wrap items-center gap-[5px] border-t pt-3"
+            style={{ borderColor: "var(--rule)" }}
           >
-            Permanently removes your account and personal content. Shared
-            Company content passes to another member when there is one. A
-            Company with no other member is removed.
-            Files already downloaded by recipients are not affected.
-          </p>
+            <span
+              className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full"
+              style={{ color: "var(--ink-quiet)" }}
+            >
+              {savePending ? "Saving…" : "Unsaved changes"}
+            </span>
+            <button
+              type="button"
+              onClick={handleDiscard}
+              disabled={!dirty || savePending}
+              className={buttonClass("ghost", "md")}
+            >
+              Discard
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={!dirty || savePending}
+              className={buttonClass("primary", "md")}
+            >
+              Save changes
+            </button>
+          </div>
+        ) : null}
+      </SettingsSection>
+
+      {children}
+
+      {/* Survey's Account rows: words on the left, the button on the right,
+          Delete last, away from the everyday one. Walkthru has no data
+          export yet, so Survey's "Your data" row is not here. */}
+      <SettingsSection title="Account" labelId="settings-account-heading">
+        <form action={signOutAction}>
+          <PrefRow title="Sign out" description="Sign out of Walkthru on this device." action rowKey="sign-out">
+            <button type="submit" className={SETTINGS_BUTTON_SM}>
+              Sign out
+            </button>
+          </PrefRow>
+        </form>
+        <div className="mt-[18px]" data-account-delete="">
+          <PrefRow title="Delete account" description="Permanently remove your account and its data." action rowKey="delete-account">
+            <button
+              type="button"
+              disabled={!verifiedDeletionEmail || deleteOpen}
+              aria-expanded={deleteOpen}
+              aria-describedby={
+                verifiedDeletionEmail
+                  ? undefined
+                  : "delete-account-verification-unavailable"
+              }
+              onClick={() => setDeleteOpen(true)}
+              data-plain-states
+              className={SETTINGS_DANGER_SM}
+            >
+              Delete account
+            </button>
+          </PrefRow>
+          {!verifiedDeletionEmail ? (
+            <p
+              id="delete-account-verification-unavailable"
+              className="mt-2 text-[12px]"
+              style={{ color: "var(--text-3)" }}
+            >
+              Verified email is temporarily unavailable. Refresh to retry.
+            </p>
+          ) : null}
           {deleteOpen ? (
-            <div className="max-w-[420px]">
+            <div className="mt-3 max-w-[460px]" data-delete-confirm="">
+              <p className="mb-3 text-[12px] leading-[1.45]" style={{ color: "var(--text-3)" }}>
+                This can&rsquo;t be undone. It removes your account and personal
+                content. Shared Company content passes to another member when
+                there is one. A Company with no other member is removed. Files
+                already downloaded by recipients are not affected.
+              </p>
               <label
                 htmlFor="delete-account-confirmation"
-                className="mb-2 block text-[13px] font-medium"
-                style={{ color: "var(--ink)" }}
+                className={`mb-1.5 block ${FORM_LABEL}`}
+                style={{ color: "var(--text-3)" }}
               >
-                Type {verifiedDeletionEmail || "your full email address"} to confirm
+                Type {verifiedDeletionEmail} to confirm
               </label>
               <input
                 id="delete-account-confirmation"
@@ -211,18 +398,11 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
                 value={deleteConfirmation}
                 disabled={deletePending}
                 onChange={(event) => setDeleteConfirmation(event.target.value)}
-                className={`mb-3 w-full px-3 py-2 text-[14px] ${FIELD}`}
-                style={{
-                  background: "var(--paper-deep)",
-                  color: "var(--ink)",
-                }}
+                className={`mb-3 ${FORM_INPUT}`}
+                style={{ background: "var(--surface-2)", color: "var(--ink)" }}
               />
               {deleteError ? (
-                <p
-                  role="alert"
-                  className="mb-3 text-[13px]"
-                  style={{ color: "var(--danger-text)" }}
-                >
+                <p role="alert" className="mb-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
                   {deleteError}
                 </p>
               ) : null}
@@ -231,18 +411,10 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
                   type="button"
                   disabled={!deletionConfirmed || deletePending}
                   onClick={handleDeleteAccount}
-                  className="whitespace-nowrap border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-4 py-2 text-[13px] font-medium text-[var(--on-destructive)] enabled:hover:border-[var(--danger-hover)] enabled:hover:bg-[var(--danger-hover)] enabled:active:border-[var(--danger-pressed)] enabled:active:bg-[var(--danger-pressed)] active:transition-none pointer-coarse:min-h-[44px] phone:min-h-[44px]"
-                  style={{
-                    opacity: deletionConfirmed && !deletePending ? 1 : 0.5,
-                    cursor:
-                      deletionConfirmed && !deletePending
-                        ? "pointer"
-                        : "not-allowed",
-                  }}
+                  data-plain-states
+                  className={SETTINGS_DANGER_SM}
                 >
-                  {deletePending
-                    ? "Deleting account…"
-                    : "Permanently delete account"}
+                  {deletePending ? "Deleting account…" : "Permanently delete account"}
                 </button>
                 <button
                   type="button"
@@ -252,93 +424,15 @@ export function AccountSection({ user, children }: { user: SettingsUser; childre
                     setDeleteConfirmation("");
                     setDeleteError(null);
                   }}
-                  className={buttonClass("ghost", "md")}
+                  className={SETTINGS_BUTTON_SM}
                 >
                   Cancel
                 </button>
               </div>
             </div>
-          ) : (
-            <button
-              type="button"
-              disabled={!verifiedDeletionEmail}
-              aria-describedby={
-                verifiedDeletionEmail
-                  ? undefined
-                  : "delete-account-verification-unavailable"
-              }
-              onClick={() => setDeleteOpen(true)}
-              // Survey's account-btn-danger account-btn-sm (KAL-851): 28px, 12px
-              // semibold red words on the soft red, a red line, 28% red on hover,
-              // 40% pressed, at once (KAL-925).
-              data-plain-states
-              className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[6px] border border-[var(--destructive)] bg-[var(--danger-soft)] px-3 text-[12px] font-semibold leading-none text-[var(--danger-text)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:hover:bg-[var(--danger-soft-hover)] enabled:active:bg-[var(--danger-soft-pressed)] enabled:active:duration-0 disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:bg-transparent disabled:text-[var(--disabled-ink)] pointer-coarse:h-9 phone:min-h-[44px]"
-            >
-              Delete this account
-            </button>
-          )}
-          {!verifiedDeletionEmail ? (
-            <p
-              id="delete-account-verification-unavailable"
-              className="mt-3 text-[13px]"
-              style={{ color: "var(--ink-muted)" }}
-            >
-              Verified email is temporarily unavailable. Refresh to retry.
-            </p>
           ) : null}
         </div>
-      </SettingsBlock>
-
-      {children}
-
-      {saveError ? (
-        <div
-          role="alert"
-          className="mt-6 px-3 py-2 text-[13px]"
-          style={{
-            border: "1px solid var(--destructive)",
-            borderRadius: 8,
-            background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
-            color: "var(--ink)",
-          }}
-        >
-          Couldn&rsquo;t save: {saveError}
-        </div>
-      ) : null}
-
-      {dirty ? (
-        <div
-          className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center gap-[5px] py-3"
-          style={{
-            // Solid, so rows scrolling under the bar never show through it.
-            background: "var(--paper)",
-            borderTop: "1px solid var(--rule)",
-          }}
-        >
-          <span
-            className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            {savePending ? "Saving…" : "Unsaved changes"}
-          </span>
-          <button
-            type="button"
-            onClick={handleDiscard}
-            disabled={!dirty || savePending}
-            className={buttonClass("ghost", "md")}
-          >
-            Discard
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={!dirty || savePending}
-            className={buttonClass("primary", "md")}
-          >
-            Save changes
-          </button>
-        </div>
-      ) : null}
+      </SettingsSection>
     </>
   );
 }

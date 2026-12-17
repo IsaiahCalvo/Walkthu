@@ -229,6 +229,9 @@ function drawnAspect(width: number, height: number, rotation: ThumbnailRotation)
 
 /** US Letter portrait until a page's own shape is known, as Survey starts. */
 const DEFAULT_ASPECT = 612 / 792;
+/** A plan sheet laid flat (ARCH D, 36 x 24): the shape of a walkthrough
+ * with no plan picture. */
+export const SHEET_ASPECT = 3 / 2;
 
 function rotatedImageStyle(rotation: ThumbnailRotation): CSSProperties | undefined {
   if (!rotation) return undefined;
@@ -377,12 +380,16 @@ function Frame({
         ref={hostRef}
         data-thumbnail-frame="row"
         data-loaded={loaded ? "true" : undefined}
-        className="relative flex flex-none items-center justify-center overflow-hidden rounded-[2px] border border-[var(--rule)]"
+        data-blank={blank ? "true" : undefined}
+        // Survey's PdfPageThumb row box: a 1px line and 2px corners round
+        // the page, which fits inside it (object-fit: contain) on the panel
+        // (--surface-1); loading, raised-1 with the same line (round 5,
+        // W37). No picture: Survey's stand-in sheet (.home-row-sheet).
+        className={`relative flex flex-none items-center justify-center overflow-hidden rounded-[2px] border border-[var(--border)]${blank ? " home-row-sheet" : ""}`}
         style={{
           width: Math.round(width),
           height: Math.round(width / aspect),
-          // Loading: Survey's raised-2 box with its line (round 5, W37).
-          background: loaded || blank ? "white" : "var(--surface-2)",
+          ...(blank ? {} : { background: loaded ? "var(--surface-1)" : "var(--surface-2)" }),
           ...turnBox,
         }}
       >
@@ -478,11 +485,16 @@ function ServerThumbnail({
     );
   }
 
+  // No plan picture: a plan sheet's shape (landscape, 3:2), so the row's
+  // box is Survey's thumbnail box (45 x 30 in the medium list), not a
+  // portrait sliver beside the name.
   return (
-    <Frame variant={variant} aspect={variant === "fill" ? 4 / 3 : DEFAULT_ASPECT} loaded={false} blank>
-      <span className="flex h-full w-full items-center justify-center" style={{ color: "rgba(20, 20, 20, 0.28)" }}>
-        <FloorPlanThumb kind={kindForId(walkthroughId)} className="h-[82%] w-[72%]" />
-      </span>
+    <Frame variant={variant} aspect={variant === "fill" ? 4 / 3 : SHEET_ASPECT} loaded={false} blank>
+      {variant === "row" ? null : (
+        <span className="flex h-full w-full items-center justify-center" style={{ color: "rgba(20, 20, 20, 0.28)" }}>
+          <FloorPlanThumb kind={kindForId(walkthroughId)} className="h-[82%] w-[72%]" />
+        </span>
+      )}
     </Frame>
   );
 }

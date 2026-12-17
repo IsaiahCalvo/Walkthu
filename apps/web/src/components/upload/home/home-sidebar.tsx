@@ -37,7 +37,7 @@ import {
 // a 15px quiet icon (SUITE-RULES "Menu text").
 /** A rail row that isn't picked: Survey's .nav button hover (--hover) and
  * press (--pressed) fills, easing over the state time (KAL-907 round 5). */
-const RAIL_OFF = `${PICK_OFF} hover:bg-[var(--hover)] active:bg-[var(--pressed)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
+const RAIL_OFF = `${PICK_OFF} hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
 
 // Survey's rail rows (hub.css .nav button): 6px 8px padding round a 12px
 // line at 1.4, so 28.8px tall, 8px between the 14px icon and the words.
@@ -207,6 +207,13 @@ export function EditorialSidebar({
         />
         {nightly ? NIGHTLY_NAME : "Walkthru"}
       </p>
+      {/* Survey's .nav: a grid of rows 2px apart (KAL-907). A grid, not the
+          rail's flex column, because the fold pulls up by -2px: an empty grid
+          row can't be shorter than nothing, so with the fold shut Projects
+          sits 4px under Documents, as in Survey; a flex column let the -2px
+          through and drew every row below it 2px high. On a phone the rows
+          are hidden and the grid steps aside (display: contents). */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 phone:contents" data-home-nav-rows="">
       {/* Documents with its fold (Survey's .nav-docs-row): the row, its All
           files count while folded, the chevron over the row's right end (a
           sibling: a button can't hold a button), then the fold, which glides
@@ -228,7 +235,7 @@ export function EditorialSidebar({
           aria-controls={docsNavId}
           aria-label={docsNavOpen ? "Hide document filters" : "Show document filters"}
           onClick={toggleDocsNav}
-          className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover)] hover:text-[var(--ink)] phone:hidden"
+          className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] phone:hidden"
         >
           <ChevronIcon open={docsNavOpen} />
         </button>
@@ -303,6 +310,7 @@ export function EditorialSidebar({
       {item("projects", "Projects", <ProjectsIcon />, null, "phone:hidden")}
       <ProjectDropList />
       {item("templates", "Templates", <TemplatesIcon />, null, "phone:hidden")}
+      </div>
 
       <div className="mt-auto phone:ml-auto phone:mt-0">
         <button type="button" aria-label="Archive" data-active={section === "archive"} aria-current={section === "archive" ? "page" : undefined}

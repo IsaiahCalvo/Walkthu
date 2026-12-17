@@ -516,7 +516,7 @@ const useStyles = makeStyles((colors) => ({
   confirmButtonText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.ink },
   confirmDanger: { backgroundColor: colors.danger, borderColor: colors.danger },
   confirmDangerPressed: { backgroundColor: colors.dangerText },
-  confirmDangerText: { color: "#ffffff" },
+  confirmDangerText: { color: colors.onDanger },
   foot: {
     flexDirection: "row",
     justifyContent: "space-between",

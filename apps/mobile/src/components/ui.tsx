@@ -24,7 +24,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { X } from "lucide-react-native";
-import { fonts, radii, radius } from "@/theme";
+import { fonts, radii, radius, shadowsFor } from "@/theme";
 import { EASE_OUT, MOTION_MS, PRESS_SCALE, useReduceMotion } from "@/lib/motion";
 import { useBackLayer } from "@/lib/backStack";
 import { ModalHosts, modalBack } from "./ModalHosts";
@@ -694,11 +694,7 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.edge,
     borderTopLeftRadius: radii.sheet,
     borderTopRightRadius: radii.sheet,
-    shadowColor: "#000",
-    shadowOpacity: 0.5,
-    shadowRadius: 19,
-    shadowOffset: { width: 0, height: -15 },
-    elevation: 16,
+    ...shadowsFor(colors).sheet,
   },
   handleRow: { height: SHEET.handleRow, alignItems: "center", justifyContent: "center" },
   grabber: {

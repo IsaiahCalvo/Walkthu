@@ -154,6 +154,26 @@ describe("SearchPanel", () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it("Escape in the field with a query only clears it, and goes no further", () => {
+    const outer = vi.fn();
+    document.addEventListener("keydown", outer);
+    renderSearchPanel();
+    const input = screen.getByPlaceholderText("Search text in PDF...") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "door" } });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(input.value).toBe("");
+    expect(outer).not.toHaveBeenCalled();
+    // With nothing typed, Escape goes on to whatever holds the panel.
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(outer).toHaveBeenCalledTimes(1);
+    document.removeEventListener("keydown", outer);
+  });
+
+  it("does not focus its field on show when autoFocus is off (phone)", () => {
+    renderSearchPanel({ autoFocus: false });
+    expect(document.activeElement).not.toBe(screen.getByPlaceholderText("Search text in PDF..."));
+  });
+
   it("navigates search results with buttons, Enter, and F3", () => {
     const first = searchResult("first", 1);
     const second = searchResult("second", 2);

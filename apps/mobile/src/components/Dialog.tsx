@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { X } from "lucide-react-native";
-import { fonts, radii, shadows } from "@/theme";
+import { fonts, radii, shadowsFor } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { DIALOG_SCALE, EASE_IN, EASE_OUT, MOTION_MS, PRESS_SCALE, useReduceMotion } from "@/lib/motion";
 import { useBackLayer } from "@/lib/backStack";
@@ -154,7 +154,7 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.rule,
     borderRadius: radii.panel,
     overflow: "hidden",
-    ...shadows.dialog,
+    ...shadowsFor(colors).dialog,
   },
   head: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 14 },
   headText: { flex: 1, minWidth: 0 },
