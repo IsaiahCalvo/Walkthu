@@ -95,7 +95,7 @@ export function shouldIgnoreViewerHotkeyTarget(
 
     if (
       element.closest?.(
-        "[contenteditable='true'], [data-testid='global-workspace-panel'][data-open='true']",
+        "[contenteditable='true'], [data-testid='global-workspace-panel'][data-open='true'], [data-testid='global-workspace-sheet']",
       )
     ) {
       return true;

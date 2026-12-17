@@ -1,14 +1,15 @@
 "use client";
 
 import { cloneElement, useCallback, useRef, type ReactElement, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { PhoneSheet } from "@/components/phone-sheet";
 import { MediaIcon } from "./popup-icon-row";
 import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
-import { usePhoneSheetEscape } from "../use-phone-sheet-escape";
-import { phoneDockSelector } from "../phone-dock-store";
 import { usePhoneWidth } from "../use-phone-width";
-import { useBackLayer } from "@/lib/back-layer";
+import { PHONE_HUB_TAB_BUTTON, PHONE_HUB_TAB_ROW } from "../phone-hub-tabs";
+import { useViewerActiveState } from "../viewer-active-state";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -16,17 +17,16 @@ import {
   SIDE_STRIP_TABS,
   SIDE_STRIP_WIDTH,
 } from "../side-rail-look";
-import { PHONE_RAIL_WIDTH } from "../phone-rail-look";
 
 export const RAIL_OPEN_WIDTH = `${SIDE_OPEN_WIDTH}px`;
 export const RAIL_CLOSED_WIDTH = `${SIDE_STRIP_WIDTH}px`;
 /**
  * The open rail stops at the left tool strip, so the strip never covers the
- * start of the panel's lines on a narrow screen (#1096): 48px on a desk, the
- * phone strip's 44px on a phone.
+ * start of the panel's lines in a desk window as narrow as a phone (#1096).
+ * A phone has no side panel here: the workspace is a bottom sheet over the
+ * full width (WorkspacePhoneSheet).
  */
 export const RAIL_MAX_WIDTH_DESK = `calc(100vw - ${SIDE_STRIP_WIDTH}px)`;
-export const RAIL_MAX_WIDTH_PHONE = `calc(100vw - ${PHONE_RAIL_WIDTH}px)`;
 
 const RAIL_ACCENT = "var(--accent)";
 
@@ -105,12 +105,9 @@ export function GlobalWorkspaceRail({
   onSelectTab,
   railControls,
   phoneDockShown = false,
-  walkthroughId,
   children,
 }: {
   open: boolean;
-  /** This rail's walk: its Escape looks in that walk's dock for the opener. */
-  walkthroughId?: string;
   /** A phone dock is on screen: its right button opens this rail. */
   phoneDockShown?: boolean;
   activeTab: WorkspaceTab;
@@ -130,20 +127,12 @@ export function GlobalWorkspaceRail({
   const asideRef = useRef<HTMLElement | null>(null);
   useRailEdgeGlide(asideRef, open, leaving, "left", SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH);
   const closeSheet = useCallback(() => onOpenChange(false), [onOpenChange]);
-  usePhoneSheetEscape({
-    open,
-    sheetRef: asideRef,
-    onClose: closeSheet,
-    reopenTestId: "phone-right-rail-toggle",
-    reopenWithin: walkthroughId ? phoneDockSelector(walkthroughId) : undefined,
-  });
-  // On a phone the open rail covers the page: back closes it first.
   const isPhone = usePhoneWidth();
-  useBackLayer(isPhone && open, closeSheet);
+  // A walk kept open in another tab never shows its sheet (as the hub).
+  const viewerActive = useViewerActiveState();
+  const onScreen = viewerActive.walkthroughId === null || viewerActive.isActive;
   const wide = railHoldsOpenWidth(open, leaving);
-  return (
-    <>
-      {toggleShown && !phoneDockShown ? (
+  const opener = toggleShown && !phoneDockShown ? (
         <button
           type="button"
           data-testid="phone-right-rail-toggle"
@@ -153,7 +142,54 @@ export function GlobalWorkspaceRail({
         >
           <WorkspaceIcon name="notes" size={20} color="currentColor" />
         </button>
-      ) : null}
+      ) : null;
+
+  // Phone: Survey's work panel (its dock's right button), the shared bottom
+  // sheet over the full width, never a side panel beside the left tool rail
+  // (#1096: at 320 to 390 the side panel's first letters sat under the
+  // rail). The tabs sit in a row under the handle, as the hub's; a tap
+  // outside, a swipe down, Escape and Back close it, and focus goes back to
+  // what opened it. It lives on document body, over every bar of the viewer.
+  if (isPhone) {
+    return (
+      <>
+        {opener}
+        {typeof document !== "undefined"
+          ? createPortal(
+              <PhoneSheet
+                open={open && onScreen}
+                onClose={closeSheet}
+                label={activeLabel}
+                testId="global-workspace-sheet"
+                expandable
+                flush
+                contentKey={activeTab}
+                head={
+                  <WorkspaceTabRow
+                    activeTab={activeTab}
+                    onPick={(tab) => {
+                      if (tab !== activeTab) onSelectTab(tab);
+                    }}
+                  />
+                }
+              >
+                <div
+                  data-testid="global-workspace-body"
+                  className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"
+                >
+                  {children}
+                </div>
+              </PhoneSheet>,
+              document.body,
+            )
+          : null}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {opener}
       <aside
         ref={asideRef}
         data-testid="global-workspace-panel"
@@ -172,7 +208,7 @@ export function GlobalWorkspaceRail({
         // view: the rail stops at its edge instead of sliding under it.
         style={{
           width: wide ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
-          maxWidth: isPhone ? RAIL_MAX_WIDTH_PHONE : RAIL_MAX_WIDTH_DESK,
+          maxWidth: RAIL_MAX_WIDTH_DESK,
         }}
       >
       {/* A small phone (360x572) or one held sideways (about 340px tall) has
@@ -234,5 +270,43 @@ export function GlobalWorkspaceRail({
       ) : null}
       </aside>
     </>
+  );
+}
+
+/**
+ * The phone workspace sheet's tab row: the hub's row (phone-hub-tabs.tsx),
+ * with the workspace's own glyphs. The open tab is in the accent, the rest
+ * in the quiet grey; each button carries its name for screen readers.
+ */
+function WorkspaceTabRow({
+  activeTab,
+  onPick,
+}: {
+  activeTab: WorkspaceTab;
+  onPick: (tab: WorkspaceTab) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Workspace panels"
+      data-testid="global-workspace-tabs"
+      className={PHONE_HUB_TAB_ROW}
+    >
+      {TABS.map((tab) => {
+        const active = tab.id === activeTab;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            aria-label={tab.label}
+            aria-pressed={active}
+            onClick={() => onPick(tab.id)}
+            className={PHONE_HUB_TAB_BUTTON}
+          >
+            <WorkspaceIcon name={tab.icon} size={22} color={active ? RAIL_ACCENT : "var(--text-muted)"} />
+          </button>
+        );
+      })}
+    </div>
   );
 }
