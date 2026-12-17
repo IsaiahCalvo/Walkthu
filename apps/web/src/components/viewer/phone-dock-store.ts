@@ -15,12 +15,14 @@ export type PhoneDockWorkspace = {
 
 type Entry = {
   workspace: PhoneDockWorkspace | null;
+  /** The hub sheet (Pages, Search, Bookmarks...), published on a phone. */
+  hub: PhoneDockWorkspace | null;
   docks: number;
 };
 
 const entries = new Map<string, Entry>();
 const listeners = new Set<() => void>();
-const EMPTY: Entry = { workspace: null, docks: 0 };
+const EMPTY: Entry = { workspace: null, hub: null, docks: 0 };
 
 function emit() {
   for (const listener of listeners) listener();
@@ -28,7 +30,7 @@ function emit() {
 
 function update(walkthroughId: string, change: (entry: Entry) => Entry) {
   const next = change(entries.get(walkthroughId) ?? EMPTY);
-  if (!next.workspace && next.docks === 0) entries.delete(walkthroughId);
+  if (!next.workspace && !next.hub && next.docks === 0) entries.delete(walkthroughId);
   else entries.set(walkthroughId, next);
   emit();
 }
@@ -43,6 +45,18 @@ function subscribe(listener: () => void) {
 /** The rail publishes itself (null when it goes). */
 export function publishPhoneDockWorkspace(walkthroughId: string, workspace: PhoneDockWorkspace | null) {
   update(walkthroughId, (entry) => ({ ...entry, workspace }));
+}
+
+/**
+ * The left rail publishes its phone hub sheet (null when it goes), so a
+ * workspace opened from elsewhere can shut it: one sheet at a time.
+ */
+export function publishPhoneDockHub(walkthroughId: string, hub: PhoneDockWorkspace | null) {
+  update(walkthroughId, (entry) => ({ ...entry, hub }));
+}
+
+export function readPhoneDockHub(walkthroughId: string | null | undefined): PhoneDockWorkspace | null {
+  return walkthroughId ? entries.get(walkthroughId)?.hub ?? null : null;
 }
 
 /** The dock counts itself in while it is on screen; returns the count-out. */

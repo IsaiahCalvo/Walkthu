@@ -1,6 +1,6 @@
 "use client";
 
-import { publishPhoneDockWorkspace, usePhoneDockShown } from "../phone-dock-store";
+import { publishPhoneDockWorkspace, readPhoneDockHub, usePhoneDockShown } from "../phone-dock-store";
 import { useEffect, useLayoutEffect, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { viewerScopeForId } from "../viewer-scope";
@@ -138,6 +138,9 @@ export function GlobalWorkspacePanel({
     return addWalkthroughEventListener("walkthrough.global-media.open", (event) => {
       const detail = event.detail;
       if (detail?.walkthroughId && detail.walkthroughId !== walkthroughId) return;
+      // One sheet at a time on a phone: the hub (published only there)
+      // shuts as the workspace rises.
+      readPhoneDockHub(walkthroughId)?.setOpen(false);
       setActiveTab("media");
       dispatch({ type: "DRAWER_TOGGLED", force: true });
     });

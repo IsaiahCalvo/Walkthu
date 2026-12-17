@@ -28,6 +28,7 @@ import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
 import { useViewerActiveState } from "./viewer-active-state";
 import { PhoneHubTabs } from "./phone-hub-tabs";
 import { PhoneViewerDock } from "./phone-viewer-dock";
+import { publishPhoneDockHub, readPhoneDockWorkspace } from "./phone-dock-store";
 import { phoneKeepsSheetOpen } from "./floor-rail-model";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
@@ -210,11 +211,23 @@ export function FloorRail({
   // A request to show Comments from a walk kept open in another tab is
   // ignored on a phone, so the sheet never rises on return (Survey listens
   // only while its tab is shown, PDFSidebar.jsx).
+  // One sheet at a time on a phone: Comments rising shuts the workspace.
   const showComments = useCallback(() => {
     if (isPhone && !onScreen) return;
+    if (isPhone) readPhoneDockWorkspace(walkthroughId)?.setOpen(false);
     setIsCollapsed(false);
     setActiveTab("comments");
-  }, [isPhone, onScreen]);
+  }, [isPhone, onScreen, walkthroughId]);
+  // On a phone the hub tells the store it is there, so the workspace,
+  // opened from elsewhere (a node's media), can shut it first.
+  useEffect(() => {
+    if (!isPhone) return;
+    publishPhoneDockHub(walkthroughId, { open: hubOpen, setOpen: (next) => setIsCollapsed(!next) });
+  }, [hubOpen, isPhone, walkthroughId]);
+  useEffect(() => {
+    if (!isPhone) return;
+    return () => publishPhoneDockHub(walkthroughId, null);
+  }, [isPhone, walkthroughId]);
   // Leaving the walk for another tab shuts its sheet, as Survey's phone
   // panels shut when the viewer goes (AppShell), so coming back shows the page.
   useEffect(() => {

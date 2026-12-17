@@ -14,8 +14,11 @@ import { FloorRail } from "./floor-rail";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider } from "./viewer-mode";
 import { GlobalWorkspaceRail } from "./pin-layer/global-workspace-rail";
+import { GlobalWorkspacePanel } from "./pin-layer/global-workspace-panel";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
   publishPhoneDockWorkspace,
+  readPhoneDockHub,
   registerPhoneDock,
   resetPhoneDockStore,
 } from "./phone-dock-store";
@@ -38,6 +41,18 @@ vi.mock("./floor-rail-comments-panel", async () => {
     },
   };
 });
+// The workspace panel's heavy parts: only its open and close wiring is under test.
+vi.mock("./pin-layer/use-global-workspace-audio", () => ({
+  useGlobalWorkspaceAudio: () => ({ audioTab: {}, completedRecordings: [], recordingIndex: 0 }),
+}));
+vi.mock("./pin-layer/use-global-workspace-notes", () => ({
+  useGlobalWorkspaceNotes: () => ({ content: null, handleNotesChange: () => {}, conflict: null }),
+}));
+vi.mock("./pin-layer/deferred-tiptap-editor", () => ({ DeferredTipTapEditor: () => null }));
+vi.mock("./pin-layer/global-workspace-media-tab", () => ({ GlobalWorkspaceMediaTab: () => <p>Media tab</p> }));
+vi.mock("./pin-layer/global-workspace-audio-tab", () => ({ GlobalWorkspaceAudioTab: () => null }));
+vi.mock("./pin-layer/global-workspace-meeting-notes-tab", () => ({ GlobalWorkspaceMeetingNotesTab: () => null }));
+vi.mock("./pin-layer/global-workspace-pending-recordings", () => ({ GlobalWorkspacePendingRecordings: () => null }));
 vi.mock("./use-floor-rail-thumbnails", () => ({
   useFloorRailThumbnails: () => ({ caches: { pdf: {}, pageText: {} }, thumbnails: {}, handleThumbnailVisible: () => {} }),
 }));
@@ -170,6 +185,60 @@ describe("on a phone", () => {
     await press(pill());
     expect(workspace.setOpen).toHaveBeenLastCalledWith(false);
     expect(hubOpen()).toBe(true);
+  });
+
+  it("shuts the workspace when Comments asks to open (one sheet at a time)", async () => {
+    render(rail());
+    const workspace = { open: true, setOpen: vi.fn((open: boolean) => {
+      act(() => publishPhoneDockWorkspace("w", { ...workspace, open }));
+    }) };
+    act(() => publishPhoneDockWorkspace("w", workspace));
+    await act(async () => {
+      seen.requestShow?.();
+    });
+    expect(workspace.setOpen).toHaveBeenCalledWith(false);
+    expect(hubOpen()).toBe(true);
+    expect(screen.getByRole("button", { name: "Open notes and workspace" }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("shuts the hub when the workspace opens for a node's media", async () => {
+    const root = document.createElement("div");
+    root.id = "test-notes-rail-root";
+    document.body.appendChild(root);
+    const dispatch = vi.fn();
+    function Both() {
+      return (
+        <>
+          {rail()}
+          <GlobalWorkspacePanel
+            walkthroughId="w"
+            open={false}
+            notes={null}
+            globalMedia={[]}
+            dispatch={dispatch}
+            audioRecordings={[]}
+            latestCompletedRecording={null}
+            hasActiveRecording={false}
+            transcripts={[]}
+            transcriptCues={[]}
+            transcriptInsights={[]}
+            actionItems={[]}
+            portalRootId="test-notes-rail-root"
+          />
+        </>
+      );
+    }
+    render(<Both />);
+    await act(async () => {});
+    await press(pill());
+    expect(hubOpen()).toBe(true);
+    expect(readPhoneDockHub("w")?.open).toBe(true);
+    await act(async () => {
+      dispatchWalkthroughEvent("walkthrough.global-media.open", { walkthroughId: "w" });
+    });
+    expect(hubOpen()).toBe(false);
+    expect(dispatch).toHaveBeenCalledWith({ type: "DRAWER_TOGGLED", force: true });
+    root.remove();
   });
 
   it("shows no workspace button when the walk has no workspace", () => {
