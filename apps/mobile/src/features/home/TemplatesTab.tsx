@@ -55,7 +55,6 @@ import {
   nameTooLongHint,
   sendCategories,
   shareTemplateItem,
-  signIconUrls,
   templateLimitFor,
   updateCategory,
   uploadCategoryIcon,
@@ -79,6 +78,7 @@ import { ActionMenu } from "../templates/ActionMenu";
 import { CategoryList, type EdgeScroller } from "../templates/CategoryList";
 import { NodeLookSheet } from "../templates/NodeLookSheet";
 import { NodePin, lookOf } from "../templates/NodePin";
+import { useIconUrls } from "../templates/useIconUrls";
 import { SwipeRow, shutSwipeRows, type SwipeAction } from "../templates/SwipeRow";
 import {
   CATEGORY_SWIPE,
@@ -162,7 +162,6 @@ async function loadTemplates(): Promise<TemplateView[]> {
     : { data: [], error: null };
   if (typesError) throw typesError;
   const rows = (types ?? []) as Array<CategoryView & { template_id: string }>;
-  const signed = await signIconUrls(rows.flatMap((row) => (row.icon_storage_path ? [row.icon_storage_path] : [])));
   return (templates ?? []).map((t) => ({
     id: t.id as string,
     name: t.name as string,
@@ -170,14 +169,11 @@ async function loadTemplates(): Promise<TemplateView[]> {
     ownerId: t.owner_id as string | undefined,
     categories: rows
       .filter((row) => row.template_id === t.id)
-      .map(({ template_id: _templateId, ...row }) => ({
-        ...row,
-        iconUrl: row.icon_storage_path ? (signed[row.icon_storage_path] ?? null) : null,
-      })),
+      .map(({ template_id: _templateId, ...row }) => row),
   }));
 }
 
-/** The cache keeps everything but signed icon addresses, which expire. */
+/** The cache keeps everything but icon addresses (useIconUrls keeps the icons themselves). */
 function forCache(rows: readonly TemplateView[]) {
   return rows.map((row) => ({ ...row, categories: row.categories.map(({ iconUrl: _iconUrl, ...category }) => category) }));
 }
@@ -248,7 +244,23 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   const busyRef = useRef(false);
   const lastRefresh = useRef(0);
 
-  const rows = useMemo(() => (serverRows ? applyQueuedEdits(serverRows, queue) : null), [serverRows, queue]);
+  // Icons come from the device's kept files (or a signed address until then),
+  // so a refresh never re-signs them and they show offline.
+  const iconPaths = useMemo(
+    () => (serverRows ?? []).flatMap((row) => row.categories.flatMap((category) => (category.icon_storage_path ? [category.icon_storage_path] : []))),
+    [serverRows],
+  );
+  const icons = useIconUrls(iconPaths);
+  const rows = useMemo(() => {
+    if (!serverRows) return null;
+    return applyQueuedEdits(serverRows, queue).map((row) => ({
+      ...row,
+      categories: row.categories.map((category) => ({
+        ...category,
+        iconUrl: category.icon_storage_path ? (icons[category.icon_storage_path] ?? null) : null,
+      })),
+    }));
+  }, [serverRows, queue, icons]);
   const openTemplate = rows?.find((row) => row.id === openId) ?? null;
   const ownTemplates = (rows ?? []).filter((row) => !templateIsReadOnly(row, userId));
   const limit = templateLimitFor(accountPlan);
