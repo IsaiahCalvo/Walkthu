@@ -54,21 +54,39 @@ export function queueHolds(queue: readonly QueuedTemplateEdit[], edit: QueuedTem
   return queue.some((queued) => sameTarget(queued, edit));
 }
 
+/** True when the edit renames its template or Category. */
+export function changesName(edit: QueuedTemplateEdit): boolean {
+  if (edit.kind === "template") return edit.name !== undefined;
+  if (edit.kind === "category") return edit.patch.name !== undefined;
+  return false;
+}
+
 /**
- * Adds an edit, merged into any waiting edit to the same thing. The merged
- * edit moves to the end: it carries the newest change, so it is sent after
- * every edit made before it (a rename that frees a name goes first).
+ * Adds an edit, merged into the last waiting edit to the same thing, so only
+ * the newest value is sent. Names are unique, so renames are sent in the
+ * order they were made (a rename that frees a name goes before the rename
+ * that takes it):
+ * - a look or description merged into a waiting rename stays where that
+ *   rename is;
+ * - a rename merged into a waiting look moves to the end, after every
+ *   rename made before it;
+ * - a second rename, with another thing's rename made in between, waits as
+ *   its own edit after it, so the first rename still frees its name in time.
  */
 export function mergeQueuedEdit(queue: readonly QueuedTemplateEdit[], edit: QueuedTemplateEdit): QueuedTemplateEdit[] {
-  const index = queue.findIndex((queued) => sameTarget(queued, edit));
+  let index = -1;
+  queue.forEach((queued, at) => { if (sameTarget(queued, edit)) index = at; });
   if (index < 0) return [...queue, edit];
   const queued = queue[index]!;
+  const renameBetween = changesName(edit) && queue.slice(index + 1).some(changesName);
+  if (renameBetween && changesName(queued)) return [...queue, edit];
   const merged: QueuedTemplateEdit = queued.kind === "category" && edit.kind === "category"
     ? { ...edit, patch: { ...queued.patch, ...edit.patch } }
     : queued.kind === "template" && edit.kind === "template"
       ? { ...queued, ...edit }
       : edit;
-  return [...queue.filter((_, at) => at !== index), merged];
+  if (renameBetween) return [...queue.filter((_, at) => at !== index), merged];
+  return queue.map((other, at) => (at === index ? merged : other));
 }
 
 /** The same edit with its name left out, or null when the name was all it changed. */
@@ -178,14 +196,18 @@ export async function replayTemplateEdits(
       sent += 1;
       continue;
     }
-    refused.push(result.reason);
     // A refused name (taken, too long) must not take the look or description
     // made with it down too: those go again on their own.
     const rest = withoutName(edit);
-    if (!rest) continue;
+    if (!rest) {
+      refused.push(result.reason);
+      continue;
+    }
     const again = await send(rest);
-    // The connection went: the whole edit stays for the next run.
+    // The connection went: the whole edit stays for the next run, and its
+    // refusal is told then, once, when the edit is settled.
     if (!again.ok && again.offline) break;
+    refused.push(result.reason);
     if (again.ok) sent += 1;
     else refused.push(again.reason);
   }

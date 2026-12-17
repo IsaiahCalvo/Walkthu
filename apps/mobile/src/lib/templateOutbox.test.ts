@@ -45,6 +45,40 @@ describe("template edits made offline", () => {
     expect(queue[1]).toEqual({ kind: "category", id: "x", templateId: "t1", patch: { color: "#dc2626", name: "Door" } });
   });
 
+  it("keeps renames in the order they were made when a look merges into a rename (KAL-945)", () => {
+    // Offline: B "X" to "Y", then A renamed "X", then B's ring.
+    let queue = mergeQueuedEdit([], { kind: "category", id: "b", templateId: "t1", patch: { name: "Y" } });
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "a", templateId: "t1", patch: { name: "X" } });
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "b", templateId: "t1", patch: { color: "#dc2626" } });
+    expect(queue).toEqual([
+      { kind: "category", id: "b", templateId: "t1", patch: { name: "Y", color: "#dc2626" } },
+      { kind: "category", id: "a", templateId: "t1", patch: { name: "X" } },
+    ]);
+  });
+
+  it("keeps a second rename after a rename made in between, so the first still frees its name", () => {
+    // Offline: B "X" to "Y", then A renamed "X", then B renamed "Z".
+    let queue = mergeQueuedEdit([], { kind: "category", id: "b", templateId: "t1", patch: { name: "Y" } });
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "a", templateId: "t1", patch: { name: "X" } });
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "b", templateId: "t1", patch: { name: "Z" } });
+    expect(queue.map((edit) => (edit.kind === "category" ? `${edit.id}:${edit.patch.name}` : edit.kind))).toEqual(["b:Y", "a:X", "b:Z"]);
+    // The newest name is what shows, and a later look joins the newest rename.
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "b", templateId: "t1", patch: { color: "#2563eb" } });
+    expect(queue[2]).toEqual({ kind: "category", id: "b", templateId: "t1", patch: { name: "Z", color: "#2563eb" } });
+    const shown = applyQueuedEdits([{ ...rows[0]!, categories: [{ id: "b", name: "X", color: null }] }], queue);
+    expect(shown[0]!.categories[0]).toMatchObject({ name: "Z", color: "#2563eb" });
+  });
+
+  it("merges a rename in place when no other rename waits after it", () => {
+    let queue = mergeQueuedEdit([], { kind: "template", id: "t1", name: "Shop" });
+    queue = mergeQueuedEdit(queue, { kind: "category", id: "a", templateId: "t1", patch: { color: "#000000" } });
+    queue = mergeQueuedEdit(queue, { kind: "template", id: "t1", name: "Store" });
+    expect(queue).toEqual([
+      { kind: "template", id: "t1", name: "Store" },
+      { kind: "category", id: "a", templateId: "t1", patch: { color: "#000000" } },
+    ]);
+  });
+
   it("sends the look again without the name when the server refuses the name", async () => {
     await enqueueTemplateEdit("me", { kind: "category", id: "x", templateId: "t1", patch: { color: "#dc2626", name: "Door" } });
     await enqueueTemplateEdit("me", { kind: "template", id: "t1", name: "Taken" });
@@ -59,6 +93,18 @@ describe("template edits made offline", () => {
     expect(await readQueue("me")).toEqual([]);
     expect(withoutName({ kind: "template", id: "t1", name: "A", description: "B" })).toEqual({ kind: "template", id: "t1", description: "B" });
     expect(withoutName({ kind: "order", templateId: "t1", ids: [] })).toBeNull();
+  });
+
+  it("tells a refused name once, when its edit is settled, not on a run that lost the connection", async () => {
+    await enqueueTemplateEdit("me", { kind: "category", id: "x", templateId: "t1", patch: { color: "#dc2626", name: "Door" } });
+    const lost = vi.fn()
+      .mockResolvedValueOnce({ ok: false, reason: "A category named Door already exists." })
+      .mockResolvedValueOnce({ ok: false, reason: "offline", offline: true });
+    expect(await replayTemplateEdits("me", lost)).toEqual({ sent: 0, waiting: 1, refused: [] });
+    const back = vi.fn()
+      .mockResolvedValueOnce({ ok: false, reason: "A category named Door already exists." })
+      .mockResolvedValueOnce({ ok: true, id: "x" });
+    expect(await replayTemplateEdits("me", back)).toEqual({ sent: 1, waiting: 0, refused: ["A category named Door already exists."] });
   });
 
   it("shows waiting edits on the rows at once", () => {
