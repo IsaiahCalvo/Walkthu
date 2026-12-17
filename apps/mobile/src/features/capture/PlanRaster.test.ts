@@ -16,8 +16,17 @@ vi.mock("./pdfEditorUrl", () => ({
   editor: new URL("https://example.test/editor"), trusted: (url: string) => url === "https://example.test/editor",
 }));
 vi.mock("./editedPlanCache", () => ({ validJpeg: (uri: string) => uri?.startsWith("data:image/jpeg;base64,/9j/") }));
+const os = vi.hoisted(() => ({ name: "android" }));
+// Filters and blend modes as attributes, so a test can see which picture is dark.
+const looks = vi.hoisted(() => (style: unknown) => {
+  const flat = Object.assign({}, ...[style].flat(3).filter(Boolean)) as { filter?: unknown; mixBlendMode?: string };
+  return { "data-filter": flat.filter ? JSON.stringify(flat.filter) : undefined, "data-blend": flat.mixBlendMode };
+});
 vi.mock("react-native", () => ({
-  View: ({ children }: { children: ReactNode }) => h("div", {}, children),
+  View: ({ children, style }: { children: ReactNode; style?: unknown }) => h("div", looks(style), children),
+  Image: ({ source, onLoad }: { source: { uri: string }; onLoad: () => void }) => h("img", { src: source.uri, onLoad, "data-plain": "" }),
+  StyleSheet: { absoluteFill: {} },
+  Platform: { get OS() { return os.name; } },
   PixelRatio: { get: () => 3 },
 }));
 let move: (next: PlanTransform) => void;
@@ -25,8 +34,11 @@ vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: typeof move, next: 
 vi.mock("react-native-reanimated", () => ({
   useAnimatedReaction: (_read: unknown, react: typeof move) => { move = react; },
   useAnimatedStyle: () => ({}),
-  default: { Image: ({ source, onLoad }: { source: { uri: string }; onLoad: () => void }) =>
-    h("img", { src: source.uri, onLoad }) },
+  default: {
+    Image: ({ source, onLoad, style }: { source: { uri: string }; onLoad: () => void; style?: unknown }) =>
+      h("img", { src: source.uri, onLoad, ...looks(style) }),
+    View: ({ children, style }: { children: ReactNode; style?: unknown }) => h("section", looks(style), children),
+  },
 }));
 let send: (message: object, url?: string) => void;
 let terminate: () => void;
@@ -51,6 +63,7 @@ const props = {
 const reply = { pageIndex: 8, detail: { width: 1248, height: 1008, aspect: 4 / 3 }, preview: "data:image/png;base64,iVBORw0KGgoAA" };
 const pan = async (x: number) => act(async () => { move({ ...view, x }); await vi.advanceTimersByTimeAsync(70); });
 beforeEach(() => {
+  os.name = "android";
   vi.useFakeTimers();
   vi.clearAllMocks();
   fx.open.mockResolvedValue({ url: "signed", scope: { ...scope, sourceAssetId: "current" } });
@@ -149,4 +162,55 @@ it("keeps a page's picture under the denser one until that one loads", async () 
   expect(photos()[0]).toBe(dense);
   fireEvent.load(photos()[1]!);
   expect(photos()).toHaveLength(1);
+});
+
+// KAL-951: Survey's Thin PDF lines are drawn by the PDF host, which hears the
+// level with every picture it is asked for, the page at rest included.
+it("asks the PDF host for the page at rest with the Thin PDF lines level", async () => {
+  render(h(PlanRaster, { ...props, thinLines: "medium" }));
+  await act(async () => move({ x: 0, y: 0, scale: 1 }));
+  expect(fx.open).toHaveBeenCalledOnce();
+  send({ ready: true });
+  const script = fx.inject.mock.calls[0][0];
+  expect(script).toContain('"thinLines":"medium"');
+  expect(script).toContain('"pixels":960');
+});
+
+it("leaves the level out with Thin PDF lines off, and asks again from the start for a new level", async () => {
+  const { rerender } = render(h(PlanRaster, props));
+  await act(async () => move(view));
+  send({ ready: true });
+  expect(fx.inject.mock.calls[0][0]).not.toContain("thinLines");
+  rerender(h(PlanRaster, { ...props, thinLines: "thick" }));
+  await act(async () => { await Promise.resolve(); });
+  expect(fx.open).toHaveBeenCalledTimes(2);
+  send({ ready: true });
+  expect(fx.inject.mock.calls.at(-1)![0]).toContain('"thinLines":"thick"');
+});
+
+// KAL-951: Dark pages filter the page's picture only, and the light picture
+// stays under the dark one till that one has decoded, so the page never blanks.
+it("draws Survey's dark filter on the picture on Android, keeping the light one till it loads", () => {
+  const { container, rerender } = render(h(PlanRaster, { ...props, scope: undefined }));
+  const photos = () => Array.from(container.querySelectorAll("img"));
+  const light = photos()[0]!;
+  expect(light.getAttribute("data-filter")).toBeNull();
+  rerender(h(PlanRaster, { ...props, scope: undefined, dark: true }));
+  expect(photos()).toHaveLength(2);
+  expect(photos()[0]).toBe(light);
+  expect(JSON.parse(photos()[1]!.getAttribute("data-filter")!)).toEqual([{ invert: 0.9 }, { hueRotate: "180deg" }]);
+  fireEvent.load(photos()[1]!);
+  expect(photos()).toHaveLength(1);
+  expect(photos()[0]!.getAttribute("data-filter")).not.toBeNull();
+});
+
+it("builds the dark page on iOS from a hue turn and two blended layers, laid only once the picture loads", () => {
+  os.name = "ios";
+  const { container } = render(h(PlanRaster, { ...props, scope: undefined, dark: true }));
+  const picture = container.querySelector("img[data-plain]")!;
+  expect(JSON.parse(picture.parentElement!.getAttribute("data-filter")!)).toEqual([{ hueRotate: "180deg" }]);
+  const blends = () => Array.from(container.querySelectorAll("[data-blend]")).map(layer => layer.getAttribute("data-blend"));
+  expect(blends()).toEqual([]);
+  fireEvent.load(picture);
+  expect(blends()).toEqual(["multiply", "difference"]);
 });
