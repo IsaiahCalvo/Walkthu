@@ -120,9 +120,11 @@ it("picks a moved node on another sheet and closes the phone's hub sheet, as Sur
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === PHONE_LAYOUT_MEDIA }));
   const jump = vi.fn();
   render(rail(nodes, jump));
-  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  // The dock's pill opens the hub (KAL-948); Search is a tab in it.
+  fireEvent.click(screen.getByTestId("phone-dock-hub"));
   // The sheet rises on its next frame.
   await act(async () => {});
+  fireEvent.click(within(screen.getByTestId("floor-rail-sheet")).getByRole("button", { name: "Search" }));
   fireEvent.click(screen.getByRole("button", { name: "Nodes" }));
   expect(screen.getByTestId("floor-rail").dataset.open).toBe("true");
   expect(screen.getByTestId("floor-rail-sheet").hidden).toBe(false);

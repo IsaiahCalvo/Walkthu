@@ -272,6 +272,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   const pinSidebarRootId = `viewer-pin-sidebar-root-${initialData.id}`;
   const [subRowPortalTarget, setSubRowPortalTarget] =
     useState<HTMLDivElement | null>(null);
+  // Phone: the left rail's tool column, which the tool bar draws its tools
+  // into (Survey's phone rail holds them; floor-rail.tsx, viewer-toolbar.tsx).
+  const [phoneToolRail, setPhoneToolRail] = useState<HTMLDivElement | null>(null);
 
   // PinLayer owns its reducer; the shell keeps only the dispatch bridge used by toolbar chrome.
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
@@ -611,10 +614,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             }
             selectedNodeTypeId={selectedNodeTypeId}
             subRowPortalTarget={subRowPortalTarget}
+            phoneToolRail={phoneToolRail}
           />
 
           <div
             data-popup-portal
+            // A phone's bottom dock takes the foot of the screen; the rails
+            // and the plan stop at its top edge (phone-viewer-dock.css).
+            data-phone-dock-room=""
             // clip, not hidden: a hidden box can still be scrolled, and the
             // browser scrolled it to show a focused field in a popup (phone
             // turned sideways), sliding the whole viewer up out of place.
@@ -655,6 +662,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   <ViewerRailActions />
                 ) : null
               }
+              onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
                 mode !== "edit" ? undefined : <PhoneRailFoot
                   walkthroughId={initialData.id}

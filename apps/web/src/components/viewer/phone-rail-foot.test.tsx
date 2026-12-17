@@ -75,7 +75,7 @@ afterEach(() => {
 });
 
 describe("the phone's slim left rail (Survey's mobile rail)", () => {
-  it("always shows on a phone: panel tabs on a 44px strip and the foot below, no floating toggle", () => {
+  it("always shows on a phone: the tool column on a 44px strip and the foot below, no floating toggle", () => {
     setPhone(true);
     render(rail());
     const aside = screen.getByTestId("floor-rail");
@@ -83,7 +83,10 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     expect(aside.className).not.toContain("phone:hidden");
     expect(screen.getByTestId("floor-rail-slot").className).toContain("phone:w-11");
     expect(screen.getByTestId("floor-rail-strip").className).toContain("phone:w-11");
-    expect(screen.getByRole("button", { name: "Pages" })).toBeTruthy();
+    // The panels open from the dock's pill (KAL-948); the rail holds the tools.
+    expect(screen.queryByTestId("floor-rail-tabs")).toBeNull();
+    expect(screen.getByTestId("phone-tool-rail")).toBeTruthy();
+    expect(screen.getByTestId("phone-dock-hub")).toBeTruthy();
     expect(screen.getByTestId("foot")).toBeTruthy();
     expect(screen.queryByTestId("phone-left-rail-toggle")).toBeNull();
   });
@@ -130,7 +133,7 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
   it("closes its open panel on the back gesture, on a phone", async () => {
     setPhone(true);
     render(rail());
-    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    fireEvent.click(screen.getByTestId("phone-dock-hub"));
     expect(screen.getByTestId("floor-rail").dataset.open).toBe("true");
     await act(async () => {
       window.history.back();
@@ -139,14 +142,14 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     expect(screen.getByTestId("floor-rail").dataset.open).toBe("false");
   });
 
-  it("on a phone pins the foot and scrolls only the tabs, so a phone held sideways keeps Share and More", () => {
+  it("on a phone pins the foot and gives the tool column the rest, so a phone held sideways keeps Share and More", () => {
     setPhone(true);
     render(rail());
     expect(screen.getByTestId("floor-rail-strip").className).toContain("phone:overflow-hidden");
-    const tabs = screen.getByTestId("floor-rail-tabs");
-    expect(tabs.className).toContain("phone:overflow-y-auto");
-    expect(tabs.className).toContain("phone:min-h-0");
-    expect(tabs.contains(screen.getByTestId("foot"))).toBe(false);
+    const tools = screen.getByTestId("phone-tool-rail");
+    expect(tools.className).toContain("min-h-0");
+    expect(tools.className).toContain("flex-1");
+    expect(tools.contains(screen.getByTestId("foot"))).toBe(false);
   });
 
   it("keeps the desktop strip and no phone foot above a phone", () => {

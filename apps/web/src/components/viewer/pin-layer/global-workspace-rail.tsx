@@ -44,7 +44,7 @@ const TABS: Array<{ id: WorkspaceTab; label: string; icon: WorkspaceIconName }> 
   { id: "actions", label: "Summary", icon: "actions" },
 ];
 
-function WorkspaceIcon({
+export function WorkspaceIcon({
   name,
   size = 16,
   color = "currentColor",
@@ -103,9 +103,12 @@ export function GlobalWorkspaceRail({
   onOpenChange,
   onSelectTab,
   railControls,
+  phoneDockShown = false,
   children,
 }: {
   open: boolean;
+  /** A phone dock is on screen: its right button opens this rail. */
+  phoneDockShown?: boolean;
   activeTab: WorkspaceTab;
   onOpenChange: (open: boolean) => void;
   onSelectTab: (tab: WorkspaceTab) => void;
@@ -135,7 +138,7 @@ export function GlobalWorkspaceRail({
   const wide = railHoldsOpenWidth(open, leaving);
   return (
     <>
-      {toggleShown ? (
+      {toggleShown && !phoneDockShown ? (
         <button
           type="button"
           data-testid="phone-right-rail-toggle"

@@ -1,0 +1,259 @@
+// @vitest-environment jsdom
+// KAL-948 ("Move the button too"): on a phone the hub sheet opens from a pill
+// on Survey's bottom dock (MobilePdfViewerChrome.jsx MobilePdfViewerDock,
+// AppShell toggleMobileDocumentHub), on the tab used last; the right button
+// opens the workspace (Survey's opens its own work panel); sheets stand on
+// the dock. A desk has no dock.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
+import { resetBackLayersForTests } from "@/lib/back-layer";
+import { FloorRail } from "./floor-rail";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { ViewerModeProvider } from "./viewer-mode";
+import { GlobalWorkspaceRail } from "./pin-layer/global-workspace-rail";
+import {
+  publishPhoneDockWorkspace,
+  registerPhoneDock,
+  resetPhoneDockStore,
+} from "./phone-dock-store";
+
+const seen = vi.hoisted(() => ({ requestShow: null as null | (() => void) }));
+
+vi.mock("./floor-rail-sheets-panel", () => ({ SheetsPanel: () => <p>Page list</p> }));
+vi.mock("./floor-rail-search-panel", () => ({ SearchPanel: () => null }));
+vi.mock("./floor-rail-bookmarks-panel", () => ({ BookmarksPanel: () => <p>Bookmark list</p> }));
+vi.mock("./floor-rail-markups-panel", () => ({ MarkupsPanel: () => null }));
+vi.mock("./floor-rail-layers-panel", () => ({ LayersPanel: () => null }));
+vi.mock("./floor-rail-comments-panel", async () => {
+  const { useEffect } = await import("react");
+  return {
+    CommentsPanel: ({ onRequestShow }: { onRequestShow: () => void }) => {
+      useEffect(() => {
+        seen.requestShow = onRequestShow;
+      }, [onRequestShow]);
+      return <p>Comment thread</p>;
+    },
+  };
+});
+vi.mock("./use-floor-rail-thumbnails", () => ({
+  useFloorRailThumbnails: () => ({ caches: { pdf: {}, pageText: {} }, thumbnails: {}, handleThumbnailVisible: () => {} }),
+}));
+
+function setPhone(phone: boolean) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: phone && (query === PHONE_LAYOUT_MEDIA || query.includes("max-device-width: 599px")),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })),
+  );
+}
+
+function rail() {
+  return (
+    <ViewerActiveStateProvider value={{ walkthroughId: "w", isActive: true }}>
+      <ViewerModeProvider value={{ mode: "edit" }}>
+        <FloorRail
+          walkthroughId="w"
+          floors={[{
+            id: "f", level_index: 0, name: "Floor", active_asset_id: "a",
+            floor_assets: [{
+              id: "a", kind: "floor_plan", format: "pdf", storage_path: "plan.pdf",
+              original_filename: "plan.pdf", width: 800, height: 400,
+            }],
+          }]}
+          nodes={[]}
+          pdfPageCounts={{ f: 2 }}
+          activePageKey="f:0"
+          searchResults={[]}
+          activeSearchResultId={null}
+          onSearchResultsChange={vi.fn()}
+          onActiveSearchResultChange={vi.fn()}
+          onJump={vi.fn()}
+          onJumpToSearchResult={vi.fn()}
+        />
+      </ViewerModeProvider>
+    </ViewerActiveStateProvider>
+  );
+}
+
+const pill = () => screen.getByTestId("phone-dock-hub");
+const hub = () => screen.getByTestId("floor-rail-sheet");
+const hubOpen = () => screen.getByTestId("floor-rail").dataset.open === "true";
+
+async function press(element: HTMLElement) {
+  fireEvent.click(element);
+  await act(async () => {});
+}
+
+beforeEach(() => {
+  seen.requestShow = null;
+});
+
+afterEach(() => {
+  cleanup();
+  resetBackLayersForTests();
+  resetPhoneDockStore();
+  vi.unstubAllGlobals();
+});
+
+describe("on a phone", () => {
+  beforeEach(() => setPhone(true));
+
+  it("draws the dock on the page's body, with the hub pill in the middle, and marks the page while it shows", () => {
+    const { unmount } = render(rail());
+    const dock = screen.getByRole("navigation", { name: "Document panels" });
+    expect(dock.parentElement).toBe(document.body);
+    expect(dock.className).toBe("phone-viewer-dock");
+    expect(pill().getAttribute("aria-label")).toBe("Open pages, search, and bookmarks");
+    expect(pill().getAttribute("aria-expanded")).toBe("false");
+    expect(pill().textContent).toBe("Pages");
+    expect(document.documentElement.hasAttribute("data-phone-dock")).toBe(true);
+    unmount();
+    expect(document.documentElement.hasAttribute("data-phone-dock")).toBe(false);
+  });
+
+  it("opens and shuts the hub from the pill, which reads as open while the sheet is up", async () => {
+    render(rail());
+    await press(pill());
+    expect(hubOpen()).toBe(true);
+    expect(hub().hidden).toBe(false);
+    expect(pill().getAttribute("aria-expanded")).toBe("true");
+    expect(pill().hasAttribute("data-open")).toBe(true);
+    await press(pill());
+    expect(hubOpen()).toBe(false);
+    expect(pill().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("opens again on the tab used last, and names it on the pill", async () => {
+    render(rail());
+    await press(pill());
+    await press(within(hub()).getByRole("button", { name: "Bookmarks" }));
+    expect(pill().textContent).toBe("Bookmarks");
+    await press(pill());
+    expect(hubOpen()).toBe(false);
+    await press(pill());
+    expect(within(hub()).getByRole("button", { name: "Bookmarks" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("still opens Comments when the panel asks, and the pill follows", async () => {
+    render(rail());
+    await act(async () => {
+      seen.requestShow?.();
+    });
+    expect(hubOpen()).toBe(true);
+    expect(pill().textContent).toBe("Comments");
+  });
+
+  it("opens the workspace from the right button, one sheet at a time", async () => {
+    render(rail());
+    const workspace = { open: false, setOpen: vi.fn((open: boolean) => {
+      act(() => publishPhoneDockWorkspace("w", { ...workspace, open }));
+    }) };
+    act(() => publishPhoneDockWorkspace("w", workspace));
+    const notes = screen.getByRole("button", { name: "Open notes and workspace" });
+    expect(notes.getAttribute("aria-expanded")).toBe("false");
+    // The hub is up: the workspace takes its place.
+    await press(pill());
+    expect(hubOpen()).toBe(true);
+    await press(notes);
+    expect(workspace.setOpen).toHaveBeenLastCalledWith(true);
+    expect(hubOpen()).toBe(false);
+    const open = screen.getByRole("button", { name: "Open notes and workspace" });
+    expect(open.getAttribute("aria-expanded")).toBe("true");
+    // The workspace is up: the pill shuts it and opens the hub.
+    await press(pill());
+    expect(workspace.setOpen).toHaveBeenLastCalledWith(false);
+    expect(hubOpen()).toBe(true);
+  });
+
+  it("shows no workspace button when the walk has no workspace", () => {
+    render(rail());
+    expect(screen.queryByRole("button", { name: "Open notes and workspace" })).toBeNull();
+  });
+});
+
+describe("on a desk", () => {
+  it("draws no dock", () => {
+    setPhone(false);
+    render(rail());
+    expect(screen.queryByTestId("phone-viewer-dock")).toBeNull();
+    expect(document.documentElement.hasAttribute("data-phone-dock")).toBe(false);
+  });
+});
+
+describe("the workspace rail's own opener", () => {
+  function workspaceRail(phoneDockShown: boolean) {
+    return (
+      <GlobalWorkspaceRail
+        open={false}
+        activeTab="notes"
+        onOpenChange={() => {}}
+        onSelectTab={() => {}}
+        phoneDockShown={phoneDockShown}
+      >
+        <p>Notes</p>
+      </GlobalWorkspaceRail>
+    );
+  }
+
+  it("steps aside while a dock shows, and stays where there is none", () => {
+    setPhone(true);
+    const { rerender } = render(workspaceRail(true));
+    expect(screen.queryByTestId("phone-right-rail-toggle")).toBeNull();
+    rerender(workspaceRail(false));
+    expect(screen.getByTestId("phone-right-rail-toggle")).toBeTruthy();
+  });
+
+  it("the store knows while a dock is on screen", async () => {
+    const { phoneDockShown } = await import("./phone-dock-store");
+    const done = registerPhoneDock("w2");
+    expect(phoneDockShown("w2")).toBe(true);
+    done();
+    done();
+    expect(phoneDockShown("w2")).toBe(false);
+  });
+});
+
+describe("the look (phone-viewer-dock.css, phone-sheet.css)", () => {
+  const dockCss = readFileSync(join(__dirname, "phone-viewer-dock.css"), "utf8");
+  const sheetCss = readFileSync(join(__dirname, "../phone-sheet/phone-sheet.css"), "utf8");
+  // The rule written for that selector alone (not a list it shares).
+  const rule = (css: string, selector: string) =>
+    new RegExp(`(?:^|\\n\\s*\\n|\\}\\s*|\\*\\/\\s*)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+
+  it("is Survey's 36px bar over the home bar's room, above every sheet", () => {
+    expect(rule(dockCss, "html[data-phone-dock]")).toMatch(/--phone-dock-bar: calc\(36px \+ var\(--phone-dock-inset\)\)/);
+    expect(rule(dockCss, "html[data-phone-dock]")).toMatch(/max\(10px, env\(safe-area-inset-bottom/);
+    const dock = rule(dockCss, ".phone-viewer-dock");
+    expect(dock).toMatch(/position: fixed;/);
+    expect(dock).toMatch(/z-index: 96;/);
+    expect(rule(sheetCss, ".phone-sheet")).toMatch(/z-index: 95;/);
+  });
+
+  it("draws Survey's pill: 30px tall, 124px at least, 12px words", () => {
+    const pillRule = rule(dockCss, ".phone-viewer-dock__pill");
+    expect(pillRule).toMatch(/height: 30px;/);
+    expect(pillRule).toMatch(/min-width: 124px;/);
+    expect(pillRule).toMatch(/font-size: 12px;/);
+    expect(pillRule).toMatch(/border-radius: 15px;/);
+  });
+
+  it("stands every phone sheet and its dim on the dock, never under the keyboard", () => {
+    expect(rule(sheetCss, "html[data-phone-dock] .phone-sheet-backdrop")).toMatch(/bottom: var\(--phone-dock-bar\);/);
+    const sheet = rule(sheetCss, "html[data-phone-dock] .phone-sheet");
+    expect(sheet).toMatch(/bottom: max\(\s*var\(--phone-dock-bar\),/);
+    expect(sheet).toMatch(/--app-viewport-height/);
+    expect(rule(sheetCss, 'html[data-phone-dock] .phone-sheet[data-detent="standard"]')).toMatch(/448px/);
+  });
+
+  it("stops the viewer above the dock and keeps Reduce motion", () => {
+    expect(rule(dockCss, "html[data-phone-dock] [data-phone-dock-room]")).toMatch(/padding-bottom: var\(--phone-dock-bar\);/);
+    expect(dockCss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+});

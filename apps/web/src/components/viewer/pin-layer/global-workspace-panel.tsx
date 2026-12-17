@@ -1,5 +1,6 @@
 "use client";
 
+import { publishPhoneDockWorkspace, usePhoneDockShown } from "../phone-dock-store";
 import { useEffect, useLayoutEffect, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { viewerScopeForId } from "../viewer-scope";
@@ -179,6 +180,18 @@ export function GlobalWorkspacePanel({
     };
   }, [portalRootId]);
 
+  // The phone dock's right button opens and shuts this rail (Survey's dock
+  // opens its own work panel there); while a dock shows, the rail's own
+  // floating opener steps aside (phone-dock-store.ts).
+  useEffect(() => {
+    publishPhoneDockWorkspace(walkthroughId, {
+      open,
+      setOpen: (next) => dispatch({ type: "DRAWER_TOGGLED", force: next }),
+    });
+  }, [dispatch, open, walkthroughId]);
+  useEffect(() => () => publishPhoneDockWorkspace(walkthroughId, null), [walkthroughId]);
+  const dockShown = usePhoneDockShown(walkthroughId);
+
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);
     if (!open) dispatch({ type: "DRAWER_TOGGLED", force: true });
@@ -188,6 +201,7 @@ export function GlobalWorkspacePanel({
     <GlobalWorkspaceRail
       open={open}
       activeTab={activeTab}
+      phoneDockShown={dockShown}
       railControls={railControls}
       onOpenChange={(nextOpen) => {
         dispatch({ type: "DRAWER_TOGGLED", force: nextOpen });

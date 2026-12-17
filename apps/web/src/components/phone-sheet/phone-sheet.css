@@ -222,6 +222,64 @@ html[data-keyboard-open="true"] .phone-sheet[data-size="tall"] {
   padding-bottom: 12px;
 }
 
+/* SHEETS STAND ON THE DOCK (Survey mobilePdfViewer.css, owner 2026-10-01):
+   while the phone viewer's dock is on screen (phone-viewer-dock.tsx marks
+   html[data-phone-dock]) every sheet ends at the dock's top edge instead of
+   the screen's foot, so the dock stays in sight and in reach under it, and
+   the dim stops there too. The dock carries the home bar's room, so the
+   sheet drops it from its own padding and Standard keeps its 448px. With
+   the keyboard up a sheet stands on the keyboard, never below the dock. */
+html[data-phone-dock] .phone-sheet-backdrop {
+  bottom: var(--phone-dock-bar);
+}
+
+html[data-phone-dock] .phone-sheet {
+  bottom: max(
+    var(--phone-dock-bar),
+    calc(100% - var(--app-viewport-top, 0px) - var(--app-viewport-height, 100%))
+  );
+  padding-bottom: 12px;
+  max-height: min(
+    calc(var(--app-viewport-height, 100dvh) * 0.65),
+    calc(var(--app-viewport-height, 100dvh) - 48px - env(safe-area-inset-top, 0px) - var(--phone-dock-bar))
+  );
+}
+
+html[data-phone-dock] .phone-sheet[data-size="tall"] {
+  max-height: min(
+    calc(var(--app-viewport-height, 100dvh) * 0.88),
+    calc(var(--app-viewport-height, 100dvh) - 48px - env(safe-area-inset-top, 0px) - var(--phone-dock-bar))
+  );
+}
+
+html[data-phone-dock] .phone-sheet[data-detent] {
+  max-height: none;
+}
+
+html[data-phone-dock] .phone-sheet[data-detent="standard"] {
+  height: min(
+    448px,
+    calc(var(--app-viewport-height, 100dvh) - 48px - env(safe-area-inset-top, 0px) - var(--phone-dock-bar))
+  );
+}
+
+html[data-phone-dock] .phone-sheet[data-detent="full"] {
+  height: calc(var(--app-viewport-height, 100dvh) - 8px - env(safe-area-inset-top, 0px) - var(--phone-dock-bar));
+}
+
+@media (max-height: 499px) {
+  html[data-phone-dock] .phone-sheet,
+  html[data-phone-dock] .phone-sheet[data-size="tall"] {
+    max-height: calc(var(--app-viewport-height, 100dvh) - 56px - var(--phone-dock-bar));
+    padding-bottom: 12px;
+  }
+}
+
+html[data-phone-dock][data-keyboard-open="true"] .phone-sheet,
+html[data-phone-dock][data-keyboard-open="true"] .phone-sheet[data-size="tall"] {
+  max-height: calc(var(--app-viewport-height, 100dvh) - 56px);
+}
+
 /* Buttons pinned under the body, as a dialog's foot: they never scroll away. */
 .phone-sheet__foot {
   display: flex;
