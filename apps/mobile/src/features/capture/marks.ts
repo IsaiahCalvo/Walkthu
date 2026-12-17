@@ -2,6 +2,8 @@ import { markupBands } from "./markupBands";
 import type { AnnotationMeasure } from "../../../../web/src/lib/measure/measure-scale";
 import { annotationDefaults } from "@walkthrough/shared";
 import { markLines, type LineShape } from "./markLines";
+import type { TextFormat } from "../../../../web/src/lib/text-format";
+import { alignedLineStart, nativeTextLook, verticalShift } from "./textStyle";
 
 export type MarkPoint = { xPct: number; yPct: number };
 export type DrawTool = "pen" | "highlighter" | "rectangle" | "ellipse" | "cloud" | "polygon" | "polyline" | "text" | "line" | "arrow" | "callout" | "eraser";
@@ -30,7 +32,7 @@ export type MarkStroke = {
     fillColor?: string;
     fillOpacity?: number;
   };
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number; format?: FrameFormat };
+  text?: { kind: "text" | "callout"; value: string; fontSizePx: number; format?: TextFormat };
   geometry?: { type: "centerline"; segments: MarkPoint[][] };
 };
 
@@ -170,8 +172,8 @@ type TextRun = { text: string; width: number };
 
 // Before the native text layout event arrives, keep even an unbroken tag
 // inside the box. The native line breaks replace these provisional rows.
-function provisionalRows(value: string, size: number, maxWidth: number) {
-  const advance = (ch: string) => size * (/[ilI.,'! ]/.test(ch) ? 0.28 : /[MWmw]|[^\x00-\xff]/.test(ch) ? 0.94 : 0.56);
+function provisionalRows(value: string, size: number, maxWidth: number, share: (ch: string) => number) {
+  const advance = (ch: string) => size * share(ch);
   const length = (word: string) => Array.from(word).reduce((sum, ch) => sum + advance(ch), 0);
   const lines: TextRun[] = [];
   for (const paragraph of value.split(/\r\n?|\n/)) {
@@ -200,7 +202,8 @@ function fitText(stroke: MarkStroke, width: number, height: number, key: string,
   const ring = stroke.geometry?.segments?.[0] ?? stroke.points;
   const [origin, edge, , bottom] = ring;
   if (!stroke.text || !origin || !(width > 0 && height > 0)) return null;
-  const { fontSizePx, value, kind } = stroke.text;
+  const { fontSizePx, value, kind, format } = stroke.text;
+  const look = nativeTextLook(format);
   const left = origin.xPct * width, top = origin.yPct * height;
   const angle = stroke.rotationDeg ?? (edge ? Math.atan2(edge.yPct * height - top, edge.xPct * width - left) * 180 / Math.PI : 0);
   const radians = angle * Math.PI / 180;
@@ -219,13 +222,13 @@ function fitText(stroke: MarkStroke, width: number, height: number, key: string,
   const inner = Math.max(1, boxWidth - 2 * pad - (callout ? 2 : 0));
   const available = maxHeight - 2 * pad;
   let size = measured?.size ?? Math.min(fontSizePx, inner);
-  let rows = measured?.rows ?? provisionalRows(value, size, inner);
+  let rows = measured?.rows ?? provisionalRows(value, size, inner, look.advance);
   if (available > 0 && rows.length * size * 1.2 > available) {
     if (!measured) {
       let low = 0, high = size;
       for (let i = 0; i < 8; i++) {
         const test = (low + high) / 2;
-        const candidate = provisionalRows(value, test, inner);
+        const candidate = provisionalRows(value, test, inner, look.advance);
         if (candidate.length * test * 1.2 > available) high = test;
         else {
           low = test;
@@ -300,10 +303,13 @@ function fitText(stroke: MarkStroke, width: number, height: number, key: string,
       yPct: anchor.yPct + (moveY + delta * cos) / height,
     }];
   }
+  // The web's verticalAlign: the words sit at the top, middle or bottom of a
+  // box taller than they are.
+  const drop = verticalShift(look.vertical, fittedHeight - 2 * pad - rows.length * size * 1.2);
   const lines = rows.map(({ text, width: length }, index) => ({
-    text: text.replace(/[\r\n]+$/, ""), index, baseline: y + pad + size * (1 + index * 1.2), width: length,
+    text: text.replace(/[\r\n]+$/, ""), index, baseline: y + pad + drop + size * (1 + index * 1.2), width: length,
   })).filter((line) => line.text.trim());
-  return { key, width, height, x, y, angle, size, pad, inner, frame, leaders, lines, pending: !measured };
+  return { key, width, height, x, y, angle, size, pad, inner, frame, leaders, lines, look, pending: !measured };
 }
 
 type TextLayout = NonNullable<ReturnType<typeof fitText>>;
@@ -343,10 +349,40 @@ export function measureMarkLine(layout: TextLayout, line: TextRun, width: number
   if (Number.isFinite(length) && length > 0) line.width = length;
 }
 
+/** Where a line starts along the box's own x axis, from the box's left edge (its alignment). */
+export function lineStart(layout: TextLayout, line: TextRun) {
+  return layout.pad + alignedLineStart(layout.look.align, layout.inner, line.width);
+}
+
+/** The native SVG anchor that draws a line at its alignment without waiting for its measured width. */
+export function lineAnchor(layout: TextLayout): { x: number; textAnchor: "start" | "middle" | "end" } {
+  const { align } = layout.look;
+  const x = layout.x + layout.pad;
+  return align === "center" ? { x: x + layout.inner / 2, textAnchor: "middle" }
+    : align === "right" ? { x: x + layout.inner, textAnchor: "end" } : { x, textAnchor: "start" };
+}
+
+/**
+ * The underline and strike rules under and through each line, in the box's
+ * own axes before rotation, as the web's text-decoration draws them.
+ */
+export function textDecorations(layout: TextLayout) {
+  const { underline, strike } = layout.look;
+  if (!underline && !strike) return [];
+  const thickness = Math.max(0.5, layout.size / 15);
+  return layout.lines.flatMap((line) => {
+    const x1 = layout.x + lineStart(layout, line), x2 = x1 + line.width;
+    return [
+      ...(underline ? [{ x1, x2, y: line.baseline + layout.size * 0.12, thickness, index: line.index, kind: "underline" as const }] : []),
+      ...(strike ? [{ x1, x2, y: line.baseline - layout.size * 0.3, thickness, index: line.index, kind: "strike" as const }] : []),
+    ];
+  });
+}
+
 // Only the visible lines are filled targets. The saved box may be much
 // larger than its words, or have no visible frame or leader at all.
 export function textHitRings(layout: TextLayout, first?: MarkPoint) {
-  const { x, y, angle, lines, size, width, height, pad } = layout;
+  const { x, y, angle, lines, size, width, height } = layout;
   const radians = angle * Math.PI / 180;
   const cos = Math.cos(radians), sin = Math.sin(radians);
   const project = (dx: number, dy: number) => ({
@@ -356,11 +392,13 @@ export function textHitRings(layout: TextLayout, first?: MarkPoint) {
   const dx = first ? first.xPct * width - x : 0, dy = first ? first.yPct * height - y : 0;
   const localX = dx * cos + dy * sin, localY = dy * cos - dx * sin;
   const rings: MarkPoint[][] = [];
-  for (const { baseline, width: length } of lines) {
+  for (const line of lines) {
+    const { baseline, width: length } = line;
     const top = baseline - y - size, bottom = baseline - y + size * 0.2;
-    if (first && localX >= pad && localX <= pad + length && localY >= top && localY <= bottom) return null;
-    const start = project(pad, top);
-    rings.push([start, project(pad + length, top), project(pad + length, bottom), project(pad, bottom), start]);
+    const begin = lineStart(layout, line);
+    if (first && localX >= begin && localX <= begin + length && localY >= top && localY <= bottom) return null;
+    const start = project(begin, top);
+    rings.push([start, project(begin + length, top), project(begin + length, bottom), project(begin, bottom), start]);
   }
   return rings;
 }

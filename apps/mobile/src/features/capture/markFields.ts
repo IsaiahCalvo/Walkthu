@@ -1,5 +1,6 @@
 import { calloutFrame, type MarkStroke } from "./marks";
 import { fillable, patterns, points } from "./toolPaint";
+import { sameTextStyle, textStyleOf, withTextStyle } from "./textStyle";
 
 // The pure half of a mark's settings: what a mark holds (markFields) and the
 // stroke a change makes (editedStroke). The phone edits these live, from the
@@ -14,6 +15,8 @@ export function markFields(stroke: MarkStroke) {
   return {
     text: stroke.text?.value,
     fontSizePx: stroke.text?.fontSizePx,
+    /** The words' font, B I U S and alignment (text box and callout). */
+    textStyle: stroke.text ? textStyleOf(stroke.text.format) : undefined,
     color: stroke.color,
     start: line ? line.startArrowheadStyle ?? "none" : undefined,
     end: line ? line.arrowheadStyle ?? "none" : undefined,
@@ -49,10 +52,11 @@ export function editedStroke(stroke: MarkStroke, fields: Fields): MarkStroke | n
   const opacity = fields.opacity !== before.opacity;
   const style = fields.lineStyle !== before.lineStyle;
   const border = fields.borderColor !== before.borderColor;
+  const restyled = !!stroke.text && !sameTextStyle(fields.textStyle, before.textStyle);
   if (style && (!before.lineStyle || !patterns.some(([value]) => value === fields.lineStyle))) return null;
   const value = fields.text === before.text ? before.text : fields.text?.trim();
   if (stroke.text && (!value || value.length > 4000)) return null;
-  if (!ends && !resized && !color && !fill && !width && !opacity && !style && !border && value === before.text) return null;
+  if (!ends && !resized && !color && !fill && !width && !opacity && !style && !border && !restyled && value === before.text) return null;
   const next = { ...stroke, color: fields.color };
   if (ends && stroke.shape && !fillable(stroke.shape) && !stroke.measure) {
     const line = { ...stroke.shape };
@@ -85,6 +89,11 @@ export function editedStroke(stroke: MarkStroke, fields: Fields): MarkStroke | n
       if (fields.lineStyle === "solid") delete text.format.lineStyle;
       else text.format.lineStyle = fields.lineStyle;
       if (!Object.keys(text.format).length) delete text.format;
+    }
+    if (restyled) {
+      const format = withTextStyle(text.format, fields.textStyle);
+      if (format) text.format = format;
+      else delete text.format;
     }
     next.text = text;
   } else {

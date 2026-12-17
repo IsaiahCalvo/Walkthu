@@ -6,6 +6,7 @@ import { useTheme } from "@/appearance";
 import { Button, IconButton, Sheet } from "@/components/ui";
 import { SurveyIcon } from "@/components/SurveyIcon";
 import { eraserRadii, type DrawTool, type EraserRadius } from "./marks";
+import { validTextStyle } from "./textStyle";
 import { paintFor, patterns, points, samePaint, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
 
 export type Pin = { tool: PaintTool; paint: ToolPaint } | { tool: "eraser"; radius: EraserRadius };
@@ -36,6 +37,7 @@ export function validPin(value: unknown): value is Pin {
   if (p.fillColor !== undefined && (!shape || !color(p.fillColor))) return false;
   if (p.fillOpacity !== undefined && (!shape || !between(p.fillOpacity, 0, 1))) return false;
   if (p.opacity !== undefined && !between(p.opacity, 0.05, 1)) return false;
+  if (p.textStyle !== undefined && (!text || !validTextStyle(p.textStyle))) return false;
   return p.lineStyle === undefined || (!text && pin.tool !== "cloud" && patterns.some(([style]) => style === p.lineStyle));
 }
 

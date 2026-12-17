@@ -1,6 +1,7 @@
 import { annotationDefaults } from "@walkthrough/shared";
 import type { DrawTool, MarkStroke } from "./marks";
 import type { LineShape } from "./markLines";
+import { sameTextStyle, withTextStyle, type TextStyle } from "./textStyle";
 
 export type PaintTool = Exclude<DrawTool, "eraser">;
 export type Ending = NonNullable<LineShape["arrowheadStyle"]>;
@@ -10,6 +11,8 @@ export type ToolPaint = { color: string; widthPx: number; opacity?: number; font
   head?: Ending; startHead?: Ending;
   /** A callout's frame colour when it is not its words' colour. */
   borderColor?: string;
+  /** A text box's or callout's words: font, B I U S, alignment (the web's stroke.text.format keys). */
+  textStyle?: TextStyle;
 };
 
 /** Survey's six heads (ARROWHEAD_MENU_ORDER), each named with one word. */
@@ -85,12 +88,15 @@ export function samePaint(a: ToolPaint, b: ToolPaint) {
     (a.opacity ?? 1) === (b.opacity ?? 1) && a.fillColor?.toLowerCase() === b.fillColor?.toLowerCase() &&
     (!a.fillColor || (a.fillOpacity ?? 1) === (b.fillOpacity ?? 1)) &&
     (a.head ?? null) === (b.head ?? null) && (a.startHead ?? "none") === (b.startHead ?? "none") &&
-    a.borderColor?.toLowerCase() === b.borderColor?.toLowerCase();
+    a.borderColor?.toLowerCase() === b.borderColor?.toLowerCase() && sameTextStyle(a.textStyle, b.textStyle);
 }
 
 export function paintStroke(stroke: MarkStroke, paint?: ToolPaint): MarkStroke {
   if (stroke.text) {
     const text = { ...stroke.text, fontSizePx: paint?.fontSizePx ?? annotationDefaults.text.fontSizePx };
+    const styled = withTextStyle(text.format, paint?.textStyle);
+    if (styled) text.format = styled;
+    else delete text.format;
     const { color, widthPx } = paint ?? stroke;
     if (text.kind === "callout") {
       const format = { ...text.format, borderWidth: widthPx };

@@ -38,6 +38,7 @@ export function selectionPaint(mark: Pick<PlanMark, "kind" | "stroke">): { tool:
   if (fields.end !== undefined) paint.head = fields.end as Ending;
   if (fields.start !== undefined) paint.startHead = fields.start as Ending;
   if (fields.borderColor !== undefined) paint.borderColor = fields.borderColor;
+  if (fields.textStyle) paint.textStyle = fields.textStyle;
   return { tool, paint };
 }
 
@@ -58,5 +59,6 @@ export function paintedStroke(stroke: MarkStroke, paint: ToolPaint): MarkStroke 
     ...(fields.end !== undefined && paint.head !== undefined && { end: paint.head }),
     ...(fields.start !== undefined && { start: paint.startHead ?? "none" }),
     ...(fields.borderColor !== undefined && paint.borderColor !== undefined && { borderColor: paint.borderColor }),
+    ...(stroke.text && { textStyle: paint.textStyle }),
   });
 }
