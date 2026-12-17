@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSheetDocument, sheetViewport, type PdfDocLike, type PdfPageLike } from "./sheet-document";
+import { createSheetDocument, readPageGeometry, sheetViewport, type PdfDocLike, type PdfPageLike } from "./sheet-document";
 
 function fakeFloor(pages: Array<{ width: number; height: number; rotate?: number }>): PdfDocLike & { getPage: ReturnType<typeof vi.fn> } {
   const made = pages.map((size, index): PdfPageLike => {
@@ -106,5 +106,17 @@ describe("createSheetDocument", () => {
     expect(drawImage).toHaveBeenCalledWith(image.source, 0, 0, 600, 450);
     const text = await (photo as unknown as { getTextContent: () => Promise<{ items: unknown[] }> }).getTextContent();
     expect(text.items).toEqual([]);
+  });
+});
+
+describe("readPageGeometry", () => {
+  it("gives the upright box (the file's /Rotate kept, the view turn taken off)", async () => {
+    const a = fakeFloor([{ width: 600, height: 400, rotate: 90 }]);
+    const sheet = createSheetDocument({
+      pages: [{ key: "a:0", kind: "pdf", floorId: "a", sourcePageIndex: 0, turn: 270 }],
+      floorDocs: new Map([["a", a]]),
+      fingerprint: "geometry",
+    });
+    await expect(readPageGeometry(sheet, 1)).resolves.toEqual({ widthPt: 400, heightPt: 600, pageRotation: 90, turn: 270 });
   });
 });

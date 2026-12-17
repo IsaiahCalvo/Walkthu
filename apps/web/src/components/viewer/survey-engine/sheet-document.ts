@@ -311,3 +311,20 @@ export function createSheetDocument({
     },
   };
 }
+
+export type EnginePageGeometry = {
+  /** The page as Walkthru boxes it: upright (no view turn), /Rotate applied, in points. */
+  widthPt: number;
+  heightPt: number;
+  /** The file page's own /Rotate (Walkthru's data-page-rotation). */
+  pageRotation: number;
+  turn: QuarterTurn;
+};
+
+export async function readPageGeometry(doc: SheetDocument, pageNumber: number): Promise<EnginePageGeometry> {
+  const page = await doc.getPage(pageNumber);
+  const turn = doc.turnAt(pageNumber);
+  const pageRotation = ((((page.rotate || 0) - turn) % 360) + 360) % 360;
+  const upright = page.getViewport({ scale: 1, rotation: pageRotation });
+  return { widthPt: upright.width, heightPt: upright.height, pageRotation, turn };
+}
