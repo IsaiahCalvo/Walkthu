@@ -24,15 +24,17 @@ export function SettingsBlock({
       style={{ borderColor: "var(--rule)" }}
     >
       <h3
-        className={`${sub ? "mb-1" : "mb-4"} text-[15px] font-bold leading-[1.3] tracking-[-0.02em]`}
+        className="mb-4 text-[15px] font-bold leading-[1.3] tracking-[-0.02em]"
         style={{ color: tone === "danger" ? "var(--danger-text)" : "var(--ink)" }}
       >
         {title}
       </h3>
       {sub ? (
+        // Survey's .account-section-description: 12.5px at 1.5 in --text-3,
+        // pulled 8px up under the heading, 16px above what follows.
         <p
-          className="mb-4 max-w-[60ch] text-[12px] leading-[1.5]"
-          style={{ color: "var(--ink-muted)" }}
+          className="-mt-2 mb-4 max-w-[60ch] text-[12.5px] leading-[1.5]"
+          style={{ color: "var(--text-3)" }}
         >
           {sub}
         </p>
@@ -138,11 +140,22 @@ export function Segment<T extends string>({
   value,
   onChange,
   options,
+  size = "md",
+  labelledBy,
 }: {
   value: T;
   onChange: (v: T) => void;
-  options: Array<{ id: T; label: string }>;
+  options: ReadonlyArray<{ id: T; label: string }>;
+  /** sm: Survey's ButtonGroup size="sm" (26px picks of 11px words), the
+   * compact control at the right of a Settings row. */
+  size?: "sm" | "md";
+  /** The row title that names the group. */
+  labelledBy?: string;
 }) {
+  const pick =
+    size === "sm"
+      ? "min-h-[26px] px-2.5 text-[11px]"
+      : "min-h-8 px-3 text-[13px]";
   // Survey's ButtonGroup (KAL-810): one line round the row on the panel,
   // a line between picks, 32px picks of 13px words. The chosen pick is
   // raised-2 with heading ink at 600; the others hover and press with the
@@ -152,7 +165,10 @@ export function Segment<T extends string>({
   // equal columns so long labels (e.g. "High (128 kbps)") never clip.
   return (
     <div
-      className="inline-flex w-fit max-w-full self-start overflow-hidden rounded-[6px] phone:flex phone:w-full"
+      role="group"
+      aria-labelledby={labelledBy}
+      data-segment-size={size}
+      className={`inline-flex w-fit max-w-full shrink-0 self-start overflow-hidden rounded-[6px] ${size === "sm" ? "" : "phone:flex phone:w-full"}`}
       style={{
         background: "var(--bg-elev-1)",
         border: "1px solid var(--border-1)",
@@ -166,7 +182,7 @@ export function Segment<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.id)}
-            className={`min-h-8 whitespace-nowrap px-3 text-[13px] leading-[1.2] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:min-h-[44px] phone:min-w-0 phone:flex-1 phone:whitespace-normal phone:break-words phone:px-2 phone:py-1.5 phone:text-center ${
+            className={`${pick} whitespace-nowrap leading-[1.2] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:min-h-[44px] phone:min-w-0 phone:flex-1 phone:whitespace-normal phone:break-words phone:px-2 phone:py-1.5 phone:text-center ${
               active
                 ? "cursor-default bg-[var(--bg-elev-3)] font-semibold text-[var(--text-primary)]"
                 : "cursor-pointer font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
