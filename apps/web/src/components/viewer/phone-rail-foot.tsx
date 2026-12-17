@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";

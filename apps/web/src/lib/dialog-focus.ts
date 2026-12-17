@@ -108,7 +108,8 @@ export function useModalTrap(containerRef: RefObject<HTMLElement | null>) {
       clearTimeout(retry);
       const index = openDialogs.indexOf(token);
       if (index !== -1) openDialogs.splice(index, 1);
-      const container = node ?? containerRef.current;
+      // The node the effect saw: by now React has let go of the ref.
+      const container = node;
       const at = document.activeElement;
       const lost = !at || at === document.body || Boolean(container?.contains(at));
       if (lost && opener && opener !== document.body && opener.isConnected && !container?.contains(opener)) {

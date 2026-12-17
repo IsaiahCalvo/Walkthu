@@ -7,18 +7,14 @@
 // `pointer-events-auto` is required because the portal parent is
 // `pointer-events-none` (so the canvas underneath the strip stays
 // clickable when the sidebar is closed/translated off-screen).
-// Its portal root already sits left of the right rail; on a phone the
-// sidebar fills the space between the two 48 px rails.
-// On a phone it is a bottom sheet, as Survey's (KAL-945 M7): Survey's sheet
-// height (55% of the page, never over it less 48px), 16px top corners, the
-// edge grey along its top, the sheet's upward shadow, a grab handle
-// (pin-sidebar-panel.tsx), and it rises in 260ms and leaves in 220ms on the
-// iOS sheet curve. On a desk it floats on the popover shadow.
+// Its portal root already sits left of the right rail. On a desk it floats
+// on the popover shadow. On a phone the Node panel is not this aside: it is
+// the shared bottom sheet (PhoneSheet, pin-sidebar-panel.tsx), as Survey's.
 export const SIDEBAR_OUTER_CLASS =
-  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-w-[calc(100vw-var(--notes-rail-width,0px))] phone:top-auto phone:inset-x-0 phone:bottom-0 phone:h-[55%] phone:max-h-[calc(100%-48px)] phone:w-full phone:rounded-t-[16px] phone:border-l-0 phone:border-t phone:border-t-[var(--edge)] phone:shadow-[var(--shadow-sheet)] phone:pb-[env(safe-area-inset-bottom,0px)] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[var(--shadow-popover)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:ease-[var(--ease-sheet)] flex flex-col";
+  "pointer-events-auto absolute inset-y-0 right-0 z-[50] w-[380px] max-w-[calc(100vw-var(--notes-rail-width,0px))] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[var(--shadow-popover)] border-l-[1px] border-[var(--divider-on-surface)] transition-transform duration-[var(--motion-panel)] ease-[var(--ease-out)] flex flex-col";
 
-export const SIDEBAR_OPEN_CLASS = "translate-x-0 phone:translate-y-0 phone:duration-[260ms]";
-export const SIDEBAR_CLOSED_CLASS = "translate-x-full phone:translate-x-0 phone:translate-y-full phone:duration-[220ms]";
+export const SIDEBAR_OPEN_CLASS = "translate-x-0";
+export const SIDEBAR_CLOSED_CLASS = "translate-x-full";
 
 export const SIDEBAR_HEAD_CLASS =
   "sticky top-0 z-10 flex h-8 shrink-0 items-center pointer-coarse:min-h-11 gap-2 px-4 py-0 bg-[var(--surface-card)] border-b-[1px] border-[var(--divider-on-surface)]";
@@ -41,7 +37,3 @@ export const SIDEBAR_SECTION_CLASS =
 // capitals (Survey docs/DESIGN-GUIDE.md, noTrackedCapitals).
 export const SIDEBAR_SECTION_EYEBROW_CLASS =
   "text-[12px] font-semibold text-[var(--text-on-surface-muted)]";
-
-/** The phone sheet's grab handle row: a 36x4 bar in the edge grey. */
-export const SIDEBAR_HANDLE_CLASS =
-  "hidden phone:flex h-5 shrink-0 cursor-grab items-center justify-center before:h-1 before:w-9 before:rounded-[2px] before:bg-[var(--edge)] before:content-['']";
