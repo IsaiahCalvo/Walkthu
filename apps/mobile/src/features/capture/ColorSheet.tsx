@@ -45,27 +45,40 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
     } else setHex("");
     onColor(next);
   }
-  function fromHsv(next: Hsv) {
+  // A drag on the square or the hue strip previews here only and writes the
+  // colour once, on release: each write redraws the plan and its strip
+  // (review 2, item 5).
+  function previewHsv(next: Hsv) {
     setHsv(next);
-    const value = hsvToHex(next);
-    setHex(value);
-    onColor(value);
+    setHex(hsvToHex(next));
+  }
+  function fromHsv(next: Hsv) {
+    previewHsv(next);
+    onColor(hsvToHex(next));
   }
   const square = useRef({ width: 0, height: 0 });
-  const latest = useRef({ hsv, fromHsv });
-  latest.current = { hsv, fromHsv };
+  const latest = useRef({ hsv, fromHsv, previewHsv });
+  latest.current = { hsv, fromHsv, previewHsv };
   const pad = useMemo(() => {
     let start = { x: 0, y: 0 };
+    let last: Hsv | null = null;
     const at = (x: number, y: number) => {
       const { width, height } = square.current;
-      latest.current.fromHsv({ ...latest.current.hsv, s: clamp01(x / width), v: 1 - clamp01(y / height) });
+      last = { ...(last ?? latest.current.hsv), s: clamp01(x / width), v: 1 - clamp01(y / height) };
+      latest.current.previewHsv(last);
+    };
+    const commit = () => {
+      if (last) latest.current.fromHsv(last);
+      last = null;
     };
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: event => { start = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY }; at(start.x, start.y); },
+      onPanResponderGrant: event => { last = null; start = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY }; at(start.x, start.y); },
       onPanResponderMove: (_event, gesture) => at(start.x + gesture.dx, start.y + gesture.dy),
+      onPanResponderRelease: commit,
+      onPanResponderTerminate: commit,
     });
   }, []);
   const hue = hsvToHex({ h: hsv.h, s: 1, v: 1 });
@@ -106,7 +119,7 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
       <View pointerEvents="none" style={[styles.puck, { left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }]} />
     </View>
     <PlanSlider label="Hue" value={hsv.h} min={0} max={360} step={1} valueText={Math.round(hsv.h) + " degrees"}
-      onChange={h => fromHsv({ ...hsv, h })}
+      onChange={h => previewHsv({ ...hsv, h })} onCommit={h => fromHsv({ ...latest.current.hsv, h })}
       track={<Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="hues" x1="0" y1="0" x2="1" y2="0">
@@ -116,7 +129,7 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#hues)" />
       </Svg>} />
     <View style={styles.hexRow}>
-      <View style={[styles.swatch, { backgroundColor: current ?? "transparent" }]} />
+      <View style={[styles.swatch, { backgroundColor: (/^#[0-9a-f]{6}$/i.test(hex) ? hex : current) ?? "transparent" }]} />
       <Text style={styles.hexLabel}>Hex</Text>
       <TextInput accessibilityLabel="Hex colour" value={hex} autoCapitalize="none" autoCorrect={false} maxLength={7}
         keyboardAppearance={theme} placeholder="#rrggbb" placeholderTextColor={colors.inkMuted}

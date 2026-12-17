@@ -30,7 +30,7 @@ import { sameStroke } from "./markSelection";
 import { saveStatus } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import {
   AppState,
   Keyboard,
@@ -657,22 +657,6 @@ export function CaptureScreen({
         }
       }
     }, 1000);
-    return () => clearInterval(timer);
-  }, [activeRecording]);
-
-  // A live level on the Record pill, about 10 times a second, when the
-  // recorder reports one (metering is on with multi-device recording).
-  const [level, setLevel] = useState<number | null>(null);
-  useEffect(() => {
-    if (!activeRecording) { setLevel(null); return; }
-    const read = () => {
-      let metering: number | undefined;
-      try { metering = activeRecording.recorder.getStatus().metering; } catch { metering = undefined; }
-      setLevel(typeof metering === "number" ? levelFromDbfs(metering) : null);
-      return typeof metering === "number";
-    };
-    if (!read()) return;
-    const timer = setInterval(read, 100);
     return () => clearInterval(timer);
   }, [activeRecording]);
 
@@ -2036,12 +2020,7 @@ export function CaptureScreen({
               (startingRecording || stoppingRecording) && styles.dim,
             ]}
           >
-            {recording && level !== null ? (
-              <View style={styles.levelBars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                {[0, 1, 2].map(bar => <View key={bar}
-                  style={[styles.levelBar, { height: 3 + 9 * Math.min(1, Math.max(0, level * 1.4 - bar * 0.25)) }]} />)}
-              </View>
-            ) : <View style={[styles.recordDot, recording && styles.recordDotOn]} />}
+            <RecordLevel recorder={activeRecording?.recorder ?? null} />
             <Text style={styles.recordText} numberOfLines={1}>
               {stoppingRecording
                 ? "Stopping…"
@@ -2411,6 +2390,34 @@ export function CaptureScreen({
 export function nextNodeTitle(nodes: readonly { title?: string | null }[]) {
   return nextDefaultNodeTitle(nodes);
 }
+
+/**
+ * The Record pill's dot, or its live level about 10 times a second when the
+ * recorder reports one (metering is on with multi-device recording). It owns
+ * its own timer, so the level redraws this pill only, never the whole plan
+ * (review 2, item 5).
+ */
+const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getStatus(): { metering?: number } } | null }) {
+  const styles = useStyles();
+  const [level, setLevel] = useState<number | null>(null);
+  useEffect(() => {
+    if (!recorder) { setLevel(null); return; }
+    const read = () => {
+      let metering: number | undefined;
+      try { metering = recorder.getStatus().metering; } catch { metering = undefined; }
+      setLevel(typeof metering === "number" ? levelFromDbfs(metering) : null);
+      return typeof metering === "number";
+    };
+    if (!read()) return;
+    const timer = setInterval(read, 100);
+    return () => clearInterval(timer);
+  }, [recorder]);
+  if (!recorder || level === null) return <View style={[styles.recordDot, recorder && styles.recordDotOn]} />;
+  return <View style={styles.levelBars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    {[0, 1, 2].map(bar => <View key={bar}
+      style={[styles.levelBar, { height: 3 + 9 * Math.min(1, Math.max(0, level * 1.4 - bar * 0.25)) }]} />)}
+  </View>;
+});
 
 function formatElapsed(ms: number) {
   const totalSeconds = Math.floor(ms / 1000);

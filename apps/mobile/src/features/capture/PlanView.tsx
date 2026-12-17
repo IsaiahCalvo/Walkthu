@@ -10,7 +10,7 @@ import { screenToSource } from "./adjustMarkGeometry";
 import { LONG_PRESS_MS, SELECTION_BLUE } from "./selectionStyle";
 import { PlanMarks } from "./PlanMarks";
 import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import {
   Image,
   PanResponder,
@@ -341,6 +341,14 @@ export function PlanView({
     "worklet";
     release();
   };
+
+  // Nodes redraw only when their own props change (review 2, item 5): the
+  // screen's callbacks reach them through stable functions.
+  const nodeCalls = useRef({ onTapNode, onMoveNode });
+  nodeCalls.current = { onTapNode, onMoveNode };
+  const tapNode = useCallback((node: LocalNode) => nodeCalls.current.onTapNode(node), []);
+  const moveNode = useCallback((node: LocalNode, xPct: number, yPct: number) => nodeCalls.current.onMoveNode(node, xPct, yPct), []);
+  const nodeTagLayout = useCallback((nodeId: string, layout: { width: number; height: number }) => { tags.set(nodeId, layout); }, [tags]);
 
   // How finely Nodes are drawn (markerDetail): changes at 1.5x and 3x only.
   const [markerScale, setMarkerScale] = useState(1);
@@ -719,11 +727,12 @@ export function PlanView({
                 ))}
                 <View pointerEvents={tracing || held ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
                 {nodes.map((node) => (
-                  <NodeMarker
+                  <PlanNode
                     key={node.id}
                     node={node}
-                    onTagLayout={layout => tags.set(node.id, layout)}
-                    page={frame}
+                    onTagLayout={nodeTagLayout}
+                    pageWidth={frame.width}
+                    pageHeight={frame.height}
                     rotation={rotation}
                     ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING}
                     look={node.node_type_id ? looks.get(node.node_type_id) ?? null : null}
@@ -732,8 +741,8 @@ export function PlanView({
                     zoom={transform}
                     detail={markerScale}
                     onDragging={setDragging}
-                    onTap={() => onTapNode(node)}
-                    onMove={(xPct, yPct) => onMoveNode(node, xPct, yPct)}
+                    onTapNode={tapNode}
+                    onMoveNode={moveNode}
                   />
                 ))}
                 </View>
@@ -771,6 +780,24 @@ export function PlanView({
     </View>
   );
 }
+
+type PlanNodeProps = Omit<Parameters<typeof NodeMarker>[0], "page" | "onTap" | "onMove" | "onTagLayout"> & {
+  pageWidth: number;
+  pageHeight: number;
+  onTagLayout: (nodeId: string, layout: { width: number; height: number }) => void;
+  onTapNode: (node: LocalNode) => void;
+  onMoveNode: (node: LocalNode, xPct: number, yPct: number) => void;
+};
+
+/** One Node on the plan, redrawn only when its own props change. */
+const PlanNode = memo(function PlanNode({ pageWidth, pageHeight, onTagLayout, onTapNode, onMoveNode, ...props }: PlanNodeProps) {
+  const { node } = props;
+  const page = useMemo(() => ({ width: pageWidth, height: pageHeight }), [pageWidth, pageHeight]);
+  return <NodeMarker {...props} page={page}
+    onTagLayout={layout => onTagLayout(node.id, layout)}
+    onTap={() => onTapNode(node)}
+    onMove={(xPct, yPct) => onMoveNode(node, xPct, yPct)} />;
+});
 
 export function NodeMarker({
   node, onTagLayout,
