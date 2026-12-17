@@ -249,9 +249,14 @@ export function avatarInitials(name: string | null | undefined, email: string | 
 
 /** Survey's page pill text: "n / N". */
 export function pagePillLabel(pageIndex: number, pageCount: number): string {
-  const total = Math.max(1, pageCount);
-  const current = Math.min(Math.max(1, pageIndex + 1), total);
+  const { current, total } = pagePillParts(pageIndex, pageCount);
   return `${current} / ${total}`;
+}
+
+/** The pill's two parts: Survey draws the ordinal in text-1 and "/ N" in text-2. */
+export function pagePillParts(pageIndex: number, pageCount: number): { current: number; total: number } {
+  const total = Math.max(1, pageCount);
+  return { current: Math.min(Math.max(1, pageIndex + 1), total), total };
 }
 
 /** Survey's Home count beside the title, e.g. "3 walkthroughs". */

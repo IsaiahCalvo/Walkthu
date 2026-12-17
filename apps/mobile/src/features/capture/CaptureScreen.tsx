@@ -64,7 +64,7 @@ import { toast } from "@/components/toastStore";
 import { confirm } from "@/components/dialogStore";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
-import { ICON_STROKE, SHEET, VIEWER, avatarInitials, pagePillLabel } from "@/phoneLayout";
+import { ICON_STROKE, SHEET, VIEWER, avatarInitials, pagePillParts } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -1523,7 +1523,7 @@ export function CaptureScreen({
             onPress={() => goToPage(pages[position - 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <SurveyIcon name="previous" size={VIEWER.headerGlyph} color={colors.ink} />
+            <SurveyIcon name="previous" size={VIEWER.headerGlyph} color={position === 0 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
           </IconButton>
           {/* Survey's pill has two tap areas: the number opens a page field, the
               chevron opens the View card 9pt below it. */}
@@ -1548,14 +1548,16 @@ export function CaptureScreen({
                 hitSlop={{ top: 8, bottom: 8 }}
                 style={({ pressed }) => [styles.pageNumber, pressed && styles.pressed]}
               >
-                <Text numberOfLines={1} style={styles.pageText}>{pageCount ? pagePillLabel(position, pageCount) : "0 / 0"}</Text>
+                {/* Survey: the ordinal in text-1, "/ N" a step down in text-2. */}
+                <Text numberOfLines={1} style={styles.pageText}>{pageCount ? pagePillParts(position, pageCount).current : "0"}
+                  <Text style={styles.pageTotalInline}> / {pageCount ? pagePillParts(position, pageCount).total : "0"}</Text></Text>
               </Pressable>
             )}
             <View style={styles.pageDivider} />
             <Pressable accessibilityRole="button" accessibilityLabel="View options" accessibilityState={{ expanded: popover?.kind === "view" }}
               disabled={!activePage} hitSlop={{ top: 8, bottom: 8, right: 9 }} onPress={() => openPopover("view", viewButton)}
               style={({ pressed }) => [styles.pageChevron, pressed && styles.pressed]}>
-              <SurveyIcon name="down" size={11} color={colors.inkMuted} />
+              <SurveyIcon name="down" size={11} color={colors.ink} />
             </Pressable>
           </View>
           <IconButton
@@ -1564,7 +1566,7 @@ export function CaptureScreen({
             onPress={() => goToPage(pages[position + 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <SurveyIcon name="next" size={VIEWER.headerGlyph} color={colors.ink} />
+            <SurveyIcon name="next" size={VIEWER.headerGlyph} color={position >= pageCount - 1 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
           </IconButton>
         </View>
         <IconButton label="Undo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
@@ -2482,7 +2484,8 @@ function formatElapsed(ms: number) {
 
 const useStyles = makeStyles((colors) => ({
   pageNav: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  pageArrow: { minWidth: 0, minHeight: 44 },
+  // Survey's page arrows: text-3, disabled text-disabled (a colour, not a fade).
+  pageArrow: { minWidth: 0, minHeight: 44, opacity: 1 },
   pageButton: {
     width: VIEWER.pagePillWidth,
     height: 28,
@@ -2498,8 +2501,10 @@ const useStyles = makeStyles((colors) => ({
   pageNumber: { flex: 1, alignSelf: "stretch", justifyContent: "center" },
   pageField: { alignSelf: "stretch", padding: 0, textAlign: "right" },
   pageFieldRow: { flex: 1, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 3 },
-  pageTotal: { flex: 1, fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
-  pageChevron: { width: 26, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
+  pageTotal: { flex: 1, fontFamily: fonts.semibold, fontSize: 11, color: colors.inkSoft, fontVariant: ["tabular-nums"] },
+  pageTotalInline: { color: colors.inkSoft },
+  // Survey's chevron owns a 44pt zone at the pill's right end, the hairline at its left.
+  pageChevron: { width: 44, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
   // Survey's hub tab row: at least 40 tall, 4/16 padding, 14pt apart, 34 by 32 tabs.
   tabs: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 14, minHeight: 40,
     paddingVertical: 4, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: colors.rule },
