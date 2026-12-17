@@ -46,7 +46,7 @@ function viewer() {
     minScale: 0.25, maxScale: 8, canPan: () => true, momentum: () => true,
   });
   const glider = createTransformGlider({ read: () => view, write: (next) => live(next), now: () => clock });
-  const touch = (clientY: number) => ({ identifier: 1, clientX: 200, clientY, target: host }) as Touch;
+  const touch = (clientY: number) => ({ identifier: 1, clientX: 200, clientY, target: host }) as unknown as Touch;
   const send = (type: string, touches: Touch[], changed = touches) => {
     const event = new Event(type, { bubbles: true, cancelable: true });
     Object.defineProperties(event, {
