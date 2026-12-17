@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseIcon } from "@/components/ui/action-icons";
 import {
   useCallback,
   useEffect,
@@ -643,9 +644,7 @@ export function PhoneSheet({
             aria-label={closeLabel ?? `Close ${label.toLowerCase()}`}
             onClick={() => requestClose()}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <CloseIcon size={18} />
           </button>
         </header>
         <div ref={bodyRef} className="phone-sheet__body">{children}</div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_HEAD, DIALOG_TITLE } from "../dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
+import { CloseIcon } from "@/components/ui/action-icons";
 import {
   OPEN_KEYBOARD_SHORTCUTS_EVENT,
   isAppleKeyboard,
@@ -206,9 +207,7 @@ export function KeyboardShortcutsSheet() {
             onClick={() => setOpen(false)}
             className={DIALOG_CLOSE}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M6 6L18 18M18 6L6 18" />
-            </svg>
+            <CloseIcon size={14} />
           </button>
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
