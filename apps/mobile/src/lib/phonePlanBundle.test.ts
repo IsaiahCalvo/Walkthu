@@ -47,6 +47,7 @@ it("unpacks the bundled page once per pack and loads it from the phone's files",
   files.set("docs/phone-plan/0000000000000000/phone-plan.html", "old");
   const bundle = await phonePlanBundle(deps);
   expect(bundle).toEqual({
+    documents: "docs/",
     folder: `docs/phone-plan/${HASH}/`,
     entry: `docs/phone-plan/${HASH}/phone-plan.html`,
     manifest,

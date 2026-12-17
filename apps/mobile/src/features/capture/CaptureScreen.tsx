@@ -103,6 +103,7 @@ import {
   updateNode,
   updateNote,
   cacheFirstFloor,
+  applyAnnotationMutation,
 } from "@/storage/localDatabase";
 import {
   copyIntoWalkthroughMedia,
@@ -125,6 +126,8 @@ import { NodePin } from "../templates/NodePin";
 import { useIconUrls } from "../templates/useIconUrls";
 import type { PaperGuide } from "./PlanPaper";
 import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
+import { EnginePlanView } from "./EnginePlanView";
+import { bridgeToolOf } from "./phonePlanData";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
@@ -350,6 +353,13 @@ export function CaptureScreen({
   const [uploading, setUploading] = useState(false);
   const [readText, setReadText] = useState(false);
   const [pdfPlan, setPdfPlan] = useState<SelectedPlan | null>(null);
+  // KAL-953 step 2 (Nightly "phone-plan-engine"): the plan on Survey's page
+  // engine in a WebView. A floor it can't show here goes back to PlanView
+  // for the rest of the visit (engineOff names why).
+  const phonePlanEngine = isMobileFeatureOn("phone-plan-engine");
+  const [engineOff, setEngineOff] = useState<string | null>(null);
+  const [engineHistory, setEngineHistory] = useState({ canUndo: false, canRedo: false });
+  const [engineHistoryAsk, setEngineHistoryAsk] = useState<{ direction: "undo" | "redo"; key: number } | null>(null);
   const uploadLock = useRef(false);
   const pendingPreview = useRef<SelectedPlan | null>(null);
   const [callout, setCallout] = useState("");
@@ -1556,6 +1566,69 @@ export function CaptureScreen({
     annotations.restoreHistory(direction);
   }
 
+  // ---- The plan on Survey's engine (EnginePlanView) -----------------------
+  const enginePhoto = photoPlanKnown(photoLookup, floorId);
+  const engineOn = phonePlanEngine && !engineOff && Boolean(floorId && currentFloor?.active_asset_id);
+
+  function askEngineHistory(direction: "undo" | "redo") {
+    setEngineHistoryAsk(current => ({ direction, key: (current?.key ?? 0) + 1 }));
+  }
+
+  function engineNode(nodeId: string) {
+    return latestNodes.current.find(node => node.id === nodeId && !node.deleted_at) ?? null;
+  }
+
+  async function placeEngineNode(point: { pageIndex: number; xPct: number; yPct: number; nodeTypeId: string | null }) {
+    if (!floorId) throw new Error("This walkthrough has no plan yet.");
+    const id = await createNode({
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      floorId,
+      title: nextNodeTitle(latestNodes.current),
+      pageIndex: point.pageIndex,
+      xPct: point.xPct,
+      yPct: point.yPct,
+      recordingMs: elapsedMs,
+      nodeTypeId: point.nodeTypeId ?? newNodeTypeId,
+    });
+    await reloadLocalContent();
+    setSelectedNodeId(id);
+    const node = engineNode(id);
+    if (!node) throw new Error("The Node was saved but can't be shown yet.");
+    return node;
+  }
+
+  async function moveEngineNode(nodeId: string, xPct: number, yPct: number) {
+    const node = engineNode(nodeId);
+    if (!node) throw new Error("Node not found.");
+    await moveNode(node, xPct, yPct);
+    return engineNode(nodeId) ?? { ...node, x: xPct * 100, y: yPct * 100 };
+  }
+
+  async function deleteEngineNode(nodeId: string) {
+    const node = engineNode(nodeId);
+    if (!node) throw new Error("Node not found.");
+    const ok = await confirm({
+      title: "Delete node?",
+      message: "Its linked notes and media will also be removed when this change syncs.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) throw new Error("Kept.");
+    await deleteNode({ id: nodeId, ownerId: session.user.id, walkthroughId: walkthrough.id });
+    if (pickedNodeId === nodeId) setSelectedNodeId(null);
+    await reloadLocalContent();
+  }
+
+  async function mutateEngineMarks(mutation: { walkthroughId: string; mutationId: string; operations: unknown[] }) {
+    if (mutation.walkthroughId !== walkthrough.id) return { ok: false as const, reason: "This walkthrough isn't open." };
+    const result = await applyAnnotationMutation(session.user.id, mutation);
+    if (result.ok) {
+      void syncOutbox(session.user.id, { afterWrite: true }).catch(() => undefined);
+    }
+    return result;
+  }
+
   function tapNode(node: LocalNode) {
     openedNode.current = node;
     nodeWrite.current = nodeFieldWriter(node, () => latestNodes.current.find(entry => entry.id === node.id && !entry.deleted_at));
@@ -1781,12 +1854,14 @@ export function CaptureScreen({
             <SurveyIcon name="next" size={VIEWER.headerGlyph} color={viewPosition >= pageCount - 1 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
           </IconButton>
         </View>
-        <IconButton label="Undo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
-          onPress={() => stepHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
+        <IconButton label="Undo markup" disabled={engineOn ? !engineHistory.canUndo
+          : Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
+          onPress={() => engineOn ? askEngineHistory("undo") : stepHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
           <SurveyIcon name="undo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
-        <IconButton label="Redo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.redo.length}
-          onPress={() => stepHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
+        <IconButton label="Redo markup" disabled={engineOn ? !engineHistory.canRedo
+          : Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.redo.length}
+          onPress={() => engineOn ? askEngineHistory("redo") : stepHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
           <SurveyIcon name="redo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
       </View>
@@ -1970,7 +2045,40 @@ export function CaptureScreen({
             page move glides down it; a floor switch fades. */}
         <PageGlide swapKey={`${floorId}`} order={0} group={floorId ?? ""}
           leavingProps={LEAVING_PAGE} style={styles.pageFade}>
-        {!activePage ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : <PlanView
+        {!activePage ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : engineOn && floorId && currentFloor?.active_asset_id ? <EnginePlanView
+          key={`engine:${floorId}:${currentFloor.active_asset_id}`}
+          userId={session.user.id}
+          walkthroughId={walkthrough.id}
+          floorId={floorId}
+          assetId={currentFloor.active_asset_id}
+          photo={enginePhoto}
+          sheets={pages}
+          pageIndex={pageIndex}
+          nodes={visibleNodes}
+          nodeTypes={nodeTypes}
+          iconUrls={railIcons}
+          marks={annotations.all}
+          marksHidden={hideMarks}
+          tool={bridgeToolOf(tool)}
+          nodeTypeId={newNodeTypeId}
+          penOnly={drawMode === "pen"}
+          readOnly={false}
+          darkPages={darkPagesOn && pageLook.darkPages && enginePhoto === false}
+          selectedNodeId={pageSelection?.id ?? null}
+          jump={pageJump}
+          focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
+          history={engineHistoryAsk}
+          onTapNode={nodeId => { const node = engineNode(nodeId); if (node) tapNode(node); }}
+          onPlaceNode={placeEngineNode}
+          onMoveNode={moveEngineNode}
+          onDeleteNode={deleteEngineNode}
+          onMutateMarks={mutateEngineMarks}
+          onCurrentPage={setViewPage}
+          onHistoryState={setEngineHistory}
+          onHaptic={kind => { if (kind === "light") haptics.light(); }}
+          onFallback={reason => setEngineOff(reason)}
+          zoomControls={zoomControls}
+        /> : <PlanView
           detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
             : undefined}

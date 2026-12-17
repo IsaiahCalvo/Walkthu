@@ -1081,6 +1081,143 @@ export async function storePlanMarks(userId: string, marks: PlanMark[], edit?: "
   });
 }
 
+/** One change to saved marks, as the web's annotation mutation sends it (KAL-953 step 2). */
+export type LocalAnnotationOperation =
+  | { type: "create"; annotationId: string; floorId: string | null; pageIndex: number; kind: "pen" | "highlighter"; stroke: unknown }
+  | { type: "update"; annotationId: string; expectedRevision: number; stroke: unknown }
+  | { type: "delete"; annotationId: string; expectedRevision: number }
+  | { type: "restore"; annotationId: string; expectedRevision: number };
+
+export type LocalAnnotationRow = {
+  id: string;
+  revision: number;
+  updatedAt: string;
+  deletedAt: string | null;
+  stroke?: unknown;
+};
+
+export type LocalAnnotationMutationResult =
+  | { ok: true; mutationId: string; annotations: LocalAnnotationRow[]; marks: PlanMark[] }
+  | { ok: false; reason: string };
+
+const MAX_MUTATION_OPERATIONS = 500;
+const MAX_OPERATION_BYTES = 512 * 1024;
+
+function readOperation(value: unknown): LocalAnnotationOperation | null {
+  const op = value as Record<string, unknown> | null;
+  if (!op || typeof op !== "object" || typeof op.annotationId !== "string" || !annotationUuid.test(op.annotationId)) {
+    return null;
+  }
+  const revision = op.expectedRevision;
+  const validRevision = typeof revision === "number" && Number.isSafeInteger(revision) && revision >= 1;
+  const stroke = op.stroke;
+  const validStroke = Boolean(stroke) && typeof stroke === "object" && !Array.isArray(stroke)
+    && Array.isArray((stroke as { points?: unknown }).points);
+  switch (op.type) {
+    case "create":
+      if (!validStroke || (op.kind !== "pen" && op.kind !== "highlighter")) return null;
+      if (!Number.isSafeInteger(op.pageIndex) || (op.pageIndex as number) < 0) return null;
+      if (op.floorId !== null && (typeof op.floorId !== "string" || !annotationUuid.test(op.floorId))) return null;
+      return { type: "create", annotationId: op.annotationId, floorId: op.floorId as string | null,
+        pageIndex: op.pageIndex as number, kind: op.kind, stroke };
+    case "update":
+      return validRevision && validStroke ? { type: "update", annotationId: op.annotationId, expectedRevision: revision, stroke } : null;
+    case "delete":
+    case "restore":
+      return validRevision ? { type: op.type, annotationId: op.annotationId, expectedRevision: revision } : null;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Saves the phone plan page's mark changes (KAL-953 step 2): every operation
+ * of one mutation in one local transaction, each checked against the mark
+ * as stored (its revision, not deleted for an edit), and each its own outbox
+ * operation, as storePlanMarks queues them. Nothing is saved when any
+ * operation is refused.
+ */
+export async function applyAnnotationMutation(userId: string, input: {
+  walkthroughId: string; mutationId: string; operations: readonly unknown[];
+}): Promise<LocalAnnotationMutationResult> {
+  if (!userId || !annotationUuid.test(input.walkthroughId)) return { ok: false, reason: "Missing walkthrough." };
+  if (!Array.isArray(input.operations) || input.operations.length === 0 || input.operations.length > MAX_MUTATION_OPERATIONS) {
+    return { ok: false, reason: "Invalid annotation mutation." };
+  }
+  const operations = input.operations.map(readOperation);
+  if (operations.some((op) => op === null)) return { ok: false, reason: "Invalid annotation mutation." };
+  if (new Set(operations.map((op) => op!.annotationId)).size !== operations.length) {
+    return { ok: false, reason: "Invalid annotation mutation." };
+  }
+  const db = await database();
+  const rows: LocalAnnotationRow[] = [];
+  const marks: PlanMark[] = [];
+  try {
+    await runInLocalTransaction(db, async (transaction) => {
+      const access = await transaction.getFirstAsync(
+        `select w.id from walkthroughs w
+           join walkthrough_cache_access a on a.walkthrough_id = w.id and a.user_id = ?
+           where w.id = ? and w.owner_id = ? and w.archived_at is null`,
+        [userId, input.walkthroughId, userId],
+      );
+      if (!access) throw new Error("This walkthrough is no longer available to edit.");
+      const now = new Date().toISOString();
+      for (const op of operations as LocalAnnotationOperation[]) {
+        const saved = await transaction.getFirstAsync<{ body: string }>(
+          "select body from plan_marks where user_id = ? and id = ?",
+          [userId, op.annotationId],
+        );
+        const stored = saved ? JSON.parse(saved.body) as PlanMark : null;
+        if (stored && stored.walkthrough_id !== input.walkthroughId) throw new Error("This mark changed. Select it again.");
+        let mark: PlanMark;
+        let operation: Record<string, unknown>;
+        if (op.type === "create") {
+          if (stored) throw new Error("This mark is already saved.");
+          if (!op.floorId) throw new Error("Plan not found.");
+          mark = { id: op.annotationId, walkthrough_id: input.walkthroughId, floor_id: op.floorId,
+            page_index: op.pageIndex, kind: op.kind, version: 1, deleted_at: null,
+            stroke: op.stroke as PlanMark["stroke"], updated_at: now };
+          operation = { type: "create", annotationId: mark.id, floorId: mark.floor_id, pageIndex: mark.page_index,
+            kind: op.kind, stroke: op.stroke };
+        } else {
+          if (!stored || stored.version !== op.expectedRevision) throw new Error("This mark changed. Select it again.");
+          if (op.type === "restore" ? stored.deleted_at === null : stored.deleted_at !== null) {
+            throw new Error("This mark changed. Select it again.");
+          }
+          mark = {
+            ...stored,
+            version: stored.version + 1,
+            updated_at: now,
+            deleted_at: op.type === "delete" ? now : op.type === "restore" ? null : stored.deleted_at,
+            ...(op.type === "update" && { stroke: op.stroke as PlanMark["stroke"] }),
+          };
+          operation = { type: op.type, annotationId: mark.id, expectedRevision: op.expectedRevision,
+            ...(op.type === "update" && { stroke: op.stroke }) };
+        }
+        const mutationId = createUuid();
+        const queued = { walkthroughId: input.walkthroughId, mutationId, operations: [operation] };
+        if (new TextEncoder().encode(JSON.stringify(queued)).byteLength > MAX_OPERATION_BYTES) {
+          throw new Error("This mark is too large to sync. Edit it on the web.");
+        }
+        await transaction.runAsync(
+          `insert into plan_marks (user_id, id, walkthrough_id, body) values (?, ?, ?, ?)
+           on conflict(user_id, id) do update set body = excluded.body`,
+          [userId, mark.id, mark.walkthrough_id, JSON.stringify(mark)],
+        );
+        await enqueueOperationWithDatabase(transaction, "annotation", mark.id, "insert", {
+          id: mark.id, mutationId, walkthrough_id: mark.walkthrough_id, operation,
+        }, userId);
+        marks.push(mark);
+        rows.push({ id: mark.id, revision: mark.version, updatedAt: now, deletedAt: mark.deleted_at,
+          ...(mark.deleted_at === null && { stroke: mark.stroke }) });
+      }
+    });
+  } catch (error) {
+    return { ok: false, reason: error instanceof Error ? error.message : "This change could not be saved." };
+  }
+  return { ok: true, mutationId: input.mutationId, annotations: rows, marks };
+}
+
 export async function listNodes(walkthroughId: string, userId: string) {
   const db = await database();
   return db.getAllAsync<LocalNode>(

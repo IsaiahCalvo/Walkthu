@@ -20,7 +20,9 @@ export type PhonePlanManifest = {
 };
 
 export type PhonePlanBundle = {
-  /** The folder the page is unpacked in (file://...); the WebView may read under it. */
+  /** The app's documents folder: the page's own files and the floors' PDFs are under it. */
+  documents: string;
+  /** The folder the page is unpacked in (file://...). */
   folder: string;
   /** The page itself (file://.../phone-plan.html). */
   entry: string;
@@ -136,7 +138,7 @@ async function unpack(deps: BundleDeps): Promise<PhonePlanBundle | null> {
     if (!manifest || !deps.documentDirectory) return null;
     const root = `${deps.documentDirectory}phone-plan/`;
     const folder = `${root}${manifest.hash}/`;
-    const bundle = { folder, entry: folder + manifest.entry, manifest };
+    const bundle = { documents: deps.documentDirectory, folder, entry: folder + manifest.entry, manifest };
     if (await deps.exists(folder + DONE)) return bundle;
     const uri = await deps.zipUri();
     if (!uri) return null;
