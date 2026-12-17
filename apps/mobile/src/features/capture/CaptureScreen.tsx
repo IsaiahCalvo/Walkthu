@@ -2,7 +2,7 @@ import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
 import { PlanDrawer } from "./PlanDrawer";
 import { PinnedTools, preset, usePins, type Pin } from "./PinnedTools";
 import { DrawingPalette, EraserStrip, PaintStrip } from "./DrawingPalette";
-import { paintFor, type ToolPaints } from "./toolPaint";
+import { paintFor, type ToolPaint, type ToolPaints } from "./toolPaint";
 import { validVertices } from "./vertexPath";
 import { HubMedia } from "./HubMedia";
 import { PlanBookmarks } from "./PlanBookmarks";
@@ -17,11 +17,13 @@ import { ShareExportActions } from "../dashboard/ShareExportActions";
 import { PdfPlanPreview } from "./PdfPlanPreview";
 import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
 import { afterExit } from "./modalExit";
+import { paintedStroke, selectionPaint } from "./selectionPaint";
+import { ColorSheet } from "./ColorSheet";
 import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { displayPages, readOrder, type FloorLayout } from "@/lib/planLayout";
-import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
+import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { MeasurePageSize } from "./MeasurePageSize";
 import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
 import { useBatchSelection } from "./BatchSelection";
@@ -477,6 +479,27 @@ export function CaptureScreen({
   // it, protect that exact preview until Done or Cancel, including on retry.
   const [changedAdjustment, setChangedAdjustment] = useState<MarkPick | null>(null);
   const dirtyAdjustment = Boolean(adjusting && changedAdjustment === adjusting);
+  // One write for the selected mark, from a drag on the plan or the strip.
+  async function saveSelected(stroke: MarkStroke) {
+    if (!adjusting || activeAdjustment.current !== adjusting) throw new Error("Select the markup again.");
+    followSelection.current = adjusting.mark.id;
+    setRotating(false);
+    try {
+      await annotations.update(adjusting.mark, stroke);
+    } catch (error) {
+      followSelection.current = null;
+      throw error;
+    }
+  }
+  // Survey: with a mark selected, the strip is that mark's (review 2, item 7).
+  const [markColor, setMarkColor] = useState(false);
+  const markPaint = adjusting && !adjusting.mark.stroke.locked && annotations.canEdit(adjusting.mark) && !rotating
+    ? selectionPaint(adjusting.mark) : null;
+  function paintSelected(paint: ToolPaint) {
+    if (!adjusting) return;
+    const next = paintedStroke(adjusting.mark.stroke, paint);
+    if (next) void saveSelected(next).catch(() => toast.error("Couldn’t change this markup. Try again."));
+  }
   const activeAdjustment = useRef<MarkPick | null>(null);
   useLayoutEffect(() => {
     activeAdjustment.current = adjusting;
@@ -1436,6 +1459,7 @@ export function CaptureScreen({
     { name: "popover", open: popover !== null, close: closePopover },
     { name: "page field", open: pageField !== null, close: () => { pageFieldOpen.current = false; setPageField(null); } },
     { name: "tool settings", open: toolSheet !== null, close: () => setToolSheet(null) },
+    { name: "mark color", open: markColor && markPaint !== null, close: () => setMarkColor(false) },
     { name: "page scale", open: calibrating, close: () => setCalibrating(false) },
     { name: "text", open: annotations.draft !== null, close: () => annotations.setDraft(null) },
     { name: "comments", open: thread !== null, close: () => commentDismiss.current ? commentDismiss.current() : setThread(null) },
@@ -1610,6 +1634,11 @@ export function CaptureScreen({
             </Pressable>
           ) : null}
         </View>
+      ) : markPaint && !batch.gesture && !dirtyAdjustment ? (
+        <View key="selection" style={[styles.strip, styles.stripContent]}>
+          <PaintStrip key={adjusting!.mark.id} tool={markPaint.tool} paint={markPaint.paint}
+            openColor={() => setMarkColor(true)} change={paintSelected} />
+        </View>
       ) : null}
 
         </View>
@@ -1752,17 +1781,7 @@ export function CaptureScreen({
             onChange: changed => {
               if (adjusting && activeAdjustment.current === adjusting) setChangedAdjustment(changed ? adjusting : null);
             },
-            save: async stroke => {
-              if (!adjusting || activeAdjustment.current !== adjusting) throw new Error("Select the markup again.");
-              followSelection.current = adjusting.mark.id;
-              setRotating(false);
-              try {
-                await annotations.update(adjusting.mark, stroke);
-              } catch (error) {
-                followSelection.current = null;
-                throw error;
-              }
-            },
+            save: saveSelected,
             close: () => setPickedMark(current => current === selection ? null : current),
             actions: {
               duplicate: annotations.canEdit(selection.mark) ? () => void runMarkAction(() => annotations.duplicate(selection.mark)) : undefined,
@@ -1943,6 +1962,9 @@ export function CaptureScreen({
         <MenuRow icon="sync" label={syncBusy ? "Syncing…" : "Retry now"} disabled={syncBusy || dirtyAdjustment}
           onPress={() => closePopoverThen(() => void runSync())} />
       </Popover>
+      <ColorSheet visible={markColor && markPaint !== null} title="Color" color={markPaint?.paint.color ?? null}
+        onColor={color => { if (color && markPaint) paintSelected({ ...markPaint.paint, color }); }}
+        onClose={() => setMarkColor(false)} />
       <ToolSettingsSheet tool={toolSheet && drawTool && !measuring && !counting ? drawTool : null}
         panel={toolSheet?.panel ?? "settings"} paint={toolPaint} eraserRadius={eraserRadius} changeEraser={setEraserRadius}
         change={paint => { if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint })); }}

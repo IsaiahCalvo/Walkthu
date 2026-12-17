@@ -101,6 +101,11 @@ vi.mock("./PlanPopover", () => ({
   MenuRule: () => null,
 }));
 vi.mock("./PlanControls", () => ({ FadeSwap: block, PlanSlider: () => null }));
+vi.mock("./ColorSheet", () => ({
+  ColorSheet: ({ visible, title, onColor, onClose }: { visible: boolean; title: string; onColor: (color: string) => void; onClose: () => void }) =>
+    visible ? h("section", {}, h("h2", {}, title), h("button", { onClick: () => onColor("#3b82f6") }, "Pick blue"),
+      h("button", { onClick: onClose }, "Close color")) : null,
+}));
 vi.mock("./Segmented", () => ({
   Segmented: ({ options, value, onChange }: { options: (string | { value: string; label: string })[]; value: string; onChange: (value: string) => void }) =>
     h("div", {}, options.map(entry => {
@@ -1785,4 +1790,18 @@ it("goes to the page typed in the header field when the field loses focus", asyn
   act(() => { handleAppBack(); });
   expect(screen.queryByLabelText("Page number")).toBeNull();
   expect(screen.getByText("Pin Riser")).toBeTruthy();
+});
+
+// Review 2, item 7: with a mark selected, the strip is that mark's.
+it("shows the selected mark's colour in the strip and writes a new colour to that mark", async () => {
+  const box = { ...planMark, id: "full", stroke: makeStroke("rectangle", [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 }]) };
+  fx.marks.mockReturnValue([box]);
+  fx.markUpdate.mockResolvedValue(undefined);
+  await ready();
+  expect(screen.queryByRole("button", { name: "Stroke color" })).toBeNull();
+  tap("Select full");
+  tap("Stroke color");
+  expect(screen.getByRole("heading", { name: "Color" })).toBeTruthy();
+  await act(async () => tap("Pick blue"));
+  expect(fx.markUpdate).toHaveBeenCalledWith(box, expect.objectContaining({ color: "#3b82f6", points: box.stroke.points }));
 });
