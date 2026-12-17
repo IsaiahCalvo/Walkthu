@@ -66,9 +66,12 @@ describe("PropertiesPanel", () => {
     expect(seen[0]!.changes[0]!.annotationId).toBe("a");
 
     // The shared tooltip, never a native title; no selected grey on hover.
-    // Survey's header (M6): Pin to side panel, then Collapse menu.
-    expect(screen.getByRole("button", { name: "Pin to side panel" }).getAttribute("data-tip")).toBe("Pin to side panel");
+    // Survey's header: Collapse menu (panelRight glyph), then the pin.
+    const pin = screen.getByRole("button", { name: "Pin to side panel" });
+    expect(pin.getAttribute("data-tip")).toBe("Pin to side panel");
     const close = screen.getByRole("button", { name: "Collapse menu" });
+    expect(close.compareDocumentPosition(pin) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(close.querySelector("rect")).not.toBeNull();
     expect(close.getAttribute("data-tip")).toBe("Collapse menu");
     expect(close.hasAttribute("title")).toBe(false);
     expect(close.className).not.toContain("bg-elev-3");
@@ -208,6 +211,10 @@ describe("PropertiesPanel pinned to the side panel (M6)", () => {
     expect(dock.className).toContain("w-[260px]");
     expect(scope.style.getPropertyValue("--properties-dock-width")).toBe("260px");
     expect(screen.getByText("Pick a mark to see its settings here.")).toBeTruthy();
+    // Survey's: pinned with nothing picked it reads "Select", and has no
+    // Collapse menu.
+    expect(screen.getByText("Select")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Collapse menu" })).toBeNull();
     expect(screen.getByRole("button", { name: "Unpin side panel" })).toBeTruthy();
     act(() => setPropertiesPanelPinned(false));
     expect(scope.style.getPropertyValue("--properties-dock-width")).toBe("");

@@ -7,7 +7,6 @@ import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { glidePanelChange } from "@/lib/panel-glide";
 import { MOTION_MS } from "@/lib/motion";
-import { ExpandMenuIcon } from "../pin-layer/popup-header";
 import { PinIcon } from "../pinned-tools-toggle";
 import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { viewerScopeFor } from "../viewer-scope";
@@ -198,10 +197,25 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
       >
         <header className="flex items-start justify-between gap-2 border-b border-[var(--border-1)] px-3 pb-2.5 pt-3">
           <div className="min-w-0">
-            <div className="text-[13px] font-semibold text-[var(--text-primary)]">{shown ? shown.title : "Properties"}</div>
+            {/* Survey's (Drawboard's): with nothing picked it is titled "Select". */}
+            <div className="text-[13px] font-semibold text-[var(--text-primary)]">{shown ? shown.title : "Select"}</div>
             {shown ? <div className="text-[var(--text-muted)]">{shown.subtitle}</div> : null}
           </div>
+          {/* As Survey's: Collapse menu (the panel glyph, never Expand
+              menu's), shown only while it floats, then the pin. */}
           <div className="flex shrink-0 items-center gap-0.5">
+            {pinned ? null : (
+              <button
+                type="button"
+                aria-label="Collapse menu"
+                data-tip="Collapse menu"
+                data-tip-side="below"
+                onClick={close}
+                className={headButton}
+              >
+                <PanelRightIcon className="h-4 w-4" />
+              </button>
+            )}
             <button
               type="button"
               aria-label={pinned ? "Unpin side panel" : "Pin to side panel"}
@@ -212,16 +226,6 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
               className={`${headButton} aria-pressed:text-[var(--accent)]`}
             >
               <PinIcon className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              aria-label="Collapse menu"
-              data-tip="Collapse menu"
-              data-tip-side="below"
-              onClick={close}
-              className={headButton}
-            >
-              <ExpandMenuIcon className="h-4 w-4" />
             </button>
           </div>
         </header>
@@ -310,5 +314,15 @@ function NumberBox({
       />
       {suffix ? <span className="text-[var(--text-muted)]">{suffix}</span> : null}
     </label>
+  );
+}
+
+/** Survey's panelRight glyph (src/Icons.jsx): a box with its right column ruled off. */
+function PanelRightIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M14 4.5V19.5" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }
