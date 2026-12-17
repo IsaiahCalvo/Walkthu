@@ -3,14 +3,21 @@ import PowerPoint from "pptxgenjs";
 export const PPTX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
 export type PlanSlide = { title: string; data: string; width: number; height: number };
-export type NodeSlide = { name: string; category: string; plan: string; page: string; notes: string };
+export type NodeSlide = { id?: string; name: string; category: string; plan: string; page: string; notes: string };
+export type NodeSlidePhoto = { data: string; width: number; height: number };
 
 function xmlText(value: string) {
   // eslint-disable-next-line no-control-regex -- Apply the XML 1.0 character range.
   return value.replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "");
 }
 
-export async function buildPowerPoint(title: string, plans: PlanSlide[], nodes: NodeSlide[]) {
+export async function buildPowerPoint(
+  title: string,
+  plans: PlanSlide[],
+  nodes: NodeSlide[],
+  photos: ReadonlyMap<string, NodeSlidePhoto[]> = new Map(),
+  photosLeftOut: ReadonlyMap<string, number> = new Map(),
+) {
   const deck = new PowerPoint();
   deck.layout = "LAYOUT_WIDE";
   deck.title = xmlText(title);
@@ -36,9 +43,45 @@ export async function buildPowerPoint(title: string, plans: PlanSlide[], nodes: 
       slide.addText(xmlText(node.notes), { x: 0.5, y: y + 0.33, w: 12.33, h: 0.78, fontSize: 12, fit: "shrink" });
     });
   }
+  // Each Node with photos gets a slide of them, after the summary (#844).
+  for (const node of nodes) {
+    const shown = node.id ? photos.get(node.id) ?? [] : [];
+    const missing = node.id ? photosLeftOut.get(node.id) ?? 0 : 0;
+    if (shown.length === 0 && missing === 0) continue;
+    const slide = heading(`${node.name} — Photos`);
+    const columns = shown.length === 1 ? 1 : 2;
+    const rows = Math.max(1, Math.ceil(shown.length / columns));
+    const cellW = (12.33 - (columns - 1) * 0.25) / columns;
+    const cellH = (missing ? 5.6 : 6.1) / rows - (rows - 1) * 0.125;
+    shown.forEach((photo, index) => {
+      const scale = Math.min(cellW / photo.width, cellH / photo.height);
+      const w = photo.width * scale;
+      const h = photo.height * scale;
+      const x = 0.5 + (index % columns) * (cellW + 0.25) + (cellW - w) / 2;
+      const y = 1 + Math.floor(index / columns) * (cellH + 0.25) + (cellH - h) / 2;
+      slide.addImage({ data: photo.data, x, y, w, h, altText: xmlText(`${node.name} photo ${index + 1}`) });
+    });
+    if (missing) {
+      slide.addText(xmlText(missing === 1 ? "1 more photo is not in this file." : `${missing} more photos are not in this file.`),
+        { x: 0.5, y: 6.75, w: 12.33, h: 0.4, fontSize: 12 });
+    }
+  }
   if (!plans.length && !nodes.length) heading(title);
   const output = await deck.write({ outputType: "arraybuffer", compression: true });
   return new Uint8Array(output as ArrayBuffer);
+}
+
+function base64(bytes: Uint8Array) {
+  let binary = "";
+  for (let start = 0; start < bytes.length; start += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+  }
+  return btoa(binary);
+}
+
+/** A JPEG from node-photo-export.ts, as a slide picture. */
+export function photoSlideImage(photo: { jpeg: Uint8Array; width: number; height: number }): NodeSlidePhoto {
+  return { data: `data:image/jpeg;base64,${base64(photo.jpeg)}`, width: photo.width, height: photo.height };
 }
 
 export async function renderPowerPointPlan(pdf: Blob, title: string): Promise<PlanSlide[]> {

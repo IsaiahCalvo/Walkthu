@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { strFromU8, unzipSync } from "fflate";
 import { expect, it } from "vitest";
-import { buildPowerPoint } from "./pptx-export";
+import { buildPowerPoint, photoSlideImage } from "./pptx-export";
 
 it("writes PowerPoint slide transforms, escaped text, and valid package relationships", async () => {
   const input = 'Room <A> & "B"\u0001';
@@ -17,4 +17,22 @@ it("writes PowerPoint slide transforms, escaped text, and valid package relation
   expect(strFromU8(parts["docProps/core.xml"])).toContain("Walk &amp; talk");
   expect(strFromU8(parts["ppt/_rels/presentation.xml.rels"])).toContain('Target="slides/slide1.xml"');
   expect(strFromU8(parts["[Content_Types].xml"])).toContain('PartName="/ppt/slides/slide1.xml"');
+});
+
+it("gives each Node with photos a slide of them, and says what is left out (#844)", async () => {
+  const jpeg = Uint8Array.from(atob("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAeACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDn6KKK8k/QAooooAKKKKACiiigAooooAKKKKAP/9k="), (char) => char.charCodeAt(0));
+  const photo = photoSlideImage({ jpeg, width: 40, height: 30 });
+  expect(photo.data.startsWith("data:image/jpeg;base64,")).toBe(true);
+  const bytes = await buildPowerPoint("Alpine", [], [
+    { id: "a", name: "CAM1", category: "Camera", plan: "Alpine", page: "1", notes: "" },
+    { id: "b", name: "SENS1", category: "", plan: "Alpine", page: "1", notes: "" },
+  ], new Map([["a", [photo, photo]]]), new Map([["a", 1], ["b", 2]]));
+  const parts = unzipSync(bytes);
+  const slide = strFromU8(parts["ppt/slides/slide2.xml"]);
+  expect(slide).toContain("CAM1 — Photos");
+  expect(slide).toContain("1 more photo is not in this file.");
+  // A Node whose photos all failed still says so.
+  expect(strFromU8(parts["ppt/slides/slide3.xml"])).toContain("2 more photos are not in this file.");
+  expect(parts["ppt/slides/slide4.xml"]).toBeUndefined();
+  expect(Object.keys(parts).filter((name) => /^ppt\/media\/.+\.jpe?g$/.test(name))).toHaveLength(2);
 });

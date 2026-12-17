@@ -42,7 +42,7 @@ import {
   queueNodeChange,
   saveNodeChange,
 } from "./node-change-outbox";
-import { usePendingNodes } from "./use-pending-nodes";
+import { PENDING_NODE_RETRY_MS, usePendingNodes } from "./use-pending-nodes";
 
 describe("Walkthru Wave 7 reliability fixes (#375, #377)", () => {
   const originalOnLine = Object.getOwnPropertyDescriptor(
@@ -142,5 +142,31 @@ describe("Walkthru Wave 7 reliability fixes (#375, #377)", () => {
     await vi.waitFor(() => {
       expect(mocks.resendDrafts).toHaveBeenCalledWith("wt-3");
     });
+  });
+
+  it("usePendingNodes sends a change kept during a server stall without waiting for a reload (#1107)", async () => {
+    vi.useFakeTimers();
+    try {
+      // The first try found the server unreachable while the device stayed online.
+      queueNodeChange("wt-4", "node-4", { fields: { title: "CAM1" } });
+      mocks.updateNodeAction.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      mocks.updateNodeAction.mockResolvedValue({ ok: true, updatedAt: "2026-12-17T00:00:00Z" });
+      renderHook(() => usePendingNodes({ walkthroughId: "wt-4", dispatch: vi.fn(), enabled: true }));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(listPendingNodeChanges("wt-4")).toHaveLength(1);
+
+      const { flushPendingMedia } = await import("./media-upload-or-keep");
+      const mediaFlushes = vi.mocked(flushPendingMedia).mock.calls.length;
+      await vi.advanceTimersByTimeAsync(PENDING_NODE_RETRY_MS);
+      expect(listPendingNodeChanges("wt-4")).toEqual([]);
+      // The retry sends Node changes only, never photos or videos again.
+      expect(vi.mocked(flushPendingMedia).mock.calls.length).toBe(mediaFlushes);
+      expect(mocks.updateNodeAction).toHaveBeenCalledTimes(2);
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

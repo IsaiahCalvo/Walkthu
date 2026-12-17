@@ -391,7 +391,7 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   throwIfPdfExportAborted(options.signal);
-  appendNodeNotes(pdfDoc, nodeNotes, options.signal);
+  await appendNodeNotes(pdfDoc, nodeNotes, options.signal);
   // Pictures (Images on a page) are queued embeds: flushing writes them now so
   // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.

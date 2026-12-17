@@ -109,4 +109,15 @@ describe("writeWalkPackageZip", () => {
     expect(pkg.pages).toEqual([]);
     expect(pkg.notes).toContain('The drawing for "Level 1" could not be read, so its pages are left out.');
   });
+
+  it("names a renamed walk's pages after the walk when it has one plan (#376)", async () => {
+    const one = (await input()).floors.filter((floor) => floor.id === "f1")
+      .map((floor) => ({ ...floor, name: "Collier-NYC-plan" }));
+    const { pkg } = await open((await writeWalkPackageZip(await input({
+      walk: { id: "walk-1", name: "Collier NYC lobby" },
+      floors: one,
+      nodes: [],
+    }))).bytes);
+    expect(pkg.pages.map((p: { title: string }) => p.title)).toEqual(["Collier NYC lobby, page 1", "Collier NYC lobby, page 2"]);
+  });
 });

@@ -21,6 +21,8 @@ const UUID_PATTERN =
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const DEFAULT_NODE_COLOR = "#1D4ED8";
 
+import type { ExportNodePhoto } from "@/lib/node-photo-export";
+
 export type FloorExportNodeRecord = {
   id: string;
   walkthroughId: string;
@@ -36,6 +38,10 @@ export type FloorExportNodeRecord = {
   floorLabel: string | null;
   location: string | null;
   note?: string;
+  /** Photos for the notes pages, added in the browser after the snapshot (#844). */
+  photos?: ExportNodePhoto[];
+  /** Photos the Node has that the file leaves out. */
+  photosLeftOut?: number;
 };
 
 type RawNodeTypeRow = {
@@ -433,7 +439,16 @@ export function mapFloorNodesToExportAnnotations(
       },
       nodeLabel: {
         anchor: { xPct: node.xPct, yPct: node.yPct },
-        ...(node.note ? { note: { title: node.title, text: node.note } } : {}),
+        ...(node.note || node.photos?.length || node.photosLeftOut
+          ? {
+              note: {
+                title: node.title,
+                text: node.note ?? "",
+                ...(node.photos?.length ? { photos: node.photos } : {}),
+                ...(node.photosLeftOut ? { photosLeftOut: node.photosLeftOut } : {}),
+              },
+            }
+          : {}),
       },
     };
 

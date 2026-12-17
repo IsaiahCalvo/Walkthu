@@ -87,9 +87,10 @@ export async function GET(
     transcriptCues,
   };
   if (format === "summary") {
-    const summaries = buildNodeListRows(input).map(([name, category, plan, page, , , , , , , notes]) => ({
-      name, category, plan, page, notes,
-    }));
+    const summaries = buildNodeListRows(input, (node, row) => [node.id, ...row])
+      .map(([id, name, category, plan, page, , , , , , , notes]) => ({
+        id, name, category, plan, page, notes,
+      }));
     return Response.json(summaries, { headers: { "Cache-Control": "private, no-store" } });
   }
   const fileName = nodeListFileName(details.name).replace(/\.csv$/, excel ? ".xlsx" : ".csv");

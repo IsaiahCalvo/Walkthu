@@ -52,6 +52,17 @@ export function reportBrowserCrash(
     });
 }
 
+/**
+ * True for an error thrown by code typed into the console or run by a test
+ * tool (its stack names no file, only "<anonymous>"), not by Walkthru. One
+ * such error on /try was mailed as a Walkthru crash on 2026-12-17.
+ */
+export function isInjectedScriptError(stack: string | null | undefined): boolean {
+  const frames = (stack ?? "").split("\n").map((line) => line.trim()).filter((line) => line.startsWith("at "));
+  if (frames.length === 0) return false;
+  return frames.every((frame) => frame.includes("<anonymous>") && !/[a-z]+:\/\/|blob:/i.test(frame));
+}
+
 /** Listen for uncaught errors on the page; returns a stop function. */
 export function installBrowserCrashReporter(
   client: RpcClientSource,
@@ -60,6 +71,7 @@ export function installBrowserCrashReporter(
   const onError = (event: ErrorEvent) => {
     // Resource load errors (img/script 404) have no `error`; skip them.
     if (!event.error && !event.message) return;
+    if (event.error instanceof Error && isInjectedScriptError(event.error.stack)) return;
     reportBrowserCrash(client, "error", event.error ?? event.message, win);
   };
   const onRejection = (event: PromiseRejectionEvent) => {

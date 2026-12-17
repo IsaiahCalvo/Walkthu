@@ -50,28 +50,82 @@ export function readSharedAuth(header: string) {
   }
 }
 
-function sharedAccount(header: string) {
+// What the shared cookie says about who is signed in. "unreadable" is a
+// cookie that is there but can't be read as a session: most often another
+// Kal Voe tab caught between writing its chunks, so it is never a sign-out.
+type SharedAccountState = { kind: "signed-out" } | { kind: "account"; id: string } | { kind: "unreadable" };
+
+export function readSharedAccount(header: string): SharedAccountState {
   const value = rawAuthValue(readSharedAuth(header));
+  if (!value) {
+    // A cookie that is there but won't decode (another app split it inside an
+    // escape, mid-write) is not a sign-out.
+    const cookies = readCookies(header);
+    return names.some((name) => cookies.get(name)) ? { kind: "unreadable" } : { kind: "signed-out" };
+  }
   try {
-    const id = JSON.parse(value ?? "null")?.user?.id;
-    return typeof id === "string" ? id : value;
+    const id = JSON.parse(value)?.user?.id;
+    return typeof id === "string" && id ? { kind: "account", id } : { kind: "unreadable" };
   } catch {
-    return value;
+    return { kind: "unreadable" };
   }
 }
 
+const accountKey = (state: SharedAccountState) => (state.kind === "account" ? state.id : state.kind);
+
+// A change must still be there this long after it is first seen, so a tab
+// mid-write is never taken for a sign-out or another account (Survey waits
+// the same way).
+export const ACCOUNT_CHANGE_CONFIRM_MS = 250;
+// Looks again this many times while the cookie is still mid-write.
+const MAX_UNREADABLE_RECHECKS = 8;
+
+/**
+ * Calls `refresh` once when another Kal Voe app or tab signs out or signs in
+ * as someone else. A token refresh, an unreadable cookie or a change that
+ * goes away again never does: a reload drops whatever the page was doing
+ * (Walkthu #1107).
+ */
 export function watchSharedAccount(refresh: () => void) {
-  const account = sharedAccount(document.cookie);
+  const first = readSharedAccount(document.cookie);
+  let account: string | null = first.kind === "unreadable" ? null : accountKey(first);
   let refreshing = false;
+  let confirm: ReturnType<typeof setTimeout> | undefined;
+  // True or false once the cookie can be read; null while it can't.
+  const changed = (): boolean | null => {
+    const now = readSharedAccount(document.cookie);
+    if (now.kind === "unreadable") return null;
+    if (account === null) {
+      // Started mid-write: the first clear read is the account this page has.
+      account = accountKey(now);
+      return false;
+    }
+    return accountKey(now) !== account;
+  };
+  const confirmLater = (rechecks: number) => {
+    confirm = setTimeout(() => {
+      confirm = undefined;
+      if (refreshing || document.visibilityState === "hidden") return;
+      const result = changed();
+      if (result === null) {
+        if (rechecks < MAX_UNREADABLE_RECHECKS) confirmLater(rechecks + 1);
+        return;
+      }
+      if (!result) return;
+      refreshing = true;
+      refresh();
+    }, ACCOUNT_CHANGE_CONFIRM_MS);
+  };
   const check = () => {
-    if (refreshing || document.visibilityState === "hidden") return;
-    if (sharedAccount(document.cookie) === account) return;
-    refreshing = true;
-    refresh();
+    if (refreshing || confirm !== undefined || document.visibilityState === "hidden") return;
+    if (changed() === false) return;
+    // Changed, or mid-write: look again shortly before doing anything.
+    confirmLater(0);
   };
   window.addEventListener("focus", check);
   document.addEventListener("visibilitychange", check);
   return () => {
+    if (confirm !== undefined) clearTimeout(confirm);
     window.removeEventListener("focus", check);
     document.removeEventListener("visibilitychange", check);
   };
