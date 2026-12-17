@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement, createRef, type ReactNode } from "react";
+import { createElement, createRef, Fragment, useEffect, type ReactNode } from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -24,7 +24,7 @@ type Gesture = {
   onUpdate: (event: { translationX: number; translationY: number; numberOfPointers: number }) => void;
   onDeactivate: (event: { velocityX: number; velocityY: number; canceled: boolean }) => void;
   onTouchesDown: (event: { numberOfTouches: number }) => void; onActivate: (event: { x: number; y: number }) => void; minPointers?: number };
-type Watch = { onCurrent: (index: number) => void; onRange: (first: number, last: number) => void };
+type Watch = { onCurrent: (index: number) => void; onRange: (first: number, last: number) => void; transform: { value: MotionFrame } };
 const host = vi.hoisted(() => ({
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
   ink: {} as Ink, pan: {} as Gesture, twoPan: {} as Gesture, pinch: {} as Gesture,
@@ -280,4 +280,48 @@ it("never picks or chooses on the old page for a selection touch that began on a
   });
   expect(pick).toHaveBeenCalledOnce();
   expect(tapPage).toHaveBeenCalledOnce();
+});
+
+// Review (KAL-950): the view's anchor, the page counted and a page move under
+// way were kept as places in the column, so a page hidden by a sync moved
+// them to the next page.
+it("keeps the page you look at in place when a sync hides a page above it", async () => {
+  const five = [0, 1, 2, 3, 4].map(pageIndex => ({ pageIndex, blank: true, aspect: 1 }));
+  const four = five.slice(1);
+  const after = columnLayout(box.width, four.map(page => page.aspect));
+  await mount({ column: { ...column(), pages: five } });
+  await mount({ column: { ...column(), pages: five, jump: { pageIndex: 2, key: 1 } } });
+  // Page 0 hidden: page 2 stays at the top of the view, not page 3.
+  await mount({ column: { ...column(), pages: four, jump: { pageIndex: 2, key: 1 } }, pageIndex: 2, sheet: five[2] });
+  stroke({ x: 100, y: after.gap + 50 }, { x: 110, y: after.gap + 60 });
+  expect(draw.mock.calls[0]![4]).toBe(2);
+  expect(draw.mock.calls[0]![0][0].yPct).toBeCloseTo(50 / 347);
+});
+
+// Review (KAL-950): the view kept its anchor in a passive effect, so the frame
+// after a page's shape or the page list changed was drawn off its page.
+it("keeps the anchor before the frame is drawn", async () => {
+  const five = [0, 1, 2, 3, 4].map(pageIndex => ({ pageIndex, blank: true, aspect: 1 }));
+  const seen: number[] = [];
+  // A sibling before the plan: its effect runs before any passive effect of the plan.
+  function Probe() {
+    useEffect(() => { if (host.watch) seen.push(host.watch.transform.value.y); });
+    return null;
+  }
+  const tree = (pages: typeof five, page: number, jumpTo: PlanColumn["jump"] = { pageIndex: 2, key: 1 }) => createElement(Fragment, null, createElement(Probe),
+    createElement(PlanView, {
+      zoomControls: zoom, floorId: "floor", pageIndex: page, nodes: [], nodeTypes: [], selectedNodeId: null,
+      sheet: pages.find(entry => entry.pageIndex === page), onTapPage: vi.fn(), onTapNode: vi.fn(), onMoveNode: vi.fn(), onDraw: draw,
+      column: { ...column(), pages, jump: jumpTo }, drawTool: "pen",
+    }));
+  act(() => root.unmount());
+  root = createRoot(document.createElement("div"));
+  await act(async () => root.render(tree(five, 0, null)));
+  await act(async () => host.layout({ nativeEvent: { layout: box } }));
+  await act(async () => root.render(tree(five, 0)));
+  // Page 2 at the top of the view: 359 per square page.
+  expect(host.watch!.transform.value.y).toBeCloseTo(-718);
+  seen.length = 0;
+  await act(async () => root.render(tree(five.slice(1), 2)));
+  expect(seen[0]).toBeCloseTo(-359);
 });

@@ -261,15 +261,16 @@ export function columnFit(target: "page" | "width" | "height", layout: ColumnLay
 /**
  * Keep the page you were looking at in place when the column's layout
  * changes (a page's shape became known, the view got wider): the same share
- * of page `anchor` stays at the top of the view, at the same scale.
+ * of page `anchor` stays at the top of the view, at the same scale. When
+ * pages were hidden or added, `afterAnchor` is the same page's new place.
  */
 export function keepAnchor(before: Pick<ColumnLayout, "tops" | "heights" | "width">, after: ColumnLayout, view: ColumnView, anchor: number,
-  box: Size): ColumnView {
+  box: Size, afterAnchor = anchor): ColumnView {
   "worklet";
   const oldTop = before.tops[anchor];
   const oldHeight = before.heights[anchor];
-  const newTop = after.tops[anchor];
-  const newHeight = after.heights[anchor];
+  const newTop = after.tops[afterAnchor];
+  const newHeight = after.heights[afterAnchor];
   if (oldTop === undefined || !oldHeight || newTop === undefined || !newHeight || !(view.scale > 0)) return view;
   const viewTop = -view.y / view.scale;
   const share = (viewTop - oldTop) / oldHeight;
@@ -319,4 +320,22 @@ export function mountedWithHeld(range: { first: number; last: number } | null, i
  */
 export function canLeaveForTouch(held: { dirty: boolean; corners: number; draft: boolean }) {
   return !held.dirty && held.corners === 0 && !held.draft;
+}
+
+/**
+ * The page to hold in place when the column's pages change (a sync hides or
+ * adds one): `page` itself when it stays, else the nearest page after it
+ * that stays, else the nearest before. Its place in the old and new order
+ * (indexes), or null when no page stays.
+ */
+export function anchorPage(before: readonly number[], after: readonly number[], page: number) {
+  const at = new Map(after.map((entry, index) => [entry, index]));
+  const own = before.indexOf(page);
+  const order = own < 0 ? before.map((_, index) => index)
+    : [...before.keys()].slice(own).concat([...before.keys()].slice(0, own).reverse());
+  for (const index of order) {
+    const next = at.get(before[index]!);
+    if (next !== undefined) return { before: index, after: next, page: before[index]! };
+  }
+  return null;
 }

@@ -10,7 +10,7 @@ import { screenToSource } from "./adjustMarkGeometry";
 import { LONG_PRESS_MS, SELECTION_BLUE } from "./selectionStyle";
 import { PlanMarks } from "./PlanMarks";
 import { finishEraserPath, markPoint, makeStroke, MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
-import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
 import {
   Image,
   PanResponder,
@@ -45,7 +45,7 @@ import { startZoomGlide, zoomGlideFrame, type ZoomGlide, type ZoomView } from ".
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
 import { pageEdges, pageSwipeDirection } from "./pageSwipe";
 import {
-  columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageInView, pageLandingY, pageView, planPageGlide,
+  anchorPage, columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageInView, pageLandingY, pageView, planPageGlide,
   type ColumnLayout, type ColumnView,
 } from "./pageColumn";
 import { ColumnAdjustment, ColumnRaster, ColumnWatch, withPageGlide } from "./PlanColumnParts";
@@ -330,9 +330,15 @@ export function PlanView({
   const activeIndex = Math.max(0, columnPages.findIndex(entry => entry.pageIndex === pageIndex));
   const columnReady = columnOn && layout.tops.length > 0 && box.width > 0 && box.height > 0;
   const minScale = columnOn ? columnMinScale(layout, box) : 1;
-  const currentIndex = useRef(activeIndex);
+  // The page counted on screen and a page move under way are kept by page
+  // index, not place in the column, so a page hidden or added by a sync never
+  // moves them to another page. `currentShared` and `hold.index` are the
+  // places the UI thread reads, kept in step when the pages change.
+  const pageOrder = useMemo(() => columnPages.map(entry => entry.pageIndex), [columnPages]);
+  const pageKey = pageOrder.join(",");
+  const currentPage = useRef(pageIndex);
   const currentShared = useSharedValue(activeIndex);
-  const hold = useSharedValue<{ index: number; y: number } | null>(null);
+  const hold = useSharedValue<{ index: number; page: number; y: number } | null>(null);
   const tags = useRef(new Map<string, { width: number; height: number }>()).current;
   // A Category's whole Node look on the plan (fill, text colour, glyph or
   // icon), as the web and the Templates screen draw it, not only its ring.
@@ -422,7 +428,8 @@ export function PlanView({
       if (!Number.isFinite(target)) return now;
       return boundPlan(zoomAt(now, { x: box.width / 2, y: box.height / 2 }, target / 100, minScale), navSize, box);
     }
-    return columnFit(target, layout, currentIndex.current, box, minScale, MAX_PLAN_ZOOM);
+    const current = pageOrder.indexOf(currentPage.current);
+    return columnFit(target, layout, current < 0 ? activeIndex : current, box, minScale, MAX_PLAN_ZOOM);
   };
   useImperativeHandle<PlanZoomControls | null, PlanZoomControls | null>(zoomControls, () => columnOn ? columnReady ? {
     percent: () => Math.round(transform.get().scale * 100),
@@ -453,34 +460,43 @@ export function PlanView({
   // The column: open on the page in use, whole when it fits (Survey opens on
   // the whole first page); then, as page shapes arrive or the view resizes,
   // keep the page you are looking at where it is.
-  const previousColumn = useRef<{ layout: ColumnLayout; box: typeof box } | null>(null);
+  const previousColumn = useRef<{ layout: ColumnLayout; box: typeof box; pages: readonly number[] } | null>(null);
   const doneJump = useRef<number | null>(null);
   // Where the last page move lands, so a Node focused as it glides goes back there, not to the page left.
-  const jumpLanding = useRef<{ index: number; view: ColumnView } | null>(null);
-  useEffect(() => {
+  const jumpLanding = useRef<{ page: number; view: ColumnView } | null>(null);
+  // Before the frame is drawn, so the view never shows a frame off its page.
+  useLayoutEffect(() => {
     if (!columnReady) return;
     const previous = previousColumn.current;
-    previousColumn.current = { layout, box };
+    previousColumn.current = { layout, box, pages: pageOrder };
     if (!previous) {
       const scale = Math.min(1, columnFit("page", layout, activeIndex, box, minScale).scale);
       const start = { scale, x: (box.width - layout.width * scale) / 2, y: 0 };
       transform.value = { ...start, y: pageLandingY(layout, activeIndex, start, box.height) };
-      currentIndex.current = activeIndex;
+      currentPage.current = pageIndex;
       currentShared.value = activeIndex;
       doneJump.current = column?.jump?.key ?? null;
       return;
     }
-    if (previous.layout === layout && previous.box.width === box.width && previous.box.height === box.height) return;
-    const kept = keepAnchor(previous.layout, layout, transform.get(), currentIndex.current, box);
+    if (previous.layout === layout && previous.box.width === box.width && previous.box.height === box.height
+      && previous.pages.join(",") === pageKey) return;
+    const anchor = anchorPage(previous.pages, pageOrder, currentPage.current);
+    const kept = anchor ? keepAnchor(previous.layout, layout, transform.get(), anchor.before, box, anchor.after) : transform.get();
     transform.value = kept;
+    if (anchor) {
+      currentPage.current = anchor.page;
+      currentShared.value = anchor.after;
+    }
     // A page move under way carries on to where its page lands now.
     const held = hold.value;
-    if (held) {
-      const to = pageLandingY(layout, held.index, kept, box.height);
-      hold.value = { index: held.index, y: to };
+    const heldIndex = held ? pageOrder.indexOf(held.page) : -1;
+    if (held && heldIndex < 0) hold.value = null;
+    else if (held) {
+      const to = pageLandingY(layout, heldIndex, kept, box.height);
+      hold.value = { index: heldIndex, page: held.page, y: to };
       transform.value = withPageGlide(null, to);
     }
-  }, [columnReady, layout, box.width, box.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [columnReady, layout, box.width, box.height, pageKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Arrows, the page field and Pages: Survey's 250ms glide down the column;
   // the count holds on the page asked for while it glides.
   const jump = column?.jump;
@@ -492,18 +508,19 @@ export function PlanView({
     const now = transform.get();
     if (jump.reveal && pageInView(layout, index, now, box.height)) return;
     const to = pageLandingY(layout, index, now, box.height);
-    currentIndex.current = index;
+    currentPage.current = jump.pageIndex;
     currentShared.value = index;
     const glide = planPageGlide(now.y, to, box.height);
-    jumpLanding.current = { index, view: { ...now, y: to } };
+    jumpLanding.current = { page: jump.pageIndex, view: { ...now, y: to } };
     if (!glide) return;
-    hold.value = { index, y: to };
+    hold.value = { index, page: jump.pageIndex, y: to };
     transform.value = withPageGlide(glide.jumped ? glide.start : null, to);
   }, [columnReady, jump?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const reportCurrent = useCallback((index: number) => {
-    currentIndex.current = index;
     const entry = columnPages[index];
-    if (entry) columnCalls.current?.onCurrentPage(entry.pageIndex);
+    if (!entry) return;
+    currentPage.current = entry.pageIndex;
+    columnCalls.current?.onCurrentPage(entry.pageIndex);
   }, [columnPages]);
   const reportRange = useCallback((first: number, last: number) => {
     setRange(current => first < 0 ? null : current?.first === first && current.last === last ? current : { first, last });
@@ -539,7 +556,7 @@ export function PlanView({
     }
     if (!focusNode || !page || (!columnOn && (loading || uriPage !== pageIndex)) || focusedKey.current === focus.key) return;
     focusedKey.current = focus.key;
-    viewBeforeFocus.current ??= columnOn && hold.value && jumpLanding.current?.index === activeIndex
+    viewBeforeFocus.current ??= columnOn && hold.value && jumpLanding.current?.page === pageIndex
       ? jumpLanding.current.view : transform.value;
     hold.value = null;
     const scale = Math.max(transform.value.scale, 2);

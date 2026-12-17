@@ -62,7 +62,7 @@ export function ColumnWatch({ transform, layout, boxHeight, current, hold, onCur
   /** The page counted now (an index into the column). */
   current: SharedValue<number>;
   /** A page move under way: its page and where it lands; the count holds on it till then. */
-  hold: SharedValue<{ index: number; y: number } | null>;
+  hold: SharedValue<{ index: number; page: number; y: number } | null>;
   onCurrent: (index: number) => void;
   onRange: (first: number, last: number) => void;
 }) {

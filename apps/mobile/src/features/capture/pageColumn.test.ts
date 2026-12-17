@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   COLUMN_GAP, columnFit, columnLayout, columnMetrics, columnMinScale, PHONE_COLUMN, WIDE_COLUMN, easeOutCubic, keepAnchor, mountedPages, pageAtPoint,
-  pageLandingY, pageView, pickCurrentPage, planPageGlide, sourcePoint, pageInView, mountedWithHeld, canLeaveForTouch,
+  pageLandingY, pageView, pickCurrentPage, planPageGlide, sourcePoint, pageInView, mountedWithHeld, canLeaveForTouch, anchorPage,
 } from "./pageColumn";
 
 describe("columnLayout (Survey's phone column: 12px gaps, 14px sides, 390px cap)", () => {
@@ -192,5 +192,24 @@ describe("canLeaveForTouch (a touch on another page never throws work away)", ()
     expect(canLeaveForTouch({ dirty: true, corners: 0, draft: false })).toBe(false);
     expect(canLeaveForTouch({ dirty: false, corners: 2, draft: false })).toBe(false);
     expect(canLeaveForTouch({ dirty: false, corners: 0, draft: true })).toBe(false);
+  });
+});
+
+describe("anchorPage (a sync hides or adds a page without moving the view)", () => {
+  it("keeps the page itself, by page index, at its new place", () => {
+    expect(anchorPage([0, 1, 2, 3], [1, 2, 3], 2)).toEqual({ before: 2, after: 1, page: 2 });
+    expect(anchorPage([0, 2], [0, 1, 2], 2)).toEqual({ before: 1, after: 2, page: 2 });
+  });
+  it("falls to the nearest page after a hidden one, else before", () => {
+    expect(anchorPage([0, 1, 2, 3], [0, 3], 1)).toEqual({ before: 3, after: 1, page: 3 });
+    expect(anchorPage([0, 1, 2, 3], [0, 1], 3)).toEqual({ before: 1, after: 1, page: 1 });
+    expect(anchorPage([0, 1], [5], 0)).toBeNull();
+  });
+  it("moves the view with the page's new place", () => {
+    const before = columnLayout(375, [1, 1, 1]), after = columnLayout(375, [1, 1]);
+    const box = { width: 375, height: 300 };
+    // Page 2 at the view's top; page 0 hidden, so page 2 is now second.
+    const view = { scale: 1, x: 0, y: -(before.tops[2]! - 10) };
+    expect(keepAnchor(before, after, view, 2, box, 1).y).toBeCloseTo(-(after.tops[1]! - 10));
   });
 });
