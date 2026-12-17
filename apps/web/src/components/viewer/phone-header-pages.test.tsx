@@ -217,6 +217,14 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     );
   });
 
+  it("keeps the zoom menu and the View card clear of the bottom dock (KAL-948)", () => {
+    const css = readFileSync(join(__dirname, "phone-header-pages.css"), "utf8");
+    const menu = /\n\.phone-header-pages__menu \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(menu).toMatch(/max-height: calc\(100dvh - 104px - var\(--phone-dock-bar, 0px\)\);/);
+    const view = /\.phone-header-pages__menu\[data-view\] \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(view).toMatch(/max-height: calc\(100dvh - var\(--phone-header-view-top, 48px\) - 72px - var\(--phone-dock-bar, 0px\)\);/);
+  });
+
   it("is one header row, Survey's, once the tools stand in the left rail (KAL-948)", () => {
     const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
     const rule = (selector: string) =>

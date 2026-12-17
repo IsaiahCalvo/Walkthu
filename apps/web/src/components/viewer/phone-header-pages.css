@@ -105,7 +105,9 @@
   left: 50%;
   z-index: 200;
   width: 208px;
-  max-height: calc(100dvh - 104px);
+  /* Clear of the phone's bottom dock too (phone-viewer-dock.css), held
+     sideways most of all, where the screen is short. */
+  max-height: calc(100dvh - 104px - var(--phone-dock-bar, 0px));
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding: 4px;
@@ -247,6 +249,6 @@
   /* Survey's ViewStripMenu.css (owner 2026-12-08): a card the width of its
      rows, centred under the page pill, not the width of the screen. */
   width: min(264px, calc(100vw - 16px));
-  max-height: calc(100dvh - var(--phone-header-view-top, 48px) - 72px);
+  max-height: calc(100dvh - var(--phone-header-view-top, 48px) - 72px - var(--phone-dock-bar, 0px));
   padding: 0;
 }
