@@ -116,7 +116,7 @@ import {
   mobileRecordingDeviceId,
 } from "@/sync/recordingTraces";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
-import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
+import { planIsPhoto, planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
 import { capturePage, NodeEditConflict, nodeFieldWriter, noteSwitch, pageFieldTarget } from "./captureEditing";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
@@ -128,6 +128,7 @@ import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { PageCard, PageJump } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
+import { usePageLook } from "./pageLook";
 import { marksHiddenBottom } from "./viewCardLayout";
 import { MarksHiddenChip } from "./MarksHiddenChip";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
@@ -240,6 +241,12 @@ export function CaptureScreen({
   const [fit, setFit] = useState<FitChoice | null>("page");
   // Survey's View card "Hide marks": the plan without its drawn marks.
   const [hideMarks, setHideMarks] = useState(false);
+  // Survey's Dark pages and Thin PDF lines, saved on this phone as on the web.
+  const pageLook = usePageLook();
+  const darkPagesOn = isMobileFeatureOn("dark-pages");
+  const thinLinesOn = isMobileFeatureOn("suite-match");
+  // A picture plan (not a PDF) is shown as it is, as on the web.
+  const [photoPlan, setPhotoPlan] = useState(false);
   // Survey's popovers: More at the rail foot, the View card under the page
   // pill, and the save status on your picture. One is open at a time.
   const [popover, setPopover] = useState<{ kind: "more" | "view" | "status"; anchor: PopoverAnchor } | null>(null);
@@ -420,6 +427,7 @@ export function CaptureScreen({
   useEffect(() => {
     if (!floorId) return;
     let live = true;
+    void planIsPhoto(floorId).then(photo => { if (live) setPhotoPlan(photo); }, () => undefined);
     void planPageCount(floorId).then((count) => {
       if (live) setPictureCount(count);
       // Bring the other pages down now, so they are here when the signal is gone.
@@ -1963,6 +1971,8 @@ export function CaptureScreen({
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
             : undefined}
           paper={paper}
+          darkPages={darkPagesOn && pageLook.darkPages && !photoPlan}
+          thinLines={thinLinesOn && !photoPlan ? pageLook.thinLines : "off"}
           key={`${floorId}:${currentFloor?.active_asset_id}`}
           sheet={activePage}
           column={planColumn}
@@ -2211,7 +2221,10 @@ export function CaptureScreen({
             setZoomPercent(zoomControls.current?.percentOf?.(target) ?? zoomPercent);
           }}
           choosePaper={setPaper} hideMarks={hideMarks}
-          toggleMarks={() => { setHideMarks(!hideMarks); setPickedMark(null); }} />
+          toggleMarks={() => { setHideMarks(!hideMarks); setPickedMark(null); }}
+          thinLines={pageLook.thinLines} pickThinLines={thinLinesOn ? pageLook.setThinLines : undefined}
+          darkPages={pageLook.darkPages}
+          toggleDarkPages={darkPagesOn ? () => pageLook.setDarkPages(!pageLook.darkPages) : undefined} />
       </Popover>
       <Popover anchor={popover?.kind === "status" ? popover.anchor : null} placement="right" width={248} label="Save status" onClose={closePopover} onExited={popoverExit.run}>
         <View style={styles.statusHead}>
