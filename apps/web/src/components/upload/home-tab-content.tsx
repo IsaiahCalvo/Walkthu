@@ -1073,11 +1073,15 @@ export function HomeTabContent({
       {sendTarget && <DocumentSendDialog document={sendTarget.document} app={sendTarget.app} onClose={() => setSendTarget(null)} />}
       {confirmDialog}
       {renameTarget ? (
-        <RenameWalkthroughDialog
-          initialName={renameTarget.name}
-          onSave={(name) => handleRename(renameTarget, name)}
-          onClose={() => setRenameTarget(null)}
-        />
+        // Home draws its scrim; the host gives it the dialog exit and, on a
+        // phone, Back (components/dialog-presence.tsx).
+        <DialogExitHost onBack={() => setRenameTarget(null)}>
+          <RenameWalkthroughDialog
+            initialName={renameTarget.name}
+            onSave={(name) => handleRename(renameTarget, name)}
+            onClose={() => setRenameTarget(null)}
+          />
+        </DialogExitHost>
       ) : null}
 
       {shareDialogId ? (
