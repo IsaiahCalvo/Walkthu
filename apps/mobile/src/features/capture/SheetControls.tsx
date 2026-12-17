@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { PanResponder, Pressable, Text, TextInput, View } from "react-native";
+import { PanResponder, Pressable, Text, TextInput, View, type TextStyle } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Pattern, Rect, Stop } from "react-native-svg";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
@@ -267,29 +267,35 @@ export function SizeField({ label, value, min, max, unit = "pt", decimals = 2, o
   </View>;
 }
 
-export type SegmentOption<T extends string> = { value: T; label: string; preview?: ReactNode; hideLabel?: boolean };
+export type SegmentOption<T extends string> = {
+  value: T; label: string; preview?: ReactNode; hideLabel?: boolean;
+  /** The word's own look, such as a font name set in its font. */
+  labelStyle?: TextStyle;
+};
 
 /** Survey's .mobile-tool-sheet__seg: one well, 32pt tall, the chosen segment raised in text-1. */
-export function SheetSegmented<T extends string>({ label, value, options, onChange, compact = false, columns }: {
+export function SheetSegmented<T extends string>({ label, value, options, onChange, compact = false, columns, toggles }: {
   label: string; value: T | null; options: readonly SegmentOption<T>[]; onChange: (value: T) => void;
   /** The Fill / Border pair beside a section label: 148pt wide, 28 tall. */
   compact?: boolean;
   /** Wrap into a grid of this many columns. */
   columns?: number;
+  /** Each option turns on and off on its own (Survey's B I U S): the ones on. A press always reports its option. */
+  toggles?: readonly T[];
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  return <View accessibilityRole="radiogroup" accessibilityLabel={label}
+  return <View accessibilityRole={toggles ? undefined : "radiogroup"} accessibilityLabel={label}
     style={[styles.seg, compact && styles.segCompact, columns ? styles.segGrid : null]}>
     {options.map(option => {
-      const chosen = option.value === value;
-      return <Pressable key={option.value} accessibilityRole="radio" accessibilityLabel={option.label}
-        accessibilityState={{ selected: chosen, checked: chosen }} hitSlop={{ top: 8, bottom: 8 }}
-        onPress={() => { if (!chosen) onChange(option.value); }}
+      const chosen = toggles ? toggles.includes(option.value) : option.value === value;
+      return <Pressable key={option.value} accessibilityRole={toggles ? "togglebutton" : "radio"} accessibilityLabel={option.label}
+        accessibilityState={toggles ? { selected: chosen } : { selected: chosen, checked: chosen }} hitSlop={{ top: 8, bottom: 8 }}
+        onPress={() => { if (toggles || !chosen) onChange(option.value); }}
         style={({ pressed }) => [styles.segment, columns ? { width: `${100 / columns - 1}%`, height: 28 } : styles.segFlex,
           chosen && styles.segChosen, pressed && !chosen && styles.segPressed]}>
         {option.preview ? <View style={{ opacity: chosen ? 1 : 0.7 }}>{option.preview}</View> : null}
-        {option.hideLabel ? null : <Text numberOfLines={1} style={[styles.segWord, chosen && { color: colors.ink }]}>{option.label}</Text>}
+        {option.hideLabel ? null : <Text numberOfLines={1} style={[styles.segWord, option.labelStyle, chosen && { color: colors.ink }]}>{option.label}</Text>}
       </Pressable>;
     })}
   </View>;

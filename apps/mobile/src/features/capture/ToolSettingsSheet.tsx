@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { Sheet } from "@/components/ui";
-import { makeStyles } from "@/appearance";
-import { fonts } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
+import type { TextFormatPatch } from "../../../../web/src/lib/text-format";
+import { fontFace } from "./fontFace";
+import { nativeTextLook, patchTextStyle, TEXT_FONT_CHOICES, TEXT_STYLE_FLAGS, type TextStyleFlag } from "./textStyle";
 import { FadeSwap } from "./PlanControls";
 import { ColorPicker } from "./ColorSheet";
 import { COLOR_PRESETS } from "./colorMath";
@@ -139,17 +141,83 @@ function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPane
 function TextSide({ paint, change, setPanel }: { paint: ToolPaint; change: (paint: ToolPaint) => void; setPanel: (panel: ToolSheetPanel) => void }) {
   const size = points(paint.fontSizePx ?? pixels(12));
   const setSize = (pt: number) => change({ ...paint, fontSizePx: pixels(pt) });
+  const look = nativeTextLook(paint.textStyle);
+  // One change to the words' look is one write (and one Undo step on a picked mark).
+  const setStyle = (patch: TextFormatPatch) => change({ ...paint, textStyle: patchTextStyle(paint.textStyle, patch) });
+  const flags = TEXT_STYLE_FLAGS.filter(flag => paint.textStyle?.[flag]);
   return <>
     <SheetSection label="Color" first>
       <SwatchRow presets={COLOR_PRESETS} value={paint.color} label="Text color"
         onPick={color => change({ ...paint, color })} onCustom={() => setPanel("text")} />
     </SheetSection>
     <SheetSection>
+      <SheetRow label="Font" tall>
+        <SheetSegmented label="Font" value={look.font} columns={3} onChange={fontFamily => setStyle({ fontFamily })}
+          options={TEXT_FONT_CHOICES.map(({ value, label }) => ({ value, label,
+            labelStyle: { fontFamily: fontFace(value) } }))} />
+      </SheetRow>
+      <SheetRow label="Style">
+        <SheetSegmented<TextStyleFlag> label="Text formatting" value={null} toggles={flags}
+          onChange={flag => setStyle({ [flag]: !paint.textStyle?.[flag] })}
+          options={TEXT_STYLE_FLAGS.map(flag => ({ value: flag, label: FLAG_NAMES[flag], preview: <FormatGlyph flag={flag} />, hideLabel: true }))} />
+      </SheetRow>
       <SheetRow label="Size" value={<SizeField label="Text size" value={size} min={6} max={144} onCommit={setSize} />}>
         <ScaleSlider label="Text size" stops={fontSizes} value={size} unit="pt" onRelease={setSize} />
       </SheetRow>
     </SheetSection>
+    <SheetSection>
+      <SheetRow label="Align">
+        <SheetSegmented label="Text alignment" value={look.align} onChange={textAlign => setStyle({ textAlign })}
+          options={(["left", "center", "right"] as const).map(align => ({ value: align, label: `Align ${align}`,
+            preview: <AlignSample align={align} />, hideLabel: true }))} />
+      </SheetRow>
+      <SheetRow label="Vertical">
+        <SheetSegmented label="Vertical text alignment" value={look.vertical} onChange={verticalAlign => setStyle({ verticalAlign })}
+          options={[
+            { value: "top", label: "Words at top", preview: <VerticalSample y={3} />, hideLabel: true },
+            { value: "middle", label: "Words in middle", preview: <VerticalSample y={6.5} />, hideLabel: true },
+            { value: "bottom", label: "Words at bottom", preview: <VerticalSample y={10} />, hideLabel: true },
+          ]} />
+      </SheetRow>
+    </SheetSection>
   </>;
+}
+
+const FLAG_NAMES: Record<TextStyleFlag, string> = { bold: "Bold", italic: "Italic", underline: "Underline", strike: "Strikethrough" };
+
+/** The B, I, U and S glyphs, each drawn in its own look (the web's FormatGlyph). */
+function FormatGlyph({ flag }: { flag: TextStyleFlag }) {
+  const { colors } = useTheme();
+  const look = flag === "bold" ? { fontWeight: "800" as const }
+    : flag === "italic" ? { fontStyle: "italic" as const, fontFamily: fontFace("Georgia") }
+      : flag === "underline" ? { textDecorationLine: "underline" as const } : { textDecorationLine: "line-through" as const };
+  return <Text style={[{ fontSize: 14, lineHeight: 16, color: colors.inkSoft }, look]}>
+    {flag === "bold" ? "B" : flag === "italic" ? "I" : flag === "underline" ? "U" : "S"}
+  </Text>;
+}
+
+const ALIGN_LINES = {
+  left: [[2, 12], [2, 9], [2, 12], [2, 7]],
+  center: [[2, 12], [4, 8], [2, 12], [5, 6]],
+  right: [[2, 12], [5, 9], [2, 12], [7, 7]],
+} as const;
+
+/** Four lines set left, centred or right (the web's AlignSample). */
+function AlignSample({ align }: { align: keyof typeof ALIGN_LINES }) {
+  const { colors } = useTheme();
+  return <Svg width={16} height={16} viewBox="0 0 14 14">
+    {ALIGN_LINES[align].map(([x, w], index) => <Line key={index} x1={x} x2={x + w} y1={2.5 + index * 3} y2={2.5 + index * 3}
+      stroke={colors.inkSoft} strokeWidth={1.4} strokeLinecap="round" />)}
+  </Svg>;
+}
+
+/** A box with one line at its top, middle or bottom (the web's VerticalSample). */
+function VerticalSample({ y }: { y: number }) {
+  const { colors } = useTheme();
+  return <Svg width={16} height={16} viewBox="0 0 14 14">
+    <Rect x={1.5} y={1.5} width={11} height={11} rx={1.5} fill="none" stroke={colors.inkSoft} strokeOpacity={0.45} />
+    <Line x1={4} x2={10} y1={y} y2={y} stroke={colors.inkSoft} strokeWidth={1.6} strokeLinecap="round" />
+  </Svg>;
 }
 
 function ShapeSide({ tool, paint, change, setPanel, channel, setChannel }: {
@@ -225,8 +293,7 @@ function Preview({ tool, paint, text = false, diameter = 0 }: { tool: DrawTool; 
   return <View style={styles.preview} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     {tool === "eraser" ? <Svg width={size} height={size}>
       <Circle cx={size / 2} cy={size / 2} r={size / 2 - 1} stroke="#6b7280" strokeWidth={1.5} fill="#ffffff" />
-    </Svg> : !paint ? null : text ? <Text numberOfLines={1}
-      style={{ color: paint.color, fontSize: Math.min(28, Math.max(10, paint.fontSizePx ?? 16)), fontFamily: fonts.medium }}>Aa</Text> :
+    </Svg> : !paint ? null : text ? <PreviewWords paint={paint} /> :
       <Svg width="100%" height="100%" viewBox="0 0 300 48">
         {canFill(tool) ? <Rect x={90} y={9} width={120} height={30} rx={tool === "ellipse" ? 15 : 0}
           stroke={tool === "callout" ? paint.borderColor ?? paint.color : paint.color} strokeWidth={width} strokeOpacity={paint.opacity ?? 1}
@@ -238,6 +305,17 @@ function Preview({ tool, paint, text = false, diameter = 0 }: { tool: DrawTool; 
             strokeOpacity={paint.opacity ?? 1} fill="none" strokeLinecap="round" strokeDasharray={dash} />}
       </Svg>}
   </View>;
+}
+
+/** The text side's preview: "Aa" in the words' colour, size, font and B I U S (the web's sheetPreviewFor). */
+function PreviewWords({ paint }: { paint: ToolPaint }) {
+  const look = nativeTextLook(paint.textStyle);
+  const lines = [look.underline ? "underline" : "", look.strike ? "line-through" : ""].filter(Boolean).join(" ");
+  return <Text numberOfLines={1} style={{
+    color: paint.color, fontSize: Math.min(28, Math.max(10, points(paint.fontSizePx ?? 16))),
+    fontFamily: fontFace(look.font), fontWeight: look.fontWeight, fontStyle: look.fontStyle,
+    textDecorationLine: (lines || "none") as "none" | "underline" | "line-through" | "underline line-through",
+  }}>Aa</Text>;
 }
 
 const useStyles = makeStyles(() => ({
