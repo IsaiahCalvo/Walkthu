@@ -42,6 +42,13 @@ type Props = {
   thinPages?: readonly ThinPageRequest[];
   /** A page the host drew for `thinPages`. With it, the page at rest comes from `thick`, not a rest crop. */
   onThinPage?: (picture: ThinPicture) => void;
+  /**
+   * True while a pinch is live or its settle runs (PlanView): no new detail
+   * is asked for, and the one on screen stays. The view at the end is asked
+   * for at once (Survey's DetailTile: no raster while a touch pinch is live,
+   * the visible tile is kept, and it re-sharpens once, on release).
+   */
+  hold?: SharedValue<boolean>;
 };
 
 /** Whether each picture draws Dark pages itself: iOS only (see Props.dark). */
@@ -131,12 +138,12 @@ function ThickRaster({ picture, dark, ...placement }: Placement & { picture?: Th
 }
 
 export function PlanRaster({ uri, frame, source, transform, box, rotation, scope, pageIndex, sourceIndex, lite, dark = false,
-  thinLines = "off", thick, thinPages, onThinPage }: Props) {
+  thinLines = "off", thick, thinPages, onThinPage, hold }: Props) {
   const ownDark = dark && darkPerPicture();
   const [view, setView] = useState<PlanTransform | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastRequest = useRef(-Infinity);
-  const settle = useCallback((next: PlanTransform) => {
+  const settle = useCallback((next: PlanTransform, released = false) => {
     clearTimeout(timer.current);
     // A continuous pan must not postpone every crop until the finger lifts.
     const publish = () => {
@@ -144,13 +151,17 @@ export function PlanRaster({ uri, frame, source, transform, box, rotation, scope
       setView(next);
     };
     const remaining = lastRequest.current + 220 - Date.now();
-    if (remaining <= 0) publish();
+    if (released || remaining <= 0) publish();
     else timer.current = setTimeout(publish, Math.min(70, remaining));
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
-  useAnimatedReaction(() => lite ? null : transform.value, (next, previous) => {
-    if (next && (next.scale !== previous?.scale || next.x !== previous.x || next.y !== previous.y)) scheduleOnRN(settle, next);
-  }, [lite]);
+  // Only a change crosses to the JS thread, and nothing while held: a pinch
+  // frame is one UI-thread write, with no JS work behind it.
+  useAnimatedReaction(() => lite || hold?.value ? null : transform.value, (next, previous) => {
+    if (!next) return;
+    if (!previous) scheduleOnRN(settle, next, true);
+    else if (next.scale !== previous.scale || next.x !== previous.x || next.y !== previous.y) scheduleOnRN(settle, next, false);
+  }, [lite, hold]);
   const { width, height } = frame;
   const thin = thinLines !== "off";
   // With a parent keeping whole-page pictures (onThinPage), the page at rest
