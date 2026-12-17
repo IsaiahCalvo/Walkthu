@@ -196,7 +196,7 @@ vi.mock("./masterAudioCapture", () => ({}));
 vi.mock("./usePlanMarks", () => ({
   usePlanMarks: () => ({
     saveMeasurement: fx.saveMeasurement, count: fx.count, create: fx.create, draw: fx.draw, waitForWrites: fx.writes, history: fx.history() ?? { undo: fx.markRemove.mock.calls.length ? ["mark"] : [], redo: [] },
-    restoreHistory: fx.undo, visible: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove, duplicate: fx.markDuplicate,
+    restoreHistory: fx.undo, visible: fx.marks(), all: fx.marks(), canEdit: fx.markEdit, canUpdate: fx.canUpdate, update: fx.markUpdate, remove: fx.markRemove, duplicate: fx.markDuplicate,
     draft: null, refresh: vi.fn(), setDraft: vi.fn(),
   }),
 }));
@@ -1827,6 +1827,21 @@ it("opens the picked mark's colour and settings from its strip and writes each c
   expect(screen.queryByRole("button", { name: "More markup actions" })).toBeNull();
   tap("Close tool settings");
   expect(screen.getByRole("button", { name: "More markup actions" })).toBeTruthy();
+});
+
+// Survey's Annotations list in the hub: every mark, searchable, and a tap picks it.
+it("lists the floor's marks in the Annotations tab and picks one from the list", async () => {
+  const label = { ...existingCallout, id: "label", stroke: makeStroke("callout", linePoints, "Check ceiling") };
+  fx.marks.mockReturnValue([existingCallout, label]);
+  await ready();
+  tap("Pages");
+  tap("Annotations");
+  expect(screen.getByText("2 annotations")).toBeTruthy();
+  type(screen.getByLabelText("Search annotations"), "ceiling");
+  expect(screen.getByText("1 of 2 annotations")).toBeTruthy();
+  tap("Check ceiling, page 1");
+  expect(screen.queryByLabelText("Search annotations")).toBeNull();
+  expect(screen.getByTestId("plan").dataset.picked).toBe("label");
 });
 
 // Review 2, item 14: Survey's View card has Hide marks.

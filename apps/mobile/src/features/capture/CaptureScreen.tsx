@@ -28,6 +28,7 @@ import { MeasurePageSize } from "./MeasurePageSize";
 import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
 import { useBatchSelection } from "./BatchSelection";
 import { MarkTextSheet } from "./MarkTextSheet";
+import { MarkList } from "./MarkList";
 import { sameStroke } from "./markSelection";
 import { saveStatus } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
@@ -219,9 +220,9 @@ export function CaptureScreen({
   const [nodeLocation, setNodeLocation] = useState("");
   const suiteOn = isMobileFeatureOn("suite");
   const trackerOn = isMobileFeatureOn("you-are-here");
-  const tabs = ["Pages", "Search", "Bookmarks", "Notes", "Media", "Audio", "Summary"] as const;
+  const tabs = ["Pages", "Search", "Bookmarks", "Annotations", "Notes", "Media", "Audio", "Summary"] as const;
   const tabIcon: Record<typeof tabs[number], SurveyIconName> = {
-    Pages: "pages", Search: "search", Bookmarks: "bookmarks", Notes: "notes", Media: "media", Audio: "audio", Summary: "summary",
+    Pages: "pages", Search: "search", Bookmarks: "bookmarks", Annotations: "annotations", Notes: "notes", Media: "media", Audio: "audio", Summary: "summary",
   };
   const searchMemory = useRef<SearchMemory | null>(null);
   const [tab, setTab] = useState<typeof tabs[number]>("Pages");
@@ -564,6 +565,26 @@ export function CaptureScreen({
     lastMarkTap.current = { id: mark.id, at: now };
     if (again && mark.stroke.text && annotations.canUpdate(mark)) openMarkMenu(true);
   }
+  // Survey's Annotations list: a tap goes to the mark's page and picks it.
+  const pendingPick = useRef<string | null>(null);
+  function openListedMark(mark: PlanMark) {
+    setSheet(null);
+    if (tool !== "select" && tool !== "pan") { setTool("pan"); setDrawTray(false); }
+    pendingPick.current = mark.id;
+    if (mark.page_index !== pageIndex) goToPage(mark.page_index);
+    else {
+      pendingPick.current = null;
+      setPickedMark({ scope: markScope, mark });
+    }
+  }
+  useEffect(() => {
+    const id = pendingPick.current;
+    if (!id) return;
+    const found = annotations.visible.find(mark => mark.id === id);
+    if (!found) return;
+    pendingPick.current = null;
+    setPickedMark({ scope: markScope, mark: found });
+  }, [annotations.visible, markScope]);
   /** Start a comment thread on a mark (Survey's quick bar and menu Comment). */
   function commentOn(mark: PlanMark) {
     setThread({ userId: session.user.id, walkthroughId: mark.walkthrough_id, floorId: mark.floor_id,
@@ -2391,6 +2412,8 @@ export function CaptureScreen({
             pages={pages} go={goToPage} /> : <Text style={styles.emptyNote}>Open a PDF to search its text.</Text>)}
         {sheet === "pages" && tab === "Bookmarks" && <PlanBookmarks key={pdfScope} storageKey={"walkthru.bookmarks." + JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id])}
           current={pageIndex} pages={pages} go={goToPage} />}
+        {sheet === "pages" && tab === "Annotations" && <MarkList marks={annotations.all} floorId={floorId} pages={pages}
+          open={openListedMark} />}
         {sheet === "pages" && tab === "Notes" && <>
           <Button label="New note" onPress={() => openNotes(null)} />
           {notes.length === 0 && <Text style={styles.emptyNote}>No notes yet.</Text>}
