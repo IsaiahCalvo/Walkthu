@@ -6,6 +6,8 @@ import { act, cleanup, render } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { usePanDrag } from "./use-pan-drag";
+import { useViewerDragPan } from "./use-viewer-drag-pan";
+import type { ViewerTransform } from "./viewer-transform";
 import { flickLaunchSpeed } from "@/vendor/survey-viewer-motion/panMomentum";
 
 let clock = 1000;
@@ -69,4 +71,49 @@ it("throws nothing from a drag that rested before letting go", () => {
     mouse("mouseup", window, 100, 144);
   });
   expect(onRelease).toHaveBeenCalledWith(0, 0);
+});
+
+function DragHarness({ onMove }: { onMove: (next: ViewerTransform) => void }) {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const transformRef = useRef<ViewerTransform>({ tx: 16, ty: 0, scale: 1 });
+  useViewerDragPan({
+    viewportRef,
+    enabled: true,
+    transformRef,
+    viewportSizeRef: useRef({ w: 800, h: 600 }),
+    layerNaturalRef: useRef({ w: 700, h: 5000 }),
+    panFrameMonitorRef: useRef({ rafId: null, idleTimer: null, lastAt: 0, worstFrameMs: 0 }),
+    scrollPerfRef: useRef({ lastAt: 0 }),
+    applyLiveTransform: (next) => { transformRef.current = next; onMove(next); },
+    startPanFrameMonitor: () => {},
+    notifyViewerInteraction: () => {},
+  });
+  return <div ref={viewportRef} data-testid="drag-viewport" />;
+}
+
+it("stretches a mouse drag past the top and springs home, as Survey's does", () => {
+  let frames: FrameRequestCallback[] = [];
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((fn) => { frames.push(fn); return frames.length; });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+  const moves: ViewerTransform[] = [];
+  const view = render(<DragHarness onMove={(next) => moves.push(next)} />);
+  const el = view.getByTestId("drag-viewport");
+  act(() => {
+    mouse("mousedown", el, 100, 100);
+    for (let i = 1; i <= 10; i += 1) {
+      clock += 100; // slow: no flick
+      mouse("mousemove", window, 100, 100 + 20 * i);
+    }
+    clock += 200;
+    mouse("mouseup", window, 100, 300);
+  });
+  // 200 px past the top shows iOS's rubber band of it.
+  expect(moves.at(-1)?.ty).toBeCloseTo((1 - 1 / ((200 * 0.55) / 600 + 1)) * 600, 6);
+  for (let i = 0; i < 80; i += 1) {
+    clock += 16;
+    const due = frames;
+    frames = [];
+    act(() => due.forEach((fn) => fn(clock)));
+  }
+  expect(moves.at(-1)?.ty).toBe(0);
 });
