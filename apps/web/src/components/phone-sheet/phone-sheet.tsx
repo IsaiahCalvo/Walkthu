@@ -288,8 +288,10 @@ export function PhoneSheet({
   // Modal focus: in on open (first button, never a field), back on close.
   // Back only while focus is still in the sheet or fell to the page: a press
   // that opened another panel while this one slid away (the dock's
-  // workspace button) keeps its focus where it went.
-  useEffect(() => {
+  // workspace button) keeps its focus where it went. A layout effect, so the
+  // hand-back runs in the same commit that takes the sheet away: focus never
+  // sits on the page in between.
+  useLayoutEffect(() => {
     if (!mounted) return;
     const before = document.activeElement as HTMLElement | null;
     const sheetNode = sheetRef.current;
