@@ -36,6 +36,9 @@ import {
 import { quickColoursForTool } from "@/vendor/survey-color/utils/quickStylePresets";
 import "@/vendor/survey-color/styles/swatches.css";
 import "./markup-chrome.css";
+import "./phone-tool-sheet.css";
+import { PhoneSheet } from "@/components/phone-sheet";
+import { usePhoneWidth } from "./use-phone-width";
 
 // Survey's parts are plain JavaScript; these are the props Walkthru passes.
 const CompactColorPicker = CompactColorPickerJs as unknown as ComponentType<{
@@ -942,6 +945,44 @@ export function SheetColourPicker({
   );
 }
 
+/**
+ * The shared colour picker as a phone bottom sheet (Survey's
+ * MobileColorPickerSurface, boards 17 and 18): the handle, the title and a
+ * gold Done, then the one shared picker edge to edge. It slides up like every
+ * other phone sheet and closes on Done, a tap outside, a swipe or Back.
+ */
+export function ColourPickerSheet({
+  open,
+  onClose,
+  title = "Color",
+  testId,
+  ...picker
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  testId?: string;
+} & Parameters<typeof SheetColourPicker>[0]) {
+  return (
+    <PhoneSheet
+      open={open}
+      onClose={onClose}
+      label={`${title} picker`}
+      head={
+        <div className="phone-tool-sheet__header phone-tool-sheet__header--done">
+          <strong>{title}</strong>
+          <button type="button" className="phone-tool-sheet__done" aria-label="Done" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      }
+      testId={testId}
+    >
+      <SheetColourPicker {...picker} />
+    </PhoneSheet>
+  );
+}
+
 export function ColourCluster({
   tool,
   color,
@@ -984,6 +1025,8 @@ export function ColourCluster({
   const pickerOpacity = onFillTab ? (filled ? fillOpacity ?? 1 : 0) : opacity;
 
   const apply = (hex: string, alpha: number) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity));
+  // A phone opens the picker as a bottom sheet, as Survey's strip does.
+  const phone = usePhoneWidth();
 
   return (
     <span ref={anchorRef} className="inline-flex items-center" data-survey-part="" data-markup-colour="">
@@ -1009,7 +1052,25 @@ export function ColourCluster({
           }}
         />
       )}
-      {pickerShown ? (
+      {phone && typeof document !== "undefined"
+        ? createPortal(
+            <ColourPickerSheet
+              open={open}
+              onClose={() => setOpen(false)}
+              title={hasFill ? "Fill and border" : "Color"}
+              testId="colour-picker-sheet"
+              color={color}
+              opacity={opacity}
+              fillColor={hasFill ? fillColor ?? "none" : undefined}
+              fillOpacity={hasFill ? fillOpacity : undefined}
+              hasFill={hasFill}
+              minOpacity={minOpacity}
+              onChange={onChange}
+            />,
+            document.body,
+          )
+        : null}
+      {pickerShown && !phone ? (
         <AnchoredLayer
           anchorRef={anchorRef}
           align="center"

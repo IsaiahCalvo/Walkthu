@@ -1,7 +1,6 @@
 "use client";
 
-import { PhoneSheet } from "@/components/phone-sheet";
-import { SheetColourPicker, type ColourChange } from "../markup-style-controls";
+import { ColourPickerSheet, type ColourChange } from "../markup-style-controls";
 import type { QuickBarMark, QuickBarStylePatch } from "./selection-quick-bar";
 import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
 
@@ -34,17 +33,17 @@ export function ImportedShapeColourSheet<S extends ImportedLineStyle>({
   onClose: () => void;
 }) {
   return (
-    <PhoneSheet open={open && Boolean(mark)} onClose={onClose} label="Color" title="Color" testId="imported-shape-colour-sheet">
-      {mark ? (
-        <SheetColourPicker
-          color={mark.color}
-          opacity={mark.opacity}
-          fillColor={mark.fillable ? mark.fillColor : undefined}
-          fillOpacity={mark.fillable ? mark.fillOpacity : undefined}
-          hasFill={mark.fillable}
-          onChange={(change) => onStyle(colourPatch<S>(change))}
-        />
-      ) : null}
-    </PhoneSheet>
+    <ColourPickerSheet
+      open={open && Boolean(mark)}
+      onClose={onClose}
+      title="Color"
+      testId="imported-shape-colour-sheet"
+      color={mark?.color ?? "#000000"}
+      opacity={mark?.opacity ?? 1}
+      fillColor={mark?.fillable ? mark.fillColor : undefined}
+      fillOpacity={mark?.fillable ? mark.fillOpacity : undefined}
+      hasFill={Boolean(mark?.fillable)}
+      onChange={(change) => onStyle(colourPatch<S>(change))}
+    />
   );
 }

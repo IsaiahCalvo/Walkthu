@@ -57,15 +57,19 @@ describe("the colour sheet", () => {
     fillColor: "none", fillOpacity: 1, lineStyles: [], locked: false,
   } as const;
 
-  it("shows the picker in a sheet named Colour", () => {
-    render(<ImportedShapeColourSheet open mark={mark} onStyle={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.getByRole("dialog", { name: "Color" })).toBeTruthy();
+  it("shows the picker in Survey's colour sheet: the title and a gold Done", () => {
+    const onClose = vi.fn();
+    render(<ImportedShapeColourSheet open mark={mark} onStyle={vi.fn()} onClose={onClose} />);
+    const sheet = screen.getByRole("dialog", { name: "Color picker" });
+    expect(sheet.querySelector(".phone-tool-sheet__header strong")?.textContent).toBe("Color");
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(onClose).toHaveBeenCalled();
     expect(screen.getByTestId("compact-color-picker").getAttribute("data-color-picker-platform")).toBe("phone");
   });
 
   it("draws nothing with no shape to colour", () => {
     render(<ImportedShapeColourSheet open mark={null} onStyle={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.queryByRole("dialog", { name: "Color" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Color picker" })).toBeNull();
   });
 
   it("turns a pick into the quick bar's patch: fill on the Fill tab, border with its floor", () => {

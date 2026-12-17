@@ -36,8 +36,8 @@ import {
   ENDING_GRID,
   ENDING_NAMES,
   LineEndsSample,
+  ColourPickerSheet,
   MARKUP_WIDTHS,
-  SheetColourPicker,
   pagePxToPt,
   ptToPagePx,
   type ColourChange,
@@ -818,48 +818,45 @@ export function PhoneToolSheet({
     </div>
   );
   const values = binding.values;
+  const pickerTitle =
+    picker === "text-fill" ? "Fill color" : picker === "text-border" ? "Border color" : picker === "fill" ? "Fill and border" : isText ? "Text color" : "Color";
   const pickerSheet =
     typeof document !== "undefined"
       ? createPortal(
-          <PhoneSheet
-            open={open && picker !== null}
-            onClose={() => setPicker(null)}
-            label="Color"
-            title="Color"
-            closeLabel="Done"
-            testId={`${testId}-color`}
-          >
-            {picker === "text-fill" || picker === "text-border" ? (
-              <SheetColourPicker
-                color={
-                  picker === "text-border"
-                    ? values.textFormat?.borderColor && values.textFormat.borderColor !== "none" ? values.textFormat.borderColor : values.color
-                    : "#000000"
-                }
-                opacity={1}
-                fillColor={values.textFormat?.fillColor && values.textFormat.fillColor !== "transparent" ? values.textFormat.fillColor : "none"}
-                fillOpacity={1}
-                hasFill={picker === "text-fill"}
-                onChange={(change) => {
-                  const { text } = pickerChange(picker, change);
-                  if (text) binding.setText(text);
-                }}
-              />
-            ) : picker ? (
-              <SheetColourPicker
-                color={values.color}
-                opacity={values.opacity}
-                fillColor={picker === "fill" ? values.fillColor : undefined}
-                fillOpacity={picker === "fill" ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
-                hasFill={picker === "fill"}
-                minOpacity={MIN_STROKE_OPACITY}
-                onChange={(change) => {
-                  const { patch } = pickerChange(picker, change);
-                  if (patch) binding.set(patch);
-                }}
-              />
-            ) : null}
-          </PhoneSheet>,
+          picker === "text-fill" || picker === "text-border" ? (
+            <ColourPickerSheet
+              open={open}
+              onClose={() => setPicker(null)}
+              title={pickerTitle}
+              testId={`${testId}-color`}
+              color={values.textFormat?.borderColor && values.textFormat.borderColor !== "none" ? values.textFormat.borderColor : values.color}
+              opacity={1}
+              fillColor={values.textFormat?.fillColor && values.textFormat.fillColor !== "transparent" ? values.textFormat.fillColor : "none"}
+              fillOpacity={1}
+              hasFill={picker === "text-fill"}
+              onChange={(change) => {
+                const { text } = pickerChange(picker, change);
+                if (text) binding.setText(text);
+              }}
+            />
+          ) : (
+            <ColourPickerSheet
+              open={open && picker !== null}
+              onClose={() => setPicker(null)}
+              title={pickerTitle}
+              testId={`${testId}-color`}
+              color={values.color}
+              opacity={values.opacity}
+              fillColor={picker === "fill" ? values.fillColor ?? "none" : undefined}
+              fillOpacity={picker === "fill" ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
+              hasFill={picker === "fill"}
+              minOpacity={MIN_STROKE_OPACITY}
+              onChange={(change) => {
+                const { patch } = pickerChange(picker ?? "color", change);
+                if (patch) binding.set(patch);
+              }}
+            />
+          ),
           document.body,
         )
       : null;

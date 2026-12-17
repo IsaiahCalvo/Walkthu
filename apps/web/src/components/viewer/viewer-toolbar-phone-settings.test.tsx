@@ -123,6 +123,17 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(sheet).getByRole("radiogroup", { name: "Border width" })).toBeTruthy();
   });
 
+  it("opens the strip's custom colour as a bottom sheet with a Done, not a floating card", async () => {
+    renderToolbar("pen");
+    const row = screen.getByTestId("viewer-tool-subrow");
+    fireEvent.click(within(row).getByRole("button", { name: "Custom color" }));
+    const sheet = await screen.findByRole("dialog", { name: "Color picker" });
+    expect(within(sheet).getByTestId("compact-color-picker").getAttribute("data-color-picker-platform")).toBe("phone");
+    expect(document.querySelector("[data-annotation-color-picker]")).toBeNull();
+    fireEvent.click(within(sheet).getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Color picker" })).toBeNull());
+  });
+
   it("writes a colour circle's pick to the armed tool", async () => {
     renderToolbar("pen");
     fireEvent.click(screen.getByRole("button", { name: "More settings for Pen" }));

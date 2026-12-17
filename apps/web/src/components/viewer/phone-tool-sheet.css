@@ -33,6 +33,31 @@
   font: 700 16px/20px var(--font-ui);
 }
 
+/* The colour sheet's head: a title with a gold Done on one baseline. */
+.phone-tool-sheet__header--done {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.phone-tool-sheet__done {
+  position: relative;
+  min-width: 44px;
+  padding: 0 4px;
+  flex: 0 0 auto;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font: 600 14px/20px var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.phone-tool-sheet__done::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
 /* The head: the title, then the Shape / Text tabs for the text tools. */
 .phone-tool-sheet__top {
   display: flex;
