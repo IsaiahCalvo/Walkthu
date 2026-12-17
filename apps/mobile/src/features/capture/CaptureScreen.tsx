@@ -1967,7 +1967,6 @@ export function CaptureScreen({
           sheet={activePage}
           column={planColumn}
           zoomControls={zoomControls}
-          pageNumber={position + 1}
           uploading={uploading}
           onUpload={() => void startPlanUpload()}
           paint={drawTool && drawTool !== "eraser" && !measuring && !counting ? paints[drawTool] : undefined}

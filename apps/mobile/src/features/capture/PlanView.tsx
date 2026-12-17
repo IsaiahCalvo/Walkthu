@@ -1,11 +1,10 @@
-import { PlanRaster } from "./PlanRaster";
 import type { DocumentScope } from "./pdfDocument";
 import { paintStroke, type ToolPaint } from "./toolPaint";
 import type { PaperSize } from "./pageMeasure";
 import { createMarkupPointerGuard } from "./stylus-palm-guard";
 import { Button } from "@/components/ui";
 import { batchBounds, marksInGesture, selectionOutline, type BatchGesture } from "./markBatch";
-import { MarkAdjustment, type PlanPassThrough, type SelectionActions } from "./MarkAdjustment";
+import type { PlanPassThrough, SelectionActions } from "./MarkAdjustment";
 import { screenToSource } from "./adjustMarkGeometry";
 import { LONG_PRESS_MS, SELECTION_BLUE } from "./selectionStyle";
 import { PlanMarks } from "./PlanMarks";
@@ -38,12 +37,11 @@ import { DEFAULT_NODE_RING, nodeTypeColor, nodeTypeLook } from "./CategoryChips"
 import { NodePin } from "../templates/NodePin";
 import { useIconUrls } from "../templates/useIconUrls";
 import type { NodeLook } from "@/lib/templateAppearance";
-import { boundPlan, dropSpot, fitInUse, fitPage, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, zoomAt, type ZoomTarget } from "./planGeometry";
+import { boundPlan, dropSpot, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, tagShift, zoomAt, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
 import { startZoomGlide, zoomGlideFrame, type ZoomGlide, type ZoomView } from "./zoomGlide";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
-import { pageEdges, pageSwipeDirection } from "./pageSwipe";
 import {
   anchorPage, columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageInView, pageLandingY, pageView, planPageGlide,
   type ColumnLayout, type ColumnView,
@@ -79,7 +77,6 @@ function withPlanRelease(motion: Motion): Motion["start"] {
 }
 
 const DRAG_SLOP = 8;
-const NO_NEIGHBOURS = { previous: false, next: false };
 
 // Survey's zoom glide (utils/zoomGlide.js): 220ms ease out in log scale, and
 // a tap during a glide carries on at the speed shown (zoomGlide.ts).
@@ -120,7 +117,7 @@ export type PlanZoomControls = {
   percent: () => number; apply: (target: ZoomTarget) => void;
   /** The percent `target` lands on (the View card shows it while the glide runs). */
   percentOf?: (target: ZoomTarget) => number;
-  /** The fit the view shows now (fitInUse), preferring `preferred`. */
+  /** The fit the view shows now (Survey's fitInUse), preferring `preferred`. */
   fit: (preferred: Exclude<ZoomTarget, number> | null) => Exclude<ZoomTarget, number> | null;
   /** The fit the view shows once `target` is applied (a zoom step can land on one). */
   fitAfter?: (target: ZoomTarget, preferred: Exclude<ZoomTarget, number> | null) => Exclude<ZoomTarget, number> | null;
@@ -154,7 +151,6 @@ export type PlanColumn = {
 };
 type ColumnImage = { key: string; uri: string | null; width: number; height: number; failed?: boolean };
 type PendingTap = { pageIndex: number; x: number; y: number; long: boolean };
-const NO_COLUMN_PAGES: readonly PlanSheet[] = [];
 
 export function PlanView({
   zoomControls,
@@ -162,8 +158,7 @@ export function PlanView({
   marks = [], drawTool, eraserRadius = 10, paint, paperSize, corners = [], onDraw, onUpload, uploading, adjustment, batch,
   floorId,
   pageIndex,
-  sheet, editedPreview, detailScope,
-  pageNumber = pageIndex + 1,
+  sheet, detailScope,
   nodes,
   nodeTypes,
   selectedNodeId,
@@ -178,8 +173,6 @@ export function PlanView({
   onTapNode,
   onMoveNode,
   focus = null,
-  onSwipePage,
-  swipePages = NO_NEIGHBOURS,
   column,
 }: {
   paper?: PaperGuide;
@@ -212,9 +205,7 @@ export function PlanView({
   floorId: string | null;
   pageIndex: number;
   sheet?: PlanSheet;
-  editedPreview?: string;
   detailScope?: DocumentScope;
-  pageNumber?: number;
   nodes: readonly LocalNode[];
   nodeTypes: readonly LocalNodeType[];
   selectedNodeId: string | null;
@@ -233,43 +224,24 @@ export function PlanView({
   /** A Node picked from the list: zoom in so it shows above the sheet. A new `key` asks again. */
   focus?: { nodeId: string; key: number } | null;
   /**
-   * A one-finger drag or flick past the page's top or bottom edge moves to
-   * the page before or after (Survey's phone pages scroll Down). Return
-   * false when no move happened, and the page settles back. Never called
-   * while a drawing tool or a Box or Lasso is armed.
+   * Every page of the floor in one column that scrolls (Survey's phone
+   * pages); a floor of one page is a column of one.
    */
-  onSwipePage?: (direction: 1 | -1) => boolean;
-  /** Which neighbouring pages there are; past the first and last the drag only stretches. */
-  swipePages?: { previous: boolean; next: boolean };
-  /** Show every page of the floor in one column that scrolls (Survey's phone pages). */
-  column?: PlanColumn;
+  column: PlanColumn;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const sourceIndex = sheet?.sourcePageIndex ?? pageIndex;
   const rotation = sheet?.rotation ?? 0;
-  const blank = Boolean(sheet?.blank);
-  const sourceKey = JSON.stringify([floorId, pageIndex, sourceIndex, blank]);
-  const loadedKey = useRef<string | null>(null);
-  const [uri, setUri] = useState<string | null>(null);
-  // Which page the picture in `uri` is, so a jump to another page waits for its picture.
-  const [uriPage, setUriPage] = useState<number | null>(null);
-  const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
-  const [aspect, setAspect] = useState<number | null>(null);
-  const lastAspect = useRef(1.5);
-  if (aspect) lastAspect.current = rotation === 90 || rotation === 270 ? 1 / aspect : aspect;
   const [retry, setRetry] = useState(0);
   const retryPages = useCallback(() => setRetry(previous => previous + 1), []);
-  const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
 
   // The page column (Survey's phone pages). Each page's picture is found and
   // measured one at a time, the pages near the view first; only those near the
   // view are drawn (`range`, from ColumnWatch).
-  const columnOn = Boolean(column);
   const screen = useWindowDimensions();
-  const columnPages = column?.pages ?? NO_COLUMN_PAGES;
-  const columnPreviews = column?.previews;
+  const columnPages = column.pages;
+  const columnPreviews = column.previews;
   const columnCalls = useRef(column);
   columnCalls.current = column;
   const [images, setImages] = useState<Readonly<Record<number, ColumnImage>>>({});
@@ -280,7 +252,7 @@ export function PlanView({
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
-    if (!columnOn || !floorId) return;
+    if (!floorId) return;
     let live = true;
     const near: number[] = [];
     if (range) for (let index = Math.max(0, range.first); index <= range.last; index++) near.push(index);
@@ -311,13 +283,16 @@ export function PlanView({
           }
         }
         if (!alive.current) return;
-        const settled = next;
+        // A refresh that fails (a fresh PDF preview that won't read) keeps the
+        // picture the page had while the PDF editor upgrades it.
+        const had = imagesRef.current[entry.pageIndex];
+        const settled = next.failed && had?.uri ? { ...had, key } : next;
         imagesRef.current = { ...imagesRef.current, [entry.pageIndex]: settled };
         setImages(current => current[entry.pageIndex]?.key === settled.key ? current : { ...current, [entry.pageIndex]: settled });
       }
     })();
     return () => { live = false; };
-  }, [columnOn, columnPages, columnPreviews, floorId, range?.first, range?.last, revision, retry]);
+  }, [columnPages, columnPreviews, floorId, range?.first, range?.last, revision, retry]);
   // Each page's shape as shown (after its turn); a page not measured yet
   // takes the first known shape, so the column has its full length at once.
   const shapes = columnPages.map(entry => {
@@ -332,8 +307,8 @@ export function PlanView({
   const metrics = columnMetrics(screen);
   const layout: ColumnLayout = useMemo(() => columnLayout(box.width, shapes, fallbackShape, metrics), [shapeKey, metrics]);
   const activeIndex = Math.max(0, columnPages.findIndex(entry => entry.pageIndex === pageIndex));
-  const columnReady = columnOn && layout.tops.length > 0 && box.width > 0 && box.height > 0;
-  const minScale = columnOn ? columnMinScale(layout, box) : 1;
+  const columnReady = layout.tops.length > 0 && box.width > 0 && box.height > 0;
+  const minScale = columnMinScale(layout, box);
   // The page counted on screen and a page move under way are kept by page
   // index, not place in the column, so a page hidden or added by a sync never
   // moves them to another page. `currentShared` and `hold.index` are the
@@ -357,7 +332,6 @@ export function PlanView({
     transform: [{ translateX: (eraser.value?.x ?? 0) - eraserRadius }, { translateY: (eraser.value?.y ?? 0) - eraserRadius }],
   }));
   const panTravel = useSharedValue({ x: 0, y: 0 });
-  const swipeEdges = useSharedValue({ top: false, bottom: false });
   const rail = useSharedValue(startRail());
   const twoFingerStart = useSharedValue({ x: 0, y: 0 });
   const drawPath = useRef<MarkPoint[]>([]);
@@ -371,61 +345,18 @@ export function PlanView({
   const focusedKey = useRef<number | null>(null);
   const viewBeforeFocus = useRef<{ scale: number; x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    let live = true;
-    if (!floorId || columnOn) return;
-    // Keep the current image and transform while sync or the PDF editor
-    // upgrades this page. Only a different source starts a new viewport.
-    const refreshing = loadedKey.current === sourceKey;
-    if (!refreshing) {
-      loadedKey.current = null;
-      setDragging(false);
-      setPreview([]);
-      setLoading(true);
-      setUri(null);
-      setAspect(null);
-    }
-    if (blank && sheet?.aspect) {
-      loadedKey.current = sourceKey;
-      setUriPage(pageIndex);
-      setAspect(sheet.aspect);
-      setLoading(false);
-      return;
-    }
-    const failed = () => {
-      if (live && !refreshing) setLoading(false);
-    };
-    void (editedPreview ? Promise.resolve(editedPreview) : planImageUri(floorId, sourceIndex)).then((next) => {
-      if (!live) return;
-      if (!next) return failed();
-      Image.getSize(next, (w, h) => {
-        if (!live) return;
-        if (!(w > 0 && h > 0)) return failed();
-        loadedKey.current = sourceKey;
-        setUri(next);
-        setUriPage(pageIndex);
-        setImageSize({ width: w, height: h });
-        setAspect(w / h);
-        setLoading(false);
-      }, failed);
-    }).catch(failed);
-    return () => { live = false; };
-  }, [sourceKey, floorId, pageIndex, sourceIndex, blank, sheet?.aspect, revision, retry, editedPreview, columnOn]);
-
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setBox({ width, height });
   };
 
-  const turned = rotation === 90 || rotation === 270;
-  const page = columnOn
-    ? (columnReady ? { width: layout.pageWidth, height: layout.heights[activeIndex] ?? 0 } : null)
-    : (uri || blank) && aspect && box.width > 0 ? fitPage(box, turned ? 1 / aspect : aspect, 12) : null;
+  // The page in use, at its size in the column (scale 1).
+  const page = columnReady ? { width: layout.pageWidth, height: layout.heights[activeIndex] ?? 0 } : null;
   const frame = turnedFrame(page?.width ?? 0, page?.height ?? 0, rotation);
-  // What the pan, pinch and their settle move: the page, or the whole column.
-  const navSize = columnOn ? { width: layout.width, height: layout.height } : { width: page?.width ?? 0, height: page?.height ?? 0 };
-  // The page in use as shown now: the view itself, or its place in the column.
-  const activeView = (view = transform.get()): ColumnView => columnOn ? pageView(layout, activeIndex, view) : view;
+  // What the pan, pinch and their settle move: the whole column.
+  const navSize = { width: layout.width, height: layout.height };
+  // The page in use as shown now: its place in the column.
+  const activeView = (view = transform.get()): ColumnView => pageView(layout, activeIndex, view);
   const columnZoom = (target: ZoomTarget): ColumnView => {
     const now = transform.get();
     if (typeof target === "number") {
@@ -443,7 +374,7 @@ export function PlanView({
       return Math.abs(fit.scale - view.scale) < 0.005 && Math.abs(fit.x - view.x) < 1 && Math.abs(fit.y - view.y) < 1;
     }) ?? null;
   };
-  useImperativeHandle<PlanZoomControls | null, PlanZoomControls | null>(zoomControls, () => columnOn ? columnReady ? {
+  useImperativeHandle<PlanZoomControls | null, PlanZoomControls | null>(zoomControls, () => columnReady ? {
     percent: () => Math.round(transform.get().scale * 100),
     apply: (target: ZoomTarget) => {
       hold.value = null;
@@ -453,17 +384,8 @@ export function PlanView({
     fit: preferred => columnFitAt(transform.get(), preferred),
     fitAfter: (target, preferred) => columnFitAt(columnZoom(target), preferred),
     minPercent: () => Math.round(minScale * 100),
-  } : null : page && !loading && uriPage === pageIndex ? {
-    percent: () => Math.round(transform.get().scale * 100),
-    apply: (target: ZoomTarget) => {
-      transform.value = withZoomGlide(setPlanZoom(target, transform.get(), page, box));
-    },
-    percentOf: (target: ZoomTarget) => Math.round(setPlanZoom(target, transform.get(), page, box).scale * 100),
-    fit: preferred => fitInUse(transform.get(), page, box, preferred),
-  } : null, [page, box, loading, uriPage, pageIndex, transform, columnOn, columnReady, layout, minScale]);
+  } : null, [page, box, pageIndex, transform, columnReady, layout, minScale]);
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
-  const layoutKey = JSON.stringify([sourceKey, rotation]);
-  const previousLayout = useRef<{ key: string; box: typeof box; page: NonNullable<typeof page> } | null>(null);
   // The column: open on the page in use, whole when it fits (Survey opens on
   // the whole first page); then, as page shapes arrive or the view resizes,
   // keep the page you are looking at where it is.
@@ -482,7 +404,7 @@ export function PlanView({
       transform.value = { ...start, y: pageLandingY(layout, activeIndex, start, box.height) };
       currentPage.current = pageIndex;
       currentShared.value = activeIndex;
-      doneJump.current = column?.jump?.key ?? null;
+      doneJump.current = column.jump?.key ?? null;
       return;
     }
     if (previous.layout === layout && previous.box.width === box.width && previous.box.height === box.height
@@ -506,7 +428,7 @@ export function PlanView({
   }, [columnReady, layout, box.width, box.height, pageKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Arrows, the page field and Pages: Survey's 250ms glide down the column;
   // the count holds on the page asked for while it glides.
-  const jump = column?.jump;
+  const jump = column.jump;
   useEffect(() => {
     if (!columnReady || !jump || doneJump.current === jump.key) return;
     doneJump.current = jump.key;
@@ -534,48 +456,27 @@ export function PlanView({
   }, []);
 
   useEffect(() => {
-    if (columnOn) return;
-    const previous = previousLayout.current;
-    previousLayout.current = page ? { key: layoutKey, box, page } : null;
-    if (page && previous?.key === layoutKey && previous.page.width && previous.page.height) {
-      // Toolbar changes must keep the same point of the sheet under the viewport center.
-      const resize = (view: { scale: number; x: number; y: number }) => boundPlan({
-        scale: view.scale,
-        x: box.width / 2 - (previous.box.width / 2 - view.x) * page.width / previous.page.width,
-        y: box.height / 2 - (previous.box.height / 2 - view.y) * page.height / previous.page.height,
-      }, page, box);
-      transform.value = resize(transform.get());
-      if (viewBeforeFocus.current) viewBeforeFocus.current = resize(viewBeforeFocus.current);
-      focusedKey.current = null;
-      return;
-    }
-    transform.value = { scale: 1, x: (box.width - (page?.width ?? 0)) / 2, y: (box.height - (page?.height ?? 0)) / 2 };
-    focusedKey.current = null;
-    viewBeforeFocus.current = null;
-  }, [layoutKey, box.width, box.height, page?.width, page?.height, transform, columnOn]);
-
-  useEffect(() => {
     if (!focus) {
       if (viewBeforeFocus.current) transform.value = withZoomGlide(viewBeforeFocus.current);
       viewBeforeFocus.current = null;
       focusedKey.current = null;
       return;
     }
-    if (!focusNode || !page || (!columnOn && (loading || uriPage !== pageIndex)) || focusedKey.current === focus.key) return;
+    if (!focusNode || !page || focusedKey.current === focus.key) return;
     focusedKey.current = focus.key;
-    viewBeforeFocus.current ??= columnOn && hold.value && jumpLanding.current?.page === pageIndex
+    viewBeforeFocus.current ??= hold.value && jumpLanding.current?.page === pageIndex
       ? jumpLanding.current.view : transform.value;
     hold.value = null;
     const scale = Math.max(transform.value.scale, 2);
     const focusPoint = turnPoint(focusNode.x / 100, focusNode.y / 100, rotation);
-    // In the column the page sits at its own place: the Node's spot in the column.
-    const left = columnOn ? layout.left : 0, top = columnOn ? layout.tops[activeIndex] ?? 0 : 0;
+    // The page sits at its own place in the column: the Node's spot in the column.
+    const left = layout.left, top = layout.tops[activeIndex] ?? 0;
     transform.value = withZoomGlide({
       scale,
       x: box.width / 2 - (left + page.width * focusPoint.x) * scale,
       y: box.height * 0.28 - (top + page.height * focusPoint.y) * scale,
     });
-  }, [focus, focusNode, page, box, loading, uriPage, pageIndex, rotation, transform, columnOn, layout, activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focus, focusNode, page, box, pageIndex, rotation, transform, layout, activeIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pageSize = { width: page?.width ?? 0, height: page?.height ?? 0 };
   const animatedPage = useAnimatedStyle(() => ({
@@ -624,13 +525,6 @@ export function PlanView({
     "worklet";
     release();
   };
-  // The screen changes page (PageGlide glides the next one in); the page
-  // being left stays where the finger let go, so nothing jumps back first.
-  const swipeTo = (direction: 1 | -1) => {
-    if (!onSwipePage?.(direction)) scheduleOnUI(settleStep);
-  };
-  const canSwipe = Boolean(onSwipePage) && !tracing;
-
   // Nodes redraw only when their own props change (review 2, item 5): the
   // screen's callbacks reach them through stable functions.
   const nodeCalls = useRef({ onTapNode, onMoveNode });
@@ -696,7 +590,6 @@ export function PlanView({
       caughtEdge.value = false;
       panTravel.value = { x: 0, y: 0 };
       rail.value = startRail();
-      swipeEdges.value = pageEdges(transform.value, navSize, box);
     },
     onUpdate: (event) => {
       if (multiTouch.value || pinching.value || event.numberOfPointers !== 1) return;
@@ -713,21 +606,10 @@ export function PlanView({
     },
     onDeactivate: event => {
       if (pinching.value || multiTouch.value) return;
-      if (event.canceled) release();
-      else if (canSwipe && !penDrawing.value) {
-        const direction = pageSwipeDirection({
-          view: transform.value, page: navSize, box, velocityY: event.velocityY, axis: rail.value.axis,
-          edgesAtStart: swipeEdges.value, hasPrevious: swipePages.previous, hasNext: swipePages.next,
-        });
-        if (direction) {
-          cancelAnimation(transform);
-          lastPan.value = -1;
-          caughtEdge.value = false;
-          scheduleOnRN(swipeTo, direction);
-          return;
-        }
+      if (event.canceled) {
+        release();
+        return;
       }
-      if (event.canceled) return;
       release(rail.value.axis === "vertical" ? 0 : event.velocityX,
         rail.value.axis === "horizontal" ? 0 : event.velocityY);
     },
@@ -774,18 +656,18 @@ export function PlanView({
     setPreview([]);
     // In the column a touch that makes another page the one in use keeps its
     // stroke: only a new floor, tool or selection gesture starts over.
-  }, [pointerGuard, penDrawing, eraser, floorId, columnOn ? null : pageIndex, drawTool, columnOn ? false : loading, batch?.tool, batch?.removing, batch?.busy]);
+  }, [pointerGuard, penDrawing, eraser, floorId, drawTool, batch?.tool, batch?.removing, batch?.busy]);
 
   // The column page the stroke in hand is on (it began there).
   const inkIndex = useRef(activeIndex);
   function inkPage() {
-    const index = columnOn ? inkIndex.current : activeIndex;
-    const entry = columnOn ? columnPages[index] : undefined;
-    const width = columnOn ? layout.pageWidth : pageSize.width;
-    const height = columnOn ? layout.heights[index] ?? 0 : pageSize.height;
-    const turn = columnOn ? entry?.rotation ?? 0 : rotation;
+    const index = inkIndex.current;
+    const entry = columnPages[index];
+    const width = layout.pageWidth;
+    const height = layout.heights[index] ?? 0;
+    const turn = entry?.rotation ?? 0;
     return { index, pageIndex: entry?.pageIndex ?? pageIndex, width, height, rotation: turn,
-      frame: turnedFrame(width, height, turn), view: columnOn ? pageView(layout, index, transform.get()) : transform.get() };
+      frame: turnedFrame(width, height, turn), view: pageView(layout, index, transform.get()) };
   }
 
   function pointOnPlan(contact: InkContact, requireInside = false) {
@@ -804,7 +686,6 @@ export function PlanView({
   // one in use, and draws there. Null: no page under the touch (or it can't
   // be the one in use now), so the touch draws nothing.
   function inkStart(contact: InkContact) {
-    if (!columnOn) return true;
     const hit = pageAtPoint(layout, transform.get(), { x: contact.offsetX, y: contact.offsetY });
     if (!hit) return false;
     const entry = columnPages[hit.index];
@@ -864,7 +745,7 @@ export function PlanView({
       if (batch) {
         // A touch that began on another page made it the page in use, but
         // this render still holds the old page's marks: never hit-test them.
-        if (columnOn && inkIndex.current !== activeIndex) return;
+        if (inkIndex.current !== activeIndex) return;
         if (batch.busy || !up || path.length >= MAX_MARK_POINTS) return;
         const start = path[0]!;
         const width = frame.width * scale, height = frame.height * scale;
@@ -1043,9 +924,7 @@ export function PlanView({
     if (columnCalls.current?.onActivatePage(node.page_index)) nodeCalls.current.onTapNode(node);
   }, []);
 
-  const activeImage = columnOn ? images[pageIndex] : undefined;
-  const activeUri = columnOn ? activeImage?.uri ?? null : uri;
-  const activeBlank = columnOn ? Boolean(columnPages[activeIndex]?.blank && !activeImage?.uri) : blank;
+  const activeImage = images[pageIndex];
   const activeContent = (
     <Pressable
       disabled={Boolean(tracing)}
@@ -1062,11 +941,12 @@ export function PlanView({
         const { locationX, locationY } = event.nativeEvent;
         tapSource(locationX / frame.width, locationY / frame.height);
       }}
-      style={[(activeBlank || !activeUri) && styles.page, frame]}
+      style={[!activeImage?.uri && styles.page, frame]}
     >
       <PlanPaper paper={paper} width={frame.width} height={frame.height} />
       <PlanMarks paperSize={paperSize} strokes={strokes} width={frame.width} height={frame.height}
         onMeasured={draft ? stroke => { if (stroke === draft) refreshHandles(n => n + 1); } : undefined} />
+      {activeImage?.failed ? <PageNote number={activeIndex + 1} count={columnPages.length} onRetry={retryPages} /> : null}
       {selectionBounds?.map(({ id, bounds }) => (
         <Animated.View key={id} pointerEvents="none"
           style={[{ position: "absolute", ...bounds, borderColor: SELECTION_BLUE, backgroundColor: SELECTION_BLUE + "20" }, highlight]} />
@@ -1127,7 +1007,7 @@ export function PlanView({
       {!floorId ? (
         <Button label={uploading ? "Uploading…" : "Upload floor plan"} kind="primary"
           disabled={uploading || !onUpload} onPress={() => onUpload?.()} />
-      ) : columnOn ? (columnReady ? (
+      ) : columnReady ? (
         <GestureDetector gesture={gestures}>
           <View style={StyleSheet.absoluteFill} collapsable={false}>
             <ColumnWatch transform={transform} layout={layout} boxHeight={box.height} current={currentShared} hold={hold}
@@ -1150,7 +1030,7 @@ export function PlanView({
                   width: layout.pageWidth, height: layout.heights[index] }}>
                   {index === activeIndex ? activeContent : <ColumnPassivePage entry={entry} number={index + 1}
                     width={layout.pageWidth} height={layout.heights[index] ?? 0} image={images[entry.pageIndex]}
-                    paper={paper} paperSize={paperSize} marks={column!.marksFor(entry.pageIndex)} nodes={column!.nodesFor(entry.pageIndex)}
+                    paper={paper} paperSize={paperSize} marks={column.marksFor(entry.pageIndex)} nodes={column.nodesFor(entry.pageIndex)}
                     nodeTypes={nodeTypes} looks={looks} panOnly={panOnly} tracing={tracing} markerScale={markerScale} zoom={transform}
                     onTap={tapOtherPage} onLongPress={holdOtherPage} onTapNode={tapOtherNode} onMoveNode={moveNode}
                     onDragging={setDragging} onTagLayout={nodeTagLayout} onRetry={retryPages} />}
@@ -1160,46 +1040,10 @@ export function PlanView({
             {overlays}
           </View>
         </GestureDetector>
-      ) : null) : loading ? (
-        // The page's paper at its fitted size while its picture loads, never a
-        // spinner on the ground (Survey: show the frame at once).
-        <View accessibilityLabel="Loading page" style={[styles.page, box.width > 0
-          ? fitPage(box, sheet?.aspect ?? lastAspect.current, 12) : null]} />
-      ) : !page ? (
-        <>
-        <Text style={styles.message}>
-          {pageNumber > 1
-            ? `No picture of page ${pageNumber} on this device yet. Open the walkthrough on the web once, then come back with signal.`
-            : "No plan picture on this device yet. Open this walkthrough once with signal to bring it down."}
-        </Text>
-        <Button label="Retry page" onPress={() => setRetry(previous => previous + 1)} />
-        </>
-      ) : (
-        <GestureDetector gesture={gestures}>
-          <View style={StyleSheet.absoluteFill} collapsable={false}>
-            {!blank && uri && <PlanRaster uri={uri} source={imageSize} frame={frame} box={box}
-              pageIndex={pageIndex} sourceIndex={sourceIndex} scope={detailScope} rotation={rotation} transform={transform} />}
-            <Animated.View style={[styles.positionedPage, pageSize, animatedPage]}>
-              {activeContent}
-            </Animated.View>
-            {overlays}
-          </View>
-        </GestureDetector>
-      )}
-      {adjustment && adjusting && draft && page && columnOn && columnReady ? (
+      ) : null}
+      {adjustment && adjusting && draft && page && columnReady ? (
         <ColumnAdjustment key={adjusting.id + ":" + adjusting.version} stroke={draft}
           changed={draft !== adjusting.stroke} page={pageSize} box={box} transform={transform} layout={layout} index={activeIndex}
-          view={{ width: frame.width, height: frame.height, rotation }}
-          readOnly={adjustment.readOnly} rotating={adjustment.rotating} endRotation={adjustment.endRotation} actions={adjustment.actions}
-          barHidden={adjustment.barHidden}
-          preview={stroke => {
-            adjustment.onChange?.(stroke !== adjusting.stroke);
-            setEdit({ original: adjusting, stroke });
-          }}
-          close={adjustment.close} save={stroke => adjustment.save(stroke)} plan={passThrough} />
-      ) : adjustment && adjusting && draft && page && !columnOn && !loading && uriPage === pageIndex ? (
-        <MarkAdjustment key={adjusting.id + ":" + adjusting.version} stroke={draft}
-          changed={draft !== adjusting.stroke} page={pageSize} box={box} zoom={transform}
           view={{ width: frame.width, height: frame.height, rotation }}
           readOnly={adjustment.readOnly} rotating={adjustment.rotating} endRotation={adjustment.endRotation} actions={adjustment.actions}
           barHidden={adjustment.barHidden}
@@ -1232,6 +1076,17 @@ const PlanNode = memo(function PlanNode({ pageWidth, pageHeight, onTagLayout, on
 });
 
 const NO_STROKES: PlanMark["stroke"][] = [];
+
+/** A page whose picture is not on this device yet, with a retry. */
+function PageNote({ number, count = 2, onRetry }: { number: number; count?: number; onRetry: () => void }) {
+  const styles = useStyles();
+  return <View style={styles.pageNote}>
+    <Text style={styles.message}>{count > 1
+      ? `No picture of page ${number} on this device yet. Open the walkthrough on the web once, then come back with signal.`
+      : "No plan picture on this device yet. Open this walkthrough once with signal to bring it down."}</Text>
+    <Button label="Retry page" onPress={onRetry} />
+  </View>;
+}
 
 /**
  * A page of the column that is not the one in use: its paper, marks and
@@ -1268,12 +1123,7 @@ const ColumnPassivePage = memo(function ColumnPassivePage({
     >
       <PlanPaper paper={paper} width={frame.width} height={frame.height} />
       <PlanMarks paperSize={paperSize} strokes={strokes} width={frame.width} height={frame.height} />
-      {image?.failed ? (
-        <View style={styles.pageNote}>
-          <Text style={styles.message}>{`No picture of page ${number} on this device yet.`}</Text>
-          <Button label="Retry page" onPress={onRetry} />
-        </View>
-      ) : null}
+      {image?.failed ? <PageNote number={number} onRetry={onRetry} /> : null}
       <View pointerEvents={tracing ? "none" : "box-none"} style={StyleSheet.absoluteFill}>
         {nodes.map(node => (
           <PlanNode

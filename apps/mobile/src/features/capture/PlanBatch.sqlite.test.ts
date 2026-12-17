@@ -134,6 +134,9 @@ function Screen({ page, owner }: { page: number; owner: string }) {
     zoomControls: zoom, floorId: floor, pageIndex: page, nodes: [], nodeTypes: [], selectedNodeId: null,
     sheet: { pageIndex: page, blank: true, aspect: 2, rotation: 90 }, marks: view.visible,
     onTapPage: tap, onTapNode: tap, onMoveNode: tap, onDraw: draw, batch: batch.gesture,
+    // A floor of one page: a column of one.
+    column: { pages: [{ pageIndex: page, blank: true, aspect: 2, rotation: 90 }], marksFor: () => [], nodesFor: () => [],
+      onCurrentPage: () => {}, onActivatePage: () => true, jump: null },
   }));
 }
 function open(page = 0, owner = "me") {
@@ -146,8 +149,8 @@ function press(label: string) {
 }
 function send(name: keyof Overlay, x: number, y: number, pointerId = 1) {
   const scale = zoom.current!.percent() / 100;
-  // A 400x200 point plan turned clockwise, with 12pt margins.
-  const offsetX = 112 + (0.5 - y) * 200 * scale;
+  // A 400x200 point plan turned clockwise, in a column 14pt from each side and 12pt from the top.
+  const offsetX = 114 + (0.5 - y) * 200 * scale;
   const offsetY = 212 + (x - 0.5) * 400 * scale;
   flushSync(() => host.overlay[name]({ nativeEvent: { pointerId, pointerType: "touch", button: 0,
     width: 8, height: 8, offsetX, offsetY } }));
@@ -180,7 +183,7 @@ async function mount(count: number) {
   root = createRoot(container);
   open();
   await vi.waitFor(() => expect(view.visible).toHaveLength(count));
-  flushSync(() => host.layout({ nativeEvent: { layout: { width: 224, height: 424 } } }));
+  flushSync(() => host.layout({ nativeEvent: { layout: { width: 228, height: 424 } } }));
   flushSync(() => batch.start("0"));
 }
 afterEach(() => {

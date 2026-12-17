@@ -8,14 +8,6 @@ export function nodeHitSlop(zoom: number) {
   return (44 - NODE) / 2 / Math.max(1, zoom);
 }
 
-/** The largest page of this shape that fits the box, leaving `gap` on every side. */
-export function fitPage(box: { width: number; height: number }, aspect: number, gap = 0) {
-  const width = Math.max(box.width - gap * 2, 1);
-  const height = Math.max(box.height - gap * 2, 1);
-  if (width / height > aspect) return { width: Math.round(height * aspect), height: Math.round(height) };
-  return { width: Math.round(width), height: Math.round(width / aspect) };
-}
-
 /**
  * How far to slide a Node's name sideways so all of it stays on the page.
  * The name sits centred under the dot at `centre` (points from the page's
@@ -119,42 +111,3 @@ export function markerDetail(scale: number) {
 }
 
 export type ZoomTarget = "page" | "width" | "height" | number;
-
-/** Numeric zoom is relative to fit-page. Fit options center the entire axis. */
-export function setPlanZoom(
-  target: ZoomTarget,
-  current: { scale: number; x: number; y: number },
-  page: { width: number; height: number },
-  viewport: { width: number; height: number },
-) {
-  if (!page.width || !page.height || !viewport.width || !viewport.height) return current;
-  const center = { x: viewport.width / 2, y: viewport.height / 2 };
-  if (typeof target === "number") {
-    if (!Number.isFinite(target)) return current;
-    return boundPlan(zoomAt(current, center, target / 100), page, viewport);
-  }
-  const fit = target === "width" ? viewport.width / page.width
-    : target === "height" ? viewport.height / page.height : 1;
-  const scale = Math.min(MAX_PLAN_ZOOM, Math.max(1, fit));
-  return { scale, x: center.x - page.width * scale / 2, y: center.y - page.height * scale / 2 };
-}
-
-/**
- * Which fit the view is in now, for the View card's check: the one last
- * chosen if the view still shows it, else any fit it happens to match, else
- * none. A pinch or a page change can leave the last choice behind (review 2,
- * item 14).
- */
-export function fitInUse(
-  current: { scale: number; x: number; y: number },
-  page: { width: number; height: number },
-  viewport: { width: number; height: number },
-  preferred: Exclude<ZoomTarget, number> | null,
-): Exclude<ZoomTarget, number> | null {
-  const near = (target: Exclude<ZoomTarget, number>) => {
-    const fit = setPlanZoom(target, current, page, viewport);
-    return Math.abs(fit.scale - current.scale) < 0.005 && Math.abs(fit.x - current.x) < 1 && Math.abs(fit.y - current.y) < 1;
-  };
-  const order: Exclude<ZoomTarget, number>[] = preferred ? [preferred, "page", "width", "height"] : ["page", "width", "height"];
-  return order.find(near) ?? null;
-}

@@ -7,9 +7,8 @@ import { PAGE_GLIDE_MS } from "./pageGlideMath";
 import { easeOutCubic, mountedPages, mountedWithHeld, pageView, pickCurrentPage, type ColumnLayout, type ColumnView } from "./pageColumn";
 
 /**
- * The pieces of the phone plan's page column (PlanView with `column`) that
- * need hooks of their own: they are mounted only for a column, so a single
- * page never runs them.
+ * The pieces of the plan's page column (PlanView) that need hooks of their
+ * own: the page watch, and each page's picture and selection grips.
  */
 
 type GlideAnimation = AnimationObject<ColumnView> & { startTime: number; from: ColumnView };
