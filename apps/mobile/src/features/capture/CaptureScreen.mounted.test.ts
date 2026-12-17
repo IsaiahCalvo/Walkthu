@@ -102,6 +102,7 @@ vi.mock("./PlanPopover", () => ({
   MenuRule: () => null,
 }));
 vi.mock("./PlanControls", () => ({ FadeSwap: block, PlanSlider: () => null }));
+vi.mock("./PageGlide", () => ({ PageGlide: block }));
 vi.mock("./ColorSheet", () => ({
   ColorSheet: ({ visible, title, onColor, onClose }: { visible: boolean; title: string; onColor: (color: string) => void; onClose: () => void }) =>
     visible ? h("section", {}, h("h2", {}, title), h("button", { onClick: () => onColor("#3b82f6") }, "Pick blue"),

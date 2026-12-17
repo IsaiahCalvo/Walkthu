@@ -125,6 +125,7 @@ import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnc
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
 import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
 import { FadeSwap } from "./PlanControls";
+import { PageGlide } from "./PageGlide";
 import { Segmented } from "./Segmented";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
@@ -1748,8 +1749,10 @@ export function CaptureScreen({
           </View>
         </View>
         <View style={styles.grow}>
-        {/* A page change fades the new page in (220ms ease out), never a hard cut. */}
-        <FadeSwap swapKey={`${floorId}:${pageIndex}`} ms={220} style={styles.pageFade}>
+        {/* Survey's page move: the next page glides up from below over 250ms
+            ease out while this one leaves; a floor switch fades. */}
+        <PageGlide swapKey={`${floorId}:${pageIndex}`} order={position} group={floorId ?? ""}
+          leavingProps={LEAVING_PAGE} style={styles.pageFade}>
         {!activePage ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : <PlanView
           detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
@@ -1829,7 +1832,7 @@ export function CaptureScreen({
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />}
-        </FadeSwap>
+        </PageGlide>
         {activePage && floorId && !selection && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
           sheet === null && !toolSheet && !calibrating && !thread &&
           <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
@@ -2471,6 +2474,8 @@ const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getSta
 });
 
 const NO_MARKS: PlanMark[] = [];
+// The page that glides away lets go of the zoom controls the new page takes.
+const LEAVING_PAGE = { zoomControls: undefined };
 
 // The strip's 20pt chips reach 44pt to the finger, and stay clear of their neighbours sideways.
 const STRIP_SLOP = { top: 12, bottom: 12, left: 4, right: 4 };
