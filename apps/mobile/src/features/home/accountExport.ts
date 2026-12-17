@@ -1,5 +1,5 @@
 // Settings > General > Account > "Your data" on the phone (KAL-907): the web
-// row's export. The request, the ZIP layout, the 250 MB parts and the row's
+// row's export. The request, the ZIP layout, the ZIP parts (50 MB here) and the row's
 // words come from @walkthrough/shared (Survey's export-account function, the
 // whole Kal Voe account). Each ZIP is built on the phone as base64 and saved
 // with what the app already has, as planDownload.ts and shareDocumentList.ts
@@ -11,6 +11,9 @@ import { Platform, Share } from "react-native";
 import * as files from "expo-file-system/legacy";
 import { downloadMyData, type ExportProgress, type ExportZipConstructor } from "@walkthrough/shared";
 import { mobileSupabaseUrl, supabase } from "@/lib/supabase";
+
+/** The phone's ZIP part size: 50 MB (the web keeps Survey's 250 MB). */
+export const PHONE_EXPORT_PART_BYTES = 50 * 1024 * 1024;
 
 /** jszip loads when an export starts, not with Settings. */
 const loadJSZip = () => import("jszip").then((m) => m.default satisfies ExportZipConstructor);
@@ -77,6 +80,9 @@ export async function runDownloadMyData(
       storageBase: mobileSupabaseUrl,
       loadZip: loadJSZip,
       output: "base64",
+      // A part is held in memory and then as base64 (a third larger) before it
+      // is written, so the phone keeps parts to 50 MB, well inside its limit.
+      partBytes: PHONE_EXPORT_PART_BYTES,
       onProgress,
       save,
       now: deps.now,

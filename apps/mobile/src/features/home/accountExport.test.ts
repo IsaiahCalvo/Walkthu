@@ -130,3 +130,12 @@ it("says the server was out of reach when there is no answer", async () => {
   db.invoke.mockResolvedValue({ data: null, error: new Error("Network request failed") });
   await expect(runDownloadMyData(vi.fn(), { now })).rejects.toThrow(ACCOUNT_EXPORT_NETWORK_ERROR_TEXT);
 });
+
+it("keeps the phone's ZIP parts to 50 MB, inside its memory, where the web uses 250 MB", async () => {
+  const { PHONE_EXPORT_PART_BYTES } = await import("./accountExport");
+  const { EXPORT_PART_BYTES } = await import("@walkthrough/shared");
+  expect(PHONE_EXPORT_PART_BYTES).toBe(50 * 1024 * 1024);
+  expect(EXPORT_PART_BYTES).toBe(250 * 1024 * 1024);
+  const source = (await import("node:fs")).readFileSync(new URL("./accountExport.ts", import.meta.url), "utf8");
+  expect(source).toContain("partBytes: PHONE_EXPORT_PART_BYTES");
+});

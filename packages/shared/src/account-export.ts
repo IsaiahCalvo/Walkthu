@@ -261,6 +261,7 @@ export async function downloadMyData<K extends ExportZipOutput = "uint8array">({
   onProgress,
   save,
   fetchImpl,
+  partBytes,
   now = new Date(),
 }: {
   functionsClient: ExportFunctionsClient;
@@ -270,6 +271,8 @@ export async function downloadMyData<K extends ExportZipOutput = "uint8array">({
   onProgress?: (progress: ExportProgress) => void;
   save: SaveZip<K>;
   fetchImpl?: ExportFetch;
+  /** Largest part before a new ZIP starts (250 MB, Survey's, unless a phone asks for less). */
+  partBytes?: number;
   now?: Date;
 }): Promise<{ parts: number; fileCount: number; failures: string[] }> {
   const manifest = await requestAccountExport(functionsClient, { storageBase });
@@ -278,6 +281,7 @@ export async function downloadMyData<K extends ExportZipOutput = "uint8array">({
     output,
     fetchImpl,
     onProgress,
+    partBytes,
     onPart: (data, index) => save(data, accountExportFileName(now, index)),
   });
   return { parts, fileCount: manifest.files.length, failures };
