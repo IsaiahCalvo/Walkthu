@@ -19,7 +19,8 @@ import {
   newGroupBookmarkDraft,
   type GroupBookmarkDraft,
 } from "./floor-rail-bookmarks-model";
-import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../dialog-look";
+import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_TITLE } from "../dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "../dialog-close-button";
 import { RailIcon } from "./floor-rail-icons";
 import { RAIL_TEXT_MUTED } from "./floor-rail-bookmark-styles";
@@ -174,50 +175,13 @@ function ModalShell({
       element.setAttribute("inert", "");
     }
 
-    const focusableElements = () =>
-      Array.from(
-        dialog.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter(
-        (element) =>
-          !element.hasAttribute("hidden") &&
-          element.getAttribute("aria-hidden") !== "true",
-      );
+    // Escape and Tab are the dialog shell's (DialogScrim): Escape closes only
+    // the topmost layer, Tab wraps inside the card.
     const preferredFocus = dialog.querySelector<HTMLElement>(
       '[data-dialog-initial-focus="true"]',
     );
     if (preferredFocus) preferredFocus.focus();
-    else if (!dialog.contains(document.activeElement)) focusableElements()[0]?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = focusableElements();
-      if (!focusable.length) {
-        event.preventDefault();
-        dialog.focus();
-        return;
-      }
-      const activeElement = document.activeElement;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (
-        !dialog.contains(activeElement) ||
-        (event.shiftKey && activeElement === first) ||
-        (!event.shiftKey && activeElement === last)
-      ) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.removeEventListener("keydown", onKeyDown);
       for (const { element, ariaHidden, wasInert } of siblingStates) {
         if (ariaHidden === null) element.removeAttribute("aria-hidden");
         else element.setAttribute("aria-hidden", ariaHidden);
@@ -225,12 +189,13 @@ function ModalShell({
       }
       if (returnTarget?.isConnected) returnTarget.focus();
     };
-  }, [onClose, returnFocusRef]);
+  }, [returnFocusRef]);
 
   return (
-    <div
+    <DialogScrim
+      onClose={onClose}
       ref={overlayRef}
-      className={`z-[10000] ${DIALOG_SCRIM}`}
+      className="z-[10000]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -251,7 +216,7 @@ function ModalShell({
         </div>
         <div className={DIALOG_BODY}>{children}</div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }
 
@@ -501,7 +466,7 @@ export function BookmarkGroupModal({
   };
   return (
     <ModalShell
-      title="Create Bookmark Group"
+      title="Create bookmark group"
       onClose={onClose}
       returnFocusRef={returnFocusRef}
     >
@@ -572,7 +537,7 @@ export function BookmarkAddToGroupModal({
     onSave();
   };
   return (
-    <ModalShell title={`Add Bookmarks to ${targetGroupName}`} onClose={onClose}>
+    <ModalShell title={`Add bookmarks to ${targetGroupName}`} onClose={onClose}>
       <GroupDraftList
         drafts={drafts}
         maxSheetNumber={maxSheetNumber}
@@ -587,7 +552,7 @@ export function BookmarkAddToGroupModal({
       />
       <ModalFooter
         error={error}
-        confirmLabel="Add Bookmarks"
+        confirmLabel="Add bookmarks"
         onClose={onClose}
         onSave={handleSave}
       />

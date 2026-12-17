@@ -173,6 +173,9 @@
   --scrim: rgba(10, 10, 11, 0.6);
   --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.55);
+  /* A bottom sheet's shadow falls up over the page, not off the screen
+     (Survey tokens.css --shadow-sheet). */
+  --shadow-sheet: 0 -15px 38px rgba(0, 0, 0, 0.5);
   --float-hairline: var(--border-1);
   /* Survey's red button: a white label on --danger-fill measures 4.83:1;
      hover lifts it to --destructive, press drops it to --danger-press. */
@@ -677,7 +680,15 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --motion-toast: 150ms;
   --motion-toast-exit: 120ms;
   --motion-panel: 200ms;
+  --motion-panel-exit: 150ms;
   --motion-collapse: 300ms;
+  /* The menu hover strip's glide (Survey's MenuGlide). */
+  --motion-glide: 180ms;
+  /* The phone sheet's arc (Survey useMobileSheetMotion): the iOS sheet curve,
+     260ms in and 220ms out (lib/motion.ts SHEET_*). Reduce motion sets both to 0. */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-sheet: 260ms;
+  --motion-sheet-exit: 220ms;
 }
 
 
@@ -994,7 +1005,11 @@ html[data-focus-ring="keyboard"]
     --motion-toast: 0ms;
     --motion-toast-exit: 0ms;
     --motion-panel: 0ms;
+    --motion-panel-exit: 0ms;
     --motion-collapse: 0ms;
+    --motion-glide: 0ms;
+    --motion-sheet: 0ms;
+    --motion-sheet-exit: 0ms;
   }
 }
 
@@ -1055,11 +1070,13 @@ html[data-focus-ring="keyboard"]
   [data-phone-rail="right"][data-open="true"] {
     animation: wt-rail-in-right var(--motion-panel) var(--ease-out);
   }
+  /* Leaving is a little faster than coming, on the ease-in curve
+     (SUITE-RULES Motion; Survey's panelExit). */
   [data-phone-rail="left"][data-leaving] {
-    animation: wt-rail-out-left var(--motion-panel) var(--ease-out) forwards;
+    animation: wt-rail-out-left var(--motion-panel-exit) var(--ease-in) forwards;
   }
   [data-phone-rail="right"][data-leaving] {
-    animation: wt-rail-out-right var(--motion-panel) var(--ease-out) forwards;
+    animation: wt-rail-out-right var(--motion-panel-exit) var(--ease-in) forwards;
   }
   [data-phone-rail][data-leaving] {
     width: min(368px, 100vw) !important;
@@ -1339,11 +1356,16 @@ select {
 [data-toast-motion="down"][data-leaving] {
   animation-name: wt-toast-out-down;
 }
-/* Phones: the viewer's toast stack stands clear of the bottom tool bar, as
-   Survey's marks-hidden chip does. */
+/* Phones: the toast stack hangs from the top, just under the top bar
+   (--toast-chrome-bottom, measured by toast-stack.tsx; 48px under the status
+   bar when no bar is found), so the bottom bars, an open sheet and the
+   keyboard can never cover it (Survey styles.css, PHONE TOASTS). The newest
+   toast is nearest the bar. */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-toast-stack] {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+    top: calc(max(env(safe-area-inset-top, 0px), var(--toast-chrome-bottom, calc(env(safe-area-inset-top, 0px) + 48px))) + 8px);
+    bottom: auto;
+    z-index: 1300;
   }
 }
 
@@ -1614,6 +1636,307 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid :is(.home-col-project, .home-col-edited, .home-col-size) { display: none; }
 }
 
+/* A dialog's exit (lib/exit-copy.ts leaves a copy marked data-leaving when
+   the dialog leaves the page): the scrim fades and the
+   card fades and shrinks to 0.98, faster than they came, on the ease-in
+   curve (Survey motion.css, DIALOGS / EXITS). It takes no clicks. */
+[data-dialog-scrim][data-leaving] {
+  animation: wt-scrim-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  pointer-events: none !important;
+}
+[data-dialog-scrim][data-leaving] > * {
+  animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards;
+}
+[data-dialog-scrim][data-leaving] * {
+  pointer-events: none !important;
+}
+
+/* A menu or popover's exit (lib/exit-copy.ts): it fades and slides back 8px
+   toward its button, faster than it came, on the ease-in curve. */
+[data-exit-copy="menu"][data-leaving] {
+  animation: wt-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none !important;
+}
+[data-exit-copy="menu"][data-menu-motion="up"][data-leaving],
+[data-exit-copy="menu"][data-side="top"][data-leaving] {
+  animation-name: wt-menu-out-up;
+}
+[data-exit-copy="menu"][data-menu-motion="fade"][data-leaving] {
+  animation-name: wt-scrim-out;
+}
+[data-exit-copy] * {
+  pointer-events: none !important;
+}
+
+/* Every menu and listed popover arrives the same way, at no specificity, so
+   a component's own animation still wins (Survey motion.css, MENUS AND
+   POPOVERS): 100ms, an 8px slide from its button, on the ease-out curve.
+   data-popover marks a popover that is not a menu (a colour card, a tool
+   card, a list that drops from a field); data-side="top" one that opens
+   upward. A popover slides on `transform`, so one centred with a translate
+   class (-translate-x-1/2) keeps its place while it moves. */
+@keyframes wt-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes wt-pop-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes wt-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes wt-pop-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes wt-pop-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes wt-pop-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes wt-pop-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@keyframes wt-pop-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where([role="menu"]) {
+    animation: wt-menu-in var(--motion-menu) var(--ease-out);
+  }
+  :where([role="menu"][data-side="top"]) {
+    animation-name: wt-menu-in-up;
+  }
+  :where([data-popover]) {
+    animation: wt-pop-in var(--motion-menu) var(--ease-out);
+  }
+  :where([data-popover][data-side="top"]) {
+    animation-name: wt-pop-in-up;
+  }
+  :where([data-popover][data-side="left"]) {
+    animation-name: wt-pop-in-left;
+  }
+  :where([data-popover][data-side="right"]) {
+    animation-name: wt-pop-in-right;
+  }
+}
+[data-exit-copy="menu"][data-popover][data-leaving] {
+  animation-name: wt-pop-out;
+}
+[data-exit-copy="menu"][data-popover][data-side="top"][data-leaving] {
+  animation-name: wt-pop-out-up;
+}
+[data-exit-copy="menu"][data-popover][data-side="left"][data-leaving] {
+  animation-name: wt-pop-out-left;
+}
+[data-exit-copy="menu"][data-popover][data-side="right"][data-leaving] {
+  animation-name: wt-pop-out-right;
+}
+
+/* A phone's open side panel (the left strip's Pages, Search…) dims the page
+   behind it, as Survey's sheets do: 30% dark, fading in on the dialog time
+   and out with the panel. It sits under the strip and its panel. */
+.phone-panel-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--scrim);
+  opacity: 0.5;
+  -webkit-tap-highlight-color: transparent;
+  animation: wt-scrim-in var(--motion-dialog) var(--ease-out);
+}
+.phone-panel-scrim[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-sheet-exit) var(--ease-sheet);
+}
+/* The same exit for a dialog held in a DialogExitHost (a scrim this code
+   doesn't draw): the scrim inside fades and its card shrinks to 0.98. */
+[data-dialog-host][data-leaving] > * {
+  animation: wt-scrim-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  pointer-events: none !important;
+}
+[data-dialog-host][data-leaving] > * > :is([role="dialog"], [role="alertdialog"]) {
+  animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards;
+}
+
+/* Settings (components/upload/home/settings-view.tsx, Home's), to Survey's
+   AccountSettings.css. Written here, by the names Settings already carries,
+   while Home is another thread's (KAL-945); move it into settings-view.tsx
+   when Home is free.
+   Desk: Survey's height, min(760px, 90vh). */
+[role="dialog"][aria-labelledby="settings-dialog-title"] {
+  height: min(760px, 90vh);
+}
+/* Phone: the full-screen page clears the notch and the home bar itself, its
+   24px close gets a 44px pad for a finger, and the sections are Survey's
+   48px strip under a hairline: tabs share the width (a long name takes two
+   short lines), the chosen one has a 2px accent underline and no fill. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  [role="dialog"][aria-labelledby="settings-dialog-title"] {
+    height: 100dvh;
+  }
+  [aria-labelledby="settings-dialog-title"] > header {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    padding-bottom: 14px;
+  }
+  [aria-labelledby="settings-dialog-title"] [data-surface="settings"] {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  button[aria-label="Close settings"] {
+    position: relative;
+  }
+  button[aria-label="Close settings"]::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+  aside[aria-label="Settings navigation"] > div {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    height: 48px;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  aside[aria-label="Settings navigation"] > div > button {
+    flex: 1 0 0;
+    min-width: 72px;
+    min-height: 0;
+    height: 48px;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  aside[aria-label="Settings navigation"] > div > button[aria-current="page"] {
+    background: transparent;
+    color: var(--text-primary);
+    box-shadow: inset 0 -2px var(--accent);
+  }
+}
+
+/* The Properties panel (components/viewer/properties-panel), Survey's
+   SelectionPropertiesPanel.css: the card slides 8px in from the right as it
+   fades in on the panel time and leaves faster, on the ease-in curve; the
+   pinned dock slides out from under the right rail. */
+@keyframes wt-props-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes wt-props-out {
+  to {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+@keyframes wt-props-dock-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes wt-props-dock-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+.properties-panel {
+  animation: wt-props-in var(--motion-panel) var(--ease-out);
+}
+.properties-panel[data-leaving] {
+  animation: wt-props-out var(--motion-panel-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+.properties-panel[data-docked] {
+  animation-name: wt-props-dock-in;
+}
+.properties-panel[data-docked][data-leaving] {
+  animation-name: wt-props-dock-out;
+}
+
+/* The menus' one hover strip (lib/menu-glide.ts, Survey's MenuGlide.css):
+   the raised grey with 4px corners and a 3x14px ink bar at its left (2px
+   corners), behind the rows, gliding to the hovered or keyboard row over
+   --motion-glide on --ease-glide. It fades in on the first row, turns the
+   soft red with a red bar on a danger row, and shows the pressed grey while
+   a row is held. While it shows, the rows' own hover fill and bar stand
+   down, so moving down a menu never flashes row by row. */
+[data-menu-glide] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 4px;
+  background: var(--bg-elev-3);
+  opacity: 0;
+  pointer-events: none;
+  /* Transform only: a row of another height takes its size at once. */
+  transition:
+    transform var(--motion-glide) var(--ease-glide),
+    opacity var(--motion-state) var(--ease-out),
+    background-color var(--motion-state) var(--ease-out);
+}
+[data-menu-glide]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--text-primary);
+  transform: translateY(-50%);
+}
+[data-menu-glide][data-shown] {
+  opacity: 1;
+}
+[data-menu-glide][data-danger] {
+  background: var(--danger-soft);
+}
+[data-menu-glide][data-danger]::before {
+  background: var(--danger-text);
+}
+[data-menu-glide][data-pressed] {
+  background: var(--state-pressed);
+  transition-duration: var(--motion-glide), var(--motion-state), 0s;
+}
+[data-menu-glide-ready] {
+  isolation: isolate;
+}
+[data-menu-glide-ready]
+  :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], .canvas-menu-row):not(:disabled):hover {
+  background-color: transparent !important;
+  background-image: none !important;
+}
 /* KAL-907 round 4: Home's labels, Filter, list sizes and Tiles, Survey's
    (homeLibrary.css) in Survey's own colour names (the :root block above
    maps them to Walkthru's). */

@@ -72,6 +72,37 @@ describe("PhoneSheet", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("takes no keys while it slides out: inert, and a second Escape closes nothing again", async () => {
+    const onClose = vi.fn();
+    render(<Harness onClose={onClose} />);
+    const sheet = screen.getByRole("dialog");
+    fireEvent.keyDown(sheet, { key: "Escape" });
+    fireEvent.keyDown(sheet, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(sheet.getAttribute("data-phase")).toBe("closing"));
+    expect(sheet.hasAttribute("inert")).toBe(true);
+    fireEvent.click(screen.getByTestId("sheet-backdrop"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("hears a later close when its owner refused the first (busy)", async () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    render(
+      <PhoneSheet open onClose={onClose} label="Save" title="Saving" testId="busy">
+        <button type="button">Wait</button>
+      </PhoneSheet>,
+    );
+    await act(async () => {});
+    fireEvent.keyDown(screen.getByTestId("busy"), { key: "Escape" });
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    fireEvent.keyDown(screen.getByTestId("busy"), { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
   it("keeps Tab inside the sheet", async () => {
     render(<Harness />);
     const apply = screen.getByRole("button", { name: "Apply" });
@@ -138,9 +169,12 @@ describe("PhoneSheet", () => {
     const sheetRule = css.match(/\.phone-sheet \{[^}]*\}/)?.[0] ?? "";
     expect(sheetRule.match(/safe-area-inset-bottom/g)).toHaveLength(1);
     // The short-screen rule replaces it (max of the two), never adds to it.
-    expect(css.match(/safe-area-inset-bottom/g)).toHaveLength(2);
+    // (Standard's height counts the home bar once more: it is a height, not
+    // padding, as Survey's --mobile-panel-standard.)
+    const paddings = css.replace(/\.phone-sheet\[data-detent="standard"\] \{[^}]*\}/, "");
+    expect(paddings.match(/safe-area-inset-bottom/g)).toHaveLength(2);
     expect(css).toContain("padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));");
-    expect(css).toMatch(/\.phone-sheet__title \{[^}]*font-size: 16px;[^}]*font-weight: 600;/s);
+    expect(css).toMatch(/\.phone-sheet__title \{[^}]*font-size: 16px;[^}]*font-weight: 700;/s);
     expect(css).toMatch(/\.phone-sheet__subtitle \{[^}]*font-size: 12px;/s);
     expect(sheetRule).toContain("font-size: 14px;");
     expect(css).toMatch(/\.phone-sheet__close \{[^}]*width: 44px;[^}]*height: 44px;/s);

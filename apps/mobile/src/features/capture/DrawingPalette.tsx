@@ -1,59 +1,48 @@
 import { useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { measureAnchor, Popover, type PopoverAnchor } from "./PlanPopover";
 import { SurveyIcon } from "@/components/SurveyIcon";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import type { Pin } from "./PinnedTools";
 import { eraserRadii, type DrawTool, type EraserRadius } from "./marks";
-import { fontSizes, highlightSwatches, opacitySteps, patterns, paintFor, samePaint, pixels, points, swatches, widthSteps, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
+import { fontSizes, opacitySteps, paintFor, samePaint, pixels, points, widthSteps, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
 
 type Option = {
   label: string; value?: string; sample?: ReactNode; selected: boolean; choose: () => void;
 };
 
-// Keep the strip and all of its controls in place while choosing a value.
-// Render outside the horizontal scroll view so even a long list can scroll
-// vertically, without moving the document or losing the active setting.
+// Survey's strip dropdowns: a 72pt pill opens a popover menu just below it,
+// on the suite's menu motion (100ms in, 80ms out, an 8pt slide), with 44pt
+// rows. The strip and its controls stay where they are while it is open.
 function PropertyMenu({ title, value, options, children, compact = false }: {
   title: string; value: string; options: Option[]; children: ReactNode; compact?: boolean;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const trigger = useRef<ComponentRef<typeof Pressable>>(null);
+  const trigger = useRef<ComponentRef<typeof View>>(null);
   const { width, height } = useWindowDimensions();
-  const [anchor, setAnchor] = useState<{ top: number; center: number } | null>(null);
+  const [anchor, setAnchor] = useState<PopoverAnchor | null>(null);
   const close = () => setAnchor(null);
-  const open = () => {
-    if (!trigger.current) return setAnchor({ top: 100, center: width / 2 });
-    trigger.current.measureInWindow((x, y, w, h) => setAnchor({ top: y + h + 6, center: x + w / 2 }));
-  };
   useLayoutEffect(() => setAnchor(null), [width, height]);
   return <>
     <Pressable ref={trigger} accessibilityRole="button" accessibilityLabel={title} accessibilityValue={{ text: value }}
-      accessibilityState={{ expanded: !!anchor }} style={compact ? styles.choice : styles.width}
-      hitSlop={{ top: 6, bottom: 6 }} onPress={open}>
+      accessibilityState={{ expanded: !!anchor }} style={({ pressed }) => [compact ? styles.choice : styles.width, pressed && styles.pressed]}
+      hitSlop={{ top: 12, bottom: 12 }} onPress={() => measureAnchor(trigger, setAnchor)}>
       {children}
-      {!compact && <SurveyIcon name="down" size={12} color={colors.inkSoft} />}
+      {!compact && <SurveyIcon name="down" size={10} color={colors.inkSoft} />}
     </Pressable>
-    {anchor && <Modal visible transparent animationType="none" onRequestClose={close}
-      supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}>
-      <View style={{ flex: 1 }} accessibilityViewIsModal onAccessibilityEscape={close}>
-        <Pressable accessibilityRole="button" accessibilityLabel={"Close " + title} onPress={close} style={{ flex: 1 }} />
-        <View style={[styles.menu, {
-          left: Math.max(8, Math.min(anchor.center - 78, width - 164)), top: anchor.top, maxHeight: height - anchor.top - 40,
-        }]}>
-          <ScrollView bounces={false} keyboardShouldPersistTaps="handled">
-            {options.map(option => <Pressable key={option.label} accessibilityRole="button" accessibilityLabel={option.label}
-              accessibilityState={{ selected: option.selected }} style={[styles.option, option.selected && styles.active]}
-              onPress={() => { close(); option.choose(); }}>
-              {option.sample}
-              <Text style={[styles.value, { flex: 1 }]}>{option.value ?? option.label}</Text>
-              {option.selected && <SurveyIcon name="check" size={15} color={colors.ink} />}
-            </Pressable>)}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>}
+    <Popover anchor={anchor} label={title} width={176} onClose={close}>
+      <ScrollView bounces={false} keyboardShouldPersistTaps="handled" style={{ maxHeight: height * 0.6 }}>
+        {options.map(option => <Pressable key={option.label} accessibilityRole="button" accessibilityLabel={option.label}
+          accessibilityState={{ selected: option.selected }} style={({ pressed }) => [styles.option, pressed && styles.pressed]}
+          onPress={() => { close(); option.choose(); }}>
+          {option.sample}
+          <Text style={[styles.optionText, { flex: 1 }]}>{option.value ?? option.label}</Text>
+          {option.selected && <SurveyIcon name="check" size={16} color={colors.ink} />}
+        </Pressable>)}
+      </ScrollView>
+    </Popover>
   </>;
 }
 
@@ -72,54 +61,38 @@ export function EraserStrip({ radius, change }: { radius: EraserRadius; change: 
   </>;
 }
 
-export function PaintStrip({ tool, paint, change }: { tool: PaintTool; paint: ToolPaint; change: (value: ToolPaint) => void }) {
+// Survey's strip (mobilePdfViewer.css): centred, never scrolls; every control
+// is 20pt with 11pt words and 4pt gaps; the colour is a 16pt disc in a 22pt
+// box that opens the colour sheet. Only colour, size and opacity stay here;
+// line style and fill live in the tool settings sheet behind the strip's "…".
+export function PaintStrip({ tool, paint, change, openColor }: {
+  tool: PaintTool; paint: ToolPaint; change: (value: ToolPaint) => void; openColor: () => void;
+}) {
   const styles = useStyles();
-  const canFill = ["rectangle", "ellipse", "polygon", "cloud"].includes(tool);
-  const palette = tool === "highlighter" ? highlightSwatches : swatches;
   const apply = (value: Partial<ToolPaint>) => change({ ...paint, ...value });
 
-  function choices(key: "width" | "font" | "opacity" | "fillOpacity", title: string, selected: number, options: number[]) {
-    const percent = key === "opacity" || key === "fillOpacity";
+  function choices(key: "width" | "font" | "opacity", title: string, selected: number, options: number[]) {
+    const percent = key === "opacity";
     const label = (value: number) => percent ? Math.round(value * 100) + "%" : value + " pt";
     const sample = (value: number) => key === "width" &&
-      <View style={[styles.stroke, { height: Math.min(12, Math.max(1, pixels(value))) }]} />;
+      <View style={[styles.stroke, { height: Math.min(10, Math.max(1, pixels(value))) }]} />;
     return <PropertyMenu title={title} value={label(selected)} options={options.map(value => ({
       label: label(value), selected: value === selected, sample: sample(value),
       choose: () => apply(key === "width" ? { widthPx: pixels(value) } : key === "font" ? { fontSizePx: pixels(value) } : { [key]: value }),
     }))}>
-      {sample(selected)}
-      {key === "fillOpacity" && <Text style={styles.value}>Fill</Text>}
+      {key === "width" ? <View style={[styles.stroke, { height: Math.min(8, Math.max(1, pixels(selected))) }]} /> : null}
       {key === "font" && <Text style={styles.value}>Aa</Text>}
-      <Text style={styles.value}>{label(selected)}</Text>
+      <Text style={styles.value} numberOfLines={1}>{label(selected)}</Text>
     </PropertyMenu>;
   }
 
-  const pattern = patterns.find(([key]) => key === paint.lineStyle)?.[1] ?? "Solid";
   return <>
-    <PropertyMenu compact title="Stroke color" value={paint.color} options={Object.entries(palette).map(([name, color]) => ({
-      label: name, selected: paint.color === color, sample: <View style={[styles.dot, { backgroundColor: color }]} />,
-      choose: () => apply({ color }),
-    }))}>
-      <View style={[styles.dot, { borderColor: paint.color, backgroundColor: "#fff" }]} />
-    </PropertyMenu>
-    {canFill && <PropertyMenu compact title="Fill color" value={paint.fillColor ?? "None"}
-      options={Object.entries({ None: "none", ...swatches }).map(([name, color]) => ({
-        label: "Fill " + name, value: name, selected: (paint.fillColor ?? "none") === color,
-        sample: <View style={[styles.fill, { backgroundColor: color === "none" ? "transparent" : color }]} />,
-        choose: () => apply({ fillColor: color === "none" ? undefined : color, fillOpacity: paint.fillOpacity ?? 1 }),
-      }))}>
-      {paint.fillColor ? <View style={[styles.fill, { backgroundColor: paint.fillColor }]} /> : <Text style={styles.value}>Fill</Text>}
-    </PropertyMenu>}
-    {tool !== "text" && choices("width", "Stroke width", points(paint.widthPx), widthSteps(tool))}
+    <Pressable accessibilityRole="button" accessibilityLabel="Stroke color" accessibilityValue={{ text: paint.color }}
+      hitSlop={11} onPress={openColor} style={({ pressed }) => [styles.choice, pressed && styles.pressed]}>
+      <View style={[styles.dot, { backgroundColor: paint.color }]} />
+    </Pressable>
     {paint.fontSizePx !== undefined && choices("font", "Font size", points(paint.fontSizePx), fontSizes)}
-    {tool !== "text" && tool !== "callout" && tool !== "cloud" &&
-      <PropertyMenu title="Line style" value={pattern} options={patterns.map(([lineStyle, label]) => ({
-        label: "Line style " + label, value: label, selected: (paint.lineStyle ?? "solid") === lineStyle,
-        choose: () => apply({ lineStyle }),
-      }))}>
-        <Text style={styles.value}>{pattern}</Text>
-      </PropertyMenu>}
-    {canFill && paint.fillColor && choices("fillOpacity", "Fill opacity", paint.fillOpacity ?? 1, [0, ...opacitySteps])}
+    {tool !== "text" && choices("width", "Stroke width", points(paint.widthPx), widthSteps(tool))}
     {tool !== "text" && tool !== "callout" && choices("opacity", "Stroke opacity", paint.opacity ?? 1, opacitySteps)}
   </>;
 }
@@ -213,23 +186,24 @@ export function DrawingPalette({ tool, tools, paints, pick, raised, pins = [], c
 }
 
 const useStyles = makeStyles(colors => ({
-  overlay: { position: "absolute", left: 10, right: 10, bottom: 10, alignItems: "center" },
-  bar: { flexDirection: "row", maxWidth: "100%", backgroundColor: colors.paper, padding: 3, borderRadius: 9,
-    borderWidth: 1, borderColor: colors.rule, shadowColor: "#000", shadowOpacity: 0.24, shadowRadius: 9, shadowOffset: { width: 0, height: 3 }, elevation: 5 },
+  // Survey's pinned dock: 8pt from the sides and the bottom, 4pt padding, 2pt
+  // gap, 8pt corners, a line border, the panel fill and the popover shadow.
+  overlay: { position: "absolute", left: 8, right: 8, bottom: 8, alignItems: "center" },
+  bar: { flexDirection: "row", gap: 2, maxWidth: "100%", backgroundColor: colors.paper, padding: 4, borderRadius: 8,
+    borderWidth: 1, borderColor: colors.rule, shadowColor: "#000", shadowOpacity: 0.36, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   slot: { width: 44, height: 44, alignItems: "center", justifyContent: "center", gap: 2, borderRadius: 6 },
-  active: { backgroundColor: colors.ruleStrong },
+  // The suite's one selected fill (raised-2), never a stronger grey.
+  active: { backgroundColor: colors.paperRaised2 },
   caption: { fontFamily: fonts.semibold, fontSize: 9, color: colors.inkMuted },
-  choice: { height: 36, minWidth: 36, alignItems: "center", justifyContent: "center", borderRadius: 6 },
-  width: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minWidth: 72,
-    gap: 5, backgroundColor: colors.paperRaised2, paddingHorizontal: 8, height: 24, borderRadius: 12 },
+  choice: { height: 22, width: 22, alignItems: "center", justifyContent: "center", borderRadius: 11 },
+  width: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", width: 72,
+    gap: 4, backgroundColor: colors.paperRaised2, paddingHorizontal: 7, height: 20, borderRadius: 10 },
+  pressed: { backgroundColor: colors.pressed },
   nib: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
-  stroke: { width: 12, borderRadius: 3, backgroundColor: colors.ink },
+  stroke: { width: 10, borderRadius: 3, backgroundColor: colors.ink },
   divider: { width: 1, height: 16, backgroundColor: colors.ruleStrong, marginHorizontal: 5 },
-  menu: { position: "absolute", width: 156, backgroundColor: colors.paperRaised2, padding: 4,
-    borderWidth: 1, borderColor: colors.ruleStrong, borderRadius: 12, elevation: 6, shadowColor: "#000",
-    shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  option: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, minHeight: 44, borderRadius: 8 },
-  fill: { width: 18, height: 18, borderWidth: 1, borderRadius: 3, borderColor: colors.ruleStrong },
-  dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: colors.ruleStrong },
-  value: { fontFamily: fonts.semibold, color: colors.ink, fontSize: 12 },
+  option: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, minHeight: 44 },
+  optionText: { fontFamily: fonts.medium, color: colors.ink, fontSize: 13 },
+  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: colors.ruleStrong },
+  value: { fontFamily: fonts.semibold, color: colors.ink, fontSize: 11 },
 }));

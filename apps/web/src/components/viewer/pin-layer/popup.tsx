@@ -1,4 +1,6 @@
 "use client";
+import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useMemo, useState, type Dispatch } from "react";
 import {
@@ -180,6 +182,11 @@ export function Popup({
   // 03.5-09g: lightbox state — single instance shared by the popup's media
   // carousel; sidebar has its own.
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  // On a phone Back closes the Node card (the Node stays picked) before it
+  // leaves the walk, as Survey's marker card does.
+  const phone = usePhoneLayout();
+  useBackLayer(phone && lightboxIndex === null, () => dispatch({ type: "POPUPS_ALL_CLOSED", keepSelected: true }));
 
   // First Escape closes the open Node card while keeping the Node selected (#437).
   // Bubble on document so nested inputs (Tag, Location) revert/blur first and

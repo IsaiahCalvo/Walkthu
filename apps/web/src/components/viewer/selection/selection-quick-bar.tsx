@@ -385,7 +385,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           {showProperties && onProperties ? (
             <>
               {actionsBefore ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
-              {button("Properties", "expandMenu", onProperties)}
+              {/* SUITE-RULES "One icon for one thing": the word is Expand menu. */}
+              {button("Expand menu", "expandMenu", onProperties)}
             </>
           ) : null}
           {showMore && onMore ? (

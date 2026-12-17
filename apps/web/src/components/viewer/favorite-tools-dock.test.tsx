@@ -1298,6 +1298,61 @@ describe("FavoriteToolsDock", () => {
     ).toBeNull();
   });
 
+  it("lets a bare-page press through while editing pinned tools, and Escape ends editing", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [penFavorite],
+    });
+    const surface = document.createElement("div");
+    surface.setAttribute("data-mobile-pdf-surface", "");
+    surface.setAttribute("data-interaction-mode", "pen");
+    const paper = document.createElement("div");
+    surface.appendChild(paper);
+    document.body.appendChild(surface);
+    const drew = vi.fn();
+    paper.addEventListener("pointerdown", drew);
+    try {
+      render(
+        <FavoriteToolsDock
+          activeTool="pen"
+          onToolChange={() => undefined}
+          selectedNodeTypeId={null}
+          onNodeTypeChange={() => undefined}
+          store={store}
+        />,
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "Open tool set settings" }),
+      );
+      fireEvent.click(
+        screen.getByRole("menuitem", { name: "Edit pinned tools" }),
+      );
+      expect(screen.queryByRole("menu")).toBeNull();
+
+      const press = new window.PointerEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        isPrimary: true,
+        pointerType: "mouse",
+      });
+      paper.dispatchEvent(press);
+      expect(drew).toHaveBeenCalledTimes(1);
+      expect(press.defaultPrevented).toBe(false);
+      expect(
+        screen.getByRole("button", { name: "Remove pinned Pen" }),
+      ).toBeTruthy();
+
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      expect(
+        screen.queryByRole("button", { name: "Remove pinned Pen" }),
+      ).toBeNull();
+    } finally {
+      surface.remove();
+    }
+  });
+
   it("poofs away after the last pinned tool is removed", async () => {
     const store = createFavoriteToolsStore({
       visible: true,

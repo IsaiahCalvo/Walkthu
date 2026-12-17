@@ -1,5 +1,8 @@
 "use client";
 
+import { usePhoneBackLayer } from "@/lib/back-layer";
+import { useLightPopover } from "@/lib/dismiss-rules";
+import { useExitCopyRef } from "@/lib/exit-copy";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BlankPageDialog } from "./blank-page-dialog";
@@ -270,25 +273,24 @@ function SheetPageMenu({
   const [opener] = useState(() =>
     document.activeElement instanceof HTMLElement ? document.activeElement : null,
   );
-  useEffect(() => {
-    const onPointerDown = (event: PointerEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) onClose();
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the menu and still does its job; Escape closes only the topmost thing
+  // and gives focus back to the page's options button.
+  useLightPopover(true, {
+    refs: [ref],
+    close: (reason) => {
       onClose();
+      if (reason !== "escape") return;
       if (opener?.isConnected && opener !== document.body && !ref.current?.contains(opener)) {
         opener.focus({ preventScroll: true });
       }
-    };
-    window.addEventListener("pointerdown", onPointerDown, true);
-    window.addEventListener("keydown", onKeyDown);
+    },
+  });
+  usePhoneBackLayer(true, onClose);
+  useEffect(() => {
     ref.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown, true);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [onClose, opener]);
+  }, []);
+  const exitRef = useExitCopyRef("menu", ref);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
   const rows =
@@ -311,12 +313,12 @@ function SheetPageMenu({
     el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - 8 - height))}px`;
   }, [menu.y, rows, menu.touch]);
   // Survey's menu row (13px words, 10px inset, 28px rows); finger-sized on touch.
-  const item = `menu-row flex w-full items-center whitespace-nowrap rounded text-left disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] ${
+  const item = `menu-row flex w-full items-center whitespace-nowrap rounded text-left disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] ${
     menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
   }`;
   return createPortal(
     <div
-      ref={ref}
+      ref={exitRef}
       role="menu"
       aria-label={`Page ${index + 1}`}
       data-sheet-page-menu

@@ -209,11 +209,11 @@ describe("template navigation", () => {
     expect(screen.queryByRole("button", { name: "Select none" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
     expect(onDuplicateSelected).toHaveBeenCalledTimes(1);
-    const shareButton = screen.getByRole("button", { name: "Share\u2026" });
+    const shareButton = screen.getByRole("button", { name: "Share" });
     expect(shareButton.textContent).toBe("");
     fireEvent.click(shareButton);
     expect(onShareSelected).toHaveBeenCalledTimes(1);
-    const deleteButton = screen.getByRole("button", { name: "Delete forever\u2026" });
+    const deleteButton = screen.getByRole("button", { name: "Delete forever" });
     expect(deleteButton.textContent).toBe("");
     fireEvent.click(deleteButton);
     expect(onDeleteSelected).toHaveBeenCalledTimes(1);

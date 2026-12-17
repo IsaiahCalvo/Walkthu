@@ -3,15 +3,19 @@
 // field, the list panel, the empty state and the avatar's account menu.
 // Numbers come from src/phoneLayout.ts; each is Survey's (hub.css phone block).
 import { createContext, useContext, useRef, useState, type ComponentRef, type ComponentType, type ReactNode } from "react";
-import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
+import * as Updates from "expo-updates";
 import { Search, X } from "lucide-react-native";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { HOME_HEADER, HOME_NAV, ICON_STROKE, LIST_PANEL, MENU, SECTION_MENU, hitPad } from "@/phoneLayout";
 import { HomeIcon, type HomeIconName } from "./homeIcons";
 import { Popover, measureAnchor, type Anchor } from "./popover";
+import { SIGN_OUT_QUESTION } from "@/features/auth/accountActions";
+import { userColorFill, USER_INITIALS_INK } from "./avatar";
+import { notice } from "./dialogStore";
 
 type IconType = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -143,6 +147,7 @@ export function HomeHeader({
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const avatarRef = useRef<ComponentRef<typeof View> | null>(null);
+  const account = useContext(AccountAvatarContext);
   return (
     <View style={[styles.header, { paddingTop: insets.top + HOME_HEADER.paddingVertical }]}>
       <View style={styles.headerRow}>
@@ -157,9 +162,9 @@ export function HomeHeader({
           accessibilityLabel="Open account menu"
           hitSlop={hitPad(HOME_HEADER.avatar)}
           onPress={() => void measureAnchor(avatarRef).then(onAvatar)}
-          style={({ pressed }) => [styles.avatar, pressed && styles.avatarPressed]}
+          style={({ pressed }) => [pressed && styles.avatarPressed]}
         >
-          <Text style={styles.avatarText}>{avatar}</Text>
+          <Avatar id={account?.id ?? avatar} initials={account?.initials ?? avatar} size={HOME_HEADER.avatar} />
         </Pressable>
       </View>
       {children ? <View style={[styles.headerRow, styles.headerRowTwo]}>{children}</View> : null}
@@ -243,6 +248,28 @@ export function EmptyState({
   );
 }
 
+/** Who is signed in, for every Home header's avatar (App.tsx provides it). */
+export const AccountAvatarContext = createContext<{ id: string; initials: string } | null>(null);
+
+/** A person's round avatar: their own pastel with dark initials (Survey HubShell Avatar). */
+export function Avatar({ id, initials, size }: { id: string; initials: string; size: number }) {
+  const styles = useStyles();
+  return (
+    <View style={[styles.avatarDisc, { width: size, height: size, borderRadius: size / 2, backgroundColor: userColorFill(id) }]}>
+      <Text style={[styles.avatarInitials, { fontSize: Math.round(size * 0.42) }]} allowFontScaling={false}>
+        {initials}
+      </Text>
+    </View>
+  );
+}
+
+/** "Build 1a2b3c4": the over-the-air update the app runs, else its runtime (Survey's menu foot). */
+export function buildLabel(updateId: string | null | undefined, runtime: string | null | undefined): string {
+  const id = String(updateId ?? "").replace(/-/g, "");
+  if (id) return `Build ${id.slice(0, 7)}`;
+  return runtime ? `Build ${runtime}` : "Build embedded";
+}
+
 export const HELP_TEXT =
   "Check that you’re signed in to the same account on the web and on this device. Pull down on Documents to refresh. Let pending changes sync before switching accounts.";
 
@@ -262,6 +289,7 @@ export function AccountMenu({
   anchor,
   onClose,
   avatar,
+  userId = "",
   name,
   email,
   archiveOpen,
@@ -274,6 +302,7 @@ export function AccountMenu({
   anchor: Anchor | null;
   onClose: () => void;
   avatar: string;
+  userId?: string;
   name: string;
   email: string;
   archiveOpen?: boolean;
@@ -287,7 +316,10 @@ export function AccountMenu({
   const [confirming, setConfirming] = useState(false);
   const after = useRef<(() => void) | null>(null);
   const shownName = name || email.split("@")[0] || "You";
-  const [version, build] = buildLine(Constants.expoConfig?.version, Constants.nativeBuildVersion);
+  const [version, nativeBuild] = buildLine(Constants.expoConfig?.version, Constants.nativeBuildVersion);
+  // The update it runs names the build best; else the store build.
+  const updateId = (Updates as { updateId?: string | null }).updateId;
+  const build = updateId ? buildLabel(updateId, null) : nativeBuild;
   const close = (then?: () => void) => {
     after.current = then ?? null;
     setConfirming(false);
@@ -297,7 +329,7 @@ export function AccountMenu({
     { key: "archive", label: "Archive", icon: "archive", run: onArchive, active: archiveOpen },
     { key: "settings", label: "Settings / Account", icon: "settings", run: onSettings },
     { key: "storage", label: "Connected Storage", icon: "cloud", run: onConnectedStorage },
-    { key: "help", label: "Help & support", icon: "info", run: () => Alert.alert("Help & support", HELP_TEXT) },
+    { key: "help", label: "Help & support", icon: "info", run: () => void notice({ title: "Help & support", message: HELP_TEXT }) },
   ];
   return (
     <Popover
@@ -308,6 +340,8 @@ export function AccountMenu({
       label="Account menu"
       cardStyle={styles.accountCard}
       onClose={() => close()}
+      // Android Back steps out of the sign-out question first.
+      onBack={() => (confirming ? setConfirming(false) : close())}
       onExited={() => {
         const run = after.current;
         after.current = null;
@@ -316,12 +350,11 @@ export function AccountMenu({
       }}
     >
       <View style={styles.who}>
-        <View style={[styles.avatar, styles.menuAvatar]}>
-          <Text style={styles.avatarText}>{avatar}</Text>
-        </View>
+        <Avatar id={userId || email || shownName} initials={avatar} size={34} />
         <View style={styles.whoText}>
           <Text style={styles.menuName} numberOfLines={1}>{shownName}</Text>
-          {email ? <Text style={styles.menuEmail} numberOfLines={1}>{email}</Text> : null}
+          {/* The whole address, never cut: two accounts can share a long prefix. */}
+          {email ? <Text style={styles.menuEmail}>{email}</Text> : null}
         </View>
       </View>
       <View style={styles.whoLine} />
@@ -340,8 +373,8 @@ export function AccountMenu({
           </Pressable>
         ))}
         {confirming ? (
-          <View style={styles.confirm} accessibilityRole="alert" accessibilityLabel="Sign out of Walkthru?">
-            <Text style={styles.confirmText}>Sign out of Walkthru?</Text>
+          <View style={styles.confirm} accessibilityRole="alert" accessibilityLabel={SIGN_OUT_QUESTION}>
+            <Text style={styles.confirmText}>{SIGN_OUT_QUESTION}</Text>
             <View style={styles.confirmButtons}>
               <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={() => setConfirming(false)}
                 hitSlop={8} style={({ pressed }) => [styles.confirmButton, pressed && styles.pressed]}>
@@ -387,16 +420,10 @@ const useStyles = makeStyles((colors) => ({
   titlePressed: { opacity: 0.82 },
   count: { flexShrink: 0, fontFamily: fonts.medium, fontSize: HOME_HEADER.count, color: colors.inkMuted },
   countNumber: { fontFamily: fonts.bold, color: colors.inkSoft },
-  avatar: {
-    width: HOME_HEADER.avatar,
-    height: HOME_HEADER.avatar,
-    borderRadius: HOME_HEADER.avatar / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.paperRaised2,
-  },
   avatarPressed: { transform: [{ scale: 0.88 }] },
-  avatarText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.ink },
+  avatarDisc: { alignItems: "center", justifyContent: "center" },
+  // Survey: the initials are a fixed near-black on any pastel, weight 600 at 42% of the disc.
+  avatarInitials: { fontFamily: fonts.semibold, color: USER_INITIALS_INK },
   search: {
     flex: 1,
     minWidth: 0,
@@ -458,7 +485,6 @@ const useStyles = makeStyles((colors) => ({
   sectionText: { flex: 1, fontFamily: fonts.semibold, fontSize: SECTION_MENU.font, letterSpacing: -0.12, color: colors.ink },
   accountCard: { padding: 0, borderRadius: radii.panel, shadowRadius: 20, shadowOffset: { width: 0, height: 16 } },
   who: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12 },
-  menuAvatar: { width: 34, height: 34, borderRadius: 17 },
   whoText: { flex: 1, minWidth: 0 },
   menuName: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
   menuEmail: { fontFamily: fonts.regular, fontSize: 11, color: colors.inkMuted },

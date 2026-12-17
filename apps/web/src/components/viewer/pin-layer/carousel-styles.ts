@@ -36,8 +36,11 @@ export const AUDIO_PLAY_BTN_CLASS =
 export const AUDIO_SCRUB_BAR_CLASS =
   "relative flex-1 h-1 rounded-full bg-[var(--divider-on-surface)] overflow-hidden";
 
+// The fill grows with scaleX from its left edge, never width (SUITE-RULES
+// Motion: animate colour, opacity and transform only). Set its scale as
+// style={{ transform: `scaleX(${fraction})` }}.
 export const AUDIO_SCRUB_FILL_CLASS =
-  "absolute inset-y-0 left-0 bg-[var(--accent)] transition-[width] duration-[var(--motion-state)] ease-[var(--ease-state)]";
+  "absolute inset-0 origin-left bg-[var(--accent)] transition-transform duration-[var(--motion-state)] ease-[var(--ease-state)]";
 
 export const AUDIO_DURATION_LABEL_CLASS =
   "text-[12px] text-[var(--text-on-surface-muted)] tabular-nums flex-shrink-0";

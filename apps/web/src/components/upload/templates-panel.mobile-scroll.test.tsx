@@ -323,13 +323,13 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     expect(screen.queryByRole("dialog", { name: "Node look" })).toBeNull();
   });
 
-  it("Rename… from a row's menu opens the template with its name ready to type", async () => {
+  it("Rename from a row's menu opens the template with its name ready to type", async () => {
     stubMatchMedia(true);
     render(<TemplatesPanel templates={templates} />);
     await flush();
 
     fireEvent.click(screen.getByRole("button", { name: "More actions for Pass99 Template QA" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     await flush();
 
     expect(screen.getByTestId("templates-layout").getAttribute("data-phone-view")).toBe("template");
@@ -367,9 +367,9 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     ]);
     expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
       "Duplicate",
-      "Delete forever\u2026",
+      "Delete forever",
     ]);
-    fireEvent.click(within(blocks).getByRole("button", { name: "Delete forever\u2026" }));
+    fireEvent.click(within(blocks).getByRole("button", { name: "Delete forever" }));
     expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toBe(
       "Only the template owner can delete this template.",
     );

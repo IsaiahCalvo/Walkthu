@@ -28,7 +28,7 @@ vi.mock("react-native-svg", () => ({ default: () => null, Path: () => null, Rect
 vi.mock("@/components/StoreLegalLinks", () => ({ StoreLegalLinks: () => null }));
 vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }) }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
-vi.mock("@/lib/motion", () => ({ useReduceMotion: () => true }));
+vi.mock("@/lib/motion", () => ({ useReduceMotion: () => true, useLayoutGlide: () => undefined }));
 vi.mock("@/theme", () => ({}));
 function box({ children }: { children: ReactNode }) { return h("div", {}, children); }
 vi.mock("react-native", () => ({
@@ -99,4 +99,16 @@ it("matches Survey's provider, company and account creation order", () => {
   for (const [index, action] of actions.slice(1).entries()) {
     expect(actions[index]!.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   }
+});
+
+it("says what it is doing while it signs in, and shows a failure in the card (SH-15)", async () => {
+  let finish: (value: unknown) => void = () => undefined;
+  fake.password.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+  fill("Email", "person@example.com");
+  fill("Password", "secret");
+  tap("Sign in");
+  expect(await screen.findByText("Signing in…")).toBeTruthy();
+  finish({ error: { message: "Invalid login credentials" } });
+  expect(await screen.findByText("Invalid login credentials")).toBeTruthy();
+  expect(screen.getByText("Sign in")).toBeTruthy();
 });

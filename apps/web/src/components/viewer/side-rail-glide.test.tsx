@@ -137,8 +137,9 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
     const phone = globals.match(/@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\) \{\n {2}\[data-phone-rail[\s\S]*?\n\}/)?.[0] ?? "";
     expect(phone).toContain('[data-phone-rail="left"][data-open="true"] {\n    animation: wt-rail-in-left var(--motion-panel) var(--ease-out);');
     expect(phone).toContain('[data-phone-rail="right"][data-open="true"] {\n    animation: wt-rail-in-right var(--motion-panel) var(--ease-out);');
-    expect(phone).toContain("animation: wt-rail-out-left var(--motion-panel) var(--ease-out) forwards;");
-    expect(phone).toContain("animation: wt-rail-out-right var(--motion-panel) var(--ease-out) forwards;");
+    // Leaving is a little faster, on the ease-in curve (KAL-945 m2).
+    expect(phone).toContain("animation: wt-rail-out-left var(--motion-panel-exit) var(--ease-in) forwards;");
+    expect(phone).toContain("animation: wt-rail-out-right var(--motion-panel-exit) var(--ease-in) forwards;");
     for (const name of ["wt-rail-in-left", "wt-rail-out-left", "wt-rail-in-right", "wt-rail-out-right"]) {
       const frames = globals.match(new RegExp(`@keyframes ${name} \\{[\\s\\S]*?\\n\\}`))?.[0] ?? "";
       expect(frames, name).toMatch(/translate: -?100% 0;/);

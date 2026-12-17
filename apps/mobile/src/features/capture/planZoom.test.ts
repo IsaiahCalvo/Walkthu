@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { setPlanZoom } from "./planGeometry";
+import { MAX_PLAN_ZOOM, setPlanZoom } from "./planGeometry";
 
 const page = { width: 300, height: 200 };
 const viewport = { width: 330, height: 700 };
@@ -10,7 +10,7 @@ it("fits width and height of wide and tall plans while staying within pinch limi
   expect(height).toEqual({ scale: 3.5, x: -360, y: 0 });
   const width = setPlanZoom("width", current, { width: 200, height: 300 }, { width: 700, height: 330 });
   expect(width).toEqual({ scale: 3.5, x: 0, y: -360 });
-  expect(setPlanZoom("height", current, { ...page, height: 2 }, viewport).scale).toBe(5);
+  expect(setPlanZoom("height", current, { ...page, height: 2 }, viewport).scale).toBe(MAX_PLAN_ZOOM);
   expect(setPlanZoom("page", current, page, viewport)).toEqual({ scale: 1, x: 15, y: 250 });
 });
 

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type Dispatch } from "react";
-import { createPortal } from "react-dom";
-import { TOAST, TOAST_ACTION, TOAST_ERROR, TOAST_SPOT } from "@/components/toast-look";
+import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
+import { StackedToast } from "@/components/toast-stack";
+import { CloseIcon } from "@/components/ui/action-icons";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { deleteNodeKeepingOffline, saveNodeChange } from "./node-change-outbox";
 import { onNodeChangeRefused, type NodeChangeRefused } from "./node-change-refusals";
@@ -29,6 +30,9 @@ export function NodeChangeNotice({
   dispatch: Dispatch<PinLayerAction>;
 }) {
   const [notice, setNotice] = useState<Notice | null>(null);
+  // The last notice shown, so its words stay while it fades out.
+  const [held, setHeld] = useState<Notice | null>(null);
+  if (notice && notice !== held) setHeld(notice);
 
   useEffect(
     () =>
@@ -40,33 +44,36 @@ export function NodeChangeNotice({
     [dispatch, walkthroughId],
   );
 
-  if (!notice || typeof document === "undefined") return null;
-  // On the body, as Walkthru's other toasts: the pin layer sits inside the
-  // zoomed page, whose transform made "fixed" follow the page, so the notice
-  // landed below the visible plan where no pointer could reach it.
-  return createPortal(
-    <div className={TOAST_SPOT}>
-      <div role="status" data-testid="node-change-notice" className={notice.trouble ? TOAST_ERROR : TOAST}>
-        <span>{notice.text}</span>
-        {notice.action ? (
-          <button type="button" className={TOAST_ACTION} onClick={notice.action.run}>
-            {notice.action.label}
+  // A row of the one toast stack (toast-stack.tsx), never a spot of its
+  // own that could cover another toast; on the shared clock (9s for trouble
+  // or a choice to make, 3s for news) and paused under the mouse.
+  const shown = notice ?? held;
+  return (
+    <StackedToast
+      show={Boolean(notice)}
+      kind={notice?.trouble ? "error" : notice?.action ? "warning" : "info"}
+      clockKey={notice}
+      onDone={() => setNotice(null)}
+    >
+      <div role="status" data-testid="node-change-notice" className={shown?.trouble ? TOAST_ERROR : TOAST}>
+        <span>{shown?.text}</span>
+        {shown?.action ? (
+          <button type="button" className={TOAST_ACTION} onClick={shown.action.run}>
+            {shown.action.label}
           </button>
         ) : null}
         <button
           type="button"
           aria-label="Dismiss"
-          className="shrink-0 cursor-pointer text-[var(--ink-soft)] hover:text-[var(--ink)]"
+          className="grid h-5 w-5 shrink-0 cursor-pointer place-items-center text-[var(--ink-soft)] hover:text-[var(--ink)]"
           onClick={() => setNotice(null)}
         >
-          ×
+          <CloseIcon />
         </button>
       </div>
-    </div>,
-    document.body,
+    </StackedToast>
   );
 }
-
 /** Puts the Node right on screen and words the notice; null to stay quiet. */
 export function noticeFor(
   { change, reason, refusal }: NodeChangeRefused,

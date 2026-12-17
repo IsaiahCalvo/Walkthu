@@ -24,6 +24,7 @@ import { usePhoneWidth } from "./use-phone-width";
 import { isPanelsOverlay, usePanelsOverlay } from "@/lib/phone-layout";
 import { usePhoneSheetEscape } from "./use-phone-sheet-escape";
 import { useBackLayer } from "@/lib/back-layer";
+import { useSwipeToClose } from "@/components/phone-sheet/use-swipe-to-close";
 import { PHONE_RAIL_WIDTH } from "./phone-rail-look";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
@@ -93,12 +94,15 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
  * (SIDE_PANEL_WIDTH), the rest of the screen past the strip on a phone.
  */
 const PANEL_SLIDE = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:-100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:-100%_0px]",
+  // A phone's panel moves as Survey's phone sheets do: 260ms in and 220ms
+  // out on the iOS sheet curve (--motion-sheet, --motion-sheet-exit; Reduce
+  // motion sets both to 0).
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet)] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:-100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet-exit)] phone:ease-[var(--ease-sheet)] [translate:-100%_0px]",
 };
 const PANEL_CONTENTS_HOLD = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:100%_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet)] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet-exit)] phone:ease-[var(--ease-sheet)] [translate:100%_0px]",
 };
 export function FloorRail({
   walkthroughId,
@@ -196,8 +200,12 @@ export function FloorRail({
     reopenTestId: `floor-rail-tab-${activeTab}`,
   });
   // On a phone the open panel covers the page: the back gesture closes it
-  // first, as Survey's (useBackLayer), before it leaves the walk.
+  // first, as Survey's (useBackLayer), before it leaves the walk. A swipe
+  // toward the strip anywhere on it closes it too, as Survey's sheets close
+  // on a swipe (use-swipe-to-close.ts), and a dim over the page behind it takes
+  // a tap to close it.
   useBackLayer(isPhone && !isCollapsed, closeSheet);
+  useSwipeToClose(panelRef, isPhone && panelShown && !panelLeaving, closeSheet, "left");
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;
@@ -249,6 +257,21 @@ export function FloorRail({
       }`}
       style={overlay && panelShown ? { zIndex: 91 } : undefined}
     >
+    {/* A phone's open panel dims the page behind it, as Survey's sheets do;
+        a tap there closes it (R4: the press never reaches the page). */}
+    {isPhone && panelShown ? (
+      <div
+        aria-hidden="true"
+        data-testid="floor-rail-scrim"
+        data-leaving={panelLeaving ? "" : undefined}
+        className="phone-panel-scrim"
+        onPointerDown={(event) => {
+          event.stopPropagation();
+          event.preventDefault();
+        }}
+        onClick={closeSheet}
+      />
+    ) : null}
     <aside
       ref={railRef}
       data-testid="floor-rail"

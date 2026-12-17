@@ -12,32 +12,6 @@ import type { ZoomTarget } from "./planGeometry";
 
 const DOT = 7;
 
-export function ZoomMenu({ percent, apply }: { percent: number; apply: (target: ZoomTarget) => void }) {
-  const [value, setValue] = useState(String(percent));
-  const { colors, theme } = useTheme();
-  const styles = useStyles();
-  const target = /^\d+$/.test(value.trim()) ? Number(value) : 0;
-  const valid = target >= 100 && target <= 500;
-  function go() { if (valid) apply(target); }
-  return (
-    <View style={styles.zoom}>
-      <View style={styles.fitRow}>
-        <Button label="Fit page" onPress={() => apply("page")} />
-        <Button label="Fit width" onPress={() => apply("width")} />
-        <Button label="Fit height" onPress={() => apply("height")} />
-      </View>
-      <View style={styles.jumpRow}>
-        <TextInput accessibilityLabel="Zoom percent" keyboardType="number-pad" keyboardAppearance={theme}
-          selectTextOnFocus value={value} placeholder="100–500" placeholderTextColor={colors.inkMuted}
-          onChangeText={setValue} onSubmitEditing={go} returnKeyType="go" style={styles.jumpField} />
-        <Text style={styles.pageNumber}>%</Text>
-        <Button label="Set zoom" disabled={!valid} onPress={go} />
-      </View>
-      {!valid ? <Text accessibilityLiveRegion="polite" style={styles.noPicture}>Enter 100–500% of the fitted page.</Text> : null}
-    </View>
-  );
-}
-
 export function PageJump({ count, onGo }: { count: number; onGo: (index: number) => void }) {
   const [value, setValue] = useState("");
   const { colors, theme } = useTheme();
@@ -92,17 +66,22 @@ export function PageCard({
   const styles = useStyles();
   const [uri, setUri] = useState<string | null>(null);
   const [aspect, setAspect] = useState(4 / 3);
+  // Only a failed load says "No picture yet"; while loading, the page's own
+  // paper box shows in its shape (Survey: show the frame at once).
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
     setUri(null);
+    setFailed(false);
     setAspect(sheet?.aspect ?? 4 / 3);
     if (sheet?.blank && sheet.aspect) return;
     void (editedPreview ? Promise.resolve(editedPreview) : planImageUri(floorId, pageIndex)).then((next) => {
-      if (!live || !next) return;
+      if (!live) return;
+      if (!next) return setFailed(true);
       setUri(next);
-      Image.getSize(next, (w, h) => live && w > 0 && h > 0 && setAspect(w / h), () => { if (live) setUri(null); });
-    });
+      Image.getSize(next, (w, h) => live && w > 0 && h > 0 && setAspect(w / h), () => { if (live) { setUri(null); setFailed(true); } });
+    }).catch(() => { if (live) setFailed(true); });
     return () => {
       live = false;
     };
@@ -123,7 +102,7 @@ export function PageCard({
       onPress={onPress}
       style={({ pressed }) => [styles.card, { width }, current && styles.current, pressed && styles.pressed]}
     >
-      <View style={[styles.picture, { width: pictureWidth, height: pictureHeight }, !visible && styles.empty]}>
+      <View style={[styles.picture, { width: pictureWidth, height: pictureHeight }, !visible && failed && styles.empty]}>
         <View style={[{ position: "absolute" }, frame]}>
         {uri && !sheet?.blank ? (
           <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
@@ -144,7 +123,7 @@ export function PageCard({
             ))
           : null}
         </View>
-        {!visible && <Text style={styles.noPicture}>No picture yet</Text>}
+        {!visible && failed && <Text style={styles.noPicture}>No picture yet</Text>}
       </View>
       <View style={styles.labelRow}>
         <Text style={[styles.pageNumber, current && styles.pageNumberCurrent]}>Page {pageNumber}</Text>
@@ -157,13 +136,12 @@ export function PageCard({
 }
 
 const useStyles = makeStyles((colors) => ({
-  zoom: { gap: 8 },
-  fitRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   jumpRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   jumpField: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.rule, borderRadius: 6,
     paddingHorizontal: 10, color: colors.ink, fontFamily: fonts.regular, fontSize: 15 },
   card: { padding: 6, gap: 6, borderRadius: 4 },
-  current: { backgroundColor: colors.accentTint },
+  // The page on screen takes the suite's selected fill, not an accent wash.
+  current: { backgroundColor: colors.paperRaised2 },
   pressed: { backgroundColor: colors.pressed },
   picture: { alignSelf: "center", backgroundColor: colors.pageWhite, overflow: "hidden", borderRadius: 1, alignItems: "center", justifyContent: "center" },
   empty: { backgroundColor: colors.paperRaised },

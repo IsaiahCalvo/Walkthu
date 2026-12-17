@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { StackedToast } from "@/components/toast-stack";
+import { TOAST } from "@/components/toast-look";
 import { mobileSheet } from "@/lib/walkthrough-return-path";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { resolveActiveFloorAsset, type SheetEntry } from "./floor-rail-model";
@@ -72,15 +74,13 @@ export function MobileSheetHandoff({ walkthroughId, entries, floors, counts, fit
     return stop;
   }, [counts, entries, fitting, floors, jump, pathname, search, walkthroughId]);
 
-  useEffect(() => {
-    if (!unavailable) return;
-    const timer = window.setTimeout(() => setUnavailable(false), 8000);
-    return () => window.clearTimeout(timer);
-  }, [unavailable]);
-
-  return unavailable ? (
-    <div role="status" className="pointer-events-none absolute inset-x-3 top-3 z-20 mx-auto w-fit rounded bg-[var(--bg-panel)] px-3 py-2 text-sm text-[var(--text-primary)] shadow">
-      Couldn’t open the sheet from your phone. Choose a page from Pages.
-    </div>
-  ) : null;
+  // A row of the one toast stack, on the shared warning time (9s, paused
+  // under the mouse; toast-stack.tsx).
+  return (
+    <StackedToast show={unavailable} kind="warning" onDone={() => setUnavailable(false)}>
+      <div role="status" className={TOAST}>
+        Couldn’t open the sheet from your phone. Choose a page from Pages.
+      </div>
+    </StackedToast>
+  );
 }

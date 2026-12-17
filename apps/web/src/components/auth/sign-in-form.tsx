@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
+import Link from "next/link";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { SIGN_IN_TIMEOUT_MESSAGE } from "@/lib/auth-errors";
 import {
@@ -9,6 +10,7 @@ import {
   AUTH_NOTE,
   AUTH_INPUT,
   AUTH_LABEL,
+  AUTH_LINK,
   AUTH_PRIMARY,
   AUTH_SUB,
   AUTH_TITLE,
@@ -30,6 +32,8 @@ type SignInFormProps = {
   /** Just signed up: greet as Survey does, never "Welcome back" (#928). */
   justSignedUp?: boolean;
   timeoutMs?: number;
+  /** Where "Forgot password?" goes; it sits on the Password label's row, as Survey's. */
+  forgotHref?: string;
 };
 
 function SignInFormFields({
@@ -41,7 +45,9 @@ function SignInFormFields({
   timeoutMs,
   timedOut,
   onTimedOutChange,
+  forgotHref,
 }: {
+  forgotHref?: string;
   next: string;
   typedEmail: string;
   serverError?: string;
@@ -100,9 +106,21 @@ function SignInFormFields({
         placeholder="you@example.com"
         className={AUTH_INPUT}
       />
-      <label className={AUTH_LABEL} htmlFor="signin-password">
-        Password
-      </label>
+      {forgotHref ? (
+        // Survey's AuthModal: Forgot password? on the Password label's row.
+        <div className="mt-3.5 flex items-baseline justify-between gap-3">
+          <label className={`${AUTH_LABEL} !mt-0`} htmlFor="signin-password">
+            Password
+          </label>
+          <Link href={forgotHref} className={`${AUTH_LINK} text-[12px] font-normal no-underline hover:underline`}>
+            Forgot password?
+          </Link>
+        </div>
+      ) : (
+        <label className={AUTH_LABEL} htmlFor="signin-password">
+          Password
+        </label>
+      )}
       <input
         id="signin-password"
         name="password"
@@ -131,6 +149,7 @@ export function SignInForm({
   serverNotice,
   justSignedUp,
   timeoutMs = CLIENT_SIGN_IN_TIMEOUT_MS,
+  forgotHref,
 }: SignInFormProps) {
   const [timedOut, setTimedOut] = useState(false);
 
@@ -145,6 +164,7 @@ export function SignInForm({
         timeoutMs={timeoutMs}
         timedOut={timedOut}
         onTimedOutChange={setTimedOut}
+        forgotHref={forgotHref}
       />
     </form>
   );

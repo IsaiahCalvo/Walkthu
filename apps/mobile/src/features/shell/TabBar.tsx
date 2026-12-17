@@ -1,19 +1,35 @@
-import type { ComponentType } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FileText, Folder, LayoutTemplate } from "lucide-react-native";
+import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
+import { haptics } from "@/lib/haptics";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { ICON_STROKE, TAB_BAR, homeTabs, type HomeTab } from "@/phoneLayout";
 
 export type { HomeTab } from "@/phoneLayout";
 
-const TAB_INFO: Record<HomeTab, { label: string; Icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }> }> = {
+// Survey's own glyphs (Icons.jsx document, folder, template), the ones
+// Walkthru web's Home rail draws too (SUITE-RULES "One icon for one thing").
+const TAB_INFO: Record<HomeTab, { label: string; icon: SurveyIconName }> = {
   // Called Documents, as Survey's first tab is (owner 2026-12-07).
-  walkthroughs: { label: "Documents", Icon: FileText },
-  projects: { label: "Projects", Icon: Folder },
-  templates: { label: "Templates", Icon: LayoutTemplate },
+  walkthroughs: { label: "Documents", icon: "document" },
+  projects: { label: "Projects", icon: "folder" },
+  templates: { label: "Templates", icon: "template" },
 };
+
+/**
+ * Survey's bar insets (hub.css): sides clear the screen's rounded corners,
+ * max(safe side, min(8, safe bottom - 10)), and the foot takes 3pt off the
+ * home-bar inset.
+ */
+export function tabBarInsets(insets: { left: number; right: number; bottom: number }) {
+  const corner = Math.min(8, Math.max(0, insets.bottom - 10));
+  return {
+    left: Math.max(insets.left, corner),
+    right: Math.max(insets.right, corner),
+    bottom: insets.bottom - Math.min(3, Math.max(0, insets.bottom - 10)),
+  };
+}
 
 /**
  * Survey's phone bottom bar (its native-shell `.mobile-home-tabs`): equal
@@ -28,11 +44,19 @@ export function TabBar({ tab, onChange, projectsEnabled = false }: {
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const insets = useSafeAreaInsets();
+  const pad = tabBarInsets(useSafeAreaInsets());
   return (
-    <View style={[styles.bar, { height: TAB_BAR.height + insets.bottom, paddingBottom: insets.bottom + TAB_BAR.padding }]} accessibilityRole="tablist">
+    <View
+      style={[styles.bar, {
+        height: TAB_BAR.height + pad.bottom,
+        paddingBottom: pad.bottom + TAB_BAR.padding,
+        paddingLeft: pad.left + TAB_BAR.padding,
+        paddingRight: pad.right + TAB_BAR.padding,
+      }]}
+      accessibilityRole="tablist"
+    >
       {homeTabs(projectsEnabled).map((id) => {
-        const { label, Icon } = TAB_INFO[id];
+        const { label, icon } = TAB_INFO[id];
         const active = id === tab;
         return (
           <Pressable
@@ -40,11 +64,14 @@ export function TabBar({ tab, onChange, projectsEnabled = false }: {
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             accessibilityLabel={label}
-            onPress={() => onChange(id)}
+            onPress={() => {
+              if (!active) haptics.selection();
+              onChange(id);
+            }}
             style={({ pressed }) => [styles.tab, active && styles.tabActive, pressed && !active && styles.tabPressed]}
           >
             {active ? <View style={styles.activeLine} /> : null}
-            <Icon size={TAB_BAR.icon} strokeWidth={ICON_STROKE} color={active ? colors.ink : colors.inkMuted} />
+            <SurveyIcon name={icon} size={TAB_BAR.icon} strokeWidth={ICON_STROKE} color={active ? colors.ink : colors.inkMuted} />
             <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>{label}</Text>
           </Pressable>
         );
@@ -71,7 +98,8 @@ const useStyles = makeStyles((colors) => ({
     overflow: "hidden",
   },
   tabActive: { backgroundColor: colors.paperRaised2 },
-  tabPressed: { backgroundColor: colors.pressTint },
+  // A press on a tab resting on ground: ground-pressed (SUITE-RULES colours).
+  tabPressed: { backgroundColor: colors.groundPressed },
   // Survey draws this as `inset 0 2px var(--accent)`; the rounded corners clip it the same way.
   activeLine: { position: "absolute", top: 0, left: 0, right: 0, height: TAB_BAR.activeLine, backgroundColor: colors.accent },
   label: { fontFamily: fonts.medium, fontSize: TAB_BAR.label, color: colors.inkMuted },

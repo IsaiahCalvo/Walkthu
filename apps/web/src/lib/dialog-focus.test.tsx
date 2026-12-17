@@ -7,7 +7,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useDialogFocus } from "./dialog-focus";
+import { createPortal } from "react-dom";
+import { useDialogFocus, useModalTrap } from "./dialog-focus";
+import { useLightPopover } from "./dismiss-rules";
 import { tabStops } from "./menu-keyboard";
 import { ZoomFitMenu } from "@/components/viewer/zoom-fit-menu";
 
@@ -126,5 +128,47 @@ describe("the View card comes after its button (#951)", () => {
     const next = stops[stops.indexOf(view) + 1];
     expect(next).toBeTruthy();
     expect(card.contains(next!)).toBe(true);
+  });
+});
+
+describe("a modal trap and a list portaled out of the dialog (KAL-945)", () => {
+  function TrapDialog() {
+    const ref = useRef<HTMLDivElement>(null);
+    useModalTrap(ref);
+    const [listOpen, setListOpen] = useState(false);
+    const list = useRef<HTMLDivElement>(null);
+    useLightPopover(listOpen, { refs: [list], close: () => setListOpen(false) });
+    return (
+      <>
+        <div ref={ref} role="dialog" aria-label="Move">
+          <button type="button" onClick={() => setListOpen(true)}>Pick a project</button>
+          <button type="button">Move</button>
+        </div>
+        {listOpen
+          ? createPortal(
+              <div ref={list} role="listbox" aria-label="Projects">
+                <button type="button">Office</button>
+                <button type="button">Shop</button>
+              </div>,
+              document.body,
+            )
+          : null}
+      </>
+    );
+  }
+
+  it("leaves Tab inside the open list to the list, and pulls focus on the page back in", () => {
+    render(<TrapDialog />);
+    fireEvent.click(screen.getByText("Pick a project"));
+    const office = screen.getByText("Office");
+    office.focus();
+    const inList = fireEvent.keyDown(office, { key: "Tab" });
+    expect(inList).toBe(true);
+    expect(document.activeElement).toBe(office);
+
+    (document.activeElement as HTMLElement).blur();
+    const onPage = fireEvent.keyDown(document.body, { key: "Tab" });
+    expect(onPage).toBe(false);
+    expect(document.activeElement).toBe(screen.getByText("Pick a project"));
   });
 });

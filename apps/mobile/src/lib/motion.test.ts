@@ -42,8 +42,11 @@ describe("native sheets slide out before their Modal goes (KAL-865)", () => {
   it("the shared sheet reports its exit once it has slid away, and only if it was shown", () => {
     const ui = source("../components/ui.tsx");
     expect(ui).toContain("onExited?: () => void;");
-    expect(ui).toMatch(/if \(!finished\) return;\s*setMounted\(false\);\s*if \(wasShown\.current\) \{/);
-    expect(ui).toContain("<Modal visible={visible || held} transparent animationType=\"none\"");
+    expect(ui).toMatch(/if \(!finished\) return;\s*drag\.setValue\(0\);\s*setMounted\(false\);\s*if \(wasShown\.current\) \{/);
+    expect(ui).toMatch(/<Modal\s+visible=\{visible \|\| held\}\s+transparent\s+animationType="none"/);
+    // What it opens next waits until the native Modal itself is gone (KAL-945).
+    expect(ui).toContain("onDismiss={() => exit.dismissed()}");
+    expect(ui).toContain("exit.wait(() => onExitedRef.current?.());");
     expect(MOTION_SLIDE_MS).toBe(200);
   });
 
@@ -68,7 +71,7 @@ describe("native sheets slide out before their Modal goes (KAL-865)", () => {
 
   it("banners and inline errors glide instead of shoving what follows", () => {
     expect(source("../features/dashboard/DashboardScreen.tsx")).toContain('useLayoutGlide(syncBanner ?? "", reduceMotion);');
-    expect(source("../features/home/TemplatesTab.tsx")).toContain('useLayoutGlide(offline ? "offline" : "", reduceMotion);');
+    expect(source("../features/home/TemplatesTab.tsx")).toContain('useLayoutGlide(`${offline}:${notice?.text ?? ""}:${shares.length}:${queue.length}`, reduceMotion, openId ?? "list");');
     expect(source("../features/home/SettingsTab.tsx")).toContain('useLayoutGlide(syncText ?? "", reduceMotion);');
     expect(source("../features/capture/CaptureScreen.tsx")).toContain('useLayoutGlide(sheetShape, reduceMotion, sheet ?? "");');
   });

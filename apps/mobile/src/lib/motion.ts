@@ -1,6 +1,7 @@
-// The suite's motion rule (docs/suite/SUITE-RULES.md, "Timing"): 150ms for a
-// state change, 200ms for things that slide, 300ms for a section that folds
-// open or shut, all on one ease-out curve, and every one of them 0 when the
+// The suite's motion rule (docs/suite/SUITE-RULES.md, "Timing" and "Motion"):
+// 150ms for a state change, 100/80ms for a menu, 150/120ms for a dialog and a
+// toast, 200ms for a panel, 300ms for a section that folds open or shut, ease
+// out coming in and ease in going out, and every one of them 0 when the
 // phone's "Reduce motion" is on.
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Easing, LayoutAnimation, type LayoutAnimationConfig } from "react-native";
@@ -8,7 +9,59 @@ import { AccessibilityInfo, Easing, LayoutAnimation, type LayoutAnimationConfig 
 export const MOTION_STATE_MS = 150;
 export const MOTION_SLIDE_MS = 200;
 export const MOTION_COLLAPSE_MS = 300;
-export const EASE_OUT = Easing.bezier(0.33, 1, 0.68, 1);
+
+/**
+ * The suite's Motion table (docs/suite/SUITE-RULES.md "Motion"), the same
+ * numbers as Survey's src/utils/motion.js. Exits are a little faster than
+ * entrances, so a closed thing gets out of the way.
+ */
+export const MOTION_MS = Object.freeze({
+  state: 150,
+  menu: 100,
+  menuExit: 80,
+  dialog: 150,
+  dialogExit: 120,
+  toast: 150,
+  toastExit: 120,
+  panel: 200,
+  panelExit: 150,
+  collapse: 300,
+  drag: 200,
+  /** A press on a glyph tightens at once-ish (80ms) and settles back over 120ms (Survey states.css). */
+  pressIn: 80,
+  pressOut: 120,
+});
+
+export type MotionKind = "menu" | "dialog" | "toast" | "panel";
+
+/** How far a menu and a toast slide as they come (8px) and a toast as it goes (4px). */
+export const MENU_SHIFT = 8;
+export const TOAST_SHIFT = 8;
+export const TOAST_EXIT_SHIFT = 4;
+/** A dialog grows from 98% as it fades in. */
+export const DIALOG_SCALE = 0.98;
+/** A glyph button tightens to 92% while pressed. */
+export const PRESS_SCALE = 0.92;
+
+/** How long a toast stays (Survey / Drawboard: info and success 3s, warn and error 9s). */
+export const TOAST_DURATION_MS = Object.freeze({ info: 3000, success: 3000, warn: 9000, error: 9000 });
+
+/** The entrance time of a kind of motion, or 0 under Reduce motion. */
+export function enterMs(kind: MotionKind, reduce: boolean): number {
+  return reduce ? 0 : MOTION_MS[kind];
+}
+
+/** The exit time of a kind of motion, or 0 under Reduce motion. */
+export function exitMs(kind: MotionKind, reduce: boolean): number {
+  return reduce ? 0 : MOTION_MS[`${kind}Exit`];
+}
+
+/** cubic-bezier(0.33, 1, 0.68, 1): things that arrive. */
+export const EASE_OUT_POINTS = [0.33, 1, 0.68, 1] as const;
+/** cubic-bezier(0.32, 0, 0.67, 0): things that leave. */
+export const EASE_IN_POINTS = [0.32, 0, 0.67, 0] as const;
+export const EASE_OUT = Easing.bezier(...EASE_OUT_POINTS);
+export const EASE_IN = Easing.bezier(...EASE_IN_POINTS);
 
 export function useReduceMotion() {
   const [reduce, setReduce] = useState(false);

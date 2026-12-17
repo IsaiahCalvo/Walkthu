@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
+import { Text, View } from "react-native";
+import { confirm } from "@/components/dialogStore";
 import { Button, Sheet } from "@/components/ui";
 import { useTheme } from "@/appearance";
 import type { MarkStroke, PlanMark } from "./marks";
@@ -14,12 +15,19 @@ function nameOf(mark: PlanMark) {
   return typeof kind === "string" && kind ? kind[0]!.toUpperCase() + kind.slice(1) : "Markup";
 }
 
-export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, selectMore, duplicate, remove, close, more, comment }: {
+export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onRotate, selectMore, duplicate, remove, close, more, comment, dismissRef, startEditing = false, bottomInset }: {
   mark: PlanMark | null;
+  /** The plan's dock, which the sheet stands on. */
+  bottomInset?: number;
+  /** Filled with this sheet's own dismiss, so Android Back takes the same path as a tap outside. */
+  dismissRef?: MutableRefObject<((after?: () => void) => void) | null>;
+  /** Open straight in Edit (a double tap on a text mark). */
+  startEditing?: boolean;
   canEdit: boolean;
   canUpdate: boolean;
   update: (mark: PlanMark, stroke: MarkStroke) => Promise<void>;
-  onAdjust?: (mark: PlanMark) => void;
+  /** Turn on the angle grip on the plan. */
+  onRotate?: (mark: PlanMark) => void;
   selectMore?: (mark: PlanMark) => void;
   duplicate: (mark: PlanMark) => Promise<void>;
   remove: (mark: PlanMark) => Promise<void>;
@@ -29,10 +37,12 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
 }) {
   const { type, colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
-  const [draft, setDraft] = useState<ReturnType<typeof markFields> | null>(null);
+  const [draft, setDraft] = useState<ReturnType<typeof markFields> | null>(() =>
+    startEditing && mark && canEdit && canUpdate && !mark.stroke.locked ? markFields(mark.stroke) : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const writing = useRef(false);
+  const asking = useRef(false);
   // CaptureScreen keys each sheet by its selected revision. A write or
   // dismissal prompt can finish after the user has selected another mark.
   const active = useRef(false);
@@ -45,17 +55,19 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
   const editing = adjustable && draft;
   const next = mark && editing ? editedStroke(mark.stroke, editing) : null;
 
-  function dismiss() {
+  /** `after` runs once the sheet has closed (a dock press waits for it). */
+  function dismiss(after?: () => void) {
     if (writing.current || !active.current) return;
     if (mark && editing && (next || editing.text !== mark.stroke.text?.value)) {
-      Alert.alert("Discard markup changes?", "Your edits haven’t been saved.", [
-        { text: "Keep editing", style: "cancel" },
-        { text: "Discard changes", style: "destructive", onPress: () => {
-          if (active.current && !writing.current) close();
-        } },
-      ]);
-    } else close();
+      if (asking.current) return;
+      asking.current = true;
+      void confirm({ title: "Discard markup changes?", message: "Your edits haven’t been saved.", cancelLabel: "Keep editing", confirmLabel: "Discard changes", danger: true })
+        .then(ok => { if (ok && active.current && !writing.current) { close(); after?.(); } })
+        .finally(() => { asking.current = false; });
+    } else { close(); after?.(); }
   }
+
+  if (dismissRef) dismissRef.current = mark ? dismiss : null;
 
   async function save(action: (mark: PlanMark) => Promise<void>) {
     if (!mark || !editable || writing.current || !active.current) return;
@@ -75,12 +87,12 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
 
   const warning = error ? <Text accessibilityRole="alert" style={[type.body, { color: colors.dangerText }]}>{error}</Text> : null;
   return (
-    <Sheet visible={mark !== null} title={mark ? nameOf(mark) : "Markup"} hideDone onClose={dismiss}
+    <Sheet visible={mark !== null} title={mark ? nameOf(mark) : "Markup"} hideDone onClose={() => dismiss()} bottomInset={bottomInset}
       footer={editing ? (
         <View style={{ flex: 1, gap: 8 }}>
           {warning}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Button label="Cancel" disabled={busy} onPress={dismiss} />
+            <Button label="Cancel" disabled={busy} onPress={() => dismiss()} />
             <Button label="Save changes" kind="primary" style={{ flexGrow: 1 }} disabled={busy || !next}
               onPress={() => { if (next) void save(row => update(row, next)); }} />
           </View>
@@ -102,7 +114,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
                   <>
                     <Button label="Edit" kind="primary" disabled={busy}
                       onPress={() => { setDraft(markFields(mark.stroke)); setError(""); }} />
-                    {onAdjust ? <Button label="Adjust" disabled={busy} onPress={() => onAdjust(mark)} /> : null}
+                    {onRotate && !mark.stroke.text ? <Button label="Rotate" disabled={busy} onPress={() => onRotate(mark)} /> : null}
                   </>
                 ) : null}
                 {!confirming && adjustable && selectMore && batchEligible(mark) ? (
@@ -111,7 +123,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
                 {!confirming ? (
                   <Button label="Duplicate" disabled={busy} onPress={() => void save(duplicate)} />
                 ) : null}
-                <Button label={confirming ? "Delete markup" : "Delete"} kind="danger" disabled={busy}
+                <Button label={confirming ? "Delete markup" : "Delete"} kind={confirming ? "danger" : "dangerQuiet"} disabled={busy}
                   onPress={() => confirming ? void save(remove) : setConfirming(true)} />
               </View>
             </>
@@ -121,7 +133,7 @@ export function MarkActionsSheet({ mark, canEdit, canUpdate, update, onAdjust, s
           {warning}
           {!confirming && comment ? <Button label="Comment" disabled={busy} onPress={comment} /> : null}
           {!confirming ? <Button label="More tools on web" disabled={busy} onPress={more} /> : null}
-          <Button label="Cancel" disabled={busy} onPress={dismiss} />
+          <Button label="Cancel" disabled={busy} onPress={() => dismiss()} />
         </>
       ) : null}
     </Sheet>

@@ -236,7 +236,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                 data-selectable
                 className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
               >
-                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">
+                <div className="mb-2 text-[12px] font-semibold text-[var(--text-muted)]">
                   {section.title}
                 </div>
                 {section.body ? (

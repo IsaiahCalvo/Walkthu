@@ -76,7 +76,7 @@ export function zoomAt(
   requestedScale: number,
 ) {
   "worklet";
-  const scale = Math.min(5, Math.max(1, requestedScale));
+  const scale = Math.min(MAX_PLAN_ZOOM, Math.max(1, requestedScale));
   const ratio = scale / (current.scale > 0 ? current.scale : 1);
   return {
     scale,
@@ -100,6 +100,23 @@ export function boundPlan(
   };
 }
 
+/** Survey zooms to 4000%; a phone plan zooms to 20x the fitted page (2000%). */
+export const MAX_PLAN_ZOOM = 20;
+
+/**
+ * How finely a Node's pin and tag are drawn for this zoom. Nodes stay on the
+ * page and grow with it, as Survey's markers do (they are page content, kept
+ * pixel-locked at every zoom). A view drawn at 1x and then scaled 20 times is
+ * a blurred bitmap, so the marker is laid out this many times larger and
+ * scaled back down: its text, glyph and icon are drawn near screen size.
+ * Kept to 4x, so many Nodes on a page never hold huge bitmaps.
+ */
+export function markerDetail(scale: number) {
+  "worklet";
+  if (!(scale >= 1.5)) return 1;
+  return scale >= 3 ? 4 : 2;
+}
+
 export type ZoomTarget = "page" | "width" | "height" | number;
 
 /** Numeric zoom is relative to fit-page. Fit options center the entire axis. */
@@ -117,6 +134,26 @@ export function setPlanZoom(
   }
   const fit = target === "width" ? viewport.width / page.width
     : target === "height" ? viewport.height / page.height : 1;
-  const scale = Math.min(5, Math.max(1, fit));
+  const scale = Math.min(MAX_PLAN_ZOOM, Math.max(1, fit));
   return { scale, x: center.x - page.width * scale / 2, y: center.y - page.height * scale / 2 };
+}
+
+/**
+ * Which fit the view is in now, for the View card's check: the one last
+ * chosen if the view still shows it, else any fit it happens to match, else
+ * none. A pinch or a page change can leave the last choice behind (review 2,
+ * item 14).
+ */
+export function fitInUse(
+  current: { scale: number; x: number; y: number },
+  page: { width: number; height: number },
+  viewport: { width: number; height: number },
+  preferred: Exclude<ZoomTarget, number> | null,
+): Exclude<ZoomTarget, number> | null {
+  const near = (target: Exclude<ZoomTarget, number>) => {
+    const fit = setPlanZoom(target, current, page, viewport);
+    return Math.abs(fit.scale - current.scale) < 0.005 && Math.abs(fit.x - current.x) < 1 && Math.abs(fit.y - current.y) < 1;
+  };
+  const order: Exclude<ZoomTarget, number>[] = preferred ? [preferred, "page", "width", "height"] : ["page", "width", "height"];
+  return order.find(near) ?? null;
 }

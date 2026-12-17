@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { MAX_PLAN_ZOOM } from "./planGeometry";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
 
 const page = { width: 400, height: 800 };
@@ -58,12 +59,14 @@ it("tracks both fingertips in bounds and returns to the zoom limit about the las
   const next = pinchPlan(view, center, focal, 1.2, page, page);
   expect((focal.x - next.x) / next.scale).toBeCloseTo((center.x - view.x) / view.scale);
   expect((focal.y - next.y) / next.scale).toBeCloseTo((center.y - view.y) / view.scale);
-  const over = pinchPlan(view, center, center, 2.5, page, page);
-  expect(over.scale).toBeGreaterThan(5);
-  expect(over.scale).toBeLessThan(9);
+  // The same page point under the centre, at 16x, pinched past the 20x limit.
+  const deep = { scale: 16, x: -2200, y: -4400 };
+  const over = pinchPlan(deep, center, center, 2.5, page, page);
+  expect(over.scale).toBeGreaterThan(MAX_PLAN_ZOOM);
+  expect(over.scale).toBeLessThan(40);
   const release = planRelease(over, page, page, 0, 0, 0, center);
-  expect(planFrame(release, 100).view.scale).toBeCloseTo(5 * Math.pow(over.scale / 5, Math.exp(-1.4)));
-  expect(planFrame(release, 1200)).toEqual({ done: true, view: { x: -550, y: -1100, scale: 5 } });
+  expect(planFrame(release, 100).view.scale).toBeCloseTo(MAX_PLAN_ZOOM * Math.pow(over.scale / MAX_PLAN_ZOOM, Math.exp(-1.4)));
+  expect(planFrame(release, 1200)).toEqual({ done: true, view: { x: -2800, y: -5600, scale: MAX_PLAN_ZOOM } });
   const under = pinchPlan({ scale: 1, x: 0, y: 0 }, center, center, 0.1, page, page);
   expect(under.scale).toBeGreaterThan(0.43);
   expect(under.scale).toBeLessThan(1);

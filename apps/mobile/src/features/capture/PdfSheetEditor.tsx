@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { useTheme } from "@/appearance";
 import { Button, Sheet } from "@/components/ui";
+import { ModalHosts, modalBack } from "@/components/ModalHosts";
 import { editor, trusted } from "./pdfEditorUrl";
 import type { PlanSheet } from "@/lib/planLayout";
 import { MarkComments } from "./MarkComments";
@@ -35,6 +36,7 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
   const [busy, setBusy] = useState(false);
   const [arranging, setArranging] = useState(false);
   const [comments, setComments] = useState<CommentTarget | null>(null);
+  const commentDismiss = useRef<((after?: () => void) => void) | null>(null);
   const active = useRef(false);
   const pending = useRef(false);
   const page = pages[index];
@@ -160,7 +162,7 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
   const selection = state?.selected;
   const controls = (action: string, label: string, disabled = false) =>
     <Button key={action} size="compact" label={label} disabled={disabled || busy || !!error} onPress={() => command(action)} />;
-  return <Modal visible onRequestClose={comments ? () => {} : arranging ? () => setArranging(false) : finish} animationType="slide">
+  return <Modal visible onRequestClose={modalBack(comments ? () => commentDismiss.current?.() : arranging ? () => setArranging(false) : finish)} animationType="slide">
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48, paddingHorizontal: 10 }}>
         <View style={{ flex: 1, alignItems: "flex-start" }}>
@@ -179,7 +181,11 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
           onContentProcessDidTerminate={() => fail("The PDF closed. Reload to continue.")}
           onMessage={({ nativeEvent }) => void receive(nativeEvent.url, nativeEvent.data)}
           style={{ backgroundColor: colors.paperDeep, opacity: state ? 1 : 0 }} />
-        {!state && !error && <Text style={[type.body, { position: "absolute", top: "45%", alignSelf: "center" }]}>Opening PDF…</Text>}
+        {/* The sheet's paper in its own shape while the PDF opens, not a word. */}
+        {!state && !error && <View accessibilityLabel="Opening PDF" style={{ position: "absolute", top: 24, bottom: 24, left: 16, right: 16,
+          alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: "100%", maxHeight: "100%", aspectRatio: pages[index]?.aspect ?? 1.5, backgroundColor: colors.pageWhite, borderRadius: 1 }} />
+        </View>}
       </View>
       {error ? <View style={{ gap: 12, padding: 16 }}>
         <Text accessibilityRole="alert" style={type.body}>{error}</Text>
@@ -232,7 +238,9 @@ export function PdfSheetEditor({ scope, pages, start, close, preview, saveMarkup
         {arrange.map(([move, label]) => <Button key={move} label={label} disabled={busy || !state?.moves.includes(move)}
           onPress={() => { setArranging(false); command(move); }} />)}
       </Sheet>
-      {comments && <MarkComments target={comments} close={() => setComments(null)} />}
+      {comments && <MarkComments target={comments} close={() => setComments(null)} dismissRef={commentDismiss} />}
     </SafeAreaView>
+    {/* A confirm from the comments sheet shows over the editor, not behind it. */}
+    <ModalHosts toastTop={48} />
   </Modal>;
 }

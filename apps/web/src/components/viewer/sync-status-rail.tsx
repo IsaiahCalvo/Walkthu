@@ -9,6 +9,7 @@ import { SIDE_STRIP_BUTTON } from "./side-rail-look";
 import { useExitPresence } from "./use-exit-presence";
 import { useSyncStatus } from "./use-sync-status";
 import { useSyncTracked } from "@/lib/sync-badge-target";
+import { watchLightPopover } from "@/lib/dismiss-rules";
 
 // Flag "sync-status": Survey's SyncStatusChip in its compact form, the one
 // Survey shows at the foot of its icon rail (src/components/SyncStatusChip.jsx,
@@ -53,26 +54,20 @@ export function SyncStatusControl({
     whileElementsMounted: autoUpdate,
   });
 
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the card and still does its job (R1), a press on the bare page only
+  // closes it (R2), Escape closes only the topmost layer (R5), before the
+  // Node card under it.
   useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (rootRef.current?.contains(target) || refs.floating.current?.contains(target)) return;
-      setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      event.preventDefault();
-      setOpen(false);
-      refs.domReference.current?.focus();
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    // Let the details card claim Escape before the Node card's bubble listener.
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("keydown", onKeyDown, true);
-    };
+    if (!open) return undefined;
+    return watchLightPopover({
+      contains: (target) =>
+        Boolean(rootRef.current?.contains(target) || refs.floating.current?.contains(target)),
+      close: (_event, reason) => {
+        setOpen(false);
+        if (reason === "escape") refs.domReference.current?.focus();
+      },
+    });
   }, [open, refs.domReference, refs.floating]);
 
   const activate = () => {

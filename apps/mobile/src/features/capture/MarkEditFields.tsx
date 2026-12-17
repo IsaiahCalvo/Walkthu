@@ -248,8 +248,9 @@ const useStyles = makeStyles((colors, type) => ({
     backgroundColor: colors.paperRaised, borderWidth: 2, borderColor: colors.ruleStrong, borderRadius: radius },
   pattern: { gap: 5, paddingVertical: 6 },
   swatch: { width: 24, height: 24, borderRadius: 12, borderWidth: 1, borderColor: colors.edge },
-  selected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  // A chosen small control: the selected fill (raised-2), never an accent wash.
+  selected: { borderColor: colors.edge, backgroundColor: colors.paperRaised2 },
   activeText: { color: colors.ink },
-  pressed: { opacity: 0.7 },
+  pressed: { backgroundColor: colors.pressed },
   error: { ...type.body, color: colors.dangerText },
 }));

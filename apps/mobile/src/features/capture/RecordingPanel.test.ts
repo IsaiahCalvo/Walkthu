@@ -2,7 +2,7 @@
 import { createElement as h, type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { RecordingPanel } from "./RecordingPanel";
+import { RecordingPanel, recordingLabel } from "./RecordingPanel";
 
 vi.mock("react", async () => {
   const { createRequire } = await import("node:module");
@@ -18,7 +18,7 @@ vi.mock("react-native", () => ({ Text: block, View: block,
     h("button", { onClick: onPress, "aria-label": accessibilityLabel }, children),
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: mock.copy }));
-vi.mock("@/appearance", () => ({ useTheme: () => ({ colors: {} }) }));
+vi.mock("@/appearance", () => ({ useTheme: () => ({ colors: {} }), makeStyles: () => () => ({}) }));
 vi.mock("@/components/ui", () => ({
   SectionLabel: block,
   Button: ({ onPress, label }: { onPress: () => void; label: string }) => h("button", { onClick: onPress }, label),
@@ -144,4 +144,12 @@ it("limits action items in copied legacy notes to the recording's transcripts", 
   render(h(RecordingPanel, { walk: "w", owner: "me", summary: true }));
   fireEvent.click(await screen.findByText("Copy summary"));
   expect(mock.copy).toHaveBeenCalledWith("Key Outcomes\nPlan review\n\nAction Items\n• Check ceiling");
+});
+
+it("labels a take with its date, time and length, without clock seconds", () => {
+  const label = recordingLabel("2026-12-16T15:04:05Z", 751_000);
+  expect(label).toMatch(/ · 12:31$/);
+  expect(label).not.toMatch(/:05/);
+  expect(recordingLabel("2026-12-16T15:04:05Z", 3_725_000)).toMatch(/ · 1:02:05$/);
+  expect(recordingLabel("2026-12-16T15:04:05Z")).not.toContain("·");
 });

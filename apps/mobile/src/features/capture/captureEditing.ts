@@ -72,3 +72,16 @@ export function nodeFieldWriter(node: Fields, current?: () => Fields | undefined
     return result;
   };
 }
+
+/**
+ * The page a typed page field goes to, as a position from 0, or null to stay
+ * put. Commits on return or on blur (iOS's number pad has no return key), as
+ * Survey's handlePageInputBlur does; anything but digits is ignored.
+ */
+export function pageFieldTarget(text: string, pageCount: number, position: number): number | null {
+  const digits = text.replace(/\D/g, "");
+  if (!digits) return null;
+  const page = Number(digits);
+  if (!Number.isInteger(page) || page < 1 || page > pageCount || page - 1 === position) return null;
+  return page - 1;
+}

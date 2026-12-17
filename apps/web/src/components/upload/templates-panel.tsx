@@ -51,7 +51,7 @@ import {
 } from "./templates/incoming-shares-hint";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
-import { DIALOG_SCRIM } from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
@@ -252,6 +252,7 @@ export function TemplatesPanel({
   }, [incomingShares.length, loadingIncomingShares]);
   const { clearIcon, uploadIcon, uploadingIcon } = useTemplateIconUpload({
     selectedType,
+    siblingTypes: selectedTemplate?.nodeTypes,
     fileInputRef,
     setError,
     setAppearancePatches,
@@ -570,7 +571,8 @@ export function TemplatesPanel({
       };
       if (template.id === selectedTemplateId) go();
       else afterLookEdits(go);
-    } else if (action === "duplicate") {
+    } else if (action === "duplicate" || action === "copy") {
+      // Survey's row Copy makes a copy of the template, the same as Duplicate.
       duplicateTemplates([templateId]);
     } else if (action === "share") {
       openTemplateShareDialog([templateId]);
@@ -827,7 +829,8 @@ export function TemplatesPanel({
                 templateMenuItems({ readOnly: isReadOnly(template), atTemplateLimit }),
                 template.id,
                 handleTemplateMenuAction,
-                ["rename"],
+                // The row's swipe keeps Duplicate, Share, Delete; Copy is in its menu.
+                ["rename", "copy"],
               )
             }
             menuOpenId={templateMenu?.id ?? null}
@@ -1081,13 +1084,12 @@ function ShareLibraryDialog({
 }) {
   const title = kind === "template" ? "Share templates" : "Share categories";
   return (
-    <div
-      className={`${DIALOG_SCRIM} z-50`}
+    <DialogScrim
+      onClose={onCancel}
+      busy={pending}
+      className="z-50"
       onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onCancel();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onCancel();
+        if (event.target === event.currentTarget && !pending) onCancel();
       }}
     >
       <div
@@ -1143,7 +1145,7 @@ function ShareLibraryDialog({
           </button>
         </div>
       </div>
-    </div>
+    </DialogScrim>
   );
 }
 

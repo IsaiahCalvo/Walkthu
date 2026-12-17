@@ -24,6 +24,7 @@
 // `feedback_debug_when_asking_test.md` so the next Ctrl+Shift+L dump can
 // root-cause if the flow is still broken.
 
+import { CloseIcon } from "@/components/ui/action-icons";
 import { useState, useTransition } from "react";
 import {
   attachNodeAudioRangeAction,
@@ -250,7 +251,7 @@ export function AudioRangeControls({
                 data-testid="audio-range-chip-delete"
                 className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
               >
-                ×
+                <CloseIcon size={10} />
               </button>
             </span>
           ))}

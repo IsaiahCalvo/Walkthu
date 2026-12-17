@@ -1,4 +1,5 @@
 "use client";
+import { CloseIcon } from "@/components/ui/action-icons";
 import { NodeTitleInput } from "./node-title-input";
 import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
@@ -208,15 +209,7 @@ export function PopupHeader({
           onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}
           className={`${POPUP_HEAD_BTN_CLASS} order-[4]`}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
-            <path
-              d="M6 6l12 12M6 18 18 6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-            />
-          </svg>
+          <CloseIcon size={20} />
         </button>
         <span aria-hidden="true" className="order-[2] mx-0.5 h-[18px] w-px shrink-0 bg-[var(--divider-on-surface)]" />
         <button

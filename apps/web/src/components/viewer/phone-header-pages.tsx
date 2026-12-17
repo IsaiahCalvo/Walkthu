@@ -1,5 +1,7 @@
 "use client";
 
+import { useBackLayer } from "@/lib/back-layer";
+import { useLightPopover } from "@/lib/dismiss-rules";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { usePageScroll, usePageSpread, spreadIndex } from "./page-spread";
@@ -155,27 +157,20 @@ function PhoneHeaderPagesBody({
     inputRef.current?.select();
   }, [editing]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (rootRef.current?.contains(event.target as Node)) return;
-      setMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      event.preventDefault();
-      if (menuRef.current?.contains(document.activeElement)) {
+  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
+  // the card and still does its job, a press on the bare page only closes it,
+  // Escape closes only the topmost thing; the phone's back gesture closes it
+  // before it leaves the walk.
+  useLightPopover(menuOpen, {
+    refs: [rootRef],
+    close: (reason) => {
+      if (reason === "escape" && menuRef.current?.contains(document.activeElement)) {
         menuButtonRef.current?.focus();
       }
       setMenuOpen(false);
-    };
-    window.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [menuOpen]);
+    },
+  });
+  useBackLayer(menuOpen, () => setMenuOpen(false));
 
   function commit(value: string) {
     if (committedRef.current) return;

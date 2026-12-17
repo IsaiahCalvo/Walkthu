@@ -1,0 +1,110 @@
+// @vitest-environment jsdom
+import { act, createElement as h, type ReactNode } from "react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import type { Session } from "@supabase/supabase-js";
+
+vi.mock("react", async () => {
+  const { createRequire } = await import("node:module");
+  return createRequire(createRequire(import.meta.url).resolve("react-dom/package.json"))("react");
+});
+const mocks = vi.hoisted(() => ({ open: vi.fn(), sync: vi.fn(), confirmSignOut: vi.fn() }));
+type Props = { children?: ReactNode; label?: string; accessibilityLabel?: string; disabled?: boolean; onPress?: () => void;
+  visible?: boolean; title?: string; footer?: ReactNode; value?: string; onChangeText?: (text: string) => void };
+function block({ children }: Props) { return h("div", {}, children); }
+function button({ onPress, disabled, accessibilityLabel, children, label }: Props) {
+  return h("button", { disabled, onClick: onPress, "aria-label": accessibilityLabel ?? label }, label ?? (typeof children === "function" ? null : children));
+}
+vi.mock("react-native", () => {
+  class Value { setValue() {} stopAnimation() {} interpolate() { return this; } }
+  const run = { start: (done?: (r: { finished: boolean }) => void) => done?.({ finished: true }) };
+  return {
+    Animated: { View: block, Value, timing: () => run, spring: () => run },
+    PanResponder: { create: () => ({ panHandlers: {} }) },
+    Pressable: button, ScrollView: block, View: block, Text: block,
+    StyleSheet: { hairlineWidth: 1 },
+    TextInput: ({ accessibilityLabel, value, onChangeText }: Props) =>
+      h("input", { "aria-label": accessibilityLabel, value, onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value) }),
+  };
+});
+vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }) }));
+vi.mock("lucide-react-native", () => ({ ExternalLink: () => null, X: () => null }));
+vi.mock("expo-constants", () => ({ default: { expoConfig: { version: "0.2.0" } } }));
+vi.mock("@/lib/supabase", () => ({ supabase: { auth: { signOut: vi.fn() } } }));
+vi.mock("@/lib/env", () => ({ mobileAppUrl: () => "https://walkthru.example" }));
+vi.mock("@/lib/releaseChannel", () => ({ mobileReleaseChannel: () => "stable" }));
+vi.mock("@/features/auth/accountActions", () => ({ confirmSignOut: mocks.confirmSignOut }));
+vi.mock("@/sync/syncQueue", () => ({ syncOutbox: mocks.sync }));
+vi.mock("@/components/ui", () => ({
+  Button: button,
+  SheetModal: ({ visible, title, children, footer }: Props) => (visible ? h("div", { role: "dialog" }, title, children, footer) : null),
+}));
+vi.mock("@/components/home", () => ({ Avatar: () => null }));
+vi.mock("@/components/TextField", () => ({
+  TextField: ({ accessibilityLabel, value, onChangeText }: Props & { accessibilityLabel?: string }) =>
+    h("input", { "aria-label": accessibilityLabel, value, onChange: (e: { target: { value: string } }) => onChangeText?.(e.target.value) }),
+}));
+vi.mock("@/components/dialogStore", () => ({ notice: vi.fn() }));
+vi.mock("@/components/StoreLegalLinks", () => ({ StoreLegalLinks: () => null, openInApp: mocks.open }));
+vi.mock("@/components/WalkthroughLogo", () => ({ WalkthroughLogo: () => null }));
+vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {}, type: {} }) }));
+vi.mock("@/theme", () => ({ fonts: {}, radii: {}, radius: 6 }));
+vi.mock("@/lib/motion", () => ({
+  DIALOG_SCALE: 0.98, EASE_IN: {}, EASE_OUT: {}, MOTION_MS: {}, PRESS_SCALE: 0.92, useLayoutGlide: vi.fn(), useReduceMotion: () => true,
+}));
+
+import { SettingsTab } from "./SettingsTab";
+import { handleBack, resetBackStack } from "@/lib/backStack";
+
+afterEach(() => { cleanup(); resetBackStack(); vi.clearAllMocks(); });
+
+const session = {
+  user: { id: "me", email: "person@example.com", identities: [{ provider: "email" }, { provider: "azure" }], app_metadata: { provider: "email" } },
+} as unknown as Session;
+
+it("shows the suite's sections in order and opens each one's web page inside the app", async () => {
+  mocks.open.mockResolvedValue(undefined);
+  render(h(SettingsTab, { session, onClose: vi.fn() }));
+  const tabs = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+  const order = ["General", "Nodes", "Capture & Audio", "Connected services", "Subscription"];
+  expect(tabs.filter((label) => order.includes(label!))).toEqual(order);
+  expect(screen.getByText("person@example.com")).toBeTruthy();
+  for (const [label, tab] of [["Nodes", "nodes"], ["Capture & Audio", "capture"], ["Subscription", "subscription"]] as const) {
+    fireEvent.click(screen.getByLabelText(label));
+    await act(async () => fireEvent.click(screen.getByText("Open on the web")));
+    expect(new URL(mocks.open.mock.calls.at(-1)![0]).search).toBe(`?section=settings&tab=${tab}`);
+  }
+  fireEvent.click(screen.getByLabelText("Connected services"));
+  expect(screen.getByText("Kal Voe account")).toBeTruthy();
+  expect(screen.getByText("Linked")).toBeTruthy();
+  expect(screen.getByText("Not linked")).toBeTruthy();
+});
+
+it("reports sync, signs out from a plain button and closes with its X or Android Back", async () => {
+  mocks.sync.mockResolvedValue({ outcome: "offline" });
+  const close = vi.fn();
+  render(h(SettingsTab, { session, onClose: close }));
+  await act(async () => fireEvent.click(screen.getByText("Sync now")));
+  await screen.findByText(/Offline. Changes stay on this device/);
+  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  expect(mocks.confirmSignOut).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByLabelText("Close settings"));
+  act(() => { handleBack(); });
+  expect(close).toHaveBeenCalledTimes(2);
+});
+
+it("keeps account deletion disabled for the wrong email and clears confirmation after cancellation", () => {
+  render(h(SettingsTab, { session, onClose: vi.fn() }));
+  const open = () => fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+  open();
+  const confirm = () => within(screen.getByRole("dialog")).getByRole<HTMLButtonElement>("button", { name: "Delete account" });
+  const field = () => screen.getByLabelText<HTMLInputElement>("Type your email to confirm");
+  fireEvent.change(field(), { target: { value: "another@example.com" } });
+  expect(confirm().disabled).toBe(true);
+  fireEvent.change(field(), { target: { value: " Person@example.com " } });
+  expect(confirm().disabled).toBe(false);
+  fireEvent.click(within(screen.getByRole("dialog")).getByText("Cancel"));
+  open();
+  expect(field().value).toBe("");
+  expect(confirm().disabled).toBe(true);
+});

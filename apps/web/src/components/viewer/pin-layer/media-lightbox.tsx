@@ -1,4 +1,6 @@
 "use client";
+import { useBackLayer } from "@/lib/back-layer";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { Pause, Play } from "lucide";
@@ -109,6 +111,10 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     setPlaying(false);
     onClose();
   }, [onClose]);
+  // On a phone the viewer fills the screen: Back closes it before it leaves
+  // the walk (lib/back-layer.ts), as Survey's do.
+  const phone = usePhoneLayout();
+  useBackLayer(phone && open, close);
 
   // Survey hides an arrow at either end. When the one in use goes, focus
   // steps to the other so it never falls out of the dialog.

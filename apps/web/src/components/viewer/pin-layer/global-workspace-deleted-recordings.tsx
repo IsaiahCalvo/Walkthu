@@ -28,7 +28,7 @@ export function GlobalWorkspaceDeletedRecordings({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]"
+        className="flex w-full items-center justify-between text-[12px] font-semibold text-[var(--text-muted)]"
       >
         <span>Recently deleted ({restorable.length})</span>
         <span aria-hidden>{open ? "−" : "+"}</span>

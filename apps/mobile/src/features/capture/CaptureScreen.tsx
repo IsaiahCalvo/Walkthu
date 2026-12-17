@@ -2,7 +2,7 @@ import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
 import { PlanDrawer } from "./PlanDrawer";
 import { PinnedTools, preset, usePins, type Pin } from "./PinnedTools";
 import { DrawingPalette, EraserStrip, PaintStrip } from "./DrawingPalette";
-import { paintFor, type ToolPaints } from "./toolPaint";
+import { paintFor, type ToolPaint, type ToolPaints } from "./toolPaint";
 import { validVertices } from "./vertexPath";
 import { HubMedia } from "./HubMedia";
 import { PlanBookmarks } from "./PlanBookmarks";
@@ -16,22 +16,24 @@ import { WebToolsActions } from "./WebToolsActions";
 import { ShareExportActions } from "../dashboard/ShareExportActions";
 import { PdfPlanPreview } from "./PdfPlanPreview";
 import { pickPlan, uploadPlan, type SelectedPlan } from "./planUpload";
+import { afterExit } from "./modalExit";
+import { paintedStroke, selectionPaint } from "./selectionPaint";
+import { ColorSheet } from "./ColorSheet";
 import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { displayPages, readOrder, type FloorLayout } from "@/lib/planLayout";
-import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type PlanMark } from "./marks";
+import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { MeasurePageSize } from "./MeasurePageSize";
 import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
 import { useBatchSelection } from "./BatchSelection";
 import { MarkActionsSheet } from "./MarkActionsSheet";
 import { sameStroke } from "./markSelection";
-import { hasCaptureSyncIssue } from "./captureSyncStatus";
+import { saveStatus } from "./captureSyncStatus";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import {
-  Alert,
   AppState,
   Keyboard,
   PermissionsAndroid,
@@ -50,15 +52,18 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import {
   Camera,
   ChevronRight,
+  Images,
   ClipboardPaste,
   Copy,
   StickyNote,
   Trash2,
 } from "lucide-react-native";
-import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
+import { Button, IconButton, SectionLabel, Sheet, useFocusWhenOpen } from "@/components/ui";
+import { toast } from "@/components/toastStore";
+import { confirm } from "@/components/dialogStore";
 import { useLayoutGlide, useReduceMotion } from "@/lib/motion";
 import { fonts, radii, radius } from "@/theme";
-import { SHEET, VIEWER, pagePillLabel } from "@/phoneLayout";
+import { ICON_STROKE, SHEET, VIEWER, avatarInitials, pagePillLabel } from "@/phoneLayout";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import {
@@ -106,13 +111,20 @@ import {
 } from "@/sync/recordingTraces";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
-import { capturePage, NodeEditConflict, nodeFieldWriter, noteSwitch } from "./captureEditing";
+import { capturePage, NodeEditConflict, nodeFieldWriter, noteSwitch, pageFieldTarget } from "./captureEditing";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
-import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
+import { CategoryChips, DEFAULT_NODE_RING, nodeTypeLook } from "./CategoryChips";
+import { NodePin } from "../templates/NodePin";
+import { useIconUrls } from "../templates/useIconUrls";
 import type { PaperGuide } from "./PlanPaper";
 import { PlanView, type PlanZoomControls } from "./PlanView";
-import { PageCard, PageJump, ZoomMenu } from "./PageCard";
+import { PageCard, PageJump } from "./PageCard";
+import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
+import { ViewCard, type FitChoice } from "./ViewCard";
+import { ToolSettingsSheet, type ToolSheetPanel } from "./ToolSettingsSheet";
+import { FadeSwap } from "./PlanControls";
+import { Segmented } from "./Segmented";
 import { MediaStrip } from "./MediaStrip";
 import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
@@ -122,28 +134,17 @@ import {
 import { MAX_NOTE_LENGTH, notePreview } from "@/lib/noteText";
 import { audioSyncMessage } from "./audioSyncMessage";
 import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
+import { runBack, type BackLayer } from "./backLayers";
+import { useScreenBack } from "@/lib/backStack";
+import { dockHeight } from "./sheetMotion";
 
 function chooseBackgroundRecording(): Promise<boolean> {
-  return new Promise((resolve) => {
-    Alert.alert(
-      "Allow background recording?",
-      "Background recording needs notification access. You can keep Walkthrough open instead.",
-      [
-        {
-          text: "Keep app open",
-          style: "cancel",
-          onPress: () => resolve(false),
-        },
-        {
-          text: "Allow background",
-          onPress: () => resolve(true),
-        },
-      ],
-      {
-        cancelable: true,
-        onDismiss: () => resolve(false),
-      },
-    );
+  // A choice, not a loss: the action is the plain (not red) button.
+  return confirm({
+    title: "Allow background recording?",
+    message: "Background recording needs notification access. You can keep Walkthrough open instead.",
+    cancelLabel: "Keep app open",
+    confirmLabel: "Allow background",
   });
 }
 
@@ -151,6 +152,8 @@ function chooseBackgroundRecording(): Promise<boolean> {
 // The phone notes how loud the voice is each second, so the clearest device
 // can be picked for each stretch with no audio work in the cloud.
 const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
+/** Category discs shown on the rail before "All" (Survey fits what the rail holds). */
+const RAIL_CATEGORIES = 6;
 
 export function CaptureScreen({
   session,
@@ -165,6 +168,8 @@ export function CaptureScreen({
   const styles = useStyles();
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  // Plan sheets stand on the dock (Survey), so the record pill and tools stay in view.
+  const sheetDock = dockHeight(insets.bottom);
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -215,14 +220,75 @@ export function CaptureScreen({
   };
   const searchMemory = useRef<SearchMemory | null>(null);
   const [tab, setTab] = useState<typeof tabs[number]>("Pages");
-  function openPages() {
-    setTab("Pages");
-    setSheet("pages");
-  }
   const [columns, setColumns] = useState(2);
   const zoomControls = useRef<PlanZoomControls | null>(null);
   const [paper, setPaper] = useState<PaperGuide>("Plain");
   const [zoomPercent, setZoomPercent] = useState<number | null>(null);
+  const [fit, setFit] = useState<FitChoice | null>("page");
+  // Survey's View card "Hide marks": the plan without its drawn marks.
+  const [hideMarks, setHideMarks] = useState(false);
+  // Survey's popovers: More at the rail foot, the View card under the page
+  // pill, and the save status on your picture. One is open at a time.
+  const [popover, setPopover] = useState<{ kind: "more" | "view" | "status"; anchor: PopoverAnchor } | null>(null);
+  const moreButton = useRef<ComponentRef<typeof View>>(null);
+  const viewButton = useRef<ComponentRef<typeof View>>(null);
+  const statusButton = useRef<ComponentRef<typeof View>>(null);
+  function openPopover(kind: "more" | "view" | "status", ref: typeof moreButton) {
+    // The last menu is still leaving (its row action, such as Upload, waits
+    // for it): opening now would show a Modal mid-dismissal on iOS and drop
+    // that action. The press is ignored; the menu opens on the next one.
+    if (popoverExit.waiting()) return;
+    if (kind === "view") {
+      setZoomPercent(zoomControls.current?.percent() ?? null);
+      if (zoomControls.current?.fit) { const controls = zoomControls.current; setFit(current => controls.fit(current)); }
+    }
+    popoverExit.drop();
+    measureAnchor(ref, anchor => setPopover({ kind, anchor }));
+  }
+  const closePopover = () => {
+    if (popover) popoverExit.closing();
+    setPopover(null);
+  };
+  // A row that opens a sheet, a native Modal, a picker or a dialog runs only
+  // once the popover's own Modal is gone (modalExit.ts): iOS will not present
+  // one Modal while another is still dismissing.
+  const [popoverExit] = useState(afterExit);
+  const railIcons = useIconUrls(nodeTypes.map(nodeType => nodeType.icon_storage_path));
+  function closePopoverThen(action: () => void) {
+    popoverExit.hold(action);
+    setPopover(null);
+  }
+  // A tap on the number swaps it for a page field (Survey's inline page jump).
+  const [pageField, setPageField] = useState<string | null>(null);
+  // Return and the blur that follows it arrive together; the first commits.
+  const pageFieldOpen = useRef(false);
+  function openPageField() {
+    pageFieldOpen.current = true;
+    setPageField(String(position + 1));
+  }
+  function commitPageField(text: string) {
+    if (!pageFieldOpen.current) return;
+    pageFieldOpen.current = false;
+    setPageField(null);
+    const target = pageFieldTarget(text, pageCount, position);
+    if (target !== null) goToPage(pages[target]!.pageIndex);
+  }
+  // "Annotate with": a finger draws, or only a stylus draws and a finger pans.
+  const [drawMode, setDrawMode] = useState<"touch" | "pen">("touch");
+  const drawModeKey = `walkthru.drawMode.${session.user.id}`;
+  useEffect(() => {
+    void (async () => {
+      try { if (await AsyncStorage.getItem(drawModeKey) === "pen" && mountedRef.current) setDrawMode("pen"); }
+      catch { /* An unreadable setting keeps Pencil or Touch. */ }
+    })();
+  }, [drawModeKey]);
+  function chooseDrawMode(mode: "touch" | "pen") {
+    setDrawMode(mode);
+    void (async () => { try { await AsyncStorage.setItem(drawModeKey, mode); } catch { /* The choice still holds for this visit. */ } })();
+  }
+  // The tool settings sheet behind the strip's "…", and the colour sheet
+  // inside it. `entry` is where it opened, so Done on the colour goes back there.
+  const [toolSheet, setToolSheet] = useState<{ panel: ToolSheetPanel; entry: ToolSheetPanel } | null>(null);
   const [pickedPage, setPickedPage] = useState<number | null>(null);
   const [pictureCount, setPictureCount] = useState(0);
   const [planRevision, setPlanRevision] = useState(0);
@@ -241,9 +307,13 @@ export function CaptureScreen({
   const pageIndex = activePage?.pageIndex ?? 0;
   const pageCount = pages.length;
   const centerWidth = screenWidth - insets.left - insets.right - 180;
-  const pillWidth = Math.min(Math.max(68, centerWidth - 64), VIEWER.pagePillWidth + Math.max(0, String(pageCount).length - 3) * 15);
+  // Survey grows the pill with the page count, max(90, 60 + digits x 16), so
+  // its words stay at 11pt instead of shrinking.
+  const pillWidth = Math.min(Math.max(68, centerWidth - 64), Math.max(VIEWER.pagePillWidth, 60 + String(pageCount).length * 16));
   const arrowWidth = Math.max(28, Math.min(44, (centerWidth - pillWidth) / 2));
   const [thread, setThread] = useState<CommentTarget | null>(null);
+  const lastThread = useRef<CommentTarget | null>(null);
+  if (thread) lastThread.current = thread;
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [readText, setReadText] = useState(false);
@@ -299,7 +369,7 @@ export function CaptureScreen({
       void loadFloors();
       setPlanRevision((revision) => revision + 1);
     } catch (error) {
-      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t upload the floor plan.");
+      toast.error(error instanceof Error ? error.message : "Couldn’t upload the floor plan.");
     } finally {
       finishUpload();
     }
@@ -321,7 +391,7 @@ export function CaptureScreen({
       }
     } catch (error) {
       finishUpload();
-      Alert.alert("Floor plan upload", error instanceof Error ? error.message : "Couldn’t open the floor plan.");
+      toast.error(error instanceof Error ? error.message : "Couldn’t open the floor plan.");
     }
   }
   useEffect(() => {
@@ -347,6 +417,10 @@ export function CaptureScreen({
   const noteWriteInFlight = useRef(false);
   const [savingNote, setSavingNote] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
+  // Add media's two sources, as a sheet of rows (was the system's action sheet).
+  const [mediaChooser, setMediaChooser] = useState(false);
+  // One discard question at a time, however many taps ask for it.
+  const askingDiscard = useRef(false);
   const [pullFailures, setPullFailures] = useState<string[]>([]);
   const syncing = useRef(false);
   const [syncBusy, setSyncBusy] = useState(false);
@@ -376,10 +450,16 @@ export function CaptureScreen({
   const [drawTray, setDrawTray] = useState(false);
   const [eraserRadius, setEraserRadius] = useState<EraserRadius>(10);
 
-  const [sheet, setSheet] = useState<"pins" | "node" | "notes" | "category" | "nodes" | "pages" | "menu" | "share" | "webTools" | "mark" | "pdf" | null>(null);
+  const [sheet, setSheet] = useState<"pins" | "node" | "notes" | "category" | "nodes" | "pages" | "share" | "webTools" | "mark" | "pdf" | null>(null);
   type MarkPick = { scope: string; mark: PlanMark };
+  // The mark selected in place (Survey's selection): handles at once, a small
+  // quick bar, and the full mark menu from More, a long press or a double tap.
   const [pickedMark, setPickedMark] = useState<MarkPick | null>(null);
-  const [adjustment, setAdjustment] = useState<MarkPick | null>(null);
+  // After our own write the mark has a new version: the selection follows it.
+  const followSelection = useRef<string | null>(null);
+  const [rotating, setRotating] = useState(false);
+  const [editRequest, setEditRequest] = useState(false);
+  const lastMarkTap = useRef<{ id: string; at: number } | null>(null);
   // A floor can replace its PDF without changing its page numbers.
   const currentFloor = floors.find(floor => floor.id === floorId);
   const markScope = JSON.stringify([session.user.id, currentFloor?.active_asset_id,
@@ -403,23 +483,74 @@ export function CaptureScreen({
   }
   const pdfPages = useMemo(() => pages.filter(page => !page.blank), [pages]);
   const pdfStart = pdfPages.findIndex(page => page.pageIndex === pageIndex);
-  const selectedMark = sheet === "mark" ? liveMark(pickedMark) : null;
-  // Zoom lives inside Capture. Keep the same mark object while it is open:
-  // PlanView uses that identity to keep the unsaved drag preview.
-  const adjusting = adjustment && (sheet === null || sheet === "menu") && liveMark(adjustment) &&
-    annotations.canUpdate(adjustment.mark) ? adjustment : null;
+  const pickedLive = liveMark(pickedMark);
+  const selectedMark = sheet === "mark" ? pickedLive : null;
+  // Zoom lives in the View card, a popover, so the sheet stays closed. Keep the
+  // same mark object while it is open: PlanView uses that identity to keep the
+  // unsaved drag preview.
+  const selection = pickedLive && sheet === null ? pickedMark : null;
+  const adjusting = selection && annotations.canUpdate(selection.mark) ? selection : null;
   // Page arrows still work on an untouched selection. Once a drag changes
   // it, protect that exact preview until Done or Cancel, including on retry.
   const [changedAdjustment, setChangedAdjustment] = useState<MarkPick | null>(null);
   const dirtyAdjustment = Boolean(adjusting && changedAdjustment === adjusting);
+  // One write for the selected mark, from a drag on the plan or the strip.
+  async function saveSelected(stroke: MarkStroke) {
+    if (!adjusting || activeAdjustment.current !== adjusting) throw new Error("Select the markup again.");
+    followSelection.current = adjusting.mark.id;
+    setRotating(false);
+    try {
+      await annotations.update(adjusting.mark, stroke);
+    } catch (error) {
+      followSelection.current = null;
+      throw error;
+    }
+  }
+  // Survey: with a mark selected, the strip is that mark's (review 2, item 7).
+  const [markColor, setMarkColor] = useState(false);
+  const markPaint = adjusting && !adjusting.mark.stroke.locked && annotations.canEdit(adjusting.mark) && !rotating
+    ? selectionPaint(adjusting.mark) : null;
+  function paintSelected(paint: ToolPaint) {
+    if (!adjusting) return;
+    const next = paintedStroke(adjusting.mark.stroke, paint);
+    if (next) void saveSelected(next).catch(() => toast.error("Couldn’t change this markup. Try again."));
+  }
   const activeAdjustment = useRef<MarkPick | null>(null);
   useLayoutEffect(() => {
     activeAdjustment.current = adjusting;
     return () => { activeAdjustment.current = null; };
   }, [adjusting]);
+  // A selection that went stale (another device, another page, another tool)
+  // is dropped, unless it is our own write that is still landing.
   useEffect(() => {
-    if (adjustment && !adjusting) setAdjustment(current => current === adjustment ? null : current);
-  }, [adjustment, adjusting]);
+    if (!pickedMark || pickedLive) return;
+    const follow = followSelection.current;
+    if (follow === pickedMark.mark.id) {
+      const next = annotations.visible.find(mark => mark.id === follow && mark.version > pickedMark.mark.version && !mark.deleted_at);
+      if (next && pickedMark.scope === markScope) {
+        followSelection.current = null;
+        setPickedMark({ scope: markScope, mark: next });
+      }
+      return;
+    }
+    setRotating(false);
+    setPickedMark(current => current === pickedMark ? null : current);
+  }, [pickedMark, pickedLive, annotations.visible, markScope]);
+  function openMarkMenu(edit: boolean) {
+    setEditRequest(edit);
+    setSheet("mark");
+  }
+  /** A second tap on a selected text mark within 350ms opens its editor (Survey's L2). */
+  function tapMark(mark: PlanMark, selected: boolean) {
+    const now = Date.now();
+    const again = selected && lastMarkTap.current?.id === mark.id && now - lastMarkTap.current.at < 350;
+    lastMarkTap.current = { id: mark.id, at: now };
+    if (again && mark.stroke.text && annotations.canUpdate(mark)) openMarkMenu(true);
+  }
+  async function runMarkAction(action: () => Promise<void>) {
+    try { await action(); }
+    catch (error) { setSyncMessage(error instanceof Error ? error.message : "Couldn’t change the mark. Try again."); }
+  }
   useEffect(() => {
     if (sheet === "mark" && !selectedMark) {
       setPickedMark(null);
@@ -470,7 +601,7 @@ export function CaptureScreen({
       if (currentMeasure.current.paperKey === paperKey && currentMeasure.current.tool === tool &&
           currentMeasure.current.corners === corners) setCorners([]);
     } catch {
-      Alert.alert("Couldn’t save measurement", "Your preview is still available. Try saving again.");
+      toast.error("Couldn’t save measurement. Your preview is still available. Try saving again.");
     } finally {
       savingMeasure.current = false;
     }
@@ -493,7 +624,7 @@ export function CaptureScreen({
   ] as const;
   useLayoutGlide(drawTray ? group?.[0] ?? "measure" : "", reduceMotion);
   function railChoice(label: string, icon: SurveyIconName, active: boolean, pick: () => void, disabled = false) {
-    return <IconButton key={label} label={label} active={active} disabled={disabled || Boolean(adjusting)}
+    return <IconButton key={label} label={label} active={active} disabled={disabled || dirtyAdjustment}
       style={styles.railButton} onPress={pick}>
       <SurveyIcon name={icon} size={VIEWER.railGlyph} color={active ? colors.accent : colors.inkSoft} />
     </IconButton>;
@@ -640,21 +771,17 @@ export function CaptureScreen({
 
   function reportStopFailure(outcome: Extract<StopAndKeepResult, { ok: false }>) {
     if (outcome.reason === "missing_uri") {
-      Alert.alert(
-        outcome.alert ?? "The recorder did not produce a master audio file.",
-      );
+      toast.error(outcome.alert ?? "The recorder did not produce a master audio file.");
       return;
     }
     if (outcome.reason === "stop_failed") {
-      Alert.alert(
-        outcome.alert ?? "Recording could not be stopped. Try tapping Stop again.",
-      );
+      toast.error(outcome.alert ?? "Recording could not be stopped. Try tapping Stop again.");
       return;
     }
     if (outcome.reason === "persist_failed") {
       const failure = masterAudioCaptureFailureCopy(outcome.error);
       if (mountedRef.current) setSyncMessage(failure.status);
-      Alert.alert(failure.alert);
+      toast.error(failure.alert);
     }
   }
 
@@ -719,7 +846,7 @@ export function CaptureScreen({
     });
     if (!started.executed) return;
     if (!started.result.ok) {
-      Alert.alert(started.result.alert);
+      toast.error(started.result.alert);
       return;
     }
     setElapsedMs(0);
@@ -760,7 +887,7 @@ export function CaptureScreen({
 
   async function addNodeAt(xPct: number, yPct: number) {
     if (!floorId) {
-      Alert.alert("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
+      toast.info("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
       return;
     }
     const targetView = viewId.current;
@@ -779,19 +906,20 @@ export function CaptureScreen({
     if (viewId.current === targetView) setSelectedNodeId(id);
   }
 
-  async function saveNote(closeAfterSave = false) {
+  /** `after` runs once the note is written (a close, or a dock action). */
+  async function saveNote(after?: () => void) {
     const text = noteText.trim();
     if (!text || noteWriteInFlight.current) return;
     if (text.length > MAX_NOTE_LENGTH) {
-      Alert.alert("Note is too long", "Shorten the note to 1,000,000 characters or split it into smaller notes. Your draft is still here.");
+      toast.error("Note is too long. Shorten the note to 1,000,000 characters or split it into smaller notes. Your draft is still here.");
       return;
     }
     if (noteTargetMissing) {
-      Alert.alert("Couldn’t save note", "This node or note is no longer available. Copy your draft before closing it.");
+      toast.error("Couldn’t save note. This node or note is no longer available. Copy your draft before closing it.");
       return;
     }
     if (editedNote && editedNote.text !== originalNote) {
-      Alert.alert("Note changed on another device", "Copy your draft, then reopen this note to review the latest text.");
+      toast.warn("Note changed on another device. Copy your draft, then reopen this note to review the latest text.");
       return;
     }
     noteRevision.current++;
@@ -812,9 +940,9 @@ export function CaptureScreen({
       setNotes(latestNotes.current);
       cancelNoteEditing();
       Keyboard.dismiss();
-      if (closeAfterSave) setSheet(null);
+      after?.();
     } catch {
-      Alert.alert("Couldn’t save note", "Your draft is still here. Try saving it again.");
+      toast.error("Couldn’t save note. Your draft is still here. Try saving it again.");
       return;
     } finally {
       noteWriteInFlight.current = false;
@@ -823,25 +951,38 @@ export function CaptureScreen({
     try {
       await reloadLocalContent();
     } catch {
-      setSyncMessage("Note saved on this device. Open the capture menu and choose Sync now.");
+      setSyncMessage("Note saved on this device. Tap your picture and choose Retry now.");
     }
   }
 
-  function closeNotes() {
-    if (noteWriteInFlight.current) return;
-    cancelNoteEditing();
-    Keyboard.dismiss();
-    setSheet(null);
+  /**
+   * Any close of Notes (a tap outside, a swipe, Done, Back) keeps what was
+   * typed: a changed note is saved, as Survey's sheets never lose typing.
+   */
+  function closeNotesSaving() {
+    leaveNotesSaving(() => setSheet(null));
+  }
+
+  /** Leaves Notes the way a close does (a changed note is saved), then runs `proceed`. */
+  function leaveNotesSaving(proceed: () => void) {
+    if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(proceed);
+    else leaveNote(null, () => {
+      if (noteWriteInFlight.current) return;
+      cancelNoteEditing();
+      Keyboard.dismiss();
+      proceed();
+    });
   }
 
   function leaveNote(nextId: string | null, proceed: () => void) {
     const action = noteSwitch(selectedNoteId, nextId, noteText, originalNote, noteWriteInFlight.current);
     if (action === "stay") return;
     if (action === "switch") return proceed();
-    Alert.alert("Discard draft?", "Your changes to this note will be lost.", [
-      { text: "Keep editing", style: "cancel" },
-      { text: "Discard", style: "destructive", onPress: proceed },
-    ]);
+    if (askingDiscard.current) return;
+    askingDiscard.current = true;
+    void confirm({ title: "Discard draft?", message: "Your changes to this note will be lost.", cancelLabel: "Keep editing", confirmLabel: "Discard", danger: true })
+      .then(ok => { if (ok) proceed(); })
+      .finally(() => { askingDiscard.current = false; });
   }
 
   async function setSelectedNodeCategory(nodeTypeId: string | null) {
@@ -895,16 +1036,17 @@ export function CaptureScreen({
         node.id === selectedNode.id ? { ...node, ...changes } : node);
       setNodes(latestNodes.current);
       try { await reloadLocalContent(); }
-      catch { setSyncMessage("Node saved on this device. Open the capture menu and choose Sync now."); }
+      catch { setSyncMessage("Node saved on this device. Tap your picture and choose Retry now."); }
     }, error => {
       if (error instanceof NodeEditConflict) {
-        Alert.alert("Node changed", error.message + " Copy your edits before discarding them.", [
-          { text: "Keep editing", style: "cancel" },
-          { text: "Discard edits", style: "destructive", onPress: () => { setSheet(null); setSelectedNodeId(null); } },
-        ]);
+        if (askingDiscard.current) return;
+        askingDiscard.current = true;
+        void confirm({ title: "Node changed", message: error.message + " Copy your edits before discarding them.", cancelLabel: "Keep editing", confirmLabel: "Discard edits", danger: true })
+          .then(ok => { if (ok) { setSheet(null); setSelectedNodeId(null); } })
+          .finally(() => { askingDiscard.current = false; });
         return;
       }
-      Alert.alert("Couldn’t save node", error instanceof Error ? error.message : "Check the tag and location, then retry.");
+      toast.error("Couldn’t save node. " + (error instanceof Error ? error.message : "Check the tag and location, then retry."));
     });
   }
 
@@ -917,33 +1059,29 @@ export function CaptureScreen({
     } finally { leavingNode.current = false; setClosingNode(false); }
   }
 
-  function confirmDeleteSelectedNode() {
+  async function confirmDeleteSelectedNode() {
     if (!selectedNode) return;
-    Alert.alert(
-      "Delete node?",
-      "Its linked notes and media will also be removed when this change syncs.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: () => void removeSelectedNode(selectedNode.id),
-        },
-      ],
-    );
+    const nodeId = selectedNode.id;
+    const ok = await confirm({
+      title: "Delete node?",
+      message: "Its linked notes and media will also be removed when this change syncs.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (ok) void removeSelectedNode(nodeId);
   }
 
   async function removeSelectedNode(nodeId: string) {
     const latest = latestNodes.current.find(node => node.id === nodeId && !node.deleted_at);
     if (!latest || !selectedNode || latest.title !== selectedNode.title ||
       latest.location !== selectedNode.location || latest.base_updated_at !== selectedNode.base_updated_at) {
-      Alert.alert("Node changed", "Review the latest version before deleting this node.");
+      toast.warn("Node changed. Review the latest version before deleting this node.");
       return;
     }
     try {
       await deleteNode({ id: nodeId, ownerId: session.user.id, walkthroughId: walkthrough.id });
     } catch {
-      Alert.alert("Couldn’t delete node", "Your node is still here. Try again.");
+      toast.error("Couldn’t delete node. Your node is still here. Try again.");
       return;
     }
     setSelectedNodeId(null);
@@ -952,7 +1090,7 @@ export function CaptureScreen({
     latestNodes.current = latestNodes.current.filter(node => node.id !== nodeId);
     setNodes(latestNodes.current);
     try { await reloadLocalContent(); }
-    catch { setSyncMessage("Node deleted on this device. Open the capture menu and choose Sync now."); }
+    catch { setSyncMessage("Node deleted on this device. Tap your picture and choose Retry now."); }
   }
 
   function selectNoteForEditing(note: LocalNote) {
@@ -971,26 +1109,22 @@ export function CaptureScreen({
     setNoteText("");
   }
 
-  function confirmDeleteSelectedNote() {
+  async function confirmDeleteSelectedNote() {
     if (!selectedNoteId) return;
     if (noteTargetMissing || editedNote?.text !== originalNote) {
-      Alert.alert("Note changed", "Reopen the note to check the latest version before deleting it.");
+      toast.warn("Note changed. Reopen the note to check the latest version before deleting it.");
       return;
     }
-    Alert.alert("Delete note?", "This note will be removed when changes sync.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: () => void removeSelectedNote(selectedNoteId),
-      },
-    ]);
+    const noteId = selectedNoteId;
+    if (await confirm({ title: "Delete note?", message: "This note will be removed when changes sync.", confirmLabel: "Delete", danger: true })) {
+      void removeSelectedNote(noteId);
+    }
   }
 
   async function removeSelectedNote(noteId: string) {
     const latest = latestNotes.current.find(note => note.id === noteId && !note.deleted_at);
     if (!latest || latest.text !== originalNote || latest.node_id !== editedNote?.node_id) {
-      Alert.alert("Note changed", "Reopen the note to check the latest version before deleting it.");
+      toast.warn("Note changed. Reopen the note to check the latest version before deleting it.");
       return;
     }
     if (noteWriteInFlight.current) return;
@@ -1002,20 +1136,20 @@ export function CaptureScreen({
       setNotes(latestNotes.current);
       cancelNoteEditing();
     } catch {
-      Alert.alert("Couldn’t delete note", "Your note is still here. Try again.");
+      toast.error("Couldn’t delete note. Your note is still here. Try again.");
       return;
     } finally {
       noteWriteInFlight.current = false;
       setSavingNote(false);
     }
     try { await reloadLocalContent(); }
-    catch { setSyncMessage("Note deleted on this device. Open the capture menu and choose Sync now."); }
+    catch { setSyncMessage("Note deleted on this device. Tap your picture and choose Retry now."); }
   }
 
   async function copySelectedNote() {
     if (!noteText.trim()) return;
     try { await Clipboard.setStringAsync(noteText); }
-    catch { Alert.alert("Couldn’t copy the note", "Select the text and try copying it again."); }
+    catch { toast.error("Couldn’t copy the note. Select the text and try copying it again."); }
   }
 
   async function pasteNoteText() {
@@ -1024,23 +1158,20 @@ export function CaptureScreen({
     try {
       const text = await Clipboard.getStringAsync();
       if (revision !== noteRevision.current || noteWriteInFlight.current) return;
-      if (!text) return Alert.alert("No text to paste");
+      if (!text) { toast.info("No text to paste"); return; }
       if (text.length + noteText.length + (noteText ? 1 : 0) > MAX_NOTE_LENGTH) {
-        return Alert.alert("Note is too long", "Paste a smaller section. Each note can contain up to 1,000,000 characters.");
+        toast.error("Note is too long. Paste a smaller section. Each note can contain up to 1,000,000 characters.");
+        return;
       }
       setNoteText(current => current ? current + "\n" + text : text);
     } catch {
-      if (revision === noteRevision.current) Alert.alert("Couldn’t read the clipboard");
+      if (revision === noteRevision.current) toast.error("Couldn’t read the clipboard");
     }
   }
 
   function chooseMediaSource(target = selectedNodeId) {
     setCameraNodeId(target);
-    Alert.alert("Add media", undefined, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Camera", onPress: () => setCameraOpen(true) },
-      { text: "Photo library", onPress: () => void pickPhoto(target) },
-    ]);
+    setMediaChooser(true);
   }
 
   async function pickPhoto(target: string | null) {
@@ -1051,7 +1182,7 @@ export function CaptureScreen({
       const jpeg = await manipulateAsync(photo.uri, [], { format: SaveFormat.JPEG, compress: 0.85 });
       await handleCameraCapture({ uri: jpeg.uri, kind: "photo" }, target);
     } catch (error) {
-      Alert.alert("Couldn’t add photo", error instanceof Error ? error.message : "Try choosing the photo again.");
+      toast.error("Couldn’t add photo. " + (error instanceof Error ? error.message : "Try choosing the photo again."));
     }
   }
 
@@ -1061,7 +1192,7 @@ export function CaptureScreen({
     try {
       await saveCapture(input, target);
     } catch (error) {
-      Alert.alert("Couldn’t save media", error instanceof Error ? error.message : "Try again.");
+      toast.error("Couldn’t save media. " + (error instanceof Error ? error.message : "Try again."));
     } finally {
       savingMedia.current = false;
     }
@@ -1153,7 +1284,7 @@ export function CaptureScreen({
       setMedia(await listMediaAssets(walkthrough.id, session.user.id));
       setPendingUploads(await countPendingUploads(session.user.id));
     } catch {
-      setSyncMessage("Media saved on this device. Open the capture menu and choose Sync now.");
+      setSyncMessage("Media saved on this device. Tap your picture and choose Retry now.");
     }
   }
 
@@ -1276,9 +1407,33 @@ export function CaptureScreen({
         : "";
   useLayoutGlide(sheetShape, reduceMotion, sheet ?? "");
 
+  const browsePanel = nodeSheetUp ? "node" as const : sheet === "notes" ? "notes" as const : sheet === "nodes" ? "nodes" as const : null;
+  const lastPanel = useRef(browsePanel);
+  const shownPanel = browsePanel ?? lastPanel.current;
+  const previousPanel = useRef(browsePanel);
+  // The sheet's top edge glides when the next panel is a different height.
+  useLayoutGlide(browsePanel && previousPanel.current ? browsePanel : "", reduceMotion, "browse");
+  useEffect(() => {
+    previousPanel.current = browsePanel;
+    if (browsePanel) lastPanel.current = browsePanel;
+  }, [browsePanel]);
+
   function openNodeList() {
     setNodeSearch("");
     setSheet("nodes");
+  }
+
+  // The dock stays live under the plan's sheets. A press there leaves the
+  // open sheet through its own close first, the same path as a tap outside:
+  // typed Tag, Location and note text are saved (or a discard is asked),
+  // then the dock's action runs. The Record pill is not routed (it never
+  // changes the sheet).
+  function fromDock(action: () => void) {
+    if (thread !== null && commentDismiss.current) return commentDismiss.current(action);
+    if (sheet === "node" && selectedNode) return void leaveNode(action);
+    if (sheet === "notes") return leaveNotesSaving(action);
+    if (sheet === "mark" && markDismiss.current) return markDismiss.current(action);
+    action();
   }
 
   function openFromList(node: LocalNode) {
@@ -1303,6 +1458,48 @@ export function CaptureScreen({
     setSheet("notes");
   }
 
+  const save = saveStatus({ busy: syncBusy, error: syncError, pullFailures: pullFailures.length, pendingUploads });
+  const saveColor = save.state === "ok" ? colors.ok : save.state === "failed" ? colors.danger : save.state === "offline" ? colors.warn : colors.inkMuted;
+  const initials = avatarInitials(String(session.user.user_metadata?.full_name ?? session.user.user_metadata?.name ?? ""), session.user.email);
+  const toolPaint = drawTool && drawTool !== "eraser" ? paintFor(drawTool, paints) : null;
+
+  // Android Back: the newest layer first (Survey's useBackLayer), each closed
+  // through the same path as a tap outside it, and only then the document.
+  const markDismiss = useRef<((after?: () => void) => void) | null>(null);
+  // Focus once the sheet has opened, never with autoFocus racing its slide.
+  const distanceField = useFocusWhenOpen(calibrating);
+  const calloutField = useFocusWhenOpen(annotations.draft !== null);
+  const commentDismiss = useRef<((after?: () => void) => void) | null>(null);
+  const backLayers: BackLayer[] = [
+    { name: "popover", open: popover !== null, close: closePopover },
+    { name: "page field", open: pageField !== null, close: () => { pageFieldOpen.current = false; setPageField(null); } },
+    { name: "tool settings", open: toolSheet !== null, close: () => setToolSheet(null) },
+    { name: "mark color", open: markColor && markPaint !== null, close: () => setMarkColor(false) },
+    { name: "page scale", open: calibrating, close: () => setCalibrating(false) },
+    { name: "text", open: annotations.draft !== null, close: () => annotations.setDraft(null) },
+    { name: "comments", open: thread !== null, close: () => commentDismiss.current ? commentDismiss.current() : setThread(null) },
+    { name: "markup", open: sheet === "mark", close: () => markDismiss.current ? markDismiss.current() : setSheet(null) },
+    { name: "node", open: sheet === "node", close: () => void leaveNode(() => setSheet(null)) },
+    { name: "notes", open: sheet === "notes", close: closeNotesSaving },
+    { name: "sheet", open: sheet !== null && sheet !== "pages" && sheet !== "pdf", close: () => setSheet(null) },
+    { name: "drawer", open: sheet === "pages", close: () => setSheet(null) },
+    { name: "selection", open: Boolean(batch.gesture?.selected.length), close: () => batch.close?.() },
+    { name: "selection", open: Boolean(selection), close: () => { setRotating(false); setPickedMark(null); } },
+    // An armed tool is not a layer: Survey's Back closes a flyout, then a
+    // sheet, then leaves the document (review 2, item 20).
+  ];
+  // One Back stack for the app (lib/backStack.ts): App's one listener closes
+  // the newest sheet or dialog first (each Sheet is a layer of its own), then
+  // calls this screen's Back, which closes the plan's own layers above in
+  // order and only then leaves through handleBack, which stops and keeps a
+  // live take first (finishKeptRecording). One press, one close.
+  const back = useRef({ backLayers, leave: () => {} });
+  back.current = { backLayers, leave: () => { if (!stoppingRecording) void handleBack(); } };
+  useScreenBack(true, () => {
+    runBack(back.current.backLayers, back.current.leave);
+    return true;
+  });
+
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
       <View style={styles.grow} accessibilityElementsHidden={sheet === "pages"}
@@ -1325,37 +1522,55 @@ export function CaptureScreen({
             onPress={() => goToPage(pages[position - 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <SurveyIcon name="previous" size={16} color={colors.ink} />
+            <SurveyIcon name="previous" size={VIEWER.headerGlyph} color={colors.ink} />
           </IconButton>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={pageCount ? `Page ${position + 1} of ${pageCount}. Show all pages` : "No visible pages"}
-            disabled={Boolean(adjusting)}
-            accessibilityState={{ disabled: Boolean(adjusting) }}
-            onPress={openPages}
-            hitSlop={{ top: 8, bottom: 8 }}
-            style={({ pressed }) => [styles.pageButton, { width: pillWidth }, adjusting && styles.dim, pressed && styles.pressed]}
-          >
-            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.pageText}>{pageCount ? pagePillLabel(position, pageCount) : "0 / 0"}</Text>
+          {/* Survey's pill has two tap areas: the number opens a page field, the
+              chevron opens the View card 9pt below it. */}
+          <View ref={viewButton} collapsable={false} style={[styles.pageButton, { width: pillWidth }, dirtyAdjustment && styles.dim]}>
+            {pageField !== null ? (
+              <View style={styles.pageFieldRow}>
+                <TextInput accessibilityLabel="Page number" autoFocus selectTextOnFocus keyboardType="number-pad" returnKeyType="go"
+                  keyboardAppearance={theme} value={pageField} onChangeText={text => setPageField(text.replace(/\D/g, ""))} maxLength={String(pageCount).length}
+                  // iOS's number pad has no return key, so a blur commits too (Survey's handlePageInputBlur).
+                  onBlur={() => commitPageField(pageField)}
+                  onSubmitEditing={() => commitPageField(pageField)}
+                  style={[styles.pageText, styles.pageField]} />
+                <Text style={styles.pageTotal}>/ {pageCount}</Text>
+              </View>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={pageCount ? `Page ${position + 1} of ${pageCount}. Go to page` : "No visible pages"}
+                disabled={dirtyAdjustment || pageCount < 2}
+                accessibilityState={{ disabled: dirtyAdjustment || pageCount < 2 }}
+                onPress={openPageField}
+                hitSlop={{ top: 8, bottom: 8 }}
+                style={({ pressed }) => [styles.pageNumber, pressed && styles.pressed]}
+              >
+                <Text numberOfLines={1} style={styles.pageText}>{pageCount ? pagePillLabel(position, pageCount) : "0 / 0"}</Text>
+              </Pressable>
+            )}
             <View style={styles.pageDivider} />
-            <View style={styles.pageChevron}>
-              <SurveyIcon name="down" size={12} color={colors.inkMuted} />
-            </View>
-          </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="View options" accessibilityState={{ expanded: popover?.kind === "view" }}
+              disabled={!activePage} hitSlop={{ top: 8, bottom: 8, right: 9 }} onPress={() => openPopover("view", viewButton)}
+              style={({ pressed }) => [styles.pageChevron, pressed && styles.pressed]}>
+              <SurveyIcon name="down" size={11} color={colors.inkMuted} />
+            </Pressable>
+          </View>
           <IconButton
             label="Next page"
             disabled={position >= pageCount - 1 || dirtyAdjustment}
             onPress={() => goToPage(pages[position + 1].pageIndex)}
             style={[styles.pageArrow, { width: arrowWidth }]}
           >
-            <SurveyIcon name="next" size={16} color={colors.ink} />
+            <SurveyIcon name="next" size={VIEWER.headerGlyph} color={colors.ink} />
           </IconButton>
         </View>
-        <IconButton label="Undo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.undo.length}
+        <IconButton label="Undo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
           onPress={() => annotations.restoreHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
           <SurveyIcon name="undo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
-        <IconButton label="Redo markup" disabled={Boolean(adjusting || batch.gesture?.busy) || !annotations.history.redo.length}
+        <IconButton label="Redo markup" disabled={Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.redo.length}
           onPress={() => annotations.restoreHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
           <SurveyIcon name="redo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
@@ -1376,9 +1591,8 @@ export function CaptureScreen({
 
       {/* Survey's tool strip: a 36px band under the header while a draw tool is chosen. */}
       {drawTray ? (
-        <ScrollView key={measuring || counting || multiPoint ? tool : tool === "eraser" ? "eraser" : shapeTool ? "shape" : textTool ? "text" : "draw"} horizontal style={styles.strip}
-          contentContainerStyle={styles.stripContent}
-          showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <View key={measuring || counting || multiPoint ? tool : tool === "eraser" ? "eraser" : shapeTool ? "shape" : textTool ? "text" : "draw"}
+          style={[styles.strip, styles.stripContent]}>
           {measuring || counting ? <>
             {measuring ? <>
               {exact ? <Pressable accessibilityRole="button" accessibilityLabel="Save measurement"
@@ -1389,16 +1603,16 @@ export function CaptureScreen({
                 disabled={raw === null || (raw === 0 && mode !== "Angle")} hitSlop={6} style={[styles.stripChip, styles.stripChipSelected]}
                 onPress={() => {
                   if (mode === "Page scale") setCalibrating(true);
-                  else void Clipboard.setStringAsync(preview).catch(() => Alert.alert("Couldn’t copy measurement"));
+                  else void Clipboard.setStringAsync(preview).catch(() => toast.error("Couldn’t copy measurement"));
                 }}>
                 <Text accessibilityLiveRegion="polite" style={styles.stripTextSelected}>{preview}</Text>
               </Pressable>
               {corners.length ? <>
-                <Pressable accessibilityRole="button" accessibilityLabel="Undo measurement point" hitSlop={6}
+                <Pressable accessibilityRole="button" accessibilityLabel="Undo measurement point" hitSlop={STRIP_SLOP}
                   onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
                   <Text style={styles.stripText}>Undo</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Clear measurement" hitSlop={6}
+                <Pressable accessibilityRole="button" accessibilityLabel="Clear measurement" hitSlop={STRIP_SLOP}
                   onPress={() => setCorners([])} style={styles.stripChip}>
                   <Text style={styles.stripText}>Clear</Text>
                 </Pressable>
@@ -1407,37 +1621,47 @@ export function CaptureScreen({
           </> : null}
           {multiPoint ? <>
             <Text accessibilityLiveRegion="polite" style={styles.stripText}>{corners.length} points</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Finish shape" disabled={!canFinish}
+            <Pressable accessibilityRole="button" accessibilityLabel="Finish shape" disabled={!canFinish} hitSlop={STRIP_SLOP}
               onPress={() => { if (canFinish) { annotations.create(tool, corners); setCorners([]); } }}
               style={[styles.stripChip, { opacity: canFinish ? 1 : 0.45 }]}>
               <Text style={styles.stripTextSelected}>Finish</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Undo point" disabled={!corners.length}
+            <Pressable accessibilityRole="button" accessibilityLabel="Undo point" disabled={!corners.length} hitSlop={STRIP_SLOP}
               onPress={() => setCorners(prev => prev.slice(0, -1))} style={styles.stripChip}>
               <Text style={styles.stripText}>Undo point</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Cancel shape"
+            <Pressable accessibilityRole="button" accessibilityLabel="Cancel shape" hitSlop={STRIP_SLOP}
               onPress={() => openTools(true, tool)} style={styles.stripChip}>
               <Text style={styles.stripText}>Cancel</Text>
             </Pressable>
           </> : null}
           {tool === "eraser" && <EraserStrip radius={eraserRadius} change={setEraserRadius} />}
-          {drawTool && !measuring && !counting && drawTool !== "eraser" && (
+          {drawTool && !measuring && !counting && !multiPoint && drawTool !== "eraser" && (
             <PaintStrip key={drawTool} tool={drawTool} paint={paintFor(drawTool, paints)}
+              openColor={() => setToolSheet({ panel: "color", entry: "color" })}
               change={paint => setPaints(prev => ({ ...prev, [drawTool]: paint }))} />
           )}
-          <Pressable accessibilityRole="button" accessibilityLabel="More tools on web"
-            onPress={() => setSheet("webTools")} style={styles.stripChip}>
-            <SurveyIcon name="moreHorizontal" size={16} color={colors.inkSoft} />
-          </Pressable>
-        </ScrollView>
+          {/* Survey: the "…" at the end of the strip opens the tool's settings. */}
+          {drawTool && !measuring && !counting ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Tool settings" hitSlop={11}
+              onPress={() => setToolSheet({ panel: "settings", entry: "settings" })}
+              style={({ pressed }) => [styles.stripMore, pressed && styles.pressed]}>
+              <SurveyIcon name="moreHorizontal" size={16} color={colors.inkSoft} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : markPaint && !batch.gesture && !dirtyAdjustment ? (
+        <View key="selection" style={[styles.strip, styles.stripContent]}>
+          <PaintStrip key={adjusting!.mark.id} tool={markPaint.tool} paint={markPaint.paint}
+            openColor={() => setMarkColor(true)} change={paintSelected} />
+        </View>
       ) : null}
 
         </View>
         {/* Survey's 36px phone rail: 28px glyph chips, the chosen one in accent ink only. */}
         <View style={styles.rail}>
           <ScrollView style={styles.grow} contentContainerStyle={styles.railContent} showsVerticalScrollIndicator={false}>
-            <IconButton style={styles.railButton} label="Pan" disabled={Boolean(adjusting)} active={tool === "pan"}
+            <IconButton style={styles.railButton} label="Pan" disabled={dirtyAdjustment} active={tool === "pan"}
               onPress={() => { setTool("pan"); setDrawTray(false); }}>
               <SurveyIcon name="pan" size={VIEWER.railGlyph} color={tool === "pan" ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -1447,19 +1671,19 @@ export function CaptureScreen({
               <SurveyIcon name="select" size={VIEWER.railGlyph} color={tool === "select" ? colors.accent : colors.inkSoft} />
             </IconButton>
             <View style={styles.railRule} />
-            <IconButton style={styles.railButton} label="Draw" disabled={Boolean(adjusting)} active={inkTool}
+            <IconButton style={styles.railButton} label="Draw" disabled={dirtyAdjustment} active={inkTool}
               onPress={() => openTools(inkTool, "pen")}>
               <SurveyIcon name="draw" size={VIEWER.railGlyph} color={inkTool ? colors.accent : colors.inkSoft} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Shapes" disabled={Boolean(adjusting)} active={shapeTool}
+            <IconButton style={styles.railButton} label="Shapes" disabled={dirtyAdjustment} active={shapeTool}
               onPress={() => openTools(shapeTool, "rectangle")}>
               <SurveyIcon name="shapes" size={VIEWER.railGlyph} color={shapeTool ? colors.accent : colors.inkSoft} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Text tools" disabled={Boolean(adjusting)} active={textTool}
+            <IconButton style={styles.railButton} label="Text tools" disabled={dirtyAdjustment} active={textTool}
               onPress={() => openTools(textTool, "text")}>
               <SurveyIcon name="text" size={VIEWER.railGlyph} color={textTool ? colors.accent : colors.inkSoft} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Measure" disabled={Boolean(adjusting)} active={measuring || counting}
+            <IconButton style={styles.railButton} label="Measure" disabled={dirtyAdjustment} active={measuring || counting}
               onPress={() => openTools(measuring || counting, "measure")}>
               <SurveyIcon name="measure" size={VIEWER.railGlyph} color={measuring || counting ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -1473,22 +1697,57 @@ export function CaptureScreen({
               </>}
             </View>}
             <View style={styles.railRule} />
-            <IconButton style={styles.railButton} label="Place nodes" disabled={Boolean(adjusting)} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
+            <IconButton style={styles.railButton} label="Place nodes" disabled={dirtyAdjustment} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
               <SurveyIcon name="node" size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} />
             </IconButton>
+            {/* Survey's marker rail: the Categories as 24pt discs under the tool,
+                one tap to arm, a second tap on the armed one to disarm, and
+                "All" for the long list. None is the default node. */}
+            {tool === "node" && nodeTypes.length > 0 ? <View style={styles.railGroup} accessibilityRole="radiogroup" accessibilityLabel="Category for new nodes">
+              {[null, ...nodeTypes.slice(0, RAIL_CATEGORIES)].map(type => {
+                const armed = (type?.id ?? null) === newNodeTypeId;
+                return <Pressable key={type?.id ?? "none"} accessibilityRole="radio" accessibilityState={{ selected: armed }}
+                  accessibilityLabel={type ? type.name : "No Category"} hitSlop={8}
+                  onPress={() => setNewNodeTypeId(armed && type ? null : type?.id ?? null)}
+                  style={({ pressed }) => [styles.railChoice, armed && styles.railChoiceArmed, pressed && styles.pressed]}>
+                  {/* One icon for one thing: the rail draws the same pin as the plan. */}
+                  {type ? <NodePin look={nodeTypeLook(type, type.icon_storage_path ? railIcons[type.icon_storage_path] ?? null : null)} size={22} />
+                    : <View style={[styles.disc, { borderColor: DEFAULT_NODE_RING }]} />}
+                </Pressable>;
+              })}
+              {nodeTypes.length > RAIL_CATEGORIES ? <Pressable accessibilityRole="button" accessibilityLabel={`All ${nodeTypes.length} Categories`}
+                hitSlop={8} onPress={() => setSheet("category")} style={({ pressed }) => [styles.railChoice, pressed && styles.pressed]}>
+                <Text style={styles.allText}>All</Text>
+              </Pressable> : null}
+            </View> : null}
           </ScrollView>
-          {/* Survey pins More at the foot of the rail. */}
+          {/* Survey's rail foot, top to bottom: Share (every export inside it),
+              More, then your picture with the save-status dot at 4:30.
+              Walkthru has no History yet (nothing writes drawing history). */}
           <View style={styles.railFoot}>
-            <IconButton style={styles.railButton} label="Capture menu" active={sheet === "menu"} onPress={() => {
-              setZoomPercent(zoomControls.current?.percent() ?? null);
-              setSheet("menu");
-            }}>
-              <SurveyIcon name="more" size={VIEWER.railGlyph} color={sheet === "menu" ? colors.accent : colors.inkSoft} />
+            <IconButton style={styles.railButton} label="Share" disabled={dirtyAdjustment} active={sheet === "share"}
+              onPress={() => setSheet("share")}>
+              <SurveyIcon name="share" size={VIEWER.railGlyph} color={sheet === "share" ? colors.accent : colors.inkSoft} />
             </IconButton>
+            <View ref={moreButton} collapsable={false}>
+              <IconButton style={styles.railButton} label="More document options" active={popover?.kind === "more"}
+                onPress={() => openPopover("more", moreButton)}>
+                <SurveyIcon name="more" size={VIEWER.railGlyph} color={popover?.kind === "more" ? colors.accent : colors.inkSoft} />
+              </IconButton>
+            </View>
+            <View ref={statusButton} collapsable={false}>
+              <Pressable accessibilityRole="button" accessibilityLabel={"Save status: " + save.word} hitSlop={8}
+                onPress={() => openPopover("status", statusButton)} style={styles.avatar}>
+                <Text style={styles.avatarText}>{initials}</Text>
+                <View style={[styles.saveDot, { backgroundColor: saveColor }]} />
+              </Pressable>
+            </View>
           </View>
         </View>
         <View style={styles.grow}>
-        {!activePage ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : <PlanView
+        {/* A page change fades the new page in (220ms ease out), never a hard cut. */}
+        <FadeSwap swapKey={`${floorId}:${pageIndex}`} ms={220} style={styles.pageFade}>
+        {!activePage ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : <PlanView
           detailScope={floorId && currentFloor?.active_asset_id && sheet !== "pdf"
             ? { userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }
             : undefined}
@@ -1502,7 +1761,7 @@ export function CaptureScreen({
           onUpload={() => void startPlanUpload()}
           paint={drawTool && drawTool !== "eraser" && !measuring && !counting ? paints[drawTool] : undefined}
           eraserRadius={eraserRadius} drawTool={drawTool} corners={corners} paperSize={paperSize ?? undefined}
-          marks={annotations.visible}
+          marks={hideMarks ? NO_MARKS : annotations.visible}
           onDraw={(points, width, height, zoom) => {
             if (counting) {
               if (points[0]) annotations.count(points[0], width / zoom, height / zoom);
@@ -1528,31 +1787,47 @@ export function CaptureScreen({
           nodeTypes={nodeTypes}
           selectedNodeId={pageSelection?.id ?? null}
           onTapPage={tapPage}
-          pickMark={annotations.pick}
+          pickMark={hideMarks ? undefined : annotations.pick}
           batch={batch.gesture}
-          adjustment={adjusting ? {
-            mark: adjusting.mark,
+          adjustment={selection ? {
+            mark: selection.mark,
+            readOnly: !adjusting,
+            rotating,
+            endRotation: () => setRotating(false),
             onChange: changed => {
-              if (activeAdjustment.current === adjusting) setChangedAdjustment(changed ? adjusting : null);
+              if (adjusting && activeAdjustment.current === adjusting) setChangedAdjustment(changed ? adjusting : null);
             },
-            save: async stroke => {
-              if (activeAdjustment.current !== adjusting) throw new Error("Select the markup again.");
-              await annotations.update(adjusting.mark, stroke);
+            save: saveSelected,
+            close: () => setPickedMark(current => current === selection ? null : current),
+            actions: {
+              duplicate: annotations.canEdit(selection.mark) ? () => void runMarkAction(() => annotations.duplicate(selection.mark)) : undefined,
+              // Survey never asks before a delete: it runs, and Undo is in the top bar.
+              remove: annotations.canEdit(selection.mark) && !selection.mark.stroke.locked
+                ? () => void runMarkAction(() => annotations.remove(selection.mark)) : undefined,
+              more: () => openMarkMenu(false),
+              tap: () => tapMark(selection.mark, true),
             },
-            close: () => setAdjustment(current => current === adjusting ? null : current),
           } : undefined}
-          onSelectMark={(tool === "select" || tool === "pan") && sheet === null && !adjusting && !cameraOpen && !pdfPlan ? mark => {
+          onSelectMark={(tool === "select" || tool === "pan") && sheet === null && !dirtyAdjustment && !cameraOpen && !pdfPlan ? mark => {
+            setRotating(false);
+            tapMark(mark, pickedLive?.id === mark.id);
+            setPickedMark(current => current?.mark.id === mark.id && current.mark.version === mark.version ? current : { scope: markScope, mark });
+          } : undefined}
+          onLongPressMark={(tool === "select" || tool === "pan") && sheet === null && !dirtyAdjustment && !cameraOpen && !pdfPlan ? mark => {
             setPickedMark({ scope: markScope, mark });
-            setSheet(current => current ?? "mark");
+            openMarkMenu(false);
           } : undefined}
           panOnly={tool === "pan"}
+          penOnly={drawMode === "pen"}
           placingPins={tool === "node"}
           revision={planRevision}
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
         />}
-        {activePage && floorId && !adjusting && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
+        </FadeSwap>
+        {activePage && floorId && !selection && !batch.gesture && !measuring && !counting && tool !== "node" && !pdfPlan &&
+          sheet === null && !toolSheet && !calibrating && !thread &&
           <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
             raised={Boolean(lastMove || recordingNotice || syncMessage)}
             pick={entry => { setDrawTray(true); setTool(entry); }} />}
@@ -1594,8 +1869,8 @@ export function CaptureScreen({
       </View>
 
       </View>
-      {sheet === "pins" && <PinnedTools store={pinStore} choose={choosePin} close={() => setSheet(null)}
-        current={drawTool && !measuring && !counting ? preset(drawTool, paints, eraserRadius) : undefined} />}
+      <PinnedTools visible={sheet === "pins"} bottomInset={sheetDock} store={pinStore} choose={choosePin} close={() => setSheet(null)}
+        current={drawTool && !measuring && !counting ? preset(drawTool, paints, eraserRadius) : undefined} />
       {pdfPlan ? <PdfPlanPreview plan={pdfPlan} onReady={(preview) => {
         if (pendingPreview.current !== pdfPlan) return;
         pendingPreview.current = null;
@@ -1604,7 +1879,7 @@ export function CaptureScreen({
       }} onError={() => {
         if (pendingPreview.current !== pdfPlan) return;
         finishUpload();
-        Alert.alert("Floor plan upload", "Couldn’t prepare the PDF preview.");
+        toast.error("Couldn’t prepare the PDF preview.");
       }} /> : null}
 
       {paperSize === undefined && (measuring || annotations.visible.some(mark => mark.stroke.measure)) &&
@@ -1617,7 +1892,7 @@ export function CaptureScreen({
         <SavedPdfPage key={pdfScope + ":" + pageIndex + ":" + (activePage.sourcePageIndex ?? pageIndex)}
           scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
           page={activePage} onReady={uri => showPreview(pageIndex, uri)}
-          onFailure={() => setSyncMessage("Couldn’t refresh PDF edits. Choose Sync now in the capture menu.")} />
+          onFailure={() => setSyncMessage("Couldn’t refresh PDF edits. Tap your picture and choose Retry now.")} />
       ) : null}
       {sheet === "pdf" && floorId && currentFloor?.active_asset_id && pdfStart >= 0 ? (
         <PdfSheetEditor key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id,
@@ -1625,22 +1900,23 @@ export function CaptureScreen({
           saveMarkup={canStartBatch && pdfPages[pdfStart]?.pageIndex === pageIndex ? annotations.saveMarkup : undefined}
           initialReading={readText} preview={showPreview} close={() => { setReadText(false); setSheet(null); }} />
       ) : null}
-      {thread && <MarkComments target={thread} close={() => setThread(null)} />}
-      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version : "none"} mark={selectedMark}
+      {/* Kept mounted after close, so the sheet slides away instead of vanishing. */}
+      {lastThread.current && <MarkComments key={JSON.stringify(lastThread.current)} visible={thread !== null}
+        target={lastThread.current} close={() => setThread(null)} dismissRef={commentDismiss} bottomInset={sheetDock} />}
+      <MarkActionsSheet key={selectedMark ? selectedMark.id + ":" + selectedMark.version + ":" + editRequest : "none"} mark={selectedMark} dismissRef={markDismiss} bottomInset={sheetDock}
+        startEditing={editRequest}
         canEdit={Boolean(selectedMark && annotations.canEdit(selectedMark))}
         canUpdate={Boolean(selectedMark && annotations.canUpdate(selectedMark))} update={annotations.update}
         selectMore={canStartBatch ? beginBatch : undefined}
-        onAdjust={mark => {
+        onRotate={mark => {
           if (!annotations.canUpdate(mark)) return;
-          setAdjustment({ scope: markScope, mark });
+          setRotating(true);
+          setEditRequest(false);
           setSheet(null);
-          setPickedMark(null);
         }}
         duplicate={annotations.duplicate} remove={annotations.remove}
-        close={() => {
-          setPickedMark(current => current === pickedMark ? null : current);
-          setSheet(current => current === "mark" ? null : current);
-        }}
+        // Closing the menu leaves the mark selected in place, as in Survey.
+        close={() => setSheet(current => current === "mark" ? null : current)}
         comment={() => {
           if (!selectedMark) return;
           setThread({ userId: session.user.id, walkthroughId: selectedMark.walkthrough_id, floorId: selectedMark.floor_id,
@@ -1650,10 +1926,10 @@ export function CaptureScreen({
         }}
         more={() => { setPickedMark(null); setSheet("webTools"); }}
       />
-      <Sheet visible={sheet === "share"} title="Share or export" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "share"} bottomInset={sheetDock} title="Share or export" onClose={() => setSheet(null)}>
         {sheet === "share" ? <ShareExportActions walkthrough={walkthrough} userId={session.user.id} /> : null}
       </Sheet>
-      <Sheet visible={sheet === "webTools"} title="More tools on web" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "webTools"} bottomInset={sheetDock} title="More tools on web" onClose={() => setSheet(null)}>
         {sheet === "webTools" ? (
           <WebToolsActions key={JSON.stringify([session.user.id, walkthrough.id, savingForWeb, floorId, pageIndex, markScope])}
             target={activePage && floorId ? { floorId, name: currentFloor?.name, assetId: currentFloor?.active_asset_id,
@@ -1662,51 +1938,56 @@ export function CaptureScreen({
             saving={savingForWeb} />
         ) : null}
       </Sheet>
-      <Sheet visible={sheet === "menu"} title="Capture" onClose={() => setSheet(null)}>
-        {adjusting ? <Text style={styles.sheetNote}>Tap Done or Cancel on the plan before leaving this adjustment.</Text> : null}
-        <Button label="Pinned tools" disabled={Boolean(adjusting)} onPress={() => setSheet("pins")} />
-        {canStartBatch ? <Button label="Select multiple marks" onPress={() => beginBatch()} /> : null}
-        {currentFloor?.active_asset_id && pdfStart >= 0 && <Button label="PDF text and shapes"
-          disabled={Boolean(adjusting || recording || savingForWeb)} onPress={() => { setReadText(false); setSheet("pdf"); }} />}
-        <Button label="Share or export" disabled={Boolean(adjusting)} onPress={() => setSheet("share")} />
-        <Button label="More tools on web" disabled={Boolean(adjusting)} onPress={() => setSheet("webTools")} />
-        <Button label="Upload Floor Plan (PDF or Image)" kind="primary" disabled={uploading || Boolean(adjusting)}
-          onPress={() => void startPlanUpload()} />
-        <Button label={syncBusy ? "Syncing" : "Sync now"} disabled={syncBusy || dirtyAdjustment}
-          onPress={() => { setSheet(null); void runSync(); }} />
-        {hasCaptureSyncIssue(pullFailures.length, pendingUploads, planCoverage) && (
-          <Text style={styles.sheetNote}>{[
-            planCoverage && planCoverage.cached < planCoverage.total ? `${planCoverage.cached}/${planCoverage.total} plan pages saved` : null,
-            pendingUploads ? `${pendingUploads} uploads queued for this account` : null,
-            pullFailures.length ? `Couldn’t refresh ${pullFailures.join(" or ")}` : null,
-          ].filter(Boolean).join(" · ")}</Text>
-        )}
-        {sheet === "menu" && zoomPercent !== null && activePage ? (
-          <ZoomMenu percent={zoomPercent} apply={target => {
-            zoomControls.current?.apply(target);
-            setSheet(null);
-          }} />
-        ) : null}
-        {sheet === "menu" && zoomPercent !== null && activePage ? (
-          <>
-            <SectionLabel>Paper guides</SectionLabel>
-            <Text style={styles.sheetNote}>View only. Spacing is relative to the page.</Text>
-            <View style={styles.pageGrid}>
-              {(["Plain", "Graph", "Ruled"] as const).map(kind => (
-                <Button key={kind} label={kind} disabled={paper === kind}
-                  onPress={() => { setPaper(kind); setSheet(null); }} />
-              ))}
-            </View>
-          </>
-        ) : null}
-        {hasOtherFloor ? <SectionLabel>Floor plans</SectionLabel> : null}
-        {hasOtherFloor ? floors.map((floor) => (
-          <Button key={floor.id} label={floor.name} disabled={floor.id === floorId || Boolean(adjusting)} onPress={() => {
-            switchFloor(floor.id);
-          }} />
-        )) : null}
-      </Sheet>
-      <Sheet visible={calibrating} title="Page scale" onClose={() => setCalibrating(false)}
+      {/* Survey's More: a popover of 44pt rows beside the rail foot, never a sheet. */}
+      <Popover anchor={popover?.kind === "more" ? popover.anchor : null} placement="right" width={248}
+        label="More document options" onClose={closePopover} onExited={popoverExit.run} scroll>
+        <MenuHeading>Annotate with</MenuHeading>
+        <MenuRow icon="draw" label="Pencil or Touch" checked={drawMode === "touch"} onPress={() => { closePopover(); chooseDrawMode("touch"); }} />
+        <MenuRow icon="pen" label="Stylus only" checked={drawMode === "pen"} onPress={() => { closePopover(); chooseDrawMode("pen"); }} />
+        <MenuRule />
+        <MenuRow icon="insert" label="Pinned tools" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("pins"))} />
+        {canStartBatch && !hideMarks ? <MenuRow icon="select" label="Select multiple marks" onPress={() => closePopoverThen(beginBatch)} /> : null}
+        {currentFloor?.active_asset_id && pdfStart >= 0 ? <MenuRow icon="textBox" label="PDF text and shapes"
+          disabled={Boolean(dirtyAdjustment || recording || savingForWeb)} onPress={() => closePopoverThen(() => { setReadText(false); setSheet("pdf"); })} /> : null}
+        <MenuRow icon="spaces" label="More tools on web" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("webTools"))} />
+        <MenuRow icon="plus" label={uploading ? "Uploading floor plan…" : "Upload floor plan"} disabled={uploading || dirtyAdjustment}
+          onPress={() => closePopoverThen(() => void startPlanUpload())} />
+        {hasOtherFloor ? <>
+          <MenuRule />
+          <MenuHeading>Floor plans</MenuHeading>
+          {floors.map(floor => <MenuRow key={floor.id} icon="pages" label={floor.name} checked={floor.id === floorId}
+            disabled={dirtyAdjustment && floor.id !== floorId}
+            onPress={() => closePopoverThen(() => { if (floor.id !== floorId) switchFloor(floor.id); })} />)}
+        </> : null}
+      </Popover>
+      <Popover anchor={popover?.kind === "view" ? popover.anchor : null} width={248} label="View options" onClose={closePopover} onExited={popoverExit.run}>
+        <ViewCard percent={zoomPercent} fit={fit} paper={paper}
+          zoom={percent => { zoomControls.current?.apply(percent); setZoomPercent(percent); setFit(percent === 100 ? "page" : null); }}
+          chooseFit={target => { zoomControls.current?.apply(target); setFit(target); closePopover(); }}
+          choosePaper={setPaper} hideMarks={hideMarks}
+          toggleMarks={() => { setHideMarks(!hideMarks); setPickedMark(null); }} />
+      </Popover>
+      <Popover anchor={popover?.kind === "status" ? popover.anchor : null} placement="right" width={248} label="Save status" onClose={closePopover} onExited={popoverExit.run}>
+        <View style={styles.statusHead}>
+          <View style={[styles.statusDot, { backgroundColor: saveColor }]} />
+          <Text style={styles.statusWord}>{save.word}</Text>
+        </View>
+        <Text style={styles.statusSentence}>{[save.sentence,
+          planCoverage && planCoverage.cached < planCoverage.total ? `${planCoverage.cached}/${planCoverage.total} plan pages saved for offline.` : null,
+        ].filter(Boolean).join(" ")}</Text>
+        <MenuRule />
+        <MenuRow icon="sync" label={syncBusy ? "Syncing…" : "Retry now"} disabled={syncBusy || dirtyAdjustment}
+          onPress={() => closePopoverThen(() => void runSync())} />
+      </Popover>
+      <ColorSheet visible={markColor && markPaint !== null} title="Color" color={markPaint?.paint.color ?? null}
+        onColor={color => { if (color && markPaint) paintSelected({ ...markPaint.paint, color }); }}
+        onClose={() => setMarkColor(false)} />
+      <ToolSettingsSheet tool={toolSheet && drawTool && !measuring && !counting ? drawTool : null}
+        panel={toolSheet?.panel ?? "settings"} paint={toolPaint} eraserRadius={eraserRadius} changeEraser={setEraserRadius}
+        change={paint => { if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint })); }}
+        setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
+        onClose={() => setToolSheet(null)} bottomInset={sheetDock} />
+      <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
         footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
           if (!validScale || !raw) return;
           setScaleByPage(prev => ({ ...prev, [paperKey]: { unit, unitsPerWidth: dimension / raw, calibration: { points: corners, dimension } } }));
@@ -1715,20 +1996,19 @@ export function CaptureScreen({
           setMeasureKind("Length");
         }} />}>
         <Text style={styles.sheetNote}>Enter the known distance between the points. Each saved measurement keeps its scale. Preview only means the paper size is unavailable.</Text>
-        <TextInput accessibilityLabel="Known distance" value={distance} onChangeText={setDistance}
-          keyboardType="decimal-pad" autoFocus placeholder="Distance" placeholderTextColor={colors.inkMuted}
+        <TextInput ref={distanceField} accessibilityLabel="Known distance" value={distance} onChangeText={setDistance}
+          keyboardType="decimal-pad" placeholder="Distance" placeholderTextColor={colors.inkMuted}
           style={{ minHeight: 44, color: colors.ink }} />
-        {(["ft", "m"] as const).map(entry => <Button key={entry} label={entry === "ft" ? "Feet" : "Meters"}
-          kind={entry === unit ? "primary" : undefined} onPress={() => setUnit(entry)} />)}
+        <Segmented label="Unit" value={unit} options={[{ value: "ft", label: "Feet" }, { value: "m", label: "Meters" }] as const} onChange={setUnit} />
       </Sheet>
-      <Sheet visible={annotations.draft !== null} title={tool === "text" ? "Text" : "Callout"} onClose={() => annotations.setDraft(null)}
+      <Sheet visible={annotations.draft !== null} bottomInset={sheetDock} title={tool === "text" ? "Text" : "Callout"} onClose={() => annotations.setDraft(null)}
         footer={<Button label={tool === "text" ? "Add text" : "Add callout"} kind="primary" disabled={!callout.trim()} onPress={() => {
           if (!annotations.draft) return;
           annotations.create(tool === "text" ? "text" : "callout", annotations.draft, callout.trim());
           annotations.setDraft(null);
         }} />}>
         <TextInput accessibilityLabel={tool === "text" ? "Text content" : "Callout text"} value={callout} onChangeText={setCallout}
-          multiline maxLength={4000} autoFocus placeholder={tool === "text" ? "Enter text" : "Callout text"} placeholderTextColor={colors.inkMuted}
+          ref={calloutField} multiline maxLength={4000} placeholder={tool === "text" ? "Enter text" : "Callout text"} placeholderTextColor={colors.inkMuted}
           style={{ minHeight: 64, color: colors.ink }} />
       </Sheet>
 
@@ -1737,15 +2017,15 @@ export function CaptureScreen({
       {/* Survey's phone dock: a 36px band with a glyph button on each side and
           the pill in the middle. Walkthru's right side is Record: the field
           app's main job, so it keeps its words. */}
-      <View style={[styles.bottomBar, { paddingBottom: insets.bottom + VIEWER.dockMinInset }]}>
+      <View style={[styles.bottomBar, { height: dockHeight(insets.bottom), paddingBottom: dockHeight(insets.bottom) - VIEWER.dockBar + 3 }]}>
         <View style={styles.dockSide}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="All nodes"
-            disabled={Boolean(adjusting)}
+            disabled={dirtyAdjustment}
             hitSlop={7}
-            onPress={openNodeList}
-            style={({ pressed }) => [styles.notesButton, adjusting && styles.dim, pressed && styles.glyphPressed]}
+            onPress={() => fromDock(openNodeList)}
+            style={({ pressed }) => [styles.notesButton, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
           >
             <SurveyIcon name="nodes" size={VIEWER.dockGlyph} color={colors.ink} />
           </Pressable>
@@ -1755,10 +2035,10 @@ export function CaptureScreen({
           accessibilityLabel={sheet === "pages" ? "Close panel" : tab}
           accessibilityState={{ expanded: sheet === "pages" }}
           accessibilityHint="Search, bookmarks, notes, media, audio and summary"
-          disabled={Boolean(adjusting)}
+          disabled={dirtyAdjustment}
           hitSlop={7}
-          onPress={() => setSheet(current => current === "pages" ? null : "pages")}
-          style={({ pressed }) => [styles.categoryPill, adjusting && styles.dim, pressed && styles.pressed]}
+          onPress={() => fromDock(() => setSheet(current => current === "pages" ? null : "pages"))}
+          style={({ pressed }) => [styles.categoryPill, dirtyAdjustment && styles.dim, pressed && styles.pressed]}
         >
           <SurveyIcon name={tabIcon[tab]} size={VIEWER.dockGlyph} color={colors.ink} />
           <Text style={styles.categoryText}>{tab}</Text>
@@ -1779,7 +2059,7 @@ export function CaptureScreen({
               (startingRecording || stoppingRecording) && styles.dim,
             ]}
           >
-            <View style={[styles.recordDot, recording && styles.recordDotOn]} />
+            <RecordLevel recorder={activeRecording?.recorder ?? null} />
             <Text style={styles.recordText} numberOfLines={1}>
               {stoppingRecording
                 ? "Stopping…"
@@ -1793,100 +2073,26 @@ export function CaptureScreen({
         </View>
       </View>
 
+      {/* One sheet for a Node, its Notes and the Nodes list: moving between them
+          swaps the content with a 200ms fade while the sheet and the dim stay put
+          (Survey's panel to panel). */}
       <Sheet
-        visible={nodeSheetUp}
+        visible={browsePanel !== null}
+        bottomInset={sheetDock}
         onExited={() => setNodeSheetLeaving(false)}
-        title={selectedNode ? selectedNode.title : "Node"}
-        onClose={() => void leaveNode(() => setSheet(null))}
-        footer={
+        title={shownPanel === "node" ? (selectedNode ? selectedNode.title : "Node")
+          : shownPanel === "notes" ? (noteTargetMissing ? "Unavailable · Copy your draft" : selectedNoteId ? `Edit note · ${noteNode?.title ?? "Walkthrough"}` : noteNode ? `Notes · ${noteNode.title}` : "Notes")
+          : `Nodes · ${nodeListRows(visibleNodes, nodeTypes, floorId).length}`}
+        onClose={shownPanel === "node" ? () => void leaveNode(() => setSheet(null))
+          : shownPanel === "notes" ? closeNotesSaving : () => setSheet(null)}
+        onDone={shownPanel === "notes" ? closeNotesSaving : undefined}
+        footer={shownPanel === "node" ? (
           <>
             <Button label="Add media" onPress={() => void leaveNode(chooseMediaSource)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
             <Button label="Note" onPress={() => void leaveNode(openNotes)} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
-            <Button label="Delete" kind="danger" onPress={confirmDeleteSelectedNode} style={styles.grow} />
+            <Button label="Delete" kind="dangerQuiet" onPress={() => void confirmDeleteSelectedNode()} style={styles.grow} />
           </>
-        }
-      >
-        <SectionLabel>Tag</SectionLabel>
-        <TextInput
-          accessibilityLabel="Tag"
-          editable={!closingNode}
-          maxLength={200}
-          value={nodeTitle}
-          onChangeText={setNodeTitle}
-          onBlur={() => void saveNodeFields()}
-          onSubmitEditing={() => void saveNodeFields()}
-          placeholder="Tag, such as C-1-01"
-          placeholderTextColor={colors.inkMuted}
-          keyboardAppearance={theme}
-          style={styles.input}
-        />
-        {selectedNode ? (
-          <CategoryChips
-            label="Category"
-            nodeTypes={nodeTypes}
-            selectedId={selectedNode.node_type_id}
-            onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
-          />
-        ) : null}
-        {selectedMedia.length > 0 ? (
-          <>
-            <SectionLabel>Media · {selectedMedia.length}</SectionLabel>
-            <MediaStrip media={selectedMedia} />
-          </>
-        ) : null}
-        {suiteOn && selectedNode && nodePlaceLine(selectedNode) ? (
-          <>
-            <SectionLabel>Building, Wing, Floor</SectionLabel>
-            <Text style={styles.placeLine}>{nodePlaceLine(selectedNode)}</Text>
-          </>
-        ) : null}
-        {suiteOn ? (
-          <>
-            <SectionLabel>Location</SectionLabel>
-            <TextInput
-              accessibilityLabel="Location"
-              editable={!closingNode}
-              value={nodeLocation}
-              onChangeText={setNodeLocation}
-              onBlur={() => void saveNodeFields()}
-              onSubmitEditing={() => void saveNodeFields()}
-              placeholder="Room or area"
-              placeholderTextColor={colors.inkMuted}
-              keyboardAppearance={theme}
-              maxLength={200}
-              style={styles.input}
-            />
-          </>
-        ) : null}
-        {selectedNotes.length > 0 ? (
-          <>
-            <SectionLabel>Notes</SectionLabel>
-            {selectedNotes.map((note) => (
-              <Pressable
-                key={note.id}
-                onPress={() => void leaveNode(() => {
-                  setNotesNodeId(note.node_id);
-                  selectNoteForEditing(note);
-                  setSheet("notes");
-                })}
-                style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
-              >
-                <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
-              </Pressable>
-            ))}
-          </>
-        ) : null}
-      </Sheet>
-
-      <Sheet
-        visible={sheet === "notes"}
-        title={noteTargetMissing ? "Unavailable · Copy your draft" : selectedNoteId ? `Edit note · ${noteNode?.title ?? "Walkthrough"}` : noteNode ? `Notes · ${noteNode.title}` : "Notes"}
-        onClose={() => leaveNote(null, closeNotes)}
-        onDone={() => {
-          if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(true);
-          else leaveNote(null, closeNotes);
-        }}
-        footer={
+        ) : shownPanel === "notes" ? (
           <>
             <Button
               label={selectedNoteId ? "Save" : "Add note"}
@@ -1902,157 +2108,236 @@ export function CaptureScreen({
               <Copy size={19} color={colors.ink} strokeWidth={1.75} />
             </IconButton>
             {selectedNoteId ? (
-              <IconButton label="Delete note" disabled={savingNote} onPress={confirmDeleteSelectedNote}>
+              <IconButton label="Delete note" disabled={savingNote} onPress={() => void confirmDeleteSelectedNote()}>
                 <Trash2 size={19} color={colors.danger} strokeWidth={1.75} />
               </IconButton>
             ) : null}
           </>
-        }
+        ) : undefined}
       >
-        <TextInput
-          multiline
-          editable={!savingNote}
-          value={noteText}
-          onChangeText={text => { noteRevision.current++; setNoteText(text); }}
-          placeholder={noteTargetMissing ? "Copy your draft before closing" : noteNode ? `A note for ${noteNode.title}` : "A note for the whole walkthrough"}
-          placeholderTextColor={colors.inkMuted}
-          keyboardAppearance={theme}
-          style={[styles.input, styles.noteInput]}
-        />
-        {!noteTargetMissing && !noteNode && walkthroughMedia.length > 0 ? (
-          <>
-            <SectionLabel>Walkthrough media · {walkthroughMedia.length}</SectionLabel>
-            <MediaStrip media={walkthroughMedia} />
-          </>
-        ) : null}
-        {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
-        {notes.map((note) => {
-          const node = nodes.find((n) => n.id === note.node_id);
-          return (
-            <Pressable
-              key={note.id}
-              disabled={savingNote}
-              onPress={() => selectNoteForEditing(note)}
-              style={({ pressed }) => [
-                styles.noteRow,
-                selectedNoteId === note.id && styles.noteRowSelected,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
-              <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
-            </Pressable>
-          );
-        })}
-      </Sheet>
-
-      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(visibleNodes, nodeTypes, floorId).length}`} onClose={() => setSheet(null)}>
-        <TextInput
-          value={nodeSearch}
-          onChangeText={setNodeSearch}
-          placeholder="Find a Tag, Category or Location"
-          placeholderTextColor={colors.inkMuted}
-          keyboardAppearance={theme}
-          autoCorrect={false}
-          autoCapitalize="none"
-          clearButtonMode="while-editing"
-          accessibilityLabel="Find a node"
-          style={styles.input}
-        />
-        {categoryCounts.length > 1 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            accessibilityRole="radiogroup"
-            accessibilityLabel="Show Category"
-            contentContainerStyle={styles.filterRow}
-          >
-            {[{ id: "all" as CategoryFilter, name: "All", color: null as string | null, count: categoryCounts.reduce((sum, row) => sum + row.count, 0) }, ...categoryCounts].map(
-              (choice) => {
-                const selected = choice.id === activeNodeCategory;
-                return (
+        <FadeSwap swapKey={shownPanel ?? ""}>
+        {shownPanel === "node" ? <>
+            <SectionLabel>Tag</SectionLabel>
+            <TextInput
+              accessibilityLabel="Tag"
+              editable={!closingNode}
+              maxLength={200}
+              value={nodeTitle}
+              onChangeText={setNodeTitle}
+              onBlur={() => void saveNodeFields()}
+              onSubmitEditing={() => void saveNodeFields()}
+              placeholder="Tag, such as C-1-01"
+              placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
+              style={styles.input}
+            />
+            {selectedNode ? (
+              <CategoryChips
+                label="Category"
+                nodeTypes={nodeTypes}
+                selectedId={selectedNode.node_type_id}
+                onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
+              />
+            ) : null}
+            {selectedMedia.length > 0 ? (
+              <>
+                <SectionLabel>Media · {selectedMedia.length}</SectionLabel>
+                <MediaStrip media={selectedMedia} />
+              </>
+            ) : null}
+            {suiteOn && selectedNode && nodePlaceLine(selectedNode) ? (
+              <>
+                <SectionLabel>Building, Wing, Floor</SectionLabel>
+                <Text style={styles.placeLine}>{nodePlaceLine(selectedNode)}</Text>
+              </>
+            ) : null}
+            {suiteOn ? (
+              <>
+                <SectionLabel>Location</SectionLabel>
+                <TextInput
+                  accessibilityLabel="Location"
+                  editable={!closingNode}
+                  value={nodeLocation}
+                  onChangeText={setNodeLocation}
+                  onBlur={() => void saveNodeFields()}
+                  onSubmitEditing={() => void saveNodeFields()}
+                  placeholder="Room or area"
+                  placeholderTextColor={colors.inkMuted}
+                  keyboardAppearance={theme}
+                  maxLength={200}
+                  style={styles.input}
+                />
+              </>
+            ) : null}
+            {selectedNotes.length > 0 ? (
+              <>
+                <SectionLabel>Notes</SectionLabel>
+                {selectedNotes.map((note) => (
                   <Pressable
-                    key={choice.id ?? "none"}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={`${choice.name}, ${choice.count}`}
-                    onPress={() => setNodeCategory(choice.id)}
-                    style={({ pressed }) => [styles.filterChip, selected && styles.filterChipSelected, pressed && styles.pressed]}
+                    key={note.id}
+                    onPress={() => void leaveNode(() => {
+                      setNotesNodeId(note.node_id);
+                      selectNoteForEditing(note);
+                      setSheet("notes");
+                    })}
+                    style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
                   >
-                    {choice.color ? <View style={[styles.swatch, { borderColor: choice.color }]} /> : null}
-                    <Text style={styles.filterChipText}>{choice.name}</Text>
-                    <Text style={styles.filterChipCount}>{choice.count}</Text>
+                    <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
                   </Pressable>
-                );
-              },
-            )}
-          </ScrollView>
-        ) : null}
-        {nodeRows.length === 0 ? (
-          <Text style={styles.sheetNote}>
-            {nodeSearch.trim()
-              ? `No node matches "${nodeSearch.trim()}".`
-              : "No nodes yet. Pick Place nodes, then tap the plan."}
-          </Text>
-        ) : (
-          <View>
-            {nodeRows.map(({ node, category, page }) => {
-              const detail = [category?.name ?? "No category", node.location].filter(Boolean).join(" · ");
+                ))}
+              </>
+            ) : null}
+        </> : shownPanel === "notes" ? <>
+            <TextInput
+              multiline
+              editable={!savingNote}
+              value={noteText}
+              onChangeText={text => { noteRevision.current++; setNoteText(text); }}
+              placeholder={noteTargetMissing ? "Copy your draft before closing" : noteNode ? `A note for ${noteNode.title}` : "A note for the whole walkthrough"}
+              placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
+              style={[styles.input, styles.noteInput]}
+            />
+            {!noteTargetMissing && !noteNode && walkthroughMedia.length > 0 ? (
+              <>
+                <SectionLabel>Walkthrough media · {walkthroughMedia.length}</SectionLabel>
+                <MediaStrip media={walkthroughMedia} />
+              </>
+            ) : null}
+            {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
+            {notes.map((note) => {
+              const node = nodes.find((n) => n.id === note.node_id);
               return (
                 <Pressable
-                  key={node.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${node.title}, ${detail}${pageCount > 1 ? `, page ${page}` : ""}`}
-                  onPress={() => openFromList(node)}
-                  style={({ pressed }) => [styles.nodeRow, pressed && styles.pressed]}
+                  key={note.id}
+                  disabled={savingNote}
+                  onPress={() => selectNoteForEditing(note)}
+                  style={({ pressed }) => [
+                    styles.noteRow,
+                    selectedNoteId === note.id && styles.noteRowSelected,
+                    pressed && styles.pressed,
+                  ]}
                 >
-                  <View style={[styles.swatch, { borderColor: category?.color ?? DEFAULT_NODE_RING }]} />
-                  <View style={styles.nodeRowText}>
-                    <Text style={styles.nodeRowTitle} numberOfLines={1}>
-                      {node.title}
-                    </Text>
-                    <Text style={styles.nodeRowDetail} numberOfLines={1}>
-                      {detail}
-                    </Text>
-                  </View>
-                  {mediaCount(node.id) > 0 ? (
-                    <View style={styles.nodeRowCount} accessibilityLabel={`${mediaCount(node.id)} photos or videos`}>
-                      <Camera size={13} color={colors.inkMuted} strokeWidth={1.75} />
-                      <Text style={styles.nodeRowCountText}>{mediaCount(node.id)}</Text>
-                    </View>
-                  ) : null}
-                  {noteCount(node.id) > 0 ? (
-                    <View style={styles.nodeRowCount} accessibilityLabel={`${noteCount(node.id)} notes`}>
-                      <StickyNote size={13} color={colors.inkMuted} strokeWidth={1.75} />
-                      <Text style={styles.nodeRowCountText}>{noteCount(node.id)}</Text>
-                    </View>
-                  ) : null}
-                  {pageCount > 1 ? <Text style={styles.nodeRowPage}>p. {page}</Text> : null}
-                  <ChevronRight size={16} color={colors.inkMuted} strokeWidth={1.75} />
+                  <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
+                  <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
                 </Pressable>
               );
             })}
-          </View>
-        )}
+        </> : <>
+            {/* Survey's list search: a search icon inside and an × to clear, on both platforms. */}
+            <View style={styles.searchField}>
+              <SurveyIcon name="search" size={16} color={colors.inkMuted} />
+              <TextInput
+                value={nodeSearch}
+                onChangeText={setNodeSearch}
+                placeholder="Find a Tag, Category or Location"
+                placeholderTextColor={colors.inkMuted}
+                keyboardAppearance={theme}
+                autoCorrect={false}
+                autoCapitalize="none"
+                accessibilityLabel="Find a node"
+                style={styles.searchInput}
+              />
+              {nodeSearch ? <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => setNodeSearch("")}>
+                <SurveyIcon name="close" size={14} color={colors.inkMuted} />
+              </Pressable> : null}
+            </View>
+            {categoryCounts.length > 1 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                accessibilityRole="radiogroup"
+                accessibilityLabel="Show Category"
+                contentContainerStyle={styles.filterRow}
+              >
+                {[{ id: "all" as CategoryFilter, name: "All", color: null as string | null, count: categoryCounts.reduce((sum, row) => sum + row.count, 0) }, ...categoryCounts].map(
+                  (choice) => {
+                    const selected = choice.id === activeNodeCategory;
+                    return (
+                      <Pressable
+                        key={choice.id ?? "none"}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        accessibilityLabel={`${choice.name}, ${choice.count}`}
+                        onPress={() => setNodeCategory(choice.id)}
+                        style={({ pressed }) => [styles.filterChip, selected && styles.filterChipSelected, pressed && styles.pressed]}
+                      >
+                        {choice.color ? <View style={[styles.swatch, { borderColor: choice.color }]} /> : null}
+                        <Text style={styles.filterChipText}>{choice.name}</Text>
+                        <Text style={styles.filterChipCount}>{choice.count}</Text>
+                      </Pressable>
+                    );
+                  },
+                )}
+              </ScrollView>
+            ) : null}
+            {nodeRows.length === 0 ? (
+              <Text style={styles.emptyNote}>
+                {nodeSearch.trim()
+                  ? `No node matches "${nodeSearch.trim()}".`
+                  : "No nodes yet. Pick Place nodes, then tap the plan."}
+              </Text>
+            ) : (
+              <View>
+                {nodeRows.map(({ node, category, page }) => {
+                  const detail = [category?.name ?? "No category", node.location].filter(Boolean).join(" · ");
+                  return (
+                    <Pressable
+                      key={node.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${node.title}, ${detail}${pageCount > 1 ? `, page ${page}` : ""}`}
+                      onPress={() => openFromList(node)}
+                      style={({ pressed }) => [styles.nodeRow, pressed && styles.pressed]}
+                    >
+                      <View style={[styles.swatch, { borderColor: category?.color ?? DEFAULT_NODE_RING }]} />
+                      <View style={styles.nodeRowText}>
+                        <Text style={styles.nodeRowTitle} numberOfLines={1}>
+                          {node.title}
+                        </Text>
+                        <Text style={styles.nodeRowDetail} numberOfLines={1}>
+                          {detail}
+                        </Text>
+                      </View>
+                      {mediaCount(node.id) > 0 ? (
+                        <View style={styles.nodeRowCount} accessibilityLabel={`${mediaCount(node.id)} photos or videos`}>
+                          <Camera size={13} color={colors.inkMuted} strokeWidth={1.75} />
+                          <Text style={styles.nodeRowCountText}>{mediaCount(node.id)}</Text>
+                        </View>
+                      ) : null}
+                      {noteCount(node.id) > 0 ? (
+                        <View style={styles.nodeRowCount} accessibilityLabel={`${noteCount(node.id)} notes`}>
+                          <StickyNote size={13} color={colors.inkMuted} strokeWidth={1.75} />
+                          <Text style={styles.nodeRowCountText}>{noteCount(node.id)}</Text>
+                        </View>
+                      ) : null}
+                      {pageCount > 1 ? <Text style={styles.nodeRowPage}>p. {page}</Text> : null}
+                      <ChevronRight size={16} color={colors.inkMuted} strokeWidth={1.75} />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+        </>}
+        </FadeSwap>
       </Sheet>
 
       <PlanDrawer visible={sheet === "pages"} title={tab} onClose={() => setSheet(null)}
         tabs={<View style={styles.tabs} accessibilityRole="tablist">
           {tabs.map(item => <Pressable key={item} accessibilityRole="tab" accessibilityLabel={item}
             accessibilityState={{ selected: tab === item }} onPress={() => { Keyboard.dismiss(); setTab(item); }}
-            style={({ pressed }) => [styles.tab, pressed && styles.glyphPressed]}>
+            hitSlop={6} style={({ pressed }) => [styles.tab, pressed && !reduceMotion && styles.glyphPressed]}>
             <SurveyIcon name={tabIcon[item]} size={18} color={tab === item ? colors.accent : colors.inkMuted} />
           </Pressable>)}
         </View>}>
         {sheet === "pages" && tab === "Search" && (currentFloor?.active_asset_id && floorId && pdfPages.length ?
           <PdfPageSearch memory={searchMemory} key={pdfScope} scope={{ userId: session.user.id, walkthroughId: walkthrough.id, floorId, assetId: currentFloor.active_asset_id }}
-            pages={pages} go={goToPage} /> : <Text style={styles.sheetNote}>Open a PDF to search its text.</Text>)}
+            pages={pages} go={goToPage} /> : <Text style={styles.emptyNote}>Open a PDF to search its text.</Text>)}
         {sheet === "pages" && tab === "Bookmarks" && <PlanBookmarks key={pdfScope} storageKey={"walkthru.bookmarks." + JSON.stringify([session.user.id, walkthrough.id, floorId, currentFloor?.active_asset_id])}
           current={pageIndex} pages={pages} go={goToPage} />}
         {sheet === "pages" && tab === "Notes" && <>
           <Button label="New note" onPress={() => openNotes(null)} />
-          {notes.length === 0 && <Text style={styles.sheetNote}>No notes yet.</Text>}
+          {notes.length === 0 && <Text style={styles.emptyNote}>No notes yet.</Text>}
           {notes.map(note => (
             <Pressable key={note.id} accessibilityRole="button" style={styles.noteRow} onPress={() => {
               openNotes(note.node_id);
@@ -2069,11 +2354,11 @@ export function CaptureScreen({
           <HubMedia key={JSON.stringify([session.user.id, walkthrough.id])}
           owner={session.user.id} walk={walkthrough.id} media={media} /></>}
         {sheet === "pages" && (tab === "Audio" || tab === "Summary") && ((captureSnapshot.active || startingRecording || stoppingRecording) && tab === "Audio" ?
-          <Text style={styles.sheetNote}>Stop recording before playing audio.</Text> :
+          <Text style={styles.emptyNote}>Stop recording before playing audio.</Text> :
           <RecordingPanel key={JSON.stringify([session.user.id, walkthrough.id, tab])} owner={session.user.id}
             walk={walkthrough.id} summary={tab === "Summary"} />)}
         {tab === "Pages" && <>
-        {!pageCount ? <Text style={styles.sheetNote}>There are no visible pages on this floor.</Text> : null}
+        {!pageCount ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : null}
         {sheet === "pages" && pageCount > 1 && <View style={styles.pageControls}>
           <View style={styles.jump}><PageJump count={pageCount} onGo={index => goToPage(pages[index].pageIndex)} /></View>
           <View style={styles.gridChoices}>
@@ -2109,9 +2394,9 @@ export function CaptureScreen({
         </>}
       </PlanDrawer>
 
-      <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
+      <Sheet visible={sheet === "category"} bottomInset={sheetDock} title="Category for new nodes" onClose={() => setSheet(null)}>
         {nodeTypes.length === 0 ? (
-          <Text style={styles.sheetNote}>This walkthrough has no Categories yet. Add a Template on the web.</Text>
+          <Text style={styles.emptyNote}>This walkthrough has no Categories yet. Make one in Templates on the Home screen.</Text>
         ) : (
           <CategoryChips
             label="New nodes get"
@@ -2126,6 +2411,13 @@ export function CaptureScreen({
         )}
       </Sheet>
 
+      <Sheet visible={mediaChooser} bottomInset={sheetDock} title="Add media" hideDone onClose={() => setMediaChooser(false)}>
+        <MenuRow icon={<Camera size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />} label="Camera"
+          onPress={() => { setMediaChooser(false); setCameraOpen(true); }} />
+        <MenuRow icon={<Images size={16} color={colors.inkSoft} strokeWidth={ICON_STROKE} />} label="Photo library"
+          onPress={() => { setMediaChooser(false); void pickPhoto(cameraNodeId); }} />
+      </Sheet>
+
       {cameraOpen ? (
         <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />
       ) : null}
@@ -2137,6 +2429,39 @@ export function CaptureScreen({
 export function nextNodeTitle(nodes: readonly { title?: string | null }[]) {
   return nextDefaultNodeTitle(nodes);
 }
+
+/**
+ * The Record pill's dot, or its live level about 10 times a second when the
+ * recorder reports one (metering is on with multi-device recording). It owns
+ * its own timer, so the level redraws this pill only, never the whole plan
+ * (review 2, item 5).
+ */
+const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getStatus(): { metering?: number } } | null }) {
+  const styles = useStyles();
+  const [level, setLevel] = useState<number | null>(null);
+  useEffect(() => {
+    if (!recorder) { setLevel(null); return; }
+    const read = () => {
+      let metering: number | undefined;
+      try { metering = recorder.getStatus().metering; } catch { metering = undefined; }
+      setLevel(typeof metering === "number" ? levelFromDbfs(metering) : null);
+      return typeof metering === "number";
+    };
+    if (!read()) return;
+    const timer = setInterval(read, 100);
+    return () => clearInterval(timer);
+  }, [recorder]);
+  if (!recorder || level === null) return <View style={[styles.recordDot, recorder && styles.recordDotOn]} />;
+  return <View style={styles.levelBars} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    {[0, 1, 2].map(bar => <View key={bar}
+      style={[styles.levelBar, { height: 3 + 9 * Math.min(1, Math.max(0, level * 1.4 - bar * 0.25)) }]} />)}
+  </View>;
+});
+
+const NO_MARKS: PlanMark[] = [];
+
+// The strip's 20pt chips reach 44pt to the finger, and stay clear of their neighbours sideways.
+const STRIP_SLOP = { top: 12, bottom: 12, left: 4, right: 4 };
 
 function formatElapsed(ms: number) {
   const totalSeconds = Math.floor(ms / 1000);
@@ -2160,9 +2485,15 @@ const useStyles = makeStyles((colors) => ({
     overflow: "hidden",
   },
   pageDivider: { width: 1, height: 12, backgroundColor: colors.rule },
-  pageChevron: { width: 26, alignItems: "center", justifyContent: "center" },
-  tabs: { flexDirection: "row", justifyContent: "center", paddingHorizontal: 6, borderBottomWidth: 1, borderColor: colors.rule },
-  tab: { height: 44, maxWidth: 48, flex: 1, alignItems: "center", justifyContent: "center" },
+  pageNumber: { flex: 1, alignSelf: "stretch", justifyContent: "center" },
+  pageField: { alignSelf: "stretch", padding: 0, textAlign: "right" },
+  pageFieldRow: { flex: 1, alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 3 },
+  pageTotal: { flex: 1, fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
+  pageChevron: { width: 26, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
+  // Survey's hub tab row: at least 40 tall, 4/16 padding, 14pt apart, 34 by 32 tabs.
+  tabs: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 14, minHeight: 40,
+    paddingVertical: 4, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: colors.rule },
+  tab: { width: 34, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 6 },
   nodeSettings: { height: VIEWER.stripHeight, backgroundColor: colors.paper, alignItems: "center" },
   nodeChoice: { height: VIEWER.stripHeight, maxWidth: "85%", flexDirection: "row", alignItems: "center", gap: 8 },
   pageControls: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
@@ -2192,7 +2523,18 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.paperDeep,
   },
   stripContent: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: 4, paddingHorizontal: 8 },
-  stripChip: { height: 22, justifyContent: "center", paddingHorizontal: 8, borderRadius: radii.chip },
+  // Survey's strip controls: 20pt tall, 11pt words, 4pt apart.
+  stripChip: { height: 20, justifyContent: "center", paddingHorizontal: 8, borderRadius: radii.chip },
+  stripMore: { width: 22, height: 22, alignItems: "center", justifyContent: "center", borderRadius: 11 },
+  avatar: { width: VIEWER.railChip, height: VIEWER.railChip, borderRadius: VIEWER.railChip / 2, alignItems: "center", justifyContent: "center",
+    backgroundColor: colors.paperRaised2 },
+  avatarText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.ink },
+  // The save dot sits on the picture's edge at 4:30, ringed in the rail's own fill.
+  saveDot: { position: "absolute", right: -1, bottom: -1, width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: colors.paper },
+  statusHead: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, paddingTop: 8 },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
+  statusWord: { fontFamily: fonts.semibold, fontSize: 13, color: colors.ink },
+  statusSentence: { paddingHorizontal: 10, paddingTop: 4, paddingBottom: 6, fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: colors.inkMuted },
   stripChipSelected: { backgroundColor: colors.paperRaised2 },
   stripText: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkSoft },
   stripTextSelected: { fontFamily: fonts.semibold, color: colors.ink },
@@ -2222,10 +2564,17 @@ const useStyles = makeStyles((colors) => ({
     height: VIEWER.railChip,
     borderRadius: VIEWER.railChipRadius,
   },
-  railGroup: { alignItems: "center", gap: 4, paddingVertical: 3, borderRadius: 8, borderWidth: 1,
-    borderColor: colors.rule, backgroundColor: colors.paperRaised },
+  // Survey's sub-tool box: ground fill, a line border, 8pt corners, 34pt wide.
+  railGroup: { alignItems: "center", gap: 4, paddingVertical: 3, width: 34, borderRadius: 8, borderWidth: 1,
+    borderColor: colors.rule, backgroundColor: colors.paperDeep },
   railRule: { width: 20, height: 1, backgroundColor: colors.rule, marginVertical: 2 },
-  railFoot: { alignItems: "center", paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
+  railChoice: { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" },
+  // Survey's --mobile-rail-disc: 24pt, the Category's ring, a 9pt letter.
+  disc: { width: 22, height: 22, borderRadius: 11, borderWidth: 3, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
+  // The armed Category: an accent ring round its disc (the chosen tool is accent).
+  railChoiceArmed: { borderWidth: 1.5, borderColor: colors.accent, borderRadius: 14 },
+  allText: { fontFamily: fonts.semibold, fontSize: 10, color: colors.inkSoft },
+  railFoot: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
   notice: {
     position: "absolute",
     left: 0,
@@ -2263,8 +2612,8 @@ const useStyles = makeStyles((colors) => ({
     alignItems: "flex-start",
     gap: 8,
     paddingHorizontal: 10,
-    paddingTop: (VIEWER.dockBar - VIEWER.hubPillHeight) / 2,
-    minHeight: VIEWER.dockBar,
+    // A 36pt band (1pt line, 2 above and 3 below the 30pt controls), then the inset.
+    paddingTop: 2,
     backgroundColor: colors.paper,
     borderTopWidth: 1,
     borderColor: colors.rule,
@@ -2299,10 +2648,14 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.edge,
     borderRadius: VIEWER.hubPillHeight / 2,
   },
-  recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
+  // A fixed width while recording, so the dock never shifts as the time runs.
+  recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint, minWidth: 112 },
+  levelBars: { flexDirection: "row", alignItems: "flex-end", gap: 2, height: 12, width: 12 },
+  levelBar: { width: 2.5, borderRadius: 1, backgroundColor: colors.danger },
   recordPillOnPressed: { backgroundColor: colors.dangerTintPressed },
   pressed: { backgroundColor: colors.pressed },
-  glyphPressed: { transform: [{ scale: 0.88 }] },
+  // Survey's hub tabs: 0.92 under the finger (off under Reduce motion).
+  glyphPressed: { transform: [{ scale: 0.92 }] },
   recordDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: colors.danger },
   recordDotOn: { width: 8, height: 8, borderRadius: 1 },
   recordText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.ink, fontVariant: ["tabular-nums"] },
@@ -2316,6 +2669,10 @@ const useStyles = makeStyles((colors) => ({
   },
   notesCount: { fontFamily: fonts.medium, fontSize: 11, color: colors.inkMuted, fontVariant: ["tabular-nums"] },
   grow: { flex: 1 },
+  pageFade: { flex: 1, gap: 0 },
+  searchField: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 42, paddingHorizontal: 12, borderWidth: 1,
+    borderColor: colors.edge, borderRadius: radius, backgroundColor: colors.paperDeep },
+  searchInput: { flex: 1, minHeight: 40, paddingVertical: 0, color: colors.ink, fontFamily: fonts.regular, fontSize: 16 },
   input: {
     minHeight: 42,
     paddingHorizontal: 12,
@@ -2356,5 +2713,7 @@ const useStyles = makeStyles((colors) => ({
   nodeRowCount: { flexDirection: "row", alignItems: "center", gap: 3 },
   nodeRowCountText: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   nodeRowPage: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
-  sheetNote: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkMuted },
+  sheetNote: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: colors.inkMuted },
+  // Survey's --sheet-empty: 500 13/18 text-3, centred in the panel.
+  emptyNote: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: colors.inkMuted, textAlign: "center", paddingVertical: 16 },
 }));

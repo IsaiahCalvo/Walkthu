@@ -3,10 +3,7 @@ import { createElement, act, type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Session } from "@supabase/supabase-js";
-import { SettingsTab } from "./SettingsTab";
-import { webSettings } from "./settingsLinks";
 import { ProjectsTab } from "./ProjectsTab";
-import { TemplatesTab } from "./TemplatesTab";
 import { AuthScreen } from "../auth/AuthScreen";
 
 // Render the actual screen logic using the DOM renderer's React version.
@@ -140,26 +137,6 @@ it("filters project documents separately, opens a cached walk natively and keeps
   expect(mocks.open).toHaveBeenCalledWith(expect.stringContaining("/survey-projects/p1/walks/" + second.id));
 });
 
-it("lets an owner collapse filtered matches and edit a category, while a shared template stays read only", async () => {
-  mocks.order.mockResolvedValueOnce({ data: [
-    { id: "mine", name: "Mine", owner_id: "me" }, { id: "other", name: "Shared", owner_id: "other" },
-  ] }).mockResolvedValueOnce({ data: [
-    { id: "cat", template_id: "mine", name: "Camera", color: "#123456", glyph: "C" },
-    { id: "other-cat", template_id: "other", name: "Camera B", color: null, glyph: null },
-  ] });
-  render(createElement(TemplatesTab, props));
-  await screen.findByText("Mine");
-  fireEvent.change(screen.getByLabelText("Search templates"), { target: { value: "camera" } });
-  expect(screen.queryByLabelText("Rename Shared")).toBeNull();
-  expect(screen.queryByLabelText("Edit appearance of Camera B")).toBeNull();
-  fireEvent.click(screen.getByText("Mine"));
-  expect(screen.queryByLabelText("Rename Mine")).toBeNull();
-  fireEvent.click(screen.getByText("Mine"));
-  fireEvent.click(screen.getByLabelText("Edit appearance of Camera"));
-  expect(screen.getByLabelText<HTMLInputElement>("Ring color").value).toBe("#123456");
-  expect(screen.getByLabelText<HTMLInputElement>("Symbol or initials").value).toBe("C");
-});
-
 it.each(["error", "reject", "missing"])("re-enables providers after a browser sign-in failure (%s)", async (failure) => {
   mocks.OAuth.mockResolvedValue({ data: { url: "https://example.invalid" } });
   if (failure === "reject") mocks.session.mockRejectedValueOnce(new Error("offline"));
@@ -167,29 +144,10 @@ it.each(["error", "reject", "missing"])("re-enables providers after a browser si
   render(createElement(AuthScreen));
   const button = screen.getByRole<HTMLButtonElement>("button", { name: "Continue with Google" });
   fireEvent.click(button);
-  await vi.waitFor(() => expect(mocks.alert).toHaveBeenCalled());
+  // The failure shows in the card's error box (SH-15), never a system alert.
+  await screen.findByText(/denied|did not return a code|Could not open or complete sign-in/);
+  expect(mocks.alert).not.toHaveBeenCalled();
   await vi.waitFor(() => expect(button.disabled).toBe(false));
-});
-
-it.each(["{", "{}", '[{"id":"t","name":"Draft","categories":null}]'])(
-  "offers retry instead of crashing when the offline template cache is invalid (%s)", async saved => {
-    mocks.getItem.mockResolvedValueOnce(saved);
-    mocks.order.mockRejectedValueOnce(new Error("offline"));
-    render(createElement(TemplatesTab, props));
-    await screen.findByText("Could not load templates. Pull to retry.");
-    expect(screen.queryByText("Draft")).toBeNull();
-    expect(mocks.getItem).toHaveBeenCalledWith("walkthrough.templates.me");
-  });
-
-it("searches the last valid per-user cache and makes the offline state clear", async () => {
-  mocks.getItem.mockResolvedValueOnce(JSON.stringify([{ id: "t", name: "Floor plans", categories: [] }]));
-  mocks.order.mockRejectedValueOnce(new Error("offline"));
-  render(createElement(TemplatesTab, props));
-  await screen.findByText("Offline. Showing the last saved copy. Pull to retry.");
-  fireEvent.change(screen.getByLabelText("Search templates"), { target: { value: " FLoor " } });
-  expect(screen.getByText("Floor plans")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Search templates"), { target: { value: "roof" } });
-  expect(screen.queryByText("Floor plans")).toBeNull();
 });
 
 it("pages in both directions, keeps the query after going back and leaves walks accessible if other assets fail", async () => {
@@ -232,61 +190,4 @@ it("distinguishes an empty project list from no results, then opens a newly crea
   await screen.findByText("No documents here yet");
   expect(mocks.createProject).toHaveBeenCalledWith("me", "New Annex");
   expect(mocks.rpc).toHaveBeenCalledWith("list_project_walkthroughs", { p_project_id: "p3" });
-});
-
-it("opens a specific owned template on demand and keeps sharing a separate web choice", async () => {
-  mocks.order.mockResolvedValueOnce({ data: [
-    { id: first.id, name: "My plan", owner_id: "me" },
-    { id: second.id, name: "Other plan", owner_id: "other" },
-  ] }).mockResolvedValueOnce({ data: [] });
-  render(createElement(TemplatesTab, props));
-  fireEvent.click(await screen.findByText("Other plan"));
-  expect(screen.queryByLabelText("Manage Other plan on the web")).toBeNull();
-  fireEvent.click(screen.getByText("My plan"));
-  expect(mocks.open).not.toHaveBeenCalled();
-  await act(async () => fireEvent.click(screen.getByLabelText("Manage My plan on the web")));
-  expect(new URL(mocks.open.mock.calls[0][0]).search).toBe("?section=templates&template=" + first.id);
-  await act(async () => fireEvent.click(screen.getByText("Manage template shares on the web")));
-  expect(new URL(mocks.open.mock.calls[1][0]).search).toBe("?section=templates");
-  expect(mocks.share).not.toHaveBeenCalled();
-  expect(mocks.rpc).not.toHaveBeenCalled();
-  mocks.open.mockRejectedValueOnce(new Error("offline"));
-  await act(async () => fireEvent.click(screen.getByLabelText("Manage My plan on the web")));
-  expect(mocks.alert).toHaveBeenCalledWith("Couldn’t open templates", expect.any(String));
-});
-
-it("opens each web settings section, retries browser failure and reports offline sync", async () => {
-  const session = { user: { id: "me", email: "person@example.com" } } as Session;
-  const close = vi.fn();
-  render(createElement(SettingsTab, { session, onClose: close }));
-  expect(screen.getByText(session.user.email!)).toBeTruthy();
-  mocks.open.mockRejectedValueOnce(new Error("offline"));
-  fireEvent.click(screen.getByText("Profile and signed-in devices"));
-  await screen.findByText(/Could not open the browser/);
-  for (const { label, tab } of webSettings) {
-    await act(async () => fireEvent.click(screen.getByText(label)));
-    expect(new URL(mocks.open.mock.calls.at(-1)![0]).search).toBe(`?section=settings&tab=${tab}`);
-    expect(screen.queryByText(/Could not open the browser/)).toBeNull();
-  }
-  fireEvent.click(screen.getByText("Sync now"));
-  await screen.findByText(/Offline. Changes stay on this device/);
-  fireEvent.click(screen.getByLabelText("Back to Home"));
-  expect(close).toHaveBeenCalledOnce();
-});
-
-it("keeps account deletion disabled for the wrong email and clears confirmation after cancellation", () => {
-  const session = { user: { id: "me", email: "person@example.com" } } as Session;
-  render(createElement(SettingsTab, { session, onClose: vi.fn() }));
-  const open = () => fireEvent.click(screen.getByText("Delete account"));
-  open();
-  const confirm = () => within(screen.getByRole("dialog")).getByRole<HTMLButtonElement>("button", { name: "Delete account" });
-  const field = () => screen.getByLabelText<HTMLInputElement>("Type your email to confirm");
-  fireEvent.change(field(), { target: { value: "another@example.com" } });
-  expect(confirm().disabled).toBe(true);
-  fireEvent.change(field(), { target: { value: " Person@example.com " } });
-  expect(confirm().disabled).toBe(false);
-  fireEvent.click(screen.getByText("Cancel"));
-  open();
-  expect(field().value).toBe("");
-  expect(confirm().disabled).toBe(true);
 });

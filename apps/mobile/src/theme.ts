@@ -38,7 +38,32 @@ export const darkColors = {
   pressTint: "#00000052", // web --state-pressed: a press on something already on ground
   scrim: "#00000080",
   pageWhite: "#f5f2ea",
+  groundHover: "#242426", // ground-hover: a control resting on ground
+  groundPressed: "#0b0b0c", // ground-pressed: a finger down on a control resting on ground
+  focus: "rgba(210,209,204,0.7)", // the 2px keyboard focus ring
+  // Survey's solid destructive button (tokens.css --danger-fill, --on-danger, --danger-press).
+  dangerFill: "#dc2626",
+  onDanger: "#ffffff",
+  dangerPress: "#b91c1c",
+  // Survey's calm alert (tokens.css --alert-*): a soft tint inside a thin edge.
+  dangerSoft: "rgba(239,68,68,0.16)",
+  dangerEdge: "rgba(239,68,68,0.45)",
+  warnSoft: "rgba(212,165,74,0.16)",
+  warnEdge: "rgba(212,165,74,0.45)",
+  // Survey's one modal scrim without its blur (--overlay-scrim, blur off).
+  dialogScrim: "rgba(10,10,11,0.72)",
 };
+
+/**
+ * Survey's shadows (tokens.css): popover 0 12 28 .5, sheet 0 -15 38 .5,
+ * dialog 0 24 60 .55. React Native's shadowRadius is about half a CSS blur.
+ */
+export const shadows = {
+  popover: { shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
+  sheet: { shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 19, shadowOffset: { width: 0, height: -15 }, elevation: 16 },
+  dialog: { shadowColor: "#000", shadowOpacity: 0.55, shadowRadius: 30, shadowOffset: { width: 0, height: 24 }, elevation: 24 },
+  toast: { shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 15, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
+} as const;
 
 export type Colors = typeof darkColors;
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { toast } from "@/components/toastStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts } from "@/theme";
 import { makeStyles } from "@/appearance";
@@ -28,7 +29,7 @@ export function OrphanedRecordingBar() {
   async function stop() {
     const result = await activeAudioCapture.stopAndKeepIfRecording();
     if (result && !result.ok) {
-      Alert.alert(result.alert ?? "Recording could not be stopped. Try tapping Stop again.");
+      toast.error(result.alert ?? "Recording could not be stopped. Try tapping Stop again.");
     }
   }
 

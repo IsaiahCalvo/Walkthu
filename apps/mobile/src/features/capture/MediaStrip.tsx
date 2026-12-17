@@ -1,5 +1,8 @@
 import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { toast } from "@/components/toastStore";
+import { ModalHosts, modalBack } from "@/components/ModalHosts";
+import { SurveyIcon } from "@/components/SurveyIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
 import { StatusBar } from "expo-status-bar";
@@ -62,12 +65,33 @@ export function MediaStrip({ media: source, remoteVideo }: {
       } catch {
         disposePlayer();
         setViewing(null);
-        Alert.alert("Couldn’t play video", "Sync this walkthrough, then try again.");
+        toast.error("Couldn’t play video. Sync this walkthrough, then try again.");
         return;
       }
     }
     setViewing(item);
   }
+
+  /** One step through the items, wrapping at either end. */
+  function step(direction: 1 | -1) {
+    if (index < 0 || media.length < 2) return;
+    openViewer(media[(index + direction + media.length) % media.length]!);
+  }
+  // A video brings its own controls (the scrubber is a sideways drag), so the
+  // swipe between items and the swipe down to close stand down while one is
+  // shown; the chevrons and Close still move and close (review 2, item 9).
+  const video = viewing?.kind === "video" || viewing?.local_path === null;
+  const latest = useRef({ step, close: () => closeViewer(), video });
+  latest.current = { step, close: () => closeViewer(), video };
+  const swipe = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_event, g) => viewerSwipeTakes(g, latest.current.video),
+    onPanResponderRelease: (_event, g) => {
+      if (Math.abs(g.dx) > Math.abs(g.dy)) {
+        if (g.dx < -60 || g.vx < -0.65) latest.current.step(1);
+        else if (g.dx > 60 || g.vx > 0.65) latest.current.step(-1);
+      } else if (g.dy > 82 || g.vy > 0.65) latest.current.close();
+    },
+  }), []);
 
   function closeViewer() {
     try {
@@ -130,8 +154,8 @@ export function MediaStrip({ media: source, remoteVideo }: {
         })}
       </ScrollView>
 
-      <Modal visible={index >= 0} animationType="fade" onRequestClose={closeViewer}>
-        <View style={styles.viewer}>
+      <Modal visible={index >= 0} animationType="fade" onRequestClose={modalBack(closeViewer)}>
+        <View style={styles.viewer} {...swipe.panHandlers}>
           {/* The viewer is black in both modes, so the clock and battery stay white over it. */}
           {viewing ? <StatusBar style="light" /> : null}
           {index < 0 ? null : viewing?.local_path === null ? remoteVideo?.(viewing) : viewing?.kind === "video" ? (
@@ -153,23 +177,26 @@ export function MediaStrip({ media: source, remoteVideo }: {
               onError={() => {
                 markMissing(viewing.id + ":" + viewing.local_path);
                 closeViewer();
-                Alert.alert("Couldn’t open photo", "Sync this walkthrough or tap Retry on the photo.");
+                toast.error("Couldn’t open photo. Sync this walkthrough or tap Retry on the photo.");
               }}
             />
           ) : null}
-          {index >= 0 && media.length > 1 && (
-            <View style={[styles.pager, { top: insets.top + 8 }]}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Previous media" disabled={index === 0}
-                onPress={() => openViewer(media[index - 1]!)} style={[styles.step, index === 0 && styles.dim]}>
-                <Text style={styles.arrow}>‹</Text>
-              </Pressable>
-              <Text style={styles.position} accessibilityLiveRegion="polite">{index + 1} of {media.length}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="Next media" disabled={index === media.length - 1}
-                onPress={() => openViewer(media[index + 1]!)} style={[styles.step, index === media.length - 1 && styles.dim]}>
-                <Text style={styles.arrow}>›</Text>
-              </Pressable>
+          {/* Survey's viewer: a top bar with the kind and "n of N", chevrons that
+              wrap from the last item to the first, and a swipe between items
+              (down closes). Deleting media needs a local delete in storage first. */}
+          {index >= 0 ? (
+            <View style={[styles.topBar, { top: insets.top + 8 }]} pointerEvents="none">
+              <Text style={styles.title}>{viewing?.kind === "video" ? "Video" : "Photo"}</Text>
+              {media.length > 1 ? <Text style={styles.position} accessibilityLiveRegion="polite">{index + 1} of {media.length}</Text> : null}
             </View>
-          )}
+          ) : null}
+          {index >= 0 && media.length > 1 ? (["Previous media", "Next media"] as const).map(label => (
+            <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
+              onPress={() => step(label === "Next media" ? 1 : -1)}
+              style={({ pressed }) => [styles.side, label === "Next media" ? { right: 8 } : { left: 8 }, pressed && styles.closePressed]}>
+              <SurveyIcon name={label === "Next media" ? "next" : "previous"} size={22} color="#ffffff" />
+            </Pressable>
+          )) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close viewer"
@@ -180,6 +207,7 @@ export function MediaStrip({ media: source, remoteVideo }: {
             <X size={22} color="#ffffff" strokeWidth={1.75} />
           </Pressable>
         </View>
+        <ModalHosts toastTop={48} />
       </Modal>
     </>
   );
@@ -202,6 +230,10 @@ const useStyles = makeStyles((colors) => ({
   viewer: { flex: 1, backgroundColor: "#000000", alignItems: "center", justifyContent: "center" },
   viewerImage: { width: "100%" as const, height: "100%" as const },
   pager: { position: "absolute", flexDirection: "row", alignItems: "center", borderRadius: 22, backgroundColor: "#141414d9" },
+  topBar: { position: "absolute", left: 16, right: 72, flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 },
+  title: { color: "#ffffff", fontFamily: fonts.semibold, fontSize: 15 },
+  side: { position: "absolute", top: "50%" as const, marginTop: -22, width: 44, height: 44, borderRadius: 22,
+    alignItems: "center", justifyContent: "center", backgroundColor: "#141414d9" },
   position: { color: "#ffffff", fontFamily: fonts.medium, fontSize: 13, fontVariant: ["tabular-nums"] },
   step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   arrow: { color: "#ffffff", fontSize: 28, lineHeight: 32 },
@@ -218,3 +250,10 @@ const useStyles = makeStyles((colors) => ({
   },
   closePressed: { backgroundColor: "#ffffff40" },
 }));
+
+/** Whether a drag in the media viewer is a swipe between items or down to close. Never over a video. */
+export function viewerSwipeTakes(g: { dx: number; dy: number }, video: boolean) {
+  if (video) return false;
+  return Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5
+    || g.dy > 20 && g.dy > Math.abs(g.dx) * 1.5;
+}

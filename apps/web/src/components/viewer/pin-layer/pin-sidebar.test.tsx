@@ -87,7 +87,7 @@ describe("PinSidebar — D-24: × dispatches SIDEBAR_CLOSED + POPUP_OPENED in or
       />,
     );
 
-    const closeBtn = await screen.findByLabelText("Close sidebar");
+    const closeBtn = await screen.findByLabelText("Collapse menu");
     fireEvent.click(closeBtn);
 
     // D-24 contract: dispatch pair in order — SIDEBAR_CLOSED first, then

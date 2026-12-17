@@ -81,6 +81,7 @@ export function Popover({
   visible,
   anchor,
   onClose,
+  onBack,
   onExited,
   align = "right",
   gap = MENU.gap,
@@ -94,6 +95,8 @@ export function Popover({
   visible: boolean;
   anchor: Anchor | null;
   onClose: () => void;
+  /** Android's back, when it should do less than close (step out of a question first). */
+  onBack?: () => void;
   /** Once a menu that was shown has faded all the way away. */
   onExited?: () => void;
   align?: "left" | "right";
@@ -160,7 +163,7 @@ export function Popover({
   const slides = kind === "section" || visible;
   const maxHeight = Math.max(TOUCH_TARGET * 2, screen.height - keyboard - insets.top - (keyboard ? 0 : insets.bottom) - 16);
   return (
-    <Modal visible transparent statusBarTranslucent animationType="none" onRequestClose={onClose}>
+    <Modal visible transparent statusBarTranslucent animationType="none" onRequestClose={onBack ?? onClose}>
       <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close menu" onPress={onClose} disabled={!visible} />
       <Animated.View
         accessibilityViewIsModal

@@ -8,9 +8,10 @@
 export const PHONE_RAIL_WIDTH = 44;
 
 /** A 44px rail button: no plate at rest, the shared hover and press fills,
- * the focus ring on keyboard focus only. */
+ * the focus ring on keyboard focus only. An open menu's button turns to the
+ * full ink with no plate, as Survey's (mobilePdfViewer.css). */
 export const PHONE_RAIL_BUTTON =
-  "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-[var(--text-secondary)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:duration-0 aria-expanded:bg-[var(--bg-elev-3)] aria-expanded:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)] disabled:cursor-not-allowed disabled:text-[var(--text-off)]";
+  "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-[var(--text-secondary)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:duration-0 aria-expanded:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)] disabled:cursor-not-allowed disabled:text-[var(--text-off)]";
 
 /** A rail menu opens beside its button, bottom edges lined up (Survey: "both
  * take their bottom edge from the button in code"). */

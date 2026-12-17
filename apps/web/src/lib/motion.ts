@@ -15,9 +15,31 @@ export const MOTION_MS = Object.freeze({
   toast: 150,
   toastExit: 120,
   panel: 200,
+  /** A side panel or rail leaves a little faster than it came (Survey's panelExit). */
+  panelExit: 150,
   collapse: 300,
   drag: 200,
+  /** The menu hover strip glides to the next row (Survey's --motion-glide). */
+  glide: 180,
 });
+
+/** Toasts stay up this long (Survey utils/motion.js TOAST_DURATION_MS):
+ * news for 3s, a warning or an error for 9s. Hover pauses the clock. */
+export const TOAST_DURATION_MS = Object.freeze({
+  info: 3000,
+  success: 3000,
+  warning: 9000,
+  error: 9000,
+});
+export type ToastKind = keyof typeof TOAST_DURATION_MS;
+
+/** The phone sheet's own arc (Survey src/mobile/useMobileSheetMotion.js):
+ * it rises on the iOS sheet curve and leaves a little faster on the same curve. */
+export const SHEET_OPEN_MS = 260;
+export const SHEET_CLOSE_MS = 220;
+export const SHEET_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+/** A sheet that holds several panels fades its content through on a switch. */
+export const SHEET_SWAP_MS = 200;
 
 /** Ease out: cubic-bezier(0.33, 1, 0.68, 1), the curve things arrive on. */
 export const EASE_OUT = "cubic-bezier(0.33, 1, 0.68, 1)";
