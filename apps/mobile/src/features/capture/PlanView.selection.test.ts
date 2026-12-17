@@ -30,6 +30,9 @@ type Gesture = {
   onUpdate: (event: { translationX: number; translationY: number; numberOfPointers: number }) => void;
   onDeactivate: (event: { velocityX: number; velocityY: number; canceled: boolean }) => void;
   onTouchesDown: (event: { numberOfTouches: number }) => void; onActivate: (event: { x: number; y: number }) => void; minPointers?: number };
+type NavTouch = { id: number; x: number; y: number };
+type Nav = Record<"onTouchesDown" | "onTouchesMove" | "onTouchesUp", (event: { handlerTag: number; changedTouches: NavTouch[] }) => void>
+  & { onFinalize: () => void };
 const host = vi.hoisted(() => ({
   reduced: false,
   release: vi.fn(),
@@ -37,7 +40,7 @@ const host = vi.hoisted(() => ({
   size: vi.fn(),
   raster: vi.fn(),
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
-  press: {} as PagePress, ink: {} as Ink, twoPan: {} as Gesture, pan: {} as Gesture, pinch: {} as Gesture,
+  press: {} as PagePress, ink: {} as Ink, pan: {} as Gesture, nav: {} as Nav,
 }));
 vi.mock("react-native", () => ({
   View: (props: { onLayout?: typeof host.layout; children: ReactNode }) => {
@@ -51,10 +54,10 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: ReactNode }) => children,
-  usePanGesture: (config: Gesture) => { if (!config.minPointers) host.pan = config; else host.twoPan = config; },
+  usePanGesture: (config: Gesture) => { host.pan = config; },
   PointerType: { STYLUS: 1, MOUSE: 2 },
-  usePinchGesture: (config: Gesture) => { host.pinch = config; },
-  useManualGesture: (config: Ink) => { host.ink = config; },
+  GestureStateManager: { activate: vi.fn(), deactivate: vi.fn() },
+  useManualGesture: (config: Ink & Nav & { runOnJS?: boolean }) => { if (config.runOnJS) host.ink = config; else host.nav = config; },
   useSimultaneousGestures: () => ({}),
 }));
 vi.mock("react-native-reanimated", async () => {
@@ -129,7 +132,7 @@ function mount(changes: Partial<Parameters<typeof PlanView>[0]> = {}) {
   flushSync(() => host.layout({ nativeEvent: { layout: { width: 228, height: 424 } } }));
 }
 function tap(x = 100, y = 50) {
-  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.nav.onFinalize(); host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 100 }] });
   host.press.onPress({ nativeEvent: { locationX: x, locationY: y } });
 }
 beforeEach(() => {
@@ -151,12 +154,14 @@ it("uses local unrotated page coordinates and scaled dimensions at 4×", () => {
   expect(page).not.toHaveBeenCalled();
 });
 
-it.each(["pan", "pinch", "twoPan", "second finger"] as const)(
+it.each(["pan", "pinch", "second finger"] as const)(
   "suppresses a press released after %s, then accepts the next tap", mode => {
     mount({ panOnly: true });
-    host.pinch.onTouchesDown({ numberOfTouches: 1 });
-    if (mode === "second finger") host.pinch.onTouchesDown({ numberOfTouches: 2 });
-    else host[mode].onActivate({ x: 120, y: 200 });
+    host.nav.onFinalize();
+    host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 100 }] });
+    if (mode === "pan") host.pan.onActivate({ x: 120, y: 200 });
+    else host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 2, x: 160, y: 100 }] });
+    if (mode === "pinch") host.nav.onTouchesMove({ handlerTag: 1, changedTouches: [{ id: 2, x: 190, y: 100 }] });
     host.press.onPress({ nativeEvent: { locationX: 100, locationY: 50 } });
     expect(select).not.toHaveBeenCalled();
     expect(page).not.toHaveBeenCalled();
@@ -249,7 +254,7 @@ it("signals a changed adjustment preview and clears the guard on gesture cancell
 
 it.each([false, true])("springs back after cancellation and respects reduced motion (%s)", reduced => {
   host.reduced = reduced;
-  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.nav.onFinalize(); host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 100 }] });
   host.pan.onActivate({ x: 112, y: 212 });
   host.pan.onUpdate({ numberOfPointers: 1, translationX: 20, translationY: 100 });
   host.pan.onDeactivate({ canceled: true, velocityX: 800, velocityY: 1200 });
@@ -307,11 +312,11 @@ it.each([.5, 10, 50] as const)("tracks eraser radius %s in screen points at 4× 
 it("opens a mark's menu on a hold (Survey's L1), never after a pan", () => {
   const hold = vi.fn();
   mount({ onLongPressMark: hold });
-  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.nav.onFinalize(); host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 100 }] });
   host.press.onLongPress({ nativeEvent: { locationX: 100, locationY: 50 } });
   expect(hold).toHaveBeenCalledWith(mark);
   hold.mockClear();
-  host.pinch.onTouchesDown({ numberOfTouches: 1 });
+  host.nav.onFinalize(); host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 100 }] });
   host.pan.onActivate({ x: 120, y: 200 });
   host.press.onLongPress({ nativeEvent: { locationX: 100, locationY: 50 } });
   expect(hold).not.toHaveBeenCalled();

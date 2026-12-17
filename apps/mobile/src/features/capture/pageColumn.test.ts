@@ -131,10 +131,10 @@ describe("page moves (Survey's goToPage and pageScrollGlide)", () => {
 
 describe("zoom limits and Fit for the column", () => {
   const box = { width: 375, height: 600 };
-  it("zooms out until the tallest page fits, between 0.5 and fit width", () => {
-    expect(columnMinScale(columnLayout(375, [2, 1.5]), box)).toBe(1);
-    expect(columnMinScale(columnLayout(375, [0.5]), box)).toBeCloseTo(576 / 694);
-    expect(columnMinScale(columnLayout(375, [0.1]), box)).toBe(0.5);
+  it("zooms out to Survey's floor, a quarter of fit width, whatever the pages", () => {
+    expect(columnMinScale(columnLayout(375, [2, 1.5]), box)).toBe(0.25);
+    expect(columnMinScale(columnLayout(375, [0.5]), box)).toBe(0.25);
+    expect(columnMinScale(columnLayout(375, [0.1]), box)).toBe(0.25);
   });
   it("Fit page shows the whole page centred; Fit width shows it across", () => {
     const layout = columnLayout(375, [2, 0.5, 2]);

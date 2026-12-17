@@ -2,7 +2,8 @@
 import { createElement, createRef, Fragment, useEffect, type ReactNode } from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GestureStateManager } from "react-native-gesture-handler";
 import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { columnLayout } from "./pageColumn";
 
@@ -24,10 +25,13 @@ type Gesture = {
   onUpdate: (event: { translationX: number; translationY: number; numberOfPointers: number }) => void;
   onDeactivate: (event: { velocityX: number; velocityY: number; canceled: boolean }) => void;
   onTouchesDown: (event: { numberOfTouches: number }) => void; onActivate: (event: { x: number; y: number }) => void; minPointers?: number };
+type NavTouch = { id: number; x: number; y: number };
+type Nav = Record<"onTouchesDown" | "onTouchesMove" | "onTouchesUp", (event: { handlerTag: number; changedTouches: NavTouch[] }) => void>
+  & { onFinalize: () => void };
 type Watch = { onCurrent: (index: number) => void; onRange: (first: number, last: number) => void; transform: { value: MotionFrame } };
 const host = vi.hoisted(() => ({
   layout: (_event: { nativeEvent: { layout: { width: number; height: number } } }) => {},
-  ink: {} as Ink, pan: {} as Gesture, twoPan: {} as Gesture, pinch: {} as Gesture,
+  ink: {} as Ink, pan: {} as Gesture, nav: {} as Nav,
   watch: null as Watch | null, rasters: [] as {
     pageIndex: number; lite?: boolean; scope?: unknown; thick?: { pageIndex: number; uri: string };
     thinPages?: { pageIndex: number; pixels: number; stamp: string }[]; onThinPage?: (picture: object) => void;
@@ -48,10 +52,10 @@ vi.mock("react-native", () => ({
 }));
 vi.mock("react-native-gesture-handler", () => ({
   GestureDetector: ({ children }: { children: ReactNode }) => children,
-  usePanGesture: (config: Gesture) => { if (!config.minPointers) host.pan = config; else host.twoPan = config; },
+  usePanGesture: (config: Gesture) => { host.pan = config; },
   PointerType: { STYLUS: 1, MOUSE: 2 },
-  usePinchGesture: (config: Gesture) => { host.pinch = config; },
-  useManualGesture: (config: Ink) => { host.ink = config; },
+  GestureStateManager: { activate: vi.fn(), deactivate: vi.fn() },
+  useManualGesture: (config: Ink & Nav & { runOnJS?: boolean }) => { if (config.runOnJS) host.ink = config; else host.nav = config; },
   useSimultaneousGestures: () => ({}),
 }));
 vi.mock("react-native-reanimated", async () => {
@@ -71,6 +75,7 @@ vi.mock("react-native-reanimated", async () => {
       return animation.current;
     },
     useAnimatedProps: (get: () => object) => get(),
+    useDerivedValue: (get: () => unknown) => ({ value: get() }),
     useAnimatedStyle: (get: () => object) => get, withTiming: (value: unknown) => value,
   };
 });
@@ -127,7 +132,7 @@ async function mount(changes: Partial<Parameters<typeof PlanView>[0]> = {}) {
 const touch = (x: number, y: number): Contact => ({ changedTouches: [{ id: 1, x, y }] });
 function stroke(from: { x: number; y: number }, to: { x: number; y: number }) {
   act(() => {
-    host.pinch.onTouchesDown({ numberOfTouches: 1 });
+    host.nav.onFinalize(); host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 100 }] });
     host.ink.onTouchesDown(touch(from.x, from.y));
     host.ink.onTouchesMove(touch(to.x, to.y));
     host.ink.onTouchesUp(touch(to.x, to.y));
@@ -186,7 +191,7 @@ it("draws nothing when the page can't be the one in use, or the touch is in a ga
 it("scrolls the whole column 1:1 under a one-finger drag, with no drawing tool armed", async () => {
   await mount({ drawTool: undefined });
   act(() => {
-    host.pinch.onTouchesDown({ numberOfTouches: 1 });
+    host.nav.onFinalize(); host.nav.onTouchesDown({ handlerTag: 1, changedTouches: [{ id: 1, x: 100, y: 100 }] });
     host.pan.onActivate({ x: 100, y: 300 });
     host.pan.onUpdate({ translationX: 0, translationY: -100, numberOfPointers: 1 });
   });
@@ -362,12 +367,13 @@ it("tells the View card how far out it zooms and which Fit a step lands on", asy
   root = createRoot(document.createElement("div"));
   await mount({ column: { ...column(), pages: tall }, sheet: tall[0] });
   await act(async () => host.layout({ nativeEvent: { layout: box } }));
-  // A 347 x 694 page in a 600-tall view: whole at (600 - 24) / 694.
-  const min = Math.round((600 - 24) / 694 * 100);
-  expect(zoom.current!.minPercent!()).toBe(min);
-  expect(zoom.current!.percent()).toBe(min);
+  // Survey's floor is a quarter of fit width; the page opens whole, a
+  // 347 x 694 page in a 600-tall view at (600 - 24) / 694.
+  expect(zoom.current!.minPercent!()).toBe(25);
+  const whole = Math.round((600 - 24) / 694 * 100);
+  expect(zoom.current!.percent()).toBe(whole);
   expect(zoom.current!.fit(null)).toBe("page");
-  expect(zoom.current!.fitAfter!(min, "page")).toBe("page");
+  expect(zoom.current!.fitAfter!(whole, "page")).toBe("page");
   expect(zoom.current!.fitAfter!(150, "page")).toBeNull();
 });
 
@@ -382,4 +388,93 @@ it("offers Retry page on the page in use when its picture is not on this device"
   host.buttons = [];
   await mount({ column: { ...column(), pages: photo }, sheet: photo[0] });
   expect(host.buttons).toContain("Retry page");
+});
+
+// Survey's phone pinch (PdfjsViewerContainer.jsx touch handlers), driven
+// through the plan's own touch gesture.
+describe("two fingers pinch and pan the column, as Survey's phone viewer", () => {
+  const fingers = (kind: "onTouchesDown" | "onTouchesMove" | "onTouchesUp", ...touches: [number, number, number][]) =>
+    act(() => host.nav[kind]({ handlerTag: 7, changedTouches: touches.map(([id, x, y]) => ({ id, x, y })) }));
+  const view = () => ({ ...host.watch!.transform.value });
+  const under = (shown: MotionFrame, at: { x: number; y: number }) =>
+    ({ x: (at.x - shown.x) / shown.scale, y: (at.y - shown.y) / shown.scale });
+
+  it("starts at the second finger with no jump, keeps the page under the fingers, and never draws with a tool armed", () => {
+    act(() => host.nav.onFinalize());
+    const start = view();
+    fingers("onTouchesDown", [1, 150, 300]);
+    act(() => host.ink.onTouchesDown(touch(150, 300)));
+    fingers("onTouchesDown", [2, 250, 300]);
+    expect(view()).toEqual(start);
+    expect(vi.mocked(GestureStateManager.activate)).toHaveBeenCalledWith(7);
+    // Spread 100 -> 200 while the midpoint moves from (200, 300) to (200, 280).
+    fingers("onTouchesMove", [1, 100, 280], [2, 300, 280]);
+    const zoomed = view();
+    expect(zoomed.scale).toBeCloseTo(start.scale * 2);
+    expect(under(zoomed, { x: 200, y: 280 }).x).toBeCloseTo(under(start, { x: 200, y: 300 }).x);
+    expect(under(zoomed, { x: 200, y: 280 }).y).toBeCloseTo(under(start, { x: 200, y: 300 }).y);
+    act(() => {
+      host.ink.onTouchesMove(touch(100, 280));
+      host.ink.onTouchesUp(touch(100, 280));
+    });
+    expect(draw).not.toHaveBeenCalled();
+  });
+
+  it("lets go with no fling, and the finger left down moves nothing till every finger is up", () => {
+    act(() => host.nav.onFinalize());
+    fingers("onTouchesDown", [1, 150, 300], [2, 250, 300]);
+    fingers("onTouchesMove", [1, 120, 200], [2, 280, 200]);
+    const shown = view();
+    fingers("onTouchesUp", [2, 280, 200]);
+    // In bounds: the settle leaves the view where the fingers left it.
+    expect(view()).toEqual(shown);
+    fingers("onTouchesMove", [1, 60, 40]);
+    act(() => host.pan.onUpdate({ translationX: -60, translationY: -160, numberOfPointers: 1 }));
+    expect(view()).toEqual(shown);
+    fingers("onTouchesUp", [1, 60, 40]);
+    expect(vi.mocked(GestureStateManager.deactivate)).toHaveBeenCalledWith(7);
+  });
+
+  it("leaves a third finger out, and hands on to the two still down when one of its own lifts, with no jump", () => {
+    act(() => host.nav.onFinalize());
+    fingers("onTouchesDown", [1, 150, 300], [2, 250, 300]);
+    fingers("onTouchesMove", [1, 140, 300], [2, 260, 300]);
+    const before = view();
+    fingers("onTouchesDown", [3, 300, 500]);
+    fingers("onTouchesMove", [3, 340, 560]);
+    expect(view()).toEqual(before);
+    fingers("onTouchesUp", [1, 140, 300]);
+    expect(view()).toEqual(before);
+    // Now fingers 2 and 3: their spread doubles about their midpoint.
+    const mid = { x: 300, y: 430 };
+    fingers("onTouchesMove", [2, 300 - 80, 430 - 260], [3, 300 + 80, 430 + 260]);
+    const after = view();
+    expect(after.scale).toBeCloseTo(before.scale * 2);
+    expect(under(after, mid).x).toBeCloseTo(under(before, mid).x);
+    expect(under(after, mid).y).toBeCloseTo(under(before, mid).y);
+  });
+
+  it("gives past the max zoom with resistance and settles back to it about the fingers", async () => {
+    await act(async () => zoom.current!.apply(1600));
+    act(() => host.nav.onFinalize());
+    fingers("onTouchesDown", [1, 150, 300], [2, 250, 300]);
+    const start = view();
+    fingers("onTouchesMove", [1, 50, 300], [2, 350, 300]);
+    const over = view();
+    expect(over.scale).toBeGreaterThan(20);
+    expect(over.scale).toBeLessThan(start.scale * 3);
+    fingers("onTouchesUp", [1, 50, 300], [2, 350, 300]);
+    expect(zoom.current!.percent()).toBe(2000);
+    expect(under(view(), { x: 200, y: 300 }).x).toBeCloseTo(under(over, { x: 200, y: 300 }).x);
+  });
+
+  it("zooms out to a quarter of fit width and no further once settled", () => {
+    act(() => host.nav.onFinalize());
+    fingers("onTouchesDown", [1, 100, 300], [2, 300, 300]);
+    fingers("onTouchesMove", [1, 195, 300], [2, 205, 300]);
+    expect(view().scale).toBeLessThan(0.25);
+    expect(view().scale).toBeGreaterThan(0.25 * 0.43);
+    fingers("onTouchesUp", [1, 195, 300], [2, 205, 300]);
+    expect(zoom.current!.percent()).toBe(25);
+  });
 });

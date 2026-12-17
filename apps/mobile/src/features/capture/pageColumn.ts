@@ -185,20 +185,22 @@ export function sourcePoint(shown: { x: number; y: number }, rotation = 0) {
   return turnPoint(shown.x, shown.y, (360 - rotation) % 360);
 }
 
-/** Below this the column is a smaller sheet in the middle of the view; zoom out stops there. */
-export const MIN_COLUMN_SCALE = 0.5;
+/**
+ * Survey's zoom-out floor (utils/pdfZoomMath.js WIDTH_FIT_MINIMUM_FRACTION,
+ * getWidthFitMinimumScale; docs/VIEWER-PAN-ZOOM-RULES.md rule 5): a quarter
+ * of fit width, Drawboard's limit, whatever the page count or shapes.
+ */
+export const WIDTH_FIT_MINIMUM_FRACTION = 0.25;
 
 /**
- * How far out the column may zoom: far enough that the tallest page fits the
- * view whole (Survey opens on the whole first page), never past fit width
- * when every page already fits, and never below MIN_COLUMN_SCALE.
+ * How far out the column may zoom. The column is laid out at Survey's fit
+ * width (scale 1: each page min(view - 2 * 14, 390) wide, Survey's
+ * getFitWidthForContainer), so Survey's floor of a quarter of fit width is
+ * scale 0.25 here. The layout and box stay as arguments for the callers.
  */
-export function columnMinScale(layout: Pick<ColumnLayout, "heights" | "gap">, box: Size) {
+export function columnMinScale(_layout: Pick<ColumnLayout, "heights" | "gap">, _box: Size) {
   "worklet";
-  let tallest = 0;
-  for (const height of layout.heights) tallest = Math.max(tallest, height);
-  if (!(tallest > 0) || !(box.height > 0)) return 1;
-  return Math.max(MIN_COLUMN_SCALE, Math.min(1, (box.height - layout.gap * 2) / tallest));
+  return WIDTH_FIT_MINIMUM_FRACTION;
 }
 
 /**

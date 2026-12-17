@@ -30,10 +30,11 @@ vi.mock("react-native", () => ({
   Platform: { get OS() { return os.name; } },
   PixelRatio: { get: () => 3 },
 }));
-let move: (next: PlanTransform) => void;
-vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: typeof move, next: PlanTransform) => fn(next) }));
+let move: (next: PlanTransform | null, previous?: PlanTransform | null) => void;
+let read: () => PlanTransform | null;
+vi.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 vi.mock("react-native-reanimated", () => ({
-  useAnimatedReaction: (_read: unknown, react: typeof move) => { move = react; },
+  useAnimatedReaction: (prepare: typeof read, react: typeof move) => { read = prepare; move = react; },
   useAnimatedStyle: () => ({}),
   default: {
     Image: ({ source, onLoad, style }: { source: { uri: string }; onLoad: () => void; style?: unknown }) =>
@@ -62,7 +63,7 @@ const props = {
   sourceIndex: 2, rotation: 0, transform: { value: view } as Parameters<typeof PlanRaster>[0]["transform"],
 };
 const reply = { pageIndex: 8, detail: { width: 1248, height: 1008, aspect: 4 / 3 }, preview: "data:image/png;base64,iVBORw0KGgoAA" };
-const pan = async (x: number) => act(async () => { move({ ...view, x }); await vi.advanceTimersByTimeAsync(70); });
+const pan = async (x: number) => act(async () => { move({ ...view, x }, view); await vi.advanceTimersByTimeAsync(70); });
 beforeEach(() => {
   os.name = "android";
   vi.useFakeTimers();
@@ -309,4 +310,37 @@ it("keeps the sharp crop under its redrawn self on iOS when Dark pages toggles",
   expect(crops()).toHaveLength(1);
   expect(crops()[0]!.hasAttribute("data-plain")).toBe(true);
   expect(fx.inject).toHaveBeenCalledOnce();
+});
+
+// Survey's DetailTile: no new raster while a touch pinch is live, the tile on
+// screen stays, and the view the pinch ends on re-sharpens once, at once.
+it("asks for no detail while a pinch holds it, keeps the crop, and asks for the end view at once", async () => {
+  const hold = { value: false } as NonNullable<Parameters<typeof PlanRaster>[0]["hold"]>;
+  const { container } = render(h(PlanRaster, { ...props, hold }));
+  expect(read()).toEqual(view);
+  await act(async () => move(view));
+  send({ ready: true });
+  expect(fx.inject).toHaveBeenCalledOnce();
+  send(reply);
+  const crop = container.querySelectorAll("img")[1]!;
+  fireEvent.load(crop);
+  hold.value = true;
+  expect(read()).toBeNull();
+  await act(async () => { move(null, view); await vi.advanceTimersByTimeAsync(1000); });
+  expect(fx.inject).toHaveBeenCalledOnce();
+  expect(container.querySelectorAll("img")[1]).toBe(crop);
+  hold.value = false;
+  expect(read()).toEqual(view);
+  // Released: published at once, though the last request was moments ago.
+  fx.inject.mockClear();
+  await act(async () => { move({ scale: 8, x: -600, y: -500 }, null); });
+  expect(fx.inject).toHaveBeenCalledOnce();
+  send(reply);
+  fireEvent.load(container.querySelectorAll("img")[2]!);
+  // A second release moments later is not held back by the pan's 220ms pacing,
+  // where a move inside a gesture is.
+  await act(async () => { move({ scale: 2, x: -100, y: -100 }, { scale: 8, x: -600, y: -500 }); });
+  expect(fx.inject).toHaveBeenCalledOnce();
+  await act(async () => { move({ scale: 3, x: -150, y: -120 }, null); });
+  expect(fx.inject).toHaveBeenCalledTimes(2);
 });
