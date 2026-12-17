@@ -139,11 +139,12 @@ describe("view-only marks", () => {
 
 describe("phone plan bridge, tools round", () => {
   it("carries the new messages on the same version, each on its own side", () => {
-    for (const type of ["style.set", "view.focusMark", "measure.setScale"]) {
+    for (const type of ["style.set", "view.focusMark", "measure.setScale", "select.multiple", "marks.restyle"]) {
       expect(parseNativeToWeb(encodeBridgeMessage(type, {}))?.type).toBe(type);
       expect(parseWebToNative(encodeBridgeMessage(type, {}))).toBeNull();
     }
     expect(parseWebToNative(encodeBridgeMessage("page.tap", {}))?.type).toBe("page.tap");
+    expect(parseWebToNative(encodeBridgeMessage("marks.selected", { annotationIds: [] }))?.type).toBe("marks.selected");
     expect(parseNativeToWeb(encodeBridgeMessage("page.tap", {}))).toBeNull();
     expect(PHONE_PLAN_BRIDGE_VERSION).toBe(1);
   });

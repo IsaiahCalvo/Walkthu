@@ -291,18 +291,20 @@ it("opens with native's palette, page looks and Stylus only, and sends each chan
   expect(received().find((m) => m.type === "tool.set")?.payload).toMatchObject({ penOnly: false });
 });
 
-it("asks the page to pick a listed mark and to set the page scale, once per ask", async () => {
+it("asks the page to pick a listed mark, set the page scale and pick several, once per ask", async () => {
   const p = props();
   const view = await mount(p);
   await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  const asks = { focusMark: { annotationId: "m1", key: 1 }, measureScale: { key: 1 }, selectMultiple: { key: 1 } };
   await act(async () => {
-    view.rerender(h(EnginePlanView, { ...p, focusMark: { annotationId: "m1", key: 1 }, measureScale: { key: 1 } }));
+    view.rerender(h(EnginePlanView, { ...p, ...asks }));
   });
   await act(async () => {
-    view.rerender(h(EnginePlanView, { ...p, focusMark: { annotationId: "m1", key: 1 }, measureScale: { key: 1 }, tool: "pen" }));
+    view.rerender(h(EnginePlanView, { ...p, ...asks, tool: "pen" }));
   });
   expect(received().filter((m) => m.type === "view.focusMark").map((m) => m.payload)).toEqual([{ annotationId: "m1" }]);
   expect(received().filter((m) => m.type === "measure.setScale")).toHaveLength(1);
+  expect(received().filter((m) => m.type === "select.multiple")).toHaveLength(1);
 });
 
 it("lets the iOS keyboard come up for the page's text boxes", async () => {
@@ -338,3 +340,22 @@ it("refuses a Node's Undo where native has none", async () => {
   await fromPage("node.restore", { nodeId: "n1" }, "w6");
   expect(received().find((m) => m.type === "reply" && m.id === "w6")?.payload).toMatchObject({ ok: false });
 });
+
+it("tells native which marks the page picked, and sends native's strip change for the page to save", async () => {
+  const onMarksSelected = vi.fn();
+  const p = props({ onMarksSelected });
+  const view = await mount(p);
+  await fromPage("ready", { bridgeVersion: 1, engine: "survey", build: "b" });
+  await fromPage("marks.selected", { annotationIds: ["m1"] });
+  await fromPage("marks.selected", { annotationIds: ["m1", 7, ""] });
+  expect(onMarksSelected.mock.calls).toEqual([[["m1"]], [["m1"]]]);
+  const stroke = { points: [], color: "#ef4444", widthPx: 4 };
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, restyle: { annotationId: "m1", stroke, key: 1 } }));
+  });
+  await act(async () => {
+    view.rerender(h(EnginePlanView, { ...p, restyle: { annotationId: "m1", stroke, key: 1 }, tool: "pen" }));
+  });
+  expect(received().filter((m) => m.type === "marks.restyle").map((m) => m.payload)).toEqual([{ annotationId: "m1", stroke }]);
+});
+

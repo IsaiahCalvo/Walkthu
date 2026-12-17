@@ -18,7 +18,10 @@ import { sheetViewport, type PdfDocLike, type PdfPageLike } from "@/components/v
 import { getStrokeStyleStore } from "@/components/viewer/stroke-layer/stroke-style-store";
 import { requestOpenComments } from "@/components/viewer/comments/comments-store";
 import { MEASURE_SET_SCALE_EVENT } from "@/components/viewer/stroke-layer/measure-tool";
+import { PROPERTIES_APPLY_EVENT } from "@/components/viewer/properties-panel/properties-panel-store";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { SELECT_MODE_STORAGE_KEY } from "@/vendor/survey-selection/selectModes";
 import { createPhonePlanBridge, setPhonePlanBridgeForTests, type PhonePlanBridge } from "./bridge";
 import { PhonePlanApp, type PhonePlanEngine } from "./phone-plan-app";
 
@@ -299,6 +302,38 @@ describe("the phone plan page", () => {
       await waitFor(() => expect(picked).toHaveBeenCalledWith({ walkthroughId: WALK, annotationIds: ["mark-1"] }));
       stop();
       expect(document.querySelector("[data-testid='viewer-viewport']")).toHaveAttribute("data-interaction-mode", "select");
+    });
+
+    it("picks several marks with the Select tool's lasso on native's Select multiple marks", async () => {
+      const harness = await opened({ tool: "pen" });
+      await receive(harness, "select.multiple", {});
+      const viewport = () => document.querySelector("[data-testid='viewer-viewport']");
+      await waitFor(() => expect(viewport()).toHaveAttribute("data-interaction-mode", "select"));
+      // The lasso is the device's Select mode from here, as on the web.
+      expect(window.localStorage.getItem(SELECT_MODE_STORAGE_KEY)).toBe("lasso");
+    });
+
+    it("tells native which marks are picked, and saves native's strip change to the picked mark", async () => {
+      const harness = await opened();
+      await act(async () => {
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", { walkthroughId: WALK, annotationIds: ["m1"] });
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", { walkthroughId: WALK, annotationIds: ["m1"] });
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", { walkthroughId: "another", annotationIds: ["x"] });
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", { walkthroughId: WALK, annotationIds: [] });
+      });
+      expect(harness.sent.filter((m) => m.type === "marks.selected").map((m) => m.payload)).toEqual([
+        { annotationIds: ["m1"] },
+        { annotationIds: [] },
+      ]);
+      const applied = vi.fn();
+      window.addEventListener(PROPERTIES_APPLY_EVENT, applied);
+      const stroke = { points: [{ xPct: 0.1, yPct: 0.1 }], color: "#ef4444", widthPx: 4 };
+      await receive(harness, "marks.restyle", { annotationId: "m1", stroke });
+      window.removeEventListener(PROPERTIES_APPLY_EVENT, applied);
+      expect((applied.mock.calls[0]![0] as CustomEvent).detail).toEqual({
+        walkthroughId: WALK,
+        changes: [{ annotationId: "m1", stroke }],
+      });
     });
 
     it("gives a light tap when a held finger opens a mark's menu", async () => {

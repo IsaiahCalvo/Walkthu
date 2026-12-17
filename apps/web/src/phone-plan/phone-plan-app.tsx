@@ -36,13 +36,14 @@ import { ViewerActiveStateProvider } from "@/components/viewer/viewer-active-sta
 import { ViewerHistoryProvider } from "@/components/viewer/viewer-history";
 import { ViewerModeProvider, type ViewerMode } from "@/components/viewer/viewer-mode";
 import { PageOrderDisplayProvider } from "@/components/viewer/page-order-display";
-import { SelectionModeProvider } from "@/components/viewer/selection/selection-mode";
+import { SelectionModeProvider, useSelectionMode } from "@/components/viewer/selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "@/components/viewer/pin-layer/node-selection-toolbar-context";
 import { pinJumpCenter, tapToCanonical } from "@/components/viewer/pin-layer/pin-coords";
 import { OPEN_COMMENTS_EVENT, type OpenCommentsRequest } from "@/components/viewer/comments/comments-store";
 import { MEASURE_SET_SCALE_EVENT } from "@/components/viewer/stroke-layer/measure-tool";
 import { PAPER_NONE } from "@/components/viewer/paper-overlays";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { requestPropertiesApply } from "@/components/viewer/properties-panel/properties-panel-store";
 import type { PhonePlanBridge } from "./bridge";
 import {
   annotationsByPage,
@@ -112,6 +113,15 @@ function boxOf(pageKey: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-survey-engine-page][data-page-key="${key}"]`);
 }
 
+/** Native's "Select multiple marks": the Select tool's lasso, so a finger drag picks (the web pans otherwise). */
+function LassoWhenAsked({ ask }: { ask: number }) {
+  const { choose } = useSelectionMode();
+  useEffect(() => {
+    if (ask) choose("lasso");
+  }, [ask, choose]);
+  return null;
+}
+
 export function PhonePlanApp({
   bridge,
   engine,
@@ -131,6 +141,7 @@ export function PhonePlanApp({
   const [source, setSource] = useState<FloorSource | null>(null);
   const [engineScale, setEngineScale] = useState(1);
   const [activePageKey, setActivePageKey] = useState<string | null>(null);
+  const [lassoAsk, setLassoAsk] = useState(0);
   const engineRef = useRef<SurveyEngineHandle | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<SheetDocument | null>(null);
@@ -186,6 +197,19 @@ export function PhonePlanApp({
         case "style.set":
           applyPhonePlanStyles(message.payload);
           return;
+        case "select.multiple":
+          setTool("select");
+          setLassoAsk((ask) => ask + 1);
+          return;
+        case "marks.restyle": {
+          // Saved by the web's own mark save, as one Undo step.
+          const walkthroughId = openRef.current?.walkthroughId;
+          const { annotationId, stroke } = message.payload;
+          if (walkthroughId && typeof annotationId === "string" && stroke && typeof stroke === "object") {
+            requestPropertiesApply({ walkthroughId, changes: [{ annotationId, stroke }] });
+          }
+          return;
+        }
         case "view.focusMark":
           focusMark(message.payload.annotationId);
           return;
@@ -298,6 +322,22 @@ export function PhonePlanApp({
     window.addEventListener(OPEN_COMMENTS_EVENT, onComments);
     return () => window.removeEventListener(OPEN_COMMENTS_EVENT, onComments);
   }, [bridge]);
+
+  // The marks picked on the page: native's strip shows a lone picked mark's look.
+  const walkthroughKey = open?.walkthroughId ?? null;
+  useEffect(() => {
+    if (!walkthroughKey) return;
+    let last = "";
+    return addWalkthroughEventListener("walkthrough.annotations.selection.changed", (event) => {
+      const detail = event.detail;
+      if (!detail || detail.walkthroughId !== walkthroughKey) return;
+      const annotationIds = (detail.annotationIds ?? []).filter((id) => !id.startsWith("optimistic-"));
+      const key = annotationIds.join(",");
+      if (key === last) return;
+      last = key;
+      bridge.send("marks.selected", { annotationIds });
+    });
+  }, [bridge, walkthroughKey]);
 
   // A mark's menu opened by a held finger or pen: native's light tap, as its
   // own plan gives on a long press.
@@ -553,6 +593,7 @@ export function PhonePlanApp({
         >
           <ViewerModeProvider value={viewerMode}>
             <SelectionModeProvider activeTool={activeTool} isActive onSelectTool={onSelectTool}>
+              <LassoWhenAsked ask={lassoAsk} />
               <NodeSelectionToolbarProvider visibleTileLimit={8}>
                 <div
                   ref={viewportRef}

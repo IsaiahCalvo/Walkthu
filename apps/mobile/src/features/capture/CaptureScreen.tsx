@@ -364,6 +364,10 @@ export function CaptureScreen({
   // The engine plan's mark pick from the Annotations list, and Measure's Page scale.
   const [engineMarkFocus, setEngineMarkFocus] = useState<{ annotationId: string; key: number } | null>(null);
   const [engineScaleAsk, setEngineScaleAsk] = useState<{ key: number } | null>(null);
+  const [engineLassoAsk, setEngineLassoAsk] = useState<{ key: number } | null>(null);
+  // The one mark picked on the engine page (its strip is that mark's), and its look's change for the page to save.
+  const [enginePickId, setEnginePickId] = useState<string | null>(null);
+  const [engineRestyle, setEngineRestyle] = useState<{ annotationId: string; stroke: unknown; key: number } | null>(null);
   const uploadLock = useRef(false);
   const pendingPreview = useRef<SelectedPlan | null>(null);
   const [callout, setCallout] = useState("");
@@ -678,8 +682,8 @@ export function CaptureScreen({
   }
   // The picked mark's settings sheet goes with its selection.
   useEffect(() => {
-    if (toolSheet?.target && !pickedMark) setToolSheet(null);
-  }, [toolSheet, pickedMark]);
+    if (toolSheet?.target && !pickedMark && !enginePickId) setToolSheet(null);
+  }, [toolSheet, pickedMark, enginePickId]);
   // The menu belongs to its mark: a new revision, another page or another tool closes it.
   useEffect(() => {
     if (markMenu && !pickedLive) setMarkMenu(null);
@@ -1683,6 +1687,23 @@ export function CaptureScreen({
     annotations.count(count.point, count.widthPx, count.heightPx);
   }, [pageIndex, annotations]);
 
+  // A mark picked on the engine page: native's strip shows its look, and a
+  // change goes back to the page, which saves it as one of its own steps.
+  useEffect(() => {
+    setEnginePickId(null);
+  }, [floorId, engineOn]);
+  const enginePicked = engineOn && enginePickId
+    ? annotations.all.find(mark => mark.id === enginePickId && !mark.deleted_at && mark.floor_id === floorId) ?? null
+    : null;
+  const enginePaint = enginePicked && annotations.canEdit(enginePicked) && !enginePicked.stroke.locked
+    ? selectionPaint(enginePicked) : null;
+  function restyleEngineMark(paint: ToolPaint) {
+    if (!enginePicked || !enginePaint) return;
+    const stroke = repaintedStroke(enginePicked, paintChange(enginePaint.paint, paint));
+    if (!stroke) return;
+    setEngineRestyle(current => ({ annotationId: enginePicked.id, stroke, key: (current?.key ?? 0) + 1 }));
+  }
+
   function tapNode(node: LocalNode) {
     openedNode.current = node;
     nodeWrite.current = nodeFieldWriter(node, () => latestNodes.current.find(entry => entry.id === node.id && !entry.deleted_at));
@@ -1998,6 +2019,15 @@ export function CaptureScreen({
             </Pressable>
           ) : null}
         </View>
+      ) : engineOn && enginePaint && enginePicked ? (
+        <View key="engine-selection" style={[styles.strip, styles.stripContent]}>
+          {/* Survey: with a mark picked the strip is that mark's (picked on the engine page). */}
+          <PaintStrip key={enginePicked.id} tool={enginePaint.tool} paint={enginePaint.paint}
+            openColor={channel => setToolSheet({ panel: channel, entry: channel, target: "selection" })}
+            openSettings={() => setToolSheet(current => current?.target && current.entry === "settings" ? null : { panel: "settings", entry: "settings", target: "selection" })}
+            settingsOpen={toolSheet?.target === "selection" && toolSheet.entry === "settings"}
+            change={restyleEngineMark} />
+        </View>
       ) : markPaint && !batch.gesture && !dirtyAdjustment ? (
         <View key="selection" style={[styles.strip, styles.stripContent]}>
           {/* Survey: with a mark picked the strip is that mark's, and its "…" opens the same panel on it. */}
@@ -2130,6 +2160,9 @@ export function CaptureScreen({
           styles={bridgeStylesOf(paints, eraserRadius)}
           focusMark={engineMarkFocus}
           measureScale={engineScaleAsk}
+          selectMultiple={engineLassoAsk}
+          restyle={engineRestyle}
+          onMarksSelected={ids => setEnginePickId(ids.length === 1 ? ids[0]! : null)}
           selectedNodeId={selectedNodeId}
           jump={pageJump}
           focus={nodeSheetUp || nodeSheetLeaving ? planFocus : null}
@@ -2367,7 +2400,10 @@ export function CaptureScreen({
         <MenuRow icon="pen" label="Stylus only" checked={drawMode === "pen"} onPress={() => { closePopover(); chooseDrawMode("pen"); }} />
         <MenuRule />
         <MenuRow icon="insert" label="Pinned tools" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("pins"))} />
-        {canStartBatch && !hideMarks ? <MenuRow icon="select" label="Select multiple marks" onPress={() => closePopoverThen(beginBatch)} /> : null}
+        {canStartBatch && !hideMarks ? <MenuRow icon="select" label="Select multiple marks" onPress={() => engineOn
+          // The engine page picks several with the web's Select lasso (a finger drag picks, not pans).
+          ? closePopoverThen(() => { setDrawTray(false); setTool("select"); setEngineLassoAsk(current => ({ key: (current?.key ?? 0) + 1 })); })
+          : closePopoverThen(beginBatch)} /> : null}
         {currentFloor?.active_asset_id && pdfStart >= 0 ? <MenuRow icon="textBox" label="PDF text and shapes"
           disabled={Boolean(dirtyAdjustment || recording || savingForWeb)} onPress={() => closePopoverThen(() => { setReadText(false); setSheet("pdf"); })} /> : null}
         <MenuRow icon="spaces" label="More tools on web" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("webTools"))} />
@@ -2419,11 +2455,14 @@ export function CaptureScreen({
         <MenuRow icon="sync" label={syncBusy ? "Syncing…" : "Retry now"} disabled={syncBusy || dirtyAdjustment}
           onPress={() => closePopoverThen(() => void runSync())} />
       </Popover>
-      <ToolSettingsSheet tool={toolSheet?.target ? sheetPaint?.tool ?? null : toolSheet && drawTool && !measuring && !counting ? drawTool : null}
-        panel={toolSheet?.panel ?? "settings"} paint={toolSheet?.target ? sheetPaint?.paint ?? null : toolPaint}
+      <ToolSettingsSheet tool={toolSheet?.target ? (engineOn ? enginePaint : sheetPaint)?.tool ?? null : toolSheet && drawTool && !measuring && !counting ? drawTool : null}
+        panel={toolSheet?.panel ?? "settings"} paint={toolSheet?.target ? (engineOn ? enginePaint : sheetPaint)?.paint ?? null : toolPaint}
         eraserRadius={eraserRadius} changeEraser={setEraserRadius}
         change={paint => {
-          if (toolSheet?.target) paintSelected(paint);
+          if (toolSheet?.target) {
+            if (engineOn) restyleEngineMark(paint);
+            else paintSelected(paint);
+          }
           else if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint }));
         }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}

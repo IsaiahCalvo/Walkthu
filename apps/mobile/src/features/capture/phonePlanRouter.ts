@@ -26,6 +26,8 @@ export type PhonePlanHandlers = {
   restoreNode?: (nodeId: string) => Promise<BridgeNode>;
   mutateMarks: (mutation: WebToNativePayloads["marks.mutate"]) => Promise<{ mutationId: string; annotations: unknown[] }>;
   comment?: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => void;
+  /** The marks picked on the page. */
+  marksSelected?: (annotationIds: string[]) => void;
   /** A tap on a page while native's Counter is the tool. */
   pageTap?: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => void;
   history?: (state: WebToNativePayloads["history.state"]) => void;
@@ -142,6 +144,11 @@ export async function routePhonePlanMessage(raw: unknown, on: PhonePlanHandlers)
         ...(typeof floorId === "string" && floorId ? { floorId } : {}),
         ...(Number.isSafeInteger(pageIndex) && (pageIndex as number) >= 0 ? { pageIndex } : {}),
       });
+      return null;
+    }
+    case "marks.selected": {
+      const ids = message.payload.annotationIds;
+      if (Array.isArray(ids)) on.marksSelected?.(ids.filter((id): id is string => typeof id === "string" && id.length > 0));
       return null;
     }
     case "page.tap": {

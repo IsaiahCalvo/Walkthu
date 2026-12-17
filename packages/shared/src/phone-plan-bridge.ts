@@ -22,7 +22,7 @@
 // out, keeps the version: each side drops a type it doesn't know
 // (parseNativeToWeb / parseWebToNative) and ignores a field it doesn't
 // read. The tools round (KAL-953) added style.set, view.focusMark,
-// measure.setScale, page.tap, the measure tools, and the look, style and
+// measure.setScale, select.multiple, marks.restyle, page.tap, marks.selected, the measure tools, and the look, style and
 // comment fields marked "since the tools round" below, all that way.
 
 export const PHONE_PLAN_BRIDGE_VERSION = 1;
@@ -291,6 +291,16 @@ export type NativeToWebPayloads = {
   "view.focusMark": { annotationId: string };
   /** Since the tools round: native's Measure "Page scale" (the web's Measure menu Set scale). */
   "measure.setScale": Record<string, never>;
+  /**
+   * Since the tools round: native's More "Select multiple marks": the web's
+   * Select with its lasso, so a finger drag picks marks instead of panning.
+   */
+  "select.multiple": Record<string, never>;
+  /**
+   * Since the tools round: native's strip changed the picked mark's look; the
+   * page saves this stroke for it as one of its own changes (one Undo step).
+   */
+  "marks.restyle": { annotationId: string; stroke: unknown };
   "history.undo": Record<string, never>;
   "history.redo": Record<string, never>;
   reply: BridgeReply;
@@ -340,6 +350,8 @@ export type WebToNativePayloads = {
    * tool. `widthPx`/`heightPx` are the page's size at native's 100% (its width
    * fits the screen), so native sizes the number as its own plan does.
    */
+  /** Since the tools round: the marks picked on the page (native's strip shows one picked mark's look). */
+  "marks.selected": { annotationIds: string[] };
   "page.tap": { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number };
   "history.state": { canUndo: boolean; canRedo: boolean };
   haptic: { kind: "light" | "medium" | "success" | "warning" };
@@ -385,6 +397,8 @@ const NATIVE_TO_WEB: ReadonlySet<string> = new Set<NativeToWebType>([
   "style.set",
   "view.focusMark",
   "measure.setScale",
+  "select.multiple",
+  "marks.restyle",
   "history.undo",
   "history.redo",
   "reply",
@@ -404,6 +418,7 @@ const WEB_TO_NATIVE: ReadonlySet<string> = new Set<WebToNativeType>([
   "marks.mutate",
   "mark.comment",
   "page.tap",
+  "marks.selected",
   "history.state",
   "haptic",
   "error",

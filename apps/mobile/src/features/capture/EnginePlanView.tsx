@@ -80,6 +80,10 @@ export type EnginePlanViewProps = {
   focusMark?: { annotationId: string; key: number } | null;
   /** Measure's Page scale: ask for the known distance on the page in view; a new key asks again. */
   measureScale?: { key: number } | null;
+  /** The picked mark's new look from native's strip, saved by the page; a new key asks again. */
+  restyle?: { annotationId: string; stroke: unknown; key: number } | null;
+  /** More's "Select multiple marks": the page's Select with its lasso; a new key asks again. */
+  selectMultiple?: { key: number } | null;
   onTapNode: (nodeId: string) => void;
   onPlaceNode: (point: { pageIndex: number; xPct: number; yPct: number; nodeTypeId: string | null }) => Promise<LocalNode>;
   onMoveNode: (nodeId: string, xPct: number, yPct: number) => Promise<LocalNode>;
@@ -89,6 +93,8 @@ export type EnginePlanViewProps = {
   onRestoreNode?: (nodeId: string) => Promise<LocalNode>;
   /** A mark's Comment: native's comments sheet. */
   onCommentMark?: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => void;
+  /** The marks picked on the page. */
+  onMarksSelected?: (annotationIds: string[]) => void;
   /** A tap on a page while Counter is the tool (page.tap, checked). */
   onCountTap?: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => void;
   onMutateMarks: (mutation: WebToNativePayloads["marks.mutate"]) => Promise<
@@ -311,6 +317,14 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.focusMark?.key]);
   useEffect(() => {
+    if (isOpen && props.restyle) post("marks.restyle", { annotationId: props.restyle.annotationId, stroke: props.restyle.stroke });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.restyle?.key]);
+  useEffect(() => {
+    if (isOpen && props.selectMultiple) post("select.multiple", {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.selectMultiple?.key]);
+  useEffect(() => {
     if (isOpen && props.measureScale) post("measure.setScale", {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.measureScale?.key]);
@@ -360,6 +374,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       return bridgeNodeOf(await restore(nodeId), calls.current.floorId);
     },
     comment: (target: { annotationId: string; floorId?: string; pageIndex?: number }) => calls.current.onCommentMark?.(target),
+    marksSelected: (annotationIds: string[]) => calls.current.onMarksSelected?.(annotationIds),
     pageTap: (tap: { floorId: string; pageIndex: number; xPct: number; yPct: number; widthPx: number; heightPx: number }) => {
       if (tap.floorId === calls.current.floorId) calls.current.onCountTap?.(tap);
     },
