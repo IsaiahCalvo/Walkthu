@@ -23,7 +23,11 @@ export function pickRaster(rows: readonly RasterRow[], activeAssetId: string | n
   );
 }
 
-export type PlanPage = { id: string; storage_path: string; page: number; updated_at?: string };
+export type PlanPage = {
+  id: string; storage_path: string; page: number; updated_at?: string;
+  /** The floor's plan is a picture (png, jpg, webp), not a PDF: shown as it is. */
+  photo?: true;
+};
 
 export function planCacheFilename(entry: PlanPage): string {
   const id = entry.id.replace(/[^a-zA-Z0-9_-]/g, "_");

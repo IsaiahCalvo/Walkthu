@@ -93,7 +93,7 @@ async function remotePages(floorId: string): Promise<PlanPage[]> {
     .eq("id", activeId).eq("floor_id", floorId).is("deleted_at", null).maybeSingle();
   if (sourceError) throw sourceError;
   return source && ["png", "jpg", "jpeg", "webp"].includes(source.format)
-    ? [{ id: source.id, storage_path: source.storage_path, updated_at: source.updated_at, page: 0 }]
+    ? [{ id: source.id, storage_path: source.storage_path, updated_at: source.updated_at, page: 0, photo: true }]
     : pages;
 }
 
@@ -160,6 +160,15 @@ function planPages(floorId: string): Promise<PlanPage[]> {
   })().finally(() => listInFlight.delete(floorId));
   listInFlight.set(floorId, job);
   return job;
+}
+
+/**
+ * Whether the floor's plan is a picture rather than a PDF. Survey's Dark pages
+ * and Thin PDF lines change PDF pages only, as on the web. A list saved before
+ * the phone noted this reads as a PDF until the next one comes down.
+ */
+export async function planIsPhoto(floorId: string): Promise<boolean> {
+  return (await planPages(floorId)).some(entry => entry.photo === true);
 }
 
 /** How many pages of this floor have a picture. 0 when none is known. */
