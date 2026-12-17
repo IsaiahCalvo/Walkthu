@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { AccountSection } from "./settings-account-section";
@@ -155,5 +155,74 @@ describe("AccountSection account deletion", () => {
     resolveDeletion?.({ ok: true });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/auth"));
     expect(refresh).toHaveBeenCalled();
+  });
+});
+
+describe("AccountSection Your data (Survey's Download my data, KAL-907)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  function rowTitles() {
+    const account = screen.getByRole("region", { name: "Account" });
+    return Array.from(account.querySelectorAll("[data-pref-row]")).map((row) => row.getAttribute("data-pref-row"));
+  }
+
+  it("is the first Account row, with Survey's words, before Sign out and Delete account", () => {
+    render(<AccountSection user={user} exportData={vi.fn()} />);
+    expect(rowTitles()).toEqual(["your-data", "sign-out", "delete-account"]);
+    expect(screen.getByText("Your data")).toBeTruthy();
+    expect(
+      screen.getByText("One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, and account details."),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
+  });
+
+  it("shows gathering, then file progress, then says the ZIP was saved", async () => {
+    let report: ((p: { done: number; total: number }) => void) | undefined;
+    let finish: ((r: { parts: number; fileCount: number; failures: string[] }) => void) | undefined;
+    const exportData = vi.fn((onProgress: (p: { done: number; total: number }) => void) => {
+      report = onProgress;
+      return new Promise<{ parts: number; fileCount: number; failures: string[] }>((resolve) => { finish = resolve; });
+    });
+    render(<AccountSection user={user} exportData={exportData} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download my data" }));
+
+    const gathering = screen.getByRole("button", { name: "Gathering your data…" }) as HTMLButtonElement;
+    expect(gathering.disabled).toBe(true);
+    expect(gathering.getAttribute("aria-busy")).toBe("true");
+    expect(exportData).toHaveBeenCalledTimes(1);
+
+    act(() => report?.({ done: 2, total: 5 }));
+    expect(screen.getByRole("button", { name: "Downloading files 2 of 5…" })).toBeTruthy();
+
+    await act(async () => finish?.({ parts: 1, fileCount: 5, failures: [] }));
+    expect(screen.getByRole("status").textContent).toBe("Your data was saved as a ZIP file.");
+    expect((screen.getByRole("button", { name: "Download my data" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("names files it could not download", async () => {
+    const exportData = vi.fn().mockResolvedValue({ parts: 2, fileCount: 9, failures: ["a", "b"] });
+    render(<AccountSection user={user} exportData={exportData} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download my data" }));
+    expect((await screen.findByRole("status")).textContent).toBe(
+      "Your data was saved as 2 ZIP files. 2 file(s) could not be downloaded; the list is in errors.txt.",
+    );
+  });
+
+  it("shows the export's error and lets the person try again", async () => {
+    const exportData = vi.fn().mockRejectedValue(new Error("You were signed out. Sign in again, then download your data."));
+    render(<AccountSection user={user} exportData={exportData} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download my data" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "You were signed out. Sign in again, then download your data.",
+    );
+    const again = screen.getByRole("button", { name: "Download my data" }) as HTMLButtonElement;
+    expect(again.disabled).toBe(false);
+    exportData.mockResolvedValueOnce({ parts: 1, fileCount: 0, failures: [] });
+    fireEvent.click(again);
+    expect((await screen.findByRole("status")).textContent).toBe("Your data was saved as a ZIP file.");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
