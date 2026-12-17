@@ -9,7 +9,7 @@
 // own Node and mark layers on the engine's page boxes, exactly as the web
 // viewer does under "survey-page-engine".
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   PHONE_PLAN_BRIDGE_VERSION,
   bridgeToolFor,
@@ -38,8 +38,11 @@ import { ViewerModeProvider, type ViewerMode } from "@/components/viewer/viewer-
 import { PageOrderDisplayProvider } from "@/components/viewer/page-order-display";
 import { SelectionModeProvider } from "@/components/viewer/selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "@/components/viewer/pin-layer/node-selection-toolbar-context";
-import { pinJumpCenter } from "@/components/viewer/pin-layer/pin-coords";
-import type { ToolId } from "@/components/viewer/viewer-toolbar";
+import { pinJumpCenter, tapToCanonical } from "@/components/viewer/pin-layer/pin-coords";
+import { OPEN_COMMENTS_EVENT, type OpenCommentsRequest } from "@/components/viewer/comments/comments-store";
+import { MEASURE_SET_SCALE_EVENT } from "@/components/viewer/stroke-layer/measure-tool";
+import { PAPER_NONE } from "@/components/viewer/paper-overlays";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PhonePlanBridge } from "./bridge";
 import {
   annotationsByPage,
@@ -53,6 +56,14 @@ import {
 } from "./phone-plan-model";
 import { PhonePinLayer } from "./phone-pin-layer";
 import { isLocalPdf, startPhonePdfWorker, type PhonePdfWorker } from "./pdf-worker";
+import {
+  applyPhonePlanLook,
+  applyPhonePlanPenOnly,
+  applyPhonePlanStyles,
+  markCenter,
+  pageToolOf,
+  tapSizeAtFit,
+} from "./phone-plan-tools";
 
 export type PhonePlanEngine = {
   pdfjs: {
@@ -73,6 +84,9 @@ const NO_ORDER: never[] = [];
 const NO_HIDDEN: ReadonlySet<string> = new Set();
 /** A Node picked from native's list reads at the web's 150% at least (engine 200%). */
 const FOCUS_MIN_SCALE = 2;
+/** A touch that moves less than this and lifts within TAP_MS is a tap (Counter). */
+const TAP_SLOP_PX = 10;
+const TAP_MS = 500;
 
 export function loadImageElement(url: string): Promise<SheetImage> {
   return new Promise((resolve, reject) => {
@@ -116,7 +130,7 @@ export function PhonePlanApp({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [source, setSource] = useState<FloorSource | null>(null);
   const [engineScale, setEngineScale] = useState(1);
-  const [, setDarkPages] = useState(false);
+  const [activePageKey, setActivePageKey] = useState<string | null>(null);
   const engineRef = useRef<SurveyEngineHandle | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<SheetDocument | null>(null);
@@ -136,7 +150,13 @@ export function PhonePlanApp({
           setMarks(payload.marks);
           setTool(payload.tool);
           setNodeTypeId(payload.nodeTypeId);
-          setDarkPages(Boolean(payload.darkPages));
+          applyPhonePlanLook({
+            darkPages: Boolean(payload.darkPages),
+            thinLines: payload.thinLines ?? "off",
+            paper: payload.paper ?? PAPER_NONE,
+          });
+          if (payload.styles) applyPhonePlanStyles(payload.styles);
+          applyPhonePlanPenOnly(Boolean(payload.penOnly));
           pageRef.current = payload.pageKey ?? null;
           return;
         }
@@ -158,9 +178,23 @@ export function PhonePlanApp({
         case "tool.set":
           setTool(message.payload.tool);
           if (message.payload.nodeTypeId !== undefined) setNodeTypeId(message.payload.nodeTypeId);
+          applyPhonePlanPenOnly(message.payload.penOnly);
           return;
         case "look.set":
-          setDarkPages(message.payload.darkPages);
+          applyPhonePlanLook(message.payload);
+          return;
+        case "style.set":
+          applyPhonePlanStyles(message.payload);
+          return;
+        case "view.focusMark":
+          focusMark(message.payload.annotationId);
+          return;
+        case "measure.setScale":
+          // The web's Measure menu "Page scale…": the page in use asks for the
+          // known distance; its Draw a line arms Length.
+          window.dispatchEvent(
+            new CustomEvent(MEASURE_SET_SCALE_EVENT, { detail: { armLength: () => setTool("measure-length") } }),
+          );
           return;
         case "view.fit": {
           const zoom = engineRef.current?.magnificationModule;
@@ -188,30 +222,59 @@ export function PhonePlanApp({
           return;
       }
     },
-    // focusNode reads only refs (the Node list through nodesRef).
+    // focusNode and focusMark read only refs and state setters (the lists
+    // through nodesRef and marksRef), so the handler needn't change with them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [open],
   );
 
   const nodesRef = useRef(nodes);
+  const marksRef = useRef(marks);
+  const openRef = useRef(open);
   useEffect(() => {
     nodesRef.current = nodes;
-  }, [nodes]);
-  function focusNode(nodeId: string) {
-    const node = nodesRef.current.find((candidate) => candidate.id === nodeId);
+    marksRef.current = marks;
+    openRef.current = open;
+  }, [marks, nodes, open]);
+  /** Glide to a place on a page; true when the page is laid out. */
+  function focusPoint(floorId: string, pageIndex: number, point: { xPct: number; yPct: number }, minScale: number) {
     const engine = engineRef.current;
-    if (!node || !engine) return;
-    const key = `${node.floorId}:${node.pageIndex}`;
+    if (!engine) return false;
+    const key = `${floorId}:${pageIndex}`;
     const n = sheetRef.current?.pageNumberOf(key) ?? 0;
     const box = boxOf(key);
-    if (!n || !box) return;
-    const center = pinJumpCenter(box, node);
+    if (!n || !box) return false;
+    const center = pinJumpCenter(box, point);
     const x = (box.offsetLeft + center.centerX) * ENGINE_PT_PER_CSS_PX;
     const y = (box.offsetTop + center.centerY) * ENGINE_PT_PER_CSS_PX;
     const current = engine.getZoomValue() / 100;
     engine.focusPageRect(n, { x: x - 4, y: y - 4, width: 8, height: 8 }, {
       animate: true,
-      scale: Math.max(current, FOCUS_MIN_SCALE),
+      scale: Math.max(current, minScale),
     });
+    return true;
+  }
+  function focusNode(nodeId: string) {
+    const node = nodesRef.current.find((candidate) => candidate.id === nodeId);
+    if (node) focusPoint(node.floorId, node.pageIndex, node, FOCUS_MIN_SCALE);
+  }
+  // Native's Annotations list (Survey's): the mark's page glides into view
+  // at the zoom in use, and the mark is picked, as the web's list does.
+  function focusMark(annotationId: string) {
+    const mark = marksRef.current.find((candidate) => candidate.id === annotationId);
+    const walkthroughId = openRef.current?.walkthroughId;
+    if (!mark || !walkthroughId) return;
+    const center = markCenter(mark.stroke);
+    if (center) focusPoint(mark.floorId, mark.pageIndex, center, 0);
+    else {
+      const n = sheetRef.current?.pageNumberOf(`${mark.floorId}:${mark.pageIndex}`) ?? 0;
+      if (n) engineRef.current?.goToPage(n, { smooth: true });
+    }
+    setTool("select");
+    // After the Select tool is in, so its change of tool doesn't clear the pick.
+    setTimeout(() =>
+      dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", { walkthroughId, annotationIds: [mark.id] }),
+    );
   }
 
   useEffect(() => bridge.subscribe(handle), [bridge, handle]);
@@ -220,6 +283,41 @@ export function PhonePlanApp({
   useEffect(() => {
     bridge.send("ready", { bridgeVersion: PHONE_PLAN_BRIDGE_VERSION, engine: "survey", build });
   }, [bridge, build]);
+
+  // A mark's Comment (the web's quick bar and menu) opens native's comments sheet.
+  useEffect(() => {
+    const onComments = (event: Event) => {
+      const request = (event as CustomEvent<OpenCommentsRequest>).detail;
+      if (!request?.annotationId || request.walkthroughId !== openRef.current?.walkthroughId) return;
+      bridge.send("mark.comment", {
+        annotationId: request.annotationId,
+        floorId: request.floorId,
+        pageIndex: request.pageIndex,
+      });
+    };
+    window.addEventListener(OPEN_COMMENTS_EVENT, onComments);
+    return () => window.removeEventListener(OPEN_COMMENTS_EVENT, onComments);
+  }, [bridge]);
+
+  // A mark's menu opened by a held finger or pen: native's light tap, as its
+  // own plan gives on a long press.
+  useEffect(() => {
+    if (typeof MutationObserver === "undefined") return;
+    const touchMenu = "[data-canvas-menu][data-touch-menu]";
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const added of record.addedNodes) {
+          if (!(added instanceof Element)) continue;
+          if (added.matches(touchMenu) || added.querySelector(touchMenu)) {
+            bridge.send("haptic", { kind: "light" });
+            return;
+          }
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [bridge]);
 
   // The floor's file: its PDF with the engine's pdf.js, or its photo.
   const floorId = open?.floorId ?? null;
@@ -339,7 +437,35 @@ export function PhonePlanApp({
   );
   const visibleKeys = useMemo(() => (specs ?? []).map((spec) => spec.key), [specs]);
   // View-only marks (readOnly): mark tools are Pan; Nodes still place and move.
-  const activeTool = bridgeToolFor(tool, open?.readOnly) as ToolId;
+  const pageTool = bridgeToolFor(tool, open?.readOnly);
+  const activeTool = pageToolOf(pageTool);
+  const counting = pageTool === "counter";
+
+  // Counter: the page pans, and a tap on a page goes to native to number.
+  const tapStart = useRef<{ id: number; x: number; y: number; at: number } | null>(null);
+  const onPointerDownCapture = useCallback(
+    (event: ReactPointerEvent) => {
+      tapStart.current = counting && event.isPrimary
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY, at: Date.now() }
+        : null;
+    },
+    [counting],
+  );
+  const onPointerUpCapture = useCallback(
+    (event: ReactPointerEvent) => {
+      const start = tapStart.current;
+      tapStart.current = null;
+      if (!counting || !start || start.id !== event.pointerId) return;
+      if (Date.now() - start.at > TAP_MS) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
+      const point = tapToCanonical(event.clientX, event.clientY);
+      const box = point ? boxOf(`${point.floorId}:${point.pageIndex}`) : null;
+      const size = box ? tapSizeAtFit(box, viewportRef.current) : null;
+      if (!point || !size) return;
+      bridge.send("page.tap", { ...point, ...size });
+    },
+    [bridge, counting],
+  );
 
   // Undo and Redo for native's buttons.
   useEffect(() => {
@@ -353,8 +479,10 @@ export function PhonePlanApp({
     (fit: BridgeFit | null) => {
       const engine = engineRef.current;
       const n = engine?.getCurrentPage() ?? 0;
+      const pageKey = (n && sheetRef.current?.pageKeyAt(n)) || null;
+      setActivePageKey(pageKey);
       bridge.send("view.changed", {
-        pageKey: (n && sheetRef.current?.pageKeyAt(n)) || null,
+        pageKey,
         percent: Math.round((engine?.getZoomValue() ?? 100) * 10) / 10,
         fit,
       });
@@ -431,7 +559,11 @@ export function PhonePlanApp({
                   data-testid="viewer-viewport"
                   data-phone-plan-state={sheet ? "open" : "opening"}
                   data-mobile-pdf-surface=""
-                  data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}
+                  data-interaction-mode={counting ? "counter" : activeTool === "pan" ? "Pan" : activeTool}
+                  // The page in view: the measure scale prompt asks on it.
+                  data-active-page-key={activePageKey ?? undefined}
+                  onPointerDownCapture={onPointerDownCapture}
+                  onPointerUpCapture={onPointerUpCapture}
                   className="viewer-editorial viewer-surfaces phone-plan-viewport"
                   style={{ touchAction: "none" }}
                 >

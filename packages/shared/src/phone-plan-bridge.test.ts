@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  BRIDGE_COUNTER_TOOL,
+  BRIDGE_MEASURE_TOOLS,
+  BRIDGE_TOOLS,
   BRIDGE_MAX_MESSAGE_BYTES,
   PHONE_PLAN_BRIDGE_VERSION,
   bridgePageKey,
   bridgeToolFor,
   bridgePagePoint,
+  bridgePageTap,
+  bridgeThinLines,
   bridgeReply,
   bridgeVersionSupported,
   createBridgeRequester,
@@ -129,5 +134,40 @@ describe("view-only marks", () => {
     expect(bridgeToolFor("place-node", true)).toBe("place-node");
     expect(bridgeToolFor("pen", false)).toBe("pen");
     expect(bridgeToolFor("shape-rect", undefined)).toBe("shape-rect");
+  });
+});
+
+describe("phone plan bridge, tools round", () => {
+  it("carries the new messages on the same version, each on its own side", () => {
+    for (const type of ["style.set", "view.focusMark", "measure.setScale"]) {
+      expect(parseNativeToWeb(encodeBridgeMessage(type, {}))?.type).toBe(type);
+      expect(parseWebToNative(encodeBridgeMessage(type, {}))).toBeNull();
+    }
+    expect(parseWebToNative(encodeBridgeMessage("page.tap", {}))?.type).toBe("page.tap");
+    expect(parseNativeToWeb(encodeBridgeMessage("page.tap", {}))).toBeNull();
+    expect(PHONE_PLAN_BRIDGE_VERSION).toBe(1);
+  });
+
+  it("knows the measure tools and Counter, and makes them Pan when marks are view only", () => {
+    for (const tool of [...BRIDGE_MEASURE_TOOLS, BRIDGE_COUNTER_TOOL] as const) {
+      expect(BRIDGE_TOOLS).toContain(tool);
+      expect(bridgeToolFor(tool, true)).toBe("pan");
+      expect(bridgeToolFor(tool, false)).toBe(tool);
+    }
+  });
+
+  it("checks a Counter tap: a place on the page and the page's size", () => {
+    const tap = { floorId: "f", pageIndex: 2, xPct: 0.5, yPct: 0.25, widthPx: 390, heightPx: 505 };
+    expect(bridgePageTap(tap)).toEqual(tap);
+    expect(bridgePageTap({ ...tap, widthPx: 0 })).toBeNull();
+    expect(bridgePageTap({ ...tap, heightPx: Number.NaN })).toBeNull();
+    expect(bridgePageTap({ ...tap, xPct: 1.2 })).toBeNull();
+    expect(bridgePageTap(null)).toBeNull();
+  });
+
+  it("reads a Thin PDF lines level, off for anything else", () => {
+    expect(bridgeThinLines("thick")).toBe("thick");
+    expect(bridgeThinLines("bold")).toBe("off");
+    expect(bridgeThinLines(undefined)).toBe("off");
   });
 });

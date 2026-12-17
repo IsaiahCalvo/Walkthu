@@ -6,6 +6,9 @@ import { createRoot } from "react-dom/client";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import "../app/globals.css";
 import "../components/viewer/viewer-room.css";
+// The View card's Paper and Thin PDF lines on the engine's pages.
+import "../components/viewer/paper-overlays.css";
+import "../components/viewer/thin-lines.css";
 import "./phone-plan.css";
 import { pdfjsAssetOptions } from "@/vendor/survey-viewer";
 import { installInputKindTracker } from "@/lib/input-kind";

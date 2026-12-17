@@ -15,6 +15,10 @@ import {
   type WebToNativeMessage,
 } from "@walkthrough/shared";
 import { sheetViewport, type PdfDocLike, type PdfPageLike } from "@/components/viewer/survey-engine/sheet-document";
+import { getStrokeStyleStore } from "@/components/viewer/stroke-layer/stroke-style-store";
+import { requestOpenComments } from "@/components/viewer/comments/comments-store";
+import { MEASURE_SET_SCALE_EVENT } from "@/components/viewer/stroke-layer/measure-tool";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { createPhonePlanBridge, setPhonePlanBridgeForTests, type PhonePlanBridge } from "./bridge";
 import { PhonePlanApp, type PhonePlanEngine } from "./phone-plan-app";
 
@@ -201,5 +205,141 @@ describe("the phone plan page", () => {
     });
     await waitFor(() => expect(document.querySelector('[data-phone-plan-state="failed"]')).not.toBeNull());
     expect(sent.find((m) => m.type === "error")?.payload).toMatchObject({ fatal: true });
+  });
+
+  describe("the tools round", () => {
+    async function opened(extra: Partial<WalkOpenPayload> = {}) {
+      const harness = mount();
+      await act(async () => {
+        harness.host.__walkthruPhonePlan!.receive(encodeBridgeMessage("walk.open", { ...walkOpen(), ...extra }));
+      });
+      await waitFor(() => expect(document.querySelectorAll("[data-survey-engine-page]")).toHaveLength(2));
+      return harness;
+    }
+    const receive = async (harness: ReturnType<typeof mount>, type: string, payload: unknown) => {
+      await act(async () => {
+        harness.host.__walkthruPhonePlan!.receive(encodeBridgeMessage(type, payload));
+      });
+    };
+
+    afterEach(() => {
+      const html = document.documentElement;
+      delete html.dataset.darkPages;
+      html.removeAttribute("data-thin-lines");
+      html.removeAttribute("data-paper-overlay");
+    });
+
+    it("opens with native's page looks, palette and Stylus only, and follows their changes", async () => {
+      const harness = await opened({
+        darkPages: true,
+        thinLines: "thin",
+        paper: "graph-quarter-in",
+        penOnly: true,
+        styles: { tools: { pen: { color: "#ef4444", widthPx: 6 } }, eraser: { radiusPx: 20, mode: "entire" } },
+      });
+      const html = document.documentElement;
+      expect(html.dataset.darkPages).toBe("on");
+      expect(html.getAttribute("data-thin-lines")).toBe("thin");
+      expect(html.getAttribute("data-paper-overlay")).toBe("graph-quarter-in");
+      expect(getStrokeStyleStore().getState().pen).toMatchObject({ color: "#ef4444", widthPx: 6 });
+      expect(getStrokeStyleStore().getState().eraser).toEqual({ radiusPx: 20, mode: "entire" });
+      expect(JSON.parse(window.localStorage.getItem("walkthru-draw-input")!)).toMatchObject({ stylusOnly: true });
+
+      await receive(harness, "look.set", { darkPages: false, thinLines: "off", paper: "none" });
+      expect(html.dataset.darkPages).toBeUndefined();
+      expect(html.hasAttribute("data-thin-lines")).toBe(false);
+      expect(html.hasAttribute("data-paper-overlay")).toBe(false);
+
+      await receive(harness, "style.set", { tools: { pen: { color: "#22c55e", widthPx: 2 } }, eraser: { radiusPx: 6, mode: "entire" } });
+      expect(getStrokeStyleStore().getState().pen).toMatchObject({ color: "#22c55e", widthPx: 2 });
+      await receive(harness, "tool.set", { tool: "pen", penOnly: false });
+      expect(JSON.parse(window.localStorage.getItem("walkthru-draw-input")!)).toMatchObject({ stylusOnly: false });
+    });
+
+    it("runs the measure tools as the web's, and native's Page scale as the web's Set scale", async () => {
+      const harness = await opened({ tool: "measure-area" });
+      const viewport = () => document.querySelector("[data-testid='viewer-viewport']");
+      await waitFor(() => expect(viewport()).toHaveAttribute("data-interaction-mode", "measure-area"));
+      const asked = vi.fn();
+      window.addEventListener(MEASURE_SET_SCALE_EVENT, asked);
+      await receive(harness, "measure.setScale", {});
+      window.removeEventListener(MEASURE_SET_SCALE_EVENT, asked);
+      expect(asked).toHaveBeenCalledTimes(1);
+      // "Draw a line" in the prompt arms Length.
+      await act(async () => {
+        (asked.mock.calls[0]![0] as CustomEvent<{ armLength: () => void }>).detail.armLength();
+      });
+      await waitFor(() => expect(viewport()).toHaveAttribute("data-interaction-mode", "measure-length"));
+    });
+
+    it("sends a mark's Comment to native's comments sheet", async () => {
+      const harness = await opened();
+      await act(async () => {
+        requestOpenComments({ walkthroughId: WALK, annotationId: "mark-1", floorId: FLOOR, pageIndex: 1 });
+        requestOpenComments({ walkthroughId: "another", annotationId: "mark-2", floorId: FLOOR, pageIndex: 0 });
+      });
+      const comments = harness.sent.filter((m) => m.type === "mark.comment");
+      expect(comments.map((m) => m.payload)).toEqual([{ annotationId: "mark-1", floorId: FLOOR, pageIndex: 1 }]);
+    });
+
+    it("picks a mark from native's Annotations list", async () => {
+      const mark = {
+        id: "mark-1",
+        floorId: FLOOR,
+        pageIndex: 1,
+        kind: "pen" as const,
+        stroke: { points: [{ xPct: 0.2, yPct: 0.2 }, { xPct: 0.4, yPct: 0.6 }], color: "#000000", widthPx: 2 },
+        revision: 1,
+        updatedAt: "t",
+      };
+      const harness = await opened({ tool: "pen", marks: [mark] });
+      const picked = vi.fn();
+      const stop = addWalkthroughEventListener("walkthrough.annotations.selection.changed", (event) => picked(event.detail));
+      await receive(harness, "view.focusMark", { annotationId: "mark-1" });
+      await waitFor(() => expect(picked).toHaveBeenCalledWith({ walkthroughId: WALK, annotationIds: ["mark-1"] }));
+      stop();
+      expect(document.querySelector("[data-testid='viewer-viewport']")).toHaveAttribute("data-interaction-mode", "select");
+    });
+
+    it("gives a light tap when a held finger opens a mark's menu", async () => {
+      const harness = await opened();
+      const menu = document.createElement("div");
+      menu.setAttribute("data-canvas-menu", "");
+      menu.setAttribute("data-touch-menu", "");
+      await act(async () => {
+        document.body.appendChild(menu);
+      });
+      await waitFor(() => expect(harness.sent.some((m) => m.type === "haptic")).toBe(true));
+      expect(harness.sent.find((m) => m.type === "haptic")?.payload).toEqual({ kind: "light" });
+      menu.remove();
+    });
+
+    it("pans for Counter and sends a tap on a page to native with the page's size at native's 100%", async () => {
+      const harness = await opened({ tool: "counter" });
+      const viewport = document.querySelector<HTMLElement>("[data-testid='viewer-viewport']")!;
+      expect(viewport).toHaveAttribute("data-interaction-mode", "counter");
+      const page = document.querySelector<HTMLElement>(`[data-page-key="${FLOOR}:1"]`)!;
+      Object.defineProperty(page, "offsetWidth", { configurable: true, value: 792 });
+      Object.defineProperty(page, "offsetHeight", { configurable: true, value: 612 });
+      Object.defineProperty(viewport, "clientWidth", { configurable: true, value: 396 });
+      page.getBoundingClientRect = () => ({ left: 0, top: 0, right: 792, bottom: 612, width: 792, height: 612, x: 0, y: 0, toJSON() {} });
+      const elementFromPoint = document.elementFromPoint;
+      document.elementFromPoint = () => page;
+      try {
+        fireEvent.pointerDown(viewport, { pointerId: 1, isPrimary: true, clientX: 396, clientY: 153 });
+        fireEvent.pointerUp(viewport, { pointerId: 1, isPrimary: true, clientX: 398, clientY: 154 });
+        // A drag is a pan, not a count.
+        fireEvent.pointerDown(viewport, { pointerId: 2, isPrimary: true, clientX: 100, clientY: 100 });
+        fireEvent.pointerUp(viewport, { pointerId: 2, isPrimary: true, clientX: 200, clientY: 100 });
+      } finally {
+        document.elementFromPoint = elementFromPoint;
+      }
+      const taps = harness.sent.filter((m) => m.type === "page.tap");
+      expect(taps).toHaveLength(1);
+      expect(taps[0]!.payload).toMatchObject({ floorId: FLOOR, pageIndex: 1, widthPx: 396, heightPx: 306 });
+      const tap = taps[0]!.payload as { xPct: number; yPct: number };
+      expect(tap.xPct).toBeCloseTo(398 / 792, 3);
+      expect(tap.yPct).toBeCloseTo(154 / 612, 3);
+    });
   });
 });
