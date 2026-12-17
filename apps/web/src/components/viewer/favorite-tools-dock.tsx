@@ -969,6 +969,8 @@ export function FavoriteToolsDock({
         ref={setShell}
         className={`${shellClass} ${state.placement === "bottom" ? "justify-center" : ""}`}
         data-favorite-dock-shell={state.placement}
+        // Along the bottom it is bottom chrome: toasts stand clear of it.
+        data-toast-bottom-chrome={state.placement === "bottom" ? "" : undefined}
         // A side panel opening or closing moves the dock in one glide,
         // never by animating its edge (lib/panel-glide.ts).
         data-panel-glide="move"

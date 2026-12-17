@@ -28,8 +28,9 @@ import { TOAST_SPOT } from "./toast-look";
  *  - when a toast comes or goes, the ones that stay glide to their new rows
  *    (translate only, FLIP) instead of jumping;
  *  - one clock for every toast (Survey utils/motion.js, ToastHost): news
- *    stays 3s, a warning or an error 9s, and the mouse over a toast pauses
- *    it. A caller passes its kind and what to do when the time is up;
+ *    stays 3s, a warning or an error 9s, and the mouse over a toast, focus
+ *    in it or a finger held on it pauses it. A caller passes its kind and
+ *    what to do when the time is up;
  *  - on a phone the stack hangs from the top, just under the top bar, so the
  *    bottom bars, an open sheet and the keyboard can never cover it (Survey
  *    styles.css, PHONE TOASTS). It drops in from above.
@@ -59,6 +60,9 @@ export function settleToastStack(host: HTMLElement) {
   }
 }
 
+/** Bars along a desk's bottom edge that the stack stands clear of. */
+const BOTTOM_BARS = "[data-toast-bottom-chrome]";
+
 /** Selectors of the bars a phone's toasts hang under. */
 const TOP_BARS = '[data-testid="viewer-toolbar"], [data-testid="tab-strip"], [data-toast-chrome]';
 
@@ -68,10 +72,26 @@ const TOP_BARS = '[data-testid="viewer-toolbar"], [data-testid="tab-strip"], [da
  */
 export function placeToastStack(host: HTMLElement, doc: Document = host.ownerDocument) {
   const view = doc.defaultView;
-  if (!view || !isPhoneLayout(view)) {
+  if (!view) return;
+  if (!isPhoneLayout(view)) {
     host.removeAttribute("data-phone");
+    host.style.removeProperty("--toast-chrome-bottom");
+    // A desk (Survey's ToastHost, #1788): lift the stack clear of any bar
+    // along the bottom (the pinned tools bar), 12px above its top edge.
+    let chromeTop = view.innerHeight;
+    for (const bar of Array.from(doc.querySelectorAll<HTMLElement>(BOTTOM_BARS))) {
+      const rect = bar.getBoundingClientRect();
+      if (rect.height <= 0 || rect.width <= 0 || rect.top <= view.innerHeight / 2 || rect.bottom > view.innerHeight + 2) continue;
+      chromeTop = Math.min(chromeTop, rect.top);
+    }
+    if (chromeTop < view.innerHeight) {
+      host.style.setProperty("--toast-bottom", `${Math.max(24, Math.round(view.innerHeight - chromeTop) + 12)}px`);
+    } else {
+      host.style.removeProperty("--toast-bottom");
+    }
     return;
   }
+  host.style.removeProperty("--toast-bottom");
   host.setAttribute("data-phone", "");
   let bottom = 0;
   for (const bar of Array.from(doc.querySelectorAll<HTMLElement>(TOP_BARS))) {
@@ -100,6 +120,11 @@ export function toastStack(): HTMLElement {
   }
   stack = host;
   placeToastStack(host);
+  // A turned phone, a window made narrow or wide: the bars move, so does it.
+  const view = host.ownerDocument.defaultView;
+  view?.addEventListener("resize", () => {
+    if (host.isConnected) placeToastStack(host);
+  });
   return host;
 }
 
@@ -163,8 +188,12 @@ export function StackedToast({
   children: ReactElement<Record<string, unknown>>;
 }) {
   const [shown, leaving] = useExitPresence(show, MOTION_MS.toastExit);
+  // Survey's ToastHost: the mouse over it, focus in it (Tab to its button) or
+  // a finger held on it pauses its clock.
   const [hovered, setHovered] = useState(false);
-  useToastClock(show, kind, hovered, onDone, clockKey);
+  const [focused, setFocused] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  useToastClock(show, kind, hovered || focused || pressed, onDone, clockKey);
   const held = useRef(children);
   useLayoutEffect(() => {
     if (show) held.current = children;
@@ -188,7 +217,17 @@ export function StackedToast({
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setHovered(true);
       }}
-      onPointerLeave={() => setHovered(false)}
+      onPointerLeave={() => {
+        setHovered(false);
+        setPressed(false);
+      }}
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
     >
       {card}
     </div>,

@@ -1435,7 +1435,12 @@ export function StrokeLayer({
       {/* A row of the viewer's toast stack (toast-stack.tsx): it fades out
           instead of cutting and never covers another toast. Only the viewer
           on screen shows it; cached viewers stay mounted. */}
-      <StackedToast show={Boolean(importedPaste.notice)}>
+      <StackedToast
+        show={Boolean(importedPaste.notice)}
+        kind="info"
+        onDone={importedPaste.dismissNotice}
+        clockKey={importedPaste.noticeKey}
+      >
         <div role="status" className={TOAST}>{importedPaste.notice}</div>
       </StackedToast>
       <StackedToast show={Boolean(visibleMutationError) && activeViewer.isActive}>

@@ -15,6 +15,8 @@ describe("TOAST_SPOT", () => {
   it("on a phone hangs under the top bar, as Survey's does (M8)", () => {
     const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
     expect(TOAST_SPOT).not.toContain("max-sm:bottom");
+    // A desk lifts it clear of bottom chrome instead (toast-stack.tsx).
+    expect(TOAST_SPOT).toContain("bottom-[var(--toast-bottom,24px)]");
     expect(css).toMatch(/\[data-toast-stack\] \{\s*top: calc\(max\(env\(safe-area-inset-top, 0px\), var\(--toast-chrome-bottom/);
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 import {
   importedPdfAnnotationEditScopeKey,
   useImportedPdfAnnotationEditPageScope,
@@ -23,13 +23,10 @@ export function useImportedPaste(
   const scope = useImportedPdfAnnotationEditPageScope(local?.pageKey ?? "");
   const source = local && scope && importedPdfAnnotationEditScopeKey(scope) === local.scope
     ? local.pageKey : null;
+  // Its time is the shared toast clock's (toast-stack.tsx, Survey's
+  // TOAST_DURATION_MS): the toast row calls dismissNotice when it is up.
   const [notice, setNotice] = useState<{ message: string } | null>(null);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 3500);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
+  const dismissNotice = useCallback(() => setNotice(null), []);
 
   useEffect(() => {
     if (!ownsViewer) return;
@@ -65,5 +62,11 @@ export function useImportedPaste(
     };
   }, [ownsViewer, selecting, source, viewportRef, walkthroughId]);
 
-  return { source, notice: source ? notice?.message : null };
+  return {
+    source,
+    notice: source ? notice?.message : null,
+    /** A new value each time a notice is shown, so the clock starts again. */
+    noticeKey: source ? notice : null,
+    dismissNotice,
+  };
 }

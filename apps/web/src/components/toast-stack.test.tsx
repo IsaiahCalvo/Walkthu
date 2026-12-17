@@ -2,9 +2,9 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { settleToastStack, StackedToast, toastStack } from "./toast-stack";
+import { placeToastStack, settleToastStack, StackedToast, toastStack } from "./toast-stack";
 
 const globals = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
 const templates = readFileSync(path.resolve(__dirname, "upload/templates-panel.tsx"), "utf8");
@@ -149,5 +149,61 @@ describe("one toast clock (M8, Survey's TOAST_DURATION_MS)", () => {
       vi.advanceTimersByTime(200);
     });
     expect(error).toHaveBeenCalledTimes(1);
+  });
+
+  it("pauses while focus is in it or a finger is held on it, as Survey's ToastHost", () => {
+    const done = vi.fn();
+    render(
+      <StackedToast show kind="info" onDone={done}>
+        <div data-testid="t">
+          Saved <button type="button">Undo</button>
+        </div>
+      </StackedToast>,
+    );
+    const row = screen.getByTestId("t").parentElement!;
+    act(() => {
+      fireEvent.focus(screen.getByRole("button", { name: "Undo" }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(done).not.toHaveBeenCalled();
+    act(() => {
+      fireEvent.blur(screen.getByRole("button", { name: "Undo" }));
+      fireEvent.pointerDown(row, { pointerType: "touch" });
+    });
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(done).not.toHaveBeenCalled();
+    act(() => {
+      fireEvent.pointerUp(row, { pointerType: "touch" });
+    });
+    act(() => {
+      vi.advanceTimersByTime(3100);
+    });
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("on a desk stands 12px clear of a bar along the bottom, and follows a resize", () => {
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const bar = document.createElement("div");
+    bar.setAttribute("data-toast-bottom-chrome", "");
+    bar.getBoundingClientRect = () => ({ top: 751, bottom: 800, left: 0, right: 600, width: 600, height: 49, x: 0, y: 751, toJSON: () => ({}) });
+    document.body.appendChild(bar);
+    placeToastStack(host);
+    expect(host.style.getPropertyValue("--toast-bottom")).toBe("61px");
+    bar.remove();
+    placeToastStack(host);
+    expect(host.style.getPropertyValue("--toast-bottom")).toBe("");
+
+    const stack = toastStack();
+    document.body.appendChild(bar);
+    window.dispatchEvent(new Event("resize"));
+    expect(stack.style.getPropertyValue("--toast-bottom")).toBe("61px");
+    bar.remove();
+    host.remove();
   });
 });
