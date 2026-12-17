@@ -67,6 +67,7 @@ vi.mock("react-native-reanimated", async () => {
       return useRef({ value: initial, get() { return this.value; }, set(value: unknown) { this.value = value; } }).current;
     },
     cancelAnimation: vi.fn(),
+    useAnimatedReaction: vi.fn(),
     defineAnimation(_initial: unknown, factory: () => Animation) {
       const animation = factory();
       animation.reduceMotion = host.reduced;

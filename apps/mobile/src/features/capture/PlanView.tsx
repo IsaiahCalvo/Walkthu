@@ -25,7 +25,7 @@ import {
   GestureDetector, PointerType, type GestureTouchEvent, useManualGesture,
   usePanGesture, usePinchGesture, useSimultaneousGestures,
 } from "react-native-gesture-handler";
-import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, defineAnimation, type AnimationObject, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { turnPoint, turnedFrame, unturnTravel, type PlanSheet } from "@/lib/planLayout";
@@ -36,7 +36,7 @@ import { DEFAULT_NODE_RING, nodeTypeColor, nodeTypeLook } from "./CategoryChips"
 import { NodePin } from "../templates/NodePin";
 import { useIconUrls } from "../templates/useIconUrls";
 import type { NodeLook } from "@/lib/templateAppearance";
-import { boundPlan, dropSpot, fitPage, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
+import { boundPlan, dropSpot, fitPage, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
@@ -341,6 +341,12 @@ export function PlanView({
     "worklet";
     release();
   };
+
+  // How finely Nodes are drawn (markerDetail): changes at 1.5x and 3x only.
+  const [markerScale, setMarkerScale] = useState(1);
+  useAnimatedReaction(() => markerDetail(transform.value.scale), (next, previous) => {
+    if (next !== previous) scheduleOnRN(setMarkerScale, next);
+  });
 
   const pinch = usePinchGesture({
     enabled: Boolean(page),
@@ -724,6 +730,7 @@ export function PlanView({
                     panOnly={panOnly}
                     selected={node.id === selectedNodeId}
                     zoom={transform}
+                    detail={markerScale}
                     onDragging={setDragging}
                     onTap={() => onTapNode(node)}
                     onMove={(xPct, yPct) => onMoveNode(node, xPct, yPct)}
@@ -774,11 +781,14 @@ export function NodeMarker({
   ring,
   selected,
   zoom,
+  detail = 1,
   onDragging,
   onTap,
   onMove,
 }: {
   node: LocalNode;
+  /** markerDetail(zoom): the marker is laid out this many times larger and scaled back, so it stays sharp. */
+  detail?: number;
   /** The node's Category look; a default node (none) keeps the plain ring. */
   look?: NodeLook | null;
   onTagLayout?: (size: { width: number; height: number }) => void;
@@ -799,7 +809,7 @@ export function NodeMarker({
   latest.current = { node, page, rotation, onTap, onMove, onDragging, spot };
   // The marker and its name scale with the plan like web. Only the extra
   // finger padding stays in screen points so a nearby pan misses the node.
-  const target = useAnimatedProps(() => ({ hitSlop: nodeHitSlop(zoom.value.scale) }));
+  const target = useAnimatedProps(() => ({ hitSlop: nodeHitSlop(zoom.value.scale) * detail }));
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   // Keep the final absolute spot until the save comes back. Applying a
   // relative offset to the new saved coordinates would move the node twice.
@@ -864,15 +874,22 @@ export function NodeMarker({
   const top = (spot?.yPct ?? node.y / 100) * page.height - NODE / 2;
   // Shift the tag and its touch target together near the page's sides (#888).
   const shift = tagShift(centre, tagWidth, page.width);
+  const k = detail;
+  const size = NODE * k;
+  const round = { width: size, height: size, borderRadius: size / 2 };
   return (
     // Only the dot and label take touches. A pan beside the dot should still
     // move the plan, even with a long label underneath it.
     <View pointerEvents="box-none" style={[styles.nodeWrap, { left, top }, (selected || spot) && styles.nodeOnTop]}>
+      {/* Laid out `detail` times larger and scaled back from the top left, so
+          the page's zoom enlarges a sharp drawing (markerDetail). */}
+      <View pointerEvents="box-none" style={[styles.nodeDetail, { width: 100 * k, transform: [{ scale: 1 / k }] }]}>
       {/* The Category's pin draws under the touch target, which keeps the dot's size and drag. */}
       {look ? (
-        <View pointerEvents="none" style={[styles.pin, selected && styles.pinSelected]}>
-          <NodePin look={look} size={NODE} />
-          {selected ? <View style={styles.pinRing} /> : null}
+        <View pointerEvents="none" style={[styles.pin, round, { left: (50 - NODE / 2) * k }, selected && styles.pinSelected, selected && { shadowRadius: 6 * k }]}>
+          <NodePin look={look} size={size} />
+          {selected ? <View style={[styles.pinRing, { top: -3 * k, left: -3 * k, width: size + 6 * k, height: size + 6 * k,
+            borderRadius: size / 2 + 3 * k, borderWidth: 2 * k }]} /> : null}
         </View>
       ) : null}
       <Animated.View
@@ -882,7 +899,8 @@ export function NodeMarker({
         accessibilityHint={panOnly ? "Tap to open." : "Drag to move it."}
         onAccessibilityTap={onTap}
         animatedProps={target}
-        style={look ? styles.nodeTarget : [styles.node, { borderColor: ring }, selected && styles.nodeSelected]}
+        style={look ? [styles.nodeTarget, round] : [styles.node, round, { borderColor: ring, borderWidth: 3 * k },
+          selected && styles.nodeSelected, selected && { borderWidth: 4 * k, shadowRadius: 6 * k }]}
         {...responder.panHandlers}
       />
       <Animated.View
@@ -890,14 +908,20 @@ export function NodeMarker({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         animatedProps={target}
-        style={[styles.tagGrip, { left: shift }]}
-        onLayout={({ nativeEvent: { layout } }) => { setTagWidth(layout.width); onTagLayout?.(layout); }}
+        style={[styles.tagGrip, { left: shift * k, marginTop: 3 * k }]}
+        onLayout={({ nativeEvent: { layout } }) => {
+          const size = { x: layout.x / k, y: layout.y / k, width: layout.width / k, height: layout.height / k };
+          setTagWidth(size.width);
+          onTagLayout?.(size);
+        }}
         {...responder.panHandlers}
       >
-        <Text style={[styles.tag, selected && styles.tagSelected]} numberOfLines={1}>
+        <Text style={[styles.tag, selected && styles.tagSelected, k !== 1 && { maxWidth: 100 * k, paddingHorizontal: 4 * k,
+          paddingVertical: k, borderRadius: 2 * k, fontSize: 10 * k }]} numberOfLines={1}>
           {node.title}
         </Text>
       </Animated.View>
+      </View>
     </View>
   );
 }
@@ -907,7 +931,8 @@ const useStyles = makeStyles((colors) => ({
   positionedPage: { position: "absolute", top: 0, left: 0 },
   page: { backgroundColor: colors.pageWhite },
   message: { maxWidth: 280, textAlign: "center", fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkMuted },
-  nodeWrap: { position: "absolute", width: 100, alignItems: "center" },
+  nodeWrap: { position: "absolute", width: 100, alignItems: "flex-start" },
+  nodeDetail: { alignItems: "center", transformOrigin: "left top" },
   tagGrip: { marginTop: 3 },
   // The chosen or held node draws over its neighbours.
   nodeOnTop: { zIndex: 2, elevation: 2 },

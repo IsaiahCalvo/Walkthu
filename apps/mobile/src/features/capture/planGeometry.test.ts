@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropSpot, focusRect, fitPage } from "./planGeometry";
+import { dropSpot, focusRect, fitPage, markerDetail } from "./planGeometry";
 
 describe("fitPage", () => {
   it("fits a wide plan to the width of a tall phone", () => {
@@ -47,5 +47,11 @@ describe("focusRect", () => {
 
   it("never zooms out past the whole page", () => {
     expect(focusRect({ x: 50, y: 50 }, page, box, 0.5).width).toBe(300);
+  });
+});
+
+describe("markerDetail", () => {
+  it("draws Nodes finer as the plan zooms in, up to 4x", () => {
+    expect([0.5, 1, 1.49, 1.5, 2.9, 3, 20, Number.NaN].map(markerDetail)).toEqual([1, 1, 1, 2, 2, 4, 4, 1]);
   });
 });

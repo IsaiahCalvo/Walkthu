@@ -103,6 +103,20 @@ export function boundPlan(
 /** Survey zooms to 4000%; a phone plan zooms to 20x the fitted page (2000%). */
 export const MAX_PLAN_ZOOM = 20;
 
+/**
+ * How finely a Node's pin and tag are drawn for this zoom. Nodes stay on the
+ * page and grow with it, as Survey's markers do (they are page content, kept
+ * pixel-locked at every zoom). A view drawn at 1x and then scaled 20 times is
+ * a blurred bitmap, so the marker is laid out this many times larger and
+ * scaled back down: its text, glyph and icon are drawn near screen size.
+ * Kept to 4x, so many Nodes on a page never hold huge bitmaps.
+ */
+export function markerDetail(scale: number) {
+  "worklet";
+  if (!(scale >= 1.5)) return 1;
+  return scale >= 3 ? 4 : 2;
+}
+
 export type ZoomTarget = "page" | "width" | "height" | number;
 
 /** Numeric zoom is relative to fit-page. Fit options center the entire axis. */
