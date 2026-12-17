@@ -12,6 +12,7 @@ import {
   stepOrder,
   shareOutcomeText,
   wentOnline,
+  readsAgainOnNet,
   swipeOutcome,
   templateIsReadOnly,
   templateMenuItems,
@@ -74,6 +75,11 @@ describe("the phone's Templates rules", () => {
     expect(wentOnline(true, false)).toBe(false);
     expect(wentOnline(false, true)).toBe(true);
     expect(wentOnline(null, true)).toBe(false);
+    // Marked Offline after a failed request: any connected answer reads again.
+    expect(readsAgainOnNet(true, true, true)).toBe(true);
+    expect(readsAgainOnNet(true, true, false)).toBe(false);
+    expect(readsAgainOnNet(true, false, true)).toBe(false);
+    expect(readsAgainOnNet(false, true, false)).toBe(true);
   });
 
   it("tries every template in a share and names the ones that didn't go", () => {

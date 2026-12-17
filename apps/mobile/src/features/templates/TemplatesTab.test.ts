@@ -281,3 +281,47 @@ it("closes the Node look at once and saves behind it (KAL-945)", async () => {
   await act(async () => { release(); await new Promise((resolve) => setTimeout(resolve, 10)); });
   expect(mocks.state.calls.some((call) => call.table === "node_types" && op(call, "update"))).toBe(true);
 });
+
+it("keeps an edit made while an older read is still on its way (KAL-945)", async () => {
+  mocks.state.store.set("walkthrough.templates.me", JSON.stringify([{ id: "mine", name: "Office", description: null, ownerId: "me", categories: [] }]));
+  const held: Array<(rows: unknown) => void> = [];
+  const respond = mocks.state.respond;
+  mocks.state.respond = (call) => {
+    if (call.table === "templates" && !op(call, "update")) {
+      return new Promise((resolve) => { held.push((rows) => resolve({ data: rows, error: null })); });
+    }
+    return respond(call);
+  };
+  render(createElement(TemplatesTab, props));
+  fireEvent.click(await screen.findByLabelText("Office, 0 categories"));
+  const name = screen.getByLabelText("Template name");
+  fireEvent.focus(name);
+  fireEvent.change(name, { target: { value: "Shop" } });
+  await act(async () => { fireEvent.blur(name); await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(held).toHaveLength(1);
+  // The read that began before the rename answers with the old name: dropped.
+  await act(async () => { held.shift()!([{ ...templates[0], name: "Office" }]); await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect((screen.getByLabelText("Template name") as HTMLInputElement).value).toBe("Shop");
+  // A read after the edit still runs and settles the screen.
+  expect(held).toHaveLength(1);
+  await act(async () => { held.shift()!([{ ...templates[0], name: "Shop" }]); await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect((screen.getByLabelText("Template name") as HTMLInputElement).value).toBe("Shop");
+});
+
+it("sends an edit made while marked Offline once the connection is in fact there (KAL-945)", async () => {
+  mocks.state.store.set("walkthrough.templates.me", JSON.stringify([{ id: "mine", name: "Office", description: null, ownerId: "me", categories: [] }]));
+  const respond = mocks.state.respond;
+  mocks.state.respond = () => { throw new TypeError("Network request failed"); };
+  render(createElement(TemplatesTab, props));
+  expect(await screen.findByText("Offline. Showing the last saved copy. Pull to retry.")).toBeTruthy();
+  // The connection is back, though NetInfo never said it went.
+  mocks.state.respond = respond;
+  fireEvent.click(screen.getByLabelText("Office, 0 categories"));
+  const name = screen.getByLabelText("Template name");
+  fireEvent.focus(name);
+  fireEvent.change(name, { target: { value: "Shop" } });
+  await act(async () => { fireEvent.blur(name); await new Promise((resolve) => setTimeout(resolve, 20)); });
+  const sends = mocks.state.calls.filter((call) => call.table === "templates" && op(call, "update"));
+  expect(sends.map((call) => op(call, "update")![0])).toEqual([{ name: "Shop" }]);
+  expect(JSON.parse(mocks.state.store.get("walkthrough.templateEdits.me") ?? "[]")).toEqual([]);
+});

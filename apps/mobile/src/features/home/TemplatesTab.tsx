@@ -95,7 +95,7 @@ import {
   edgeSwipeCommits,
   READ_ONLY_REASONS,
   shareOutcomeText,
-  wentOnline,
+  readsAgainOnNet,
   emptyCategoriesText,
   filterCategories,
   filterTemplates,
@@ -243,6 +243,8 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   // A ref as well as state: two quick taps land before the state re-renders.
   const busyRef = useRef(false);
   const lastRefresh = useRef(0);
+  const offlineRef = useRef(offline);
+  offlineRef.current = offline;
 
   // Icons come from the device's kept files (or a signed address until then),
   // so a refresh never re-signs them and they show offline.
@@ -339,7 +341,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
     const stopNet = NetInfo.addEventListener((state) => {
       const was = connected;
       connected = state.isConnected;
-      if (wentOnline(was, state.isConnected)) void refresh();
+      if (readsAgainOnNet(was, state.isConnected, offlineRef.current)) void refresh();
     });
     const app = AppState.addEventListener("change", (next) => {
       if (next === "active") void refresh();
@@ -433,10 +435,16 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
     // Shown at once, in the same commit as the change that asked for it (a
     // dropped row stays where it landed); a refusal reads the server's copy back.
     const before = serverRows;
+    // A read that started before this edit would put the old copy back over
+    // it: drop its answer. Every way out below reads again after.
+    lastRefresh.current += 1;
     setServerRows((current) => (current ? applyQueuedEdits(current, [edit]) : current));
     const queueIt = async (): Promise<Outcome> => {
       setQueue(await enqueueTemplateEdit(userId, edit));
       say(QUEUED_NOTE);
+      // Marked offline is a guess from the last failed request: read again,
+      // which sends the queue in order if the connection is in fact back.
+      void refresh();
       return { ok: true };
     };
     if (offline) return queueIt();

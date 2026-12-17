@@ -221,6 +221,19 @@ export function wentOnline(was: boolean | null | undefined, now: boolean | null 
   return was === false && now === true;
 }
 
+/**
+ * Whether a NetInfo answer should read and send again: a change from offline
+ * to online, or any connected answer while the tab is marked Offline (a
+ * request failed though NetInfo never saw the connection go).
+ */
+export function readsAgainOnNet(
+  was: boolean | null | undefined,
+  now: boolean | null | undefined,
+  markedOffline: boolean,
+): boolean {
+  return wentOnline(was, now) || (markedOffline && now === true);
+}
+
 // ------------------------------------------------------ Drag: edge scroll
 
 /** Survey's list auto-scroll near an edge (SUITE-RULES Drag step 8). */
