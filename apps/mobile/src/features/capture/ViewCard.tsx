@@ -24,8 +24,10 @@ const PAPERS = ["Plain", "Graph", "Ruled"] as const;
 // over the chosen value, one segmented control on the right): Fit, and
 // Walkthru's Paper guides. The view switches sit on the foot, each a picture
 // over its word. A pick changes the view and leaves the card open.
-export function ViewCard({ percent, fit, zoom, chooseFit, paper, choosePaper, hideMarks, toggleMarks }: {
+export function ViewCard({ percent, minPercent = 100, fit, zoom, chooseFit, paper, choosePaper, hideMarks, toggleMarks }: {
   percent: number | null; fit: FitChoice | null;
+  /** How far the view zooms out (the page column: its whole tallest page; fit width is 100%). */
+  minPercent?: number;
   zoom: (percent: number) => void; chooseFit: (fit: FitChoice) => void;
   paper: PaperGuide; choosePaper: (paper: PaperGuide) => void;
   /** Survey's view choice: the plan without its drawn marks (Nodes stay). */
@@ -36,19 +38,19 @@ export function ViewCard({ percent, fit, zoom, chooseFit, paper, choosePaper, hi
   const now = percent ?? 100;
   const max = MAX_PLAN_ZOOM * 100;
   const off = percent === null;
-  const outOff = off || now <= 100, inOff = off || now >= max;
+  const outOff = off || now <= minPercent, inOff = off || now >= max;
   return <View style={styles.card}>
     <Text accessibilityRole="header" style={styles.title}>View</Text>
     <View accessibilityLabel="Zoom level" style={styles.stepper}>
       <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" disabled={outOff} accessibilityState={{ disabled: outOff }}
-        hitSlop={4} onPress={() => zoom(zoomStep(now, -1))} style={({ pressed }) => [styles.step, pressed && styles.stepPressed]}>
+        hitSlop={4} onPress={() => zoom(zoomStep(now, -1, minPercent))} style={({ pressed }) => [styles.step, pressed && styles.stepPressed]}>
         <SurveyIcon name="minus" size={17} color={outOff ? colors.inkQuiet : colors.inkSoft} />
       </Pressable>
       <Text accessibilityLiveRegion="polite" accessibilityLabel={off ? "Zoom" : `Zoom ${now} percent`} style={styles.percent}>
         {off ? "–" : now + "%"}
       </Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" disabled={inOff} accessibilityState={{ disabled: inOff }}
-        hitSlop={4} onPress={() => zoom(zoomStep(now, 1))} style={({ pressed }) => [styles.step, pressed && styles.stepPressed]}>
+        hitSlop={4} onPress={() => zoom(zoomStep(now, 1, minPercent))} style={({ pressed }) => [styles.step, pressed && styles.stepPressed]}>
         <SurveyIcon name="plus" size={17} color={inOff ? colors.inkQuiet : colors.inkSoft} />
       </Pressable>
     </View>

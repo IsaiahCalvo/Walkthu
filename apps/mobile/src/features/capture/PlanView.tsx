@@ -122,6 +122,10 @@ export type PlanZoomControls = {
   percentOf?: (target: ZoomTarget) => number;
   /** The fit the view shows now (fitInUse), preferring `preferred`. */
   fit: (preferred: Exclude<ZoomTarget, number> | null) => Exclude<ZoomTarget, number> | null;
+  /** The fit the view shows once `target` is applied (a zoom step can land on one). */
+  fitAfter?: (target: ZoomTarget, preferred: Exclude<ZoomTarget, number> | null) => Exclude<ZoomTarget, number> | null;
+  /** How far out the view may zoom, as a percent (the column: its whole tallest page). */
+  minPercent?: () => number;
 };
 
 /**
@@ -431,6 +435,14 @@ export function PlanView({
     const current = pageOrder.indexOf(currentPage.current);
     return columnFit(target, layout, current < 0 ? activeIndex : current, box, minScale, MAX_PLAN_ZOOM);
   };
+  // Which Fit choice a view of the column is (Survey's fitInUse), preferring `preferred`.
+  const columnFitAt = (view: ColumnView, preferred: Exclude<ZoomTarget, number> | null) => {
+    const order: Exclude<ZoomTarget, number>[] = preferred ? [preferred, "page", "width", "height"] : ["page", "width", "height"];
+    return order.find(target => {
+      const fit = columnZoom(target);
+      return Math.abs(fit.scale - view.scale) < 0.005 && Math.abs(fit.x - view.x) < 1 && Math.abs(fit.y - view.y) < 1;
+    }) ?? null;
+  };
   useImperativeHandle<PlanZoomControls | null, PlanZoomControls | null>(zoomControls, () => columnOn ? columnReady ? {
     percent: () => Math.round(transform.get().scale * 100),
     apply: (target: ZoomTarget) => {
@@ -438,14 +450,9 @@ export function PlanView({
       transform.value = withZoomGlide(columnZoom(target));
     },
     percentOf: (target: ZoomTarget) => Math.round(columnZoom(target).scale * 100),
-    fit: preferred => {
-      const now = transform.get();
-      const order: Exclude<ZoomTarget, number>[] = preferred ? [preferred, "page", "width", "height"] : ["page", "width", "height"];
-      return order.find(target => {
-        const fit = columnZoom(target);
-        return Math.abs(fit.scale - now.scale) < 0.005 && Math.abs(fit.x - now.x) < 1 && Math.abs(fit.y - now.y) < 1;
-      }) ?? null;
-    },
+    fit: preferred => columnFitAt(transform.get(), preferred),
+    fitAfter: (target, preferred) => columnFitAt(columnZoom(target), preferred),
+    minPercent: () => Math.round(minScale * 100),
   } : null : page && !loading && uriPage === pageIndex ? {
     percent: () => Math.round(transform.get().scale * 100),
     apply: (target: ZoomTarget) => {

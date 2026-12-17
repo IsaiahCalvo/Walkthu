@@ -325,3 +325,20 @@ it("keeps the anchor before the frame is drawn", async () => {
   await act(async () => root.render(tree(five.slice(1), 2)));
   expect(seen[0]).toBeCloseTo(-359);
 });
+
+// Review (KAL-950): the View card took 100% for fit page. The column zooms out
+// to its whole tallest page and tells which Fit a step lands on.
+it("tells the View card how far out it zooms and which Fit a step lands on", async () => {
+  const tall = [{ pageIndex: 0, blank: true, aspect: 0.5 }, { pageIndex: 1, blank: true, aspect: 0.5 }];
+  act(() => root.unmount());
+  root = createRoot(document.createElement("div"));
+  await mount({ column: { ...column(), pages: tall }, sheet: tall[0] });
+  await act(async () => host.layout({ nativeEvent: { layout: box } }));
+  // A 347 x 694 page in a 600-tall view: whole at (600 - 24) / 694.
+  const min = Math.round((600 - 24) / 694 * 100);
+  expect(zoom.current!.minPercent!()).toBe(min);
+  expect(zoom.current!.percent()).toBe(min);
+  expect(zoom.current!.fit(null)).toBe("page");
+  expect(zoom.current!.fitAfter!(min, "page")).toBe("page");
+  expect(zoom.current!.fitAfter!(150, "page")).toBeNull();
+});

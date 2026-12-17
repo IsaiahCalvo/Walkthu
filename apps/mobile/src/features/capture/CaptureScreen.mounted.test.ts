@@ -19,7 +19,7 @@ vi.mock("react", async () => {
 
 const fx = vi.hoisted(() => ({
   loadComments: vi.fn(), postComment: vi.fn(),
-  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), column: vi.fn(), undo: vi.fn(), draft: vi.fn(),
+  saveMeasurement: vi.fn(), count: vi.fn(), create: vi.fn(), draw: vi.fn(), marks: vi.fn(), markRemove: vi.fn(), markDuplicate: vi.fn(), markEdit: vi.fn(), canUpdate: vi.fn(), markUpdate: vi.fn(), history: vi.fn(), adjustment: vi.fn(), column: vi.fn(), undo: vi.fn(), draft: vi.fn(), percent: vi.fn(), minPercent: vi.fn(), fitAfter: vi.fn(),
   webCheck: vi.fn(), openWeb: vi.fn(), writes: vi.fn(), channel: vi.fn(),
   zoom: vi.fn(), audioStatus: vi.fn(), order: vi.fn(), cachedLayout: vi.fn(), writeStorage: vi.fn(), recording: vi.fn(), audioRange: vi.fn(), sync: vi.fn(), shareState: vi.fn(), clipboard: vi.fn(),
   start: vi.fn(), stop: vi.fn(), back: vi.fn(), onClose: vi.fn(), background: vi.fn(), backHandler: vi.fn(() => ({ remove: vi.fn() })),
@@ -143,12 +143,13 @@ vi.mock("./PlanView", () => ({
     marks: { id: string }[]; onSelectMark?: (mark: unknown) => void;
     drawTool?: string;
     paper: string;
-    zoomControls: Ref<{ percent: () => number; apply: () => void }>;
+    zoomControls: Ref<{ percent: () => number; apply: () => void; minPercent?: () => number; fitAfter?: (target: unknown) => unknown }>;
     nodes: { id: string; title: string }[]; onTapNode: (node: unknown) => void; selectedNodeId: string | null;
   }) => {
     fx.adjustment(adjustment);
     fx.column(column, pageIndex);
-    useImperativeHandle(zoomControls, () => ({ percent: () => 175, apply: fx.zoom }));
+    useImperativeHandle(zoomControls, () => ({ percent: () => fx.percent() ?? 175, apply: fx.zoom,
+      ...(fx.minPercent() ? { minPercent: fx.minPercent, fitAfter: fx.fitAfter } : {}) }));
     return h("div", { "data-testid": "plan", "data-pan": panOnly, "data-adjusting": adjustment && !adjustment.readOnly ? adjustment.mark.id : undefined,
       "data-picked": adjustment?.mark.id, "data-tool": drawTool, "data-paper": paper, "data-selected": selectedNodeId },
     adjustment?.actions && !adjustment.barHidden ? [["comment", "Comment on mark"], ["duplicate", "Duplicate"], ["remove", "Delete"], ["more", "More markup actions"]].map(([key, label]) =>
@@ -2019,4 +2020,29 @@ it("keeps the page in use while a measurement's corners or a callout's text are 
   await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
   act(() => { expect(lastColumn().onActivatePage(1)).toBe(true); });
   expect(pageInUse()).toBe(1);
+});
+
+// Review (KAL-950): the View card took 100% for fit page. In the column 100% is
+// fit width, the view zooms out to its whole tallest page, and a step can land
+// on a fit or leave it.
+it("lets the View card zoom out under 100% in the column and marks the fit a step lands on", async () => {
+  fx.percent.mockReturnValue(100);
+  fx.minPercent.mockReturnValue(62);
+  fx.fitAfter.mockImplementation((target: number) => target === 62 ? "page" : null);
+  await ready();
+  tap("View options");
+  const zoomOut = () => screen.getByRole<HTMLButtonElement>("button", { name: "Zoom out" });
+  expect(zoomOut().disabled).toBe(false);
+  tap("Zoom out");
+  expect(fx.zoom).toHaveBeenLastCalledWith(80);
+  expect(screen.getByText("Custom")).toBeTruthy();
+  tap("Zoom out");
+  expect(fx.zoom).toHaveBeenLastCalledWith(64);
+  tap("Zoom out");
+  expect(fx.zoom).toHaveBeenLastCalledWith(62);
+  expect(screen.getByText("Page")).toBeTruthy();
+  expect(zoomOut().disabled).toBe(true);
+  tap("Zoom in");
+  expect(fx.zoom).toHaveBeenLastCalledWith(78);
+  expect(screen.getByText("Custom")).toBeTruthy();
 });

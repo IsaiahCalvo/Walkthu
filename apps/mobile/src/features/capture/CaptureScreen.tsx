@@ -235,6 +235,8 @@ export function CaptureScreen({
   const zoomControls = useRef<PlanZoomControls | null>(null);
   const [paper, setPaper] = useState<PaperGuide>("Plain");
   const [zoomPercent, setZoomPercent] = useState<number | null>(null);
+  // How far out the plan zooms (the column: its whole tallest page, under fit width's 100%).
+  const [zoomMin, setZoomMin] = useState(100);
   const [fit, setFit] = useState<FitChoice | null>("page");
   // Survey's View card "Hide marks": the plan without its drawn marks.
   const [hideMarks, setHideMarks] = useState(false);
@@ -251,6 +253,7 @@ export function CaptureScreen({
     if (popoverExit.waiting()) return;
     if (kind === "view") {
       setZoomPercent(zoomControls.current?.percent() ?? null);
+      setZoomMin(zoomControls.current?.minPercent?.() ?? 100);
       if (zoomControls.current?.fit) { const controls = zoomControls.current; setFit(current => controls.fit(current)); }
     }
     popoverExit.drop();
@@ -2193,8 +2196,16 @@ export function CaptureScreen({
           pill. A pick leaves it open. */}
       <Popover anchor={popover?.kind === "view" ? popover.anchor : null} width={viewCardWidth(screenWidth)} gap={15}
         label="View options" onClose={closePopover} onExited={popoverExit.run} scroll>
-        <ViewCard percent={zoomPercent} fit={fit} paper={paper}
-          zoom={percent => { zoomControls.current?.apply(percent); setZoomPercent(percent); setFit(percent === 100 ? "page" : null); }}
+        <ViewCard percent={zoomPercent} minPercent={zoomMin} fit={fit} paper={paper}
+          zoom={percent => {
+            // The step's own landing tells which Fit it shows (in the column
+            // 100% is fit width, and fit page can be less).
+            const controls = zoomControls.current;
+            const landed = controls?.fitAfter ? controls.fitAfter(percent, fit) : percent === 100 ? "page" : null;
+            controls?.apply(percent);
+            setZoomPercent(percent);
+            setFit(landed);
+          }}
           chooseFit={target => {
             zoomControls.current?.apply(target);
             setFit(target);
