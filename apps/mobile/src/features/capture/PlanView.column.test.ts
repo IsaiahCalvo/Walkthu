@@ -30,7 +30,7 @@ const host = vi.hoisted(() => ({
   ink: {} as Ink, pan: {} as Gesture, twoPan: {} as Gesture, pinch: {} as Gesture,
   watch: null as Watch | null, rasters: [] as { pageIndex: number; lite?: boolean; scope?: unknown }[],
   pages: [] as { entry: { pageIndex: number }; onTap: (page: number, x: number, y: number) => void }[],
-  frame: 0,
+  frame: 0, buttons: [] as string[],
 }));
 vi.mock("react-native", () => ({
   View: (props: { onLayout?: typeof host.layout; children: ReactNode }) => {
@@ -87,7 +87,7 @@ vi.mock("./PlanColumnParts", async () => {
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/theme", () => ({}));
 vi.mock("@/lib/planImage", () => ({ planImageUri: vi.fn(async (_floor: string, page: number) => `file:///page-${page}.jpg`) }));
-vi.mock("@/components/ui", () => ({ Button: () => null }));
+vi.mock("@/components/ui", () => ({ Button: ({ label }: { label: string }) => { host.buttons.push(label); return null; } }));
 vi.mock("./CategoryChips", () => ({ nodeTypeColor: () => "#aaa", nodeTypeLook: () => null }));
 vi.mock("../templates/useIconUrls", () => ({ useIconUrls: () => ({}) }));
 vi.mock("../templates/NodePin", () => ({ NodePin: () => null }));
@@ -341,4 +341,17 @@ it("tells the View card how far out it zooms and which Fit a step lands on", asy
   expect(zoom.current!.fit(null)).toBe("page");
   expect(zoom.current!.fitAfter!(min, "page")).toBe("page");
   expect(zoom.current!.fitAfter!(150, "page")).toBeNull();
+});
+
+// The single page's note survives in the column: the page in use with no
+// picture on this device says so and offers Retry page.
+it("offers Retry page on the page in use when its picture is not on this device", async () => {
+  const { Image } = await import("react-native");
+  vi.mocked(Image.getSize).mockImplementation((_uri, _done, failed) => (failed as () => void)());
+  const photo = [{ pageIndex: 0 }];
+  await mount({ column: { ...column(), pages: photo }, sheet: photo[0] });
+  await act(async () => { for (let n = 0; n < 6; n++) await Promise.resolve(); });
+  host.buttons = [];
+  await mount({ column: { ...column(), pages: photo }, sheet: photo[0] });
+  expect(host.buttons).toContain("Retry page");
 });
