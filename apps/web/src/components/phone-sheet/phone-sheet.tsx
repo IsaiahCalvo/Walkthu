@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { useBackLayer } from "@/lib/back-layer";
+import { registerModalLayer } from "@/lib/dismiss-rules";
 import { tabStops } from "@/lib/menu-keyboard";
 import { prefersReducedMotion } from "@/lib/motion";
 import {
@@ -259,6 +260,14 @@ export function PhoneSheet({
   }, []);
 
   useBackLayer(open, () => requestClose());
+  // One layer of the dismiss stack (R5): a popover left open under the
+  // sheet never takes the sheet's Escape; the sheet keeps its own handler.
+  useEffect(() => {
+    if (!mounted) return undefined;
+    return registerModalLayer({
+      contains: (target) => Boolean(sheetRef.current?.contains(target)),
+    });
+  }, [mounted]);
 
   /**
    * Moves the sheet to `target` height, gliding its top edge from where it
