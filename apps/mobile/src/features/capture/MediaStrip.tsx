@@ -77,11 +77,14 @@ export function MediaStrip({ media: source, remoteVideo }: {
     if (index < 0 || media.length < 2) return;
     openViewer(media[(index + direction + media.length) % media.length]!);
   }
-  const latest = useRef({ step, close: () => closeViewer() });
-  latest.current = { step, close: () => closeViewer() };
+  // A video brings its own controls (the scrubber is a sideways drag), so the
+  // swipe between items and the swipe down to close stand down while one is
+  // shown; the chevrons and Close still move and close (review 2, item 9).
+  const video = viewing?.kind === "video" || viewing?.local_path === null;
+  const latest = useRef({ step, close: () => closeViewer(), video });
+  latest.current = { step, close: () => closeViewer(), video };
   const swipe = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, g) => Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5
-      || g.dy > 20 && g.dy > Math.abs(g.dx) * 1.5,
+    onMoveShouldSetPanResponder: (_event, g) => viewerSwipeTakes(g, latest.current.video),
     onPanResponderRelease: (_event, g) => {
       if (Math.abs(g.dx) > Math.abs(g.dy)) {
         if (g.dx < -60 || g.vx < -0.65) latest.current.step(1);
@@ -247,3 +250,10 @@ const useStyles = makeStyles((colors) => ({
   },
   closePressed: { backgroundColor: "#ffffff40" },
 }));
+
+/** Whether a drag in the media viewer is a swipe between items or down to close. Never over a video. */
+export function viewerSwipeTakes(g: { dx: number; dy: number }, video: boolean) {
+  if (video) return false;
+  return Math.abs(g.dx) > 20 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5
+    || g.dy > 20 && g.dy > Math.abs(g.dx) * 1.5;
+}
