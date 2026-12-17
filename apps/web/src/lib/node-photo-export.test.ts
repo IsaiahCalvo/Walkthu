@@ -97,3 +97,39 @@ describe("loadNodeExportPhotos (#844)", () => {
     expect(result.photos.size).toBe(0);
   });
 });
+
+describe("loadNodeExportPhotos never waits past its time (#844 review)", () => {
+  it("leaves out a download that never answers", async () => {
+    const { client } = fakeClient([
+      { node_id: "a", storage_path: "a1.jpg", captured_at_ms: 1 },
+      { node_id: "b", storage_path: "b1.jpg", captured_at_ms: 2 },
+    ]);
+    const stuck = client.storage.from("walkthrough-assets");
+    const storage = {
+      from: () => ({
+        download: (path: string) => (path === "a1.jpg" ? new Promise<never>(() => {}) : stuck.download(path)),
+      }),
+    };
+    const started = Date.now();
+    const result = await loadNodeExportPhotos({
+      client: { ...client, from: client.from, storage } as unknown as NodePhotoClient,
+      walkthroughId: "w", nodeIds: ["a", "b"], decode, limits: { ...limits, maxMs: 200 },
+    });
+    expect(Date.now() - started).toBeLessThan(2_000);
+    expect(result.photos.get("b")).toHaveLength(1);
+    expect(Object.fromEntries(result.leftOut)).toEqual({ a: 1 });
+  });
+
+  it("stops adding photos past the byte limit", async () => {
+    const { client } = fakeClient([
+      { node_id: "a", storage_path: "a1.jpg", captured_at_ms: 1 },
+      { node_id: "b", storage_path: "b1.jpg", captured_at_ms: 2 },
+    ]);
+    const result = await loadNodeExportPhotos({
+      client, walkthroughId: "w", nodeIds: ["a", "b"], decode,
+      limits: { ...limits, concurrency: 1, maxBytes: 7 },
+    });
+    expect(result.photos.get("a")).toHaveLength(1);
+    expect(Object.fromEntries(result.leftOut)).toEqual({ b: 1 });
+  });
+});

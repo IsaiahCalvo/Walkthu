@@ -57,7 +57,12 @@ type SharedAccountState = { kind: "signed-out" } | { kind: "account"; id: string
 
 export function readSharedAccount(header: string): SharedAccountState {
   const value = rawAuthValue(readSharedAuth(header));
-  if (!value) return { kind: "signed-out" };
+  if (!value) {
+    // A cookie that is there but won't decode (another app split it inside an
+    // escape, mid-write) is not a sign-out.
+    const cookies = readCookies(header);
+    return names.some((name) => cookies.get(name)) ? { kind: "unreadable" } : { kind: "signed-out" };
+  }
   try {
     const id = JSON.parse(value)?.user?.id;
     return typeof id === "string" && id ? { kind: "account", id } : { kind: "unreadable" };
@@ -72,6 +77,8 @@ const accountKey = (state: SharedAccountState) => (state.kind === "account" ? st
 // mid-write is never taken for a sign-out or another account (Survey waits
 // the same way).
 export const ACCOUNT_CHANGE_CONFIRM_MS = 250;
+// Looks again this many times while the cookie is still mid-write.
+const MAX_UNREADABLE_RECHECKS = 8;
 
 /**
  * Calls `refresh` once when another Kal Voe app or tab signs out or signs in
@@ -84,9 +91,10 @@ export function watchSharedAccount(refresh: () => void) {
   let account: string | null = first.kind === "unreadable" ? null : accountKey(first);
   let refreshing = false;
   let confirm: ReturnType<typeof setTimeout> | undefined;
-  const changed = () => {
+  // True or false once the cookie can be read; null while it can't.
+  const changed = (): boolean | null => {
     const now = readSharedAccount(document.cookie);
-    if (now.kind === "unreadable") return false;
+    if (now.kind === "unreadable") return null;
     if (account === null) {
       // Started mid-write: the first clear read is the account this page has.
       account = accountKey(now);
@@ -94,15 +102,25 @@ export function watchSharedAccount(refresh: () => void) {
     }
     return accountKey(now) !== account;
   };
-  const check = () => {
-    if (refreshing || confirm !== undefined || document.visibilityState === "hidden") return;
-    if (!changed()) return;
+  const confirmLater = (rechecks: number) => {
     confirm = setTimeout(() => {
       confirm = undefined;
-      if (refreshing || document.visibilityState === "hidden" || !changed()) return;
+      if (refreshing || document.visibilityState === "hidden") return;
+      const result = changed();
+      if (result === null) {
+        if (rechecks < MAX_UNREADABLE_RECHECKS) confirmLater(rechecks + 1);
+        return;
+      }
+      if (!result) return;
       refreshing = true;
       refresh();
     }, ACCOUNT_CHANGE_CONFIRM_MS);
+  };
+  const check = () => {
+    if (refreshing || confirm !== undefined || document.visibilityState === "hidden") return;
+    if (changed() === false) return;
+    // Changed, or mid-write: look again shortly before doing anything.
+    confirmLater(0);
   };
   window.addEventListener("focus", check);
   document.addEventListener("visibilitychange", check);

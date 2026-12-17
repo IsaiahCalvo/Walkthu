@@ -44,12 +44,30 @@ export const NODE_PHOTO_LIMITS = {
   perNode: 4,
   total: 60,
   maxPx: 1400,
-  /** Past this, the export goes on without the photos still loading. */
-  maxMs: 12_000,
+  /**
+   * Past this, the export goes on without the photos still loading. The PDF
+   * has 30 s in all (pdf-export/limits.ts) and most of it is the plan's.
+   */
+  maxMs: 8_000,
   concurrency: 4,
+  /** JPEG bytes in all, so photos never push a file over its size limit. */
+  maxBytes: 16 * 1024 * 1024,
 } as const;
 const JPEG_QUALITY = 0.8;
-const ID_BATCH = 100;
+// Small enough that one batch's photos stay under PostgREST's row cap.
+const ID_BATCH = 25;
+
+/** Settles with null when `ms` runs out first; the late answer is ignored. */
+function withinTime<T>(work: PromiseLike<T>, ms: number): Promise<T | null> {
+  if (ms <= 0) return Promise.resolve(null);
+  return new Promise<T | null>((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    Promise.resolve(work).then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      () => { clearTimeout(timer); resolve(null); },
+    );
+  });
+}
 
 function isHeicPath(path: string) {
   return /\.(heic|heif)$/i.test(path);
@@ -116,7 +134,7 @@ export async function loadNodeExportPhotos({
   nodeIds: readonly string[];
   signal?: AbortSignal;
   decode?: NodePhotoDecode;
-  limits?: { perNode: number; total: number; maxMs: number; concurrency: number };
+  limits?: { perNode: number; total: number; maxMs: number; concurrency: number; maxBytes?: number };
   now?: () => number;
 }): Promise<NodePhotoExport> {
   const photos = new Map<string, ExportNodePhoto[]>();
@@ -155,17 +173,25 @@ export async function loadNodeExportPhotos({
   }
 
   const loaded: (ExportNodePhoto | null)[] = new Array(wanted.length).fill(null);
+  const maxBytes = limits.maxBytes ?? Number.POSITIVE_INFINITY;
+  let bytes = 0;
   let next = 0;
+  // A download or decode that never answers (a backend stall) must not hold
+  // the export: each waits only for the time left (#844 review).
+  const left = () => limits.maxMs - (now() - started);
   const worker = async () => {
     for (;;) {
       const index = next++;
-      if (index >= wanted.length) return;
-      if (signal?.aborted) return;
-      if (now() - started > limits.maxMs) continue;
+      if (index >= wanted.length || signal?.aborted || left() <= 0 || bytes >= maxBytes) return;
       try {
-        const { data, error } = await client.storage.from(BUCKET).download(wanted[index]!.path);
-        if (error || !data || signal?.aborted || now() - started > limits.maxMs) continue;
-        loaded[index] = await decode(data, wanted[index]!.path);
+        const downloadTime = left();
+        const file = await withinTime(client.storage.from(BUCKET).download(wanted[index]!.path), downloadTime);
+        if (!file || file.error || !file.data || signal?.aborted) continue;
+        const decodeTime = left();
+        const photo = await withinTime(decode(file.data, wanted[index]!.path), decodeTime);
+        if (!photo || bytes + photo.jpeg.byteLength > maxBytes) continue;
+        bytes += photo.jpeg.byteLength;
+        loaded[index] = photo;
       } catch {
         // Left out and counted below.
       }

@@ -47,10 +47,10 @@ export async function buildPowerPoint(
   for (const node of nodes) {
     const shown = node.id ? photos.get(node.id) ?? [] : [];
     const missing = node.id ? photosLeftOut.get(node.id) ?? 0 : 0;
-    if (shown.length === 0) continue;
+    if (shown.length === 0 && missing === 0) continue;
     const slide = heading(`${node.name} — Photos`);
     const columns = shown.length === 1 ? 1 : 2;
-    const rows = Math.ceil(shown.length / columns);
+    const rows = Math.max(1, Math.ceil(shown.length / columns));
     const cellW = (12.33 - (columns - 1) * 0.25) / columns;
     const cellH = (missing ? 5.6 : 6.1) / rows - (rows - 1) * 0.125;
     shown.forEach((photo, index) => {

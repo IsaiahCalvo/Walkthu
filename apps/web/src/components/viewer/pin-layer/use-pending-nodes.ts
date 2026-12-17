@@ -82,23 +82,24 @@ export function usePendingNodes({
     });
 
     let cancelled = false;
+    const nodeEnv: Parameters<typeof flushPendingNodes>[1] = {
+      create: createNodeAction,
+      onConfirmed: (pending, node) => {
+        if (cancelled) return;
+        confirmPlacedNode({ dispatch, walkthroughId, tempId: pending.tempId, node });
+      },
+      onRefused: (pending, reason) => {
+        console.warn("[pending-nodes] refused", { tempId: pending.tempId, reason });
+        if (cancelled) return;
+        dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: pending.tempId });
+        dispatchWalkthroughEvent("walkthrough.node.createFailed", {
+          walkthroughId,
+          nodeId: pending.tempId,
+        });
+      },
+    };
     const flush = () => {
-      void flushPendingNodes(walkthroughId, {
-        create: createNodeAction,
-        onConfirmed: (pending, node) => {
-          if (cancelled) return;
-          confirmPlacedNode({ dispatch, walkthroughId, tempId: pending.tempId, node });
-        },
-        onRefused: (pending, reason) => {
-          console.warn("[pending-nodes] refused", { tempId: pending.tempId, reason });
-          if (cancelled) return;
-          dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: pending.tempId });
-          dispatchWalkthroughEvent("walkthrough.node.createFailed", {
-            walkthroughId,
-            nodeId: pending.tempId,
-          });
-        },
-      })
+      void flushPendingNodes(walkthroughId, nodeEnv)
         .then(async () => {
           await resendDrafts(walkthroughId);
           await flushPendingNodeChanges(walkthroughId);
@@ -128,7 +129,16 @@ export function usePendingNodes({
       if (document.visibilityState === "hidden") return;
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
       if (listPendingNodes(walkthroughId).length === 0 && listPendingNodeChanges(walkthroughId).length === 0) return;
-      flush();
+      // Only the Nodes and their changes: photos and videos waiting go up on
+      // the next load or "online", so a stall doesn't upload them again and
+      // again on a field connection.
+      void flushPendingNodes(walkthroughId, nodeEnv)
+        .then(async (saved) => {
+          // What was typed into a Node goes up once it has its saved id.
+          if (saved > 0) await resendDrafts(walkthroughId);
+          await flushPendingNodeChanges(walkthroughId);
+        })
+        .catch(() => undefined);
     };
     const retryTimer = window.setInterval(retry, PENDING_NODE_RETRY_MS);
     flush();

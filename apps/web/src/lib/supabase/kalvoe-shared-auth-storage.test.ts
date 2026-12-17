@@ -193,4 +193,32 @@ describe("watchSharedAccount never reloads for the same account", () => {
     document.cookie = `${SHARED_AUTH_KEY}.0=%7B%22user%22; Domain=.kalvoe.com; Path=/; Secure`;
     expect(readSharedAccount(document.cookie)).toEqual({ kind: "unreadable" });
   });
+
+  it("treats a cookie split inside an escape as mid-write, not signed out", () => {
+    document.cookie = `${SHARED_AUTH_KEY}.0=%7B%22user%22%3; Domain=.kalvoe.com; Path=/; Secure`;
+    expect(readSharedAccount(document.cookie)).toEqual({ kind: "unreadable" });
+  });
+
+  it("still reloads for a real switch that another write overlaps", () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    writeChunks(session("olive", "first"));
+    const refresh = vi.fn();
+    const stop = watchSharedAccount(refresh);
+    try {
+      writeChunks(session("vera", "new"));
+      window.dispatchEvent(new Event("focus"));
+      // Mid-write when the change is checked again.
+      document.cookie = `${SHARED_AUTH_KEY}.0=%7B%22user%22; Domain=.kalvoe.com; Path=/; Secure`;
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS);
+      expect(refresh).not.toHaveBeenCalled();
+      writeChunks(session("vera", "newer"));
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS);
+      expect(refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      stop();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
 });

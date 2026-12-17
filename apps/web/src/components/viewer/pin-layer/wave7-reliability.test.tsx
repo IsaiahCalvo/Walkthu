@@ -155,8 +155,12 @@ describe("Walkthru Wave 7 reliability fixes (#375, #377)", () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(listPendingNodeChanges("wt-4")).toHaveLength(1);
 
+      const { flushPendingMedia } = await import("./media-upload-or-keep");
+      const mediaFlushes = vi.mocked(flushPendingMedia).mock.calls.length;
       await vi.advanceTimersByTimeAsync(PENDING_NODE_RETRY_MS);
       expect(listPendingNodeChanges("wt-4")).toEqual([]);
+      // The retry sends Node changes only, never photos or videos again.
+      expect(vi.mocked(flushPendingMedia).mock.calls.length).toBe(mediaFlushes);
       expect(mocks.updateNodeAction).toHaveBeenCalledTimes(2);
       const event = new Event("beforeunload", { cancelable: true });
       window.dispatchEvent(event);
