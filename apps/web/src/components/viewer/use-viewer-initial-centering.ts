@@ -12,6 +12,7 @@ import {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   dispatchWalkthroughSignal,
 } from "@/lib/walkthrough-events";
+import { isPhoneLayout } from "@/lib/phone-layout";
 import { clampTransform, phoneTopInset, type ViewerTransform } from "./viewer-transform";
 import {
   FIT_MARGIN_PX,
@@ -37,6 +38,41 @@ type UseViewerInitialCenteringArgs = {
 };
 
 const VIEWER_TOP_INSET = 24;
+
+/** The sizes the opening fit was made for. */
+export type OpeningFitSizes = {
+  layerW: number;
+  layerH: number;
+  viewportW: number;
+  viewportH: number;
+};
+
+/**
+ * Whether the opening fit (the view the user has not moved yet) must be made
+ * again for the sizes the viewer has now. New page sizes and a new width
+ * always refit. A new height alone refits only on a phone (`followHeight`):
+ * there the one-row header can take its second row, and the bottom dock and
+ * the pinned bar take their bands, a moment after the first fit, and a fit
+ * kept for the taller viewer left the plan's foot under the dock (#1098).
+ * Survey keeps a fitted page fitted through such layout changes too. On a
+ * desk a tool's options row takes its band above the plan and only moves
+ * the page down by the row's height, never rescales it under the pointer
+ * (#947); a phone's options row lies over the plan, so it never changes the
+ * height.
+ */
+export function openingFitStale(
+  done: OpeningFitSizes | null,
+  now: OpeningFitSizes,
+  followHeight: boolean,
+): boolean {
+  if (!done) return true;
+  return (
+    done.layerW !== now.layerW ||
+    done.layerH !== now.layerH ||
+    done.viewportW !== now.viewportW ||
+    (followHeight && done.viewportH !== now.viewportH)
+  );
+}
 /** How long after a layout switch late page resizes keep the same page shown. */
 const ANCHOR_MS = 1500;
 
@@ -71,10 +107,9 @@ export function useViewerInitialCentering({
     // Open on the first page fitted to the viewer, as Survey does, so a
     // 36 x 24 in sheet opens whole rather than as a corner at 100%.
     // Refit when pages get their real sizes or the viewer gets wider or
-    // narrower, but not when only its height changes: a tool's sub-row
-    // opening only moves the page down by the row's height (#947), it never
-    // rescales it under the pointer.
-    let fittedFor: { layerW: number; layerH: number; viewportW: number } | null = null;
+    // narrower, and on a phone when its height changes too, until the user
+    // moves the view (openingFitStale).
+    let fittedFor: OpeningFitSizes | null = null;
     let settledFor: string | null = null;
     // Grid, Double, Cover and Across move every page. Track the layout so a
     // switch can bring the page the user was on back into view.
@@ -157,15 +192,9 @@ export function useViewerInitialCentering({
         position(next);
         return;
       }
-      if (
-        fittedFor &&
-        fittedFor.layerW === layerW &&
-        fittedFor.layerH === layerH &&
-        fittedFor.viewportW === viewportW
-      ) {
-        return;
-      }
-      fittedFor = { layerW, layerH, viewportW };
+      const sizes = { layerW, layerH, viewportW, viewportH };
+      if (!openingFitStale(fittedFor, sizes, isPhoneLayout())) return;
+      fittedFor = sizes;
       const firstPageKey =
         layer.querySelector<HTMLElement>("[data-page-key]")?.dataset.pageKey ?? null;
       const pageRect = firstPageKey
