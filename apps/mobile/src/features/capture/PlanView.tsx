@@ -19,6 +19,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
   type LayoutChangeEvent,
   type PointerEvent,
 } from "react-native";
@@ -44,7 +45,7 @@ import { startZoomGlide, zoomGlideFrame, type ZoomGlide, type ZoomView } from ".
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
 import { pageEdges, pageSwipeDirection } from "./pageSwipe";
 import {
-  columnFit, columnLayout, columnMinScale, keepAnchor, pageAtPoint, pageLandingY, pageView, planPageGlide,
+  columnFit, columnLayout, columnMetrics, columnMinScale, keepAnchor, pageAtPoint, pageLandingY, pageView, planPageGlide,
   type ColumnLayout, type ColumnView,
 } from "./pageColumn";
 import { ColumnAdjustment, ColumnRaster, ColumnWatch, withPageGlide } from "./PlanColumnParts";
@@ -259,6 +260,7 @@ export function PlanView({
   // measured one at a time, the pages near the view first; only those near the
   // view are drawn (`range`, from ColumnWatch).
   const columnOn = Boolean(column);
+  const screen = useWindowDimensions();
   const columnPages = column?.pages ?? NO_COLUMN_PAGES;
   const columnPreviews = column?.previews;
   const columnCalls = useRef(column);
@@ -320,7 +322,8 @@ export function PlanView({
   const fallbackShape = shapes.find(shape => shape) ?? 1.5;
   const shapeKey = JSON.stringify([box.width, fallbackShape, shapes]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const layout: ColumnLayout = useMemo(() => columnLayout(box.width, shapes, fallbackShape), [shapeKey]);
+  const metrics = columnMetrics(screen);
+  const layout: ColumnLayout = useMemo(() => columnLayout(box.width, shapes, fallbackShape, metrics), [shapeKey, metrics]);
   const activeIndex = Math.max(0, columnPages.findIndex(entry => entry.pageIndex === pageIndex));
   const columnReady = columnOn && layout.tops.length > 0 && box.width > 0 && box.height > 0;
   const minScale = columnOn ? columnMinScale(layout, box) : 1;

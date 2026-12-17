@@ -20,10 +20,22 @@ export const COLUMN_GAP = 12;
 export const COLUMN_PAD_X = 14;
 export const COLUMN_PAGE_MAX_WIDTH = 390;
 
+export type ColumnMetrics = { gap: number; padX: number; maxPageWidth: number | null };
+/** Survey's phone layout (the screen's short side under 600): narrow gaps and the 390px page cap. */
+export const PHONE_COLUMN: ColumnMetrics = { gap: COLUMN_GAP, padX: COLUMN_PAD_X, maxPageWidth: COLUMN_PAGE_MAX_WIDTH };
+/** Survey's desktop layout (a tablet): GAP 16, PAD 20, no cap. */
+export const WIDE_COLUMN: ColumnMetrics = { gap: 16, padX: 20, maxPageWidth: null };
+/** Survey's layoutMode.js: a screen whose short side is under 600 is a phone. */
+export function columnMetrics(screen: { width: number; height: number }) {
+  return Math.min(screen.width, screen.height) < 600 ? PHONE_COLUMN : WIDE_COLUMN;
+}
+
 export type ColumnView = { scale: number; x: number; y: number };
 type Size = { width: number; height: number };
 
 export type ColumnLayout = {
+  /** The space between pages (and above the first, below the last) at scale 1. */
+  gap: number;
   /** The column's own width at scale 1 (the view's width). */
   width: number;
   /** The column's height at scale 1: every page, a gap above each and one below the last. */
@@ -40,23 +52,25 @@ export type ColumnLayout = {
  * turn). A page whose shape is not known yet takes `fallback`, so the column
  * has its full length from the start.
  */
-export function columnLayout(boxWidth: number, aspects: readonly (number | null | undefined)[], fallback = 1.5): ColumnLayout {
+export function columnLayout(boxWidth: number, aspects: readonly (number | null | undefined)[], fallback = 1.5,
+  metrics: ColumnMetrics = PHONE_COLUMN): ColumnLayout {
   "worklet";
+  const { gap, padX, maxPageWidth } = metrics;
   const width = boxWidth > 0 && Number.isFinite(boxWidth) ? boxWidth : 0;
-  const pageWidth = Math.max(1, Math.min(COLUMN_PAGE_MAX_WIDTH, width - COLUMN_PAD_X * 2));
+  const pageWidth = Math.max(1, Math.min(maxPageWidth ?? Infinity, width - padX * 2));
   const left = Math.max(0, (width - pageWidth) / 2);
   const safe = fallback > 0 && Number.isFinite(fallback) ? fallback : 1.5;
   const tops: number[] = [];
   const heights: number[] = [];
-  let y = COLUMN_GAP;
+  let y = gap;
   for (let index = 0; index < aspects.length; index++) {
     const aspect = aspects[index];
     const height = pageWidth / (aspect && aspect > 0 && Number.isFinite(aspect) ? aspect : safe);
     tops.push(y);
     heights.push(height);
-    y += height + COLUMN_GAP;
+    y += height + gap;
   }
-  return { width, height: aspects.length ? y : 0, left, pageWidth, tops, heights };
+  return { gap, width, height: aspects.length ? y : 0, left, pageWidth, tops, heights };
 }
 
 /**
@@ -179,12 +193,12 @@ export const MIN_COLUMN_SCALE = 0.5;
  * view whole (Survey opens on the whole first page), never past fit width
  * when every page already fits, and never below MIN_COLUMN_SCALE.
  */
-export function columnMinScale(layout: Pick<ColumnLayout, "heights">, box: Size) {
+export function columnMinScale(layout: Pick<ColumnLayout, "heights" | "gap">, box: Size) {
   "worklet";
   let tallest = 0;
   for (const height of layout.heights) tallest = Math.max(tallest, height);
   if (!(tallest > 0) || !(box.height > 0)) return 1;
-  return Math.max(MIN_COLUMN_SCALE, Math.min(1, (box.height - COLUMN_GAP * 2) / tallest));
+  return Math.max(MIN_COLUMN_SCALE, Math.min(1, (box.height - layout.gap * 2) / tallest));
 }
 
 /**
@@ -195,7 +209,7 @@ export function columnMinScale(layout: Pick<ColumnLayout, "heights">, box: Size)
 export function pageLandingY(layout: ColumnLayout, index: number, view: ColumnView, boxHeight: number) {
   "worklet";
   const top = layout.tops[Math.max(0, Math.min(layout.tops.length - 1, index))] ?? 0;
-  const y = -(top - COLUMN_GAP) * view.scale;
+  const y = -(top - layout.gap) * view.scale;
   const free = boxHeight - layout.height * view.scale;
   if (free >= 0) return free / 2;
   return Math.min(0, Math.max(free, y));
@@ -225,21 +239,21 @@ export function easeOutCubic(t: number) {
 /**
  * A Fit choice for the column (the View card): `page` shows the whole page,
  * `width` the page across the view (Survey's fit width: the page's 390px cap
- * holds), `height` the page's full height. The page lands centred on screen
+ * holds on a phone), `height` the page's full height. The page lands centred on screen
  * (top first when it is taller than the view).
  */
 export function columnFit(target: "page" | "width" | "height", layout: ColumnLayout, index: number, box: Size,
   min = columnMinScale(layout, box), max = 20): ColumnView {
   "worklet";
   const height = layout.heights[index] ?? 0;
-  const byHeight = height > 0 ? (box.height - COLUMN_GAP * 2) / height : 1;
+  const byHeight = height > 0 ? (box.height - layout.gap * 2) / height : 1;
   const byWidth = 1;
   const wanted = target === "width" ? byWidth : target === "height" ? byHeight : Math.min(byWidth, byHeight);
   const scale = Math.min(max, Math.max(min, wanted));
   const top = layout.tops[index] ?? 0;
   const shown = height * scale;
   const x = (box.width - layout.width * scale) / 2;
-  const y = shown <= box.height ? (box.height - shown) / 2 - top * scale : -(top - COLUMN_GAP) * scale;
+  const y = shown <= box.height ? (box.height - shown) / 2 - top * scale : -(top - layout.gap) * scale;
   const free = box.height - layout.height * scale;
   return { scale, x, y: free >= 0 ? free / 2 : Math.min(0, Math.max(free, y)) };
 }

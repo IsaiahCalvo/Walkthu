@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  COLUMN_GAP, columnFit, columnLayout, columnMinScale, easeOutCubic, keepAnchor, mountedPages, pageAtPoint,
+  COLUMN_GAP, columnFit, columnLayout, columnMetrics, columnMinScale, PHONE_COLUMN, WIDE_COLUMN, easeOutCubic, keepAnchor, mountedPages, pageAtPoint,
   pageLandingY, pageView, pickCurrentPage, planPageGlide, sourcePoint,
 } from "./pageColumn";
 
@@ -22,6 +22,13 @@ describe("columnLayout (Survey's phone column: 12px gaps, 14px sides, 390px cap)
     const layout = columnLayout(375, [null, undefined, 0, 2], 1.5);
     expect(layout.heights.slice(0, 3)).toEqual([347 / 1.5, 347 / 1.5, 347 / 1.5]);
     expect(layout.heights[3]).toBe(173.5);
+  });
+  it("uses Survey's wide layout on a tablet: 16px gaps, 20px sides, no cap", () => {
+    const layout = columnLayout(800, [2], 1.5, columnMetrics({ width: 800, height: 1100 }));
+    expect(layout.pageWidth).toBe(760);
+    expect(layout.tops).toEqual([16]);
+    expect(columnMetrics({ width: 390, height: 844 })).toBe(PHONE_COLUMN);
+    expect(columnMetrics({ width: 1100, height: 800 })).toBe(WIDE_COLUMN);
   });
   it("is empty with no pages", () => {
     expect(columnLayout(375, []).height).toBe(0);
