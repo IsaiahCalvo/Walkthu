@@ -7,7 +7,8 @@ import { clampTransform, MIN_SCALE, MAX_SCALE, phoneTopInset, type ViewerTransfo
 
 import { createStylusPalmGuard } from "./stroke-layer/stylus-palm-rejection";
 import { useDrawInputSettings } from "./stroke-layer/draw-input-settings";
-import { isPhoneWidth } from "./use-phone-width";
+import { readZoomLimits } from "./viewer-zoom-limits";
+import { surveyTouchMotion } from "./survey-touch-motion";
 
 type Size = { w: number; h: number };
 type Options = {
@@ -55,26 +56,52 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSi
     root.addEventListener("pointercancel", end, true);
     root.addEventListener("lostpointercapture", end, true);
     root.defaultView?.addEventListener("blur", reset);
+    // Survey's zoom limits for this page and device, read again at most
+    // twice a second (a pinch asks every frame).
+    let limitsAt = -Infinity;
+    let limits = readZoomLimits(viewportRef.current, zoomLayerRef.current);
+    const zoomLimits = () => {
+      const now = performance.now();
+      if (now - limitsAt > 500) {
+        limits = readZoomLimits(viewportRef.current, zoomLayerRef.current);
+        limitsAt = now;
+      }
+      return limits;
+    };
     const uninstall = installCanvasTouchNavigation(host, {
       minScale: MIN_SCALE, maxScale: MAX_SCALE,
+      zoomLimits,
       canPan: () => canPan || stylusOnly,
-      // Phone: a flick carries on and slows to a stop, as Survey's phone
-      // viewer (a native scroll view) does. The desk keeps its dead stop.
-      momentum: () => isPhoneWidth(),
-      // Phone only (momentum is off on the desk): a drag that started on a
-      // handle, a vertex or the picked mark moves the mark, so its lift must
-      // not throw the plan.
+      // Every touch pan glides on after the finger lifts, on a phone and on a
+      // tablet or touch screen alike, as Survey's does (panMomentum.js: one
+      // flick for every touch surface).
+      momentum: () => true,
+      // A drag that started on a handle, a vertex or the picked mark moves
+      // the mark, so its lift must not throw the plan.
       noFlick: (target) => startsMarkDrag(target, host),
       rejectTouch: guard.rejectsTouch,
       onPenStart: (event) => guard.penDown(event.pointerId),
       getTransform: () => transformRef.current,
-      applyTransform: next => {
-        notifyViewerInteraction();
+      // Survey's motion: the rubber band past the zoom limits and the page
+      // edges, the springs home and the flick (survey-touch-motion.ts).
+      motion: surveyTouchMotion,
+      clampView: (next) => {
         const vw = viewportRef.current?.clientWidth || viewportSizeRef.current.w;
         const vh = viewportRef.current?.clientHeight || viewportSizeRef.current.h;
         const layer = layerNaturalRef.current;
         const overscrollX = vw > 0 && vw < 640 ? 96 : 0;
-        applyLiveTransform(clampTransform(next, vw, vh, layer.w, layer.h, overscrollX, phoneTopInset(vw)));
+        return {
+          transform: clampTransform(next, vw, vh, layer.w, layer.h, overscrollX, phoneTopInset(vw)),
+          width: vw,
+          height: vh,
+          // A page that fits across never moves across (Survey's rule 1).
+          lockX: overscrollX === 0 && layer.w * next.scale <= vw,
+        };
+      },
+      // The navigation clamps (and stretches past the edges) itself.
+      applyTransform: next => {
+        notifyViewerInteraction();
+        applyLiveTransform(next);
         setZoomMode("custom");
       },
     });
