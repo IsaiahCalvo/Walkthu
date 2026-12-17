@@ -94,13 +94,15 @@ it("does nothing above a phone, where the panel sits beside the drawing", () => 
   expect(sheetOpen()).toBe("true");
 });
 
-it("both phone sheets use it", async () => {
+it("the right rail's phone sheet uses it; the left rail's panels are the shared PhoneSheet, which has its own Escape", async () => {
   const { readFileSync } = await import("node:fs");
   const path = await import("node:path");
   const left = readFileSync(path.resolve(__dirname, "floor-rail.tsx"), "utf8");
   const right = readFileSync(path.resolve(__dirname, "pin-layer/global-workspace-rail.tsx"), "utf8");
-  // The left rail stays on a phone (a slim strip): Escape hands focus back
-  // to the strip tab that opened the panel.
-  expect(left).toMatch(/usePhoneSheetEscape\(\{[\s\S]*?sheetRef: panelRef,[\s\S]*?reopenTestId: `floor-rail-tab-\$\{activeTab\}`/);
+  // KAL-946: on a phone Pages, Search and Bookmarks rise in Survey's hub
+  // sheet; PhoneSheet closes on Escape and hands focus back to the strip
+  // tab that opened it.
+  expect(left).not.toContain("usePhoneSheetEscape");
+  expect(left).toMatch(/<PhoneSheet[\s\S]*?keepMounted/);
   expect(right).toMatch(/usePhoneSheetEscape\(\{[\s\S]*?reopenTestId: "phone-right-rail-toggle"/);
 });

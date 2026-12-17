@@ -116,12 +116,16 @@ it("counts matching categories and drops unavailable page, deleted and recategor
   expect(names()).toEqual(["Renamed"]);
 });
 
-it("picks a moved node on another sheet and closes the phone rail", () => {
+it("picks a moved node on another sheet and closes the phone's hub sheet, as Survey's Search does", async () => {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === PHONE_LAYOUT_MEDIA }));
   const jump = vi.fn();
   render(rail(nodes, jump));
-  openNodes();
+  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  // The sheet rises on its next frame.
+  await act(async () => {});
+  fireEvent.click(screen.getByRole("button", { name: "Nodes" }));
   expect(screen.getByTestId("floor-rail").dataset.open).toBe("true");
+  expect(screen.getByTestId("floor-rail-sheet").hidden).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: /B4 Page 2/ }));
   expect(jump).toHaveBeenCalledWith(expect.objectContaining({ id: "3", floor_id: "f", pageIndex: 1, xPct: 0.4, yPct: 0.8 }));
   expect(screen.getByTestId("floor-rail").dataset.open).toBe("false");
