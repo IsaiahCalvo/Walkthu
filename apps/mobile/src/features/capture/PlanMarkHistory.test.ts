@@ -176,18 +176,18 @@ it.each(["revision", "move", "lock", "missing"])("invalidates only the changed s
   const old = view.visible[0]!;
   open(1);
   view.draw("line", points, 1000, 500, 1);
-  await vi.waitFor(() => expect(view.history.undo).toHaveLength(1));
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0, 1]));
   if (change === "missing") db.records.delete(old.id);
   else db.incoming = [change === "move" ? { ...old, page_index: 2 } :
     change === "lock" ? { ...old, stroke: { ...old.stroke, locked: true } } : { ...old, version: 2 }];
   await view.refresh();
-  expect(view.history.undo).toHaveLength(1);
+  await vi.waitFor(() => expect(view.history.undo).toEqual([1]));
   open(0);
-  expect(view.history.undo).toHaveLength(0);
+  expect(view.history.undo).toEqual([1]);
   view.restoreHistory("undo");
   open(1);
   view.restoreHistory("undo");
-  await vi.waitFor(() => expect(view.history.redo).toHaveLength(1));
+  await vi.waitFor(() => expect(view.history.redo).toEqual([1]));
   expect(db.storePlanMarks.mock.calls.filter(([, , action]) => action === "delete").map(([, [row]]) => row.page_index)).toEqual([1]);
 });
 
@@ -215,4 +215,39 @@ it("does not replay a queued Undo against a synced edit after a transient read f
   await vi.waitFor(() => expect(view.visible[0]?.version).toBe(3));
   expect(view.history.undo).toHaveLength(0);
   expect(actions()).toEqual(["create", undefined]);
+});
+
+// Review (KAL-950): Undo acted on the page in use, which follows the page
+// counted on screen, not on the user's last change. Survey's history covers
+// the whole document.
+it("undoes and redoes the floor's newest change, whichever page is in use", async () => {
+  open(0);
+  view.draw("line", points, 1000, 500, 1);
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0]));
+  open(1);
+  view.draw("arrow", points, 1000, 500, 1);
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0, 1]));
+  // Scrolled back to page 0: Undo still takes the arrow off page 1 first.
+  open(0);
+  view.restoreHistory("undo");
+  await vi.waitFor(() => expect(view.history.redo).toEqual([1]));
+  view.restoreHistory("undo");
+  await vi.waitFor(() => expect(view.history.redo).toEqual([1, 0]));
+  expect(db.storePlanMarks.mock.calls.map(([, [row], action]) => [action, row.page_index])).toEqual([
+    ["create", 0], ["create", 1], ["delete", 1], ["delete", 0],
+  ]);
+  // Redo from page 1 brings back page 0's line first.
+  open(1);
+  view.restoreHistory("redo");
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0]));
+  expect(db.storePlanMarks.mock.calls.at(-1)).toMatchObject([expect.anything(), [{ page_index: 0 }], "restore"]);
+  // A new change on any page ends every Redo of the floor.
+  view.draw("pen", points, 1000, 500, 1);
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0, 1]));
+  expect(view.history.redo).toEqual([]);
+  open(0);
+  expect(view.history.redo).toEqual([]);
+  view.restoreHistory("redo");
+  await view.waitForWrites();
+  expect(actions().at(-1)).toBe("create");
 });

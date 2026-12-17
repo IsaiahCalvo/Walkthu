@@ -117,6 +117,8 @@ afterEach(() => {
   expect(fail).not.toHaveBeenCalled();
 });
 
+// Survey's history covers the whole document: Undo and Redo act on the
+// newest step of the floor, whichever page is in use.
 it("keeps identity, hidden record data and revision order through sheet switches, delete, undo and redo", async () => {
   expect(view.canUpdate(current())).toBe(true);
   await view.update(current(), styled);
@@ -124,14 +126,17 @@ it("keeps identity, hidden record data and revision order through sheet switches
   await vi.waitFor(() => expect(current().version).toBe(5));
   await view.remove(current());
   open(1);
-  expect(view.history.undo).toHaveLength(0);
+  expect(view.history.undo).toEqual([0, 0]);
   await view.update(current(), styled);
   open();
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0, 0, 1]));
+  // The newest step is page 1's, though page 0 is in use.
   await replay("undo");
   await replay("undo");
-  expect(await read()).toMatchObject({ ...source, version: 8 });
+  expect(await read()).toMatchObject({ ...source, stroke: styled, version: 7 });
   open(1);
-  expect(view.history.undo).toHaveLength(1);
+  await vi.waitFor(() => expect(view.history.undo).toEqual([0]));
+  // And page 0's oldest step undoes from page 1.
   await replay("undo");
   open();
   await replay("redo");
@@ -140,9 +145,9 @@ it("keeps identity, hidden record data and revision order through sheet switches
     { type: "update", annotationId: id, expectedRevision: 4, stroke: styled },
     { type: "delete", annotationId: id, expectedRevision: 5 },
     { type: "update", annotationId: otherId, expectedRevision: 4, stroke: styled },
+    { type: "update", annotationId: otherId, expectedRevision: 5, stroke: source.stroke },
     { type: "restore", annotationId: id, expectedRevision: 6 },
     { type: "update", annotationId: id, expectedRevision: 7, stroke: source.stroke },
-    { type: "update", annotationId: otherId, expectedRevision: 5, stroke: source.stroke },
     { type: "update", annotationId: id, expectedRevision: 8, stroke: styled },
   ]);
 });
@@ -198,12 +203,12 @@ it("keeps pending updates through refresh and clears only the affected sheet on 
   db.exec("delete from outbox");
   await view.refresh();
   await vi.waitFor(() => expect(current().stroke.color).toBe("#008800"));
-  expect(view.history.undo).toHaveLength(0);
+  // Page 0's step is gone; page 1's stays, and Undo from page 0 reaches it.
+  expect(view.history.undo).toEqual([1]);
   await replay("undo");
-  expect(operations()).toEqual([]);
-  open(1);
-  await replay("undo");
-  expect(operations()[0]).toMatchObject({ annotationId: otherId, expectedRevision: 5, stroke: source.stroke });
+  expect(operations()).toEqual([{ type: "update", annotationId: otherId, expectedRevision: 5, stroke: source.stroke }]);
+  await vi.waitFor(() => expect(view.history.redo).toEqual([1]));
+  expect(view.history.undo).toEqual([]);
 });
 
 it.each([
