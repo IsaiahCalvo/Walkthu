@@ -15,12 +15,29 @@ const MOTION = {
   "--motion-panel": "200ms",
   "--motion-collapse": "300ms",
   "--motion-drag": "200ms",
+  // The phone sheet's arc (Survey's useMobileSheetMotion).
+  "--motion-sheet": "260ms",
+  "--motion-sheet-exit": "220ms",
 };
 
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 describe("shared motion names", () => {
+  it("writes no literal sheet time that Reduce motion could not set to 0", () => {
+    const files = [
+      "../components/viewer/floor-rail.tsx",
+      "../components/viewer/pin-layer/pin-sidebar-styles.ts",
+      "../components/phone-sheet/phone-sheet.css",
+    ];
+    for (const file of files) {
+      const source = read(file);
+      expect(source, file).not.toMatch(/duration-\[(?:220|260)ms\]/);
+      expect(source, file).not.toMatch(/opacity (?:220|260)ms/);
+    }
+    expect(css).not.toMatch(/opacity (?:220|260)ms/);
+  });
+
   it("defines every name in the suite Motion table, with its time", () => {
     for (const [name, time] of Object.entries(MOTION)) {
       expect(css, name).toContain(`${name}: ${time};`);

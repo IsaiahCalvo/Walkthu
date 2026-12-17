@@ -95,13 +95,14 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
  */
 const PANEL_SLIDE = {
   // A phone's panel moves as Survey's phone sheets do: 260ms in and 220ms
-  // out on the iOS sheet curve (lib/motion.ts SHEET_*).
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[260ms] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:-100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[220ms] phone:ease-[var(--ease-sheet)] [translate:-100%_0px]",
+  // out on the iOS sheet curve (--motion-sheet, --motion-sheet-exit; Reduce
+  // motion sets both to 0).
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet)] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:-100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet-exit)] phone:ease-[var(--ease-sheet)] [translate:-100%_0px]",
 };
 const PANEL_CONTENTS_HOLD = {
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[260ms] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[220ms] phone:ease-[var(--ease-sheet)] [translate:100%_0px]",
+  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet)] phone:ease-[var(--ease-sheet)] [translate:0px_0px] starting:[translate:100%_0px]",
+  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] phone:duration-[var(--motion-sheet-exit)] phone:ease-[var(--ease-sheet)] [translate:100%_0px]",
 };
 export function FloorRail({
   walkthroughId,

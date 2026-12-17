@@ -681,8 +681,11 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --motion-collapse: 300ms;
   /* The menu hover strip's glide (Survey's MenuGlide). */
   --motion-glide: 180ms;
-  /* The phone sheet's arc (Survey useMobileSheetMotion): the iOS sheet curve. */
+  /* The phone sheet's arc (Survey useMobileSheetMotion): the iOS sheet curve,
+     260ms in and 220ms out (lib/motion.ts SHEET_*). Reduce motion sets both to 0. */
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-sheet: 260ms;
+  --motion-sheet-exit: 220ms;
 }
 
 
@@ -1002,6 +1005,8 @@ html[data-focus-ring="keyboard"]
     --motion-panel-exit: 0ms;
     --motion-collapse: 0ms;
     --motion-glide: 0ms;
+    --motion-sheet: 0ms;
+    --motion-sheet-exit: 0ms;
   }
 }
 
@@ -1762,7 +1767,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .phone-panel-scrim[data-leaving] {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms var(--ease-sheet);
+  transition: opacity var(--motion-sheet-exit) var(--ease-sheet);
 }
 /* The same exit for a dialog held in a DialogExitHost (a scrim this code
    doesn't draw): the scrim inside fades and its card shrinks to 0.98. */
