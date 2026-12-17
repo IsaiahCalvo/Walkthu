@@ -36,7 +36,7 @@ import { DEFAULT_NODE_RING, nodeTypeColor, nodeTypeLook } from "./CategoryChips"
 import { NodePin } from "../templates/NodePin";
 import { useIconUrls } from "../templates/useIconUrls";
 import type { NodeLook } from "@/lib/templateAppearance";
-import { boundPlan, dropSpot, fitPage, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
+import { boundPlan, dropSpot, fitInUse, fitPage, markerDetail, MAX_PLAN_ZOOM, nodeHitSlop, NODE, setPlanZoom, tagShift, type ZoomTarget } from "./planGeometry";
 
 import { PlanPaper, type PaperGuide } from "./PlanPaper";
 import { elasticPlan, pinchPlan, planFrame, planRelease, railStep, startRail } from "./planPan";
@@ -80,7 +80,11 @@ const ZOOM_GLIDE = { duration: 220, easing: easeOutCubic };
 type InkContact = Pick<PointerEvent["nativeEvent"],
   "offsetX" | "offsetY" | "pointerId" | "pointerType" | "button" | "width" | "height">;
 
-export type PlanZoomControls = { percent: () => number; apply: (target: ZoomTarget) => void };
+export type PlanZoomControls = {
+  percent: () => number; apply: (target: ZoomTarget) => void;
+  /** The fit the view shows now (fitInUse), preferring `preferred`. */
+  fit: (preferred: Exclude<ZoomTarget, number> | null) => Exclude<ZoomTarget, number> | null;
+};
 
 export function PlanView({
   zoomControls,
@@ -251,6 +255,7 @@ export function PlanView({
     apply: (target: ZoomTarget) => {
       transform.value = withTiming(setPlanZoom(target, transform.get(), page, box), ZOOM_GLIDE);
     },
+    fit: preferred => fitInUse(transform.get(), page, box, preferred),
   } : null, [page, box, loading, uriPage, pageIndex, transform]);
   const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
   const layoutKey = JSON.stringify([sourceKey, rotation]);

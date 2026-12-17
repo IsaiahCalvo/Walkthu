@@ -232,7 +232,10 @@ export function CaptureScreen({
   const viewButton = useRef<ComponentRef<typeof View>>(null);
   const statusButton = useRef<ComponentRef<typeof View>>(null);
   function openPopover(kind: "more" | "view" | "status", ref: typeof moreButton) {
-    if (kind === "view") setZoomPercent(zoomControls.current?.percent() ?? null);
+    if (kind === "view") {
+      setZoomPercent(zoomControls.current?.percent() ?? null);
+      if (zoomControls.current?.fit) { const controls = zoomControls.current; setFit(current => controls.fit(current)); }
+    }
     popoverExit.drop();
     measureAnchor(ref, anchor => setPopover({ kind, anchor }));
   }

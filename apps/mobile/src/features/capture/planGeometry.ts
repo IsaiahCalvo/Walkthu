@@ -137,3 +137,23 @@ export function setPlanZoom(
   const scale = Math.min(MAX_PLAN_ZOOM, Math.max(1, fit));
   return { scale, x: center.x - page.width * scale / 2, y: center.y - page.height * scale / 2 };
 }
+
+/**
+ * Which fit the view is in now, for the View card's check: the one last
+ * chosen if the view still shows it, else any fit it happens to match, else
+ * none. A pinch or a page change can leave the last choice behind (review 2,
+ * item 14).
+ */
+export function fitInUse(
+  current: { scale: number; x: number; y: number },
+  page: { width: number; height: number },
+  viewport: { width: number; height: number },
+  preferred: Exclude<ZoomTarget, number> | null,
+): Exclude<ZoomTarget, number> | null {
+  const near = (target: Exclude<ZoomTarget, number>) => {
+    const fit = setPlanZoom(target, current, page, viewport);
+    return Math.abs(fit.scale - current.scale) < 0.005 && Math.abs(fit.x - current.x) < 1 && Math.abs(fit.y - current.y) < 1;
+  };
+  const order: Exclude<ZoomTarget, number>[] = preferred ? [preferred, "page", "width", "height"] : ["page", "width", "height"];
+  return order.find(near) ?? null;
+}
