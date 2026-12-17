@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url":"https://walkthru.kalvoe.com/"}
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stringToBase64URL } from "@supabase/ssr";
-import { browserAuthCookies, readSharedAuth, sharedAuthWrites, sharedServerCookies, SHARED_AUTH_KEY, SHARED_ISSUER, usesSharedAuth, watchSharedAccount } from "./kalvoe-shared-auth-storage";
+import { browserAuthCookies, readSharedAuth, sharedAuthWrites, sharedServerCookies, SHARED_AUTH_KEY, SHARED_ISSUER, usesSharedAuth, watchSharedAccount, ACCOUNT_CHANGE_CONFIRM_MS, readSharedAccount } from "./kalvoe-shared-auth-storage";
 
 const issuer = `https://${SHARED_ISSUER}`;
 const legacy = "sb-cvamwtpsuvxvjdnotbeg-auth-token";
@@ -93,6 +93,7 @@ describe("Kal Voe session cookies", () => {
 });
 
 it.each(["sign out", "switch users"])("reconciles shared tabs on %s", (change) => {
+  vi.useFakeTimers();
   const storage = browserAuthCookies(issuer);
   function setAccount(id: string, token: string) {
     storage.setAll([{ name: SHARED_AUTH_KEY, value: JSON.stringify({
@@ -106,6 +107,7 @@ it.each(["sign out", "switch users"])("reconciles shared tabs on %s", (change) =
   try {
     setAccount("olive", "refreshed");
     window.dispatchEvent(new Event("focus"));
+    vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS * 2);
     expect(refresh).not.toHaveBeenCalled();
 
     if (change === "sign out") {
@@ -115,11 +117,108 @@ it.each(["sign out", "switch users"])("reconciles shared tabs on %s", (change) =
       setAccount("vera", "new");
       window.dispatchEvent(new Event("focus"));
     }
+    expect(refresh).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS);
     expect(refresh).toHaveBeenCalledTimes(1);
     window.dispatchEvent(new Event("focus"));
+    vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS * 2);
     expect(refresh).toHaveBeenCalledTimes(1);
   } finally {
     stop();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   }
+});
+
+// Walkthu #1107: the walk page reloaded by itself while someone worked.
+describe("watchSharedAccount never reloads for the same account", () => {
+  function session(id: string, token: string) {
+    return JSON.stringify({ user: { id, email: "olive@example.com" }, access_token: token, refresh_token: "r", padding: "x".repeat(4000) });
+  }
+  function writeChunks(value: string) {
+    const encoded = encodeURIComponent(value);
+    for (let index = 0; index * 3000 < encoded.length; index += 1) {
+      document.cookie = `${SHARED_AUTH_KEY}.${index}=${encoded.slice(index * 3000, (index + 1) * 3000)}; Domain=.kalvoe.com; Path=/; Secure`;
+    }
+  }
+
+  it("ignores another tab caught between writing its cookie chunks", () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    writeChunks(session("olive", "first"));
+    const refresh = vi.fn();
+    const stop = watchSharedAccount(refresh);
+    try {
+      // Only the first chunk of the refreshed session has landed.
+      const next = encodeURIComponent(session("olive", "second-token-much-longer"));
+      document.cookie = `${SHARED_AUTH_KEY}.0=${next.slice(0, 3000)}; Domain=.kalvoe.com; Path=/; Secure`;
+      expect(readSharedAuth(document.cookie)).not.toBe(session("olive", "second-token-much-longer"));
+      window.dispatchEvent(new Event("focus"));
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS * 2);
+      writeChunks(session("olive", "second-token-much-longer"));
+      window.dispatchEvent(new Event("focus"));
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS * 2);
+      expect(refresh).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("ignores a change that is gone before it is confirmed", () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    writeChunks(session("olive", "first"));
+    const refresh = vi.fn();
+    const stop = watchSharedAccount(refresh);
+    try {
+      sharedAuthWrites(null).forEach(({ name }) => {
+        document.cookie = `${name}=; Domain=.kalvoe.com; Path=/; Max-Age=0; Secure`;
+      });
+      window.dispatchEvent(new Event("focus"));
+      writeChunks(session("olive", "second"));
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS * 2);
+      expect(refresh).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("reads the session's user, not its tokens", () => {
+    writeChunks(session("olive", "first"));
+    expect(readSharedAccount(document.cookie)).toEqual({ kind: "account", id: "olive" });
+    document.cookie = `${SHARED_AUTH_KEY}.0=%7B%22user%22; Domain=.kalvoe.com; Path=/; Secure`;
+    expect(readSharedAccount(document.cookie)).toEqual({ kind: "unreadable" });
+  });
+
+  it("treats a cookie split inside an escape as mid-write, not signed out", () => {
+    document.cookie = `${SHARED_AUTH_KEY}.0=%7B%22user%22%3; Domain=.kalvoe.com; Path=/; Secure`;
+    expect(readSharedAccount(document.cookie)).toEqual({ kind: "unreadable" });
+  });
+
+  it("still reloads for a real switch that another write overlaps", () => {
+    vi.useFakeTimers();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    writeChunks(session("olive", "first"));
+    const refresh = vi.fn();
+    const stop = watchSharedAccount(refresh);
+    try {
+      writeChunks(session("vera", "new"));
+      window.dispatchEvent(new Event("focus"));
+      // Mid-write when the change is checked again.
+      document.cookie = `${SHARED_AUTH_KEY}.0=%7B%22user%22; Domain=.kalvoe.com; Path=/; Secure`;
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS);
+      expect(refresh).not.toHaveBeenCalled();
+      writeChunks(session("vera", "newer"));
+      vi.advanceTimersByTime(ACCOUNT_CHANGE_CONFIRM_MS);
+      expect(refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      stop();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
 });

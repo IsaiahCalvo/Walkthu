@@ -13,13 +13,25 @@ import { measureStandardPdfText } from "./node-label-layout";
 import { PDF_EXPORT_LIMITS } from "./limits";
 import { createNodeTextMeasurer, unicodeNodeLabelImage } from "./unicode-text-appearance";
 
-export type NodeReportNote = { title: string; text: string; planPage: PDFPage };
+export type NodeReportPhoto = { jpeg: Uint8Array; width: number; height: number };
+export type NodeReportNote = {
+  title: string;
+  text: string;
+  planPage: PDFPage;
+  photos?: ReadonlyArray<NodeReportPhoto>;
+  photosLeftOut?: number;
+};
 
 const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
 const MARGIN = 48;
 const TEXT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
 const LINE_HEIGHT = 15;
+// Two photos side by side under a Node's note, each no taller than this.
+const PHOTO_GAP = 12;
+const PHOTO_WIDTH = (TEXT_WIDTH - PHOTO_GAP) / 2;
+const PHOTO_MAX_HEIGHT = 200;
+const PHOTO_TOP_GAP = 4;
 
 function* wrapLines(value: string, measure: (line: string) => number) {
   for (const paragraph of value.split(/\r\n|\r|\n/)) {
@@ -47,7 +59,7 @@ function* wrapLines(value: string, measure: (line: string) => number) {
   }
 }
 
-export function appendNodeNotes(
+export async function appendNodeNotes(
   doc: PDFDocument,
   notes: readonly NodeReportNote[],
   signal?: AbortSignal,
@@ -112,12 +124,52 @@ export function appendNodeNotes(
     }
   }
 
+  async function printPhotos(photos: ReadonlyArray<NodeReportPhoto>) {
+    for (let start = 0; start < photos.length; start += 2) {
+      const row: { image: Awaited<ReturnType<PDFDocument["embedJpg"]>>; w: number; h: number }[] = [];
+      for (const photo of photos.slice(start, start + 2)) {
+        throwIfPdfExportAborted(signal);
+        let image;
+        try {
+          image = await doc.embedJpg(photo.jpeg);
+        } catch {
+          continue;
+        }
+        const fit = Math.min(PHOTO_WIDTH / image.width, PHOTO_MAX_HEIGHT / image.height);
+        row.push({ image, w: image.width * fit, h: image.height * fit });
+      }
+      if (row.length === 0) continue;
+      const height = Math.max(...row.map((entry) => entry.h));
+      // The line above leaves `y` at the next baseline; a photo starts just under it.
+      if (y + LINE_HEIGHT * 0.7 - PHOTO_TOP_GAP - height < MARGIN) nextPage();
+      const top = y + LINE_HEIGHT * 0.7 - PHOTO_TOP_GAP;
+      row.forEach((entry, index) => {
+        page.drawImage(entry.image, {
+          x: MARGIN + index * (PHOTO_WIDTH + PHOTO_GAP),
+          y: top - entry.h,
+          width: entry.w,
+          height: entry.h,
+        });
+      });
+      y = top - height - PHOTO_GAP;
+    }
+  }
+
   nextPage();
   for (const note of ordered) {
     throwIfPdfExportAborted(signal);
     if (y < MARGIN + LINE_HEIGHT * 2) nextPage();
     printLines(`Page ${pageNumbers.get(note.planPage)} | ${note.title}`, true);
-    printLines(note.text, false);
+    if (note.text) printLines(note.text, false);
+    if (note.photos?.length) await printPhotos(note.photos);
+    if (note.photosLeftOut) {
+      printLines(
+        note.photosLeftOut === 1
+          ? "1 more photo is not in this file."
+          : `${note.photosLeftOut} more photos are not in this file.`,
+        false,
+      );
+    }
     y -= LINE_HEIGHT;
   }
 }

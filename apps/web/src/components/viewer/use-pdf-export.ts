@@ -29,6 +29,8 @@ import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
 import { getLayersSnapshot } from "./layers/layers-store";
 import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import type { FloorExportNodeRecord } from "@/lib/pdf-export/node-snapshot";
+import type { NodePhotoClient } from "@/lib/node-photo-export";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
@@ -237,6 +239,34 @@ export function createDownloadExportLoader(deps: DownloadExportLoaderDeps = {}) 
 
 const loadDownloadExportModule = createDownloadExportLoader();
 
+/** Puts each Node's photos on its snapshot record. Photos are a bonus: a failure leaves them out. */
+async function addNodePhotos(
+  client: unknown,
+  walkthroughId: string,
+  nodes: FloorExportNodeRecord[],
+  signal: AbortSignal,
+) {
+  if (nodes.length === 0) return;
+  try {
+    const { loadNodeExportPhotos } = await import("@/lib/node-photo-export");
+    const { photos, leftOut } = await loadNodeExportPhotos({
+      client: client as NodePhotoClient,
+      walkthroughId,
+      nodeIds: nodes.map((node) => node.id),
+      signal,
+    });
+    for (const node of nodes) {
+      const list = photos.get(node.id);
+      if (list?.length) node.photos = list;
+      const missing = leftOut.get(node.id);
+      if (missing) node.photosLeftOut = missing;
+    }
+  } catch (caught) {
+    if (signal.aborted) throw caught;
+    console.warn("[pdf-export] Node photos left out:", caught);
+  }
+}
+
 export function usePdfExport({
   walkthroughId,
   floors,
@@ -336,6 +366,9 @@ export function usePdfExport({
             signal,
             byteBudget,
           });
+          // Node photos go under their notes (#844). PowerPoint gives them
+          // slides of their own, so its pages leave them out.
+          if (mode !== "build") await addNodePhotos(client, walkthroughId, nodes, signal);
           return { snapshot: annotations, importedEdits: edits, nodes };
         };
         const { snapshot, importedEdits, nodes } = deviceSource
