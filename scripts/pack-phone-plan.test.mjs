@@ -3,8 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { listFiles, packPhonePlan, readBridgeVersion } from "./pack-phone-plan.mjs";
+import { easPacks, listFiles, packPhonePlan, readBridgeVersion } from "./pack-phone-plan.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -49,4 +51,28 @@ test("packs the built page into one zip and a manifest, the same bytes every tim
 test("refuses to pack a page that was not built", async () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), "phone-plan-empty-"));
   await assert.rejects(packPhonePlan({ distDir: empty, outDir: empty, bridgeVersion: 1 }), /build:phone-plan/);
+});
+
+test("an EAS build packs the page for Nightly only", () => {
+  assert.equal(easPacks({ EAS_BUILD_PROFILE: "nightly" }), true);
+  assert.equal(easPacks({ EAS_BUILD_PROFILE: "development", EXPO_PUBLIC_RELEASE_CHANNEL: "nightly" }), true);
+  assert.equal(easPacks({ EAS_BUILD_PROFILE: "production" }), false);
+  assert.equal(easPacks({ EAS_BUILD_PROFILE: "preview" }), false);
+  assert.equal(easPacks({}), false);
+});
+
+test("an EAS Nightly build fails when the page can't be packed; another profile skips it", () => {
+  const script = fileURLToPath(new URL("./pack-phone-plan.mjs", import.meta.url));
+  const missing = fs.mkdtempSync(path.join(os.tmpdir(), "phone-plan-none-"));
+  const run = (env) =>
+    spawnSync(process.execPath, [script, "--eas", "--if-possible"], {
+      env: { ...process.env, EAS_BUILD_PROFILE: "", EXPO_PUBLIC_RELEASE_CHANNEL: "", PHONE_PLAN_DIST: missing, ...env },
+      encoding: "utf8",
+    });
+  const production = run({ EAS_BUILD_PROFILE: "production" });
+  assert.equal(production.status, 0);
+  assert.match(production.stdout, /isn't Nightly/);
+  const nightly = run({ EAS_BUILD_PROFILE: "nightly" });
+  assert.notEqual(nightly.status, 0);
+  assert.match(nightly.stderr, /build:phone-plan/);
 });

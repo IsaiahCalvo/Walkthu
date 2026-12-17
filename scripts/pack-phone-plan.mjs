@@ -12,8 +12,13 @@
 //
 //   node scripts/pack-phone-plan.mjs            pack the page already built
 //   node scripts/pack-phone-plan.mjs --build    build it first
-//   --if-possible                               never fail (prestart, EAS):
-//                                               say why and leave no pack
+//   --if-possible                               never fail (npm start): say
+//                                               why and leave no pack
+//   --eas                                       for an EAS build: pack only
+//                                               for Nightly, the one channel
+//                                               the phone-plan-engine flag is
+//                                               on, and fail the build there
+//                                               if it can't pack; skip others
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -94,14 +99,31 @@ function gitStamp() {
   }
 }
 
+/**
+ * Whether an EAS build packs the page: Nightly does (the flag is on there,
+ * and a Nightly build without the page would quietly show the old plan), any
+ * other profile doesn't (the flag is off, and the app is smaller without it).
+ */
+export function easPacks(env = process.env) {
+  return env.EAS_BUILD_PROFILE === "nightly" || env.EXPO_PUBLIC_RELEASE_CHANNEL === "nightly";
+}
+
 async function main(argv) {
   const buildFirst = argv.includes("--build");
-  const lenient = argv.includes("--if-possible");
+  const eas = argv.includes("--eas");
+  if (eas && !easPacks()) {
+    console.log(`phone plan page not packed: EAS profile ${process.env.EAS_BUILD_PROFILE ?? "(none)"} isn't Nightly`);
+    return;
+  }
+  // An EAS Nightly build must carry the page; npm start may go without it.
+  const lenient = argv.includes("--if-possible") && !eas;
   try {
     if (buildFirst) {
       execFileSync("npm", ["run", "build:phone-plan", "-w", "@walkthrough/web"], { cwd: repoRoot, stdio: "inherit" });
     }
-    const manifest = await packPhonePlan({ build: gitStamp() });
+    // PHONE_PLAN_DIST: pack a page built elsewhere (and the script's own test).
+    const distDir = process.env.PHONE_PLAN_DIST || DEFAULT_DIST;
+    const manifest = await packPhonePlan({ build: gitStamp(), distDir });
     console.log(
       `phone plan page packed: ${manifest.files} files, ${(manifest.bytes / 1024 / 1024).toFixed(1)} MB, hash ${manifest.hash}`,
     );

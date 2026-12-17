@@ -105,13 +105,20 @@ module list first.
 With `phone-plan-engine` on, the plan screen is the web page
 `apps/web/phone-plan.html` running in a WebView from the phone's own files
 (KAL-953 step 2). The page is built and zipped into the app by
-`npm run pack:phone-plan -w @walkthrough/mobile`, which `npm start` runs first
-(`prestart`) and EAS runs after its install (`eas-build-post-install`). An
-over-the-air update carries the zip only if it was packed before publishing:
+`npm run pack:phone-plan -w @walkthrough/mobile`.
+
+- `npm start` packs it first (`prestart`), and goes on without it if it
+  can't (the phone then shows its own plan screen).
+- An EAS build packs it after install (`eas-build-post-install`) for the
+  `nightly` profile only, and **fails** there if it can't, so a Nightly
+  build never ships without the page by accident. Other profiles skip it:
+  the flag is off there, and the app is smaller without the page.
+- An over-the-air update carries the page only if it was packed on the
+  publishing machine first. Before every Nightly `eas update`, run:
 
 ```sh
 npm run pack:phone-plan -w @walkthrough/mobile
-cd apps/mobile && npx eas-cli update ...
+cd apps/mobile && npx eas-cli update --channel nightly ...
 ```
 
 The zip is never committed. Without it, or when the page speaks another
