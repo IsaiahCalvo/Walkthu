@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { ColumnWatch } from "./PlanColumnParts";
+import { ColumnPictures, ColumnWatch } from "./PlanColumnParts";
 import { columnLayout } from "./pageColumn";
 
 vi.mock("react", async () => {
@@ -21,6 +21,20 @@ vi.mock("react-native-worklets", () => ({
   scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
 }));
 vi.mock("./PlanRaster", () => ({ PlanRaster: () => null }));
+const os = vi.hoisted(() => ({ name: "android" }));
+vi.mock("react-native", async () => {
+  const { createElement: h } = await import("react");
+  return {
+    Platform: { get OS() { return os.name; } },
+    StyleSheet: { absoluteFill: {} },
+    View: ({ children, style, collapsable }: { children?: unknown; style?: unknown; collapsable?: boolean }) => {
+      const flat = Object.assign({}, ...[style].flat(3).filter(Boolean)) as { filter?: unknown };
+      return h("div", { "data-filter": flat.filter ? JSON.stringify(flat.filter) : undefined,
+        "data-collapsable": String(collapsable) }, children as never);
+    },
+  };
+});
+vi.mock("@react-native-async-storage/async-storage", () => ({ default: {} }));
 vi.mock("./MarkAdjustment", () => ({ MarkAdjustment: () => null }));
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -42,4 +56,28 @@ it("mounts at most 8 pages round the landing page on the first frame of a far ju
   expect(first).toBeLessThanOrEqual(30);
   expect(last).toBeGreaterThanOrEqual(30);
   act(() => root.unmount());
+});
+
+// Review (KAL-951): Android held one filtered layer per picture (each lite
+// page, a held picture, each sharp crop). The column's pictures now share one
+// screen-sized layer, and a toggle changes only that layer.
+it("puts Dark pages on one layer over every picture on Android, never on iOS", () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const pictures = (dark: boolean) => createElement(ColumnPictures, { dark, children: [
+    createElement("img", { key: "one", id: "one" }), createElement("img", { key: "two", id: "two" })] });
+  act(() => root.render(pictures(false)));
+  const layer = host.firstElementChild!;
+  const one = host.querySelector("#one");
+  expect(layer.getAttribute("data-filter")).toBeNull();
+  expect(layer.getAttribute("data-collapsable")).toBe("false");
+  act(() => root.render(pictures(true)));
+  expect(host.firstElementChild).toBe(layer);
+  expect(host.querySelector("#one")).toBe(one);
+  expect(JSON.parse(layer.getAttribute("data-filter")!)).toEqual([{ invert: 0.9 }, { hueRotate: "180deg" }]);
+  os.name = "ios";
+  act(() => root.render(pictures(true)));
+  expect(layer.getAttribute("data-filter")).toBeNull();
+  act(() => root.unmount());
+  os.name = "android";
 });
