@@ -17,12 +17,19 @@ export function usePhoneSheetEscape({
   sheetRef,
   onClose,
   reopenTestId,
+  reopenWithin,
 }: {
   open: boolean;
   sheetRef: RefObject<HTMLElement | null>;
   onClose: () => void;
   /** data-testid of the button that opens the sheet again. */
   reopenTestId: string;
+  /**
+   * Where to look for that button first (a selector): this walk's own phone
+   * dock, which stands on the page's body. Then this sheet's own viewer,
+   * then the page, so another walk's hidden button never wins.
+   */
+  reopenWithin?: string;
 }) {
   const closeRef = useRef(onClose);
   useEffect(() => {
@@ -67,10 +74,28 @@ export function usePhoneSheetEscape({
       if (!hadFocus) return;
       // The reopen button mounts with the close; focus it once it is there.
       window.setTimeout(() => {
-        document.querySelector<HTMLElement>(`[data-testid="${reopenTestId}"]`)?.focus({ preventScroll: true });
+        findReopenButton(reopenTestId, sheet, reopenWithin)?.focus({ preventScroll: true });
       }, 0);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, reopenTestId, sheetRef]);
+  }, [open, reopenTestId, reopenWithin, sheetRef]);
+}
+
+/**
+ * The button that opens a sheet again: in `within` first (this walk's own
+ * phone dock), then in the sheet's own viewer, then anywhere on the page.
+ */
+export function findReopenButton(reopenTestId: string, sheet: Element | null, within?: string): HTMLElement | null {
+  const selector = `[data-testid="${reopenTestId}"]`;
+  const places: Array<ParentNode | null | undefined> = [
+    within ? document.querySelector(within) : null,
+    sheet?.closest("[data-viewer-scope]"),
+    document,
+  ];
+  for (const place of places) {
+    const found = place?.querySelector<HTMLElement>(selector);
+    if (found) return found;
+  }
+  return null;
 }

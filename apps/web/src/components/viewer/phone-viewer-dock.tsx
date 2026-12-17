@@ -48,7 +48,12 @@ export function PhoneViewerDock({
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <nav aria-label="Document panels" data-testid="phone-viewer-dock" className="phone-viewer-dock">
+    <nav
+      aria-label="Document panels"
+      data-testid="phone-viewer-dock"
+      data-walkthrough-id={walkthroughId}
+      className="phone-viewer-dock"
+    >
       <div className="phone-viewer-dock__surface" aria-hidden="true" />
       <div className="phone-viewer-dock__side" />
       <button

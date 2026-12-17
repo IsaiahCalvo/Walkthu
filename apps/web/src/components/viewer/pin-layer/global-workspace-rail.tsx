@@ -6,6 +6,7 @@ import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
 import { usePhoneSheetEscape } from "../use-phone-sheet-escape";
+import { phoneDockSelector } from "../phone-dock-store";
 import { usePhoneWidth } from "../use-phone-width";
 import { useBackLayer } from "@/lib/back-layer";
 import {
@@ -104,9 +105,12 @@ export function GlobalWorkspaceRail({
   onSelectTab,
   railControls,
   phoneDockShown = false,
+  walkthroughId,
   children,
 }: {
   open: boolean;
+  /** This rail's walk: its Escape looks in that walk's dock for the opener. */
+  walkthroughId?: string;
   /** A phone dock is on screen: its right button opens this rail. */
   phoneDockShown?: boolean;
   activeTab: WorkspaceTab;
@@ -131,6 +135,7 @@ export function GlobalWorkspaceRail({
     sheetRef: asideRef,
     onClose: closeSheet,
     reopenTestId: "phone-right-rail-toggle",
+    reopenWithin: walkthroughId ? phoneDockSelector(walkthroughId) : undefined,
   });
   // On a phone the open rail covers the page: back closes it first.
   const isPhone = usePhoneWidth();

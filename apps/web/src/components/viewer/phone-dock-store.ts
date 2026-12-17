@@ -94,6 +94,11 @@ export function usePhoneDockShown(walkthroughId: string | null | undefined): boo
   );
 }
 
+/** This walk's own dock, where its sheets look for their reopen buttons. */
+export function phoneDockSelector(walkthroughId: string) {
+  return `[data-testid="phone-viewer-dock"][data-walkthrough-id="${walkthroughId.replace(/["\\]/g, "\\$&")}"]`;
+}
+
 /** For tests. */
 export function resetPhoneDockStore() {
   entries.clear();
