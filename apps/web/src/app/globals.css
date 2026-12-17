@@ -97,11 +97,12 @@
 }
 
 /*
- * One colour set: grey and coral, dark only (docs/suite/SUITE-RULES.md,
+ * One colour set: grey and coral, dark and light (docs/suite/SUITE-RULES.md,
  * "One colour set"). Every colour in the chrome comes from these names. The
  * values are the rules table's; no component types a grey or a coral of its
  * own. Dark sits on :root, so anything drawn on <body> (menus, dialogs) gets
- * it too. Walkthru is dark only (owner 2026-11-24): there is no light set.
+ * it too. Light sits under html[data-theme="light"] below, which the
+ * Appearance setting writes before first paint (lib/appearance.ts).
  *
  * Not part of the theme, on purpose: the paper a page is drawn on, colours
  * the user picked (marks, swatches, Category and Node colours), the blue
@@ -153,6 +154,12 @@
   --surface-hover: var(--bg-elev-2);
   --surface-hover-strong: var(--bg-elev-3);
   --pressed: #131315;
+  /* A control that rests on ground (Home's side menu, Settings' tabs, an idle
+     tab): the suite's ground-hover and ground-pressed. In dark they are the
+     raised hover and the ground press; light needs its own, since raised is
+     one step off ground there, too close to see. */
+  --hover-ground: var(--bg-elev-2);
+  --pressed-ground: var(--pressed);
   /* Survey parity (#446): calm light grey (--text-secondary at 70%), never coral. */
   --focus: rgba(210, 209, 204, 0.7);
 
@@ -230,6 +237,14 @@
   --ink-ring: rgba(255, 255, 255, 0.22);
   --ink-ring-strong: rgba(255, 255, 255, 0.55);
   --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.5);
+  /* A Home menu (section, sort), a toast and the phone Details card: their own
+     shadows in dark, the light set's softer ones with a hairline in light. */
+  --shadow-menu: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-toast: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 18px 54px rgba(0, 0, 0, 0.52);
+  /* Survey's --alert-danger-border: the red at 45%. */
+  --danger-border: rgba(239, 68, 68, 0.45);
+  --spinner-track: rgba(141, 150, 166, 0.25);
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -275,6 +290,91 @@
   --chrome-field-pad-x: 6px;
   --chrome-field-pad-l: 8px;
   --chrome-menu-w: 126px;
+}
+
+/*
+ * Light (KAL-907): the suite table's Light column on every grey, Walkthru's
+ * own light coral, and Survey's light values for the rest (its tokens.css,
+ * the same three apps, one look). Dark values sit on :root above; each name
+ * here is the same job in light. Shadows are lighter on white, so a floating
+ * thing takes a line hairline too.
+ */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* ground #f4f4f6, panel #ffffff, raised #f5f5f5, raised-2 #ebebeb */
+  --bg-canvas: #ffffff;
+  --bg-canvas-deep: #f4f4f6;
+  --bg-chrome: #f4f4f6;
+  --bg-tab-active: #ffffff;
+  --bg-elev-1: #ffffff;
+  --bg-elev-2: #f5f5f5;
+  --bg-elev-3: #ebebeb;
+  --bg-well: #f4f4f6;
+
+  --border-1: #ececec;
+  --border-2: #d4d4d4;
+  --edge: #8a8a8f;
+
+  --text-primary: #131313;
+  --text-secondary: #4b4b4b;
+  --text-muted: #666666;
+  --text-off: #a3a3a3;
+
+  /* Walkthru's light coral: deeper, with white words on it. */
+  --accent: #ba4f2c;
+  --accent-hover: #a64525;
+  --accent-pressed: #8f3a1e;
+  --on-accent: #ffffff;
+  --accent-bg: #ba4f2c1a;
+  --accent-bg-hover: #ba4f2c29;
+  --viewer-accent-rgb: 186, 79, 44;
+
+  /* Pressed is raised-2 in light, one step past the raised hover. */
+  --pressed: #ebebeb;
+  --pressed-2: #e0e0e0;
+  --hover-ground: #ebebeb;
+  --pressed-ground: #e0e0e0;
+  --focus: rgba(75, 75, 75, 0.7);
+  --disabled-ink: rgba(75, 75, 75, 0.36);
+
+  --destructive: #d92d20;
+  --danger-text: #b42318;
+  --destructive-bg: #fbe4e2;
+  --danger-fill: #d92d20;
+  --danger-press: #b42318;
+  --danger-soft: rgba(217, 45, 32, 0.1);
+  --danger-soft-hover: rgba(217, 45, 32, 0.16);
+  --danger-soft-pressed: rgba(217, 45, 32, 0.22);
+  --danger-hover: #b42318;
+  --danger-pressed: #912018;
+  --danger-border: rgba(217, 45, 32, 0.45);
+  --ok: #1f7a4d;
+  --warn: #9a5b00;
+
+  --scrim: rgba(19, 19, 21, 0.32);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
+  --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.16), 0 0 0 1px #ececec;
+  --shadow-sheet: 0 -10px 30px rgba(0, 0, 0, 0.1);
+  --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
+  --shadow-menu: 0 12px 28px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
+  --shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.12);
+  --shadow-card: 0 18px 54px rgba(0, 0, 0, 0.16), 0 0 0 1px #ececec;
+  --paper-overlay: rgba(255, 255, 255, 0.8);
+  --ink-ring: rgba(0, 0, 0, 0.18);
+  --ink-ring-strong: rgba(0, 0, 0, 0.5);
+  --spinner-track: rgba(19, 19, 21, 0.12);
+
+  /* A white hover tint vanishes on white: a dark one steps down instead. */
+  --state-hover: rgba(0, 0, 0, 0.04);
+  --state-pressed: rgba(0, 0, 0, 0.08);
+  /* The ink button is near black here, so its steps lift it instead. */
+  --ink-hover: #2c2c2f;
+  --ink-pressed: #3f3f43;
+
+  /* The selected fill (raised-2), as in dark. */
+  --drag-lift-bg: #ebebeb;
+  --drag-lift-shadow: 0 8px 24px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
 
@@ -1091,7 +1191,7 @@ html[data-focus-ring="keyboard"]
   flex: none;
   box-sizing: border-box;
   border-style: solid;
-  border-color: rgba(141, 150, 166, 0.25);
+  border-color: var(--spinner-track);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: app-spinner-turn 0.8s linear infinite;
@@ -1217,7 +1317,7 @@ input[type="checkbox"] {
   font-weight: 400;
   line-height: normal;
   overflow-wrap: anywhere;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-toast);
   pointer-events: none;
   visibility: hidden;
 }
@@ -1304,6 +1404,10 @@ select {
   background-size: 12px 12px;
   padding-right: 26px !important;
   text-overflow: ellipsis;
+}
+/* The chevron in light's text-3. */
+html[data-theme="light"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23666666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
 }
 :where(select:not(:disabled)) {
   cursor: pointer;
@@ -2092,7 +2196,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 110;
   width: 270px; overflow: hidden;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); color: var(--text-1); font-family: var(--font-ui);
+  box-shadow: var(--shadow-popover); color: var(--text-1); font-family: var(--font-ui);
 }
 .home-account-menu__head { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--border); }
 .home-account-menu__rows { display: flex; flex-direction: column; padding: 4px; }
@@ -2268,7 +2372,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   position: absolute; top: calc(100% + 10px); left: 0; z-index: 2; min-width: 164px; box-sizing: border-box;
   padding: 5px; display: flex; flex-direction: column; gap: 2px; color: var(--text-1);
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-menu);
   opacity: 0; visibility: hidden; transform: translateY(-4px);
   transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
 }
@@ -2305,7 +2409,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-control__button:active::before { background: var(--pressed); }
 .home-sort-menu {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 190; width: 176px; box-sizing: border-box; padding: 5px;
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-menu);
   max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
   animation: wt-menu-in var(--motion-menu, 100ms) ease-out;
 }
@@ -2370,7 +2474,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-details-card {
   width: 100%; max-height: min(82dvh, 680px); overflow-y: auto; box-sizing: border-box;
   border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2);
-  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.52); padding: 12px; overscroll-behavior: contain; touch-action: pan-y;
+  box-shadow: var(--shadow-card); padding: 12px; overscroll-behavior: contain; touch-action: pan-y;
   animation: wt-details-in 120ms ease-out;
 }
 .home-details-scrim[data-leaving] .home-details-card { transform: scale(0.98); transition: transform 120ms ease-in; }

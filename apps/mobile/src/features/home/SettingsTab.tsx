@@ -26,6 +26,7 @@ import { WalkthroughLogo } from "@/components/WalkthroughLogo";
 import { fonts, radii } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { ICON_STROKE, hitPad } from "@/phoneLayout";
+import { APPEARANCE_OPTIONS } from "@/lib/appearance";
 
 function providerName(session: Session) {
   const provider = session.user.app_metadata?.provider;
@@ -45,7 +46,7 @@ function providerName(session: Session) {
  * 82pt close it.
  */
 export function SettingsTab({ session, onClose, visible = true }: { session: Session; onClose: () => void; visible?: boolean }) {
-  const { colors, type } = useTheme();
+  const { colors, type, appearance, setAppearance } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
@@ -165,7 +166,7 @@ export function SettingsTab({ session, onClose, visible = true }: { session: Ses
     opening.current = true;
     setOpeningTab(tab);
     try {
-      await openInApp(settingsLink(mobileAppUrl(), mobileReleaseChannel(), tab));
+      await openInApp(settingsLink(mobileAppUrl(), mobileReleaseChannel(), tab), colors);
     } finally {
       setOpeningTab(null);
       opening.current = false;
@@ -264,6 +265,35 @@ export function SettingsTab({ session, onClose, visible = true }: { session: Ses
                   </View>
                 </View>
                 {webButton("general", "Edit profile on the web")}
+              </View>
+
+              {/* KAL-907: the same Appearance row as Survey's, Plot's and the web's. */}
+              <Text style={styles.sectionLabel}>Appearance</Text>
+              <View style={styles.well}>
+                <View style={styles.segment} accessibilityRole="radiogroup" accessibilityLabel="Appearance">
+                  {APPEARANCE_OPTIONS.map((option, index) => {
+                    const selected = option.value === appearance;
+                    return (
+                      <Pressable
+                        key={option.value}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        onPress={() => setAppearance(option.value)}
+                        style={({ pressed }) => [
+                          styles.segmentItem,
+                          index > 0 && styles.segmentDivider,
+                          selected && styles.segmentSelected,
+                          pressed && !selected && styles.segmentPressed,
+                        ]}
+                      >
+                        <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={type.meta}>Match system follows your device. Saved on this device, not on your account.</Text>
               </View>
 
               <Text style={styles.sectionLabel}>Sync</Text>
@@ -445,4 +475,20 @@ const useStyles = makeStyles((colors) => ({
   rowLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   deleteActions: { flex: 1, flexDirection: "row", justifyContent: "flex-end", gap: 8 },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
+  // The web's Settings segment (Survey's ButtonGroup): one edge line round
+  // the row, a line between picks, the chosen pick raised-2 in full ink.
+  segment: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderRadius: radii.control,
+    overflow: "hidden",
+    backgroundColor: colors.paper,
+  },
+  segmentItem: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  segmentDivider: { borderLeftWidth: 1, borderColor: colors.ruleStrong },
+  segmentSelected: { backgroundColor: colors.paperRaised2 },
+  segmentPressed: { backgroundColor: colors.pressed },
+  segmentText: { fontFamily: fonts.medium, fontSize: 14, color: colors.inkSoft },
+  segmentTextSelected: { fontFamily: fonts.semibold, color: colors.ink },
 }));

@@ -22,7 +22,7 @@ vi.mock("react-native", () => {
 });
 vi.mock("lucide-react-native", () => ({ X: () => null }));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
-vi.mock("@/theme", () => ({ fonts: {}, radii: {}, shadows: {} }));
+vi.mock("@/theme", () => ({ fonts: {}, radii: {}, shadows: {}, shadowsFor: () => ({}) }));
 vi.mock("@/lib/motion", () => ({ DIALOG_SCALE: 0.98, EASE_IN: {}, EASE_OUT: {}, MOTION_MS: {}, PRESS_SCALE: 0.92, useReduceMotion: () => true }));
 vi.mock("@/phoneLayout", () => ({ ICON_STROKE: 1.5, hitPad: () => 8 }));
 vi.mock("./ui", () => ({

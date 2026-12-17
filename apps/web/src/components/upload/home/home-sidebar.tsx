@@ -37,7 +37,7 @@ import {
 // a 15px quiet icon (SUITE-RULES "Menu text").
 /** A rail row that isn't picked: Survey's .nav button hover (--hover) and
  * press (--pressed) fills, easing over the state time (KAL-907 round 5). */
-const RAIL_OFF = `${PICK_OFF} hover:bg-[var(--hover)] active:bg-[var(--pressed)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
+const RAIL_OFF = `${PICK_OFF} hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
 
 // Survey's rail rows (hub.css .nav button): 6px 8px padding round a 12px
 // line at 1.4, so 28.8px tall, 8px between the 14px icon and the words.
@@ -228,7 +228,7 @@ export function EditorialSidebar({
           aria-controls={docsNavId}
           aria-label={docsNavOpen ? "Hide document filters" : "Show document filters"}
           onClick={toggleDocsNav}
-          className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover)] hover:text-[var(--ink)] phone:hidden"
+          className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] phone:hidden"
         >
           <ChevronIcon open={docsNavOpen} />
         </button>
