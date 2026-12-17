@@ -266,3 +266,35 @@ describe("live thumbnail cache", () => {
     expect(heard).toHaveBeenCalledWith("w1");
   });
 });
+
+describe("findPageThumbnailParts under Survey's page engine (KAL-953)", () => {
+  function enginePage(key: string, turned: boolean) {
+    const pageDiv = document.createElement("div");
+    pageDiv.className = "survey-pdfjs-page-div";
+    const canvas = document.createElement("canvas");
+    canvas.className = "survey-pdfjs-page-canvas";
+    canvas.width = 800;
+    canvas.height = 600;
+    const box = document.createElement("div");
+    box.dataset.pageKey = key;
+    box.setAttribute("data-survey-engine-page", "");
+    if (turned) box.dataset.viewRotation = "90";
+    Object.defineProperty(box, "offsetWidth", { value: 1066 });
+    Object.defineProperty(box, "offsetHeight", { value: 800 });
+    pageDiv.append(canvas, box);
+    document.body.appendChild(pageDiv);
+    return { pageDiv, canvas };
+  }
+
+  it("draws from the engine's page canvas for an upright page", () => {
+    const { pageDiv, canvas } = enginePage("eng:0", false);
+    expect(findPageThumbnailParts("eng:0")?.base).toBe(canvas);
+    pageDiv.remove();
+  });
+
+  it("skips the engine's canvas for a turned page (it is drawn turned)", () => {
+    const { pageDiv } = enginePage("eng:1", true);
+    expect(findPageThumbnailParts("eng:1")?.base).toBeNull();
+    pageDiv.remove();
+  });
+});

@@ -113,7 +113,7 @@ export function EngineCanvasLayer({
   onRestoreRecording: (recordingId: string) => void;
 }) {
   const viewerId = `walkthru-engine-${initialData.id}`;
-  const { textSelect } = useSelectionMode();
+  const { textSelect, owner } = useSelectionMode();
   const pages = useMemo(
     () => sheetPageInfos(sheet, initialData.floors, pageLayout.addedPages),
     [initialData.floors, pageLayout.addedPages, sheet],
@@ -144,6 +144,7 @@ export function EngineCanvasLayer({
         tabActive={isActive}
         panTool={activeTool === "pan"}
         textSelect={textSelect}
+        selectionOwner={owner}
         engineRef={engineRef}
         userScale={engineScaleToWalkthruScale(engineScale)}
         searchResultsByPage={searchResultsByPage}

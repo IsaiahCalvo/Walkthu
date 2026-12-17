@@ -162,6 +162,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   // ref when it is asked something.
   const sheetRef = useRef<SheetDocument | null>(null);
   const nav = useEngineNavigation({
+    isActive,
     engineRef,
     sheetRef,
     floors: initialData.floors,

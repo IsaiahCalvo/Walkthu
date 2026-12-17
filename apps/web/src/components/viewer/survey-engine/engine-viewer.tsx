@@ -165,6 +165,8 @@ export type EngineViewerProps = {
   tabActive: boolean;
   panTool: boolean;
   textSelect: boolean;
+  /** Whose text selection the engine's text layers hold (selection-mode.tsx). */
+  selectionOwner: string | null;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
   userScale: number;
   searchResultsByPage: Record<string, RailSearchResult[]>;
@@ -183,6 +185,7 @@ export function EngineViewer({
   tabActive,
   panTool,
   textSelect,
+  selectionOwner,
   engineRef,
   userScale,
   searchResultsByPage,
@@ -211,6 +214,25 @@ export function EngineViewer({
       editCancelRef.current = null;
     };
   }, []);
+
+  // Text picked with Select's text mode is Walkthru's (selection-mode.tsx
+  // reads [data-pdf-text-selection-layer]); the engine's pdf.js text layers
+  // carry that mark while the mode is on.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !textSelect || !selectionOwner) return;
+    const mark = () => {
+      host.querySelectorAll<HTMLElement>(".pdfjsTextLayer").forEach((layer) => {
+        if (layer.dataset.pdfTextSelectionLayer !== selectionOwner) {
+          layer.dataset.pdfTextSelectionLayer = selectionOwner;
+        }
+      });
+    };
+    mark();
+    const observer = new MutationObserver(mark);
+    observer.observe(host, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [selectionOwner, textSelect]);
 
   // Each page's box size, read from its page once the engine lays it out.
   useEffect(() => {

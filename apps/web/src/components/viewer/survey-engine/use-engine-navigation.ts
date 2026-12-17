@@ -12,7 +12,7 @@ import type { PageOrderReference } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import type { SurveyEngineHandle } from "@/vendor/survey-viewer";
 import { deriveSheetEntries, type RailSearchResult } from "../floor-rail-model";
-import { spreadIndex, spreadStart, usePageSpread } from "../page-spread";
+import { spreadIndex, spreadStart, usePageScroll, usePageSpread } from "../page-spread";
 import { pinJumpCenter } from "../pin-layer/pin-coords";
 import { createLiveScale } from "../viewer-live-scale";
 import {
@@ -33,6 +33,16 @@ export const ENGINE_FOCUS_MIN_SCALE = walkthruScaleToEngineScale(SEARCH_RESULT_M
 
 type EngineRef = MutableRefObject<SurveyEngineHandle | null>;
 
+/** As use-viewer-page-navigation.ts: in the Paged view the arrows turn the page. */
+const PAGE_STEP_KEYS: Partial<Record<string, number>> = {
+  ArrowDown: 1,
+  ArrowRight: 1,
+  PageDown: 1,
+  ArrowUp: -1,
+  ArrowLeft: -1,
+  PageUp: -1,
+};
+
 function boxOf(pageKey: string): HTMLElement | null {
   if (typeof document === "undefined") return null;
   const key = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(pageKey) : pageKey;
@@ -51,6 +61,7 @@ function boxPointToEngine(box: HTMLElement, x: number, y: number, turn: number) 
 }
 
 export function useEngineNavigation({
+  isActive,
   engineRef,
   sheetRef,
   floors,
@@ -60,6 +71,7 @@ export function useEngineNavigation({
   initialZoomMode,
   initialZoomPct = null,
 }: {
+  isActive: boolean;
   engineRef: EngineRef;
   /** The sheet the engine shows (use-sheet-document.ts), read when asked. */
   sheetRef: MutableRefObject<SheetDocument | null>;
@@ -254,6 +266,32 @@ export function useEngineNavigation({
     (page: number) => handlePageNumberChangeRaw(page),
     [handlePageNumberChangeRaw],
   );
+
+  // Walkthru's page keys in the Paged view, as with the react-pdf viewer. The
+  // engine's own page keys stay off (vendor featureFlags.js), and a key
+  // handled here is spent (defaultPrevented), so the engine never turns twice.
+  const pageScroll = usePageScroll();
+  useEffect(() => {
+    if (!isActive || pageScroll !== "paged") return;
+    const keydown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        (event.target instanceof Element &&
+          event.target.closest('input, textarea, select, button, [contenteditable], [role="dialog"]'))
+      ) {
+        return;
+      }
+      const direction = PAGE_STEP_KEYS[event.key];
+      if (!direction) return;
+      event.preventDefault();
+      void stepPage(direction);
+    };
+    document.addEventListener("keydown", keydown);
+    return () => document.removeEventListener("keydown", keydown);
+  }, [isActive, pageScroll, stepPage]);
 
   // ---- zoom ---------------------------------------------------------------
   const zoomBy = useCallback(
