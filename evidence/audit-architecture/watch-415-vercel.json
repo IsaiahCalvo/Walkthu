@@ -1,0 +1,96 @@
+{
+  "measuredAt": "2026-12-18T16:40:36.000Z",
+  "productCommit": "7efa49e2",
+  "liveJs": "app-CezY70Fr.js",
+  "liveJsRaw": 744584,
+  "liveJsGzip9": 225873,
+  "project": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false
+  },
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "latestLeftover": {
+    "id": "dpl_R5dP9u2LMuombVSXH5JLoKWovPbs",
+    "sha": "efbfef928eeca4abd9d8bf756a411dfdb6424b7a",
+    "ref": "qa-evidence",
+    "state": "CANCELED",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step",
+    "created": "2026-12-18T16:30:33.519Z"
+  },
+  "currentMasterLeftover": {
+    "id": "dpl_8xWFNakGnEkGeSjGJJ3kNKHQeVby",
+    "sha": "7efa49e23dacdb86f15d81ea2fa90f4ed879e956",
+    "ref": "master",
+    "state": "CANCELED",
+    "target": "production"
+  },
+  "lastReady": {
+    "sha": "956bcf95",
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "recentCanceled": [
+    {
+      "sha": "efbfef92",
+      "id": "dpl_R5dP9u2LMuombVSXH5JLoKWovPbs",
+      "ref": "qa-evidence",
+      "watch": 414
+    },
+    {
+      "sha": "cf960864",
+      "id": "dpl_652pAuoai8RHC1mDvsTR3qQrLAPa",
+      "ref": "qa-evidence",
+      "watch": 413
+    },
+    {
+      "sha": "ed1ec4f2",
+      "id": "dpl_5yv9uxFdtcBStksiNfgswtdbq144",
+      "ref": "qa-evidence",
+      "watch": 412
+    },
+    {
+      "sha": "f8a8c5ff",
+      "id": "dpl_7rznSJbJnqKwCraC4LL4KZEFeq51",
+      "ref": "qa-evidence",
+      "watch": 411
+    },
+    {
+      "sha": "512d4624",
+      "id": "dpl_GZqkRaKWW6GCFHm1B4Qai6JyTCcY",
+      "ref": "qa-evidence",
+      "watch": 410
+    }
+  ],
+  "nightly": {
+    "latestReady": {
+      "sha": "b4ce9f30",
+      "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"
+    },
+    "currentMaster": {
+      "sha": "7efa49e2",
+      "id": "dpl_7RDRUmRDVqgzVBLwEmkvs5CLSFRM",
+      "state": "CANCELED"
+    },
+    "qaEvidenceLatestListed": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "state": "BLOCKED"
+    }
+  },
+  "heapPeek": {
+    "session": "walkthu-heap-414",
+    "elapsedSec": 1172,
+    "heap": 8956692,
+    "nodes": 977,
+    "listeners": 853,
+    "documents": 12,
+    "net": 64,
+    "t8Heap": 8947520,
+    "t8Nodes": 983,
+    "deltaHeap": 9172,
+    "deltaNodes": -6
+  }
+}
