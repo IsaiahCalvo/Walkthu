@@ -434,7 +434,9 @@ export function SearchPanel({
           ) : null}
         </div>
 
-        <div role="group" aria-label="Search options" className="mt-2 flex gap-1">
+        {/* Survey's Match case / Whole word chips (searchTextPanel.css): 28x22
+            with a hairline at rest; a finger gets 44x36 and 14px words (#684). */}
+        <div role="group" aria-label="Search options" className="mt-1.5 flex gap-1 phone:gap-2 pointer-coarse:gap-2">
           {(["matchCase", "wholeWord"] as const).map((key) => {
             const label = key === "matchCase" ? "Match case" : "Whole word";
             return (
@@ -445,7 +447,7 @@ export function SearchPanel({
                 data-tip={label}
                 aria-pressed={options[key]}
                 onClick={() => toggleOption(key)}
-                className="h-6 min-w-7 rounded px-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--state-hover)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
+                className="h-[22px] min-w-7 rounded border border-[var(--border-1)] px-1.5 text-[12px] font-medium leading-none text-[var(--text-muted)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:duration-0 aria-pressed:border-[var(--edge)] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)] phone:h-9 phone:min-w-11 phone:text-[14px] pointer-coarse:h-9 pointer-coarse:min-w-11 pointer-coarse:text-[14px]"
               >
                 {key === "matchCase" ? "Aa" : <u className="underline-offset-2">ab</u>}
               </button>

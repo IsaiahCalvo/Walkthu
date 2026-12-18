@@ -209,6 +209,8 @@ describe("SheetsPanel", () => {
 
     it("moves and deletes pages from the page menu", () => {
       const actions = renderWithActions();
+      // Survey's page button: 44px on a phone (#684).
+      expect(screen.getByRole("button", { name: "Page 2 options" }).className).toContain("phone:h-11");
       fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Move up" }));
       expect(actions.onMovePage).toHaveBeenCalledWith("f:1", "f:0", "before");

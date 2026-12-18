@@ -141,7 +141,17 @@ export function MarkupsPanel({
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]" aria-live="polite">
+        {/* Nothing drawn yet: Survey's centred line, 32px down, like
+            Bookmarks, Search and Comments (Survey MarkupsPanel.css is-empty, #685). */}
+        <div
+          className={
+            rows.length === 0 && !loading
+              ? "flex items-center justify-center px-5 py-8 text-center text-[13px] leading-[1.4] text-[var(--text-muted)]"
+              : "flex items-center justify-between text-[12px] text-[var(--text-muted)]"
+          }
+          data-empty={rows.length === 0 && !loading ? "" : undefined}
+          aria-live="polite"
+        >
           <span data-testid="markups-summary">
             {rows.length === 0
               ? loading

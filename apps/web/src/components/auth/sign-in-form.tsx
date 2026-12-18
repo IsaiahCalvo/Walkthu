@@ -106,29 +106,44 @@ function SignInFormFields({
         placeholder="you@example.com"
         className={AUTH_INPUT}
       />
-      {forgotHref ? (
-        // Survey's AuthModal: Forgot password? on the Password label's row.
-        <div className="mt-3.5 flex items-baseline justify-between gap-3">
-          <label className={`${AUTH_LABEL} !mt-0`} htmlFor="signin-password">
-            Password
-          </label>
-          <Link href={forgotHref} className={`${AUTH_LINK} text-[12px] font-normal no-underline hover:underline`}>
-            Forgot password?
-          </Link>
-        </div>
-      ) : (
-        <label className={AUTH_LABEL} htmlFor="signin-password">
+      {/* Survey's AuthModal (.auth-form-group.has-forgot): "Forgot password?"
+          sits on the Password label's row, by the field it is about. It
+          comes after the field in the page, so Tab reaches the password
+          first; on touch it keeps a 44px tap area (#689). */}
+      <div
+        className={
+          forgotHref
+            ? "mt-3.5 grid grid-cols-[1fr_auto] items-baseline gap-x-2 [&>label]:!mt-0"
+            : undefined
+        }
+      >
+        <label
+          className={forgotHref ? `${AUTH_LABEL} col-start-1 row-start-1` : `${AUTH_LABEL} !mt-3.5`}
+          htmlFor="signin-password"
+        >
           Password
         </label>
-      )}
-      <input
-        id="signin-password"
-        name="password"
-        type="password"
-        required
-        autoComplete="current-password"
-        className={AUTH_INPUT}
-      />
+        <input
+          id="signin-password"
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          className={forgotHref ? `${AUTH_INPUT} col-span-2 row-start-2` : AUTH_INPUT}
+        />
+        {forgotHref ? (
+          <Link
+            href={forgotHref}
+            data-forgot-password=""
+            className={`${AUTH_LINK} relative col-start-2 row-start-1 justify-self-end text-[12px] font-normal no-underline hover:underline pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-['']`}
+          >
+            Forgot password?
+          </Link>
+        ) : null}
+      </div>
       <button
         type="submit"
         disabled={isBusy}

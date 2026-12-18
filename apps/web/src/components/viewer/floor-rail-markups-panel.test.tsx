@@ -72,6 +72,9 @@ describe("MarkupsPanel", () => {
     expect(screen.getByTestId("markups-summary").textContent).toBe(
       "No annotations yet. Marks you draw show up here.",
     );
+    // Centred 13px, like Search, Bookmarks and Comments (#685).
+    expect(screen.getByTestId("markups-summary").parentElement!.className).toContain("text-center");
+    expect(screen.getByTestId("markups-summary").parentElement!.className).toContain("text-[13px]");
 
     act(() => {
       setMarkupPageSize("floor-1:0", { width: 720, height: 720 });

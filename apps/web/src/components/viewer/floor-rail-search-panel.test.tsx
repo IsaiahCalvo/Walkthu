@@ -235,6 +235,9 @@ describe("SearchPanel", () => {
     const props = renderSearchPanel();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "door" } });
     fireEvent.click(screen.getByRole("button", { name: "Whole word" }));
+    // Survey's chips: a finger gets 44x36 (#684).
+    expect(screen.getByRole("button", { name: "Match case" }).className).toContain("pointer-coarse:min-w-11");
+    expect(screen.getByRole("button", { name: "Whole word" }).className).toContain("phone:h-9");
     fireEvent.click(screen.getByRole("button", { name: "Match case" }));
     await act(async () => { await vi.advanceTimersByTimeAsync(200); });
     expect(props.onSearchResultsChange).toHaveBeenLastCalledWith([expect.objectContaining({ matchIndex: 20 })]);

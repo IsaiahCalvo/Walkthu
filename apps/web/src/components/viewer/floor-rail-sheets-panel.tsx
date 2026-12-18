@@ -804,9 +804,10 @@ export function SheetsPanel({
                 type="button"
                 aria-label={`Page ${entry.sheetNumber} options`}
                 aria-haspopup="menu"
-                // Survey's round page button sits in the page's own corner and always
-                // shows, so a touch screen can reach it.
-                className="touch-hit absolute bottom-[10px] right-[max(10px,calc(50%-90px))] z-[2] flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
+                // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
+                // the page's own corner and always shows: a 20px dot on a 32px button
+                // at a desk, a 28px dot on a 44px button on a phone (#684).
+                className="group/more absolute bottom-[6px] right-[max(6px,calc(50%-94px))] z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:bottom-0 phone:right-[max(0px,calc(50%-100px))] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:bottom-0 pointer-coarse:right-[max(0px,calc(50%-100px))] pointer-coarse:h-11 pointer-coarse:w-11"
                 data-open={menu?.key === entry.key}
                 onClick={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect();
@@ -817,11 +818,13 @@ export function SheetsPanel({
                   );
                 }}
               >
-                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill="currentColor">
-                  <circle cx="3.5" cy="8" r="1.4" />
-                  <circle cx="8" cy="8" r="1.4" />
-                  <circle cx="12.5" cy="8" r="1.4" />
-                </svg>
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--bg-canvas-deep)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
+                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill="currentColor">
+                    <circle cx="3.5" cy="8" r="1.4" />
+                    <circle cx="8" cy="8" r="1.4" />
+                    <circle cx="12.5" cy="8" r="1.4" />
+                  </svg>
+                </span>
               </button>
             </div>
           );
