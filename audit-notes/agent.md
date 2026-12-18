@@ -70,6 +70,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.40 | Watcher 2026-12-14 06:00 UTC + idle-tick (2) **Survey voice vs HTTP** | Next idle probe: (2) **Walkthru agent-link**. Do not duplicate #2115 / #751 / #778 |
 | 8.41 | Watcher 2026-12-18 09:00 UTC + agent-surface re-run **Survey KAL-918 templates** | Next idle probe: (2) **Walkthru agent-link**. Do not duplicate #2115 / #751 / #778 |
 | 8.42 | Watcher 2026-12-18 12:00 UTC + idle-tick (2) **Walkthru agent-link** | Next idle probe: (2) **Plot unplaced `--at`**. Do not duplicate #751 / #800 / #778 |
+| 8.43 | Watcher 2026-12-18 15:00 UTC + idle-tick (2) **Plot unplaced `--at`** | Next idle probe: (2) **Survey HTTP 401**. Do not duplicate #800 / #2155 / #778 |
 
 ---
 
@@ -599,7 +600,7 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-18 **12:00 UTC**): Walkthru `master` `7efa49e2` (unchanged). Plot live `5ba7718` (unchanged). Survey `main` `6b57b69` (unchanged). **No agent-surface diffs.** Walkthru still has no `/agent-link` (#751): SAT revoke still lives on Survey.
+Baseline SHAs (watcher 2026-12-18 **15:00 UTC**): Walkthru `master` `7efa49e2` (unchanged). Plot live `5ba7718` (unchanged). Survey `main` `6b57b69` (unchanged). **No agent-surface diffs.** Plot `device add --at` without `--sheet` still unplaces (#800).
 
 Recheck recipe (every few hours, no live sign-in):
 
@@ -611,12 +612,12 @@ git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log -
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Next: **Plot unplaced `--at`**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152, #745, #744, #751.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Next: **Survey HTTP 401**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152, #745, #744, #751, #2155.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Next: **Plot unplaced `--at`**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Next: **Survey HTTP 401**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -699,7 +700,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Next: Plot unplaced `--at`.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Next: Survey HTTP 401.
 
 ---
 
@@ -1398,3 +1399,20 @@ KAL-918 lets an agent set line `kind` / `answer_set` and preview with `dry_run`.
 | `public/auth.md` | 0 ms | “Refresh or revoke through Survey.” Does not mention `/agent-link` |
 
 Survey still has `/agent-link` (`src/home/AgentLinkPage.jsx`). Walkthru still has none. Still open. Did not file a new ticket. Comment: [#751](https://github.com/IsaiahCalvo/Walkthu/issues/751#issuecomment-7839751068).
+
+---
+
+## 55. Plot unplaced `--at` without `--sheet` (idle-tick probe 2 replay)
+
+2026-12-18 15:00 UTC. In-process `runCommand` (same path as `plot` CLI). Throwaway jobs root. Plot live `5ba7718`. No live token.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| `job new Pass843` | 37 ms | 4 sheets, 0 devices |
+| `sheet plan B01 --file demo-floor-plan.pdf` | 268 ms | Place floor plan |
+| `device add --block "Verkada CD43" --at 4,6 --location "Lobby cam 1"` (no `--sheet`) | 125 ms | `ok: true`, **Add Unplaced Block, then 1 more edit**. C-1-01, Typical N1 |
+| `device list` | 13 ms | C-1-01 `sheet: null`, `at: null` |
+| `device add --block "Verkada CD43" --sheet B01 --at 8,8` | 62 ms | **Place Block C-1-02**, Sheet B01 |
+| `device list` | 12 ms | C-1-01 still unplaced. C-1-02 `sheet: B01`, `at: [8, 8]` |
+
+`--at` is still thrown away when `--sheet` is missing. `commands-device.ts` still branches on `--sheet` only. Still open. Did not file a new ticket. Comment: [#800](https://github.com/IsaiahCalvo/Plot/issues/800#issuecomment-7844258847).
