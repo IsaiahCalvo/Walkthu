@@ -1,0 +1,140 @@
+{
+  "measuredAt": "2026-12-18T14:00:37.361206+00:00",
+  "spa_q": {
+    "url": "https://walkthru-ey6.pages.dev/?q=foo",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      85.3,
+      74.3,
+      104.8,
+      84.0
+    ],
+    "bytes": [
+      8971,
+      8971,
+      8971,
+      8971
+    ],
+    "cache_control": [
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate"
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 85.3,
+    "later": [
+      74.3,
+      104.8,
+      84.0
+    ],
+    "median_later": 84.0,
+    "min_later": 74.3,
+    "max_later": 104.8
+  },
+  "home_q": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      355.3,
+      473.5,
+      387.7,
+      71.1,
+      569.4,
+      340.2
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cache_control": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "location": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ],
+    "first": 355.3,
+    "later": [
+      473.5,
+      387.7,
+      71.1,
+      569.4,
+      340.2
+    ],
+    "median_later": 387.7,
+    "min_later": 71.1,
+    "max_later": 569.4
+  },
+  "static_slash": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      87.3,
+      85.5,
+      49.6,
+      103.8
+    ],
+    "bytes": [
+      8971,
+      8971,
+      8971,
+      8971
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 87.3,
+    "later": [
+      85.5,
+      49.6,
+      103.8
+    ],
+    "median_later": 85.5,
+    "min_later": 49.6,
+    "max_later": 103.8
+  },
+  "static_slash_note": "First static_slash 23s during parallel PGlite seed; replaced with uncontended rerun.",
+  "static_slash_contended_first_ms": 23165.6
+}
