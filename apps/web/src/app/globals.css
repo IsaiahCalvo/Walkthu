@@ -1227,6 +1227,15 @@ html[data-focus-ring="keyboard"]
   }
 }
 
+/* The tool pills' menus (font, width, size: markup-chrome.css
+   .chrome-menu__option) grow their rows the same way, as Survey's
+   touchTargets.css sets --chrome-menu-row-h to 44px on a touch screen (#684). */
+@media (pointer: coarse), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  html:root {
+    --chrome-menu-row-h: 44px;
+  }
+}
+
 /* A small control on a touch screen takes a 44px hit area around itself,
    with no change to how it looks. Its box must be positioned (relative or
    absolute) and must not clip (no overflow hidden). */
