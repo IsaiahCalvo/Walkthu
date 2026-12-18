@@ -1,0 +1,27 @@
+{
+  "measuredAt": "2026-12-18T11:23:16.124Z",
+  "window": 40,
+  "productCommit": "7efa49e2",
+  "liveJs": "app-CezY70Fr.js",
+  "appRaw": 744584,
+  "appGzip9": 225873,
+  "nightlyLatestReady": "b4ce9f30",
+  "nightlyCurrentMaster": "CANCELED",
+  "qaEvidenceNightly": "BLOCKED",
+  "manifest": { "bytes": 473, "ttfbMs": 387, "cacheControl": null },
+  "fast3gHomeMs": 5702,
+  "heapHarvest": {
+    "sampler": "walkthu-heap-394",
+    "elapsedSec": 3629,
+    "samples": 90,
+    "deltaHeapB": 13200,
+    "deltaNodes": -6
+  },
+  "leftoverLatest": {
+    "sha": "42826647",
+    "id": "dpl_3zL7M3QbhqTnaTKy3hvYYNBV8qs8",
+    "state": "CANCELED"
+  },
+  "closedIssues": [],
+  "doNotReopen": [817]
+}
