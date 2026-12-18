@@ -27,6 +27,7 @@ import { isTeamsRoute } from "@/lib/security-headers";
 import { TeamsRoute } from "@/spa/teams-route";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
+import { loadBootstrap } from "@/spa/load-bootstrap";
 import {
   AuthRoute,
   GuestRoute,
@@ -158,32 +159,21 @@ function SpaShell() {
     } catch {
       // The bootstrap route reports missing or invalid auth configuration.
     }
-    fetch("/api/_page-data/bootstrap", { credentials: "same-origin" })
-      .then((res) => (res.ok ? res.json() : null))
+    const signedOut = () => ({
+      user: null,
+      blockedFromNightly: false,
+      stableUrl: null,
+      isNightly,
+      isDev: import.meta.env.DEV,
+    });
+    // A stall at the sign-in service is retried inside loadBootstrap; only
+    // a real answer (or none at all) draws the signed-out page (KAL-957).
+    loadBootstrap<BootstrapPayload>({ isCancelled: () => cancelled })
       .then((data) => {
-        if (cancelled) return;
-        if (data) {
-          setBootstrap(data);
-        } else {
-          setBootstrap({
-            user: null,
-            blockedFromNightly: false,
-            stableUrl: null,
-            isNightly,
-            isDev: import.meta.env.DEV,
-          });
-        }
+        if (!cancelled) setBootstrap(data ?? signedOut());
       })
       .catch(() => {
-        if (!cancelled) {
-          setBootstrap({
-            user: null,
-            blockedFromNightly: false,
-            stableUrl: null,
-            isNightly,
-            isDev: import.meta.env.DEV,
-          });
-        }
+        if (!cancelled) setBootstrap(signedOut());
       });
 
     return () => {

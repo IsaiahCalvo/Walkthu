@@ -24,7 +24,10 @@ const mocks = vi.hoisted(() => {
     rpc: vi.fn(),
   };
 });
-vi.mock("@/lib/auth", () => ({ getCurrentUser: mocks.user }));
+vi.mock("@/lib/auth", () => ({
+  getCurrentUser: mocks.user,
+  getCurrentUserResult: async () => ({ user: await mocks.user(), transientError: false }),
+}));
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({ schema: () => ({ from: mocks.from, rpc: mocks.rpc }), from: mocks.from }),
 }));

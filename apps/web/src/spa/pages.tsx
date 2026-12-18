@@ -140,7 +140,11 @@ export function HomeRoute({
     const keptHome = readKeptHome(user.id);
     if (keptHome) setState(keptHome);
     fetch("/api/_page-data/home", { credentials: "same-origin" })
-      .then((res) => res.json())
+      // A 503 (sign-in service stall) is no answer: keep the kept Home.
+      .then((res) => {
+        if (!res.ok) throw new Error(`Home answered ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
         if (cancelled) return;
         if (data?.kind === "guest-redirect" && typeof data.redirectTo === "string") {

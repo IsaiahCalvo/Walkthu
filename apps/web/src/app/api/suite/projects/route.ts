@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { projectNamePattern } from "@walkthrough/shared";
 import { planConfigFor } from "@/lib/account-plan";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUserResult, type CurrentUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ArchivedProject, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 
@@ -9,6 +9,15 @@ const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const headers = { "Cache-Control": "private, no-store" };
 const fail = (status: number) => new Response(null, { status, headers });
+
+// A stall at the sign-in service is not a sign-out: answer 503 so the app
+// tries again instead of treating the person as signed out (KAL-957).
+async function signedInUser(): Promise<CurrentUser | Response> {
+  const { user, transientError } = await getCurrentUserResult();
+  if (transientError) return new Response(null, { status: 503, headers: { ...headers, "Retry-After": "5" } });
+  if (!user || user.isGuest) return fail(401);
+  return user;
+}
 
 function assets(rows: unknown, idKey: string): ProjectAsset[] {
   if (!Array.isArray(rows)) return [];
@@ -27,8 +36,8 @@ function assets(rows: unknown, idKey: string): ProjectAsset[] {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const user = await getCurrentUser();
-  if (!user || user.isGuest) return fail(401);
+  const user = await signedInUser();
+  if (user instanceof Response) return user;
   const params = new URL(request.url).searchParams;
   if (isLooseSurveyDocuments(params.get("project"))) {
     const { data, error } = await looseSurveyDocuments(user.id, "id,name");
@@ -242,8 +251,8 @@ async function looseSurveyDocuments(userId: string, columns: string, head = fals
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const user = await getCurrentUser();
-  if (!user || user.isGuest) return fail(401);
+  const user = await signedInUser();
+  if (user instanceof Response) return user;
   if (!request.headers.get("content-type")?.startsWith("application/json")) return fail(415);
   const input = await request.json().catch(() => null);
   if (!input) return fail(400);

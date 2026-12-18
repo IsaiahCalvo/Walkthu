@@ -9,9 +9,14 @@ const mocks = vi.hoisted(() => {
     insert: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(),
     range: vi.fn(), maybeSingle: vi.fn(), regexIMatch: vi.fn().mockReturnThis(),
   };
-  return { user: vi.fn(), schema: vi.fn(), from: vi.fn(), rpc: vi.fn(), filter };
+  return { user: vi.fn(), outage: false, schema: vi.fn(), from: vi.fn(), rpc: vi.fn(), filter };
 });
-vi.mock("@/lib/auth", () => ({ getCurrentUser: mocks.user }));
+vi.mock("@/lib/auth", () => ({
+  getCurrentUser: mocks.user,
+  getCurrentUserResult: async () => (mocks.outage
+    ? { user: null, transientError: true }
+    : { user: await mocks.user(), transientError: false }),
+}));
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({ schema: mocks.schema, from: mocks.from }),
 }));
@@ -21,6 +26,7 @@ const url = "https://walkthru.example/api/suite/projects";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.outage = false;
   mocks.user.mockResolvedValue({ id: "user-1", accountPlan: "pro" });
   mocks.schema.mockReturnValue({ rpc: mocks.rpc, from: mocks.from });
   mocks.from.mockReturnValue(mocks.filter);
@@ -31,6 +37,19 @@ beforeEach(() => {
 it("does not query project data for guests", async () => {
   mocks.user.mockResolvedValueOnce({ id: "guest", isGuest: true });
   expect((await GET(new Request(url))).status).toBe(401);
+  expect(mocks.schema).not.toHaveBeenCalled();
+});
+
+it("answers 503, not 401, when the session check hits a sign-in service stall (KAL-957)", async () => {
+  mocks.outage = true;
+  const read = await GET(new Request(url));
+  expect(read.status).toBe(503);
+  expect(read.headers.get("Retry-After")).toBe("5");
+  const write = await POST(new Request(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ op: "create-project", name: "School" }),
+  }));
+  expect(write.status).toBe(503);
   expect(mocks.schema).not.toHaveBeenCalled();
 });
 
