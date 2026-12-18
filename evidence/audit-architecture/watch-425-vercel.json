@@ -1,0 +1,103 @@
+{
+  "measuredAt": "2026-12-18T19:40:28.226858+00:00",
+  "productCommit": "70b23b53",
+  "liveJs": "app-CvGg6GTN.js",
+  "liveJsRaw": 744866,
+  "liveJsGzip9": 226050,
+  "project": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false
+  },
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "latestLeftover": {
+    "id": "dpl_AV4YKVo3JA6EB97yuAzEkxLGruo2",
+    "sha": "27d045781ed3f333af8d8aff374e70f897db278f",
+    "ref": "qa-evidence",
+    "state": "CANCELED",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step",
+    "created": "2026-12-18T19:30:24.384000+00:00",
+    "watch": 424
+  },
+  "currentMasterLeftover": {
+    "id": "dpl_6UkrxjFRm2WqhW3Wb7SPBdwBCfJu",
+    "sha": "70b23b53ce6e5e424381fadc45df14076ceffe43",
+    "ref": "master",
+    "state": "CANCELED",
+    "target": "production",
+    "created": "2026-12-18T18:45:24.303000+00:00"
+  },
+  "lastReady": {
+    "sha": "956bcf95",
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "recentCanceled": [
+    {
+      "sha": "27d04578",
+      "id": "dpl_AV4YKVo3JA6EB97yuAzEkxLGruo2",
+      "ref": "qa-evidence",
+      "watch": 424
+    },
+    {
+      "sha": "d3f3148f",
+      "id": "dpl_EW824AMBqfvCybdxT3v7AuYxrTL3",
+      "ref": "qa-evidence",
+      "watch": 423
+    },
+    {
+      "sha": "70b23b53",
+      "id": "dpl_6UkrxjFRm2WqhW3Wb7SPBdwBCfJu",
+      "ref": "master",
+      "watch": null
+    },
+    {
+      "sha": "4f218dc2",
+      "id": "dpl_E3HqeQYrwxKSy6VffWWwojZ8K3Ac",
+      "ref": "qa-evidence",
+      "watch": 422
+    },
+    {
+      "sha": "3e243111",
+      "id": "dpl_GTwdQtVymNQRwVDW7DCLJdj7CrKE",
+      "ref": "master",
+      "watch": null
+    },
+    {
+      "sha": "545f2f25",
+      "id": "dpl_8ePj89ixobFkPkaVHVa4r9DyDXMP",
+      "ref": "nightly",
+      "watch": null
+    }
+  ],
+  "nightly": {
+    "latestReady": {
+      "sha": "b4ce9f30",
+      "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"
+    },
+    "currentMaster": {
+      "sha": "70b23b53",
+      "id": "dpl_5F14thJDCVepJMQZvEUb7ujP7be4",
+      "state": "CANCELED"
+    },
+    "qaEvidenceLatestListed": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "state": "BLOCKED"
+    }
+  },
+  "heapPeek": {
+    "sampler": "walkthu-heap-424",
+    "elapsedSec": 1142,
+    "JSHeapUsedSize": 8472188,
+    "Nodes": 978,
+    "JSEventListeners": 853,
+    "Documents": 12,
+    "net": {
+      "req": 64,
+      "fail": 0
+    }
+  }
+}
