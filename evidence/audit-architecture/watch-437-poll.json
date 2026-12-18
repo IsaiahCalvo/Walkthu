@@ -1,0 +1,117 @@
+{
+  "measuredAt": "2026-12-18T23:21:19.030117+00:00",
+  "productCommit": "e3b9e553",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "source": "apps/web/src/components/viewer/pin-layer/use-global-workspace-transcription.ts AI_JOB_POLL_INTERVAL_MS = 4_000",
+  "tryIdle": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36272,
+    "pageRequests": 28,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "measuredAt": "2026-12-18T23:20:35.859100+00:00",
+    "ai_jobs": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        251.0,
+        275.9,
+        328.3,
+        50.5,
+        60.2,
+        49.0
+      ],
+      "bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cache_control": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "location": [
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth"
+      ],
+      "first": 251.0,
+      "later": [
+        275.9,
+        328.3,
+        50.5,
+        60.2,
+        49.0
+      ],
+      "median_later": 60.2,
+      "min_later": 49.0,
+      "max_later": 328.3
+    },
+    "static_slash": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        81.3,
+        58.6,
+        85.4,
+        59.7
+      ],
+      "bytes": [
+        8971,
+        8971,
+        8971,
+        8971
+      ],
+      "cache_control": [
+        "public, max-age=0, must-revalidate",
+        "public, max-age=0, must-revalidate",
+        "public, max-age=0, must-revalidate",
+        "public, max-age=0, must-revalidate"
+      ],
+      "location": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first": 81.3,
+      "later": [
+        58.6,
+        85.4,
+        59.7
+      ],
+      "median_later": 59.7,
+      "min_later": 58.6,
+      "max_later": 85.4
+    }
+  }
+}
