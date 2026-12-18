@@ -1,0 +1,103 @@
+{
+  "measuredAt": "2026-12-18T22:00:46.200922+00:00",
+  "productCommit": "70b23b53",
+  "prices": {
+    "openai": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 28205,
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "fetch_s": 0.083,
+      "has_0045": true,
+      "has_003": true,
+      "gpt_transcribe_snip": "| gpt-transcribe | Transcription | - | - | - | $0.0045 / minute |",
+      "mini_snip": "| gpt-4o-mini-transcribe | Transcription | $3.00 | $1.25 | $5.00 | $0.003 / minute |",
+      "gpt6_luna_row": "| gpt-6-luna | $0.05 | $0.25 | $0.005 | $0.0625 | $0.125 | $0.10 | $0.375 | $0.01 | $0.125 | $0.25 |",
+      "gpt6_luna_standard": "$0.05 / $0.25"
+    },
+    "cf": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 285464,
+      "url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "fetch_s": 0.06,
+      "has_100000": true,
+      "has_paid": true,
+      "free_snip": "100,000 per day</td>\n<td>No charge for duration</td>\n<td>10 milliseconds of CPU time per invocation</td>\n</tr>\n<tr>\n<td><strong>Standard</strong></td>\n<td>10 million included per month <br> +$0.30 per additional million<",
+      "paid_snip": "+$0.30 per additional million</td>\n<td>No charge or limit for duration</td>\n<td>30 million CPU milliseconds included per month<br> +$0.02 per additional million CPU milliseconds<br><br> Max of <a href=\"/workers/platform/"
+    },
+    "supabase": {
+      "http_ok": true,
+      "http": 200,
+      "bytes": 411117,
+      "url": "https://supabase.com/pricing",
+      "fetch_s": 0.071,
+      "has_25": true,
+      "has_250": true,
+      "has_009": true,
+      "snip_25": "$25</span></div><div class=\"flex items-center justify-between\"><span class=\"text-foreground-muted\">Total Compute</span><",
+      "snip_250": "250 GB egress</span></div><p class=\"ml-6 text-foreground-lighter\">then $0.09 per GB</p></li><li class=\"flex flex-col py-2 first:mt-0\"><div c",
+      "snip_009": "$0.09 per GB</p></li><li class=\"flex flex-col py-2 first:mt-0\"><div class=\"flex items-start\"><div class=\"flex h-lh w-6 s"
+    },
+    "measuredAt": "2026-12-18T22:00:46.200906+00:00"
+  },
+  "vs_watch_393": {
+    "openai_bytes_393": 28205,
+    "cf_bytes_393": 285464,
+    "supabase_bytes_393": 411117,
+    "openai_delta": 0,
+    "cf_delta": 0,
+    "supabase_delta": 0
+  },
+  "code": {
+    "gptTranscribePerMin": 0.0045,
+    "gpt4oMiniTranscribePerMin": 0.003,
+    "pollIntervalMs": 4000,
+    "pollsPerMin": 15,
+    "dualPassOff": true,
+    "timingPerMinIfOn": 0.02,
+    "notesModel": "gpt-6-luna",
+    "notesPricesPerMillion": [
+      0.1,
+      0.5
+    ],
+    "source": {
+      "poll": "apps/web/src/components/viewer/pin-layer/use-global-workspace-transcription.ts AI_JOB_POLL_INTERVAL_MS = 4_000",
+      "prices": "apps/web/src/lib/openai-transcription-provider.ts PRICE_PER_MINUTE",
+      "notes": "apps/web/src/lib/meeting-intelligence-server.ts DEFAULT_OPENAI_NOTES_MODEL / OPENAI_TEXT_PRICES"
+    }
+  },
+  "perUserMo": {
+    "sttMin": 600,
+    "sttUsd": 2.7,
+    "notesUsdCode": 0.11,
+    "notesUsdPublic": 0.055,
+    "notesUsd": 0.11,
+    "dualPassUsd": 0,
+    "dualPassIfOnUsd": 12.0,
+    "cfFunctions": 11580,
+    "pollShare": 0.78,
+    "variableTotalUsd": 2.81,
+    "variableTotalUsdPublicNotes": 2.76,
+    "cfFreeDau": 259
+  },
+  "functionSplit": {
+    "poll": 9000,
+    "photoProxy": 1680,
+    "homePreviews": 600,
+    "assetUrls": 150,
+    "manifestBootstrap": 150
+  },
+  "recheck": {
+    "originMaster": "70b23b53ce6e5e424381fadc45df14076ceffe43",
+    "nightly": "READY dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb of b4ce9f30; current master 70b23b53 CANCELED",
+    "liveApp": "app-CvGg6GTN.js",
+    "pdfiumBytes": 4626775,
+    "manifestBytes": 473,
+    "manifestHttp": 200,
+    "manifestTtfbSec": 0.277358,
+    "manifestCacheControl": null,
+    "cmaps": "404 no-store",
+    "leftoverVercel": "CANCELED dpl_HmYG6iKoZ6htQ4QTgVUibiHVgEp1 a658e249 watch-432 latest listed; last READY 956bcf95"
+  }
+}
