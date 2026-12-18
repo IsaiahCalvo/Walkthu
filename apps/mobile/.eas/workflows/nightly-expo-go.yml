@@ -1,0 +1,25 @@
+# Publishes the Nightly phone app as an update Expo Go can open (KAL-953).
+# Run by hand (Expo dashboard, `eas workflow:run nightly-expo-go.yml`, or the
+# Expo connector); it has no trigger of its own. Nightly sets every beta flag
+# on, including phone-plan-engine, so the plan page is packed in first.
+# See docs/release-channels.md, "Expo Go and over-the-air updates".
+name: Nightly for Expo Go
+
+jobs:
+  publish:
+    name: Publish Nightly update for Expo Go
+    type: update
+    environment: production
+    env:
+      EXPO_PUBLIC_RELEASE_CHANNEL: nightly
+      WALKTHRU_EXPO_GO: "1"
+    params:
+      channel: nightly
+      platform: ios
+      message: Nightly for Expo Go
+    hooks:
+      before_update:
+        - name: Pack the plan page (Survey's engine)
+          run: |
+            cd "$(git rev-parse --show-toplevel)"
+            node scripts/pack-phone-plan.mjs --build
