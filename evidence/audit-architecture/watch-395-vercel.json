@@ -1,0 +1,67 @@
+{
+  "measuredAt": "2026-12-18T10:40:30.000000+00:00",
+  "productCommit": "7efa49e2",
+  "liveJs": "app-CezY70Fr.js",
+  "leftoverProject": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false,
+    "latestDeployment": {
+      "id": "dpl_AT7TCHwcGJcGXpoUEr7TWa3g3ie3",
+      "sha": "2ddd17155eb2e763993b125f51da5ff018e5ccbe",
+      "ref": "qa-evidence",
+      "state": "CANCELED",
+      "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+    }
+  },
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "masterLeftover": {
+    "sha": "7efa49e2",
+    "deployments": 1,
+    "id": "dpl_8xWFNakGnEkGeSjGJJ3kNKHQeVby",
+    "state": "CANCELED",
+    "target": "production",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+  },
+  "lastReady": {
+    "sha": "956bcf95",
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "nightly": {
+    "latestReady": {
+      "sha": "b4ce9f30",
+      "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"
+    },
+    "currentMaster": {
+      "sha": "7efa49e2",
+      "id": "dpl_7RDRUmRDVqgzVBLwEmkvs5CLSFRM",
+      "state": "CANCELED"
+    },
+    "qaEvidenceBlocked": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"
+    }
+  },
+  "heap394": {
+    "elapsedSec": 1172,
+    "label": "idle-1172s",
+    "heap": 8898436,
+    "nodes": 977,
+    "listeners": 853,
+    "documents": 12,
+    "net": 65,
+    "t8Heap": 8885236,
+    "t8Nodes": 983,
+    "deltaHeapB": 13200,
+    "deltaNodes": -6
+  },
+  "manifest": {
+    "http": 200,
+    "bytes": 473,
+    "ttfbMs": 321,
+    "cacheControl": null
+  }
+}
