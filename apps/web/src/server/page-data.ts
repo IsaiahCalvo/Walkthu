@@ -1,4 +1,4 @@
-import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
+import { getCurrentUser, getCurrentUserProfile, getCurrentUserResult } from "@/lib/auth";
 import { enabledOAuthProviders } from "@/lib/auth-redirect";
 import { isCloudAiEnabled } from "@/lib/paid-ai-guard";
 import { localTranscriptionConfigured } from "@/lib/transcription-ready";
@@ -26,10 +26,22 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PROJECT_WALK_URL_TTL_SECONDS = 60 * 60;
 
+// A session check that timed out or hit a 5xx says nothing about whether the
+// person is signed in. Answering 503 lets the app try again instead of drawing
+// the signed-out page over a session that is still good (KAL-957).
+function sessionCheckUnavailable(): Response {
+  return Response.json(
+    { error: "session_check_unavailable" },
+    { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "5" } },
+  );
+}
+
 export async function handleBootstrapRequest(): Promise<Response> {
   let user = null;
   try {
-    user = await getCurrentUser();
+    const result = await getCurrentUserResult();
+    if (result.transientError) return sessionCheckUnavailable();
+    user = result.user;
   } catch (error) {
     // Allow unconfigured dev previews (e.g. /try) to boot cleanly.
     console.warn("[page-data:bootstrap] getCurrentUser failed:", error);
@@ -66,7 +78,8 @@ export async function handleAuthStateRequest(): Promise<Response> {
 }
 
 export async function handleHomePageDataRequest(): Promise<Response> {
-  const quickUser = await getCurrentUser();
+  const { user: quickUser, transientError } = await getCurrentUserResult();
+  if (transientError) return sessionCheckUnavailable();
   if (!quickUser) {
     return Response.json({ kind: "signed-out" });
   }
