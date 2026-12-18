@@ -72,6 +72,7 @@ No production or nightly sign-in. Walkthru MCP tests ran locally with made-up to
 | 8.42 | Watcher 2026-12-18 12:00 UTC + idle-tick (2) **Walkthru agent-link** | Next idle probe: (2) **Plot unplaced `--at`**. Do not duplicate #751 / #800 / #778 |
 | 8.43 | Watcher 2026-12-18 15:00 UTC + idle-tick (2) **Plot unplaced `--at`** | Next idle probe: (2) **Survey HTTP 401**. Do not duplicate #800 / #2155 / #778 |
 | 8.44 | Watcher 2026-12-18 18:00 UTC + idle-tick (2) **Survey HTTP 401** | Next idle probe: (2) **Walkthru junk 500**. Do not duplicate #2155 / #806 / #778 |
+| 8.45 | Watcher 2026-12-18 21:00 UTC + idle-tick (2) **Walkthru junk 500** | Next idle probe: (2) **Walkthru Category**. Do not duplicate #806 / #750 / #778 |
 
 ---
 
@@ -601,24 +602,24 @@ Pass if: the Camera Device exists on a Plot sheet, the photo is in the Survey it
 
 Walkthu #747 photo, #750 `nodeTypeId`, **#752 64 KiB MCP**, #806 junk 500, #815 names, #798 own kvjob, #743 importer, #751 agent-link, #862 JWT/PAT, #872 OpenAPI/llms.txt, **#892 idempotency/rate limits**. Plot #778 Camera map, #779 photo (`device photo` works; `photo add` and kvjob media still broken), #764 1 s CLI, #776 share, #745 WebMCP DEV gate, #744 auth.md, #790 map/trim, #800 unplaced `--at`, #811 help JSON, **#910 Excel camera-grid headers**, **#911 job check envelope**. Survey #2114 HTTP photo, #2115 three names, #2155 401, #2109 photos counted, #2181 page rail.
 
-Baseline SHAs (watcher 2026-12-18 **18:00 UTC**): Walkthru `master` `7efa49e2` (unchanged). Plot live `5ba7718` (unchanged). Survey `main` `6b57b69` (unchanged). **No agent-surface diffs.** Survey HTTP MCP 401 is still opaque `sign_in_required` (#2155).
+Baseline SHAs (watcher 2026-12-18 **21:00 UTC**): Walkthru `master` `70b23b53` (UI/sign-in stall vs `7efa49e2`; no agent-file diffs). Plot live `9a6ae3c` (Undo/Redo Pages vs `5ba7718`; no agent-file diffs). Survey `main` `a5a7d91` (crash table vs `6b57b69`; no agent-file diffs). **No agent-surface diffs.** Walkthru junk JWT on REST is 401 now; MCP/REST `WWW-Authenticate` still differ (#806).
 
 Recheck recipe (every few hours, no live sign-in):
 
 ```
-git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline 7efa49e2..origin/master
-git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 5ba7718..origin/claude/gallant-brahmagupta-12ilw6
-git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline 6b57b69..origin/main
+git -C /agent/repos/Walkthu fetch origin master && git -C /agent/repos/Walkthu log --oneline 70b23b53..origin/master
+git -C /agent/repos/Plot fetch origin claude/gallant-brahmagupta-12ilw6 && git -C /agent/repos/Plot log --oneline 9a6ae3c..origin/claude/gallant-brahmagupta-12ilw6
+git -C /agent/repos/Survey fetch origin main && git -C /agent/repos/Survey log --oneline a5a7d91..origin/main
 ```
 
 If a commit touches agent tools, CLI, kvjob, or photo: re-run create → content → photo → export → handoff locally (mocked auth; never production). Comment before/after timings on the matching issue. Reopen if a closed issue is still broken. Update this baseline SHA in notes.
 
-If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Survey HTTP 401 **8.44**. Next: **Walkthru junk 500**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152, #745, #744, #751, #2155, #806.
+If no agent-surface commit: run the next idle probe (do not idle). Queue: (1)–(5) **done**. Loop (2): 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Survey HTTP 401 **8.44**. Walkthru junk 500 **8.45**. Next: **Walkthru Category**. Do not duplicate #778, #747, #779, #805, #2181, #790, #800, #862, #872, #811, #892, #776, #2109, #910, #911, #752, #750, #2114, #2115, #2156, #749, #2112, #746, #748, #807, #799, #2152, #745, #744, #751, #2155, #806.
 
 ## 13. Still uncovered / next pass
 
 - Re-run create → photo → export → handoff when #747, #778, or kvjob media (#2109 / #779) move
-- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Survey HTTP 401 **8.44**. Next: **Walkthru junk 500**
+- Idle probes: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Survey HTTP 401 **8.44**. Walkthru junk 500 **8.45**. Next: **Walkthru Category**
 - Real local Supabase (Docker) for Walkthru/Survey
 - Production Plot WebMCP without the DEV gate
 - Voice vs HTTP on a signed-in Survey document
@@ -701,7 +702,7 @@ Counted distinct user verbs (not hover/scroll): Walkthru **~165**, Plot **~220**
 
 Did not re-file photo (#747, #779), Camera unmapped (#778), share (#749, #776, #2156), Walkthru page rail (#805), Excel/markup (#2112).
 
-Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Survey HTTP 401 **8.44**. Next: Walkthru junk 500.
+Idle-probe queue: (1)–(5) **done**. (2) 10-on-B01 **8.7**, 100-item **8.8**, Excel **8.9**, field-return **8.10**, job check **8.11**, Walkthru create+PDF **8.12**, Survey create+PDF **8.13**, Plot job share **8.14**, Walkthru page rail **8.15**, Survey page rail **8.16**, Walkthru share **8.17**, Walkthru photo **8.18**, Walkthru draw **8.19**, Building/Wing/Floor **8.20**, bookmarks/comments/layers **8.21**, Survey Excel/markup **8.22**, Plot job templates **8.23**, Plot map **8.24**, Plot trim **8.25**, Survey hub **8.26**, Walkthru home **8.27**, Survey bookmarks **8.28**. Auth sign-in-link **8.29**. Walkthru settings **8.30**. Plot snap **8.31**. Plot split **8.32**. Walkthru phone **8.33**. Survey phone **8.34**. Plot delete `.plt` **8.35**. Walkthru OneDrive **8.36**. Plot production WebMCP **8.37**. Plot HTTP MCP / auth.md **8.38**. Walkthru view chrome **8.39**. Survey voice vs HTTP **8.40**. Survey KAL-918 templates **8.41**. Walkthru agent-link **8.42**. Plot unplaced `--at` **8.43**. Survey HTTP 401 **8.44**. Walkthru junk 500 **8.45**. Next: Walkthru Category.
 
 ---
 
@@ -1433,3 +1434,21 @@ Survey still has `/agent-link` (`src/home/AgentLinkPage.jsx`). Walkthru still ha
 | `survey_create_project` mocked HTTP 401 | 2 ms | throws *Could not reach the Survey tool. Try again.* Body swallowed |
 
 HTTP MCP 401 is still an opaque code. WebMCP unsigned is still a sentence. Workspace WebMCP still hides the edge-function body. Still open. Did not file a new ticket. Comment: [#2155](https://github.com/IsaiahCalvo/Survey/issues/2155#issuecomment-7849041912).
+
+---
+
+## 57. Walkthru junk JWT / auth envelopes (idle-tick probe 2 replay)
+
+2026-12-18 21:00 UTC. `handleServerRequest` + mocked GoTrue. Walkthru `70b23b53`. Made-up tokens only. No live sign-in.
+
+| Step | Time | Result |
+| --- | --- | --- |
+| MCP `initialize` no token | 5 ms | HTTP **401** JSON-RPC `-32000` *A valid Walkthru or Kal Voe bearer token is required.* `WWW-Authenticate: Bearer resource_metadata="…/api/mcp"` |
+| REST `POST /api/agent/templates` no token | 0 ms | HTTP **401** same sentence. `WWW-Authenticate: Bearer realm="Walkthru"` |
+| REST junk JWT `Bearer not-a-jwt` | 5 ms | HTTP **401** same sentence (not 500) |
+| REST junk JWT when `fetch` throws | 6 ms | HTTP **401** same sentence |
+| MCP `Content-Type: text/plain` + junk JWT | 2 ms | HTTP **401** (auth still runs first; not 415) |
+| `GET /api/agent/whoami` | 1 ms | HTTP **404** *Not found.* |
+| MCP SAT `allowed_apps: ["survey"]` | 4 ms | HTTP **403** message **`invalid_audience`** |
+
+Junk JWT is 401 now. MCP vs REST challenges still differ. `invalid_audience` is still a bare code. `whoami` is still missing. Still open. Did not file a new ticket. Comment: [#806](https://github.com/IsaiahCalvo/Walkthu/issues/806#issuecomment-7853256242).
