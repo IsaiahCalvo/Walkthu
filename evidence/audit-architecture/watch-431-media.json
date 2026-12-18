@@ -1,0 +1,238 @@
+{
+  "measuredAt": "2026-12-18T21:20:54.916Z",
+  "productCommit": "70b23b53",
+  "liveJs": "app-CvGg6GTN.js",
+  "jpegEncodes": [
+    {
+      "w": 4032,
+      "h": 3024,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 72202,
+      "ms": 77
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 13000,
+      "ms": 9
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 6160,
+      "ms": 4
+    },
+    {
+      "w": 160,
+      "h": 120,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 880,
+      "ms": 0
+    },
+    {
+      "w": 176,
+      "h": 124,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 892,
+      "ms": 0
+    },
+    {
+      "w": 88,
+      "h": 62,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 796,
+      "ms": 0
+    },
+    {
+      "w": 4032,
+      "h": 3024,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 2573395,
+      "ms": 74
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 462536,
+      "ms": 13
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 203316,
+      "ms": 6
+    },
+    {
+      "w": 160,
+      "h": 120,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 5434,
+      "ms": 0
+    },
+    {
+      "w": 176,
+      "h": 124,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 5994,
+      "ms": 0
+    },
+    {
+      "w": 88,
+      "h": 62,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 2136,
+      "ms": 0
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "flat",
+      "bytes": 6160,
+      "ms": 4,
+      "role": "pdf-preview-cap"
+    },
+    {
+      "w": 1280,
+      "h": 720,
+      "quality": 0.82,
+      "mode": "sine",
+      "bytes": 203316,
+      "ms": 6,
+      "role": "pdf-preview-cap"
+    }
+  ],
+  "modeled": {
+    "listCellCss": "88×62 (72×62 on max-sm)",
+    "loading": "lazy",
+    "previewCapBytes": 307200,
+    "visibleRowsPhone844": 10,
+    "visibleRowsDesktop800": 10,
+    "firstPaintPdfHomeKiB": {
+      "phone": 3000,
+      "desktop": 3000,
+      "all50Eager": 15000,
+      "all50At12KiB": 600
+    }
+  },
+  "signedOutHome": {
+    "http": 200,
+    "waitMs": 4902,
+    "imageRequestCount": 4,
+    "imageBytes": 225361,
+    "imageReqs": [
+      {
+        "url": "https://walkthru-ey6.pages.dev/assets/vendor-supabase-eBpIWY2m.js",
+        "status": 200,
+        "type": "application/javascript",
+        "bytes": 216128
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/icon-192.png",
+        "status": 200,
+        "type": "image/png",
+        "bytes": 5667
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/favicon.svg",
+        "status": 200,
+        "type": "image/svg+xml",
+        "bytes": 1056
+      },
+      {
+        "url": "https://walkthru-ey6.pages.dev/favicon.ico",
+        "status": 200,
+        "type": "image/vnd.microsoft.icon",
+        "bytes": 2510
+      }
+    ],
+    "strictImageBytes": 9233,
+    "walkCardBytes": 0
+  },
+  "notes": {
+    "camera": "takePictureAsync quality 0.82, no resize",
+    "library": "manipulateAsync compress 0.85, empty ops, no resize",
+    "webPin": "original File, 100 MB cap, no thumb row",
+    "heic": "heicPhotoToJpeg quality 0.82 before upload; stored JPEG may be larger than the HEIC",
+    "pdfPreview": "first-page.jpg max 1280 px / 300 KiB",
+    "carousel": "signed original, loading eager, 56–80 px object-cover",
+    "home": "lazy img on origin/master; still /preview 1280/300 KiB or original raster"
+  },
+  "unsignedPreview": [
+    {
+      "url": "https://walkthru-ey6.pages.dev/api/floor-assets/00000000-0000-4000-8000-000000000001/preview",
+      "n": 3,
+      "http": [
+        404,
+        404,
+        404
+      ],
+      "ttfb_ms": [
+        206.9,
+        143,
+        121.1
+      ],
+      "bytes": [
+        17,
+        17,
+        17
+      ],
+      "first": 206.9,
+      "later": [
+        143,
+        121.1
+      ],
+      "median": 143
+    },
+    {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/first-page-preview",
+      "n": 3,
+      "http": [
+        404,
+        404,
+        404
+      ],
+      "ttfb_ms": [
+        87.2,
+        140.5,
+        86.4
+      ],
+      "bytes": [
+        17,
+        17,
+        17
+      ],
+      "first": 87.2,
+      "later": [
+        140.5,
+        86.4
+      ],
+      "median": 87.2
+    }
+  ],
+  "leftoverLatest": {
+    "sha": "7b36932c",
+    "state": "CANCELED",
+    "id": "dpl_JBvxAXH8unqLCFLZmz1nFxBWpzc1"
+  },
+  "nightlyLatestReady": {
+    "sha": "b4ce9f30",
+    "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"
+  }
+}
