@@ -1,0 +1,103 @@
+{
+  "measuredAt": "2026-12-18T08:22:33.408909+00:00",
+  "productCommit": "7efa49e2",
+  "liveJs": "app-CezY70Fr.js",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36211,
+    "pageRequests": 28,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "measuredAt": "2026-12-18T08:21:41.434976+00:00",
+    "ai_jobs": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        50.7,
+        270.4,
+        253.3,
+        42.1,
+        255.7,
+        38.2
+      ],
+      "bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "location": [
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth",
+        "https://walkthru-ey6.pages.dev/auth"
+      ],
+      "first": 50.7,
+      "later": [
+        270.4,
+        253.3,
+        42.1,
+        255.7,
+        38.2
+      ],
+      "median_later": 253.3,
+      "min_later": 38.2,
+      "max_later": 270.4
+    },
+    "static_slash": {
+      "url": "https://walkthru-ey6.pages.dev/",
+      "n": 4,
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "ttfb_ms": [
+        48.9,
+        49.2,
+        46.1,
+        55.9
+      ],
+      "bytes": [
+        8971,
+        8971,
+        8971,
+        8971
+      ],
+      "location": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "first": 48.9,
+      "later": [
+        49.2,
+        46.1,
+        55.9
+      ],
+      "median_later": 49.2,
+      "min_later": 46.1,
+      "max_later": 55.9
+    }
+  }
+}

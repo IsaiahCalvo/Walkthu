@@ -1,0 +1,61 @@
+{
+  "measuredAt": "2026-12-18T08:20:00Z",
+  "window": 39,
+  "kind": "close",
+  "delayedFrom": "2026-12-14T09:06:27Z",
+  "originMaster": "7efa49e23dacdb86f15d81ea2fa90f4ed879e956",
+  "movedThisSlice": [
+    "e3d5943d -> 7efa49e2 (30 commits; detected on wake)"
+  ],
+  "nightly": {
+    "readyLatestListed": {
+      "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb",
+      "sha": "b4ce9f30552ff89f1c2ac95015ba66289f450af8"
+    },
+    "currentMaster": {
+      "sha": "7efa49e2",
+      "state": "CANCELED",
+      "id": "dpl_7RDRUmRDVqgzVBLwEmkvs5CLSFRM",
+      "errorLink": "https://vercel.com/docs/platform/projects#ignored-build-step"
+    },
+    "qaEvidenceBlockedLatestListed": {
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn",
+      "sha": "3f70044f1ecb2fcb2e83092e7289989b5f7797a6"
+    }
+  },
+  "liveApp": "app-CezY70Fr.js",
+  "appRaw": 744584,
+  "appGzip9": 225873,
+  "preloads": [
+    "vendor-editor-BYEsJdUD.js",
+    "vendor-pdfjs-BVtqzwb2.js"
+  ],
+  "editorRaw": 494148,
+  "editorGzip9": 153253,
+  "pdfjsRaw": 420405,
+  "pdfjsGzip9": 122557,
+  "pdfiumBytes": 4626775,
+  "manifestBytes": 473,
+  "manifestTtfbSec": 0.215,
+  "cmaps": "404 no-store",
+  "leftoverVercel": "CANCELED dpl_3aSth2Ps33ivc2HkAwjTkmLAauFh 61e42ed9 latest listed; current master 7efa49e2 CANCELED dpl_8xWFNakGnEkGeSjGJJ3kNKHQeVby; last READY 956bcf95; live false",
+  "nothingClosed": [
+    "#764",
+    "#759",
+    "#761",
+    "#886",
+    "#853",
+    "#817 already closed"
+  ],
+  "slice": {
+    "379": "query nodes 0.65ms/1200 media 1.90ms/3600",
+    "380": "realtime 0 sockets idle",
+    "381": "media 12MP 2573395 vs 160x120 5434",
+    "382": "Fast3G first control 5181ms on app-BgyHRw60.js",
+    "383": "cost ~$2.81/user/mo code path; public luna Standard $0.05/$0.25",
+    "384": "t8 DOM +2 / 8 min heap +0.44MB",
+    "385": "leftover CANCELED ignored-build-step latest 4ab13f04 then 6a6b7b94",
+    "386": "search still 100 RPC miss 2/5ms unsigned 307 median later 269ms",
+    "387": "poll 4s; heap truncated 3276s 87 valid samples +13032B -6 DOM; VM sleep jump discarded"
+  }
+}
