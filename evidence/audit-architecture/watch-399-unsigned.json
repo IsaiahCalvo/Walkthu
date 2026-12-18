@@ -1,0 +1,144 @@
+{
+  "measuredAt": "2026-12-18T11:40:47.299566+00:00",
+  "home_q": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      443.0,
+      309.2,
+      39.0,
+      42.2,
+      262.4,
+      341.5
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cache_control": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "location": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ],
+    "first": 443.0,
+    "later": [
+      309.2,
+      39.0,
+      42.2,
+      262.4,
+      341.5
+    ],
+    "median_later": 262.4,
+    "min_later": 39.0,
+    "max_later": 341.5
+  },
+  "static_slash": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      52.2,
+      55.1,
+      56.3,
+      54.6
+    ],
+    "bytes": [
+      8971,
+      8971,
+      8971,
+      8971
+    ],
+    "cache_control": [
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate"
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 52.2,
+    "later": [
+      55.1,
+      56.3,
+      54.6
+    ],
+    "median_later": 55.1,
+    "min_later": 54.6,
+    "max_later": 56.3
+  },
+  "manifest": {
+    "url": "https://walkthru-ey6.pages.dev/manifest.webmanifest",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      46.1,
+      548.8,
+      31.1,
+      334.7
+    ],
+    "bytes": [
+      473,
+      473,
+      473,
+      473
+    ],
+    "cache_control": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 46.1,
+    "later": [
+      548.8,
+      31.1,
+      334.7
+    ],
+    "median_later": 334.7,
+    "min_later": 31.1,
+    "max_later": 548.8
+  }
+}
