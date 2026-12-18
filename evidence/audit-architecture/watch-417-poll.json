@@ -1,0 +1,19 @@
+{
+  "measuredAt": "2026-12-18T17:21:54.596685+00:00",
+  "productCommit": "7efa49e2",
+  "liveJs": "app-CezY70Fr.js",
+  "pollIntervalMs": 4000,
+  "pollsPerMin": 15,
+  "tryIdle": {
+    "waitMs": 36240,
+    "pageRequests": 28,
+    "aiJobsRequests": 0
+  },
+  "unsigned": {
+    "first": 329.5,
+    "median_later": 338.4,
+    "min_later": 59.6,
+    "max_later": 456.3,
+    "http": 307
+  }
+}
