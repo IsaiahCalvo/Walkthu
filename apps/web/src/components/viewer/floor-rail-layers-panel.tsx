@@ -124,12 +124,15 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
       <section className="flex-1 p-3" aria-labelledby="layers-markup-head">
         <div className="mb-2 flex items-center justify-between">
           <h3 id="layers-markup-head" className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">Annotation layers</h3>
+          {/* Survey's LayersPanel.css sizes (#684): a touch screen gets 36px
+              buttons, a phone 44px buttons and rows, and a 16px rename box so
+              iOS doesn't zoom in on it. */}
           {!readOnly ? (
             <button
               type="button"
               data-layer-add
               onClick={handleAdd}
-              className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)] desk:pointer-coarse:h-9 phone:-mr-1.5 phone:h-11 phone:text-[14px]"
             >
               <RailIcon name="plus" size={12} color="var(--text-muted)" />
               Add layer
@@ -147,7 +150,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                 data-layer-id={layer.id}
                 // The app's one selected fill, as in the annotation list. Hover
                 // never repaints the selected row; a press still shows.
-                className={`group flex min-h-9 items-center gap-1 rounded-md px-1 text-[13px] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 ${
+                className={`group flex min-h-9 items-center gap-1 rounded-md px-1 text-[13px] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 phone:min-h-11 ${
                   active
                     ? "bg-[var(--bg-elev-3)]"
                     : "hover:bg-[var(--state-hover)]"
@@ -163,7 +166,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                   onClick={() => {
                     commit((current) => setLayerVisible(current, layer.id, !layer.visible));
                   }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] disabled:cursor-not-allowed disabled:text-[var(--text-off)]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] desk:pointer-coarse:h-9 desk:pointer-coarse:w-9 phone:h-11 phone:w-11"
                 >
                   <EyeIcon open={layer.visible} />
                 </button>
@@ -181,7 +184,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                       if (event.key === "Enter") finishRename();
                       if (event.key === "Escape") setEditingId(null);
                     }}
-                    className="min-w-0 flex-1 rounded border border-[var(--accent)] bg-[var(--bg-elev-1)] px-1 py-[2px] text-[13px] text-[var(--text-primary)] outline-none"
+                    className="min-w-0 flex-1 rounded border border-[var(--accent)] bg-[var(--bg-elev-1)] px-1 py-[2px] text-[13px] text-[var(--text-primary)] outline-none phone:h-8 phone:text-base"
                   />
                 ) : (
                   <button
@@ -205,7 +208,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                       aria-label={`Rename ${layer.name}`}
                       title="Rename"
                       onClick={() => startRename(layer)}
-                      className="flex h-7 w-7 items-center justify-center rounded"
+                      className="flex h-7 w-7 items-center justify-center rounded desk:pointer-coarse:h-9 desk:pointer-coarse:w-9 phone:h-11 phone:w-11"
                     >
                       <RailIcon name="edit" size={14} color="var(--text-muted)" />
                     </button>
@@ -215,7 +218,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                         aria-label={`Delete ${layer.name}`}
                         title="Delete"
                         onClick={() => handleDelete(layer)}
-                        className="flex h-7 w-7 items-center justify-center rounded"
+                        className="flex h-7 w-7 items-center justify-center rounded desk:pointer-coarse:h-9 desk:pointer-coarse:w-9 phone:h-11 phone:w-11"
                       >
                         <RailIcon name="trash" size={14} color="var(--text-muted)" />
                       </button>
