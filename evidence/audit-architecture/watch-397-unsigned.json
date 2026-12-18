@@ -1,0 +1,87 @@
+{
+  "measuredAt": "2026-12-18T11:20:18.966462+00:00",
+  "ai_jobs": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      278.0,
+      47.1,
+      419.0,
+      262.9,
+      39.7,
+      275.0
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ],
+    "first": 278.0,
+    "later": [
+      47.1,
+      419.0,
+      262.9,
+      39.7,
+      275.0
+    ],
+    "median_later": 262.9,
+    "min_later": 39.7,
+    "max_later": 419.0
+  },
+  "static_slash": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      48.8,
+      53.8,
+      60.7,
+      53.5
+    ],
+    "bytes": [
+      8971,
+      8971,
+      8971,
+      8971
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 48.8,
+    "later": [
+      53.8,
+      60.7,
+      53.5
+    ],
+    "median_later": 53.8,
+    "min_later": 53.5,
+    "max_later": 60.7
+  }
+}
