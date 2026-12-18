@@ -1,0 +1,73 @@
+{
+  "measuredAt": "2026-12-18T16:30:18.354123+00:00",
+  "productCommit": "7efa49e2",
+  "liveJs": "app-CezY70Fr.js",
+  "session": "walkthu-heap-414",
+  "pdfOpen": {
+    "JSHeapUsedSize": 6985352,
+    "Nodes": 757,
+    "JSEventListeners": 676,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 62,
+      "fail": 0
+    }
+  },
+  "afterInject": {
+    "JSHeapUsedSize": 7145532,
+    "Nodes": 957,
+    "JSEventListeners": 678,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 63,
+      "fail": 0
+    }
+  },
+  "pdfCanvas": {
+    "JSHeapUsedSize": 8486124,
+    "Nodes": 976,
+    "JSEventListeners": 853,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 64,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "JSHeapUsedSize": 8947520,
+    "Nodes": 983,
+    "JSEventListeners": 854,
+    "Documents": 12,
+    "elapsedSec": 481,
+    "net": {
+      "req": 64,
+      "fail": 0
+    },
+    "page": {
+      "jsHeapUsed": 12417948,
+      "jsHeapTotal": 12926876,
+      "nodes": 664,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": true,
+      "path": "/try?file=a66882d3-546e-42ac-bd32-6630d265ef08"
+    }
+  },
+  "idle511": {
+    "JSHeapUsedSize": 8956692,
+    "Nodes": 977,
+    "JSEventListeners": 853,
+    "Documents": 12
+  },
+  "deltaCanvasToT8": {
+    "heap": 461396,
+    "nodes": 7,
+    "listeners": 1,
+    "documents": 0
+  }
+}
