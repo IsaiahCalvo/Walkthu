@@ -105,6 +105,10 @@ export function useEngineNavigation({
     activePageKeyRef.current = activePageKey;
   }, [activePageKey]);
   const openingRef = useRef({ zoomMode: initialZoomMode, zoomPct: initialZoomPct });
+  const zoomModeRef = useRef(zoomMode);
+  useEffect(() => {
+    zoomModeRef.current = zoomMode;
+  }, [zoomMode]);
 
   const handlePagesLoaded = useCallback((floorId: string, pageCount: number) => {
     setPdfPageCounts((prev) => updatePdfPageCounts(prev, floorId, pageCount));
@@ -151,6 +155,20 @@ export function useEngineNavigation({
     if (opening.zoomMode === "fit-width") engine.magnificationModule.fitToWidth();
     else if (opening.zoomMode === "fit-height") engine.magnificationModule.fitToHeight();
     else if (opening.zoomMode === "custom" && opening.zoomPct) engine.magnificationModule.zoomTo(opening.zoomPct);
+    else if (opening.zoomMode === "fit-page") {
+      // Survey's PDFViewer asks for Fit page right after the document loads
+      // (handlePdfjsDocumentLoad, triggerInitialFitPageIfPending). The
+      // engine's own opening scale is drawn without remembering it as a fit,
+      // so without this ask the page never refits when the phone's header,
+      // dock or a panel takes its band a moment later, or when the viewer
+      // gets its size late, and a reloaded plan could stay cut off for a
+      // few frames (Lens, Dec 18). Asked on the next task, as Survey does,
+      // and only while nothing has changed the zoom since.
+      window.setTimeout(() => {
+        if (zoomModeRef.current !== "fit-page") return;
+        engineRef.current?.magnificationModule.fitToPage();
+      }, 0);
+    }
     const n = activePageKeyRef.current ? doc.pageNumberOf(activePageKeyRef.current) : 0;
     if (n > 1) engine.goToPage(n);
     else if (doc.pageKeyAt(1)) setActivePageKey(doc.pageKeyAt(1));
