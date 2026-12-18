@@ -1,0 +1,37 @@
+{
+  "measuredAt": "2026-12-18T23:31:47.000Z",
+  "window": 44,
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "appRaw": 744866,
+  "appGzip9": 226042,
+  "nightlyLatestReady": "b4ce9f30",
+  "nightlyCurrentMaster": "CANCELED",
+  "qaEvidenceNightly": "BLOCKED",
+  "manifest": {
+    "bytes": 473,
+    "ttfbMs": 326,
+    "ttfbHitsMs": [294.8, 326.4, 266.6, 254.5],
+    "cacheControl": null
+  },
+  "fast3gHomeMs": 5685,
+  "fast3gAppChunk": "app-CvGg6GTN.js",
+  "heapHarvest": {
+    "sampler": "walkthu-heap-434",
+    "elapsedSec": 3607,
+    "samples": 89,
+    "deltaHeapB": 9200,
+    "deltaNodes": -6
+  },
+  "leftoverLatest": {
+    "sha": "5d199efc",
+    "id": "dpl_AL8RhuTYAHeJkHvWKBS42SJHbNCw",
+    "state": "CANCELED"
+  },
+  "window45": {
+    "cycle": "sub_e0fd4cbb-3d66-41f4-84db-78af2973f7a2",
+    "close3h": "sub_3f2f2cde-268c-4bd7-ad56-5e25696e8344"
+  },
+  "closedIssues": [],
+  "doNotReopen": [817]
+}
