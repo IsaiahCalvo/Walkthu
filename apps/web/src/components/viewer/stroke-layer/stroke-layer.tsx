@@ -75,6 +75,7 @@ import {
   type PropertiesApplyDetail,
 } from "../properties-panel/properties-panel-store";
 import { createPortal } from "react-dom";
+import { useViewportActivePageKey } from "./use-viewport-active-page-key";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   restackSelection,
@@ -934,6 +935,8 @@ export function StrokeLayer({
     () => enumerateStrokeLayerPages(floors, pageCount, addedPages),
     [addedPages, floors, pageCount],
   );
+  // One "No scale set" chip on screen, for the current page (#678).
+  const activePageKey = useViewportActivePageKey(viewportRef);
 
   // Survey's mark commands, from the right-click menu and ⌘/Ctrl keys.
   const canvasPageActions = useCanvasPageActions(walkthroughId);
@@ -1509,6 +1512,7 @@ export function StrokeLayer({
             floorId={floorId}
             pageIndex={pageIndex}
             pageKey={pageKey}
+            isActivePage={activePageKey === null || activePageKey === pageKey}
             activeTool={activeTool}
             canSelect={ownsActiveViewer}
             canMutate={ownsActiveViewer && !mutationBusy}
@@ -1582,6 +1586,8 @@ type MarkCommand =
 
 type PageStrokeOverlayProps = {
   scaleRecord?: AnnotationRecord;
+  /** The viewer's current page; only it shows the "No scale set" chip. */
+  isActivePage?: boolean;
   walkthroughId: string;
   floorId: string;
   pageIndex: number;
@@ -1668,6 +1674,7 @@ type CopiedMarkFormat = {
 let copiedMarkFormatClipboard: CopiedMarkFormat | null = null;
 
 function PageStrokeOverlay({
+  isActivePage = true,
   floorId,
   pageIndex,
   pageKey,
@@ -5974,33 +5981,41 @@ function PageStrokeOverlay({
       })() : null}
 
       {canMutate &&
+      isActivePage &&
       isMeasureTool(activeTool) &&
       activeTool !== "measure-angle" &&
       !pageScale &&
       !scalePrompt &&
-      !calibrating ? (
-        <div
-          data-measure-scale-chip=""
-          role="status"
-          className="pointer-events-auto absolute left-1/2 top-3 z-[65] flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] text-[var(--text-primary)] shadow-[0_4px_14px_rgba(0,0,0,0.35)]"
-        >
-          <span>No scale set. Lengths read 1:1.</span>
-          <button
-            type="button"
-            data-measure-set-scale-button=""
-            onClick={() =>
-              setScalePrompt({
-                draft: null,
-                left: Math.max(8, (window.innerWidth - 248) / 2),
-                top: Math.max(8, (window.innerHeight - 240) / 2),
-              })
-            }
-            className="rounded px-2 py-0.5 font-semibold text-[var(--accent)] hover:bg-[var(--bg-elev-3)]"
-          >
-            Set scale
-          </button>
-        </div>
-      ) : null}
+      !calibrating &&
+      typeof document !== "undefined"
+        ? createPortal(
+            // Survey's chip (PDFViewer .measure-no-scale-chip, marksHidden.css):
+            // fixed above the bottom edge, at the window's own size, so the
+            // page's zoom never shrinks it and the tool bar never covers it (#678).
+            <div
+              data-measure-scale-chip={pageKey}
+              role="status"
+              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
+            >
+              <span>No scale set. Lengths read 1:1.</span>
+              <button
+                type="button"
+                data-measure-set-scale-button=""
+                onClick={() =>
+                  setScalePrompt({
+                    draft: null,
+                    left: Math.max(8, (window.innerWidth - 248) / 2),
+                    top: Math.max(8, (window.innerHeight - 240) / 2),
+                  })
+                }
+                className="flex-none rounded-full bg-[var(--accent)] px-3 py-1 font-medium text-[var(--on-accent)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:duration-0"
+              >
+                Set scale
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
 
       {scalePrompt && typeof document !== "undefined"
         ? createPortal(

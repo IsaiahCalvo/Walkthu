@@ -45,4 +45,14 @@ describe("SignInForm", () => {
     const retryButton = screen.getByRole("button", { name: "Sign in" });
     expect((retryButton as HTMLButtonElement).disabled).toBe(false);
   });
+
+  it("puts Forgot password? on the Password row, after the field for Tab, as Survey's (#689)", () => {
+    render(<SignInForm action={vi.fn()} next="/" typedEmail="" forgotHref="/auth?view=forgot" />);
+    const field = screen.getByLabelText("Password");
+    const forgot = screen.getByRole("link", { name: "Forgot password?" });
+    expect(field.compareDocumentPosition(forgot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(forgot.className).toContain("row-start-1");
+    expect(forgot.className).toContain("pointer-coarse:after:-inset-y-3.5");
+    expect(field.className).toContain("row-start-2");
+  });
 });

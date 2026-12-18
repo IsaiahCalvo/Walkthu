@@ -491,7 +491,7 @@ export function CommentsPanel({
           <p className="px-2 py-8 text-center text-[13px] leading-[1.4] text-[var(--text-muted)]">
             {view === "resolved"
               ? "No resolved threads."
-              : "No comments yet. Right-click an annotation (or press and hold it) and pick Comment, or comment on this page."}
+              : "No comments yet. Pick a mark and press Comment, or comment on this page."}
           </p>
         ) : null}
 
