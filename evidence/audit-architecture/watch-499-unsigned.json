@@ -1,0 +1,156 @@
+{
+  "measuredAt": "2026-12-19T17:40:18.489122+00:00",
+  "spa_q": {
+    "url": "https://walkthru-ey6.pages.dev/?q=foo",
+    "n": 6,
+    "http": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      59.7,
+      55.2,
+      53.5,
+      62.5,
+      58.0,
+      53.7
+    ],
+    "bytes": [
+      8971,
+      8971,
+      8971,
+      8971,
+      8971,
+      8971
+    ],
+    "cache_control": [
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate"
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 59.7,
+    "later": [
+      55.2,
+      53.5,
+      62.5,
+      58.0,
+      53.7
+    ],
+    "median_later": 55.2,
+    "min_later": 53.5,
+    "max_later": 62.5
+  },
+  "home_q": {
+    "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/home?q=test",
+    "n": 6,
+    "http": [
+      307,
+      307,
+      307,
+      307,
+      307,
+      307
+    ],
+    "ttfb_ms": [
+      36.7,
+      279.1,
+      314.4,
+      45.7,
+      66.7,
+      43.4
+    ],
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cache_control": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "location": [
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth",
+      "https://walkthru-ey6.pages.dev/auth"
+    ],
+    "first": 36.7,
+    "later": [
+      279.1,
+      314.4,
+      45.7,
+      66.7,
+      43.4
+    ],
+    "median_later": 66.7,
+    "min_later": 43.4,
+    "max_later": 314.4
+  },
+  "static_slash": {
+    "url": "https://walkthru-ey6.pages.dev/",
+    "n": 4,
+    "http": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "ttfb_ms": [
+      61.5,
+      58.1,
+      52.8,
+      61.4
+    ],
+    "bytes": [
+      8971,
+      8971,
+      8971,
+      8971
+    ],
+    "cache_control": [
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate",
+      "public, max-age=0, must-revalidate"
+    ],
+    "location": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "first": 61.5,
+    "later": [
+      58.1,
+      52.8,
+      61.4
+    ],
+    "median_later": 58.1,
+    "min_later": 52.8,
+    "max_later": 61.4
+  }
+}
