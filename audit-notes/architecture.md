@@ -4534,6 +4534,24 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/a2119f33/evidence/audit-ar
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/3c96d4aa/evidence/audit-architecture/watch-507.md
 
+### Watch window 51 close (20:36 UTC 2026-12-19)
+
+3-hour close on time. Recurring cycle unsubscribed; 3h already delivered. Live JS **`app-CWmCmblv.js`**.
+
+- `origin/master` **`e3b9e553`**. Live Pages `app-CWmCmblv.js` (**744,866 B / 226,042 B gzip9**). Nightly latest listed READY of `b4ce9f30`; current master Nightly CANCELED. `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; app **727 / 221 KiB**; Fast 3G **5,705 ms** on `app-CWmCmblv.js`, watch-502), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function, TTFB **308 ms** this close).
+- Heap vs Plot #789 (watch-507): **0 DOM/min** over 60.3 min (3,618 s, 90 samples). Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) (mount cost). Do not file a leak.
+- Hosting (watch-503): variable **~$2.81/user/mo** on the code path, almost all `gpt-transcribe` **$2.70**. Public `gpt-6-luna` Standard **$0.05 / $0.25**. Poll still **78%** of Functions.
+- Search loop still 100 RPC. Do not close #840 / #761.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 live JS `app-CWmCmblv.js` **727 / 221**. TTI **5,705 ms** (watch-502). Row 6 query numbers from watch-499. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 499–507 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture (harvest: https://github.com/IsaiahCalvo/Walkthu/blob/3c96d4aa/evidence/audit-architecture/watch-507.md; close: https://github.com/IsaiahCalvo/Walkthu/blob/d7592ac2/evidence/audit-architecture/watch-508.md)
+
+## Watch window 52 (24/7, 3-hour slices)
+
+Started 2026-12-19 ~20:37 UTC. Recurring 20 min (`sub_184fe0d3-7196-4e23-bf12-70d0929d8a6b`). 3-hour close once (`sub_7e92f94d-c5d8-419c-8578-984ecdd4a239`, ~23:37 UTC). Live JS `app-CWmCmblv.js`. First tick: Supabase query audit. #817 is closed (do not reopen). #1011 is filed; do not re-hand. Do not reuse dead `walkthu-heap-504`. Fast 3G last **5,705 ms** (watch-502). Next sampler `walkthu-heap-514`.
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
