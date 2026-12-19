@@ -1,0 +1,79 @@
+{
+  "measuredAt": "2026-12-19T14:21:29.866837+00:00",
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "code": {
+    "AI_JOB_POLL_INTERVAL_MS": 4000,
+    "pollsPerMin": 15,
+    "source": "apps/web/src/components/viewer/pin-layer/use-global-workspace-transcription.ts"
+  },
+  "idleTry": {
+    "url": "https://walkthru-ey6.pages.dev/try",
+    "http": 200,
+    "waitMs": 36295,
+    "pageRequests": 28,
+    "aiJobsRequests": 0,
+    "aiJobsUrls": [],
+    "path": "/try"
+  },
+  "unsigned": {
+    "measuredAt": "2026-12-19T14:20:32.205865+00:00",
+    "ai_jobs": {
+      "url": "https://walkthru-ey6.pages.dev/api/walkthroughs/00000000-0000-4000-8000-000000000001/ai-jobs?surface=transcription&sourceTable=audio_recordings&sourceId=recording-1&limit=1",
+      "n": 6,
+      "http": [
+        307,
+        307,
+        307,
+        307,
+        307,
+        307
+      ],
+      "ttfb_ms": [
+        271.1,
+        265.0,
+        336.3,
+        312.5,
+        46.9,
+        266.2
+      ],
+      "first": 271.1,
+      "later": [
+        265.0,
+        336.3,
+        312.5,
+        46.9,
+        266.2
+      ],
+      "median_later": 266.2,
+      "min_later": 46.9,
+      "max_later": 336.3
+    },
+    "static_slash": {
+      "first": 58.0,
+      "median_later": 55.5
+    }
+  },
+  "heap": {
+    "sampler": "walkthu-heap-484",
+    "elapsedSec": 3619,
+    "samples": 90,
+    "t8": {
+      "heap": 8926964,
+      "dom": 984,
+      "listeners": 854,
+      "net": 65
+    },
+    "last": {
+      "heap": 8940244,
+      "dom": 978,
+      "listeners": 853,
+      "net": 65
+    },
+    "deltaT8ToLast": {
+      "heap": 13280,
+      "dom": -6,
+      "listeners": -1
+    }
+  }
+}
