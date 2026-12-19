@@ -1,0 +1,49 @@
+{
+  "measuredAt": "2026-12-19T10:40:09.913Z",
+  "sampler": "walkthu-heap-474",
+  "last": {
+    "t": "2026-12-19T10:40:09.913Z",
+    "elapsedSec": 1172,
+    "label": "idle-1172s",
+    "cdp": {
+      "JSHeapUsedSize": 8604904,
+      "Nodes": 978,
+      "JSEventListeners": 853,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12080637,
+      "jsHeapTotal": 12579433,
+      "nodes": 661,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=24ab63bf-3ba4-4763-9545-7fe2d4e4adc8",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 64,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "t": "2026-12-19T10:28:38.914Z",
+    "elapsedSec": 481,
+    "label": "t8-interactive",
+    "cdp": {
+      "JSHeapUsedSize": 8594392,
+      "Nodes": 984,
+      "JSEventListeners": 854,
+      "Documents": 12
+    }
+  },
+  "deltaT8ToPeek": {
+    "heapBytes": 10512,
+    "dom": -6,
+    "listeners": -1,
+    "documents": 0,
+    "net": 0
+  }
+}
