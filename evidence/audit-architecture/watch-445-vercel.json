@@ -1,0 +1,141 @@
+{
+  "measuredAt": "2026-12-19T01:40:37.186284+00:00",
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "liveJsRaw": 744866,
+  "liveJsGzip9": 226042,
+  "project": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false
+  },
+  "vercelJsonGit": {
+    "**": false,
+    "master": true
+  },
+  "latestLeftover": {
+    "id": "dpl_4EAPvWpsnnLstZSk15QhkpdrXTTo",
+    "sha": "b0f128e6d3357a2c9171ff3fd0ab2993e7900b01",
+    "ref": "qa-evidence",
+    "state": "CANCELED",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step",
+    "created": "2026-12-19T01:30:23.951000+00:00",
+    "watch": 444
+  },
+  "currentMasterLeftover": {
+    "id": "dpl_FMTym6tUq3kcfUu5Beibi6qamQma",
+    "sha": "e3b9e553844c8ec1bc3095f4b4cadd4e5cebf0aa",
+    "ref": "master",
+    "state": "CANCELED",
+    "target": "production",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+  },
+  "lastReady": {
+    "sha": "956bcf95",
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "recentCanceled": [
+    {
+      "sha": "b0f128e6",
+      "id": "dpl_4EAPvWpsnnLstZSk15QhkpdrXTTo",
+      "ref": "qa-evidence",
+      "watch": 444
+    },
+    {
+      "sha": "089bb456",
+      "id": "dpl_CsxrFYrwxi5rbbtPoX8XGfNxFhdE",
+      "ref": "qa-evidence",
+      "watch": 443
+    },
+    {
+      "sha": "fabdc8cc",
+      "id": "dpl_uKdCNqPga5dQseM1Nf6bCnUvsji4",
+      "ref": "qa-evidence",
+      "watch": 442
+    },
+    {
+      "sha": "50ab68c9",
+      "id": "dpl_B92yGr7wcMTn49x7bAc3pSBvdjzZ",
+      "ref": "qa-evidence",
+      "watch": 441
+    },
+    {
+      "sha": "8e82bd5e",
+      "id": "dpl_CRB7AVTi8WHWkGJJnYFbnT9Ptorj",
+      "ref": "qa-evidence",
+      "watch": 440
+    },
+    {
+      "sha": "e3b9e553",
+      "id": "dpl_FMTym6tUq3kcfUu5Beibi6qamQma",
+      "ref": "master",
+      "watch": null
+    }
+  ],
+  "nightly": {
+    "latestReady": {
+      "sha": "b4ce9f30",
+      "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"
+    },
+    "currentMaster": {
+      "sha": "e3b9e553",
+      "id": "dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA",
+      "state": "CANCELED"
+    },
+    "qaEvidenceLatestBlocked": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"
+    }
+  },
+  "heapPeek": {
+    "measuredAt": "2026-12-19T01:40:37.186076+00:00",
+    "n": 28,
+    "last": {
+      "t": "2026-12-19T01:40:36.672Z",
+      "elapsedSec": 1202,
+      "label": "idle-1202s",
+      "cdp": {
+        "JSHeapUsedSize": 9986884,
+        "Nodes": 978,
+        "JSEventListeners": 853,
+        "Documents": 12
+      },
+      "page": {
+        "jsHeapUsed": 13462644,
+        "jsHeapTotal": 14054020,
+        "nodes": 661,
+        "pins": 100,
+        "photos": 100,
+        "canvases": 2,
+        "popups": 0,
+        "accountNeeded": false,
+        "path": "/try?file=1ece5ace-89b8-4e39-81fb-5bdf7f1551ca",
+        "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+      },
+      "net": {
+        "req": 65,
+        "fail": 0
+      }
+    },
+    "t8": {
+      "elapsedSec": 481,
+      "cdp": {
+        "JSHeapUsedSize": 9977712,
+        "Nodes": 984,
+        "JSEventListeners": 854,
+        "Documents": 12
+      }
+    },
+    "idle511": {
+      "JSHeapUsedSize": 9986884,
+      "Nodes": 978,
+      "JSEventListeners": 853,
+      "Documents": 12
+    },
+    "t8_to_peek": {
+      "heap": 9172,
+      "DOM": -6,
+      "listeners": -1
+    }
+  }
+}
