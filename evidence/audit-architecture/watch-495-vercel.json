@@ -1,0 +1,89 @@
+{
+  "measuredAt": "2026-12-19T16:40:38.115062+00:00",
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "fast3gLastMs": 5701,
+  "fast3gWatch": "watch-492",
+  "vercelJson": {
+    "deploymentEnabled": {
+      "**": false,
+      "master": true
+    }
+  },
+  "project": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false,
+    "latestDeployment": "dpl_Brw6z37d9KNzvd2G7wqc3jNZVdKd"
+  },
+  "latestLeftover": {
+    "sha": "bd62ba41",
+    "branch": "qa-evidence",
+    "state": "CANCELED",
+    "id": "dpl_Brw6z37d9KNzvd2G7wqc3jNZVdKd",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+  },
+  "neverListed": [
+    "00532602",
+    "ea9ddaf3",
+    "26b760db",
+    "01a59263"
+  ],
+  "currentMasterLeftover": {
+    "sha": "e3b9e553",
+    "state": "CANCELED",
+    "id": "dpl_FMTym6tUq3kcfUu5Beibi6qamQma",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+  },
+  "lastReady": {
+    "sha": "956bcf95",
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "listedThisTick": [
+    {
+      "sha": "bd62ba41",
+      "id": "dpl_Brw6z37d9KNzvd2G7wqc3jNZVdKd",
+      "state": "CANCELED",
+      "ref": "qa-evidence"
+    },
+    {
+      "sha": "a13d6ad4",
+      "id": "dpl_BY13wVsD8s5B2hYRfpG71a462naV",
+      "state": "CANCELED",
+      "ref": "qa-evidence"
+    },
+    {
+      "sha": "16ca49f8",
+      "id": "dpl_FjAWxVvYMovseV7Yxb5Fh2tyyHDj",
+      "state": "CANCELED",
+      "ref": "qa-evidence"
+    },
+    {
+      "sha": "b645ff4f",
+      "id": "dpl_12SiWom7NGxiaT7ipkwcpJLsVsJj",
+      "state": "CANCELED",
+      "ref": "qa-evidence"
+    },
+    {
+      "sha": "fbd580cd",
+      "id": "dpl_6pRw7HzrPzyPVq2v5QimUAVo4TJf",
+      "state": "CANCELED",
+      "ref": "qa-evidence"
+    }
+  ],
+  "nightly": {
+    "latestReady": {
+      "sha": "b4ce9f30",
+      "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"
+    },
+    "currentMaster": {
+      "sha": "e3b9e553",
+      "state": "CANCELED",
+      "id": "dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA"
+    },
+    "qaEvidenceBlocked": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"
+    }
+  }
+}
