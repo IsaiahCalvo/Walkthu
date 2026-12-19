@@ -4395,6 +4395,13 @@ Started 2026-12-19 ~14:35 UTC. Recurring 20 min (`sub_1ce13fa8-b162-4ffe-ae53-4f
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/00532602/evidence/audit-architecture/watch-489.md
 
+### Cycle 2 / watch-490 (15:00 UTC)
+
+- `origin/master` still **`e3b9e553`**. Nightly latest listed READY still `b4ce9f30`. Current master Nightly CANCELED (`dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA`). Live Pages still `app-CWmCmblv.js`. Fast 3G first control last **5,688 ms** (watch-482). Nothing in #759–#891 to close. Leftover latest listed watch-488 `fbd580cd` CANCELED (`dpl_6pRw7HzrPzyPVq2v5QimUAVo4TJf`). Watch-489 leftover never listed. Last READY `956bcf95`.
+- Realtime: signed-out Home **36.3 s** and `/try` **36.2 s**: **0** websockets / **0** frames / 29+28 HTTP / **0** `/ai-jobs`. Still one `.channel(` (`annotation_comments`). Heartbeat **25 s / 2.4/min** only after Comments. Hide ≥15 s: 1 JOIN/LEAVE pair, not a storm. `reconnectAfterMs` 1 s → cap **60 s** visible / **120 s** hidden. Do not close [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/ea9ddaf3/evidence/audit-architecture/watch-490.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
