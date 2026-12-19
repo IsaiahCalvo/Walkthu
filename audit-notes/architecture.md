@@ -4203,7 +4203,25 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/c4172781/evidence/audit-ar
 - Poll: `AI_JOB_POLL_INTERVAL_MS` still **4,000** (**15 HTTP / min** while transcribing). Unsigned `/ai-jobs` **307** n=6 first **254 ms**, later 38–421 ms, median later **226 ms**. `/try` idle **36.2 s**: **0** `/ai-jobs`, **28** other. Do **not** close [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769).
 - Heap harvest (`walkthu-heap-464`): **3,621 s** / **89** samples. t8 → last: heap **+9,192 B**, DOM **−6**, listeners **−1**, net frozen **64**. Not Plot #789. Sampler session gone. Do not reuse. #767 stays mount cost.
 
-Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/WATCH467SHA/evidence/audit-architecture/watch-467.md
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/38317156/evidence/audit-architecture/watch-467.md
+
+### Watch window 47 close (08:32 UTC 2026-12-19)
+
+3-hour close on time. Recurring cycle unsubscribed; 3h already delivered. Live JS **`app-CWmCmblv.js`**.
+
+- `origin/master` **`e3b9e553`**. Live Pages `app-CWmCmblv.js` (**744,866 B / 226,042 B gzip9**). Nightly latest listed READY of `b4ce9f30`; current master Nightly CANCELED. `qa-evidence` Nightly **BLOCKED**.
+- Nothing in #759–#891 closed. Do **not** close #761 (Home still preloads editor+pdfjs; app **727 / 221 KiB**; Fast 3G **5,738 ms** on `app-CWmCmblv.js`, watch-462), #853 (lazy live; 1280 px remains), #886 (cmaps 404 no-store), #764 (pdfium **4,626,775 B**), #759 (manifest **473 B** Function, TTFB **241 ms** this close).
+- Heap vs Plot #789 (watch-467): **0 DOM/min** over 60.4 min (3,621 s, 89 samples). Do not close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) (mount cost). Do not file a leak.
+- Hosting (watch-463): variable **~$2.81/user/mo** on the code path, almost all `gpt-transcribe` **$2.70**. Public `gpt-6-luna` Standard **$0.05 / $0.25**. Poll still **78%** of Functions.
+- Search loop still 100 RPC. Do not close #840 / #761.
+- [#1011](https://github.com/IsaiahCalvo/Walkthu/issues/1011) stays filed. Do not re-hand.
+- Top-15 still **1 → 15**. Row 2 live JS `app-CWmCmblv.js` **727 / 221**. TTI **5,738 ms** (watch-462). Row 6 query numbers from watch-459. Work **1 → 15**. Next 3-hour slice starts immediately.
+
+Evidence: cycles 459–467 under https://github.com/IsaiahCalvo/Walkthu/tree/qa-evidence/evidence/audit-architecture (harvest: https://github.com/IsaiahCalvo/Walkthu/blob/38317156/evidence/audit-architecture/watch-467.md; close: https://github.com/IsaiahCalvo/Walkthu/blob/943611b1/evidence/audit-architecture/watch-468.md)
+
+## Watch window 48 (24/7, 3-hour slices)
+
+Started 2026-12-19 ~08:32 UTC. Recurring 20 min (`sub_2b1ef91b-77c9-4f6c-81b5-cbe4f10bd99e`). 3-hour close once (`sub_f11d8e97-00e7-46ff-a65c-2e6187bc481c`, ~11:33 UTC). Live JS `app-CWmCmblv.js`. First tick: Supabase query audit. #817 is closed (do not reopen). #1011 is filed; do not re-hand. Do not reuse dead `walkthu-heap-464`. Fast 3G last **5,738 ms** (watch-462).
 
 ## Do not do
 
