@@ -1,0 +1,31 @@
+{
+  "last": {
+    "t": "2026-12-19T01:30:05.718Z",
+    "elapsedSec": 571,
+    "label": "idle-571s",
+    "cdp": {
+      "JSHeapUsedSize": 9986884,
+      "Nodes": 978,
+      "JSEventListeners": 853,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 13462644,
+      "jsHeapTotal": 14054020,
+      "nodes": 661,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1ece5ace-89b8-4e39-81fb-5bdf7f1551ca",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "startedAt": "2026-12-19T01:20:34.765Z",
+  "origin": "https://walkthru-ey6.pages.dev"
+}
