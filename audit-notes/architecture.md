@@ -4174,6 +4174,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/0c6cc8b7/evidence/audit-ar
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/163c29dd/evidence/audit-architecture/watch-463.md
 
+### Cycle 6 / watch-464 (07:20 UTC)
+
+- `origin/master` still **`e3b9e553`**. Nightly latest listed READY still `b4ce9f30`. Current master Nightly CANCELED (`dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA`). Live Pages still `app-CWmCmblv.js`. Fast 3G first control last **5,738 ms** (watch-462). Nothing in #759–#891 to close. Leftover latest listed watch-462 `0c6cc8b7` CANCELED (`dpl_3DQymgn59he1a4VPid8VaB2aSm7i`); watch-463 `163c29dd` leftover never listed. Last READY `956bcf95`.
+- Memory t8 (`walkthu-heap-464`, not 454): canvas-ready → t8 **8.0 min** heap **+507,832 B** (8.47 → 8.98 MB), DOM **+2** (**0.25 / min**), listeners **+4**, docs **+0**, net frozen **64**. Idle-511 s DOM back to **978**. Not Plot #789. Do **not** close [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) (mount cost). Harvest ~08:21 UTC.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/12b4b847/evidence/audit-architecture/watch-464.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
