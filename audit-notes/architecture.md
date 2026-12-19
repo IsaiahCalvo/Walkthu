@@ -4505,6 +4505,13 @@ Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/43e0b9dd/evidence/audit-ar
 
 Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/17887bdb/evidence/audit-architecture/watch-503.md
 
+### Cycle 6 / watch-504 (19:20 UTC)
+
+- `origin/master` still **`e3b9e553`**. Nightly latest listed READY still `b4ce9f30`. Current master Nightly CANCELED (`dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA`). Live Pages still `app-CWmCmblv.js`. Fast 3G first control last **5,705 ms** (watch-502). Nothing in #759–#891 to close. Leftover latest listed watch-502 `43e0b9dd` CANCELED (`dpl_6Bi9iyLxD7xwSqJ2Qqs6rZ948fZc`). Watch-499 / watch-500 / watch-503 leftover never listed. Last READY `956bcf95`.
+- Memory vs Plot #789 on production `/try` + 100 replica pins/photos. t8 (8 min): DOM **977 → 984** (**0.87 / min**), listeners **853 → 854**, heap **8.34 → 8.62 MB** (+275,192 B). Plot was **+16k DOM / min**. Not that leak. [#767](https://github.com/IsaiahCalvo/Walkthu/issues/767) stays mount cost. 60-min idle sampler still running (`walkthu-heap-504`, harvest ~20:20 UTC). Do not reuse dead `walkthu-heap-494`. Older heap sessions left alive.
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/416f08d4/evidence/audit-architecture/watch-504.md
+
 ## Do not do
 
 - Product code changes, PRs, merges, deploys.
