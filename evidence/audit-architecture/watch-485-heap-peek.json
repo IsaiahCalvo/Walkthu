@@ -1,0 +1,42 @@
+{
+  "measuredAt": "2026-12-19T13:40:35.375472+00:00",
+  "sampler": "walkthu-heap-484",
+  "alive": true,
+  "label": "idle-1172s",
+  "elapsedSec": 1172,
+  "cdp": {
+    "JSHeapUsedSize": 8940244,
+    "Nodes": 978,
+    "JSEventListeners": 853,
+    "Documents": 12
+  },
+  "net": {
+    "req": 65,
+    "fail": 0
+  },
+  "t8": {
+    "elapsedSec": 481,
+    "JSHeapUsedSize": 8926964,
+    "Nodes": 984,
+    "JSEventListeners": 854,
+    "Documents": 12
+  },
+  "idle511": {
+    "elapsedSec": 511,
+    "JSHeapUsedSize": 8940244,
+    "Nodes": 978,
+    "JSEventListeners": 853
+  },
+  "vsT8": {
+    "heapDeltaB": 13280,
+    "domDelta": -6,
+    "listenerDelta": -1
+  },
+  "vsIdle511": {
+    "heapDeltaB": 0,
+    "domDelta": 0
+  },
+  "liveJs": "app-CWmCmblv.js",
+  "pins": 100,
+  "harvestEta": "2026-12-19T14:20:34Z"
+}

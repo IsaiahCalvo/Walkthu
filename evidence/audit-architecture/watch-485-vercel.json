@@ -1,0 +1,54 @@
+{
+  "measuredAt": "2026-12-19T13:40:35.375686+00:00",
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "fast3gLastMs": 5688,
+  "fast3gWatch": "watch-482",
+  "vercelJson": {
+    "deploymentEnabled": {
+      "**": false,
+      "master": true
+    }
+  },
+  "project": {
+    "id": "prj_XXgXRi1bYUyyyK5V0JArnwfO4Gah",
+    "name": "walkthrough",
+    "live": false,
+    "latestDeployment": "dpl_9eScexEQfhczjtcviZZ2YmmCSpF7"
+  },
+  "latestLeftover": {
+    "sha": "612eee4f",
+    "branch": "qa-evidence",
+    "state": "CANCELED",
+    "id": "dpl_9eScexEQfhczjtcviZZ2YmmCSpF7",
+    "errorLink": "https://vercel.com/docs/project-configuration/git-settings#ignored-build-step"
+  },
+  "neverListed": [
+    "26b760db",
+    "01a59263"
+  ],
+  "currentMasterLeftover": {
+    "sha": "e3b9e553",
+    "state": "CANCELED",
+    "id": "dpl_FMTym6tUq3kcfUu5Beibi6qamQma"
+  },
+  "lastReady": {
+    "sha": "956bcf95",
+    "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"
+  },
+  "nightly": {
+    "latestReady": {
+      "sha": "b4ce9f30",
+      "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"
+    },
+    "currentMaster": {
+      "sha": "e3b9e553",
+      "state": "CANCELED",
+      "id": "dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA"
+    },
+    "qaEvidenceLatestBlocked": {
+      "sha": "3f70044f",
+      "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"
+    }
+  }
+}
