@@ -1,0 +1,100 @@
+{
+  "measuredAt": "2026-12-19T16:28:36.814Z",
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "sampler": "walkthu-heap-494",
+  "harvestEtaUtc": "2026-12-19T17:20:00Z",
+  "inject": {
+    "pins": 100,
+    "photos": 100,
+    "jpegBytes": 790
+  },
+  "canvasReady": {
+    "t": "2026-12-19T16:20:36.873Z",
+    "elapsedSec": 1,
+    "label": "pdf-canvas",
+    "cdp": {
+      "JSHeapUsedSize": 8566132,
+      "Nodes": 977,
+      "JSEventListeners": 853,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12200092,
+      "jsHeapTotal": 12797336,
+      "nodes": 661,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=8e6d6744-3235-4ea1-8f75-8082c97d0bb2",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "t": "2026-12-19T16:28:36.814Z",
+    "elapsedSec": 481,
+    "label": "t8-interactive",
+    "cdp": {
+      "JSHeapUsedSize": 8984344,
+      "Nodes": 984,
+      "JSEventListeners": 854,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12459830,
+      "jsHeapTotal": 13246818,
+      "nodes": 665,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": true,
+      "path": "/try?file=8e6d6744-3235-4ea1-8f75-8082c97d0bb2",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "idle511": {
+    "t": "2026-12-19T16:29:06.862Z",
+    "elapsedSec": 511,
+    "label": "idle-511s",
+    "cdp": {
+      "JSHeapUsedSize": 8993516,
+      "Nodes": 978,
+      "JSEventListeners": 853,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12469232,
+      "jsHeapTotal": 13247064,
+      "nodes": 661,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=8e6d6744-3235-4ea1-8f75-8082c97d0bb2",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "deltaCanvasToT8": {
+    "heapBytes": 418212,
+    "dom": 7,
+    "listeners": 1,
+    "documents": 0,
+    "domPerMin": 0.88
+  }
+}
