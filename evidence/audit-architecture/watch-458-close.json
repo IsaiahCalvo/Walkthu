@@ -1,0 +1,43 @@
+{
+  "measuredAt": "2026-12-19T05:33:07Z",
+  "window": 46,
+  "watch": 458,
+  "kind": "3h-close",
+  "productCommit": "e3b9e553844c8ec1bc3095f4b4cadd4e5cebf0aa",
+  "liveJs": "app-CWmCmblv.js",
+  "liveJsRaw": 744866,
+  "liveJsGzip9": 226042,
+  "css": "app-DIVjO9yB.css",
+  "homeModulepreloads": ["vendor-editor-BYEsJdUD.js", "vendor-pdfjs-BVtqzwb2.js"],
+  "fast3g": {
+    "homeFirstControlMs": 5793,
+    "watch": 452,
+    "tryMs": 5016,
+    "recordMs": 3666,
+    "appTransferB": 225405
+  },
+  "nightly": {
+    "latestReady": {"sha": "b4ce9f30", "id": "dpl_D9Kyv5S3f1CcjHsceLXhuucwzoJb"},
+    "currentMaster": {"sha": "e3b9e553", "id": "dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA", "state": "CANCELED"},
+    "qaEvidenceLatestBlocked": {"sha": "3f70044f", "id": "dpl_96FTobZn1joRZcf6b7CEihM6r5wn"}
+  },
+  "leftoverVercel": {
+    "project": "walkthrough",
+    "live": false,
+    "latestListed": {"sha": "44f90ed8", "id": "dpl_8gXCZKaUb6nwHLkC5bvdEPyyKo94", "state": "CANCELED", "ref": "qa-evidence"},
+    "currentMaster": {"sha": "e3b9e553", "id": "dpl_FMTym6tUq3kcfUu5Beibi6qamQma", "state": "CANCELED"},
+    "lastReady": {"sha": "956bcf95", "id": "dpl_9HR2R9jGftck1px9YR9BVKFhgRQe"}
+  },
+  "manifest": {"http": 200, "bytes": 473, "ttfb_ms": 253, "cacheControl": null},
+  "pdfiumBytes": 4626775,
+  "heapHarvest": {
+    "sampler": "walkthu-heap-454",
+    "elapsedSec": 3602,
+    "samples": 89,
+    "t8_to_last": {"heap": 9220, "DOM": -6}
+  },
+  "cost": {"variableUsdPerUserMo": 2.81, "sttUsd": 2.7, "pollShare": 0.78},
+  "doNotClose": [759, 761, 764, 853, 886, 763, 840, 769, 767, 766],
+  "doNotReopen": [817],
+  "doNotRehand": [1011]
+}
