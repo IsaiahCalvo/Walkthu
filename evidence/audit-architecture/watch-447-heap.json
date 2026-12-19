@@ -1,0 +1,76 @@
+{
+  "measuredAt": "2026-12-19T02:21:38.542391+00:00",
+  "sampler": "walkthu-heap-444",
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "elapsedSec": 3620,
+  "samples": 99,
+  "inject": {
+    "pins": 100,
+    "photos": 100,
+    "jpegBytes": 790
+  },
+  "tOpen": {
+    "JSHeapUsedSize": 6994964,
+    "Nodes": 757,
+    "JSEventListeners": 676,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 63,
+      "fail": 0
+    }
+  },
+  "tInject": {
+    "JSHeapUsedSize": 7154176,
+    "Nodes": 957,
+    "JSEventListeners": 678,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 64,
+      "fail": 0
+    }
+  },
+  "tCanvas": {
+    "JSHeapUsedSize": 8926856,
+    "Nodes": 978,
+    "JSEventListeners": 853,
+    "Documents": 12,
+    "elapsedSec": 1,
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "JSHeapUsedSize": 9977712,
+    "Nodes": 984,
+    "JSEventListeners": 854,
+    "Documents": 12,
+    "elapsedSec": 481,
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "last": {
+    "JSHeapUsedSize": 9986884,
+    "Nodes": 978,
+    "JSEventListeners": 853,
+    "Documents": 12,
+    "elapsedSec": 3620,
+    "net": {
+      "req": 65,
+      "fail": 0
+    },
+    "label": "idle-3620s"
+  },
+  "t8_to_last": {
+    "heap": 9172,
+    "DOM": -6,
+    "listeners": -1,
+    "documents": 0
+  },
+  "exited": 0
+}

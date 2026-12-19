@@ -1,0 +1,148 @@
+{
+  "measuredAt": "2026-12-19T02:20:54.305Z",
+  "origin": "https://walkthru-ey6.pages.dev",
+  "productCommit": "e3b9e553",
+  "liveJs": "app-CWmCmblv.js",
+  "inject": {
+    "pins": 100,
+    "photos": 100,
+    "jpegBytes": 790
+  },
+  "tOpen": {
+    "t": "2026-12-19T01:20:35.405Z",
+    "elapsedSec": 1,
+    "label": "pdf-open",
+    "cdp": {
+      "JSHeapUsedSize": 6994964,
+      "Nodes": 757,
+      "JSEventListeners": 676,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 10506743,
+      "jsHeapTotal": 11068971,
+      "nodes": 439,
+      "pins": 0,
+      "photos": 0,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1ece5ace-89b8-4e39-81fb-5bdf7f1551ca",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 63,
+      "fail": 0
+    }
+  },
+  "tInject": {
+    "t": "2026-12-19T01:20:35.440Z",
+    "elapsedSec": 1,
+    "label": "after-inject",
+    "cdp": {
+      "JSHeapUsedSize": 7154176,
+      "Nodes": 957,
+      "JSEventListeners": 678,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 10506743,
+      "jsHeapTotal": 11068971,
+      "nodes": 639,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 0,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1ece5ace-89b8-4e39-81fb-5bdf7f1551ca",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 64,
+      "fail": 0
+    }
+  },
+  "tCanvas": {
+    "t": "2026-12-19T01:20:35.656Z",
+    "elapsedSec": 1,
+    "label": "pdf-canvas",
+    "cdp": {
+      "JSHeapUsedSize": 8926856,
+      "Nodes": 978,
+      "JSEventListeners": 853,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 12436899,
+      "jsHeapTotal": 13132643,
+      "nodes": 661,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1ece5ace-89b8-4e39-81fb-5bdf7f1551ca",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "t8": {
+    "t": "2026-12-19T01:28:35.584Z",
+    "elapsedSec": 481,
+    "label": "t8-interactive",
+    "cdp": {
+      "JSHeapUsedSize": 9977712,
+      "Nodes": 984,
+      "JSEventListeners": 854,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 13453242,
+      "jsHeapTotal": 14082446,
+      "nodes": 665,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": true,
+      "path": "/try?file=1ece5ace-89b8-4e39-81fb-5bdf7f1551ca",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "last": {
+    "t": "2026-12-19T02:20:54.305Z",
+    "elapsedSec": 3620,
+    "label": "idle-3620s",
+    "cdp": {
+      "JSHeapUsedSize": 9986884,
+      "Nodes": 978,
+      "JSEventListeners": 853,
+      "Documents": 12
+    },
+    "page": {
+      "jsHeapUsed": 13462644,
+      "jsHeapTotal": 14054020,
+      "nodes": 661,
+      "pins": 100,
+      "photos": 100,
+      "canvases": 2,
+      "popups": 0,
+      "accountNeeded": false,
+      "path": "/try?file=1ece5ace-89b8-4e39-81fb-5bdf7f1551ca",
+      "liveJs": "https://walkthru-ey6.pages.dev/assets/app-CWmCmblv.js"
+    },
+    "net": {
+      "req": 65,
+      "fail": 0
+    }
+  },
+  "elapsedSec": 3620,
+  "samples": 99
+}
