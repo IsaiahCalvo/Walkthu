@@ -4228,7 +4228,14 @@ Started 2026-12-19 ~08:32 UTC. Recurring 20 min (`sub_2b1ef91b-77c9-4f6c-81b5-cb
 - `origin/master` still **`e3b9e553`**. Nightly latest listed READY still `b4ce9f30`. Current master Nightly CANCELED (`dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA`). Live Pages still `app-CWmCmblv.js`. Fast 3G first control last **5,738 ms** (watch-462). Nothing in #759–#891 to close. Leftover latest listed watch-468 `943611b1` CANCELED (`dpl_CssVcQX8XYWXKbeXnRaPDsf54EeF`). Last READY `956bcf95`.
 - Query: unbounded nodes **0.67 ms / 1,200**, media **2.86 ms / 3,600**, `limit 1000` drops **200**. Search still 100 RPC; miss **2 / 4 ms**. Unsigned 307 first **236 ms**, later 45–402 ms, median later **227 ms**. Do not close [#803](https://github.com/IsaiahCalvo/Walkthu/issues/803) / [#773](https://github.com/IsaiahCalvo/Walkthu/issues/773) / [#840](https://github.com/IsaiahCalvo/Walkthu/issues/840). Top-15 row 6 updated.
 
-Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/WATCH469SHA/evidence/audit-architecture/watch-469.md
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/c77e83a5/evidence/audit-architecture/watch-469.md
+
+### Cycle 2 / watch-470 (09:00 UTC)
+
+- `origin/master` still **`e3b9e553`**. Nightly latest listed READY still `b4ce9f30`. Current master Nightly CANCELED (`dpl_BGqnzxs1a4Q4wmAtgp3wrcYHrNBA`). Live Pages still `app-CWmCmblv.js`. Fast 3G first control last **5,738 ms** (watch-462). Nothing in #759–#891 to close. Leftover latest listed watch-468 `943611b1` CANCELED (`dpl_CssVcQX8XYWXKbeXnRaPDsf54EeF`). Watch-469 leftover never listed. Last READY `956bcf95`.
+- Realtime: signed-out Home **36.2 s** and `/try` **36.2 s**: **0** websockets / **0** frames / 29+28 HTTP / **0** `/ai-jobs`. Still one `.channel(` (`annotation_comments`). Heartbeat **25 s / 2.4/min** only after Comments. Hide ≥15 s: 1 JOIN/LEAVE pair, not a storm. `reconnectAfterMs` 1 s → cap **60 s** visible / **120 s** hidden. Do not close [#827](https://github.com/IsaiahCalvo/Walkthu/issues/827) / [#769](https://github.com/IsaiahCalvo/Walkthu/issues/769).
+
+Evidence: https://github.com/IsaiahCalvo/Walkthu/blob/a3bb4b0a/evidence/audit-architecture/watch-470.md
 
 ## Do not do
 
