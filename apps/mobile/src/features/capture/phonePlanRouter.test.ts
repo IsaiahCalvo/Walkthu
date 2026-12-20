@@ -289,6 +289,11 @@ describe("the tools round on native's side", () => {
     expect(styles.tools.highlighter?.color).toMatch(/^#/);
   });
 
+  it("sends the strip's Partial eraser to the page, which cuts marks", () => {
+    expect(bridgeStylesOf({}, 8, "partial").eraser).toEqual({ radiusPx: 8, mode: "partial" });
+    expect(bridgeStylesOf({}, 8, "entire").eraser).toEqual({ radiusPx: 8, mode: "entire" });
+  });
+
   it("maps native's Paper to the web's papers", () => {
     expect(bridgePaperOf("Plain")).toBe("none");
     expect(bridgePaperOf("Graph")).toBe("graph-quarter-in");

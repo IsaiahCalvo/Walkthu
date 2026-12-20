@@ -23,7 +23,7 @@ import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { displayPages, readOrder, type FloorLayout } from "@/lib/planLayout";
-import { MAX_MARK_POINTS, type DrawTool, type EraserRadius, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
+import { MAX_MARK_POINTS, type DrawTool, type EraserMode, type EraserRadius, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { MeasurePageSize } from "./MeasurePageSize";
 import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
 import { useBatchSelection } from "./BatchSelection";
@@ -507,6 +507,7 @@ export function CaptureScreen({
   const counting = tool === "counter";
   const [drawTray, setDrawTray] = useState(false);
   const [eraserRadius, setEraserRadius] = useState<EraserRadius>(10);
+  const [eraserMode, setEraserMode] = useState<EraserMode>("entire");
 
   const [sheet, setSheet] = useState<"pins" | "node" | "notes" | "category" | "nodes" | "pages" | "share" | "webTools" | "mark" | "pdf" | null>(null);
   type MarkPick = { scope: string; mark: PlanMark };
@@ -2032,7 +2033,8 @@ export function CaptureScreen({
               <Text style={styles.stripText}>Cancel</Text>
             </Pressable>
           </> : null}
-          {tool === "eraser" && <EraserStrip radius={eraserRadius} change={setEraserRadius} />}
+          {tool === "eraser" && <EraserStrip radius={eraserRadius} change={setEraserRadius}
+            mode={eraserMode} changeMode={engineOn ? setEraserMode : undefined} />}
           {drawTool && !measuring && !counting && (!multiPoint || engineOn) && drawTool !== "eraser" && (
             <PaintStrip key={drawTool} tool={drawTool} paint={paintFor(drawTool, paints)}
               openColor={channel => setToolSheet({ panel: channel, entry: channel })}
@@ -2187,7 +2189,7 @@ export function CaptureScreen({
           darkPages={darkPagesOn && pageLook.darkPages && enginePhoto === false}
           thinLines={thinLinesOn && enginePhoto === false ? pageLook.thinLines : "off"}
           paper={bridgePaperOf(paper)}
-          styles={bridgeStylesOf(paints, eraserRadius)}
+          styles={bridgeStylesOf(paints, eraserRadius, eraserMode)}
           focusMark={engineMarkFocus}
           measureScale={engineScaleAsk}
           selectMultiple={engineLassoAsk}

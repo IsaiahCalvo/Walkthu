@@ -166,6 +166,8 @@ export function calloutFrame(stroke: MarkStroke) {
 // Survey's eraser does. Include its default 20 alongside the preset stops.
 export const eraserRadii = [0.5, 2, 4, 6, 8, 10, 12, 16, 24, 32, 40, 50] as const;
 export type EraserRadius = typeof eraserRadii[number];
+/** The plan engine's eraser: "entire" takes a whole mark, "partial" cuts it (Survey's Full | Partial). */
+export type EraserMode = "entire" | "partial";
 export const MAX_MARK_POINTS = 2000;
 
 type TextRun = { text: string; width: number };

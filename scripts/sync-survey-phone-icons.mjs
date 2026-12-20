@@ -20,6 +20,8 @@ const names = {
   pen: "pen", highlighter: "highlighter", rectangle: "rect", ellipse: "ellipse", cloud: "shapeCloud",
   polygon: "polygon", polyline: "polyline", line: "line", arrow: "arrow", callout: "callout",
   eraser: "eraser", textBox: "textBox",
+  // The eraser strip's Full | Partial switch (Survey's eraser-look).
+  eraserFull: "eraserModeFull", eraserPartial: "eraserModePartial",
   // Home (KAL-907 round 5): Survey's Home glyphs on the phone's Home.
   menu: "menu", filter: "filter", tag: "tag", archive: "clock", settings: "settings", info: "infoCircle",
   signOut: "signout", download: "download", trash: "trash", duplicate: "duplicate", moveTo: "moveTo",
