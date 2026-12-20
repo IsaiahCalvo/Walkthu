@@ -69,7 +69,7 @@ export function Swatch({ color, chosen, label, onPick, size = 32 }: {
 }
 
 /** The "custom colour" cell: a rainbow ring round a plus (Survey's .mobile-tool-sheet__rainbow). */
-export function RainbowRing({ size = 32 }: { size?: number }) {
+export function RainbowRing({ size = 32, plusSize = 12 }: { size?: number; plusSize?: number }) {
   const { colors } = useTheme();
   const hues = ["#f43f5e", "#f59e0b", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"];
   const r = size / 2, inner = r * 0.62, step = (2 * Math.PI) / hues.length;
@@ -82,7 +82,7 @@ export function RainbowRing({ size = 32 }: { size?: number }) {
           d={`M${at(r, a)} A${r} ${r} 0 0 1 ${at(r, b)} L${at(inner, b)} A${inner} ${inner} 0 0 0 ${at(inner, a)} Z`} />;
       })}
     </Svg>
-    <SurveyIcon name="plus" size={12} color={colors.inkSoft} />
+    <SurveyIcon name="plus" size={plusSize} color={colors.inkSoft} />
   </View>;
 }
 

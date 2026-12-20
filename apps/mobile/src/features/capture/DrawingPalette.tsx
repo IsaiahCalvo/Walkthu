@@ -116,7 +116,7 @@ export function PaintStrip({ tool, paint, change, openColor, openSettings, setti
           onPress={() => apply({ color })} style={styles.choice}>
           <View style={[styles.quickRing, chosen && { borderColor: needsHairline(color) ? colors.inkSoft : color }]}>
             <View style={[styles.quickDot, { backgroundColor: color }, needsHairline(color) && styles.hairline]}>
-              {chosen ? <SurveyIcon name="check" size={8} color={checkInk(color)} /> : null}
+              {chosen ? <SurveyIcon name="check" size={10} color={checkInk(color)} /> : null}
             </View>
           </View>
         </Pressable>;
@@ -126,9 +126,9 @@ export function PaintStrip({ tool, paint, change, openColor, openSettings, setti
         onPress={() => openColor(tool === "text" ? "text" : "stroke")} style={styles.choice}>
         {custom ? <View style={[styles.quickRing, { borderColor: needsHairline(paint.color) ? colors.inkSoft : paint.color }]}>
           <View style={[styles.quickDot, { backgroundColor: paint.color }, needsHairline(paint.color) && styles.hairline]}>
-            <SurveyIcon name="check" size={8} color={checkInk(paint.color)} />
+            <SurveyIcon name="check" size={10} color={checkInk(paint.color)} />
           </View>
-        </View> : <RainbowRing size={16} />}
+        </View> : <RainbowRing size={16} plusSize={10} />}
       </Pressable>
     </View>}
     <View style={styles.divider} />
@@ -260,8 +260,8 @@ const useStyles = makeStyles(colors => ({
   stroke: { width: 10, borderRadius: 3, backgroundColor: colors.ink },
   divider: { width: 1, height: 16, backgroundColor: colors.ruleStrong, marginHorizontal: 5 },
   quick: { flexDirection: "row", alignItems: "center", gap: 4 },
-  quickRing: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
-  quickDot: { width: 14, height: 14, borderRadius: 7, alignItems: "center", justifyContent: "center" },
+  quickRing: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
+  quickDot: { width: 16, height: 16, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   hairline: { borderWidth: 1, borderColor: colors.ruleStrong },
   ring: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   centre: { width: 10, height: 10, borderRadius: 5 },
