@@ -22,4 +22,12 @@ describe("the tool strip under the top bar", () => {
     expect(palette).not.toMatch(/name="check" size=\{8\}/);
     expect(palette).toContain("<RainbowRing size={16} plusSize={10} />");
   });
+
+  it("gives the strip's \u2026 button Survey's 22 by 20 size", () => {
+    expect(read("DrawingPalette.tsx")).toMatch(/more: \{ width: 22, height: 20, borderRadius: 6,/);
+  });
+
+  it("opens Measure on Length, as Survey's Measure row does", () => {
+    expect(read("CaptureScreen.tsx")).toContain('useState<MeasureKind>("Length")');
+  });
 });
