@@ -429,6 +429,9 @@ export function Pin({
       data-pin-id={pinId}
       data-selected={isSelected ? "true" : "false"}
       data-no-pan
+      // The engine's touch pan (Survey's PdfjsViewerContainer) leaves a press
+      // here alone, so a finger tap stays a click and opens the Node (KAL-959).
+      data-pan-interactive="true"
       role="button"
       aria-label={/^node\b/i.test(title.trim()) ? title : `Node ${title}`}
       // The node's own hover preview is its hint; no tooltip chip on top.

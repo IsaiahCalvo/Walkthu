@@ -47,6 +47,13 @@ describe("Pin accessibility", () => {
     cleanup();
   });
 
+  it("asks the engine's touch pan to leave a finger tap on it alone (KAL-959)", () => {
+    renderPin();
+    // Without it, Survey's PdfjsViewerContainer preventDefaults the touch
+    // start, the browser sends no click, and a tapped Node never opens.
+    expect(screen.getByRole("button", { name: "Node Kitchen" }).getAttribute("data-pan-interactive")).toBe("true");
+  });
+
   it("selects the pin and opens its details from the keyboard", () => {
     const { dispatch } = renderPin();
 
