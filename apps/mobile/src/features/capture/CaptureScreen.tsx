@@ -147,7 +147,7 @@ import {
   activeAudioCapture,
   type StopAndKeepResult,
 } from "./activeAudioCapture";
-import { MAX_NOTE_LENGTH, notePreview } from "@/lib/noteText";
+import { MAX_NOTE_LENGTH, noteHasFormatting, notePreview, noteShownText } from "@/lib/noteText";
 import { audioSyncMessage } from "./audioSyncMessage";
 import { masterAudioCaptureFailureCopy } from "./masterAudioCapture";
 import { runBack, type BackLayer } from "./backLayers";
@@ -464,6 +464,8 @@ export function CaptureScreen({
   }, [floorId, planRevision]);
   const [noteText, setNoteText] = useState("");
   const [originalNote, setOriginalNote] = useState("");
+  // A web note with formatting: shown, not edited, so a save never flattens it.
+  const formattedNote = selectedNoteId !== null && noteHasFormatting(originalNote);
   const noteRevision = useRef(0);
   const nodeWrite = useRef<ReturnType<typeof nodeFieldWriter> | null>(null);
   const [closingNode, setClosingNode] = useState(false);
@@ -1101,7 +1103,7 @@ export function CaptureScreen({
   /** `after` runs once the note is written (a close, or a dock action). */
   async function saveNote(after?: () => void) {
     const text = noteText.trim();
-    if (!text || noteWriteInFlight.current) return;
+    if (!text || noteWriteInFlight.current || formattedNote) return;
     if (text.length > MAX_NOTE_LENGTH) {
       toast.error("Note is too long. Shorten the note to 1,000,000 characters or split it into smaller notes. Your draft is still here.");
       return;
@@ -1157,7 +1159,7 @@ export function CaptureScreen({
 
   /** Leaves Notes the way a close does (a changed note is saved), then runs `proceed`. */
   function leaveNotesSaving(proceed: () => void) {
-    if (noteText.trim() && noteText.trim() !== originalNote.trim()) void saveNote(proceed);
+    if (noteText.trim() && noteText.trim() !== noteShownText(originalNote).trim()) void saveNote(proceed);
     else leaveNote(null, () => {
       if (noteWriteInFlight.current) return;
       cancelNoteEditing();
@@ -1167,7 +1169,7 @@ export function CaptureScreen({
   }
 
   function leaveNote(nextId: string | null, proceed: () => void) {
-    const action = noteSwitch(selectedNoteId, nextId, noteText, originalNote, noteWriteInFlight.current);
+    const action = noteSwitch(selectedNoteId, nextId, noteText, noteShownText(originalNote), noteWriteInFlight.current);
     if (action === "stay") return;
     if (action === "switch") return proceed();
     if (askingDiscard.current) return;
@@ -1289,8 +1291,10 @@ export function CaptureScreen({
     leaveNote(note.id, () => {
       noteRevision.current++;
       setSelectedNoteId(note.id);
+      // originalNote stays the stored text (the changed-elsewhere checks);
+      // the field shows a web note's words (KAL-959).
       setOriginalNote(note.text);
-      setNoteText(note.text);
+      setNoteText(noteShownText(note.text));
     });
   }
 
@@ -2605,10 +2609,10 @@ export function CaptureScreen({
               label={selectedNoteId ? "Save" : "Add note"}
               kind="primary"
               onPress={() => void saveNote()}
-              disabled={savingNote || !noteText.trim()}
+              disabled={savingNote || formattedNote || !noteText.trim()}
               style={styles.grow}
             />
-            <IconButton label="Paste" disabled={savingNote} onPress={() => void pasteNoteText()}>
+            <IconButton label="Paste" disabled={savingNote || formattedNote} onPress={() => void pasteNoteText()}>
               <ClipboardPaste size={19} color={colors.ink} strokeWidth={1.75} />
             </IconButton>
             <IconButton label="Copy" disabled={!noteText.trim()} onPress={() => void copySelectedNote()}>
@@ -2689,15 +2693,16 @@ export function CaptureScreen({
                     })}
                     style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
                   >
-                    <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
+                    <Text numberOfLines={3} style={styles.noteText}>{notePreview(noteShownText(note.text))}</Text>
                   </Pressable>
                 ))}
               </>
             ) : null}
         </> : shownPanel === "notes" ? <>
+            {formattedNote ? <Text style={styles.sheetNote}>This note has formatting from the web. Edit it on the web to keep it.</Text> : null}
             <TextInput
               multiline
-              editable={!savingNote}
+              editable={!savingNote && !formattedNote}
               value={noteText}
               onChangeText={text => { noteRevision.current++; setNoteText(text); }}
               placeholder={noteTargetMissing ? "Copy your draft before closing" : noteNode ? `A note for ${noteNode.title}` : "A note for the whole walkthrough"}
@@ -2726,7 +2731,7 @@ export function CaptureScreen({
                   ]}
                 >
                   <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
-                  <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
+                  <Text numberOfLines={3} style={styles.noteText}>{notePreview(noteShownText(note.text))}</Text>
                 </Pressable>
               );
             })}
@@ -2853,7 +2858,7 @@ export function CaptureScreen({
               selectNoteForEditing(note);
             }}>
               <Text style={styles.noteWhere}>{nodes.find(n => n.id === note.node_id)?.title ?? "Whole walkthrough"}</Text>
-              <Text numberOfLines={3} style={styles.noteText}>{notePreview(note.text)}</Text>
+              <Text numberOfLines={3} style={styles.noteText}>{notePreview(noteShownText(note.text))}</Text>
             </Pressable>
           ))}
         </>}
