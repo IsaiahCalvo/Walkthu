@@ -301,9 +301,11 @@ function getOpenAiEnv(
     configured: true,
     values: {
       apiKey,
+      // OpenAI shuts gpt-4o-mini down on Jan 14, 2027; the notes call
+      // (meeting-intelligence-server.ts) defaults to gpt-6-luna.
       schemaFallbackModel:
         optionalTrim(input.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL) ??
-        "gpt-4o-mini",
+        "gpt-6-luna",
     },
     missing: [],
     reason: null,

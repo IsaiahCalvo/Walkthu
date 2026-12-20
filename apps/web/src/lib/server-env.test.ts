@@ -136,7 +136,7 @@ describe("server-only env groups", () => {
       configured: true,
       values: {
         apiKey: "openai-secret",
-        schemaFallbackModel: "gpt-4o-mini",
+        schemaFallbackModel: "gpt-6-luna",
       },
     });
     expect(env.gemini).toMatchObject({
