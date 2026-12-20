@@ -3035,7 +3035,9 @@ const useStyles = makeStyles((colors) => ({
     borderBottomWidth: 1,
     borderColor: colors.paperDeep,
   },
-  stripContent: { flexGrow: 1, justifyContent: "center", alignItems: "center", gap: 4, paddingHorizontal: 8 },
+  // One row, as Survey's strip (KAL-959: since the strip stopped being a
+  // horizontal ScrollView, a View without a row direction stacked its controls).
+  stripContent: { flexDirection: "row", flexGrow: 1, justifyContent: "center", alignItems: "center", gap: 4, paddingHorizontal: 8 },
   // Survey's strip controls: 20pt tall, 11pt words, 4pt apart.
   stripChip: { height: 20, justifyContent: "center", paddingHorizontal: 8, borderRadius: radii.chip },
   stripMore: { width: 22, height: 22, alignItems: "center", justifyContent: "center", borderRadius: 11 },
