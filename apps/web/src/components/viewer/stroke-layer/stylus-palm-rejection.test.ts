@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { createStylusPalmGuard, isPalmContact } from "./stylus-palm-rejection";
 
 describe("stylus palm rejection", () => {
-  it("rejects either contact dimension above 30 CSS pixels", () => {
-    expect(isPalmContact({ width: 31, height: 2 })).toBe(true);
-    expect(isPalmContact({ width: 2, height: 31 })).toBe(true);
-    expect(isPalmContact({ width: 30, height: 30 })).toBe(false);
+  it("rejects a contact 120 CSS pixels or more across, as Survey does, and keeps a fingertip", () => {
+    expect(isPalmContact({ width: 120, height: 2 })).toBe(true);
+    expect(isPalmContact({ width: 2, height: 160 })).toBe(true);
+    expect(isPalmContact({ width: 119, height: 119 })).toBe(false);
+    // An iPhone fingertip as WebKit reports it (KAL-959).
+    expect(isPalmContact({ width: 44, height: 44 })).toBe(false);
     expect(isPalmContact({})).toBe(false);
   });
 
