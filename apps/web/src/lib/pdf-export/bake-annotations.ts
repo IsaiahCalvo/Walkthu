@@ -58,6 +58,8 @@ export type BakeOptions = {
   signal?: AbortSignal;
   /** Page order and deleted pages to apply (lib/page-order.ts). */
   pageLayout?: ExportPageLayout;
+  /** The walk's own note (the Notes panel), printed before the Node notes (KAL-960). */
+  walkNote?: string;
 };
 
 export type BakeResult = { bytes: Uint8Array; audit: BakeAudit };
@@ -391,7 +393,7 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   throwIfPdfExportAborted(options.signal);
-  await appendNodeNotes(pdfDoc, nodeNotes, options.signal);
+  await appendNodeNotes(pdfDoc, nodeNotes, options.signal, options.walkNote);
   // Pictures (Images on a page) are queued embeds: flushing writes them now so
   // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.

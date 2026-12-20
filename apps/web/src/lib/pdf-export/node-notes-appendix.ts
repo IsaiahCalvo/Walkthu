@@ -63,8 +63,10 @@ export async function appendNodeNotes(
   doc: PDFDocument,
   notes: readonly NodeReportNote[],
   signal?: AbortSignal,
+  walkNote?: string,
 ) {
-  if (notes.length === 0) return;
+  const walkText = walkNote?.trim() ?? "";
+  if (notes.length === 0 && !walkText) return;
   const pageNumbers = new Map(doc.getPages().map((page, index) => [page, index + 1]));
   const ordered = [...notes].sort((first, second) => pageNumbers.get(first.planPage)! - pageNumbers.get(second.planPage)!);
   const regular = doc.embedStandardFont(StandardFonts.Helvetica);
@@ -79,13 +81,16 @@ export async function appendNodeNotes(
   let y = 0;
   let added = 0;
 
+  // The walk's own note (KAL-960) comes first, under its own heading.
+  let heading = walkText ? "Walk notes" : "Node notes";
+
   function nextPage() {
     throwIfPdfExportAborted(signal);
     if (added >= PDF_EXPORT_LIMITS.maxPages) {
       throw new PdfExportError("The Node notes are too long to export safely.");
     }
     page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
-    page.drawText("Node notes", { x: MARGIN, y: PAGE_HEIGHT - MARGIN, size: 18, font: bold });
+    page.drawText(heading, { x: MARGIN, y: PAGE_HEIGHT - MARGIN, size: 18, font: bold });
     y = PAGE_HEIGHT - MARGIN - 30;
     added += 1;
   }
@@ -156,6 +161,13 @@ export async function appendNodeNotes(
   }
 
   nextPage();
+  if (walkText) {
+    printLines(walkText, false);
+    if (ordered.length) {
+      heading = "Node notes";
+      nextPage();
+    }
+  }
   for (const note of ordered) {
     throwIfPdfExportAborted(signal);
     if (y < MARGIN + LINE_HEIGHT * 2) nextPage();

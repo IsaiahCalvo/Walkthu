@@ -31,6 +31,7 @@ import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import type { FloorExportNodeRecord } from "@/lib/pdf-export/node-snapshot";
 import type { NodePhotoClient } from "@/lib/node-photo-export";
+import type { WalkNoteClient } from "@/lib/walk-note";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
@@ -369,10 +370,15 @@ export function usePdfExport({
           // Node photos go under their notes (#844). PowerPoint gives them
           // slides of their own, so its pages leave them out.
           if (mode !== "build") await addNodePhotos(client, walkthroughId, nodes, signal);
-          return { snapshot: annotations, importedEdits: edits, nodes };
+          // The walk's own note goes before the Node notes (KAL-960).
+          // PowerPoint's pages ("build") leave it out, as they do the photos.
+          const walkNote = mode === "build"
+            ? ""
+            : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
+          return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
         };
-        const { snapshot, importedEdits, nodes } = deviceSource
-          ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [] }
+        const { snapshot, importedEdits, nodes, walkNote } = deviceSource
+          ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "" }
           : await serverSnapshot();
         if (runRef.current !== run || signal.aborted) return;
         const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
@@ -416,6 +422,7 @@ export function usePdfExport({
               (page) => page.floorId === target.floorId && page.assetId === target.assetId,
             ),
           },
+          ...(walkNote ? { walkNote } : {}),
           fileName: target.fileName,
           signal,
         });

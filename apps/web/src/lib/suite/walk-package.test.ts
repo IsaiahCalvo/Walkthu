@@ -236,3 +236,16 @@ describe("walk package names", () => {
     expect(walkPackageFileName("   ")).toBe("Walkthrough.kvjob");
   });
 });
+
+describe("the walk note in the job file (KAL-960)", () => {
+  it("carries the walk's own note on the job", () => {
+    const built = buildWalkPackage(sampleWalk({ walk: { id: "walk-1", name: "Collier NYC", note: "  Scope: every door.  " } }));
+    expect(built.package.job.note).toBe("Scope: every door.");
+  });
+
+  it("leaves note off when the walk has none", () => {
+    expect("note" in buildWalkPackage(sampleWalk()).package.job).toBe(false);
+    expect("note" in buildWalkPackage(sampleWalk({ walk: { id: "walk-1", name: "Collier NYC", note: " " } })).package.job).toBe(false);
+  });
+});
+

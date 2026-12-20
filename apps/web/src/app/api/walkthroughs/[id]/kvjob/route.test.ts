@@ -46,7 +46,7 @@ beforeEach(async () => {
     data: [
       { id: "note-1", node_id: "n1", text: "Active note", deleted_at: null },
       { id: "note-2", node_id: "n1", text: "Deleted note", deleted_at: "2026-12-01T00:00:00Z" },
-      { id: "note-3", node_id: null, text: "Walk note", deleted_at: null },
+      { id: "note-3", node_id: null, floor_id: null, text: "Walk note", deleted_at: null },
     ],
     error: null,
   };
@@ -85,6 +85,8 @@ describe("Send to Plot download", () => {
       expect.objectContaining({ suiteId: "s1", tag: "C-1-01", library: { categoryName: "Camera" }, location: "Lobby", position: { x: 0.25, y: 0.5 } }),
     ]);
     expect(pkg.items[0].notes).toEqual(["Active note"]);
+    // The walk's own note rides on the job (KAL-960).
+    expect(pkg.job.note).toBe("Walk note");
     expect(zip.file("pages/P01.pdf")).not.toBeNull();
   });
 

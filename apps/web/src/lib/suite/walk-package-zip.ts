@@ -58,7 +58,7 @@ export type WalkPackageFloor = {
 };
 
 export type WalkPackageZipInput = {
-  walk: { id: string; name: string; address?: string | null };
+  walk: { id: string; name: string; address?: string | null; note?: string | null };
   floors: readonly WalkPackageFloor[];
   pageOrder: readonly PageOrderReference[] | null;
   nodes: readonly WalkPackageNodeInput[];
