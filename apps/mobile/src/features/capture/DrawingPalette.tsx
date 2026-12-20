@@ -266,7 +266,8 @@ const useStyles = makeStyles(colors => ({
   ring: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   centre: { width: 10, height: 10, borderRadius: 5 },
   noFill: { backgroundColor: "transparent" },
-  more: { width: 28, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  // Survey's "More settings" button: 22 by 20, 6pt corners (KAL-959).
+  more: { width: 22, height: 20, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   moreOpen: { backgroundColor: colors.paperRaised2 },
   option: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, minHeight: 44 },
   optionText: { fontFamily: fonts.medium, color: colors.ink, fontSize: 13 },

@@ -493,7 +493,9 @@ export function CaptureScreen({
   // A quick double tap on Stop must not keep the take twice (#602).
   const stoppingRecording = captureSnapshot.stopping;
   const [tool, setTool] = useState<"pan" | "select" | "node" | "counter" | "measure" | DrawTool>("pan");
-  const [measureKind, setMeasureKind] = useState<MeasureKind>("Page scale");
+  // Survey's Measure row opens on Length (KAL-959); with no scale yet the native
+  // path still falls back to Page scale through `mode` below.
+  const [measureKind, setMeasureKind] = useState<MeasureKind>("Length");
   const [scaleByPage, setScaleByPage] = useState<Record<string, PageScale>>({});
   const [aspect, setAspect] = useState(0);
   const [distance, setDistance] = useState("");
