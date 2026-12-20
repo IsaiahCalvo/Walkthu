@@ -204,10 +204,11 @@ async function tryCloudOpenAi(input: {
   ) {
     return null;
   }
-  const model =
+  const model = currentOpenAiNotesModel(
     input.env.WALKTHROUGH_OPENAI_NOTES_MODEL ??
-    input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ??
-    DEFAULT_OPENAI_NOTES_MODEL;
+      input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ??
+      DEFAULT_OPENAI_NOTES_MODEL,
+  );
   // USD per million tokens, from the model's list price unless set.
   const listPrice = OPENAI_TEXT_PRICES[model] ?? OPENAI_TEXT_PRICES["gpt-4.1-mini"];
   const priceIn = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_IN, listPrice[0]);
@@ -332,6 +333,15 @@ export const OPENAI_TEXT_PRICES: Record<string, [number, number]> = {
 // reasoning found every action item, decision and open question, made up no
 // owners or dates, and cost a fifth of gpt-4.1-mini.
 export const DEFAULT_OPENAI_NOTES_MODEL = "gpt-6-luna";
+
+// OpenAI shuts gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini down on Jan 14,
+// 2027 and names gpt-6-luna as their replacement (deprecations page, read
+// Dec 20, 2026). A setting that still names one is moved to it here, so notes
+// keep working without anyone changing an environment value.
+const RETIRED_NOTES_MODEL = /^(gpt-4o|gpt-4o-mini|gpt-4\.1|gpt-4\.1-mini)(-\d{4}-\d{2}-\d{2})?$/i;
+export function currentOpenAiNotesModel(model: string): string {
+  return RETIRED_NOTES_MODEL.test(model.trim()) ? DEFAULT_OPENAI_NOTES_MODEL : model;
+}
 
 // Thinking models take a reasoning effort; notes are a fixed-shape summary,
 // and "none" scored as well as "low" for less, so none is the default.

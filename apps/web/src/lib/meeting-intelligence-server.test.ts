@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import {
+  currentOpenAiNotesModel,
   generateMeetingIntelligence,
   OPENAI_TEXT_PRICES,
   reasoningFor,
@@ -294,5 +295,34 @@ describe("notes model settings", () => {
     expect(body.reasoning).toEqual({ effort: "none" });
     // 1000 in at $0.10 + 200 out at $0.50 per million = 200 micros.
     expect(settled).toEqual([200]);
+  });
+
+  it("moves a backup notes model OpenAI retires on Jan 14, 2027 to gpt-6-luna", async () => {
+    for (const retired of ["gpt-4o-mini", "gpt-4o", "gpt-4.1", "gpt-4.1-mini", "gpt-4o-mini-2024-07-18"]) {
+      expect(currentOpenAiNotesModel(retired)).toBe("gpt-6-luna");
+    }
+    expect(currentOpenAiNotesModel("gpt-5.4-mini")).toBe("gpt-5.4-mini");
+    const answer = { output_text: JSON.stringify({ summary: "Two cameras.", talkingPoints: [], sections: [], actionItems: [], nextSteps: [] }), usage: { input_tokens: 10, output_tokens: 2 } };
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      headers: new Headers({ "content-type": "application/json" }),
+      text: async () => JSON.stringify(answer),
+      json: async () => answer,
+    })) as unknown as typeof fetch;
+    const result = await generateMeetingIntelligence({
+      transcript: "Two cameras in the lobby.",
+      mode: "cloud",
+      env: {
+        OPENAI_API_KEY: "k",
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        WALKTHROUGH_NOTES_PROVIDER: "openai",
+        WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL: "gpt-4o-mini",
+      },
+      fetchImpl,
+      holdCredit: async () => async () => {},
+    });
+    expect(result.model).toBe("gpt-6-luna");
+    const body = JSON.parse((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string);
+    expect(body.model).toBe("gpt-6-luna");
   });
 });
