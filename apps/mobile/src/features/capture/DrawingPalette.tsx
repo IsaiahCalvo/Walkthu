@@ -5,7 +5,7 @@ import { SurveyIcon } from "@/components/SurveyIcon";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import type { Pin } from "./PinnedTools";
-import { eraserRadii, type DrawTool, type EraserRadius } from "./marks";
+import { eraserRadii, type DrawTool, type EraserMode, type EraserRadius } from "./marks";
 import { fontSizes, paintFor, patterns, samePaint, pixels, points, takesLineStyle, twoColours, widthSteps, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
 import { checkInk, COLOUR_NAMES, HIGHLIGHT_QUICK_COLOURS, needsHairline, QUICK_COLOURS, sameColour } from "./colorMath";
 import { LineSample, RainbowRing } from "./SheetControls";
@@ -50,11 +50,35 @@ function PropertyMenu({ title, value, options, children, compact = false, wide =
   </>;
 }
 
-export function EraserStrip({ radius, change }: { radius: EraserRadius; change: (value: EraserRadius) => void }) {
+// Survey's eraser strip leads with its Full | Partial switch (eraser-look,
+// MobileStripSegmented): one 100 by 20 well, the chosen half raised-2 with
+// its words in text-1. The plan engine can cut a mark; the older plan only
+// takes whole marks, so without `changeMode` the strip says so instead.
+const eraserModes = [
+  { value: "entire", label: "Full", name: "Full eraser", icon: "eraserFull" },
+  { value: "partial", label: "Partial", name: "Partial eraser", icon: "eraserPartial" },
+] as const;
+
+export function EraserStrip({ radius, change, mode = "entire", changeMode }: {
+  radius: EraserRadius; change: (value: EraserRadius) => void;
+  mode?: EraserMode; changeMode?: (value: EraserMode) => void;
+}) {
   const styles = useStyles();
+  const { colors } = useTheme();
   const nib = <View style={styles.nib} />;
   return <>
-    <Text style={styles.value}>Whole mark</Text>
+    {changeMode ? <View accessibilityRole="radiogroup" accessibilityLabel="Eraser mode" style={styles.modes}>
+      {eraserModes.map(option => {
+        const chosen = option.value === mode;
+        return <Pressable key={option.value} accessibilityRole="radio" accessibilityLabel={option.name}
+          accessibilityState={{ selected: chosen, checked: chosen }} hitSlop={{ top: 12, bottom: 12 }}
+          onPress={() => { if (!chosen) changeMode(option.value); }}
+          style={({ pressed }) => [styles.mode, chosen && styles.active, pressed && !chosen && styles.pressed]}>
+          <SurveyIcon name={option.icon} size={12} color={chosen ? colors.ink : colors.inkSoft} />
+          <Text style={[styles.modeWord, chosen && styles.modeChosen]}>{option.label}</Text>
+        </Pressable>;
+      })}
+    </View> : <Text style={styles.value}>Whole mark</Text>}
     <View style={styles.divider} />
     <PropertyMenu title="Eraser size" value={String(radius * 2)} options={eraserRadii.map(size => ({
       label: "Eraser diameter " + size * 2 + " points", value: String(size * 2), sample: nib,
@@ -272,4 +296,8 @@ const useStyles = makeStyles(colors => ({
   option: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 10, minHeight: 44 },
   optionText: { fontFamily: fonts.medium, color: colors.ink, fontSize: 13 },
   value: { fontFamily: fonts.semibold, color: colors.ink, fontSize: 11 },
+  modes: { flexDirection: "row", width: 100, height: 20, padding: 2, borderRadius: 10, backgroundColor: colors.paperDeep },
+  mode: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 8 },
+  modeWord: { fontFamily: fonts.semibold, color: colors.inkSoft, fontSize: 11 },
+  modeChosen: { color: colors.ink },
 }));

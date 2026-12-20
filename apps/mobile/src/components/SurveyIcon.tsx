@@ -55,6 +55,8 @@ export type SurveyIconName =
   | "callout"
   | "eraser"
   | "textBox"
+  | "eraserFull"
+  | "eraserPartial"
   | "menu"
   | "filter"
   | "tag"
@@ -544,6 +546,18 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
           <Path d="M18 4H6" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
           <Path d="M20 18L20 6" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
           <Path d="M4 6L4 18" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+        </Svg>
+      );
+    case "eraserFull":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Path d="M3 15C6 8 9 7 12 12C15 17 18 16 21 9" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+        </Svg>
+      );
+    case "eraserPartial":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Path d="M3 15C6 8 9 7 12 12C15 17 18 16 21 9" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeDasharray="2 3" />
         </Svg>
       );
     case "menu":

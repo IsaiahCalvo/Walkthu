@@ -10,7 +10,7 @@ import type {
   BridgeToolStyle,
 } from "@walkthrough/shared";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
-import type { DrawTool, PlanMark } from "./marks";
+import type { DrawTool, EraserMode, PlanMark } from "./marks";
 import type { MeasureKind } from "./pageMeasure";
 import type { PaperGuide } from "./PlanPaper";
 import { DEFAULT_ARROW_HEAD, paintFor, type PaintTool, type ToolPaints } from "./toolPaint";
@@ -170,9 +170,9 @@ const STYLE_TOOLS: ReadonlyArray<readonly [PaintTool, BridgeStyleTool]> = [
 /**
  * Native's palette (each tool's paint, as its strip and settings sheet set
  * it, defaults filled in) in the web's stroke style terms, and its eraser:
- * Walkthru's phone eraser takes whole marks.
+ * whole marks unless the strip's Full | Partial is on Partial.
  */
-export function bridgeStylesOf(paints: ToolPaints, eraserRadius: number): BridgeStyles {
+export function bridgeStylesOf(paints: ToolPaints, eraserRadius: number, eraserMode: EraserMode = "entire"): BridgeStyles {
   const tools: Partial<Record<BridgeStyleTool, BridgeToolStyle>> = {};
   for (const [tool, webTool] of STYLE_TOOLS) {
     const paint = paintFor(tool, paints);
@@ -203,7 +203,7 @@ export function bridgeStylesOf(paints: ToolPaints, eraserRadius: number): Bridge
     }
     tools[webTool] = style;
   }
-  return { tools, eraser: { radiusPx: eraserRadius, mode: "entire" } };
+  return { tools, eraser: { radiusPx: eraserRadius, mode: eraserMode } };
 }
 
 /** Native's Paper as the web's (paper-overlays.ts): ruled is notebook paper, graph is 1/4" graph paper. */
