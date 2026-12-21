@@ -14,7 +14,7 @@ import {
   HeadSample, LineSample, OpacityRow, ScaleSlider, SheetRow, SheetSection, SheetSegmented, SheetValue, SizeField, SwatchRow,
 } from "./SheetControls";
 import {
-  arrowEnds, DEFAULT_ARROW_HEAD, fontSizes, HEADS, patterns, pixels, points, takesLineStyle, widthSteps, withArrowEnds,
+  arrowEnds, DEFAULT_ARROW_HEAD, fontSizes, HEADS, patterns, pixels, points, takesLineStyle, textFrameWidthPx, widthSteps, withArrowEnds,
   type ArrowEnds, type Ending, type PaintTool, type ToolPaint,
 } from "./toolPaint";
 
@@ -31,16 +31,23 @@ export function canFill(tool: DrawTool) {
   return tool === "rectangle" || tool === "ellipse" || tool === "polygon" || tool === "cloud" || tool === "callout";
 }
 
-/** The colour a channel shows. A callout's border is its words' colour until it is given its own. */
+/**
+ * The colour a channel shows. A callout's border is its words' colour until
+ * it is given its own; a text box's border (its frame on the plan engine) is
+ * none until it is given one.
+ */
 export function channelColor(tool: PaintTool, paint: ToolPaint, channel: ColorChannel): string | null {
   if (channel === "fill") return paint.fillColor ?? null;
   if (channel === "stroke" && tool === "callout") return paint.borderColor ?? paint.color;
+  if (channel === "stroke" && tool === "text") return paint.borderColor ?? null;
   return paint.color;
 }
 /** The opacity a channel shows, or undefined when it has none (words). */
 export function channelOpacity(tool: PaintTool, paint: ToolPaint, channel: ColorChannel): number | undefined {
+  // The web keeps no opacity on a text box's frame or fill.
+  if (tool === "text") return undefined;
   if (channel === "fill") return paint.fillColor ? paint.fillOpacity ?? 1 : undefined;
-  if (channel === "text" || tool === "text") return undefined;
+  if (channel === "text") return undefined;
   return paint.opacity ?? 1;
 }
 /** The paint with a channel's colour set. A fill picked when there was none shows at full strength. */
@@ -53,6 +60,12 @@ export function withChannelColor(tool: PaintTool, paint: ToolPaint, channel: Col
       return next;
     }
     return { ...paint, fillColor: color, fillOpacity: paint.fillColor && paint.fillOpacity ? paint.fillOpacity : 1 };
+  }
+  if (channel === "stroke" && tool === "text") {
+    if (color) return { ...paint, borderColor: color };
+    const next = { ...paint };
+    delete next.borderColor;
+    return next;
   }
   if (!color) return paint;
   if (channel === "stroke" && tool === "callout") return { ...paint, borderColor: color };
@@ -70,7 +83,7 @@ export function withChannelOpacity(paint: ToolPaint, channel: ColorChannel, opac
  * the same sheet, titled Color, with a Done that comes back here; the dim
  * never changes.
  */
-export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, onClose, bottomInset, exitPicker }: {
+export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, onClose, bottomInset, exitPicker, textFrame = false }: {
   tool: DrawTool | null; panel: ToolSheetPanel; setPanel: (panel: ToolSheetPanel) => void;
   paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; onClose: () => void;
@@ -78,6 +91,8 @@ export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraser
   bottomInset?: number;
   /** Done in the colour picker: back to the settings, or closed when the picker was opened straight from the strip. */
   exitPicker?: () => void;
+  /** The Text box tool on the plan engine: a Shape side for its frame, as a callout's. */
+  textFrame?: boolean;
 }) {
   const visible = tool !== null;
   const picking = panel !== "settings" && tool !== null && tool !== "eraser" && paint !== null;
@@ -87,7 +102,8 @@ export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraser
     {tool ? <FadeSwap swapKey={picking ? panel : "settings"}>
       {picking ? <ChannelPicker tool={tool as PaintTool} paint={paint!} channel={panel as ColorChannel} change={change}
         setChannel={setPanel} /> :
-        <SettingsBody tool={tool} paint={paint} change={change} eraserRadius={eraserRadius} changeEraser={changeEraser} setPanel={setPanel} />}
+        <SettingsBody tool={tool} paint={paint} change={change} eraserRadius={eraserRadius} changeEraser={changeEraser} setPanel={setPanel}
+          textFrame={textFrame} />}
     </FadeSwap> : null}
   </Sheet>;
 }
@@ -96,18 +112,19 @@ export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraser
 function ChannelPicker({ tool, paint, channel, change, setChannel }: {
   tool: PaintTool; paint: ToolPaint; channel: ColorChannel; change: (paint: ToolPaint) => void; setChannel: (channel: ColorChannel) => void;
 }) {
-  const tabs = canFill(tool) && channel !== "text"
+  const tabs = (canFill(tool) || tool === "text") && channel !== "text"
     ? { active: channel as "fill" | "stroke", strokeLabel: "Border", select: (next: "fill" | "stroke") => setChannel(next) }
     : undefined;
   const opacity = channelOpacity(tool, paint, channel);
-  return <ColorPicker key={channel} tabs={tabs} color={channelColor(tool, paint, channel)} allowNone={channel === "fill"}
+  return <ColorPicker key={channel} tabs={tabs} color={channelColor(tool, paint, channel)} allowNone={channel === "fill" || (tool === "text" && channel === "stroke")}
     opacity={opacity} opacityMin={channel === "fill" ? 0 : 0.05} onOpacity={opacity === undefined && channel !== "fill" ? undefined : value => change(withChannelOpacity(paint, channel, value))}
     onColor={color => change(withChannelColor(tool, paint, channel, color))} />;
 }
 
-function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPanel }: {
+function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPanel, textFrame }: {
   tool: DrawTool; paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; setPanel: (panel: ToolSheetPanel) => void;
+  textFrame: boolean;
 }) {
   const [side, setSide] = useState<"shape" | "text">("shape");
   const [channel, setChannel] = useState<"fill" | "stroke">("stroke");
@@ -125,7 +142,7 @@ function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPane
     </View>;
   }
   const paintTool = tool as PaintTool;
-  const sided = tool === "callout";
+  const sided = tool === "callout" || (tool === "text" && textFrame);
   const showText = tool === "text" || (sided && side === "text");
   return <View>
     {sided ? <View style={{ marginBottom: 12 }}>
@@ -224,12 +241,13 @@ function ShapeSide({ tool, paint, change, setPanel, channel, setChannel }: {
   tool: PaintTool; paint: ToolPaint; change: (paint: ToolPaint) => void; setPanel: (panel: ToolSheetPanel) => void;
   channel: "fill" | "stroke"; setChannel: (channel: "fill" | "stroke") => void;
 }) {
-  const two = canFill(tool);
+  const frame = tool === "text";
+  const two = canFill(tool) || frame;
   const on: ColorChannel = two ? channel : "stroke";
   const word = two ? (on === "fill" ? "Fill" : "Border") : "";
   const color = channelColor(tool, paint, on);
   const opacity = channelOpacity(tool, paint, on);
-  const width = points(paint.widthPx);
+  const width = points(frame ? textFrameWidthPx(paint) : paint.widthPx);
   const stops = widthSteps(tool);
   const setWidth = (pt: number) => change({ ...paint, widthPx: pixels(pt) });
   const style = paint.lineStyle ?? "solid";
@@ -248,7 +266,7 @@ function ShapeSide({ tool, paint, change, setPanel, channel, setChannel }: {
       <SheetRow label="Width" value={<SizeField label="Width" value={width} min={stops[0]!} max={72} onCommit={setWidth} />}>
         <ScaleSlider label="Line width" stops={stops} value={width} unit="pt" onRelease={setWidth} />
       </SheetRow>
-      {takesLineStyle(tool) ? <SheetRow label="Style">
+      {takesLineStyle(tool) || frame ? <SheetRow label="Style">
         <SheetSegmented label="Stroke style" value={style} onChange={lineStyle => change({ ...paint, lineStyle })}
           options={patterns.map(([value, label]) => ({ value, label, preview: <LineSample style={value} />, hideLabel: true }))} />
       </SheetRow> : null}
@@ -295,8 +313,9 @@ function Preview({ tool, paint, text = false, diameter = 0 }: { tool: DrawTool; 
       <Circle cx={size / 2} cy={size / 2} r={size / 2 - 1} stroke="#6b7280" strokeWidth={1.5} fill="#ffffff" />
     </Svg> : !paint ? null : text ? <PreviewWords paint={paint} /> :
       <Svg width="100%" height="100%" viewBox="0 0 300 48">
-        {canFill(tool) ? <Rect x={90} y={9} width={120} height={30} rx={tool === "ellipse" ? 15 : 0}
-          stroke={tool === "callout" ? paint.borderColor ?? paint.color : paint.color} strokeWidth={width} strokeOpacity={paint.opacity ?? 1}
+        {canFill(tool) || tool === "text" ? <Rect x={90} y={9} width={120} height={30} rx={tool === "ellipse" ? 15 : 0}
+          stroke={tool === "callout" ? paint.borderColor ?? paint.color : tool === "text" ? paint.borderColor ?? "none" : paint.color}
+          strokeWidth={tool === "text" ? Math.max(1, Math.min(18, textFrameWidthPx(paint))) : width} strokeOpacity={tool === "text" ? 1 : paint.opacity ?? 1}
           fill={paint.fillColor ?? "none"} fillOpacity={paint.fillColor ? paint.fillOpacity ?? 1 : 0} strokeDasharray={dash} /> :
           tool === "line" || tool === "arrow" || tool === "polyline" ? <Path d={tool === "polyline" ? "M40 36 L120 14 L190 34 L260 12" : "M40 34 L260 14"}
             stroke={paint.color} strokeWidth={width} strokeOpacity={paint.opacity ?? 1} fill="none" strokeLinecap="round"

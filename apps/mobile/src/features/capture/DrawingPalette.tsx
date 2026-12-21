@@ -6,7 +6,7 @@ import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import type { Pin } from "./PinnedTools";
 import { eraserRadii, type DrawTool, type EraserMode, type EraserRadius } from "./marks";
-import { fontSizes, paintFor, patterns, samePaint, pixels, points, takesLineStyle, twoColours, widthSteps, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
+import { fontSizes, paintFor, patterns, samePaint, pixels, points, takesLineStyle, textFrameWidthPx, twoColours, widthSteps, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
 import { checkInk, COLOUR_NAMES, HIGHLIGHT_QUICK_COLOURS, needsHairline, QUICK_COLOURS, sameColour } from "./colorMath";
 import { LineSample, RainbowRing } from "./SheetControls";
 
@@ -95,12 +95,15 @@ export function EraserStrip({ radius, change, mode = "entire", changeMode }: {
 // "…". A one-colour tool leads with three quick colours and a rainbow disc
 // for any other; a two-colour tool (a shape, a callout) with ONE swatch, its
 // fill in the centre and its border as a ring. Opacity and fill live in the
-// "…" settings sheet.
-export function PaintStrip({ tool, paint, change, openColor, openSettings, settingsOpen = false }: {
+// "…" settings sheet. On the plan engine a text box is Survey's board 5:
+// the box's swatch, its frame's width and line style, then the words' size.
+export function PaintStrip({ tool, paint, change, openColor, openSettings, settingsOpen = false, textFrame = false }: {
   tool: PaintTool; paint: ToolPaint; change: (value: ToolPaint) => void;
   /** Open the colour picker on the line (or border), the fill or a callout's words. */
   openColor: (channel: "stroke" | "fill" | "text") => void;
   openSettings: () => void; settingsOpen?: boolean;
+  /** The Text box tool on the plan engine, which draws a text box's frame and fill. */
+  textFrame?: boolean;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -120,16 +123,17 @@ export function PaintStrip({ tool, paint, change, openColor, openSettings, setti
     </PropertyMenu>;
   }
 
-  const two = twoColours(tool);
+  const frame = tool === "text" && textFrame;
+  const two = twoColours(tool) || frame;
   const quick = tool === "highlighter" ? HIGHLIGHT_QUICK_COLOURS : QUICK_COLOURS;
   const custom = !quick.some(color => sameColour(color, paint.color));
   const style = paint.lineStyle ?? "solid";
-  const border = tool === "callout" ? paint.borderColor ?? paint.color : paint.color;
+  const border = tool === "callout" ? paint.borderColor ?? paint.color : frame ? paint.borderColor : paint.color;
   return <>
     {two ? <Pressable accessibilityRole="button" accessibilityLabel="Border and fill colors"
-      accessibilityValue={{ text: border + (paint.fillColor ? ", fill " + paint.fillColor : ", no fill") }}
+      accessibilityValue={{ text: (border ?? "no border") + (paint.fillColor ? ", fill " + paint.fillColor : ", no fill") }}
       hitSlop={11} onPress={() => openColor("stroke")} style={({ pressed }) => [styles.choice, pressed && styles.pressed]}>
-      <View style={[styles.ring, { borderColor: border, opacity: Math.max(0.35, paint.opacity ?? 1) }]}>
+      <View style={[styles.ring, border ? { borderColor: border, opacity: frame ? 1 : Math.max(0.35, paint.opacity ?? 1) } : styles.noBorder]}>
         <View style={[styles.centre, paint.fillColor ? { backgroundColor: paint.fillColor, opacity: Math.max(0.2, paint.fillOpacity ?? 1) } : styles.noFill]} />
       </View>
     </Pressable> : <View accessibilityRole="radiogroup" accessibilityLabel="Quick colors" style={styles.quick}>
@@ -156,15 +160,16 @@ export function PaintStrip({ tool, paint, change, openColor, openSettings, setti
       </Pressable>
     </View>}
     <View style={styles.divider} />
-    {paint.fontSizePx !== undefined && choices("font", "Font size", points(paint.fontSizePx), fontSizes)}
-    {tool !== "text" && choices("width", "Line width", points(paint.widthPx), widthSteps(tool))}
-    {takesLineStyle(tool) && tool !== "callout" ? <PropertyMenu title="Line style" value={patterns.find(([key]) => key === style)?.[1] ?? "Solid"}
+    {paint.fontSizePx !== undefined && !frame && choices("font", "Font size", points(paint.fontSizePx), fontSizes)}
+    {(tool !== "text" || frame) && choices("width", "Line width", points(frame ? textFrameWidthPx(paint) : paint.widthPx), widthSteps(tool))}
+    {(takesLineStyle(tool) && tool !== "callout") || frame ? <PropertyMenu title="Line style" value={patterns.find(([key]) => key === style)?.[1] ?? "Solid"}
       wide options={patterns.map(([value, label]) => ({
         label, selected: value === style, sample: <LineSample style={value} width={24} />, choose: () => apply({ lineStyle: value }),
       }))}>
       <LineSample style={style} width={18} color={colors.ink} />
       <Text style={styles.value} numberOfLines={1}>{patterns.find(([key]) => key === style)?.[1] ?? "Solid"}</Text>
     </PropertyMenu> : null}
+    {frame && paint.fontSizePx !== undefined && choices("font", "Font size", points(paint.fontSizePx), fontSizes)}
     <View style={styles.divider} />
     <Pressable accessibilityRole="button" accessibilityLabel={"More " + toolName(tool) + " settings"}
       accessibilityState={{ expanded: settingsOpen }} hitSlop={11} onPress={openSettings}
@@ -290,6 +295,8 @@ const useStyles = makeStyles(colors => ({
   ring: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   centre: { width: 10, height: 10, borderRadius: 5 },
   noFill: { backgroundColor: "transparent" },
+  // No border on a text box: the swatch's ring is a dashed edge, as the web's Box swatch.
+  noBorder: { borderColor: colors.edge, borderStyle: "dashed", borderWidth: 1 },
   // Survey's "More settings" button: 22 by 20, 6pt corners (KAL-959).
   more: { width: 22, height: 20, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   moreOpen: { backgroundColor: colors.paperRaised2 },

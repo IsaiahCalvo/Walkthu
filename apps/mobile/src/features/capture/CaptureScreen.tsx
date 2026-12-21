@@ -2039,7 +2039,7 @@ export function CaptureScreen({
             <PaintStrip key={drawTool} tool={drawTool} paint={paintFor(drawTool, paints)}
               openColor={channel => setToolSheet({ panel: channel, entry: channel })}
               openSettings={() => setToolSheet(current => current?.entry === "settings" && !current.target ? null : { panel: "settings", entry: "settings" })}
-              settingsOpen={toolSheet?.entry === "settings" && !toolSheet.target}
+              settingsOpen={toolSheet?.entry === "settings" && !toolSheet.target} textFrame={engineOn}
               change={paint => setPaints(prev => ({ ...prev, [drawTool]: paint }))} />
           )}
           {/* Survey: the "…" at the end of the eraser's strip opens its settings. */}
@@ -2499,7 +2499,7 @@ export function CaptureScreen({
           else if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint }));
         }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
-        onClose={() => setToolSheet(null)} bottomInset={sheetDock} />
+        onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn && !toolSheet?.target} />
       <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
         footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
           if (!validScale || !raw) return;

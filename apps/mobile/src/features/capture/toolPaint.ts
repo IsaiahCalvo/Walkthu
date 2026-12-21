@@ -47,6 +47,14 @@ export function twoColours(tool: PaintTool) {
   return tool === "rectangle" || tool === "ellipse" || tool === "polygon" || tool === "cloud" || tool === "callout";
 }
 export type ToolPaints = Partial<Record<PaintTool, ToolPaint>>;
+/**
+ * A text box's frame on the plan engine (Survey's board 5): `borderColor`
+ * and `fillColor` are the box's, `color` stays the words'. With no border
+ * the width is the web's 1px default (textBoxFrame).
+ */
+export function textFrameWidthPx(paint: ToolPaint) {
+  return paint.widthPx > 0 ? paint.widthPx : 1;
+}
 
 export const points = (px: number) => Number((px * 72 / 96).toFixed(2));
 export const pixels = (pt: number) => Number((pt * 96 / 72).toFixed(3));

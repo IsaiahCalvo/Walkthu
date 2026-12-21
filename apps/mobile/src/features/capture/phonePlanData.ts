@@ -13,7 +13,7 @@ import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import type { DrawTool, EraserMode, PlanMark } from "./marks";
 import type { MeasureKind } from "./pageMeasure";
 import type { PaperGuide } from "./PlanPaper";
-import { DEFAULT_ARROW_HEAD, paintFor, type PaintTool, type ToolPaints } from "./toolPaint";
+import { DEFAULT_ARROW_HEAD, paintFor, textFrameWidthPx, type PaintTool, type ToolPaints } from "./toolPaint";
 
 /** A Node as the page draws it. Native keeps Node places in percent; the bridge in fractions. */
 export function bridgeNodeOf(node: LocalNode, floorId: string): BridgeNode {
@@ -189,6 +189,14 @@ export function bridgeStylesOf(paints: ToolPaints, eraserRadius: number, eraserM
         if (paint.lineStyle && paint.lineStyle !== "solid") format.lineStyle = paint.lineStyle;
         // The callout's opacity is its frame's; its words stay solid.
         delete style.opacity;
+      } else {
+        // A text box's frame (the strip's swatch, width and line style), when it has one.
+        if (paint.borderColor) {
+          format.borderColor = paint.borderColor;
+          format.borderWidth = textFrameWidthPx(paint);
+          if (paint.lineStyle && paint.lineStyle !== "solid") format.lineStyle = paint.lineStyle;
+        }
+        if (paint.fillColor) format.fillColor = paint.fillColor;
       }
       if (Object.keys(format).length) style.textFormat = format;
     } else {
