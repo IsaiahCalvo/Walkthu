@@ -95,6 +95,8 @@ export function keyboardShortcutSections({
         { keys: ["Mod", "Scroll"], label: "Zoom" },
         ...(fitKeys
           ? [
+              { keys: ["Mod", "="], label: "Zoom in" },
+              { keys: ["Mod", "-"], label: "Zoom out" },
               { keys: ["Mod", "0"], label: "Fit page" },
               { keys: ["Mod", "1"], label: "Fit width" },
               { keys: ["Mod", "2"], label: "Fit height" },

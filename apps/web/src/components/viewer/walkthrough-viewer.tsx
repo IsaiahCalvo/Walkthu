@@ -355,12 +355,15 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
 
-  // suite-match: Survey's ⌘/Ctrl+0, 1, 2 fit keys, for the viewer on screen.
+  // suite-match: Survey's ⌘/Ctrl zoom keys (= + - in and out, 0 1 2 fits),
+  // for the viewer on screen.
   useFitShortcutKeys({
     enabled: suiteMatch && isActive,
     onFitPage,
     onFitWidth,
     onFitHeight,
+    onZoomIn,
+    onZoomOut,
   });
 
   // suite-match: Survey's Hide marks. While the marks are hidden the keys
