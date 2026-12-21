@@ -8,7 +8,7 @@
 // list outside the sheet (a choice of a few is a segmented row, a number is
 // a slider with its typed value beside it).
 
-import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderValueAt } from "@/vendor/survey-geometry/annotationSize";
+import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderMarks, sizeSliderValueAt } from "@/vendor/survey-geometry/annotationSize";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChosenCheck } from "@/vendor/survey-color/components/QuickStyleControls";
 import {
@@ -405,6 +405,15 @@ export function SheetScaleSlider({
           <path d="M0 6.2 L100 0 L100 14 L0 7.8 Z" />
         </svg>
         {fraction !== null ? <span className="phone-tool-sheet__thumb" style={{ left: thumbLeft(fraction) }} /> : null}
+        {/* Drawboard's numbers under its width slider (KAL-965), in the
+            row's own height: nothing below moves. */}
+        {continuous ? (
+          <span className="phone-tool-sheet__marks" aria-hidden="true">
+            {sizeSliderMarks(lo, hi).map((mark) => (
+              <span key={mark.value} style={{ left: thumbLeft(mark.fraction) }}>{mark.value}</span>
+            ))}
+          </span>
+        ) : null}
       </span>
     </div>
   );

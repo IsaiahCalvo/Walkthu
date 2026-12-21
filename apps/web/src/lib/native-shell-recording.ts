@@ -4,7 +4,7 @@
 // pipeline (packages/shared phone-web-shell.ts). The phone tells the page
 // what its recorder is doing by a window event.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   PHONE_WEB_SHELL_EVENT,
   PHONE_WEB_SHELL_GLOBAL,
@@ -47,11 +47,15 @@ export type NativeShellRecording = {
 export function useNativeShellRecording(
   walkthroughId: string,
   win: Window = window,
+  /** Called when the phone has kept a take on this walk (it uploads next). */
+  onStopKept?: () => void,
 ): NativeShellRecording {
   const [phase, setPhase] = useState<NativeRecordingPhase>("idle");
   const [recordingWalkthroughId, setRecordingWalkthroughId] = useState<string | null>(null);
   const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
   const [message, setMessage] = useState<NativeShellRecording["message"]>(null);
+  const onStopKeptRef = useRef(onStopKept);
+  onStopKeptRef.current = onStopKept;
 
   useEffect(() => {
     const onEvent = (event: Event) => {
@@ -64,6 +68,7 @@ export function useNativeShellRecording(
         return;
       }
       if (m.walkthroughId !== walkthroughId) return;
+      if (m.ok && m.action === "stop") onStopKeptRef.current?.();
       if (!m.ok) setMessage({ text: m.message ?? "The phone couldn't record.", tone: "danger" });
       else if (m.message) setMessage({ text: m.message, tone: "info" });
       else setMessage(null);

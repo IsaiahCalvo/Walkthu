@@ -1,8 +1,10 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "e997140c5e59d315be628ccca5adb15c100b8942",
+  "surveyCommit": "f4f067cb4e353e1b0b5fca72b5bcdfa0f9090fac",
   "entries": [
-    "src/components/PdfjsViewerContainer.jsx"
+    "src/components/PdfjsViewerContainer.jsx",
+    "src/utils/alignMarks.js",
+    "src/utils/searchMatchOptions.js"
   ],
   "files": {
     "src/components/PdfjsTextLayer.jsx": "cb2df0a6f2c9b076745e5a1ad1a401752436cebd167c7b4b6a4692d987149363",
@@ -15,6 +17,7 @@
     "src/hooks/useSelectionGrabHandoff.js": "74f7c7ca5214e544db36341e3eb96f5238def15df7784efe8ced44292d35d3cf",
     "src/services/pageThumbStore.js": "382aff4f2b2279db875629faea9b58769bec4ac189a5c0acc42744ab7beef173",
     "src/styles/pageReveal.css": "6645075cf432bbbe2ad4a5fe3aff9bee4579d31eb07504537a2e7c9ad515c60f",
+    "src/utils/alignMarks.js": "8897b471d7d64e5a8a6fc70f44ee7bf8bb7f028879652f16f018abd25eebc98c",
     "src/utils/areaToolGlyphs.js": "a3f0682486833f3dfdd0696656c4a0461888bcf87d657a56bffe6d30913b12b4",
     "src/utils/blankPagePaper.js": "9c73e61a84eb0c408f977d06b0e12aad9f8d9df4ed12aa74053956e8c61a15c5",
     "src/utils/blankPageSize.js": "ed547ba00a56932490bee54c4c19146ca69e50c108b24c29e143149de48e68cc",
@@ -58,6 +61,7 @@
     "src/utils/pdfjsTextContent.js": "58758a91965b507f9b8d9b98c176a9357b46da47ddaf726c0acf6d73c524dadb",
     "src/utils/pdfjsTextLayerCache.js": "3cf5c35e5d49f09904f5222b49b0c5e5463014cf0ca5252f61e012b35c204bda",
     "src/utils/pencilMode.js": "6689fdba94e3eae52f09464aacf44612c9890004ab6671d5e17d43db35836cc3",
+    "src/utils/searchMatchOptions.js": "ea3009774ae07ba1827af52a8d2b5d9e3aed5b6bc0fe60f6e535ed687e1a0ceb",
     "src/utils/spaceKeyControls.js": "34ca97b1da9608053cea97ea4f05dd63ecd0f2f936d8dd32b28256eac5f95cd4",
     "src/utils/spaceTapToggle.js": "80e4c6a4893d7be96cfc5fcb6a0024bf8108b83fc728b4f37231af6b37c7ad35",
     "src/utils/stylusPalmRejection.js": "b3aedb07eaf5ec59298cbc0272989b699cfb7e117743a9ee02b6ff97bd74ab59",
@@ -111,11 +115,13 @@
     "zoom-to-area"
   ],
   "types": [
+    "src/utils/alignMarks.d.ts",
     "src/utils/elasticEdges.d.ts",
     "src/utils/mobilePinchGesture.d.ts",
     "src/utils/panAxisRules.d.ts",
     "src/utils/panMomentum.d.ts",
     "src/utils/pdfZoomMath.d.ts",
+    "src/utils/searchMatchOptions.d.ts",
     "src/utils/zoomGlide.d.ts"
   ]
 }
