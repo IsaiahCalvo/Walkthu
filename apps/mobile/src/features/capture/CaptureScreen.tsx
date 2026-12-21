@@ -2,7 +2,7 @@ import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
 import { haptics } from "@/lib/haptics";
 import { PlanDrawer } from "./PlanDrawer";
 import { PinnedTools, preset, usePins, type Pin } from "./PinnedTools";
-import { DrawingPalette, EraserStrip, PaintStrip } from "./DrawingPalette";
+import { DrawingPalette, EraserStrip, PaintStrip, PINNED_BAR_HEIGHT } from "./DrawingPalette";
 import { paintFor, type ToolPaint, type ToolPaints } from "./toolPaint";
 import { validVertices } from "./vertexPath";
 import { HubMedia } from "./HubMedia";
@@ -752,13 +752,9 @@ export function CaptureScreen({
   const canFinish = multiPoint && validVertices(tool, corners);
   const shapeTool = Boolean(drawTool && !measuring && !counting && !textTool && !["pen", "highlighter", "eraser"].includes(drawTool));
   const inkTool = Boolean(drawTool && !measuring && !counting && !textTool && !shapeTool);
-  // Keep the rest of the strip reachable by scrolling, with the active
-  // rail group first so choosing Shapes or Text needs no horizontal swipe.
   const ink = ["pen", "highlighter", "eraser"] as const;
   const shapes = ["rectangle", "ellipse", "polygon", "cloud", "polyline", "line", "arrow"] as const;
   const labels = ["text", "callout"] as const;
-  const stripTools = textTool ? [...labels, ...ink, ...shapes] : shapeTool
-    ? [...shapes, ...labels, ...ink] : [...ink, ...shapes, ...labels];
   const reduceMotion = useReduceMotion();
   const group = inkTool ? ink : shapeTool ? shapes : textTool ? labels : null;
   const measures = [
@@ -2189,6 +2185,7 @@ export function CaptureScreen({
           darkPages={darkPagesOn && pageLook.darkPages && enginePhoto === false}
           thinLines={thinLinesOn && enginePhoto === false ? pageLook.thinLines : "off"}
           paper={bridgePaperOf(paper)}
+          footInset={paletteShown ? (paletteRaised ? 56 : 8) + PINNED_BAR_HEIGHT : 0}
           styles={bridgeStylesOf(paints, eraserRadius, eraserMode)}
           focusMark={engineMarkFocus}
           measureScale={engineScaleAsk}
@@ -2299,9 +2296,8 @@ export function CaptureScreen({
         />}
         </PageGlide>
         {paletteShown &&
-          <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} key={drawTray ? stripTools[0] : "idle"} tool={drawTool} tools={stripTools} paints={paints}
-            raised={paletteRaised}
-            pick={entry => { setDrawTray(true); setTool(entry); }} />}
+          <DrawingPalette eraserRadius={eraserRadius} pins={pinStore.pins} choosePin={choosePin} manage={() => setSheet("pins")} tool={drawTool} paints={paints}
+            raised={paletteRaised} />}
         {/* Survey's "Marks hidden · Show" while the View card hides the marks. */}
         {hideMarks && activePage ? <MarksHiddenChip bottom={marksHiddenBottom(paletteShown ? (paletteRaised ? 56 : 8) : null)}
           show={() => setHideMarks(false)} /> : null}

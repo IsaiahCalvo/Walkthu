@@ -261,8 +261,7 @@ function AppShell() {
                     <TemplatesTab key={session.user.id} userId={session.user.id} plan={session.user.app_metadata?.account_plan} avatar={avatar} onAvatar={openAccount} />
                   )}
                 </SafeAreaView>
-                {/* Survey's phone Home has no bottom bar: the places are in the
-                    ☰ title menu (phoneLayout HOME_NAV). */}
+                {/* Survey's phone app Home: the bottom bar (phoneLayout HOME_NAV). */}
                 {HOME_NAV === "tabs" ? <TabBar tab={tab} onChange={setPlace} projectsEnabled /> : null}
                 {/* Settings opens over Home as Survey's does; Home stays mounted under it (SH-12). */}
                 <SettingsTab session={session} visible={settingsOpen} onClose={() => setSettingsOpen(false)} />

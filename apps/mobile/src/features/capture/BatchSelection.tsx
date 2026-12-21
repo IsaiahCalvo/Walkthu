@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { makeStyles, useTheme } from "@/appearance";
+import { SurveyIcon, type SurveyIconName } from "@/components/SurveyIcon";
+import { fonts } from "@/theme";
 import type { PlanMark } from "./marks";
 import { batchEligible, type BatchGesture, type BatchTool } from "./markBatch";
 import { sameStroke } from "./markSelection";
@@ -82,16 +84,18 @@ function BatchControls({ session, patch, close, copy, readText }: {
   readText?: () => void;
   session: Session; patch: (values: Partial<Session>) => void; close: () => void; copy: () => void;
 }) {
-  const { type } = useTheme();
+  const { type, colors } = useTheme();
   const styles = useStyles();
   const { selected, busy, tool, removing, message } = session;
   function choice(label: string, action: () => void, chosen?: boolean, disabled = false) {
-    const mode = ["Tap", "Box", "Lasso", "Text"].includes(label);
-    return <Pressable hitSlop={mode ? { top: 6, bottom: 6 } : undefined} key={label} accessibilityRole="button" accessibilityLabel={label}
+    const glyph = MODE_GLYPHS[label];
+    const mode = !!glyph;
+    return <Pressable hitSlop={mode ? { top: 8, bottom: 8 } : undefined} key={label} accessibilityRole="button" accessibilityLabel={label}
       accessibilityState={{ selected: chosen, disabled: disabled || busy }} disabled={disabled || busy} onPress={action}
       style={({ pressed }) => [mode ? styles.mode : styles.chip, chosen && (mode ? styles.chosen : styles.active),
         pressed && styles.pressed, (disabled || busy) && styles.dim]}>
-      <Text style={[type.label, chosen && styles.chosenText]}>{label}</Text>
+      {glyph ? <SurveyIcon name={glyph} size={14} color={chosen ? colors.ink : colors.inkSoft} /> : null}
+      <Text style={mode ? [styles.modeText, chosen && styles.chosenText] : [type.label, chosen && styles.chosenText]}>{label}</Text>
     </Pressable>;
   }
   return <View style={styles.bar}>
@@ -113,6 +117,11 @@ function BatchControls({ session, patch, close, copy, readText }: {
   </View>;
 }
 
+// Survey's Select strip draws each mode with its glyph beside the word.
+const MODE_GLYPHS: Record<string, SurveyIconName> = {
+  Box: "selectBox", Lasso: "selectLasso", Text: "selectText", Tap: "select",
+};
+
 const useStyles = makeStyles(colors => ({
   bar: { backgroundColor: colors.paper, paddingHorizontal: 6, paddingVertical: 4, gap: 2, borderBottomWidth: 1, borderColor: colors.rule },
   line: { flexDirection: "row", alignItems: "center", gap: 3, flexWrap: "wrap" },
@@ -124,10 +133,13 @@ const useStyles = makeStyles(colors => ({
   chosenText: { color: colors.ink },
   count: { flexGrow: 1, paddingHorizontal: 5 },
   center: { justifyContent: "center" },
-  // Survey's segmented control: one well, 2pt padding and gap, 28pt segments;
-  // the chosen one is raised-2 with a small shadow.
-  modes: { flexDirection: "row", padding: 2, gap: 2, backgroundColor: colors.paperDeep, borderRadius: 8 },
-  mode: { minWidth: 50, minHeight: 28, paddingHorizontal: 8, alignItems: "center", justifyContent: "center", borderRadius: 6 },
+  // Survey's Select strip toggle (KAL-962): a 28pt well with 2pt padding and
+  // gap, so each segment is 24pt tall; 13pt words beside a 14pt glyph, and
+  // 10pt of air each side so the chosen pill never hugs its word. The
+  // chosen one is raised-2 with a small shadow.
+  modes: { flexDirection: "row", height: 28, padding: 2, gap: 2, backgroundColor: colors.paperDeep, borderRadius: 10 },
+  mode: { flexDirection: "row", gap: 5, height: 24, paddingHorizontal: 10, alignItems: "center", justifyContent: "center", borderRadius: 8 },
+  modeText: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 16, color: colors.inkSoft },
   chosen: { backgroundColor: colors.paperRaised2, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   dim: { opacity: 0.45 },

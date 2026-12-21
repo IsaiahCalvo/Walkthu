@@ -888,7 +888,7 @@ it("keeps measurement previews out of saved ink and adds number labels only with
 it("places one polygon per Finish and clears partial shapes between pages", async () => {
   await ready();
   tap("Shapes");
-  tap("polygon");
+  tap("Polygon");
   tap("Draw on test plan");
   tap("Corner 2");
   tap("Finish shape");
@@ -900,7 +900,7 @@ it("places one polygon per Finish and clears partial shapes between pages", asyn
   expect(fx.create).toHaveBeenCalledWith("polygon", [
     { xPct: 0.2, yPct: 0.6 }, { xPct: 0.5, yPct: 0.3 }, { xPct: 0.8, yPct: 0.7 },
   ]);
-  tap("polyline");
+  tap("Polyline");
   tap("Corner 2");
   tap("Next page");
   tap("Corner 3");
@@ -918,13 +918,16 @@ it("switches drawing tools on the plan and exits drawing when selecting nodes", 
   tap("Draw");
   const current = () => screen.getByTestId("plan").dataset.tool;
   expect(current()).toBe("pen");
-  for (const tool of ["highlighter", "rectangle", "ellipse", "line", "arrow", "eraser", "callout"]) {
+  // A group's tools are in the rail (Survey's phone), never in the pinned bar.
+  for (const [group, tool] of [[null, "Highlighter"], ["Shapes", "Rectangle"], [null, "Ellipse"], [null, "Line"], [null, "Arrow"],
+    ["Draw", "Eraser"], ["Text tools", "Callout"]] as const) {
+    if (group) tap(group);
     tap(tool);
-    expect(current()).toBe(tool);
+    expect(current()).toBe(tool.toLowerCase());
   }
   tap("Select");
   expect(current()).toBeUndefined();
-  expect(screen.queryByRole("button", { name: "highlighter" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Highlighter" })).toBeNull();
 });
 
 it.each(["stable", "nightly"])("opens only the matching %s document after saving and a deliberate tap", async channel => {
@@ -1053,20 +1056,18 @@ it("allows a tap in Pan or Select and keeps node taps on their original sheet", 
 it("shows whole-mark erasure, starts at Survey’s 20 and retains the chosen diameter when switching tools", async () => {
   await ready();
   tap("Draw");
-  tap("eraser");
+  tap("Eraser");
   expect(screen.getByText("Whole mark")).toBeTruthy();
   tap("Draw on test plan");
   for (const diameter of [1, 100, 12, 24, 48]) {
     tap("Eraser size");
     tap("Eraser diameter " + diameter + " points");
-    for (const name of ["Eraser size", "eraser"]) {
-      expect(screen.getByRole("button", { name }).textContent).toBe(String(diameter));
-    }
+    expect(screen.getByRole("button", { name: "Eraser size" }).textContent).toBe(String(diameter));
     tap("Draw on test plan");
   }
-  tap("pen");
+  tap("Pen");
   expect(screen.queryByText("Whole mark")).toBeNull();
-  tap("eraser");
+  tap("Eraser");
   tap("Draw on test plan");
   expect(fx.draw.mock.calls.map(call => call[5])).toEqual([10, 0.5, 50, 6, 12, 24, 24]);
   for (const call of fx.draw.mock.calls) expect(call.slice(0, 5)).toEqual(["eraser", [{ xPct: 0.2, yPct: 0.6 }], 800, 400, 2]);
@@ -1079,7 +1080,7 @@ it("saves new eraser sizes alongside old pins and uses their diameters after reo
   fx.writeStorage.mockImplementation(async (name: string, value: string) => { if (name === key) saved = value; });
   await ready();
   tap("Draw");
-  tap("eraser");
+  tap("Eraser");
   for (const diameter of [1, 20, 100]) {
     tap("Eraser size");
     tap("Eraser diameter " + diameter + " points");
@@ -1555,8 +1556,8 @@ it("opens Pages from the dock, keeps bookmarks scoped to the account and remembe
 
 it("opens the floating tools from the plan and keeps pen settings separate from highlights", async () => {
   await ready();
-  tap("Show drawing tools");
-  tap("pen");
+  tap("Draw");
+  tap("Pen");
   tap("Open color picker");
   expect(screen.getByText("Tool settings pen stroke")).toBeTruthy();
   tap("Close tool settings");
@@ -1566,9 +1567,9 @@ it("opens the floating tools from the plan and keeps pen settings separate from 
   tap("Line width");
   tap("5 pt");
   expect(screen.getByText("5 pt")).toBeTruthy();
-  tap("highlighter");
+  tap("Highlighter");
   expect(screen.getByText("20 pt")).toBeTruthy();
-  tap("pen");
+  tap("Pen");
   expect(screen.getByText("5 pt")).toBeTruthy();
   tap("Pan");
   expect(screen.queryByRole("button", { name: "Line width" })).toBeNull();
