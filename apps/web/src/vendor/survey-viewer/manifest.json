@@ -1,12 +1,12 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "033270bb25810e884b84fb0998338bd93fbf226f",
+  "surveyCommit": "74176cc4e768fd67b8bc7d98f60cdcdba377c769",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx"
   ],
   "files": {
     "src/components/PdfjsTextLayer.jsx": "cb2df0a6f2c9b076745e5a1ad1a401752436cebd167c7b4b6a4692d987149363",
-    "src/components/PdfjsViewerContainer.jsx": "1454b29040775ff243539b9939f12fb921a4f34f7e8b07ceeeee4034b885d74c",
+    "src/components/PdfjsViewerContainer.jsx": "c8dcf7e509898794d5f05a0c5ca1bd1f98a03c9b26e340364c1f3ddbbb3c897a",
     "src/components/QuietLoading.jsx": "3747437d2e263571ea5e71cb66b269cc8ea412204e6e5f46c59808cc353c52fd",
     "src/components/dismissRules.js": "892c814aee9540a51e829681dabf3fdc567a54b54883c05194c326d0cdfc5d9f",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
@@ -27,7 +27,7 @@
     "src/utils/iconMorph.js": "e1a4b6384fad2e76b701f9b2dbc8c301a542376a83fab41137d1db76faaaa960",
     "src/utils/layoutMode.js": "dad08e7d4116bacc301565d1c6b64b075eb05e84cff4f256dbeb2dc39cc91521",
     "src/utils/liveZoomEvents.js": "5073ed8fa7308a02b8150bfa94d84b6cb6a3eb7906de7fcab2ef0a8536236463",
-    "src/utils/mobilePinchGesture.js": "3b67533d451de70189dadd02215041d6eee7f36033e2cb37628c50d800b0e3a8",
+    "src/utils/mobilePinchGesture.js": "131d55969b5f34c2ddad57263bf053a2fceaa85663db0756256d53f9d8288920",
     "src/utils/motion.js": "329242c321661c259cb5538bbcc47fc45eaec384feb4c77099f7c66fe84e0326",
     "src/utils/mountWindowStep.js": "522c72bb4243e2c949f1bb40fdaef320174076a5405b89044e3fee7624c986c5",
     "src/utils/moveModifier.js": "7e026a40f3f78773ccac4cd4a5cb6430e87dfeabbbcbfde35230ea8ba85b3453",
@@ -39,7 +39,7 @@
     "src/utils/pageScrollGlide.js": "aa4a8f4b234b35339e67c949b8c59f49a958946d38aedd22c82016a918798d0d",
     "src/utils/pageSelectionPresence.js": "d19122a4b8dd3fb2a9120f17d27437d3a1c411d3f4d988e6a1fb1e0976c87277",
     "src/utils/pageSpreadSetting.js": "f6b96eec311ebacd04bab4531f033495b2b94460c30562e4d01d109e10c1e1ea",
-    "src/utils/pageSpreads.js": "dad6a2e9f95f983ec20e1165a769edf9a7c8f0513b45a5a3be123112ec8b38e4",
+    "src/utils/pageSpreads.js": "ad62f645129f5dac5eba6c174bfe17f2524f10e4b070d3b6f030fd8fcd1946eb",
     "src/utils/pageThumbRenderer.js": "891fb7013d50e4673274ece5c0f279b9457ffad53052b3285aab90bc25ecd08d",
     "src/utils/pageTurnKeys.js": "afb6be2e2d0c56cbe50ed6162722d9a1479ed4ebed94bddf7b0ceeb60fdc1ab0",
     "src/utils/pageViewDocument.js": "3c538872636b2ccdf502d2f6d09d6211dc86014c733ad5f5967ecacefb3c3b76",
