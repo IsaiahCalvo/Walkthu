@@ -271,7 +271,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const opening = !isEmpty && !sheet && Object.values(floorStates).some((state) => state === "opening");
 
   const suiteMatch = useWebFeatureOn("suite-match");
-  useFitShortcutKeys({ enabled: suiteMatch && isActive, onFitPage, onFitWidth, onFitHeight });
+  useFitShortcutKeys({ enabled: suiteMatch && isActive, onFitPage, onFitWidth, onFitHeight, onZoomIn, onZoomOut });
   useMarksHiddenGuard(suiteMatch && isActive);
 
   const viewerMode = useMemo(
