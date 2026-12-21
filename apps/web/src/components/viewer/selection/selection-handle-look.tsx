@@ -60,6 +60,24 @@ const SUITE_ROTATE_SIZE_PX = ROTATE_RADIUS * 2 + SUITE_FRAME_RING_PX; // 21
 // 0.35 * 5.5 = 1.925px each way, and no shadow.
 const SUITE_ADD_VERTEX_SIZE_PX = ADD_VERTEX_RADIUS * 2 + SUITE_FRAME_RING_PX; // 9.25 outer, 7.25 white
 const SUITE_ADD_VERTEX_ARM_PX = HANDLE_RADIUS * 0.35;
+/*
+ * Drawboard's pick look (owner 2026-12-21, KAL-968, "copy it everywhere"), as
+ * Survey's SVGSelectionOverlay draws it: white frame grabbers with a soft grey
+ * edge and a stronger shadow instead of the blue ring, a light blue wash in
+ * the frame, and the rotate grabber below the frame, on phone, web and
+ * desktop alike. Only the sizes differ: a phone's grabbers are larger (a 16px
+ * corner dot, 28 x 10 pills, a 24px rotate dot); elsewhere they keep Survey's
+ * desk sizes. Point grabbers (line ends, polygon corners) keep the blue ring.
+ */
+export const PICK_FRAME_FILL = "rgba(74, 144, 226, 0.16)";
+export const HANDLE_EDGE = "rgba(0, 0, 0, 0.16)";
+const PICK_SHADOW = (scale: number) => `0 ${scale}px ${4 * scale}px rgba(0,0,0,0.28)`;
+const PICK_ROTATE_SHADOW = (scale: number) => `0 ${scale}px ${5 * scale}px rgba(0,0,0,0.25)`;
+const PHONE_CORNER_SIZE_PX = 16 + SUITE_FRAME_RING_PX;
+const PHONE_PILL_LONG_PX = 28 + SUITE_FRAME_RING_PX;
+const PHONE_PILL_SHORT_PX = 10 + SUITE_FRAME_RING_PX;
+const PHONE_ROTATE_SIZE_PX = 24 + SUITE_FRAME_RING_PX;
+
 /** Survey svgTransformMath MAX_VISUAL_INVERSE_SCALE, in page points per screen px. */
 export const SUITE_MAX_INVERSE_SCALE_PT = 3;
 
@@ -89,6 +107,8 @@ export type HandleLook = {
    * overlapping (Survey handleHitPad.js resolveHandleHitPadSize).
    */
   spacingPx?: number;
+  /** Suite only: the phone layout's larger grabbers (PHONE_* above). */
+  phone?: boolean;
 };
 
 /** Survey handleHitPad.js: mouse pad floor, pen pad, finger pad (CSS px). */
@@ -194,7 +214,8 @@ export function cornerHandleStyle(
   look?: HandleLook,
 ): CSSProperties {
   const scale = lookScale(rawScale, look);
-  const sizePx = look?.suite ? SUITE_CORNER_SIZE_PX : CORNER_SIZE_PX;
+  const phone = Boolean(look?.suite && look.phone);
+  const sizePx = phone ? PHONE_CORNER_SIZE_PX : look?.suite ? SUITE_CORNER_SIZE_PX : CORNER_SIZE_PX;
   const ringPx = look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX;
   const size = sizePx * scale;
   return {
@@ -205,15 +226,15 @@ export function cornerHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${ringPx * scale}px solid ${HANDLE_RING}`,
+    border: `${ringPx * scale}px solid ${look?.suite ? HANDLE_EDGE : HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
-    boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
+    boxShadow: look?.suite ? PICK_SHADOW(scale) : `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
     zIndex: 66,
     ...((look?.suite
-      ? suiteHitPadVars(sizePx, sizePx, HANDLE_RADIUS * 2, scale, "square", look.spacingPx)
+      ? suiteHitPadVars(sizePx, sizePx, phone ? 16 : HANDLE_RADIUS * 2, scale, "square", look.spacingPx)
       : hitPadVars(4, 4, CORNER_SIZE_PX, CORNER_SIZE_PX, scale)) as CSSProperties),
   };
 }
@@ -360,8 +381,9 @@ export function edgeHandleStyle(
   look?: HandleLook,
 ): CSSProperties {
   const scale = lookScale(rawScale, look);
-  const longPx = look?.suite ? SUITE_PILL_LONG_PX : PILL_LONG_PX;
-  const shortPx = look?.suite ? SUITE_PILL_SHORT_PX : PILL_SHORT_PX;
+  const phone = Boolean(look?.suite && look.phone);
+  const longPx = phone ? PHONE_PILL_LONG_PX : look?.suite ? SUITE_PILL_LONG_PX : PILL_LONG_PX;
+  const shortPx = phone ? PHONE_PILL_SHORT_PX : look?.suite ? SUITE_PILL_SHORT_PX : PILL_SHORT_PX;
   const width = (axis === "h" ? longPx : shortPx) * scale;
   const height = (axis === "h" ? shortPx : longPx) * scale;
   const padX = axis === "h" ? 4 : 5.5;
@@ -374,10 +396,10 @@ export function edgeHandleStyle(
     height,
     padding: 0,
     boxSizing: "border-box",
-    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${HANDLE_RING}`,
+    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${look?.suite ? HANDLE_EDGE : HANDLE_RING}`,
     borderRadius: (shortPx / 2) * scale,
     background: HANDLE_FILL,
-    boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
+    boxShadow: look?.suite ? PICK_SHADOW(scale) : `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
     cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
     touchAction: "none",
     zIndex: 66,
@@ -394,7 +416,8 @@ export function rotateHandleStyle(
   look?: HandleLook,
 ): CSSProperties {
   const scale = lookScale(rawScale, look);
-  const sizePx = look?.suite ? SUITE_ROTATE_SIZE_PX : ROTATE_SIZE_PX;
+  const phone = Boolean(look?.suite && look.phone);
+  const sizePx = phone ? PHONE_ROTATE_SIZE_PX : look?.suite ? SUITE_ROTATE_SIZE_PX : ROTATE_SIZE_PX;
   const size = sizePx * scale;
   return {
     position: "absolute",
@@ -406,16 +429,16 @@ export function rotateHandleStyle(
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${HANDLE_RING}`,
+    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${look?.suite ? HANDLE_EDGE : HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: "#000000",
-    boxShadow: `0 ${2 * scale}px ${5 * scale}px rgba(0,0,0,0.1)`,
+    boxShadow: look?.suite ? PICK_ROTATE_SHADOW(scale) : `0 ${2 * scale}px ${5 * scale}px rgba(0,0,0,0.1)`,
     cursor: ROTATE_HANDLE_CURSOR,
     touchAction: "none",
     zIndex: 66,
     // The glyph is 70% of the circle, as Survey draws it.
-    ["--rotate-glyph" as string]: `${14 * scale}px`,
+    ["--rotate-glyph" as string]: `${(phone ? 15 : 14) * scale}px`,
     // Survey caps the rotate pad at the gap to the frame (floor: the 20px dot).
     ...((look?.suite
       ? suiteHitPadVars(sizePx, sizePx, ROTATE_RADIUS * 2, scale, "square", look.spacingPx)

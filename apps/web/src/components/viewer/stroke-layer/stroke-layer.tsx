@@ -125,6 +125,7 @@ import {
   clampHandleScale,
   HANDLE_FILL,
   HANDLE_RING,
+  PICK_FRAME_FILL,
   pointHandleStyle,
   rotateHandleStyle,
   RotateGlyph,
@@ -378,6 +379,7 @@ import { smoothInkPoints, smoothLiveStroke } from "./ink-smoothing";
 import { withDrawnOpacity } from "../suite-opacity";
 import { createEraserNodeTap, isEraserTap, nodeUnderPoint } from "./eraser-node-tap";
 import { registerBarePageProbe } from "@/lib/dismiss-rules";
+import { usePhoneLayout } from "@/lib/phone-layout";
 
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
@@ -4841,6 +4843,9 @@ function PageStrokeOverlay({
     pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : null;
   // Survey caps how large a grabber can be relative to the paper.
   const handleScale = suiteHandleScale(visualScreenToLocalScale, pxPerPt);
+  // KAL-968 (owner 2026-12-21): the phone layout's pick wears Drawboard's
+  // phone look, as Survey's does: a blue wash, big white grabbers, rotate below.
+  const phoneLook = usePhoneLayout();
   const suiteFrame =
     suiteMatch && selectedStroke ? suiteSelectionFrame(selectedStroke as CanonicalAnnotationStroke) : null;
   // Survey draws the frame and its grabbers 2 page units clear of the mark
@@ -4969,8 +4974,8 @@ function PageStrokeOverlay({
     if (count >= 2) return shortest / handleScale;
     return undefined;
   })();
-  const frameLook: HandleLook = { suite: true, spacingPx: resizeHitSpacing };
-  const rotateLook: HandleLook = { suite: true, spacingPx: selectedRotationOffset / handleScale };
+  const frameLook: HandleLook = { suite: true, spacingPx: resizeHitSpacing, phone: phoneLook };
+  const rotateLook: HandleLook = { suite: true, spacingPx: selectedRotationOffset / handleScale, phone: phoneLook };
   const groupFrameLook: HandleLook | undefined = (() => {
     if (!paddedGroupBox || !groupHandleSpec) return undefined;
     const shortest = Math.min(paddedGroupBox.width, paddedGroupBox.height);
@@ -4983,10 +4988,10 @@ function PageStrokeOverlay({
             ? shortest / handleScale
             : undefined
         : undefined;
-    return { suite: true, spacingPx };
+    return { suite: true, spacingPx, phone: phoneLook };
   })();
   const groupRotateLook: HandleLook | undefined = groupHandleSpec
-    ? { suite: true, spacingPx: groupHandleSpec.rotationOffset / handleScale }
+    ? { suite: true, spacingPx: groupHandleSpec.rotationOffset / handleScale, phone: phoneLook }
     : undefined;
   // Survey w58 (moveModifier.js, SVGAnnotationLayer.jsx:10966-10985): with
   // Cmd / Ctrl held the whole selection box is a move handle, on top of the
@@ -5537,7 +5542,7 @@ function PageStrokeOverlay({
               y={paddedSelectedBBox.top}
               width={paddedSelectedBBox.width}
               height={paddedSelectedBBox.height}
-              fill="none"
+              fill={suiteMatch && !suiteGroup && resizeHandlesAllowed ? PICK_FRAME_FILL : "none"}
               stroke={
                 suiteMatch
                   ? suiteGroup ||
@@ -5575,7 +5580,7 @@ function PageStrokeOverlay({
               y={groupBox.top - groupPad}
               width={groupBox.width + groupPad * 2}
               height={groupBox.height + groupPad * 2}
-              fill="none"
+              fill={PICK_FRAME_FILL}
               stroke={HANDLE_RING}
               strokeOpacity={GROUP_FRAME_OPACITY}
               strokeWidth={frameStroke}
@@ -6447,7 +6452,8 @@ function PageStrokeOverlay({
               ...rotateHandleStyle(
                 framePoint({
                   x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
-                  y: paddedSelectedBBox!.top - selectedRotationOffset,
+                  // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
+                  y: paddedSelectedBBox!.top + paddedSelectedBBox!.height + selectedRotationOffset,
                 }),
                 handleScale,
                 rotateLook,
@@ -6532,7 +6538,7 @@ function PageStrokeOverlay({
                 ...rotateHandleStyle(
                   {
                     x: paddedGroupBox.left + paddedGroupBox.width / 2,
-                    y: paddedGroupBox.top - groupHandleSpec.rotationOffset,
+                    y: paddedGroupBox.top + paddedGroupBox.height + groupHandleSpec.rotationOffset,
                   },
                   handleScale,
                   groupRotateLook,
