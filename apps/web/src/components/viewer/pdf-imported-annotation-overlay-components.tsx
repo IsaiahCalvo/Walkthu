@@ -9,7 +9,9 @@ import {
   RotateGlyph,
   rotateHandleStyle,
   HANDLE_RING,
+  PICK_FRAME_FILL,
 } from "./selection/selection-handle-look";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
@@ -406,6 +408,7 @@ export function PdfImportedAnnotationSelectionBox({
   const ref = useRef<HTMLDivElement>(null);
   const openRotationEditor = useRef<(() => void) | null>(null);
   const [inverseScale,setInverseScale] = useState(1);
+  const phone = usePhoneLayout();
   useLayoutEffect(() => {
     const layer = ref.current?.parentElement;
     if (!layer) return;
@@ -474,7 +477,7 @@ export function PdfImportedAnnotationSelectionBox({
     if (handleSpec.resizeHandles.length >= 2) return shortest / visualScale;
     return undefined;
   })();
-  const frameLook = { suite: true, spacingPx: resizeSpacing };
+  const frameLook = { suite: true, spacingPx: resizeSpacing, phone };
   return (
     <div
       ref={ref}
@@ -516,7 +519,7 @@ export function PdfImportedAnnotationSelectionBox({
           y={0}
           width={frameW}
           height={frameH}
-          fill="none"
+          fill={PICK_FRAME_FILL}
           stroke={HANDLE_RING}
           strokeWidth={2}
           strokeDasharray="4 4"
@@ -568,10 +571,11 @@ export function PdfImportedAnnotationSelectionBox({
           ...rotateHandleStyle(
             {
               x: midX,
-              y: frameTop - handleSpec.rotationOffset,
+              // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
+              y: frameBottom + handleSpec.rotationOffset,
             },
             visualScale,
-            { suite: true, spacingPx: handleSpec.rotationOffset / visualScale },
+            { suite: true, spacingPx: handleSpec.rotationOffset / visualScale, phone },
           ),
           cursor: ROTATE_HANDLE_CURSOR,
           pointerEvents: "auto",
