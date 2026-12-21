@@ -78,8 +78,9 @@ export const highlightSwatches = {
 // Round-trip legacy widths (1, 2, 4, 8 and 12 px) without switching units in Edit.
 export function widthSteps(tool: PaintTool) {
   if (tool === "highlighter") return [5, 6, 9, 10, 15, 20, 25, 30];
-  // Callout frames require a saved border of at least one CSS pixel.
-  return [...(tool === "callout" ? [] : [0.5]), 0.75, 1, 1.5, 2, 2.5, 3, 5, 6, 8];
+  // Callout and text box frames require a saved border of at least one CSS
+  // pixel (the server's annotation_text_format_valid), so they start at 0.75pt.
+  return [...(tool === "callout" || tool === "text" ? [] : [0.5]), 0.75, 1, 1.5, 2, 2.5, 3, 5, 6, 8];
 }
 
 export function paintFor(tool: PaintTool, paints: ToolPaints): ToolPaint {
