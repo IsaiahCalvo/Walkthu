@@ -22,8 +22,8 @@ export const MOTION_MS = Object.freeze({
   /** The menu hover strip glides to the next row (Survey's --motion-glide). */
   glide: 180,
   /** A phone screen opens over Home and goes back (KAL-963, Survey's --motion-screen). */
-  screen: 320,
-  screenExit: 260,
+  screen: 280,
+  screenExit: 380,
 });
 
 /** Toasts stay up this long (Survey utils/motion.js TOAST_DURATION_MS):
