@@ -11,6 +11,7 @@
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
+import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderValueAt } from "@/vendor/survey-geometry/annotationSize";
 import {
   useCallback,
   useEffect,
@@ -19,6 +20,7 @@ import {
   useState,
   type ComponentType,
   type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -339,9 +341,10 @@ export function MenuOption({
 export const MARKUP_WIDTHS = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 32, 50] as const;
 
 /**
- * Survey's width pill and its size card: the typed number on top, twelve
- * quick picks under it. A pick's line grows by rank, not by value, so a 10
- * and a 12 still look different at this size.
+ * Survey's width pill and its size card: the typed number on top, a slider
+ * (owner 2026-12-21: "we should be able to use a slider"), then twelve quick
+ * picks. A pick's line grows by rank, not by value, so a 10 and a 12 still
+ * look different at this size.
  */
 export function WidthPill({
   value,
@@ -427,6 +430,19 @@ function SizeCard({
         />
         <span className="size-card__unit" aria-hidden="true">{unit}</span>
       </label>
+      <SizeSlider
+        label={label}
+        unit={unit}
+        min={Math.max(min, presets[0] ?? min)}
+        max={Math.min(max, presets[presets.length - 1] ?? max)}
+        decimals={shape === "dot" ? 0 : 1}
+        value={value}
+        onSlide={(next) => setText(String(next))}
+        onRelease={(next) => {
+          setText(String(next));
+          onChange(next);
+        }}
+      />
       <div className="size-card__chips" role="listbox" aria-label={`${label} presets`}>
         {presets.map((preset, index) => {
           const active = value === preset;
@@ -458,6 +474,113 @@ function SizeCard({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The size card's slider, as Survey's (src/components/AnnotationSizeControl.jsx
+ * SizeSlider): a wedge filled to the thumb, on Survey's log scale (the vendored
+ * annotationSize.js), so thin widths get most of the track. The field follows
+ * the thumb; letting go sets the width once, so a drag is one change.
+ */
+function SizeSlider({
+  label,
+  unit,
+  min,
+  max,
+  decimals,
+  value,
+  onSlide,
+  onRelease,
+}: {
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  decimals: number;
+  value: number;
+  onSlide: (value: number) => void;
+  onRelease: (value: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number | null; last: number | null }>({ id: null, last: null });
+  const [local, setLocal] = useState<number | null>(null);
+  const shown = local ?? value;
+  const fraction = sizeSliderFractionOf(shown, min, max);
+  const at = fraction === null ? "0%" : `calc(9px + (100% - 18px) * ${fraction})`;
+  const valueAt = (clientX: number) => {
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return shown;
+    return sizeSliderValueAt((clientX - rect.left - 9) / Math.max(1, rect.width - 18), min, max, decimals);
+  };
+  const end = (event?: ReactPointerEvent<HTMLDivElement>) => {
+    if (drag.current.id === null || (event && event.pointerId !== drag.current.id)) return;
+    const { last } = drag.current;
+    drag.current = { id: null, last: null };
+    setLocal(null);
+    if (last !== null) onRelease(last);
+  };
+  const stepBy = (direction: number) => {
+    const base = Number.isFinite(value) ? value : min;
+    const step = decimals > 0 && (direction > 0 ? base : base - 0.5) < 10 ? 0.5 : 1;
+    const next = normalizeAnnotationSize(base + direction * step, min, max, decimals);
+    onSlide(next);
+    onRelease(next);
+  };
+  return (
+    <div
+      ref={ref}
+      className="size-card__slider"
+      role="slider"
+      tabIndex={0}
+      aria-label={`${label} slider`}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={shown}
+      aria-valuetext={`${shown}${unit ? ` ${unit}` : ""}`}
+      data-size-slider="true"
+      onKeyDown={(event) => {
+        const direction = ({ ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 } as Record<string, number>)[event.key];
+        if (direction) {
+          event.preventDefault();
+          stepBy(direction);
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          const next = event.key === "Home" ? min : max;
+          onSlide(next);
+          onRelease(next);
+        }
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        const next = valueAt(event.clientX);
+        drag.current = { id: event.pointerId, last: next };
+        setLocal(next);
+        onSlide(next);
+      }}
+      onPointerMove={(event) => {
+        if (drag.current.id !== event.pointerId) return;
+        const next = valueAt(event.clientX);
+        if (next === drag.current.last) return;
+        drag.current.last = next;
+        setLocal(next);
+        onSlide(next);
+      }}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onLostPointerCapture={end}
+    >
+      <span className="size-card__track" style={{ "--size-slider-at": at } as CSSProperties}>
+        <svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+          <path className="size-card__wedge" d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
+        </svg>
+        <svg className="size-card__wedge-fill" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 5.3 L100 0 L100 12 L0 6.7 Z" />
+        </svg>
+        {fraction !== null && <span className="size-card__thumb" style={{ left: at }} />}
+      </span>
     </div>
   );
 }
