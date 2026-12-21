@@ -3,8 +3,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EASE_IN, EASE_OUT, MOTION_MS } from "./motion";
+import { readGlobalsCss } from "../test/globals-css";
 
-const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const css = readGlobalsCss();
 
 const CSS_NAME: Record<keyof typeof MOTION_MS, string> = {
   state: "--motion-state",

@@ -2,6 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readGlobalsCss } from "../test/globals-css";
 
 // The suite's shared motion times (docs/suite/SUITE-RULES.md, Motion).
 const MOTION = {
@@ -20,7 +21,7 @@ const MOTION = {
   "--motion-sheet-exit": "220ms",
 };
 
-const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const css = readGlobalsCss();
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 describe("shared motion names", () => {
