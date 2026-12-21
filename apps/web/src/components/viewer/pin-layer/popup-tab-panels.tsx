@@ -204,7 +204,7 @@ export function PopupMediaTabPanel({
     <section
       role="tabpanel"
       aria-labelledby="popup-tab-media"
-      className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-hidden`}
+      className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto overscroll-contain`}
     >
       <div className="grid grid-cols-2 gap-1">
         <button
@@ -222,7 +222,12 @@ export function PopupMediaTabPanel({
           Link
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center">
+      {/* A short pop-up (a phone, landscape) has less room than the photo
+          and its pager. Centre only while it fits, else start under Upload
+          and Link and let the tab scroll: centring an item taller than its
+          box pushed the photo up over the two buttons. The top padding
+          answers the carousel's own -10px top margin. */}
+      <div data-testid="popup-media-slot" className="flex min-h-0 flex-1 items-center-safe justify-center pt-[10px]">
         <MediaCarousel
           items={nodeMedia}
           thumbSize="compact"
