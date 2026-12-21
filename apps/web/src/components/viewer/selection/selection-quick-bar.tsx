@@ -29,6 +29,7 @@ import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
+import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
@@ -222,9 +223,18 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           const centre = (anchor.left + anchor.right) / 2;
           const left = Math.round(Math.max(bounds.left + MARGIN_PX, Math.min(centre - width / 2, bounds.right - width - MARGIN_PX)));
           const below = anchor.bottom + GAP_PX;
-          const side = below + height <= bounds.bottom - MARGIN_PX ? "below" : "above";
+          const docked = phoneRef.current;
+          const side = docked ? "above" : below + height <= bounds.bottom - MARGIN_PX ? "below" : "above";
           const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, anchor.top - GAP_PX - height));
-          const clear = placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
+          // KAL-962: on a phone the bar is fixed at the foot of the page area,
+          // centred, as Drawboard's and Survey's phone bars are; it stands on
+          // native's pinned tools bar when that floats there.
+          const clear = docked
+            ? {
+                left: Math.round(Math.max(bounds.left, (bounds.left + bounds.right - width) / 2)),
+                top: Math.round(Math.max(bounds.top + MARGIN_PX, bounds.bottom - phoneFootInset() - MARGIN_PX - height)),
+              }
+            : placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
           // The camera writes its transform directly. Move the bar before paint too.
           const shown = clear && hasAnyRef.current ? "true" : "false";
           if (bar.dataset.visible !== shown) bar.dataset.visible = shown;
@@ -374,6 +384,14 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
                   <LineSample style={mark.lineStyle ?? "solid"} />
                 </button>
               </div>
+              <span className="selection-quick-bar__divider" aria-hidden="true" />
+            </>
+          ) : null}
+          {phone && hasAny ? (
+            <>
+              {/* KAL-962: Drawboard's phone bar leads with how many marks are
+                  picked; this bar only shows for one. */}
+              <span className="selection-quick-bar__count" role="status" aria-label="1 mark picked">1</span>
               <span className="selection-quick-bar__divider" aria-hidden="true" />
             </>
           ) : null}

@@ -95,37 +95,34 @@ it("keeps an arrow's heads when its paint draws a new arrow", () => {
   expect(both.shape).toMatchObject({ arrowheadStyle: "solidTriangle", startArrowheadStyle: "solidTriangle" });
 });
 
-it("keeps all groups accessible from Pan and arming Shapes after pinning pens", () => {
-  const choosePin = vi.fn(), pick = vi.fn();
+it("keeps its pins when a group's tool is armed (KAL-962: a pinned bar never swaps to the group)", () => {
+  const choosePin = vi.fn();
   const palette = {
-    tools: ["rectangle", "arrow", "pen", "text", "eraser"] as const, raised: false,
-    pins: [{ tool: "pen" as const, paint: paintFor("pen", {}) }],
-    paints: {}, eraserRadius: 12 as const, pick, manage: vi.fn(), choosePin,
+    raised: false, pins: [{ tool: "pen" as const, paint: paintFor("pen", {}) }],
+    paints: {}, eraserRadius: 12 as const, manage: vi.fn(), choosePin,
   };
   const ui = render(h(DrawingPalette, palette));
   tap("Use pinned pen 3 pt");
   expect(choosePin).toHaveBeenCalledExactlyOnceWith(palette.pins[0]);
-  tap("Show all tools", "arrow");
-  expect(pick).toHaveBeenCalledExactlyOnceWith("arrow");
-  ui.rerender(h(DrawingPalette, { ...palette, tool: "rectangle" }));
-  tap("arrow");
-  expect(pick).toHaveBeenCalledTimes(2);
-  tap("Show pinned tools", "Show all tools", "text");
-  expect(pick).toHaveBeenLastCalledWith("text");
+  for (const tool of ["rectangle", "arrow", "text", "eraser"] as const) {
+    ui.rerender(h(DrawingPalette, { ...palette, tool }));
+    expect(screen.getByRole("button", { name: "Use pinned pen 3 pt" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: tool })).toBeNull();
+  }
+  ui.rerender(h(DrawingPalette, { ...palette, tool: "pen" }));
+  expect(screen.getByRole("button", { name: "Use pinned pen 3 pt", pressed: true })).toBeTruthy();
 });
 
-it("matches a specific eraser radius and opens all tools on returning from a pinned style", () => {
+it("matches a specific eraser radius among pinned erasers", () => {
   const choosePin = vi.fn();
   render(h(DrawingPalette, {
-    tool: "eraser", tools: ["pen", "eraser"], raised: false, paints: {}, eraserRadius: 24,
+    tool: "eraser", raised: false, paints: {}, eraserRadius: 24,
     pins: [{ tool: "eraser", radius: 6 }, { tool: "eraser", radius: 24 }],
-    pick: vi.fn(), manage: vi.fn(), choosePin,
+    manage: vi.fn(), choosePin,
   }));
-  tap("Show pinned tools");
   expect(screen.getByRole("button", { name: "Use pinned eraser 48 pt", pressed: true })).toBeTruthy();
   tap("Use pinned eraser 12 pt");
   expect(choosePin).toHaveBeenCalledExactlyOnceWith({ tool: "eraser", radius: 6 });
-  expect(screen.getByRole("button", { name: "pen" })).toBeTruthy();
 });
 
 it("matches equivalent saved styles after JSON reload while comparing fill and opacity", () => {
@@ -139,9 +136,9 @@ it("matches equivalent saved styles after JSON reload while comparing fill and o
 it("distinguishes two same-width pins with different opacity", () => {
   const choosePin = vi.fn();
   render(h(DrawingPalette, {
-    tools: ["pen"], raised: false, paints: {}, eraserRadius: 12,
+    raised: false, paints: {}, eraserRadius: 12,
     pins: [.25, .75].map(opacity => ({ tool: "pen" as const, paint: { color: "#3388ff", widthPx: 4, opacity } })),
-    pick: vi.fn(), manage: vi.fn(), choosePin,
+    manage: vi.fn(), choosePin,
   }));
   expect(screen.getByText("3 · 25%")).toBeTruthy();
   tap("Use pinned pen 3 pt, #3388ff, 75% opacity, preset 2");
@@ -151,16 +148,11 @@ it("distinguishes two same-width pins with different opacity", () => {
 it("keeps the eraser strip, tray and hit radius in step before and after choosing a size", () => {
   function Mounted() {
     const [radius, set] = useState<EraserRadius>(10);
-    return h("div", {}, h(EraserStrip, { radius, change: set }), h(DrawingPalette, {
-      tool: "eraser", tools: ["pen", "eraser"], raised: false, paints: {}, eraserRadius: radius,
-      pick: vi.fn(), manage: vi.fn(), choosePin: vi.fn(),
-    }));
+    return h(EraserStrip, { radius, change: set });
   }
   render(h(Mounted));
   const check = (diameter: number) => {
-    for (const name of ["Eraser size", "eraser"]) {
-      expect(screen.getByRole("button", { name }).textContent).toBe(String(diameter));
-    }
+    expect(screen.getByRole("button", { name: "Eraser size" }).textContent).toBe(String(diameter));
   };
   check(20);
   for (const radius of eraserRadii) {
@@ -181,18 +173,12 @@ it("does not replace controls when a menu opens", () => {
   expect(screen.queryByRole("button", { name: "Close Line style" })).toBeNull();
 });
 
-it("exposes overflow navigation for pinned tools and the expanded tray in Pan", () => {
-  const props = {
-    tools: ["pen", "arrow", "line", "highlighter", "text", "eraser", "callout"] as const,
-    raised: false, paints: {}, eraserRadius: 10 as const, pick: vi.fn(), manage: vi.fn(), choosePin: vi.fn(),
-  };
-  const ui = render(h(DrawingPalette, props));
+it("pages through pinned tools that do not fit", () => {
+  const props = { raised: false, paints: {}, eraserRadius: 10 as const, manage: vi.fn(), choosePin: vi.fn() };
+  const ui = render(h(DrawingPalette, { ...props, pins: eraserRadii.map(radius => ({ tool: "eraser" as const, radius })) }));
   fireEvent.doubleClick(ui.container.firstElementChild!);
-  expect(screen.queryByRole("button", { name: "More drawing tools" })).toBeNull();
-  tap("Show drawing tools");
-  expect(screen.getByRole("button", { name: "More drawing tools" })).toBeTruthy();
-  ui.rerender(h(DrawingPalette, { ...props, pins: eraserRadii.map(radius => ({ tool: "eraser" as const, radius })) }));
   expect(screen.getByRole("button", { name: "More pinned tools" })).toBeTruthy();
-  tap("Show all tools");
-  expect(screen.getByRole("button", { name: "More drawing tools" })).toBeTruthy();
+  ui.rerender(h(DrawingPalette, props));
+  expect(screen.queryByRole("button", { name: "More pinned tools" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Pinned tools" })).toBeTruthy();
 });

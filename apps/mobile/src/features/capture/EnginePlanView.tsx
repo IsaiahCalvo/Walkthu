@@ -72,6 +72,8 @@ export type EnginePlanViewProps = {
   /** The View card's Thin PDF lines and Paper (a web paper id, bridgePaperOf). */
   thinLines: BridgeThinLines;
   paper: string;
+  /** KAL-962: points the pinned tools bar covers at the plan's foot (BridgeLook.footInset). */
+  footInset?: number;
   /** Native's palette and eraser (bridgeStylesOf). */
   styles: BridgeStyles;
   selectedNodeId: string | null;
@@ -282,6 +284,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
       penOnly: current.penOnly,
       thinLines: current.thinLines,
       paper: current.paper,
+      footInset: current.footInset,
       styles: current.styles,
     };
     post("walk.open", open);
@@ -314,9 +317,9 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.selectedNodeId]);
   useEffect(() => {
-    if (isOpen) post("look.set", { darkPages: props.darkPages, thinLines: props.thinLines, paper: props.paper });
+    if (isOpen) post("look.set", { darkPages: props.darkPages, thinLines: props.thinLines, paper: props.paper, footInset: props.footInset });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.darkPages, props.thinLines, props.paper]);
+  }, [props.darkPages, props.thinLines, props.paper, props.footInset]);
   const stylesKey = JSON.stringify(props.styles);
   useEffect(() => {
     if (isOpen) post("style.set", calls.current.styles);

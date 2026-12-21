@@ -18,6 +18,7 @@ import {
 import { applyDarkPages } from "@/components/viewer/dark-pages";
 import { applyPaperOverlay, PAPER_NONE } from "@/components/viewer/paper-overlays";
 import { applyThinLines } from "@/components/viewer/thin-lines";
+import { PHONE_FOOT_INSET_VAR } from "@/lib/phone-foot-inset";
 import { setDrawInputSetting } from "@/components/viewer/stroke-layer/draw-input-settings";
 import {
   getStrokeStyleStore,
@@ -95,6 +96,10 @@ export function applyPhonePlanLook(look: Partial<BridgeLook>, root: HTMLElement 
   if (look.darkPages !== undefined) applyDarkPages(Boolean(look.darkPages));
   if (look.thinLines !== undefined) applyThinLines(bridgeThinLines(look.thinLines), root);
   if (look.paper !== undefined) applyPaperOverlay(typeof look.paper === "string" ? look.paper : PAPER_NONE, root);
+  if (look.footInset !== undefined) {
+    const inset = Number(look.footInset);
+    root.style.setProperty(PHONE_FOOT_INSET_VAR, `${Number.isFinite(inset) ? Math.max(0, Math.round(inset)) : 0}px`);
+  }
 }
 
 /** The middle of a mark's points (the web's Annotations list centre), or null for none. */

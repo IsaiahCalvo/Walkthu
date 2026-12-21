@@ -178,6 +178,7 @@ export function PhonePlanApp({
             darkPages: Boolean(payload.darkPages),
             thinLines: payload.thinLines ?? "off",
             paper: payload.paper ?? PAPER_NONE,
+            footInset: payload.footInset ?? 0,
           });
           if (payload.styles) applyPhonePlanStyles(payload.styles);
           applyPhonePlanPenOnly(Boolean(payload.penOnly));

@@ -21,6 +21,7 @@ vi.mock("react", async () => {
   return createRequire(require.resolve("react-dom/package.json"))("react");
 });
 vi.mock("expo-sqlite", () => ({ openDatabaseAsync: async () => adapter }));
+vi.mock("@/components/SurveyIcon", () => ({ SurveyIcon: () => null }));
 vi.mock("@/lib/supabase", () => ({ supabase: {} }));
 vi.mock("@/sync/syncQueue", () => ({ syncOutbox: async () => ({ deadLettered: 0 }) }));
 

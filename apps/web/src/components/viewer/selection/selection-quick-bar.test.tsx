@@ -217,17 +217,17 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(bar.querySelectorAll("button")).toHaveLength(0);
   });
 
-  it("on a phone keeps clear of the pinned bar laid over the page", async () => {
+  it("on a phone docks at the foot of the page, centred, on the pinned bar laid over it (KAL-962)", async () => {
     mockMatchMedia(true);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
     vi.spyOn(Element.prototype, "getClientRects").mockImplementation(function (this: Element) {
-      return (this.hasAttribute("data-viewer-occluder") ? [new DOMRect(0, 780, 390, 64)] : []) as unknown as DOMRectList;
+      return (this.hasAttribute("data-viewer-occluder") ? [new DOMRect(0, 700, 390, 68)] : []) as unknown as DOMRectList;
     });
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
       if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
       if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 600, 160, 120);
-      if (this.hasAttribute("data-viewer-occluder")) return new DOMRect(0, 780, 390, 64);
+      if (this.hasAttribute("data-viewer-occluder")) return new DOMRect(0, 700, 390, 68);
       return new DOMRect(0, 0, 0, 0);
     });
     render(
@@ -237,8 +237,32 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     );
     const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
     await waitFor(() => expect(bar.dataset.visible).toBe("true"));
-    // Under the mark it would reach 786, behind the bar that starts at 780, so it turns above.
-    expect(Number.parseFloat(bar.style.top) + 48).toBeLessThanOrEqual(600);
+    // Drawboard's phone bar: fixed at the foot, standing 10px over the bar
+    // that starts at 700, centred in the 390px page, whatever the mark.
+    expect(Number.parseFloat(bar.style.top)).toBe(700 - 10 - 48);
+    expect(Number.parseFloat(bar.style.left)).toBe(120);
+    expect(screen.getByRole("status", { name: "1 mark picked" }).textContent).toBe("1");
+  });
+
+  it("on a phone stands on native's pinned tools bar (BridgeLook.footInset)", async () => {
+    mockMatchMedia(true);
+    document.documentElement.style.setProperty("--phone-foot-inset", "62px");
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") return new DOMRect(0, 0, 390, 844);
+      if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 200, 160, 120);
+      return new DOMRect(0, 0, 0, 0);
+    });
+    try {
+      render(<Harness mark={penMark} />);
+      const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
+      await waitFor(() => expect(bar.dataset.visible).toBe("true"));
+      // The page area ends at the window's foot (jsdom's 768).
+      expect(Number.parseFloat(bar.style.top)).toBe(window.innerHeight - 62 - 10 - 48);
+    } finally {
+      document.documentElement.style.removeProperty("--phone-foot-inset");
+    }
   });
 
   it("keeps the 3 preset discs plus Custom color on desktop viewports", () => {

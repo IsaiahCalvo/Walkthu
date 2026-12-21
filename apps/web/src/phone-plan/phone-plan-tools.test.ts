@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { BridgeStyles } from "@walkthrough/shared";
 import { createStrokeStyleStore } from "@/components/viewer/stroke-layer/stroke-style-store";
+import { phoneFootInset } from "@/lib/phone-foot-inset";
 import {
   applyPhonePlanLook,
   applyPhonePlanPenOnly,
@@ -143,6 +144,18 @@ describe("Stylus only, tools and page looks", () => {
     applyPhonePlanLook({ darkPages: false, thinLines: "bogus" as never, paper: "none" });
     expect(html.hasAttribute("data-thin-lines")).toBe(false);
     expect(html.hasAttribute("data-paper-overlay")).toBe(false);
+  });
+
+  it("tells the docked selection bar how much of the foot native's pinned bar covers (KAL-962)", () => {
+    applyPhonePlanLook({ darkPages: false, footInset: 62 });
+    expect(phoneFootInset()).toBe(62);
+    applyPhonePlanLook({ darkPages: false, footInset: -4 });
+    expect(phoneFootInset()).toBe(0);
+    applyPhonePlanLook({ darkPages: false, footInset: 70 });
+    applyPhonePlanLook({ darkPages: false });
+    expect(phoneFootInset()).toBe(70);
+    applyPhonePlanLook({ darkPages: false, footInset: 0 });
+    expect(phoneFootInset()).toBe(0);
   });
 });
 

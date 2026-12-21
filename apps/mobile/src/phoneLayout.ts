@@ -44,13 +44,14 @@ export const LIST_PANEL = {
 } as const;
 
 /**
- * Home's phone navigation (KAL-907 round 5, audit decision 13): Survey's
- * phone web Home puts the places in a ☰ menu on the title and Archive in
- * the avatar's menu, with no bottom bar. Survey's own Expo shell still asks
- * its web Home for bottom tabs (mobileNav=tabs); "tabs" brings Walkthru's
- * bottom bar back the same way.
+ * Home's phone navigation. Survey's phone APP (its Expo shell asks its Home
+ * for mobileNav=tabs) has a bottom bar: Documents, Projects, Templates, with
+ * Archive in the avatar's menu. Only Survey's phone WEB page uses the ☰ title
+ * menu. KAL-962 (owner 2026-12-21: "the mobile Walkthru doesn't have the
+ * bottom tabs for Documents, Projects, and Templates like it should"): the
+ * Walkthru phone app copies Survey's phone app, so tabs.
  */
-export const HOME_NAV: "menu" | "tabs" = "menu";
+export const HOME_NAV: "menu" | "tabs" = "tabs";
 
 /** Survey's phone action menus (.hub-menu / .hub-menu__item on a phone, suite look). */
 export const MENU = {

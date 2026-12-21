@@ -29,6 +29,8 @@ const names = {
   listChecks: "listChecks", done: "editListDone", lock: "lock", users: "users",
   // The View card (KAL-949): the zoom steps and the Fit row's pictures.
   minus: "minus", fitPage: "fitPage", fitWidth: "fitWidth", fitHeight: "fitHeight",
+  // The Select strip's Box / Lasso / Text switch (KAL-962), as Survey draws it.
+  selectBox: "selectCursor", selectLasso: "lassoSelect", selectText: "textSelect",
 };
 
 const survey = resolve(process.argv[2] || "../Survey", "src/Icons.jsx");

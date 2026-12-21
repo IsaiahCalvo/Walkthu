@@ -183,57 +183,51 @@ function toolName(tool: PaintTool) {
   return tool === "text" ? "text box" : tool;
 }
 
-export function DrawingPalette({ tool, tools, paints, pick, raised, pins = [], choosePin, manage, eraserRadius }: {
+// The pinned bar (Survey's pinned dock; Drawboard's Favourites bar): the
+// tools you pinned, in your order, and nothing else. KAL-962 (owner
+// 2026-12-21): it used to swap to the open group's tools whenever a group was
+// armed - "that's supposed to be a pin toolbar". A group's tools live in the
+// rail, as on Survey's phone, so the bar never changes when a group does.
+export function DrawingPalette({ tool, paints, raised, pins = [], choosePin, manage, eraserRadius }: {
   eraserRadius: EraserRadius;
   pins?: Pin[]; choosePin: (pin: Pin) => void; manage: () => void;
-  tool?: DrawTool; tools: readonly DrawTool[]; paints: ToolPaints; pick: (entry: DrawTool) => void; raised: boolean;
+  tool?: DrawTool; paints: ToolPaints; raised: boolean;
 }) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const [expanded, setExpanded] = useState(false);
-  const [tray, setTray] = useState<"pins" | "tools" | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [available, setAvailable] = useState(0);
   const [offset, setOffset] = useState(0);
-  // Align the end of the visible row with a complete tool at each phone width.
-  // In Pan keep pinned tools one tap away. Entering a tool group must
-  // still open that entire group even when there are saved presets.
-  const hasPins = pins.length > 0;
-  const showPins = hasPins && (tray ? tray === "pins" : !tool);
-  const length = showPins ? pins.length : tools.length;
-  const controls = hasPins ? 2 : 1;
-  const showingTools = !!tool || expanded || hasPins;
-  const pageButton = showingTools && available > 0 && available < (length + controls) * 44;
-  const count = Math.max(1, Math.min(length, Math.floor(available / 44) - controls - (pageButton ? 1 : 0)));
+  const length = pins.length;
+  // Align the end of the visible row with a complete pin at each phone width.
+  const pageButton = length > 0 && available > 0 && available < (length + 1) * 44;
+  const count = Math.max(1, Math.min(length, Math.floor(available / 44) - 1 - (pageButton ? 1 : 0)));
   const step = count * 44;
-  // Switching groups remounts the scroll view. Restore the selected tool
-  // rather than leaving e.g. Arrow offscreen when Shapes opens at slot 1.
-  const active = showPins ? pins.findIndex(pin => pin.tool === tool &&
-    (pin.tool === "eraser" ? pin.radius === eraserRadius : samePaint(pin.paint, paintFor(pin.tool, paints))))
-    : tool ? tools.indexOf(tool) : -1;
+  const active = pins.findIndex(pin => pin.tool === tool &&
+    (pin.tool === "eraser" ? pin.radius === eraserRadius : samePaint(pin.paint, paintFor(pin.tool, paints))));
   useLayoutEffect(() => {
-    if (!available) return;
+    if (!available || active < 0) return;
     const x = Math.max(0, active - count + 1) * 44;
     setOffset(x);
     scroll.current?.scrollTo?.({ x, animated: false });
-  }, [active, available, count, tools[0], showPins, showingTools]);
+  }, [active, available, count]);
   const pinSizes = pins.map(pin => pin.tool === "eraser" ? pin.radius * 2 : points(pin.paint.fontSizePx ?? pin.paint.widthPx));
   const maxOffset = (length - count) * 44;
   const atEnd = offset >= maxOffset - 1;
   return <View onLayout={event => setAvailable(event.nativeEvent.layout.width - 8)} pointerEvents="box-none" style={[styles.overlay, raised && { bottom: 56 }]}>
     <View style={styles.bar}>
-      {showingTools && <ScrollView key={showPins ? "pins" : tools[0]} ref={scroll} horizontal showsHorizontalScrollIndicator={false}
+      {length > 0 && <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false}
         onScroll={event => setOffset(event.nativeEvent.contentOffset.x)} scrollEventThrottle={80}
         snapToInterval={44} decelerationRate="fast"
         style={{ width: step, flexShrink: 1, flexGrow: 0 }} contentContainerStyle={{ alignItems: "center" }}>
-        {showPins ? pins.map((pin, index) => {
+        {pins.map((pin, index) => {
           const paint = pin.tool === "eraser" ? undefined : pin.paint;
           const size = pinSizes[index]!;
           const ambiguous = paint && pins.some((other, i) => i !== index && other.tool === pin.tool && pinSizes[i] === size);
           const opacity = Math.round(100 * (paint?.opacity ?? 1)) + "%";
           const detail = ambiguous ? ", " + paint.color + ", " + opacity + " opacity, preset " + (index + 1) : "";
           return <Pressable key={index} accessibilityRole="button" accessibilityLabel={"Use pinned " + pin.tool + " " + size + " pt" + detail}
-            accessibilityState={{ selected: active === index }} onPress={() => { setTray(null); choosePin(pin); }} onLongPress={manage}
+            accessibilityState={{ selected: active === index }} onPress={() => choosePin(pin)} onLongPress={manage}
             style={[styles.slot, active === index && styles.active]}>
             <Text style={styles.caption} numberOfLines={1} adjustsFontSizeToFit>
               {ambiguous ? size + " · " + opacity : size}
@@ -241,35 +235,21 @@ export function DrawingPalette({ tool, tools, paints, pick, raised, pins = [], c
             <SurveyIcon name={pin.tool === "text" ? "textBox" : pin.tool} size={17}
               color={!paint || paint.color === "#000000" ? colors.ink : paint.color} />
           </Pressable>;
-        }) : tools.map(entry => {
-          const paint = entry === "eraser" ? undefined : paintFor(entry, paints);
-          const size = paint ? points(paint.fontSizePx ?? paint.widthPx) : eraserRadius * 2;
-          return <Pressable key={entry} accessibilityValue={{ text: size + " pt" }} accessibilityRole="button" accessibilityLabel={entry}
-            accessibilityState={{ selected: tool === entry }} onPress={() => { setTray(null); pick(entry); }}
-            style={[styles.slot, tool === entry && styles.active]}>
-            <Text style={styles.caption} numberOfLines={1} adjustsFontSizeToFit>{size}</Text>
-            <SurveyIcon name={entry === "text" ? "textBox" : entry} size={17} color={!paint || paint.color === "#000000" ? colors.ink : paint.color} />
-          </Pressable>;
         })}
       </ScrollView>}
-      {pageButton && <Pressable accessibilityRole="button" accessibilityLabel={atEnd ? "First tools" : showPins ? "More pinned tools" : "More drawing tools"}
+      {pageButton && <Pressable accessibilityRole="button" accessibilityLabel={atEnd ? "First pinned tools" : "More pinned tools"}
         style={styles.slot} onPress={() => scroll.current?.scrollTo({ x: atEnd ? 0 : Math.min(Math.max(offset, 0) + step, maxOffset) })}>
         <SurveyIcon name={atEnd ? "previous" : "next"} size={17} color={colors.inkSoft} />
       </Pressable>}
-      {hasPins && <Pressable accessibilityRole="button" accessibilityLabel={showPins ? "Show all tools" : "Show pinned tools"}
-        onPress={() => setTray(showPins ? "tools" : "pins")} style={styles.slot}>
-        <Text style={styles.value}>{showPins ? "All" : "Pins"}</Text>
-      </Pressable>}
-      {(tool || hasPins) && <Pressable accessibilityRole="button" accessibilityLabel="Pinned tools" style={styles.slot} onPress={manage}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Pinned tools" style={styles.slot} onPress={manage}>
         <SurveyIcon name="plus" size={18} color={colors.ink} />
-      </Pressable>}
-      {!tool && !hasPins && <Pressable accessibilityRole="button" accessibilityLabel={expanded ? "Hide drawing tools" : "Show drawing tools"}
-        style={styles.slot} onPress={() => setExpanded(!expanded)}>
-        <SurveyIcon name={expanded ? "close" : "plus"} size={18} color={colors.ink} />
-      </Pressable>}
+      </Pressable>
     </View>
   </View>;
 }
+
+/** The pinned bar's full height: a 44pt slot, 4pt padding and a 1pt border each side. */
+export const PINNED_BAR_HEIGHT = 44 + 4 * 2 + 1 * 2;
 
 const useStyles = makeStyles(colors => ({
   // Survey's pinned dock: 8pt from the sides and the bottom, 4pt padding, 2pt

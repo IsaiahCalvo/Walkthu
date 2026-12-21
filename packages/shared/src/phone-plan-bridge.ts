@@ -237,6 +237,12 @@ export type BridgeLook = {
   darkPages: boolean;
   thinLines?: BridgeThinLines;
   paper?: string;
+  /**
+   * Since KAL-962: how many points native's own floating bars (the pinned
+   * tools bar) cover at the page's foot, so the page's docked selection bar
+   * stands on them rather than under them. 0 when nothing floats there.
+   */
+  footInset?: number;
 };
 
 /**
@@ -276,6 +282,8 @@ export type WalkOpenPayload = {
   /** Since the tools round: Thin PDF lines and Paper (BridgeLook). */
   thinLines?: BridgeThinLines;
   paper?: string;
+  /** Since KAL-962: BridgeLook's footInset. */
+  footInset?: number;
   /** Since the tools round: native's palette (BridgeStyles). */
   styles?: BridgeStyles;
 };

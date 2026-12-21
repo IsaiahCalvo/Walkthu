@@ -122,15 +122,14 @@ it("runs a row once the menu has gone, and keeps the old help text under Help & 
   expect(props.onSignOut).not.toHaveBeenCalled();
 });
 
-it("puts the places in the ☰ title menu, the one you're in left out, and Archive only in the avatar's menu", async () => {
-  expect(sectionMenuPlaces("walkthroughs").map(([, , label]) => label)).toEqual(["Projects", "Templates"]);
+it("leaves the places to the bottom tabs, as Survey's phone app does, and keeps Archive out of the title", () => {
+  // KAL-962: Survey's phone app (mobileNav=tabs) shows a plain title over the
+  // bottom tabs; the ☰ title menu is its phone web page's alone.
   expect(sectionMenuPlaces("archive").map(([, , label]) => label)).toEqual(["Documents", "Projects", "Templates"]);
-  const go = vi.fn();
-  render(h(HomeNavContext.Provider, { value: { place: "projects", go } },
+  render(h(HomeNavContext.Provider, { value: { place: "projects", go: vi.fn() } },
     h(HomeHeader, { title: "Projects", count: "3 projects", avatar: "TT", onAvatar: vi.fn() })));
   expect(screen.getByText("3")).toBeTruthy();
-  fireEvent.click(screen.getByLabelText("Projects, go to"));
-  fireEvent.click(await screen.findByLabelText("Documents"));
-  expect(go).toHaveBeenCalledWith("walkthroughs");
+  expect(screen.getByText("Projects")).toBeTruthy();
+  expect(screen.queryByLabelText("Projects, go to")).toBeNull();
   expect(screen.queryByLabelText("Archive")).toBeNull();
 });
