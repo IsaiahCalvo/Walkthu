@@ -5997,8 +5997,10 @@ function PageStrokeOverlay({
           pageRect.h * TEXT_BOX_MAX_HEIGHT_PCT,
           Math.max(Math.min(130, pageRect.h * 0.16), draftSized.heightPct * pageRect.h),
         );
-        const draftLeftPx = Math.max(0, Math.min(textDraft.xPct, 1 - draftSized.widthPct)) * pageRect.w;
-        const draftTopPx = Math.max(0, Math.min(textDraft.yPct * pageRect.h, pageRect.h - draftHeightPx));
+        // Keep the box and its 2px accent ring inside the page.
+        const ring = 2;
+        const draftLeftPx = Math.max(ring, Math.min(textDraft.xPct * pageRect.w, pageRect.w - draftWidthPx - ring));
+        const draftTopPx = Math.max(ring, Math.min(textDraft.yPct * pageRect.h, pageRect.h - draftHeightPx - ring));
         return (
         <div
           ref={textDraftBoxRef}
@@ -6273,7 +6275,12 @@ function PageStrokeOverlay({
       !suiteGroup &&
       !modifierMove ? (
         <StrokePointHandles kind="line"
-          points={[selectedLine.start, selectedLine.end, selectedLine.peak]}
+          // A Length bends never, so it has no middle grabber.
+          points={
+            selectedStroke?.measure
+              ? [selectedLine.start, selectedLine.end]
+              : [selectedLine.start, selectedLine.end, selectedLine.peak]
+          }
           scale={handleScale}
           look={lineLook}
           hidden={selectionGesture}
