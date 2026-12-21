@@ -19,6 +19,8 @@ const CSS_NAME: Record<keyof typeof MOTION_MS, string> = {
   collapse: "--motion-collapse",
   drag: "--motion-drag",
   glide: "--motion-glide",
+  screen: "--motion-screen",
+  screenExit: "--motion-screen-exit",
 };
 
 describe("JS motion times (KAL-865)", () => {

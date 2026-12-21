@@ -789,6 +789,10 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --motion-sheet: 260ms;
   --motion-sheet-exit: 220ms;
+  /* A phone screen opening over Home and going back (KAL-963, Survey's
+     --motion-screen): it slides in from the right, and back slides it out. */
+  --motion-screen: 320ms;
+  --motion-screen-exit: 260ms;
 }
 
 
@@ -1110,6 +1114,8 @@ html[data-focus-ring="keyboard"]
     --motion-glide: 0ms;
     --motion-sheet: 0ms;
     --motion-sheet-exit: 0ms;
+    --motion-screen: 0ms;
+    --motion-screen-exit: 0ms;
   }
 }
 

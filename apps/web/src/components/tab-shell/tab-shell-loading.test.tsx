@@ -25,6 +25,12 @@ const activationMocks = vi.hoisted(() => ({
   activateWalkthrough: vi.fn(),
 }));
 
+const phoneMock = vi.hoisted(() => ({ on: false }));
+vi.mock("@/lib/phone-layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/phone-layout")>()),
+  usePhoneLayout: () => phoneMock.on,
+}));
+
 const tabs = [
   { kind: "home" as const },
   {
@@ -79,6 +85,7 @@ vi.mock("./deferred-walkthrough-viewer", () => ({
 }));
 
 beforeEach(() => {
+  phoneMock.on = false;
   registryMock.viewerRegistry = new Map();
   registryMock.viewerLoadErrors = new Map();
   registryMock.warmingWalkthroughIds = new Set(["walk-1"]);
@@ -105,6 +112,24 @@ describe("TabShell viewer loading state", () => {
     expect(shell.textContent).toContain("Lobby");
     expect(screen.getByLabelText("Loading walkthrough")).toBe(shell);
     expect(screen.queryByTestId("stale-route-content")).toBeNull();
+  });
+
+  it("on a phone, gives the opening walkthrough its own layer so it can slide in over Home (KAL-963)", () => {
+    phoneMock.on = true;
+    const { container } = render(
+      <TabShell user={user}>
+        <div data-testid="stale-route-content">Home</div>
+      </TabShell>,
+    );
+
+    const shell = screen.getByTestId("walkthrough-viewer");
+    expect(shell.getAttribute("data-loading")).toBe("true");
+    const opening = container.querySelector('[data-tab-layer="__opening__"]') as HTMLElement;
+    expect(opening.contains(shell)).toBe(true);
+    expect(opening.style.visibility).toBe("visible");
+    const route = container.querySelector('[data-tab-layer="__route__"]') as HTMLElement;
+    expect(route.contains(shell)).toBe(false);
+    expect(route.style.visibility).toBe("hidden");
   });
 
   it("replaces stale route content with a retryable warm failure", () => {
