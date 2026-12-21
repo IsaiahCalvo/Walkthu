@@ -25,6 +25,7 @@ import { signOutNow } from "@/features/auth/accountActions";
 import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
+import { WebShellScreen } from "@/features/webShell/WebShellScreen";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
 import { onUnfinishedTakes, unfinishedTakesMessage } from "@/features/capture/unfinishedTakes";
@@ -48,6 +49,8 @@ import { mobileAppUrl } from "@/lib/env";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 
 const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
+// KAL-966: the phone shows Walkthru's web screens, as Survey's phone app does.
+const PHONE_WEB_SHELL = isMobileFeatureOn("phone-web-shell");
 
 // The splash stays up until the first real frame has laid out (SH-06), so
 // the app never flashes a lone spinner between the splash and Home.
@@ -232,6 +235,8 @@ function AppShell() {
           <OrphanedRecordingBar />
           {!session ? (
             <AuthScreen />
+          ) : PHONE_WEB_SHELL ? (
+            <WebShellScreen key={session.user.id} session={session} />
           ) : activeWalkthrough ? (
             <CaptureScreen
               session={session}
