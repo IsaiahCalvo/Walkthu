@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
-import { releaseKeyboardRoom, revealAboveKeyboard, visibleBottomPx } from "./keyboard-reveal";
+import { describe, expect, it, vi } from "vitest";
+import { registerKeyboardPan, releaseKeyboardRoom, revealAboveKeyboard, revealFocusedField, visibleBottomPx } from "./keyboard-reveal";
 
 function scroller(scrollHeight: number, clientHeight: number): HTMLDivElement {
   const el = document.createElement("div");
@@ -104,5 +104,64 @@ describe("keyboard room", () => {
     expect(revealAboveKeyboard(box, { win: win(800, 440), marginPx: 16 })).toBe(0);
     expect(plan.style.transform).toBe("translateY(-256px)");
     plan.remove();
+  });
+
+  it("pans a plan that moves by a transform, then pans back what it took (KAL-970)", () => {
+    const plan = document.createElement("div");
+    const box = field(600, 680);
+    plan.appendChild(box);
+    document.body.appendChild(plan);
+    const pans: number[] = [];
+    const unregister = registerKeyboardPan(plan, { panBy: (dy) => (pans.push(dy), dy), pending: () => 0 });
+    expect(revealAboveKeyboard(box, { win: win(800, 440), marginPx: 16 })).toBe(256);
+    expect(pans).toEqual([256]);
+    releaseKeyboardRoom();
+    expect(pans).toEqual([256, -256]);
+    releaseKeyboardRoom();
+    expect(pans).toEqual([256, -256]);
+    unregister();
+    plan.remove();
+  });
+
+  it("counts a pan still gliding as done, so a second call adds nothing", () => {
+    const plan = document.createElement("div");
+    const box = field(600, 680);
+    plan.appendChild(box);
+    document.body.appendChild(plan);
+    const pans: number[] = [];
+    const unregister = registerKeyboardPan(plan, { panBy: (dy) => (pans.push(dy), dy), pending: () => 256 });
+    expect(revealAboveKeyboard(box, { win: win(800, 440), marginPx: 16 })).toBe(0);
+    expect(pans).toEqual([]);
+    unregister();
+    plan.remove();
+  });
+});
+
+describe("revealFocusedField", () => {
+  it("keeps a form's submit button above the keyboard with its field", () => {
+    const page = scroller(3000, 800);
+    const form = document.createElement("form");
+    form.getBoundingClientRect = () => ({ top: 300, bottom: 520, left: 0, right: 100, width: 100, height: 220, x: 0, y: 300, toJSON() {} }) as DOMRect;
+    const input = document.createElement("input");
+    input.getBoundingClientRect = () => ({ top: 380, bottom: 420, left: 0, right: 100, width: 100, height: 40, x: 0, y: 380, toJSON() {} }) as DOMRect;
+    form.appendChild(input);
+    page.appendChild(form);
+    document.body.appendChild(page);
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("visualViewport", { height: 440, offsetTop: 0 });
+    input.focus();
+    // The form's foot (520) moves to 16px above the keyboard (440).
+    expect(revealFocusedField()).toBe(520 + 16 - 440);
+    expect(page.scrollTop).toBe(96);
+    vi.unstubAllGlobals();
+    page.remove();
+  });
+
+  it("leaves buttons and checkboxes alone", () => {
+    const button = document.createElement("button");
+    document.body.appendChild(button);
+    button.focus();
+    expect(revealFocusedField()).toBe(0);
+    button.remove();
   });
 });
