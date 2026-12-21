@@ -1,12 +1,12 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "68ffb4895e4f5d4d9f34bcb3d29255b12c383da6",
+  "surveyCommit": "d650e5279bd091a46135930024987c44c9df590c",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx"
   ],
   "files": {
     "src/components/PdfjsTextLayer.jsx": "cb2df0a6f2c9b076745e5a1ad1a401752436cebd167c7b4b6a4692d987149363",
-    "src/components/PdfjsViewerContainer.jsx": "c8dcf7e509898794d5f05a0c5ca1bd1f98a03c9b26e340364c1f3ddbbb3c897a",
+    "src/components/PdfjsViewerContainer.jsx": "6ca7a8c64e8242cf1d77d020385a35dfe647b7806a7a43e5d92e1c92ae59e2a1",
     "src/components/QuietLoading.jsx": "3747437d2e263571ea5e71cb66b269cc8ea412204e6e5f46c59808cc353c52fd",
     "src/components/dismissRules.js": "892c814aee9540a51e829681dabf3fdc567a54b54883c05194c326d0cdfc5d9f",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
@@ -28,7 +28,7 @@
     "src/utils/layoutMode.js": "dad08e7d4116bacc301565d1c6b64b075eb05e84cff4f256dbeb2dc39cc91521",
     "src/utils/liveZoomEvents.js": "5073ed8fa7308a02b8150bfa94d84b6cb6a3eb7906de7fcab2ef0a8536236463",
     "src/utils/mobilePinchGesture.js": "131d55969b5f34c2ddad57263bf053a2fceaa85663db0756256d53f9d8288920",
-    "src/utils/motion.js": "329242c321661c259cb5538bbcc47fc45eaec384feb4c77099f7c66fe84e0326",
+    "src/utils/motion.js": "c2b4843a77f67d37605350fbc18c0733c8e258088372f7c6eef557fa291fb4e6",
     "src/utils/mountWindowStep.js": "522c72bb4243e2c949f1bb40fdaef320174076a5405b89044e3fee7624c986c5",
     "src/utils/moveModifier.js": "7e026a40f3f78773ccac4cd4a5cb6430e87dfeabbbcbfde35230ea8ba85b3453",
     "src/utils/nativeTextDragSelection.js": "8104b32b40bc087e3716a24c5dec9df2c49868f022c634960843bdc0eff973c4",
@@ -44,7 +44,7 @@
     "src/utils/pageTurnKeys.js": "afb6be2e2d0c56cbe50ed6162722d9a1479ed4ebed94bddf7b0ceeb60fdc1ab0",
     "src/utils/pageViewDocument.js": "3c538872636b2ccdf502d2f6d09d6211dc86014c733ad5f5967ecacefb3c3b76",
     "src/utils/panAxisRules.js": "b2b7ad607ba02f64c346b8c18da54787a53e3e9bd74d4e2d249b656ef0c955c3",
-    "src/utils/panMomentum.js": "f2171565abdd8fc2b536a603a1fb2950d70da4263214002ce6085faee7af8f3d",
+    "src/utils/panMomentum.js": "c0b449d6a20fb68d6ef608e76c619c1f0d766f3894470d2b7faf06874e20d3bc",
     "src/utils/panTextSelect.js": "54c91d7ac401fd9ce1a92318198552e747742b691ddca9d3170da11f69b8bbdd",
     "src/utils/pdfDetailTileGeometry.js": "72e0bd41962bfc20cee3ce5c4960d96f9bbdaa8e8c4744c2b712244cf3d7b99b",
     "src/utils/pdfFileStamp.js": "a94089300173f0e37c7134107ecd9a724050b1182f0f4fa51cdbaec8e3f9ad41",

@@ -17,6 +17,7 @@ export type PanMomentumConfig = {
   externalScrollEpsilonPx: number;
 };
 export const PAN_MOMENTUM_DEFAULTS: Readonly<PanMomentumConfig>;
+export const TOUCH_PAN_MOMENTUM: Readonly<PanMomentumConfig>;
 export const GLIDE_SHARPEN_SPEED: number;
 export function isGlideSlowEnoughToSharpen(vx: number, vy: number, threshold?: number): boolean;
 export function panEventTime(event: { timeStamp?: number } | null | undefined, now?: number): number;
@@ -33,12 +34,12 @@ export type PanVelocityTracker = {
   reset(): void;
   start(x: number, y: number, at: number): void;
   move(x: number, y: number, at: number): { dx: number; dy: number };
-  release(at: number): { vx: number; vy: number };
+  release(at: number, releaseConfig?: Partial<PanMomentumConfig>): { vx: number; vy: number };
 };
 export function createPanVelocityTracker(config?: Partial<PanMomentumConfig>): PanVelocityTracker;
 export type PanMomentumRunner = {
   isRunning(): boolean;
-  start(releaseVx: number, releaseVy: number): boolean;
+  start(releaseVx: number, releaseVy: number, options?: { minRestSpeed?: number }): boolean;
   cancel(reason?: string): boolean;
 };
 export function createPanMomentumRunner(options: {
