@@ -628,6 +628,8 @@ export function ToolSheetBody({
                 stops={MARKUP_WIDTHS}
                 value={widthPt}
                 unit="pt"
+                // Owner 2026-12-21: a line width slides to any size.
+                continuous={{ decimals: 1 }}
                 onRelease={(next) => set({ widthPx: ptToPagePx(next) })}
               />
               <SheetSizeField

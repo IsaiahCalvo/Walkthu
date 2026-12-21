@@ -8,6 +8,7 @@
 // list outside the sheet (a choice of a few is a segmented row, a number is
 // a slider with its typed value beside it).
 
+import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderValueAt } from "@/vendor/survey-geometry/annotationSize";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChosenCheck } from "@/vendor/survey-color/components/QuickStyleControls";
 import {
@@ -317,12 +318,16 @@ export function fractionOf(stops: readonly number[], value: number | null | unde
  * A size slider over the app's own preset list: a wedge that grows left to
  * right, a thumb that snaps to the presets, `onSlide` on every step and
  * `onRelease` once at the end. `value` null = mixed: no thumb.
+ * `continuous` ({ decimals }), owner 2026-12-21: a line width slides to any
+ * size from the first stop to the last, on Survey's log scale (the vendored
+ * annotationSize.js), as Survey's phone sheet and both apps' size cards.
  */
 export function SheetScaleSlider({
   ariaLabel,
   stops,
   value,
   unit = "",
+  continuous = null,
   onSlide,
   onRelease,
 }: {
@@ -330,20 +335,35 @@ export function SheetScaleSlider({
   stops: readonly number[];
   value: number | null;
   unit?: string;
+  continuous?: { decimals?: number } | null;
   onSlide?: (value: number) => void;
   onRelease?: (value: number) => void;
 }) {
   const sorted = [...new Set(stops.map(Number))].sort((a, b) => a - b);
   const last = sorted.length - 1;
-  const fraction = value === null ? null : fractionOf(sorted, value);
+  const lo = sorted[0];
+  const hi = sorted[last];
+  const fraction = value === null ? null : continuous ? sizeSliderFractionOf(value, lo, hi) : fractionOf(sorted, value);
   const { ref, handlers } = useSliderDrag<number>({
-    fractionToValue: (t) => sorted[clamp(Math.round(t * last), 0, last)],
+    fractionToValue: (t) => (continuous
+      ? sizeSliderValueAt(t, lo, hi, continuous.decimals ?? 0)
+      : sorted[clamp(Math.round(t * last), 0, last)]),
     onMove: (next) => onSlide?.(next),
     onRelease: (next) => onRelease?.(next),
   });
   const index = fraction === null ? -1 : Math.round(fraction * last);
   const stepTo = (i: number) => {
     const next = sorted[clamp(i, 0, last)];
+    onSlide?.(next);
+    onRelease?.(next);
+  };
+  // A continuous slider steps by its own unit (half a point under 10 when the
+  // width keeps a decimal), not preset to preset.
+  const stepBy = (direction: number) => {
+    const base = value ?? lo;
+    const decimals = continuous?.decimals ?? 0;
+    const step = decimals > 0 && (direction > 0 ? base : base - 0.5) < 10 ? 0.5 : 1;
+    const next = normalizeAnnotationSize(base + direction * step, lo, hi, decimals);
     onSlide?.(next);
     onRelease?.(next);
   };
@@ -362,7 +382,8 @@ export function SheetScaleSlider({
         const delta = ({ ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 } as Record<string, number>)[event.key];
         if (delta) {
           event.preventDefault();
-          stepTo((index < 0 ? 0 : index) + delta);
+          if (continuous) stepBy(delta);
+          else stepTo((index < 0 ? 0 : index) + delta);
         } else if (event.key === "Home") {
           event.preventDefault();
           stepTo(0);
