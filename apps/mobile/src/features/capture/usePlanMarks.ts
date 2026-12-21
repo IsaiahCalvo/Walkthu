@@ -218,6 +218,15 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     return !cache.needsReload && Boolean(selectedRow(mark));
   }
 
+  // The engine page shows every page of the floor at once and saves its own
+  // restyles, so a mark it picked may sit on any of the floor's pages.
+  function canRestyleOnFloor(mark: PlanMark) {
+    if (cache.needsReload || !floorId || !userId || ownerId !== userId || activeScope.current !== scope ||
+        mark.floor_id !== floorId || mark.walkthrough_id !== walkthroughId || mark.deleted_at) return false;
+    const row = cache.marks.find(candidate => candidate.id === mark.id);
+    return Boolean(row && row.floor_id === floorId && row.version === mark.version && editablePlanMark(row));
+  }
+
   function canUpdate(mark: PlanMark) {
     const row = !cache.needsReload && selectedRow(mark);
     return Boolean(row && updatablePlanMark(row));
@@ -419,7 +428,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
     /** Read the walkthrough's marks from the phone again (after a save made outside this hook, such as the engine plan's). */
     reload: () => queue(load),
     waitForWrites: () => cache.latestWrite, draft, setDraft, create, count, saveMarkup, saveMeasurement, draw, history, restoreHistory,
-    pick, canEdit, canUpdate, update, updateLatest, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
+    pick, canEdit, canRestyleOnFloor, canUpdate, update, updateLatest, duplicateSelection, duplicate: (mark: PlanMark) => editSelection(mark, "create"),
     remove: (mark: PlanMark) => editSelection(mark, "delete"),
   };
 }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { revealAboveKeyboard, visibleBottomPx } from "./keyboard-reveal";
+import { releaseKeyboardRoom, revealAboveKeyboard, visibleBottomPx } from "./keyboard-reveal";
 
 function scroller(scrollHeight: number, clientHeight: number): HTMLDivElement {
   const el = document.createElement("div");
@@ -60,5 +60,49 @@ describe("revealAboveKeyboard", () => {
   it("reads the visible bottom from the visual viewport", () => {
     expect(visibleBottomPx(win(800, 440))).toBe(440);
     expect(visibleBottomPx(win(800, null))).toBe(800);
+  });
+});
+
+describe("keyboard room", () => {
+  function room(): HTMLDivElement {
+    const el = document.createElement("div");
+    el.setAttribute("data-keyboard-room", "");
+    document.body.appendChild(el);
+    return el;
+  }
+
+  it("lifts the room when the plan can't scroll, and lowers it when the keyboard goes", () => {
+    const plan = room();
+    const box = field(600, 680);
+    plan.appendChild(box);
+    expect(revealAboveKeyboard(box, { win: win(800, 440), marginPx: 16 })).toBe(256);
+    expect(plan.style.transform).toBe("translateY(-256px)");
+    releaseKeyboardRoom(document);
+    expect(plan.style.transform).toBe("");
+    plan.remove();
+  });
+
+  it("reads the keyboard from native's inset when the web page can't see it", () => {
+    const plan = room();
+    const box = field(600, 680);
+    plan.appendChild(box);
+    expect(visibleBottomPx(win(800, 800), 360)).toBe(440);
+    expect(revealAboveKeyboard(box, { win: win(800, 800), marginPx: 16, nativeInset: 360 })).toBe(256);
+    expect(plan.style.transform).toBe("translateY(-256px)");
+    // Keyboard down: the room comes back.
+    revealAboveKeyboard(box, { win: win(800, 800), marginPx: 16, nativeInset: 0 });
+    expect(plan.style.transform).toBe("");
+    plan.remove();
+  });
+
+  it("never stacks a second lift on one already shown", () => {
+    const plan = room();
+    const box = field(600 - 256, 680 - 256);
+    plan.appendChild(box);
+    plan.style.transform = "translateY(-256px)";
+    plan.style.setProperty("--keyboard-room-lift", "256");
+    expect(revealAboveKeyboard(box, { win: win(800, 440), marginPx: 16 })).toBe(0);
+    expect(plan.style.transform).toBe("translateY(-256px)");
+    plan.remove();
   });
 });

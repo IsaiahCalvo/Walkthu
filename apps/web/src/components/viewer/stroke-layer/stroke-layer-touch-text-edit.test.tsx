@@ -187,6 +187,11 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     fireEvent.pointerDown(svg, { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 220, clientY: 120 });
     const editor = await screen.findByRole("textbox", { name: "Edit text" });
     expect((editor as HTMLTextAreaElement).value).toBe("Original text");
+    // Typing adds to the words rather than replacing them all.
+    const area = editor as HTMLTextAreaElement;
+    await waitFor(() => expect(document.activeElement).toBe(area));
+    expect(area.selectionStart).toBe("Original text".length);
+    expect(area.selectionEnd).toBe("Original text".length);
   });
 
   it("a Text tool tap away from every text box still opens a new one", async () => {

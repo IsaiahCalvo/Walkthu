@@ -302,7 +302,8 @@ import {
   withFittedTextBoxHeight,
 } from "./text-box-layout";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { revealAboveKeyboard } from "@/lib/keyboard-reveal";
+import { releaseKeyboardRoom, revealAboveKeyboard } from "@/lib/keyboard-reveal";
+import { PHONE_KEYBOARD_INSET_EVENT } from "@/lib/phone-foot-inset";
 import {
   MEASURE_SET_SCALE_EVENT,
   isMeasureTool,
@@ -1837,6 +1838,7 @@ function PageStrokeOverlay({
     value: string;
   } | null>(null);
   const textEditRef = useRef<{ annotationId: string; value: string } | null>(null);
+  const textEditCaretAtEndRef = useRef(false);
   const commitTextEditRef = useRef<() => void>(() => {});
   const setTextEdit = useCallback(
     (
@@ -1934,6 +1936,10 @@ function PageStrokeOverlay({
   // Mirrors pathDraft for the tool-switch cleanup, which runs after the
   // render that changed tools and so cannot read the state it closed over.
   const pathDraftRef = useRef<PathDraft | null>(null);
+  // A finger pressed for a Length's first end: dragging before lifting it
+  // measures in one stroke, as Survey's phone does, instead of leaving a
+  // one-point draft that the next tool change throws away.
+  const pathPressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const setPathDraft = useCallback((next: PathDraft | null) => {
     pathDraftRef.current = next;
     setPathDraftState(next);
@@ -3031,8 +3037,20 @@ function PageStrokeOverlay({
           constrain: e.shiftKey,
         });
         if (result.type === "finish") {
+          pathPressRef.current = null;
           commitPathDraft(result.draft);
         } else {
+          pathPressRef.current =
+            activeTool === "measure-length" && e.pointerType !== "mouse" && result.draft.points.length === 1
+              ? { pointerId: e.pointerId, x: e.clientX, y: e.clientY }
+              : null;
+          if (pathPressRef.current) {
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              // Capture can fail in synthetic environments.
+            }
+          }
           setPathDraft(result.draft);
           setPathHover(null);
         }
@@ -3102,6 +3120,7 @@ function PageStrokeOverlay({
           : null;
         if (tapped && canMutate && !tapped.stroke.locked) {
           e.preventDefault();
+          textEditCaretAtEndRef.current = true;
           beginTextEdit(tapped);
           return;
         }
@@ -3583,6 +3602,24 @@ function PageStrokeOverlay({
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      const pathPress = pathPressRef.current;
+      if (pathPress && pathPress.pointerId === e.pointerId) {
+        pathPressRef.current = null;
+        const draft = pathDraftRef.current;
+        const end = eventToPercent(e);
+        const dragged = Math.hypot(e.clientX - pathPress.x, e.clientY - pathPress.y) > 10;
+        if (dragged && end && draft?.tool === "measure-length" && draft.points.length === 1) {
+          const result = addPathClick(draft, draft.tool, end, {
+            pageWidth: pageRect.w,
+            pageHeight: pageRect.h,
+            constrain: e.shiftKey,
+          });
+          if (result.draft.points.length >= 2) {
+            commitPathDraft({ tool: result.draft.tool, points: result.draft.points.slice(0, 2) });
+          }
+        }
+        return;
+      }
       const calloutPress = calloutPressRef.current;
       if (calloutPress && calloutPress.pointerId === e.pointerId) {
         calloutPressRef.current = null;
@@ -3915,6 +3952,7 @@ function PageStrokeOverlay({
     },
     [
       beginTextEdit,
+      commitPathDraft,
       canMutate,
       fullEraserActive,
       hitTestFullEraser,
@@ -4149,12 +4187,15 @@ function PageStrokeOverlay({
       if (field && document.activeElement === field) revealAboveKeyboard(field);
     };
     vv?.addEventListener("resize", reveal);
+    window.addEventListener(PHONE_KEYBOARD_INSET_EVENT, reveal);
     document.addEventListener("input", reveal, true);
     const settle = window.setTimeout(reveal, 600);
     return () => {
       vv?.removeEventListener("resize", reveal);
+      window.removeEventListener(PHONE_KEYBOARD_INSET_EVENT, reveal);
       document.removeEventListener("input", reveal, true);
       window.clearTimeout(settle);
+      releaseKeyboardRoom();
     };
   }, [textTypingOpen]);
   useEffect(() => {
@@ -5208,6 +5249,8 @@ function PageStrokeOverlay({
                         strokeOpacity={frame.border?.opacity}
                         strokeWidth={boxBorderWidth}
                         strokeDasharray={boxBorderDash}
+                        // Dotted is zero-length dashes: only round ends draw them.
+                        strokeLinecap={boxLineStyle === "dotted" ? "round" : undefined}
                       />
                     ) : stamp ? (
                       <rect
@@ -5885,7 +5928,17 @@ function PageStrokeOverlay({
               value={textEdit.value}
               maxLength={ANNOTATION_MUTATION_LIMITS.maxTextLength}
               onPointerDown={(event) => event.stopPropagation()}
-              onFocus={(event) => event.currentTarget.select()}
+              onFocus={(event) => {
+                // A Text tool tap puts the caret after the words, to add to them;
+                // a double-click or Edit text selects them all, as before.
+                const field = event.currentTarget;
+                if (textEditCaretAtEndRef.current) {
+                  textEditCaretAtEndRef.current = false;
+                  field.setSelectionRange(field.value.length, field.value.length);
+                } else {
+                  field.select();
+                }
+              }}
               onChange={(event) =>
                 setTextEdit((current) =>
                   current ? { ...current, value: event.target.value } : current,

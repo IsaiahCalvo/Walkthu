@@ -83,7 +83,7 @@ export function withChannelOpacity(paint: ToolPaint, channel: ColorChannel, opac
  * the same sheet, titled Color, with a Done that comes back here; the dim
  * never changes.
  */
-export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, eraserMode = "entire", changeEraserMode, onClose, bottomInset, exitPicker, textFrame = false }: {
+export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, eraserMode = "entire", changeEraserMode, onClose, bottomInset, exitPicker, textFrame = false, measure = false }: {
   tool: DrawTool | null; panel: ToolSheetPanel; setPanel: (panel: ToolSheetPanel) => void;
   paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; onClose: () => void;
@@ -95,6 +95,8 @@ export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraser
   textFrame?: boolean;
   /** The eraser's Full | Partial, on the plan engine (the strip's switch). */
   eraserMode?: EraserMode; changeEraserMode?: (mode: EraserMode) => void;
+  /** The Measure strip's line on the plan engine: a Line sheet with no ends (a measure draws its own). */
+  measure?: boolean;
 }) {
   const visible = tool !== null;
   const picking = panel !== "settings" && tool !== null && tool !== "eraser" && paint !== null;
@@ -105,7 +107,7 @@ export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraser
       {picking ? <ChannelPicker tool={tool as PaintTool} paint={paint!} channel={panel as ColorChannel} change={change}
         setChannel={setPanel} /> :
         <SettingsBody tool={tool} paint={paint} change={change} eraserRadius={eraserRadius} changeEraser={changeEraser} setPanel={setPanel}
-          textFrame={textFrame} eraserMode={eraserMode} changeEraserMode={changeEraserMode} />}
+          textFrame={textFrame} eraserMode={eraserMode} changeEraserMode={changeEraserMode} measure={measure} />}
     </FadeSwap> : null}
   </Sheet>;
 }
@@ -123,10 +125,10 @@ function ChannelPicker({ tool, paint, channel, change, setChannel }: {
     onColor={color => change(withChannelColor(tool, paint, channel, color))} />;
 }
 
-function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPanel, textFrame, eraserMode, changeEraserMode }: {
+function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPanel, textFrame, eraserMode, changeEraserMode, measure = false }: {
   tool: DrawTool; paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; setPanel: (panel: ToolSheetPanel) => void;
-  textFrame: boolean; eraserMode: EraserMode; changeEraserMode?: (mode: EraserMode) => void;
+  textFrame: boolean; eraserMode: EraserMode; changeEraserMode?: (mode: EraserMode) => void; measure?: boolean;
 }) {
   const [side, setSide] = useState<"shape" | "text">("shape");
   const [channel, setChannel] = useState<"fill" | "stroke">("stroke");
@@ -157,7 +159,7 @@ function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPane
     </View> : null}
     <Preview tool={tool} paint={paint} text={showText} />
     {showText ? <TextSide paint={paint} change={change} setPanel={setPanel} /> :
-      <ShapeSide tool={paintTool} paint={paint} change={change} setPanel={setPanel} channel={channel} setChannel={setChannel} />}
+      <ShapeSide tool={paintTool} paint={paint} change={change} setPanel={setPanel} channel={channel} setChannel={setChannel} ends={!measure} />}
   </View>;
 }
 
@@ -243,9 +245,11 @@ function VerticalSample({ y }: { y: number }) {
   </Svg>;
 }
 
-function ShapeSide({ tool, paint, change, setPanel, channel, setChannel }: {
+function ShapeSide({ tool, paint, change, setPanel, channel, setChannel, ends = true }: {
   tool: PaintTool; paint: ToolPaint; change: (paint: ToolPaint) => void; setPanel: (panel: ToolSheetPanel) => void;
   channel: "fill" | "stroke"; setChannel: (channel: "fill" | "stroke") => void;
+  /** A line's Start and End heads (not on a measure). */
+  ends?: boolean;
 }) {
   const frame = tool === "text";
   const two = canFill(tool) || frame;
@@ -257,7 +261,7 @@ function ShapeSide({ tool, paint, change, setPanel, channel, setChannel }: {
   const stops = widthSteps(tool);
   const setWidth = (pt: number) => change({ ...paint, widthPx: pixels(pt) });
   const style = paint.lineStyle ?? "solid";
-  const lineTool = tool === "line" || tool === "polyline";
+  const lineTool = ends && (tool === "line" || tool === "polyline");
   const heads = HEADS.map(([value, label]) => ({ value, label, preview: <HeadSample head={value} />, hideLabel: true }));
   const head = paint.head ?? DEFAULT_ARROW_HEAD;
   return <>

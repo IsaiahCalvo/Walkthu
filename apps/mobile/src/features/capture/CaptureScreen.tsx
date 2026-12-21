@@ -1724,7 +1724,7 @@ export function CaptureScreen({
   const enginePicked = engineOn && enginePickId
     ? annotations.all.find(mark => mark.id === enginePickId && !mark.deleted_at && mark.floor_id === floorId) ?? null
     : null;
-  const enginePaint = enginePicked && annotations.canEdit(enginePicked) && !enginePicked.stroke.locked
+  const enginePaint = enginePicked && annotations.canRestyleOnFloor(enginePicked) && !enginePicked.stroke.locked
     ? selectionPaint(enginePicked, { textFrame: true }) : null;
   function restyleEngineMark(paint: ToolPaint) {
     if (!enginePicked || !enginePaint) return;
@@ -1988,7 +1988,9 @@ export function CaptureScreen({
         <View key={measuring || counting || multiPoint ? tool : tool === "eraser" ? "eraser" : shapeTool ? "shape" : textTool ? "text" : "draw"}
           style={[styles.strip, styles.stripContent]}>
           {measuring && engineOn ? <PaintStrip tool="line" paint={measurePaint} change={setMeasurePaint}
-            openColor={channel => setToolSheet({ panel: channel, entry: channel })} /> : null}
+            openColor={channel => setToolSheet({ panel: channel, entry: channel })}
+            openSettings={() => setToolSheet(current => current?.entry === "settings" && !current.target ? null : { panel: "settings", entry: "settings" })}
+            settingsOpen={toolSheet?.entry === "settings" && !toolSheet.target} /> : null}
           {(measuring && !engineOn) || counting ? <>
             {measuring ? <>
               {exact ? <Pressable accessibilityRole="button" accessibilityLabel="Save measurement"
@@ -2500,7 +2502,8 @@ export function CaptureScreen({
         }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
         onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn}
-        eraserMode={eraserMode} changeEraserMode={engineOn ? setEraserMode : undefined} />
+        eraserMode={eraserMode} changeEraserMode={engineOn ? setEraserMode : undefined}
+        measure={!toolSheet?.target && measuring && engineOn} />
       <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
         footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
           if (!validScale || !raw) return;
