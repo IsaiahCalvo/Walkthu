@@ -41,6 +41,12 @@ export function DeferredWalkthroughViewer(props: Props) {
       const canvas = root?.querySelector<HTMLCanvasElement>(
         '[data-viewer-content] [data-page-index="0"] canvas',
       );
+      // Survey's page engine ("survey-page-engine") marks a page it has
+      // drawn with data-raster-shown; without this the cover sat over a
+      // drawn plan, taking every wheel and pinch, until the 10 s timeout.
+      const enginePage = root?.querySelector<HTMLElement>(
+        "[data-viewer-content] .survey-pdfjs-page-div[data-raster-shown]",
+      );
       if (
         (preview?.complete &&
           preview.naturalWidth > 0 &&
@@ -48,7 +54,8 @@ export function DeferredWalkthroughViewer(props: Props) {
         (canvas &&
           canvas.width > 0 &&
           canvas.height > 0 &&
-          hasVisibleBox(canvas))
+          hasVisibleBox(canvas)) ||
+        (enginePage && hasVisibleBox(enginePage))
       ) {
         setHandoffReady(true);
         return;
