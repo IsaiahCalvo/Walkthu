@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { NativeShellRecordingToggle } from "./native-shell-recording-toggle";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { KEPT_TAKE_REFRESH_MS, NativeShellRecordingToggle } from "./native-shell-recording-toggle";
+
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 type ShellTestWindow = Window & {
   __walkthruNativeShell?: unknown;
@@ -19,6 +22,7 @@ function fromPhone(detail: unknown) {
 
 beforeEach(() => {
   posted = [];
+  refresh.mockClear();
   const win = window as ShellTestWindow;
   win.__walkthruNativeShell = { v: 1, session: null, recording: true };
   win.ReactNativeWebView = { postMessage: (m) => posted.push(JSON.parse(m)) };
@@ -42,6 +46,26 @@ describe("recording inside Walkthru's phone app", () => {
     expect(posted[1]).toEqual({ v: 1, type: "record", action: "show-stop", walkthroughId: "w1" });
     fireEvent.click(screen.getByRole("button", { name: "Stop Walkthrough" }));
     expect(posted[2]).toEqual({ v: 1, type: "record", action: "stop", walkthroughId: "w1" });
+  });
+
+  it("reloads the walk's data after Stop until the phone's upload can land", () => {
+    vi.useFakeTimers();
+    try {
+      render(<NativeShellRecordingToggle walkthroughId="w1" />);
+      fromPhone({ v: 1, type: "record-result", action: "stop", walkthroughId: "w1", ok: true, message: null });
+      expect(refresh).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(KEPT_TAKE_REFRESH_MS[0]));
+      expect(refresh).toHaveBeenCalledTimes(1);
+      act(() => vi.advanceTimersByTime(KEPT_TAKE_REFRESH_MS[KEPT_TAKE_REFRESH_MS.length - 1]));
+      expect(refresh).toHaveBeenCalledTimes(KEPT_TAKE_REFRESH_MS.length);
+      // Another walk's Stop, or a failed one, reloads nothing.
+      fromPhone({ v: 1, type: "record-result", action: "stop", walkthroughId: "w2", ok: true, message: null });
+      fromPhone({ v: 1, type: "record-result", action: "stop", walkthroughId: "w1", ok: false, message: "No." });
+      act(() => vi.advanceTimersByTime(120000));
+      expect(refresh).toHaveBeenCalledTimes(KEPT_TAKE_REFRESH_MS.length);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("says why the phone couldn't start", () => {
