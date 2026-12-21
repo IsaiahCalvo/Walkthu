@@ -252,6 +252,12 @@ export type BridgeLook = {
    * stands on them rather than under them. 0 when nothing floats there.
    */
   footInset?: number;
+  /**
+   * Since KAL-959: points the phone's on-screen keyboard covers at the
+   * page's foot, measured by native. 0 when the keyboard is down. The page
+   * keeps a box you type in above it.
+   */
+  keyboardInset?: number;
 };
 
 /**

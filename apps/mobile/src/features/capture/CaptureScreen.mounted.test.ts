@@ -47,7 +47,7 @@ function input({ accessibilityLabel, placeholder, value, onChangeText, editable,
 }
 
 vi.mock("react-native", () => ({
-  Linking: { openURL: fx.openWeb }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, BackHandler: { addEventListener: fx.backHandler }, Alert: { alert: fx.alert }, Platform: { OS: "android" }, Keyboard: { dismiss: vi.fn() },
+  Linking: { openURL: fx.openWeb }, AppState: { addEventListener: () => ({ remove: vi.fn() }) }, BackHandler: { addEventListener: fx.backHandler }, Alert: { alert: fx.alert }, Platform: { OS: "android" }, Keyboard: { dismiss: vi.fn(), addListener: () => ({ remove: vi.fn() }) },
   Pressable: button, View: block, Text: block, TextInput: input, ScrollView: block, Modal: block,
   useWindowDimensions: () => ({ width: 390 }), StyleSheet: { hairlineWidth: 1 },
 }));

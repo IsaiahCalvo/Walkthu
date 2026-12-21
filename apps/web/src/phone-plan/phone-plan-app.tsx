@@ -650,6 +650,8 @@ export function PhonePlanApp({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  // KAL-959: lifted over the keyboard while a box is typed in, when the plan can't scroll.
+                  data-keyboard-room=""
                   data-phone-plan-state={sheet ? "open" : "opening"}
                   data-mobile-pdf-surface=""
                   data-interaction-mode={counting ? "counter" : activeTool === "pan" ? "Pan" : activeTool}

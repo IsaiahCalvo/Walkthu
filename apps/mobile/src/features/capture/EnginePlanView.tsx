@@ -7,8 +7,8 @@
 // (phonePlanRouter.ts). When the page can't run here (no pack, another
 // bridge version, no PDF on the phone and no signal, a lost page process)
 // `onFallback` hands the screen back to the native PlanView.
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { ActivityIndicator, Platform, View } from "react-native";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type Ref } from "react";
+import { ActivityIndicator, Keyboard, Platform, View, type KeyboardEvent } from "react-native";
 import { WebView } from "react-native-webview";
 import {
   bridgeToolFor,
@@ -126,6 +126,10 @@ function receiveScript(raw: string) {
 export function EnginePlanView(props: EnginePlanViewProps) {
   const { colors } = useTheme();
   const web = useRef<WebView<object>>(null);
+  const frame = useRef<ComponentRef<typeof View>>(null);
+  // Points the keyboard covers at the plan's foot (BridgeLook.keyboardInset),
+  // so a text box typed low on the page lifts above it.
+  const [keyboardInset, setKeyboardInset] = useState(0);
   const [bundle, setBundle] = useState<PhonePlanBundle | null>(null);
   const [source, setSource] = useState<Source | null>(null);
   const [ready, setReady] = useState(false);
@@ -317,6 +321,40 @@ export function EnginePlanView(props: EnginePlanViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.selectedNodeId]);
   useEffect(() => {
+    const shown = (event: KeyboardEvent) => {
+      const keyboardTop = event.endCoordinates.screenY;
+      const view = frame.current as unknown as {
+        measureInWindow?: (done: (x: number, y: number, width: number, height: number) => void) => void;
+      } | null;
+      view?.measureInWindow?.((_x, y, _width, height) => {
+        setKeyboardInset(Math.max(0, Math.round(y + height - keyboardTop)));
+      });
+    };
+    const hidden = () => setKeyboardInset(0);
+    const ios = Platform.OS === "ios";
+    const subscriptions = [
+      Keyboard.addListener(ios ? "keyboardWillShow" : "keyboardDidShow", shown),
+      Keyboard.addListener(ios ? "keyboardWillChangeFrame" : "keyboardDidChangeFrame", shown),
+      Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", hidden),
+    ];
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, []);
+  const sentKeyboardInset = useRef(0);
+  useEffect(() => {
+    // Only a change is sent: the page starts with no keyboard.
+    if (!isOpen || keyboardInset === sentKeyboardInset.current) return;
+    sentKeyboardInset.current = keyboardInset;
+    const current = calls.current;
+    post("look.set", {
+      darkPages: current.darkPages,
+      thinLines: current.thinLines,
+      paper: current.paper,
+      footInset: current.footInset,
+      keyboardInset,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyboardInset]);
+  useEffect(() => {
     if (isOpen) post("look.set", { darkPages: props.darkPages, thinLines: props.thinLines, paper: props.paper, footInset: props.footInset });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.darkPages, props.thinLines, props.paper, props.footInset]);
@@ -430,7 +468,7 @@ export function EnginePlanView(props: EnginePlanViewProps) {
 
   const channel = mobileReleaseChannel();
   return (
-    <View style={[styles.fill, { backgroundColor: colors.paperDeep }]}>
+    <View ref={frame} style={[styles.fill, { backgroundColor: colors.paperDeep }]}>
       {bundle ? (
         <WebView<object>
           key={reloadKey}

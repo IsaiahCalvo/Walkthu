@@ -176,6 +176,29 @@ describe("StrokeLayer measure tools", () => {
     expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
   });
 
+  it("a finger dragged with Length measures in one stroke and saves it (KAL-959)", async () => {
+    const svg = await renderLayer("measure-length", [savedMeasurement("m1")]);
+    const touch = { pointerId: 5, pointerType: "touch", isPrimary: true, button: 0 };
+    fireEvent.pointerDown(svg, { ...touch, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(svg, { ...touch, clientX: 300, clientY: 100 });
+    fireEvent.pointerUp(svg, { ...touch, clientX: 500, clientY: 100 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(stroke.measure).toEqual({ kind: "length", scale: quarter });
+    expect(stroke.points).toHaveLength(2);
+    expect(stroke.points[1].xPct).toBeCloseTo(0.5);
+  });
+
+  it("a finger tap with Length still waits for the second end", async () => {
+    const svg = await renderLayer("measure-length", [savedMeasurement("m1")]);
+    const touch = { pointerId: 6, pointerType: "touch", isPrimary: true, button: 0 };
+    fireEvent.pointerDown(svg, { ...touch, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(svg, { ...touch, clientX: 102, clientY: 101 });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(createAnnotationAction).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-path-draft]")).not.toBeNull();
+  });
+
   it("uses the sheet's scale for later measurements and labels saved ones", async () => {
     const svg = await renderLayer("measure-area", [savedMeasurement("m1")]);
     // 0.2 of 36" is 7.2 paper inches = 28' 10" at 1/4" = 1'.

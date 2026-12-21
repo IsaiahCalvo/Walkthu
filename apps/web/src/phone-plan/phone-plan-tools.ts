@@ -18,7 +18,7 @@ import {
 import { applyDarkPages } from "@/components/viewer/dark-pages";
 import { applyPaperOverlay, PAPER_NONE } from "@/components/viewer/paper-overlays";
 import { applyThinLines } from "@/components/viewer/thin-lines";
-import { PHONE_FOOT_INSET_VAR } from "@/lib/phone-foot-inset";
+import { PHONE_FOOT_INSET_VAR, PHONE_KEYBOARD_INSET_EVENT, PHONE_KEYBOARD_INSET_VAR } from "@/lib/phone-foot-inset";
 import { setDrawInputSetting } from "@/components/viewer/stroke-layer/draw-input-settings";
 import {
   getStrokeStyleStore,
@@ -99,6 +99,12 @@ export function applyPhonePlanLook(look: Partial<BridgeLook>, root: HTMLElement 
   if (look.footInset !== undefined) {
     const inset = Number(look.footInset);
     root.style.setProperty(PHONE_FOOT_INSET_VAR, `${Number.isFinite(inset) ? Math.max(0, Math.round(inset)) : 0}px`);
+  }
+  if (look.keyboardInset !== undefined) {
+    const inset = Number(look.keyboardInset);
+    root.style.setProperty(PHONE_KEYBOARD_INSET_VAR, `${Number.isFinite(inset) ? Math.max(0, Math.round(inset)) : 0}px`);
+    // Tell a box being typed in, so it moves above the keyboard as it rises.
+    window.dispatchEvent(new Event(PHONE_KEYBOARD_INSET_EVENT));
   }
 }
 

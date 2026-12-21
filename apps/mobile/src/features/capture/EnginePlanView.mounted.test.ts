@@ -24,6 +24,7 @@ vi.mock("react-native", async () => {
     View: ({ children }: { children?: ReactNode }) => createElement("div", null, children),
     ActivityIndicator: () => createElement("progress"),
     Platform: { OS: "ios" },
+    Keyboard: { addListener: () => ({ remove: () => {} }) },
   };
 });
 vi.mock("react-native-webview", async () => {
