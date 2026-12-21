@@ -41,3 +41,11 @@ describe("align marks", () => {
     expect(moves[2]!.dx).toBeCloseTo(-0.05);
   });
 });
+
+describe("KAL-966: Survey's own align rules", () => {
+  it("still moves a mark a small share of the page (Survey's default no-op size is in points)", () => {
+    const a = { left: 0.1, top: 0.1, width: 0.1, height: 0.1 };
+    const b = { left: 0.105, top: 0.3, width: 0.1, height: 0.1 };
+    expect(isNoopPlan(planAlign([a, b], "left"))).toBe(false);
+  });
+});

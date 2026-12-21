@@ -1,18 +1,4 @@
-// From Survey's src/utils/searchMatchOptions.js (e26158bf). Both tools count overlapping hits.
-const WORD_CHAR = /[\p{L}\p{N}_]/u;
-
-export function searchMatchStarts(text: string, query: string, { matchCase = false, wholeWord = false } = {}) {
-  if (!text || !query) return [];
-  const hay = matchCase ? text : text.toLowerCase();
-  const needle = matchCase ? query : query.toLowerCase();
-  const starts: number[] = [];
-  for (let at = hay.indexOf(needle); at !== -1; at = hay.indexOf(needle, at + 1)) {
-    if (wholeWord) {
-      const before = hay[at - 1] || "";
-      const after = hay[at + needle.length] || "";
-      if (WORD_CHAR.test(before) || WORD_CHAR.test(after)) continue;
-    }
-    starts.push(at);
-  }
-  return starts;
-}
+// Survey's own rule for where a search query matches (Match case, Whole word),
+// copied byte for byte into vendor/survey-viewer (KAL-966). Both apps count
+// overlapping hits. Change it in Survey, then run scripts/sync-survey-viewer.mjs.
+export { searchMatchLength, searchMatchStarts } from "@/vendor/survey-viewer/src/utils/searchMatchOptions";
