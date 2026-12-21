@@ -51,4 +51,14 @@ describe("the settings sheet's colour channels", async () => {
     expect(channelOpacity("callout", paint, "text")).toBeUndefined();
     expect(channelOpacity("pen", withChannelOpacity(paint, "stroke", 0.5), "stroke")).toBe(0.5);
   });
+  it("gives a text box a frame of its own: no border until picked, None takes it off, its words keep their colour", () => {
+    const words = { color: "#111111", widthPx: 0 };
+    expect(channelColor("text", words, "stroke")).toBeNull();
+    const framed = withChannelColor("text", words, "stroke", "#0000ff");
+    expect(framed).toEqual({ color: "#111111", widthPx: 0, borderColor: "#0000ff" });
+    expect(channelColor("text", framed, "stroke")).toBe("#0000ff");
+    expect(withChannelColor("text", framed, "stroke", null)).toEqual(words);
+    // The web keeps no opacity on a text box's fill either.
+    expect(channelOpacity("text", withChannelColor("text", words, "fill", "#ffff00"), "fill")).toBeUndefined();
+  });
 });

@@ -294,6 +294,14 @@ describe("the tools round on native's side", () => {
     expect(bridgeStylesOf({}, 8, "entire").eraser).toEqual({ radiusPx: 8, mode: "entire" });
   });
 
+  it("sends a text box's frame and fill in its words' format, with the web's 1px default width", () => {
+    const framed = bridgeStylesOf({ text: { color: "#111111", widthPx: 0, fontSizePx: 16, borderColor: "#0000ff", fillColor: "#ffff00", lineStyle: "dashed" } }, 10);
+    expect(framed.tools.text).toEqual({ color: "#111111", widthPx: 0, fontSizePx: 16,
+      textFormat: { borderColor: "#0000ff", borderWidth: 1, lineStyle: "dashed", fillColor: "#ffff00" } });
+    const plain = bridgeStylesOf({ text: { color: "#111111", widthPx: 4, fontSizePx: 16, lineStyle: "dashed" } }, 10);
+    expect(plain.tools.text).not.toHaveProperty("textFormat");
+  });
+
   it("maps native's Paper to the web's papers", () => {
     expect(bridgePaperOf("Plain")).toBe("none");
     expect(bridgePaperOf("Graph")).toBe("graph-quarter-in");
