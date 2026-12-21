@@ -495,7 +495,7 @@ export function HomeIndex({
   const tileMeta = (w: Walkthrough) => {
     if (sort.key === "opened" && w.opened_at) return `Opened ${relativeTime(w.opened_at, updatedAtReferenceTimeMs).toLowerCase()}`;
     if (sort.key === "created" && w.created_at) return `Created ${relativeTime(w.created_at, updatedAtReferenceTimeMs).toLowerCase()}`;
-    return [w.project?.name || null, fmtLongDate(w.updated_at) || null].filter(Boolean).join(" · ");
+    return [w.project?.name || null, relativeTime(w.updated_at, updatedAtReferenceTimeMs) || fmtLongDate(w.updated_at) || null].filter(Boolean).join(" · ");
   };
   const resultsKind = isEmpty
     ? "first"
