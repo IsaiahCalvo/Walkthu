@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  parseShellToWeb,
   parseWebToShell,
+  phoneWebShellEventScript,
   phoneWebShellBootScript,
   phoneWebShellUrl,
   readPhoneWebShellCaps,
@@ -29,8 +31,12 @@ describe("phone web shell bridge", () => {
   });
 
   it("reads the caps native sets, keeping a bad session out", () => {
-    expect(readPhoneWebShellCaps({ v: 1, session: tokens })).toEqual({ v: 1, session: tokens });
-    expect(readPhoneWebShellCaps({ v: 1, session: { accessToken: "" } })).toEqual({ v: 1, session: null });
+    expect(readPhoneWebShellCaps({ v: 1, session: tokens })).toEqual({ v: 1, session: tokens, recording: false });
+    expect(readPhoneWebShellCaps({ v: 1, session: { accessToken: "" }, recording: true })).toEqual({
+      v: 1,
+      session: null,
+      recording: true,
+    });
     expect(readPhoneWebShellCaps(undefined)).toBeNull();
     expect(readPhoneWebShellCaps({ v: 9 })).toBeNull();
   });
@@ -48,6 +54,7 @@ describe("phone web shell bridge", () => {
     const script = phoneWebShellBootScript({
       v: 1,
       session: { accessToken: "</script><b>", refreshToken: "r", userId: "u" },
+      recording: false,
     });
     expect(script).not.toContain("</script>");
     const win: Record<string, unknown> = {};
@@ -55,6 +62,56 @@ describe("phone web shell bridge", () => {
     expect(win.__walkthruNativeShell).toEqual({
       v: 1,
       session: { accessToken: "</script><b>", refreshToken: "r", userId: "u" },
+      recording: false,
     });
+  });
+
+  it("reads the page's Start and Stop, and native's recorder news", () => {
+    expect(parseWebToShell({ v: 1, type: "record", action: "start", walkthroughId: "w1" })).toEqual({
+      v: 1,
+      type: "record",
+      action: "start",
+      walkthroughId: "w1",
+    });
+    expect(parseWebToShell({ v: 1, type: "record", action: "pause", walkthroughId: "w1" })).toBeNull();
+    expect(parseWebToShell({ v: 1, type: "record", action: "stop", walkthroughId: "" })).toBeNull();
+
+    expect(parseShellToWeb({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: 5 })).toEqual({
+      v: 1,
+      type: "record-state",
+      phase: "recording",
+      walkthroughId: "w1",
+      startedAtMs: 5,
+    });
+    expect(parseShellToWeb({ v: 1, type: "record-state", phase: "loud" })).toBeNull();
+    expect(parseShellToWeb({ v: 1, type: "record-result", action: "stop", walkthroughId: "w1", ok: true })).toEqual({
+      v: 1,
+      type: "record-result",
+      action: "stop",
+      walkthroughId: "w1",
+      ok: true,
+      message: null,
+    });
+    expect(parseShellToWeb("{}")).toBeNull();
+  });
+
+  it("writes an event script that hands the page one message", () => {
+    const message = {
+      v: 1 as const,
+      type: "record-result" as const,
+      action: "start" as const,
+      walkthroughId: "w1",
+      ok: false,
+      message: "</script> no mic",
+    };
+    const script = phoneWebShellEventScript(message);
+    expect(script).not.toContain("</script>");
+    const seen: unknown[] = [];
+    class FakeEvent {
+      constructor(public type: string, public init: { detail: unknown }) {}
+    }
+    const win = { dispatchEvent: (e: FakeEvent) => seen.push([e.type, e.init.detail]) };
+    new Function("window", "CustomEvent", script)(win, FakeEvent);
+    expect(seen).toEqual([["walkthru-native-shell", message]]);
   });
 });

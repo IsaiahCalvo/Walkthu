@@ -51,8 +51,9 @@ export function RecordingDockControl({
   otherDevices?: readonly { recordingId: string; label: string; paused: boolean }[];
   ownDeviceLabel?: string | null;
   onStart: () => void;
-  onPause: () => void;
-  onResume: () => void;
+  /** Left out where the recorder can't pause (the phone app's own recorder). */
+  onPause?: () => void;
+  onResume?: () => void;
   onStop: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -124,15 +125,17 @@ export function RecordingDockControl({
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                role="menuitem"
-                disabled={isPending}
-                className="menu-row phone-viewer-dock__record-row"
-                onClick={() => pick(isPaused ? onResume : onPause)}
-              >
-                {isPaused ? "Resume" : "Pause"}
-              </button>
+              {onPause && onResume ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isPending}
+                  className="menu-row phone-viewer-dock__record-row"
+                  onClick={() => pick(isPaused ? onResume : onPause)}
+                >
+                  {isPaused ? "Resume" : "Pause"}
+                </button>
+              ) : null}
               <button
                 type="button"
                 role="menuitem"

@@ -37,7 +37,6 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type Compo
 import {
   AppState,
   Keyboard,
-  PermissionsAndroid,
   Platform,
   Pressable,
   ScrollView,
@@ -47,7 +46,6 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { AudioModule, setAudioModeAsync } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -154,16 +152,7 @@ import { runBack, type BackLayer } from "./backLayers";
 import { useScreenBack } from "@/lib/backStack";
 import { dockHeight } from "./sheetMotion";
 import { canLeaveForTouch } from "./pageColumn";
-
-function chooseBackgroundRecording(): Promise<boolean> {
-  // A choice, not a loss: the action is the plain (not red) button.
-  return confirm({
-    title: "Allow background recording?",
-    message: "Background recording needs notification access. You can keep Walkthrough open instead.",
-    cancelLabel: "Keep app open",
-    confirmLabel: "Allow background",
-  });
-}
+import { recordingStartInput } from "./recordingStartInput";
 
 // Several devices can record one walk (flag multi-device-recording).
 // The phone notes how loud the voice is each second, so the clearest device
@@ -1017,25 +1006,9 @@ export function CaptureScreen({
   }
 
   async function startRecording() {
-    const started = await activeAudioCapture.start({
-      ownerId: session.user.id,
-      walkthroughId: walkthrough.id,
-      platform: Platform.OS === "android" ? "android" : "ios",
-      androidApiLevel: Platform.OS === "android" ? Platform.Version : 0,
-      requestMicrophonePermission: () =>
-        AudioModule.requestRecordingPermissionsAsync(),
-      chooseBackgroundRecording,
-      requestNotificationPermission: () =>
-        PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-        ),
-      configureAudioMode: ({ allowsBackgroundRecording }) =>
-        setAudioModeAsync({
-          allowsRecording: true,
-          playsInSilentMode: true,
-          allowsBackgroundRecording,
-        }),
-    });
+    const started = await activeAudioCapture.start(
+      recordingStartInput(session.user.id, walkthrough.id),
+    );
     if (!started.executed) return;
     if (!started.result.ok) {
       toast.error(started.result.alert);

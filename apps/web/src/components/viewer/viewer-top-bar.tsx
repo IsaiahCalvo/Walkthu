@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { RecordingToggle } from "./recording-toggle";
+import { NativeShellRecordingToggle } from "./native-shell-recording-toggle";
+import { nativeShellRecords } from "@/lib/native-shell-recording";
 import { useViewerMode } from "./viewer-mode";
 import { formatExpiryLabel } from "@/lib/share-links";
 import type { AudioRecordingRecord, FloorRecord } from "@/lib/walkthroughs";
@@ -34,6 +37,9 @@ export function ViewerTopBar({
   const { mode, shareCreatedAt, shareExpiresAt, invite } = useViewerMode();
   const isReadonly = mode === "readonly";
   const isPhone = usePhoneWidth();
+  // Inside Walkthru's phone app the phone records (KAL-966), so a take keeps
+  // going with the screen off. Fixed for the page's life: the shell is.
+  const [phoneRecords] = useState(() => nativeShellRecords());
   return (
     <div
       data-testid="viewer-top-bar"
@@ -99,14 +105,18 @@ export function ViewerTopBar({
             />
           )}
           <span className="chrome-divider phone:hidden" aria-hidden="true" />
-          <RecordingToggle
-            walkthroughId={walkthroughId}
-            activeRecordingId={activeRecordingId}
-            activeRecordingPausedAt={activeRecordingPausedAt}
-            onActiveRecordingChange={onActiveRecordingChange}
-            onActiveRecordingPausedChange={onActiveRecordingPausedChange}
-            onRecordingCompleted={onRecordingCompleted}
-          />
+          {phoneRecords ? (
+            <NativeShellRecordingToggle walkthroughId={walkthroughId} />
+          ) : (
+            <RecordingToggle
+              walkthroughId={walkthroughId}
+              activeRecordingId={activeRecordingId}
+              activeRecordingPausedAt={activeRecordingPausedAt}
+              onActiveRecordingChange={onActiveRecordingChange}
+              onActiveRecordingPausedChange={onActiveRecordingPausedChange}
+              onRecordingCompleted={onRecordingCompleted}
+            />
+          )}
         </div>
       )}
     </div>
