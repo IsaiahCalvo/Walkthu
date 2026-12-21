@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fitHeldStroke, heldShapePreview, HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX } from "./hold-to-shape";
+import { adjustHeldShape } from "@/vendor/survey-geometry/heldShapeAdjust.js";
 
 const stroke = (...points: [number, number][]) => points.flatMap(([x, y], index) => {
   const next = points[index + 1];
@@ -36,5 +37,16 @@ describe("hold to shape", () => {
     expect(fitHeldStroke(stroke([0, 0], [1, 1]))).toBeNull();
     expect(fitHeldStroke(stroke([0, 0], [90, 0], [0, 0], [90, 0]))).toBeNull();
     expect(fitHeldStroke(stroke([0, 0], [80, 80], [10, 53], [40, 7], [18, 88], [90, 20], [0, 0]))).toBeNull();
+  });
+});
+
+describe("held shape after the snap (Survey heldShapeAdjust.js)", () => {
+  it("draws a rect turned about its centre once the pen swings it", () => {
+    const fit = { kind: "rect" as const, start: { x: 0, y: 0 }, end: { x: 100, y: 50 } };
+    const turned = adjustHeldShape(fit, { x: 100, y: 25 }, { x: 50, y: 75 });
+    expect(turned.angle).toBe(90);
+    const outline = heldShapePreview(turned)!;
+    expect(outline[0]!.x).toBeCloseTo(75);
+    expect(outline[0]!.y).toBeCloseTo(-25);
   });
 });

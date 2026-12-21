@@ -369,6 +369,7 @@ import {
   trailWidths,
 } from "./eraser-look";
 import { HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX, fitHeldStroke, heldShapePreview, type HeldShape } from "./hold-to-shape";
+import { adjustHeldShape } from "@/vendor/survey-geometry/heldShapeAdjust.js";
 import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/lib/measure/draw-readout";
@@ -2017,6 +2018,9 @@ function PageStrokeOverlay({
   const smartInkFitRef = useRef<HeldShape | null>(null);
   const smartInkTimerRef = useRef<number | null>(null);
   const smartInkAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  // The shape as it snapped and where the pen was then (page px). Moving on
+  // after the snap reshapes it, as Drawboard does (Survey heldShapeAdjust.js).
+  const smartInkBaseRef = useRef<{ fit: HeldShape; grab: { x: number; y: number } } | null>(null);
   const smartInkInterruptedRef = useRef(false);
   const clearSmartInk = useCallback(() => {
     if (smartInkTimerRef.current !== null) {
@@ -2024,6 +2028,7 @@ function PageStrokeOverlay({
       smartInkTimerRef.current = null;
     }
     smartInkAnchorRef.current = null;
+    smartInkBaseRef.current = null;
     smartInkFitRef.current = null;
     setSmartInkFit(null);
   }, []);
@@ -3559,7 +3564,16 @@ function PageStrokeOverlay({
           pageKey,
         });
       }
-      if (holdToShape && !smartInkInterruptedRef.current && !rulerEdgeRef.current && pageRect.w > 0 && pageRect.h > 0) {
+      const held = smartInkBaseRef.current;
+      if (held && holdToShape && pageRect.w > 0 && pageRect.h > 0) {
+        const next = adjustHeldShape(held.fit, held.grab, { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h });
+        // A drawn shape stops at the page edge.
+        const outline = heldShapePreview(next) ?? [];
+        if (outline.every((pt) => pt.x >= 0 && pt.y >= 0 && pt.x <= pageRect.w && pt.y <= pageRect.h)) {
+          smartInkFitRef.current = next;
+          setSmartInkFit(next);
+        }
+      } else if (holdToShape && !smartInkInterruptedRef.current && !rulerEdgeRef.current && pageRect.w > 0 && pageRect.h > 0) {
         const anchor = smartInkAnchorRef.current;
         if (!anchor || samples.some((sample) =>
           Math.hypot(sample.clientX - anchor.x, sample.clientY - anchor.y) >= HOLD_TO_SHAPE_STILL_PX
@@ -3572,6 +3586,8 @@ function PageStrokeOverlay({
             if (!current || current.pointerId !== e.pointerId || current.pageKey !== pageKey) return;
             const points = current.points.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h }));
             const fit = fitHeldStroke(points);
+            const grab = points.at(-1);
+            smartInkBaseRef.current = fit && grab ? { fit, grab } : null;
             smartInkFitRef.current = fit;
             setSmartInkFit(fit);
           }, HOLD_TO_SHAPE_MS);
@@ -3851,8 +3867,8 @@ function PageStrokeOverlay({
         /* ignore */
       }
       const anchor = smartInkAnchorRef.current;
-      const snappedFit = holdToShape && anchor &&
-        Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) < HOLD_TO_SHAPE_STILL_PX
+      const snappedFit = holdToShape && (smartInkBaseRef.current || (anchor &&
+        Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) < HOLD_TO_SHAPE_STILL_PX))
         ? smartInkFitRef.current : null;
       clearSmartInk();
       if (activeLiveStroke.shapeTool) {
@@ -3925,10 +3941,19 @@ function PageStrokeOverlay({
                 ...style,
               });
           if (!shapeStroke) return stroke;
+          // A box turned while held keeps its turn, about its centre, as the rotate grabber saves it.
+          const turned = (snappedFit.kind === "rect" || snappedFit.kind === "ellipse") && snappedFit.angle
+            ? transformStroke(shapeStroke, {
+                kind: "rotate",
+                angleDeg: snappedFit.angle,
+                cx: (snappedFit.start.x + snappedFit.end.x) / 2,
+                cy: (snappedFit.start.y + snappedFit.end.y) / 2,
+              }, pageRect.w, pageRect.h) ?? shapeStroke
+            : shapeStroke;
           const withOpacity =
             activeLiveStroke.kind === "highlighter"
-              ? { ...shapeStroke, opacity: highlighterStyle.opacity ?? HIGHLIGHTER_DEFAULT.opacity }
-              : { ...shapeStroke, opacity: penStyle.opacity ?? 1 };
+              ? { ...turned, opacity: highlighterStyle.opacity ?? HIGHLIGHTER_DEFAULT.opacity }
+              : { ...turned, opacity: penStyle.opacity ?? 1 };
           return { ...stroke, points: withOpacity.points, shapeStroke: withOpacity };
         });
         return;

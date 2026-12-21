@@ -1,10 +1,12 @@
 import { fitStroke, fittedPreviewPoints, type SmartInkPoint, type SmartInkFit } from "@/lib/markup-geometry/smart-ink";
+import { turnHeldShapeOutline } from "@/vendor/survey-geometry/heldShapeAdjust.js";
 
 export const HOLD_TO_SHAPE_MS = 450;
 export const HOLD_TO_SHAPE_STILL_PX = 6;
 
 type Point = SmartInkPoint;
-export type HeldShape = SmartInkFit |
+/** `angle`: a held rect or ellipse turned about its centre (Survey heldShapeAdjust.js). */
+export type HeldShape = (SmartInkFit & { angle?: number }) |
   { kind: "arrow"; start: Point; end: Point } |
   { kind: "triangle"; vertices: [Point, Point, Point] };
 
@@ -102,5 +104,6 @@ export function heldShapePreview(fit: HeldShape): Point[] | null {
     return [start, end, { x: end.x - x + y / 2, y: end.y - y - x / 2 },
       end, { x: end.x - x - y / 2, y: end.y - y + x / 2 }];
   }
-  return fittedPreviewPoints(fit);
+  const outline = fittedPreviewPoints(fit);
+  return outline ? turnHeldShapeOutline(outline, fit) : null;
 }
