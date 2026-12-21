@@ -32,6 +32,15 @@ export function toolLabel(tool: ToolId): string {
   return VIEWER_TOOLS.find((entry) => entry.id === tool)?.label ?? tool;
 }
 
+function selectKindRows(): ShortcutRow[] {
+  const key = toolKeyFor("select");
+  if (!key) return [];
+  return [
+    { keys: ["Alt", key.toUpperCase()], label: "Lasso select" },
+    { keys: ["Shift", key.toUpperCase()], label: "Select text" },
+  ];
+}
+
 /**
  * The rows the sheet lists. Tool keys come from the same table the key
  * handler reads, so the sheet cannot drift from what the keys do. Every
@@ -56,6 +65,8 @@ export function keyboardShortcutSections({
       title: "Tools",
       rows: [
         ...toolRows,
+        // Survey's Select kinds: the Select key with Alt or Shift.
+        ...selectKindRows(),
         { keys: ["Space"], label: "Hold to pan with the pointer" },
       ],
     },
@@ -73,6 +84,10 @@ export function keyboardShortcutSections({
         { keys: ["Delete"], orKeys: ["Backspace"], label: "Delete what is picked" },
         { keys: ["Arrow keys"], label: "Nudge" },
         { keys: ["Shift", "Arrow keys"], label: "Nudge 10×" },
+        { keys: ["Mod", "←"], orKeys: ["Mod", "→"], label: "Turn 1° left or right" },
+        { keys: ["Shift", "Mod", "←"], orKeys: ["Shift", "Mod", "→"], label: "Turn 5° left or right" },
+        { keys: ["Mod", "↑"], label: "Make 10% bigger" },
+        { keys: ["Mod", "↓"], label: "Make 10% smaller" },
         { keys: ["Mod", "]"], label: "Bring forward" },
         { keys: ["Shift", "Mod", "]"], label: "Bring to front" },
         { keys: ["Mod", "["], label: "Send backward" },
