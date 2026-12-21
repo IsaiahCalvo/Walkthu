@@ -9,7 +9,8 @@
 //   Shape side  Color (Fill / Border tabs on a shape that can be filled),
 //               the colour circles and the custom cell, Opacity; Width with
 //               its typed value, Style, Bump, Curve, Hatch; pen types; the
-//               line's Start and End.
+//               line's Start and End. Pen and Highlighter put Width above
+//               Color, as Drawboard's phone sheets do.
 //   Text side   Color, Font, Style (B / I / U / S), Size, Align, Vertical.
 //   Eraser      Mode, Size.
 // Nothing opens a list outside the sheet. Each row writes through the same
@@ -557,49 +558,55 @@ export function ToolSheetBody({
   const lineStyle = values.tool === "shape-cloud" ? "cloud" : values.lineStyle ?? "solid";
   const widthPt = values.widthPx === null ? null : pagePxToPt(values.widthPx);
   const styles = toolSheetLineStyles(values.tool, values.measure);
+  // Drawboard's phone Pen and Highlighter sheets put Width first, then
+  // Colour and Opacity (KAL-969). Every other tool keeps Colour first.
+  const widthFirst = kind === "stroke";
+  const colorSection = (
+    <SheetSection
+      label="Color"
+      aside={
+        hasFill ? (
+          <SheetSegmented
+            kind="tab"
+            className="is-compact"
+            ariaLabel="Shape color section"
+            value={section}
+            options={[
+              { value: "fill", label: "Fill", ariaLabel: "Fill color" },
+              { value: "border", label: "Border", ariaLabel: "Border color" },
+            ]}
+            onChange={onSection}
+          />
+        ) : null
+      }
+    >
+      <SheetSwatchRow
+        colors={SHEET_COLORS}
+        value={shownColor}
+        ariaLabel={word ? `${word} color` : "Color"}
+        swatchLabel={(color) => `Set ${word ? `${word} color` : "color"} ${color}`}
+        customLabel={`Open ${word ? `${word} color` : "color"} picker`}
+        onPick={(color) =>
+          onFill
+            ? set({ fillColor: color.toLowerCase(), fillOpacity: filled ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : DEFAULT_FILL_OPACITY })
+            : set({ color: color.toLowerCase(), opacity: Math.max(values.opacity, MIN_STROKE_OPACITY) })
+        }
+        onCustom={() => onOpenColour(onFill ? "fill" : "color")}
+      />
+      {showOpacity && (!onFill || filled) ? (
+        <SheetOpacitySlider
+          color={onFill ? values.fillColor! : values.color}
+          value={Math.round((onFill ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : values.opacity) * 100)}
+          min={onFill ? 0 : MIN_STROKE_OPACITY}
+          onChange={(percent, meta) => set(onFill ? { fillOpacity: percent / 100 } : { opacity: percent / 100 }, meta)}
+        />
+      ) : null}
+    </SheetSection>
+  );
   return (
     <>
       {preview}
-      <SheetSection
-        label="Color"
-        aside={
-          hasFill ? (
-            <SheetSegmented
-              kind="tab"
-              className="is-compact"
-              ariaLabel="Shape color section"
-              value={section}
-              options={[
-                { value: "fill", label: "Fill", ariaLabel: "Fill color" },
-                { value: "border", label: "Border", ariaLabel: "Border color" },
-              ]}
-              onChange={onSection}
-            />
-          ) : null
-        }
-      >
-        <SheetSwatchRow
-          colors={SHEET_COLORS}
-          value={shownColor}
-          ariaLabel={word ? `${word} color` : "Color"}
-          swatchLabel={(color) => `Set ${word ? `${word} color` : "color"} ${color}`}
-          customLabel={`Open ${word ? `${word} color` : "color"} picker`}
-          onPick={(color) =>
-            onFill
-              ? set({ fillColor: color.toLowerCase(), fillOpacity: filled ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : DEFAULT_FILL_OPACITY })
-              : set({ color: color.toLowerCase(), opacity: Math.max(values.opacity, MIN_STROKE_OPACITY) })
-          }
-          onCustom={() => onOpenColour(onFill ? "fill" : "color")}
-        />
-        {showOpacity && (!onFill || filled) ? (
-          <SheetOpacitySlider
-            color={onFill ? values.fillColor! : values.color}
-            value={Math.round((onFill ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : values.opacity) * 100)}
-            min={onFill ? 0 : MIN_STROKE_OPACITY}
-            onChange={(percent, meta) => set(onFill ? { fillOpacity: percent / 100 } : { opacity: percent / 100 }, meta)}
-          />
-        ) : null}
-      </SheetSection>
+      {widthFirst ? null : colorSection}
 
       {kind === "text-highlight" ? (
         <SheetSection>
@@ -683,6 +690,8 @@ export function ToolSheetBody({
           ) : null}
         </SheetSection>
       ) : null}
+
+      {widthFirst ? colorSection : null}
 
       {values.tool === "pen" && values.penType !== undefined ? (
         <SheetSection>
