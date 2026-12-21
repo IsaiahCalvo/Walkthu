@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { canGlide, fadeIn } from "@/lib/layout-glide";
-import { MOTION_MS } from "@/lib/motion";
+import { EASE_OUT, MOTION_MS } from "@/lib/motion";
+import { isPhoneLayout } from "@/lib/phone-layout";
 
 /**
  * Switching tabs fades the new tab's surface in over the old one, on
@@ -13,24 +14,43 @@ import { MOTION_MS } from "@/lib/motion";
  * before. Reduce motion, or a browser with no Web Animations: the switch cuts
  * as it always did.
  *
+ * On a phone, Home and a walkthrough are two screens, not two tabs, so the
+ * switch between them slides as an iPhone app's does (Drawboard, KAL-963;
+ * Survey src/mobile/screenSlide.js): opening a walkthrough slides it in from
+ * the right over Home, which drifts left and dims; going back slides it out
+ * to the right and Home comes back from under it. Pass `homeKey` (the layer
+ * that holds Home) for this. Walkthrough to walkthrough still fades.
+ *
  * Returns the key of the layer that is still leaving, or null. Give every
  * layer `data-tab-layer={key}`.
  */
+type Slide = "push" | "pop" | null;
+
+/** The screen slide's shape, as Survey's (src/styles/motion.css, KAL-963). */
+const SLIDE_SHADOW = "-8px 0 24px rgb(0 0 0 / 0.28)";
+const SLIDE_UNDER_SHIFT = "-30%";
+const SLIDE_UNDER_DIM = 0.7;
+
 export function useLayerFadeOver(
   activeKey: string,
   hostRef: RefObject<HTMLElement | null>,
+  homeKey?: string,
 ): string | null {
   const [lastKey, setLastKey] = useState(activeKey);
   const [leavingKey, setLeavingKey] = useState<string | null>(null);
+  const [slide, setSlide] = useState<Slide>(null);
   if (activeKey !== lastKey) {
     setLastKey(activeKey);
-    setLeavingKey(canGlide(hostRef.current) ? lastKey : null);
+    const moves = canGlide(hostRef.current);
+    setLeavingKey(moves ? lastKey : null);
+    setSlide(moves ? slideBetween(lastKey, activeKey, homeKey) : null);
   }
   useEffect(() => {
     if (leavingKey === null) return;
-    const timer = window.setTimeout(() => setLeavingKey(null), MOTION_MS.panel);
+    const time = slideTime(slide) ?? MOTION_MS.panel;
+    const timer = window.setTimeout(() => setLeavingKey(null), time);
     return () => window.clearTimeout(timer);
-  }, [leavingKey]);
+  }, [leavingKey, slide]);
 
   const firstRun = useRef(true);
   useLayoutEffect(() => {
@@ -40,11 +60,62 @@ export function useLayerFadeOver(
     }
     const host = hostRef.current;
     if (!host) return;
-    for (const layer of Array.from(host.children) as HTMLElement[]) {
-      if (layer.dataset.tabLayer === activeKey) fadeIn(layer, MOTION_MS.panel);
-    }
+    const layers = Array.from(host.children) as HTMLElement[];
+    const coming = layers.find((layer) => layer.dataset.tabLayer === activeKey);
+    if (!coming) return;
+    const going = leavingKey
+      ? layers.find((layer) => layer.dataset.tabLayer === leavingKey)
+      : undefined;
+    if (slide && going) slideLayers(slide, coming, going);
+    else fadeIn(coming, MOTION_MS.panel);
+    // Runs once per switch: leavingKey and slide are set in the same render
+    // as activeKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey, hostRef]);
   return leavingKey === activeKey ? null : leavingKey;
+}
+
+/** Push when leaving Home on a phone, pop when coming back to it; else none. */
+export function slideBetween(fromKey: string, toKey: string, homeKey?: string): Slide {
+  if (homeKey === undefined || fromKey === toKey || !isPhoneLayout()) return null;
+  if (fromKey === homeKey) return "push";
+  if (toKey === homeKey) return "pop";
+  return null;
+}
+
+function slideTime(slide: Slide): number | null {
+  if (slide === "push") return MOTION_MS.screen;
+  if (slide === "pop") return MOTION_MS.screenExit;
+  return null;
+}
+
+function slideLayers(slide: "push" | "pop", coming: HTMLElement, going: HTMLElement) {
+  const options = { easing: EASE_OUT, duration: slideTime(slide) ?? MOTION_MS.screen };
+  const under = [
+    { transform: "translateX(0)", opacity: 1 },
+    { transform: `translateX(${SLIDE_UNDER_SHIFT})`, opacity: SLIDE_UNDER_DIM },
+  ];
+  if (slide === "push") {
+    // The walkthrough slides in on top (layerPresence lifts the active layer).
+    coming.animate(
+      [
+        { transform: "translateX(100%)", boxShadow: SLIDE_SHADOW },
+        { transform: "translateX(0)", boxShadow: SLIDE_SHADOW },
+      ],
+      options,
+    );
+    going.animate(under, options);
+    return;
+  }
+  // Back: the walkthrough leaves on top, so it is held above Home for the slide.
+  going.animate(
+    [
+      { transform: "translateX(0)", boxShadow: SLIDE_SHADOW, zIndex: 2 },
+      { transform: "translateX(100%)", boxShadow: SLIDE_SHADOW, zIndex: 2 },
+    ],
+    options,
+  );
+  coming.animate([...under].reverse(), options);
 }
 
 /** The layer's look while it is the one on screen, the one leaving, or hidden. */
