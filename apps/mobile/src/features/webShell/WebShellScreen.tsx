@@ -4,18 +4,24 @@
 // and then lets the page own it (packages/shared phone-web-shell.ts).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Linking, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, Linking, Pressable, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import type { Session } from "@supabase/supabase-js";
 import {
   parseWebToShell,
   phoneWebShellBootScript,
+  phoneWebShellEventScript,
   phoneWebShellUrl,
 } from "@walkthrough/shared";
 import { supabase } from "@/lib/supabase";
 import { signOutNow } from "@/features/auth/accountActions";
 import { makeStyles } from "@/appearance";
+import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
+import { masterAudioCaptureFailureCopy } from "@/features/capture/masterAudioCapture";
+import { recordingStartInput } from "@/features/capture/recordingStartInput";
+import { syncOutbox } from "@/sync/syncQueue";
 import { webShellAppUrl } from "./webShellAppUrl";
+import { createWebShellRecordingBridge } from "./webShellRecording";
 
 export function WebShellScreen({ session }: { session: Session }) {
   const styles = useStyles();
@@ -33,6 +39,7 @@ export function WebShellScreen({ session }: { session: Session }) {
     return phoneWebShellBootScript({
       v: 1,
       session: { accessToken: s.access_token, refreshToken: s.refresh_token, userId: s.user.id },
+      recording: true,
     });
   }, []);
 
@@ -44,6 +51,29 @@ export function WebShellScreen({ session }: { session: Session }) {
       void supabase.auth.startAutoRefresh();
     };
   }, []);
+
+  // The page's Start and Stop record with the phone's own recorder, so a
+  // take keeps going with the screen off (KAL-966 phase B).
+  const recording = useMemo(
+    () =>
+      createWebShellRecordingBridge({
+        capture: activeAudioCapture,
+        startInput: (walkthroughId) => recordingStartInput(firstSession.current.user.id, walkthroughId),
+        afterKeep: (take) => {
+          void syncOutbox(take.ownerId, { afterWrite: true }).catch(() => undefined);
+        },
+        persistFailureText: (error) => masterAudioCaptureFailureCopy(error).alert,
+        send: (message) => webRef.current?.injectJavaScript(phoneWebShellEventScript(message)),
+      }),
+    [],
+  );
+  useEffect(() => () => recording.dispose(), [recording]);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => {
+      void recording.appStateChanged(next);
+    });
+    return () => sub.remove();
+  }, [recording]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -57,6 +87,7 @@ export function WebShellScreen({ session }: { session: Session }) {
   const onMessage = useCallback((event: WebViewMessageEvent) => {
     const message = parseWebToShell(event.nativeEvent.data);
     if (!message) return;
+    if (recording.handle(message)) return;
     if (message.type === "session") {
       if (message.session.userId !== firstSession.current.user.id) return;
       void supabase.auth.setSession({
@@ -68,7 +99,7 @@ export function WebShellScreen({ session }: { session: Session }) {
     } else if (message.type === "open-external") {
       void Linking.openURL(message.url).catch(() => undefined);
     }
-  }, []);
+  }, [recording]);
 
   if (failed) {
     return (

@@ -1,0 +1,104 @@
+// KAL-966 phase B (Nightly "phone-web-shell"): inside Walkthru's phone app
+// the web screens' Start and Stop ask the phone to record, so a take keeps
+// going with the screen off and is kept and uploaded by the phone's own
+// pipeline (packages/shared phone-web-shell.ts). The phone tells the page
+// what its recorder is doing by a window event.
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  PHONE_WEB_SHELL_EVENT,
+  PHONE_WEB_SHELL_GLOBAL,
+  parseShellToWeb,
+  readPhoneWebShellCaps,
+  type NativeRecordingPhase,
+  type WebToShellMessage,
+} from "@walkthrough/shared";
+import { inNativeShell } from "./native-shell-session";
+
+type ShellWindow = Window & {
+  ReactNativeWebView?: { postMessage(message: string): void };
+  [PHONE_WEB_SHELL_GLOBAL]?: unknown;
+};
+
+/** True when the phone app records audio for this page. */
+export function nativeShellRecords(win: Window | undefined = globalThis.window): boolean {
+  if (!win || !inNativeShell(win)) return false;
+  return readPhoneWebShellCaps((win as ShellWindow)[PHONE_WEB_SHELL_GLOBAL])?.recording === true;
+}
+
+function post(win: Window, message: WebToShellMessage) {
+  (win as ShellWindow).ReactNativeWebView?.postMessage(JSON.stringify(message));
+}
+
+export type NativeShellRecording = {
+  phase: NativeRecordingPhase;
+  /** The walk the phone is recording, or null. */
+  recordingWalkthroughId: string | null;
+  startedAtMs: number | null;
+  /** Words from the phone about the last Start or Stop on this walk. */
+  message: { text: string; tone: "danger" | "info" } | null;
+  start(): void;
+  stop(): void;
+  /** Stops the take whatever walk it is on (the "End it" of another walk's take). */
+  stopAny(): void;
+  dismissMessage(): void;
+};
+
+export function useNativeShellRecording(
+  walkthroughId: string,
+  win: Window = window,
+): NativeShellRecording {
+  const [phase, setPhase] = useState<NativeRecordingPhase>("idle");
+  const [recordingWalkthroughId, setRecordingWalkthroughId] = useState<string | null>(null);
+  const [startedAtMs, setStartedAtMs] = useState<number | null>(null);
+  const [message, setMessage] = useState<NativeShellRecording["message"]>(null);
+
+  useEffect(() => {
+    const onEvent = (event: Event) => {
+      const m = parseShellToWeb((event as CustomEvent).detail);
+      if (!m) return;
+      if (m.type === "record-state") {
+        setPhase(m.phase);
+        setRecordingWalkthroughId(m.walkthroughId);
+        setStartedAtMs(m.startedAtMs);
+        return;
+      }
+      if (m.walkthroughId !== walkthroughId) return;
+      if (!m.ok) setMessage({ text: m.message ?? "The phone couldn't record.", tone: "danger" });
+      else if (m.message) setMessage({ text: m.message, tone: "info" });
+      else setMessage(null);
+    };
+    win.addEventListener(PHONE_WEB_SHELL_EVENT, onEvent);
+    return () => win.removeEventListener(PHONE_WEB_SHELL_EVENT, onEvent);
+  }, [walkthroughId, win]);
+
+  // While this page shows a Stop for the live take (this walk's Stop, or
+  // "End it" for another walk's), the phone hides its own "A recording is
+  // still on" bar; on Home the page has no Stop, so the phone shows it.
+  const live = phase === "recording" || phase === "stopping";
+  const shownFor = live ? recordingWalkthroughId : null;
+  useEffect(() => {
+    if (!shownFor) return;
+    post(win, { v: 1, type: "record", action: "show-stop", walkthroughId: shownFor });
+    return () => post(win, { v: 1, type: "record", action: "hide-stop", walkthroughId: shownFor });
+  }, [shownFor, win]);
+
+  const send = useCallback(
+    (action: "start" | "stop", walk: string) => {
+      setMessage(null);
+      post(win, { v: 1, type: "record", action, walkthroughId: walk });
+    },
+    [win],
+  );
+
+  return {
+    phase,
+    recordingWalkthroughId,
+    startedAtMs,
+    message,
+    start: () => send("start", walkthroughId),
+    stop: () => send("stop", walkthroughId),
+    stopAny: () => send("stop", recordingWalkthroughId ?? walkthroughId),
+    dismissMessage: () => setMessage(null),
+  };
+}

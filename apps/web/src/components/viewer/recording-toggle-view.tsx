@@ -40,8 +40,9 @@ export function RecordingToggleView({
   /** "info" for good news that still needs saying (KAL-684: kept on the device). */
   errorTone?: "danger" | "info";
   onStart: () => void;
-  onPause: () => void;
-  onResume: () => void;
+  /** Left out where the recorder can't pause (the phone app's own recorder). */
+  onPause?: () => void;
+  onResume?: () => void;
   onStop: () => void;
   onDismissError?: () => void;
 }) {
@@ -148,14 +149,16 @@ export function RecordingToggleView({
         </button>
       ) : (
         <>
-          <button
-            type="button"
-            onClick={isPaused ? onResume : onPause}
-            disabled={isPending}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
-          >
-            {isPaused ? "Resume" : "Pause"}
-          </button>
+          {onPause && onResume ? (
+            <button
+              type="button"
+              onClick={isPaused ? onResume : onPause}
+              disabled={isPending}
+              className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 phone:min-h-[44px] pointer-coarse:min-h-[44px]"
+            >
+              {isPaused ? "Resume" : "Pause"}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onStop}
