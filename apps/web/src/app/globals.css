@@ -58,14 +58,17 @@
   :root { --app-viewport-height: 100dvh; --app-viewport-width: 100dvw; }
 }
 
-/* Follows the visible browser area (Safari toolbars, keyboard, rotation) and
-   keeps the workspace inside the notch and home-bar safe edges. */
+/* Follows the visible browser area (Safari toolbars, rotation) and keeps the
+   workspace inside the notch and home-bar safe edges. The on-screen keyboard
+   does not shrink it: --app-shell-height adds the keyboard back, so the
+   keyboard covers the shell's foot the way it covers a native app's
+   (KAL-970). */
 .app-viewport {
   position: fixed;
   top: var(--app-viewport-top);
   left: var(--app-viewport-left);
   width: var(--app-viewport-width);
-  height: var(--app-viewport-height);
+  height: var(--app-shell-height, var(--app-viewport-height));
   box-sizing: border-box;
   padding: var(--app-safe-top) var(--app-safe-right) var(--app-safe-bottom) var(--app-safe-left);
   display: flex;

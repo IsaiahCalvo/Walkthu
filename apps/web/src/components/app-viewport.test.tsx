@@ -57,6 +57,18 @@ describe("AppViewport", () => {
     expect(value("height")).toBe("782px"); expect(value("top")).toBe("0px");
   });
 
+  it("keeps the shell's full height under the keyboard, so the plan never refits (KAL-970)", () => {
+    vi.stubGlobal("innerHeight", 782);
+    render(<AppViewport>Workspace</AppViewport>);
+    viewport.height = 420; viewport.dispatchEvent(new Event("resize")); paint();
+    expect(value("height")).toBe("420px");
+    expect(document.documentElement.style.getPropertyValue("--app-shell-height")).toBe("782px");
+    expect(document.documentElement.style.getPropertyValue("--keyboard-inset")).toBe("362px");
+    viewport.height = 782; viewport.dispatchEvent(new Event("resize")); paint();
+    expect(document.documentElement.style.getPropertyValue("--app-shell-height")).toBe("782px");
+    expect(document.documentElement.style.getPropertyValue("--keyboard-inset")).toBe("0px");
+  });
+
   it("marks the page while the on-screen keyboard is up, and only then (KAL-931 P2)", () => {
     vi.stubGlobal("innerHeight", 782);
     render(<AppViewport>Workspace</AppViewport>);

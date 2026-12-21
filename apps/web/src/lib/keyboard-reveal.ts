@@ -19,6 +19,70 @@ import { phoneKeyboardInset } from "./phone-foot-inset";
  */
 
 export const KEYBOARD_ROOM_ATTR = "data-keyboard-room";
+
+/**
+ * The iOS keyboard's own motion (Survey's KEYBOARD_MOTION_MS / _EASING in
+ * src/mobile/keyboardViewport.js): UIKit says 0.25s but runs a spring that
+ * takes about 0.5s on screen. Whatever makes room for the keyboard moves on
+ * this clock, so it travels with the keys instead of racing ahead of them.
+ */
+export const KEYBOARD_MOTION_MS = 500;
+export const KEYBOARD_MOTION_EASING = "cubic-bezier(0.38, 0.7, 0.125, 1)";
+
+function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const cx = 3 * x1;
+  const bx = 3 * (x2 - x1) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * y1;
+  const by = 3 * (y2 - y1) - cy;
+  const ay = 1 - cy - by;
+  const xAt = (t: number) => ((ax * t + bx) * t + cx) * t;
+  const yAt = (t: number) => ((ay * t + by) * t + cy) * t;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0;
+    let hi = 1;
+    let t = x;
+    for (let i = 0; i < 20; i += 1) {
+      const v = xAt(t);
+      if (Math.abs(v - x) < 1e-4) break;
+      if (v < x) lo = t;
+      else hi = t;
+      t = (lo + hi) / 2;
+    }
+    return yAt(t);
+  };
+}
+
+/** KEYBOARD_MOTION_EASING as a function of progress 0..1, for rAF glides. */
+export const keyboardEase = cubicBezier(0.38, 0.7, 0.125, 1);
+
+/**
+ * Content that moves by a transform instead of scrolling (the plan: pan and
+ * zoom are a CSS transform, so it has no scrollTop to spend). Its holder
+ * registers one of these; the reveal pans it up like a scroll container and
+ * releaseKeyboardRoom() pans back exactly what the reveal took.
+ */
+export type KeyboardPan = {
+  /** Moves the content up by `dy` CSS px (down when negative), gliding on the
+   * keyboard's clock. Returns how far it will move. */
+  panBy: (dy: number) => number;
+  /** How much of the last panBy has not reached the screen yet (mid-glide). */
+  pending: () => number;
+};
+
+const keyboardPans = new WeakMap<Element, KeyboardPan>();
+const panTaken = new Map<Element, number>();
+
+/** Registers `pan` for `holder`; returns the unregister call. */
+export function registerKeyboardPan(holder: Element, pan: KeyboardPan): () => void {
+  keyboardPans.set(holder, pan);
+  return () => {
+    if (keyboardPans.get(holder) === pan) keyboardPans.delete(holder);
+    panTaken.delete(holder);
+  };
+}
 const LIFT_PROPERTY = "--keyboard-room-lift";
 
 type RevealWindow = Pick<Window, "innerHeight" | "getComputedStyle"> & {
@@ -60,7 +124,7 @@ function setLift(room: HTMLElement, lift: number) {
   const next = Math.max(0, Math.round(lift));
   if (next === Math.round(currentLift(room))) return;
   room.style.setProperty(LIFT_PROPERTY, String(next));
-  room.style.transition = "transform 250ms cubic-bezier(0.33, 1, 0.68, 1)";
+  room.style.transition = `transform ${KEYBOARD_MOTION_MS}ms ${KEYBOARD_MOTION_EASING}`;
   room.style.transform = next ? `translateY(${-next}px)` : "";
 }
 
@@ -90,12 +154,27 @@ export function revealAboveKeyboard(
   // Work from where the field sits with the room lowered, so a call made
   // while the room glides never adds a lift on top of one already set.
   const lifted = room ? shownLift(room, win) : 0;
-  let needed = rect.bottom + lifted + margin - bottom;
+  // A pan still gliding toward a target already set will carry the field
+  // that much further up: count it as done.
+  let gliding = 0;
+  for (let el = field.parentElement; el; el = el.parentElement) {
+    const pan = keyboardPans.get(el);
+    if (pan) gliding += pan.pending();
+  }
+  let needed = rect.bottom - gliding + lifted + margin - bottom;
   // Never push the field's top out of the strip above the keyboard.
-  needed = Math.min(needed, rect.top + lifted - (top + margin));
+  needed = Math.min(needed, rect.top - gliding + lifted - (top + margin));
   let moved = 0;
   for (let el = field.parentElement; el && needed > 0.5; el = el.parentElement) {
     if (el === room) break;
+    const pan = keyboardPans.get(el);
+    if (pan) {
+      const step = pan.panBy(needed);
+      if (step > 0) panTaken.set(el, (panTaken.get(el) ?? 0) + step);
+      moved += step;
+      needed -= step;
+      continue;
+    }
     if (!scrollsY(el, win)) continue;
     const scrollRoom = el.scrollHeight - el.clientHeight - el.scrollTop;
     const step = Math.min(needed, scrollRoom);
@@ -112,8 +191,49 @@ export function revealAboveKeyboard(
   return moved;
 }
 
-/** Lowers every lifted keyboard room (typing ended). */
+/** Lowers every lifted keyboard room and pans back what the reveal took
+ * (typing ended), on the keyboard's clock. */
 export function releaseKeyboardRoom(doc: Document | null = typeof document !== "undefined" ? document : null) {
+  for (const [holder, taken] of panTaken) {
+    keyboardPans.get(holder)?.panBy(-taken);
+  }
+  panTaken.clear();
   if (!doc) return;
   for (const room of doc.querySelectorAll<HTMLElement>(`[${KEYBOARD_ROOM_ATTR}]`)) setLift(room, 0);
+}
+
+/** The holder a field asks to keep in view with it (a pop-up's Done), as
+ * Apple's guide asks: the button that finishes the typing stays above the
+ * keyboard too. A field in a form keeps the whole form (its submit button)
+ * in view without asking. */
+export const KEYBOARD_REVEAL_TARGET_ATTR = "data-keyboard-reveal-target";
+
+function isTypingField(el: Element | null): el is HTMLElement {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable) return true;
+  if (el instanceof HTMLTextAreaElement) return !el.readOnly && !el.disabled;
+  if (el instanceof HTMLInputElement) {
+    return !el.readOnly && !el.disabled && /^(|text|search|email|number|tel|url|password)$/i.test(el.type);
+  }
+  return false;
+}
+
+/**
+ * Keeps the focused field (or the holder it names with
+ * data-keyboard-reveal-target) above the keyboard. Runs when the keyboard
+ * comes up and when focus moves while it is up (components/app-viewport.tsx),
+ * for every field in the app, not only the plan's text boxes.
+ */
+export function revealFocusedField(doc: Document | null = typeof document !== "undefined" ? document : null): number {
+  const field = doc?.activeElement ?? null;
+  if (!isTypingField(field)) return 0;
+  const holder = field.closest(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`) ?? field.closest("form");
+  if (holder && doc?.defaultView) {
+    // Only when the holder fits above the keyboard; a long form keeps the
+    // field itself in view instead.
+    const win = doc.defaultView;
+    const strip = visibleBottomPx(win) - (win.visualViewport?.offsetTop ?? 0);
+    if (holder.getBoundingClientRect().height <= strip - 32) return revealAboveKeyboard(holder);
+  }
+  return revealAboveKeyboard(field);
 }

@@ -52,6 +52,7 @@ import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
+import { useKeyboardPan } from "./use-keyboard-pan";
 import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
 import { PhoneHeaderPages } from "./phone-header-pages";
 import { MarksHiddenChip } from "./marks-hidden-chip";
@@ -401,6 +402,8 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
     stepPage: isActive ? stepPage : undefined,
   });
+
+  useKeyboardPan({ viewportRef, transformRef, applyLiveTransform });
 
   useViewerTouchNavigation({
     viewportRef, transformRef, viewportSizeRef, layerNaturalRef,
