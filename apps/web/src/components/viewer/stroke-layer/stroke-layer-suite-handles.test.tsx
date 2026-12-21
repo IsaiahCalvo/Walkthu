@@ -127,6 +127,20 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(handle("rotate")!.style.width).toBe("21px");
   });
 
+  it("wears Drawboard's pick look on the web too: blue wash, soft-edged grabbers, rotate below (KAL-968)", async () => {
+    await pick([rectMark(A, 0.1, 0.1, 0.3, 0.3)], A);
+    expect(frameRect().getAttribute("fill")).toBe("rgba(74, 144, 226, 0.16)");
+    const tl = handle("tl")!;
+    // Desk sizes stay Survey's: a 12px dot, a 21px rotate dot.
+    expect(tl.style.width).toBe("12px");
+    expect(tl.style.borderColor).toBe("rgba(0, 0, 0, 0.16)");
+    const rotate = handle("rotate")!;
+    expect(rotate.style.width).toBe("21px");
+    expect(rotate.style.borderColor).toBe("rgba(0, 0, 0, 0.16)");
+    // The rectangle runs y 50 to 150: the rotate grabber hangs below it.
+    expect(px(rotate.style.top) + px(rotate.style.height) / 2).toBeGreaterThan(150);
+  });
+
   it("wears Drawboard's phone look on a phone: blue wash, big white grabbers, rotate below (KAL-968)", async () => {
     Object.defineProperty(window, "matchMedia", { configurable: true, writable: true, value: (query: string) => ({
       matches: query.includes("max-device-width: 599px"),

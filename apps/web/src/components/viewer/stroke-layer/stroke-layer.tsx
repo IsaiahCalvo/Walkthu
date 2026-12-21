@@ -125,7 +125,7 @@ import {
   clampHandleScale,
   HANDLE_FILL,
   HANDLE_RING,
-  PHONE_FRAME_FILL,
+  PICK_FRAME_FILL,
   pointHandleStyle,
   rotateHandleStyle,
   RotateGlyph,
@@ -5542,7 +5542,7 @@ function PageStrokeOverlay({
               y={paddedSelectedBBox.top}
               width={paddedSelectedBBox.width}
               height={paddedSelectedBBox.height}
-              fill={phoneLook && suiteMatch && !suiteGroup && resizeHandlesAllowed ? PHONE_FRAME_FILL : "none"}
+              fill={suiteMatch && !suiteGroup && resizeHandlesAllowed ? PICK_FRAME_FILL : "none"}
               stroke={
                 suiteMatch
                   ? suiteGroup ||
@@ -5580,7 +5580,7 @@ function PageStrokeOverlay({
               y={groupBox.top - groupPad}
               width={groupBox.width + groupPad * 2}
               height={groupBox.height + groupPad * 2}
-              fill={phoneLook ? PHONE_FRAME_FILL : "none"}
+              fill={PICK_FRAME_FILL}
               stroke={HANDLE_RING}
               strokeOpacity={GROUP_FRAME_OPACITY}
               strokeWidth={frameStroke}
@@ -6452,9 +6452,8 @@ function PageStrokeOverlay({
               ...rotateHandleStyle(
                 framePoint({
                   x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
-                  y: phoneLook
-                    ? paddedSelectedBBox!.top + paddedSelectedBBox!.height + selectedRotationOffset
-                    : paddedSelectedBBox!.top - selectedRotationOffset,
+                  // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
+                  y: paddedSelectedBBox!.top + paddedSelectedBBox!.height + selectedRotationOffset,
                 }),
                 handleScale,
                 rotateLook,
@@ -6539,9 +6538,7 @@ function PageStrokeOverlay({
                 ...rotateHandleStyle(
                   {
                     x: paddedGroupBox.left + paddedGroupBox.width / 2,
-                    y: phoneLook
-                      ? paddedGroupBox.top + paddedGroupBox.height + groupHandleSpec.rotationOffset
-                      : paddedGroupBox.top - groupHandleSpec.rotationOffset,
+                    y: paddedGroupBox.top + paddedGroupBox.height + groupHandleSpec.rotationOffset,
                   },
                   handleScale,
                   groupRotateLook,

@@ -61,15 +61,18 @@ const SUITE_ROTATE_SIZE_PX = ROTATE_RADIUS * 2 + SUITE_FRAME_RING_PX; // 21
 const SUITE_ADD_VERTEX_SIZE_PX = ADD_VERTEX_RADIUS * 2 + SUITE_FRAME_RING_PX; // 9.25 outer, 7.25 white
 const SUITE_ADD_VERTEX_ARM_PX = HANDLE_RADIUS * 0.35;
 /*
- * The phone look (owner 2026-12-21, KAL-968: copy Drawboard's phone pick), as
- * Survey's SVGSelectionOverlay draws it in the phone layout: larger white
- * grabbers with a soft grey edge and a stronger shadow instead of the blue
- * ring (a 16px corner dot, 28 x 10 pills, a 24px rotate dot), a light blue
- * wash in the frame, and the rotate grabber below the frame.
+ * Drawboard's pick look (owner 2026-12-21, KAL-968, "copy it everywhere"), as
+ * Survey's SVGSelectionOverlay draws it: white frame grabbers with a soft grey
+ * edge and a stronger shadow instead of the blue ring, a light blue wash in
+ * the frame, and the rotate grabber below the frame, on phone, web and
+ * desktop alike. Only the sizes differ: a phone's grabbers are larger (a 16px
+ * corner dot, 28 x 10 pills, a 24px rotate dot); elsewhere they keep Survey's
+ * desk sizes. Point grabbers (line ends, polygon corners) keep the blue ring.
  */
-export const PHONE_FRAME_FILL = "rgba(74, 144, 226, 0.16)";
-export const PHONE_HANDLE_EDGE = "rgba(0, 0, 0, 0.16)";
-const PHONE_SHADOW = (scale: number) => `0 ${scale}px ${4 * scale}px rgba(0,0,0,0.28)`;
+export const PICK_FRAME_FILL = "rgba(74, 144, 226, 0.16)";
+export const HANDLE_EDGE = "rgba(0, 0, 0, 0.16)";
+const PICK_SHADOW = (scale: number) => `0 ${scale}px ${4 * scale}px rgba(0,0,0,0.28)`;
+const PICK_ROTATE_SHADOW = (scale: number) => `0 ${scale}px ${5 * scale}px rgba(0,0,0,0.25)`;
 const PHONE_CORNER_SIZE_PX = 16 + SUITE_FRAME_RING_PX;
 const PHONE_PILL_LONG_PX = 28 + SUITE_FRAME_RING_PX;
 const PHONE_PILL_SHORT_PX = 10 + SUITE_FRAME_RING_PX;
@@ -104,7 +107,7 @@ export type HandleLook = {
    * overlapping (Survey handleHitPad.js resolveHandleHitPadSize).
    */
   spacingPx?: number;
-  /** Suite only: the phone layout's Drawboard look (PHONE_* above). */
+  /** Suite only: the phone layout's larger grabbers (PHONE_* above). */
   phone?: boolean;
 };
 
@@ -223,10 +226,10 @@ export function cornerHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${ringPx * scale}px solid ${phone ? PHONE_HANDLE_EDGE : HANDLE_RING}`,
+    border: `${ringPx * scale}px solid ${look?.suite ? HANDLE_EDGE : HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
-    boxShadow: phone ? PHONE_SHADOW(scale) : `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
+    boxShadow: look?.suite ? PICK_SHADOW(scale) : `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
     zIndex: 66,
@@ -393,10 +396,10 @@ export function edgeHandleStyle(
     height,
     padding: 0,
     boxSizing: "border-box",
-    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${phone ? PHONE_HANDLE_EDGE : HANDLE_RING}`,
+    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${look?.suite ? HANDLE_EDGE : HANDLE_RING}`,
     borderRadius: (shortPx / 2) * scale,
     background: HANDLE_FILL,
-    boxShadow: phone ? PHONE_SHADOW(scale) : `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
+    boxShadow: look?.suite ? PICK_SHADOW(scale) : `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
     cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
     touchAction: "none",
     zIndex: 66,
@@ -426,11 +429,11 @@ export function rotateHandleStyle(
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${phone ? PHONE_HANDLE_EDGE : HANDLE_RING}`,
+    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${look?.suite ? HANDLE_EDGE : HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: "#000000",
-    boxShadow: phone ? PHONE_SHADOW(scale) : `0 ${2 * scale}px ${5 * scale}px rgba(0,0,0,0.1)`,
+    boxShadow: look?.suite ? PICK_ROTATE_SHADOW(scale) : `0 ${2 * scale}px ${5 * scale}px rgba(0,0,0,0.1)`,
     cursor: ROTATE_HANDLE_CURSOR,
     touchAction: "none",
     zIndex: 66,
