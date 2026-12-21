@@ -296,11 +296,13 @@ import {
   defaultTextBoxWidthPct,
   measureTextBoxHeightPx,
   textBoxPaddingPx,
+  textBoxAtPoint,
   textBoxRingFrame,
   textBoxSizeForContent,
   withFittedTextBoxHeight,
 } from "./text-box-layout";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
+import { revealAboveKeyboard } from "@/lib/keyboard-reveal";
 import {
   MEASURE_SET_SCALE_EVENT,
   isMeasureTool,
@@ -3086,6 +3088,24 @@ function PageStrokeOverlay({
         commitTextDraftRef.current();
         return;
       }
+      // A tap on a text box or callout with the Text or Callout tool edits
+      // that box, as in Survey, instead of opening a new box on top of it.
+      if (activeTool === "text" || activeTool === "callout") {
+        const point = eventToPercent(e);
+        const tapped = point
+          ? textBoxAtPoint(
+              annotations as Array<AnnotationRecord & { stroke: CanonicalAnnotationStroke }>,
+              point,
+              pageRect.w,
+              pageRect.h,
+            )
+          : null;
+        if (tapped && canMutate && !tapped.stroke.locked) {
+          e.preventDefault();
+          beginTextEdit(tapped);
+          return;
+        }
+      }
       if (isTextToolActive && activeTool === "callout") {
         const point = eventToPercent(e);
         if (!point) return;
@@ -3177,6 +3197,7 @@ function PageStrokeOverlay({
       annotations,
       canMutate,
       stylusOnly,
+      beginTextEdit,
       commitPathDraft,
       eventToPercent,
       eventToStrokePercent,
@@ -4117,6 +4138,25 @@ function PageStrokeOverlay({
     if (textDraftId === null) return;
     textDraftInputRef.current?.focus({ preventScroll: true });
   }, [textDraftId]);
+  // While a text box is open for typing, keep it above the phone's keyboard:
+  // the plan scrolls up as the keyboard rises and as the box grows.
+  const textTypingOpen = textDraftId !== null || textEditAnnotationId !== null;
+  useEffect(() => {
+    if (!textTypingOpen) return;
+    const vv = window.visualViewport;
+    const reveal = () => {
+      const field = textEditInputRef.current ?? textDraftInputRef.current;
+      if (field && document.activeElement === field) revealAboveKeyboard(field);
+    };
+    vv?.addEventListener("resize", reveal);
+    document.addEventListener("input", reveal, true);
+    const settle = window.setTimeout(reveal, 600);
+    return () => {
+      vv?.removeEventListener("resize", reveal);
+      document.removeEventListener("input", reveal, true);
+      window.clearTimeout(settle);
+    };
+  }, [textTypingOpen]);
   useEffect(() => {
     if (textDraftId === null) return;
     const onOutsidePointerDown = (event: PointerEvent) => {

@@ -373,6 +373,8 @@ export function CaptureScreen({
   const [callout, setCallout] = useState("");
   const pinStore = usePins(session.user.id);
   const [paints, setPaints] = useState<ToolPaints>({});
+  // The Measure strip's line (Survey's: colours, width, line style), one for every measure kind.
+  const [measurePaint, setMeasurePaint] = useState<ToolPaint>(() => paintFor("line", {}));
   const annotations = usePlanMarks(session.user.id, walkthrough.id, floorId, pageIndex, (error) => {
     setSyncMessage(error instanceof Error ? error.message : "Couldn’t save the mark.");
   }, walkthrough.owner_id, paints);
@@ -1722,10 +1724,10 @@ export function CaptureScreen({
     ? annotations.all.find(mark => mark.id === enginePickId && !mark.deleted_at && mark.floor_id === floorId) ?? null
     : null;
   const enginePaint = enginePicked && annotations.canEdit(enginePicked) && !enginePicked.stroke.locked
-    ? selectionPaint(enginePicked) : null;
+    ? selectionPaint(enginePicked, { textFrame: true }) : null;
   function restyleEngineMark(paint: ToolPaint) {
     if (!enginePicked || !enginePaint) return;
-    const stroke = repaintedStroke(enginePicked, paintChange(enginePaint.paint, paint));
+    const stroke = repaintedStroke(enginePicked, paintChange(enginePaint.paint, paint), { textFrame: true });
     if (!stroke) return;
     setEngineRestyle(current => ({ annotationId: enginePicked.id, stroke, key: (current?.key ?? 0) + 1 }));
   }
@@ -1984,7 +1986,8 @@ export function CaptureScreen({
       {drawTray ? (
         <View key={measuring || counting || multiPoint ? tool : tool === "eraser" ? "eraser" : shapeTool ? "shape" : textTool ? "text" : "draw"}
           style={[styles.strip, styles.stripContent]}>
-          {measuring && engineOn ? <Text style={styles.stripText}>{measureKind}</Text> : null}
+          {measuring && engineOn ? <PaintStrip tool="line" paint={measurePaint} change={setMeasurePaint}
+            openColor={channel => setToolSheet({ panel: channel, entry: channel })} /> : null}
           {(measuring && !engineOn) || counting ? <>
             {measuring ? <>
               {exact ? <Pressable accessibilityRole="button" accessibilityLabel="Save measurement"
@@ -2053,7 +2056,7 @@ export function CaptureScreen({
             openColor={channel => setToolSheet({ panel: channel, entry: channel, target: "selection" })}
             openSettings={() => setToolSheet(current => current?.target && current.entry === "settings" ? null : { panel: "settings", entry: "settings", target: "selection" })}
             settingsOpen={toolSheet?.target === "selection" && toolSheet.entry === "settings"}
-            change={restyleEngineMark} />
+            change={restyleEngineMark} textFrame />
         </View>
       ) : markPaint && !batch.gesture && !dirtyAdjustment ? (
         <View key="selection" style={[styles.strip, styles.stripContent]}>
@@ -2185,7 +2188,7 @@ export function CaptureScreen({
           thinLines={thinLinesOn && enginePhoto === false ? pageLook.thinLines : "off"}
           paper={bridgePaperOf(paper)}
           footInset={paletteShown ? (paletteRaised ? 56 : 8) + PINNED_BAR_HEIGHT : 0}
-          styles={bridgeStylesOf(paints, eraserRadius, eraserMode)}
+          styles={bridgeStylesOf(paints, eraserRadius, eraserMode, measurePaint)}
           focusMark={engineMarkFocus}
           measureScale={engineScaleAsk}
           selectMultiple={engineLassoAsk}
@@ -2483,18 +2486,19 @@ export function CaptureScreen({
         <MenuRow icon="sync" label={syncBusy ? "Syncing…" : "Retry now"} disabled={syncBusy || dirtyAdjustment}
           onPress={() => closePopoverThen(() => void runSync())} />
       </Popover>
-      <ToolSettingsSheet tool={toolSheet?.target ? (engineOn ? enginePaint : sheetPaint)?.tool ?? null : toolSheet && drawTool && !measuring && !counting ? drawTool : null}
-        panel={toolSheet?.panel ?? "settings"} paint={toolSheet?.target ? (engineOn ? enginePaint : sheetPaint)?.paint ?? null : toolPaint}
+      <ToolSettingsSheet tool={toolSheet?.target ? (engineOn ? enginePaint : sheetPaint)?.tool ?? null : toolSheet && measuring && engineOn ? "line" : toolSheet && drawTool && !measuring && !counting ? drawTool : null}
+        panel={toolSheet?.panel ?? "settings"} paint={toolSheet?.target ? (engineOn ? enginePaint : sheetPaint)?.paint ?? null : measuring && engineOn ? measurePaint : toolPaint}
         eraserRadius={eraserRadius} changeEraser={setEraserRadius}
         change={paint => {
           if (toolSheet?.target) {
             if (engineOn) restyleEngineMark(paint);
             else paintSelected(paint);
           }
+          else if (measuring && engineOn) setMeasurePaint(paint);
           else if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint }));
         }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
-        onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn && !toolSheet?.target}
+        onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn}
         eraserMode={eraserMode} changeEraserMode={engineOn ? setEraserMode : undefined} />
       <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
         footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {

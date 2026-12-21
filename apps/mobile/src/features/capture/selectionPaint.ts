@@ -1,6 +1,6 @@
 import { editedStroke, markFields } from "./markFields";
 import type { MarkStroke, PlanMark } from "./marks";
-import type { Ending, PaintTool, ToolPaint } from "./toolPaint";
+import { textFrameWidthPx, type Ending, type PaintTool, type ToolPaint } from "./toolPaint";
 
 /** The drawing tool a mark looks like, so its strip and settings sheet are that tool's (Survey's contextTool). */
 export function markTool(mark: Pick<PlanMark, "kind" | "stroke">): PaintTool {
@@ -22,7 +22,10 @@ export function markTool(mark: Pick<PlanMark, "kind" | "stroke">): PaintTool {
  * looks like. A plain text box has a colour and a font size only; a callout
  * whose frame has no border has no width.
  */
-export function selectionPaint(mark: Pick<PlanMark, "kind" | "stroke">): { tool: PaintTool; paint: ToolPaint } | null {
+export function selectionPaint(
+  mark: Pick<PlanMark, "kind" | "stroke">,
+  options: { textFrame?: boolean } = {},
+): { tool: PaintTool; paint: ToolPaint } | null {
   const fields = markFields(mark.stroke);
   if (!fields.color) return null;
   let tool = markTool(mark);
@@ -39,11 +42,63 @@ export function selectionPaint(mark: Pick<PlanMark, "kind" | "stroke">): { tool:
   if (fields.start !== undefined) paint.startHead = fields.start as Ending;
   if (fields.borderColor !== undefined) paint.borderColor = fields.borderColor;
   if (fields.textStyle) paint.textStyle = fields.textStyle;
+  if (options.textFrame && tool === "text" && mark.stroke.text?.kind === "text") Object.assign(paint, textBoxFrame(mark.stroke));
   return { tool, paint };
 }
 
+/**
+ * A text box's frame on the plan engine, in the strip's terms (the same keys
+ * bridgeStylesOf writes for the Text tool): `borderColor`, its width and line
+ * style when it has a border, and `fillColor` when it has a fill.
+ */
+function textBoxFrame(stroke: MarkStroke): Partial<ToolPaint> {
+  const format = stroke.text?.format;
+  const frame: Partial<ToolPaint> = {};
+  if (format?.borderColor) {
+    frame.borderColor = format.borderColor;
+    frame.widthPx = typeof format.borderWidth === "number" && format.borderWidth > 0 ? format.borderWidth : 1;
+    const style = format.lineStyle;
+    if (style && style !== "solid" && style !== "cloud") frame.lineStyle = style;
+  }
+  if (format?.fillColor && format.fillColor !== "transparent") frame.fillColor = format.fillColor;
+  return frame;
+}
+
+/** A plain text box with its frame set from the strip's paint, or null when the frame is unchanged. */
+function reframedTextBox(stroke: MarkStroke, paint: ToolPaint): MarkStroke | null {
+  if (stroke.text?.kind !== "text") return null;
+  const before = textBoxFrame(stroke);
+  const format: Record<string, unknown> = { ...stroke.text.format };
+  delete format.borderColor;
+  delete format.borderWidth;
+  delete format.lineStyle;
+  delete format.fillColor;
+  delete format.fillOpacity;
+  if (paint.borderColor) {
+    format.borderColor = paint.borderColor;
+    format.borderWidth = textFrameWidthPx(paint);
+    if (paint.lineStyle && paint.lineStyle !== "solid") format.lineStyle = paint.lineStyle;
+  }
+  if (paint.fillColor) format.fillColor = paint.fillColor;
+  const after = textBoxFrame({ ...stroke, text: { ...stroke.text, format: format as NonNullable<MarkStroke["text"]>["format"] } });
+  if (JSON.stringify(before) === JSON.stringify(after)) return null;
+  const text = { ...stroke.text };
+  if (Object.keys(format).length) text.format = format as NonNullable<MarkStroke["text"]>["format"];
+  else delete text.format;
+  return { ...stroke, text };
+}
+
 /** The selected mark with a strip or sheet change applied, or null when nothing changed or the change is not allowed. */
-export function paintedStroke(stroke: MarkStroke, paint: ToolPaint): MarkStroke | null {
+export function paintedStroke(stroke: MarkStroke, paint: ToolPaint, options: { textFrame?: boolean } = {}): MarkStroke | null {
+  if (options.textFrame && stroke.text?.kind === "text") {
+    const worded = paintedWords(stroke, paint);
+    const framed = reframedTextBox(worded ?? stroke, paint);
+    return framed ?? worded;
+  }
+  return paintedWords(stroke, paint);
+}
+
+function paintedWords(stroke: MarkStroke, paint: ToolPaint): MarkStroke | null {
   const fields = markFields(stroke);
   return editedStroke(stroke, {
     ...fields,
@@ -81,9 +136,13 @@ export function paintChange(shown: ToolPaint, next: ToolPaint): Partial<ToolPain
 }
 
 /** The newest version of a mark with one change applied, or null when it changes nothing. */
-export function repaintedStroke(mark: Pick<PlanMark, "kind" | "stroke">, change: Partial<ToolPaint>): MarkStroke | null {
+export function repaintedStroke(
+  mark: Pick<PlanMark, "kind" | "stroke">,
+  change: Partial<ToolPaint>,
+  options: { textFrame?: boolean } = {},
+): MarkStroke | null {
   if (!Object.keys(change).length) return null;
-  const now = selectionPaint(mark);
+  const now = selectionPaint(mark, options);
   if (!now) return null;
-  return paintedStroke(mark.stroke, { ...now.paint, ...change });
+  return paintedStroke(mark.stroke, { ...now.paint, ...change }, options);
 }

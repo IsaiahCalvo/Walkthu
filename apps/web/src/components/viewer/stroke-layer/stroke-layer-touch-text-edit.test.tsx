@@ -75,7 +75,7 @@ function savedRectAnnotation(id: string): AnnotationRecord {
   };
 }
 
-function renderLayer(annotations: AnnotationRecord[]) {
+function renderLayer(annotations: AnnotationRecord[], activeTool: "select" | "text" | "callout" = "select") {
   return render(
     <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
       <div data-testid="viewer-viewport">
@@ -92,7 +92,7 @@ function renderLayer(annotations: AnnotationRecord[]) {
             },
           ]}
           pageCount={{ "floor-1": 1 }}
-          activeTool="select"
+          activeTool={activeTool}
           annotationsByPage={{ "floor-1:0": annotations }}
         />
       </div>
@@ -175,6 +175,30 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     vi.clearAllMocks();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("a Text tool tap on a text box edits it instead of opening a new box (KAL-959)", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
+    const svg = await waitFor(() => {
+      const el = document.querySelector<SVGSVGElement>("svg[data-page-key]") ?? document.querySelector("svg");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.pointerDown(svg, { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 220, clientY: 120 });
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect((editor as HTMLTextAreaElement).value).toBe("Original text");
+  });
+
+  it("a Text tool tap away from every text box still opens a new one", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
+    const svg = await waitFor(() => {
+      const el = document.querySelector<SVGSVGElement>("svg[data-page-key]") ?? document.querySelector("svg");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.pointerDown(svg, { pointerId: 8, pointerType: "touch", isPrimary: true, button: 0, clientX: 700, clientY: 400 });
+    await waitFor(() => expect(document.querySelectorAll("textarea").length).toBe(1));
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
   });
 
   it("opens the text editor on a touch double-tap and saves updated words", async () => {
