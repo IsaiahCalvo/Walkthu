@@ -42,7 +42,7 @@ export { SHEET_DISMISS_DY, SHEET_DISMISS_VY, releaseOutcome };
  * The phone's bottom sheet, after Survey's (src/mobile/useMobileSheetMotion.js
  * and useSheetFocus.js): one motion source for the whole arc.
  *
- *  - It rises from the bottom edge over 260ms on the iOS sheet curve and
+ *  - It rises from the bottom edge over 450ms on the iOS sheet curve and
  *    leaves over 220ms on the same curve, at full opacity (sheet-motion.ts).
  *  - Swipe down anywhere on it (Survey's "SWIPE DOWN ANYWHERE"): a row, a
  *    button, the head. A list scrolled down scrolls first; once it reaches

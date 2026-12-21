@@ -37,8 +37,9 @@ export const TOAST_DURATION_MS = Object.freeze({
 export type ToastKind = keyof typeof TOAST_DURATION_MS;
 
 /** The phone sheet's own arc (Survey src/mobile/useMobileSheetMotion.js):
- * it rises on the iOS sheet curve and leaves a little faster on the same curve. */
-export const SHEET_OPEN_MS = 260;
+ * it rises on the iOS sheet curve and leaves faster on the same curve. Owner
+ * 2026-12-21 (KAL-969): opening matches Drawboard's ~450ms settle. */
+export const SHEET_OPEN_MS = 450;
 export const SHEET_CLOSE_MS = 220;
 export const SHEET_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 /** A sheet that holds several panels fades its content through on a switch. */
