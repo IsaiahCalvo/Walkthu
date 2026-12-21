@@ -21,6 +21,11 @@ viewer uses it behind the Nightly flag `survey-page-engine`.
 
 ## Updating
 
+A nightly job (`.github/workflows/survey-engine-sync.yml`, KAL-966) copies
+Survey's `main` in, runs `npm run verify:lint`, and opens a pull request from
+`sync/survey-engine` when the copy changed. Run it by hand from the Actions tab
+for an urgent Survey fix. To copy by hand instead:
+
 From the Walkthru root, with Survey checked out beside it:
 
 ```

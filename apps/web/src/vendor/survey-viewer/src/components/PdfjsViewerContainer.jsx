@@ -121,7 +121,7 @@ import {
   subscribeViewerTopOverlays,
 } from '../utils/viewerTopOverlay.js';
 import { buildVisiblePageStack, pagedRowIndex, pagedRows, pagedRowSpread } from '../utils/visiblePageLayout.js';
-import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripColumnBox, stripColumnPageCount, stripSpreadMode } from '../utils/pageSpreads.js';
+import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripColumnBox, stripColumnPageCount, stripFullColumnBox, stripSpreadMode } from '../utils/pageSpreads.js';
 import { usePageContinuous, usePageDirection, usePageSpreadMode } from '../utils/pageSpreadSetting.js';
 import { computeFitScale, pickCurrentPage, pickCurrentPageInColumns, resolveFitPageLanding } from '../utils/pageNavigationMath.js';
 import { createPageRasterQueue } from '../utils/pageRasterQueue.js';
@@ -848,7 +848,7 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     <canvas
       ref={canvasRef}
       className="survey-pdfjs-page-canvas"
-      style={{ display: 'block', width: '100%', height: '100%', background: '#fff', boxShadow: '0 2px 14px rgba(0,0,0,0.45)' }}
+      style={{ display: 'block', width: '100%', height: '100%', background: '#fff', boxShadow: 'var(--page-shadow, 0 2px 14px rgba(0,0,0,0.45))' }}
     />
   );
 });
@@ -6041,7 +6041,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const rowDim = spreadPlaceRef.current && !spreadPlaceRef.current.strip ? stackPtRef.current[rowLeader(pageIndex)] : null;
       const columnDim = stripColumnBox(spreadPlaceRef.current, dimsPtRef.current, pageIndex);
       const pageDim = columnDim || (rowDim && !rowDim.hidden ? rowDim : dimsPtRef.current[pageIndex]) || { w: 612, h: 792 };
-      const d = { ...pageDim, w: resolveFitPageWidth({ phone: phoneLayout, mode: target, pageWidth: pageDim.w, widestPageWidth: widestPagePtRef.current }) };
+      // Every column fits at one zoom: a page alone in a short column must
+      // not fit by itself and lose the grid (#2282).
+      const fitDim = (columnDim && stripFullColumnBox(spreadPlaceRef.current, dimsPtRef.current)) || pageDim;
+      const d = { ...fitDim, w: resolveFitPageWidth({ phone: phoneLayout, mode: target, pageWidth: fitDim.w, widestPageWidth: widestPagePtRef.current }) };
       const fitRecord = {
         mode: target,
         viewW: el.clientWidth,
