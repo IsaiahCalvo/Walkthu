@@ -40,11 +40,13 @@ afterEach(cleanup);
 const footWords = () => Array.from(screen.getByRole("toolbar").querySelectorAll(":scope > button"))
   .map(button => button.getAttribute("aria-label"));
 
-it("puts Thin lines, Dark pages and Hide marks on the foot, in Survey's order", () => {
+it("puts Lines, Dark and Hide on the foot, in Survey's order and words", () => {
   render(h(ViewCard, { ...base, thinLines: "off", pickThinLines: vi.fn(), darkPages: false, toggleDarkPages: vi.fn() }));
   expect(footWords()).toEqual(["Thin PDF lines", "Dark pages", "Hide all marks"]);
-  expect(screen.getByText("Thin lines")).toBeTruthy();
-  expect(screen.getByText("Dark pages", { selector: "span" })).toBeTruthy();
+  // Survey's phone tiles say one short word each (Paper, Lines, Grid, Snap, Dark, Hide).
+  expect(screen.getByText("Lines")).toBeTruthy();
+  expect(screen.getByText("Dark", { selector: "span" })).toBeTruthy();
+  expect(screen.getByText("Hide", { selector: "span" })).toBeTruthy();
 });
 
 it("leaves out a look whose feature is off", () => {

@@ -147,6 +147,15 @@ export const FEATURE_FLAGS = Object.freeze({
       "Phone plan on Survey's page engine: the phone's plan pages, pinch, pan, zoom, Nodes and marks run Survey's own engine",
     stage: "beta",
   }),
+  // KAL-966: the phone app shows Walkthru's web screens in a WebView, the
+  // way Survey's phone app shows survey.kalvoe.com, so one code base serves
+  // web and phone. Native keeps sign-in (and later recording, camera, the
+  // offline store). packages/shared phone-web-shell.ts.
+  "phone-web-shell": Object.freeze({
+    label:
+      "Phone app on Walkthru's web screens: Home, walks, plans and tools are the web app's own, as in Survey's phone app",
+    stage: "beta",
+  }),
 } satisfies Record<string, FeatureFlag>);
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

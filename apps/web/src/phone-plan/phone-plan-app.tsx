@@ -59,6 +59,7 @@ import {
   phoneSheetSpecs,
 } from "./phone-plan-model";
 import { PhonePinLayer } from "./phone-pin-layer";
+import { useGroundTapClears } from "@/components/viewer/selection/use-ground-tap-clears";
 import { isLocalPdf, startPhonePdfWorker, type PhonePdfWorker } from "./pdf-worker";
 import {
   applyPhonePlanLook,
@@ -558,6 +559,13 @@ export function PhonePlanApp({
     },
     [bridge, counting],
   );
+
+  // A tap on the dark ground round the pages drops the pick (Survey, Drawboard).
+  useGroundTapClears({
+    viewportRef,
+    walkthroughId,
+    enabled: Boolean(sheet) && (activeTool === "select" || activeTool === "pan"),
+  });
 
   // Undo and Redo for native's buttons.
   useEffect(() => {

@@ -373,6 +373,7 @@ import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/lib/measure/draw-readout";
 import { compactLiveStroke, livePenSample, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
+import { smoothInkPoints, smoothLiveStroke } from "./ink-smoothing";
 import { withDrawnOpacity } from "../suite-opacity";
 import { createEraserNodeTap, isEraserTap, nodeUnderPoint } from "./eraser-node-tap";
 import { registerBarePageProbe } from "@/lib/dismiss-rules";
@@ -3948,7 +3949,15 @@ function PageStrokeOverlay({
         });
         return;
       }
-      onStrokeEnd(e.pointerId, (stroke) => compactLiveStroke(stroke, pageRect.w, pageRect.h));
+      // Basic pen and highlighter save the smooth curve they drew live
+      // (ink-smoothing.ts), not straight runs between finger samples.
+      onStrokeEnd(e.pointerId, (stroke) =>
+        compactLiveStroke(
+          stroke.shapeTool ? stroke : smoothLiveStroke(stroke, pageRect.w, pageRect.h),
+          pageRect.w,
+          pageRect.h,
+        ),
+      );
     },
     [
       beginTextEdit,
@@ -5626,7 +5635,13 @@ function PageStrokeOverlay({
                       pageRect.w,
                       pageRect.h,
                     )
-                  : pointsToSvgPath(liveStroke.points, pageRect.w, pageRect.h)
+                  : pointsToSvgPath(
+                      liveStroke.shapeTool
+                        ? liveStroke.points
+                        : smoothInkPoints(liveStroke.points, pageRect.w, pageRect.h),
+                      pageRect.w,
+                      pageRect.h,
+                    )
               }
               stroke={liveStyle.color}
               strokeOpacity={liveStyle.opacity}

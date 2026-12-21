@@ -21,18 +21,14 @@
   animation-name: wt-menu-out-right;
 }
 
-/* The phone menu's own rows: 14px words, a 12px heading (the phone type
-   scale), 44px rows from the shared .menu-row rule. */
+/* The phone menu's own rows are the suite's menu rows (SUITE-RULES "Menu
+   rows": 13px words, 16px line, 10px inset), 44px tall from the shared
+   .menu-row rule, as Survey's phone More. Its heading is Survey's. */
 .phone-rail-menu__heading {
   margin: 0;
-  padding: 8px 10px 4px;
+  padding: 6px var(--menu-item-pad-x) 2px;
   color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-.phone-rail-menu .menu-row {
-  font-size: 14px;
-  line-height: 20px;
+  font: 500 12px/16px var(--font-ui);
 }
 
 /* The phone rail's tool column (viewer-toolbar.tsx draws the tools into
@@ -42,11 +38,50 @@
    rows that lie side by side in the top bar stand in a column here. */
 .viewer-tool-row-scroller--rail .flex {
   flex-direction: column;
-  gap: 0;
+  gap: 5px;
 }
 
+/* Survey's rail chip (board 1): 28px, 5px apart, a 17px glyph. The pad
+   (::after) fills the slot across the 36px rail and half of each gap, so
+   the finger's target is the slot, not only the chip. */
+.viewer-tool-row-scroller--rail button {
+  position: relative;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  border-radius: 6px;
+}
+.viewer-tool-row-scroller--rail button::after,
+.phone-rail-chip::after {
+  content: "";
+  position: absolute;
+  inset-block: -2.5px;
+  inset-inline: -4px;
+}
+.viewer-tool-row-scroller--rail button > span:first-child,
+.viewer-tool-row-scroller--rail button > svg:first-child,
+.phone-rail-chip > svg:first-child {
+  width: 17px;
+  height: 17px;
+}
+
+/* Survey's two rules: 26px under Pan and Select, 20px above the open
+   group's tools, 3px clear of the chips on each side. */
 .viewer-tool-row-scroller--rail .chrome-divider {
-  width: 24px;
+  width: 26px;
   height: 1px;
-  margin: 4px 0;
+  margin: 3px 0;
+}
+.viewer-tool-row-scroller--rail .flex:not(.viewer-tool-groups) > .chrome-divider {
+  width: 20px;
+}
+
+/* Survey's rail menus (More, Share): one 272px width beside the rail with a
+   6px inset, so both menus are the same size whatever their words. */
+.phone-rail-menu {
+  width: min(272px, calc(100vw - 50px));
+  min-width: 0;
+  max-width: none;
+  padding: 6px;
 }

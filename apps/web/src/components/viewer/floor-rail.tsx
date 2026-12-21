@@ -399,7 +399,7 @@ export function FloorRail({
       ref={slotRef}
       data-testid="floor-rail-slot"
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 ${
-        isCollapsed || overlay ? "w-12 phone:w-11" : "w-[368px] phone:w-11"
+        isCollapsed || overlay ? "w-12 phone:w-9" : "w-[368px] phone:w-9"
       }`}
       style={overlay && !isPhone && panelShown ? { zIndex: 91 } : undefined}
     >
@@ -435,7 +435,7 @@ export function FloorRail({
         // On a phone the foot (Share, More) stays pinned and only the tabs
         // scroll, so a phone held sideways keeps both in reach (Survey's
         // short-screen rail); a desk's short screen scrolls the whole strip.
-        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-11 ${SIDE_STRIP_SHORT_SCREEN} phone:overflow-hidden`}
+        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-9 ${SIDE_STRIP_SHORT_SCREEN} phone:overflow-hidden`}
       >
         {/* Phone: the tools, as Survey's rail (Pan, Select, the groups and
             the open group's tools); the panels rise from the dock's pill.
@@ -473,10 +473,11 @@ export function FloorRail({
         </div>
         )}
         {footerAction || (isPhone && phoneFoot) ? (
-          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1 phone:px-0">
+          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1 phone:border-t-0 phone:px-0 phone:pt-[7px] phone:pb-[18px]">
             {footerAction ? <div data-rail-foot-actions="">{footerAction}</div> : null}
-            {/* Survey's phone rail foot: Share above More, beside their menus. */}
-            {isPhone && phoneFoot ? <div className={footerAction ? "mt-1 border-t border-[var(--rule)] pt-1" : ""}>{phoneFoot}</div> : null}
+            {/* Survey's phone rail foot: Share above More, beside their menus, with
+                no line above them (Survey's foot has none). */}
+            {isPhone && phoneFoot ? <div className={footerAction ? "mt-1 border-t border-[var(--rule)] pt-1 phone:mt-0 phone:border-t-0 phone:pt-0" : ""}>{phoneFoot}</div> : null}
           </div>
         ) : null}
       </div>

@@ -61,3 +61,30 @@ describe("a finger lasso does not pan the page", () => {
     expect(screen.getByTestId("pin-overlay").hasAttribute("data-no-pan")).toBe(false);
   });
 });
+
+describe("on a phone a finger draws the box too", () => {
+  afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+    Reflect.deleteProperty(window, "matchMedia");
+  });
+
+  it("marks the page no-pan in Rectangle Select on a phone screen, as Survey and Drawboard pick with one finger", () => {
+    Object.defineProperty(window, "matchMedia", { configurable: true, writable: true, value: (query: string) => ({
+      matches: query.includes("max-device-width: 599px"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList });
+    window.localStorage.setItem("lastSelectMode", "rectangle");
+    renderOverlay("select");
+    expect(screen.getByTestId("pin-overlay").hasAttribute("data-no-pan")).toBe(true);
+    cleanup();
+    renderOverlay("pan");
+    expect(screen.getByTestId("pin-overlay").hasAttribute("data-no-pan")).toBe(false);
+  });
+});

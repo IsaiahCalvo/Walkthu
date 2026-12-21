@@ -31,6 +31,8 @@ const names = {
   minus: "minus", fitPage: "fitPage", fitWidth: "fitWidth", fitHeight: "fitHeight",
   // The Select strip's Box / Lasso / Text switch (KAL-962), as Survey draws it.
   selectBox: "selectCursor", selectLasso: "lassoSelect", selectText: "textSelect",
+  // More's "Annotate with" rows, as Survey's pencilMode.js draws them.
+  touchDraw: "touchDraw", pencilOnly: "pencilOnly",
 };
 
 const survey = resolve(process.argv[2] || "../Survey", "src/Icons.jsx");

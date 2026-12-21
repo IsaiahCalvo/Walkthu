@@ -5,10 +5,9 @@ import "./app/phone-fields.css";
 import { SpaApp } from "./SpaApp";
 import { installInputKindTracker } from "./lib/input-kind";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
+import { adoptNativeShellSession, inNativeShell } from "./lib/native-shell-session";
 
-if (!redirectLegacySpa(window)) {
-  installInputKindTracker();
-
+function render() {
   const rootEl = document.getElementById("root");
   if (rootEl) {
     createRoot(rootEl).render(
@@ -16,5 +15,20 @@ if (!redirectLegacySpa(window)) {
         <SpaApp />
       </React.StrictMode>,
     );
+  }
+}
+
+if (!redirectLegacySpa(window)) {
+  installInputKindTracker();
+
+  if (inNativeShell(window)) {
+    // Inside Walkthru's phone app (KAL-966): take native's session before
+    // the first data request, which reads the sign-in cookie.
+    void import("./utils/supabase/client")
+      .then(({ createClient }) => adoptNativeShellSession(createClient().auth))
+      .catch((error) => console.warn("[native-shell] session hand-off failed", error))
+      .finally(render);
+  } else {
+    render();
   }
 }

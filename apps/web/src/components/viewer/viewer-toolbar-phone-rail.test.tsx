@@ -108,7 +108,12 @@ describe("on a desk", () => {
 it("stands the rows in a column with flat rules in the rail (phone-rail.css)", () => {
   const css = readFileSync(join(__dirname, "phone-rail.css"), "utf8");
   expect(css).toMatch(/\.viewer-tool-row-scroller--rail \.flex \{\s*flex-direction: column;/);
-  expect(css).toMatch(/\.viewer-tool-row-scroller--rail \.chrome-divider \{\s*width: 24px;\s*height: 1px;/);
+  // Survey's rules: 26px under Pan and Select, 20px above the open group.
+  expect(css).toMatch(/\.viewer-tool-row-scroller--rail \.chrome-divider \{\s*width: 26px;\s*height: 1px;\s*margin: 3px 0;/);
+  expect(css).toMatch(/\.viewer-tool-row-scroller--rail \.flex:not\(\.viewer-tool-groups\) > \.chrome-divider \{\s*width: 20px;/);
+  // Survey's 28px chip on a 33px pitch.
+  expect(css).toMatch(/\.viewer-tool-row-scroller--rail \.flex \{\s*flex-direction: column;\s*gap: 5px;/);
+  expect(css).toMatch(/\.viewer-tool-row-scroller--rail button \{[^}]*width: 28px;[^}]*height: 28px;/);
 });
 
 describe("revealRailTools", () => {

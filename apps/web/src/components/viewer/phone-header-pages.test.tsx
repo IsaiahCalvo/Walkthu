@@ -196,6 +196,13 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     expect(narrowPhone).toMatch(/\.viewer-tool-row-scroller\s*\{\s*grid-column: 2 \/ -1;/);
   });
 
+  it("draws Survey's 28px pill face with a 12px divider, the tap zones still 44px (KAL-967)", () => {
+    const css = readFileSync(join(__dirname, "phone-header-pages.css"), "utf8");
+    expect(css).toMatch(/\.phone-header-pages__pill \{[^}]*height: 28px;[^}]*border-radius: 8px;/);
+    expect(css).toMatch(/\.phone-header-pages__chevron::before \{[^}]*height: 12px;[^}]*border-left: 1px solid/);
+    expect(css).toMatch(/\.phone-header-pages \{[^}]*gap: 0;/);
+  });
+
   it("goes back to one header row on a phone held sideways, as Survey's short-screen rule", () => {
     const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
     const at = css.indexOf("(orientation: landscape) and (max-height: 500px)");

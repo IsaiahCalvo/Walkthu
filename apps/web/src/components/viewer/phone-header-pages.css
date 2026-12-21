@@ -1,7 +1,7 @@
 /* Nightly "suite-match": the phone header's page cluster
    (phone-header-pages.tsx), Survey's `.mobile-pdf-header__pages` and
    `.mobile-pdf-header__page-pill` (Survey: src/mobile/mobilePdfViewer.css)
-   in Walkthru's tokens: two chevrons round a 10px-radius pill whose
+   in Walkthru's tokens: two chevrons round a 28px pill whose
    fraction opens a typed page jump and whose chevron opens the zoom and fit
    menu. Only new class names; nothing here touches another rule. */
 
@@ -10,8 +10,8 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
-  margin-right: 4px;
+  /* Survey's cluster: the chevrons touch the pill, no gap. */
+  gap: 0;
 }
 
 .phone-header-pages__nav {
@@ -21,7 +21,7 @@
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   background: transparent;
   /* Survey's page chevrons: the quiet ink (text-3), and the disabled ink
      when there is no page that way, never a see-through copy. */
@@ -46,10 +46,13 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 46px;
-  padding-left: 3px;
+  /* Survey's face (.mobile-pdf-header__page-pill): 28px tall with 8px
+     corners inside the 44px row; its two tap zones stay 44px tall and
+     reach past the face, as Survey's. */
+  height: 28px;
+  padding: 0;
   border: 1px solid var(--border-1);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bg-elev-1);
   color: var(--text-primary);
   font: 600 11px/1 var(--font-ui);
@@ -66,7 +69,7 @@
   justify-content: center;
   gap: 2px;
   height: 44px;
-  padding: 0 2px 0 4px;
+  padding: 0 3px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -101,12 +104,21 @@
   place-items: center;
   height: 44px;
   min-width: 44px;
+  position: relative;
   padding: 0 4px;
   border: 0;
-  border-left: 1px solid var(--border-1);
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+/* Survey's divider: a 12px line, not the pill's full height. */
+.phone-header-pages__chevron::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 12px;
+  border-left: 1px solid var(--border-1);
 }
 
 .phone-header-pages__menu {

@@ -32,6 +32,23 @@ export function tabBarInsets(insets: { left: number; right: number; bottom: numb
 }
 
 /**
+ * The bar's box as Survey lays out `.mobile-home-tabs` in its iPhone shell:
+ * 56pt plus the whole home-bar inset tall, 4pt above the buttons, 4pt plus
+ * the foot inset below them, and the side insets alone at the sides (Survey
+ * adds no 4pt there, so the buttons start 8pt from a rounded screen's edge).
+ */
+export function tabBarFrame(insets: { left: number; right: number; bottom: number }) {
+  const pad = tabBarInsets(insets);
+  return {
+    height: TAB_BAR.height + insets.bottom,
+    paddingTop: TAB_BAR.padding,
+    paddingBottom: pad.bottom + TAB_BAR.padding,
+    paddingLeft: pad.left,
+    paddingRight: pad.right,
+  };
+}
+
+/**
  * Survey's phone bottom bar (its native-shell `.mobile-home-tabs`): equal
  * 48px rounded buttons, a 16px icon over an 11px label, and the open tab on
  * the raised fill with an accent line along its top. Settings opens from the
@@ -44,15 +61,10 @@ export function TabBar({ tab, onChange, projectsEnabled = false }: {
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const pad = tabBarInsets(useSafeAreaInsets());
+  const frame = tabBarFrame(useSafeAreaInsets());
   return (
     <View
-      style={[styles.bar, {
-        height: TAB_BAR.height + pad.bottom,
-        paddingBottom: pad.bottom + TAB_BAR.padding,
-        paddingLeft: pad.left + TAB_BAR.padding,
-        paddingRight: pad.right + TAB_BAR.padding,
-      }]}
+      style={[styles.bar, frame]}
       accessibilityRole="tablist"
     >
       {homeTabs(projectsEnabled).map((id) => {
@@ -83,7 +95,8 @@ export function TabBar({ tab, onChange, projectsEnabled = false }: {
 const useStyles = makeStyles((colors) => ({
   bar: {
     flexDirection: "row",
-    padding: TAB_BAR.padding,
+    // Survey's grid sets each button at the foot of the bar (align-items: end).
+    alignItems: "flex-end",
     backgroundColor: colors.paperDeep,
     borderTopWidth: 1,
     borderColor: colors.rule,

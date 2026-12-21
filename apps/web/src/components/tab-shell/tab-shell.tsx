@@ -18,6 +18,7 @@ import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
+import { usePhoneLayout } from "@/lib/phone-layout";
 
 type Props = {
   user: {
@@ -34,6 +35,9 @@ type Props = {
 
 /** The route's own layer (Home, a loading or failed walkthrough). */
 const ROUTE_LAYER = "__route__";
+/** On a phone, a walkthrough still loading gets its own layer, so it slides
+ * in over Home like the walkthrough itself (KAL-963) instead of cutting. */
+const OPENING_LAYER = "__opening__";
 
 export function TabShell({ user, isNightly, children }: Props) {
   const tab = useTabState(user.id);
@@ -104,10 +108,19 @@ export function TabShell({ user, isNightly, children }: Props) {
     closeWalkthroughViewer,
   });
   const viewerOnScreen = Boolean(activeWalkthroughId && hasActiveWalkthroughViewer);
-  const activeLayerKey = viewerOnScreen && activeWalkthroughId ? activeWalkthroughId : ROUTE_LAYER;
+  const phone = usePhoneLayout();
+  const openingOnItsOwn = phone && !viewerOnScreen && isActiveWalkthroughWarming;
+  const activeLayerKey =
+    viewerOnScreen && activeWalkthroughId
+      ? activeWalkthroughId
+      : openingOnItsOwn
+        ? OPENING_LAYER
+        : ROUTE_LAYER;
   const layersRef = useRef<HTMLDivElement>(null);
-  const leavingLayerKey = useLayerFadeOver(activeLayerKey, layersRef);
+  const leavingLayerKey = useLayerFadeOver(activeLayerKey, layersRef, ROUTE_LAYER);
   const routeLayer = layerPresence(ROUTE_LAYER, activeLayerKey, leavingLayerKey);
+  const openingLayer = layerPresence(OPENING_LAYER, activeLayerKey, leavingLayerKey);
+  const openingName = activeTab?.kind === "walkthrough" ? activeTab.name : "Walkthrough";
 
   const closeTabWithViewerCleanup = (index: number) => {
     closeTabAndActivateFallback({
@@ -152,7 +165,7 @@ export function TabShell({ user, isNightly, children }: Props) {
           aria-hidden={routeLayer.ariaHidden}
           inert={routeLayer.inert}
         >
-          {activeWalkthroughId && hasActiveWalkthroughViewer ? (
+          {(activeWalkthroughId && hasActiveWalkthroughViewer) || openingOnItsOwn ? (
             cachedHomeChildren
           ) : isActiveWalkthroughWarming ? (
             <WalkthroughLoading
@@ -173,6 +186,17 @@ export function TabShell({ user, isNightly, children }: Props) {
             children
           )}
         </div>
+        {openingOnItsOwn || leavingLayerKey === OPENING_LAYER ? (
+          <div
+            data-tab-layer={OPENING_LAYER}
+            className="absolute inset-0 min-h-0 flex flex-col"
+            style={openingLayer.style}
+            aria-hidden={openingLayer.ariaHidden}
+            inert={openingLayer.inert}
+          >
+            <WalkthroughLoading name={openingName} />
+          </div>
+        ) : null}
         {/* Walkthrough viewers — one tree per open walkthrough tab, all kept
             mounted so tab switches preserve zoom, scroll, popup state, and
             the PDF rasterization. Only the active one is visible. */}
