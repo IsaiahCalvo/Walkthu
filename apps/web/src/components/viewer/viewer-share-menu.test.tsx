@@ -79,7 +79,9 @@ describe("ViewerShareMenu", () => {
     );
     const button = screen.getByRole("button", { name: "Share or export" });
     vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 650, 44, 44));
-    expect(button.className).toContain("h-11 w-11");
+    // Survey's 28px rail chip, its pad filling the slot (phone-rail.css).
+    expect(button.className).toContain("h-7 w-7");
+    expect(button.className).toContain("phone-rail-chip");
     fireEvent.click(button);
     const menu = screen.getByRole("menu", { name: "Share or export" });
     expect(menu.dataset.placement).toBe("rail");
@@ -87,7 +89,7 @@ describe("ViewerShareMenu", () => {
     expect(menu.className).toContain("fixed");
     expect(menu.className).toContain("phone-rail-menu");
     expect(menu.style.bottom).toBe("150px");
-    expect(menu.style.left).toContain("50px");
+    expect(menu.style.left).toContain("39px");
   });
 
   it("on the phone rail, the back gesture closes the Share dialog it opened", async () => {

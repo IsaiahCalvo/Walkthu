@@ -39,7 +39,7 @@ export function PhoneRailFoot({
 }) {
   if (!canShare && !canDraw) return null;
   return (
-    <div data-testid="phone-rail-foot" className="flex flex-col items-center gap-1">
+    <div data-testid="phone-rail-foot" className="flex flex-col items-center gap-[5px]">
       {canShare ? (
         <ViewerShareMenu
           walkthroughId={walkthroughId}
@@ -80,9 +80,10 @@ const ANNOTATE_WITH: ReadonlyArray<{ stylusOnly: boolean; short: string; label: 
   },
 ];
 
+/** Survey's menu tick: the row's own ink, not the accent. */
 function Tick() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" className="ml-auto shrink-0 text-[var(--accent)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" className="ml-auto shrink-0 text-[var(--ink)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   );
@@ -168,10 +169,15 @@ export function PhoneMoreMenu() {
             }}
             className={ROW}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" className="shrink-0">
-              <circle cx="7.5" cy="7.5" r="4" />
-              <rect x="12.5" y="12.5" width="8" height="8" rx="1" />
-            </svg>
+            {/* Survey's shapes glyph, as its phone More draws this row. */}
+            <span
+              aria-hidden="true"
+              className="block h-4 w-4 shrink-0 bg-current"
+              style={{
+                mask: "url('/survey-icons/tools/shapes-group.svg') center / contain no-repeat",
+                WebkitMask: "url('/survey-icons/tools/shapes-group.svg') center / contain no-repeat",
+              }}
+            />
             <span>Hold to shape</span>
             {settings.holdToShape ? <Tick /> : null}
           </button>

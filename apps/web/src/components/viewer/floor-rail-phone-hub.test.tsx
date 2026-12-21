@@ -144,10 +144,10 @@ describe("on a phone", () => {
     expect(within(tabs).getByRole("button", { name: "Pages" }).getAttribute("aria-pressed")).toBe("true");
     expect(within(sheet).getByRole("button", { name: "Page 2" })).toBeTruthy();
     // Nothing slides in from the side: no side panel, no side scrim, the
-    // strip keeps its 44px.
+    // strip keeps Survey's 36px.
     expect(screen.queryByTestId("floor-rail-panel")).toBeNull();
     expect(screen.queryByTestId("floor-rail-scrim")).toBeNull();
-    expect(screen.getByTestId("floor-rail").style.width).toBe("44px");
+    expect(screen.getByTestId("floor-rail").style.width).toBe("36px");
     // It lives on the page's body, over every bar of the viewer.
     expect(sheet.parentElement).toBe(document.body);
   });
