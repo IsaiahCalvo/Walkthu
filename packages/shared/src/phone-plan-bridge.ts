@@ -177,7 +177,11 @@ export type BridgeStyleTool =
   | "shape-arrow"
   | "shape-polyline"
   | "shape-polygon"
-  | "shape-cloud";
+  | "shape-cloud"
+  | "measure-length"
+  | "measure-area"
+  | "measure-perimeter"
+  | "measure-angle";
 
 export const BRIDGE_STYLE_TOOLS: readonly BridgeStyleTool[] = [
   "pen",
@@ -191,6 +195,11 @@ export const BRIDGE_STYLE_TOOLS: readonly BridgeStyleTool[] = [
   "shape-polyline",
   "shape-polygon",
   "shape-cloud",
+  // Since KAL-959: the measure tools' line (the Measure strip, as Survey's).
+  "measure-length",
+  "measure-area",
+  "measure-perimeter",
+  "measure-angle",
 ];
 
 export type BridgeLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";

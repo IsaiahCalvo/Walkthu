@@ -101,7 +101,8 @@ export function PaintStrip({ tool, paint, change, openColor, openSettings, setti
   tool: PaintTool; paint: ToolPaint; change: (value: ToolPaint) => void;
   /** Open the colour picker on the line (or border), the fill or a callout's words. */
   openColor: (channel: "stroke" | "fill" | "text") => void;
-  openSettings: () => void; settingsOpen?: boolean;
+  /** The "…" at the end. Without it there is none (the Measure strip). */
+  openSettings?: () => void; settingsOpen?: boolean;
   /** The Text box tool on the plan engine, which draws a text box's frame and fill. */
   textFrame?: boolean;
 }) {
@@ -170,12 +171,14 @@ export function PaintStrip({ tool, paint, change, openColor, openSettings, setti
       <Text style={styles.value} numberOfLines={1}>{patterns.find(([key]) => key === style)?.[1] ?? "Solid"}</Text>
     </PropertyMenu> : null}
     {frame && paint.fontSizePx !== undefined && choices("font", "Font size", points(paint.fontSizePx), fontSizes)}
-    <View style={styles.divider} />
-    <Pressable accessibilityRole="button" accessibilityLabel={"More " + toolName(tool) + " settings"}
-      accessibilityState={{ expanded: settingsOpen }} hitSlop={11} onPress={openSettings}
-      style={({ pressed }) => [styles.more, settingsOpen && styles.moreOpen, pressed && styles.pressed]}>
-      <SurveyIcon name="moreHorizontal" size={15} color={settingsOpen ? colors.ink : colors.inkSoft} />
-    </Pressable>
+    {openSettings ? <>
+      <View style={styles.divider} />
+      <Pressable accessibilityRole="button" accessibilityLabel={"More " + toolName(tool) + " settings"}
+        accessibilityState={{ expanded: settingsOpen }} hitSlop={11} onPress={openSettings}
+        style={({ pressed }) => [styles.more, settingsOpen && styles.moreOpen, pressed && styles.pressed]}>
+        <SurveyIcon name="moreHorizontal" size={15} color={settingsOpen ? colors.ink : colors.inkSoft} />
+      </Pressable>
+    </> : null}
   </>;
 }
 
