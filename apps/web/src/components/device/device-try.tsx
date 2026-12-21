@@ -180,12 +180,29 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
     if (signedIn && files && files.length === 0 && !moving && !moveError) router.replace("/");
   }, [files, moveError, moving, router, signedIn]);
 
+  // The file shown now (open or still loading), for the address check below.
+  const shownIdRef = useRef<string | null>(null);
+  const shownId = open.status === "ready" || open.status === "loading" ? open.id : null;
+  useEffect(() => {
+    shownIdRef.current = shownId;
+  }, [shownId]);
+
   useEffect(() => {
     const fromAddress = () => void openFile(fileIdFromLocation());
     fromAddress();
-    window.addEventListener("popstate", fromAddress);
+    // A sheet or menu that closes takes its own history entry off with a
+    // quiet back (lib/back-layer.ts). In Chromium this listener, added
+    // first, still hears that popstate, and reopening the same file rebuilt
+    // the whole viewer on every close: a blank frame and a 140ms stall.
+    // Only a back that lands on another file (or on the list) opens it.
+    const onPopState = () => {
+      const id = fileIdFromLocation();
+      if (id !== null && id === shownIdRef.current) return;
+      fromAddress();
+    };
+    window.addEventListener("popstate", onPopState);
     return () => {
-      window.removeEventListener("popstate", fromAddress);
+      window.removeEventListener("popstate", onPopState);
       releaseUrl();
     };
   }, [openFile, releaseUrl]);
