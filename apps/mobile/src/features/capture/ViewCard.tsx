@@ -24,7 +24,7 @@ const PAPERS = ["Plain", "Graph", "Ruled"] as const;
 // the − 125% + zoom steps (1.25x a tap), then rows of one shape (the name
 // over the chosen value, one segmented control on the right): Fit, and
 // Walkthru's Paper guides. The view switches sit on the foot, each a picture
-// over its word, in Survey's order: Thin lines, Dark pages, Hide marks
+// over its one short word, in Survey's order and words: Lines, Dark, Hide
 // (AppShell viewButtons; Paper is a row here). Thin lines opens its levels
 // under the foot, as Survey's button opens its card. A pick changes the view
 // and leaves the card open.
@@ -76,14 +76,14 @@ export function ViewCard({ percent, minPercent = 100, fit, zoom, chooseFit, pape
       </ViewRow>
     </View>
     {toggleMarks || pickThinLines || toggleDarkPages ? <View accessibilityRole="toolbar" accessibilityLabel="View options" style={styles.toggles}>
-      {pickThinLines ? <Toggle word="Thin lines" label="Thin PDF lines" on={linesOn || linesOpen} expanded={linesOpen}
+      {pickThinLines ? <Toggle word="Lines" label="Thin PDF lines" on={linesOn || linesOpen} expanded={linesOpen}
         onPress={() => setLinesOpen(open => !open)}>
         {ink => <ThinLinesGlyph color={ink} />}
       </Toggle> : null}
-      {toggleDarkPages ? <Toggle word="Dark pages" label="Dark pages" on={darkPages} checked={darkPages} onPress={toggleDarkPages}>
+      {toggleDarkPages ? <Toggle word="Dark" label="Dark pages" on={darkPages} checked={darkPages} onPress={toggleDarkPages}>
         {ink => <DarkPagesGlyph color={ink} />}
       </Toggle> : null}
-      {toggleMarks ? <Toggle word="Hide marks" label="Hide all marks" on={Boolean(hideMarks)} checked={Boolean(hideMarks)} onPress={toggleMarks}>
+      {toggleMarks ? <Toggle word="Hide" label="Hide all marks" on={Boolean(hideMarks)} checked={Boolean(hideMarks)} onPress={toggleMarks}>
         {ink => <EyeGlyph open={!hideMarks} color={ink} />}
       </Toggle> : null}
     </View> : null}
@@ -160,7 +160,7 @@ function Cell({ label, icon, text, on, off, onPick }: {
   const { colors } = useTheme();
   const ink = off ? colors.inkQuiet : on ? colors.accent : colors.inkMuted;
   return <Pressable accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: on, disabled: off }}
-    disabled={off} hitSlop={{ top: 8, bottom: 8 }} onPress={() => { if (!on) onPick(); }}
+    disabled={off} onPress={() => { if (!on) onPick(); }}
     style={({ pressed }) => [styles.cell, on && styles.cellOn, pressed && !on && styles.cellPressed]}>
     {icon ? <SurveyIcon name={icon} size={18} color={ink} />
       : <Text style={[styles.cellText, { color: ink }, on && styles.cellTextOn]}>{text}</Text>}
@@ -183,8 +183,10 @@ function EyeGlyph({ open, color }: { open: boolean; color: string }) {
 }
 
 const useStyles = makeStyles(colors => ({
-  card: { paddingHorizontal: 12, paddingVertical: 8 },
-  title: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.ink, paddingHorizontal: 2, paddingBottom: 2 },
+  // Survey's .view-drawer: 12pt all round, the title flush with the rows
+  // and 6pt over the zoom steps.
+  card: { padding: 12 },
+  title: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, color: colors.ink, paddingVertical: 1, marginBottom: 6 },
   // Survey's steppers: 28pt buttons (36 to the finger), the live reading
   // centred between them in 400 14/18 text-2, a hairline under the row.
   stepper: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 4,
@@ -202,14 +204,16 @@ const useStyles = makeStyles(colors => ({
   // The well: raised, 2pt in and between; a chosen cell is raised-2 with a
   // hairline and an accent picture. A press is pressed-2, never a fade.
   seg: { flex: 1, flexDirection: "row", gap: 2, padding: 2, borderRadius: 6, backgroundColor: colors.paperRaised },
-  cell: { flex: 1, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 4 },
+  // Survey's cells are 44pt tall, a whole finger, so the well is 48.
+  cell: { flex: 1, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 4 },
   cellOn: { backgroundColor: colors.paperRaised2, borderWidth: 1, borderColor: colors.rule },
   cellPressed: { backgroundColor: colors.pressedOnRaised },
   cellText: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 14 },
   cellTextOn: { fontFamily: fonts.semibold },
   // The foot: a hairline, then the view switches three a row, each a picture over its word.
-  toggles: { flexDirection: "row", paddingTop: 6, borderTopWidth: 1, borderColor: colors.rule },
-  toggle: { width: "33.333%", minHeight: 46, alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 6, paddingHorizontal: 2 },
+  // Survey's tiles: a third of the row each, 4pt apart, 52pt tall.
+  toggles: { flexDirection: "row", gap: 4, paddingTop: 6, borderTopWidth: 1, borderColor: colors.rule },
+  toggle: { width: "32.2%", minHeight: 52, alignItems: "center", justifyContent: "center", gap: 3, borderRadius: 6, paddingHorizontal: 2 },
   toggleOn: { backgroundColor: colors.paperRaised2 },
   togglePressed: { backgroundColor: colors.pressed },
   toggleWord: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 13, color: colors.inkSoft },

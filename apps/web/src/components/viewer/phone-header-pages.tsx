@@ -55,8 +55,8 @@ function Chevron({ direction }: { direction: "back" | "forward" | "down" }) {
     <svg
       aria-hidden="true"
       viewBox={`0 0 ${box} ${box}`}
-      width={direction === "down" ? 11 : 18}
-      height={direction === "down" ? 11 : 18}
+      width={direction === "down" ? 11 : 17}
+      height={direction === "down" ? 11 : 17}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.6}

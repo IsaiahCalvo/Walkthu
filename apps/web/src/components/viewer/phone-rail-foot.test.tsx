@@ -75,14 +75,14 @@ afterEach(() => {
 });
 
 describe("the phone's slim left rail (Survey's mobile rail)", () => {
-  it("always shows on a phone: the tool column on a 44px strip and the foot below, no floating toggle", () => {
+  it("always shows on a phone: the tool column on Survey's 36px strip and the foot below, no floating toggle", () => {
     setPhone(true);
     render(rail());
     const aside = screen.getByTestId("floor-rail");
     expect(aside.style.width).toBe(`${PHONE_RAIL_WIDTH}px`);
     expect(aside.className).not.toContain("phone:hidden");
-    expect(screen.getByTestId("floor-rail-slot").className).toContain("phone:w-11");
-    expect(screen.getByTestId("floor-rail-strip").className).toContain("phone:w-11");
+    expect(screen.getByTestId("floor-rail-slot").className).toContain("phone:w-9");
+    expect(screen.getByTestId("floor-rail-strip").className).toContain("phone:w-9");
     // The panels open from the dock's pill (KAL-948); the rail holds the tools.
     expect(screen.queryByTestId("floor-rail-tabs")).toBeNull();
     expect(screen.getByTestId("phone-tool-rail")).toBeTruthy();
@@ -171,7 +171,7 @@ describe("More at the rail's foot (Survey's phone More)", () => {
     const menu = screen.getByRole("menu", { name: "More document options" });
     // Beside the button, its bottom edge lined up with the button's.
     expect(menu.style.bottom).toBe("100px");
-    expect(menu.style.left).toContain(`${PHONE_RAIL_WIDTH + 6}px`);
+    expect(menu.style.left).toContain(`${PHONE_RAIL_WIDTH + 3}px`);
     expect(menu.dataset.menuMotion).toBe("right");
     const group = within(menu).getByRole("group", { name: "Annotate with" });
     const touch = within(group).getByRole("menuitemradio", { name: "Annotate with Pencil or Touch" });
