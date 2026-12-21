@@ -133,6 +133,11 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(rect.getAttribute("stroke")).toBe("#4a90e2");
     // Ink starts at x 100 less half the 4px width; 2 points (2px here) more.
     expect(Number(rect.getAttribute("x"))).toBeCloseTo(96);
+    // Sized from the screen scale, not non-scaling-stroke, which ignores the
+    // phone plan's CSS zoom and drew a faint dotted line (KAL-968).
+    expect(rect.getAttribute("vector-effect")).toBeNull();
+    expect(Number(rect.getAttribute("stroke-width"))).toBeCloseTo(2);
+    expect(rect.getAttribute("stroke-dasharray")).toBe("4 4");
   });
 
   it("keeps chrome on a stationary press and hides it only during a drag", async () => {
