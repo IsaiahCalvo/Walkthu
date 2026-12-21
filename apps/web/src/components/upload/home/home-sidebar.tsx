@@ -28,6 +28,8 @@ import {
   type HomeView,
   type HomeViewCounts,
 } from "./home-views";
+import { accountDisplayName } from "@/vendor/survey-home/accountName.js";
+import { userColorFill } from "@/vendor/survey-home/userColors.js";
 
 // Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
 // 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
@@ -482,28 +484,17 @@ function ProfileMenu({ user, onChange, onStorage }: {
   );
 }
 
-/** The account's name: its profile name, else the email's local part as
- * typed; never the whole email (Survey's rule after KAL-907 round 5). */
+/** The account's name, by Survey's own rule (vendor/survey-home/accountName.js,
+ * KAL-907 round 5): the profile name unless it is empty or an email, else the
+ * email's part before the @ as typed. */
 export function accountName(user: Pick<SettingsUser, "displayName" | "email">): string {
-  const email = user.email?.trim() ?? "";
-  const display = user.displayName?.trim() ?? "";
-  // Survey's accountName (round 5 S2): the profile name unless it is empty
-  // or shaped like an email, else the email's part before the @ as typed.
-  if (display && !/^[^\s@]+@[^\s@]+$/.test(display)) return display;
-  return email.split("@")[0] || "Account";
+  return accountDisplayName({ email: user.email ?? "", name: user.displayName ?? "" }, "Account");
 }
 
-// Match Survey's palette and ID hash so the same account gets the same color.
-const AVATAR_FILLS = ["#ebb3ba", "#e8b99f", "#b6cda1", "#9dd2ba", "#91d1d5", "#9ecaea", "#b7c2ef", "#d4b8e2"];
-
+// Survey's own colours and id hash (vendor/survey-home/userColors.js), so the
+// same account gets the same colour in every app.
 function avatarFill(id: string) {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < id.length; i += 1) {
-    hash = Math.imul(hash ^ id.charCodeAt(i), 0x01000193);
-  }
-  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
-  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
-  return AVATAR_FILLS[((hash ^ (hash >>> 16)) >>> 0) % AVATAR_FILLS.length];
+  return userColorFill(id);
 }
 
 function avatarInitials(name: string) {

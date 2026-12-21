@@ -7,7 +7,8 @@ name: Copy Survey's page engine
 # refreshes) one pull request on the `sync/survey-engine` branch, so a fix
 # made in Survey reaches Walkthru the next day without being done twice.
 # The same pull request carries Survey's suite colour and motion file
-# (apps/web/src/vendor/survey-look, scripts/sync-survey-look.mjs).
+# (apps/web/src/vendor/survey-look, scripts/sync-survey-look.mjs) and Home's
+# shared rules (apps/web/src/vendor/survey-home, scripts/sync-survey-home.mjs).
 #
 # Survey's repo is public, so reading it needs no key. A pull request made
 # with the job's own token starts no other workflow, so this job runs the
@@ -53,6 +54,7 @@ jobs:
         run: |
           node scripts/sync-survey-viewer.mjs .survey
           node scripts/sync-survey-look.mjs .survey
+          node scripts/sync-survey-home.mjs .survey
           rm -rf .survey
           if git diff --quiet; then
             echo "The mirror already matches Survey main."
@@ -88,7 +90,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add apps/web/src/vendor/survey-viewer
+          git add apps/web/src/vendor/survey-viewer apps/web/src/vendor/survey-look apps/web/src/vendor/survey-home
           git commit -m "KAL-966: copy Survey's page engine at $short"
           git push --force origin "$BRANCH"
 
