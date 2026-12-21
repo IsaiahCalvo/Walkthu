@@ -9,6 +9,7 @@ type RequestMessage = {
   annotationsByPage: ExportAnnotationsByPage;
   importedEdits: ConfirmedImportedPdfAnnotationEdit[];
   pageLayout?: ExportPageLayout;
+  walkNote?: string;
 };
 
 type WorkerScope = {
@@ -28,6 +29,7 @@ workerScope.onmessage = (event) => {
           returnAudit: true,
           importedEdits: event.data.importedEdits,
           pageLayout: event.data.pageLayout,
+          walkNote: event.data.walkNote,
         },
       ) as BakeResult;
       const bytes = result.bytes.slice();

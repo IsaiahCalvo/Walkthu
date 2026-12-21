@@ -93,7 +93,8 @@ type KvjobMarkup = {
 };
 
 export type WalkPackageInput = {
-  walk: { id: string; name: string; address?: string | null };
+  /** note: the walk's own note from the Notes panel, as plain words (KAL-960). */
+  walk: { id: string; name: string; address?: string | null; note?: string | null };
   /** Pages in display order, deleted pages left out. */
   pages: readonly WalkPackagePageInput[];
   marks?: readonly WalkPackageMark[];
@@ -172,6 +173,8 @@ export type KvjobPackage = {
     readonly suiteJobId: string;
     readonly name: string;
     readonly address?: string;
+    /** The walk's own note (the Notes panel), as plain words (KAL-960). */
+    readonly note?: string;
     readonly source: Source;
   };
   readonly pages: readonly KvjobPage[];
@@ -334,6 +337,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
     ),
   );
   const address = text(input.walk.address);
+  const walkNote = text(input.walk.note);
   const notes = (input.notes ?? []).map((note) => note.trim()).filter(Boolean);
   const pkg: KvjobPackage = {
     format: KVJOB_FORMAT,
@@ -344,6 +348,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
       suiteJobId: input.walk.id,
       name: text(input.walk.name) ?? "Walkthrough",
       ...(address ? { address } : {}),
+      ...(walkNote ? { note: walkNote } : {}),
       source: { app: "walkthru", nativeId: input.walk.id },
     },
     pages,

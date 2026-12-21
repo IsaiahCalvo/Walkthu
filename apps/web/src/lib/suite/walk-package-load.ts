@@ -48,6 +48,10 @@ export async function loadWalkPackageInput(
   const notesQuery = supabase.from("notes").select("id,node_id,text")
     .eq("walkthrough_id", walkthroughId).is("deleted_at", null).not("node_id", "is", null)
     .order("updated_at", { ascending: true }).order("id");
+  // The walk's own note: the one with no node and no floor (KAL-960).
+  const walkNoteQuery = supabase.from("notes").select("text")
+    .eq("walkthrough_id", walkthroughId).is("deleted_at", null).is("node_id", null).is("floor_id", null)
+    .order("updated_at", { ascending: false });
   const mediaQuery = supabase
       .from("media_assets")
       .select("id,node_id,kind,captured_at_ms,storage_path")
@@ -65,10 +69,11 @@ export async function loadWalkPackageInput(
     nodesQuery.eq("owner_id", ownerId);
     mediaQuery.eq("owner_id", ownerId);
     notesQuery.eq("owner_id", ownerId);
+    walkNoteQuery.eq("owner_id", ownerId);
   }
-  const [walkResult, floorsResult, nodesResult, suite, mediaResult, notesResult] = await Promise.all([
+  const [walkResult, floorsResult, nodesResult, suite, mediaResult, notesResult, walkNoteResult] = await Promise.all([
     walkQuery.maybeSingle(), floorsQuery, nodesQuery,
-    loadSuiteFields({ supabase, walkthroughId, ownerId }), mediaQuery, notesQuery,
+    loadSuiteFields({ supabase, walkthroughId, ownerId }), mediaQuery, notesQuery, walkNoteQuery,
   ]);
   const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown } | null;
   if (walkResult.error || !walk) return null;
@@ -94,7 +99,11 @@ export async function loadWalkPackageInput(
     loadPackageMarks(supabase, walkthroughId, ownerId),
   ]);
   return {
-    walk: { id: walk.id, name: walk.name, address: walk.address },
+    // A walk note that can't be read is left out; the drawings still travel.
+    walk: {
+      id: walk.id, name: walk.name, address: walk.address,
+      note: walkNoteResult.error ? null : noteToPlainText((walkNoteResult.data as { text: string }[] | null)?.[0]) || null,
+    },
     floors: (floorsResult.data as WalkPackageFloor[] | null) ?? [],
     pageOrder: parsePageOrder(walk.page_order),
     nodes: nodes.map((node) => ({
