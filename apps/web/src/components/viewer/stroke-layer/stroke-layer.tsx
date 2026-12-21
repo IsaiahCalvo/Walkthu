@@ -4275,7 +4275,13 @@ function PageStrokeOverlay({
     const annotation = annotations.find((candidate) => candidate.id === activeEdit.annotationId);
     const stroke = annotation?.stroke as CanonicalAnnotationStroke | undefined;
     const value = activeEdit.value.trim();
-    if (!annotation || !stroke?.text || !value) return;
+    if (!annotation || !stroke?.text) return;
+    // Every word taken out: the box goes (one undo brings it back), as
+    // clearing a box and saving must never bring the old words back.
+    if (!value) {
+      onMarkCommand("delete", [annotation]);
+      return;
+    }
     if (pageRect.w <= 0 || pageRect.h <= 0) return;
     const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
     if (!ring || ring.length !== 5) return;
@@ -4292,7 +4298,7 @@ function PageStrokeOverlay({
       ? { ...fitted, text: { ...fitted.text!, value } }
       : fitted;
     onUpdateAnnotation(annotation, next as AnnotationStroke);
-  }, [annotations, onUpdateAnnotation, pageRect.h, pageRect.w, setTextEdit]);
+  }, [annotations, onMarkCommand, onUpdateAnnotation, pageRect.h, pageRect.w, setTextEdit]);
   useEffect(() => {
     commitTextEditRef.current = commitTextEdit;
   }, [commitTextEdit]);

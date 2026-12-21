@@ -64,6 +64,8 @@ export type PopupProps = {
   pinElement: HTMLElement | null;
   freshFocus: boolean; // D-04: select-all title on freshly-placed pin
   dispatch: Dispatch<PinLayerAction>;
+  /** Deletes this Node (the header's Delete); left out where it can't be. */
+  onDelete?: () => void;
   /** Per-pin notes — used to decide Add notes button vs editor (D-25). */
   notes: NoteRecord | null;
   notesLoaded?: boolean;
@@ -130,6 +132,7 @@ export function Popup({
   playbackSeekRef,
   nodeTypes = [],
   templates,
+  onDelete,
 }: PopupProps) {
   // Read once per popup; the flag only changes between builds or reloads.
   const [suiteOn] = useState(() => isWebFeatureOn("suite"));
@@ -340,6 +343,7 @@ export function Popup({
               initialTitle={node.title}
               freshFocus={freshFocus}
               dispatch={dispatch}
+              onDelete={onDelete}
             />
             <NodeTypePicker
               walkthroughId={walkthroughId}
@@ -367,6 +371,7 @@ export function Popup({
               initialTitle={node.title}
               freshFocus={freshFocus}
               dispatch={dispatch}
+              onDelete={onDelete}
             />
             <NodeTypePicker
               walkthroughId={walkthroughId}
