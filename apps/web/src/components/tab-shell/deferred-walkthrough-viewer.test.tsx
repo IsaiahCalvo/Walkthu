@@ -13,7 +13,22 @@ import { DeferredWalkthroughViewer } from "./deferred-walkthrough-viewer";
 
 vi.mock("next/dynamic", () => ({
   default: () =>
-    function MockViewer({ isActive }: { isActive?: boolean }) {
+    function MockViewer({
+      isActive,
+      engineDrawn,
+    }: {
+      isActive?: boolean;
+      engineDrawn?: boolean;
+    }) {
+      if (engineDrawn) {
+        return (
+          <div
+            className="survey-pdfjs-page-div"
+            data-page-number="1"
+            data-raster-shown=""
+          />
+        );
+      }
       return isActive ? (
         <div data-page-index="0">
           <canvas width={100} height={100} />
@@ -47,6 +62,26 @@ describe("DeferredWalkthroughViewer preview handoff", () => {
     expect(screen.getByTestId("pdf-first-page-preview")).toBeTruthy();
 
     view.rerender(<DeferredWalkthroughViewer {...props} isActive />);
+
+    await waitFor(() =>
+      expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(),
+    );
+  });
+
+  it("hands off as soon as Survey's page engine has drawn a page", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ width: 100, height: 100 }),
+    );
+    const props = deferredProps(false);
+    const view = render(<DeferredWalkthroughViewer {...props} />);
+    expect(screen.getByTestId("pdf-first-page-preview")).toBeTruthy();
+
+    view.rerender(
+      <DeferredWalkthroughViewer
+        {...props}
+        {...({ engineDrawn: true } as object)}
+      />,
+    );
 
     await waitFor(() =>
       expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(),
