@@ -6,10 +6,10 @@
 // for a picked mark: the title is the tool's name and nothing else (no close
 // X: a tap outside or a swipe down closes it), a strip of paper shows what
 // the tool will draw, then:
-//   Shape side  Color (Fill / Border tabs on a shape that can be filled),
-//               the colour circles and the custom cell, Opacity; Width with
-//               its typed value, Style, Bump, Curve, Hatch; pen types; the
-//               line's Start and End.
+//   Shape side  The Pen's three pen tiles first; Color (Fill / Border tabs
+//               on a shape that can be filled), the colour circles and the
+//               custom cell, Opacity; Width with its typed value, Style,
+//               Bump, Curve, Hatch; the line's Start and End.
 //   Text side   Color, Font, Style (B / I / U / S), Size, Align, Vertical.
 //   Eraser      Mode, Size.
 // Nothing opens a list outside the sheet. Each row writes through the same
@@ -21,7 +21,7 @@ import { PhoneSheet } from "@/components/phone-sheet";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
-import { PEN_TYPES, type PenType } from "@/lib/markup-geometry/pen-types";
+import type { PenType } from "@/lib/markup-geometry/pen-types";
 import {
   TEXT_BORDER_WIDTHS,
   TEXT_FONTS,
@@ -43,7 +43,7 @@ import {
   type ColourChange,
   type LineStyleOption,
 } from "./markup-style-controls";
-import { PenTypeSample } from "./pen-type-picker";
+import { PenTypeTiles } from "./pen-type-picker";
 import {
   SHEET_COLORS,
   SheetOpacitySlider,
@@ -560,6 +560,14 @@ export function ToolSheetBody({
   return (
     <>
       {preview}
+      {/* Drawboard's three pens (Basic / Pro / Calligraphy) as Survey's big
+          tiles, first under the sample, as both phone Pen sheets have them
+          (KAL-965, Survey MobilePdfViewerChrome 'pen-types'). */}
+      {values.tool === "pen" && values.penType !== undefined ? (
+        <SheetSection className="phone-tool-sheet__pens">
+          <PenTypeTiles value={values.penType ?? null} onPick={(penType) => set({ penType })} />
+        </SheetSection>
+      ) : null}
       <SheetSection
         label="Color"
         aside={
@@ -683,24 +691,6 @@ export function ToolSheetBody({
               />
             </SheetRow>
           ) : null}
-        </SheetSection>
-      ) : null}
-
-      {values.tool === "pen" && values.penType !== undefined ? (
-        <SheetSection>
-          <SheetRow label="Pen">
-            <SheetSegmented
-              ariaLabel="Pen type"
-              value={values.penType ?? null}
-              options={PEN_TYPES.map((type) => ({
-                value: type.id,
-                label: type.label,
-                ariaLabel: `${type.label} pen`,
-                preview: <PenTypeSample type={type.id} width={2} />,
-              }))}
-              onChange={(penType) => set({ penType })}
-            />
-          </SheetRow>
         </SheetSection>
       ) : null}
 

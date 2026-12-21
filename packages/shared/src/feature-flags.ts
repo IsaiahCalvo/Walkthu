@@ -135,10 +135,13 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   // KAL-953: the web plan viewer on Survey's own page engine (pdf.js 6.4,
   // Survey's pinch, pan, zoom and sharpness; apps/web vendor/survey-viewer).
+  // KAL-966 (2026-12-21): on for everyone, so web Walkthru and Survey share one
+  // page engine. The react-pdf viewer stays behind it as the off path for now.
   "survey-page-engine": Object.freeze({
     label:
       "Survey's page engine: the plan's pages, pinch, pan, zoom and sharpness are Survey's own code",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   // KAL-953 step 2: the phone app's plan screen on Survey's page engine, in a
   // WebView running the app-bundled phone-plan page (apps/web/phone-plan.html).

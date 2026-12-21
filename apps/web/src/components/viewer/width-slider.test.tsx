@@ -61,3 +61,15 @@ describe("stroke width slider", () => {
     expect(onRelease).toHaveBeenCalledWith(7);
   });
 });
+
+describe("the phone Width slider's numbers (KAL-965, as Drawboard's)", () => {
+  it("shows 1 2 5 10 20 50 under a continuous slider, and none on a stepped one", () => {
+    const { container, rerender } = render(
+      <SheetScaleSlider ariaLabel="Line width" stops={[1, 2, 4, 50]} value={3} unit="pt" continuous={{ decimals: 1 }} />,
+    );
+    const marks = Array.from(container.querySelectorAll(".phone-tool-sheet__marks > span")).map((mark) => mark.textContent);
+    expect(marks).toEqual(["1", "2", "5", "10", "20", "50"]);
+    rerender(<SheetScaleSlider ariaLabel="Counter size" stops={[1, 2, 4, 50]} value={2} />);
+    expect(container.querySelector(".phone-tool-sheet__marks")).toBeNull();
+  });
+});

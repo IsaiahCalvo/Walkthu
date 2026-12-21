@@ -13,4 +13,6 @@ export declare function getAnnotationSizePreviewThickness(
 ): number;
 export declare function sizeSliderValueAt(fraction: number, min?: number, max?: number, decimals?: number): number;
 export declare function sizeSliderFractionOf(value: unknown, min?: number, max?: number): number | null;
+export declare const SIZE_SLIDER_MARKS: readonly number[];
+export declare function sizeSliderMarks(min?: number, max?: number): Array<{ value: number; fraction: number }>;
 export declare function canSnapshotToolSettings(loadedTool: unknown, activeTool: unknown): boolean;
