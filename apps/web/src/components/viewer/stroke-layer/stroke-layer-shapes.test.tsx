@@ -135,6 +135,46 @@ describe("StrokeLayer shapes", () => {
     expect(preview()).toBeNull();
   });
 
+  it("keeps a held shape after the snap: the line pivots on its start to the pen (Drawboard)", async () => {
+    const { container } = render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="pen"
+            annotationsByPage={{}}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const svg = await waitFor(() => {
+      const element = container.querySelector('[data-stroke-layer-page="floor-1:0"]');
+      expect(element).not.toBeNull();
+      return element!;
+    });
+    vi.useFakeTimers();
+    const move = (clientX: number, clientY: number) =>
+      fireEvent.pointerMove(svg, { pointerId: 5, pointerType: "mouse", clientX, clientY });
+    const preview = () => container.querySelector("[data-smart-ink-preview]");
+    fireEvent.pointerDown(svg, { pointerId: 5, pointerType: "mouse", clientX: 100, clientY: 100 });
+    for (let x = 110; x <= 300; x += 10) move(x, 100);
+    act(() => vi.advanceTimersByTime(HOLD_TO_SHAPE_MS));
+    expect(preview()?.getAttribute("data-smart-ink-preview")).toBe("line");
+    for (let y = 120; y <= 300; y += 20) move(300, y);
+    expect(preview()?.getAttribute("data-smart-ink-preview")).toBe("line");
+    const ends = (preview()?.getAttribute("d") ?? "").match(/[\d.]+/g)!.map(Number);
+    expect(ends.map((n) => Math.round(n))).toEqual([100, 100, 300, 300]);
+    vi.useRealTimers();
+    fireEvent.pointerUp(svg, { pointerId: 5, pointerType: "mouse", clientX: 300, clientY: 300 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const saved = JSON.stringify(createAnnotationAction.mock.calls[0]);
+    expect(saved).toContain('"kind":"line"');
+    expect(saved).toMatch(/"xPct":0\.3,"yPct":0\.6/);
+  });
+
   it("draws an arrow as Survey does: a line whose end wears an open arrow", async () => {
     render(
       <ViewerActiveStateProvider
