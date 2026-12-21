@@ -14,6 +14,7 @@ import { AppearanceSync } from "@/components/appearance-sync";
 import { APPEARANCE_STORAGE_KEY, resolveTheme, watchAppearance } from "@/lib/appearance";
 import { AccountSection } from "./settings-account-section";
 import { AppearanceBlock } from "./settings-appearance-section";
+import { readGlobalsCss } from "../../../test/globals-css";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
@@ -38,7 +39,7 @@ const user = {
 };
 
 const bootScript = readFileSync(path.resolve(__dirname, "../../../../public/boot-frame.js"), "utf8");
-const css = readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+const css = readGlobalsCss();
 
 /** A fake prefers-color-scheme the test can flip, as the system would. */
 function fakeSystem(initialDark: boolean) {

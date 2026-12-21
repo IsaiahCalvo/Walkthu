@@ -2,11 +2,12 @@
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readGlobalsCss } from "../test/globals-css";
 
 const read = (relativePath: string) =>
   readFileSync(new URL(relativePath, import.meta.url), "utf8");
 
-const globalsCss = read("./globals.css");
+const globalsCss = readGlobalsCss();
 const markupChromeCss = read("../components/viewer/markup-chrome.css");
 const appHeaderTsx = read("../components/app-header.tsx");
 

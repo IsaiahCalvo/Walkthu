@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readGlobalsCss } from "../../test/globals-css";
 
 // #911: the skeleton and the quiet opening bar and caption fade in on the
 // panel time from the Motion table, and at once under Reduce motion.
 const css = readFileSync(join(__dirname, "skeleton.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const globals = readFileSync(join(__dirname, "../../app/globals.css"), "utf8");
+const globals = readGlobalsCss();
 const rule = (selector: string) =>
   css.match(new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{[^}]*\\}`))?.[0] ?? "";
 const PANEL_FADE = "var(--motion-panel, 200ms) var(--ease-out, ease-out) both;";

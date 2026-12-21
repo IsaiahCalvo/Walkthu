@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The suite's one colour and motion file, a byte-for-byte copy of Survey's
+   (KAL-966, scripts/sync-survey-look.mjs). The names below point at it. */
+@import "../vendor/survey-look/suite-tokens.css";
 
 /* The suite's one phone rule (lib/phone-layout.ts, Survey's layoutMode): the
    screen's short side under 600 px. `phone:` and `desk:` follow the screen,
@@ -121,34 +124,34 @@
 
   /* Surfaces. Bars and rails take --bg-chrome, the space round a page takes
      --bg-canvas, cards and menus take --bg-elev-1. */
-  --bg-canvas: #1c1c1e;
-  --bg-canvas-deep: #131315;
+  --bg-canvas: var(--kv-dark-panel);
+  --bg-canvas-deep: var(--kv-dark-ground);
   --bg-chrome: #131315;
   --bg-tab-active: #1c1c1e;
-  --bg-elev-1: #1c1c1e;
-  --bg-elev-2: #242426;
-  --bg-elev-3: #2c2c2f;
+  --bg-elev-1: var(--kv-dark-panel);
+  --bg-elev-2: var(--kv-dark-raised);
+  --bg-elev-3: var(--kv-dark-raised-2);
   /* A field or a well set into a card. */
   --bg-well: #131315;
 
   /* Lines. --edge is the only thing that shows an empty field, a ghost
      button or a checkbox is there. */
-  --border-1: #2c2c2f;
-  --border-2: #3f3f43;
-  --edge: #737378;
+  --border-1: var(--kv-dark-line);
+  --border-2: var(--kv-dark-line-strong);
+  --edge: var(--kv-dark-edge);
 
   /* Text. --text-off is for disabled things: too faint to read, on purpose. */
-  --text-primary: #e8e7e2;
-  --text-secondary: #d2d1cc;
-  --text-muted: #9a9a97;
-  --text-off: #5c5c5a;
+  --text-primary: var(--kv-dark-text);
+  --text-secondary: var(--kv-dark-text-2);
+  --text-muted: var(--kv-dark-text-3);
+  --text-off: var(--kv-dark-text-off);
 
   /* Coral, the one accent. Words on a coral fill take --on-accent. */
-  --accent: #e07a5e;
-  --accent-hover: #e89179;
-  --accent-pressed: #c7634a;
-  --on-accent: #131315;
-  --accent-bg: #e07a5e26;
+  --accent: var(--kv-dark-walkthru-accent);
+  --accent-hover: var(--kv-dark-walkthru-accent-hover);
+  --accent-pressed: var(--kv-dark-walkthru-accent-pressed);
+  --on-accent: var(--kv-dark-walkthru-on-accent);
+  --accent-bg: var(--kv-dark-walkthru-accent-wash);
   --accent-bg-hover: #e07a5e33;
   --viewer-accent-rgb: 224, 122, 94;
   --wt-accent: var(--accent);
@@ -167,14 +170,14 @@
   --focus: rgba(210, 209, 204, 0.7);
 
   /* Meaning. --ok is a dot or a tick, never a button. */
-  --destructive: #ef4444;
-  --danger-text: #f87171;
+  --destructive: var(--kv-dark-danger);
+  --danger-text: var(--kv-dark-danger-text);
   --on-destructive: #ffffff;
   /* Written out, not color-mix(): Turbopack drops the rest of the file after a
      custom property set with color-mix(). */
   --destructive-bg: #3a2223;
-  --ok: #8baa6e;
-  --warn: #d4a54a;
+  --ok: var(--kv-dark-ok);
+  --warn: var(--kv-dark-warn);
 
   /* A dimmer behind a dialog, and the soft shadow under a floating thing.
      Survey's suite look (KAL-851): the dialog scrim is --overlay-scrim under
@@ -306,43 +309,43 @@ html[data-theme="light"] {
   color-scheme: light;
 
   /* ground #f4f4f6, panel #ffffff, raised #f5f5f5, raised-2 #ebebeb */
-  --bg-canvas: #ffffff;
-  --bg-canvas-deep: #f4f4f6;
+  --bg-canvas: var(--kv-light-panel);
+  --bg-canvas-deep: var(--kv-light-ground);
   --bg-chrome: #f4f4f6;
   --bg-tab-active: #ffffff;
-  --bg-elev-1: #ffffff;
-  --bg-elev-2: #f5f5f5;
-  --bg-elev-3: #ebebeb;
+  --bg-elev-1: var(--kv-light-panel);
+  --bg-elev-2: var(--kv-light-raised);
+  --bg-elev-3: var(--kv-light-raised-2);
   --bg-well: #f4f4f6;
 
-  --border-1: #ececec;
-  --border-2: #d4d4d4;
-  --edge: #8a8a8f;
+  --border-1: var(--kv-light-line);
+  --border-2: var(--kv-light-line-strong);
+  --edge: var(--kv-light-edge);
 
-  --text-primary: #131313;
-  --text-secondary: #4b4b4b;
-  --text-muted: #666666;
-  --text-off: #a3a3a3;
+  --text-primary: var(--kv-light-text);
+  --text-secondary: var(--kv-light-text-2);
+  --text-muted: var(--kv-light-text-3);
+  --text-off: var(--kv-light-text-off);
 
   /* Walkthru's light coral: deeper, with white words on it. */
-  --accent: #ba4f2c;
-  --accent-hover: #a64525;
-  --accent-pressed: #8f3a1e;
-  --on-accent: #ffffff;
-  --accent-bg: #ba4f2c1a;
+  --accent: var(--kv-light-walkthru-accent);
+  --accent-hover: var(--kv-light-walkthru-accent-hover);
+  --accent-pressed: var(--kv-light-walkthru-accent-pressed);
+  --on-accent: var(--kv-light-walkthru-on-accent);
+  --accent-bg: var(--kv-light-walkthru-accent-wash);
   --accent-bg-hover: #ba4f2c29;
   --viewer-accent-rgb: 186, 79, 44;
 
   /* Pressed is raised-2 in light, one step past the raised hover. */
   --pressed: #ebebeb;
   --pressed-2: #e0e0e0;
-  --hover-ground: #ebebeb;
-  --pressed-ground: #e0e0e0;
+  --hover-ground: var(--kv-light-ground-hover);
+  --pressed-ground: var(--kv-light-ground-pressed);
   --focus: rgba(75, 75, 75, 0.7);
   --disabled-ink: rgba(75, 75, 75, 0.36);
 
-  --destructive: #d92d20;
-  --danger-text: #b42318;
+  --destructive: var(--kv-light-danger);
+  --danger-text: var(--kv-light-danger-text);
   --destructive-bg: #fbe4e2;
   --danger-fill: #d92d20;
   --danger-press: #b42318;
@@ -352,8 +355,8 @@ html[data-theme="light"] {
   --danger-hover: #b42318;
   --danger-pressed: #912018;
   --danger-border: rgba(217, 45, 32, 0.45);
-  --ok: #1f7a4d;
-  --warn: #9a5b00;
+  --ok: var(--kv-light-ok);
+  --warn: var(--kv-light-warn);
 
   --scrim: rgba(19, 19, 21, 0.32);
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
@@ -771,20 +774,20 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
      (--danger-soft) deepens to 28% under the mouse and 40% pressed. */
   --danger-soft-hover: rgba(239, 68, 68, 0.28);
   --danger-soft-pressed: rgba(239, 68, 68, 0.4);
-  --motion-state: 150ms;
+  --motion-state: var(--kv-motion-state);
   --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
   /* The suite's shared motion times (SUITE-RULES.md, Motion). Leaving is a
      little faster than coming in, on the ease-in curve. */
   --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
-  --motion-menu: 100ms;
-  --motion-menu-exit: 80ms;
-  --motion-dialog: 150ms;
-  --motion-dialog-exit: 120ms;
-  --motion-toast: 150ms;
-  --motion-toast-exit: 120ms;
-  --motion-panel: 200ms;
+  --motion-menu: var(--kv-motion-menu);
+  --motion-menu-exit: var(--kv-motion-menu-exit);
+  --motion-dialog: var(--kv-motion-dialog);
+  --motion-dialog-exit: var(--kv-motion-dialog-exit);
+  --motion-toast: var(--kv-motion-toast);
+  --motion-toast-exit: var(--kv-motion-toast-exit);
+  --motion-panel: var(--kv-motion-panel);
   --motion-panel-exit: 150ms;
-  --motion-collapse: 300ms;
+  --motion-collapse: var(--kv-motion-collapse);
   /* The menu hover strip's glide (Survey's MenuGlide). */
   --motion-glide: 180ms;
   /* The phone sheet's arc (Survey useMobileSheetMotion): the iOS sheet curve,
@@ -794,8 +797,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --motion-sheet-exit: 220ms;
   /* A phone screen opening over Home and going back (KAL-963, Survey's
      --motion-screen): it slides in from the right, and back slides it out. */
-  --motion-screen: 320ms;
-  --motion-screen-exit: 260ms;
+  --motion-screen: var(--kv-motion-screen);
+  --motion-screen-exit: var(--kv-motion-screen-exit);
 }
 
 

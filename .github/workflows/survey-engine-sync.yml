@@ -6,6 +6,8 @@ name: Copy Survey's page engine
 # Survey's newest engine in, runs Walkthru's full verify, and opens (or
 # refreshes) one pull request on the `sync/survey-engine` branch, so a fix
 # made in Survey reaches Walkthru the next day without being done twice.
+# The same pull request carries Survey's suite colour and motion file
+# (apps/web/src/vendor/survey-look, scripts/sync-survey-look.mjs).
 #
 # Survey's repo is public, so reading it needs no key. A pull request made
 # with the job's own token starts no other workflow, so this job runs the
@@ -50,6 +52,7 @@ jobs:
         shell: bash
         run: |
           node scripts/sync-survey-viewer.mjs .survey
+          node scripts/sync-survey-look.mjs .survey
           rm -rf .survey
           if git diff --quiet; then
             echo "The mirror already matches Survey main."
