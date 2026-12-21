@@ -1,8 +1,9 @@
 "use client";
 
 import { useLayoutEffect, type ReactNode } from "react";
+import { releaseKeyboardRoom, revealFocusedField } from "@/lib/keyboard-reveal";
 
-const properties = ["--app-viewport-width", "--app-viewport-height", "--app-viewport-left", "--app-viewport-top"] as const;
+const properties = ["--app-viewport-width", "--app-viewport-height", "--app-viewport-left", "--app-viewport-top", "--app-shell-height", "--keyboard-inset"] as const;
 
 /** Marks the page while the on-screen keyboard is up, for CSS (Survey's
  * keyboardViewport.js KEYBOARD_OPEN_ATTR): a phone sheet then caps itself to
@@ -31,6 +32,7 @@ export function AppViewport({ children }: { children: ReactNode }) {
     const previous = properties.map(name => [name, root.style.getPropertyValue(name), root.style.getPropertyPriority(name)] as const);
     const previousKeyboard = root.getAttribute(KEYBOARD_OPEN_ATTR);
     let frame: number | null = null;
+    let keyboardWas = 0;
 
     const measure = () => {
       frame = null;
@@ -40,10 +42,32 @@ export function AppViewport({ children }: { children: ReactNode }) {
       const width = viewport?.width ?? window.innerWidth;
       const height = viewport?.height ?? window.innerHeight;
       if (![width, height].every(value => Number.isFinite(value) && value > 0)) return;
-      const values = [width, height, Math.max(0, viewport?.offsetLeft ?? 0), Math.max(0, viewport?.offsetTop ?? 0)];
+      // The keyboard slides OVER the app (Apple's rule, Survey's
+      // keyboardViewport.js): the shell keeps its height, so the bars stay put
+      // and the plan keeps its zoom. Only what holds the field moves, by as
+      // much as it must (lib/keyboard-reveal.ts), and sheets stand on the
+      // keyboard through --app-viewport-height. Shrinking the shell to the
+      // strip above the keys refitted the plan and lost the text box being
+      // typed (KAL-970).
+      const keyboard = measureKeyboardInset(window);
+      const values = [width, height, Math.max(0, viewport?.offsetLeft ?? 0), Math.max(0, viewport?.offsetTop ?? 0), height + keyboard, keyboard];
       properties.forEach((name, index) => root.style.setProperty(name, `${values[index]}px`));
-      if (measureKeyboardInset(window) > 0) root.setAttribute(KEYBOARD_OPEN_ATTR, "true");
+      if (keyboard > 0) root.setAttribute(KEYBOARD_OPEN_ATTR, "true");
       else root.removeAttribute(KEYBOARD_OPEN_ATTR);
+      // The keyboard came up or changed height: whatever field has the focus
+      // moves above it, by as little as it must. It went down: give back
+      // any pan the reveal took.
+      if (keyboard !== keyboardWas) {
+        if (keyboard > 0) revealFocusedField();
+        else releaseKeyboardRoom();
+      }
+      keyboardWas = keyboard;
+    };
+    // A field focused while the keyboard is already up (Next, or a tap on
+    // another field) needs the same check; wait a frame for its sheet or
+    // pop-up to settle.
+    const onFocusIn = () => {
+      if (keyboardWas > 0) window.requestAnimationFrame(() => revealFocusedField());
     };
     const schedule = () => {
       if (frame === null) frame = window.requestAnimationFrame(measure);
@@ -55,7 +79,9 @@ export function AppViewport({ children }: { children: ReactNode }) {
     window.addEventListener("resize", schedule);
     window.addEventListener("orientationchange", schedule);
     window.addEventListener("pageshow", schedule);
+    document.addEventListener("focusin", onFocusIn);
     return () => {
+      document.removeEventListener("focusin", onFocusIn);
       if (frame !== null) window.cancelAnimationFrame(frame);
       viewport?.removeEventListener("resize", schedule);
       viewport?.removeEventListener("scroll", schedule);
