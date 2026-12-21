@@ -1723,10 +1723,10 @@ export function CaptureScreen({
     ? annotations.all.find(mark => mark.id === enginePickId && !mark.deleted_at && mark.floor_id === floorId) ?? null
     : null;
   const enginePaint = enginePicked && annotations.canEdit(enginePicked) && !enginePicked.stroke.locked
-    ? selectionPaint(enginePicked) : null;
+    ? selectionPaint(enginePicked, { textFrame: true }) : null;
   function restyleEngineMark(paint: ToolPaint) {
     if (!enginePicked || !enginePaint) return;
-    const stroke = repaintedStroke(enginePicked, paintChange(enginePaint.paint, paint));
+    const stroke = repaintedStroke(enginePicked, paintChange(enginePaint.paint, paint), { textFrame: true });
     if (!stroke) return;
     setEngineRestyle(current => ({ annotationId: enginePicked.id, stroke, key: (current?.key ?? 0) + 1 }));
   }
@@ -2054,7 +2054,7 @@ export function CaptureScreen({
             openColor={channel => setToolSheet({ panel: channel, entry: channel, target: "selection" })}
             openSettings={() => setToolSheet(current => current?.target && current.entry === "settings" ? null : { panel: "settings", entry: "settings", target: "selection" })}
             settingsOpen={toolSheet?.target === "selection" && toolSheet.entry === "settings"}
-            change={restyleEngineMark} />
+            change={restyleEngineMark} textFrame />
         </View>
       ) : markPaint && !batch.gesture && !dirtyAdjustment ? (
         <View key="selection" style={[styles.strip, styles.stripContent]}>
@@ -2495,7 +2495,7 @@ export function CaptureScreen({
           else if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint }));
         }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
-        onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn && !toolSheet?.target}
+        onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn}
         eraserMode={eraserMode} changeEraserMode={engineOn ? setEraserMode : undefined} />
       <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
         footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
