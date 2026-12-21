@@ -13,8 +13,8 @@ afterEach(() => {
 });
 
 describe("Survey's sheet numbers (M2)", () => {
-  it("rises in 260ms and leaves in 220ms on the iOS sheet curve", () => {
-    expect(SHEET_OPEN_MS).toBe(260);
+  it("rises in 450ms and leaves in 220ms on the iOS sheet curve", () => {
+    expect(SHEET_OPEN_MS).toBe(450);
     expect(SHEET_CLOSE_MS).toBe(220);
     expect(SHEET_EASE).toBe("cubic-bezier(0.32, 0.72, 0, 1)");
   });
