@@ -1,0 +1,104 @@
+name: Copy Survey's page engine
+
+# KAL-966: Survey holds the one copy of the page engine (pages, pinch, pan,
+# zoom, flick); Walkthru keeps a byte-for-byte mirror in
+# apps/web/src/vendor/survey-viewer (KAL-953). Each night this copies
+# Survey's newest engine in, runs Walkthru's full verify, and opens (or
+# refreshes) one pull request on the `sync/survey-engine` branch, so a fix
+# made in Survey reaches Walkthru the next day without being done twice.
+#
+# Survey's repo is public, so reading it needs no key. A pull request made
+# with the job's own token starts no other workflow, so this job runs the
+# verify itself and only pushes a copy that passed.
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: survey-engine-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: sync/survey-engine
+    steps:
+      - name: Checkout Walkthru
+        uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - name: Checkout Survey main
+        uses: actions/checkout@v6
+        with:
+          repository: IsaiahCalvo/Survey
+          ref: main
+          path: .survey
+          sparse-checkout: src
+          persist-credentials: false
+
+      - name: Copy the engine
+        id: copy
+        shell: bash
+        run: |
+          node scripts/sync-survey-viewer.mjs .survey
+          rm -rf .survey
+          if git diff --quiet; then
+            echo "The mirror already matches Survey main."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "survey=$(node -p "require('./apps/web/src/vendor/survey-viewer/manifest.json').surveyCommit")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        if: steps.copy.outputs.changed == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          package-manager-cache: false
+
+      - name: Verify
+        if: steps.copy.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm run verify:lint
+
+      - name: Push and open the pull request
+        if: steps.copy.outputs.changed == 'true'
+        shell: bash
+        env:
+          SURVEY_SHA: ${{ steps.copy.outputs.survey }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          short="${SURVEY_SHA:0:7}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add apps/web/src/vendor/survey-viewer
+          git commit -m "KAL-966: copy Survey's page engine at $short"
+          git push --force origin "$BRANCH"
+
+          title="KAL-966: copy Survey's page engine at $short"
+          body="Survey's page engine copied byte for byte from [Survey $short](https://github.com/IsaiahCalvo/Survey/commit/$SURVEY_SHA) by the nightly job.
+
+          \`npm run verify:lint\` passed on this exact commit in [this run]($RUN_URL). Check the plan screen on screen before merging when the engine's look or gestures changed."
+          open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:$BRANCH" --jq '.[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$open" -f title="$title" -f body="$body" > /dev/null
+            echo "Refreshed pull request #$open."
+          elif gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="$title" -f body="$body" -f head="$BRANCH" -f base=master > /dev/null; then
+            echo "Opened a pull request for $BRANCH."
+          else
+            echo "::warning::Pushed $BRANCH, but this repo does not let workflows open pull requests (Settings > Actions > General). Open one from $BRANCH by hand."
+          fi
