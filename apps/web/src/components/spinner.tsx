@@ -9,18 +9,21 @@ export function Spinner({
   thickness = 2,
   color,
   className,
+  still = false,
 }: {
   size?: number;
   thickness?: number;
   /** The arc's colour, as Survey's Spinner `color` (the sync status tints it). */
   color?: string;
   className?: string;
+  /** Hold the ring still (a pull-to-refresh spinner turns with the finger). */
+  still?: boolean;
 }) {
   return (
     <span
       aria-hidden="true"
       className={`app-spinner ${className ?? ""}`}
-      style={{ width: size, height: size, borderWidth: thickness, ...(color ? { borderTopColor: color } : null) }}
+      style={{ width: size, height: size, borderWidth: thickness, ...(color ? { borderTopColor: color } : null), ...(still ? { animation: "none" } : null) }}
     />
   );
 }

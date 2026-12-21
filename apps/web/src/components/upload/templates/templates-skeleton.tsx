@@ -34,7 +34,7 @@ export function TemplatesSkeleton() {
     >
       <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
         <div className={`${PAGE_HEAD_TITLE} shrink`}>
-          <h1 className={PAGE_TITLE}>Templates</h1>
+          <h1 className={`${PAGE_TITLE} phone:hidden`}>Templates</h1>
           <div className={PAGE_HEAD_COUNT} data-testid="templates-skeleton-count">
             <Skeleton label="Loading templates…" className="flex items-center">
               <SkeletonBlock w={150} h={9} />
