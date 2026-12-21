@@ -119,7 +119,7 @@ function ChannelPicker({ tool, paint, channel, change, setChannel }: {
     : undefined;
   const opacity = channelOpacity(tool, paint, channel);
   return <ColorPicker key={channel} tabs={tabs} color={channelColor(tool, paint, channel)} allowNone={channel === "fill" || (tool === "text" && channel === "stroke")}
-    opacity={opacity} opacityMin={channel === "fill" ? 0 : 0.05} onOpacity={opacity === undefined && channel !== "fill" ? undefined : value => change(withChannelOpacity(paint, channel, value))}
+    opacity={opacity} opacityMin={channel === "fill" ? 0 : 0.05} onOpacity={opacity === undefined && (channel !== "fill" || tool === "text") ? undefined : value => change(withChannelOpacity(paint, channel, value))}
     onColor={color => change(withChannelColor(tool, paint, channel, color))} />;
 }
 

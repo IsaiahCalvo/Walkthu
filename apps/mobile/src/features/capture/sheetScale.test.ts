@@ -61,4 +61,9 @@ describe("the settings sheet's colour channels", async () => {
     // The web keeps no opacity on a text box's fill either.
     expect(channelOpacity("text", withChannelColor("text", words, "fill", "#ffff00"), "fill")).toBeUndefined();
   });
+  it("never offers a text box frame under the server's one pixel", async () => {
+    const { pixels, widthSteps } = await import("./toolPaint");
+    expect(Math.min(...widthSteps("text").map(pixels))).toBeGreaterThanOrEqual(1);
+    expect(Math.min(...widthSteps("callout").map(pixels))).toBeGreaterThanOrEqual(1);
+  });
 });
