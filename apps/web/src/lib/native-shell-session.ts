@@ -1,0 +1,92 @@
+// KAL-966 (Nightly "phone-web-shell"): Walkthru's phone app shows these web
+// screens in a WebView. Native signs in, then hands its session to the page
+// before the page's code runs (packages/shared phone-web-shell.ts). The page
+// takes it before its first data request, then owns it: every refresh goes
+// back to native so the two never refresh one token twice.
+
+import {
+  PHONE_WEB_SHELL_GLOBAL,
+  readPhoneWebShellCaps,
+  type ShellSessionTokens,
+  type WebToShellMessage,
+} from "@walkthrough/shared";
+
+type AuthSession = {
+  access_token: string;
+  refresh_token: string;
+  user: { id: string };
+};
+
+type AuthLike = {
+  getSession(): Promise<{ data: { session: AuthSession | null } }>;
+  setSession(tokens: { access_token: string; refresh_token: string }): Promise<{
+    error: unknown;
+  }>;
+  onAuthStateChange(
+    callback: (event: string, session: AuthSession | null) => void,
+  ): unknown;
+};
+
+type ShellWindow = Window & {
+  ReactNativeWebView?: { postMessage(message: string): void };
+  [PHONE_WEB_SHELL_GLOBAL]?: unknown;
+};
+
+function post(win: ShellWindow, message: WebToShellMessage) {
+  win.ReactNativeWebView?.postMessage(JSON.stringify(message));
+}
+
+function tokensOf(session: AuthSession): ShellSessionTokens {
+  return {
+    accessToken: session.access_token,
+    refreshToken: session.refresh_token,
+    userId: session.user.id,
+  };
+}
+
+/** True inside Walkthru's phone app (native set the caps global). */
+export function inNativeShell(win: Window | undefined = globalThis.window): boolean {
+  const shell = win as ShellWindow | undefined;
+  return (
+    readPhoneWebShellCaps(shell?.[PHONE_WEB_SHELL_GLOBAL]) !== null &&
+    typeof shell?.ReactNativeWebView?.postMessage === "function"
+  );
+}
+
+/**
+ * Takes native's session when the page has none or another account's,
+ * then reports every new session (and a sign-out) to native. Resolves
+ * once the page is signed in as native's account, or right away outside
+ * the shell.
+ */
+export async function adoptNativeShellSession(
+  auth: AuthLike,
+  win: Window = window,
+): Promise<void> {
+  const shell = win as ShellWindow;
+  if (!inNativeShell(shell)) return;
+  const caps = readPhoneWebShellCaps(shell[PHONE_WEB_SHELL_GLOBAL]);
+  const handed = caps?.session ?? null;
+
+  if (handed) {
+    const { data } = await auth.getSession();
+    if (data.session?.user.id !== handed.userId) {
+      const { error } = await auth.setSession({
+        access_token: handed.accessToken,
+        refresh_token: handed.refreshToken,
+      });
+      if (error) post(shell, { v: 1, type: "signed-out" });
+    }
+  }
+
+  auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      post(shell, { v: 1, type: "signed-out" });
+      return;
+    }
+    if (session && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED")) {
+      post(shell, { v: 1, type: "session", session: tokensOf(session) });
+    }
+  });
+  post(shell, { v: 1, type: "ready" });
+}
