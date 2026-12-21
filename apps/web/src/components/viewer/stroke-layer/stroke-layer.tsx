@@ -4842,6 +4842,11 @@ function PageStrokeOverlay({
       )
     : null;
   const groupPad = 2 * (pxPerPt ?? handleScale);
+  // The frame's 2px line and 4px dashes are sized from the screen scale, as
+  // the snap guides are: non-scaling-stroke only undoes the SVG's own
+  // transforms, so under the phone plan's CSS zoom it drew a faint dotted line.
+  const frameStroke = 2 * visualScreenToLocalScale;
+  const frameDash = `${4 * visualScreenToLocalScale} ${4 * visualScreenToLocalScale}`;
   const groupLocked =
     suiteGroup &&
     annotations.some((annotation) => selectedAnnotationIds.has(annotation.id) && annotation.stroke.locked);
@@ -5521,9 +5526,8 @@ function PageStrokeOverlay({
                     ? "none"
                     : HANDLE_RING
               }
-              strokeWidth={2}
-              strokeDasharray="4 4"
-              vectorEffect="non-scaling-stroke"
+              strokeWidth={frameStroke}
+              strokeDasharray={frameDash}
             />
             {selectedLocked && !suiteGroup ? (
               <SelectionLockBadge
@@ -5549,9 +5553,8 @@ function PageStrokeOverlay({
               fill="none"
               stroke={HANDLE_RING}
               strokeOpacity={GROUP_FRAME_OPACITY}
-              strokeWidth={2}
-              strokeDasharray="4 4"
-              vectorEffect="non-scaling-stroke"
+              strokeWidth={frameStroke}
+              strokeDasharray={frameDash}
             />
             {groupLocked ? (
               <SelectionLockBadge
