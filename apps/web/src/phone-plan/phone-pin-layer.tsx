@@ -21,6 +21,10 @@ import {
 import { nextDefaultNodeTitle } from "@/components/viewer/pin-layer/node-default-title";
 import { usePinElementRegistry } from "@/components/viewer/pin-layer/use-pin-element-registry";
 import { useNodeHistoryHandler } from "@/components/viewer/pin-layer/use-node-history";
+import {
+  useAnnotationSelectionChangedEvent,
+  useDirectMarkSelection,
+} from "@/components/viewer/pin-layer/use-pin-layer-selection-events";
 import type { ToolId } from "@/components/viewer/viewer-toolbar";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import type { PhonePlanBridge } from "./bridge";
@@ -76,6 +80,10 @@ export function PhonePinLayer({
     [bridge, rawDispatch],
   );
   useNodeHistoryHandler({ walkthroughId, dispatch });
+  // The pick of drawn marks is shared with the stroke layer, as PinLayer's
+  // is: a tap on bare paper clears it and a box or lasso sets it.
+  useDirectMarkSelection(rawDispatch);
+  useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
 
   useEffect(() => {
     rawDispatch({ type: "TOOL_CHANGED", tool: activeTool });

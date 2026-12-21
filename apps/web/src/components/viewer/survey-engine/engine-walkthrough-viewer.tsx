@@ -27,6 +27,7 @@ import { usePageOrderLayout } from "../use-sheet-page-actions";
 import { useViewerPageOrder } from "../use-viewer-page-order";
 import { ViewerHistoryProvider } from "../viewer-history";
 import type { ImportedCommentTarget } from "@/lib/annotation-comments";
+import { useGroundTapClears } from "../selection/use-ground-tap-clears";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import type { MarkupRow } from "../markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -245,6 +246,13 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     },
     [sheetEntries, mode, setActiveTool, handleJump, walkthroughId],
   );
+
+  // A tap on the ground round the pages drops the pick (Survey, Drawboard).
+  useGroundTapClears({
+    viewportRef,
+    walkthroughId,
+    enabled: isActive && mode === "edit" && (activeTool === "select" || activeTool === "pan"),
+  });
 
   useLiveThumbnailCapture({
     walkthroughId: initialData.id,

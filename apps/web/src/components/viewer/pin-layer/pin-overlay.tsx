@@ -10,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useSelectionMode } from "../selection/selection-mode";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { PDF_FORM_NOTICE } from "../pdf-imported-annotations";
 import { StackedToast } from "@/components/toast-stack";
 import { TOAST } from "@/components/toast-look";
@@ -275,6 +276,7 @@ function PinOverlayComponent({
   pageLocation = null,
 }: PinOverlayProps) {
   const selection = useSelectionMode();
+  const phoneLayout = usePhoneLayout();
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
@@ -935,15 +937,19 @@ function PinOverlayComponent({
     }
   }
 
-  const lassoByFinger =
-    ownsActiveViewer && overlayState.activeTool === "select" && selection.mode === "lasso" && !isPlaceMode;
+  // On a phone a finger drag in Select draws the box or the loop, as in Survey
+  // and Drawboard (Pan is its own tool there). On a desk screen a finger in
+  // Rectangle Select still pans the page.
+  const selectByFinger =
+    ownsActiveViewer && overlayState.activeTool === "select" && !isPlaceMode &&
+    (selection.mode === "lasso" || (phoneLayout && selection.mode === "rectangle"));
 
   return (
     <div
       data-testid="pin-overlay"
-      // A finger drawing a lasso must not also pan the page under it, or the
-      // loop shrinks to a line and picks nothing. Two fingers still zoom.
-      data-no-pan={lassoByFinger ? "" : undefined}
+      // A finger drawing a box or a lasso must not also pan the page under it,
+      // or the loop shrinks to a line and picks nothing. Two fingers still zoom.
+      data-no-pan={selectByFinger ? "" : undefined}
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
         pointerEvents: ownsActiveViewer ? "auto" : "none",
@@ -962,7 +968,7 @@ function PinOverlayComponent({
         pdfTap.current = null;
         if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
-        if (lassoByFinger && e.pointerType === "touch" && !e.isPrimary) {
+        if (selectByFinger && e.pointerType === "touch" && !e.isPrimary) {
           const drag = marqueeDragRef.current;
           if (drag?.pointerType === "touch" && drag.pointerId !== null) {
             cancelMarqueePointer(e.currentTarget, drag.pointerId);
@@ -987,7 +993,7 @@ function PinOverlayComponent({
           }
           return;
         }
-        if (e.pointerType === "touch" && selection.mode !== "lasso") {
+        if (e.pointerType === "touch" && !selectByFinger) {
           return;
         }
         if (!shouldStartMarquee(e.target)) return;
