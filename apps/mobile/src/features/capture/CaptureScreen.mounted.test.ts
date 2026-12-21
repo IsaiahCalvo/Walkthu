@@ -593,7 +593,7 @@ it("jumps to an off-page node from a filtered list, then copies its note text", 
 
 it("offers the same local export from Capture without opening the web or sharing automatically", async () => {
   await ready();
-  await act(async () => tap("Share"));
+  await act(async () => tap("Share or export"));
   expect(fx.clipboard).not.toHaveBeenCalled();
   await act(async () => tap("Copy node list"));
   expect(fx.clipboard.mock.calls[0][0]).toContain("Lobby");
@@ -772,11 +772,11 @@ it("keeps the complete text when reopening and copying a long preview", async ()
 it("shows the current zoom, applies each fit mode and blocks invalid numeric zoom", async () => {
   await ready();
   for (const mode of ["width", "height", "page"]) {
-    tap("View options");
+    tap("View");
     tap("Fit " + mode);
     expect(fx.zoom).toHaveBeenLastCalledWith(mode);
   }
-  tap("View options");
+  tap("View");
   expect(screen.getByText("175%")).toBeTruthy();
   tap("Zoom in");
   expect(fx.zoom).toHaveBeenLastCalledWith(219);
@@ -789,7 +789,7 @@ it("shows the current zoom, applies each fit mode and blocks invalid numeric zoo
 // with the chosen value under its name, and a pick leaves the card open.
 it("keeps the View card open on a fit pick and names the fit in use", async () => {
   await ready();
-  tap("View options");
+  tap("View");
   expect(screen.getByText("View")).toBeTruthy();
   tap("Fit width");
   expect(fx.zoom).toHaveBeenLastCalledWith("width");
@@ -825,13 +825,13 @@ it("keeps paper guides across pages and lets the user return to a plain plan", a
   await ready();
   const guide = () => screen.getByTestId("plan").dataset.paper;
   expect(guide()).toBe("Plain");
-  tap("View options");
+  tap("View");
   tap("Graph");
   tap("Pages");
   tap("Page 2, 1 node");
   expect(guide()).toBe("Graph");
   for (const kind of ["Ruled", "Plain"]) {
-    tap("View options");
+    tap("View");
     tap(kind);
     expect(guide()).toBe(kind);
   }
@@ -909,7 +909,7 @@ it("places one polygon per Finish and clears partial shapes between pages", asyn
   expect(fx.create).toHaveBeenCalledTimes(1);
   tap("Cancel shape");
   expect(screen.getByTestId("plan").dataset.tool).toBeUndefined();
-  tap("Text tools");
+  tap("Text");
   tap("Draw on test plan");
   expect(fx.draw.mock.calls.at(-1)?.[0]).toBe("text");
 });
@@ -921,7 +921,7 @@ it("switches drawing tools on the plan and exits drawing when selecting nodes", 
   expect(current()).toBe("pen");
   // A group's tools are in the rail (Survey's phone), never in the pinned bar.
   for (const [group, tool] of [[null, "Highlighter"], ["Shapes", "Rectangle"], [null, "Ellipse"], [null, "Line"], [null, "Arrow"],
-    ["Draw", "Eraser"], ["Text tools", "Callout"]] as const) {
+    ["Draw", "Eraser"], ["Text", "Callout"]] as const) {
     if (group) tap(group);
     tap(tool);
     expect(current()).toBe(tool.toLowerCase());
@@ -985,7 +985,7 @@ it("keeps recording and deletes only the chosen mark from its menu at once, with
   // The deleted mark leaves the page (as the next read shows).
   fx.marks.mockReturnValue([{ ...planMark, id: "another" }]);
   tap("Select another");
-  tap("Undo markup");
+  tap("Undo");
   expect(fx.undo).toHaveBeenCalledWith("undo");
   expect(fx.stop).not.toHaveBeenCalled();
   expect(fx.deleteNode).not.toHaveBeenCalled();
@@ -1312,19 +1312,19 @@ it("preserves Adjust through zoom and disables history until the session ends", 
   const initial = adjustment();
   expect(initial.mark).toBe(existingCallout);
   // A selection alone leaves history alone; an unsaved drag holds it.
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Undo markup" }).disabled).toBe(false);
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Undo" }).disabled).toBe(false);
   act(() => initial.onChange(true));
-  for (const action of ["Undo markup", "Redo markup"]) {
+  for (const action of ["Undo", "Redo"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: action }).disabled).toBe(true);
     tap(action);
   }
   expect(fx.undo).not.toHaveBeenCalled();
-  tap("View options");
+  tap("View");
   expect(adjustment().mark).toBe(initial.mark);
   tap("Fit width");
   expect(fx.zoom).toHaveBeenCalledWith("width");
   expect(adjustment().mark).toBe(initial.mark);
-  tap("View options");
+  tap("View");
   tap("Zoom in");
   expect(fx.zoom).toHaveBeenCalledWith(219);
   expect(adjustment().mark).toBe(initial.mark);
@@ -1333,8 +1333,8 @@ it("preserves Adjust through zoom and disables history until the session ends", 
   expect(adjustment().mark).toBe(initial.mark);
   act(() => initial.close());
   expect(adjustment()).toBeUndefined();
-  tap("Undo markup");
-  tap("Redo markup");
+  tap("Undo");
+  tap("Redo");
   expect(fx.undo.mock.calls).toEqual([["undo"], ["redo"]]);
   tap("Select callout");
   act(() => initial.close());
@@ -1352,7 +1352,7 @@ it.each(["page", "permission", "stroke"] as const)("drops a stale adjustment aft
     tap("Next page");
     tap("Previous page");
   } else {
-    tap("View options");
+    tap("View");
     if (reason === "permission") fx.canUpdate.mockReturnValue(false);
     else fx.marks.mockReturnValue([{ ...existingCallout, stroke: { ...existingCallout.stroke, color: "#008000" } }]);
     // The fit in use is a no-op (Survey's View card); another fit re-renders.
@@ -1395,7 +1395,7 @@ it("does not lose a live Adjust preview by opening a web, export or floor action
   await ready();
   tap("Select callout");
   act(() => fx.adjustment.mock.calls.at(-1)![0].onChange(true));
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Share" }).disabled).toBe(true);
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Share or export" }).disabled).toBe(true);
   tap("More document options");
   for (const label of ["More tools on web", "Upload floor plan", "North floor"]) {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: label }).disabled).toBe(true);
@@ -1435,7 +1435,7 @@ it("protects an unsaved adjustment from page changes, sheet changes and sync unt
   }
   tap(/Save status/);
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Retry now" }).disabled).toBe(true);
-  tap("View options");
+  tap("View");
   tap("Fit width");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous page" }).disabled).toBe(true);
   expect(fx.markUpdate).not.toHaveBeenCalled();
@@ -1471,7 +1471,7 @@ it("edits plain text without adding a callout frame or a leader", async () => {
   await ready();
   openMark("label");
   tap("Edit text");
-  const input = screen.getByLabelText("Text");
+  const input = screen.getByRole("textbox", { name: "Text" });
   type(input, "   ");
   expect(screen.getByText("Enter text.")).toBeTruthy();
   expect((screen.getByRole("button", {name: "Save"}) as HTMLButtonElement).disabled).toBe(true);
@@ -1690,7 +1690,7 @@ it("keeps a no-op sync out of the editor and restores each drawing group after P
   tap(/Save status/);
   await act(async () => tap("Retry now"));
   expect(screen.queryByText(/Synced|on other pages|Syncing/)).toBeNull();
-  for (const [group, tool] of [["Draw", "Highlighter"], ["Shapes", "Ellipse"], ["Text tools", "Callout"]] as const) {
+  for (const [group, tool] of [["Draw", "Highlighter"], ["Shapes", "Ellipse"], ["Text", "Callout"]] as const) {
     tap(group);
     tap(tool);
     tap("Pan");
@@ -1708,7 +1708,7 @@ it("closes the newest plan layer on Android Back before leaving the document", a
   expect(fx.backHandler).not.toHaveBeenCalled();
   tap("Pages");
   expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
-  tap("View options");
+  tap("View");
   back();
   expect(screen.queryByRole("button", { name: "Close View options" })).toBeNull();
   expect(screen.getByRole("button", { name: "Close drawer" })).toBeTruthy();
@@ -1919,7 +1919,7 @@ it("hides the drawn marks from the View card and shows them again", async () => 
   fx.marks.mockReturnValue([planMark]);
   await ready();
   expect(screen.getByRole("button", { name: "Select box" })).toBeTruthy();
-  tap("View options");
+  tap("View");
   tap("Hide all marks");
   expect(screen.queryByRole("button", { name: "Select box" })).toBeNull();
   tap("Hide all marks");
@@ -1994,7 +1994,7 @@ it.each(["undo", "redo"] as const)("%s acts on the page of the last change: it b
   await waitFor(() => expect(lastColumn().pages).toHaveLength(2));
   act(() => lastColumn().onCurrentPage(1));
   await waitFor(() => expect(pageInUse()).toBe(1));
-  tap(direction === "undo" ? "Undo markup" : "Redo markup");
+  tap(direction === "undo" ? "Undo" : "Redo");
   expect(fx.undo).toHaveBeenCalledWith(direction);
   expect(pageInUse()).toBe(0);
   // The column glides there only when none of page 1 is on screen.
@@ -2032,7 +2032,7 @@ it("lets the View card zoom out under 100% in the column and marks the fit a ste
   fx.minPercent.mockReturnValue(62);
   fx.fitAfter.mockImplementation((target: number) => target === 62 ? "page" : null);
   await ready();
-  tap("View options");
+  tap("View");
   const zoomOut = () => screen.getByRole<HTMLButtonElement>("button", { name: "Zoom out" });
   expect(zoomOut().disabled).toBe(false);
   tap("Zoom out");

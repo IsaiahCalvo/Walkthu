@@ -342,7 +342,7 @@ export function CaptureScreen({
   const viewPosition = viewPage === null ? position : positions.get(viewPage) ?? position;
   const [pageJump, setPageJump] = useState<PlanColumn["jump"]>(null);
   const followedPage = useRef<number | null>(null);
-  const centerWidth = screenWidth - insets.left - insets.right - 180;
+  const centerWidth = screenWidth - insets.left - insets.right - 176;
   // Survey grows the pill with the page count, max(90, 60 + digits x 16), so
   // its words stay at 11pt instead of shrinking.
   const pillWidth = Math.min(Math.max(68, centerWidth - 64), Math.max(VIEWER.pagePillWidth, 60 + String(pageCount).length * 16));
@@ -1942,7 +1942,7 @@ export function CaptureScreen({
               </Pressable>
             )}
             <View style={styles.pageDivider} />
-            <Pressable accessibilityRole="button" accessibilityLabel="View options" accessibilityState={{ expanded: popover?.kind === "view" }}
+            <Pressable accessibilityRole="button" accessibilityLabel="View" accessibilityState={{ expanded: popover?.kind === "view" }}
               disabled={!activePage} hitSlop={{ top: 8, bottom: 8, right: 9 }} onPress={() => openPopover("view", viewButton)}
               style={({ pressed }) => [styles.pageChevron, pressed && styles.pressed]}>
               <SurveyIcon name="down" size={11} color={colors.ink} />
@@ -1957,12 +1957,12 @@ export function CaptureScreen({
             <SurveyIcon name="next" size={VIEWER.headerGlyph} color={viewPosition >= pageCount - 1 || dirtyAdjustment ? colors.inkQuiet : colors.inkMuted} />
           </IconButton>
         </View>
-        <IconButton label="Undo markup" disabled={engineOn ? !engineHistory.canUndo
+        <IconButton label="Undo" disabled={engineOn ? !engineHistory.canUndo
           : Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.undo.length}
           onPress={() => engineOn ? askEngineHistory("undo") : stepHistory("undo")} style={[styles.headerButton, { paddingLeft: 8 }]}>
           <SurveyIcon name="undo" size={VIEWER.undoGlyph} color={colors.ink} />
         </IconButton>
-        <IconButton label="Redo markup" disabled={engineOn ? !engineHistory.canRedo
+        <IconButton label="Redo" disabled={engineOn ? !engineHistory.canRedo
           : Boolean(dirtyAdjustment || batch.gesture?.busy) || !annotations.history.redo.length}
           onPress={() => engineOn ? askEngineHistory("redo") : stepHistory("redo")} style={[styles.headerButton, { paddingRight: 8 }]}>
           <SurveyIcon name="redo" size={VIEWER.undoGlyph} color={colors.ink} />
@@ -2093,7 +2093,7 @@ export function CaptureScreen({
               onPress={() => openTools(shapeTool, "rectangle")}>
               <SurveyIcon name="shapes" size={VIEWER.railGlyph} color={shapeTool ? colors.accent : colors.inkSoft} />
             </IconButton>
-            <IconButton style={styles.railButton} label="Text tools" disabled={dirtyAdjustment} active={textTool}
+            <IconButton style={styles.railButton} label="Text" disabled={dirtyAdjustment} active={textTool}
               onPress={() => openTools(textTool, "text")}>
               <SurveyIcon name="text" size={VIEWER.railGlyph} color={textTool ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -2115,7 +2115,7 @@ export function CaptureScreen({
                 {railChoice("Counter", "counter", counting, () => setTool("counter"))}
               </>}
             </View>}
-            <View style={styles.railRule} />
+            <View style={[styles.railRule, styles.railRuleShort]} />
             <IconButton style={styles.railButton} label="Place nodes" disabled={dirtyAdjustment} active={tool === "node"} onPress={() => { setTool(tool === "node" ? "pan" : "node"); setDrawTray(false); }}>
               <SurveyIcon name="node" size={VIEWER.railGlyph} color={tool === "node" ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -2144,7 +2144,7 @@ export function CaptureScreen({
               More, then your picture with the save-status dot at 4:30.
               Walkthru has no History yet (nothing writes drawing history). */}
           <View style={styles.railFoot}>
-            <IconButton style={styles.railButton} label="Share" disabled={dirtyAdjustment} active={sheet === "share"}
+            <IconButton style={styles.railButton} label="Share or export" disabled={dirtyAdjustment} active={sheet === "share"}
               onPress={() => setSheet("share")}>
               <SurveyIcon name="share" size={VIEWER.railGlyph} color={sheet === "share" ? colors.accent : colors.inkSoft} />
             </IconButton>
@@ -2428,9 +2428,10 @@ export function CaptureScreen({
       {/* Survey's More: a popover of 44pt rows beside the rail foot, never a sheet. */}
       <Popover anchor={popover?.kind === "more" ? popover.anchor : null} placement="right" width={248}
         label="More document options" onClose={closePopover} onExited={popoverExit.run} scroll>
+        {/* Survey's own pictures for these two (pencilMode.js): a pointing hand, a pencil. */}
         <MenuHeading>Annotate with</MenuHeading>
-        <MenuRow icon="draw" label="Pencil or Touch" checked={drawMode === "touch"} onPress={() => { closePopover(); chooseDrawMode("touch"); }} />
-        <MenuRow icon="pen" label="Stylus only" checked={drawMode === "pen"} onPress={() => { closePopover(); chooseDrawMode("pen"); }} />
+        <MenuRow icon="touchDraw" label="Pencil or Touch" checked={drawMode === "touch"} onPress={() => { closePopover(); chooseDrawMode("touch"); }} />
+        <MenuRow icon="pencilOnly" label="Stylus only" checked={drawMode === "pen"} onPress={() => { closePopover(); chooseDrawMode("pen"); }} />
         <MenuRule />
         <MenuRow icon="insert" label="Pinned tools" disabled={dirtyAdjustment} onPress={() => closePopoverThen(() => setSheet("pins"))} />
         {canStartBatch && !hideMarks ? <MenuRow icon="select" label="Select multiple marks" onPress={() => engineOn
@@ -3026,11 +3027,11 @@ const useStyles = makeStyles((colors) => ({
   pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: PAGE_GRID_GAP },
   pageText: { flex: 1, textAlign: "center", fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
+  // Survey's header has no side padding: Back's glyph centres 22pt in.
   topBar: {
     flexDirection: "row",
     alignItems: "center",
     minHeight: VIEWER.headerMinHeight,
-    paddingHorizontal: 2,
     backgroundColor: colors.paper,
     borderBottomWidth: 1,
     borderColor: colors.rule,
@@ -3079,7 +3080,9 @@ const useStyles = makeStyles((colors) => ({
     borderRightWidth: 1,
     borderColor: colors.rule,
   },
-  railContent: { alignItems: "center", gap: VIEWER.railGap, paddingBottom: 7 },
+  // Survey's tool column pads 3pt above Pan (.mobile-pdf-tools__main), so the
+  // first chip sits 46pt under the header, not 43.
+  railContent: { alignItems: "center", gap: VIEWER.railGap, paddingTop: 3, paddingBottom: 7 },
   railButton: {
     minWidth: VIEWER.railChip,
     minHeight: VIEWER.railChip,
@@ -3090,14 +3093,19 @@ const useStyles = makeStyles((colors) => ({
   // Survey's sub-tool box: ground fill, a line border, 8pt corners, 34pt wide.
   railGroup: { alignItems: "center", gap: 4, paddingVertical: 3, width: 34, borderRadius: 8, borderWidth: 1,
     borderColor: colors.rule, backgroundColor: colors.paperDeep },
-  railRule: { width: 20, height: 1, backgroundColor: colors.rule, marginVertical: 2 },
+  // Survey's .mobile-pdf-tools__divider: 26pt under Pan and Select, 20pt
+  // (is-short) before a group, 3pt above and below, so 8pt from each chip.
+  railRule: { width: 26, height: 1, backgroundColor: colors.rule, marginVertical: 3 },
+  railRuleShort: { width: 20 },
   railChoice: { width: 28, height: 28, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   // Survey's --mobile-rail-disc: 24pt, the Category's ring, a 9pt letter.
   disc: { width: 22, height: 22, borderRadius: 11, borderWidth: 3, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center" },
   // The armed Category: an accent ring round its disc (the chosen tool is accent).
   railChoiceArmed: { borderWidth: 1.5, borderColor: colors.accent, borderRadius: 14 },
   allText: { fontFamily: fonts.semibold, fontSize: 10, color: colors.inkSoft },
-  railFoot: { alignItems: "center", gap: VIEWER.railGap, paddingVertical: 7, borderTopWidth: 1, borderColor: colors.rule },
+  // Survey's rail foot has no line over it, and its last chip stands 18pt
+  // above the dock's line.
+  railFoot: { alignItems: "center", gap: VIEWER.railGap, paddingTop: 7, paddingBottom: 18 },
   notice: {
     position: "absolute",
     left: 0,

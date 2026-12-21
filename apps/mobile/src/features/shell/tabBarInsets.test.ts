@@ -14,3 +14,15 @@ it("clears rounded corners and the notch the way Survey's bar does (SH-26)", () 
   // A phone with a home button: nothing to clear.
   expect(tabBarInsets({ left: 0, right: 0, bottom: 0 })).toEqual({ left: 0, right: 0, bottom: 0 });
 });
+
+it("lays the bar out as Survey's iPhone shell does (90pt tall, buttons 8pt in, 35pt off the foot)", async () => {
+  const { tabBarFrame } = await import("./TabBar");
+  // Survey, measured in its Expo shell on a 402pt iPhone: the bar is
+  // 56 + 34 tall, 4pt above the buttons, 4 + 31 below them, 8pt at each side.
+  expect(tabBarFrame({ left: 0, right: 0, bottom: 34 })).toEqual({
+    height: 90, paddingTop: 4, paddingBottom: 35, paddingLeft: 8, paddingRight: 8,
+  });
+  expect(tabBarFrame({ left: 0, right: 0, bottom: 0 })).toEqual({
+    height: 56, paddingTop: 4, paddingBottom: 4, paddingLeft: 0, paddingRight: 0,
+  });
+});

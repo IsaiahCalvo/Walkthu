@@ -84,7 +84,9 @@ export type SurveyIconName =
   | "fitHeight"
   | "selectBox"
   | "selectLasso"
-  | "selectText";
+  | "selectText"
+  | "touchDraw"
+  | "pencilOnly";
 
 export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1.5 }: {
   name: SurveyIconName;
@@ -766,6 +768,18 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
           <G transform="translate(14.95 14.95) scale(.3)">
             <Path d="M9.80282 4.62973L15.8364 6.99069C19.3164 8.35243 21.0564 9.03329 20.9987 10.1133C20.941 11.1934 19.1251 11.6886 15.4933 12.6791C14.412 12.974 13.8713 13.1215 13.4964 13.4963C13.1215 13.8712 12.9741 14.4119 12.6791 15.4933C11.6887 19.125 11.1934 20.9409 10.1134 20.9986C9.03335 21.0563 8.35249 19.3163 6.99075 15.8363L4.62979 9.80276C3.20411 6.15934 2.49127 4.33764 3.41448 3.41442C4.3377 2.49121 6.15941 3.20405 9.80282 4.62973Z" fill="none" stroke={color} strokeWidth={strokeWidth * 5 / 1.5} strokeLinecap="round" strokeLinejoin="round" />
           </G>
+        </Svg>
+      );
+    case "touchDraw":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      );
+    case "pencilOnly":
+      return (
+        <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
+          <Path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5zM15 5l4 4" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
   }
