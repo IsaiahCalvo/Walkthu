@@ -41,6 +41,12 @@ describe("native's palette on the page", () => {
     expect(store.getState().highlighter).toMatchObject({ color: "#86efac", widthPx: 20, opacity: 1 });
   });
 
+  it("measures with the Measure strip's colour, width and line style (KAL-959)", () => {
+    const store = createStrokeStyleStore();
+    applyPhonePlanStyles(styles({ "measure-area": { color: "#3b82f6", widthPx: 3, lineStyle: "dashed" } }), store);
+    expect(store.getState().shapes["measure-area"]).toMatchObject({ color: "#3b82f6", widthPx: 3, lineStyle: "dashed", opacity: 1 });
+  });
+
   it("takes a fill and a head off when native's paint has none, and keeps the cloud's bumps", () => {
     const store = createStrokeStyleStore();
     applyPhonePlanStyles(

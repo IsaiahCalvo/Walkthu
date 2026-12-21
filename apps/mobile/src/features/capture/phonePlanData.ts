@@ -13,7 +13,7 @@ import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import type { DrawTool, EraserMode, PlanMark } from "./marks";
 import type { MeasureKind } from "./pageMeasure";
 import type { PaperGuide } from "./PlanPaper";
-import { DEFAULT_ARROW_HEAD, paintFor, textFrameWidthPx, type PaintTool, type ToolPaints } from "./toolPaint";
+import { DEFAULT_ARROW_HEAD, paintFor, textFrameWidthPx, type PaintTool, type ToolPaint, type ToolPaints } from "./toolPaint";
 
 /** A Node as the page draws it. Native keeps Node places in percent; the bridge in fractions. */
 export function bridgeNodeOf(node: LocalNode, floorId: string): BridgeNode {
@@ -153,6 +153,8 @@ export function bridgeToolOf(tool: string, measureKind: MeasureKind = "Length"):
   return DRAW_TOOLS[tool as DrawTool] ?? "pan";
 }
 
+const MEASURE_STYLE_TOOLS: readonly BridgeStyleTool[] = ["measure-length", "measure-area", "measure-perimeter", "measure-angle"];
+
 const STYLE_TOOLS: ReadonlyArray<readonly [PaintTool, BridgeStyleTool]> = [
   ["pen", "pen"],
   ["highlighter", "highlighter"],
@@ -172,7 +174,12 @@ const STYLE_TOOLS: ReadonlyArray<readonly [PaintTool, BridgeStyleTool]> = [
  * it, defaults filled in) in the web's stroke style terms, and its eraser:
  * whole marks unless the strip's Full | Partial is on Partial.
  */
-export function bridgeStylesOf(paints: ToolPaints, eraserRadius: number, eraserMode: EraserMode = "entire"): BridgeStyles {
+export function bridgeStylesOf(
+  paints: ToolPaints,
+  eraserRadius: number,
+  eraserMode: EraserMode = "entire",
+  measurePaint?: ToolPaint,
+): BridgeStyles {
   const tools: Partial<Record<BridgeStyleTool, BridgeToolStyle>> = {};
   for (const [tool, webTool] of STYLE_TOOLS) {
     const paint = paintFor(tool, paints);
@@ -210,6 +217,13 @@ export function bridgeStylesOf(paints: ToolPaints, eraserRadius: number, eraserM
       if (paint.startHead && paint.startHead !== "none") style.startArrowhead = paint.startHead;
     }
     tools[webTool] = style;
+  }
+  // The Measure strip's line, for every measure kind (Survey's Measure strip).
+  if (measurePaint) {
+    const style: BridgeToolStyle = { color: measurePaint.color, widthPx: measurePaint.widthPx };
+    if (measurePaint.opacity !== undefined) style.opacity = measurePaint.opacity;
+    if (measurePaint.lineStyle && measurePaint.lineStyle !== "solid") style.lineStyle = measurePaint.lineStyle;
+    for (const webTool of MEASURE_STYLE_TOOLS) tools[webTool] = style;
   }
   return { tools, eraser: { radiusPx: eraserRadius, mode: eraserMode } };
 }

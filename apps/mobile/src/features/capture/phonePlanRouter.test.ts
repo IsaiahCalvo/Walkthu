@@ -294,6 +294,14 @@ describe("the tools round on native's side", () => {
     expect(bridgeStylesOf({}, 8, "entire").eraser).toEqual({ radiusPx: 8, mode: "entire" });
   });
 
+  it("gives every measure kind the Measure strip's line (KAL-959)", () => {
+    const tools = bridgeStylesOf({}, 8, "entire", { color: "#3b82f6", widthPx: 3, opacity: 0.5, lineStyle: "dashed" }).tools;
+    for (const tool of ["measure-length", "measure-area", "measure-perimeter", "measure-angle"] as const) {
+      expect(tools[tool]).toEqual({ color: "#3b82f6", widthPx: 3, opacity: 0.5, lineStyle: "dashed" });
+    }
+    expect(bridgeStylesOf({}, 8).tools["measure-length"]).toBeUndefined();
+  });
+
   it("sends a text box's frame and fill in its words' format, with the web's 1px default width", () => {
     const framed = bridgeStylesOf({ text: { color: "#111111", widthPx: 0, fontSizePx: 16, borderColor: "#0000ff", fillColor: "#ffff00", lineStyle: "dashed" } }, 10);
     expect(framed.tools.text).toEqual({ color: "#111111", widthPx: 0, fontSizePx: 16,
