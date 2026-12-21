@@ -135,12 +135,17 @@ export function SpaRouterProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const sync = () => {
-      setLocation((prev) => ({
-        pathname: window.location.pathname || "/",
-        search: window.location.search || "",
-        hash: window.location.hash || "",
-        refreshNonce: prev.refreshNonce,
-      }));
+      setLocation((prev) => {
+        const pathname = window.location.pathname || "/";
+        const search = window.location.search || "";
+        const hash = window.location.hash || "";
+        // A back that stays on the same address (a phone sheet or menu taking
+        // its own history entry off, lib/back-layer.ts) is not a navigation.
+        // A new location object here re-ran every effect that hangs on the
+        // router and rebuilt the /try viewer on each close.
+        if (prev.pathname === pathname && prev.search === search && prev.hash === hash) return prev;
+        return { pathname, search, hash, refreshNonce: prev.refreshNonce };
+      });
     };
     const refresh = () => {
       setLocation((prev) => ({
@@ -188,21 +193,24 @@ export function useSearchParams(): URLSearchParams {
 
 export function useRouter() {
   const ctx = useContext(RouterContext);
+  // The context's navigate and refresh never change. Keyed on the whole
+  // context, the router was new on every address change and re-ran every
+  // effect that lists it.
+  const navigate = ctx?.navigate ?? navigateTo;
+  const refresh = ctx?.refresh ?? triggerRouterRefresh;
   return useMemo(
     () => ({
-      push: (href: string, _options?: { scroll?: boolean }) =>
-        ctx ? ctx.navigate(href) : navigateTo(href),
-      replace: (href: string, _options?: { scroll?: boolean }) =>
-        ctx ? ctx.navigate(href, { replace: true }) : navigateTo(href, { replace: true }),
+      push: (href: string, _options?: { scroll?: boolean }) => navigate(href),
+      replace: (href: string, _options?: { scroll?: boolean }) => navigate(href, { replace: true }),
       back: () => {
         if (typeof window !== "undefined") window.history.back();
       },
       forward: () => {
         if (typeof window !== "undefined") window.history.forward();
       },
-      refresh: () => (ctx ? ctx.refresh() : triggerRouterRefresh()),
+      refresh: () => refresh(),
       prefetch: () => Promise.resolve(),
     }),
-    [ctx],
+    [navigate, refresh],
   );
 }
