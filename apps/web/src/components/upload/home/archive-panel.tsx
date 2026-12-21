@@ -36,6 +36,7 @@ import { SELECT_ICONS, SelectAllBox, SelectCheckbox, SelectModeBar, SelectToggle
 import { Segment } from "./settings-controls-primitives";
 import { announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
+import { countLabel } from "@/vendor/survey-home/countLabel.js";
 
 type DocumentRow = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
 
@@ -79,13 +80,13 @@ export function deletesInLabel(expiresAt: string | null | undefined, now = Date.
   if (!at) return "";
   const days = Math.ceil((at - now) / 86_400_000);
   if (days <= 0) return "Deletes today";
-  return `Deletes in ${days} day${days === 1 ? "" : "s"}`;
+  return `Deletes in ${countLabel(days, "day")}`;
 }
 
 /** The line under a row's name: kind, date archived, and the countdown. */
 export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
   const kind = entry.kind === "project"
-    ? `Project${entry.documentCount ? ` · ${entry.documentCount} Survey document${entry.documentCount === 1 ? "" : "s"}` : ""}`
+    ? `Project${entry.documentCount ? ` · ${countLabel(entry.documentCount, "Survey document")}` : ""}`
     : "Document";
   const archived = fmtLongDate(entry.archivedAt);
   return [kind, archived ? `Archived ${archived}` : "", deletesInLabel(entry.expiresAt, now)].filter(Boolean).join(" · ");
@@ -288,11 +289,11 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
   ) : null;
   const docCount = documents?.length ?? 0;
   const projectCount = projects.length;
-  const countLabel = !entries
+  const countText = !entries
     ? " "
     : [
-      `${docCount} document${docCount === 1 ? "" : "s"}`,
-      projectCount ? `${projectCount} project${projectCount === 1 ? "" : "s"}` : "",
+      countLabel(docCount, "document"),
+      projectCount ? countLabel(projectCount, "project") : "",
     ].filter(Boolean).join(", ");
 
   return (
@@ -303,7 +304,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
         <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
           <h1 className={PAGE_TITLE}>Archive</h1>
           <div className={`${PAGE_HEAD_COUNT} gap-2.5`} data-testid="archive-count-row">
-            <span className="leading-[1.4]" data-testid="archive-count">{countLabel}</span>
+            <span className="leading-[1.4]" data-testid="archive-count">{countText}</span>
             {phone ? null : selectToggle("count")}
           </div>
         </div>
