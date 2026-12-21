@@ -16,7 +16,10 @@ export function editableLine(
   height: number,
 ) {
   if (
-    stroke.measure ||
+    // Survey: a Length is a line with a measure stamped on it, so it gets the
+    // line's two end grabbers (its label follows the ends). Area, perimeter
+    // and angle keep their own frames.
+    (stroke.measure && stroke.measure.kind !== "length") ||
     stroke.geometry?.type !== "centerline" ||
     !["line", "arrow"].includes(stroke.shape?.kind ?? "")
   )
@@ -54,6 +57,7 @@ export function dragLineHandle(
     return null;
   let { start, end, peak } = line;
   const move = (p: LinePoint) => ({ x: p.x + delta.x, y: p.y + delta.y });
+  if (handle === 2 && stroke.measure) return null;
   if (handle === 2) peak = move(peak);
   else {
     const fixed = handle === 0 ? end : start;
