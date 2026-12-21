@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fitShortcutFor, useFitShortcutKeys } from "./fit-shortcut-keys";
+import { fitShortcutFor, useFitShortcutKeys, zoomShortcutFor } from "./fit-shortcut-keys";
 import { keyboardShortcutSections } from "./keyboard-shortcuts";
 
 afterEach(() => {
@@ -12,7 +12,7 @@ afterEach(() => {
 
 const handlers = () => ({ onFitPage: vi.fn(), onFitWidth: vi.fn(), onFitHeight: vi.fn() });
 
-function Harness(props: { enabled: boolean } & ReturnType<typeof handlers>) {
+function Harness(props: { enabled: boolean; onZoomIn?: () => void; onZoomOut?: () => void } & ReturnType<typeof handlers>) {
   useFitShortcutKeys(props);
   return (
     <div>
@@ -38,6 +38,25 @@ describe("fit keys (Nightly suite-match)", () => {
     expect(fitShortcutFor({ ...base, key: "3", ctrlKey: true })).toBeNull();
     expect(fitShortcutFor({ ...base, key: "0" })).toBeNull();
     expect(fitShortcutFor({ ...base, key: "0", ctrlKey: true, altKey: true })).toBeNull();
+  });
+
+  it("reads ⌘/Ctrl with = + or - as one zoom step, as Survey does", () => {
+    const base = { ctrlKey: false, metaKey: false, altKey: false };
+    expect(zoomShortcutFor({ ...base, key: "=", metaKey: true })).toBe("zoom-in");
+    expect(zoomShortcutFor({ ...base, key: "+", ctrlKey: true })).toBe("zoom-in");
+    expect(zoomShortcutFor({ ...base, key: "-", ctrlKey: true })).toBe("zoom-out");
+    expect(zoomShortcutFor({ ...base, key: "0", ctrlKey: true })).toBe("fit-page");
+    expect(zoomShortcutFor({ ...base, key: "-" })).toBeNull();
+    expect(zoomShortcutFor({ ...base, key: "=", ctrlKey: true, altKey: true })).toBeNull();
+  });
+
+  it("zooms one step in and out and takes the key from the browser", () => {
+    const h = { ...handlers(), onZoomIn: vi.fn(), onZoomOut: vi.fn() };
+    render(<Harness enabled {...h} />);
+    expect(press(document.body, "=", { metaKey: true }).defaultPrevented).toBe(true);
+    expect(h.onZoomIn).toHaveBeenCalledTimes(1);
+    expect(press(document.body, "-").defaultPrevented).toBe(true);
+    expect(h.onZoomOut).toHaveBeenCalledTimes(1);
   });
 
   it("fits and takes the key from the browser", () => {
