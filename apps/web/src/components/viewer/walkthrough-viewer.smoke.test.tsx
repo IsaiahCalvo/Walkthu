@@ -299,6 +299,10 @@ describe("Walkthrough viewer smoke", () => {
     vi.clearAllMocks();
     window.sessionStorage.clear();
     window.localStorage.clear();
+    // These cover the react-pdf viewer, kept as the off path behind
+    // survey-page-engine (on for everyone since KAL-966). Survey's engine has
+    // its own: survey-engine/engine-walkthrough-viewer.smoke.test.tsx.
+    window.localStorage.setItem("walkthrough.flag.survey-page-engine", "0");
     Object.defineProperty(globalThis, "ResizeObserver", {
       value: ResizeObserverStub,
       configurable: true,

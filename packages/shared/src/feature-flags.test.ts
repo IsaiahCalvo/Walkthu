@@ -57,13 +57,12 @@ describe("canUseNightly", () => {
   });
 });
 
-describe("survey-page-engine (KAL-953)", () => {
-  it("is Nightly only: on in Nightly, off on Stable and in tests unless turned on", () => {
+describe("survey-page-engine (KAL-953, on for everyone since KAL-966)", () => {
+  it("is on in Nightly and Stable, and one device can still turn it off", () => {
     expect(isFeatureOn("survey-page-engine", { channel: "nightly" })).toBe(true);
-    expect(isFeatureOn("survey-page-engine", { channel: "stable" })).toBe(false);
-    expect(isFeatureOn("survey-page-engine", { channel: "stable", override: true })).toBe(false);
-    expect(isFeatureOn("survey-page-engine", { channel: "stable", testBuild: true })).toBe(false);
-    expect(isFeatureOn("survey-page-engine", { channel: "stable", testBuild: true, override: true })).toBe(true);
+    expect(isFeatureOn("survey-page-engine", { channel: "stable" })).toBe(true);
+    expect(isFeatureOn("survey-page-engine", { channel: "stable", override: false })).toBe(false);
+    expect(isFeatureOn("survey-page-engine", { channel: "stable", testBuild: true })).toBe(true);
   });
 });
 
