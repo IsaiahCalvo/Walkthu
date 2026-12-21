@@ -2,7 +2,9 @@
 // screens in a WebView. Native signs in, then hands its session to the page
 // before the page's code runs (packages/shared phone-web-shell.ts). The page
 // takes it before its first data request, then owns it: every refresh goes
-// back to native so the two never refresh one token twice.
+// back to native so the two never refresh one token twice. Supabase rotates
+// refresh tokens, so native must always hold the page's newest pair: one
+// spent by the page and later replayed by native could end the session.
 
 import {
   PHONE_WEB_SHELL_GLOBAL,
@@ -88,5 +90,16 @@ export async function adoptNativeShellSession(
       post(shell, { v: 1, type: "session", session: tokensOf(session) });
     }
   });
+
+  // The page may hold a newer pair than native handed over: its own cookie
+  // from an earlier visit, or setSession refreshed an expired token before
+  // the listener above existed. Either way native gets the page's pair now.
+  if (handed) {
+    const { data } = await auth.getSession();
+    const now = data.session;
+    if (now && now.user.id === handed.userId && now.refresh_token !== handed.refreshToken) {
+      post(shell, { v: 1, type: "session", session: tokensOf(now) });
+    }
+  }
   post(shell, { v: 1, type: "ready" });
 }
