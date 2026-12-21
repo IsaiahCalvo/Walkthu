@@ -29,6 +29,27 @@ describe("selectionPaint", () => {
     expect(next.text).toMatchObject({ value: "Riser", fontSizePx: 24 });
   });
 
+  it("on the plan engine a picked text box shows and changes its frame and fill (KAL-959)", () => {
+    const plain = makeStroke("text", [markPoint(0.2, 0.2)], "Riser", 600);
+    const bare = selectionPaint({ stroke: plain }, { textFrame: true })!;
+    expect(bare.paint.borderColor).toBeUndefined();
+    expect(bare.paint.fillColor).toBeUndefined();
+    // A frame and a fill from the strip go into the words' format, as the web keeps them.
+    const framed = repaintedStroke({ stroke: plain }, { borderColor: "#0000ff", widthPx: 2, lineStyle: "dashed", fillColor: "#ffff00" }, { textFrame: true })!;
+    expect(framed.text?.format).toMatchObject({ borderColor: "#0000ff", borderWidth: 2, lineStyle: "dashed", fillColor: "#ffff00" });
+    expect(framed.text?.value).toBe("Riser");
+    const shown = selectionPaint({ stroke: framed }, { textFrame: true })!;
+    expect(shown.paint).toMatchObject({ borderColor: "#0000ff", widthPx: 2, lineStyle: "dashed", fillColor: "#ffff00" });
+    // No border drops its width and style; words and size still change with it.
+    const cleared = repaintedStroke({ stroke: framed }, { borderColor: undefined, fontSizePx: 24 }, { textFrame: true })!;
+    expect(cleared.text?.format?.borderColor).toBeUndefined();
+    expect(cleared.text?.format?.borderWidth).toBeUndefined();
+    expect(cleared.text?.format?.lineStyle).toBeUndefined();
+    expect(cleared.text).toMatchObject({ fontSizePx: 24, format: { fillColor: "#ffff00" } });
+    // Off the engine a text box keeps colour and size only.
+    expect(selectionPaint({ stroke: framed })!.paint.borderColor).toBeUndefined();
+  });
+
   it("names each mark by the tool that drew it, so its strip and settings are that tool's", () => {
     const at = [markPoint(0.1, 0.1), markPoint(0.4, 0.5)];
     for (const tool of ["ellipse", "cloud", "line", "arrow", "pen"] as const) {
