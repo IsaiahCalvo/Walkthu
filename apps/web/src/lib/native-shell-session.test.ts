@@ -3,17 +3,28 @@ import { adoptNativeShellSession, inNativeShell } from "./native-shell-session";
 
 type Listener = (event: string, session: unknown) => void;
 
-function fakeAuth(current: { userId: string } | null, setError: unknown = null) {
+type FakeSession = { access_token: string; refresh_token: string; user: { id: string } };
+
+function fakeAuth(
+  current: { userId: string } | null,
+  setError: unknown = null,
+  refreshOnSet = false,
+) {
   let listener: Listener | null = null;
+  let session: FakeSession | null = current
+    ? { access_token: "old-a", refresh_token: "old-r", user: { id: current.userId } }
+    : null;
   return {
-    getSession: vi.fn(async () => ({
-      data: {
-        session: current
-          ? { access_token: "old-a", refresh_token: "old-r", user: { id: current.userId } }
-          : null,
-      },
-    })),
-    setSession: vi.fn(async () => ({ error: setError })),
+    getSession: vi.fn(async () => ({ data: { session } })),
+    setSession: vi.fn(async (t: { access_token: string; refresh_token: string }) => {
+      if (setError) return { error: setError };
+      // Supabase refreshes inside setSession when the handed access token
+      // has expired, so the page ends up with a pair native never saw.
+      session = refreshOnSet
+        ? { access_token: "a3", refresh_token: "r3", user: { id: "user-1" } }
+        : { ...t, user: { id: "user-1" } };
+      return { error: null };
+    }),
     onAuthStateChange: vi.fn((cb: Listener) => {
       listener = cb;
     }),
@@ -50,11 +61,25 @@ describe("adoptNativeShellSession", () => {
     expect(posted).toEqual([{ v: 1, type: "ready" }]);
   });
 
-  it("keeps the page's own session when it is already native's account", async () => {
+  it("keeps the page's own session when it is already native's account, and hands it to native", async () => {
     const auth = fakeAuth({ userId: "user-1" });
-    const { win } = shellWindow(handed);
+    const { win, posted } = shellWindow(handed);
     await adoptNativeShellSession(auth, win);
     expect(auth.setSession).not.toHaveBeenCalled();
+    expect(posted).toEqual([
+      { v: 1, type: "session", session: { accessToken: "old-a", refreshToken: "old-r", userId: "user-1" } },
+      { v: 1, type: "ready" },
+    ]);
+  });
+
+  it("hands native the pair setSession refreshed to", async () => {
+    const auth = fakeAuth(null, null, true);
+    const { win, posted } = shellWindow(handed);
+    await adoptNativeShellSession(auth, win);
+    expect(posted).toEqual([
+      { v: 1, type: "session", session: { accessToken: "a3", refreshToken: "r3", userId: "user-1" } },
+      { v: 1, type: "ready" },
+    ]);
   });
 
   it("replaces another account's session with native's", async () => {
@@ -77,7 +102,7 @@ describe("adoptNativeShellSession", () => {
     await adoptNativeShellSession(auth, win);
     auth.emit("TOKEN_REFRESHED", { access_token: "a2", refresh_token: "r2", user: { id: "user-1" } });
     auth.emit("SIGNED_OUT", null);
-    expect(posted.slice(1)).toEqual([
+    expect(posted.slice(2)).toEqual([
       { v: 1, type: "session", session: { accessToken: "a2", refreshToken: "r2", userId: "user-1" } },
       { v: 1, type: "signed-out" },
     ]);
