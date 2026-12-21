@@ -26,6 +26,7 @@ import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { WebShellScreen } from "@/features/webShell/WebShellScreen";
+import { BackOnlineBar } from "@/features/webShell/BackOnlineBar";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
 import { onUnfinishedTakes, unfinishedTakesMessage } from "@/features/capture/unfinishedTakes";
@@ -102,6 +103,9 @@ function AppShell() {
     setAccountOpen(true);
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // The web screens couldn't open offline, so the phone's own screens show
+  // until the person opens the full app again (KAL-966 phase B2).
+  const [shellOffline, setShellOffline] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     Geist_400Regular,
     Geist_500Medium,
@@ -233,10 +237,18 @@ function AppShell() {
         <StatusBar style={theme === "light" ? "dark" : "light"} />
         <AccountAvatarContext.Provider value={session ? { id: userId, initials: avatar } : null}>
           <OrphanedRecordingBar />
+          {PHONE_WEB_SHELL && shellOffline && session ? (
+            <BackOnlineBar
+              onOpenFullApp={() => {
+                setActiveWalkthrough(null);
+                setShellOffline(false);
+              }}
+            />
+          ) : null}
           {!session ? (
             <AuthScreen />
-          ) : PHONE_WEB_SHELL ? (
-            <WebShellScreen key={session.user.id} session={session} />
+          ) : PHONE_WEB_SHELL && !shellOffline ? (
+            <WebShellScreen key={session.user.id} session={session} onOffline={() => setShellOffline(true)} />
           ) : activeWalkthrough ? (
             <CaptureScreen
               session={session}

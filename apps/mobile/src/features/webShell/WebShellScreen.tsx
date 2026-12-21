@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, BackHandler, Linking, Pressable, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
+import NetInfo from "@react-native-community/netinfo";
 import type { Session } from "@supabase/supabase-js";
 import {
   parseWebToShell,
@@ -22,8 +23,16 @@ import { recordingStartInput } from "@/features/capture/recordingStartInput";
 import { syncOutbox } from "@/sync/syncQueue";
 import { webShellAppUrl } from "./webShellAppUrl";
 import { createWebShellRecordingBridge } from "./webShellRecording";
+import { phoneIsOffline } from "./shellOffline";
 
-export function WebShellScreen({ session }: { session: Session }) {
+export function WebShellScreen({
+  session,
+  onOffline,
+}: {
+  session: Session;
+  /** The page can't open because the phone is offline: show the phone's own screens. */
+  onOffline: () => void;
+}) {
   const styles = useStyles();
   const webRef = useRef<WebView<object>>(null);
   const canGoBack = useRef(false);
@@ -133,7 +142,11 @@ export function WebShellScreen({ session }: { session: Session }) {
       onNavigationStateChange={(nav: { canGoBack: boolean }) => {
         canGoBack.current = nav.canGoBack;
       }}
-      onError={() => setFailed(true)}
+      onError={() => {
+        void NetInfo.fetch()
+          .then((net) => (phoneIsOffline(net) ? onOffline() : setFailed(true)))
+          .catch(() => setFailed(true));
+      }}
       startInLoadingState
       renderLoading={() => (
         <View style={styles.center}>
