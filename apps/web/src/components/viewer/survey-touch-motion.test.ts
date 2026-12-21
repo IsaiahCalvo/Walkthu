@@ -7,7 +7,7 @@ import { installCanvasTouchNavigation } from "@walkthrough/shared";
 import { surveyTouchMotion } from "./survey-touch-motion";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
 import { zoomLimitsFor } from "./viewer-zoom-limits";
-import { flickLaunchSpeed, IOS_DECELERATION_TAU_MS } from "@/vendor/survey-viewer/src/utils/panMomentum";
+import { flickLaunchSpeed, IOS_DECELERATION_TAU_MS, TOUCH_PAN_MOMENTUM } from "@/vendor/survey-viewer/src/utils/panMomentum";
 
 let frames: FrameRequestCallback[] = [];
 let clock = 1000;
@@ -194,7 +194,7 @@ describe("one-finger pan (Survey's elastic edges and flick)", () => {
     expect(v.get().tx).toBe(16);
   });
 
-  it("throws a flick at Survey's launch speed and coasts at iOS's rate", () => {
+  it("throws a flick at the finger's own speed (no boost, Drawboard's iPhone app) and coasts at iOS's rate", () => {
     const v = viewer({ tx: 16, ty: -6000, scale: 1 });
     v.send("touchstart", [v.touch(1, 200, 700)]);
     for (let i = 1; i <= 8; i += 1) {
@@ -206,9 +206,10 @@ describe("one-finger pan (Survey's elastic edges and flick)", () => {
     v.send("touchend", [], [v.touch(1, 200, 700 - 3 * 16 * 8)]);
     for (let i = 0; i < 400; i += 1) paint();
     const travel = lifted - v.get().ty;
-    const launch = flickLaunchSpeed(3);
-    // The exact integral of the glide down to Survey's 0.09 px/ms rest floor.
-    expect(travel).toBeGreaterThan((launch - 0.09) * IOS_DECELERATION_TAU_MS * 0.97);
+    const launch = flickLaunchSpeed(3, TOUCH_PAN_MOMENTUM);
+    expect(launch).toBe(3);
+    // The exact integral of the glide down to the finger's rest floor.
+    expect(travel).toBeGreaterThan((launch - TOUCH_PAN_MOMENTUM.minRestSpeed) * IOS_DECELERATION_TAU_MS * 0.97);
     expect(travel).toBeLessThan(launch * IOS_DECELERATION_TAU_MS);
   });
 
