@@ -15,6 +15,7 @@ import { MoreDots } from "@/components/ui/action-icons";
 import { CARD_MENU_WIDTH } from "./walkthrough-card-menu";
 import type { RowDrag } from "./document-drag";
 import { splitFileNameMiddle } from "./file-name-display";
+import { useTouchLongPress } from "@/components/viewer/touch-long-press";
 import type { HomeSort } from "./home-sort";
 
 export function WalkthroughCard({
@@ -98,9 +99,38 @@ export function WalkthroughCard({
       }
     : {};
   const showMenu = Boolean(onOpenMenu) && !selectMode;
+  // KAL-963 (Drawboard phone audit): press and hold a walk with a finger or
+  // a pen to open its menu where the finger is, as Drawboard's Dashboard
+  // (and Survey's phone list, rowLongPress.js) does. The click that ends the
+  // hold does nothing, so the walk does not open under its menu.
+  const holdTargetRef = useRef<HTMLButtonElement | null>(null);
+  const heldAtRef = useRef(0);
+  const hold = useTouchLongPress((press) => {
+    if (!showMenu) return;
+    heldAtRef.current = Date.now();
+    try { navigator.vibrate?.(10); } catch { /* no haptics */ }
+    onOpenMenu?.({ x: press.x, y: press.y, touch: true, trigger: holdTargetRef.current });
+  });
+  const onPressDown = (event: PointerEvent<HTMLButtonElement>) => {
+    intentProps.onPointerDown();
+    if (!showMenu) return;
+    holdTargetRef.current = event.currentTarget;
+    hold.onPointerDown(event);
+  };
+  const onCardClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (hold.consumeClick()) {
+      event.preventDefault();
+      return;
+    }
+    onClick(event);
+  };
   const onContextMenu = showMenu
     ? (event: MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
+        // Android sends its own contextmenu for a held finger after ours
+        // has already opened the menu: keep that one.
+        if (Date.now() - heldAtRef.current < 1500) return;
+        hold.cancelForNativeMenu();
         onOpenMenu?.({ x: event.clientX, y: event.clientY, touch: false, trigger: event.currentTarget });
       }
     : undefined;
@@ -131,9 +161,10 @@ export function WalkthroughCard({
       <div className={`home-tile group${filled ? " is-selected" : ""}`} data-home-card={w.id} data-home-tile="">
         <button
           type="button"
-          onClick={onClick}
+          onClick={onCardClick}
           {...openProps}
           {...intentProps}
+          onPointerDown={onPressDown}
           onContextMenu={onContextMenu}
           {...dragProps}
           data-walkthrough-card={w.id}
@@ -182,7 +213,8 @@ export function WalkthroughCard({
       ? `Opened ${relativeTime(w.opened_at, now).toLowerCase()}`
       : sortKey === "created" && w.created_at
         ? `Created ${relativeTime(w.created_at, now).toLowerCase()}`
-        : editedDate || null,
+        // KAL-963: "8 mins ago", as Drawboard's phone list (and Survey's) reads.
+        : relativeTime(w.updated_at, now) || editedDate || null,
     size && size !== "—" ? size : null,
   ].filter(Boolean).join(" · ") || "No details";
   const cell = (key: LedgerColumns["keys"][number]) => {
@@ -245,9 +277,10 @@ export function WalkthroughCard({
     >
     <button
       type="button"
-      onClick={onClick}
+      onClick={onCardClick}
       {...openProps}
       {...intentProps}
+      onPointerDown={onPressDown}
       onContextMenu={onContextMenu}
       {...dragProps}
       data-walkthrough-card={w.id}
