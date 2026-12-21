@@ -344,7 +344,8 @@ export function LineSample({ style, width = 26, color }: { style: string; width?
   const ink = color ?? colors.inkSoft;
   const dash = lineDashes(style as never, 2);
   return <Svg width={width} height={8}>
-    <Line x1={1} y1={4} x2={width - 1} y2={4} stroke={ink} strokeWidth={2} strokeLinecap={style === "dotted" ? "round" : "butt"}
+    {/* Keyed by style: react-native-svg keeps an old dash when strokeDasharray goes back to undefined. */}
+    <Line key={style} x1={1} y1={4} x2={width - 1} y2={4} stroke={ink} strokeWidth={2} strokeLinecap={style === "dotted" ? "round" : "butt"}
       strokeDasharray={dash?.map(value => Math.max(value, 0.01))} />
   </Svg>;
 }

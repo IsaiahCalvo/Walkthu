@@ -2499,7 +2499,8 @@ export function CaptureScreen({
           else if (drawTool && drawTool !== "eraser") setPaints(prev => ({ ...prev, [drawTool]: paint }));
         }}
         setPanel={panel => setToolSheet(current => !current ? null : panel === "settings" && current.entry !== "settings" ? null : { ...current, panel })}
-        onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn && !toolSheet?.target} />
+        onClose={() => setToolSheet(null)} bottomInset={sheetDock} textFrame={engineOn && !toolSheet?.target}
+        eraserMode={eraserMode} changeEraserMode={engineOn ? setEraserMode : undefined} />
       <Sheet visible={calibrating} bottomInset={sheetDock} title="Page scale" onClose={() => setCalibrating(false)}
         footer={<Button label="Apply scale" kind="primary" disabled={!validScale} onPress={() => {
           if (!validScale || !raw) return;

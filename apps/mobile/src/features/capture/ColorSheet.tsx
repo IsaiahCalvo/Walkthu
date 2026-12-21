@@ -202,11 +202,13 @@ export function ColorPicker({ color, opacity, presets = COLOR_PRESETS, onColor, 
       {onOpacity ? <SizeField label="Opacity percent" value={Math.round(alpha * 100)} min={Math.round(opacityMin * 100)} max={100} unit="%" decimals={0}
         onCommit={percent => setOpacity(percent / 100)} /> : null}
     </View>
+    {/* The row keeps its room while empty: the sheet stands on the bottom, so a row
+        that appeared after the first pick pushed every colour above it up under the finger. */}
     {recent.length ? <View style={styles.recentRow} accessibilityRole="radiogroup" accessibilityLabel="Recent colors">
       <Text style={styles.recentLabel}>Recent</Text>
       {recent.map(entry => <Swatch key={entry} size={26} color={entry} chosen={sameColour(current, entry)}
         label={"Recent " + entry} onPick={() => pick(entry)} />)}
-    </View> : null}
+    </View> : <View style={styles.recentRow} />}
   </View>;
 }
 

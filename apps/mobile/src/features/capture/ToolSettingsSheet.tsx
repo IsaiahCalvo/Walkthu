@@ -9,7 +9,7 @@ import { nativeTextLook, patchTextStyle, TEXT_FONT_CHOICES, TEXT_STYLE_FLAGS, ty
 import { FadeSwap } from "./PlanControls";
 import { ColorPicker } from "./ColorSheet";
 import { COLOR_PRESETS } from "./colorMath";
-import { eraserRadii, lineDashes, type DrawTool, type EraserRadius } from "./marks";
+import { eraserRadii, lineDashes, type DrawTool, type EraserMode, type EraserRadius } from "./marks";
 import {
   HeadSample, LineSample, OpacityRow, ScaleSlider, SheetRow, SheetSection, SheetSegmented, SheetValue, SizeField, SwatchRow,
 } from "./SheetControls";
@@ -83,7 +83,7 @@ export function withChannelOpacity(paint: ToolPaint, channel: ColorChannel, opac
  * the same sheet, titled Color, with a Done that comes back here; the dim
  * never changes.
  */
-export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, onClose, bottomInset, exitPicker, textFrame = false }: {
+export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraserRadius, changeEraser, eraserMode = "entire", changeEraserMode, onClose, bottomInset, exitPicker, textFrame = false }: {
   tool: DrawTool | null; panel: ToolSheetPanel; setPanel: (panel: ToolSheetPanel) => void;
   paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; onClose: () => void;
@@ -93,6 +93,8 @@ export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraser
   exitPicker?: () => void;
   /** The Text box tool on the plan engine: a Shape side for its frame, as a callout's. */
   textFrame?: boolean;
+  /** The eraser's Full | Partial, on the plan engine (the strip's switch). */
+  eraserMode?: EraserMode; changeEraserMode?: (mode: EraserMode) => void;
 }) {
   const visible = tool !== null;
   const picking = panel !== "settings" && tool !== null && tool !== "eraser" && paint !== null;
@@ -103,7 +105,7 @@ export function ToolSettingsSheet({ tool, panel, setPanel, paint, change, eraser
       {picking ? <ChannelPicker tool={tool as PaintTool} paint={paint!} channel={panel as ColorChannel} change={change}
         setChannel={setPanel} /> :
         <SettingsBody tool={tool} paint={paint} change={change} eraserRadius={eraserRadius} changeEraser={changeEraser} setPanel={setPanel}
-          textFrame={textFrame} />}
+          textFrame={textFrame} eraserMode={eraserMode} changeEraserMode={changeEraserMode} />}
     </FadeSwap> : null}
   </Sheet>;
 }
@@ -121,10 +123,10 @@ function ChannelPicker({ tool, paint, channel, change, setChannel }: {
     onColor={color => change(withChannelColor(tool, paint, channel, color))} />;
 }
 
-function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPanel, textFrame }: {
+function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPanel, textFrame, eraserMode, changeEraserMode }: {
   tool: DrawTool; paint: ToolPaint | null; change: (paint: ToolPaint) => void;
   eraserRadius: EraserRadius; changeEraser: (radius: EraserRadius) => void; setPanel: (panel: ToolSheetPanel) => void;
-  textFrame: boolean;
+  textFrame: boolean; eraserMode: EraserMode; changeEraserMode?: (mode: EraserMode) => void;
 }) {
   const [side, setSide] = useState<"shape" | "text">("shape");
   const [channel, setChannel] = useState<"fill" | "stroke">("stroke");
@@ -133,7 +135,10 @@ function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPane
     return <View>
       <Preview tool="eraser" paint={null} diameter={eraserRadius * 2} />
       <SheetSection first>
-        <SheetRow label="Mode"><SheetValue>Whole mark</SheetValue></SheetRow>
+        {changeEraserMode ? <SheetRow label="Mode">
+          <SheetSegmented<EraserMode> label="Eraser mode" value={eraserMode} onChange={changeEraserMode}
+            options={[{ value: "entire", label: "Full" }, { value: "partial", label: "Partial" }]} />
+        </SheetRow> : <SheetRow label="Mode"><SheetValue>Whole mark</SheetValue></SheetRow>}
         <SheetRow label="Size" value={<SheetValue>{eraserRadius * 2}</SheetValue>}>
           <ScaleSlider label="Eraser size" stops={sizes} value={eraserRadius * 2}
             onRelease={diameter => changeEraser((diameter / 2) as EraserRadius)} />
@@ -143,7 +148,8 @@ function SettingsBody({ tool, paint, change, eraserRadius, changeEraser, setPane
   }
   const paintTool = tool as PaintTool;
   const sided = tool === "callout" || (tool === "text" && textFrame);
-  const showText = tool === "text" || (sided && side === "text");
+  // A text box with a frame (the plan engine) has a Shape side like a callout's.
+  const showText = sided ? side === "text" : tool === "text";
   return <View>
     {sided ? <View style={{ marginBottom: 12 }}>
       <SheetSegmented label="Annotation settings section" value={side} onChange={setSide}
