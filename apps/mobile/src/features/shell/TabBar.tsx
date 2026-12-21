@@ -70,7 +70,7 @@ export function TabBar({ tab, onChange, projectsEnabled = false }: {
             }}
             style={({ pressed }) => [styles.tab, active && styles.tabActive, pressed && !active && styles.tabPressed]}
           >
-            {active ? <View style={styles.activeLine} /> : null}
+            {active ? <View pointerEvents="none" style={styles.activeLine} /> : null}
             <SurveyIcon name={icon} size={TAB_BAR.icon} strokeWidth={ICON_STROKE} color={active ? colors.ink : colors.inkMuted} />
             <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>{label}</Text>
           </Pressable>
@@ -100,8 +100,11 @@ const useStyles = makeStyles((colors) => ({
   tabActive: { backgroundColor: colors.paperRaised2 },
   // A press on a tab resting on ground: ground-pressed (SUITE-RULES colours).
   tabPressed: { backgroundColor: colors.groundPressed },
-  // Survey draws this as `inset 0 2px var(--accent)`; the rounded corners clip it the same way.
-  activeLine: { position: "absolute", top: 0, left: 0, right: 0, height: TAB_BAR.activeLine, backgroundColor: colors.accent },
+  // Survey draws this as `inset 0 2px var(--accent)`, which follows the round
+  // corners and thins out down them. A top-only border on a box of the tab's
+  // own radius draws that same curve; a clipped 2px strip looked cut off.
+  activeLine: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: TAB_BAR.buttonRadius,
+    borderTopWidth: TAB_BAR.activeLine, borderTopColor: colors.accent },
   label: { fontFamily: fonts.medium, fontSize: TAB_BAR.label, color: colors.inkMuted },
   labelActive: { color: colors.ink },
 }));

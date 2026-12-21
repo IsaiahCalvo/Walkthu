@@ -566,11 +566,14 @@ it("navigates by thumbnail, page number and arrows without stale selection or in
   tap("Page 2, 1 node");
   expect(screen.getByText("Pin Riser")).toBeTruthy();
   tap("Pages");
-  type(screen.getByLabelText("Page number"), "3");
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Go to page" }).disabled).toBe(true);
+  // Survey's Pages tab: the page on screen in a chip, then "/ N pages".
+  expect(screen.getByText("/ 2 pages")).toBeTruthy();
+  expect(screen.queryByLabelText("Page number")).toBeNull();
+  tap("Close drawer");
+  tap("Page 2 of 2. Go to page");
   type(screen.getByLabelText("Page number"), "1");
-  tap("Go to page");
-  expect(screen.getByText("Pin Lobby")).toBeTruthy();
+  fireEvent.blur(screen.getByLabelText("Page number"));
+  expect(await screen.findByText("Pin Lobby")).toBeTruthy();
   tap("Next page");
   tap("Previous page");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous page" }).disabled).toBe(true);
@@ -796,16 +799,14 @@ it("keeps the View card open on a fit pick and names the fit in use", async () =
   expect(screen.queryByRole("button", { name: "Close View options" })).toBeNull();
 });
 
-it("changes grid density without changing the active page or page identities", async () => {
+it("keeps Survey's two-column Pages grid, with no column picker", async () => {
   await ready();
   tap("Pages");
-  tap("3 columns");
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "3 columns" }).disabled).toBe(true);
+  expect(screen.queryByRole("button", { name: "3 columns" })).toBeNull();
+  expect(screen.getByText("/ 2 pages")).toBeTruthy();
   tap("Page 2, 1 node");
   expect(screen.getByText("Pin Riser")).toBeTruthy();
   tap("Pages");
-  expect(screen.getByRole<HTMLButtonElement>("button", { name: "3 columns" }).disabled).toBe(true);
-  tap("1 column");
   tap("Close drawer");
   expect(screen.getByText("Pin Riser")).toBeTruthy();
 });

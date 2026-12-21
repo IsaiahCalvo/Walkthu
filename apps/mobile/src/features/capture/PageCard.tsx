@@ -1,43 +1,21 @@
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { turnedFrame, type PlanSheet } from "@/lib/planLayout";
 import { planImageUri } from "@/lib/planImage";
-import { Button } from "@/components/ui";
 import { fonts } from "@/theme";
-import { makeStyles, useTheme } from "@/appearance";
+import { makeStyles } from "@/appearance";
 import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
 
 import type { ZoomTarget } from "./planGeometry";
 
 const DOT = 7;
 
-export function PageJump({ count, onGo }: { count: number; onGo: (index: number) => void }) {
-  const [value, setValue] = useState("");
-  const { colors, theme } = useTheme();
-  const styles = useStyles();
-  const page = /^\d+$/.test(value.trim()) ? Number(value) : 0;
-  const valid = page > 0 && page <= count;
-  function go() { if (valid) onGo(page - 1); }
-  return (
-    <View>
-      <View style={styles.jumpRow}>
-        <TextInput accessibilityLabel="Page number" keyboardType="number-pad" keyboardAppearance={theme}
-          placeholder={`Page 1–${count}`} placeholderTextColor={colors.inkMuted} value={value}
-          onChangeText={setValue} onSubmitEditing={go} returnKeyType="go" style={styles.jumpField} />
-        <Button label="Go to page" disabled={!valid} onPress={go} />
-      </View>
-      {!!value && !valid && <Text accessibilityLiveRegion="polite" style={styles.noPicture}>
-        Enter a page from 1 to {count}.
-      </Text>}
-    </View>
-  );
-}
-
 /**
- * One page in the Pages sheet: the page's picture edge to edge, in its own
- * shape, with its Nodes as dots, then its number and Node count. The page on
- * screen takes the selected fill.
+ * One page in the Pages sheet, as Survey's phone page card: a panel card with
+ * the page's picture in its own shape, its Nodes as dots, and the page number
+ * in a round badge at the top right. The page on screen gets a 2px accent
+ * ring round its picture.
  */
 export function PageCard({
   floorId,
@@ -62,7 +40,6 @@ export function PageCard({
   current: boolean;
   onPress: () => void;
 }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const [uri, setUri] = useState<string | null>(null);
   const [aspect, setAspect] = useState(4 / 3);
@@ -87,7 +64,7 @@ export function PageCard({
     };
   }, [floorId, pageIndex, sheet?.blank, sheet?.aspect, editedPreview]);
 
-  const maxWidth = width - 12;
+  const maxWidth = width - 2 * CARD_PAD - 2;
   const ratio = sheet?.rotation === 90 || sheet?.rotation === 270 ? 1 / aspect : aspect;
   const pictureHeight = Math.round(Math.min(maxWidth / ratio, maxWidth * 1.4));
   const pictureWidth = Math.min(maxWidth, pictureHeight * ratio);
@@ -100,55 +77,56 @@ export function PageCard({
       accessibilityState={{ selected: current }}
       accessibilityLabel={`Page ${pageNumber}, ${count} node${count === 1 ? "" : "s"}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { width }, current && styles.current, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, { width }, pressed && styles.pressed]}
     >
-      <View style={[styles.picture, { width: pictureWidth, height: pictureHeight }, !visible && failed && styles.empty]}>
-        <View style={[{ position: "absolute" }, frame]}>
-        {uri && !sheet?.blank ? (
-          <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
-        ) : null}
-        {visible
-          ? nodes.map((node) => (
-              <View
-                key={node.id}
-                style={[
-                  styles.dot,
-                  {
-                    left: (node.x / 100) * frame.width - DOT / 2,
-                    top: (node.y / 100) * frame.height - DOT / 2,
-                    backgroundColor: nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING,
-                  },
-                ]}
-              />
-            ))
-          : null}
+      <View style={[styles.pictureBox, { width: pictureWidth, height: pictureHeight }]}>
+        <View style={[styles.picture, { width: pictureWidth, height: pictureHeight }, !visible && failed && styles.empty]}>
+          <View style={[{ position: "absolute" }, frame]}>
+          {uri && !sheet?.blank ? (
+            <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
+          ) : null}
+          {visible
+            ? nodes.map((node) => (
+                <View
+                  key={node.id}
+                  style={[
+                    styles.dot,
+                    {
+                      left: (node.x / 100) * frame.width - DOT / 2,
+                      top: (node.y / 100) * frame.height - DOT / 2,
+                      backgroundColor: nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING,
+                    },
+                  ]}
+                />
+              ))
+            : null}
+          </View>
+          {!visible && failed && <Text style={styles.noPicture}>No picture yet</Text>}
         </View>
-        {!visible && failed && <Text style={styles.noPicture}>No picture yet</Text>}
-      </View>
-      <View style={styles.labelRow}>
-        <Text style={[styles.pageNumber, current && styles.pageNumberCurrent]}>Page {pageNumber}</Text>
-        <Text style={styles.count}>
-          {count} node{count === 1 ? "" : "s"}
-        </Text>
+        {current && <View pointerEvents="none" style={styles.currentRing} />}
+        <View pointerEvents="none" style={styles.badge}>
+          <Text style={styles.badgeText}>{pageNumber}</Text>
+        </View>
       </View>
     </Pressable>
   );
 }
 
+const CARD_PAD = 8;
+const BADGE = 20;
+
+// Survey's .mobile-page-card: 8 padding, panel fill, 1px line, 8 corners; the
+// number badge is a 20px raised-2 disc 6 in from the top right.
 const useStyles = makeStyles((colors) => ({
-  jumpRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  jumpField: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: colors.rule, borderRadius: 6,
-    paddingHorizontal: 10, color: colors.ink, fontFamily: fonts.regular, fontSize: 15 },
-  card: { padding: 6, gap: 6, borderRadius: 4 },
-  // The page on screen takes the suite's selected fill, not an accent wash.
-  current: { backgroundColor: colors.paperRaised2 },
+  card: { padding: CARD_PAD, borderRadius: 8, borderWidth: 1, borderColor: colors.rule, backgroundColor: colors.paper },
   pressed: { backgroundColor: colors.pressed },
-  picture: { alignSelf: "center", backgroundColor: colors.pageWhite, overflow: "hidden", borderRadius: 1, alignItems: "center", justifyContent: "center" },
+  pictureBox: { alignSelf: "center" },
+  picture: { backgroundColor: colors.pageWhite, overflow: "hidden", borderRadius: 2, alignItems: "center", justifyContent: "center" },
+  currentRing: { position: "absolute", top: -3, left: -3, right: -3, bottom: -3, borderWidth: 2, borderColor: colors.accent, borderRadius: 4 },
   empty: { backgroundColor: colors.paperRaised },
   noPicture: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted },
   dot: { position: "absolute", width: DOT, height: DOT, borderRadius: DOT / 2, borderWidth: 1, borderColor: "#ffffff" },
-  labelRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: 6 },
-  pageNumber: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
-  pageNumberCurrent: { color: colors.accent },
-  count: { fontFamily: fonts.mono, fontSize: 11.5, color: colors.inkMuted },
+  badge: { position: "absolute", top: 6, right: 6, minWidth: BADGE, height: BADGE, paddingHorizontal: 5, borderRadius: BADGE / 2,
+    backgroundColor: colors.paperRaised2, alignItems: "center", justifyContent: "center" },
+  badgeText: { fontFamily: fonts.semibold, fontSize: 10, color: colors.ink, fontVariant: ["tabular-nums"] },
 }));

@@ -130,7 +130,7 @@ import { PlanView, type PlanColumn, type PlanZoomControls } from "./PlanView";
 import { ENGINE_ADDS_KEPT, EnginePlanView, type EngineMarkAdd } from "./EnginePlanView";
 import { bridgePaperOf, bridgeStylesOf, bridgeToolOf, engineCommentTarget, engineCountStep, saveEngineMarks } from "./phonePlanData";
 import { counterStroke, engineCounterNumber, type HeldCount } from "./counterMark";
-import { PageCard, PageJump } from "./PageCard";
+import { PageCard } from "./PageCard";
 import { measureAnchor, MenuHeading, MenuRow, MenuRule, Popover, type PopoverAnchor } from "./PlanPopover";
 import { ViewCard, viewCardWidth, type FitChoice } from "./ViewCard";
 import { photoPlanKnown, usePageLook } from "./pageLook";
@@ -237,7 +237,6 @@ export function CaptureScreen({
   };
   const searchMemory = useRef<SearchMemory | null>(null);
   const [tab, setTab] = useState<typeof tabs[number]>("Pages");
-  const [columns, setColumns] = useState(2);
   const zoomControls = useRef<PlanZoomControls | null>(null);
   const [paper, setPaper] = useState<PaperGuide>("Plain");
   const [zoomPercent, setZoomPercent] = useState<number | null>(null);
@@ -2872,18 +2871,12 @@ export function CaptureScreen({
             walk={walkthrough.id} summary={tab === "Summary"} />)}
         {tab === "Pages" && <>
         {!pageCount ? <Text style={styles.emptyNote}>There are no visible pages on this floor.</Text> : null}
-        {sheet === "pages" && pageCount > 1 && <View style={styles.pageControls}>
-          <View style={styles.jump}><PageJump count={pageCount} onGo={index => goToPage(pages[index].pageIndex)} /></View>
-          <View style={styles.gridChoices}>
-            {[1, 2, 3].map(size => (
-              <Pressable key={size} accessibilityRole="button" accessibilityLabel={size === 1 ? "1 column" : size + " columns"}
-                accessibilityState={{ selected: columns === size }} disabled={columns === size} onPress={() => setColumns(size)}
-                style={[styles.gridChoice, size === columns && styles.gridChosen]}>
-                {Array.from({ length: size }, (_, index) => <View key={index} style={[styles.gridLine,
-                  { width: 16 / size - 1, borderColor: size === columns ? colors.accent : colors.inkMuted }]} />)}
-              </Pressable>
-            ))}
-          </View>
+        {/* KAL-962: Survey's phone Pages tab: the page on screen over the
+            count, "1 / 9 pages", then two pages a row. The top bar's page
+            pill is where a page number is typed. */}
+        {sheet === "pages" && pageCount > 0 && <View style={styles.pageCounter} accessibilityLabel={`Page ${viewPosition + 1} of ${pageCount}`}>
+          <Text style={styles.pageCounterNow}>{viewPosition + 1}</Text>
+          <Text style={styles.pageCounterTotal}>/ {pageCount} {pageCount === 1 ? "page" : "pages"}</Text>
         </View>}
         {floorId ? (
           <View style={styles.pageGrid}>
@@ -2895,7 +2888,7 @@ export function CaptureScreen({
                 pageNumber={index + 1}
                 sheet={entry}
                 editedPreview={previews[pdfScope + ":" + entry.pageIndex]}
-                width={Math.floor((Math.min(screenWidth - insets.left - insets.right, 640) - 2 * SHEET.inset - 10 * (columns - 1)) / columns)}
+                width={Math.floor((Math.min(screenWidth - insets.left - insets.right, 640) - 2 * SHEET.inset - PAGE_GRID_GAP) / 2)}
                 nodes={nodesOnPage(visibleNodes, floorId, entry.pageIndex)}
                 nodeTypes={nodeTypes}
                 current={index === viewPosition}
@@ -2974,6 +2967,8 @@ const RecordLevel = memo(function RecordLevel({ recorder }: { recorder: { getSta
 const NO_MARKS: PlanMark[] = [];
 const NO_NODES: LocalNode[] = [];
 // The page that glides away lets go of the zoom controls the new page takes.
+/** Survey's phone Pages grid: two columns, 12 apart. */
+const PAGE_GRID_GAP = 12;
 const LEAVING_PAGE = { zoomControls: undefined };
 
 // The strip's 20pt chips reach 44pt to the finger, and stay clear of their neighbours sideways.
@@ -3015,13 +3010,13 @@ const useStyles = makeStyles((colors) => ({
   tab: { width: 34, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 6 },
   nodeSettings: { height: VIEWER.stripHeight, backgroundColor: colors.paper, alignItems: "center" },
   nodeChoice: { height: VIEWER.stripHeight, maxWidth: "85%", flexDirection: "row", alignItems: "center", gap: 8 },
-  pageControls: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
-  jump: { flexGrow: 1, flexBasis: 186 },
-  gridChoices: { flexDirection: "row", backgroundColor: colors.paperRaised, borderRadius: 9 },
-  gridChoice: { width: 44, height: 44, flexDirection: "row", gap: 2, alignItems: "center", justifyContent: "center", borderRadius: 9 },
-  gridChosen: { backgroundColor: colors.accentTint },
-  gridLine: { height: 16, borderWidth: 1.25, borderRadius: 1 },
-  pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
+  // Survey's phone Pages tab (.mobile-pages-counter): "n" in a 20px chip, then "/ N pages".
+  pageCounter: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 28 },
+  pageCounterNow: { minWidth: 44, height: 20, lineHeight: 18, paddingHorizontal: 10, textAlign: "center", overflow: "hidden",
+    backgroundColor: colors.paperDeep, borderWidth: 1, borderColor: colors.edge, borderRadius: 6,
+    fontFamily: fonts.semibold, fontSize: 11, color: colors.ink, fontVariant: ["tabular-nums"] },
+  pageCounterTotal: { fontFamily: fonts.semibold, fontSize: 11, color: colors.inkMuted },
+  pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: PAGE_GRID_GAP },
   pageText: { flex: 1, textAlign: "center", fontFamily: fonts.semibold, fontSize: 11, letterSpacing: -0.1, color: colors.ink, fontVariant: ["tabular-nums"] },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   topBar: {
