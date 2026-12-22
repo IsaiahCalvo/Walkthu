@@ -94,6 +94,23 @@ describe("uploadPinAudio — codec-tagged MIME validation", () => {
     globalThis.XMLHttpRequest = originalXHR;
   });
 
+  it("answers with a reason, never a throw, when the server can't be reached", async () => {
+    vi.mocked(createSignedUploadUrlForPinMediaAction).mockRejectedValueOnce(new Error("network error"));
+    await expect(
+      uploadPinAudio({
+        nodeId: "node-1",
+        blob: new Blob(["speech"], { type: "audio/webm" }),
+        fileName: "recording-1.webm",
+        fileType: "audio/webm",
+        durationMs: 3_000,
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: "Upload failed — check your connection.",
+      code: "transport",
+    });
+  });
+
   it("accepts bare audio/webm", async () => {
     const result = await uploadPinAudio({
       nodeId: "node-1",

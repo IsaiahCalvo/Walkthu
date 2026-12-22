@@ -1,8 +1,13 @@
 import JSZip from "jszip";
 import { buildNodeListRows, type NodeListInput } from "./node-list-export";
 
-const headers = ["Floor", "Pin/Node #", "Title", "Category/Device Type", "Notes", "Transcript excerpt", "Status", "Updated"];
-const widths = [22, 14, 28, 25, 48, 56, 14, 26];
+// The place columns match the node list (CSV), in its words and order (#1000).
+const headers = [
+  "Node #", "Node", "Category", "Plan", "Page", "Building", "Wing", "Floor", "Location",
+  "Notes", "What was said", "Status", "Updated",
+];
+const widths = [10, 28, 25, 28, 8, 16, 12, 12, 24, 48, 56, 14, 26];
+const lastColumn = String.fromCharCode(64 + headers.length);
 const sheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const packageNs = "http://schemas.openxmlformats.org/package/2006";
 const relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -18,13 +23,9 @@ function escapeCell(value: string) {
 }
 
 export async function buildNodeListXlsx(input: NodeListInput) {
-  // Without a Floor of its own, a Node's row names its plan as the node list
-  // does: after the walk when it has one plan, so a rename shows (#376).
   const rows = buildNodeListRows(input, (node, row, index) => [
-    node.floorLabel || row[2]!,
     String(index + 1),
-    node.title,
-    row[1]!,
+    ...row.slice(0, 8), // Node to Location
     row[10]!,
     row[15]!,
     "", // Walkthru nodes do not have a status field.
@@ -34,11 +35,11 @@ export async function buildNodeListXlsx(input: NodeListInput) {
     const n = index + 1;
     return `<row r="${n}">${row.map((value, column) => {
       const ref = String.fromCharCode(65 + column) + n;
-      if (index > 0 && column === 1) return `<c r="${ref}"><v>${value}</v></c>`;
+      if (index > 0 && column === 0) return `<c r="${ref}"><v>${value}</v></c>`;
       return `<c r="${ref}" s="${index === 0 ? 1 : 2}" t="inlineStr"><is><t xml:space="preserve">${escapeCell(value)}</t></is></c>`;
     }).join("")}</row>`;
   }).join("");
-  const range = `A1:H${rows.length + 1}`;
+  const range = `A1:${lastColumn}${rows.length + 1}`;
   const zip = new JSZip();
   zip.file("[Content_Types].xml", xml + `<Types xmlns="${packageNs}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
   zip.file("_rels/.rels", xml + `<Relationships xmlns="${packageNs}/relationships"><Relationship Id="rId1" Type="${relationships}/officeDocument" Target="xl/workbook.xml"/></Relationships>`);

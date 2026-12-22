@@ -733,18 +733,18 @@ describe("executeTranscriptionJob", () => {
     });
   });
 
-  // #836: a named line in the Audio tab, and no second paid call by itself.
+  // #836: a named line in the Audio tab, also after a reload, and no second
+  // paid call by itself: the job ends, so the person can press Retry at once.
   it.each([
-    [{ kind: "provider_timeout" as const }, "provider_timeout", "The provider timed out. Retry in a moment."],
-    [{ statusCode: 429 }, "provider_rate_limited", "The provider is busy. Retry in a moment."],
-    [{ statusCode: 500 }, "provider_5xx", "The provider is temporarily unavailable."],
-    [{ statusCode: 400 }, "unknown", "The job failed. Retry or contact support if it continues."],
-  ])("names why every provider failed: %o", async (failure, errorCode, errorMessage) => {
+    ["provider_timeout", "The provider timed out. Retry in a moment."],
+    ["provider_rate_limited", "The provider is busy. Retry in a moment."],
+    ["provider_5xx", "The provider is temporarily unavailable."],
+  ])("keeps the named cause %s, and lets the person retry at once", async (errorCode, errorMessage) => {
     const supabase = createTranscriptionSupabaseMock({
       jobResult: makeJobRow({ status: "failed", errorCode, errorMessage }),
       attemptResult: makeAttempt({ status: "failed", errorCode, errorMessage }),
     });
-    await executeTranscriptionJob(
+    const result = await executeTranscriptionJob(
       {
         supabase,
         job: makeJob({ status: "running", attempts: 1, maxAttempts: 3 }),
@@ -755,10 +755,11 @@ describe("executeTranscriptionJob", () => {
         effectiveMode: "offline",
         estimatedSeconds: 30,
       },
-      { transcribeAudio: vi.fn(async () => ({ ok: false as const, reason: "Provider failed", failure })) },
+      { transcribeAudio: vi.fn(async () => ({ ok: false as const, reason: "Provider failed", errorCode })) },
     );
+    expect(result).toEqual({ ok: false, reason: errorMessage });
     expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({ error_code: errorCode, error_message: errorMessage });
-    expect(supabase.updates.ai_jobs?.[0]).toMatchObject({ status: "failed", error_code: errorCode });
+    expect(supabase.updates.ai_jobs?.[0]).toMatchObject({ status: "failed", error_code: errorCode, error_message: errorMessage });
   });
 });
 

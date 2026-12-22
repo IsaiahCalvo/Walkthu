@@ -4,14 +4,15 @@ import {
   createSignedUploadUrlForPinMediaAction,
   createSignedUploadUrlForWalkthroughMediaAction,
   attachMediaAction,
-  deleteMediaAction,
   finalizeWalkthroughMediaAction,
   getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions/media-actions";
 import { drawablePhoto } from "@/lib/heic-photo";
+import { clearMediaLeftovers, discardUpload } from "@/lib/media-leftovers";
 import { photoWithoutLocation } from "@/lib/photo-location";
 
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
+const CONNECTION_LOST = "Upload failed — check your connection.";
 const SUPPORTED_IMAGE_EXT = ["png", "jpg", "jpeg", "heic", "webp", "gif"];
 const SUPPORTED_VIDEO_EXT = ["mp4", "mov", "webm", "m4v"];
 
@@ -75,7 +76,7 @@ async function putToSignedUrl(
     xhr.onerror = () =>
       resolve({
         ok: false,
-        reason: "Upload failed — check your connection.",
+        reason: CONNECTION_LOST,
         transient: true,
       });
     xhr.ontimeout = () =>
@@ -130,9 +131,7 @@ async function prepAndUpload(args: {
 
   const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
   if (!put.ok) {
-    // Best-effort soft-delete of the orphaned row. If the cleanup itself fails
-    // (rare), proceed — we've already failed once and a sweeper can mop up.
-    await deleteMediaAction({ mediaAssetId: prep.mediaAssetId }).catch(() => {});
+    await discardUpload(prep.mediaAssetId);
     return {
       ok: false,
       reason: put.reason,
@@ -176,7 +175,7 @@ async function prepAndUploadWalkthrough(args: {
 
   const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
   if (!put.ok) {
-    await deleteMediaAction({ mediaAssetId: prep.mediaAssetId }).catch(() => {});
+    await discardUpload(prep.mediaAssetId);
     return {
       ok: false,
       reason: put.reason,
@@ -187,8 +186,13 @@ async function prepAndUploadWalkthrough(args: {
 
   const finalize = await finalizeWalkthroughMediaAction({
     mediaAssetId: prep.mediaAssetId,
-  });
+  }).catch(() => null);
+  if (!finalize) {
+    await discardUpload(prep.mediaAssetId);
+    return { ok: false, reason: CONNECTION_LOST, transient: false, code: "transport" };
+  }
   if (!finalize.ok) {
+    await discardUpload(prep.mediaAssetId);
     return {
       ok: false,
       reason: finalize.reason,
@@ -242,6 +246,7 @@ export async function uploadPinMedia(args: {
   // retry requests a fresh pair (the previous one is soft-deleted inside
   // prepAndUpload before this returns). Cap retries at 1 to avoid looping
   // on a real outage.
+  await clearMediaLeftovers();
   const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
   let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient) {
@@ -255,9 +260,13 @@ export async function uploadPinMedia(args: {
   const finalize = await attachMediaAction({
     nodeId,
     mediaAssetId: attempt.mediaAssetId,
-  });
+  }).catch(() => null);
+  if (!finalize) {
+    await discardUpload(attempt.mediaAssetId);
+    return { ok: false, reason: CONNECTION_LOST, code: "transport" };
+  }
   if (!finalize.ok) {
-    await deleteMediaAction({ mediaAssetId: attempt.mediaAssetId }).catch(() => {});
+    await discardUpload(attempt.mediaAssetId);
     return { ok: false, reason: finalize.reason, code: "server" };
   }
 
@@ -298,6 +307,7 @@ export async function uploadWalkthroughMedia(args: {
     return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
   }
 
+  await clearMediaLeftovers();
   const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
   let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient) {

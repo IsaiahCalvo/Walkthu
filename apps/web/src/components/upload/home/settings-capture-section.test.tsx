@@ -2,6 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { TranscriptionReadyProvider } from "@/components/transcription-ready-context";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { CaptureAudioSection } from "./settings-capture-section";
 
@@ -28,52 +29,36 @@ describe("CaptureAudioSection", () => {
     }} />);
     expect(screen.getByText("Checking usage…")).toBeTruthy();
     expect(await screen.findByText("119 of 180 minutes left")).toBeTruthy();
-    expect(screen.getByText("Rolling 24 hours")).toBeTruthy();
+    expect(screen.getByText("Last 24 hours")).toBeTruthy();
   });
 
-  it("uses truthful server-local and entitlement-neutral transcription copy", () => {
-    render(
-      <CaptureAudioSection
-        user={{
-          id: "user-1",
-          email: "owner@example.com",
-          verifiedDeletionEmail: "owner@example.com",
-          displayName: "Owner",
-          preferences: DEFAULT_USER_PREFERENCES,
-          accountPlan: "free",
-          billingPlanId: "free",
-        }}
-      />,
-    );
+  const free = {
+    id: "user-1", email: null, verifiedDeletionEmail: null, displayName: null,
+    preferences: DEFAULT_USER_PREFERENCES, accountPlan: "free", billingPlanId: "free",
+  } as const;
 
-    expect(
-      screen.getByText(
-        "Free account. Cloud transcription and its limits depend on your account.",
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Auto uses cloud transcription when available and can fall back to server-local processing when configured. Offline uses server-local processing only.",
-      ),
-    ).toBeTruthy();
-    expect(screen.getByText("Device-local pack")).toBeTruthy();
-    expect(screen.getByText("Not shipped")).toBeTruthy();
-    expect(screen.getByText("Unavailable")).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Walkthru does not currently ship a device-local transcription pack for web or mobile.",
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Web Offline uses server-local processing, not this device.",
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("heading", { name: "Capture & Audio" }),
-    ).toBeTruthy();
+  it("shows no control that nothing in the app follows, and no developer words", () => {
+    const { container } = render(<CaptureAudioSection user={free} />);
+    expect(screen.getByRole("heading", { name: "Capture & Audio" })).toBeTruthy();
+    expect(screen.getByText("Audio quality")).toBeTruthy();
+    expect(screen.queryByText(/silence/i)).toBeNull();
+    expect(screen.queryByText("Photo size")).toBeNull();
+    expect(container.textContent).not.toMatch(/server-local|not shipped|configured|LLM/i);
+  });
 
-    expect(screen.queryByText(/60 cloud minutes\/month/i)).toBeNull();
-    expect(screen.queryByText(/install the offline pack from the mobile app/i)).toBeNull();
+  it("offers a transcription mode only where there is more than one", () => {
+    const at = (local: boolean, mode: "auto" | "offline") => {
+      cleanup();
+      render(
+        <TranscriptionReadyProvider value={{ cloud: true, local }}>
+          <CaptureAudioSection user={{ ...free, preferences: { ...DEFAULT_USER_PREFERENCES, transcriptionMode: mode } }} />
+        </TranscriptionReadyProvider>,
+      );
+      return screen.queryByRole("button", { name: "Offline" }) !== null;
+    };
+    expect(at(true, "auto")).toBe(true);
+    expect(at(false, "auto")).toBe(false);
+    // Someone left on Offline can still get out of it.
+    expect(at(false, "offline")).toBe(true);
   });
 });

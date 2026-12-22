@@ -111,7 +111,6 @@ describe("global workspace model", () => {
     const records = recordsFromTranscriptionResult({
       recordingId: "recording-1",
       createdAt: "2026-05-29T12:00:00Z",
-      durationMs: 60_000,
       result: {
         rawTranscriptId: "raw-1",
         cleanedTranscriptId: "cleaned-1",
@@ -140,10 +139,6 @@ describe("global workspace model", () => {
     expect(records.transcripts).toMatchObject([
       { id: "raw-1", recording_id: "recording-1", kind: "raw" },
       { id: "cleaned-1", recording_id: "recording-1", kind: "cleaned" },
-    ]);
-    expect(records.transcriptCues.map((cue) => cue.transcript_id)).toEqual([
-      "raw-1",
-      "cleaned-1",
     ]);
     expect(records.actionItems).toEqual([
       {

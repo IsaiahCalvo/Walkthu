@@ -3,9 +3,14 @@ import type {
   CloudTranscriptionProviderInput,
 } from "./cloud-transcription-providers";
 import {
+  CLOUD_NOT_CONFIGURED,
+  engineCallFailed,
+  NO_TRANSCRIPT_TEXT,
+  refusedByEngine,
+} from "./cloud-transcription-failure";
+import {
   billableResponseJsonRecord,
   fetchBillableProvider,
-  thrownProviderFailure,
 } from "./billable-provider-fetch";
 
 export async function transcribeWithAssemblyAi(
@@ -13,7 +18,7 @@ export async function transcribeWithAssemblyAi(
 ): Promise<CloudTranscriptionOutput> {
   const apiKey =
     input.env.ASSEMBLYAI_API_KEY ?? input.env.WALKTHROUGH_ASSEMBLYAI_API_KEY;
-  if (!apiKey) return { ok: false, reason: "Cloud transcription is not configured." };
+  if (!apiKey) return CLOUD_NOT_CONFIGURED;
   const model = input.env.WALKTHROUGH_ASSEMBLYAI_MODEL ?? "universal-2";
   const baseUrl = (
     input.env.WALKTHROUGH_ASSEMBLYAI_BASE_URL ?? "https://api.assemblyai.com"
@@ -47,11 +52,7 @@ export async function transcribeWithAssemblyAi(
     });
     const uploadRaw = await responseJsonRecord(uploadResponse);
     if (!uploadResponse.ok) {
-      return {
-        ok: false,
-        reason: assemblyAiError(uploadRaw) ?? "AssemblyAI upload failed.",
-        failure: { statusCode: uploadResponse.status },
-      };
+      return refusedByEngine(uploadResponse.status, assemblyAiError(uploadRaw));
     }
     const uploadUrl = stringField(uploadRaw, "upload_url");
     if (!uploadUrl) {
@@ -78,11 +79,7 @@ export async function transcribeWithAssemblyAi(
     });
     const submitRaw = await responseJsonRecord(submitResponse);
     if (!submitResponse.ok) {
-      return {
-        ok: false,
-        reason: assemblyAiError(submitRaw) ?? "AssemblyAI transcription failed.",
-        failure: { statusCode: submitResponse.status },
-      };
+      return refusedByEngine(submitResponse.status, assemblyAiError(submitRaw));
     }
     const transcriptId = stringField(submitRaw, "id");
     if (!transcriptId) {
@@ -102,17 +99,13 @@ export async function transcribeWithAssemblyAi(
       });
       const pollRaw = await responseJsonRecord(pollResponse);
       if (!pollResponse.ok) {
-        return {
-          ok: false,
-          reason: assemblyAiError(pollRaw) ?? "AssemblyAI transcription failed.",
-          failure: { statusCode: pollResponse.status },
-        };
+        return refusedByEngine(pollResponse.status, assemblyAiError(pollRaw));
       }
 
       const status = stringField(pollRaw, "status");
       if (status === "completed") {
         const text = stringField(pollRaw, "text")?.trim() ?? "";
-        if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
+        if (!text) return NO_TRANSCRIPT_TEXT;
         return {
           ok: true,
           text,
@@ -132,13 +125,9 @@ export async function transcribeWithAssemblyAi(
       await sleep(pollIntervalMs);
     }
 
-    return { ok: false, reason: "AssemblyAI transcription timed out.", failure: { kind: "provider_timeout" } };
+    return { ok: false, reason: "AssemblyAI transcription timed out.", errorCode: "provider_timeout" };
   } catch (error) {
-    return {
-      ok: false,
-      reason: error instanceof Error ? error.message : "Cloud transcription failed.",
-      failure: thrownProviderFailure(error),
-    };
+    return engineCallFailed(error);
   }
 }
 

@@ -79,6 +79,21 @@ describe("media upload quota actions", () => {
     expect(mockStorageFrom).not.toHaveBeenCalled();
   });
 
+  it("keeps the database's own words out when the quota check itself fails", async () => {
+    mockRpc.mockResolvedValue({
+      data: null,
+      error: { message: "canceling statement due to statement timeout" },
+    });
+    const result = await createSignedUploadUrlForPinMediaAction({
+      nodeId: "node-1",
+      kind: "audio",
+      fileName: "clip.m4a",
+      fileSize: 1024,
+      fileType: "audio/mp4",
+    });
+    expect(result).toEqual({ ok: false, reason: "Couldn’t save the file. Try again." });
+  });
+
   it("blocks walkthrough media through the same aggregate quota helper", async () => {
     const result = await createSignedUploadUrlForWalkthroughMediaAction({
       walkthroughId: "walkthrough-1",
@@ -188,7 +203,7 @@ describe("getSignedReadUrlForMediaAssetAction", () => {
     const signFailed = await getSignedReadUrlForMediaAssetAction({
       mediaAssetId: "media-1",
     });
-    expect(signFailed).toEqual({ ok: false, reason: "denied" });
+    expect(signFailed).toEqual({ ok: false, reason: "Couldn’t open the file. Try again." });
     expect(resolveR2ReadUrlMock).not.toHaveBeenCalled();
 
     mockMediaReadClient();

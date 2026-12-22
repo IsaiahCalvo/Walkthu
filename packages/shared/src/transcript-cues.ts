@@ -1,3 +1,5 @@
+import { splitSentences } from "./sentences";
+
 export type TranscriptCue = {
   startMs: number;
   endMs: number;
@@ -16,7 +18,7 @@ export function buildEvenTranscriptCues(input: {
   text: string;
   durationMs: number | null | undefined;
 }): TranscriptCue[] {
-  const sentences = splitTranscriptSentences(input.text);
+  const sentences = splitSentences(input.text);
   if (sentences.length === 0) return [];
 
   const durationMs = Math.max(
@@ -38,6 +40,24 @@ export function buildEvenTranscriptCues(input: {
   });
 }
 
+/**
+ * True when the line times are only `buildEvenTranscriptCues`' guess: back to
+ * back from 0, each line as long as its share of the words. The engine gave no
+ * times, so a line must not claim one (#793). Holds after a word or two of a
+ * line is edited.
+ */
+export function transcriptCueTimesAreGuessed(cues: readonly TranscriptCue[]): boolean {
+  if (cues.length < 2 || cues[0].startMs !== 0) return false;
+  if (cues.some((cue, index) => index > 0 && cue.startMs !== cues[index - 1].endMs)) return false;
+  const msPerWord = cues.map((cue) => (cue.endMs - cue.startMs) / cueWeight(cue.text));
+  const middle = [...msPerWord].sort((a, b) => a - b)[Math.floor(cues.length / 2)];
+  const uneven = cues.filter(
+    (cue, index) =>
+      Math.abs(msPerWord[index] - middle) > middle * 0.03 && cue.endMs - cue.startMs !== 600,
+  ).length;
+  return uneven <= cues.length / 4;
+}
+
 export function normalizeTranscriptCues(cues: TranscriptCue[]): TranscriptCue[] {
   return cues
     .map((cue) => {
@@ -54,20 +74,6 @@ export function normalizeTranscriptCues(cues: TranscriptCue[]): TranscriptCue[] 
     })
     .filter((cue) => cue.text.length > 0)
     .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
-}
-
-function splitTranscriptSentences(text: string): string[] {
-  const trimmed = text.replace(/\s+/g, " ").trim();
-  if (!trimmed) return [];
-  // A sentence ends at . ! or ? followed by a space or the end, so numbers
-  // such as "Door 4.2" or "1.5 m" stay in one line (#569).
-  // No lookbehind: older phone JS engines lack it. Spaces are already single,
-  // so a newline marks each break.
-  return trimmed
-    .replace(/([.!?]) /g, "$1\n")
-    .split("\n")
-    .map((sentence) => sentence.trim())
-    .filter(Boolean);
 }
 
 function cueWeight(sentence: string): number {
