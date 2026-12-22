@@ -1,0 +1,155 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { PDFDocument } from "pdf-lib";
+import { importLocalWalkthrough, leftOutSentence, markBatches, pagePlace } from "./import-walkthrough";
+import { strokeFromMarkup } from "./import-marks";
+import { normalizeAnnotationMutation } from "@/lib/annotation-mutation";
+import { noteToPlainText } from "@/lib/node-list-export";
+import { writeWalkPackageZip } from "./walk-package-zip";
+
+const mocks = vi.hoisted(() => ({
+  insert: vi.fn(), first: vi.fn(), next: vi.fn(), remove: vi.fn(),
+  media: vi.fn(), audio: vi.fn(), note: vi.fn(), walkNote: vi.fn(), marks: vi.fn(),
+}));
+vi.mock("@/utils/supabase/client", () => ({
+  createClient: () => ({
+    from: (table: string) => ({
+      insert: (rows: unknown) => mocks.insert(table, rows),
+      update: () => ({ eq: async () => ({ error: null }) }),
+    }),
+  }),
+}));
+vi.mock("@/lib/upload-flow", () => ({ uploadAndCreateWalkthrough: mocks.first, uploadFloorPlanToWalkthrough: mocks.next }));
+vi.mock("@/app/actions/walkthrough-management-actions", () => ({
+  deleteWalkthroughsAction: mocks.remove, renameWalkthroughAction: async () => ({ ok: true }),
+}));
+vi.mock("@/lib/pin-media", () => ({ uploadPinMedia: mocks.media }));
+vi.mock("@/lib/pin-audio", async (load) => ({ ...await load<typeof import("@/lib/pin-audio")>(), uploadPinAudio: mocks.audio }));
+vi.mock("@/app/actions/node-actions", () => ({ upsertNodeNotesAction: mocks.note, upsertWalkthroughNotesAction: mocks.walkNote }));
+vi.mock("@/app/actions/annotation-actions", () => ({ mutateSavedAnnotationsAction: mocks.marks }));
+
+const FLOOR = "20000000-0000-4000-8000-000000000001";
+const WALK = "10000000-0000-4000-8000-000000000001";
+const SUITE = "00000000-0000-4000-8000-000000000001";
+const rowsOf = (table: string) => mocks.insert.mock.calls.filter(([name]) => name === table).flatMap(([, rows]) => rows);
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.insert.mockResolvedValue({ error: null });
+  mocks.first.mockResolvedValue({ ok: true, walkthroughId: WALK, floorId: FLOOR });
+  mocks.next.mockImplementation(async ({ levelIndex }) => ({ ok: true, floorId: `floor-${levelIndex}` }));
+  mocks.remove.mockResolvedValue({ ok: true });
+  for (const save of [mocks.media, mocks.audio, mocks.note, mocks.walkNote, mocks.marks]) save.mockResolvedValue({ ok: true });
+});
+
+const point = (xPct: number, yPct: number) => ({ xPct, yPct });
+const line = [point(0.1, 0.2), point(0.3, 0.4)];
+
+/** A walk's own job file, as Walkthru writes it. */
+async function walkPackage() {
+  const plan = await PDFDocument.create();
+  plan.addPage([600, 400]);
+  const bytes = await plan.save();
+  const asset = { id: "asset", format: "pdf", storage_path: "plan.pdf", width: null, height: null };
+  const node = { floorId: "f1", pageIndex: 0, nodeTypeId: "camera", building: "Main", wing: "East", floorLabel: "1" };
+  const { bytes: zip } = await writeWalkPackageZip({
+    walk: { id: WALK, name: "School", note: "Ask for the key" },
+    floors: [{ id: "f1", name: "First floor", level_index: 0, active_asset_id: "asset", floor_assets: [asset] }],
+    pageOrder: null,
+    nodes: [
+      { ...node, id: "n1", title: "CAM-1", xPct: 0.25, yPct: 0.75, suiteDeviceId: SUITE, location: "Lobby", notes: ["Mount high", "Paint it"] },
+      { ...node, id: "n2", title: "CAM-2", xPct: 0.5, yPct: 0.5, suiteDeviceId: null },
+    ],
+    categories: [{ id: "camera", name: "Camera" }],
+    pageLocations: [{ floorId: "f1", pageIndex: 0, building: "Main", wing: "East", floorLabel: "1" }],
+    media: [
+      { id: "m1", nodeId: "n1", kind: "photo", capturedAtMs: 1, storagePath: "a/one.jpg" },
+      { id: "m2", nodeId: "n1", kind: "video", capturedAtMs: 2, storagePath: "a/two.mp4" },
+      { id: "m3", nodeId: "n1", kind: "audio", capturedAtMs: 3, storagePath: "a/three.webm" },
+    ] as never,
+    marks: [{
+      id: "a1", floor_id: "f1", page_index: 0, created_at: "2026-12-01T00:00:00Z", deleted_at: null,
+      stroke: { points: line, geometry: { type: "centerline", segments: [line] }, color: "#1122cc", opacity: 1, widthPx: 2, shape: { kind: "line" } },
+    }],
+    download: async (path) => (path === "plan.pdf" ? bytes : new TextEncoder().encode(path)),
+  });
+  return new Blob([zip as Uint8Array<ArrayBuffer>]);
+}
+
+it("reads a walk's own job file back with every field (#743, #798)", async () => {
+  const said = vi.fn();
+  await expect(importLocalWalkthrough(await walkPackage(), "user", undefined, said)).resolves.toBe(WALK);
+  expect(said).not.toHaveBeenCalled();
+  expect(rowsOf("page_locations")).toEqual([
+    { owner_id: "user", walkthrough_id: WALK, floor_id: FLOOR, page_index: 0, building: "Main", wing: "East", floor_label: "1" },
+  ]);
+  // The database copies the page's place onto each new node, so it has to be there first.
+  const tables = mocks.insert.mock.calls.map(([table]) => table);
+  expect(tables.indexOf("page_locations")).toBeLessThan(tables.indexOf("nodes"));
+  const nodes = rowsOf("nodes") as { id: string }[];
+  expect(nodes).toMatchObject([
+    { title: "CAM-1", x_pct: 0.25, y_pct: 0.75, suite_device_id: SUITE, location: "Lobby", node_type_id: rowsOf("node_types")[0].id },
+    { title: "CAM-2", x_pct: 0.5, y_pct: 0.5 },
+  ]);
+  expect(rowsOf("node_types")).toMatchObject([{ name: "Camera" }]);
+  expect(mocks.note).toHaveBeenCalledOnce();
+  expect(mocks.note.mock.calls[0][0].nodeId).toBe(nodes[0].id);
+  expect(noteToPlainText(mocks.note.mock.calls[0][0])).toMatch(/^Mount high\s+Paint it$/);
+  expect(noteToPlainText(mocks.walkNote.mock.calls[0][0])).toBe("Ask for the key");
+  expect(mocks.media.mock.calls.map(([{ nodeId, file }]) => [nodeId, file.name, file.type])).toEqual([
+    [nodes[0].id, "m1.jpg", "image/jpeg"], [nodes[0].id, "m2.mp4", "video/mp4"],
+  ]);
+  expect(mocks.audio.mock.calls.map(([{ nodeId, fileName, fileType }]) => [nodeId, fileName, fileType])).toEqual([
+    [nodes[0].id, "m3.webm", "audio/webm"],
+  ]);
+  const saved = normalizeAnnotationMutation(mocks.marks.mock.calls[0][0]);
+  expect(saved.ok && saved.value.operations).toMatchObject([
+    { type: "create", floorId: FLOOR, pageIndex: 0, stroke: { points: line, color: "#1122cc", shape: { kind: "line" } } },
+  ]);
+});
+
+it("makes new ids each time, so a second import can't touch the first (#743)", async () => {
+  const blob = await walkPackage();
+  await importLocalWalkthrough(blob, "user");
+  await importLocalWalkthrough(blob, "user");
+  const ids = [
+    ...rowsOf("nodes").map(({ id }: { id: string }) => id),
+    ...mocks.marks.mock.calls.flatMap(([{ mutationId, operations }]) => [mutationId, operations[0].annotationId]),
+  ];
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
+it("keeps the walk and says what was left out when a photo, note or mark fails (#743)", async () => {
+  mocks.media.mockResolvedValueOnce({ ok: false, reason: "no" });
+  mocks.audio.mockRejectedValue(new Error("offline"));
+  mocks.note.mockResolvedValue({ ok: false, reason: "no" });
+  mocks.marks.mockRejectedValue(new Error("offline"));
+  const said = vi.fn();
+  await expect(importLocalWalkthrough(await walkPackage(), "user", undefined, said)).resolves.toBe(WALK);
+  expect(said).toHaveBeenCalledExactlyOnceWith("The import left out 2 photos or recordings, 1 mark and 1 note.");
+  expect(mocks.remove).not.toHaveBeenCalled();
+});
+
+it("gives a page its devices' place when they agree, and counts the ones that differ (#743)", () => {
+  const pin = (place: object) => ({ tag: "", position: { x: 0, y: 0 }, media: [], ...place });
+  expect(pagePlace({ place: { floor: "1", wing: "East" }, pins: [pin({ floor: "2" }), pin({ floor: "2" })] }))
+    .toEqual({ place: { building: undefined, wing: "East", floor: "2" }, differ: 0 });
+  expect(pagePlace({ place: { floor: "1" }, pins: [pin({ floor: "2" }), pin({})] })).toMatchObject({ place: { floor: "1" }, differ: 1 });
+  expect(pagePlace({ place: { floor: "1" }, pins: [] })).toMatchObject({ place: { floor: "1" }, differ: 0 });
+  expect(leftOutSentence({ pages: 0, media: 0, marks: 0, notes: 0, places: 2 }))
+    .toBe("The import left out 2 devices’ own Building, Wing or Floor.");
+});
+
+it("splits many marks into saves the server takes (#743)", () => {
+  const stroke = strokeFromMarkup({
+    kind: "markup", pageId: "P1", shape: "pen",
+    points: Array.from({ length: 5000 }, (_, step) => ({ x: step / 5000, y: Math.random() })),
+  }, { width: 600, height: 400 })!;
+  const operations = Array.from({ length: 5 }, () => ({
+    type: "create" as const, annotationId: crypto.randomUUID(), floorId: FLOOR, pageIndex: 0, kind: "pen" as const, stroke,
+  }));
+  const batches = markBatches(operations);
+  expect(batches.flat()).toEqual(operations);
+  for (const batch of batches) {
+    expect(normalizeAnnotationMutation({ walkthroughId: WALK, mutationId: crypto.randomUUID(), operations: batch }).ok).toBe(true);
+  }
+});

@@ -1,6 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
-import { parseImportKvjob, type ImportPage, type ImportPin } from "./import-kvjob";
+import { parseImportKvjob, type ImportJob, type ImportPage, type ImportPin } from "./import-kvjob";
 import { SUITE_UUID } from "./suite-transfer";
 
 const underlay = z.object({
@@ -109,26 +109,27 @@ function plotPins(job: z.infer<typeof plot>): Map<string, ImportPin[]> {
     const onSheet = pins.get(sheetId) ?? [];
     pins.set(sheetId, onSheet);
     onSheet.push({
-      pageId: sheetId,
       tag: device.name.slice(0, 250),
       position: { x: share(xIn, plan.xIn, plan.widthIn), y: share(yIn, plan.yIn, plan.heightIn) },
       suiteId: categoryName && SUITE_UUID.test(suiteId) ? suiteId : undefined,
-      library: categoryName ? { categoryName } : undefined,
-      location: device.fields?.location?.trim().slice(0, 250) || undefined,
+      categoryName,
+      location: device.fields?.location?.trim().slice(0, 200) || undefined,
+      media: [],
     });
   }
   return pins;
 }
 
-export async function parsePlotJob(blob: Blob, title: string): Promise<{ title: string; pages: ImportPage[] }> {
+export async function parsePlotJob(blob: Blob, title: string): Promise<ImportJob> {
   const signature = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
   if (signature[0] === 0x50 && signature[1] === 0x4b) return parseImportKvjob(blob);
 
   title = title.trim().slice(0, 200) || "Plot drawing";
+  const leftOut = { pages: 0, media: 0, marks: 0 };
   if (new TextDecoder().decode(signature) === "%PDF-") {
     const pdf = await PDFDocument.load(await blob.arrayBuffer());
     if (!pdf.getPageCount()) throw new Error("The Plot PDF has no pages.");
-    return { title, pages: [{ title, file: pdfFile(blob, title), pins: [] }] };
+    return { title, pages: [{ title, file: pdfFile(blob, title), place: {}, pins: [], marks: [] }], leftOut };
   }
 
   const job = plot.safeParse(await blob.text().then((text) => JSON.parse(text)).catch(() => null));
@@ -144,7 +145,7 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<{ title: 
     const bytes = await underlayPdf(viewport.underlay.source, job.data.files).catch(() => {
       throw new Error(`Could not read the background plan for ${sheetTitle}.`);
     });
-    pages.push({ title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), pins: (id && pins.get(id)) || [] });
+    pages.push({ title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), place: {}, pins: (id && pins.get(id)) || [], marks: [] });
   }
-  return { title: job.data.project.name.trim().slice(0, 200) || title, pages };
+  return { title: job.data.project.name.trim().slice(0, 200) || title, pages, leftOut };
 }
