@@ -219,6 +219,15 @@ export function HomeIndex({
     event.preventDefault();
     if (!uploadDisabled) setOver(true);
   };
+  // Escape gives up a file drag: the drop outline goes with it (#1068).
+  useEffect(() => {
+    if (!over) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setOver(false);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [over]);
   const openCardMenu = onWalkthroughAction
     ? (walkthroughId: string) =>
         (at: RowMenuAt) =>

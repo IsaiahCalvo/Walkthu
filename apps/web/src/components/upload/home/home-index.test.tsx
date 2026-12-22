@@ -119,6 +119,10 @@ describe("HomeIndex", () => {
     const list = screen.getByTestId("dropzone");
     fireEvent.dragOver(list, { dataTransfer: { types: ["Files"], files: [file] } });
     expect(list.getAttribute("data-state")).toBe("dragging-over");
+    // Escape gives the drag up (#1068).
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(list.getAttribute("data-state")).toBe("idle");
+    fireEvent.dragOver(list, { dataTransfer: { types: ["Files"], files: [file] } });
     fireEvent.drop(list, { dataTransfer: { types: ["Files"], files: [file] } });
     expect(onUpload).toHaveBeenCalledTimes(2);
     expect(list.getAttribute("data-state")).toBe("idle");
