@@ -1077,6 +1077,71 @@ describe("annotation mutation contract", () => {
     ).toEqual({ ok: false, reason: "Save failed." });
   });
 
+  it("accepts a saved text box whose settings come back in the database's key order", () => {
+    const format = { italic: true, bold: true, borderColor: "#1515d9", lineStyle: "dashed" };
+    const box = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const boxed = {
+      ...stroke,
+      points: box,
+      geometry: { type: "centerline", segments: [box] },
+      text: { kind: "text", value: "Dashed", fontSizePx: 24, format },
+    };
+    const normalized = normalizeAnnotationMutation(
+      mutation([
+        {
+          type: "create",
+          annotationId: ANNOTATION_ID,
+          floorId: null,
+          pageIndex: 0,
+          kind: "pen",
+          stroke: boxed,
+        },
+      ]),
+    );
+    expect(normalized).toMatchObject({ ok: true });
+    if (!normalized.ok) return;
+    const operation = normalized.value.operations[0];
+    if (!operation || operation.type !== "create") return;
+    // jsonb keeps shorter keys first, then by letter.
+    const jsonbOrder = (value: unknown): unknown =>
+      Array.isArray(value)
+        ? value.map(jsonbOrder)
+        : value && typeof value === "object"
+          ? Object.fromEntries(
+              Object.entries(value)
+                .sort(([a], [b]) => a.length - b.length || (a < b ? -1 : 1))
+                .map(([key, inner]) => [key, jsonbOrder(inner)]),
+            )
+          : value;
+    const answer = (saved: unknown) =>
+      parseAnnotationMutationResult(normalized.value, {
+        mutationId: MUTATION_ID,
+        annotations: [
+          {
+            id: ANNOTATION_ID,
+            revision: 1,
+            updatedAt: "2026-07-14T16:00:00.000Z",
+            deletedAt: null,
+            stroke: saved,
+          },
+        ],
+      });
+    expect(answer(jsonbOrder(operation.stroke))).toMatchObject({ ok: true });
+    // Another value is still a failed save.
+    expect(
+      answer({
+        ...operation.stroke,
+        text: { ...operation.stroke.text, format: { ...format, bold: false } },
+      }),
+    ).toEqual({ ok: false, reason: "Save failed." });
+  });
+
   it("normalizes a valid legacy tombstone stroke returned by restore", () => {
     const normalized = normalizeAnnotationMutation(
       mutation([

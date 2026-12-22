@@ -13,6 +13,7 @@ import { formatMeasurement, measuredValuePt, type PageSizePt } from "../stroke-l
  * Walkthru has no authors or layers on a mark, so those filters are left out.
  */
 export const MARKUP_KINDS = [
+  ["cloud", "Cloud", "Clouds"],
   ["callout", "Callout", "Callouts"],
   ["text", "Text box", "Text boxes"],
   ["stamp", "Stamp", "Stamps"],
@@ -79,6 +80,11 @@ export function markupKind(annotation: AnnotationRecord): MarkupKind {
   return isMarkupKind(annotation.kind) ? annotation.kind : "pen";
 }
 
+/** What one mark is called, such as "Rectangle" or "Image". */
+export function markupKindLabel(annotation: AnnotationRecord): string {
+  return KIND_WORD[markupKind(annotation)];
+}
+
 function isMarkupKind(kind: unknown): kind is MarkupKind {
   return typeof kind === "string" && Object.prototype.hasOwnProperty.call(KIND_ORDER, kind);
 }
@@ -104,6 +110,8 @@ function rawMarkupKind(annotation: AnnotationRecord): string {
     if (stroke.shape.kind === "line" && (hasHead(stroke.shape.arrowheadStyle) || hasHead(stroke.shape.startArrowheadStyle))) {
       return "arrow";
     }
+    // A shape with the Cloud line is a Cloud, whichever tool drew it (Survey).
+    if (stroke.lineStyle === "cloud") return "cloud";
     return stroke.shape.kind;
   }
   return annotation.kind;
@@ -201,7 +209,7 @@ export function buildMarkupRows(
 }
 
 /**
- * Rows that match every search word (kind, text, reading, "p3" / "sheet 3")
+ * Rows that match every search word (kind, text, reading, "p3" / "page 3")
  * and the picked kinds. Empty filters keep everything.
  */
 export function filterMarkupRows(
@@ -219,7 +227,7 @@ export function filterMarkupRows(
       row.measure?.text,
       row.measure?.unit,
       `p${row.sheetNumber}`,
-      `sheet ${row.sheetNumber}`,
+      `page ${row.sheetNumber}`,
     ]
       .join(" ")
       .toLowerCase();
@@ -280,7 +288,7 @@ function csvCell(value: string | number | null | undefined) {
 
 /** Header plus one line per mark; Quantity is a plain number in Unit. */
 export function markupRowsToCsv(rows: ReadonlyArray<MarkupRow>): string {
-  const lines = [["Sheet", "Kind", "Text", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
+  const lines = [["Page", "Kind", "Text", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
   for (const row of rows) {
     lines.push(
       [

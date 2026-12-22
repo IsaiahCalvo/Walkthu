@@ -86,6 +86,12 @@ describe("a move kept offline", () => {
     expect(tables.nodes[0]).toMatchObject({ x_pct: 0.8, y_pct: 0.9 });
   });
 
+  it("lands when an earlier send already put the Node there and only its answer was lost", async () => {
+    const result = await updateNodeAction({ nodeId: "n1", xPct: 0.8, yPct: 0.9, expected: { xPct: 0.5, yPct: 0.5 } });
+
+    expect(result.ok).toBe(true);
+  });
+
   it("lands when the Node is still where this device saw it", async () => {
     const result = await updateNodeAction({ nodeId: "n1", xPct: 0.2, yPct: 0.3, expected: { xPct: 0.8, yPct: 0.9 } });
 

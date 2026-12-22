@@ -57,7 +57,7 @@ describe("storage quota", () => {
     });
   });
 
-  it("returns RPC errors as quota failures", async () => {
+  it("says a failed check in plain words, with the database's own beside it", async () => {
     const rpc = vi.fn(async () => ({
       data: null,
       error: { message: "usage unavailable" },
@@ -69,7 +69,11 @@ describe("storage quota", () => {
         plan: "free",
         additionalBytes: 1024,
       }),
-    ).resolves.toEqual({ ok: false, reason: "usage unavailable" });
+    ).resolves.toEqual({
+      ok: false,
+      reason: "Couldn’t check your storage. Try again.",
+      error: { message: "usage unavailable" },
+    });
   });
 
   it("parses supported usage result shapes defensively", () => {

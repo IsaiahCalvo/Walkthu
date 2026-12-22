@@ -286,7 +286,7 @@ export async function uploadAndCreateWalkthrough({
     }).catch(() => {});
     return {
       ok: false,
-      reason: `Couldn't open the walkthrough — your file uploaded, try again. (${finalize.reason})`,
+      reason: shownReason(finalize.reason),
       code: "server",
     };
   }

@@ -1391,7 +1391,7 @@ describe("PdfImportedAnnotationOverlay", () => {
       pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square" })]}
       selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />);
     fireEvent.click(document.querySelector<HTMLButtonElement>('[aria-label="More"]')!);
-    expect(await screen.findByText("Paste on any sheet in this PDF.")).toBeTruthy();
+    expect(await screen.findByText("Paste on any page of this PDF.")).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: /^Copy/ })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: /^Cut/ })).toBeTruthy();
   });
@@ -1422,17 +1422,17 @@ describe("PdfImportedAnnotationOverlay", () => {
     vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 90, 200, 300));
     vi.spyOn(source, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 200));
     expect(fireEvent.keyDown(window, { key: "c", ctrlKey: true })).toBe(false);
-    expect(screen.getByText("Paste on any sheet in this PDF.")).toBeTruthy();
+    expect(screen.getByText("Paste on any page of this PDF.")).toBeTruthy();
     // The keyboard hint must also work after the copy notification has faded.
     rerenderEditable(<Sheets key="reopened" active={1} />);
     const secondViewport = screen.getByTestId("viewer-viewport");
     const reloaded = container.querySelector("[data-pdf-imported-annotation-layer]")!;
     vi.spyOn(secondViewport, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 90, 200, 300));
     vi.spyOn(reloaded, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 200));
-    expect(screen.queryByText("Paste on any sheet in this PDF.")).toBeNull();
+    expect(screen.queryByText("Paste on any page of this PDF.")).toBeNull();
     expect(fireEvent.keyDown(screen.getByLabelText("Title"), { key: "v", metaKey: true })).toBe(true);
     expect(fireEvent.keyDown(window, { key: "v", metaKey: true })).toBe(false);
-    expect(screen.getByText("Open a sheet in the same PDF to paste.")).toBeTruthy();
+    expect(screen.getByText("Open a page of the same PDF to paste.")).toBeTruthy();
     expect(mocks.commit).not.toHaveBeenCalled();
     rerenderEditable(<Sheets key="reopened" active={0} />);
     const other = secondViewport.querySelector("[data-page-key]")!;

@@ -5,9 +5,10 @@
 // nothing, so this checks that the parts mount and find each other.
 
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { WALKTHROUGH_VIEWER_INTERACTION_EVENT } from "@/lib/walkthrough-events";
 import { EngineWalkthroughViewer } from "./engine-walkthrough-viewer";
 
 const mocks = vi.hoisted(() => ({
@@ -415,5 +416,14 @@ describe("Walkthrough viewer smoke under Survey's page engine", () => {
 
     const pin = await screen.findByRole("button", { name: "Node Kitchen sink note" }, { timeout: 5000 });
     expect(page.contains(pin)).toBe(true);
+
+    // The marks layer hears a finished zoom, to keep its labels one size.
+    const zoomed = vi.fn();
+    window.addEventListener(WALKTHROUGH_VIEWER_INTERACTION_EVENT, zoomed);
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "Zoom in" })[0]!);
+    });
+    await waitFor(() => expect(zoomed).toHaveBeenCalled(), { timeout: 5000 });
+    window.removeEventListener(WALKTHROUGH_VIEWER_INTERACTION_EVENT, zoomed);
   });
 });

@@ -5,6 +5,7 @@ import type { PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { savesInFlight } from "@/lib/saves-in-flight";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationActions } from "./use-stroke-annotation-actions";
 import {
@@ -88,6 +89,28 @@ describe("useStrokeAnnotationActions offline timeout & mid-flush drain (#611, #6
     cleanup();
     window.localStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  it("counts an edit as on its way until the server answers, and the one in line behind it", async () => {
+    const answers: Array<(value: unknown) => void> = [];
+    mutateSavedAnnotationsAction.mockImplementation(
+      () => new Promise((resolve) => answers.push(resolve)),
+    );
+    const { result } = renderHook(
+      () => useStrokeAnnotationActions({ walkthroughId, ...callbacks() }),
+      { wrapper },
+    );
+    const other = { ...annotation(), id: "22222222-2222-4222-8222-222222222222" };
+    await act(async () => {
+      void result.current.handleStrokeUpdated(annotation(), strokeB);
+      void result.current.handleStrokeUpdated(other, strokeB);
+    });
+    expect(savesInFlight(walkthroughId)).toBe(2);
+    await act(async () => answers[0]!({ ok: false, reason: "Save failed." }));
+    expect(savesInFlight(walkthroughId)).toBe(1);
+    await waitFor(() => expect(answers).toHaveLength(2));
+    await act(async () => answers[1]!({ ok: false, reason: "Save failed." }));
+    expect(savesInFlight(walkthroughId)).toBe(0);
   });
 
   it("keeps a queued offline mark on screen and offers Try again when reconnect save times out (#611)", async () => {

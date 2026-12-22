@@ -18,14 +18,6 @@ export function isUnsavedNodeId(nodeId: string): boolean {
   return nodeId.startsWith(UNSAVED_NODE_ID_PREFIX);
 }
 
-export function advanceDeleteQueue(queue: readonly string[], handledNodeId: string) {
-  const remaining = queue.filter((id) => id !== handledNodeId);
-  return {
-    remaining,
-    nextPinId: remaining[0] ?? null,
-  };
-}
-
 /**
  * TipTap JSON empty-doc detection. Returns true for:
  *   - null / empty string

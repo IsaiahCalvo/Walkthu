@@ -47,6 +47,7 @@ import { usePopupFloatingPosition } from "./use-popup-floating-position";
 import { usePopupMediaUpload } from "./use-popup-media-upload";
 import { usePopupAudioUpload } from "./use-popup-audio-upload";
 import { usePopupNotes } from "./use-popup-notes";
+import { usePopupKeyboardFocus } from "./use-popup-keyboard-focus";
 import { usePopupGlide } from "./use-popup-glide";
 import { NoteConflictBanner } from "./note-conflict-banner";
 
@@ -279,13 +280,16 @@ export function Popup({
     activeTab ?? pickDefaultTab({ hasMedia, hasAudio, hasNotes });
   const tabBodyClass = "h-[168px] min-h-0 overflow-hidden flex flex-col";
   const setGlideCardRef = usePopupGlide(stage, popupScale, portalRoot);
+  const [card, setCard] = useState<HTMLDivElement | null>(null);
   const setCardRef = useCallback(
     (node: HTMLDivElement | null) => {
+      if (node) setCard(node);
       setFloatingRef(node);
       setGlideCardRef(node);
     },
     [setFloatingRef, setGlideCardRef],
   );
+  usePopupKeyboardFocus(card, node.id, pinElement);
 
   function selectPopupTab(next: PopupTab) {
     dispatch({ type: "FRESH_NODE_CONSUMED" });

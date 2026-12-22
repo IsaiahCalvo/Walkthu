@@ -4,7 +4,7 @@ import { buildPageTextData, type PageTextData } from "../floor-rail-pdf";
  * The sheet's loaded pdf.js pages, by page key, so the text highlight tool
  * can read a sheet's own text without opening the PDF a second time.
  */
-type TextPage = Parameters<typeof buildPageTextData>[0];
+export type TextPage = Parameters<typeof buildPageTextData>[0];
 
 const pages = new Map<string, TextPage>();
 const texts = new WeakMap<TextPage, Promise<PageTextData | null>>();

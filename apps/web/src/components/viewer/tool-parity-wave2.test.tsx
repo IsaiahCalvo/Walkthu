@@ -24,6 +24,8 @@ describe("Walkthru Wave-2 annotation tool parity with Survey", () => {
 
     // Callout arrowhead picker offers all 10 Survey endings and updates callout without touching text.
     const headPill = screen.getByTestId("callout-arrowhead-pill");
+    // "Ends", as the lines' pill and Survey: a head's own name is cut in it.
+    expect(headPill.textContent).toBe("Ends");
     fireEvent.click(headPill);
     fireEvent.click(screen.getByRole("button", { name: "Reverse open arrow" }));
     expect(store.getState().callout.textFormat?.arrowheadStyle).toBe("rOpenArrow");

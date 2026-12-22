@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { usePhoneWidth } from "../use-phone-width";
 import { viewerScopeForId } from "../viewer-scope";
 import { glidePanelChange } from "@/lib/panel-glide";
@@ -29,7 +30,7 @@ import { uploadOrKeepMedia } from "./media-upload-or-keep";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isNotesEmpty } from "./smart-delete-behavior";
 import { nodeUpdateCommand } from "./node-history";
-import { useRecordNodeHistory } from "./use-node-history";
+import { useTrackNodeStep } from "./use-node-history";
 import { useTitleEditBaseline } from "./use-title-edit-baseline";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type {
@@ -98,8 +99,9 @@ export function PinSidebar({
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
+  const phone = usePhoneLayout();
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
-  const recordNodeHistory = useRecordNodeHistory();
+  const trackNodeStep = useTrackNodeStep();
   const titleBaseline = useTitleEditBaseline(node?.title ?? "");
   const titleEdited = useRef(false);
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
@@ -299,32 +301,28 @@ export function PinSidebar({
     if (node.title !== titleVal) {
       dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: trimmed });
     }
-    startTitleSave(async () => {
+    startTitleSave(() => trackNodeStep(async () => {
       // Through the Node outbox (KAL-684 / #377): keeps offline renames on
       // this device and sends them automatically once back online.
       const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }).catch(
         () => null,
       );
-      if (!result || isUnreachable(result)) return;
+      if (!result || isUnreachable(result)) return null;
       if (result.ok) {
         clearDraft(titleKey);
-        if (!("queued" in result)) {
-          recordNodeHistory(
-            nodeUpdateCommand(walkthroughId, nodeId, { title: baseline }, { title: trimmed }),
-          );
-        }
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId,
           fields: { title: trimmed },
         });
-      } else {
-        // Refused for good: the draft would only bring the refused title back.
-        clearDraft(titleKey);
-        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
-        setSidebarState((current) => ({ ...current, titleVal: baseline }));
+        return nodeUpdateCommand(walkthroughId, nodeId, { title: baseline }, { title: trimmed });
       }
-    });
+      // Refused for good: the draft would only bring the refused title back.
+      clearDraft(titleKey);
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      setSidebarState((current) => ({ ...current, titleVal: baseline }));
+      return null;
+    }));
   }
 
   function handleNotesChange(json: string) {
@@ -411,7 +409,9 @@ export function PinSidebar({
   function handleCloseSidebar() {
     if (!node) return;
     dispatch({ type: "SIDEBAR_CLOSED" });
-    dispatch({ type: "POPUP_OPENED", pinId: node.id });
+    // On a phone the sheet covered the plan, so closing it goes back to the
+    // plan: the card opening again would hide the Nodes under it (#1089).
+    if (!phone) dispatch({ type: "POPUP_OPENED", pinId: node.id });
   }
 
   function handleMediaDeleted(mediaId: string) {

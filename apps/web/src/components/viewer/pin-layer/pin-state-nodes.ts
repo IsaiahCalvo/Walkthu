@@ -8,7 +8,6 @@ type OptimisticNodeConfirmation = Pick<
   | "optimisticTitles"
   | "openPopupIds"
   | "selectedPinId"
-  | "selectedPinIds"
   | "freshNodeId"
   | "popupKeys"
 >;
@@ -35,10 +34,6 @@ export function confirmOptimisticNode(
   optimisticTitles.delete(tempId);
   if (pendingTitle !== undefined) optimisticTitles.set(node.id, pendingTitle);
 
-  const selectedPinIds = new Set(state.selectedPinIds);
-  selectedPinIds.delete(tempId);
-  selectedPinIds.add(node.id);
-
   let popupKeys = state.popupKeys;
   if (popupWasTemp) {
     const keys = new Map(popupKeys ?? []);
@@ -53,8 +48,45 @@ export function confirmOptimisticNode(
     popupKeys,
     openPopupIds: popupWasTemp ? new Set<string>([node.id]) : state.openPopupIds,
     selectedPinId: selectedWasTemp ? node.id : state.selectedPinId,
-    selectedPinIds: selectedWasTemp ? selectedPinIds : state.selectedPinIds,
     freshNodeId: state.freshNodeId === tempId ? node.id : state.freshNodeId,
+  };
+}
+
+type StandInWork = Pick<
+  PinLayerState,
+  | "optimisticPositions"
+  | "optimisticNodeTypeIds"
+  | "recentNoteText"
+  | "pendingMediaUploads"
+  | "selectedPinIds"
+  | "sidebarPinId"
+  | "audioModalPinId"
+>;
+
+/**
+ * What was done to a Node before its save landed follows it to its saved id:
+ * a move, a Category, notes, photos, its place in a pick, its side panel. A
+ * Node moved while it was saving jumped back to where it was placed.
+ */
+export function carryStandInWork(state: StandInWork, tempId: string, nodeId: string): StandInWork {
+  const move = <T,>(from: ReadonlyMap<string, T>): ReadonlyMap<string, T> => {
+    if (!from.has(tempId)) return from;
+    const next = new Map(from);
+    next.set(nodeId, from.get(tempId) as T);
+    next.delete(tempId);
+    return next;
+  };
+  const rename = (id: string | null) => (id === tempId ? nodeId : id);
+  return {
+    optimisticPositions: move(state.optimisticPositions),
+    optimisticNodeTypeIds: move(state.optimisticNodeTypeIds),
+    recentNoteText: move(state.recentNoteText),
+    pendingMediaUploads: move(state.pendingMediaUploads),
+    selectedPinIds: state.selectedPinIds.has(tempId)
+      ? new Set([...state.selectedPinIds].map((id) => (id === tempId ? nodeId : id)))
+      : state.selectedPinIds,
+    sidebarPinId: rename(state.sidebarPinId),
+    audioModalPinId: rename(state.audioModalPinId),
   };
 }
 

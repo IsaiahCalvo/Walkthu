@@ -8,14 +8,16 @@
 // row, compact (popup) drops to 18px per the 03.5-09 popup polish so the
 // notes section sits flush with the popup card. Both heights are appended by
 // `tiptap-toolbar.tsx` based on the `density` prop.
-// The full toolbar wraps in a narrow panel. The compact toolbar scrolls on touch.
+// The full toolbar wraps in a narrow panel. On a phone it is one row that
+// scrolls, its right edge fading so the tools past it are not missed. The
+// compact toolbar scrolls on touch.
 export const TIPTAP_TOOLBAR_CLASS =
   "flex shrink-0 items-center gap-1 px-1 border-b-[1px] border-[var(--divider-on-surface-quiet)] pointer-coarse:justify-start pointer-coarse:overflow-x-auto phone:justify-start phone:overflow-x-auto";
 
 // On a touch screen or a phone both rows grow to fit 44px buttons (KAL-797:
 // the popup's buttons measured 17x24 on iPad; #684: 36px was still short of
 // the 44px a finger needs).
-export const TIPTAP_TOOLBAR_HEIGHT_FULL = "min-h-8 min-w-0 flex-wrap py-0.5 pointer-coarse:min-h-12 phone:min-h-12";
+export const TIPTAP_TOOLBAR_HEIGHT_FULL = "min-h-8 min-w-0 flex-wrap phone:flex-nowrap phone:pr-6 phone:[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)] py-0.5 pointer-coarse:min-h-12 phone:min-h-12";
 export const TIPTAP_TOOLBAR_HEIGHT_COMPACT = "h-[18px] pointer-coarse:h-12 phone:h-12";
 
 // Phase 03.5-03 (D-11): per-loadout modifier classes. They primarily exist so

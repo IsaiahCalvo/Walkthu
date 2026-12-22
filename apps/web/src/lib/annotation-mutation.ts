@@ -1022,6 +1022,29 @@ export function normalizeAnnotationMutation(input: unknown): ValidationResult {
   };
 }
 
+/**
+ * Equal whatever order the keys come in: the stroke is stored as jsonb, which
+ * gives an object's keys back in its own order.
+ */
+function sameJsonValue(left: unknown, right: unknown): boolean {
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return (
+      left.length === right.length &&
+      left.every((value, index) => sameJsonValue(value, right[index]))
+    );
+  }
+  if (isRecord(left) && isRecord(right)) {
+    const keys = (record: Record<string, unknown>) =>
+      Object.keys(record).filter((key) => record[key] !== undefined);
+    const leftKeys = keys(left);
+    return (
+      leftKeys.length === keys(right).length &&
+      leftKeys.every((key) => sameJsonValue(left[key], right[key]))
+    );
+  }
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
 export function parseAnnotationMutationResult(
   mutation: CanonicalAnnotationMutation,
   value: unknown,
@@ -1067,7 +1090,7 @@ export function parseAnnotationMutationResult(
       if (
         !stroke.ok ||
         ((operation.type === "create" || operation.type === "update") &&
-          JSON.stringify(stroke.value) !== JSON.stringify(operation.stroke))
+          !sameJsonValue(stroke.value, operation.stroke))
       ) {
         return { ok: false, reason: "Save failed." };
       }

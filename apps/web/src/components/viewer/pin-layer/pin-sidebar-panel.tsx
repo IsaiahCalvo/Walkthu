@@ -281,6 +281,7 @@ export function PinSidebarPanel({
             <DeferredTipTapEditor
               content={notesContent}
               placeholder="Type notes for this node…"
+              label="Node notes"
               density="full"
               onChange={onNotesChange}
               toolbarLoadout={toolbarLoadout}

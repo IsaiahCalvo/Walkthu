@@ -1,3 +1,4 @@
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import type { createClient } from "@/utils/supabase/server";
 import type { NodeRecord, PageLocationRecord } from "./types";
 
@@ -43,24 +44,25 @@ export async function loadSuiteFields({
   walkthroughId: string;
   ownerId?: string;
 }): Promise<SuiteFields> {
-  const nodes = supabase
+  const nodes = readCuePages<RawNodeSuiteRow>((start, end) => {
+    const query = supabase
       .from("nodes")
       .select("id,suite_device_id,building,wing,floor_label,location")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null);
+    if (ownerId) query.eq("owner_id", ownerId);
+    return query.order("id").range(start, end);
+  });
   const pages = supabase
       .from("page_locations")
       .select("floor_id,page_index,building,wing,floor_label")
       .eq("walkthrough_id", walkthroughId);
-  if (ownerId) {
-    nodes.eq("owner_id", ownerId);
-    pages.eq("owner_id", ownerId);
-  }
+  if (ownerId) pages.eq("owner_id", ownerId);
   const [nodesResult, pagesResult] = await Promise.all([nodes, pages]);
   if (nodesResult.error || pagesResult.error) {
     console.warn("[suite-fields] could not load suite fields", {
       walkthroughId,
-      nodes: nodesResult.error?.message ?? null,
+      nodes: (nodesResult.error as { message?: string } | null)?.message ?? null,
       pages: pagesResult.error?.message ?? null,
     });
   }

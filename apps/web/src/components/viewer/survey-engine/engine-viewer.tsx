@@ -34,6 +34,7 @@ import {
 } from "@/vendor/survey-viewer";
 import type { RailSearchResult } from "../floor-rail-model";
 import { SearchHighlightOverlay } from "../pdf-search-highlight-overlay";
+import { registerTextPage, type TextPage } from "../text-highlight/page-text-registry";
 import { ENGINE_PT_PER_CSS_PX } from "./coords";
 import { installEditCancelOnPinch } from "./edit-cancel-on-pinch";
 import { readPageGeometry, type EnginePageGeometry, type SheetDocument, type SheetPageSpec } from "./sheet-document";
@@ -54,7 +55,6 @@ export type SheetPageInfo = {
 const SheetPageHost = memo(function SheetPageHost({
   info,
   geometry,
-  userScale,
   searchResults,
   activeSearchResultId,
   textSelect,
@@ -62,8 +62,6 @@ const SheetPageHost = memo(function SheetPageHost({
   info: SheetPageInfo;
   textSelect: boolean;
   geometry: EnginePageGeometry;
-  /** Walkthru's zoom for this page box (the engine's committed zoom x 0.75). */
-  userScale: number;
   searchResults: RailSearchResult[] | undefined;
   activeSearchResultId: string | null;
 }) {
@@ -133,7 +131,9 @@ const SheetPageHost = memo(function SheetPageHost({
           <SearchHighlightOverlay
             width={width}
             height={height}
-            userScale={userScale}
+            // Matches are in this box's own units (4/3 px a point); the box
+            // zooms as a whole.
+            userScale={1}
             highlights={searchResults}
             activeSearchResultId={activeSearchResultId}
           />
@@ -171,7 +171,6 @@ export type EngineViewerProps = {
   /** Whose text selection the engine's text layers hold (selection-mode.tsx). */
   selectionOwner: string | null;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
-  userScale: number;
   searchResultsByPage: Record<string, RailSearchResult[]>;
   activeSearchResultId: string | null;
   onDocumentLoaded?: () => void;
@@ -190,7 +189,6 @@ export function EngineViewer({
   textSelect,
   selectionOwner,
   engineRef,
-  userScale,
   searchResultsByPage,
   activeSearchResultId,
   onDocumentLoaded,
@@ -253,8 +251,18 @@ export function EngineViewer({
     if (!fresh.length) return;
     void Promise.all(
       fresh.map((n) =>
-        readPageGeometry(sheet, n).then(
-          (g) => [n, g] as const,
+        Promise.all([readPageGeometry(sheet, n), sheet.getPage(n)]).then(
+          ([g, page]) => {
+            // The text marks and the measurement labels read the page's words.
+            const pageKey = sheet.pageKeyAt(n);
+            if (pageKey && !cancelled) {
+              // Marks sit on the upright page, whatever way the user turned it.
+              const upright = (options: { scale: number }) => page.getViewport({ ...options, rotation: g.pageRotation });
+              const words = page as unknown as TextPage;
+              registerTextPage(pageKey, { getTextContent: () => words.getTextContent(), getViewport: upright });
+            }
+            return [n, g] as const;
+          },
           () => null,
         ),
       ),
@@ -276,6 +284,11 @@ export function EngineViewer({
       cancelled = true;
     };
   }, [geometry, overlayHosts, sheet]);
+
+  useEffect(() => {
+    if (!sheet) return;
+    return () => sheet.specs.forEach((spec) => registerTextPage(spec.key, null));
+  }, [sheet]);
 
   const callbacks = useRef({ onDocumentLoaded, onPageChanged, onZoomChanged, onZoomPhase, onPageRendered });
   useEffect(() => {
@@ -348,7 +361,6 @@ export function EngineViewer({
         <SheetPageHost
           info={info}
           geometry={g}
-          userScale={userScale}
           searchResults={searchResultsByPage[pageKey!]}
           activeSearchResultId={activeSearchResultId}
           textSelect={textSelect}
@@ -357,7 +369,7 @@ export function EngineViewer({
         `${pageKey}@${n}`,
       );
     });
-  }, [activeSearchResultId, geometry, overlayHosts, pages, searchResultsByPage, sheet, textSelect, userScale]);
+  }, [activeSearchResultId, geometry, overlayHosts, pages, searchResultsByPage, sheet, textSelect]);
 
   // Survey's keys skip a viewer behind another tab (utils/tabBehind.js);
   // Walkthru's tab shell only hides it, so the host says so (data-tab-behind).

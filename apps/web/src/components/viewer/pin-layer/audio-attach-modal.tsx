@@ -9,10 +9,10 @@ import {
   AUDIO_MODAL_BODY_CLASS,
   AUDIO_OPTION_CARD_CLASS,
   AUDIO_OPTION_CARD_SELECTED_CLASS,
-  AUDIO_OPTION_CARD_DISABLED_CLASS,
   AUDIO_OPTION_HEADER_CLASS,
   AUDIO_OPTION_SUB_CLASS,
   AUDIO_OPTION_CTA_CLASS,
+  AUDIO_OPTION_QUIET_CTA_CLASS,
   RECORDING_DOT_CLASS,
   RECORDING_ROW_CLASS,
   RECORDING_ELAPSED_CLASS,
@@ -20,7 +20,7 @@ import {
 import { DialogCloseButton } from "../../dialog-close-button";
 import { isClickOutsideDialog } from "../share-modal-behavior";
 import { startAudioRecording, formatDuration, type AudioRecorderHandle } from "./audio-recorder";
-import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
+import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio, type UploadPinAudioArgs } from "@/lib/pin-audio";
 import { Spinner } from "@/components/spinner";
 import type { PinLayerAction } from "./pin-state";
 import { showUploadedAudio } from "./show-uploaded-audio";
@@ -119,7 +119,8 @@ export function MicWaveform({
 export const PERMISSION_BLOCKED_COPY =
   "Microphone access blocked. Allow it in your browser settings to record here.";
 export const RECORD_FAILED_COPY = "Recording stopped unexpectedly. Try again.";
-const PHASE_5_GREYED_COPY = "Available after Phase 5.";
+
+type RecordedClip = UploadPinAudioArgs & { capturedAtMs: number };
 
 export type AudioAttachModalProps = {
   open: boolean;
@@ -131,10 +132,9 @@ export type AudioAttachModalProps = {
 };
 
 /**
- * Three-option audio attach modal (UI-SPEC §Audio modal states / §Audio modal chrome):
- *   1. Record now — live MediaRecorder
- *   2. Upload mp3  — file picker
- *   3. Link to walkthrough audio — greyed, "Available after Phase 5"
+ * Two ways to put audio on a Node:
+ *   1. Record now: live MediaRecorder
+ *   2. Upload audio: file picker
  *
  * Closes on: Escape, × button, backdrop click (isClickOutsideDialog).
  * Recording-active state shows pulsing red dot + MM:SS counter + "Stop & save".
@@ -170,6 +170,8 @@ export function AudioAttachModal({
   const [uploadError, setUploadError] = useState<string | null>(null);
   // Which card's upload is running, so its spinner shows there.
   const [busyCard, setBusyCard] = useState<"record" | "file">("file");
+  // A clip whose upload failed, kept so it can be sent again.
+  const [unsavedClip, setUnsavedClip] = useState<RecordedClip | null>(null);
 
   // showModal, and a close that fades out on the dialog exit time.
   useNativeDialogPresence(dialogRef, open);
@@ -206,6 +208,7 @@ export function AudioAttachModal({
   async function handleStartRecording() {
     if (!nodeId) return;
     setPermissionError(null);
+    setUnsavedClip(null);
     try {
       recorderRef.current = await startAudioRecording();
       setRecording(true);
@@ -230,18 +233,31 @@ export function AudioAttachModal({
     setMicLevel(0);
     setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
 
+    const ts = Date.now();
+    saveClip({
+      nodeId,
+      blob,
+      fileName: `recording-${ts}.${fileExtension}`,
+      fileType: mimeType,
+      durationMs,
+      capturedAtMs: ts,
+    });
+  }
+
+  function saveClip({ capturedAtMs, ...clip }: RecordedClip) {
+    setPermissionError(null);
     setBusyCard("record");
     startUpload(async () => {
-      const ts = Date.now();
-      const result = await uploadPinAudio({
-        nodeId,
-        blob,
-        fileName: `recording-${ts}.${fileExtension}`,
-        fileType: mimeType,
-        durationMs,
-      }).catch(() => UPLOAD_UNREACHABLE);
-      if (result.ok) await finishUpload(nodeId, result, ts);
-      else startUpload(() => setPermissionError(result.reason));
+      const result = await uploadPinAudio(clip).catch(() => UPLOAD_UNREACHABLE);
+      if (result.ok) {
+        await finishUpload(clip.nodeId, result, capturedAtMs);
+        startUpload(() => setUnsavedClip(null));
+      } else {
+        startUpload(() => {
+          setPermissionError(result.reason);
+          setUnsavedClip({ ...clip, capturedAtMs });
+        });
+      }
     });
   }
 
@@ -292,6 +308,7 @@ export function AudioAttachModal({
     setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
     setPermissionError(null);
     setUploadError(null);
+    setUnsavedClip(null);
     onClose();
   }
 
@@ -340,9 +357,9 @@ export function AudioAttachModal({
               type="button"
               onClick={handleStartRecording}
               disabled={!nodeId || uploading}
-              className={AUDIO_OPTION_CTA_CLASS}
+              className={unsavedClip ? AUDIO_OPTION_QUIET_CTA_CLASS : AUDIO_OPTION_CTA_CLASS}
             >
-              Start recording
+              {unsavedClip ? "Record again" : "Start recording"}
             </button>
           )}
 
@@ -370,16 +387,26 @@ export function AudioAttachModal({
               {permissionError}
             </p>
           )}
+
+          {unsavedClip && !uploading ? (
+            <button
+              type="button"
+              onClick={() => saveClip(unsavedClip)}
+              className={AUDIO_OPTION_CTA_CLASS}
+            >
+              Save this recording
+            </button>
+          ) : null}
         </section>
 
-        {/* OPTION 2 — Upload mp3 */}
+        {/* OPTION 2 — Upload audio */}
         <section
           className={AUDIO_OPTION_CARD_CLASS}
           data-testid="audio-option-upload"
         >
-          <h3 className={AUDIO_OPTION_HEADER_CLASS}>Upload mp3</h3>
+          <h3 className={AUDIO_OPTION_HEADER_CLASS}>Upload audio</h3>
           <p className={AUDIO_OPTION_SUB_CLASS}>
-            Pick an audio file from your computer.
+            Pick an audio file from this device.
           </p>
           <div className="flex items-center gap-2">
             <button
@@ -411,19 +438,6 @@ export function AudioAttachModal({
             aria-hidden
           />
         </section>
-
-        {/* OPTION 3 — Link to walkthrough audio (greyed / Phase 5).
-            role="group" is used instead of <section> because aria-disabled is only
-            valid on roles that support it; "group" does. */}
-        <div
-          role="group"
-          aria-disabled="true"
-          className={`${AUDIO_OPTION_CARD_CLASS} ${AUDIO_OPTION_CARD_DISABLED_CLASS}`}
-          data-testid="audio-option-link-master"
-        >
-          <h3 className={AUDIO_OPTION_HEADER_CLASS}>Link to walkthrough audio</h3>
-          <p className={AUDIO_OPTION_SUB_CLASS}>{PHASE_5_GREYED_COPY}</p>
-        </div>
       </div>
     </dialog>
   );

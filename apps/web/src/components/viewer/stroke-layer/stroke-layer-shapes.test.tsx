@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
@@ -303,7 +303,9 @@ describe("StrokeLayer shapes", () => {
         expect(document.querySelectorAll("[data-selection-handle]")).toHaveLength(3);
       } else if (nextPick === "both") {
         expect(picks.current.selectedIds).toEqual(new Set([input.annotationId, existing.id]));
-        expect(screen.queryByRole("toolbar", { name: "Selection actions" })).toBeNull();
+        const bar = screen.getByRole("toolbar", { name: "Selection actions", hidden: true });
+        expect(within(bar).getByLabelText("2 marks picked")).toBeTruthy();
+        expect(within(bar).getByRole("button", { name: "Delete", hidden: true })).toBeTruthy();
       } else {
         expect(picks.current.selectedIds).toEqual(new Set(nextPick === "other" ? [existing.id] : []));
       }
@@ -628,14 +630,21 @@ describe("StrokeLayer shapes", () => {
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(3));
     expect(createAnnotationAction.mock.calls[2]![0].stroke.text?.value).toBe("Committed on tool switch");
 
-    // 4. Escape cancels without committing.
+    // 4. Escape closes the box and keeps the words, as Survey.
     rerender(renderLayer("text"));
     fireEvent.pointerDown(svg!, { pointerId: 6, button: 0, clientX: 240, clientY: 200 });
     const fourthInput = await screen.findByRole("textbox", { name: "Text annotation" });
-    fireEvent.change(fourthInput, { target: { value: "Discard me" } });
+    fireEvent.change(fourthInput, { target: { value: "Kept on Escape" } });
     fireEvent.keyDown(fourthInput, { key: "Escape" });
     expect(screen.queryByRole("textbox", { name: "Text annotation" })).toBeNull();
-    expect(createAnnotationAction).toHaveBeenCalledTimes(3);
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(4));
+    expect(createAnnotationAction.mock.calls[3]![0].stroke.text?.value).toBe("Kept on Escape");
+
+    // 5. Escape on an empty box leaves nothing behind.
+    fireEvent.pointerDown(svg!, { pointerId: 7, button: 0, clientX: 700, clientY: 400 });
+    fireEvent.keyDown(await screen.findByRole("textbox", { name: "Text annotation" }), { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "Text annotation" })).toBeNull();
+    expect(createAnnotationAction).toHaveBeenCalledTimes(4);
   });
 
   it("keeps focus and blocks window tool hotkeys across 25+ typed characters (#491)", async () => {

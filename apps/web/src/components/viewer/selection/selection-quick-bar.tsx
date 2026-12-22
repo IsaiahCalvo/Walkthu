@@ -126,6 +126,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   frameRef,
   visible,
   mark,
+  count = 1,
   onStyle,
   onEditText,
   onComment,
@@ -139,6 +140,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   frameRef: RefObject<Element | null>;
   visible: boolean;
   mark?: QuickBarMark<S>;
+  /** How many marks the bar acts on. */
+  count?: number;
   onStyle?: (patch: QuickBarStylePatch<S>) => void;
   onEditText?: () => void;
   onComment?: () => void;
@@ -387,11 +390,16 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
               <span className="selection-quick-bar__divider" aria-hidden="true" />
             </>
           ) : null}
-          {phone && hasAny ? (
+          {(phone || count > 1) && hasAny ? (
             <>
-              {/* KAL-962: Drawboard's phone bar leads with how many marks are
-                  picked; this bar only shows for one. */}
-              <span className="selection-quick-bar__count" role="status" aria-label="1 mark picked">1</span>
+              {/* KAL-962: Drawboard's phone bar leads with how many marks are picked. */}
+              <span
+                className="selection-quick-bar__count"
+                role="status"
+                aria-label={count === 1 ? "1 mark picked" : `${count} marks picked`}
+              >
+                {count}
+              </span>
               <span className="selection-quick-bar__divider" aria-hidden="true" />
             </>
           ) : null}

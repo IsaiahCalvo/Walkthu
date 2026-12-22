@@ -107,6 +107,30 @@ describe("validateUploadedWalkthroughObjectRange", () => {
     );
   });
 
+  it("keeps the file when only the storage check failed", async () => {
+    const client = rangedSupabase({ size: MP4_BYTES.byteLength, mimetype: "audio/mp4" });
+    client.rpc.mockResolvedValue({ data: null, error: { message: "statement timeout" } } as never);
+    const result = await validateUploadedWalkthroughObjectRange({
+      supabase: client as never,
+      quotaSupabase: client,
+      storagePath: "owner/walkthroughs/walk/recordings/recording.m4a",
+      maxBytes: 100 * 1024 * 1024,
+      expectedSizeBytes: MP4_BYTES.byteLength,
+      plan: "free",
+      allowedMimeTypes: new Set(["audio/mp4"]),
+      fetchImpl: vi.fn().mockResolvedValue(
+        new Response(MP4_BYTES, {
+          status: 206,
+          headers: {
+            "content-range": `bytes 0-${MP4_BYTES.byteLength - 1}/${MP4_BYTES.byteLength}`,
+            "content-type": "audio/mp4",
+          },
+        }),
+      ),
+    });
+    expect(result).toMatchObject({ ok: false, code: "storage_unavailable", quarantine: false });
+  });
+
   it("rejects MIME spoofing from ranged bytes", async () => {
     const client = rangedSupabase({ size: 12, mimetype: "audio/mp4" });
     const fetchImpl = vi.fn().mockResolvedValue(

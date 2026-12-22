@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   PAGE_GRID_STEP_VAR,
@@ -34,6 +36,16 @@ describe("page grid", () => {
     setPageGrid("normal");
     expect(loadPageGrid()).toBe("normal");
     expect(heard).toBe("normal");
+  });
+
+  it("draws its lines one screen pixel wide at every zoom", () => {
+    const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
+    const rules = css.match(/html\[data-page-grid="on"\][^{]*\{[^}]*\}/g) ?? [];
+    const painted = rules.filter((rule) => rule.includes("linear-gradient"));
+    expect(painted).toHaveLength(2);
+    // The page box is scaled as a whole, so a bare 1px line fades out at Fit page.
+    for (const rule of painted) expect(rule).not.toMatch(/\b1px, transparent/);
+    expect(painted[0]).toMatch(/--page-grid-line: calc\([^;]*--survey-page-scale/);
   });
 
   it("ignores a saved value it does not know", () => {

@@ -273,7 +273,7 @@ export function useSheetDocument({
     };
   }, []);
 
-  const specs = useMemo(
+  const latestSpecs = useMemo(
     () =>
       layout.ready
         ? sheetPageSpecs({
@@ -285,6 +285,10 @@ export function useSheetDocument({
         : null,
     [floors, layout.addedPages, layout.ready, layout.rotations, layout.visibleKeys],
   );
+  // Fresh walk details with the same pages keep the open sheet: a new one
+  // would open again, view and all.
+  const [specs, setSpecs] = useState(latestSpecs);
+  if (specs !== latestSpecs && JSON.stringify(specs) !== JSON.stringify(latestSpecs)) setSpecs(latestSpecs);
 
   const document = useMemo(() => {
     if (!specs) return null;

@@ -360,7 +360,7 @@ export function GlobalWorkspaceAudioTab({
         ) : null}
         {transcriptEditStatus === "saved" ? (
           <p className="mt-2 text-[12px] text-[var(--text-muted)]">
-            Transcript saved. Use Copy meeting notes or regenerate later if the summary needs to change.
+            Transcript saved. The Summary stays as it was; you can edit it in the Summary tab.
           </p>
         ) : null}
         {transcriptEditStatus === "saved_for_future" ? (
@@ -371,14 +371,8 @@ export function GlobalWorkspaceAudioTab({
       </section>
       {selectedInsight ? (
         <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="text-[12px] font-semibold text-[var(--text-muted)]">
-              Summary
-            </div>
-            <span className="text-[12px] text-[var(--text-muted)]">
-              {selectedInsight.provider}
-              {selectedInsight.model ? ` / ${selectedInsight.model}` : ""}
-            </span>
+          <div className="mb-2 text-[12px] font-semibold text-[var(--text-muted)]">
+            Summary
           </div>
           <p className="text-[13px] leading-5 text-[var(--text-primary)]">
             {selectedInsight.summary}
