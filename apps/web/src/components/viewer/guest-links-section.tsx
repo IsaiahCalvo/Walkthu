@@ -81,6 +81,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
 
   function revoke(linkId: string) {
     setError(null);
+    setNote(null);
     startTransition(async () => {
       const result = await orUnreachable(revokeGuestEditLinkAction({ linkId }));
       if (!result.ok) {

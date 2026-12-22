@@ -3,6 +3,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { sendCommentMentionEmail } from "@/lib/email-server";
 import { createClient } from "@/utils/supabase/server";
+import { publicAppUrl } from "@/lib/public-app-url";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,7 +24,7 @@ export async function notifyCommentMentionsAction(input: {
     p_comment_id: input.commentId,
   });
   if (error || !Array.isArray(data)) return { sent: 0 };
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  const appUrl = publicAppUrl() || "http://localhost:3000";
   const link = `${appUrl}/walkthroughs/${input.walkthroughId}?comment=${input.commentId}`;
   let sent = 0;
   for (const row of data as Array<Record<string, unknown>>) {

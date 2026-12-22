@@ -23,6 +23,7 @@ import {
   type WalkthroughInviteRow,
 } from "@/lib/walkthrough-invites";
 import { createClient } from "@/utils/supabase/server";
+import { publicAppUrl } from "@/lib/public-app-url";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type Fail = { ok: false; reason: string };
@@ -244,7 +245,7 @@ async function emailInvite(
   row: WalkthroughInviteRow,
   message = "",
 ): Promise<{ sent: true; row: WalkthroughInviteRow } | { sent: false; reason: string; row: WalkthroughInviteRow }> {
-  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
+  const base = publicAppUrl();
   if (!base) return { sent: false, reason: "The app address isn't set up.", row };
 
   const { data: walk } = await supabase

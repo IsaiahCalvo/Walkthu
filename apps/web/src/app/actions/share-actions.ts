@@ -11,6 +11,7 @@ import {
 import { requireUser } from "@/lib/auth";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
+import { publicAppUrl } from "@/lib/public-app-url";
 
 export type GenerateReadOnlyShareLinkResult =
   { ok: true; url: string } | { ok: false; reason: string };
@@ -52,7 +53,7 @@ export async function generateReadOnlyShareLinkAction(input: {
     return { ok: false, reason: "Walkthrough not found." };
   }
 
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const base = publicAppUrl();
   if (!base) {
     return { ok: false, reason: "App URL not configured." };
   }
@@ -137,10 +138,7 @@ export type CreateShareLinkResult =
   { ok: true; link: ShareLinkRecord } | { ok: false; reason: string };
 
 function shareLinkUrl(token: string): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "";
-  // Trim trailing slash so we don't produce double-slash links.
-  const trimmed = base.endsWith("/") ? base.slice(0, -1) : base;
-  return `${trimmed}/shared/${token}`;
+  return `${publicAppUrl()}/shared/${token}`;
 }
 
 export async function createShareLinkAction(
