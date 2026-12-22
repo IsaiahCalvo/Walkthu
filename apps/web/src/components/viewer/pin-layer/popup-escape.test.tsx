@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { useEffect, useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Popup } from "./popup";
@@ -18,7 +19,12 @@ vi.mock("./use-popup-floating-position", () => ({
 }));
 
 vi.mock("@floating-ui/react", () => ({
-  FloatingPortal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  // The real portal puts the card in the page a render later.
+  FloatingPortal: function Portal({ children }: { children: React.ReactNode }) {
+    const [ready, setReady] = useState(false);
+    useEffect(() => setReady(true), []);
+    return ready ? <>{children}</> : null;
+  },
   FloatingArrow: () => null,
 }));
 
@@ -138,5 +144,52 @@ describe("Popup Escape dismissal (#437)", () => {
     expect(dispatch).not.toHaveBeenCalledWith(
       expect.objectContaining({ type: "POPUPS_ALL_CLOSED" }),
     );
+  });
+});
+
+describe("Node card and the keyboard (#705)", () => {
+  function openFrom(pin: HTMLElement, keyboard: boolean) {
+    document.body.append(pin);
+    pin.focus();
+    if (keyboard) document.documentElement.dataset.focusRing = "keyboard";
+    const dispatch = vi.fn<(action: PinLayerAction) => void>();
+    const view = render(
+      <Popup walkthroughId="walk-1" node={sampleNode} pinElement={pin} freshFocus={false} dispatch={dispatch} notes={null} nodeMedia={[]} nodeAudio={[]} />,
+    );
+    return { dispatch, view };
+  }
+  afterEach(() => {
+    delete document.documentElement.dataset.focusRing;
+    document.querySelectorAll("button[data-pin]").forEach((pin) => pin.remove());
+  });
+  function pinButton() {
+    const pin = document.createElement("button");
+    pin.dataset.pin = "";
+    return pin;
+  }
+
+  it("opens with focus in the Tag, and Escape gives it back to the Node", () => {
+    const pin = pinButton();
+    const { dispatch, view } = openFrom(pin, true);
+    const tag = screen.getByLabelText("Tag");
+    expect(document.activeElement).toBe(tag);
+    fireEvent.keyDown(tag, { key: "Escape" });
+    expect(dispatch).toHaveBeenCalledWith({ type: "POPUPS_ALL_CLOSED", keepSelected: true });
+    view.unmount();
+    expect(document.activeElement).toBe(pin);
+  });
+
+  it("gives focus back from the Close button too", () => {
+    const pin = pinButton();
+    const { view } = openFrom(pin, true);
+    screen.getByLabelText("Close popup").focus();
+    view.unmount();
+    expect(document.activeElement).toBe(pin);
+  });
+
+  it("leaves focus alone after a press", () => {
+    const pin = pinButton();
+    openFrom(pin, false);
+    expect(document.activeElement).toBe(pin);
   });
 });
