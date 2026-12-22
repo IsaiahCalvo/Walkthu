@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser } from "@/lib/auth";
+import { openFloorFile } from "@/lib/r2/open-floor-file";
 import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 import { GET, HEAD } from "./route";
 
 vi.mock("@/lib/auth", () => ({
   getCurrentUser: vi.fn(async () => ({ id: "user-1" })),
+}));
+
+vi.mock("@/lib/r2/open-floor-file", () => ({
+  openFloorFile: vi.fn(async () => null),
 }));
 
 vi.mock("@/lib/r2/r2-reads", () => ({
@@ -100,6 +105,64 @@ describe("floor asset PDF file route", () => {
     expect(arrayBufferSpy).not.toHaveBeenCalled();
     expect(blobSpy).not.toHaveBeenCalled();
     expect(textSpy).not.toHaveBeenCalled();
+  });
+
+  it("streams the R2 copy for one database call", async () => {
+    vi.mocked(openFloorFile).mockResolvedValueOnce({
+      url: "https://r2.local/copy.pdf",
+      storagePath: "assets/floor.pdf",
+      originalFilename: "floor.pdf",
+      format: "pdf",
+    });
+    const createSignedUrl = vi.fn();
+    createClientMock.mockResolvedValue(
+      makeSupabaseClient({ createSignedUrl, download: vi.fn() }) as never,
+    );
+
+    const response = await GET(
+      new Request("http://localhost/api/floor-assets/asset-1/file", {
+        headers: { Range: "bytes=0-4" },
+      }),
+      { params: Promise.resolve({ assetId: "asset-1" }) },
+    );
+
+    expect(fetch).toHaveBeenCalledWith("https://r2.local/copy.pdf", {
+      method: "GET",
+      headers: { Range: "bytes=0-4" },
+      cache: "no-store",
+    });
+    expect(response.status).toBe(206);
+    expect(response.headers.get("content-range")).toBe("bytes 0-4/100");
+    expect(response.headers.get("content-disposition")).toContain('filename="floor.pdf"');
+    expect(response.headers.get("cache-control")).toBe("private, max-age=300");
+    expect(getCurrentUserMock).not.toHaveBeenCalled();
+    expect(createSignedUrl).not.toHaveBeenCalled();
+  });
+
+  it("goes the old way when the R2 copy does not answer", async () => {
+    vi.mocked(openFloorFile).mockResolvedValueOnce({
+      url: "https://r2.local/copy.pdf",
+      storagePath: "assets/floor.pdf",
+      originalFilename: "floor.pdf",
+      format: "pdf",
+    });
+    const createSignedUrl = vi.fn(async () => ({
+      data: { signedUrl: "https://storage.local/signed.pdf" },
+      error: null,
+    }));
+    createClientMock.mockResolvedValue(
+      makeSupabaseClient({ createSignedUrl, download: vi.fn() }) as never,
+    );
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 503 }));
+
+    const response = await GET(
+      new Request("http://localhost/api/floor-assets/asset-1/file"),
+      { params: Promise.resolve({ assetId: "asset-1" }) },
+    );
+
+    expect(response.status).toBe(206);
+    expect(getCurrentUserMock).toHaveBeenCalledTimes(1);
+    expect(createSignedUrl).toHaveBeenCalledWith("assets/floor.pdf", 300);
   });
 
   it("preserves an unsatisfiable browser range response", async () => {
