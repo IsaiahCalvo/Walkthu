@@ -1,4 +1,5 @@
 import { query, type QueryFixtures } from "./query-fixture";
+import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
@@ -92,5 +93,17 @@ describe("Send to Plot names left-out photos and videos in a header", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("X-Kvjob-Media-Left-Out")).toBeNull();
+  });
+
+  it("asks for a device's recordings too (#742)", async () => {
+    tables.media_assets = {
+      data: [{ id: "m1", node_id: "n1", kind: "audio", captured_at_ms: 1, storage_path: "u/w/m1.webm" }],
+      error: null,
+    };
+
+    const response = await GET(new Request("http://localhost/x"), { params });
+
+    const zip = await JSZip.loadAsync(await response.arrayBuffer());
+    expect(zip.file("media/m1.webm")).not.toBeNull();
   });
 });

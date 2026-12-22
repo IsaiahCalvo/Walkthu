@@ -1,5 +1,7 @@
 "use client";
 
+import { announceLocalRowAdded } from "@/lib/local-rows";
+
 /**
  * Photos and videos added with no connection: to a Node (KAL-688), or to
  * the whole walkthrough in the right-rail Media tab (KAL-696).
@@ -20,6 +22,8 @@ export type PendingMedia = {
   kind: "photo" | "video";
   file: File;
   savedAt: number;
+  /** The server may already have this file: a try got no answer (pin-media.ts). */
+  leftAssetId?: string;
 };
 
 type StoredMedia = Omit<PendingMedia, "file"> & {
@@ -120,6 +124,7 @@ export async function keepPendingMedia(
       lastModified: file.lastModified,
     };
     await withStore(env, "readwrite", (store) => store.put(stored));
+    announceLocalRowAdded();
     return true;
   } catch {
     return false;
@@ -145,6 +150,17 @@ export async function countPendingMedia(walkthroughId: string, env?: PendingMedi
     );
   } catch {
     return 0;
+  }
+}
+
+/** Notes, or clears, that the server may already have a waiting file. */
+export async function noteLeftAsset(localId: string, leftAssetId: string | undefined, env?: PendingMediaEnv) {
+  try {
+    const row = await withStore<StoredMedia | undefined>(env, "readonly", (store) => store.get(localId));
+    if (!row || row.leftAssetId === leftAssetId) return;
+    await withStore(env, "readwrite", (store) => store.put({ ...row, leftAssetId }));
+  } catch {
+    /* nothing kept */
   }
 }
 

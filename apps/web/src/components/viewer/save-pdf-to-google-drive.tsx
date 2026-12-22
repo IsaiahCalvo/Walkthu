@@ -7,6 +7,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { createClient } from "@/utils/supabase/client";
 import { GOOGLE_SAVE_FOLDER, GoogleDriveSaveError, saveToGoogleDrive } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
+import { openSignInTab } from "@/lib/sign-in-tab";
 import { usePdfExport } from "./use-pdf-export";
 
 type State =
@@ -50,16 +51,11 @@ export function SavePdfToGoogleDrive({
 
   if (!on || !pdf.canExport) return null;
 
-  async function connect(tab: Window | null) {
-    if (!tab) throw new Error("Allow pop-ups for Walkthru, then try Save PDF to Google Drive again.");
+  async function connect(tab: Window) {
     setState({ kind: "busy", text: "Finish signing in with Google…" });
     try {
       const result = await connectDrive(createClient(), "google", {
-        open: (url) => {
-          if (tab.closed) return null;
-          tab.location.href = url;
-          return tab;
-        },
+        tab,
       });
       if (!result.ok) throw new Error(result.error);
       connected.current = true;
@@ -72,9 +68,10 @@ export function SavePdfToGoogleDrive({
     if (running.current) return;
     running.current = true;
     // Open during the click so the browser allows a sign-in tab.
-    let tab = connected.current ? null : window.open("about:blank", "_blank");
-    if (tab) tab.opener = null;
+    let tab = connected.current ? null : openSignInTab();
+    const blocked = !tab && connected.current === false;
     try {
+      if (blocked) throw new Error("Your browser stopped the Google sign-in tab. Allow pop-ups for Walkthru, then try again.");
       if (tab) {
         const status = await driveConnectionStatus(createClient(), "google");
         if (!isDriveError(status) && status.connected) {

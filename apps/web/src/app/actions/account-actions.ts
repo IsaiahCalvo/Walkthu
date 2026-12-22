@@ -1,5 +1,6 @@
 "use server";
 
+import { accountNameFromMetadata, accountNameMetadata } from "@/lib/account-name";
 import { revalidatePath } from "next/cache";
 import { getDailyCloudTranscriptionQuota, type PaidAiGuardSupabase } from "@/lib/paid-ai-guard";
 import { requireUser } from "@/lib/auth";
@@ -51,12 +52,11 @@ export async function updateDisplayNameAction(
   const supabase = await createClient();
   const trimmed = (rawDisplayName ?? "").trim().slice(0, 80);
   const { data, error } = await supabase.auth.updateUser({
-    data: { display_name: trimmed },
+    data: accountNameMetadata(trimmed),
   });
   if (error) return { ok: false, reason: error.message };
   const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
-  const value =
-    typeof meta.display_name === "string" ? meta.display_name : trimmed;
+  const value = accountNameFromMetadata(meta) ?? trimmed;
   return { ok: true, displayName: value };
 }
 
@@ -106,12 +106,11 @@ export async function updateAccountSettingsAction(
     data:
       trimmedName === null
         ? { preferences: cleanPrefs }
-        : { display_name: trimmedName, preferences: cleanPrefs },
+        : { ...accountNameMetadata(trimmedName), preferences: cleanPrefs },
   });
   if (error) return { ok: false, reason: error.message };
   const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
-  const savedName =
-    typeof meta.display_name === "string" ? meta.display_name : (trimmedName ?? "");
+  const savedName = accountNameFromMetadata(meta) ?? trimmedName ?? "";
   return { ok: true, displayName: savedName, preferences: parseUserPreferences(meta.preferences) };
 }
 

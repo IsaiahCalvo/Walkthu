@@ -72,21 +72,22 @@ export async function GET(request: Request): Promise<Response> {
     // Each Survey document's owner, so Delete's confirm counts only the ones
     // that go to Archive with the project (archive_project takes the
     // creator's own and leaves the members' where they are). The asset RPC
-    // also lists documents in Survey's Archive: those are left out (#1071).
+    // also lists documents in Survey's Archive (#1071) and older versions of a
+    // document (#1085): both are left out, as in Survey.
     const ownedDocuments = async (documents: ProjectAsset[]) => {
       if (!documents.length) return documents;
       const owners = new Map<string, string>();
-      const archived = new Set<string>();
+      const leftOut = new Set<string>();
       for (let at = 0; at < documents.length; at += 100) {
         const page = documents.slice(at, at + 100);
-        const found = await db.from("documents").select("id,user_id,user_archived_at").in("id", page.map(({ id }) => id));
+        const found = await db.from("documents").select("id,user_id,superseded_by,user_archived_at").in("id", page.map(({ id }) => id));
         if (found.error) return documents;
-        for (const row of (found.data ?? []) as { id: string; user_id?: string | null; user_archived_at?: string | null }[]) {
-          if (row.user_archived_at) archived.add(row.id);
+        for (const row of (found.data ?? []) as { id: string; user_id?: string | null; superseded_by?: string | null; user_archived_at?: string | null }[]) {
+          if (row.superseded_by || row.user_archived_at) leftOut.add(row.id);
           if (typeof row.user_id === "string") owners.set(row.id, row.user_id);
         }
       }
-      return documents.filter(({ id }) => !archived.has(id)).map((document) => {
+      return documents.filter(({ id }) => !leftOut.has(id)).map((document) => {
         const ownerId = owners.get(document.id);
         return ownerId ? { ...document, ownerId } : document;
       });
@@ -130,7 +131,7 @@ export async function GET(request: Request): Promise<Response> {
     // The legacy walk RPC reads project_walkthroughs and applies membership rules.
     const [walks, documents, drawings] = await Promise.all([
       db.rpc("list_project_walkthroughs", { p_project_id: projectId }),
-      db.from("documents").select("id,name,user_id").eq("project_id", projectId).is("user_archived_at", null),
+      db.from("documents").select("id,name,user_id").eq("project_id", projectId).is("superseded_by", null).is("user_archived_at", null),
       db.rpc("plot_list_jobs").eq("project_id", projectId),
     ]);
     if (walks.error || documents.error || drawings.error) return fail(502);

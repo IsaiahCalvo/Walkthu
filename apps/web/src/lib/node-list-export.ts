@@ -21,7 +21,7 @@ export const NODE_LIST_COLUMNS = [
   "Category",
   "Plan",
   "Page",
-  // Suite fields (KAL-587). Empty unless the `suite` flag loaded them.
+  // Suite fields (KAL-587).
   "Building",
   "Wing",
   "Floor",

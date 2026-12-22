@@ -1,6 +1,13 @@
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { dropPendingMedia, keepPendingMedia, listPendingMedia, type PendingMedia } from "@/lib/pending-media";
+import { asOnlySender, BUSY } from "@/lib/one-sender";
+import {
+  dropPendingMedia,
+  keepPendingMedia,
+  listPendingMedia,
+  noteLeftAsset,
+  type PendingMedia,
+} from "@/lib/pending-media";
 import { uploadWalkthroughMedia } from "@/lib/pin-media";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { MediaRecord } from "@/lib/walkthroughs";
@@ -18,13 +25,11 @@ import type { MediaRecord } from "@/lib/walkthroughs";
  * again when it opens.
  */
 
-const OFFLINE_REASON = /check your connection|failed to fetch|network/i;
-
 type Kind = "photo" | "video";
 
 export type GlobalUploadOutcome =
   | { state: "uploaded"; record: MediaRecord }
-  | { state: "offline" }
+  | { state: "offline"; leftAssetId?: string }
   | { state: "refused"; reason: string };
 
 export type GlobalMediaSettled =
@@ -98,15 +103,17 @@ export async function tryGlobalUpload(
   file: File,
   kind: Kind,
   env: GlobalMediaEnv = DEFAULT_ENV,
+  resumeAssetId?: string,
 ): Promise<GlobalUploadOutcome> {
   let result: Awaited<ReturnType<typeof uploadWalkthroughMedia>>;
   try {
-    result = await env.upload({ walkthroughId, file });
+    result = await env.upload({ walkthroughId, file, ...(resumeAssetId ? { resumeAssetId } : {}) });
   } catch {
     return { state: "offline" };
   }
   if (!result.ok) {
-    if (result.code === "transport" && OFFLINE_REASON.test(result.reason)) return { state: "offline" };
+    // A stall or a busy server too, not only no connection: try again later.
+    if (result.transient) return { state: "offline", leftAssetId: result.leftAssetId };
     return { state: "refused", reason: result.reason };
   }
   const url = await env.signedUrl({ mediaAssetId: result.mediaAssetId }).catch(() => null);
@@ -143,7 +150,7 @@ export async function uploadOrKeepGlobalMedia(
   if (outcome.state !== "offline") return outcome;
   if (
     !isDeviceWalkthrough(walkthroughId) &&
-    (await keepPendingMedia({ localId, walkthroughId, nodeId: null, kind, file }))
+    (await keepPendingMedia({ localId, walkthroughId, nodeId: null, kind, file, leftAssetId: outcome.leftAssetId }))
   ) {
     return { state: "waiting" };
   }
@@ -164,11 +171,15 @@ export function flushPendingGlobalMedia(
 ): Promise<number> {
   const current = running.get(walkthroughId);
   if (current) return current;
-  const run = (async () => {
+  // One tab at a time, or the same photo goes up twice.
+  const run = asOnlySender(`global-media:${walkthroughId}`, async () => {
     let sent = 0;
     for (const media of await listPendingGlobalMedia(walkthroughId)) {
-      const outcome = await tryGlobalUpload(walkthroughId, media.file, media.kind, env);
-      if (outcome.state === "offline") break;
+      const outcome = await tryGlobalUpload(walkthroughId, media.file, media.kind, env, media.leftAssetId);
+      if (outcome.state === "offline") {
+        await noteLeftAsset(media.localId, outcome.leftAssetId);
+        break;
+      }
       await dropPendingMedia(media.localId);
       if (outcome.state === "uploaded") {
         sent += 1;
@@ -178,7 +189,9 @@ export function flushPendingGlobalMedia(
       }
     }
     return sent;
-  })().finally(() => running.delete(walkthroughId));
+  })
+    .then((sent) => (sent === BUSY ? 0 : sent))
+    .finally(() => running.delete(walkthroughId));
   running.set(walkthroughId, run);
   return run;
 }

@@ -18,7 +18,7 @@ function sheet(): NodeSheetSync {
     state: { kind: "idle" } as NodeSheetSync["state"],
     live: false,
     needsAttention: false,
-    run: vi.fn(async () => undefined),
+    run: vi.fn(async () => undefined), afterSignIn: vi.fn(async () => undefined), cancelSignIn: vi.fn(),
     stop: vi.fn(async () => undefined),
     chooseDestination: vi.fn(async () => ({ name: "x.xlsx", webUrl: null })),
     setLive: vi.fn(),

@@ -31,6 +31,8 @@ function fakeDrive() {
     }
     if ((init.headers as Record<string, string>)?.Authorization !== "Bearer t1") return json(401, {});
     if (url.pathname === "/drive/v3/files" && method === "GET") {
+      const parent = /' and '([^']*)' in parents and trashed = false$/.exec(url.searchParams.get("q")!)?.[1];
+      if (parent && parent !== "root") return json(200, { files: drive.files.filter((f) => f.parents.includes(parent)).map(({ name }) => ({ name })) });
       const name = /name = '([^']*)'/.exec(url.searchParams.get("q")!)?.[1];
       return json(200, { files: drive.folders.filter((f) => f.name === name) });
     }
@@ -76,4 +78,23 @@ it("asks to connect again when Google refuses the token", async () => {
   const err = await saveToGoogleDrive(sheetSync, { bytes: new Uint8Array([1]), name: "a.pdf", contentType: "application/pdf" }, fetchImpl).catch((e) => e);
   expect(err).toBeInstanceOf(GoogleDriveSaveError);
   expect(err.code).toBe("reconnect");
+});
+
+it("numbers a second file of the same name, as OneDrive does", async () => {
+  const { drive, fetchImpl } = fakeDrive();
+  const save = () => saveToGoogleDrive(client({ data: { accessToken: "t1", appId: null } }),
+    { bytes: new Uint8Array([1]), name: "Level 1.pdf", contentType: "application/pdf" }, fetchImpl);
+  const names = [(await save()).name, (await save()).name, (await save()).name];
+  expect(names).toEqual(["Level 1.pdf", "Level 1 1.pdf", "Level 1 2.pdf"]);
+  expect(drive.files.map((f) => f.name)).toEqual(names);
+});
+
+it("says offline, full and busy in plain words, with no status number", async () => {
+  const save = (fetchImpl: typeof fetch) => saveToGoogleDrive(client({ data: { accessToken: "t1", appId: null } }),
+    { bytes: new Uint8Array([1]), name: "a.pdf", contentType: "application/pdf" }, fetchImpl).catch((e: Error) => e.message);
+  const refuse = (status: number, reason: string) => (async () => new Response(JSON.stringify({ error: { message: "raw", errors: [{ reason }] } }), { status })) as unknown as typeof fetch;
+  expect(await save((async () => { throw new TypeError("Failed to fetch"); }) as unknown as typeof fetch)).toBe("Could not reach Google Drive. Check your connection.");
+  expect(await save(refuse(403, "storageQuotaExceeded"))).toBe("Your Google Drive is full. Free some space and try again.");
+  expect(await save(refuse(403, "userRateLimitExceeded"))).toBe("Google Drive is busy. Try again in a moment.");
+  expect(await save(refuse(500, ""))).toBe("Google Drive did not answer. Try again in a moment.");
 });

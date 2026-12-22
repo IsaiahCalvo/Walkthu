@@ -6,6 +6,7 @@
 
 import { rememberDriveSource } from "./drive-source";
 import { nativeShellSignIn } from "./native-shell-window";
+import { openSignInTab } from "./sign-in-tab";
 
 export const DRIVE_FUNCTION = "sheet-sync";
 // The finish page (public/google-connected.html) leaves the sign-in code here,
@@ -29,6 +30,8 @@ export type DriveListing = {
   places: DrivePlace[];
   files: DriveFile[];
   file?: DriveFile;
+  /** The folder holds more than the server lists. */
+  more?: boolean;
 };
 export type DriveAnswer<T> = T | { error: string; code?: string };
 
@@ -43,6 +46,7 @@ export type FunctionsClient = {
 };
 
 const OFFLINE = "Could not reach Microsoft. Check your connection.";
+export const GOOGLE_OFFLINE = "Could not reach Google Drive. Check your connection.";
 /** A save the user cancelled. Nothing more is sent. */
 const CANCELLED = { error: "Save cancelled.", code: "cancelled" } as const;
 const SERVER_TROUBLE = "OneDrive hit a problem on our side. Try again in a moment.";
@@ -97,10 +101,12 @@ async function fetchDrive(
 async function errorOf(error: unknown, provider: DriveProvider): Promise<{ error: string; code?: string }> {
   const err = error as { name?: string; context?: Response };
   const google = provider === "google";
-  const offline = google ? "Could not reach Google Drive. Check your connection." : OFFLINE;
+  const offline = google ? GOOGLE_OFFLINE : OFFLINE;
   const friendly = google ? undefined : driveHttpError(err?.context?.status);
   try {
     const body = (await err?.context?.json?.()) as { error?: unknown; code?: unknown } | undefined;
+    // Walkthru's own sign-in has ended, not the Microsoft or Google one.
+    if (body?.error === "unauthorized") return { error: "Your Walkthru sign-in has ended. Sign in again.", code: "signed_out" };
     if (body && typeof body.error === "string") {
       if (body.code === "busy" && friendly) return friendly;
       const message = body.error.replace(/\bSurvey\b/g, "Walkthru");
@@ -127,7 +133,7 @@ export async function driveCall<T>(
       if (!readOnly || !(await waitToRetry((error as { context?: Response }).context, attempt))) return errorOf(error, provider);
     }
   } catch {
-    return { error: provider === "google" ? "Could not reach Google Drive. Check your connection." : OFFLINE };
+    return { error: provider === "google" ? GOOGLE_OFFLINE : OFFLINE };
   }
 }
 
@@ -214,6 +220,8 @@ const CONNECT_POLL_MS = 2000;
 // As long as the sign-in code works, so the finish page and this tab end together.
 const CONNECT_FOR_MS = CLAIM_FRESH_MS;
 
+const companyName = (provider: DriveProvider) => (provider === "google" ? "Google" : "Microsoft");
+
 /** The finish page, on the one address the server always lets a sign-in return to. */
 const FINISH_ORIGIN = "https://walkthru.kalvoe.com";
 
@@ -229,7 +237,7 @@ async function connectDriveOnPhone(
   signIn: NonNullable<ReturnType<typeof nativeShellSignIn>>,
   wasCancelled: () => boolean,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const company = provider === "google" ? "Google" : "Microsoft";
+  const company = companyName(provider);
   const closed = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
   const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: FINISH_ORIGIN, provider, client: "phone" });
   if (wasCancelled()) return closed;
@@ -251,15 +259,32 @@ async function connectDriveOnPhone(
   return isDriveError(claimed) ? { ok: false, error: claimed.error } : { ok: true };
 }
 
+/** What the finish page said when the sign-in did not work out, or null. */
+function signInRefused(provider: DriveProvider, since: number): string | null {
+  try {
+    const result = JSON.parse(globalThis.localStorage?.getItem(CLAIM_RESULT_KEY) || "null");
+    if (result?.provider !== provider || !(result.at >= since) || result.cancelled !== true) return null;
+    const company = companyName(provider);
+    if (result.result === "cancelled") return `${company} was not connected: you stopped before saying yes.`;
+    if (result.result === "no_access") return `${company} was not connected: Walkthru needs permission to open and save your files.`;
+    if (result.result === "personal") return "That is a personal Microsoft account. Use the work or school one your company gives you.";
+    return `${company} sign-in did not finish. Try again.`;
+  } catch {
+    return null; // Storage off.
+  }
+}
+
 /**
  * The provider's consent page in a new tab. It comes back to this site's finish
- * page, which leaves a code that this tab sends to the server.
+ * page, which leaves a code that this tab sends to the server. Call it straight
+ * from the click, or pass the `tab` that the click opened.
  */
 export async function connectDrive(
   client: FunctionsClient,
   provider: DriveProvider,
   {
-    open = (url: string) => window.open(url, "_blank", "noopener"),
+    tab: given = undefined as Window | null | undefined,
+    open = undefined as ((url: string) => unknown) | undefined,
     origin = window.location.origin,
     sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     now = () => Date.now(),
@@ -268,34 +293,50 @@ export async function connectDrive(
   } = {},
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (phone) return connectDriveOnPhone(client, provider, phone, wasCancelled);
-  const company = provider === "google" ? "Google" : "Microsoft";
+  const company = companyName(provider);
   const cancelled = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
-  const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: origin, provider, client: "web" });
-  if (wasCancelled()) return cancelled;
-  if (isDriveError(res)) return { ok: false, error: res.error };
-  if (!res.url) return { ok: false, error: `Could not start ${company} sign-in.` };
+  const tab = open ? null : given === undefined ? openSignInTab() : given;
+  if (!open && !tab) {
+    return { ok: false, error: `Your browser stopped the ${company} sign-in tab. Allow pop-ups for Walkthru, then try again.` };
+  }
+  const fail = (answer: { ok: false; error: string }) => {
+    try {
+      tab?.close();
+    } catch {
+      // Already closed.
+    }
+    return answer;
+  };
+  // Microsoft can also be finished on another device with the typed code, so
+  // its status counts too. That only proves this sign-in worked when the
+  // account was not connected before it: an ended one can still be listed.
+  const [res, before] = await Promise.all([
+    driveCall<{ url?: string }>(client, "connect", { appOrigin: origin, provider, client: "web" }),
+    provider === "msgraph" ? driveConnectionStatus(client, provider) : null,
+  ]);
+  if (wasCancelled()) return fail(cancelled);
+  if (isDriveError(res)) return fail({ ok: false, error: res.error });
+  if (!res.url) return fail({ ok: false, error: `Could not start ${company} sign-in.` });
+  const wasOff = before !== null && !isDriveError(before) && !before.connected;
   const started = now();
-  open(res.url);
+  if (open) open(res.url);
+  else if (tab && !tab.closed) tab.location.href = res.url;
+  else return cancelled;
   while (now() < started + CONNECT_FOR_MS) {
     await sleep(CONNECT_POLL_MS);
     if (wasCancelled()) return cancelled;
     const code = readClaim(started, undefined, provider);
     if (code) {
       const claimed = await driveCall(client, "claim", { provider, code });
+      // The connection dropped: the code stays good, so the next round tries it again.
+      if (isDriveError(claimed) && (claimed.error === OFFLINE || claimed.error === GOOGLE_OFFLINE)) continue;
       tellClaimResult(!isDriveError(claimed), undefined, provider);
       forgetClaim();
-      if (isDriveError(claimed)) return { ok: false, error: claimed.error };
-      if (provider === "google") return { ok: true };
+      return isDriveError(claimed) ? { ok: false, error: claimed.error } : { ok: true };
     }
-    if (provider === "google") {
-      try {
-        const result = JSON.parse(localStorage.getItem(CLAIM_RESULT_KEY) || "null");
-        if (result?.provider === provider && result.at >= started && result.cancelled === true) {
-          return { ok: false, error: "Google sign-in did not finish. Try again." };
-        }
-      } catch { /* Storage off. */ }
-      continue;
-    }
+    const refused = signInRefused(provider, started);
+    if (refused) return { ok: false, error: refused };
+    if (!wasOff) continue;
     const status = await driveConnectionStatus(client, provider);
     if (!isDriveError(status) && status.connected) return { ok: true };
   }
@@ -338,17 +379,23 @@ export async function browseDrive(
 }
 
 /** A picked PDF as a File, downloaded straight from Microsoft. */
+// Walkthru takes plans up to 100 MB (upload-flow.ts). Said before the download, not after it.
+const MAX_OPEN_BYTES = 100 * 1024 * 1024;
+export const tooLargeToOpen = (size?: number) => (Number(size) > MAX_OPEN_BYTES ? "File too large — 100 MB max." : null);
+
 export async function openDrivePdf(
   client: FunctionsClient,
   file: Pick<DriveFile, "driveId" | "itemId" | "name">,
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<File | { error: string; code?: string }> {
-  const opened = await driveCall<{ downloadUrl?: string; name?: string; eTag?: string | null; cTag?: string | null; webUrl?: string | null }>(client, "driveOpen", {
+  const opened = await driveCall<{ downloadUrl?: string; name?: string; size?: number; eTag?: string | null; cTag?: string | null; webUrl?: string | null }>(client, "driveOpen", {
     driveId: file.driveId,
     itemId: file.itemId,
     ...(/\.vsdx$/i.test(file.name) ? { kind: "vsdx" } : {}),
   });
   if (isDriveError(opened)) return opened;
+  const tooLarge = tooLargeToOpen(opened.size);
+  if (tooLarge) return { error: tooLarge };
   if (!opened.downloadUrl) return { error: "Microsoft did not give a download link for that file." };
   try {
     const response = await fetchDrive(fetchImpl, opened.downloadUrl);

@@ -23,7 +23,7 @@ it("imports a Plot drawing from the browser's /import route and opens the new do
   window.history.replaceState(null, "", link);
   render(<SuiteImportRoute user={{ id: "owner", isGuest: false } as CurrentUser} bootstrapped />);
   await waitFor(() => expect(window.location.pathname).toBe("/walkthroughs/new-document"));
-  expect(importPlot).toHaveBeenCalledExactlyOnceWith(project, plotJob, "owner");
+  expect(importPlot).toHaveBeenCalledExactlyOnceWith(project, plotJob, "owner", expect.any(Function));
 });
 
 it("fetches the current save when a Plot job is imported again", async () => {

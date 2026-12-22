@@ -8,7 +8,8 @@ import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { createClient } from "@/utils/supabase/client";
-import { connectMicrosoft, isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
+import { isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
+import { openSignInTab } from "@/lib/sign-in-tab";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { importHref } from "@/lib/suite/import-link";
@@ -114,6 +115,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [openMicrosoft, setOpenMicrosoft] = useState(false);
+  const [signInTab, setSignInTab] = useState<Window | null | undefined>(undefined);
   const [microsoftConnected, setMicrosoftConnected] = useState<boolean | null>(null);
   const [newProject, setNewProject] = useState(false);
   const [name, setName] = useState("");
@@ -130,39 +132,20 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
 
   useEffect(() => {
     let active = true;
-    if (!showMicrosoft) return;
+    if (!showMicrosoft || openMicrosoft) return;
     void Promise.resolve().then(() => microsoftStatus(createClient())).then((status) => {
       if (active && !isDriveError(status)) setMicrosoftConnected(status.connected);
     }).catch(() => {});
     return () => { active = false; };
-  }, [showMicrosoft]);
+  }, [openMicrosoft, showMicrosoft]);
 
-  async function openOneDrive() {
-    if (microsoftConnected !== false) {
-      setOpenMicrosoft(true);
-      return;
-    }
-    const tab = window.open("about:blank", "_blank");
-    if (tab) tab.opener = null;
-    setError("");
-    setBusy(true);
-    try {
-      const result = await connectMicrosoft(createClient(), {
-        open: (url) => {
-          if (!tab || tab.closed) return window.open(url, "_blank", "noopener");
-          tab.location.href = url;
-          return tab;
-        },
-      });
-      if (!result.ok) throw new Error(result.error);
-      setMicrosoftConnected(true);
-      setOpenMicrosoft(true);
-    } catch {
-      tab?.close();
-      setOpenMicrosoft(true);
-    } finally {
-      setBusy(false);
-    }
+  function openOneDrive() {
+    // Not connected: the sign-in tab opens in this very click, and the
+    // OneDrive dialog waits for it.
+    const tab = microsoftConnected === false ? openSignInTab() : undefined;
+    setSignInTab(() => tab);
+    setMicrosoftConnected(null);
+    setOpenMicrosoft(true);
   }
 
   useEffect(() => {
@@ -192,7 +175,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
     }
   }
 
-  if (openMicrosoft) return <OneDrivePicker connectLabel="Connect OneDrive / SharePoint" onPicked={picked} onClose={() => setOpenMicrosoft(false)} />;
+  if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={picked} onClose={() => setOpenMicrosoft(false)} />;
 
   const appName = source === "plot" ? "Plot" : "Survey";
   const channel = webReleaseChannel();
@@ -313,7 +296,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
         {(showMicrosoft || showDrive) && <section aria-label="From Cloud Storage">
           <h3>From Cloud Storage</h3>
           <div className="suite-import-actions">
-            {showMicrosoft && <button type="button" className={BUTTON} disabled={busy} onClick={() => void openOneDrive()}>
+            {showMicrosoft && <button type="button" className={BUTTON} disabled={busy} onClick={openOneDrive}>
               {microsoftConnected === false ? "Connect OneDrive / SharePoint" : "OneDrive / SharePoint"}
             </button>}
             {showDrive && <GoogleDrivePicker disabled={busy} onPicked={picked} onPickerVisibility={(visible) => {

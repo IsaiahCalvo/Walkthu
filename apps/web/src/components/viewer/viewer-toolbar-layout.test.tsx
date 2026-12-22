@@ -16,6 +16,11 @@ import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 import { ViewerModeProvider } from "./viewer-mode";
 
 import { SelectionModeProvider, useSelectionMode } from "./selection/selection-mode";
+import { resolve } from "node:path";
+
+/** The mask a button must wear: the glyph's own file, held in the app, so it draws with no signal (W26). */
+const glyph = (src: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(readFileSync(resolve(__dirname, `../../../public${src}`), "utf8"))}") center / contain no-repeat`;
 
 function ImportedShapePick() {
   const { showImportedShape } = useSelectionMode();
@@ -162,8 +167,8 @@ describe("ViewerToolbar Survey layout", () => {
     const panIcon = screen
       .getByRole("button", { name: "Pan tool" })
       .querySelector<HTMLElement>("span[aria-hidden='true']");
-    expect(selectIcon?.style.mask).toContain("/survey-icons/tools/select.svg");
-    expect(panIcon?.style.mask).toContain("/survey-icons/tools/pan.svg");
+    expect(selectIcon?.style.mask).toBe(glyph("/survey-icons/tools/select.svg"));
+    expect(panIcon?.style.mask).toBe(glyph("/survey-icons/tools/pan.svg"));
     for (const [name, file] of [
       ["Draw tools", "draw-group"],
       ["Shape tools", "shapes-group"],
@@ -175,7 +180,7 @@ describe("ViewerToolbar Survey layout", () => {
         screen
           .getByRole("button", { name })
           .querySelector<HTMLElement>("span[aria-hidden='true']")?.style.mask,
-      ).toContain(`/survey-icons/tools/${file}.svg`);
+      ).toBe(glyph(`/survey-icons/tools/${file}.svg`));
     }
     // The pinned tools buttons moved to the top bar and the bar's own +,
     // where Survey has them.

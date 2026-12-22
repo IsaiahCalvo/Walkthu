@@ -64,6 +64,7 @@ import { useMarkupsSnapshot } from "./markups/markups-store";
 import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
 import { toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
+import { toolIconMask } from "./survey-tool-icons";
 
 export type ToolId =
   | "select"
@@ -236,9 +237,9 @@ function MaskedToolIcon({
       aria-hidden="true"
       className={`block bg-current ${className}`}
       style={{
-        mask: `url('${src}') center / contain no-repeat`,
+        mask: toolIconMask(src),
         maskMode: "alpha",
-        WebkitMask: `url('${src}') center / contain no-repeat`,
+        WebkitMask: toolIconMask(src),
       }}
     />
   );
