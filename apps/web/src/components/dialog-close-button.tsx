@@ -1,4 +1,4 @@
-import { CloseIcon } from "@/components/ui/action-icons";
+import { HomeIcon } from "@/components/upload/home/home-icons";
 import { DIALOG_CLOSE } from "./dialog-look";
 
 /** A dialog close button with Survey's 13px cross. */
@@ -22,7 +22,7 @@ export function DialogCloseButton({
       data-plain-states
       className={`${DIALOG_CLOSE}${touchTarget ? " relative phone:after:absolute phone:after:-inset-2.5 phone:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']" : ""}`}
     >
-      <CloseIcon size={13} />
+      <HomeIcon name="close" size={13} style={{ width: 13, height: 13 }} />
     </button>
   );
 }

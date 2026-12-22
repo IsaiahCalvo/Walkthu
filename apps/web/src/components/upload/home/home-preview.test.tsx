@@ -22,7 +22,7 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     const pane = screen.getByTestId("walkthrough-preview");
     expect(within(pane).getByText("Preview")).toBeTruthy();
     expect(within(pane).getByRole("heading", { name: "Lobby" })).toBeTruthy();
-    expect(within(pane).getByText("Double-click a row to open it")).toBeTruthy();
+    expect(within(pane).getByText("Double-click a row or press Enter to open it")).toBeTruthy();
     expect(card("w1").getAttribute("data-picked")).toBe("true");
   });
 

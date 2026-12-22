@@ -11,7 +11,7 @@ import { HomeIcon } from "./home-icons";
  * while the field has words, as Survey's does.
  */
 export const SEARCH_HINT =
-  "pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 rounded-[4px] border border-[var(--rule)] bg-[var(--surface-2)] px-[5px] py-px font-[var(--font-mono)] text-[11px] font-normal leading-[1.4] text-[var(--ink-muted)] phone:hidden [@media(hover:none)_and_(pointer:coarse)]:hidden";
+  "pointer-events-none absolute right-[10px] top-1/2 -translate-y-1/2 rounded-[4px] border border-[var(--rule)] bg-[var(--surface-2)] px-[5px] py-px font-[var(--font-mono)] text-[11px] font-normal leading-[1.4] text-[var(--ink-muted)] phone:hidden max-[420px]:hidden [@media(hover:none)_and_(pointer:coarse)]:hidden";
 
 /**
  * The search field in Survey's page head (KAL-851), shared by Documents,
@@ -61,7 +61,7 @@ export function HomeSearchField({
   // The words stop 8px short of the hint, as Survey's do.
   const hintRoom = hint === "Ctrl K" ? "desk:pr-[70px]!" : "desk:pr-[44px]!";
   return (
-    <label className={`relative block w-[240px] min-w-[140px] shrink phone:w-full pointer-coarse:py-2 pointer-coarse:-my-2 phone:py-2 phone:-my-2 phone:min-w-0! phone:flex-1`} data-home-control={controlKey}>
+    <label className={`relative block w-[240px] min-w-[140px] shrink max-[420px]:min-w-0 phone:w-full pointer-coarse:py-2 pointer-coarse:-my-2 phone:py-2 phone:-my-2 phone:min-w-0! phone:flex-1`} data-home-control={controlKey}>
       <span className="sr-only">{label}</span>
       <HomeIcon
         name="search"
@@ -76,7 +76,7 @@ export function HomeSearchField({
         onChange={(e) => onChange(e.target.value)}
         aria-label={placeholder && placeholder !== label ? label : undefined}
         placeholder={compact ? "Search" : placeholder ?? label}
-        className={`h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-solid focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px] h-7! min-h-7! phone:text-[16px]! phone:placeholder:text-[12px] text-ellipsis ${shortcut ? `${hintRoom} desk:text-[12px]! max-[360px]:pl-2! max-[360px]:pr-1!` : ""}`}
+        className={`h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-solid focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:h-auto phone:min-h-[44px] phone:text-[14px] h-7! min-h-7! phone:text-[16px]! phone:placeholder:text-[12px] text-ellipsis ${shortcut ? `${hintRoom} desk:text-[12px]! desk:max-[420px]:pr-1! ${compact ? "max-[360px]:pl-2! max-[360px]:pr-1!" : ""}` : ""}`}
       />
       {shortcut && (
         <kbd aria-hidden="true" data-search-hint="" className={SEARCH_HINT}>

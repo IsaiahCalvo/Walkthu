@@ -161,17 +161,21 @@ describe("RenameWalkthroughDialog", () => {
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it("will not save a blank name and closes without saving when unchanged", () => {
+  it("keeps Save off while the name is blank or unchanged", () => {
     const onSave = vi.fn();
     const onClose = vi.fn();
     render(<RenameWalkthroughDialog initialName="Lobby walk" onSave={onSave} onClose={onClose} />);
     const input = screen.getByLabelText("Document name");
+    const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save" });
+    expect(save().disabled).toBe(true);
     fireEvent.change(input, { target: { value: "   " } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByRole("alert").textContent).toBe("Name cannot be blank.");
-    fireEvent.change(input, { target: { value: "Lobby walk" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(onClose).toHaveBeenCalled();
+    expect(save().disabled).toBe(true);
+    fireEvent.submit(input.closest("form")!);
+    fireEvent.change(input, { target: { value: "Lobby walk 2" } });
+    expect(save().disabled).toBe(false);
+    fireEvent.change(input, { target: { value: "Lobby walk " } });
+    expect(save().disabled).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
   });
 });

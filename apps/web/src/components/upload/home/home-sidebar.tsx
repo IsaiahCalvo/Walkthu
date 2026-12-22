@@ -194,7 +194,7 @@ export function EditorialSidebar({
       // A phone: Survey's header row, 14px 12px round 28px rows, 8px apart:
       // the menu and title, then the page's count and Select, then the
       // avatar. The page's search row sits under it and draws the line.
-      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:z-30 phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:pt-[14px] phone:pb-0`}
+      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:z-30 phone:h-auto phone:min-h-[42px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:pt-[14px] phone:pb-0`}
       // The app frame (.app-viewport) already keeps clear of the notch, so
       // the phone row adds no safe-area inset of its own (it doubled it).
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
@@ -210,7 +210,7 @@ export function EditorialSidebar({
           ) : (
             <PhoneSectionMenu section={section} onChange={onChange} />
           )}
-          <div ref={phoneHeaderSlotRef} className="flex min-h-11 min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
+          <div ref={phoneHeaderSlotRef} className="flex h-7 min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
         </>
       ) : null}
       <p
@@ -406,7 +406,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
         data-account-open={open ? "true" : undefined}
         className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
         onClick={() => (open ? closeMenu() : setOpen(true))}>
-        <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold phone:size-7 phone:text-[11px]"
+        <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
           style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
         <span className="min-w-0 phone:hidden">
           <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
