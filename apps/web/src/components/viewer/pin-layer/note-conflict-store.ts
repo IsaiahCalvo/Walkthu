@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { NoteConflictPayload, UpsertNodeNotesResult } from "@/app/actions/node-actions";
+import { NODE_NOT_FOUND_REASON } from "@/lib/node-change-conflict";
 import { parseNoteContent, type TipTapDoc } from "@/lib/note-content";
 import {
   clearDraft,
@@ -9,6 +10,7 @@ import {
   readDraftBaseVersion,
   writeDraftBaseVersion,
 } from "./pin-draft-persistence";
+import { announceNodeChangeRefused } from "./node-change-refusals";
 import { isNotesEmpty } from "./smart-delete-behavior";
 
 export type NoteConflictState = {
@@ -161,6 +163,15 @@ export function applyNoteSaveResult(args: {
     return { saved: false, clearedDraft: false, conflicted: true };
   }
 
+  const node = /^walkthrough:([^:]+):node:([^:]+):notes$/.exec(key);
+  if (node && result.reason === NODE_NOT_FOUND_REASON) {
+    announceNodeChangeRefused({
+      walkthroughId: node[1]!,
+      change: { nodeId: node[2]!, fields: {} },
+      reason: result.reason,
+      refusal: { note: true },
+    });
+  }
   return { saved: false, clearedDraft: false, conflicted: false };
 }
 

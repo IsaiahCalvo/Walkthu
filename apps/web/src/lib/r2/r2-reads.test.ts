@@ -424,3 +424,55 @@ describe("stableLinkTiming", () => {
     expect(stableLinkTiming("w/1/av3/x.pdf", 300, now)).toEqual({ expiresIn: 300, now });
   });
 });
+
+describe("createStorageBlobReader", () => {
+  const paths = Array.from({ length: 30 }, (_, index) => `w/${index}.pdf`);
+
+  it("asks once for every link, then reads each file with one call", async () => {
+    const { createStorageBlobReader } = await import("./r2-reads");
+    const { deps, calls } = makeDeps();
+    const createSignedUrls = vi.fn(async (list: string[]) => ({
+      data: list.map((path) => ({ path, signedUrl: `https://supabase.test/${path}`, error: null })),
+      error: null,
+    }));
+    const createSignedUrl = vi.fn();
+    const download = vi.fn();
+    const fetchImpl = vi.fn(async (url: RequestInfo | URL) => new Response(String(url))) as unknown as typeof fetch;
+    const read = createStorageBlobReader({
+      bucket: { createSignedUrl, createSignedUrls, download },
+      storagePaths: paths,
+      deps,
+      fetchImpl,
+    });
+    const results = await Promise.all(paths.map(read));
+    expect(await results[29].data!.text()).toBe("https://supabase.test/w/29.pdf");
+    expect(createSignedUrls).toHaveBeenCalledTimes(1);
+    expect(calls.length).toBeLessThanOrEqual(2);
+    expect(fetchImpl).toHaveBeenCalledTimes(30);
+    expect(createSignedUrl).not.toHaveBeenCalled();
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it("refuses a file Storage would not sign", async () => {
+    const { createStorageBlobReader } = await import("./r2-reads");
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const read = createStorageBlobReader({
+      bucket: {
+        createSignedUrl: vi.fn(),
+        createSignedUrls: async () => ({
+          data: [
+            { path: "w/0.pdf", signedUrl: "https://supabase.test/w/0.pdf", error: null },
+            { path: "w/1.pdf", signedUrl: "", error: "Object not found" },
+          ],
+          error: null,
+        }),
+        download: vi.fn(),
+      },
+      storagePaths: ["w/0.pdf", "w/1.pdf"],
+      deps: makeDeps().deps,
+      fetchImpl,
+    });
+    expect((await read("w/1.pdf")).data).toBeNull();
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});

@@ -1,6 +1,6 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { planConfigFor } from "@/lib/account-plan";
@@ -11,16 +11,24 @@ import {
   buildDuplicatePlan,
   duplicateName,
   MAX_DUPLICATE_FILES,
+  seededIds,
   type DuplicateSourceRows,
 } from "@/lib/walkthrough-duplicate";
 import { createClient } from "@/utils/supabase/server";
 import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 
+/** Where a copy with many files goes on from. */
+export type DuplicateNextPass = { walkthroughId: string; from: number; planKey: string };
+
 export type DuplicateWalkthroughResult =
   | { ok: true; walkthroughId: string; name: string }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; next?: DuplicateNextPass };
 
 const BUCKET = "walkthrough-assets";
+// Cloudflare stops a request at 50 calls (KAL-979), and each file is one. The
+// reads and checks round them take up to 20.
+const FILES_PER_PASS = 26;
+const CHANGED = "The walkthrough changed while copying. Try again.";
 const FAILED = "Could not duplicate the walkthrough. Try again.";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -89,14 +97,47 @@ async function readSourceRows(
       : !note.created_during_recording_id && (!note.floor_id || floorSet.has(note.floor_id as string)),
   );
 
+  // Always in the same order, so every pass builds the same plan.
+  const sorted = <T>(rows: unknown, key: (row: T) => string) =>
+    [...((rows ?? []) as T[])].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  const byId = (row: { id: string }) => row.id;
   return {
-    floors: floors.data as DuplicateSourceRows["floors"],
-    assets: (assets.data ?? []) as DuplicateSourceRows["assets"],
-    nodes: (nodes.data ?? []) as DuplicateSourceRows["nodes"],
-    media: (media.data ?? []) as DuplicateSourceRows["media"],
-    drawingNotes: drawingNotes as DuplicateSourceRows["drawingNotes"],
-    nodeTypes: (nodeTypes.data ?? []) as DuplicateSourceRows["nodeTypes"],
+    floors: sorted<DuplicateSourceRows["floors"][number]>(floors.data, byId),
+    assets: sorted<DuplicateSourceRows["assets"][number]>(assets.data, byId),
+    nodes: sorted<DuplicateSourceRows["nodes"][number]>(nodes.data, byId),
+    media: sorted<DuplicateSourceRows["media"][number]>(media.data, byId),
+    drawingNotes: sorted<DuplicateSourceRows["drawingNotes"][number]>(drawingNotes, (note) => note.drawing_path),
+    nodeTypes: sorted<DuplicateSourceRows["nodeTypes"][number]>(nodeTypes.data, byId),
   };
+}
+
+type Admin = ReturnType<typeof createSupabaseAdminClient>;
+
+/** The copy's own row, and only while nothing has been filled into it. */
+async function isUnfinishedCopy(admin: Admin, walkthroughId: string, userId: string) {
+  const [walk, floors] = await Promise.all([
+    admin.from("walkthroughs").select("id").eq("id", walkthroughId).eq("owner_id", userId)
+      .is("deleted_at", null).maybeSingle(),
+    admin.from("floors").select("id").eq("walkthrough_id", walkthroughId).limit(1),
+  ]);
+  return !walk.error && Boolean(walk.data) && !floors.error && floors.data?.length === 0;
+}
+
+/** Total bytes of the files, from Storage's own record in one call. */
+async function totalFileBytes(admin: Admin, paths: string[]): Promise<number | null> {
+  if (!paths.length) return 0;
+  const { data, error } = await admin.rpc("r2_read_status", { p_paths: paths });
+  if (error || !Array.isArray(data)) return null;
+  const sizes = new Map(
+    (data as { path: string; storage_size: number | string | null }[]).map((row) => [row.path, row.storage_size]),
+  );
+  let total = 0;
+  for (const path of paths) {
+    const size = sizes.get(path);
+    if (size === null || size === undefined) return null;
+    total += Number(size) || 0;
+  }
+  return total;
 }
 
 /**
@@ -108,9 +149,14 @@ async function readSourceRows(
  * starts as an empty walkthrough, files are copied into it, and one database
  * call fills it. Any failure removes the copied files and the empty
  * walkthrough.
+ *
+ * A walkthrough with many files takes several passes: the answer carries
+ * `next`, and duplicateWalkthrough (components/upload/home) sends it back
+ * until the copy is done, or deletes the copy when a later pass fails.
  */
 export async function duplicateWalkthroughAction(input: {
   walkthroughId: string;
+  next?: DuplicateNextPass;
 }): Promise<DuplicateWalkthroughResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -132,8 +178,19 @@ export async function duplicateWalkthroughAction(input: {
     .maybeSingle();
   if (sourceError || !source) return { ok: false, reason: "Walkthrough not found." };
 
+  let admin: Admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch {
+    return { ok: false, reason: FAILED };
+  }
+  const next = input.next;
+  if (next && !(await isUnfinishedCopy(admin, String(next.walkthroughId), user.id))) {
+    return { ok: false, reason: FAILED };
+  }
+
   const limit = planConfigFor(user.accountPlan ?? "free").activeWalkthroughLimit;
-  if (limit !== null) {
+  if (!next && limit !== null) {
     const { count, error } = await supabase
       .from("walkthroughs")
       .select("id", { count: "exact", head: true })
@@ -149,79 +206,13 @@ export async function duplicateWalkthroughAction(input: {
     }
   }
 
-  const rows = await readSourceRows(supabase, sourceId);
-  if (!rows) return { ok: false, reason: FAILED };
-
-  const newWalkthroughId = randomUUID();
-  const name = duplicateName(String(source.name ?? ""));
-  const plan = buildDuplicatePlan({
-    userId: user.id,
-    walkthroughId: newWalkthroughId,
-    name,
-    rows,
-    newId: randomUUID,
-  });
-  const files = Object.entries(plan.blobs);
-  if (files.length > MAX_DUPLICATE_FILES) {
-    return { ok: false, reason: "This walkthrough has too many files to duplicate." };
-  }
-
-  let admin: ReturnType<typeof createSupabaseAdminClient>;
-  try {
-    admin = createSupabaseAdminClient();
-  } catch {
-    return { ok: false, reason: FAILED };
-  }
+  const newWalkthroughId = next?.walkthroughId ?? randomUUID();
   const bucket = admin.storage.from(BUCKET);
-
-  // Every path came from a row the person can read, so the service copy
-  // never reaches a file they couldn't open themselves.
-  let bytes = 0;
-  for (let at = 0; at < files.length; at += 8) {
-    const sizes = await Promise.all(
-      files.slice(at, at + 8).map(([from]) => bucket.info(from)),
-    );
-    for (const size of sizes) {
-      if (size.error || !size.data) return { ok: false, reason: FAILED };
-      bytes += Number(size.data.size) || 0;
-    }
-  }
-  const quota = await assertWalkthroughStorageAvailable({
-    supabase,
-    plan: user.accountPlan,
-    additionalBytes: bytes,
-  });
-  if (!quota.ok) {
-    return {
-      ok: false,
-      reason: quota.reason.replace("This upload", "This copy"),
-    };
-  }
-
-  // Keep the copy in the source's Company only for an active member.
-  let organizationId: string | null = null;
-  if (source.organization_id) {
-    const { data: member } = await supabase
-      .from("organization_members")
-      .select("organization_id")
-      .eq("organization_id", source.organization_id)
-      .eq("user_id", user.id)
-      .eq("status", "active")
-      .maybeSingle();
-    organizationId = member ? (source.organization_id as string) : null;
-  }
-
-  const { error: shellError } = await supabase.from("walkthroughs").insert({
-    id: newWalkthroughId,
-    owner_id: user.id,
-    organization_id: organizationId,
-    client_id: randomUUID(),
-    name,
-  });
-  if (shellError) return { ok: false, reason: FAILED };
-
   const copied: string[] = [];
   const undo = async (reason: string): Promise<DuplicateWalkthroughResult> => {
+    // Files from earlier passes are in there too: duplicateWalkthrough
+    // deletes it as any document, files and all.
+    if (next) return { ok: false, reason };
     if (copied.length) await bucket.remove(copied).catch(() => undefined);
     await admin
       .from("walkthroughs")
@@ -235,13 +226,82 @@ export async function duplicateWalkthroughAction(input: {
     return { ok: false, reason };
   };
 
-  for (let at = 0; at < files.length; at += 8) {
-    const batch = files.slice(at, at + 8);
-    const results = await Promise.all(batch.map(([from, to]) => bucket.copy(from, to)));
+  const rows = await readSourceRows(supabase, sourceId);
+  if (!rows) return { ok: false, reason: FAILED };
+
+  const name = duplicateName(String(source.name ?? ""));
+  const plan = buildDuplicatePlan({
+    userId: user.id,
+    walkthroughId: newWalkthroughId,
+    name,
+    rows,
+    newId: seededIds(newWalkthroughId),
+  });
+  const planKey = createHash("sha256").update(JSON.stringify(plan)).digest("hex");
+  const files = Object.entries(plan.blobs);
+
+  if (next) {
+    // The files already copied sit where the first pass's plan put them.
+    if (next.planKey !== planKey || !Number.isInteger(next.from) || next.from < 1) return undo(CHANGED);
+  } else {
+    if (files.length > MAX_DUPLICATE_FILES) {
+      return { ok: false, reason: "This walkthrough has too many files to duplicate." };
+    }
+    // Every path came from a row the person can read, so the service copy
+    // never reaches a file they couldn't open themselves.
+    const bytes = await totalFileBytes(admin, files.map(([from]) => from));
+    if (bytes === null) return { ok: false, reason: FAILED };
+    const quota = await assertWalkthroughStorageAvailable({
+      supabase,
+      plan: user.accountPlan,
+      additionalBytes: bytes,
+    });
+    if (!quota.ok) {
+      return {
+        ok: false,
+        reason: quota.reason.replace("This upload", "This copy"),
+      };
+    }
+
+    // Keep the copy in the source's Company only for an active member.
+    let organizationId: string | null = null;
+    if (source.organization_id) {
+      const { data: member } = await supabase
+        .from("organization_members")
+        .select("organization_id")
+        .eq("organization_id", source.organization_id)
+        .eq("user_id", user.id)
+        .eq("status", "active")
+        .maybeSingle();
+      organizationId = member ? (source.organization_id as string) : null;
+    }
+
+    const { error: shellError } = await supabase.from("walkthroughs").insert({
+      id: newWalkthroughId,
+      owner_id: user.id,
+      organization_id: organizationId,
+      client_id: randomUUID(),
+      name,
+    });
+    if (shellError) return { ok: false, reason: FAILED };
+  }
+
+  const from = next?.from ?? 0;
+  const until = Math.min(files.length, from + FILES_PER_PASS);
+  for (let at = from; at < until; at += 8) {
+    const batch = files.slice(at, Math.min(at + 8, until));
+    const results = await Promise.all(batch.map(([source, target]) => bucket.copy(source, target)));
     results.forEach((result, index) => {
       if (!result.error) copied.push(batch[index][1]);
     });
     if (results.some((result) => result.error)) return undo(FAILED);
+  }
+  if (until < files.length) {
+    return {
+      ok: false,
+      reason: `Copied ${until} of ${files.length} files.`,
+      next: { walkthroughId: newWalkthroughId, from: until, planKey },
+    };
   }
 
   const { data, error } = await supabase.rpc("duplicate_walkthrough", {
@@ -256,7 +316,7 @@ export async function duplicateWalkthroughAction(input: {
     }
     return undo(
       isRevisionConflictCode(error?.code)
-        ? "The walkthrough changed while copying. Try again."
+        ? CHANGED
         : FAILED,
     );
   }

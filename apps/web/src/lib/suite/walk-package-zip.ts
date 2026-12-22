@@ -87,7 +87,7 @@ const PICTURE_NAMES: Record<string, string> = {
   webp: "WebP",
 };
 
-function activeAsset(floor: WalkPackageFloor): WalkPackageFloorAsset | null {
+export function activeAsset(floor: WalkPackageFloor): WalkPackageFloorAsset | null {
   if (!floor.active_asset_id) return null;
   return (
     floor.floor_assets.find((asset) => asset.id === floor.active_asset_id && asset.deleted_at == null) ??

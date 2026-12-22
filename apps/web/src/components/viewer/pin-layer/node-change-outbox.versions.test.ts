@@ -16,6 +16,7 @@ import {
   deleteNodeKeepingOffline,
   flushPendingNodeChanges,
   listPendingNodeChanges,
+  queueNodeChange,
   saveNodeChange,
 } from "./node-change-outbox";
 import { onNodeChangeRefused, type NodeChangeRefused } from "./node-change-refusals";
@@ -103,6 +104,78 @@ describe("a move kept offline", () => {
     expect(refused).toEqual([expect.objectContaining({ walkthroughId: "w1", reason: "moved elsewhere", refusal: { movedTo } })]);
     expect(updateNodeAction).toHaveBeenLastCalledWith({ nodeId: "n1", nodeTypeId: "cat-1" });
     expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+});
+
+// #1026: two people on one Node, and the last Tag won with nobody told.
+describe("a Tag someone else changed meanwhile", () => {
+  const renamed = { ok: false, reason: "changed elsewhere", renamedTo: "Theirs" };
+
+  it("is told at once when saved with a connection, and so is a Node someone deleted", async () => {
+    updateNodeAction.mockResolvedValueOnce(renamed);
+    expect(await saveNodeChange("w1", "n1", { title: "Mine" }, { title: "Before" })).toEqual(renamed);
+    expect(updateNodeAction).toHaveBeenCalledWith({ nodeId: "n1", title: "Mine", expected: { title: "Before" } });
+    updateNodeAction.mockResolvedValueOnce({ ok: false, reason: "Node not found." });
+    await saveNodeChange("w1", "n2", { nodeTypeId: "cat-1" });
+    updateNodeAction.mockResolvedValueOnce({ ok: false, reason: "Location too long." });
+    await saveNodeChange("w1", "n3", { location: "x" });
+    expect(refused.map((event) => [event.change.nodeId, event.refusal])).toEqual([
+      ["n1", { renamedTo: "Theirs" }],
+      ["n2", undefined],
+    ]);
+  });
+
+  it("stays when mine comes up from offline, and the rest of my change still goes", async () => {
+    updateNodeAction.mockImplementation(offline);
+    await saveNodeChange("w1", "n1", { title: "Mine" }, { title: "Before" });
+    await saveNodeChange("w1", "n1", { nodeTypeId: "cat-1" });
+    await flushPendingNodeChanges("w1");
+    updateNodeAction.mockReset();
+    updateNodeAction.mockResolvedValueOnce(renamed).mockResolvedValueOnce({ ok: true, updatedAt: "now" });
+    await flushPendingNodeChanges("w1");
+    expect(refused).toEqual([expect.objectContaining({ refusal: { renamedTo: "Theirs" } })]);
+    expect(updateNodeAction.mock.lastCall![0]).toMatchObject({ nodeTypeId: "cat-1" });
+    expect(updateNodeAction.mock.lastCall![0]).not.toHaveProperty("title");
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
+  /** A server that keeps the Tag, and can lose its answer. */
+  function serverWith(start: string) {
+    const server = { title: start, loseAnswer: false };
+    updateNodeAction.mockImplementation(async ({ title, expected }) => {
+      if (expected?.title !== undefined && expected.title !== server.title && title !== server.title) {
+        return { ok: false, reason: "changed elsewhere", renamedTo: server.title };
+      }
+      server.title = title;
+      if (server.loseAnswer) throw new TypeError("Failed to fetch");
+      return { ok: true, updatedAt: "now" };
+    });
+    return server;
+  }
+
+  it("is not my own Tag from a save whose answer was lost", async () => {
+    const server = serverWith("Before");
+    server.loseAnswer = true;
+    await saveNodeChange("w1", "n1", { title: "First" }, { title: "Before" });
+    server.loseAnswer = false;
+    // Flushed by itself, and typed again while it waited.
+    await saveNodeChange("w1", "n1", { title: "Second" }, { title: "First" });
+    await flushPendingNodeChanges("w1");
+    expect(server.title).toBe("Second");
+    expect(refused).toEqual([]);
+    expect(listPendingNodeChanges("w1")).toEqual([]);
+  });
+
+  it("is not my own Tag from a send that a newer one joined on its way", async () => {
+    const server = serverWith("Before");
+    queueNodeChange("w1", "n1", { fields: { title: "First" }, base: { title: "Before" } });
+    const update = async (input: Parameters<typeof updateNodeAction>[0]) => {
+      if (server.title === "Before") queueNodeChange("w1", "n1", { fields: { title: "Second" }, base: { title: "First" } });
+      return updateNodeAction(input);
+    };
+    await flushPendingNodeChanges("w1", { update, remove: deleteNodeAction });
+    expect(server.title).toBe("Second");
+    expect(refused).toEqual([]);
   });
 });
 

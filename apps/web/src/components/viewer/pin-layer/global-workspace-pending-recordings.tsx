@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import {
   dropPendingRecording,
-  listPendingRecordings,
   pendingRecordingFileName,
-  pendingRecordingsVersion,
   requestPendingRecordingsRetry,
   retryRefusedPendingRecording,
   saveRecordingToDevice,
-  subscribePendingRecordings,
   type PendingRecording,
 } from "@/lib/pending-recordings";
+import { usePendingRecordings } from "./use-pending-recordings";
 
 /**
  * "Waiting to upload" list at the top of the Audio tab (KAL-684).
@@ -23,23 +21,8 @@ import {
  * file; only then can it be removed from the list.
  */
 export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroughId: string }) {
-  const version = useSyncExternalStore(
-    subscribePendingRecordings,
-    pendingRecordingsVersion,
-    () => 0,
-  );
-  const [items, setItems] = useState<PendingRecording[]>([]);
+  const items = usePendingRecordings(walkthroughId);
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
-
-  useEffect(() => {
-    let cancelled = false;
-    void listPendingRecordings(walkthroughId).then((rows) => {
-      if (!cancelled) setItems(rows);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [walkthroughId, version]);
 
   if (items.length === 0) return null;
   const waiting = items.filter((item) => !item.refusedReason);
@@ -75,7 +58,7 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
               <div className="text-[11px] text-[var(--text-muted)]">
                 {item.refusedReason
                   ? `Didn't upload: ${item.refusedReason}`
-                  : "Waiting to upload. It goes up when the connection is back."}
+                  : waitingWords()}
               </div>
             </div>
             {item.refusedReason ? (
@@ -114,6 +97,13 @@ export function GlobalWorkspacePendingRecordings({ walkthroughId }: { walkthroug
       </ul>
     </section>
   );
+}
+
+/** With a connection it is the server that didn't take it yet (#1066). */
+function waitingWords() {
+  return navigator.onLine === false
+    ? "Waiting to upload. It goes up when the connection is back."
+    : "Waiting for the server. Walkthru keeps trying while this walk is open.";
 }
 
 function recordingLabel(item: PendingRecording) {

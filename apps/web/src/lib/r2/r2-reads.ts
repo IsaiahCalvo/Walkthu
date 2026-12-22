@@ -423,6 +423,85 @@ export async function downloadStorageBlobViaR2({
   return bucket.download(storagePath);
 }
 
+export type StorageBatchReadBucket = StorageReadBucket & {
+  createSignedUrls?: (
+    paths: string[],
+    expiresIn: number,
+  ) => Promise<{
+    data: { path: string | null; signedUrl?: string | null; error?: string | null }[] | null;
+    error: unknown;
+  }>;
+};
+
+/**
+ * downloadStorageBlobViaR2 for a request that reads many files. All the links
+ * are made together (one signing call, one status call, one reservation), so
+ * each file costs one call instead of four: Cloudflare stops a request at 50
+ * (KAL-979). The person's own client still signs every path, so a path RLS
+ * hides has no link and is refused. No R2 copies start here; those calls
+ * would come out of the same 50.
+ */
+export function createStorageBlobReader({
+  bucket,
+  storagePaths,
+  ttlSeconds = 300,
+  deps,
+  fetchImpl = fetch,
+}: {
+  bucket: StorageBatchReadBucket;
+  storagePaths: string[];
+  ttlSeconds?: number;
+  deps?: R2ReadDeps;
+  fetchImpl?: typeof fetch;
+}): (storagePath: string) => Promise<{ data: Blob | null; error: unknown }> {
+  const paths = [...new Set(storagePaths)];
+  let links: Promise<{ signed: Map<string, string>; r2: Map<string, string> } | null> | null = null;
+
+  const makeLinks = async () => {
+    if (typeof bucket.createSignedUrls !== "function") return null;
+    try {
+      const { data, error } = await bucket.createSignedUrls(paths, ttlSeconds);
+      if (error || !data) return null;
+      const signed = new Map<string, string>();
+      for (const row of data) {
+        if (row.path && row.signedUrl && !row.error) signed.set(row.path, row.signedUrl);
+      }
+      const readDeps = deps ?? defaultR2ReadDeps();
+      const { links: r2 } = await lookupR2ReadUrls([...signed.keys()], ttlSeconds, {
+        ...readDeps,
+        readOps: readDeps.readOps ?? (() => PROXY_FETCH_READ_OPS),
+      }).catch(() => ({ links: new Map<string, string>() }));
+      return { signed, r2 };
+    } catch {
+      return null;
+    }
+  };
+
+  return async (storagePath) => {
+    if (paths.length < 2 || !paths.includes(storagePath)) {
+      return downloadStorageBlobViaR2({ bucket, storagePath, ttlSeconds, deps, fetchImpl });
+    }
+    links ??= makeLinks();
+    const made = await links;
+    if (!made) return downloadStorageBlobViaR2({ bucket, storagePath, ttlSeconds, deps, fetchImpl });
+    const signedUrl = made.signed.get(storagePath);
+    if (!signedUrl) return { data: null, error: new Error("Could not sign storage path") };
+    let error: unknown = null;
+    for (const url of [made.r2.get(storagePath), signedUrl]) {
+      if (!url) continue;
+      try {
+        const response = await fetchImpl(url, { cache: "no-store" });
+        if (response.ok) return { data: await response.blob(), error: null };
+        await response.body?.cancel();
+        error = new Error(`Could not read the file (${response.status})`);
+      } catch (caught) {
+        error = caught;
+      }
+    }
+    return { data: null, error };
+  };
+}
+
 /**
  * Batches the lookups made in one tick (a page of PDFs signed together) into
  * one status call and one reservation.

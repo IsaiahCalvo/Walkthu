@@ -348,7 +348,11 @@ export function PinLayer({
   return (
     <NotesLoadedContext.Provider value={notesLoaded}>
       {!readonly && !isDeviceWalkthrough(walkthroughId) ? (
-        <NodeChangeNotice walkthroughId={walkthroughId} dispatch={dispatch} />
+        <NodeChangeNotice
+          walkthroughId={walkthroughId}
+          dispatch={dispatch}
+          isShown={(nodeId) => nodeById.has(nodeId)}
+        />
       ) : null}
       <SelectedNodeToolbar
         walkthroughId={walkthroughId}
