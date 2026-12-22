@@ -398,6 +398,9 @@ describe("Walkthrough viewer smoke under Survey's page engine", () => {
     expect(screen.getByTestId("viewer-top-bar")).toHaveTextContent("Smoke Test Walkthrough");
     expect(screen.getByTestId("floor-rail")).toBeInTheDocument();
     expect(screen.getByTestId("survey-page-engine")).toBeInTheDocument();
+    // A one-page plan has no scroll room: the plan itself lifts over the
+    // phone keyboard so a box typed low on the page stays in view.
+    expect(screen.getByTestId("viewer-viewport")).toHaveAttribute("data-keyboard-room", "");
     // None of the react-pdf viewer's page layer.
     expect(screen.queryByTestId("asset-canvas")).not.toBeInTheDocument();
 

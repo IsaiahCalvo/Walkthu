@@ -1,5 +1,5 @@
 "use client";
-import { CloseIcon } from "@/components/ui/action-icons";
+import { ACTION_ICONS, CloseIcon } from "@/components/ui/action-icons";
 import { NodeTitleInput } from "./node-title-input";
 import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
@@ -29,6 +29,12 @@ export type PopupHeaderProps = {
   initialTitle: string;
   freshFocus: boolean; // D-04: select-all on freshly-placed pin
   dispatch: Dispatch<PinLayerAction>;
+  /**
+   * Deletes the Node (asking first when it holds notes or media). A phone
+   * has no Delete key, so this is the one way to remove a Node there, as
+   * Drawboard's and Survey's picked-mark bars carry Delete.
+   */
+  onDelete?: () => void;
 };
 
 export function PopupHeader({
@@ -37,6 +43,7 @@ export function PopupHeader({
   initialTitle,
   freshFocus,
   dispatch,
+  onDelete,
 }: PopupHeaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
@@ -199,7 +206,7 @@ export function PopupHeader({
     <>
       <header className={POPUP_HEAD_CLASS}>
         {/* Laid out as Survey's tap card: the Tag on the left, then a
-            divider, Expand menu and Close on the right. The DOM keeps Close
+            divider, Delete, Expand menu and Close on the right. The DOM keeps Close
             and Expand before the Tag so Tab from the Tag goes on to
             Category and Location; flex order draws them after it. */}
         <button
@@ -225,6 +232,18 @@ export function PopupHeader({
         >
           <ExpandMenuIcon />
         </button>
+        {onDelete ? (
+          <button
+            type="button"
+            aria-label="Delete Node"
+            title="Delete Node"
+            data-testid="popup-delete"
+            onClick={onDelete}
+            className={`${POPUP_HEAD_BTN_CLASS} order-[3] [&_svg]:h-[18px] [&_svg]:w-[18px] hover:text-[var(--danger-text)]`}
+          >
+            {ACTION_ICONS.delete}
+          </button>
+        ) : null}
         <NodeTitleInput
           ref={inputRef}
           data-testid="popup-title"

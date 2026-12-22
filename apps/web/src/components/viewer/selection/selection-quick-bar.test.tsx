@@ -313,7 +313,25 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(phoneMedia).toMatch(/\.selection-quick-bar__button \{[^}]*width: 44px;[^}]*height: 44px;/s);
   });
 
-  it("steps away while a modal phone sheet is open, since the sheet sits below its layer", () => {
-    expect(quickBarCss).toMatch(/body:has\(\.phone-sheet\) \.selection-quick-bar,[\s\S]*?\{\s*visibility: hidden;/);
+  it("steps away while a modal phone sheet is open, since the sheet sits below its layer, but not for a shut one", () => {
+    const rule = quickBarCss.match(/([^{}]*)\{\s*visibility: hidden;/)?.[1] ?? "";
+    const sheetSelector = rule.split(",").map((part) => part.replace(/\/\*[\s\S]*?\*\//g, "").trim()).find((part) => part.includes("phone-sheet"));
+    expect(sheetSelector).toBeTruthy();
+    const bar = document.createElement("div");
+    bar.className = "selection-quick-bar";
+    const sheet = document.createElement("div");
+    sheet.className = "phone-sheet";
+    document.body.append(bar, sheet);
+    try {
+      // A shut sheet stays in the page, hidden (the phone's Pages sheet):
+      // the bar, and its Delete, must still show.
+      sheet.hidden = true;
+      expect(bar.matches(sheetSelector!)).toBe(false);
+      sheet.hidden = false;
+      expect(bar.matches(sheetSelector!)).toBe(true);
+    } finally {
+      bar.remove();
+      sheet.remove();
+    }
   });
 });

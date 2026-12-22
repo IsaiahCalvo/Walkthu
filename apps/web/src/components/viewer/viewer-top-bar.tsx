@@ -106,7 +106,7 @@ export function ViewerTopBar({
           )}
           <span className="chrome-divider phone:hidden" aria-hidden="true" />
           {phoneRecords ? (
-            <NativeShellRecordingToggle walkthroughId={walkthroughId} />
+            <NativeShellRecordingToggle walkthroughId={walkthroughId} onRecordingCompleted={onRecordingCompleted} />
           ) : (
             <RecordingToggle
               walkthroughId={walkthroughId}

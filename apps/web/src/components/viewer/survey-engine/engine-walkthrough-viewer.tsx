@@ -33,6 +33,7 @@ import type { MarkupRow } from "../markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "../node-dock";
 import { ViewerToolbar } from "../viewer-toolbar";
+import { usePhoneWidth } from "../use-phone-width";
 import { FavoriteToolsDock } from "../favorite-tools-dock";
 import { ViewerRailActions } from "../viewer-rail-actions";
 import { DocumentViewPill } from "../document-view-pill";
@@ -141,6 +142,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const pinSidebarRootId = `viewer-pin-sidebar-root-${initialData.id}`;
   const [subRowPortalTarget, setSubRowPortalTarget] = useState<HTMLDivElement | null>(null);
   const [phoneToolRail, setPhoneToolRail] = useState<HTMLDivElement | null>(null);
+  const isPhone = usePhoneWidth();
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
   const { pageLocations, rememberPageLocation } = usePageLocations(initialData.pageLocations);
   const playbackSeekRef = useRef<((nodeId: string) => void) | null>(null);
@@ -364,6 +366,18 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
           />
 
           <div data-popup-portal data-phone-dock-room="" className="relative flex flex-1 min-h-0 overflow-clip">
+            {/* Phone: the tool's strip spans the screen edge to edge over the
+                top of the rail, as Survey's (mobilePdfViewer.css
+                .mobile-pdf-properties, owner 2026-09-30); the rail keeps
+                the strip's band free above its first tool (phone-rail.css). */}
+            {isPhone ? (
+              <div
+                ref={setSubRowPortalTarget}
+                data-testid="viewer-tool-subrow-slot"
+                data-phone-strip=""
+                className="absolute inset-x-0 top-0 z-[70] empty:hidden"
+              />
+            ) : null}
             <FloorRailWithPageActions
               pageActionsInput={{
                 walkthroughId: initialData.id,
@@ -411,16 +425,22 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             />
 
             <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
-              <div
-                ref={setSubRowPortalTarget}
-                data-testid="viewer-tool-subrow-slot"
-                data-panel-glide="move"
-                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
-              />
+              {isPhone ? null : (
+                <div
+                  ref={setSubRowPortalTarget}
+                  data-testid="viewer-tool-subrow-slot"
+                  data-panel-glide="move"
+                  className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
+                />
+              )}
               <div data-document-pill-host className="relative min-h-0 flex-1 mt-[var(--tool-row-room,0px)]">
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  // Lifted over the phone keyboard while a box low on the
+                  // page is typed in and the page can't scroll (one page
+                  // that fits), as the phone plan page's room (KAL-959).
+                  data-keyboard-room=""
                   data-active-page-key={activePageKey ?? undefined}
                   data-mobile-pdf-surface=""
                   data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}

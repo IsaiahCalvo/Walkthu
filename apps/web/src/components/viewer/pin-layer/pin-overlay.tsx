@@ -64,6 +64,7 @@ import { dropPendingNode, keepPendingNode, removePendingNodeRecord } from "./nod
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { shouldGuardPlacedNodeTap, swallowTapClickOnPlacedNode } from "./placed-node-tap-click";
 import type { PageLocationFields } from "./page-location-fields";
+import { isCtrlLassoPress } from "../selection/move-modifier";
 
 export type PinOverlayProps = {
   walkthroughId: string;
@@ -767,6 +768,7 @@ function PinOverlayComponent({
     input,
     selectionMode,
     pointerType = "mouse",
+    ctrlLasso = false,
   }: {
     overlay: HTMLElement;
     clientX: number;
@@ -775,6 +777,8 @@ function PinOverlayComponent({
     input: MarqueeDragState["input"];
     pointerType?: string;
     selectionMode: MarqueeSelectionMode;
+    /** Survey's ctrl-lasso (Drawboard): Cmd/Ctrl + drag draws a lasso this once. */
+    ctrlLasso?: boolean;
   }) {
     const overlayRect = overlayScreenRect(overlay);
     const { width: localWidth, height: localHeight } = overlayLocalSize(overlay, overlayRect);
@@ -793,9 +797,10 @@ function PinOverlayComponent({
     const intent = getLassoGestureIntent({
       pointerType, shiftKey: selectionMode === "add", altKey: selectionMode === "subtract",
     }, selection.operation, selection.lassoMode);
+    const lassoDrag = selection.mode === "lasso" || ctrlLasso;
     marqueeDragRef.current = {
       screenStartX: clientX, screenEndX: clientX, inverseScale: 1 / scale.x,
-      lasso: selection.mode === "lasso" ? { points: [start], mode: intent.modeOverride } : undefined,
+      lasso: lassoDrag ? { points: [start], mode: intent.modeOverride } : undefined,
       startX: start.x,
       startY: start.y,
       endX: start.x,
@@ -804,7 +809,7 @@ function PinOverlayComponent({
       pointerType,
       input,
       active: false,
-      selectionMode: selection.mode === "lasso" ? (intent.altHeld ? "subtract" : intent.shiftHeld ? "add" : "replace") : selectionMode,
+      selectionMode: lassoDrag ? (intent.altHeld ? "subtract" : intent.shiftHeld ? "add" : "replace") : selectionMode,
     };
   }
 
@@ -1007,6 +1012,7 @@ function PinOverlayComponent({
           input: "pointer",
           pointerType: e.pointerType,
           selectionMode: selectionModeFromModifiers(e),
+          ctrlLasso: isCtrlLassoPress(e, selection.mode),
         });
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -1048,6 +1054,7 @@ function PinOverlayComponent({
           pointerId: null,
           input: "mouse",
           selectionMode: selectionModeFromModifiers(e),
+          ctrlLasso: isCtrlLassoPress(e, selection.mode),
         });
       }}
       onMouseMove={(e) => {

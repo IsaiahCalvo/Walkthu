@@ -315,6 +315,30 @@ export function followPanelGlide(boundary: Element, update: () => void): () => v
   return () => cancelAnimationFrame(frame);
 }
 
+/**
+ * The card's height cap is set from the room it had at the last placement.
+ * On an iPhone the phone keyboard shrinks the visual viewport, so a card
+ * capped while typing kept that short height after the keyboard went down,
+ * and flip() then judged sides by the short card: it left its side for one
+ * below the node, cut off by the bottom bar (simulator, Dec 22). When the
+ * visual viewport changes size, the caps are cleared so the card is measured
+ * at its own height and placed again. Returns the stop.
+ */
+export function followViewportResize(floating: HTMLElement, update: () => void): () => void {
+  const viewport = typeof window !== "undefined" ? window.visualViewport : null;
+  if (!viewport) return () => {};
+  let height = viewport.height;
+  const onResize = () => {
+    if (Math.abs(viewport.height - height) < 1) return;
+    height = viewport.height;
+    floating.style.removeProperty(POPUP_MAX_HEIGHT_VAR);
+    floating.style.removeProperty(POPUP_MAX_WIDTH_VAR);
+    update();
+  };
+  viewport.addEventListener("resize", onResize);
+  return () => viewport.removeEventListener("resize", onResize);
+}
+
 export function usePopupFloatingPosition({
   pinElement,
   zoom,
@@ -392,7 +416,9 @@ export function usePopupFloatingPosition({
     ) => {
       const stop = autoUpdate(reference, floating, updateFn, { animationFrame: true });
       const stopFollowing = boundary ? followPanelGlide(boundary, updateFn) : () => {};
+      const stopViewport = followViewportResize(floating, updateFn);
       return () => {
+        stopViewport();
         stopFollowing();
         stop();
       };

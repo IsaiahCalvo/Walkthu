@@ -149,6 +149,7 @@ import {
   markTurnedBox,
   modifierMoveZone,
   transformGroup,
+  transformGroupMember,
 } from "../selection/group-transform";
 import {
   penWidthFactors,
@@ -234,7 +235,9 @@ import {
   isArrowKey,
   nudgeDeltaForKey,
   nudgedStrokes,
+  arrangeStackItems,
   restackKeyMove,
+  turnScaleKeyStep,
 } from "./mark-keys";
 import {
   MarkHoverGlow,
@@ -4272,7 +4275,13 @@ function PageStrokeOverlay({
     const annotation = annotations.find((candidate) => candidate.id === activeEdit.annotationId);
     const stroke = annotation?.stroke as CanonicalAnnotationStroke | undefined;
     const value = activeEdit.value.trim();
-    if (!annotation || !stroke?.text || !value) return;
+    if (!annotation || !stroke?.text) return;
+    // Every word taken out: the box goes (one undo brings it back), as
+    // clearing a box and saving must never bring the old words back.
+    if (!value) {
+      onMarkCommand("delete", [annotation]);
+      return;
+    }
     if (pageRect.w <= 0 || pageRect.h <= 0) return;
     const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
     if (!ring || ring.length !== 5) return;
@@ -4289,7 +4298,7 @@ function PageStrokeOverlay({
       ? { ...fitted, text: { ...fitted.text!, value } }
       : fitted;
     onUpdateAnnotation(annotation, next as AnnotationStroke);
-  }, [annotations, onUpdateAnnotation, pageRect.h, pageRect.w, setTextEdit]);
+  }, [annotations, onMarkCommand, onUpdateAnnotation, pageRect.h, pageRect.w, setTextEdit]);
   useEffect(() => {
     commitTextEditRef.current = commitTextEdit;
   }, [commitTextEdit]);
@@ -4744,20 +4753,12 @@ function PageStrokeOverlay({
         {
           label: "Arrange",
           icon: "bringFront",
-          submenu: [
-            {
-              label: "Bring to front",
-              icon: "bringFront",
-              disabled: !single || annotations[annotations.length - 1]?.id === menuAnnotation.id,
-              onSelect: () => onMarkCommand("front", menuTargets),
-            },
-            {
-              label: "Send to back",
-              icon: "sendBack",
-              disabled: !single || annotations[0]?.id === menuAnnotation.id,
-              onSelect: () => onMarkCommand("back", menuTargets),
-            },
-          ],
+          // Drawboard's four Arrange rows, with its keys; the whole pick moves.
+          submenu: arrangeStackItems({
+            atTop: allLocked || (single && annotations[annotations.length - 1]?.id === menuAnnotation.id),
+            atBottom: allLocked || (single && annotations[0]?.id === menuAnnotation.id),
+            run: (command) => onMarkCommand(command, menuTargets),
+          }),
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         ...(comment ? ["separator" as const, { label: "Comment", icon: "comment" as const, onSelect: comment }] : []),
@@ -4946,6 +4947,64 @@ function PageStrokeOverlay({
   const resizeHandlesAllowed = Boolean(
     selectedBBox && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine,
   );
+  // Survey's turn and scale keys (Drawboard's Ctrl + arrows) for the one
+  // picked mark on this page: Cmd/Ctrl + Left / Right turn it, Up / Down
+  // scale it about its centre. Each press is one save and one Undo step.
+  const turnKeysTarget = useRef<{
+    annotation: AnnotationRecord;
+    stroke: CanonicalAnnotationStroke;
+    center: { x: number; y: number };
+    canTurn: boolean;
+    canScale: boolean;
+  } | null>(null);
+  turnKeysTarget.current =
+    selectedAnnotation && selectedAnnotationIds.size === 1 && selectedStroke && selectedBBox &&
+    canMutate && !textEdit && !editingBox && pageRect.w > 0 && pageRect.h > 0
+      ? {
+          annotation: selectedAnnotation,
+          stroke: selectedStroke as CanonicalAnnotationStroke,
+          center,
+          // The same marks the rotate grabber and the resize grabbers serve.
+          canTurn: !selectedAnnotation.stroke.locked && !(
+            selectedStroke.textMarkup || (selectedStroke.text && selectedStroke.text.kind !== "text") ||
+            selectedPoly || selectedLine
+          ),
+          canScale: !selectedAnnotation.stroke.locked && resizeHandlesAllowed,
+        }
+      : null;
+  const pageSizeRef = useRef(pageRect);
+  pageSizeRef.current = pageRect;
+  const onUpdateAnnotationRef = useRef(onUpdateAnnotation);
+  onUpdateAnnotationRef.current = onUpdateAnnotation;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      const step = turnScaleKeyStep(event);
+      const target = turnKeysTarget.current;
+      if (!step || !target) return;
+      // The keys belong to the pick even when this mark can't take them:
+      // Cmd + Left / Right would otherwise send the browser Back / Forward.
+      event.preventDefault();
+      const { w, h } = pageSizeRef.current;
+      const next =
+        step.op === "turn"
+          ? target.canTurn
+            ? transformStroke(target.stroke, { kind: "rotate", angleDeg: step.by, cx: target.center.x, cy: target.center.y }, w, h)
+            : null
+          : target.canScale
+            ? transformGroupMember(
+                target.stroke,
+                { kind: "resize", anchorX: target.center.x, anchorY: target.center.y, scaleX: step.factor, scaleY: step.factor },
+                "br",
+                w,
+                h,
+              )
+            : null;
+      if (next) onUpdateAnnotationRef.current(target.annotation, next as AnnotationStroke);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const selectedHandleSpec =
     resizeHandlesAllowed && selectedBBox
       ? getAdaptiveSelectionHandleSpec({

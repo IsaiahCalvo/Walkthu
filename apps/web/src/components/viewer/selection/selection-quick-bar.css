@@ -35,9 +35,11 @@
 }
 
 /* A phone sheet (Properties) is modal and sits below the bar's layer: the
-   bar steps away while one is open, as Survey's does under its sheets. */
+   bar steps away while one is open, as Survey's does under its sheets. A
+   shut sheet (Pages) stays in the page, hidden, and must not count, or the
+   phone never shows the bar, Delete and all. */
 body:has([data-canvas-menu]) .selection-quick-bar,
-body:has(.phone-sheet) .selection-quick-bar,
+body:has(.phone-sheet:not([hidden])) .selection-quick-bar,
 .selection-quick-bar[data-visible="false"] {
   visibility: hidden;
   pointer-events: none;

@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { clearPosition } from "./clear-menu-placement";
+import { clearPosition, placeSelectionMenu } from "./clear-menu-placement";
 
 const canvas = { left: 100, top: 80, right: 700, bottom: 480 };
 const size = { width: 160, height: 36 };
@@ -30,5 +31,25 @@ describe("selection menu placement", () => {
 
   it("does not put a control over a mark that fills the available space", () => {
     expect(clearPosition(canvas, size, { left: 380, top: 120 }, [canvas], true)).toBeNull();
+  });
+
+  it("on a phone scrolls a tall menu inside the plan instead of over the top bar", () => {
+    // iPhone 393 x 852: plan 93-564 under the top bar, a stroke at 325-345,
+    // the docked pick bar at 506-554; the menu is 333px tall.
+    Object.defineProperty(window, "innerWidth", { value: 393, configurable: true });
+    Object.defineProperty(window, "innerHeight", { value: 852, configurable: true });
+    const frame = document.createElement("div");
+    const plan = { left: 36, top: 93, right: 393, bottom: 564 };
+    const mark = { left: 140, top: 321, right: 310, bottom: 349 };
+    const bar = { left: 93, top: 506, right: 336, bottom: 554 };
+    const menu = { width: 220, height: 333 };
+    const desired = { left: 289, top: 556 };
+    const spilled = placeSelectionMenu(frame, menu, desired, { scrollable: true, bounds: plan, protectedBox: mark, extra: [bar] });
+    expect(spilled!.top).toBeLessThan(plan.top);
+    const kept = placeSelectionMenu(frame, menu, desired,
+      { scrollable: true, stayInBounds: true, bounds: plan, protectedBox: mark, extra: [bar] });
+    expect(kept!.top).toBeGreaterThanOrEqual(plan.top);
+    expect(kept!.top + kept!.height).toBeLessThanOrEqual(mark.top);
+    expect(kept!.height).toBeGreaterThan(200);
   });
 });
