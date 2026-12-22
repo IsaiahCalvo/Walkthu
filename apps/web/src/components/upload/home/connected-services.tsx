@@ -5,7 +5,8 @@ import type { UserIdentity } from "@supabase/supabase-js";
 import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type DriveProvider } from "@/lib/microsoft-drive";
 import { createClient } from "@/utils/supabase/client";
 import { useConfirmDialog, type ConfirmOptions } from "@/components/confirm-dialog";
-import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
+import { PAGE_COUNT } from "./home-control-classes";
+import { SETTINGS_BUTTON_PRIMARY, SETTINGS_BUTTON_SM } from "./settings-row-primitives";
 
 // Settings > Connected services, built as Survey's (KAL-917, Isaiah
 // 2026-12-08): one row per account, each with ONE state and ONE button.
@@ -191,13 +192,14 @@ export function ConnectedServices({ email }: { email: string }) {
               </span>
               <span className="min-w-0">
                 <span className="block text-[14px] font-semibold text-[var(--ink)]">{row.label}</span>
-                <span className={`block text-[12px] ${waits || row.state === "unknown" ? "text-[var(--ink-muted)]" : row.state === "reconnect" ? "text-[var(--warn)]" : row.state === "none" ? "text-[var(--ink-muted)]" : "text-[var(--accent)]"}`}>
+                <span className={`block text-[12px] ${!waits && row.state === "reconnect" ? "text-[var(--warn)]" : "text-[var(--ink-muted)]"}`}>
                   {waits ? `Say yes on the ${row.label} page in the new tab.` : <>{row.state === "reconnect" ? "⚠ " : ""}{row.status}</>}
+                  {row.unlinkBlocked && !waits ? <span className="block">Link another sign-in method before unlinking this one.</span> : null}
                 </span>
               </span>
             </div>
             {row.action ? (
-              <button type="button" className={row.action === "reconnect" && !waits ? BUTTON_PRIMARY : BUTTON}
+              <button type="button" className={row.action === "reconnect" && !waits ? `${SETTINGS_BUTTON_PRIMARY} !px-3 !py-1 !text-[12px]` : SETTINGS_BUTTON_SM}
                 disabled={(busy !== null && !waits) || row.unlinkBlocked}
                 aria-label={waits ? `Cancel linking ${row.label}` : row.action === "unlink" ? `Unlink ${row.label}` : row.action === "check" ? `Try ${row.label} again` : undefined}
                 onClick={() => waits ? cancelWait() : void act(row)}>
@@ -210,9 +212,6 @@ export function ConnectedServices({ email }: { email: string }) {
           [0, 1, 2].map((n) => <div key={n} aria-hidden="true" className="h-[62px] rounded-[10px] bg-[var(--bg-elev-2)]" />)
         ) : null}
       </div>
-      {rows?.some((row) => row.unlinkBlocked) ? (
-        <p className={`mt-2 ${PAGE_COUNT}`}>An account you sign in with stays linked until you link another.</p>
-      ) : null}
       {dialog}
     </section>
   );

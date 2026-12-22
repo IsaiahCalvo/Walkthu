@@ -14,7 +14,7 @@ import { menuAtButton, ROW_MORE_BUTTON, type RowMenuAt } from "./home-row-menu";
 import { MoreDots } from "@/components/ui/action-icons";
 import { CARD_MENU_WIDTH } from "./walkthrough-card-menu";
 import type { RowDrag } from "./document-drag";
-import { splitFileNameMiddle } from "./file-name-display";
+import { splitFileNameLines } from "./file-name-display";
 import { useTouchLongPress } from "@/components/viewer/touch-long-press";
 import type { HomeSort } from "./home-sort";
 
@@ -74,7 +74,7 @@ export function WalkthroughCard({
    * list is sorted by it (Survey's mobileDocMeta). */
   sortKey?: HomeSort["key"];
   /** The listed names: a phone card cuts its name in the middle where
-   * the names share a start (Survey's splitFileNameMiddle). */
+   * the names share a start (Survey's splitFileNameLines). */
   nameSiblings?: readonly string[];
 }) {
   const intentProps = useOpenIntent(onOpenIntent);
@@ -206,7 +206,7 @@ export function WalkthroughCard({
   // the Labels cell (a button of its own) can sit in its column over the
   // row's button; the row's button takes the same tracks (subgrid).
   const row = DENSITY_ROW[density];
-  const nameParts = splitFileNameMiddle(w.name, nameSiblings ?? null);
+  const nameParts = splitFileNameLines(w.name, nameSiblings ?? null);
   const phoneMeta = [
     project || null,
     sortKey === "opened" && w.opened_at
@@ -307,8 +307,8 @@ export function WalkthroughCard({
         <span className="truncate text-[13px] font-semibold leading-[1.4] phone:hidden" style={{ color: "var(--ink)" }}>
           {w.name}
         </span>
-        {/* A phone card (Survey's .mobile-doc-file-name): 13px bold, cut in
-            the middle so the name's distinguishing end stays in view. */}
+        {/* A phone card (Survey's .mobile-doc-file-name): 13px bold; a
+            long name's distinguishing end takes a second line. */}
         <span className="home-mid-name hidden text-[13px] font-bold leading-[1.4] phone:flex" style={{ color: "var(--ink)" }} data-phone-name="">
           <span className="home-mid-name__head">{nameParts.head}</span>
           {nameParts.tail ? <span className="home-mid-name__tail">{nameParts.tail}</span> : null}

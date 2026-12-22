@@ -88,7 +88,7 @@ export function PhoneShowSortMenu({ sort, onSort, density, onDensity, show, expo
   const sortLabel = HOME_SORTS.find(([key]) => key === sort.key)?.[1] ?? "Last edited";
   const label = show ? pickedLabel(show.filter) : null;
   const projectLabel = show && show.filter.projects.length === 1
-    ? (show.filter.projects[0] === NO_PROJECT ? "No project" : show.projects.projects.find((p) => p.id === show.filter.projects[0])?.name ?? null)
+    ? (show.filter.projects[0] === NO_PROJECT ? "Not in a project" : show.projects.projects.find((p) => p.id === show.filter.projects[0])?.name ?? null)
     : show && show.filter.projects.length > 1 ? `${show.filter.projects.length} projects` : null;
   const editedLabel = show && show.filter.edited !== "any" ? EDITED_CHOICES.find(([key]) => key === show.filter.edited)?.[1] ?? null : null;
   const filteredLabel = show
@@ -146,7 +146,7 @@ export function PhoneShowSortMenu({ sort, onSort, density, onDensity, show, expo
                 {show.projects.projects.length || show.projects.hasNone ? (
                   <>
                     <div className="home-sort-menu__heading" role="presentation" data-home-phone-filter="project">Project</div>
-                    {[...show.projects.projects, ...(show.projects.hasNone ? [{ id: NO_PROJECT, name: "No project" }] : [])].map((project) => {
+                    {[...show.projects.projects, ...(show.projects.hasNone ? [{ id: NO_PROJECT, name: "Not in a project" }] : [])].map((project) => {
                       const on = show.filter.projects.includes(project.id);
                       return row(`p:${project.id}`, <span className="min-w-0 truncate">{project.name}</span>, on, () => {
                         // A tick list: it stays open for more ticks.

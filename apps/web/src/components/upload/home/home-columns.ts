@@ -158,7 +158,9 @@ export function homeLedgerColumns({
     }
   }
   const visible = keys.filter((key) => kept.has(key));
-  const template = ["32px", `${thumb + 24}px`, `minmax(${NAME_MIN}px, 2fr)`, ...visible.map((key) => `${COLUMN_WIDTH[key]}px`), "36px"].join(" ");
+  // Too narrow even with File alone: the name gives way, so ⋯ stays in reach.
+  const nameMin = width > 0 && need() > width ? "0" : `${NAME_MIN}px`;
+  const template = ["32px", `${thumb + 24}px`, `minmax(${nameMin}, 2fr)`, ...visible.map((key) => `${COLUMN_WIDTH[key]}px`), "36px"].join(" ");
   return { keys: visible, template };
 }
 

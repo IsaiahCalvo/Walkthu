@@ -185,7 +185,7 @@ export function FilterBody({
   const empty = homeFilterCount(filter, view) === 0;
   return (
     <>
-      <Section name="show" heading="Show" explainer="Every file, or only the ones shared.">
+      <Section name="show" heading="Show" explainer="Which files: everything, or only what is shared.">
         <div className="home-filter__options" role="radiogroup" aria-label="Show">
           {HOME_VIEWS.map((key) => (
             <Option key={key} type="radio" name="home-filter-show" value={key} checked={view === key}
@@ -210,7 +210,7 @@ export function FilterBody({
             ) : null}
           </div>
         ) : (
-          <div className="home-filter__explainer mt-1.5">No projects yet.</div>
+          <div className="home-filter__explainer mt-1.5">No projects yet</div>
         )}
       </Section>
       <Section name="labels" heading="Labels" explainer="Files with any of the labels you pick.">
@@ -228,10 +228,10 @@ export function FilterBody({
             })}
           </div>
         ) : (
-          <div className="home-filter__explainer mt-1.5">No labels yet. Add one from a file’s Labels cell.</div>
+          <div className="home-filter__explainer mt-1.5">No labels yet</div>
         )}
       </Section>
-      <Section name="edited" heading="Edited" explainer="When the file last changed.">
+      <Section name="edited" heading="Edited" explainer="When the file was last changed.">
         <div className="home-filter__options" role="radiogroup" aria-label="Edited">
           {EDITED_CHOICES.map(([key, label]) => (
             <Option key={key} type="radio" name="home-filter-edited" value={key} checked={filter.edited === key}
@@ -239,7 +239,7 @@ export function FilterBody({
           ))}
         </div>
       </Section>
-      <Section name="columns" heading="Columns" explainer="What the list shows for each file.">
+      <Section name="columns" heading="Columns" explainer="What the list shows. Kept on this device.">
         <div className="home-filter__options">
           {HOME_COLUMNS.map((column) => (
             <Option key={column.key} type="checkbox" name="home-filter-columns" value={column.key}
