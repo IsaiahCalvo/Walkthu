@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { LivePenSample } from "@/lib/markup-geometry/pen-types";
+import type { LivePenSample } from "@/lib/markup-geometry/pen-width";
 import type { StrokePoint } from "./stroke-path";
 import type { LiveStroke } from "./stroke-layer-model";
 

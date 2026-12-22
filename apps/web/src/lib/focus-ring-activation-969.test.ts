@@ -11,7 +11,6 @@ const ring = () => document.documentElement.getAttribute("data-focus-ring");
 const down = (key: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
 const up = (key: string) => window.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true }));
 
-let stop: () => void;
 let opener: HTMLButtonElement;
 let inBox: HTMLButtonElement;
 
@@ -20,13 +19,12 @@ beforeEach(() => {
   document.body.innerHTML = '<button id="opener">Delete</button><button id="in-box">Delete</button>';
   opener = document.getElementById("opener") as HTMLButtonElement;
   inBox = document.getElementById("in-box") as HTMLButtonElement;
-  stop = installFocusRingSource(window);
+  installFocusRingSource(window);
   window.dispatchEvent(new Event("pointerdown"));
   opener.focus();
 });
 
 afterEach(() => {
-  stop();
   document.documentElement.removeAttribute("data-focus-ring");
   document.body.innerHTML = "";
   vi.useRealTimers();

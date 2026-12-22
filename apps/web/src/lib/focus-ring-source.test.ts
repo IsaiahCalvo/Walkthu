@@ -6,11 +6,7 @@ const key = (k: string, mods: Partial<KeyboardEventInit> = {}) =>
   new KeyboardEvent("keydown", { key: k, bubbles: true, ...mods });
 
 describe("focus ring source", () => {
-  let stop: (() => void) | null = null;
-
   afterEach(() => {
-    stop?.();
-    stop = null;
     document.documentElement.removeAttribute("data-focus-ring");
     document.body.innerHTML = "";
     vi.useRealTimers();
@@ -25,12 +21,12 @@ describe("focus ring source", () => {
   });
 
   it("sets no attribute until the first input", () => {
-    stop = installFocusRingSource(window);
+    installFocusRingSource(window);
     expect(document.documentElement.hasAttribute("data-focus-ring")).toBe(false);
   });
 
   it("a press turns rings off and a shortcut key leaves them off", () => {
-    stop = installFocusRingSource(window);
+    installFocusRingSource(window);
     window.dispatchEvent(new Event("pointerdown"));
     expect(document.documentElement.getAttribute("data-focus-ring")).toBe("pointer");
     window.dispatchEvent(key("v"));
@@ -39,7 +35,7 @@ describe("focus ring source", () => {
   });
 
   it("Tab turns rings on", () => {
-    stop = installFocusRingSource(window);
+    installFocusRingSource(window);
     window.dispatchEvent(new Event("pointerdown"));
     window.dispatchEvent(key("Tab"));
     expect(document.documentElement.getAttribute("data-focus-ring")).toBe("keyboard");
@@ -50,7 +46,7 @@ describe("focus ring source", () => {
     document.body.innerHTML = '<button id="a">A</button><button id="b">B</button>';
     const a = document.getElementById("a") as HTMLButtonElement;
     const b = document.getElementById("b") as HTMLButtonElement;
-    stop = installFocusRingSource(window);
+    installFocusRingSource(window);
     window.dispatchEvent(new Event("pointerdown"));
     a.focus();
 
@@ -64,11 +60,10 @@ describe("focus ring source", () => {
     expect(document.documentElement.getAttribute("data-focus-ring")).toBe("keyboard");
   });
 
-  it("stops listening when asked", () => {
-    stop = installFocusRingSource(window);
-    stop();
-    stop = null;
-    window.dispatchEvent(new Event("pointerdown"));
-    expect(document.documentElement.hasAttribute("data-focus-ring")).toBe(false);
+  it("listens once, however often it is asked", () => {
+    const add = vi.spyOn(window, "addEventListener");
+    installFocusRingSource(window);
+    expect(add).not.toHaveBeenCalled();
+    add.mockRestore();
   });
 });

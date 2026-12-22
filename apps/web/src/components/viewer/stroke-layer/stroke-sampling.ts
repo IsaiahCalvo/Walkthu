@@ -5,7 +5,7 @@
 // closer than MIN_SAMPLE_DISTANCE_PX to the last kept point is dropped, the
 // same 0.2 page-px dedupe Survey uses.
 
-import type { LivePenSample } from "@/lib/markup-geometry/pen-types";
+import type { LivePenSample } from "@/lib/markup-geometry/pen-width";
 import type { StrokePoint } from "./stroke-path";
 
 export const MIN_SAMPLE_DISTANCE_PX = 0.2;
@@ -41,7 +41,7 @@ export function livePenSample(sample: PointerSample): LivePenSample {
     p: sample.pressure,
     k: sample.pointerType,
     ...(sample.pointerType === "pen" && sample.tiltX !== undefined && sample.tiltY !== undefined
-      ? { tilt: Math.min(90, Math.hypot(sample.tiltX, sample.tiltY)) }
+      ? { tiltX: sample.tiltX, tiltY: sample.tiltY }
       : {}),
   };
 }

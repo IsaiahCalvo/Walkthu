@@ -1,6 +1,7 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
-import type { LivePenSample, PenType } from "@/lib/markup-geometry/pen-types";
+import type { PenType } from "@/lib/markup-geometry/pen-types";
+import type { LivePenSample } from "@/lib/markup-geometry/pen-width";
 import type { ToolId } from "../viewer-toolbar";
 import { isShapeTool, type ShapeToolId } from "./shape-geometry";
 import { isClickPathTool } from "./path-tool";

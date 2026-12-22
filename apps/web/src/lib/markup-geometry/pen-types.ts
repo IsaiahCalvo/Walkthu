@@ -1,8 +1,9 @@
 import { union, type MultiPolygon, type Position, type Ring } from "martinez-polygon-clipping";
 
 /**
- * Drawboard / Survey's three pen types (ported 1:1 from Survey src/utils/penTypes.js
- * and src/utils/penWidthInk.js):
+ * Drawboard / Survey's three pen types, and the outline of a stroke whose width
+ * changes along it (after Survey src/utils/penWidthInk.js). How wide each pen is
+ * at each point is Survey's own code: see pen-width.ts.
  *   basic       "Fixed width"    - uniform stroke width
  *   pro         "Variable width" - stylus pressure curve, or mouse/finger speed + start taper
  *   calligraphy "Dynamic width"  - direction-based nib width (down thick, up/side thin)
@@ -20,152 +21,6 @@ export type PenType = (typeof PEN_TYPES)[number]["id"];
 
 export function isPenType(value: unknown): value is PenType {
   return value === "basic" || value === "pro" || value === "calligraphy";
-}
-
-export type PenSamplePoint = {
-  x: number;
-  y: number;
-  /** Timestamp in ms (for mouse/finger speed in Pro pen). */
-  t?: number;
-  /** Pointer pressure 0..1 (for stylus pressure in Pro pen). */
-  p?: number;
-  /** Pointer type ("pen" | "mouse" | "touch"). */
-  k?: string;
-  tilt?: number;
-};
-
-export type LivePenSample = {
-  t?: number;
-  p?: number;
-  k?: string;
-  tilt?: number;
-};
-
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/** Pro with a stylus: Survey/Drawboard's pressure curve. */
-export function proPressureFactor(pressure: number): number {
-  const p = Number(pressure) || 0;
-  if (p <= 0.05) return 0.5;
-  if (p <= 0.13) return lerp(0.5, 0.75, (p - 0.05) / 0.08);
-  if (p <= 0.27) return lerp(0.75, 1, (p - 0.13) / 0.14);
-  return 1;
-}
-
-const PRO_SLOW = 0.25;
-const PRO_FAST = 1.5;
-
-/** Pro with a mouse or finger: page units per ms. Slow = full width, fast = half. */
-export function proSpeedFactor(speed: number): number {
-  return 1 - 0.5 * clamp01((Number(speed) - PRO_SLOW) / (PRO_FAST - PRO_SLOW));
-}
-
-const CALLIGRAPHY_TABLE: ReadonlyArray<readonly [number, number]> = [
-  [0, 0.5],
-  [45, 1.2],
-  [90, 1.75],
-  [135, 0.75],
-  [180, 0.5],
-];
-
-/** Calligraphy nib factor by direction of travel (degrees, screen y down). */
-export function calligraphyFactor(angleDeg: number): number {
-  const a = ((Number(angleDeg) % 360) + 360) % 360;
-  if (a > 180) return 0.5;
-  for (let i = 1; i < CALLIGRAPHY_TABLE.length; i += 1) {
-    const [a1, f1] = CALLIGRAPHY_TABLE[i]!;
-    if (a <= a1) {
-      const [a0, f0] = CALLIGRAPHY_TABLE[i - 1]!;
-      const t = (a - a0) / (a1 - a0);
-      return lerp(f0, f1, (1 - Math.cos(Math.PI * t)) / 2);
-    }
-  }
-  return 0.5;
-}
-
-function smoothAlong(
-  points: ReadonlyArray<{ x: number; y: number }>,
-  factors: readonly number[],
-  span: number,
-): number[] {
-  if (factors.length < 3 || !(span > 0)) return [...factors];
-  const out = new Array<number>(factors.length);
-  let prev = factors[0]!;
-  out[0] = prev;
-  for (let i = 1; i < factors.length; i += 1) {
-    const ds = Math.hypot(
-      points[i]!.x - points[i - 1]!.x,
-      points[i]!.y - points[i - 1]!.y,
-    );
-    const k = 1 - Math.exp(-ds / span);
-    prev += (factors[i]! - prev) * k;
-    out[i] = prev;
-  }
-  return out;
-}
-
-/**
- * Width factor per point for a stroke drawn with `type`, or null for Basic.
- * Points are in page pixels and may carry t (ms), p (pressure), and k (pointerType).
- */
-export function penWidthFactors(
-  points: ReadonlyArray<PenSamplePoint>,
-  type: PenType | undefined,
-  width = 2,
-): number[] | null {
-  if (!Array.isArray(points) || points.length === 0 || (type !== "pro" && type !== "calligraphy")) {
-    return null;
-  }
-  const w = Math.max(0.5, Number(width) || 2);
-  const n = points.length;
-  if (type === "calligraphy") {
-    const raw: Array<number | null> = points.map((pt, i) => {
-      let a = i;
-      let b = i;
-      while (a > 0 && Math.hypot(pt.x - points[a]!.x, pt.y - points[a]!.y) < w) a -= 1;
-      while (b < n - 1 && Math.hypot(points[b]!.x - pt.x, points[b]!.y - pt.y) < w) b += 1;
-      const dx = points[b]!.x - points[a]!.x;
-      const dy = points[b]!.y - points[a]!.y;
-      if (dx === 0 && dy === 0) return null;
-      return calligraphyFactor((Math.atan2(dy, dx) * 180) / Math.PI);
-    });
-    const firstKnown = raw.find((f) => f != null) ?? 1;
-    let last = firstKnown;
-    const filled = raw.map((f) => (f == null ? last : (last = f)));
-    return smoothAlong(points, filled, w * 0.75);
-  }
-  // Pro.
-  const pens = points.filter((pt) => pt.k === "pen" && Number(pt.p) > 0).length;
-  if (pens > n / 2) {
-    return smoothAlong(
-      points,
-      points.map((pt) => proPressureFactor(pt.p ?? 0) * (1 + 0.45 * clamp01((pt.tilt ?? 0) / 90))),
-      w * 0.5,
-    );
-  }
-  const timed = points.every((pt) => Number.isFinite(pt.t));
-  const raw = points.map((pt, i) => {
-    if (!timed || i === 0) return 1;
-    const prev = points[i - 1]!;
-    const dt = Math.max(1, (pt.t ?? 0) - (prev.t ?? 0));
-    return proSpeedFactor(Math.hypot(pt.x - prev.x, pt.y - prev.y) / dt);
-  });
-  const smooth = smoothAlong(points, raw, w * 2);
-  let travelled = 0;
-  return smooth.map((f, i) => {
-    if (i > 0) {
-      travelled += Math.hypot(
-        points[i]!.x - points[i - 1]!.x,
-        points[i]!.y - points[i - 1]!.y,
-      );
-    }
-    return Math.min(f, 0.5 + 0.5 * clamp01(travelled / (4 * w)));
-  });
-}
-
-export function roundPenFactors(factors: readonly number[]): number[] {
-  return factors.map((f) => Math.round(f * 1000) / 1000);
 }
 
 // ---------------------------------------------------------------------------
