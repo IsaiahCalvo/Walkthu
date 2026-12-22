@@ -6,6 +6,8 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
+import { replaceMarkSelection } from "../selection/replace-mark-selection";
+import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
 import { useViewerActiveState } from "../viewer-active-state";
 import { isSelectAllHotkey, shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { annotationIdsForAvailableEvent } from "../stroke-layer/stroke-layer-model";
@@ -111,4 +113,32 @@ export function useSelectAllHotkey({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [availableAnnotationIdsRef, dispatch, effectiveNodes, isActive, walkthroughId]);
+}
+
+/**
+ * Escape with nothing left to close drops the pick of Nodes and marks, under
+ * any tool, as in Survey and as the shortcut list says. The first Escape goes
+ * to what is open (a Node's card), so that is looked at before it can close.
+ */
+export function useEscapeDropsPick(hasPick: boolean) {
+  const { walkthroughId, isActive } = useViewerActiveState();
+  useEffect(() => {
+    if (!walkthroughId || !isActive || !hasPick) return;
+    const dropsPick = (event: KeyboardEvent) =>
+      event.key === "Escape" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    let closesSomething = false;
+    const look = (event: KeyboardEvent) => {
+      if (dropsPick(event)) closesSomething = event.defaultPrevented || hasBlockingEscapeOverlay();
+    };
+    const drop = (event: KeyboardEvent) => {
+      if (!dropsPick(event) || closesSomething || shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      replaceMarkSelection(walkthroughId, { nativeIds: [] });
+    };
+    window.addEventListener("keydown", look, true);
+    window.addEventListener("keydown", drop);
+    return () => {
+      window.removeEventListener("keydown", look, true);
+      window.removeEventListener("keydown", drop);
+    };
+  }, [hasPick, isActive, walkthroughId]);
 }

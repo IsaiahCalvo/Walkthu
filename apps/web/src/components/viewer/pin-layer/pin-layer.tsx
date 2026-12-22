@@ -32,6 +32,7 @@ import {
   useAnnotationSelectionChangedEvent,
   useDirectMarkSelection,
   useAvailableAnnotationIds,
+  useEscapeDropsPick,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
@@ -238,6 +239,7 @@ export function PinLayer({
   useDirectMarkSelection(dispatch);
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
   useSelectAllHotkey({ dispatch, effectiveNodes, availableAnnotationIdsRef });
+  useEscapeDropsPick(state.selectedPinIds.size + state.selectedAnnotationIds.size > 0);
 
   const nodeTypeById = useMemo(() => mapNodeTypesById(nodeTypes), [nodeTypes]);
 

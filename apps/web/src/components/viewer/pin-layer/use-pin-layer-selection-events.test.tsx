@@ -25,6 +25,7 @@ import {
   useAnnotationSelectionChangedEvent,
   useDirectMarkSelection,
   useAvailableAnnotationIds,
+  useEscapeDropsPick,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 
@@ -400,5 +401,41 @@ describe("select all", () => {
       pinIds: ["here"],
       annotationIds: ["mark-here"],
     });
+  });
+});
+
+describe("Escape", () => {
+  function renderPick() {
+    let state = pinReducer(INITIAL_PIN_STATE, { type: "MARQUEE_SELECTION_REPLACED", pinIds: ["node"], annotationIds: ["mark"] });
+    function Harness() {
+      useDirectMarkSelection((action) => { state = pinReducer(state, action); });
+      useEscapeDropsPick(true);
+      return null;
+    }
+    render(<ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}><Harness /></ViewerActiveStateProvider>);
+    return () => [...state.selectedPinIds, ...state.selectedAnnotationIds];
+  }
+  const escape = () => act(() => {
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  });
+
+  it("drops the pick of Nodes and marks", () => {
+    const picked = renderPick();
+    expect(picked()).toEqual(["node", "mark"]);
+    escape();
+    expect(picked()).toEqual([]);
+  });
+
+  it("closes what is open first, even when it closes before the key gets here", () => {
+    const picked = renderPick();
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    document.body.append(menu);
+    const close = () => menu.remove();
+    document.body.addEventListener("keydown", close, { once: true });
+    escape();
+    expect(picked()).toEqual(["node", "mark"]);
+    escape();
+    expect(picked()).toEqual([]);
   });
 });
