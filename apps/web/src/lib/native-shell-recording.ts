@@ -67,7 +67,7 @@ export function useNativeShellRecording(
         setStartedAtMs(m.startedAtMs);
         return;
       }
-      if (m.walkthroughId !== walkthroughId) return;
+      if (m.type !== "record-result" || m.walkthroughId !== walkthroughId) return;
       if (m.ok && m.action === "stop") onStopKeptRef.current?.();
       if (!m.ok) setMessage({ text: m.message ?? "The phone couldn't record.", tone: "danger" });
       else if (m.message) setMessage({ text: m.message, tone: "info" });

@@ -5,6 +5,7 @@
 // Microsoft to the browser.
 
 import { rememberDriveSource } from "./drive-source";
+import { nativeShellSignIn } from "./native-shell-window";
 
 export const DRIVE_FUNCTION = "sheet-sync";
 // The finish page (public/google-connected.html) leaves the sign-in code here,
@@ -213,6 +214,43 @@ const CONNECT_POLL_MS = 2000;
 // As long as the sign-in code works, so the finish page and this tab end together.
 const CONNECT_FOR_MS = CLAIM_FRESH_MS;
 
+/** The finish page, on the one address the server always lets a sign-in return to. */
+const FINISH_ORIGIN = "https://walkthru.kalvoe.com";
+
+/**
+ * The same sign-in inside Walkthru's phone app. The consent page opens in the
+ * phone's sign-in sheet, which shares no storage with this page, so the
+ * finish page is told where to go back to first (#start) and then sends its
+ * code back in the address that closes the sheet.
+ */
+async function connectDriveOnPhone(
+  client: FunctionsClient,
+  provider: DriveProvider,
+  signIn: NonNullable<ReturnType<typeof nativeShellSignIn>>,
+  wasCancelled: () => boolean,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const company = provider === "google" ? "Google" : "Microsoft";
+  const closed = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
+  const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: FINISH_ORIGIN, provider, client: "phone" });
+  if (wasCancelled()) return closed;
+  if (isDriveError(res)) return { ok: false, error: res.error };
+  if (!res.url) return { ok: false, error: `Could not start ${company} sign-in.` };
+  const start = new URLSearchParams({ start: res.url, return: signIn.returnTo });
+  const back = await signIn.open(`${FINISH_ORIGIN}/google-connected.html?provider=${provider}#${start}`);
+  if (!back || wasCancelled()) return closed;
+  const answer = new URLSearchParams(back.split("#")[0].split("?").slice(1).join("&"));
+  const code = answer.get("code");
+  if (!code) {
+    if (answer.get("result") === "cancelled") return closed;
+    if (answer.get("result") === "personal") {
+      return { ok: false, error: "That is a personal account. Use the work or school Microsoft account your company gives you." };
+    }
+    return { ok: false, error: `${company} sign-in did not finish. Try again.` };
+  }
+  const claimed = await driveCall(client, "claim", { provider, code });
+  return isDriveError(claimed) ? { ok: false, error: claimed.error } : { ok: true };
+}
+
 /**
  * The provider's consent page in a new tab. It comes back to this site's finish
  * page, which leaves a code that this tab sends to the server.
@@ -226,8 +264,10 @@ export async function connectDrive(
     sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     now = () => Date.now(),
     cancelled: wasCancelled = (): boolean => false,
+    phone = nativeShellSignIn(),
   } = {},
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (phone) return connectDriveOnPhone(client, provider, phone, wasCancelled);
   const company = provider === "google" ? "Google" : "Microsoft";
   const cancelled = { ok: false, error: `${company} sign-in was closed. Try again.` } as const;
   const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: origin, provider, client: "web" });

@@ -23,6 +23,7 @@ p{margin:0;color:var(--muted)}
 .ok .bar{background:var(--ok)}.bad .bar{background:var(--bad)}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){.working .bar::after{animation:none;width:100%;opacity:.6}}
+#text a{color:var(--ink);font-weight:600}
 .codebox{margin:16px 0 0;padding:12px;border:1px solid var(--rule);border-radius:4px}
 .codebox p{font-size:12px}
 #code{margin:8px 0;font:600 20px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--ink);user-select:all}
@@ -49,8 +50,49 @@ p{margin:0;color:var(--muted)}
   var provider = params.get('provider') === 'msgraph' ? 'msgraph' : 'google';
   var company = provider === 'google' ? 'Google' : 'Microsoft';
   var result = params.get('result') || 'connected';
-  var code = (new URLSearchParams(location.hash.replace(/^#/, ''))).get('code') || '';
+  var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var code = hash.get('code') || '';
   if (result === 'finish' && !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) result = 'failed';
+  // Walkthru's phone app opens this page in the phone's sign-in sheet, which
+  // shares no storage with the app. It comes here first (#start), so this page
+  // knows the app's address, then goes on to the company's sign-in. The code
+  // goes back in that address, which closes the sheet. The code works only for
+  // the account that started, so the address can give nothing away.
+  var PHONE_KEY = 'walkthru-phone-connect-return';
+  var PHONE_ADDRESS = /^(walkthrough|exps?):\/\/[^\s]*$/;
+  var start = hash.get('start');
+  if (start) {
+    var target = null;
+    try { target = new URL(start); } catch (e) { /* not an address */ }
+    var toCompany = target && target.protocol === 'https:' && (target.hostname === 'accounts.google.com' || target.hostname === 'login.microsoftonline.com');
+    var goBack = hash.get('return') || '';
+    if (toCompany && PHONE_ADDRESS.test(goBack)) {
+      try { localStorage.setItem(PHONE_KEY, JSON.stringify({ to: goBack, at: Date.now() })); } catch (e) { /* the code is shown below */ }
+      location.replace(target.href);
+      return;
+    }
+    result = 'failed';
+  } else if (params.get('app') === 'phone') {
+    var phone = null;
+    try {
+      phone = JSON.parse(localStorage.getItem(PHONE_KEY) || 'null');
+      localStorage.removeItem(PHONE_KEY);
+    } catch (e) { /* storage off */ }
+    if (phone && PHONE_ADDRESS.test(phone.to) && Date.now() - phone.at < 30 * 60 * 1000) {
+      var answer = new URLSearchParams({ result: result });
+      if (result === 'finish') answer.set('code', code);
+      var address = phone.to + (phone.to.indexOf('?') < 0 ? '?' : '&') + answer;
+      document.getElementById('title').textContent = 'Go back to Walkthru';
+      document.getElementById('text').textContent = '';
+      // Some phones only leave the sheet on a tap.
+      var link = document.createElement('a');
+      link.href = address;
+      link.textContent = 'Open Walkthru';
+      document.getElementById('text').appendChild(link);
+      location.replace(address);
+      return;
+    }
+  }
   var $ = function (id) { return document.getElementById(id); };
   function say(title, text, state) {
     $('title').textContent = title;

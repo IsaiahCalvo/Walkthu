@@ -20,6 +20,17 @@
 // event (PHONE_WEB_SHELL_EVENT): "record-state" on every change and
 // "record-result" once a Start or a Stop has an outcome.
 //
+// Files: a web view can't download, so when native says it saves files
+// (caps.files) the page sends the file's bytes in pieces ("file-chunk") and
+// native opens the phone's share sheet (Save to Files, Print, Mail...). It
+// answers with "file-result".
+//
+// Linking Google or Microsoft: those companies refuse to sign anyone in
+// inside a web view. With caps.authReturnTo set, the page asks native to open
+// the sign-in in the phone's own sign-in sheet ("open-auth"). The sheet
+// closes on the authReturnTo address and native hands that address, with its
+// answer, back to the page ("auth-result").
+//
 // Messages are one JSON string each: { v: 1, type: "...", ... }. Each side
 // drops a type it doesn't know.
 
@@ -48,6 +59,10 @@ export type PhoneWebShellCaps = {
   session: ShellSessionTokens | null;
   /** Native records audio for the page (screen off included). */
   recording: boolean;
+  /** Native saves files the page sends it. False on phone builds before Dec 2026. */
+  files?: boolean;
+  /** The address that closes native's sign-in sheet; absent on older phone builds. */
+  authReturnTo?: string | null;
 };
 
 export type WebToShellMessage =
@@ -55,7 +70,23 @@ export type WebToShellMessage =
   | { v: 1; type: "session"; session: ShellSessionTokens }
   | { v: 1; type: "signed-out" }
   | { v: 1; type: "open-external"; url: string }
-  | { v: 1; type: "record"; action: RecordAction; walkthroughId: string };
+  | { v: 1; type: "record"; action: RecordAction; walkthroughId: string }
+  | ShellFileChunk
+  | { v: 1; type: "open-auth"; id: string; url: string };
+
+/** One piece of a file for native to save. Pieces come in order, from index 0. */
+export type ShellFileChunk = {
+  v: 1;
+  type: "file-chunk";
+  /** One id per file. */
+  id: string;
+  index: number;
+  last: boolean;
+  name: string;
+  mime: string;
+  /** This piece's bytes as base64 (a multiple of 3 bytes, except in the last). */
+  data: string;
+};
 
 /**
  * start, stop: the page's Start and Stop. show-stop, hide-stop: the page
@@ -85,7 +116,10 @@ export type ShellToWebMessage =
       ok: boolean;
       /** Words for the person: why it failed, or where the take is. */
       message: string | null;
-    };
+    }
+  | { v: 1; type: "file-result"; id: string; ok: boolean }
+  /** url is the address the sheet closed on; null when the person closed it. */
+  | { v: 1; type: "auth-result"; id: string; url: string | null };
 
 const RECORDING_PHASES: readonly NativeRecordingPhase[] = ["idle", "starting", "recording", "stopping"];
 
@@ -100,6 +134,10 @@ function isTokens(value: unknown): value is ShellSessionTokens {
     typeof v.userId === "string" &&
     v.userId.length > 0
   );
+}
+
+function isId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 100;
 }
 
 /** Reads a page message; null for anything native should drop. */
@@ -130,6 +168,27 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
         typeof m.walkthroughId === "string" &&
         m.walkthroughId.length > 0
         ? { v: 1, type: "record", action: m.action as RecordAction, walkthroughId: m.walkthroughId }
+        : null;
+    case "file-chunk":
+      return isId(m.id) &&
+        Number.isSafeInteger(m.index) &&
+        (m.index as number) >= 0 &&
+        typeof m.name === "string" &&
+        typeof m.data === "string"
+        ? {
+            v: 1,
+            type: "file-chunk",
+            id: m.id,
+            index: m.index as number,
+            last: m.last === true,
+            name: m.name,
+            mime: typeof m.mime === "string" && m.mime ? m.mime : "application/octet-stream",
+            data: m.data,
+          }
+        : null;
+    case "open-auth":
+      return isId(m.id) && typeof m.url === "string" && /^https:\/\//.test(m.url)
+        ? { v: 1, type: "open-auth", id: m.id, url: m.url }
         : null;
     default:
       return null;
@@ -163,6 +222,13 @@ export function parseShellToWeb(raw: unknown): ShellToWebMessage | null {
       message: typeof m.message === "string" && m.message ? m.message : null,
     };
   }
+  if (m.type === "file-result") {
+    return isId(m.id) ? { v: 1, type: "file-result", id: m.id, ok: m.ok === true } : null;
+  }
+  if (m.type === "auth-result") {
+    if (!isId(m.id)) return null;
+    return { v: 1, type: "auth-result", id: m.id, url: typeof m.url === "string" && m.url ? m.url : null };
+  }
   return null;
 }
 
@@ -184,6 +250,8 @@ export function readPhoneWebShellCaps(value: unknown): PhoneWebShellCaps | null 
     v: 1,
     session: isTokens(caps.session) ? caps.session : null,
     recording: caps.recording === true,
+    files: caps.files === true,
+    authReturnTo: typeof caps.authReturnTo === "string" && caps.authReturnTo ? caps.authReturnTo : null,
   };
 }
 
