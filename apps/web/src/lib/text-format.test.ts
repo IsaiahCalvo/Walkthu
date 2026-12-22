@@ -11,6 +11,14 @@ import {
 } from "./text-format";
 
 describe("text format", () => {
+  // Walkthu #1158: the database hands a format back with its keys in another
+  // order. Read as another format, a saved text box looked unsaved.
+  it("reads the same format the same way whatever the order of its keys", () => {
+    const sent = normalizeTextFormat({ textAlign: "center", bold: true, borderWidth: 2 });
+    const stored = normalizeTextFormat({ bold: true, borderWidth: 2, textAlign: "center" });
+    expect(JSON.stringify(stored)).toBe(JSON.stringify(sent));
+  });
+
   it("accepts the keys the database accepts and refuses others", () => {
     expect(normalizeTextFormat({ bold: true, textAlign: "center" })).toEqual({ bold: true, textAlign: "center" });
     expect(normalizeTextFormat({ fillColor: "transparent", borderWidth: 2 })).toEqual({
