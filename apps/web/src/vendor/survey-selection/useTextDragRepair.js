@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { captureNativeSelectionSnapshot, getCaretBoundaryFromClientPoint, repairCollapsedTextDragSelection } from "./nativeTextDragSelection";
+import { captureNativeSelectionSnapshot, getCaretBoundaryFromClientPoint, repairCollapsedTextDragSelection } from "../survey-viewer/src/utils/nativeTextDragSelection.js";
 
 // Keep the native selection first; repair a collapsed drag on a rotated text run.
 export function useTextDragRepair(ref) {

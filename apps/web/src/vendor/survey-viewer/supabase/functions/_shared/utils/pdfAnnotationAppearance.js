@@ -1,5 +1,3 @@
-// Vendored from Survey (src/utils/pdfAnnotationAppearance.js @ d6296a9). Keep in step with Survey so
-// Walkthru clouds match it exactly; do not edit here, re-copy instead.
 import { cloudRuns, makeShape, moveVertex } from './revisionCloudGeometry.js';
 
 const finite = (value, fallback = 0) => {

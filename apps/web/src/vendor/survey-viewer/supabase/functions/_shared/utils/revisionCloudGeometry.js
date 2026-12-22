@@ -1,5 +1,3 @@
-// Vendored from Survey (src/utils/revisionCloudGeometry.js @ d6296a9). Keep in step with Survey so
-// Walkthru clouds match it exactly; do not edit here, re-copy instead.
 // Approved revision-cloud geometry, copied from the standalone studio at
 // commit d1abe783160f7274b5ffb51f58d81739ddaf3c5d (cloud-final-short-gap).
 // Keep every app renderer on this one engine so live, imported, and printed

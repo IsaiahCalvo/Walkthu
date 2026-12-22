@@ -31,6 +31,7 @@ export const CONFIG = Object.freeze({
     "src/utils/searchMatchOptions.js",
     "src/mobile/sheetMotionMath.js",
     "src/mobile/keyboardViewport.js",
+    "src/hooks/useLoadoutTransition.js",
     "src/hooks/usePenEraserFlip.js",
     "src/tabs/tabStripGlide.js",
     "src/utils/ruler.js",
@@ -47,7 +48,9 @@ export const CONFIG = Object.freeze({
     "src/utils/lineDragMath.js",
     "src/utils/lineGeometry.js",
     "src/utils/moveModifier.js",
+    "src/utils/nativeTextDragSelection.js",
     "src/utils/paperOverlays.js",
+    "src/utils/pdfAnnotationAppearance.js",
     "src/utils/penTypes.js",
     "src/utils/polySpline.js",
     "src/utils/rotationInputHelpers.js",
@@ -56,16 +59,19 @@ export const CONFIG = Object.freeze({
   ],
   shims: [
     "src/agent/webmcp.js",
+    "src/components/dismissRules.js",
     "src/utils/surveyAnalytics.js",
     "src/featureFlags.js",
     "src/services/annotationSpotlight.js",
     "src/viewerShared.js",
   ],
   // Plain files Survey keeps beside its server code, so its server can load
-  // them too. They import nothing, and are copied like the rest.
+  // them too. They import nothing but each other, and are copied like the rest.
   shared: [
     "supabase/functions/_shared/annotationToolCatalog.js",
+    "supabase/functions/_shared/utils/pdfAnnotationAppearance.js",
     "supabase/functions/_shared/utils/polySpline.js",
+    "supabase/functions/_shared/utils/revisionCloudGeometry.js",
   ],
   // A path like these is Survey's own plumbing: it must be a shim.
   deny: /supabase|(^|\/)agent\/|collab|featureFlags|viewerShared/i,
@@ -224,7 +230,8 @@ export function walkGraph(root, config = CONFIG) {
     const source = readFileSync(path.join(root, rel), "utf8");
     for (const key of readFlagKeys(source)) flagKeys.add(key);
     const imports = readImports(source);
-    if (shared.has(rel) && imports.length) problems.push(`${rel} imports ${imports[0].spec}: a shared file must import nothing`);
+    const stray = shared.has(rel) && imports.find(({ spec }) => !spec.startsWith(".") || !shared.has(resolveRelative(root, rel, spec)));
+    if (stray) problems.push(`${rel} imports ${stray.spec}: a shared file may import only shared files`);
     for (const { spec, names } of imports) {
       if (!spec.startsWith(".")) {
         bare.add(spec);

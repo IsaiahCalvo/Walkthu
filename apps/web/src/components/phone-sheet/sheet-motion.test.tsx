@@ -95,6 +95,8 @@ describe("PhoneSheet (M2)", () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} onBlur={() => {}} />);
     await waitFor(() => expect(screen.getByRole("dialog").dataset.phase).toBe("open"));
+    // The touch listeners attach in an effect just after "open" shows.
+    await act(async () => {});
     const row = screen.getByTestId("row");
     let clock = 0;
     vi.spyOn(performance, "now").mockImplementation(() => clock);
@@ -116,6 +118,8 @@ describe("PhoneSheet (M2)", () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} onBlur={() => {}} />);
     await waitFor(() => expect(screen.getByRole("dialog").dataset.phase).toBe("open"));
+    // The touch listeners attach in an effect just after "open" shows.
+    await act(async () => {});
     const row = screen.getByTestId("row");
     fireEvent.touchStart(row, { touches: [{ clientX: 100, clientY: 300 }] });
     fireEvent.touchMove(row, { touches: [{ clientX: 300, clientY: 320 }] });

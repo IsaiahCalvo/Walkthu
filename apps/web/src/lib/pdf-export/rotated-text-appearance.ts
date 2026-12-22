@@ -21,7 +21,7 @@ import {
   cloudFillCommands,
   DEFAULT_CLOUD_INTENSITY,
 } from "@/lib/markup-geometry/cloud";
-import type { CloudCommand } from "@/vendor/survey-cloud/pdfAnnotationAppearance";
+import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 
 const fonts = new WeakMap<PDFDocument, Map<StandardFonts, PDFFont>>();
 

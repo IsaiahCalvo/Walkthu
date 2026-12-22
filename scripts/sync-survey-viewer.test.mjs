@@ -100,7 +100,7 @@ test("copies the plain files Survey shares with its server, only the named ones"
     assert.deepEqual(await verifyMirror(mirror, config), []);
     write(survey, shared, "import { db } from './db.js';\nexport const TOOLS = db;\n");
     write(survey, "supabase/functions/_shared/db.js", "export const db = 1;\n");
-    assert.throws(() => syncMirror(survey, mirror, config), /a shared file must import nothing/);
+    assert.throws(() => syncMirror(survey, mirror, config), /a shared file may import only shared files/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

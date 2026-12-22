@@ -15,7 +15,7 @@ import {
   type ArrowheadPart,
 } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
-import type { CloudCommand } from "@/vendor/survey-cloud/pdfAnnotationAppearance";
+import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFHexString, PDFName } from "pdf-lib";
