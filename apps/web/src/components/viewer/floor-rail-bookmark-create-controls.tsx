@@ -121,7 +121,7 @@ export function BookmarkCreateMenu({
                 onClick={onUseCurrentSheet}
                 className="mb-2 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-[6px] text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)]"
               >
-                Current Sheet
+                Current page
               </button>
               <button
                 type="button"
@@ -289,7 +289,7 @@ function GroupDraftList({
                     />
                     <input
                       type="text"
-                      aria-label={`Bookmark ${index + 1} sheet`}
+                      aria-label={`Bookmark ${index + 1} page`}
                       value={draft.sheetNumber ? String(draft.sheetNumber) : ""}
                       onChange={(event) => {
                         const normalized = normalizeBookmarkSheetInput(

@@ -153,7 +153,6 @@ export function EngineCanvasLayer({
         textSelect={textSelect}
         selectionOwner={owner}
         engineRef={engineRef}
-        userScale={engineScaleToWalkthruScale(engineScale)}
         searchResultsByPage={searchResultsByPage}
         activeSearchResultId={activeSearchResultId}
         onDocumentLoaded={nav.onEngineDocumentLoaded}

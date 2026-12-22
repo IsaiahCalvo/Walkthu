@@ -209,7 +209,7 @@ export function buildMarkupRows(
 }
 
 /**
- * Rows that match every search word (kind, text, reading, "p3" / "sheet 3")
+ * Rows that match every search word (kind, text, reading, "p3" / "page 3")
  * and the picked kinds. Empty filters keep everything.
  */
 export function filterMarkupRows(
@@ -227,7 +227,7 @@ export function filterMarkupRows(
       row.measure?.text,
       row.measure?.unit,
       `p${row.sheetNumber}`,
-      `sheet ${row.sheetNumber}`,
+      `page ${row.sheetNumber}`,
     ]
       .join(" ")
       .toLowerCase();

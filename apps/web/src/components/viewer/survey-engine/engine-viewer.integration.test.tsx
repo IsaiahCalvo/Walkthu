@@ -8,6 +8,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SurveyEngineHandle } from "@/vendor/survey-viewer";
+import type { RailSearchResult } from "../floor-rail-model";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import { EngineViewer, type SheetPageInfo } from "./engine-viewer";
 import { createSheetDocument, sheetViewport, type PdfDocLike, type PdfPageLike } from "./sheet-document";
@@ -72,6 +73,10 @@ describe("EngineViewer on Survey's engine", () => {
       ]),
     );
     const engineRef: { current: SurveyEngineHandle | null } = { current: null };
+    const match = {
+      id: "m1",
+      rectangles: [{ x: 200, y: 100, width: 80, height: 20 }],
+    } as unknown as RailSearchResult;
     const loaded = vi.fn();
     const host = document.createElement("div");
     host.style.width = "800px";
@@ -88,9 +93,8 @@ describe("EngineViewer on Survey's engine", () => {
           textSelect={false}
           selectionOwner="w1"
           engineRef={engineRef}
-          userScale={0.75}
-          searchResultsByPage={{}}
-          activeSearchResultId={null}
+          searchResultsByPage={{ "f1:0": [match] }}
+          activeSearchResultId="m1"
           onDocumentLoaded={loaded}
         />,
         { container: host },
@@ -109,6 +113,11 @@ describe("EngineViewer on Survey's engine", () => {
     expect(first).toHaveAttribute("data-pdf-asset-id", "asset-1");
     expect(first).toHaveAttribute("data-page-width-pt", "612");
     expect(first.closest(".survey-pdfjs-page-div")).toHaveAttribute("data-marks-layer", "walkthru");
+
+    // A found word's box is in the page box's units, so it sits on the word at
+    // every zoom.
+    const found = first.querySelector<HTMLElement>("[data-search-highlight-rect]")!;
+    expect([found.style.left, found.style.top, found.style.width]).toEqual(["200px", "100px", "80px"]);
 
     const turned = document.querySelector<HTMLElement>('[data-page-key="f1:1"]')!;
     expect(turned).toHaveAttribute("data-view-rotation", "90");
@@ -151,7 +160,6 @@ describe("EngineViewer on Survey's engine", () => {
       panTool: false,
       selectionOwner: "w1",
       engineRef: { current: null as SurveyEngineHandle | null },
-      userScale: 0.75,
       searchResultsByPage: {},
       activeSearchResultId: null,
       onDocumentLoaded: loaded,

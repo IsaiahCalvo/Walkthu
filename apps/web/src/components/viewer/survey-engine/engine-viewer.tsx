@@ -55,7 +55,6 @@ export type SheetPageInfo = {
 const SheetPageHost = memo(function SheetPageHost({
   info,
   geometry,
-  userScale,
   searchResults,
   activeSearchResultId,
   textSelect,
@@ -63,8 +62,6 @@ const SheetPageHost = memo(function SheetPageHost({
   info: SheetPageInfo;
   textSelect: boolean;
   geometry: EnginePageGeometry;
-  /** Walkthru's zoom for this page box (the engine's committed zoom x 0.75). */
-  userScale: number;
   searchResults: RailSearchResult[] | undefined;
   activeSearchResultId: string | null;
 }) {
@@ -134,7 +131,9 @@ const SheetPageHost = memo(function SheetPageHost({
           <SearchHighlightOverlay
             width={width}
             height={height}
-            userScale={userScale}
+            // Matches are in this box's own units (4/3 px a point); the box
+            // zooms as a whole.
+            userScale={1}
             highlights={searchResults}
             activeSearchResultId={activeSearchResultId}
           />
@@ -172,7 +171,6 @@ export type EngineViewerProps = {
   /** Whose text selection the engine's text layers hold (selection-mode.tsx). */
   selectionOwner: string | null;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
-  userScale: number;
   searchResultsByPage: Record<string, RailSearchResult[]>;
   activeSearchResultId: string | null;
   onDocumentLoaded?: () => void;
@@ -191,7 +189,6 @@ export function EngineViewer({
   textSelect,
   selectionOwner,
   engineRef,
-  userScale,
   searchResultsByPage,
   activeSearchResultId,
   onDocumentLoaded,
@@ -364,7 +361,6 @@ export function EngineViewer({
         <SheetPageHost
           info={info}
           geometry={g}
-          userScale={userScale}
           searchResults={searchResultsByPage[pageKey!]}
           activeSearchResultId={activeSearchResultId}
           textSelect={textSelect}
@@ -373,7 +369,7 @@ export function EngineViewer({
         `${pageKey}@${n}`,
       );
     });
-  }, [activeSearchResultId, geometry, overlayHosts, pages, searchResultsByPage, sheet, textSelect, userScale]);
+  }, [activeSearchResultId, geometry, overlayHosts, pages, searchResultsByPage, sheet, textSelect]);
 
   // Survey's keys skip a viewer behind another tab (utils/tabBehind.js);
   // Walkthru's tab shell only hides it, so the host says so (data-tab-behind).
