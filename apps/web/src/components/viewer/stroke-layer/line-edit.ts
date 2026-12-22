@@ -4,11 +4,11 @@ import {
   getPointOnCurve,
   shouldSnapToLinear,
   type LinePoint,
-} from "@/vendor/survey-geometry/lineGeometry";
+} from "@/vendor/survey-viewer/src/utils/lineGeometry";
 import {
   midpointForCurveHandle,
   resolveMidpointHandlePosition,
-} from "@/vendor/survey-geometry/lineDragMath";
+} from "@/vendor/survey-viewer/src/utils/lineDragMath";
 
 export function editableLine(
   stroke: AnnotationStroke,

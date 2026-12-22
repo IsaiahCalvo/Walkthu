@@ -1,4 +1,4 @@
-import { calculateCalloutConnection } from "@/vendor/survey-geometry/calloutConnection";
+import { calculateCalloutConnection } from "@/vendor/survey-viewer/src/utils/calloutGeometry";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 
 /**

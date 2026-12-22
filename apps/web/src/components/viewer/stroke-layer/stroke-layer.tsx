@@ -373,7 +373,7 @@ import {
   trailWidths,
 } from "./eraser-look";
 import { HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX, fitHeldStroke, heldShapePreview, type HeldShape } from "./hold-to-shape";
-import { adjustHeldShape } from "@/vendor/survey-geometry/heldShapeAdjust.js";
+import { adjustHeldShape } from "@/vendor/survey-viewer/src/utils/heldShapeAdjust.js";
 import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/lib/measure/draw-readout";

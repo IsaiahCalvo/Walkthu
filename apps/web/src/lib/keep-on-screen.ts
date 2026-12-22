@@ -1,59 +1,13 @@
 /**
  * Keeps every floating menu inside the window (KAL-793, owner 2026-11-17:
- * "every pop-up and drop-down... fits within what can be seen"). The same
- * rules as Survey's src/utils/keepOnScreen.js.
- *
- * Each menu still places itself. This is the safety net: once a floating menu
- * or list appears it is measured, slid back inside the window (8px off each
- * edge) and, when it is taller or wider than the window, capped so it
- * scrolls. It runs again when the menu moves or grows, and on resize.
- *
- * The slide uses the CSS `translate` property, so it adds to the menu's own
- * left / top / transform. A menu that sets its own `translate` (a centred
- * card) or sits under data-keep-on-screen="off" is left alone.
+ * "every pop-up and drop-down... fits within what can be seen"). The safety
+ * net that slides and caps a menu once it is on screen is Survey's own
+ * utils/keepOnScreen.js, mirrored (KAL-966). Below it: how Walkthru's own
+ * popovers and menus place themselves in the first place.
  */
-
-export const KEEP_ON_SCREEN_SELECTOR = [
-  '[role="menu"]',
-  '[role="listbox"]',
-  '[data-keep-on-screen="on"]',
-].join(", ");
+export { installKeepOnScreen, keepOnScreenFit } from "@/vendor/survey-viewer/src/utils/keepOnScreen.js";
 
 const EDGE = 8;
-
-type Rect = { left: number; top: number; width: number; height: number };
-
-export type KeepOnScreenFit = { dx: number; dy: number; maxHeight: number | null; maxWidth: number | null };
-
-/** How far to slide a box, and whether to cap it, so it sits in the window. */
-export function keepOnScreenFit({
-  rect,
-  scrollHeight = rect.height,
-  viewportWidth,
-  viewportHeight,
-  edge = EDGE,
-}: {
-  rect: Rect;
-  scrollHeight?: number;
-  viewportWidth: number;
-  viewportHeight: number;
-  edge?: number;
-}): KeepOnScreenFit {
-  const roomW = Math.max(0, viewportWidth - edge * 2);
-  const roomH = Math.max(0, viewportHeight - edge * 2);
-  const maxHeight = scrollHeight > roomH + 0.5 ? roomH : null;
-  const maxWidth = rect.width > roomW + 0.5 ? roomW : null;
-  const height = maxHeight ?? rect.height;
-  const width = maxWidth ?? rect.width;
-  const clamp = (start: number, size: number, room: number) =>
-    Math.max(edge, Math.min(start, edge + Math.max(0, room - size))) - start;
-  return {
-    dx: Math.round(clamp(rect.left, width, roomW)),
-    dy: Math.round(clamp(rect.top, height, roomH)),
-    maxHeight,
-    maxWidth,
-  };
-}
 
 /**
  * Where a card that hangs off a bar fits: on the side it asks for when that
@@ -253,119 +207,5 @@ export function occludedViewerBounds(target?: Element | null): Box {
     top: area.top + insets.top,
     right: area.right - insets.right,
     bottom: area.bottom - insets.bottom,
-  };
-}
-
-type Applied = { dx: number; dy: number; translate: string; maxHeight: number | null; maxWidth: number | null };
-const applied = new WeakMap<HTMLElement, Applied>();
-
-function isFloating(el: HTMLElement): boolean {
-  const style = getComputedStyle(el);
-  if (style.position !== "fixed" && style.position !== "absolute") return false;
-  return style.display !== "none" && style.visibility !== "hidden";
-}
-
-function ownsTranslate(el: HTMLElement, mine: string): boolean {
-  const inline = el.style.translate;
-  if (inline && inline !== mine) return true;
-  const computed = getComputedStyle(el).translate;
-  return !inline && Boolean(computed) && computed !== "none" && (el.getAnimations?.().length ?? 0) === 0;
-}
-
-export function fitElement(el: HTMLElement, edge = EDGE): void {
-  if (!el.isConnected || el.closest('[data-keep-on-screen="off"]') || !isFloating(el)) return;
-  const prev = applied.get(el) ?? { dx: 0, dy: 0, translate: "", maxHeight: null, maxWidth: null };
-  if (ownsTranslate(el, prev.translate)) return;
-  const shown = el.getBoundingClientRect();
-  if (shown.width === 0 || shown.height === 0) return;
-  const rect = { left: shown.left - prev.dx, top: shown.top - prev.dy, width: shown.width, height: shown.height };
-  // Parked far off screen to be measured before it is placed: not yet.
-  if (rect.left < -1000 || rect.top < -1000) return;
-  const scrollHeight = prev.maxHeight != null ? Math.max(el.scrollHeight, shown.height) + 2 : shown.height;
-  const vv = window.visualViewport;
-  const next = keepOnScreenFit({
-    rect,
-    scrollHeight,
-    viewportWidth: Math.min(window.innerWidth, vv ? vv.width : Infinity),
-    viewportHeight: Math.min(window.innerHeight, vv ? vv.height : Infinity),
-    edge,
-  });
-  const translate = next.dx || next.dy ? `${next.dx}px ${next.dy}px` : "";
-  if (translate !== prev.translate) el.style.translate = translate;
-  if (next.maxHeight !== prev.maxHeight) {
-    el.style.maxHeight = next.maxHeight == null ? "" : `${next.maxHeight}px`;
-    if (next.maxHeight != null) el.style.overflowY = "auto";
-    else if (prev.maxHeight != null) el.style.overflowY = "";
-  }
-  if (next.maxWidth !== prev.maxWidth) el.style.maxWidth = next.maxWidth == null ? "" : `${next.maxWidth}px`;
-  applied.set(el, { dx: next.dx, dy: next.dy, translate, maxHeight: next.maxHeight, maxWidth: next.maxWidth });
-}
-
-/** Watch the page for floating menus; returns a function that stops. */
-export function installKeepOnScreen(root: HTMLElement = document.body, edge = EDGE): () => void {
-  if (typeof MutationObserver === "undefined") return () => {};
-  const tracked = new Set<HTMLElement>();
-  const pending = new Set<HTMLElement>();
-  let frame = 0;
-  const flush = () => {
-    frame = 0;
-    const list = [...pending];
-    pending.clear();
-    for (const el of list) {
-      if (!el.isConnected) {
-        tracked.delete(el);
-        sizes?.unobserve(el);
-        continue;
-      }
-      fitElement(el, edge);
-    }
-  };
-  const schedule = (el: HTMLElement) => {
-    pending.add(el);
-    if (!frame) frame = window.requestAnimationFrame(flush);
-  };
-  const sizes =
-    typeof ResizeObserver === "undefined"
-      ? null
-      : new ResizeObserver((entries) => entries.forEach((entry) => schedule(entry.target as HTMLElement)));
-  const track = (el: HTMLElement) => {
-    if (!tracked.has(el)) {
-      tracked.add(el);
-      sizes?.observe(el);
-      // Once more after an opening animation (a slide skews the first read).
-      window.setTimeout(() => schedule(el), 220);
-    }
-    schedule(el);
-  };
-  const scan = (node: Node) => {
-    if (!(node instanceof HTMLElement)) return;
-    if (node.matches(KEEP_ON_SCREEN_SELECTOR)) track(node);
-    node.querySelectorAll<HTMLElement>(KEEP_ON_SCREEN_SELECTOR).forEach(track);
-  };
-  const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      if (record.type === "childList") record.addedNodes.forEach(scan);
-      else if (record.target instanceof HTMLElement) {
-        if (tracked.has(record.target)) schedule(record.target);
-        else if (record.target.matches(KEEP_ON_SCREEN_SELECTOR)) track(record.target);
-      }
-    }
-  });
-  observer.observe(root, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["style", "class", "data-side", "hidden"],
-  });
-  scan(root);
-  const onResize = () => tracked.forEach(schedule);
-  window.addEventListener("resize", onResize);
-  window.visualViewport?.addEventListener("resize", onResize);
-  return () => {
-    observer.disconnect();
-    sizes?.disconnect();
-    window.removeEventListener("resize", onResize);
-    window.visualViewport?.removeEventListener("resize", onResize);
-    if (frame) window.cancelAnimationFrame(frame);
   };
 }

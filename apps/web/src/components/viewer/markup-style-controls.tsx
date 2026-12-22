@@ -11,7 +11,7 @@
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
-import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderValueAt } from "@/vendor/survey-geometry/annotationSize";
+import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderValueAt } from "@/vendor/survey-viewer/src/utils/annotationSize";
 import {
   useCallback,
   useEffect,

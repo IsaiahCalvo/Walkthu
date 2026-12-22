@@ -1,9 +1,36 @@
 import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { markBounds } from "../stroke-layer/mark-clipboard";
 import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
+import {
+  boxEdges,
+  buildSnapGuides,
+  findSnapOffset,
+  shiftBox,
+  snapFeatures,
+  type SnapBox,
+  type SnapFeatures,
+} from "@/vendor/survey-viewer/src/utils/snapGuides.js";
+
+export {
+  buildSnapGuides,
+  findSnapOffset,
+  SNAP_DISTANCE_PX,
+  SNAP_GUIDE_DASH_PX,
+  SNAP_GUIDE_OVERHANG_PX,
+  SNAP_GUIDE_STROKE_PX,
+  SNAP_MARK_HALF_PX,
+  snapFeatures as moveFeatures,
+  unionBox as unionSnapBox,
+} from "@/vendor/survey-viewer/src/utils/snapGuides.js";
+export type {
+  SnapBox,
+  SnapFeatures,
+  SnapGuideLine,
+  SnapGuides,
+} from "@/vendor/survey-viewer/src/utils/snapGuides.js";
 
 /**
- * Snapping for moved and resized marks, as Survey's snapGuides.js does it
+ * Snapping for moved and resized marks, on Survey's snapGuides.js
  * (Drawboard's numbers): a mark's edges line up with other marks' edges, and
  * its centre with their centres, within 6 screen px; each axis snaps on its
  * own; a dashed blue guide shows what lined up. Alt drags freely, and the
@@ -12,20 +39,7 @@ import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
  * Boxes are in the page layer's own px (the SVG's local units).
  */
 
-export const SNAP_DISTANCE_PX = 6;
-export const SNAP_GUIDE_OVERHANG_PX = 24;
-export const SNAP_GUIDE_STROKE_PX = 1.9;
-export const SNAP_GUIDE_DASH_PX = 5;
-export const SNAP_MARK_HALF_PX = 2.83;
 export const SNAP_GUIDE_COLOR = "#4a90e2";
-const ALIGN_EPS = 0.01;
-
-export type SnapBox = { left: number; top: number; width: number; height: number };
-type Edges = { left: number; top: number; right: number; bottom: number; cx: number; cy: number };
-type Feature = { kind: "edge" | "center"; value: number };
-export type SnapFeatures = { x: Feature[]; y: Feature[] };
-export type SnapGuideLine = { axis: "x" | "y"; value: number; min: number; max: number };
-export type SnapGuides = { lines: SnapGuideLine[]; points: Array<{ x: number; y: number }> };
 
 const STORAGE_KEY = "walkthrough.markSnapping";
 const listeners = new Set<() => void>();
@@ -93,143 +107,6 @@ export function strokeSnapBox(
   };
 }
 
-export function unionSnapBox(boxes: ReadonlyArray<SnapBox | null>): SnapBox | null {
-  let left = Infinity;
-  let top = Infinity;
-  let right = -Infinity;
-  let bottom = -Infinity;
-  for (const box of boxes) {
-    if (!box) continue;
-    left = Math.min(left, box.left);
-    top = Math.min(top, box.top);
-    right = Math.max(right, box.left + box.width);
-    bottom = Math.max(bottom, box.top + box.height);
-  }
-  if (!Number.isFinite(left)) return null;
-  return { left, top, width: right - left, height: bottom - top };
-}
-
-function edgesOf(box: SnapBox): Edges {
-  const right = box.left + Math.max(0, box.width);
-  const bottom = box.top + Math.max(0, box.height);
-  return { left: box.left, top: box.top, right, bottom, cx: (box.left + right) / 2, cy: (box.top + bottom) / 2 };
-}
-
-/** A move snaps every edge and the centre. */
-export function moveFeatures(box: SnapBox): SnapFeatures {
-  const e = edgesOf(box);
-  return {
-    x: [
-      { kind: "edge", value: e.left },
-      { kind: "edge", value: e.right },
-      { kind: "center", value: e.cx },
-    ],
-    y: [
-      { kind: "edge", value: e.top },
-      { kind: "edge", value: e.bottom },
-      { kind: "center", value: e.cy },
-    ],
-  };
-}
-
-function targetValues(edges: Edges, axis: "x" | "y", kind: Feature["kind"]) {
-  if (axis === "x") return kind === "center" ? [edges.cx] : [edges.left, edges.right];
-  return kind === "center" ? [edges.cy] : [edges.top, edges.bottom];
-}
-
-/** The shift on each axis that puts the nearest feature exactly on a target's. */
-export function findSnapOffset(features: SnapFeatures, targets: readonly SnapBox[], threshold: number) {
-  const result = { dx: 0, dy: 0, snappedX: false, snappedY: false };
-  if (!(threshold > 0)) return result;
-  const list = targets.map(edgesOf);
-  for (const axis of ["x", "y"] as const) {
-    let best = Infinity;
-    let offset = 0;
-    for (const feature of features[axis]) {
-      for (const edges of list) {
-        for (const value of targetValues(edges, axis, feature.kind)) {
-          const distance = Math.abs(value - feature.value);
-          if (distance <= threshold && distance < best) {
-            best = distance;
-            offset = value - feature.value;
-          }
-        }
-      }
-    }
-    if (best !== Infinity) {
-      if (axis === "x") {
-        result.dx = offset;
-        result.snappedX = true;
-      } else {
-        result.dy = offset;
-        result.snappedY = true;
-      }
-    }
-  }
-  return result;
-}
-
-/** One guide for every feature of `box` that sits exactly on a target's. */
-export function buildSnapGuides(
-  box: SnapBox,
-  features: SnapFeatures,
-  targets: readonly SnapBox[],
-): SnapGuides | null {
-  const moving = edgesOf(box);
-  const list = targets.map(edgesOf);
-  const lines: SnapGuideLine[] = [];
-  const points: Array<{ x: number; y: number }> = [];
-  const addPoint = (x: number, y: number) => {
-    if (!points.some((p) => Math.abs(p.x - x) < ALIGN_EPS && Math.abs(p.y - y) < ALIGN_EPS)) {
-      points.push({ x, y });
-    }
-  };
-  for (const axis of ["x", "y"] as const) {
-    for (const feature of features[axis]) {
-      const hits = list.filter((edges) =>
-        targetValues(edges, axis, feature.kind).some((value) => Math.abs(value - feature.value) < ALIGN_EPS),
-      );
-      if (hits.length === 0) continue;
-      const spanOf = (edges: Edges): [number, number] => {
-        if (feature.kind === "center") {
-          const c = axis === "x" ? edges.cy : edges.cx;
-          return [c, c];
-        }
-        return axis === "x" ? [edges.top, edges.bottom] : [edges.left, edges.right];
-      };
-      let [min, max] = spanOf(moving);
-      for (const edges of hits) {
-        const [a, b] = spanOf(edges);
-        min = Math.min(min, a);
-        max = Math.max(max, b);
-      }
-      const existing = lines.find(
-        (line) => line.axis === axis && Math.abs(line.value - feature.value) < ALIGN_EPS,
-      );
-      if (existing) {
-        existing.min = Math.min(existing.min, min);
-        existing.max = Math.max(existing.max, max);
-      } else {
-        lines.push({ axis, value: feature.value, min, max });
-      }
-      for (const edges of [moving, ...hits]) {
-        const [a, b] = spanOf(edges);
-        for (const c of a === b ? [a] : [a, b]) {
-          if (axis === "x") addPoint(feature.value, c);
-          else addPoint(c, feature.value);
-        }
-      }
-    }
-  }
-  return lines.length > 0 ? { lines, points } : null;
-}
-
-const shift = (box: SnapBox, dx: number, dy: number): SnapBox => ({
-  ...box,
-  left: box.left + dx,
-  top: box.top + dy,
-});
-
 /** A move: the raw pointer delta, snapped. */
 export function snapMove(
   box: SnapBox,
@@ -238,14 +115,14 @@ export function snapMove(
   targets: readonly SnapBox[],
   threshold: number,
 ) {
-  const offset = findSnapOffset(moveFeatures(shift(box, dx, dy)), targets, threshold);
+  const offset = findSnapOffset(snapFeatures(shiftBox(box, dx, dy)), targets, threshold);
   return { dx: dx + offset.dx, dy: dy + offset.dy };
 }
 
 /** Guides for where a moved box really ended up (after any page clamp). */
 export function moveGuides(box: SnapBox, dx: number, dy: number, targets: readonly SnapBox[]) {
-  const shown = shift(box, dx, dy);
-  return buildSnapGuides(shown, moveFeatures(shown), targets);
+  const shown = shiftBox(box, dx, dy);
+  return buildSnapGuides(shown, snapFeatures(shown), targets);
 }
 
 /**
@@ -261,7 +138,8 @@ export function snapResize(
   targets: readonly SnapBox[],
   threshold: number,
 ) {
-  const e = edgesOf(box);
+  const e = boxEdges(box);
+  if (!e) return { scaleX: resize.scaleX, scaleY: resize.scaleY, guides: null };
   const mapX = (x: number, s: number) => resize.anchorX + (x - resize.anchorX) * s;
   const mapY = (y: number, s: number) => resize.anchorY + (y - resize.anchorY) * s;
   const sourceX = dragged.x ? e[dragged.x] : null;
