@@ -54,7 +54,9 @@ describe("recording inside Walkthru's phone app", () => {
       fromPhone({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: minutesAgo(80) });
       act(() => vi.advanceTimersByTime(300));
       expect(screen.queryByText(/almost as long as one file can hold/)).toBeNull();
-      act(() => vi.advanceTimersByTime(20 * 60_000));
+      // Move the clock, not the ticks: 20 minutes of one-second draws takes too long on a busy runner.
+      vi.setSystemTime(Date.now() + 20 * 60_000);
+      act(() => vi.advanceTimersByTime(1_000));
       expect(screen.getAllByText(/almost as long as one file can hold/).length).toBeGreaterThan(0);
     } finally {
       vi.useRealTimers();
