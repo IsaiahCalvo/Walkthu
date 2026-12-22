@@ -157,7 +157,7 @@ jobs:
               maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
               [ $rc -eq 0 ] && break
               # Maestro losing its own driver is not a test result: one more try.
-              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable" "$d/out.txt" "$d/debug/maestro.log" || break
+              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/out.txt" "$d/debug/maestro.log" || break
             done
             echo "== $name: exit $rc"; tail -40 "$d/out.txt"
             xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true

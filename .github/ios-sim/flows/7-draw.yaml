@@ -33,14 +33,22 @@ name: 7-draw
     visible: "Email.*"
     timeout: 30000
 - takeScreenshot: 7-sign-in
-- tapOn: "Email.*"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: 7-email
+- tapOn: "you@example.com"
 - extendedWaitUntil:
     visible: "never shown, a plain wait"
-    timeout: 5000
+    timeout: 7000
     optional: true
+- takeScreenshot: 7-email
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: field-clear
+- tapOn: "Password"
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 7000
+    optional: true
+- takeScreenshot: 7-password
 - runScript:
     file: switch.js
     env:
