@@ -331,7 +331,7 @@ function ProjectsPanelBody({
         onExplain={(reason) => toast.show({ text: reason })}
         actions={[
           {
-            key: "share", label: "Share…", verb: "share", icon: SELECT_ICONS.share,
+            key: "share", label: "Share", verb: "share", icon: SELECT_ICONS.share,
             can: pickedProjects.length > 1 ? "Share one project at a time" : true,
             run: () => { runProjectAction("share", pickedProjects); exitListSelect(); },
           },
@@ -613,8 +613,8 @@ function ProjectsPanelBody({
         at={rowMenu.menu && menuEntries.length ? rowMenu.menu.at : null}
         label={`Actions for ${menuEntries[0]?.name ?? "project"}`}
         items={menuEntries[0] ? [
-          { key: "rename", label: "Rename…", icon: SELECT_ICONS.rename, reason: projectActionReason(menuEntries[0], "rename") },
-          { key: "share", label: "Share…", icon: SELECT_ICONS.share },
+          { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(menuEntries[0], "rename") },
+          { key: "share", label: "Share", icon: SELECT_ICONS.share },
           { key: "delete", label: "Delete…", icon: SELECT_ICONS.delete, danger: true, reason: deleteReason(menuEntries) },
         ] : []}
         onClose={rowMenu.close}

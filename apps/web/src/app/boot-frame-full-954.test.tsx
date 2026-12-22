@@ -61,7 +61,7 @@ describe("index.html paints the whole frame (#954)", () => {
     expect(rule('html[data-boot-frame="shell"]:not([data-frame-ready]) #root')).toContain("z-index: 1");
   });
 
-  it("draws the real sizes: Home's 168px side menu, a 57px row on a phone, a walk's 36px bar and 48px rails", () => {
+  it("draws the real sizes: Home's 168px side menu, the 97px header on a phone, a walk's 36px bar and 48px rails", () => {
     expect(rule("#boot-frame .boot-home-menu")).toContain("width: 168px");
     // KAL-931: the phone row follows the suite's one phone rule
     // (PHONE_LAYOUT_MEDIA), never a window width.
@@ -71,10 +71,12 @@ describe("index.html paints the whole frame (#954)", () => {
     expect(home).toBeGreaterThan(-1);
     const phone = html.slice(home, html.indexOf("\n      }\n", home));
     expect(phone).toContain('html[data-boot-page="home"] #boot-frame .boot-body');
-    expect(phone).toContain("height: 57px");
+    expect(phone).toContain("height: 97px");
     expect(rule('html[data-boot-page="walk"] #boot-frame .boot-walk-bar')).toContain("height: 36px");
     expect(rule('html[data-boot-page="walk"] #boot-frame .boot-walk-rail')).toContain("width: 48px");
-    expect(rule("#boot-frame .boot-strip")).toContain("height: 32px");
+    // A phone's Home has no tab strip.
+    expect(phone).toMatch(/\.boot-strip,[^{]*\{\s*display: none;/);
+    expect(rule("#boot-frame .boot-strip")).toContain("height: 33px");
   });
 });
 

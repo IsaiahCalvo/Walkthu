@@ -1,8 +1,13 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "88c0d18842f2b6bf79934005efa8de8bdbffe5f3",
+  "surveyCommit": "66256e47845e426a174dde8832307875c4aafee0",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
+    "src/components/CompactColorPicker.jsx",
+    "src/components/DismissBarrier.jsx",
+    "src/components/QuickStyleControls.jsx",
+    "src/components/dismissRules.js",
+    "src/styles/swatches.css",
     "src/utils/alignMarks.js",
     "src/utils/searchMatchOptions.js",
     "src/mobile/sheetMotionMath.js",
@@ -36,13 +41,18 @@
   ],
   "files": {
     "src/annotation/toolCatalog.js": "0cf624781a18227f52f4de3c9bd6b4df687da1712f0cbd3a377bcef9a1ad70ee",
+    "src/components/CompactColorPicker.jsx": "2ab5a2875703c108c6e8776fe632203cab06b0523c288c6a299a5f606210b990",
+    "src/components/DismissBarrier.jsx": "6ec3945e91d06bf3bb0d0241ec99bd03f1d68277ee0761fbb9c19e60dc34ec31",
     "src/components/PdfjsTextLayer.jsx": "cb2df0a6f2c9b076745e5a1ad1a401752436cebd167c7b4b6a4692d987149363",
-    "src/components/PdfjsViewerContainer.jsx": "ad1ba25ee98b5bd97bebf876067573528bb57668eccd3cc4188e7d4c3216a1a0",
+    "src/components/PdfjsViewerContainer.jsx": "2179fa7923c6aaa1b8d5d42f22d5c75392837c022953d93c81a755dd60e001b0",
+    "src/components/QuickStyleControls.css": "58856409b2c496c54ebdbac7b21a934878b3ac7f8fbcde3c1db4a3657556f9e6",
+    "src/components/QuickStyleControls.jsx": "89794198a16faefc82afc32a5f0695d4ce220a079a725831afd185adb6ed8940",
     "src/components/QuietLoading.jsx": "3747437d2e263571ea5e71cb66b269cc8ea412204e6e5f46c59808cc353c52fd",
-    "src/components/dismissRules.js": "892c814aee9540a51e829681dabf3fdc567a54b54883c05194c326d0cdfc5d9f",
+    "src/components/dismissRules.js": "876bdcda90c98f9dc8c6f1e0583699d8659bb470f8cb9107e3e08db735977349",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
     "src/hooks/useCoarsePointer.js": "00c6352c3d0ce79b66782e4c474e4d6bf39495f6fc8185e956e6106afaa158a4",
     "src/hooks/useLoadoutTransition.js": "56d28a0f48a3a4c6b8709f7328ab1de0cd71ae6f9fa0acdf16e33cc54049d7f1",
+    "src/hooks/useMenuFocus.js": "4004c71e1a7720f8ce61c9090fcab7d7a9331bd8921f057e6951d85a3d17b7db",
     "src/hooks/usePenEraserFlip.js": "e8b9c96dd8b055201a3aebff5c2fac3c3362359d4a3775890b61b9c59e63298f",
     "src/hooks/usePhoneLayout.js": "8ff390bd5c78103c5b00dde22502e5866c800fb4df6dc16e5192592cc948edd9",
     "src/hooks/useSelectionGrabHandoff.js": "7c28ce3b6eb3d0b8779b8ac546bc76556b1770b9f03d1b6cbd4e6e418ee9e6a6",
@@ -50,6 +60,7 @@
     "src/mobile/sheetMotionMath.js": "9325cb56ec4a9403a1f8bc1e605629ab3fcd4a6dd17f171b6f5dbd5b8e76845d",
     "src/services/pageThumbStore.js": "382aff4f2b2279db875629faea9b58769bec4ac189a5c0acc42744ab7beef173",
     "src/styles/pageReveal.css": "6645075cf432bbbe2ad4a5fe3aff9bee4579d31eb07504537a2e7c9ad515c60f",
+    "src/styles/swatches.css": "299163efd27c75ca7b12f7efb383a724bff077fee69a250f36b5821b8f457e46",
     "src/tabs/tabStripGlide.js": "e109ae6141cf5e07e9e030dc3c6d3d7f64a1429e1dd7bd96e24a8ccb5984651e",
     "src/utils/alignMarks.js": "8897b471d7d64e5a8a6fc70f44ee7bf8bb7f028879652f16f018abd25eebc98c",
     "src/utils/annotationHitTest.js": "edbe5b39e49fce4603d0952c98da54e57310f88ae779e99323d505983bf7dd5a",
@@ -74,6 +85,7 @@
     "src/utils/iconMorph.js": "e1a4b6384fad2e76b701f9b2dbc8c301a542376a83fab41137d1db76faaaa960",
     "src/utils/inkSmoothing.js": "fa9e2f839b867cdc66d96dcc186a4a13576ff59e5edd14a2cbf8a126c29bea97",
     "src/utils/keepOnScreen.js": "2581dbe7d4fe17d7957d19192acb06a76e39345dbb4fd0c7dc400ce20b8a2c36",
+    "src/utils/keyboardModality.js": "33cdb9ba46c5939e44961b4c266cbbde5112518227f3e84ec1110a2654e587ef",
     "src/utils/laserTrail.js": "9e6779ff64150dd4d575606bbd37302b6ae228fe0cd32fb209c1f5d0695c6392",
     "src/utils/layoutMode.js": "dad08e7d4116bacc301565d1c6b64b075eb05e84cff4f256dbeb2dc39cc91521",
     "src/utils/lineDragMath.js": "f21cff68ef085c2ece7151aef89ff775fa2d2664cb4c908f0d475433a502c1cc",
@@ -118,6 +130,8 @@
     "src/utils/penTypes.js": "60235f6424e763f60a71411635c41efb1016578e51cad15ca7f766ebac94179a",
     "src/utils/pencilMode.js": "6689fdba94e3eae52f09464aacf44612c9890004ab6671d5e17d43db35836cc3",
     "src/utils/polySpline.js": "cca35279ada224b59ca2c15add733ef606c637ae8152e1eaa44bf4c2f25c4f7d",
+    "src/utils/quickStylePresets.js": "b582b1bbbc7b3c6648bf467c9434c5ba230243e102242c74476e9f27599af770",
+    "src/utils/recentColors.js": "66c6d6ac0c6445d32bf6c908f35c220361cdad7727d5df013eb0f02fadf456d0",
     "src/utils/rotateGrabberRoom.js": "931d9af774deac307cebb4a360d53ce42421fa7a6c68f8030158353ce87c5bd2",
     "src/utils/rotationInputHelpers.js": "7b9d886e0a5de4966f9fac751026bed849011923893acf299a0252a0b19857e9",
     "src/utils/ruler.js": "e08e7e4d24076e386eefa61754cc053200909694fd00477c6d7dd81c3e4f0dac",
@@ -152,6 +166,9 @@
   "shims": {
     "src/agent/webmcp.js": [
       "registerAgentViewer"
+    ],
+    "src/components/Tooltip.jsx": [
+      "useTooltip"
     ],
     "src/featureFlags.js": [
       "isFeatureOn"

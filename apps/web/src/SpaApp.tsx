@@ -15,6 +15,7 @@ import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { TooltipHost } from "@/components/tooltip-host";
+import { HomeBoot } from "@/components/tab-shell/home-boot";
 import type { CurrentUser } from "@/lib/auth";
 import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
@@ -141,6 +142,7 @@ function SpaShell() {
   // index.html's frame (#954) shows until the account is known; the quiet
   // loading screen would paint over it with a blank page in between.
   const [holdBootFrame] = useState(() => bootFrameShown());
+  const [bootHome] = useState(() => holdBootFrame && window.location.pathname === "/");
 
   useEffect(() => {
     let cancelled = false;
@@ -207,6 +209,7 @@ function SpaShell() {
 
   return (
     <>
+      <HomeBoot active={bootHome} />
       {blockedFromNightly ? (
         <NightlyGate stableUrl={bootstrap?.stableUrl ?? null} />
       ) : user ? (

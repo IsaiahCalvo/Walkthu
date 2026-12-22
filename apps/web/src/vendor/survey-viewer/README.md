@@ -8,12 +8,16 @@ viewer uses it behind the Nightly flag `survey-page-engine`.
   `src/components/PdfjsViewerContainer.jsx` and everything it imports, at the
   commit in `manifest.json`. Never edit these files here: change Survey, then
   sync.
-- Five files in `src/` are Walkthru's **shims**, standing in for Survey's
+- Six files in `src/` are Walkthru's **shims**, standing in for Survey's
   account, agent and flag plumbing (`manifest.json` → `shims`, with the names
   the engine reads from each): `src/agent/webmcp.js`,
   `src/utils/surveyAnalytics.js`, `src/featureFlags.js` (Survey's flags the
   engine reads, pinned for Walkthru), `src/services/annotationSpotlight.js`,
-  `src/viewerShared.js`.
+  `src/viewerShared.js`, `src/components/Tooltip.jsx` (hands back `data-tip`
+  props for Walkthru's one tooltip).
+- Survey's colour picker, quick colour discs and dismiss rules come the same
+  way. They read Survey's colour names (`--surface-2`, `--text-1`, ...), which
+  `src/app/globals.css` maps onto Walkthru's own.
 - `.d.ts` files beside Survey's files are Walkthru's types for them
   (`manifest.json` → `types`).
 - `index.js`, `index.d.ts` and `walkthru-engine.css` are Walkthru's door and

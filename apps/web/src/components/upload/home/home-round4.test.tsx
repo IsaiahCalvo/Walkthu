@@ -278,6 +278,9 @@ describe("Columns: Created, Last opened, Last edited, saved per device", () => {
     expect(narrow.keys).not.toContain("created");
     expect(narrow.template.startsWith("32px 54px minmax(160px, 2fr)")).toBe(true);
     expect(narrow.template.endsWith("36px")).toBe(true);
+    // Narrower than File alone needs: the name gives way, never the ⋯ button.
+    const tiny = homeLedgerColumns({ width: 174, shown: DEFAULT_HOME_COLUMNS });
+    expect(tiny.template).toBe("32px 54px minmax(0, 2fr) 36px");
   });
 
   it("puts Last edited, Created, Last opened and Labels in the Preview", () => {

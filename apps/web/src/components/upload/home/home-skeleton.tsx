@@ -9,7 +9,8 @@
  * column heads, rows of the same height on the same columns, and the
  * Preview at the same width, so nothing moves when the documents land.
  */
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { QUIET_LOADING_CONTINUITY_MS, resolveQuietLoadingDelay } from "@/components/skeleton/quiet-loading";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import {
   DOCUMENT_EXPORT,
@@ -44,7 +45,34 @@ function Line({ className = "", w, h = 9 }: { className?: string; w: number | st
   );
 }
 
+// The skeleton can be drawn twice in a row: while the account check runs
+// (tab-shell/home-boot.tsx), then by the Home route while its list loads. They count as
+// one wait, so the grey rows never blink off and fade in again.
+let skeletonsUp = 0;
+let firstUpAt = 0;
+let lastGoneAt = Number.NEGATIVE_INFINITY;
+
+function useSkeletonDelay(): { animationDelay: string } | undefined {
+  const [delay] = useState(() => {
+    const now = performance.now();
+    if (skeletonsUp > 0 || now - lastGoneAt < QUIET_LOADING_CONTINUITY_MS) {
+      return resolveQuietLoadingDelay({ startedAtMs: firstUpAt, nowMs: now });
+    }
+    firstUpAt = now;
+    return null;
+  });
+  useEffect(() => {
+    skeletonsUp += 1;
+    return () => {
+      skeletonsUp -= 1;
+      lastGoneAt = performance.now();
+    };
+  }, []);
+  return delay === null ? undefined : { animationDelay: `${delay}ms` };
+}
+
 export function HomeSkeleton({ preview: previewWanted = true }: { preview?: boolean }) {
+  const wait = useSkeletonDelay();
   // The Preview shows beside the list on a desktop, as on the loaded
   // screen, and the rows take the columns they will have; a card too narrow
   // for it drops it by the same container query (globals.css home-docs).
@@ -79,7 +107,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           <div className={`${DOCUMENT_TITLE_ROW} phone:hidden`}>
             <h1 className={PAGE_TITLE}>Documents</h1>
             <div className={DOCUMENT_COUNT} data-testid="home-skeleton-count">
-              <Skeleton label="Loading documents…" className="flex items-center">
+              <Skeleton label="Loading documents…" className="flex items-center" style={wait}>
                 <SkeletonBlock w={46} h={9} />
               </Skeleton>
               {/* Filter and Select's 24px boxes, glyph-sized blocks in them. */}
@@ -110,7 +138,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           data-testid="home-skeleton-card"
         >
           <div ref={listRef} className="home-ledger-scroll min-h-0 min-w-0 overflow-hidden">
-            <Skeleton label="Loading documents…">
+            <Skeleton label="Loading documents…" style={wait}>
               {density === "tiles" ? <SkeletonTiles /> : <SkeletonList columns={columns} density={rowDensity} />}
             </Skeleton>
           </div>
@@ -153,7 +181,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
               </div>
               {/* The loaded pane's hint line, unseen, so the footer sits where it will. */}
               <p aria-hidden="true" className="invisible mt-2 flex-none text-center text-[11px] pointer-coarse:hidden">
-                Double-click a row to open it
+                Double-click a row or press Enter to open it
               </p>
             </aside>
           ) : null}

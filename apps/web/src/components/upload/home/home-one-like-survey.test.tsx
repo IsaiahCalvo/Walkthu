@@ -292,7 +292,7 @@ describe("Survey's search hint and Preview footer", () => {
       expect(square.className).toContain("w-7");
       expect(square.className).toContain("h-7");
     }
-    expect(footer.nextElementSibling?.textContent).toBe("Double-click a row to open it");
+    expect(footer.nextElementSibling?.textContent).toBe("Double-click a row or press Enter to open it");
     act(() => { fireEvent.click(buttons[1]); });
     expect(onWalkthroughAction).toHaveBeenCalledWith("share", expect.objectContaining({ id: listed()[0] }));
   });

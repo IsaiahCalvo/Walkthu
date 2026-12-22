@@ -10,14 +10,14 @@
 
 import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderMarks, sizeSliderValueAt } from "@/vendor/survey-viewer/src/utils/annotationSize";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ChosenCheck } from "@/vendor/survey-color/components/QuickStyleControls";
+import { ChosenCheck } from "@/vendor/survey-viewer/src/components/QuickStyleControls";
 import {
   needsSwatchHairline,
   normaliseQuickColour,
   swatchCheckInk,
   swatchRingColour,
-} from "@/vendor/survey-color/utils/quickStylePresets";
-import "@/vendor/survey-color/styles/swatches.css";
+} from "@/vendor/survey-viewer/src/utils/quickStylePresets";
+import "@/vendor/survey-viewer/src/styles/swatches.css";
 import "./phone-tool-sheet.css";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
