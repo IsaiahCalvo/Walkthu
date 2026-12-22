@@ -143,6 +143,19 @@ it("gives each Survey document its owner, so Delete counts only the maker's own 
   });
 });
 
+it("leaves out a Survey document that is in Archive (#1071)", async () => {
+  const doc2 = "00000000-0000-4000-8000-000000000013";
+  mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
+    data: { walkthroughs: [], documents: [{ id, name: "A" }, { id: doc2, name: "B" }], plot_jobs: [] }, error: null,
+  });
+  mocks.filter.in.mockResolvedValueOnce({
+    data: [{ id, user_id: "user-1", user_archived_at: null }, { id: doc2, user_id: "user-1", user_archived_at: "2026-12-01T10:00:00Z" }],
+    error: null,
+  });
+  const response = await GET(new Request(url + "?project=" + id));
+  await expect(response.json()).resolves.toMatchObject({ documents: [{ id, name: "A", ownerId: "user-1" }] });
+});
+
 it("requires edit permission to create a walkthrough in a shared project", async () => {
   mocks.rpc.mockResolvedValueOnce({ error: { code: "PT403", message: "Project edit access is required" } });
   const response = await POST(newProjectWalkRequest());

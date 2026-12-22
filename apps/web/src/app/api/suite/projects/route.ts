@@ -71,19 +71,22 @@ export async function GET(request: Request): Promise<Response> {
     const project: ProjectEntry = { id: projectId, name, role, ...(created && !created.error ? { creator: Boolean(created.data) } : {}) };
     // Each Survey document's owner, so Delete's confirm counts only the ones
     // that go to Archive with the project (archive_project takes the
-    // creator's own and leaves the members' where they are).
+    // creator's own and leaves the members' where they are). The asset RPC
+    // also lists documents in Survey's Archive: those are left out (#1071).
     const ownedDocuments = async (documents: ProjectAsset[]) => {
       if (!documents.length) return documents;
       const owners = new Map<string, string>();
+      const archived = new Set<string>();
       for (let at = 0; at < documents.length; at += 100) {
         const page = documents.slice(at, at + 100);
-        const found = await db.from("documents").select("id,user_id").in("id", page.map(({ id }) => id));
+        const found = await db.from("documents").select("id,user_id,user_archived_at").in("id", page.map(({ id }) => id));
         if (found.error) return documents;
-        for (const row of (found.data ?? []) as { id: string; user_id?: string | null }[]) {
+        for (const row of (found.data ?? []) as { id: string; user_id?: string | null; user_archived_at?: string | null }[]) {
+          if (row.user_archived_at) archived.add(row.id);
           if (typeof row.user_id === "string") owners.set(row.id, row.user_id);
         }
       }
-      return documents.map((document) => {
+      return documents.filter(({ id }) => !archived.has(id)).map((document) => {
         const ownerId = owners.get(document.id);
         return ownerId ? { ...document, ownerId } : document;
       });
