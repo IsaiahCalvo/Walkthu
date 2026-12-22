@@ -1760,8 +1760,10 @@ function FavoriteToolFace({
   favorite: FavoriteToolPreset;
   tool: (typeof VIEWER_TOOLS)[number];
 }) {
-  const badge =
-    favorite.strokeStyle?.widthPx ?? favorite.eraserSettings?.radiusPx;
+  // Points, as the options bar, the tooltip and Survey's pins read.
+  const badge = favorite.strokeStyle
+    ? pagePxToPt(favorite.strokeStyle.widthPx)
+    : favorite.eraserSettings?.radiusPx;
   return (
     <>
       <ViewerToolIcon icon={tool.icon} />
