@@ -3,7 +3,7 @@
 /**
  * The markup bar's colour, width and line controls, built to Survey's own
  * shapes: the colour discs and picker are Survey's code (src/vendor/
- * survey-color), the pills and menus copy Survey's CSS (markup-chrome.css).
+ * survey-viewer), the pills and menus copy Survey's CSS (markup-chrome.css).
  * The tool bar and the picked-mark quick bar both use these, so a pen's
  * settings look the same wherever they show.
  */
