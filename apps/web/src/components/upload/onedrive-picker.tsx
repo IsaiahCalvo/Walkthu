@@ -43,8 +43,14 @@ type View =
  * sign-in the person already gave Survey (same account, same database); if
  * there is none yet, Connect Microsoft opens Microsoft's consent page.
  */
-export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Microsoft" }: { onPicked: (file: File) => void; onClose: () => void; connectLabel?: string }) {
-  const [view, setView] = useState<View>({ kind: "checking" });
+export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Microsoft", signInTab }: {
+  onPicked: (file: File) => void;
+  onClose: () => void;
+  connectLabel?: string;
+  /** The click that opened this dialog already opened the sign-in tab (null: the browser blocked it). */
+  signInTab?: Window | null;
+}) {
+  const [view, setView] = useState<View>({ kind: signInTab === undefined ? "checking" : "connecting" });
   const [scope, setScope] = useState<DriveView>("all");
   const [filter, setFilter] = useState("");
   const [folderTitles, setFolderTitles] = useState<Record<string, string>>({ "": "My OneDrive" });
@@ -96,6 +102,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
   }, [pick]);
 
   useEffect(() => {
+    if (signInTab !== undefined) return;
     let live = true;
     void (async () => {
       const status = await microsoftStatus(createClient());
@@ -111,7 +118,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     return () => {
       live = false;
     };
-  }, [load]);
+  }, [load, signInTab]);
 
   useEffect(() => {
     if (!listed || recent) return;
@@ -124,17 +131,31 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
     };
   }, [listed, recent]);
 
-  async function connect() {
+  // The newest press of Connect; an older one, or a closed dialog, stops waiting.
+  const attempt = useRef(0);
+  const connect = useCallback(async (tab?: Window | null) => {
+    const mine = (attempt.current += 1);
     setView({ kind: "connecting" });
-    const result = await connectMicrosoft(createClient());
+    const result = await connectMicrosoft(createClient(), { tab, cancelled: () => attempt.current !== mine });
+    if (attempt.current !== mine) return;
     if (!result.ok) setView({ kind: "connect", error: result.error });
     else void load({ folder: "" }, "OneDrive");
-  }
+  }, [load]);
+  useEffect(() => {
+    let live = signInTab !== undefined;
+    void Promise.resolve().then(() => {
+      if (live) void connect(signInTab);
+    });
+    return () => {
+      live = false;
+      attempt.current += 1;
+    };
+  }, [connect, signInTab]);
 
-  // A code typed here finished the sign-in. While Connect is still waiting it
-  // sees that on its own; from any other view, open the files now.
+  // A code typed here finished the sign-in, so stop waiting for the other tab.
   function codeDone() {
-    if (view.kind !== "connecting") void load({ folder: "" }, "OneDrive");
+    attempt.current += 1;
+    void load({ folder: "" }, "OneDrive");
   }
 
   const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] py-2 text-left text-[13px] [&>svg]:h-3.5 [&>svg]:w-3.5";
@@ -207,6 +228,9 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
               Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.
             </p>
+            <button type="button" onClick={() => void connect()} className={`mt-4 ${buttonClass("ghost", "md")}`}>
+              Open the Microsoft page again
+            </button>
             <MicrosoftCodeBox onDone={codeDone} />
           </div>
         ) : null}
@@ -223,7 +247,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
             ) : null}
             <button
               type="button"
-              onClick={connect}
+              onClick={() => void connect()}
               className={`mt-4 ${buttonClass("primary", "md")}`}
             >
               {connectLabel}
@@ -342,6 +366,11 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
                 </button>
               ))}
               {files.map((f) => fileRow(f))}
+              {view.listing.more && !filter ? (
+                <p className="px-[18px] py-3 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                  This folder has more files than Walkthru can list. Find yours by name with Search above.
+                </p>
+              ) : null}
               {!places.length && !folders.length && !files.length && !showRecent ? (
                 <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
                   {scope === "sites" && atTop && !filter ? "Paste a SharePoint or Teams link to browse its files." : filter ? "No matches in this location." : "No folders or PDFs here."}

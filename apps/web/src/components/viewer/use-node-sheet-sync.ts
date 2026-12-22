@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NodeSheetLink, NodeSheetSyncResult } from "@/app/actions/node-sheet-actions";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { openSignInTab } from "@/lib/sign-in-tab";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerActiveState } from "./viewer-active-state";
 
@@ -92,6 +93,10 @@ export type NodeSheetSync = {
   /** A sync on its own stopped and wants the person: a dot on the menu button. */
   needsAttention: boolean;
   run: (make: boolean) => Promise<void>;
+  /** The same sync once Microsoft is connected (a code was typed). */
+  afterSignIn: (make: boolean) => Promise<void>;
+  /** Stop waiting for the Microsoft page. */
+  cancelSignIn: () => void;
   stop: () => Promise<void>;
   chooseDestination: (destination: { name: string; folder: string }) => Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }>;
   setLive: (live: boolean) => void;
@@ -107,6 +112,7 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
   const [auto, setAuto] = useState(false);
   const timing = useRef({ dirtyAt: 0, lastCheckAt: 0, retryAt: 0 });
   const running = useRef(false);
+  const connectRound = useRef(0);
 
   useEffect(() => {
     if (!on) return;
@@ -128,24 +134,31 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
   }, [on, walkthroughId]);
 
   const run = useCallback(
-    async (make: boolean, timed = false): Promise<void> => {
+    async (make: boolean, timed = false, signIn = false): Promise<void> => {
       if (running.current) return;
       running.current = true;
       const startedAt = Date.now();
+      // Pressed after "connect": the tab opens in this very click (Safari
+      // blocks one opened later), and the sign-in comes before the sync.
+      const tab = signIn ? openSignInTab() : undefined;
       try {
+        const connect = async (): Promise<boolean> => {
+          const mine = (connectRound.current += 1);
+          setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
+          const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
+          const connected = await drive.connectMicrosoft(createClient(), { tab, cancelled: () => connectRound.current !== mine });
+          if (connectRound.current !== mine) return false;
+          if (!connected.ok) setState({ kind: "error", text: connected.error, connect: true });
+          return connected.ok;
+        };
+        if (signIn && !(await connect())) return;
         if (!timed) setState({ kind: "busy", text: make ? "Making the workbook…" : "Syncing with Excel…" });
         const actions = await import("@/app/actions/node-sheet-actions");
         const once = () =>
           (make ? actions.linkNodeSheetAction(walkthroughId) : actions.syncNodeSheetAction(walkthroughId)).catch(() => UNREACHABLE);
         let result = await once();
-        if (!result.ok && !timed && (result.code === "not_connected" || result.code === "reconnect")) {
-          setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
-          const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
-          const connected = await drive.connectMicrosoft(createClient());
-          if (!connected.ok) {
-            setState({ kind: "error", text: connected.error, connect: true });
-            return;
-          }
+        if (!result.ok && !timed && (result.code === "not_connected" || result.code === "reconnect") && !signIn) {
+          if (!(await connect())) return;
           setState({ kind: "busy", text: make ? "Making the workbook…" : "Syncing with Excel…" });
           result = await once();
         }
@@ -156,8 +169,8 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
             return;
           }
           setAuto(timed);
-          const connect = result.code === "not_connected" || result.code === "reconnect";
-          setState({ kind: "error", text: timed && connect ? "Connect Microsoft to keep the node list in step with Excel." : result.reason, connect });
+          const needsSignIn = result.code === "not_connected" || result.code === "reconnect";
+          setState({ kind: "error", text: timed && needsSignIn ? "Connect Microsoft to keep the node list in step with Excel." : result.reason, connect: needsSignIn });
           return;
         }
         setLink(result.link);
@@ -266,7 +279,12 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
     state,
     live,
     needsAttention: auto && state.kind === "error",
-    run: (make: boolean) => run(make),
+    run: (make: boolean) => run(make, false, state.kind === "error" && Boolean(state.connect)),
+    afterSignIn: (make: boolean) => run(make),
+    cancelSignIn: () => {
+      connectRound.current += 1;
+      setState({ kind: "idle" });
+    },
     stop,
     setLive,
   };

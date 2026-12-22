@@ -1,8 +1,65 @@
-import { driveCall, isDriveError, type DriveAnswer, type FunctionsClient } from "./microsoft-drive";
+import { driveCall, GOOGLE_OFFLINE, isDriveError, type DriveAnswer, type FunctionsClient } from "./microsoft-drive";
 
 const provider = "google";
 export type GooglePdf = { id: string; name: string };
 export type GoogleDriveToken = { accessToken: string; appId: string | null };
+
+const FILES = "https://www.googleapis.com/drive/v3/files";
+const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
+const FOLDER_TYPE = "application/vnd.google-apps.folder";
+export const GOOGLE_SAVE_FOLDER = "Walkthru";
+
+export class GoogleDriveSaveError extends Error {
+  constructor(message: string, readonly code: "not_connected" | "reconnect" | null = null) {
+    super(message);
+  }
+}
+
+export const signInCode = (code?: string) => (code === "not_connected" || code === "reconnect" ? code : null);
+
+const quoted = (text: string) => `'${text.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+
+/** One Google call. A failure throws in words that say what to do about it. */
+async function google(fetchImpl: typeof fetch, url: string | URL, init: RequestInit, failed: string): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetchImpl(url, { ...init, redirect: "error" });
+  } catch {
+    throw new GoogleDriveSaveError(GOOGLE_OFFLINE);
+  }
+  if (response.ok) return response;
+  if (response.status === 401) throw new GoogleDriveSaveError("Google needs you to connect again.", "reconnect");
+  const body = (await response.json().catch(() => null)) as { error?: { errors?: { reason?: string }[] } } | null;
+  const reason = body?.error?.errors?.[0]?.reason ?? "";
+  if (reason === "storageQuotaExceeded") throw new GoogleDriveSaveError("Your Google Drive is full. Free some space and try again.");
+  if (response.status === 429 || /rateLimitExceeded/i.test(reason)) throw new GoogleDriveSaveError("Google Drive is busy. Try again in a moment.");
+  if (response.status === 404) throw new GoogleDriveSaveError("That file was moved or deleted.");
+  throw new GoogleDriveSaveError(`${failed} Try again in a moment.`);
+}
+
+/**
+ * `name`, or "Name 1.pdf", "Name 2.pdf"... when the folder already has it.
+ * Google keeps two files with one name side by side; OneDrive numbers the
+ * second one, so Walkthru does the same here.
+ */
+async function freeName(accessToken: string, folder: string, name: string, fetchImpl: typeof fetch): Promise<string> {
+  const dot = name.lastIndexOf(".");
+  const stem = dot > 0 ? name.slice(0, dot) : name;
+  const ending = dot > 0 ? name.slice(dot) : "";
+  const list = new URL(FILES);
+  list.search = new URLSearchParams({
+    q: `name contains ${quoted(stem)} and ${quoted(folder)} in parents and trashed = false`,
+    fields: "files(name)",
+    spaces: "drive",
+    pageSize: "1000",
+  }).toString();
+  const response = await google(fetchImpl, list, { headers: { Authorization: `Bearer ${accessToken}` } }, "Google Drive did not answer.");
+  const found = (await response.json()) as { files?: { name?: string }[] };
+  const taken = new Set((found.files ?? []).map((file) => String(file.name).toLowerCase()));
+  let free = name;
+  for (let n = 1; taken.has(free.toLowerCase()); n += 1) free = `${stem} ${n}${ending}`;
+  return free;
+}
 
 export async function googleDriveToken(client: FunctionsClient): Promise<DriveAnswer<GoogleDriveToken>> {
   const token = await driveCall<GoogleDriveToken>(client, "drivePickerToken", { provider });
@@ -12,7 +69,7 @@ export async function googleDriveToken(client: FunctionsClient): Promise<DriveAn
 
 export async function listGooglePdfs({ accessToken }: GoogleDriveToken, cursor?: string) {
   // The shared sheet-sync token uses drive.file. Drive lists only files already granted to this app.
-  const url = new URL("https://www.googleapis.com/drive/v3/files");
+  const url = new URL(FILES);
   url.search = new URLSearchParams({
     q: "trashed = false and mimeType = 'application/pdf'",
     fields: "nextPageToken,files(id,name)",
@@ -22,8 +79,7 @@ export async function listGooglePdfs({ accessToken }: GoogleDriveToken, cursor?:
     pageSize: "40",
     ...(cursor ? { pageToken: cursor } : {}),
   }).toString();
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` }, redirect: "error" });
-  if (!response.ok) throw new Error("Could not list Google Drive PDFs. Try again.");
+  const response = await google(fetch, url, { headers: { Authorization: `Bearer ${accessToken}` } }, "Could not list Google Drive PDFs.");
   const page: { files?: GooglePdf[]; nextPageToken?: string } = await response.json();
   return { files: page.files ?? [], cursor: page.nextPageToken };
 }
@@ -32,11 +88,10 @@ export async function openGooglePdf(client: FunctionsClient, file: GooglePdf) {
   const opened = await driveCall<{ downloadUrl: string; accessToken: string; name?: string }>(client, "driveOpen", {
     provider, driveId: provider, itemId: file.id,
   });
-  if (isDriveError(opened)) throw new Error(opened.error);
+  if (isDriveError(opened)) throw new GoogleDriveSaveError(opened.error, signInCode(opened.code));
   const url = opened.downloadUrl ? new URL(opened.downloadUrl) : null;
   if (url?.origin !== "https://www.googleapis.com" || !opened.accessToken) throw new Error("Google Drive did not send a download link.");
-  const response = await fetch(url, { headers: { Authorization: `Bearer ${opened.accessToken}` }, redirect: "error" });
-  if (!response.ok) throw new Error("Could not download the Google Drive PDF. Try again.");
+  const response = await google(fetch, url, { headers: { Authorization: `Bearer ${opened.accessToken}` } }, "Could not download the Google Drive PDF.");
   const name = opened.name || file.name;
   return new File([await response.blob()], /\.pdf$/i.test(name) ? name : `${name}.pdf`, { type: "application/pdf" });
 }
@@ -44,26 +99,7 @@ export async function openGooglePdf(client: FunctionsClient, file: GooglePdf) {
 // Save a file to Google Drive (KAL-916). drive.file reaches only what this app
 // made or the person picked, so each save goes into a "Walkthru" folder at the
 // top of My Drive (made once), as OneDrive saves go to OneDrive › Walkthru.
-const FILES = "https://www.googleapis.com/drive/v3/files";
-const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
-const FOLDER_TYPE = "application/vnd.google-apps.folder";
-export const GOOGLE_SAVE_FOLDER = "Walkthru";
-
 export type GoogleSaved = { id: string | null; name: string; webViewLink: string | null; folder: string };
-export class GoogleDriveSaveError extends Error {
-  constructor(message: string, readonly code: "not_connected" | "reconnect" | null = null) {
-    super(message);
-  }
-}
-
-const quoted = (text: string) => `'${text.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
-
-async function googleJson<T>(response: Response, what: string): Promise<T> {
-  if (response.status === 401) throw new GoogleDriveSaveError("Google needs you to connect again.", "reconnect");
-  if (!response.ok) throw new GoogleDriveSaveError(`Google Drive did not ${what} (${response.status}).`);
-  return response.json() as Promise<T>;
-}
-
 export async function googleAppFolderId(accessToken: string, folderName: string, fetchImpl: typeof fetch = fetch): Promise<string> {
   const auth = { Authorization: `Bearer ${accessToken}` };
   const find = new URL(FILES);
@@ -73,15 +109,16 @@ export async function googleAppFolderId(accessToken: string, folderName: string,
     spaces: "drive",
     pageSize: "1",
   }).toString();
-  const found = await googleJson<{ files?: { id?: string }[] }>(await fetchImpl(find, { headers: auth, redirect: "error" }), "answer");
+  const answer = await google(fetchImpl, find, { headers: auth }, "Google Drive did not answer.");
+  const found = (await answer.json()) as { files?: { id?: string }[] };
   const id = found.files?.[0]?.id;
   if (id) return id;
-  const made = await googleJson<{ id?: string }>(await fetchImpl(`${FILES}?fields=id`, {
+  const folder = await google(fetchImpl, `${FILES}?fields=id`, {
     method: "POST",
     headers: { ...auth, "Content-Type": "application/json" },
     body: JSON.stringify({ name: folderName, mimeType: FOLDER_TYPE, parents: ["root"] }),
-    redirect: "error",
-  }), "make the folder");
+  }, "Google Drive did not make the folder.");
+  const made = (await folder.json()) as { id?: string };
   if (!made.id) throw new GoogleDriveSaveError("Google Drive did not make the folder.");
   return made.id;
 }
@@ -93,12 +130,10 @@ export async function saveToGoogleDrive(
   fetchImpl: typeof fetch = fetch,
 ): Promise<GoogleSaved> {
   const token = await googleDriveToken(client);
-  if (isDriveError(token)) {
-    const code = token.code === "not_connected" || token.code === "reconnect" ? token.code : null;
-    throw new GoogleDriveSaveError(token.error, code);
-  }
+  if (isDriveError(token)) throw new GoogleDriveSaveError(token.error, signInCode(token.code));
   const folder = await googleAppFolderId(token.accessToken, folderName, fetchImpl);
-  const start = await fetchImpl(`${UPLOAD}?uploadType=resumable&fields=id,name,webViewLink`, {
+  const free = await freeName(token.accessToken, folder, name, fetchImpl);
+  const start = await google(fetchImpl, `${UPLOAD}?uploadType=resumable&fields=id,name,webViewLink`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token.accessToken}`,
@@ -106,17 +141,13 @@ export async function saveToGoogleDrive(
       "X-Upload-Content-Type": contentType,
       "X-Upload-Content-Length": String(bytes.byteLength),
     },
-    body: JSON.stringify({ name, parents: [folder], mimeType: contentType }),
-    redirect: "error",
-  });
-  if (start.status === 401) throw new GoogleDriveSaveError("Google needs you to connect again.", "reconnect");
-  const uploadUrl = start.ok ? start.headers.get("Location") : null;
+    body: JSON.stringify({ name: free, parents: [folder], mimeType: contentType }),
+  }, "Google Drive did not start the upload.");
+  const uploadUrl = start.headers.get("Location");
   if (!uploadUrl || !uploadUrl.startsWith("https://www.googleapis.com/")) {
-    throw new GoogleDriveSaveError(`Google Drive did not start the upload${start.ok ? "" : ` (${start.status})`}.`);
+    throw new GoogleDriveSaveError("Google Drive did not start the upload. Try again in a moment.");
   }
-  const saved = await googleJson<{ id?: string; name?: string; webViewLink?: string }>(
-    await fetchImpl(uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: bytes as BodyInit, redirect: "error" }),
-    "take the file",
-  );
-  return { id: saved.id ?? null, name: saved.name || name, webViewLink: saved.webViewLink ?? null, folder: folderName };
+  const sent = await google(fetchImpl, uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: bytes as BodyInit }, "Google Drive did not take the file.");
+  const saved = (await sent.json()) as { id?: string; name?: string; webViewLink?: string };
+  return { id: saved.id ?? null, name: saved.name || free, webViewLink: saved.webViewLink ?? null, folder: folderName };
 }
