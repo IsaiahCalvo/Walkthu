@@ -108,10 +108,11 @@ export function currentTranslateY(element: HTMLElement): number | null {
 /** The drag's clock: one source for every sample. */
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
-/** A flick's close keeps the finger's speed (Survey's SHEET_FLING_*). */
+/** A flick's close keeps the finger's speed (Survey's SHEET_FLING_*), held to
+ * 140-200ms: Drawboard's swipe close is gone ~170ms after the lift (KAL-969). */
 const FLING_EASE = "cubic-bezier(0.2, 0.6, 0.35, 1)";
 function flingMs(height: number, velocity: number): number {
-  return Math.round(Math.min(320, Math.max(150, (3 * height) / Math.max(velocity, 0.5))));
+  return Math.round(Math.min(200, Math.max(140, (3 * height) / Math.max(velocity, 0.5))));
 }
 
 const EDITABLE_FIELD = "input, textarea, select, [contenteditable='true']";
