@@ -7,7 +7,7 @@ import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { uploadAndCreateWalkthrough, uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import { createClient } from "@/utils/supabase/client";
-import { parseImportKvjob, type ImportJob, type ImportMedia, type ImportPage, type ImportPlace } from "./import-kvjob";
+import { MAX_IMPORT_FILE_BYTES, parseImportKvjob, type ImportJob, type ImportMedia, type ImportPage, type ImportPlace } from "./import-kvjob";
 import { parsePlotJob } from "./import-plot-job";
 import { downloadPlotJob } from "./plot-job";
 import { linkProjectWalk } from "./project-client";
@@ -145,6 +145,8 @@ export function markBatches(operations: readonly AnnotationMutationOperation[]) 
 }
 
 async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId?: string, onLeftOut?: OnLeftOut) {
+  const tooLarge = job.pages.find(({ file }) => file.size > MAX_IMPORT_FILE_BYTES);
+  if (tooLarge) throw new Error(`${tooLarge.title} is over 100 MB, the most Walkthru can take.`);
   const db = createClient();
   const first = await uploadAndCreateWalkthrough({ file: job.pages[0].file, onProgress: () => {} });
   if (!first.ok) throw new Error(first.reason);
