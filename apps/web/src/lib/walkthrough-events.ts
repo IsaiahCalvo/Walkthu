@@ -112,6 +112,8 @@ export type WalkthroughStrokeSelectionStyle = {
   /** Text box or callout font size in page px (converted to pt in the bar). */
   fontSizePx?: number;
   textFormat?: TextFormat;
+  /** Its words are open for typing, so the style row works on it whatever the tool. */
+  editing?: boolean;
 };
 
 export type WalkthroughStrokeStylePatch = {

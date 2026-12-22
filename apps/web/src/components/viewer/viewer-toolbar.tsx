@@ -512,7 +512,10 @@ export function ViewerToolbar({
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
   const selecting = activeTool === "select" || activeTool === "pan";
-  const strokePicked = selecting && (Boolean(selectedStrokeStyle) || multiOpacity);
+  // A saved text box open for typing takes the row's style even with the Text
+  // tool on: that box is what the user sees Bold on.
+  const editingText = Boolean(selectedStrokeStyle?.editing);
+  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || multiOpacity)) || editingText;
   const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
@@ -594,7 +597,7 @@ export function ViewerToolbar({
               ? INSERT_TOOLS
               : [];
   const activeTextMarkupKind = strokeStyles.highlighter.textMarkupKind ?? "highlight";
-  const annotationToolOn =
+  const annotationToolOn = !editingText && (
     activeTool === "pen" ||
     activeTool === "highlighter" ||
     activeTool === "eraser" ||
@@ -603,7 +606,8 @@ export function ViewerToolbar({
     activeTool === "stamp" ||
     activeTool === "text-highlight" ||
     isShapeGroupTool(activeTool) ||
-    isMeasureTool(activeTool);
+    isMeasureTool(activeTool)
+  );
   const selectOptionsOn = activeTool === "select" && !strokePicked && !importedShapeTool;
   const selectionButtons = (
     <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">

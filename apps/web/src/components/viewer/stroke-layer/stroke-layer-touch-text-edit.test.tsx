@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { StrokeLayer } from "./stroke-layer";
 
 const createAnnotationAction = vi.fn();
@@ -175,6 +176,50 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     vi.clearAllMocks();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it("a style button keeps the box open for typing, and the row works on the box being edited (#711)", async () => {
+    const styles: Array<{ editing?: boolean } | null> = [];
+    const off = addWalkthroughEventListener("walkthrough.stroke.selectionStyle.changed", ({ detail }) => {
+      styles.push(detail.selection);
+    });
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
+    const row = document.createElement("div");
+    row.setAttribute("data-testid", "viewer-tool-subrow");
+    row.innerHTML = "<button>Bold</button>";
+    document.body.append(row);
+    const bold = row.querySelector("button")!;
+    const press = () => {
+      fireEvent.pointerDown(bold);
+      fireEvent.blur(document.activeElement!);
+      bold.focus();
+      fireEvent.click(bold);
+    };
+    const svg = await waitFor(() => {
+      const el = document.querySelector<SVGSVGElement>("svg[data-page-key]") ?? document.querySelector("svg");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // A saved box.
+    fireEvent.pointerDown(svg, { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 220, clientY: 120 });
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect(styles.at(-1)?.editing).toBe(true);
+    press();
+    await waitFor(() => expect(document.activeElement).toBe(editor));
+    fireEvent.pointerDown(svg, { pointerId: 8, button: 0, clientX: 800, clientY: 400 });
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
+    expect(styles.at(-1)?.editing).toBeUndefined();
+
+    // A new one.
+    fireEvent.pointerDown(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
+    const draft = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(draft, { target: { value: "Typed" } });
+    press();
+    await waitFor(() => expect(document.activeElement).toBe(draft));
+    expect((draft as HTMLTextAreaElement).value).toBe("Typed");
+    row.remove();
+    off();
   });
 
   it("a Text tool tap on a text box edits it instead of opening a new box (KAL-959)", async () => {

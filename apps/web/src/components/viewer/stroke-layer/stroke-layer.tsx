@@ -28,7 +28,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
+  type FocusEvent as ReactFocusEvent,
   type RefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -384,6 +384,9 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
 const TOUCH_DOUBLE_TAP_DISTANCE_PX = 36;
+/** Font, size, colour and format: using them keeps an open text box open. */
+const TEXT_STYLE_CONTROLS =
+  '[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"]';
 /** A path tool's press that moves this far draws by dragging, not by clicks. */
 const PATH_DRAG_PX = 10;
 
@@ -878,6 +881,7 @@ export function StrokeLayer({
     walkthroughId,
   ]);
 
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
   useEffect(() => {
     if (!ownsActiveViewer) return;
     const annotationId =
@@ -927,12 +931,13 @@ export function StrokeLayer({
                     textKind: annotation.stroke.text.kind,
                     fontSizePx: annotation.stroke.text.fontSizePx,
                     textFormat: annotation.stroke.text.format ?? {},
+                    ...(annotation.id === editingTextId ? { editing: true } : {}),
                   }
                 : {}),
             }
           : null,
     });
-  }, [effectiveByPage, ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
+  }, [editingTextId, effectiveByPage, ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
 
   const {
     liveStroke,
@@ -1551,6 +1556,7 @@ export function StrokeLayer({
             onEraseAnnotation={handleEraseAnnotation}
             onUpdateAnnotation={handleStrokeUpdated}
             onPartialErase={handlePartialErase}
+            onEditingText={setEditingTextId}
             onPartialEraseRejected={reportPartialEraseRejected}
             onSelectAnnotation={selectAnnotation}
             onChangeSelection={changeSelection}
@@ -1651,6 +1657,8 @@ type PageStrokeOverlayProps = {
     stroke: AnnotationStroke,
   ) => void;
   onPartialErase: (changes: SavedStrokeMutation[]) => void | Promise<void>;
+  /** The saved text box whose words are open for typing, or null. */
+  onEditingText: (annotationId: string | null) => void;
   onPartialEraseRejected: () => void;
   onSelectAnnotation: (annotationId: string) => void;
   /** Shift-click adds a mark to the pick, Alt-click takes it out (Survey). */
@@ -1714,6 +1722,7 @@ function PageStrokeOverlay({
   onEraseAnnotation,
   onUpdateAnnotation,
   onPartialErase,
+  onEditingText,
   onPartialEraseRejected,
   onSelectAnnotation,
   onChangeSelection,
@@ -1852,6 +1861,8 @@ function PageStrokeOverlay({
   const textEditRef = useRef<{ annotationId: string; value: string } | null>(null);
   const textEditCaretAtEndRef = useRef(false);
   const commitTextEditRef = useRef<() => void>(() => {});
+  /** The press that closed an edited box: it does not open a new one as well. */
+  const closingTextPressRef = useRef<Event | null>(null);
   const setTextEdit = useCallback(
     (
       next:
@@ -1868,6 +1879,11 @@ function PageStrokeOverlay({
     [],
   );
   const textEditAnnotationId = textEdit?.annotationId ?? null;
+  useEffect(() => {
+    if (!textEditAnnotationId) return;
+    onEditingText(textEditAnnotationId);
+    return () => onEditingText(null);
+  }, [onEditingText, textEditAnnotationId]);
   useEffect(() => {
     if (!textEditAnnotationId) return;
     const textarea = textEditInputRef.current;
@@ -3093,6 +3109,10 @@ function PageStrokeOverlay({
           beginTextEdit(tapped);
           return;
         }
+        if (closingTextPressRef.current === e.nativeEvent) {
+          e.preventDefault();
+          return;
+        }
       }
       if (isTextToolActive && activeTool === "callout") {
         const point = eventToPercent(e);
@@ -4206,13 +4226,7 @@ function PageStrokeOverlay({
       // without opening a second empty box on the same press (#486).
       if (svgRef.current?.contains(target)) return;
       // Keep the draft open while adjusting font/color settings in the subrow.
-      if (
-        target.closest(
-          '[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"]',
-        )
-      ) {
-        return;
-      }
+      if (target.closest(TEXT_STYLE_CONTROLS)) return;
       commitTextDraftRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
@@ -4222,6 +4236,37 @@ function PageStrokeOverlay({
     if (activeTool === "text" || activeTool === "callout") return;
     if (textDraftRef.current) commitTextDraftRef.current();
   }, [activeTool]);
+  // A press on a style control takes the focus out of the box (in Safari with
+  // no new focus to see), so the press itself says why it was lost.
+  const stylingTextRef = useRef(false);
+  useEffect(() => {
+    if (!textTypingOpen) return;
+    const field = () => textEditInputRef.current ?? textDraftInputRef.current;
+    const onPress = (event: PointerEvent) => {
+      stylingTextRef.current = event.target instanceof Element && event.target.closest(TEXT_STYLE_CONTROLS) !== null;
+    };
+    let timers: number[] = [];
+    const backToTyping = () => {
+      const active = document.activeElement;
+      if (document.querySelector("[data-tool-dock-popover]") || active?.matches("input, select, textarea")) return;
+      field()?.focus({ preventScroll: true });
+    };
+    const onClick = () => {
+      if (!stylingTextRef.current) return;
+      // Again once a menu has had time to close.
+      timers = [0, 160].map((delay) => window.setTimeout(backToTyping, delay));
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    window.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPress, true);
+      window.removeEventListener("click", onClick, true);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      stylingTextRef.current = false;
+    };
+  }, [textTypingOpen]);
+  const leftForStyling = (event: ReactFocusEvent) =>
+    stylingTextRef.current || Boolean(event.relatedTarget?.closest(TEXT_STYLE_CONTROLS));
   const commitTextEdit = useCallback(() => {
     const activeEdit = textEditRef.current;
     if (!activeEdit) return;
@@ -4269,13 +4314,8 @@ function PageStrokeOverlay({
       const target = event.target as Element | null;
       if (!target) return;
       if (textEditInputRef.current?.contains(target)) return;
-      if (
-        target.closest(
-          '[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"]',
-        )
-      ) {
-        return;
-      }
+      if (target.closest(TEXT_STYLE_CONTROLS)) return;
+      closingTextPressRef.current = event;
       commitTextEditRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
@@ -6018,6 +6058,11 @@ function PageStrokeOverlay({
               maxLength={ANNOTATION_MUTATION_LIMITS.maxTextLength}
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => {
+                // Back from a style button: the caret stays where it was.
+                if (stylingTextRef.current) {
+                  stylingTextRef.current = false;
+                  return;
+                }
                 // A Text tool tap puts the caret after the words, to add to them;
                 // a double-click or Edit text selects them all, as before.
                 const field = event.currentTarget;
@@ -6033,7 +6078,9 @@ function PageStrokeOverlay({
                   current ? { ...current, value: event.target.value } : current,
                 )
               }
-              onBlur={commitTextEdit}
+              onBlur={(event) => {
+                if (!leftForStyling(event)) commitTextEdit();
+              }}
               onKeyDown={(event) => {
                 event.stopPropagation();
                 if (event.key === "Escape") {
@@ -6111,6 +6158,9 @@ function PageStrokeOverlay({
             ref={textDraftInputRef}
             autoFocus
             data-text-draft=""
+            onFocus={() => {
+              stylingTextRef.current = false;
+            }}
             aria-label={textDraft.kind === "callout" ? "Callout text" : "Text annotation"}
             value={textDraft.value}
             maxLength={ANNOTATION_MUTATION_LIMITS.maxTextLength}
@@ -6123,7 +6173,9 @@ function PageStrokeOverlay({
                 current ? { ...current, value: event.target.value } : current,
               )
             }
-            onBlur={commitTextDraft}
+            onBlur={(event) => {
+              if (!leftForStyling(event)) commitTextDraft();
+            }}
             onKeyDown={(event) => {
               event.stopPropagation();
               if (event.key === "Escape") {
