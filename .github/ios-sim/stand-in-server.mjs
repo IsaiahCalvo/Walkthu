@@ -10,10 +10,11 @@
 //       What it measures lands in MEASURE_LOG, one JSON line each.
 // 4174: the flows' switches (flows/switch.js): end the web view's process,
 //       take the pages down and bring them back, make the phone look offline,
-//       and check what measure.js found.
+//       check what measure.js found, and read the recording the app kept.
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { USER_ID, WALK_ID, fileFor, rowsFor } from "./stand-in-walk.mjs";
 
@@ -159,7 +160,45 @@ const measured = (kind) =>
 const must = (ok, problem) => {
   if (!ok) throw new Error(problem);
 };
+// The newest recording in the app's folder: what afinfo says of it, and how
+// loud it gets (0 to 1), so a Mac with no sound input can't pass for a take.
+function lastRecording() {
+  const folder = execFileSync("xcrun", ["simctl", "get_app_container", process.env.UDID, "host.exp.Exponent", "data"], { encoding: "utf8" }).trim();
+  const file = readdirSync(folder, { recursive: true })
+    .filter((name) => name.endsWith(".m4a"))
+    .map((name) => path.join(folder, name))
+    .sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs)
+    .at(-1);
+  must(file, "the app kept no .m4a file");
+  const info = execFileSync("afinfo", [file], { encoding: "utf8" });
+  const wav = path.join(tmpdir(), "stand-in-take.wav");
+  execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16", file, wav]);
+  const sound = readFileSync(wav);
+  let peak = 0;
+  for (let at = sound.indexOf("data") + 8; at + 1 < sound.length; at += 2) peak = Math.max(peak, Math.abs(sound.readInt16LE(at)));
+  const [, channels, rate] = info.match(/(\d+) ch,\s+(\d+) Hz/) ?? [];
+  const take = {
+    seconds: Number(info.match(/estimated duration: ([\d.]+)/)?.[1]),
+    rate: Number(rate),
+    channels: Number(channels),
+    bitsPerSecond: Number(info.match(/bit rate: (\d+)/)?.[1]),
+    bytes: statSync(file).size,
+    loudest: Math.round((peak / 32768) * 1000) / 1000,
+  };
+  appendFileSync(MEASURE_LOG, `${JSON.stringify({ kind: "recording", ...take })}\n`);
+  log(`RECORDING ${JSON.stringify(take)}\n${info}`);
+  return take;
+}
 const switches = {
+  // A take of ten seconds, with the voice settings (recordingSettings.ts) and
+  // sound in it.
+  "recording-kept"() {
+    const take = lastRecording();
+    const said = JSON.stringify(take);
+    must(take.seconds > 8 && take.seconds < 20, `not a ten-second take: ${said}`);
+    must(take.rate === 24_000 && take.channels === 1, `the voice settings were refused: ${said}`);
+    must(take.loudest > 0.01, `the take is silent, so this Mac's sound input proves nothing: ${said}`);
+  },
   // The box typed in sits above the keyboard, and the app didn't move
   // (SUITE-RULES, "The phone keyboard").
   "field-clear"() {
