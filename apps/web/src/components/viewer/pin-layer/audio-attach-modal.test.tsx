@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { uploadPinAudio } from "@/lib/pin-audio";
+import { startAudioRecording } from "./audio-recorder";
 import { AudioAttachModal } from "./audio-attach-modal";
 
 vi.mock("@/app/actions/media-actions", () => ({
@@ -103,5 +104,37 @@ describe("AudioAttachModal file pick (Walkthu #361)", () => {
     pick(new File(["abc"], "walk.mp3", { type: "audio/mpeg" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t add walk.mp3. We couldn’t reach Walkthru.");
+  });
+
+  it("keeps a recording whose upload failed, and saves it when asked again", async () => {
+    const blob = new Blob(["speech"], { type: "audio/webm" });
+    vi.mocked(startAudioRecording).mockResolvedValue({
+      stop: async () => ({ blob, mimeType: "audio/webm", fileExtension: "webm", durationMs: 4_000 }),
+      cancel: vi.fn(),
+      getElapsedMs: () => 0,
+      getLevel: () => 0,
+      readWaveform: vi.fn(),
+    } as unknown as Awaited<ReturnType<typeof startAudioRecording>>);
+    uploadMock.mockRejectedValueOnce(new Error("network"));
+    const onClose = vi.fn();
+    render(<AudioAttachModal open nodeId="node-1" onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Stop & save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t reach Walkthru.");
+    expect(onClose).not.toHaveBeenCalled();
+
+    uploadMock.mockResolvedValue({
+      ok: true, audioId: "audio-1", createdDuringRecordingId: null, createdDuringRecordingStartedAt: null,
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Save this recording" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(uploadMock).toHaveBeenLastCalledWith(expect.objectContaining({ nodeId: "node-1", blob, durationMs: 4_000 }));
+  });
+
+  it("offers only what works: record or upload", () => {
+    render(<AudioAttachModal open nodeId="node-1" onClose={vi.fn()} />);
+    expect(screen.queryByText(/Phase 5/)).toBeNull();
+    expect(screen.getByText("Upload audio")).toBeInTheDocument();
   });
 });

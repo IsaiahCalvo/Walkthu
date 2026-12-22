@@ -7,6 +7,7 @@ import {
   generateMeetingIntelligence,
   OPENAI_TEXT_PRICES,
   reasoningFor,
+  SUMMARY_NOT_WRITTEN,
 } from "./meeting-intelligence-server";
 
 describe("generateMeetingIntelligence", () => {
@@ -61,6 +62,35 @@ describe("generateMeetingIntelligence", () => {
     expect(result.insight.actionItems[0]?.title).toBe("Call Lisa");
     expect(result.insight.sections[0]?.title).toBe("Key Outcomes");
     expect(result.insight.documentJson).toEqual(expect.objectContaining({ type: "doc" }));
+  });
+
+  it("gives up on a local model that never answers and goes on to the cloud (#797)", async () => {
+    const fetchImpl = vi.fn((url: RequestInfo | URL, init?: RequestInit) =>
+      String(url).includes("11434")
+        ? new Promise((_, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          })
+        : Promise.resolve({
+            ok: true,
+            json: async () => ({
+              candidates: [{ content: { parts: [{ text: JSON.stringify({ summary: "Walked the lobby." }) }] } }],
+            }),
+          }),
+    ) as unknown as typeof fetch;
+
+    const result = await generateMeetingIntelligence({
+      transcript: "Walked the lobby.",
+      mode: "auto",
+      fetchImpl,
+      env: {
+        WALKTHROUGH_LOCAL_LLM_URL: "http://localhost:11434/api/generate",
+        WALKTHROUGH_LOCAL_LLM_TIMEOUT_MS: "20",
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        GEMINI_API_KEY: "gem_test",
+      },
+    });
+
+    expect(result.provider).toBe("cloud");
   });
 
   it("uses Gemini for cloud notes when a Gemini key is configured", async () => {
@@ -166,38 +196,34 @@ describe("generateMeetingIntelligence", () => {
     expect(result.model).toBe("gpt-6-luna");
     expect(result.insight.actionItems[0]?.evidenceQuote).toBe("Confirm access.");
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
-      generationConfig: { maxOutputTokens: 2048 },
+      generationConfig: { maxOutputTokens: 4096 },
     });
     expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toMatchObject({
-      max_output_tokens: 2048,
+      max_output_tokens: 4096,
     });
   });
 
   it("does not call cloud note providers when keys exist but cloud AI is not enabled", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
 
-    const result = await generateMeetingIntelligence({
+    await expect(generateMeetingIntelligence({
       transcript: "Confirm access.",
       mode: "cloud",
       fetchImpl,
       env: { GEMINI_API_KEY: "gem_test", OPENAI_API_KEY: "openai_test" },
-    });
-
-    expect(result.provider).toBe("fallback");
+    })).rejects.toThrow(SUMMARY_NOT_WRITTEN);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("falls back to deterministic notes when no model is configured", async () => {
-    const result = await generateMeetingIntelligence({
-      transcript: "Follow up with Lisa. The roof camera needs local power.",
+  it("says it could not write one, rather than make one up, when no model answers (#794)", async () => {
+    await expect(generateMeetingIntelligence({
+      transcript: "See Rev. A of sheet A1.2. Check the voltage at panel MDP-2.",
       mode: "offline",
       env: {},
       fetchImpl: vi.fn() as unknown as typeof fetch,
-    });
-
-    expect(result.provider).toBe("fallback");
-    expect(result.insight.actionItems[0]?.title).toBe("Follow up with Lisa");
+    })).rejects.toThrow(SUMMARY_NOT_WRITTEN);
   });
+
   it("uses OpenAI first on the credit budget when it is the chosen notes engine", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({
       ok: true,
@@ -236,13 +262,13 @@ describe("generateMeetingIntelligence", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("api.openai.com");
     // Default notes model gpt-6-luna: $0.10 in, $0.50 out per million tokens.
-    expect(holds[0]).toBeGreaterThan(2048 * 0.5);
+    expect(holds[0]).toBeGreaterThan(4096 * 0.5);
     expect(settled).toEqual([Math.ceil(1000 * 0.1 + 500 * 0.5)]);
   });
 
   it("never calls OpenAI once the month's credit is used up", async () => {
     const fetchMock = vi.fn();
-    const result = await generateMeetingIntelligence({
+    await expect(generateMeetingIntelligence({
       transcript: "Walked the lobby.",
       mode: "cloud",
       fetchImpl: fetchMock as unknown as typeof fetch,
@@ -252,10 +278,9 @@ describe("generateMeetingIntelligence", () => {
         OPENAI_API_KEY: "openai_test",
       },
       holdCredit: async () => null,
-    });
+    })).rejects.toThrow(SUMMARY_NOT_WRITTEN);
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(result.provider).toBe("fallback");
   });
 });
 

@@ -8,6 +8,7 @@ import {
   type RecordingDeletionMode,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
+import { dbErrorReason } from "@/lib/db-error-reason";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import {
   endWalkthroughRecording,
@@ -24,6 +25,7 @@ import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
 } from "@/lib/observability";
+import { isServerTrouble } from "@/lib/server-trouble";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { authorizeMobileAudioUpload } from "@/lib/audio-upload-authorization";
@@ -215,7 +217,7 @@ export async function pauseWalkthroughRecordingAction(
     })
     .eq("id", input.recordingId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (updateErr) return { ok: false, reason: updateErr.message };
+  if (updateErr) return { ok: false, reason: dbErrorReason(updateErr, "Couldn’t pause the recording. Try again.") };
   return { ok: true };
 }
 
@@ -274,7 +276,7 @@ export async function resumeWalkthroughRecordingAction(
     })
     .eq("id", input.recordingId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (updateErr) return { ok: false, reason: updateErr.message };
+  if (updateErr) return { ok: false, reason: dbErrorReason(updateErr, "Couldn’t resume the recording. Try again.") };
   return { ok: true, pausedDurationMs };
 }
 
@@ -342,9 +344,12 @@ export type CreateWalkthroughRecordingUploadUrlResult =
   // reply that never arrived lands here, and the upload is done (#598).
   // `attachedSizeBytes` is that copy's size (null if unknown), so the device
   // can tell its own bytes from a different take's.
+  // `retryable`: the server failed on its side, or is busy, so a later try
+  // can work (as when attaching, #598).
   | {
       ok: false;
       reason: string;
+      retryable?: true;
       attachedStoragePath?: string;
       attachedSizeBytes?: number | null;
     };
@@ -391,7 +396,9 @@ export async function createWalkthroughRecordingUploadUrlAction(
       },
       error: lookupErr,
     });
-    return { ok: false, reason: "Recording not found." };
+    return lookupErr && isServerTrouble(lookupErr)
+      ? { ok: false, reason: "Recording not found.", retryable: true }
+      : { ok: false, reason: "Recording not found." };
   }
   const access = await authorizeWalkthroughAction({
     supabase,
@@ -474,7 +481,9 @@ export async function createWalkthroughRecordingUploadUrlAction(
         cause: authorization.diagnostic.cause,
       },
     });
-    return { ok: false, reason: authorization.reason };
+    return authorization.status >= 500 || authorization.status === 429
+      ? { ok: false, reason: authorization.reason, retryable: true }
+      : { ok: false, reason: authorization.reason };
   }
 
   emitObservabilityEvent({
@@ -843,7 +852,7 @@ export async function attachNodeAudioRangeAction(
     .select("id")
     .single();
   if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Could not attach range." };
+    return { ok: false, reason: dbErrorReason(error, "Couldn’t save the audio range. Try again.") };
   }
 
   return { ok: true, rangeId: data.id };
@@ -904,7 +913,7 @@ export async function getSignedReadUrlForRecordingAction(
   if (signErr || !signed) {
     return {
       ok: false,
-      reason: signErr?.message ?? "Could not create read URL.",
+      reason: dbErrorReason(signErr, "Couldn’t open the recording. Try again."),
     };
   }
 
@@ -958,7 +967,7 @@ export async function deleteAudioRangeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null);
   if (error) {
-    return { ok: false, reason: error.message };
+    return { ok: false, reason: dbErrorReason(error, "Couldn’t delete the audio range. Try again.") };
   }
   return { ok: true };
 }
@@ -1012,6 +1021,6 @@ export async function restoreAudioRangeAction(
     .update({ deleted_at: null })
     .eq("id", input.rangeId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t bring the audio range back. Try again.") };
   return { ok: true };
 }

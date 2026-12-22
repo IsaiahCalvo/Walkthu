@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { openGooglePdf } from "./google-drive";
 import {
   CLAIM_KEY,
   CLAIM_RESULT_KEY,
@@ -139,6 +140,60 @@ describe("microsoft drive", () => {
     expect(order).toEqual([`set ${CLAIM_RESULT_KEY}`, `remove ${CLAIM_KEY}`]);
   });
 
+  describe("connecting, when it does not just work (KAL-977)", () => {
+    const store = () => {
+      const items = new Map<string, string>();
+      vi.stubGlobal("localStorage", {
+        getItem: (k: string) => items.get(k) ?? null,
+        setItem: (k: string, v: string) => items.set(k, v),
+        removeItem: (k: string) => items.delete(k),
+      });
+      return items;
+    };
+    const origin = "https://walkthru.kalvoe.com";
+    const sleep = async () => {};
+
+    it("a blocked tab is told at once, and nothing is asked of the server", async () => {
+      const client = fakeClient({ connect: { url: "https://login.microsoftonline.com/x" } });
+      vi.stubGlobal("window", { open: () => null });
+      const result = await connectMicrosoft(client, { origin, sleep });
+      vi.unstubAllGlobals();
+      expect(result).toEqual({ ok: false, error: "Your browser stopped the Microsoft sign-in tab. Allow pop-ups for Walkthru, then try again." });
+      expect(client.calls).toEqual([]);
+    });
+
+    it("a no on Microsoft's page ends the wait and says so", async () => {
+      const items = store();
+      const client = fakeClient({ connect: { url: "https://login.microsoftonline.com/x" }, status: { microsoft: { connected: false } } });
+      const open = () => items.set(CLAIM_RESULT_KEY, JSON.stringify({ provider: "msgraph", cancelled: true, result: "cancelled", at: Date.now() }));
+      const result = await connectMicrosoft(client, { open, origin, sleep });
+      vi.unstubAllGlobals();
+      expect(result).toEqual({ ok: false, error: "Microsoft was not connected: you stopped before saying yes." });
+    });
+
+    it("an old sign-in still listed as connected does not count as this one", async () => {
+      const items = store();
+      const client = fakeClient({ connect: { url: "https://login.microsoftonline.com/x" }, status: { microsoft: { connected: true } }, claim: { ok: true } });
+      let rounds = 0;
+      const result = await connectMicrosoft(client, {
+        open: () => undefined, origin,
+        sleep: async () => {
+          rounds += 1;
+          if (rounds === 3) items.set(CLAIM_KEY, JSON.stringify({ provider: "msgraph", code: "ABCD-EFGH", at: Date.now() }));
+        },
+      });
+      vi.unstubAllGlobals();
+      expect(result).toEqual({ ok: true });
+      expect(rounds).toBe(3);
+      expect(client.calls.filter((c) => c.action === "claim")).toHaveLength(1);
+    });
+
+    it("signed out of Walkthru is not a Microsoft sign-in that ended", async () => {
+      const client = fakeClient({ driveBrowse: () => ({ data: null, error: { context: { status: 401, json: async () => ({ error: "unauthorized" }) } } }) });
+      expect(await browseDrive(client, { folder: "" })).toEqual({ error: "Your Walkthru sign-in has ended. Sign in again.", code: "signed_out" });
+    });
+  });
+
   it("sends a typed code in capitals and passes back the server's words when it fails", async () => {
     const good = fakeClient({ claim: { ok: true } });
     expect(await claimMicrosoftCode(good, " abcd-efgh ")).toEqual({ ok: true });
@@ -157,6 +212,15 @@ describe("microsoft drive", () => {
     expect((file as File).name).toBe("Level 2.pdf");
     expect((file as File).type).toBe("application/pdf");
     expect(client.calls[0]).toMatchObject({ action: "driveOpen", driveId: "d1", itemId: "i1" });
+  });
+
+  it("says a file is too large before downloading it (KAL-977)", async () => {
+    const size = 300 * 1024 * 1024;
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const client = fakeClient({ driveOpen: { downloadUrl: "https://dl.example/plan", name: "Huge.pdf", size } });
+    expect(await openDrivePdf(client, { driveId: "d1", itemId: "i1", name: "Huge.pdf" }, fetchImpl)).toEqual({ error: "File too large — 100 MB max." });
+    await expect(openGooglePdf(client, { id: "g1", name: "Huge.pdf" })).rejects.toThrow("File too large — 100 MB max.");
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("remembers where a picked PDF came from, for Save back to OneDrive", async () => {

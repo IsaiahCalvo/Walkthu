@@ -52,6 +52,7 @@ import { pagePxToPt } from "./markup-units";
 import { usePhoneWidth } from "./use-phone-width";
 import { useToolDockRoom } from "./use-tool-dock-room";
 import { registerModalLayer, watchLightPopover } from "@/lib/dismiss-rules";
+import { setLaserOn, useLaserOn } from "./laser-switch";
 
 type Props = {
   activeTool: ToolId;
@@ -109,6 +110,7 @@ export function FavoriteToolsDock({
   const store = suppliedStore ?? getFavoriteToolsStore();
   const isPhone = usePhoneWidth();
   const rawState = useFavoriteTools(store);
+  const laserOn = useLaserOn();
   // On a phone the pinned bar is the only tool bar, docked at the foot, so it
   // always shows there: the top bar has no room for the show/hide pin, and a
   // bar hidden on a desktop would otherwise leave a phone with no tools.
@@ -812,6 +814,9 @@ export function FavoriteToolsDock({
           "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] after:pointer-events-none after:absolute after:-top-px after:bottom-0 after:left-full after:w-screen after:border-t after:border-[var(--border-1)] after:bg-[var(--bg-chrome)] after:shadow-[0_-8px_24px_rgba(0,0,0,0.2)]";
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
+    // The tool under the laser may be this very one, so no tool change would
+    // put the laser down.
+    setLaserOn(false);
     if (favorite.strokeStyle) {
       if (favorite.tool === "highlighter") {
         strokeStore.setHighlighterStyle(favorite.strokeStyle);
@@ -1080,6 +1085,7 @@ export function FavoriteToolsDock({
                 );
                 if (!tool) return null;
                 const active =
+                  !laserOn &&
                   activeTool === favorite.tool &&
                   favoriteMatchesCurrent(
                     favorite,
@@ -1118,7 +1124,7 @@ export function FavoriteToolsDock({
                         }}
                         className="relative flex h-8 w-8 phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                       >
-                        <FavoriteToolFace favorite={favorite} tool={tool} />
+                        <FavoriteToolFace favorite={favorite} tool={tool} showWidth={!editing} />
                       </button>
                     </FavoriteDockTooltip>
                     {editing ? (
@@ -1127,7 +1133,7 @@ export function FavoriteToolsDock({
                         aria-label={`Remove pinned ${favorite.label}`}
                         data-tip={`Remove ${favorite.label}`}
                         onClick={() => removeFavorite(favorite)}
-                        className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
+                        className="absolute right-0 top-0 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
                       >
                         <CloseIcon size={9} />
                       </button>
@@ -1756,25 +1762,30 @@ function favoriteTooltipLabel(favorite: FavoriteToolPreset) {
 function FavoriteToolFace({
   favorite,
   tool,
+  showWidth = true,
 }: {
   favorite: FavoriteToolPreset;
   tool: (typeof VIEWER_TOOLS)[number];
+  /** Off while editing: the remove cross takes this corner. */
+  showWidth?: boolean;
 }) {
-  const badge =
-    favorite.strokeStyle?.widthPx ?? favorite.eraserSettings?.radiusPx;
+  // Points, as the options bar, the tooltip and Survey's pins read.
+  const badge = favorite.strokeStyle
+    ? pagePxToPt(favorite.strokeStyle.widthPx)
+    : favorite.eraserSettings?.radiusPx;
   return (
     <>
       <ViewerToolIcon icon={tool.icon} />
       {favorite.strokeStyle ? (
         <span
           aria-hidden="true"
-          className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-[var(--edge)]"
+          className="absolute bottom-0.5 left-0.5 h-2 w-2 rounded-full border border-[var(--edge)] phone:bottom-1 phone:left-1 phone:h-2.5 phone:w-2.5 pointer-coarse:bottom-1 pointer-coarse:left-1 pointer-coarse:h-2.5 pointer-coarse:w-2.5"
           data-drag-keep-fill
           style={{ backgroundColor: favorite.strokeStyle.color }}
         />
       ) : null}
-      {badge ? (
-        <span className="absolute right-0.5 top-0.5 min-w-3.5 rounded bg-[var(--bg-chrome)] px-0.5 text-center text-[8px] leading-3.5 text-[var(--text-muted)]">
+      {badge && showWidth ? (
+        <span className="absolute right-0.5 top-0.5 text-right text-[8px] font-bold leading-[9px] tabular-nums text-[var(--text-muted)] phone:right-1.5 phone:top-1.5 pointer-coarse:right-1.5 pointer-coarse:top-1.5">
           {badge}
         </span>
       ) : null}

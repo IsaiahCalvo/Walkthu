@@ -1,11 +1,11 @@
 import {
-  buildFallbackMeetingIntelligence,
   meetingIntelligencePrompt,
   parseMeetingIntelligenceJson,
   type MeetingIntelligence,
 } from "@walkthrough/shared";
 import {
   billableResponseJsonRecord,
+  billableResponseText,
   fetchBillableProvider,
   releaseBillableResponse,
 } from "./billable-provider-fetch";
@@ -19,7 +19,12 @@ import { isCloudAiEnabled } from "./paid-ai-guard";
 
 export type MeetingIntelligenceMode = "auto" | "offline" | "cloud";
 
-export type MeetingIntelligenceProvider = "offline" | "cloud" | "fallback";
+export type MeetingIntelligenceProvider = "offline" | "cloud";
+
+export const SUMMARY_NOT_WRITTEN = "The Summary could not be written.";
+
+// Room for the Summary of a 3-hour walk; cut-off JSON is no Summary (#859).
+const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
 
 export type GenerateMeetingIntelligenceInput = {
   transcript: string;
@@ -54,7 +59,6 @@ export async function generateMeetingIntelligence(
   if (input.mode === "offline" || input.mode === "auto") {
     const offline = await tryLocalOllama({ prompt, env, fetcher });
     if (offline) return offline;
-    if (input.mode === "offline") return fallback(input.transcript);
   }
 
   if ((input.mode === "cloud" || input.mode === "auto") && isCloudAiEnabled(env)) {
@@ -73,7 +77,8 @@ export async function generateMeetingIntelligence(
     }
   }
 
-  return fallback(input.transcript);
+  // No model wrote it: say so, never a made-up Summary (#794).
+  throw new Error(SUMMARY_NOT_WRITTEN);
 }
 
 async function tryLocalOllama(input: {
@@ -87,18 +92,24 @@ async function tryLocalOllama(input: {
 
   let response: Response | null = null;
   try {
-    response = await input.fetcher(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        prompt: input.prompt,
-        stream: false,
-        format: "json",
-      }),
+    // A stuck local model gives up like the cloud ones, so Auto goes on (#797).
+    response = await fetchBillableProvider({
+      fetchImpl: input.fetcher,
+      url,
+      timeoutMs: positiveInteger(input.env.WALKTHROUGH_LOCAL_LLM_TIMEOUT_MS, 60_000),
+      init: {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          prompt: input.prompt,
+          stream: false,
+          format: "json",
+        }),
+      },
     });
     if (!response.ok) return null;
-    const raw = await response.text();
+    const raw = await billableResponseText(response);
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const content =
       typeof parsed.response === "string"
@@ -138,7 +149,7 @@ async function tryCloudGemini(input: {
   );
   const maxOutputTokens = positiveInteger(
     input.env.WALKTHROUGH_GEMINI_MAX_OUTPUT_TOKENS,
-    2048,
+    DEFAULT_MAX_OUTPUT_TOKENS,
   );
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
@@ -220,7 +231,7 @@ async function tryCloudOpenAi(input: {
   );
   const maxOutputTokens = positiveInteger(
     input.env.WALKTHROUGH_OPENAI_MAX_OUTPUT_TOKENS,
-    2048,
+    DEFAULT_MAX_OUTPUT_TOKENS,
   );
 
   const settle = await input.holdCredit({
@@ -401,13 +412,4 @@ function extractOpenAiText(raw: Record<string, unknown>): string | null {
 function positiveInteger(raw: string | undefined, fallback: number): number {
   const parsed = Number(raw);
   return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : fallback;
-}
-
-function fallback(transcript: string): GenerateMeetingIntelligenceResult {
-  return {
-    provider: "fallback",
-    model: null,
-    insight: buildFallbackMeetingIntelligence(transcript),
-    rawOutput: {},
-  };
 }

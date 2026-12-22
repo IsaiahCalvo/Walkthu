@@ -7,6 +7,7 @@ export * from "./types";
 export * from "./suite-location";
 export * from "./coords";
 export * from "./outbox";
+export * from "./sentences";
 export * from "./transcription";
 export * from "./transcript-cues";
 export * from "./meeting-intelligence";

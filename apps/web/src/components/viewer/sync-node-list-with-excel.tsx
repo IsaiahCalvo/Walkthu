@@ -87,8 +87,15 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
           {state.text}
         </p>
       ) : null}
-      {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
-      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void sheet.run(!link)} /> : null}
+      {state.kind === "busy" && state.connecting ? (
+        <div className="px-1.5 pb-1">
+          <button type="button" onClick={sheet.cancelSignIn} className={small}>
+            Cancel
+          </button>
+          <MicrosoftCodeBox onDone={() => undefined} />
+        </div>
+      ) : null}
+      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void sheet.afterSignIn(!link)} /> : null}
       {state.kind === "done" ? (
         <ul className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
           {state.lines.map((line, index) => (

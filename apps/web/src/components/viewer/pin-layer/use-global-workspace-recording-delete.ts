@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import type { RecordingDeletionMode } from "@walkthrough/shared";
 import { deleteWalkthroughRecordingAction } from "@/app/actions/audio-actions";
+import { orUnreachable } from "@/lib/server-reach";
 
 type UseGlobalWorkspaceRecordingDeleteArgs = {
   recordingId: string | null;
@@ -29,10 +30,10 @@ export function useGlobalWorkspaceRecordingDelete({
     setConfirmDeleteRecordingOpen(false);
     onDeleteRecording?.(targetId);
     startDeleteRecording(async () => {
-      const result = await deleteWalkthroughRecordingAction({
+      const result = await orUnreachable(deleteWalkthroughRecordingAction({
         recordingId: targetId,
         mode,
-      });
+      }));
       if (!result.ok) {
         console.warn("[global-audio] delete recording failed", {
           id: targetId,

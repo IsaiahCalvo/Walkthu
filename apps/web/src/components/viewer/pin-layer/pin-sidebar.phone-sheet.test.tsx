@@ -74,6 +74,8 @@ describe("the Node panel on a phone is the shared bottom sheet", () => {
     expect((screen.getByLabelText("Tag") as HTMLInputElement).value).toBe("C-1-01");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "SIDEBAR_CLOSED" });
+    // Back to the plan, not to the small card over the Nodes under it (#1089).
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "POPUP_OPENED" }));
   });
 
   it("closes on the back gesture before the walk is left", async () => {

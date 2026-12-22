@@ -1,3 +1,4 @@
+import { accountNameFromMetadata } from "@/lib/account-name";
 import { redirect } from "next/navigation";
 import {
   isSessionRejectedError,
@@ -22,8 +23,8 @@ import {
 export type CurrentUser = {
   id: string;
   email: string | null;
-  // Pulled from the JWT's `user_metadata.display_name` claim — no extra DB
-  // round-trip. May be `null` until the user saves a display name in Settings.
+  // Pulled from the JWT's `user_metadata` claims (lib/account-name.ts) — no
+  // extra DB round-trip. May be `null` until the user saves a display name in Settings.
   displayName: string | null;
   accountPlan: AccountPlan;
   billingPlanId: BillingPlanId;
@@ -75,8 +76,7 @@ export async function getCurrentUserResult(): Promise<CurrentUserResult> {
   const emailClaim = claims.email;
   const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
   const appMeta = (claims.app_metadata ?? {}) as Record<string, unknown>;
-  const displayName =
-    typeof meta.display_name === "string" ? meta.display_name : null;
+  const displayName = accountNameFromMetadata(meta);
   const email = typeof emailClaim === "string" ? emailClaim : null;
 
   return {
@@ -98,7 +98,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   return user;
 }
 
-// Reads `user_metadata.display_name` and `user_metadata.preferences` off
+// Reads the account's name and `user_metadata.preferences` off
 // `auth.getUser()`. Costs one extra network round-trip vs `getClaims()`, so
 // it's only used by Settings — `getCurrentUser` stays cheap for routes.
 export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null> {
@@ -111,8 +111,7 @@ export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null
     if (error || !data?.user) return null;
     const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
     const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
-    const displayName =
-      typeof meta.display_name === "string" ? meta.display_name : null;
+    const displayName = accountNameFromMetadata(meta);
     const preferences = parseUserPreferences(meta.preferences);
     const email = data.user.email ?? null;
     return {

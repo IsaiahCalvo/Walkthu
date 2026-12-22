@@ -86,6 +86,12 @@ describe("a move kept offline", () => {
     expect(tables.nodes[0]).toMatchObject({ x_pct: 0.8, y_pct: 0.9 });
   });
 
+  it("lands when an earlier send already put the Node there and only its answer was lost", async () => {
+    const result = await updateNodeAction({ nodeId: "n1", xPct: 0.8, yPct: 0.9, expected: { xPct: 0.5, yPct: 0.5 } });
+
+    expect(result.ok).toBe(true);
+  });
+
   it("lands when the Node is still where this device saw it", async () => {
     const result = await updateNodeAction({ nodeId: "n1", xPct: 0.2, yPct: 0.3, expected: { xPct: 0.8, yPct: 0.9 } });
 
@@ -134,5 +140,24 @@ describe("nodeMovedSince", () => {
     expect(nodeMovedSince({ xPct: 0.26 }, current)).toBe(true);
     expect(nodeMovedSince({ pageIndex: 1 }, current)).toBe(true);
     expect(nodeMovedSince({ floorId: "f2" }, current)).toBe(true);
+  });
+});
+
+// KAL-977: the device drops a waiting change on a refusal, so a database that
+// didn't answer must not read as "Node not found."
+describe("a save while the database doesn't answer", () => {
+  it("fails, so the device keeps the change", async () => {
+    const trouble = { data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } };
+    const store = createStore(tables);
+    mocks.createClient.mockResolvedValue({
+      from(table: string) {
+        const builder = store.from(table);
+        builder.single = async () => trouble as never;
+        builder.maybeSingle = async () => trouble as never;
+        return builder;
+      },
+    });
+    await expect(updateNodeAction({ nodeId: "n1", xPct: 0.2, yPct: 0.3 })).rejects.toThrow();
+    await expect(deleteNodeAction({ nodeId: "n1" })).rejects.toThrow();
   });
 });

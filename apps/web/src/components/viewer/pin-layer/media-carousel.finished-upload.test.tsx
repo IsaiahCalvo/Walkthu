@@ -95,6 +95,43 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     );
   });
 
+  it("shows the saved copy of a photo this browser can't read, such as a HEIC", async () => {
+    const { container } = render(
+      <MediaCarousel
+        items={[savedPhoto]}
+        thumbSize="compact"
+        pendingUploads={[{ ...finishedUpload, fileName: "new.heic" }]}
+      />,
+    );
+    await waitFor(() => expect(container.querySelector("img")?.getAttribute("src")).toBe("blob:new"));
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("/signed/new.jpg");
+  });
+
+  it.each([
+    ["the server can't be reached", () => deleteMediaAction.mockRejectedValueOnce(new Error("network error"))],
+    ["the server says no", () => deleteMediaAction.mockResolvedValueOnce({ ok: false, reason: "no" })],
+  ])("brings the photo back and says so when %s", async (_name, arrange) => {
+    arrange();
+    const onDeleted = vi.fn();
+    render(<MediaCarousel items={[olderPhoto, savedPhoto]} thumbSize="compact" onDeleted={onDeleted} />);
+    expect(screen.getByText("2 / 2")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn’t delete the photo.");
+    expect(screen.getByText("2 / 2")).toBeTruthy();
+    expect(onDeleted).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["node-1", "It is removed from this Node for everyone."],
+    [null, "It is removed from this walkthrough for everyone."],
+  ])("names where the photo is removed from (node %s)", async (nodeId, words) => {
+    render(<MediaCarousel items={[{ ...savedPhoto, node_id: nodeId }]} thumbSize="compact" />);
+    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
+    expect(await screen.findByText(words)).toBeTruthy();
+  });
+
   it("offers no Open or Remove while the file is still uploading", async () => {
     render(
       <MediaCarousel

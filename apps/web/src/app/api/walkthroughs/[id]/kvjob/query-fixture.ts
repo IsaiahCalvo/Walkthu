@@ -27,7 +27,10 @@ export function query(tables: QueryFixtures, table: string) {
       filters.push((row) => (row[column] ?? null) !== value);
       return chain;
     },
-    in: () => chain,
+    in: (column: string, values: unknown[]) => {
+      filters.push((row) => values.includes(row[column]));
+      return chain;
+    },
     order: () => chain,
     range: (from: number, to: number) => ((bounds = [from, to + 1]), chain),
     maybeSingle: async () => answer(),

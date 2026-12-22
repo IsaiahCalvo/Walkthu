@@ -8,7 +8,7 @@ import {
   renderHook,
   screen,
 } from "@testing-library/react";
-import type { Dispatch } from "react";
+import type { Dispatch, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
@@ -154,6 +154,43 @@ describe("usePinLayerSmartDelete", () => {
       pinId: "node-1",
     });
     expect(deleteNodeAction).not.toHaveBeenCalled();
+  });
+
+  it("asks once for a whole pick, and Keep deletes nothing (#1087)", () => {
+    vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true });
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    const { result } = renderHook(() => usePickedSetDelete(dispatch), { wrapper: ActiveWalk });
+
+    fireEvent.keyDown(window, { key: "Delete" });
+
+    expect(deleteNodeAction).not.toHaveBeenCalled();
+    expect(dispatch.mock.calls).toEqual([[{ type: "DELETE_DIALOG_OPENED", pinId: "full-1" }]]);
+    expect(dispatchWalkthroughEvent).not.toHaveBeenCalled();
+    expect(result.current.deleteDialogSet).toEqual({
+      pinIds: ["empty", "full-1", "full-2"],
+      annotationIds: ["mark-1"],
+    });
+    expect(result.current.deleteDialogWithContent).toBe(2);
+
+    act(() => result.current.closeDeleteDialog());
+
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "DELETE_DIALOG_CLOSED" });
+    expect(deleteNodeAction).not.toHaveBeenCalled();
+  });
+
+  it("deletes the whole pick on one confirm, as one undo step (#1087)", async () => {
+    vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true });
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    const { result } = renderHook(() => usePickedSetDelete(dispatch), { wrapper: ActiveWalk });
+    fireEvent.keyDown(window, { key: "Delete" });
+
+    await act(async () => result.current.confirmDeleteDialog());
+
+    expect(vi.mocked(deleteNodeAction).mock.calls.map(([input]) => input.nodeId)).toEqual(["empty", "full-1", "full-2"]);
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "DELETE_DIALOG_CLOSED" });
+    const events = vi.mocked(dispatchWalkthroughEvent).mock.calls as unknown as [string, Record<string, unknown>][];
+    const marks = events.find(([name]) => name === "walkthrough.annotations.delete.requested")?.[1];
+    expect(marks).toMatchObject({ annotationIds: ["mark-1"], historyGroupId: expect.any(String) });
   });
 
   it("deletes a node placed this session when Delete is pressed", () => {
@@ -335,4 +372,40 @@ function NodeDeleteHarness({
     dispatch,
   });
   return null;
+}
+
+function ActiveWalk({ children }: { children: ReactNode }) {
+  return (
+    <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>{children}</ViewerActiveStateProvider>
+  );
+}
+
+const FULL = { mediaCount: 1, audioCount: 0, hasNotes: false };
+const PICKED_SET_STATE = {
+  ...INITIAL_PIN_STATE,
+  selectedPinIds: new Set(["empty", "full-1", "full-2"]),
+  selectedAnnotationIds: new Set(["mark-1"]),
+};
+
+/** One empty Node, two with a photo, and a mark, all picked. */
+function usePickedSetDelete(dispatch: Dispatch<PinLayerAction>) {
+  return usePinLayerSmartDelete({
+    walkthroughId: "walk-1",
+    nodes: ["empty", "full-1", "full-2"].map((id) => ({
+      id,
+      floor_id: "floor-1",
+      title: id,
+      pageIndex: 0,
+      xPct: 0.5,
+      yPct: 0.5,
+      updated_at: "2026-12-22T00:00:00.000Z",
+    })),
+    nodeMedia: {},
+    nodeAudio: {},
+    nodeNotes: {},
+    nodeContentAudit: { "full-1": FULL, "full-2": FULL },
+    nodeContentAuditComplete: true,
+    state: PICKED_SET_STATE,
+    dispatch,
+  });
 }

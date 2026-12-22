@@ -1450,7 +1450,7 @@ export function CalloutHeadPill({
   return (
     <PillMenu
       label="Arrowhead"
-      value={ENDING_NAMES[current]}
+      value="Ends"
       preview={<LineEndsSample end={current} width={22} height={14} strokeWidth={1.3} />}
       width="var(--chrome-field-w-arrowhead)"
       menuWidth="auto"

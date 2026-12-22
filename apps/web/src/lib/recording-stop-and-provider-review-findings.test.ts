@@ -203,7 +203,7 @@ describe("PR 636 review finding #3: Summary clears deadline timer and releases b
       return new Response(new ReadableStream({ cancel }), { status: 429 });
     });
 
-    const result = await generateMeetingIntelligence({
+    const generation = generateMeetingIntelligence({
       transcript: "Replace the west door closer.",
       mode: "cloud",
       env: {
@@ -214,7 +214,7 @@ describe("PR 636 review finding #3: Summary clears deadline timer and releases b
       fetchImpl: provider,
     });
 
-    expect(result.provider).toBe("fallback");
+    await expect(generation).rejects.toThrow();
     expect(cancel).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
     expect(capturedSignal?.aborted).toBe(false);
@@ -233,7 +233,7 @@ describe("PR 636 review finding #3: Summary clears deadline timer and releases b
       return new Response(new ReadableStream({ cancel }), { status: 429 });
     });
 
-    const result = await generateMeetingIntelligence({
+    const generation = generateMeetingIntelligence({
       transcript: "Replace the west door closer.",
       mode: "cloud",
       env: {
@@ -246,7 +246,7 @@ describe("PR 636 review finding #3: Summary clears deadline timer and releases b
       holdCredit: async () => async () => {},
     });
 
-    expect(result.provider).toBe("fallback");
+    await expect(generation).rejects.toThrow();
     expect(cancel).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
     expect(capturedSignal?.aborted).toBe(false);

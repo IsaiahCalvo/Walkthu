@@ -160,15 +160,25 @@ export function OneDriveSaveDialog({
     };
   }, [open]);
 
+  // The newest press of Connect; an older one, or a closed dialog, stops waiting.
+  const attempt = useRef(0);
+  useEffect(() => () => {
+    attempt.current += 1;
+  }, []);
+
   async function connect() {
+    const mine = (attempt.current += 1);
     setView({ kind: "connecting" });
-    const result = await connectMicrosoft(createClient());
+    const result = await connectMicrosoft(createClient(), { cancelled: () => attempt.current !== mine });
+    if (attempt.current !== mine) return;
     if (!result.ok) setView({ kind: "connect", error: result.error });
     else void open(here, (current) => current);
   }
 
+  // A code typed here finished the sign-in, so stop waiting for the other tab.
   function codeDone() {
-    if (view.kind !== "connecting") void open(here, (current) => current);
+    attempt.current += 1;
+    void open(here, (current) => current);
   }
 
   async function openLink(pasted: string) {
@@ -245,11 +255,12 @@ export function OneDriveSaveDialog({
         if (e.target === e.currentTarget && !(saveFile && view.kind === "saving")) onClose();
       }}
     >
+      {/* One height in every state, so nothing jumps between a folder and the next. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={heading}
-        className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[480px] flex-col`}
+        className={`${DIALOG_CARD} flex h-[min(80vh,640px)] max-w-[480px] flex-col`}
       >
         <div className={DIALOG_HEAD}>
           <div className="min-w-0">
@@ -276,22 +287,25 @@ export function OneDriveSaveDialog({
         ) : null}
 
         {view.kind === "checking" || view.kind === "opening" || view.kind === "saving" ? (
-          <p className="px-[18px] py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+          <p className="my-auto px-[18px] py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
             {view.kind === "saving" ? "Saving…" : view.kind === "opening" ? "Opening…" : "Checking your Microsoft sign-in…"}
           </p>
         ) : null}
 
         {view.kind === "connecting" ? (
-          <div className="px-[18px] py-8 text-center">
+          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
               Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.
             </p>
+            <button type="button" onClick={connect} className={`mt-4 ${buttonClass("ghost", "md")}`}>
+              Open the Microsoft page again
+            </button>
             <MicrosoftCodeBox onDone={codeDone} />
           </div>
         ) : null}
 
         {view.kind === "connect" ? (
-          <div className="px-[18px] py-8 text-center">
+          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
               Connect Microsoft once to your {SUITE_ACCOUNT_NAME}, and Walkthru can save to your files.
             </p>
@@ -312,7 +326,7 @@ export function OneDriveSaveDialog({
         ) : null}
 
         {view.kind === "error" ? (
-          <div className="px-[18px] py-8 text-center">
+          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
             <p role="alert" className="text-[13px]">
               {view.error}
             </p>
@@ -331,7 +345,7 @@ export function OneDriveSaveDialog({
 
         {listed ? (
           <>
-            <div className="flex h-9 items-center gap-2 px-[18px] text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            <div className="flex min-h-9 items-center gap-2 px-[18px] py-1.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
               {trail.length > 1 || here.folder ? (
                 <button
                   type="button"

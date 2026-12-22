@@ -30,7 +30,6 @@ function confirm(standIn: NodeRecord, saved: NodeRecord) {
       optimisticTitles: new Map(),
       openPopupIds: new Set([standIn.id]),
       selectedPinId: standIn.id,
-      selectedPinIds: new Set([standIn.id]),
       freshNodeId: standIn.id,
     },
     standIn.id,

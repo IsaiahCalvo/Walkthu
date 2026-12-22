@@ -17,6 +17,10 @@ import {
   normalizeCategoryName,
   validateTemplateOrCategoryName,
 } from "@/lib/template-name-validation";
+import { dbErrorReason, missingRowReason } from "@/lib/db-error-reason";
+
+/** Shown when the database refuses for a reason only we can read. */
+const TEMPLATE_SAVE_FAILED = "Couldn’t save the template. Try again.";
 
 export type CreateTemplateResult =
   { ok: true; templateId: string } | { ok: false; reason: string };
@@ -158,7 +162,7 @@ async function assertCanCreateTemplate(input: {
     .select("id", { count: "exact", head: true })
     .eq("owner_id", input.userId)
     .is("deleted_at", null);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   if ((count ?? 0) >= limit) {
     return {
       ok: false,
@@ -182,7 +186,7 @@ async function assertCanCreateTemplateCount(input: {
     .select("id", { count: "exact", head: true })
     .eq("owner_id", input.userId)
     .is("deleted_at", null);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   if ((count ?? 0) + input.additional > limit) {
     return {
       ok: false,
@@ -341,7 +345,7 @@ async function nextNodeTypeSortOrder(input: {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  if (error) return { reason: error.message };
+  if (error) return { reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   return ((data as { sort_order: number | null } | null)?.sort_order ?? -1) + 1;
 }
 
@@ -435,7 +439,7 @@ export async function createTemplateAction(input: {
     .single();
 
   if (error || !data)
-    return { ok: false, reason: error?.message ?? "Create failed." };
+    return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/");
   return { ok: true, templateId: data.id };
@@ -470,7 +474,7 @@ export async function updateTemplateAction(input: {
     .is("deleted_at", null)
     .select("id");
 
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   if (!data || data.length === 0) {
     return {
       ok: false,
@@ -497,7 +501,7 @@ export async function deleteTemplatesAction(
     user.id,
     templateIds,
   );
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   const ownedIds = ((data as TemplateLibraryTemplateRow[] | null) ?? []).map(
     (template) => template.id,
   );
@@ -511,7 +515,7 @@ export async function deleteTemplatesAction(
     .eq("owner_id", user.id)
     .is("walkthrough_id", null)
     .is("deleted_at", null);
-  if (nodeTypeErr) return { ok: false, reason: nodeTypeErr.message };
+  if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
 
   const { error: templateErr } = await supabase
     .from("templates")
@@ -519,7 +523,7 @@ export async function deleteTemplatesAction(
     .in("id", ownedIds)
     .eq("owner_id", user.id)
     .is("deleted_at", null);
-  if (templateErr) return { ok: false, reason: templateErr.message };
+  if (templateErr) return { ok: false, reason: dbErrorReason(templateErr, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true, deleted: ownedIds.length, deletedIds: ownedIds };
@@ -542,7 +546,7 @@ export async function duplicateTemplatesAction(
     .in("id", templateIds)
     .is("deleted_at", null)
     .order("created_at", { ascending: true });
-  if (templatesErr) return { ok: false, reason: templatesErr.message };
+  if (templatesErr) return { ok: false, reason: dbErrorReason(templatesErr, TEMPLATE_SAVE_FAILED) };
   const sourceTemplates =
     (templates as TemplateLibraryTemplateRow[] | null) ?? [];
   if (sourceTemplates.length === 0) return { ok: true, duplicated: 0 };
@@ -564,7 +568,7 @@ export async function duplicateTemplatesAction(
     .is("deleted_at", null)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
-  if (nodeTypesErr) return { ok: false, reason: nodeTypesErr.message };
+  if (nodeTypesErr) return { ok: false, reason: dbErrorReason(nodeTypesErr, TEMPLATE_SAVE_FAILED) };
 
   const nodeTypesByTemplate = new Map<string, TemplateLibraryNodeTypeRow[]>();
   for (const nodeType of (nodeTypes as TemplateLibraryNodeTypeRow[] | null) ??
@@ -590,7 +594,7 @@ export async function duplicateTemplatesAction(
     .from("templates")
     .insert(copiedTemplates);
   if (insertTemplatesErr)
-    return { ok: false, reason: insertTemplatesErr.message };
+    return { ok: false, reason: dbErrorReason(insertTemplatesErr, TEMPLATE_SAVE_FAILED) };
 
   const copiedNodeTypes = (
     await Promise.all(
@@ -628,7 +632,7 @@ export async function duplicateTemplatesAction(
       .from("node_types")
       .insert(copiedNodeTypes);
     if (insertNodeTypesErr) {
-      return { ok: false, reason: insertNodeTypesErr.message };
+      return { ok: false, reason: dbErrorReason(insertNodeTypesErr, TEMPLATE_SAVE_FAILED) };
     }
   }
 
@@ -663,7 +667,7 @@ export async function createTemplateNodeTypeAction(input: {
     .is("deleted_at", null)
     .maybeSingle();
   if (templateErr || !template) {
-    return { ok: false, reason: templateErr?.message ?? "Template not found." };
+    return { ok: false, reason: missingRowReason(templateErr, "Template not found.", TEMPLATE_SAVE_FAILED) };
   }
 
   const { data: existingNodeTypes, error: sortErr } = await supabase
@@ -675,7 +679,7 @@ export async function createTemplateNodeTypeAction(input: {
     .is("deleted_at", null)
     .order("sort_order", { ascending: false })
     .order("created_at", { ascending: false });
-  if (sortErr) return { ok: false, reason: sortErr.message };
+  if (sortErr) return { ok: false, reason: dbErrorReason(sortErr, TEMPLATE_SAVE_FAILED) };
   const existingRows =
     (existingNodeTypes as Array<{
       id: string;
@@ -714,7 +718,7 @@ export async function createTemplateNodeTypeAction(input: {
     .single();
 
   if (error || !data)
-    return { ok: false, reason: error?.message ?? "Create failed." };
+    return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
 
   if (isWebFeatureOn("suite")) {
     await linkCategoryToLibrary(supabase as never, { nodeTypeId: data.id, name, userId: user.id });
@@ -774,7 +778,7 @@ export async function updateTemplateNodeTypeAction(input: {
         .eq("owner_id", nodeType.owner_id)
         .is("walkthrough_id", null)
         .is("deleted_at", null);
-      if (siblingsErr) return { ok: false, reason: siblingsErr.message };
+      if (siblingsErr) return { ok: false, reason: dbErrorReason(siblingsErr, TEMPLATE_SAVE_FAILED) };
       const normalizedName = normalizeCategoryName(name);
       const duplicate = (
         (siblings as Array<{ id: string; name: string | null }> | null) ?? []
@@ -877,7 +881,7 @@ export async function updateTemplateNodeTypeAction(input: {
     .eq("id", input.nodeTypeId)
     .is("deleted_at", null);
 
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   // Only the Category's owner can make entries in their own library.
   if (typeof patch.name === "string" && nodeType.owner_id === user.id && isWebFeatureOn("suite")) {
     await linkCategoryToLibrary(supabase as never, { nodeTypeId: input.nodeTypeId, name: patch.name, userId: user.id });
@@ -918,7 +922,7 @@ export async function reorderTemplateNodeTypesAction(input: {
     .is("deleted_at", null)
     .maybeSingle();
   if (templateErr || !template) {
-    return { ok: false, reason: templateErr?.message ?? "Template not found." };
+    return { ok: false, reason: missingRowReason(templateErr, "Template not found.", TEMPLATE_SAVE_FAILED) };
   }
 
   const { data, error } = await supabase
@@ -928,7 +932,7 @@ export async function reorderTemplateNodeTypesAction(input: {
     .eq("owner_id", user.id)
     .is("walkthrough_id", null)
     .is("deleted_at", null);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
 
   const currentIds = ((data as Array<{ id: string }> | null) ?? []).map(
     (nodeType) => nodeType.id,
@@ -957,7 +961,7 @@ export async function reorderTemplateNodeTypesAction(input: {
     ),
   );
   const failed = updates.find((result) => result.error);
-  if (failed?.error) return { ok: false, reason: failed.error.message };
+  if (failed?.error) return { ok: false, reason: dbErrorReason(failed.error, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -976,7 +980,7 @@ export async function deleteTemplateNodeTypesAction(
     user.id,
     nodeTypeIds,
   );
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   const ownedIds = ((data as TemplateLibraryNodeTypeRow[] | null) ?? []).map(
     (nodeType) => nodeType.id,
   );
@@ -989,7 +993,7 @@ export async function deleteTemplateNodeTypesAction(
     .eq("owner_id", user.id)
     .is("walkthrough_id", null)
     .is("deleted_at", null);
-  if (updateErr) return { ok: false, reason: updateErr.message };
+  if (updateErr) return { ok: false, reason: dbErrorReason(updateErr, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true, deleted: ownedIds.length };
@@ -1008,7 +1012,7 @@ export async function duplicateTemplateNodeTypesAction(
     user.id,
     nodeTypeIds,
   );
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   const sourceNodeTypes = (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
   if (sourceNodeTypes.length === 0) return { ok: true, duplicated: 0 };
 
@@ -1044,7 +1048,7 @@ export async function duplicateTemplateNodeTypesAction(
   const { error: insertErr } = await supabase
     .from("node_types")
     .insert(copiedNodeTypes);
-  if (insertErr) return { ok: false, reason: insertErr.message };
+  if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true, duplicated: copiedNodeTypes.length };
@@ -1072,7 +1076,7 @@ export async function copyTemplateNodeTypesAction(input: {
   if (destinationErr || !destination) {
     return {
       ok: false,
-      reason: destinationErr?.message ?? "Template not found.",
+      reason: missingRowReason(destinationErr, "Template not found.", TEMPLATE_SAVE_FAILED),
     };
   }
 
@@ -1081,7 +1085,7 @@ export async function copyTemplateNodeTypesAction(input: {
     user.id,
     nodeTypeIds,
   );
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   const sourceNodeTypes = (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
   if (sourceNodeTypes.length === 0) return { ok: true, copied: 0 };
 
@@ -1105,7 +1109,7 @@ export async function copyTemplateNodeTypesAction(input: {
   const { error: insertErr } = await supabase
     .from("node_types")
     .insert(copiedNodeTypes);
-  if (insertErr) return { ok: false, reason: insertErr.message };
+  if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true, copied: copiedNodeTypes.length };
@@ -1133,7 +1137,7 @@ export async function moveTemplateNodeTypesAction(input: {
   if (destinationErr || !destination) {
     return {
       ok: false,
-      reason: destinationErr?.message ?? "Template not found.",
+      reason: missingRowReason(destinationErr, "Template not found.", TEMPLATE_SAVE_FAILED),
     };
   }
 
@@ -1142,7 +1146,7 @@ export async function moveTemplateNodeTypesAction(input: {
     user.id,
     nodeTypeIds,
   );
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   const sourceNodeTypes = (data as TemplateLibraryNodeTypeRow[] | null) ?? [];
   const ownedIds = sourceNodeTypes.map((nodeType) => nodeType.id);
   if (ownedIds.length === 0) return { ok: true, moved: 0 };
@@ -1171,7 +1175,7 @@ export async function moveTemplateNodeTypesAction(input: {
     ),
   );
   const failed = updates.find((result) => result.error);
-  if (failed?.error) return { ok: false, reason: failed.error.message };
+  if (failed?.error) return { ok: false, reason: dbErrorReason(failed.error, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true, moved: ownedIds.length };
@@ -1209,7 +1213,7 @@ export async function shareTemplateLibraryItemAction(input: {
     if (templateErr || !template) {
       return {
         ok: false,
-        reason: templateErr?.message ?? "Template not found.",
+        reason: missingRowReason(templateErr, "Template not found.", TEMPLATE_SAVE_FAILED),
       };
     }
     const { data: nodeTypes, error: nodeTypesErr } = await supabase
@@ -1221,7 +1225,7 @@ export async function shareTemplateLibraryItemAction(input: {
       .is("deleted_at", null)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
-    if (nodeTypesErr) return { ok: false, reason: nodeTypesErr.message };
+    if (nodeTypesErr) return { ok: false, reason: dbErrorReason(nodeTypesErr, TEMPLATE_SAVE_FAILED) };
     const templateRow = template as TemplateLibraryTemplateRow;
     sourceTemplateId = templateRow.id;
     payload = {
@@ -1247,7 +1251,7 @@ export async function shareTemplateLibraryItemAction(input: {
     if (nodeTypeErr || !nodeType) {
       return {
         ok: false,
-        reason: nodeTypeErr?.message ?? "Category not found.",
+        reason: missingRowReason(nodeTypeErr, "Category not found.", TEMPLATE_SAVE_FAILED),
       };
     }
     const nodeTypeRow = nodeType as TemplateLibraryNodeTypeRow;
@@ -1280,7 +1284,7 @@ export async function shareTemplateLibraryItemAction(input: {
       reason: "Template sharing needs the latest database migration.",
     };
   }
-  if (pendingError) return { ok: false, reason: pendingError.message };
+  if (pendingError) return { ok: false, reason: dbErrorReason(pendingError, TEMPLATE_SAVE_FAILED) };
   if ((pending ?? []).length > 0) {
     return {
       ok: false,
@@ -1306,7 +1310,7 @@ export async function shareTemplateLibraryItemAction(input: {
       reason: "Template sharing needs the latest database migration.",
     };
   }
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true, shareId };
@@ -1326,7 +1330,7 @@ export async function listTemplateLibrarySharesAction(): Promise<ListTemplateLib
     .order("created_at", { ascending: false });
   if (isMissingTemplateShareInviteTableError(error))
     return { ok: true, shares: [] };
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
 
   const shares = ((data as TemplateShareInviteRow[] | null) ?? [])
     .filter((share) => share.payload && share.payload.kind === share.kind)
@@ -1366,7 +1370,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     };
   }
   if (shareErr || !share) {
-    return { ok: false, reason: shareErr?.message ?? "Share not found." };
+    return { ok: false, reason: missingRowReason(shareErr, "Share not found.", TEMPLATE_SAVE_FAILED) };
   }
   const invite = share as TemplateShareInviteRow;
   const payload = invite.payload;
@@ -1394,7 +1398,7 @@ export async function acceptTemplateLibraryShareAction(input: {
       description: payload.template.description,
       deleted_at: null,
     });
-    if (templateErr) return { ok: false, reason: templateErr.message };
+    if (templateErr) return { ok: false, reason: dbErrorReason(templateErr, TEMPLATE_SAVE_FAILED) };
 
     const copiedNodeTypes = [];
     for (const nodeType of payload.nodeTypes) {
@@ -1421,7 +1425,7 @@ export async function acceptTemplateLibraryShareAction(input: {
       const { error: nodeTypeErr } = await supabase
         .from("node_types")
         .insert(copiedNodeTypes);
-      if (nodeTypeErr) return { ok: false, reason: nodeTypeErr.message };
+      if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
     }
   } else {
     if (!input.destinationTemplateId) {
@@ -1437,7 +1441,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     if (destinationErr || !destination) {
       return {
         ok: false,
-        reason: destinationErr?.message ?? "Template not found.",
+        reason: missingRowReason(destinationErr, "Template not found.", TEMPLATE_SAVE_FAILED),
       };
     }
     const destinationTemplate = destination as TemplateLibraryTemplateRow;
@@ -1469,7 +1473,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     const { error: nodeTypeErr } = await supabase
       .from("node_types")
       .insert(copiedNodeType);
-    if (nodeTypeErr) return { ok: false, reason: nodeTypeErr.message };
+    if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
   }
 
   const acceptedAt = timestamp();
@@ -1483,7 +1487,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     .eq("id", invite.id)
     .eq("recipient_email", recipientEmail)
     .eq("status", "pending");
-  if (acceptErr) return { ok: false, reason: acceptErr.message };
+  if (acceptErr) return { ok: false, reason: dbErrorReason(acceptErr, TEMPLATE_SAVE_FAILED) };
 
   revalidatePath("/", "layout");
   return { ok: true, templateId, nodeTypeId };
@@ -1544,7 +1548,7 @@ export async function createSignedUploadUrlForNodeTypeIconAction(input: {
   if (signErr || !signed) {
     return {
       ok: false,
-      reason: signErr?.message ?? "Could not create upload URL.",
+      reason: dbErrorReason(signErr, TEMPLATE_SAVE_FAILED),
     };
   }
 

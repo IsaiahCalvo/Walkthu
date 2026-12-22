@@ -25,7 +25,12 @@ export type RailIconName =
   | "lock"
   | "unlock"
   | "layers"
-  | "comment";
+  | "comment"
+  | "group"
+  | "alignLeft"
+  | "copyFormat"
+  | "pasteFormat"
+  | "expandMenu";
 
 export function RailIcon({
   name,
@@ -207,6 +212,48 @@ export function RailIcon({
         <svg {...common}>
           <rect x="5" y="11" width="14" height="9" rx="1.5" stroke={color} strokeWidth="1.6" />
           <path d={name === "lock" ? "M8 11V8a4 4 0 0 1 8 0v3" : "M8 11V8a4 4 0 0 1 7.5-2"} stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    // The mark menu's rows wear Survey's own glyphs (its Icons.jsx:
+    // selectGroup, alignLeft, brush, paintBucket, expandMenu).
+    case "group":
+      return (
+        <svg {...common}>
+          <path d="M9.80282 4.62973L15.8364 6.99069C19.3164 8.35243 21.0564 9.03329 20.9987 10.1133C20.941 11.1934 19.1251 11.6886 15.4933 12.6791C14.412 12.974 13.8713 13.1215 13.4964 13.4963C13.1215 13.8712 12.9741 14.4119 12.6791 15.4933C11.6887 19.125 11.1934 20.9409 10.1134 20.9986C9.03335 21.0563 8.35249 19.3163 6.99075 15.8363L4.62979 9.80276C3.20411 6.15934 2.49127 4.33764 3.41448 3.41442C4.3377 2.49121 6.15941 3.20405 9.80282 4.62973Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "alignLeft":
+      return (
+        <svg {...common}>
+          <path d="M4 6H20M4 12H14M4 18H18" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "copyFormat":
+      return (
+        <svg {...common}>
+          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m11 10 3 3" />
+            <path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" />
+            <path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" />
+          </g>
+        </svg>
+      );
+    case "pasteFormat":
+      return (
+        <svg {...common}>
+          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 11L11 3L2.4 11.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z" />
+            <path d="M5 2L10 7M2 13H17" />
+            <path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z" />
+          </g>
+        </svg>
+      );
+    case "expandMenu":
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" stroke={color} strokeWidth="1.5" />
+          <path d="M14 4.5V19.5" stroke={color} strokeWidth="1.5" />
+          <path d="M16.5 9H18M16.5 12H18M16.5 15H18" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
     case "bringFront":

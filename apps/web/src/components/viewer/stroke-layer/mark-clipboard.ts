@@ -140,7 +140,7 @@ export function markCenteredAt(
 
 let copied: CopiedMarks | null = null;
 // Imported copies reference a PDF object in its original asset and page.
-export const IMPORTED_PASTE_HINT = "Paste on any sheet in this PDF.";
+export const IMPORTED_PASTE_HINT = "Paste on any page of this PDF.";
 type ImportedClipboard = { origin?: import("@/lib/imported-copy-origin").ImportedCopyOrigin; paint?: import("@/lib/imported-pdf-annotation-style").ImportedPdfAnnotationStyle; explicit: boolean; scope: string; walkthroughId: string; pageKey: string; annotation: PdfImportedAnnotation };
 let imported: ImportedClipboard | null = null;
 export function copyImportedMark(entry: ImportedClipboard) {

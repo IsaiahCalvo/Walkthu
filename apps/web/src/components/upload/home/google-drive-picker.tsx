@@ -5,9 +5,10 @@ import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { DIALOG_BODY, DIALOG_HEAD, DIALOG_NATIVE, DIALOG_TITLE } from "@/components/dialog-look";
 import { createClient } from "@/utils/supabase/client";
-import { googleDriveToken, listGooglePdfs, openGooglePdf, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
+import { GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, signInCode, type GoogleDriveToken, type GooglePdf } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
-import { BUTTON, PAGE_COUNT } from "./home-control-classes";
+import { openSignInTab } from "@/lib/sign-in-tab";
+import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
 
 type Picker = { setVisible: (visible: boolean) => void };
 type PickerView = {
@@ -64,12 +65,14 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
   onPicked: (file: File) => void;
   onPickerVisibility: (visible: boolean) => void;
 }) {
-  const [connected, setConnected] = useState(false);
+  // null until the first answer: a click before it asks for a sign-in only if one is missing.
+  const [connected, setConnected] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<GooglePdf[] | null>(null);
   const [cursor, setCursor] = useState<string>();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const picker = useRef<Picker | null>(null);
@@ -107,6 +110,11 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
 
   function failure(error: unknown, signal: AbortSignal) {
     if (signal.aborted) return;
+    if (error instanceof GoogleDriveSaveError && error.code) {
+      setConnected(false);
+      setNeedsSignIn(true);
+      setFiles(null);
+    }
     setError(error instanceof Error ? error.message : "Could not open Google Drive. Try again.");
     setBusy("");
   }
@@ -136,11 +144,11 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
     }
   }
 
-  function launch() {
-    if (session.current && !session.current.signal.aborted) return;
+  function launch(signIn = connected === false) {
+    if (busy && session.current && !session.current.signal.aborted) return;
+    session.current?.abort();
     // Open during the click so the browser allows a sign-in tab.
-    const tab = connected ? null : window.open("about:blank", "_blank");
-    if (tab) tab.opener = null;
+    const tab = signIn ? openSignInTab() : null;
     consent.current = tab;
     const controller = new AbortController();
     session.current = controller;
@@ -148,10 +156,11 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
     setFiles(null);
     setCursor(undefined);
     setError("");
+    setNeedsSignIn(signIn);
     setOpen(true);
     onPickerVisibility(true);
-    if (!connected && !tab) {
-      failure(new Error("Allow pop-ups for Walkthru, then try connecting Google Drive again."), controller.signal);
+    if (signIn && !tab) {
+      failure(new Error("Your browser stopped the Google sign-in tab. Allow pop-ups for Walkthru, then try again."), controller.signal);
       return;
     }
     setBusy(tab ? "Finish signing in with Google…" : "Opening Google Drive…");
@@ -163,16 +172,13 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
     if (tab) {
       try {
         const result = await connectDrive(client, "google", {
-          open: (url) => {
-            if (tab.closed) return null;
-            tab.location.href = url;
-            return tab;
-          },
+          tab,
           cancelled: () => signal.aborted,
         });
         if (signal.aborted) return;
         if (!result.ok) throw new Error(result.error);
         setConnected(true);
+        setNeedsSignIn(false);
         setBusy("Opening Google Drive…");
       } finally {
         tab.close();
@@ -182,10 +188,7 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
 
     const token = await googleDriveToken(client);
     if (signal.aborted) return;
-    if (isDriveError(token)) {
-      if (token.code === "not_connected" || token.code === "reconnect") setConnected(false);
-      throw new Error(token.error);
-    }
+    if (isDriveError(token)) throw new GoogleDriveSaveError(token.error, signInCode(token.code));
     setConnected(true);
     const pickerKey = process.env.NEXT_PUBLIC_GOOGLE_PICKER_API_KEY;
     const sdk = pickerKey && token.appId ? await loadPicker().catch(() => null) : null;
@@ -221,7 +224,7 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
   return (
     <>
       <button ref={trigger} type="button" className={BUTTON} disabled={disabled}
-        aria-haspopup="dialog" onClick={launch}>
+        aria-haspopup="dialog" onClick={() => launch()}>
         {connected ? "Google Drive" : "Connect Google Drive"}
       </button>
       {open && createPortal(
@@ -234,6 +237,9 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
           <div className={`${DIALOG_BODY} space-y-2`}>
             {busy && <p role="status" className={PAGE_COUNT}>{busy}</p>}
             {error && <p role="alert" className="text-sm text-[var(--danger-text)]">{error}</p>}
+            {error && !files && <button type="button" className={needsSignIn ? BUTTON_PRIMARY : BUTTON} onClick={() => launch(needsSignIn)}>
+              {needsSignIn ? "Connect Google Drive" : "Try again"}
+            </button>}
             {files && <>
               {files.length ? <ul aria-label="Google Drive PDFs" className="max-h-48 divide-y divide-[var(--rule)] overflow-y-auto">
                 {files.map((file) => <li key={file.id}>

@@ -13,7 +13,6 @@ import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import {
   assertWalkthroughStorageAvailable,
-  isStorageLimitReason,
 } from "@/lib/storage-quota";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import {
@@ -92,12 +91,6 @@ function isMissingCombinedPdfRpc(error: { code?: string } | null) {
 // raw database text: it can be technical, or empty (a HEAD count has no body),
 // which left Home with no message and no Retry (Walkthu #929).
 const UPLOAD_SAVE_FAILED_REASON = "Couldn\u2019t save this plan. Try again.";
-
-function plainQuotaFailure(reason: string): { ok: false; reason: string } {
-  if (isStorageLimitReason(reason)) return { ok: false, reason };
-  console.error("[upload] storage usage check failed", { message: reason });
-  return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
-}
 
 async function assertCanCreateWalkthrough(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
@@ -248,7 +241,7 @@ export async function createSignedUploadUrlAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
-  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
+  if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
 
   const walkthroughId = randomUUID();
   const floorId = randomUUID();
@@ -321,7 +314,7 @@ export async function createSignedUploadUrlAction(
       reason: scaffoldErr?.message ?? "scaffold was not created",
       fileName: input.fileName,
     });
-    return { ok: false, reason: "Could not prepare this upload." };
+    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
   }
 
   // The exact reference now exists, so Storage can mint the upload capability.
@@ -363,7 +356,7 @@ export async function createSignedUploadUrlAction(
     return {
       ok: false,
       // The storage error is database text; the cause is logged above.
-      reason: "Could not prepare this upload. Try again.",
+      reason: UPLOAD_SAVE_FAILED_REASON,
     };
   }
 
@@ -398,7 +391,7 @@ export async function createSignedUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -427,7 +420,7 @@ export async function createSignedUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -520,7 +513,7 @@ export async function createExistingFloorUploadUrlAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
-  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
+  if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
 
   const walkthroughId = access.walkthroughId;
   const floorId = randomUUID();
@@ -582,7 +575,7 @@ export async function createExistingFloorUploadUrlAction(
     previewPersistence = "legacy";
   }
   if (scaffoldErr || scaffoldCreated !== true) {
-    return { ok: false, reason: "Could not prepare this upload." };
+    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
   }
 
   const { data: signed, error: signErr } = await supabase.storage
@@ -608,7 +601,7 @@ export async function createExistingFloorUploadUrlAction(
     return {
       ok: false,
       // The storage error is database text; the cause is logged above.
-      reason: "Could not prepare this upload. Try again.",
+      reason: UPLOAD_SAVE_FAILED_REASON,
     };
   }
 
@@ -631,7 +624,7 @@ export async function createExistingFloorUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -660,7 +653,7 @@ export async function createExistingFloorUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -858,7 +851,7 @@ async function registerUploadedFloorAsset(
           walkthroughId: input.walkthroughId,
         },
       );
-      return { ok: false, reason: "Could not finalize this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -901,7 +894,7 @@ async function registerUploadedFloorAsset(
       assetId: input.assetId,
       walkthroughId: input.walkthroughId,
     });
-    return { ok: false, reason: "Could not finalize this upload." };
+    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
   }
 
   // The validated active asset makes the walkthrough ready for read models.

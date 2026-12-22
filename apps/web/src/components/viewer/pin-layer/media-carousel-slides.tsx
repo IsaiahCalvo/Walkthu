@@ -66,16 +66,19 @@ export function RealMediaSlide({
         mediaNode
       )}
 
-      {onDelete ? <MediaRemoveButton isVideo={isVideo} onDelete={onDelete} /> : null}
+      {onDelete ? <MediaRemoveButton isVideo={isVideo} onNode={item.node_id !== null} onDelete={onDelete} /> : null}
     </div>
   );
 }
 
 function MediaRemoveButton({
   isVideo,
+  onNode,
   onDelete,
 }: {
   isVideo: boolean;
+  /** False for the whole walkthrough's own photos and videos. */
+  onNode: boolean;
   onDelete: () => void;
 }) {
   // The app's own dialog: the box drawn inside the thumbnail wrapped
@@ -90,7 +93,7 @@ function MediaRemoveButton({
         onClick={() => {
           void confirm({
             title: `Delete this ${isVideo ? "video" : "photo"}?`,
-            message: "It is removed from this Node for everyone.",
+            message: `It is removed from this ${onNode ? "Node" : "walkthrough"} for everyone.`,
             confirmLabel: "Delete",
             danger: true,
           }).then((ok) => {
@@ -109,6 +112,8 @@ function MediaRemoveButton({
 export function PendingMediaSlide({
   entry,
   thumbClass,
+  savedUrl,
+  savedOnNode = true,
   onRetry,
   onDismiss,
   onOpenSaved,
@@ -116,6 +121,9 @@ export function PendingMediaSlide({
 }: {
   entry: PendingMediaUpload;
   thumbClass: string;
+  /** The saved file. The server turns a HEIC into a JPEG, which this browser can show. */
+  savedUrl?: string | null;
+  savedOnNode?: boolean;
   onRetry?: (localId: string) => void;
   onDismiss?: (localId: string) => void;
   /** Once the file is saved, the preview opens and removes it like a saved item (#586). */
@@ -155,30 +163,31 @@ export function PendingMediaSlide({
           file={entry.file}
           kind={entry.kind}
           thumbClass={thumbClass}
-          fallback={pendingFallback}
+          fallback={
+            savedUrl && isPendingImage ? (
+              <img src={savedUrl} alt="" className={thumbClass} decoding="async" />
+            ) : (
+              pendingFallback
+            )
+          }
           controls={!(isUploaded && onOpenSaved)}
         />
       ) : pendingFallback ? (
         pendingFallback
       ) : (
-        <>
-          <span
-            aria-hidden="true"
-            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--destructive)] text-[12px] font-semibold text-[var(--on-destructive)]"
-          >
-            !
-          </span>
-          <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--danger-text)]">
-            {entry.error ?? "Upload failed"}
-          </span>
-        </>
+        <span
+          aria-hidden="true"
+          className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--destructive)] text-[12px] font-semibold text-[var(--on-destructive)]"
+        >
+          !
+        </span>
       )}
     </div>
   );
 
   return (
     <div
-      className="group relative"
+      className={`group relative${entry.status === "error" ? " flex flex-col items-center" : ""}`}
       data-testid="media-pending-slide"
       data-upload-status={entry.status}
     >
@@ -196,7 +205,7 @@ export function PendingMediaSlide({
       )}
 
       {isUploaded && onDeleteSaved ? (
-        <MediaRemoveButton isVideo={isPendingVideo} onDelete={onDeleteSaved} />
+        <MediaRemoveButton isVideo={isPendingVideo} onNode={savedOnNode} onDelete={onDeleteSaved} />
       ) : null}
 
       {isUploading && (
@@ -223,13 +232,23 @@ export function PendingMediaSlide({
         </div>
       )}
 
+      {/* Under the tile, not in it: 72px cut the reason off mid-word. */}
+      {entry.status === "error" && (
+        <p
+          role="alert"
+          className="mx-auto mt-1 max-w-[180px] text-center text-[11px] leading-tight text-[var(--danger-text)]"
+        >
+          {entry.error ?? "Upload failed"}
+        </p>
+      )}
+
       {entry.status === "error" && (
         <div className="mt-1 flex items-center justify-center gap-1">
           {onRetry && (
             <button
               type="button"
               onClick={() => onRetry(entry.localId)}
-              className="rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-medium text-[var(--on-accent)] hover:brightness-110"
+              className="relative rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-3 pointer-coarse:after:content-['']"
               data-testid="media-pending-retry"
             >
               Retry

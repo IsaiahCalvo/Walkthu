@@ -1,6 +1,7 @@
 import { isLiveRecording } from "@/lib/stale-recordings";
 import { parsePageOrder } from "@/lib/page-order";
 import { createClient } from "@/utils/supabase/server";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { resolveWalkthroughAccess } from "@/lib/walkthrough-access";
 import { loadAudioRanges } from "./details-audio";
 import { loadImportedPdfAnnotationEditsByAssetPage } from "./details-annotations";
@@ -152,36 +153,51 @@ export async function getWalkthroughDetails(
   });
   const importedPdfAnnotationEditsPromise =
     loadImportedPdfAnnotationEditsByAssetPage({ supabase, walkthroughId });
-  const mediaDetailsPromise = includeSecondary
-    ? supabase
-        .from("media_assets")
-        .select(
-          "id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id",
-        )
-        .eq("walkthrough_id", walkthroughId)
-        .is("deleted_at", null)
-        .order("captured_at_ms", { ascending: true })
-    : supabase
-        .from("media_assets")
-        .select("kind,node_id")
-        .eq("walkthrough_id", walkthroughId)
-        .is("deleted_at", null);
+  // Nodes, media and notes are read in pages: Supabase cuts each answer at
+  // 1,000 rows without an error, so a big walk opened with Nodes and photos
+  // missing (#803). The id keeps equal sort keys from skipping a row.
+  const mediaDetailsPromise = readCuePages<RawMedia | ContentMediaRow>((start, end) =>
+    includeSecondary
+      ? supabase
+          .from("media_assets")
+          .select(
+            "id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id",
+          )
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("captured_at_ms", { ascending: true })
+          .order("id")
+          .range(start, end)
+      : supabase
+          .from("media_assets")
+          .select("kind,node_id")
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("id")
+          .range(start, end),
+  );
   // Initial details still need lightweight note presence so smart-delete
   // cannot interpret deferred note bodies as an empty node.
-  const noteDetailsPromise = includeSecondary
-    ? supabase
-        .from("notes")
-        .select(
-          "id,node_id,floor_id,walkthrough_id,input_kind,text,version,updated_at,created_during_recording_id",
-        )
-        .eq("walkthrough_id", walkthroughId)
-        .is("deleted_at", null)
-        .order("updated_at", { ascending: false })
-    : supabase
-        .from("notes")
-        .select("node_id")
-        .eq("walkthrough_id", walkthroughId)
-        .is("deleted_at", null);
+  const noteDetailsPromise = readCuePages<RawNote | ContentNoteRow>((start, end) =>
+    includeSecondary
+      ? supabase
+          .from("notes")
+          .select(
+            "id,node_id,floor_id,walkthrough_id,input_kind,text,version,updated_at,created_during_recording_id",
+          )
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("updated_at", { ascending: false })
+          .order("id")
+          .range(start, end)
+      : supabase
+          .from("notes")
+          .select("node_id")
+          .eq("walkthrough_id", walkthroughId)
+          .is("deleted_at", null)
+          .order("id")
+          .range(start, end),
+  );
 
   const [
     { data: walkthrough, error },
@@ -213,14 +229,18 @@ export async function getWalkthroughDetails(
           .eq("walkthrough_id", walkthroughId)
           .order("created_at")
       : Promise.resolve({ data: [], error: null }),
-    supabase
-      .from("nodes")
-      .select(
-        "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
-      )
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("updated_at", { ascending: false }),
+    readCuePages<RawNode>((start, end) =>
+      supabase
+        .from("nodes")
+        .select(
+          "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
+        )
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null)
+        .order("updated_at", { ascending: false })
+        .order("id")
+        .range(start, end),
+    ),
     mediaDetailsPromise,
     // RLS controls collaborator visibility; do not add owner-only filtering.
     noteDetailsPromise,

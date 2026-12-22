@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { dbErrorReason } from "@/lib/db-error-reason";
 import {
   enqueueAndRunMeetingNotesJob,
   type MeetingNotesJobSupabase,
@@ -84,7 +85,7 @@ export async function generateMeetingNotesForTranscriptAction(
   if (downloadErr || !transcriptBlob) {
     return {
       ok: false,
-      reason: downloadErr?.message ?? "Could not read transcript text.",
+      reason: dbErrorReason(downloadErr, "Couldn’t read the transcript. Try again."),
     };
   }
 

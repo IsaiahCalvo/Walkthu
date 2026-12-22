@@ -8,8 +8,10 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   createAnnotationAction,
   mutateSavedAnnotationsAction,
+  throwIfNoAnswer,
 } from "@/lib/device-walkthrough/annotation-saves";
 import {
+  ANNOTATION_MUTATION_LIMITS,
   isValidAnnotationRevision,
   lockedChangeAllowed,
   type AnnotationMutationOperation,
@@ -27,6 +29,9 @@ import {
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { retryWhileOnline } from "@/lib/retry-while-online";
+import { beginSaveInFlight, endSaveInFlight } from "@/lib/saves-in-flight";
+import { ServerActionError } from "@/lib/web-runtime/action-client";
 import {
   dropPendingMark,
   flushPendingMarkChanges,
@@ -37,12 +42,13 @@ import {
   keepPendingMarkChange,
   listPendingMarkChanges,
   listPendingMarks,
+  type PendingMark,
 } from "./stroke-outbox";
 
 const OFFLINE_MARK_NOTE =
   "No connection. The mark is kept on this device and saves when the connection is back.";
-const PENDING_MARK_TIMEOUT_NOTE = "Saving that stroke timed out. Try again.";
-const PENDING_CHANGE_TIMEOUT_NOTE = "Saving that stroke change timed out. Try again.";
+const PENDING_MARK_TIMEOUT_NOTE = "Saving that annotation timed out. Try again.";
+const PENDING_CHANGE_TIMEOUT_NOTE = "Saving that annotation change timed out. Try again.";
 import {
   useAnnotationMutationGate,
   type AnnotationMutationGate,
@@ -52,6 +58,26 @@ export type SavedStrokeMutation = {
   annotation: AnnotationRecord;
   stroke: AnnotationStroke | null;
 };
+
+/** Splits a change to many marks into saves the server takes in one go. */
+export function saveBatches(changes: SavedStrokeMutation[]): SavedStrokeMutation[][] {
+  // Room left for the ids and the outline the save adds.
+  const maxChars = ANNOTATION_MUTATION_LIMITS.maxJsonBytes / 2;
+  const batches: SavedStrokeMutation[][] = [];
+  let chars = 0;
+  for (const change of changes) {
+    const size = change.stroke ? JSON.stringify(change.stroke).length : 0;
+    const batch = batches.at(-1);
+    if (batch && batch.length < ANNOTATION_MUTATION_LIMITS.maxOperations && chars + size <= maxChars) {
+      batch.push(change);
+      chars += size;
+    } else {
+      batches.push([change]);
+      chars = size;
+    }
+  }
+  return batches;
+}
 
 /**
  * A new mark goes on the active layer, a pasted one too. The default layer
@@ -123,6 +149,58 @@ export function useStrokeAnnotationActions({
   }>());
   const deletedPendingRef = useRef(new Set<string>());
   const flushRef = useRef<() => void>(() => {});
+  // Saves run one at a time, in the order they were made. A mark or an edit
+  // made while another one saves shows at once and waits its turn here.
+  const openSavesRef = useRef(0);
+  const beginSave = useCallback(() => {
+    openSavesRef.current += 1;
+    beginSaveInFlight(walkthroughId);
+    setMutationBusy(true);
+  }, [walkthroughId]);
+  const endSave = useCallback(() => {
+    openSavesRef.current -= 1;
+    endSaveInFlight(walkthroughId);
+    if (openSavesRef.current === 0) setMutationBusy(false);
+  }, [walkthroughId]);
+  // Edits in line, oldest first, per mark: what to show while they wait.
+  const queuedEditsRef = useRef(
+    new Map<string, Array<{ mutationId: string; stroke: AnnotationStroke | null }>>(),
+  );
+  const newestQueuedEdit = useCallback(
+    (annotationId: string) => queuedEditsRef.current.get(annotationId)?.at(-1),
+    [],
+  );
+  // Revisions this viewer's own changes have moved on ("id:old" to new), so an
+  // edit that waited is not taken for one that lost to somebody else's.
+  const ownRevisionsRef = useRef(new Map<string, number>());
+  const noteOwnRevisions = useCallback(
+    (rows: ReadonlyArray<{ id: string; revision: number }>) => {
+      for (const row of rows) {
+        ownRevisionsRef.current.set(`${row.id}:${row.revision - 1}`, row.revision);
+      }
+    },
+    [],
+  );
+  // New marks the server has not answered for yet.
+  const unsavedMarksRef = useRef(new Map<string, PendingMark>());
+  const shelvedMarksRef = useRef(new Set<string>());
+  // Saves that failed and wait for Retry, in the order they were made. `ids`
+  // are the saved marks an edit was for; a new mark has none yet.
+  const failedSavesRef = useRef<Array<{ ids: string[]; commit: () => Promise<unknown> }>>([]);
+  /** Several saves can fail while one message shows: Retry sends them all. */
+  const keepForRetry = useCallback((ids: string[], commit: () => Promise<unknown>) => {
+    failedSavesRef.current.push({ ids, commit });
+    retryRef.current = async () => {
+      const failed = failedSavesRef.current.splice(0);
+      await Promise.all(failed.map((save) => save.commit()));
+    };
+  }, []);
+  /** A save went well: its message goes, unless another still waits for Retry. */
+  const clearSaveError = useCallback(() => {
+    if (failedSavesRef.current.length > 0) return;
+    retryRef.current = null;
+    setMutationError(null);
+  }, []);
 
   const requireActiveViewer = useCallback(() => {
     if (ownsActiveViewer) return true;
@@ -151,38 +229,40 @@ export function useStrokeAnnotationActions({
     replayQueuesRef.current.set(real.id, queue);
     try {
       while (queue.pending) {
-        // Release wakes all listeners. Another listener may take the gate first.
-        while (gate.isBusy()) {
-          const onRelease = gate.onRelease;
-          await new Promise<void>((resolve) => {
-            if (!onRelease) {
-              setTimeout(resolve, 16);
-              return;
-            }
-            const unsubscribe = onRelease(() => {
-              unsubscribe();
-              resolve();
-            });
-          });
-        }
-        const latest = remappedMarksRef.current.get(tempId) ?? real;
-        const edit = queue.pending;
-        queue.pending = null;
-        const outcome = await commitSavedRef.current(
-          [{ annotation: latest, stroke: edit }], cryptoRandomUuid(), null, tempId,
+        await commitSavedRef.current(
+          () => {
+            const latest = remappedMarksRef.current.get(tempId) ?? real;
+            const edit = queue.pending;
+            queue.pending = null;
+            return edit ? [{ annotation: latest, stroke: edit }] : [];
+          },
+          cryptoRandomUuid(), null, tempId,
         );
-        if (outcome === "gate-busy") queue.pending ??= edit;
       }
     } finally {
       replayQueuesRef.current.delete(real.id);
     }
-  }, [gate, setAnnotationPatch]);
+  }, [setAnnotationPatch]);
 
   const reconcileCreatedMark = useCallback(
     (tempId: string, real: AnnotationRecord, storedEdit?: AnnotationStroke) => {
       remappedMarksRef.current.set(tempId, real);
       const edited = pendingEditsRef.current.get(tempId) ?? storedEdit;
       pendingEditsRef.current.delete(tempId);
+      // An edit or delete already in line holds the whole newer mark: keep
+      // showing that one, and let its own turn save it.
+      const inLine = queuedEditsRef.current.get(tempId);
+      if (inLine?.length) {
+        queuedEditsRef.current.delete(tempId);
+        queuedEditsRef.current.set(real.id, inLine);
+        const newest = inLine.at(-1)!.stroke;
+        if (newest) replaceOptimisticAnnotation(tempId, real, newest);
+        else {
+          markAnnotationDeleted(real.id);
+          replaceOptimisticAnnotation(tempId, real);
+        }
+        return;
+      }
       if (edited) {
         replaceOptimisticAnnotation(tempId, real, edited);
         void queueRemappedEdit(tempId, real, edited);
@@ -190,7 +270,7 @@ export function useStrokeAnnotationActions({
         replaceOptimisticAnnotation(tempId, real);
       }
     },
-    [queueRemappedEdit, replaceOptimisticAnnotation],
+    [markAnnotationDeleted, queueRemappedEdit, replaceOptimisticAnnotation],
   );
 
   const handleStrokeFinalized = useCallback(
@@ -200,7 +280,11 @@ export function useStrokeAnnotationActions({
      */
     async (
       stroke: LiveStroke,
-      options?: { historyGroupId?: string | null },
+      options?: {
+        historyGroupId?: string | null;
+        /** Told the mark's id as soon as it is on the page, before it is saved. */
+        onShown?: (tempId: string) => void;
+      },
     ): Promise<boolean> => {
       if (!requireActiveViewer()) return false;
       const payload = withLayer(
@@ -225,15 +309,6 @@ export function useStrokeAnnotationActions({
       });
 
       const commit = async (): Promise<boolean> => {
-        if (!gate.tryAcquire()) {
-          setMutationError({
-            message: "Another annotation change is still saving. Try again.",
-            retryable: false,
-          });
-          return false;
-        }
-        setMutationBusy(true);
-        setMutationError(null);
         const input = {
           annotationId,
           mutationId,
@@ -243,14 +318,19 @@ export function useStrokeAnnotationActions({
           kind: stroke.kind,
           stroke: payload,
         };
+        addOptimisticAnnotation(optimisticRecord);
+        unsavedMarksRef.current.set(tempId, { tempId, input, record: optimisticRecord });
+        beginSave();
+        const turn = gate.takeTurn();
+        if (turn) await turn;
+        if (failedSavesRef.current.length === 0) setMutationError(null);
         let result: Awaited<ReturnType<typeof createAnnotationAction>> = {
           ok: false,
           reason: "Save failed.",
         };
         let unreachable = false;
         try {
-          addOptimisticAnnotation(optimisticRecord);
-          const response = await createAnnotationAction(input);
+          const response = await throwIfNoAnswer(createAnnotationAction(input));
           result =
             response && typeof response === "object" && "ok" in response
               ? response
@@ -267,7 +347,11 @@ export function useStrokeAnnotationActions({
           };
         } finally {
           gate.release();
-          setMutationBusy(false);
+          endSave();
+          // Taken off this device again if the page was put away meanwhile
+          // and came back: this answer settles it.
+          unsavedMarksRef.current.delete(tempId);
+          if (shelvedMarksRef.current.delete(tempId)) dropPendingMark(walkthroughId, tempId);
         }
 
         // Offline (KAL-687): keep the mark on the page and send it when the
@@ -289,7 +373,7 @@ export function useStrokeAnnotationActions({
         if (result.ok) {
           const real = savedAnnotationToRecord(result.annotation);
           reconcileCreatedMark(tempId, real);
-          retryRef.current = null;
+          if (failedSavesRef.current.length === 0) retryRef.current = null;
           onCreateConfirmed?.(real, { historyGroupId: options?.historyGroupId ?? null });
           console.log("[draw:canvas:stroke-saved]", {
             annotationId: real.id,
@@ -303,13 +387,17 @@ export function useStrokeAnnotationActions({
         removeOptimisticAnnotation(tempId);
         const retryable = !/invalid|unavailable|not found/i.test(result.reason);
         const timedOut = /timed out/i.test(result.reason);
-        retryRef.current = retryable ? async () => void (await commit()) : null;
+        if (retryable) {
+          keepForRetry([], commit);
+        } else {
+          retryRef.current = null;
+        }
         setMutationError({
           message: timedOut
-            ? "Saving that stroke timed out. Try again."
+            ? "Saving that annotation timed out. Try again."
             : retryable
-              ? "Couldn’t save that stroke. Try again."
-              : "That stroke could not be saved safely.",
+              ? "Couldn’t save that annotation. Try again."
+              : "That annotation could not be saved safely.",
           retryable,
         });
         console.warn("[draw:canvas:stroke-save-failed]", {
@@ -319,7 +407,9 @@ export function useStrokeAnnotationActions({
         });
         return false;
       };
-      return commit();
+      const saving = commit();
+      options?.onShown?.(tempId);
+      return saving;
     },
     [
       addOptimisticAnnotation,
@@ -329,6 +419,9 @@ export function useStrokeAnnotationActions({
       strokeStyles,
       walkthroughId,
       gate,
+      beginSave,
+      endSave,
+      keepForRetry,
       onCreateConfirmed,
       newMarkLayerIdRef,
     ],
@@ -336,120 +429,181 @@ export function useStrokeAnnotationActions({
 
   const commitSavedStrokeMutation = useCallback(
     async (
-      changes: SavedStrokeMutation[],
+      /** What to save, or a function that says so once it is this one's turn. */
+      wanted: SavedStrokeMutation[] | (() => SavedStrokeMutation[]),
       mutationId: string,
       historyGroupId: string | null = null,
       replayTempId?: string,
-    ) => {
+    ): Promise<void> => {
       if (!requireActiveViewer()) return;
-      if (gate.isBusy()) {
-        if (replayTempId) return "gate-busy" as const;
-        retryRef.current = null;
-        setMutationError({
-          message:
-            "Another saved-stroke change is still saving. Wait for it to finish.",
-          retryable: false,
-        });
-        return;
-      }
-      // Locked marks keep still: they can only be unlocked or reordered.
-      const allowed = changes.filter((change) =>
-        lockedChangeAllowed(change.annotation.stroke, change.stroke),
-      );
-      if (allowed.length === 0) {
-        retryRef.current = null;
-        setMutationError({ message: "That annotation is locked. Unlock it first.", retryable: false });
-        return;
-      }
-      changes = allowed;
-      if (changes.some((change) => isPendingMarkId(walkthroughId, change.annotation.id))) {
-        retryRef.current = null;
-        setMutationError({
-          message: "This mark is still waiting to be saved. Edit it once the connection is back.",
-          retryable: false,
-        });
-        return;
-      }
-      const preparedChanges: SavedStrokeMutation[] = [];
-      const operations: AnnotationMutationOperation[] = [];
-      for (const change of changes) {
-        const revision = change.annotation.revision;
-        if (!isValidAnnotationRevision(revision)) {
-          retryRef.current = null;
-          setMutationError({
-            message: "This stroke needs to reload before it can be changed.",
-            retryable: false,
-          });
-          return;
-        }
-        const geometry = change.stroke
-          ? canonicalGeometry(change.stroke)
-          : null;
-        if (change.stroke && !geometry) {
-          retryRef.current = null;
-          setMutationError({
-            message: "That stroke geometry can’t be saved safely.",
-            retryable: false,
-          });
-          return;
-        }
-        const stroke =
-          change.stroke && geometry ? { ...change.stroke, geometry } : null;
-        preparedChanges.push({ annotation: change.annotation, stroke });
-        operations.push(
-          stroke
-            ? {
-                type: "update",
-                annotationId: change.annotation.id,
-                expectedRevision: revision,
-                stroke,
-              }
-            : {
-                type: "delete",
-                annotationId: change.annotation.id,
-                expectedRevision: revision,
-              },
+      let changes: SavedStrokeMutation[] = [];
+      if (typeof wanted !== "function") {
+        // Locked marks keep still: they can only be unlocked or reordered.
+        changes = wanted.filter((change) =>
+          lockedChangeAllowed(change.annotation.stroke, change.stroke),
         );
-      }
-      if (operations.length === 0) return;
-
-      // Offline (KAL-688): keep the edit on this device, in order, and send it
-      // later. The mark takes the revision the server will give it.
-      const keepForLater = () => {
-        if (isDeviceWalkthrough(walkthroughId)) return false;
-        const patches = preparedChanges.map((change) => ({
-          annotationId: change.annotation.id,
-          stroke: change.stroke,
-          revision: (change.annotation.revision ?? 0) + 1,
-        }));
-        if (!keepPendingMarkChange(walkthroughId, { mutationId, operations, patches })) return false;
-        const now = new Date().toISOString();
-        for (const patch of patches) {
-          if (patch.stroke) {
-            const local = { stroke: patch.stroke, revision: patch.revision, updated_at: now };
-            const pending = replayQueuesRef.current.get(patch.annotationId)?.pending;
-            setAnnotationPatch(patch.annotationId, pending ? { ...local, stroke: pending } : local);
-            if (replayTempId) {
-              remappedMarksRef.current.set(replayTempId, { ...preparedChanges[0]!.annotation, ...local });
-            }
-          }
+        if (changes.length === 0) {
+          if (wanted.length === 0) return;
+          retryRef.current = null;
+          setMutationError({ message: "That annotation is locked. Unlock it first.", retryable: false });
+          return;
         }
-        retryRef.current = null;
-        setMutationError({ message: OFFLINE_MARK_NOTE, retryable: false });
-        return true;
+      }
+      const showQueued = () => {
+        for (const { annotation, stroke } of changes) {
+          const inLine = queuedEditsRef.current.get(annotation.id) ?? [];
+          queuedEditsRef.current.set(annotation.id, [...inLine, { mutationId, stroke }]);
+          if (stroke) setAnnotationPatch(annotation.id, { ...confirmedPatch(annotation), stroke });
+          else markAnnotationDeleted(annotation.id);
+        }
+      };
+      const leaveQueue = () => {
+        for (const [id, inLine] of queuedEditsRef.current) {
+          const rest = inLine.filter((entry) => entry.mutationId !== mutationId);
+          if (rest.length === inLine.length) continue;
+          if (rest.length > 0) queuedEditsRef.current.set(id, rest);
+          else queuedEditsRef.current.delete(id);
+        }
+      };
+      /** What the mark shows once `stroke` is settled: a newer edit in line wins. */
+      const shownStroke = (annotationId: string, stroke: AnnotationStroke) =>
+        newestQueuedEdit(annotationId)?.stroke ??
+        replayQueuesRef.current.get(annotationId)?.pending ??
+        stroke;
+      /** Puts a change that can't be sent back to how the mark was. */
+      const putBack = (change: SavedStrokeMutation) => {
+        const { annotation } = change;
+        if (change.stroke) {
+          setAnnotationPatch(annotation.id, {
+            ...confirmedPatch(annotation),
+            stroke: shownStroke(annotation.id, annotation.stroke),
+          });
+        } else if (newestQueuedEdit(annotation.id)?.stroke !== null) {
+          restoreAnnotationDeleted(annotation.id);
+        }
       };
 
-      const commit = async () => {
-        if (!gate.tryAcquire()) return "gate-busy" as const;
+      const commit = async (): Promise<void> => {
+        beginSave();
+        const turn = gate.takeTurn();
+        if (turn) {
+          showQueued();
+          await turn;
+          leaveQueue();
+        }
         let gateHeld = true;
         const releaseGate = () => {
           if (!gateHeld) return;
           gateHeld = false;
           gate.release();
-          setMutationBusy(false);
+          endSave();
         };
-        setMutationBusy(true);
-        setMutationError(null);
+        try {
+          await send(releaseGate, turn !== null);
+        } finally {
+          releaseGate();
+        }
+      };
+
+      const send = async (releaseGate: () => void, waited: boolean) => {
+        // A retry sends the same changes again.
+        if (typeof wanted === "function" && changes.length === 0) changes = wanted();
+        // While this waited, its marks may have been saved for the first time or
+        // moved on by the change before it.
+        let settled = changes.map((change) => {
+          const saved = remappedMarksRef.current.get(change.annotation.id);
+          const id = saved?.id ?? change.annotation.id;
+          let revision = saved?.revision ?? change.annotation.revision;
+          while (revision !== undefined && ownRevisionsRef.current.has(`${id}:${revision}`)) {
+            revision = ownRevisionsRef.current.get(`${id}:${revision}`);
+          }
+          return id === change.annotation.id && revision === change.annotation.revision
+            ? change
+            : { ...change, annotation: { ...change.annotation, id, revision } };
+        });
+        if (waited) {
+          // Drawn offline and deleted before it was ever sent: just take it off.
+          settled = settled.filter(({ annotation, stroke }) => {
+            if (stroke || !isPendingMarkId(walkthroughId, annotation.id)) return true;
+            dropPendingMark(walkthroughId, annotation.id);
+            deletedPendingRef.current.add(annotation.id);
+            removeOptimisticAnnotation(annotation.id);
+            return false;
+          });
+        }
+        if (settled.length === 0) return;
+        const refuse = (message: string) => {
+          if (waited) settled.forEach(putBack);
+          retryRef.current = null;
+          setMutationError({ message, retryable: false });
+        };
+        if (settled.some((change) => isPendingMarkId(walkthroughId, change.annotation.id))) {
+          refuse("This mark is still waiting to be saved. Edit it once the connection is back.");
+          return;
+        }
+        const preparedChanges: SavedStrokeMutation[] = [];
+        const operations: AnnotationMutationOperation[] = [];
+        for (const change of settled) {
+          // Its own save failed, so there is nothing to change; that says so.
+          if (waited && change.annotation.id.startsWith("optimistic-")) continue;
+          const revision = change.annotation.revision;
+          if (!isValidAnnotationRevision(revision)) {
+            refuse("This stroke needs to reload before it can be changed.");
+            return;
+          }
+          const geometry = change.stroke
+            ? canonicalGeometry(change.stroke)
+            : null;
+          if (change.stroke && !geometry) {
+            refuse("That annotation can’t be saved safely.");
+            return;
+          }
+          const stroke =
+            change.stroke && geometry ? { ...change.stroke, geometry } : null;
+          preparedChanges.push({ annotation: change.annotation, stroke });
+          operations.push(
+            stroke
+              ? {
+                  type: "update",
+                  annotationId: change.annotation.id,
+                  expectedRevision: revision,
+                  stroke,
+                }
+              : {
+                  type: "delete",
+                  annotationId: change.annotation.id,
+                  expectedRevision: revision,
+                },
+          );
+        }
+        if (operations.length === 0) return;
+
+        // Offline (KAL-688): keep the edit on this device, in order, and send it
+        // later. The mark takes the revision the server will give it.
+        const keepForLater = () => {
+          if (isDeviceWalkthrough(walkthroughId)) return false;
+          const patches = preparedChanges.map((change) => ({
+            annotationId: change.annotation.id,
+            stroke: change.stroke,
+            revision: (change.annotation.revision ?? 0) + 1,
+          }));
+          if (!keepPendingMarkChange(walkthroughId, { mutationId, operations, patches })) return false;
+          const now = new Date().toISOString();
+          for (const patch of patches) {
+            if (patch.stroke) {
+              const local = { stroke: patch.stroke, revision: patch.revision, updated_at: now };
+              setAnnotationPatch(patch.annotationId, { ...local, stroke: shownStroke(patch.annotationId, patch.stroke) });
+              if (replayTempId) {
+                remappedMarksRef.current.set(replayTempId, { ...preparedChanges[0]!.annotation, ...local });
+              }
+            }
+          }
+          retryRef.current = null;
+          setMutationError({ message: OFFLINE_MARK_NOTE, retryable: false });
+          return true;
+        };
+
+        if (failedSavesRef.current.length === 0) setMutationError(null);
         let result: Awaited<ReturnType<typeof mutateSavedAnnotationsAction>> = {
           ok: false,
           reason: "Save failed.",
@@ -459,7 +613,7 @@ export function useStrokeAnnotationActions({
           for (const change of preparedChanges) {
             if (change.stroke) {
               setAnnotationPatch(change.annotation.id, {
-                stroke: change.stroke,
+                stroke: shownStroke(change.annotation.id, change.stroke),
                 revision: change.annotation.revision,
                 updated_at: change.annotation.updated_at,
               });
@@ -477,11 +631,9 @@ export function useStrokeAnnotationActions({
             }
           }
 
-          const response = await mutateSavedAnnotationsAction({
-            walkthroughId,
-            mutationId,
-            operations,
-          });
+          const response = await throwIfNoAnswer(
+            mutateSavedAnnotationsAction({ walkthroughId, mutationId, operations }),
+          );
           result =
             response && typeof response === "object" && "ok" in response
               ? response
@@ -506,6 +658,7 @@ export function useStrokeAnnotationActions({
           Array.isArray(result.annotations) &&
           result.annotations.length === preparedChanges.length
         ) {
+          noteOwnRevisions(result.annotations);
           for (let index = 0; index < preparedChanges.length; index += 1) {
             const change = preparedChanges[index]!;
             const authoritative = result.annotations[index]!;
@@ -515,44 +668,39 @@ export function useStrokeAnnotationActions({
                 revision: authoritative.revision,
                 updated_at: authoritative.updatedAt,
               };
-              const pending = replayQueuesRef.current.get(change.annotation.id)?.pending;
-              setAnnotationPatch(change.annotation.id, pending ? { ...confirmed, stroke: pending } : confirmed);
+              setAnnotationPatch(change.annotation.id, {
+                ...confirmed,
+                stroke: shownStroke(change.annotation.id, authoritative.stroke),
+              });
               if (replayTempId) {
                 remappedMarksRef.current.set(replayTempId, { ...change.annotation, ...confirmed });
               }
             }
           }
-          retryRef.current = null;
-          setMutationError(null);
+          // This newer version is the one to keep: an older edit of the same mark
+          // that failed is not sent again.
+          failedSavesRef.current = failedSavesRef.current.filter(
+            (failed) => !preparedChanges.some((change) => failed.ids.includes(change.annotation.id)),
+          );
+          clearSaveError();
           onSavedMutationConfirmed?.(preparedChanges, result.annotations, {
             historyGroupId,
           });
           return;
         }
 
-        for (const change of preparedChanges) {
-          if (change.stroke) {
-            setAnnotationPatch(
-              change.annotation.id,
-              {
-                ...confirmedPatch(change.annotation),
-                stroke: replayQueuesRef.current.get(change.annotation.id)?.pending ?? change.annotation.stroke,
-              },
-            );
-          } else {
-            restoreAnnotationDeleted(change.annotation.id);
-          }
-        }
+        preparedChanges.forEach(putBack);
         const reason = !result.ok ? result.reason : "Save failed.";
         const stale = /changed|refresh/i.test(reason);
         const timedOut = /timed out/i.test(reason);
-        retryRef.current = stale ? null : async () => { await commit(); };
+        if (stale) retryRef.current = null;
+        else keepForRetry(preparedChanges.map((change) => change.annotation.id), commit);
         setMutationError({
           message: stale
-            ? "That stroke changed elsewhere. The previous version was restored; reload before editing it."
+            ? "That annotation changed elsewhere. The previous version was restored; reload before editing it."
             : timedOut
-              ? "Saving that stroke change timed out. The previous version was restored. Try again."
-              : "Couldn’t save that stroke change. The previous version was restored. Try again.",
+              ? "Saving that annotation change timed out. The previous version was restored. Try again."
+              : "Couldn’t save that annotation change. The previous version was restored. Try again.",
           retryable: !stale,
         });
         console.warn("[draw:canvas:mutation-failed]", {
@@ -569,9 +717,16 @@ export function useStrokeAnnotationActions({
       gate,
       onSavedMutationConfirmed,
       requireActiveViewer,
+      removeOptimisticAnnotation,
       restoreAnnotationDeleted,
       setAnnotationPatch,
       walkthroughId,
+      beginSave,
+      endSave,
+      clearSaveError,
+      keepForRetry,
+      newestQueuedEdit,
+      noteOwnRevisions,
     ],
   );
 
@@ -622,17 +777,20 @@ export function useStrokeAnnotationActions({
     async (annotations: AnnotationRecord[], historyGroupId: string | null) => {
       const saved = dropUnsavedMarks(annotations);
       if (saved.length === 0) return;
-      await commitSavedStrokeMutation(
-        saved.map((annotation) => ({ annotation, stroke: null })),
-        cryptoRandomUuid(),
-        historyGroupId,
-      );
+      const batches = saveBatches(saved.map((annotation) => ({ annotation, stroke: null })));
+      const groupId = historyGroupId ?? (batches.length > 1 ? cryptoRandomUuid() : null);
+      await Promise.all(batches.map((batch) => commitSavedStrokeMutation(batch, cryptoRandomUuid(), groupId)));
     },
     [commitSavedStrokeMutation, dropUnsavedMarks],
   );
 
   const handleStrokeUpdated = useCallback(
     async (annotation: AnnotationRecord, stroke: AnnotationStroke) => {
+      // Behind an edit already in line, so the newest one is saved last.
+      if (newestQueuedEdit(annotation.id)) {
+        await commitSavedStrokeMutation([{ annotation, stroke }], cryptoRandomUuid());
+        return;
+      }
       if (annotation.id.startsWith("optimistic-")) {
         if (!requireActiveViewer() || !lockedChangeAllowed(annotation.stroke, stroke)) return;
         const geometry = canonicalGeometry(stroke);
@@ -661,12 +819,14 @@ export function useStrokeAnnotationActions({
       }
       await commitSavedStrokeMutation([{ annotation, stroke }], cryptoRandomUuid());
     },
-    [addOptimisticAnnotation, commitSavedStrokeMutation, queueRemappedEdit, requireActiveViewer, setAnnotationPatch, walkthroughId],
+    [addOptimisticAnnotation, commitSavedStrokeMutation, newestQueuedEdit, queueRemappedEdit, requireActiveViewer, setAnnotationPatch, walkthroughId],
   );
 
   const handlePartialErase = useCallback(
     async (changes: SavedStrokeMutation[]) => {
-      await commitSavedStrokeMutation(changes, cryptoRandomUuid());
+      const batches = saveBatches(changes);
+      const historyGroupId = batches.length > 1 ? cryptoRandomUuid() : null;
+      await Promise.all(batches.map((batch) => commitSavedStrokeMutation(batch, cryptoRandomUuid(), historyGroupId)));
     },
     [commitSavedStrokeMutation],
   );
@@ -685,9 +845,27 @@ export function useStrokeAnnotationActions({
   }, []);
 
   const dismissMutationError = useCallback(() => {
+    failedSavesRef.current = [];
     retryRef.current = null;
     setMutationError(null);
   }, []);
+
+  // Closing or reloading the page while marks are still in line: keep them on
+  // this device, as offline marks are, and the next open sends them. Each goes
+  // up under its own mutation id, so one that did land is not doubled.
+  useEffect(() => {
+    if (isDeviceWalkthrough(walkthroughId)) return;
+    const shelve = () => {
+      for (const mark of unsavedMarksRef.current.values()) {
+        const edited = pendingEditsRef.current.get(mark.tempId);
+        if (keepPendingMark(walkthroughId, edited ? { ...mark, editedStroke: edited } : mark)) {
+          shelvedMarksRef.current.add(mark.tempId);
+        }
+      }
+    };
+    window.addEventListener("pagehide", shelve);
+    return () => window.removeEventListener("pagehide", shelve);
+  }, [walkthroughId]);
 
   // Shows marks drawn offline again after a reload, and sends them when the
   // walkthrough opens and whenever the connection comes back (KAL-687).
@@ -712,14 +890,17 @@ export function useStrokeAnnotationActions({
       }
     }
     let cancelled = false;
+    // A retry nobody asked for doesn't repeat "timed out, try again".
+    let quiet = false;
     const retryPendingFlush = async () => {
       if (cancelled) return;
+      quiet = false;
       setMutationError(null);
       await flush();
     };
     const flushChanges = () =>
       flushPendingMarkChanges(walkthroughId, {
-        mutate: (input) => mutateSavedAnnotationsAction(input),
+        mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input)),
         onSaved: (change, rows) => {
           if (cancelled) return;
           change.patches.forEach((patch, index) => {
@@ -736,6 +917,7 @@ export function useStrokeAnnotationActions({
         onRetryableFailure: (change, reason) => {
           console.warn("[draw:canvas:pending-change-timed-out]", { mutationId: change.mutationId, reason });
           if (cancelled) return;
+          if (quiet) return;
           retryRef.current = retryPendingFlush;
           setMutationError({
             message: PENDING_CHANGE_TIMEOUT_NOTE,
@@ -755,7 +937,7 @@ export function useStrokeAnnotationActions({
     const flush = (): Promise<void> => {
       let markTimedOut = false;
       return flushPendingMarks(walkthroughId, {
-        create: createAnnotationAction,
+        create: (input) => throwIfNoAnswer(createAnnotationAction(input)),
         onSaved: (mark, saved) => {
           if (cancelled) return;
           const real = savedAnnotationToRecord(saved);
@@ -770,6 +952,7 @@ export function useStrokeAnnotationActions({
           markTimedOut = true;
           console.warn("[draw:canvas:pending-mark-timed-out]", { tempId: mark.tempId, reason });
           if (cancelled) return;
+          if (quiet) return;
           retryRef.current = retryPendingFlush;
           setMutationError({
             message: PENDING_MARK_TIMEOUT_NOTE,
@@ -801,15 +984,22 @@ export function useStrokeAnnotationActions({
         .catch(() => undefined);
     };
     const triggerFlush = () => {
+      quiet = false;
       void flush();
     };
     flushRef.current = triggerFlush;
     triggerFlush();
     window.addEventListener("online", triggerFlush);
+    const stopRetry = retryWhileOnline(() => {
+      if (listPendingMarks(walkthroughId).length + listPendingMarkChanges(walkthroughId).length === 0) return;
+      quiet = true;
+      void flush();
+    });
     return () => {
       cancelled = true;
       flushRef.current = () => {};
       window.removeEventListener("online", triggerFlush);
+      stopRetry();
     };
   }, [
     addOptimisticAnnotation,
@@ -833,6 +1023,7 @@ export function useStrokeAnnotationActions({
     dismissMutationError,
     discardMutationRetry: dismissMutationError,
     mutationBusy,
+    noteOwnRevisions,
   };
 }
 
@@ -859,6 +1050,8 @@ function isOfflineNetworkError(error: unknown): boolean {
     return true;
   }
   if (error instanceof TypeError) return true;
+  // The app's own server call never got an answer from the app.
+  if (error instanceof ServerActionError && error.isTransportError) return true;
   return /failed to fetch|networkerror|network error|load failed|fetch failed|internet disconnected|err_internet_disconnected|err_network/i.test(
     errorMessage(error),
   );

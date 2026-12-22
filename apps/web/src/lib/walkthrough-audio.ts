@@ -4,6 +4,7 @@ import {
   attachWalkthroughRecordingStoragePathAction,
   createWalkthroughRecordingUploadUrlAction,
 } from "@/app/actions/audio-actions";
+import { recordingBitsPerSecond } from "@/lib/recording-quality";
 
 // Web walkthrough-audio capture using the browser MediaRecorder API. The
 // existing pin-audio path uploads per-pin clips; this helper handles the
@@ -111,7 +112,7 @@ export async function uploadWalkthroughRecording(args: {
       }
       return { ok: false, reason: DIFFERENT_COPY_ON_SERVER, retryable: false };
     }
-    return { ok: false, reason: prep.reason, retryable: false };
+    return { ok: false, reason: prep.reason, retryable: prep.retryable === true };
   }
 
   if (prep.uploadRequired) {
@@ -247,14 +248,14 @@ export function startWalkthroughRecorder(args: {
   onChunk?: (chunk: Blob, seq: number) => void;
 }): WalkthroughRecorderHandle {
   const mimeType = pickMimeType();
-  // 96 kbps Opus is the sweet spot for spoken voice — small files, no audible
-  // artifacts. ~720 KB/min, so a 30 min walkthrough is ~22 MB (well under our
-  // 100 MB upload cap).
+  // Standard is 64 kbps, about 480 KB a minute: a 30-minute walk is 14 MB.
+  // High (128 kbps) doubles it, still well under the 100 MB upload cap.
+  const audioBitsPerSecond = recordingBitsPerSecond();
   const recorder = new MediaRecorder(
     args.stream,
     mimeType
-      ? { mimeType, audioBitsPerSecond: 96_000 }
-      : { audioBitsPerSecond: 96_000 },
+      ? { mimeType, audioBitsPerSecond }
+      : { audioBitsPerSecond },
   );
 
   const chunks: Blob[] = [];

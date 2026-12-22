@@ -14,9 +14,11 @@ name: Backend alerts
 # Uses the same repository secrets as supabase-advisor.yml:
 # SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF. Ported from Survey.
 
+# 2026-12-22 (KAL-978): no schedule any more. Walkthru's data moved to Survey's
+# database, and SUPABASE_PROJECT_REF here still names the old, paused project, so
+# every run failed. Survey's hourly Backend alerts reads walkthru.client_errors.
+# Kept to run by hand if Walkthru gets a project of its own again.
 on:
-  schedule:
-    - cron: '7 * * * *'
   workflow_dispatch:
 
 permissions:

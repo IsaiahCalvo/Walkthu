@@ -106,3 +106,21 @@ it("opens Google’s PDF picker directly and returns to the import menu on cance
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Google Drive" }));
   expect(picked).not.toHaveBeenCalled();
 });
+
+it("a click before the first answer never opens a sign-in tab, and an ended sign-in offers Connect in the dialog (KAL-977)", async () => {
+  const open = vi.spyOn(window, "open").mockReturnValue(null);
+  invoke.mockImplementation(async (_endpoint, { body }) => body.action === "drivePickerToken"
+    ? { data: null, error: { context: { status: 409, json: async () => ({ error: "Google needs you to connect again.", code: "reconnect" }) } } }
+    : { data: null, error: { name: "FunctionsFetchError" } });
+  render(<GoogleDrivePicker onPicked={vi.fn()} onPickerVisibility={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Connect Google Drive" }));
+  expect(open).not.toHaveBeenCalled();
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
+  dialog.open = true;
+  expect((await within(dialog).findByRole("alert")).textContent).toBe("Google needs you to connect again.");
+  // The tab is blocked: said at once, and the button stays for another try.
+  fireEvent.click(within(dialog).getByRole("button", { name: "Connect Google Drive" }));
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(within(dialog).getByRole("alert").textContent).toMatch(/Your browser stopped the Google sign-in tab/);
+  expect(within(dialog).getByRole("button", { name: "Connect Google Drive" })).toBeTruthy();
+});

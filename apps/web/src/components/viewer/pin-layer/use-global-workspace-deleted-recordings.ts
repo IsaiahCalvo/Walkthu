@@ -5,6 +5,7 @@ import {
   listDeletedWalkthroughRecordingsAction,
   restoreWalkthroughRecordingAction,
 } from "@/app/actions/recording-deletion-actions";
+import { orUnreachable } from "@/lib/server-reach";
 import type { DeletedRecording } from "@/lib/deleted-recordings";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 
@@ -51,10 +52,10 @@ export function useGlobalWorkspaceDeletedRecordings({
       setRestoreError(null);
       setRestoringId(recordingId);
       startRestore(async () => {
-        const result = await restoreWalkthroughRecordingAction({
+        const result = await orUnreachable(restoreWalkthroughRecordingAction({
           walkthroughId,
           recordingId,
-        });
+        }));
         setRestoringId(null);
         if (!result.ok) {
           setRestoreError(result.reason);

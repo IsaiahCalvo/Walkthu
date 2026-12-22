@@ -1,4 +1,4 @@
-import { union, type MultiPolygon, type Position, type Ring } from "martinez-polygon-clipping";
+import { unionPolygons, type MultiPolygon, type Position, type Ring } from "./polygon-clip";
 
 /**
  * Drawboard / Survey's three pen types, and the outline of a stroke whose width
@@ -174,28 +174,11 @@ function capsuleUnion(
   points: ReadonlyArray<{ x: number; y: number }>,
   radii: readonly number[],
 ): MultiPolygon {
-  let parts: MultiPolygon[] = [];
+  const parts: MultiPolygon = [];
   for (let i = 1; i < points.length; i += 1) {
-    parts.push([[taperedCapsule(points[i - 1]!, radii[i - 1]!, points[i]!, radii[i]!)]]);
+    parts.push([taperedCapsule(points[i - 1]!, radii[i - 1]!, points[i]!, radii[i]!)]);
   }
-  if (!parts.length) return [[circleRing(points[0]!, radii[0]!)]];
-  while (parts.length > 1) {
-    const merged: MultiPolygon[] = [];
-    for (let i = 0; i < parts.length; i += 2) {
-      if (i + 1 < parts.length) {
-        const result = union(parts[i]!, parts[i + 1]!);
-        if (result && Array.isArray(result) && result.length > 0) {
-          merged.push(result as MultiPolygon);
-        } else {
-          merged.push(parts[i]!);
-        }
-      } else {
-        merged.push(parts[i]!);
-      }
-    }
-    parts = merged;
-  }
-  return parts[0] ?? [];
+  return parts.length > 0 ? unionPolygons(parts) : [[circleRing(points[0]!, radii[0]!)]];
 }
 
 /** Exact MultiPolygon outline for a variable-width stroke (used by partial eraser & PDF export). */

@@ -11,7 +11,7 @@ import {
 import { isUnreachable } from "@/lib/server-reach";
 import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
-import { useRecordNodeHistory } from "./use-node-history";
+import { useTrackNodeStep } from "./use-node-history";
 import { useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
@@ -41,7 +41,7 @@ export function PopupPillHead({
 }: PopupPillHeadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
-  const recordNodeHistory = useRecordNodeHistory();
+  const trackNodeStep = useTrackNodeStep();
   const titleBaseline = useTitleEditBaseline(initialTitle);
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => ({
@@ -117,36 +117,32 @@ export function PopupPillHead({
       return;
     }
     const savedTitle = baseline;
-    startTransition(async () => {
+    startTransition(() => trackNodeStep(async () => {
       // Through the Node outbox (KAL-684 / #377): keeps offline renames on
       // this device and sends them automatically once back online.
       const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }).catch(
         () => null,
       );
-      if (!result || isUnreachable(result)) return;
+      if (!result || isUnreachable(result)) return null;
       if (result.ok) {
         clearDraft(titleKey);
-        if (!("queued" in result)) {
-          recordNodeHistory(
-            nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
-          );
-        }
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId,
           fields: { title: trimmed },
         });
-      } else {
-        // Refused for good: the draft would only bring the refused title back.
-        clearDraft(titleKey);
-        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
-        setTitleState((current) => ({
-          ...current,
-          name: baseline,
-          focusedPreviousTitle: null,
-        }));
+        return nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed });
       }
-    });
+      // Refused for good: the draft would only bring the refused title back.
+      clearDraft(titleKey);
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      setTitleState((current) => ({
+        ...current,
+        name: baseline,
+        focusedPreviousTitle: null,
+      }));
+      return null;
+    }));
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {

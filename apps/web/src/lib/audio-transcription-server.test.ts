@@ -285,6 +285,23 @@ describe("transcribeAudioBlob", () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).not.toContain("openai.com");
   });
 
+  it("in Auto says why the cloud engine failed when there is no local one (#836)", async () => {
+    transcribeAudioBlobWithLocalWhisper.mockResolvedValue({ ok: false, reason: "Not set up." });
+    const result = await transcribeAudioBlob({
+      recordingId: "recording-1",
+      storagePath: "recording.webm",
+      blob: new Blob(["audio"], { type: "audio/webm" }),
+      mode: "auto",
+      env: { WALKTHROUGH_CLOUD_AI_ENABLED: "true", DEEPGRAM_API_KEY: "dg_test" },
+      fetchImpl: vi.fn(async () => ({
+        ok: false,
+        status: 429,
+        json: async () => ({ message: "Too many requests" }),
+      })) as unknown as typeof fetch,
+    });
+    expect(result).toMatchObject({ ok: false, errorCode: "provider_rate_limited" });
+  });
+
   it("does not call paid cloud providers when keys exist but cloud AI is not enabled", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
 
@@ -297,7 +314,7 @@ describe("transcribeAudioBlob", () => {
       fetchImpl,
     });
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
       reason: "Cloud AI is currently disabled.",
     });

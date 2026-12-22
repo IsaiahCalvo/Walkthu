@@ -121,6 +121,112 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
   });
 
+  // The first finger of a pinch lands on a mark; the engine then cancels it
+  // (edit-cancel-on-pinch.ts).
+  it("a pinch that starts on a mark leaves the pick as it was", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.1, 0.7, 0.3)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    const touch = { button: 0, pointerType: "touch", clientX: 200, clientY: 100 };
+    fireEvent.pointerDown(hitOf(A), { ...touch, pointerId: 1 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    fireEvent.pointerCancel(hitOf(A), { ...touch, pointerId: 1 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
+
+    click(hitOf(B), { ...touch, pointerId: 2 });
+    fireEvent.pointerDown(hitOf(A), { ...touch, pointerId: 3 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    fireEvent.pointerCancel(hitOf(A), { ...touch, pointerId: 3 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([B])));
+  });
+
+  // A resize or a turn ends with the lift on bare page, and the browser sends
+  // the click there.
+  it("keeps the pick after a drag on a handle", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    const page = document.querySelector("[data-stroke-layer-page]")!;
+    click(hitOf(A));
+    fireEvent.click(page);
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    const handle = document.querySelector("[data-selection-handle]")!;
+    fireEvent.pointerDown(handle, { pointerId: 2, button: 0, clientX: 100, clientY: 50 });
+    fireEvent.pointerUp(page, { pointerId: 2, clientX: 60, clientY: 30 });
+    fireEvent.click(page);
+    await act(async () => {});
+    expect(picks.current.selectedIds).toEqual(new Set([A]));
+  });
+
+  it("shows every copy at once and picks the copies, not the marks they came from", async () => {
+    const saves: Array<() => void> = [];
+    createAnnotationAction.mockImplementation(
+      (input: { annotationId: string; stroke: unknown; pageIndex: number; floorId: string; kind: string }) =>
+        new Promise((resolve) =>
+          saves.push(() =>
+            resolve({
+              ok: true,
+              annotation: {
+                id: input.annotationId,
+                walkthroughId: "walkthrough-1",
+                floorId: input.floorId,
+                pageIndex: input.pageIndex,
+                kind: input.kind,
+                stroke: input.stroke,
+                revision: 1,
+                updatedAt: "2026-11-23T00:00:01.000Z",
+              },
+            }),
+          ),
+        ),
+    );
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    click(hitOf(A));
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    click(hitOf(B), { shiftKey: true, clientX: 600, clientY: 300 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
+    fireEvent.keyDown(window, { key: "d", code: "KeyD", ctrlKey: true });
+    // Neither copy is saved yet, and both are drawn and picked.
+    await waitFor(() => expect(document.querySelectorAll('[data-annotation-id^="optimistic-"]').length).toBe(2));
+    await waitFor(() => expect(picks.current.selectedIds.size).toBe(2));
+    expect(picks.current.selectedIds.has(A)).toBe(false);
+    await act(async () => saves.shift()!());
+    await waitFor(() => expect(saves.length).toBe(1));
+    await act(async () => saves.shift()!());
+    const made = createAnnotationAction.mock.calls.map(([input]) => input.annotationId);
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set(made)));
+  });
+
+  it("drops the pick on Escape, but not while a box is being typed in", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    click(hitOf(A));
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    const field = document.body.appendChild(document.createElement("input"));
+    fireEvent.keyDown(field, { key: "Escape" });
+    field.remove();
+    await act(async () => {});
+    expect(picks.current.selectedIds).toEqual(new Set([A]));
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
+  });
+
+  it("shows an icon on every row of the mark menu", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    click(hitOf(A));
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    click(hitOf(B), { shiftKey: true, clientX: 600, clientY: 300 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
+    fireEvent.contextMenu(document.querySelector('[data-page-key="floor-1:0"]')!, { clientX: 600, clientY: 300 });
+    const rows = await waitFor(() => {
+      const found = [...document.querySelectorAll('[role="menu"][aria-label="2 annotations"] [role="menuitem"]')];
+      expect(found.length).toBeGreaterThan(5);
+      return found;
+    });
+    expect(rows.map((row) => row.textContent)).toEqual(expect.arrayContaining(["Group", "Align", "Properties"]));
+    expect(rows.filter((row) => !row.querySelector("svg")).map((row) => row.textContent)).toEqual([]);
+  });
+
   it("adds a mark to the pick with Shift-click and takes it out with Alt-click", async () => {
     render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
     const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;

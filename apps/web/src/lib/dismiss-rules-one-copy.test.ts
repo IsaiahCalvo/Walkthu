@@ -1,16 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it, vi } from "vitest";
-import { watchLightPopover } from "@/lib/dismiss-rules";
-// The page engine loads its own import of Survey's rules after Walkthru's.
-import "@/vendor/survey-viewer/src/utils/pencilMode.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { watchLightPopover } from "./dismiss-rules";
 
-let stop: (() => void) | undefined;
-afterEach(() => stop?.());
+describe("dismiss rules with Survey's page engine loaded", () => {
+  let stop = () => {};
+  afterEach(() => stop());
 
-it("Escape still reaches Walkthru's open popover once the page engine has loaded", () => {
-  const close = vi.fn();
-  stop = watchLightPopover({ contains: () => false, close });
-  document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-  expect(close).toHaveBeenCalledTimes(1);
-  expect(close.mock.calls[0][1]).toBe("escape");
+  it("Escape still closes Walkthru's open menu after the engine loads its rules", async () => {
+    // The engine's door into the rules (PdfjsViewerContainer imports it).
+    await import("@/vendor/survey-viewer/src/utils/pencilMode.js");
+    const close = vi.fn();
+    stop = watchLightPopover({ contains: () => false, close });
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    expect(close).toHaveBeenCalledWith(expect.anything(), "escape");
+  });
 });

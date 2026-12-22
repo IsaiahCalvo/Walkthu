@@ -1,20 +1,18 @@
 import { visibleLineSegments } from "@/lib/markup-geometry/line-curve";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import {
-  diff,
-  intersection,
-  union,
-  type Geometry as MartinezGeometry,
+  intersectPolygons,
+  roundLinePolygons,
+  subtractPolygons,
   type MultiPolygon,
   type Polygon,
   type Position,
   type Ring,
-} from "martinez-polygon-clipping";
+} from "@/lib/markup-geometry/polygon-clip";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { StrokePoint } from "./stroke-path";
 
-// martinez-polygon-clipping 0.8.1 is MIT licensed. Boolean operations stay
-// bounded here because malformed or adversarial geometry can be expensive.
+// Bounded, so a broken or endless stroke can't hold up the page.
 export const MAX_ERASER_SAMPLES = 512;
 export const MAX_STROKE_POINTS = 10_000;
 export const MAX_STROKE_SEGMENTS = 64;
@@ -22,11 +20,16 @@ export const MAX_STROKE_POLYGONS = 32;
 export const MAX_STROKE_RINGS = 128;
 export const MAX_RINGS_PER_POLYGON = 32;
 export const MAX_RING_VERTICES = 4_096;
-const MAX_ERASER_CIRCLES = 512;
-const MAX_GEOMETRY_WORK = 8_000_000;
 const CIRCLE_VERTICES = 16;
 const EPSILON = 1e-7;
-const MIN_AREA_PX2 = 1e-5;
+const MIN_AREA_PX2 = 1e-2;
+/** Corners closer to a straight line than this are left out of a cut edge. */
+const EDGE_TOLERANCE_PX = 0.15;
+/**
+ * The eraser's round edge is drawn a little coarser than that, so a cut edge
+ * keeps every corner and the same spot erased again takes nothing more.
+ */
+const ERASER_ROUND_TOLERANCE_PX = 0.25;
 
 export type CanonicalStrokeGeometry =
   | { type: "centerline"; segments: StrokePoint[][] }
@@ -136,22 +139,6 @@ export function eraseStrokeGeometry({
   }
 
   const radius = eraserRadiusPx * screenToPageScale;
-  const centers = expandSweep(
-    eraserPoints.map((point) => toPixel(point, pageWidth, pageHeight)),
-    Math.max(radius * 0.5, 0.5),
-  );
-  if (!centers) return { kind: "rejected", reason: "budget-exceeded" };
-
-  const estimate = estimateSourceWork(sourceGeometry);
-  const clippingVertices = centers.length * (CIRCLE_VERTICES + 1);
-  if (
-    estimate.vertices * Math.max(1, estimate.booleanOperations) +
-      estimate.vertices * clippingVertices +
-      clippingVertices * centers.length >
-    MAX_GEOMETRY_WORK
-  ) {
-    return { kind: "rejected", reason: "budget-exceeded" };
-  }
 
   let source: ReturnType<typeof sourcePolygons>;
   try {
@@ -167,28 +154,18 @@ export function eraseStrokeGeometry({
   }
   if ("kind" in source) return source;
 
+  const fill = sourceGeometry.type === "outline" ? "evenodd" : "nonzero";
   let visibleSource: MultiPolygon;
-  try {
-    visibleSource = normalizeMultiPolygon(
-      intersection(source.polygons, pageBoundsPolygon(pageWidth, pageHeight)),
-    );
-  } catch {
-    return { kind: "rejected", reason: "clipping-failed" };
-  }
-  if (visibleSource.length === 0) {
-    return { kind: "rejected", reason: "invalid-stroke" };
-  }
-
-  let eraser: MultiPolygon;
-  try {
-    eraser = unionCircles(centers, radius);
-  } catch {
-    return { kind: "rejected", reason: "clipping-failed" };
-  }
-
   let output: MultiPolygon;
   try {
-    output = normalizeMultiPolygon(diff(visibleSource, eraser));
+    visibleSource = intersectPolygons(source.polygons, [pageBoundsPolygon(pageWidth, pageHeight)], fill);
+    if (visibleSource.length === 0) return { kind: "rejected", reason: "invalid-stroke" };
+    const eraser = roundLinePolygons(
+      dedupeConsecutive(eraserPoints.map((point) => toPixel(point, pageWidth, pageHeight))),
+      radius,
+      ERASER_ROUND_TOLERANCE_PX,
+    );
+    output = subtractPolygons(visibleSource, eraser);
   } catch {
     return { kind: "rejected", reason: "clipping-failed" };
   }
@@ -201,7 +178,7 @@ export function eraseStrokeGeometry({
   const normalized = normalizeOutput(output, pageWidth, pageHeight);
   if ("kind" in normalized) return normalized;
   const mirror = normalized.polygons[0]?.[0];
-  if (!mirror) return { kind: "rejected", reason: "invalid-stroke" };
+  if (!mirror) return { kind: "deleted" };
   return {
     kind: "updated",
     geometry: {
@@ -224,34 +201,6 @@ function pageBoundsPolygon(pageWidth: number, pageHeight: number): Polygon {
       [0, 0],
     ],
   ];
-}
-
-function estimateSourceWork(geometry: CanonicalStrokeGeometry): {
-  vertices: number;
-  booleanOperations: number;
-} {
-  if (geometry.type === "outline") {
-    return {
-      vertices: geometry.polygons.reduce(
-        (total, polygon) =>
-          total + polygon.reduce((sum, ring) => sum + ring.length + 1, 0),
-        0,
-      ),
-      booleanOperations: 0,
-    };
-  }
-  let points = 0;
-  let edges = 0;
-  for (const segment of geometry.segments) {
-    points += segment.length;
-    edges += Math.max(0, segment.length - 1);
-  }
-  return {
-    // Each edge becomes a closed rectangle; each point becomes a closed
-    // circle used for round SVG-compatible joins and caps.
-    vertices: edges * 5 + points * (CIRCLE_VERTICES + 1),
-    booleanOperations: edges + points,
-  };
 }
 
 export function canonicalGeometry(
@@ -369,13 +318,11 @@ function sourcePolygons(
       Array.isArray(penWidths) &&
       penWidths.length === pxPoints.length;
     const ribbons = useVariable
-      ? normalizeMultiPolygon(
-          variableWidthPolygon(
-            pxPoints,
-            penWidths.map((f) => Math.max(0.25, (widthPx * f) / 2)),
-          ),
+      ? variableWidthPolygon(
+          pxPoints,
+          penWidths.map((f) => Math.max(0.25, (widthPx * f) / 2)),
         )
-      : strokeToRoundRibbon(pxPoints, widthPx);
+      : roundLinePolygons(dedupeConsecutive(pxPoints), widthPx / 2);
     if (ribbons.length === 0) {
       return { kind: "rejected", reason: "invalid-stroke" };
     }
@@ -385,40 +332,6 @@ function sourcePolygons(
     return { kind: "rejected", reason: "budget-exceeded" };
   }
   return { polygons };
-}
-
-function strokeToRoundRibbon(
-  source: ReadonlyArray<PixelPoint>,
-  width: number,
-): MultiPolygon {
-  const points = dedupeConsecutive(source);
-  if (!finitePositive(width) || points.length === 0) return [];
-  const radius = width / 2;
-  let combined: MartinezGeometry | null = null;
-  const add = (polygon: Polygon) => {
-    combined = combined ? union(combined, polygon) : polygon;
-    if (!combined) throw new Error("empty ribbon union");
-  };
-  for (let index = 0; index < points.length - 1; index += 1) {
-    const start = points[index]!;
-    const end = points[index + 1]!;
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const length = Math.hypot(dx, dy);
-    if (length <= EPSILON) continue;
-    const offsetX = (-dy / length) * radius;
-    const offsetY = (dx / length) * radius;
-    add([
-      closeRing([
-        [start.x + offsetX, start.y + offsetY],
-        [end.x + offsetX, end.y + offsetY],
-        [end.x - offsetX, end.y - offsetY],
-        [start.x - offsetX, start.y - offsetY],
-      ]),
-    ]);
-  }
-  for (const point of points) add([circleRing(point, radius)]);
-  return normalizeMultiPolygon(combined);
 }
 
 export function strokeToRibbonPolygon(
@@ -482,29 +395,6 @@ function miterOffset(
   return { x: x * half * multiplier, y: y * half * multiplier };
 }
 
-function unionCircles(centers: PixelPoint[], radius: number): MultiPolygon {
-  let combined: MartinezGeometry | null = null;
-  for (const center of centers) {
-    const polygon: Polygon = [circleRing(center, radius)];
-    combined = combined ? union(combined, polygon) : polygon;
-    if (!combined) throw new Error("empty circle union");
-  }
-  return normalizeMultiPolygon(combined);
-}
-
-function normalizeMultiPolygon(
-  geometry: MartinezGeometry | null,
-): MultiPolygon {
-  if (!geometry || geometry.length === 0) return [];
-  const first = geometry[0];
-  if (!first) return [];
-  const firstNested = first[0];
-  if (!firstNested) return [];
-  return typeof firstNested[0] === "number"
-    ? [geometry as Polygon]
-    : (geometry as MultiPolygon);
-}
-
 function normalizeOutput(
   polygons: MultiPolygon,
   pageWidth: number,
@@ -530,12 +420,14 @@ function normalizeOutput(
       return { kind: "rejected", reason: "budget-exceeded" };
     }
     const nextPolygon: StrokePoint[][] = [];
-    for (const rawRing of polygon) {
+    for (const [index, rawRing] of polygon.entries()) {
       const opened = openRing(rawRing);
+      // A speck nobody can see is left out; the rest of the cut still counts.
       if (opened.length < 3 || Math.abs(ringArea(rawRing)) <= MIN_AREA_PX2) {
-        return { kind: "rejected", reason: "invalid-stroke" };
+        if (index === 0) break;
+        continue;
       }
-      const ring = simplifyClosedRing(opened, 0.15);
+      const ring = simplifyClosedRing(opened, EDGE_TOLERANCE_PX);
       if (ring.length > MAX_RING_VERTICES) {
         return { kind: "rejected", reason: "budget-exceeded" };
       }
@@ -555,7 +447,7 @@ function normalizeOutput(
       }
       nextPolygon.push(normalized);
     }
-    result.push(nextPolygon);
+    if (nextPolygon.length > 0) result.push(nextPolygon);
   }
   return { polygons: result };
 }
@@ -605,32 +497,6 @@ function pointToSegmentDistance(
   const projX = start[0] + t * dx;
   const projY = start[1] + t * dy;
   return Math.hypot(point[0] - projX, point[1] - projY);
-}
-
-function expandSweep(
-  points: PixelPoint[],
-  spacing: number,
-): PixelPoint[] | null {
-  const expanded: PixelPoint[] = [];
-  for (let index = 0; index < points.length; index += 1) {
-    const point = points[index]!;
-    const previous = points[index - 1];
-    if (previous) {
-      const steps = Math.ceil(
-        Math.hypot(point.x - previous.x, point.y - previous.y) / spacing,
-      );
-      for (let step = 1; step < steps; step += 1) {
-        expanded.push({
-          x: previous.x + ((point.x - previous.x) * step) / steps,
-          y: previous.y + ((point.y - previous.y) * step) / steps,
-        });
-        if (expanded.length >= MAX_ERASER_CIRCLES) return null;
-      }
-    }
-    expanded.push(point);
-    if (expanded.length > MAX_ERASER_CIRCLES) return null;
-  }
-  return expanded;
 }
 
 function circleRing(center: PixelPoint, radius: number): Ring {

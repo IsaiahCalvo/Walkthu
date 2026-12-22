@@ -182,6 +182,22 @@ function PhoneHeaderPagesBody({
     if (target !== page) onPageNumberChange(target);
   }
 
+  const zoomSteps = (
+    <div role="group" aria-label="Zoom level" className="phone-header-pages__steppers">
+      <button type="button" aria-label="Zoom out" disabled={percent <= MIN_ZOOM_PERCENT} onClick={onZoomOut}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
+          <path d="M3.5 8h9" />
+        </svg>
+      </button>
+      <span className="phone-header-pages__percent" aria-live="polite">{`${percent}%`}</span>
+      <button type="button" aria-label="Zoom in" disabled={percent >= MAX_ZOOM_PERCENT} onClick={onZoomIn}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
+          <path d="M3.5 8h9M8 3.5v9" />
+        </svg>
+      </button>
+    </div>
+  );
+
   return (
     <div ref={rootRef} data-testid="phone-header-pages" className="phone-header-pages">
       <button
@@ -264,22 +280,10 @@ function PhoneHeaderPagesBody({
               if (event.target === event.currentTarget && menuLeaving) setMenuLeaving(false);
             }}
           >
-            <div role="group" aria-label="Zoom level" className="phone-header-pages__steppers">
-              <button type="button" aria-label="Zoom out" disabled={percent <= MIN_ZOOM_PERCENT} onClick={onZoomOut}>
-                <svg aria-hidden="true" viewBox="0 0 16 16" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
-                  <path d="M3.5 8h9" />
-                </svg>
-              </button>
-              <span className="phone-header-pages__percent" aria-live="polite">{`${percent}%`}</span>
-              <button type="button" aria-label="Zoom in" disabled={percent >= MAX_ZOOM_PERCENT} onClick={onZoomIn}>
-                <svg aria-hidden="true" viewBox="0 0 16 16" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
-                  <path d="M3.5 8h9M8 3.5v9" />
-                </svg>
-              </button>
-            </div>
             {showViewCard ? (
-              <ViewCardBody zoomMode={zoomMode} fitHandlers={fitHandlers} spreadsEnabled={spreadsEnabled} spread="single" phone />
+              <ViewCardBody zoomMode={zoomMode} fitHandlers={fitHandlers} spreadsEnabled={spreadsEnabled} spread="single" phone zoom={zoomSteps} />
             ) : <>
+            {zoomSteps}
             <div role="listbox" aria-label="Zoom and fit mode" className="phone-header-pages__rows">
               {FIT_OPTIONS.map((option) => {
                 const on = zoomMode === option.id;

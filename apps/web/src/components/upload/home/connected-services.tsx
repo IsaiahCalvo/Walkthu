@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
 import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type DriveProvider } from "@/lib/microsoft-drive";
 import { createClient } from "@/utils/supabase/client";
@@ -13,7 +13,7 @@ import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
 // so it read as linked and not linked at once. A row here joins the drive
 // (OneDrive or Google Drive) and the sign-in method of the same company.
 
-type Drive = { connected: boolean; email: string | null; reconnect?: boolean };
+type Drive = { connected: boolean; email: string | null; reconnect?: boolean; unknown?: boolean };
 type Company = { key: "microsoft" | "google"; label: string; identity: "azure" | "google"; drive: DriveProvider; driveName: string };
 
 const COMPANIES: Company[] = [
@@ -24,9 +24,9 @@ const COMPANIES: Company[] = [
 export type AccountRow = {
   key: "kalvoe" | Company["key"];
   label: string;
-  state: "signed-in" | "linked" | "reconnect" | "none";
+  state: "signed-in" | "linked" | "reconnect" | "unknown" | "none";
   status: string;
-  action: "link" | "unlink" | "reconnect" | null;
+  action: "link" | "unlink" | "reconnect" | "check" | null;
   unlinkBlocked?: boolean;
   usedToSignIn?: boolean;
   usesDrive?: boolean;
@@ -64,6 +64,12 @@ export function accountRows(
         key: company.key, label: company.label, state: "reconnect", action: "reconnect",
         status: `Sign-in ran out. Reconnect to keep ${company.driveName} working.`,
       });
+    } else if (drive?.unknown) {
+      // No answer is not "Not linked": saying so sent people to link again.
+      rows.push({
+        key: company.key, label: company.label, state: "unknown", action: "check",
+        status: `Could not check ${company.driveName}. Check your connection.`,
+      });
     } else if (drive?.connected || signIns.length) {
       const who = drive?.email || (signIns[0]?.identity_data?.email as string | undefined) || `your ${company.label} account`;
       const uses = [signIns.length ? "sign-in" : null, drive?.connected ? company.driveName : null].filter(Boolean).join(" and ");
@@ -87,7 +93,13 @@ export function ConnectedServices({ email }: { email: string }) {
   const [identities, setIdentities] = useState<UserIdentity[] | null>(null);
   const [drives, setDrives] = useState<Partial<Record<Company["key"], Drive>>>({});
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<AccountRow["key"] | null>(null);
+  // Waiting for Microsoft's or Google's page; Cancel ends the wait.
+  const [waiting, setWaiting] = useState(false);
+  const round = useRef(0);
+  useEffect(() => () => {
+    round.current += 1;
+  }, []);
   const { confirm, dialog } = useConfirmDialog();
 
   const load = useCallback(async () => {
@@ -101,9 +113,9 @@ export function ConnectedServices({ email }: { email: string }) {
     const next: Partial<Record<Company["key"], Drive>> = {};
     COMPANIES.forEach((company, index) => {
       const status = statuses[index];
-      next[company.key] = isDriveError(status)
-        ? { connected: false, email: null, reconnect: status.code === "reconnect" }
-        : status;
+      // An error here is about the check itself, for both companies at once:
+      // it never says that one company's sign-in ran out (#1061).
+      next[company.key] = isDriveError(status) ? { connected: false, email: null, unknown: true } : status;
     });
     setDrives(next);
   }, []);
@@ -118,14 +130,20 @@ export function ConnectedServices({ email }: { email: string }) {
     const company = COMPANIES.find(({ key }) => key === row.key);
     if (!company) return;
     if (row.action === "unlink" && !(await confirm(unlinkConfirmWords(row)))) return;
-    setBusy(true);
+    const mine = (round.current += 1);
+    const stopped = () => round.current !== mine;
+    setBusy(row.key);
     setError("");
     try {
       const client = createClient();
       if (row.action === "link" || row.action === "reconnect") {
-        const done = await connectDrive(client, company.drive);
+        setWaiting(true);
+        // Straight from the click: connectDrive opens the sign-in tab itself.
+        const done = await connectDrive(client, company.drive, { cancelled: stopped });
+        if (stopped()) return;
+        setWaiting(false);
         if (!done.ok) throw new Error(done.error);
-      } else {
+      } else if (row.action === "unlink") {
         if (drives[company.key]?.connected) {
           const off = await driveCall(client, "disconnect", { provider: company.drive });
           if (isDriveError(off)) throw new Error(off.error);
@@ -140,10 +158,19 @@ export function ConnectedServices({ email }: { email: string }) {
       }
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not update ${row.label}.`);
+      if (!stopped()) setError(err instanceof Error ? err.message : `Could not update ${row.label}.`);
     } finally {
-      setBusy(false);
+      if (!stopped()) {
+        setBusy(null);
+        setWaiting(false);
+      }
     }
+  }
+
+  function cancelWait() {
+    round.current += 1;
+    setBusy(null);
+    setWaiting(false);
   }
 
   const rows = identities ? accountRows(email, identities, drives) : null;
@@ -153,7 +180,9 @@ export function ConnectedServices({ email }: { email: string }) {
       <p className={`mt-1 ${PAGE_COUNT}`}>The accounts linked to your Kal Voe account.</p>
       {error ? <p role="alert" className="mt-3 text-[12px] text-[var(--danger-text)]">{error}</p> : null}
       <div className="mt-4 grid gap-3">
-        {rows ? rows.map((row) => (
+        {rows ? rows.map((row) => {
+          const waits = waiting && busy === row.key;
+          return (
           <div key={row.key} data-linked-account={row.key} data-state={row.state}
             className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -162,21 +191,22 @@ export function ConnectedServices({ email }: { email: string }) {
               </span>
               <span className="min-w-0">
                 <span className="block text-[14px] font-semibold text-[var(--ink)]">{row.label}</span>
-                <span className={`block text-[12px] ${row.state === "reconnect" ? "text-[var(--warn)]" : row.state === "none" ? "text-[var(--ink-muted)]" : "text-[var(--accent)]"}`}>
-                  {row.state === "reconnect" ? "⚠ " : ""}{row.status}
+                <span className={`block text-[12px] ${waits || row.state === "unknown" ? "text-[var(--ink-muted)]" : row.state === "reconnect" ? "text-[var(--warn)]" : row.state === "none" ? "text-[var(--ink-muted)]" : "text-[var(--accent)]"}`}>
+                  {waits ? `Say yes on the ${row.label} page in the new tab.` : <>{row.state === "reconnect" ? "⚠ " : ""}{row.status}</>}
                 </span>
               </span>
             </div>
             {row.action ? (
-              <button type="button" className={row.action === "reconnect" ? BUTTON_PRIMARY : BUTTON}
-                disabled={busy || row.unlinkBlocked}
-                aria-label={row.action === "unlink" ? `Unlink ${row.label}` : undefined}
-                onClick={() => void act(row)}>
-                {row.action === "reconnect" ? "Reconnect" : row.action === "unlink" ? "Unlink" : `Link ${row.label}`}
+              <button type="button" className={row.action === "reconnect" && !waits ? BUTTON_PRIMARY : BUTTON}
+                disabled={(busy !== null && !waits) || row.unlinkBlocked}
+                aria-label={waits ? `Cancel linking ${row.label}` : row.action === "unlink" ? `Unlink ${row.label}` : row.action === "check" ? `Try ${row.label} again` : undefined}
+                onClick={() => waits ? cancelWait() : void act(row)}>
+                {waits ? "Cancel" : row.action === "reconnect" ? "Reconnect" : row.action === "unlink" ? "Unlink" : row.action === "check" ? "Try again" : `Link ${row.label}`}
               </button>
             ) : null}
           </div>
-        )) : !error ? (
+          );
+        }) : !error ? (
           [0, 1, 2].map((n) => <div key={n} aria-hidden="true" className="h-[62px] rounded-[10px] bg-[var(--bg-elev-2)]" />)
         ) : null}
       </div>

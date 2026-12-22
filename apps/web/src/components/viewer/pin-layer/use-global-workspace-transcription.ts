@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranscriptionReady } from "@/components/transcription-ready-context";
+import { orUnreachable } from "@/lib/server-reach";
 import { canTranscribeWith } from "@/lib/transcription-ready";
 import {
   useCallback,
@@ -45,7 +46,8 @@ type UseGlobalWorkspaceTranscriptionArgs = {
   setLocalTranscriptCues: Dispatch<SetStateAction<TranscriptCueRecord[]>>;
   setLocalActionItems: Dispatch<SetStateAction<ActionItemRecord[]>>;
   setLocalTranscriptInsights: Dispatch<SetStateAction<TranscriptInsightRecord[]>>;
-  refresh: () => void;
+  /** Loads what the server wrote for this recording, its real line times included. */
+  refresh: (recordingId: string) => void;
 };
 
 export function useGlobalWorkspaceTranscription({
@@ -65,7 +67,11 @@ export function useGlobalWorkspaceTranscription({
   setLocalTranscriptInsights,
   refresh,
 }: UseGlobalWorkspaceTranscriptionArgs) {
-  const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
+  // Each answer belongs to the recording it was asked for: the pager moves on
+  // when a new one uploads (#833).
+  const [failure, setFailure] = useState<{ recordingId: string; reason: string } | null>(null);
+  const transcriptionError = failure?.recordingId === recordingId ? failure.reason : null;
+  const recordingIdRef = useRef(recordingId);
   const [transcriptionJob, setTranscriptionJob] = useState<AiJobReadModelItem | null>(null);
   const [localStatus, setLocalStatus] = useState<AudioTranscriptionStatus>(() =>
     deriveAudioTranscriptionStatus({
@@ -75,7 +81,6 @@ export function useGlobalWorkspaceTranscription({
     }),
   );
   const [, startTranscription] = useTransition();
-  const cleaningTimerRef = useRef<number | null>(null);
   const fetchSequenceRef = useRef(0);
   const activeJobIdRef = useRef<string | null>(null);
   const refreshRef = useRef(refresh);
@@ -103,7 +108,8 @@ export function useGlobalWorkspaceTranscription({
 
   useEffect(() => {
     refreshRef.current = refresh;
-  }, [refresh]);
+    recordingIdRef.current = recordingId;
+  }, [recordingId, refresh]);
 
   const loadAiJobStatus = useCallback(async () => {
     const currentRecordingId = recordingId;
@@ -148,7 +154,7 @@ export function useGlobalWorkspaceTranscription({
         nextJob?.status === "succeeded" &&
         previousActiveJobId === nextJob.id
       ) {
-        refreshRef.current();
+        refreshRef.current(currentRecordingId);
       }
 
       activeJobIdRef.current =
@@ -193,38 +199,24 @@ export function useGlobalWorkspaceTranscription({
     return () => window.clearInterval(interval);
   }, [enabled, loadAiJobStatus, transcriptionJob?.id, transcriptionJob?.presentation.isActive]);
 
-  useEffect(() => {
-    return () => {
-      if (cleaningTimerRef.current !== null) window.clearTimeout(cleaningTimerRef.current);
-    };
-  }, []);
-
   function runTranscription() {
     if (!enabled || !recordingId || !canRunTranscription) return;
     if (transcriptionMode === "cloud" && !cloudAllowed) {
-      setTranscriptionError("Cloud transcription is not available on this account.");
+      setFailure({ recordingId, reason: "Cloud transcription is not available on this account." });
       return;
     }
-    setTranscriptionError(null);
+    setFailure(null);
     setTranscriptionJob(null);
     setLocalStatus("transcribing");
-    if (cleaningTimerRef.current !== null) window.clearTimeout(cleaningTimerRef.current);
-    cleaningTimerRef.current = window.setTimeout(() => {
-      setLocalStatus((current) => (current === "transcribing" ? "cleaning" : current));
-    }, 350);
     startTranscription(async () => {
-      const result = await transcribeWalkthroughAudioAction({
-        walkthroughId,
-        recordingId,
-        mode: transcriptionMode,
-      });
-      if (cleaningTimerRef.current !== null) {
-        window.clearTimeout(cleaningTimerRef.current);
-        cleaningTimerRef.current = null;
-      }
+      const result = await orUnreachable(
+        transcribeWalkthroughAudioAction({ walkthroughId, recordingId, mode: transcriptionMode }),
+      );
+      const stillShown = recordingIdRef.current === recordingId;
       if (!result.ok) {
+        setFailure({ recordingId, reason: result.reason });
+        if (!stillShown) return;
         setLocalStatus("failed");
-        setTranscriptionError(result.reason);
         void loadAiJobStatus();
         return;
       }
@@ -233,16 +225,12 @@ export function useGlobalWorkspaceTranscription({
         recordingId,
         result,
         createdAt,
-        durationMs: selectedRecording?.duration_ms,
       });
       setLocalTranscripts((prev) => [
         ...prev.filter((transcript) => transcript.recording_id !== recordingId),
         ...localRecords.transcripts,
       ]);
-      setLocalTranscriptCues((prev) => [
-        ...prev.filter((cue) => cue.recording_id !== recordingId),
-        ...localRecords.transcriptCues,
-      ]);
+      setLocalTranscriptCues((prev) => prev.filter((cue) => cue.recording_id !== recordingId));
       setLocalActionItems((prev) => [
         ...prev.filter((item) => item.transcript_id !== result.cleanedTranscriptId),
         ...localRecords.actionItems,
@@ -251,9 +239,10 @@ export function useGlobalWorkspaceTranscription({
         ...prev.filter((insight) => insight.recording_id !== recordingId),
         ...localRecords.transcriptInsights,
       ]);
+      refresh(recordingId);
+      if (!stillShown) return;
       setLocalStatus("done");
       setTranscriptView("cleaned");
-      refresh();
       void loadAiJobStatus();
     });
   }

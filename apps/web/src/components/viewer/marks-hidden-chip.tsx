@@ -16,7 +16,7 @@ export function MarksHiddenChip() {
   return (
     <StackedToast show={hidden}>
       <div role="status" data-marks-hidden-chip="" className={TOAST}>
-        <span>Marks hidden</span>
+        <span>Marks and Nodes hidden</span>
         <button type="button" onClick={() => setMarksHidden(false)} className={TOAST_ACTION}>
           Show
         </button>

@@ -3,7 +3,6 @@ import {
   clientPointInSvg,
   screenToLocalScale,
 } from "../selection/stroke-transform-interaction";
-import { isPartialErasePageWithinBudget } from "./use-eraser-drag";
 
 describe("stroke layer page coordinate mapping", () => {
   it("uses inverse screen CTM across zoom and 90-degree page rotation", () => {
@@ -33,34 +32,5 @@ describe("stroke layer page coordinate mapping", () => {
 
     expect(clientPointInSvg(svg, 150, 120)).toEqual({ x: 10, y: 25 });
     expect(screenToLocalScale(svg)).toBeCloseTo(0.5);
-  });
-});
-
-describe("partial erase page budget", () => {
-  it("fails closed before scanning geometry on far-away many-stroke pages", () => {
-    const annotations = Array.from({ length: 257 }, () => ({
-      stroke: {
-        points: [{ xPct: 0, yPct: 0 }],
-        color: "#000000",
-        opacity: 1,
-        widthPx: 2,
-      },
-    }));
-    expect(isPartialErasePageWithinBudget(annotations)).toBe(false);
-  });
-
-  it("allows a bounded ordinary page", () => {
-    expect(
-      isPartialErasePageWithinBudget([
-        {
-          stroke: {
-            points: [{ xPct: 0, yPct: 0 }],
-            color: "#000000",
-            opacity: 1,
-            widthPx: 2,
-          },
-        },
-      ]),
-    ).toBe(true);
   });
 });

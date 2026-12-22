@@ -3,7 +3,6 @@ import type { AnnotationRecord } from "@/lib/walkthroughs";
 import {
   formatPt,
   headerCountText,
-  kindLabel,
   onePage,
   parseTyped,
   planTypedChange,
@@ -50,9 +49,12 @@ describe("properties panel model", () => {
     expect(headerCountText(3)).toBe("3 annotations selected");
   });
 
-  it("names marks in the tool bar's words", () => {
+  it("names marks as the Annotations panel does", () => {
     const a = rect("a", 0.1, 0.1, 0.2, 0.2);
-    expect(kindLabel(a)).toBe("Rectangle");
+    expect(selectionKindLabel([a])).toBe("Rectangle");
+    // A picture sits on a rect frame, and an Arrow is a line with a head.
+    expect(selectionKindLabel([rect("c", 0, 0, 1, 1, { shape: { kind: "rect" }, image: { src: "data:,", width: 2, height: 2 } })])).toBe("Image");
+    expect(selectionKindLabel([rect("d", 0, 0, 1, 1, { shape: { kind: "line", arrowheadStyle: "vShape" } })])).toBe("Arrow");
     expect(selectionKindLabel([a, rect("b", 0, 0, 1, 1, { shape: { kind: "ellipse" } })])).toBe("Mixed");
   });
 

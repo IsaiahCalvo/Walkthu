@@ -156,13 +156,31 @@ describe("markups model", () => {
     ]);
   });
 
+  it("lists a shape with the Cloud line as a Cloud, as Survey", () => {
+    const rows = buildMarkupRows(
+      {
+        "floor-1:0": [
+          annotation("poly", { shape: { kind: "polygon" } }),
+          annotation("cloud", { shape: { kind: "polygon" }, lineStyle: "cloud" }),
+          annotation("box", { text: { kind: "text", value: "x", fontSizePx: 14 }, lineStyle: "cloud" }),
+        ],
+      },
+      { sheetNumbers },
+    );
+    expect(groupMarkupRows(rows).map((group) => [group.label, group.rows[0]!.id])).toEqual([
+      ["Clouds", "cloud"],
+      ["Text boxes", "box"],
+      ["Polygons", "poly"],
+    ]);
+  });
+
   it("writes CSV with spreadsheet-safe cells", () => {
     const rows = buildMarkupRows(
       { "floor-1:0": [annotation("t", { text: { kind: "callout", value: '=SUM(A1), "x"', fontSizePx: 14 } })] },
       { sheetNumbers },
     );
     expect(markupRowsToCsv(rows)).toBe(
-      'Sheet,Kind,Text,Colour,Updated,Reading,Quantity,Unit\r\n1,Callout,"\'=SUM(A1), ""x""",#ff0000,2026-11-13T00:00:00.000Z,,,\r\n',
+      'Page,Kind,Text,Colour,Updated,Reading,Quantity,Unit\r\n1,Callout,"\'=SUM(A1), ""x""",#ff0000,2026-11-13T00:00:00.000Z,,,\r\n',
     );
   });
 });

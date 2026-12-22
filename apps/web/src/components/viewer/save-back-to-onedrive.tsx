@@ -137,8 +137,15 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
         </div>
       ) : null}
       {/* While Connect waits it sees a typed code on its own; after it gave up, start again. */}
-      {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
-      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void saveBack.saveBack()} /> : null}
+      {state.kind === "busy" && state.connecting ? (
+        <div className="px-1.5 pb-1">
+          <button type="button" onClick={saveBack.dismiss} className={small}>
+            Cancel
+          </button>
+          <MicrosoftCodeBox onDone={() => undefined} />
+        </div>
+      ) : null}
+      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void saveBack.afterSignIn()} /> : null}
       {state.kind === "done" ? (
         <div className="px-2.5 pb-1 text-[var(--text-muted)]" role="status">
           <p>{state.text}</p>

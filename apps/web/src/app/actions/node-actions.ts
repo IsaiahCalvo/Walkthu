@@ -11,10 +11,15 @@ import {
 } from "@/lib/node-change-conflict";
 import { requireUser } from "@/lib/auth";
 import { isRevisionConflictCode } from "@/lib/postgres-conflict";
+import { throwOnServerTrouble } from "@/lib/server-trouble";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
+import { dbErrorReason } from "@/lib/db-error-reason";
+
+/** Shown when the database refuses for a reason only we can read. */
+const NODE_SAVE_FAILED = "Couldn’t save the Node. Try again.";
 
 export type CreateNodeInput = {
   walkthroughId: string;
@@ -84,6 +89,45 @@ function nodeSuiteFields(row: NodeSuiteRow | null | undefined): NodeSuiteFields 
 
 const CLIENT_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 
+/**
+ * The Node an earlier send made for this client id. One deleted since is a
+ * refusal: sending it again must not bring it back as a new Node (#1159).
+ */
+async function findNodeByClientId(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  walkthroughId: string,
+  clientId: string,
+): Promise<CreateNodeResult | null> {
+  const { data, error } = await supabase
+    .from("nodes")
+    .select(`id,title,page_index,x_pct,y_pct,floor_id,walkthrough_id,node_type_id,updated_at,created_during_recording_id,deleted_at,${NODE_SUITE_COLUMNS}`)
+    .eq("walkthrough_id", walkthroughId)
+    .eq("client_id", clientId)
+    .order("deleted_at", { ascending: false, nullsFirst: true })
+    .limit(1)
+    .maybeSingle();
+  throwOnServerTrouble(error);
+  if (error) return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
+  if (!data) return null;
+  if (data.deleted_at) return { ok: false, reason: "This Node was deleted." };
+  return {
+    ok: true,
+    node: {
+      id: data.id,
+      title: data.title,
+      pageIndex: data.page_index,
+      xPct: Number(data.x_pct),
+      yPct: Number(data.y_pct),
+      floorId: data.floor_id,
+      walkthroughId: data.walkthrough_id,
+      nodeTypeId: data.node_type_id ?? null,
+      updatedAt: data.updated_at,
+      createdDuringRecordingId: data.created_during_recording_id ?? null,
+      ...nodeSuiteFields(data),
+    },
+  };
+}
+
 export async function createNodeAction(
   input: CreateNodeInput,
 ): Promise<CreateNodeResult> {
@@ -105,6 +149,7 @@ export async function createNodeAction(
     userId: user.id,
     walkthroughId: input.walkthroughId,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
 
@@ -112,33 +157,8 @@ export async function createNodeAction(
   if (clientId !== null && !CLIENT_ID_PATTERN.test(clientId))
     return { ok: false, reason: "Invalid client id." };
   if (clientId !== null) {
-    const { data: existing, error: existingError } = await supabase
-      .from("nodes")
-      .select(`id,title,page_index,x_pct,y_pct,floor_id,walkthrough_id,node_type_id,updated_at,created_during_recording_id,${NODE_SUITE_COLUMNS}`)
-      .eq("walkthrough_id", access.walkthroughId)
-      .eq("client_id", clientId)
-      .is("deleted_at", null)
-      .limit(1)
-      .maybeSingle();
-    if (existingError) return { ok: false, reason: existingError.message };
-    if (existing) {
-      return {
-        ok: true,
-        node: {
-          id: existing.id,
-          title: existing.title,
-          pageIndex: existing.page_index,
-          xPct: Number(existing.x_pct),
-          yPct: Number(existing.y_pct),
-          floorId: existing.floor_id,
-          walkthroughId: existing.walkthrough_id,
-          nodeTypeId: existing.node_type_id ?? null,
-          updatedAt: existing.updated_at,
-          createdDuringRecordingId: existing.created_during_recording_id ?? null,
-          ...nodeSuiteFields(existing),
-        },
-      };
-    }
+    const earlier = await findNodeByClientId(supabase, access.walkthroughId, clientId);
+    if (earlier) return earlier;
   }
 
   const { data: floor, error: floorError } = await supabase
@@ -148,6 +168,7 @@ export async function createNodeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
+  throwOnServerTrouble(floorError);
   if (floorError || !floor) return { ok: false, reason: "Plan not found." };
 
   if (input.nodeTypeId) {
@@ -157,6 +178,7 @@ export async function createNodeAction(
       .eq("id", input.nodeTypeId)
       .is("deleted_at", null)
       .maybeSingle();
+    throwOnServerTrouble(nodeTypeErr);
     if (
       nodeTypeErr ||
       !nodeType ||
@@ -177,8 +199,14 @@ export async function createNodeAction(
     p_y_pct: input.yPct,
     p_node_type_id: input.nodeTypeId ?? null,
   });
+  if (error?.code === "23505" && clientId !== null) {
+    // Another send of this Node saved first.
+    const earlier = await findNodeByClientId(supabase, access.walkthroughId, clientId);
+    if (earlier) return earlier;
+  }
+  throwOnServerTrouble(error);
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
-    return { ok: false, reason: error?.message ?? "Create failed." };
+    return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   }
   const row = Array.isArray(data) ? data[0] : data;
   const activeRecording = await findActiveWalkthroughRecording(
@@ -263,6 +291,7 @@ export async function updateNodeAction(
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .maybeSingle();
+  throwOnServerTrouble(lookupError);
   if (lookupError || !existingNode) {
     return { ok: false, reason: "Node not found." };
   }
@@ -271,11 +300,14 @@ export async function updateNodeAction(
     userId: user.id,
     walkthroughId: existingNode.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Node not found." };
   if (input.expected) {
     const current = existingNode;
-    if (nodeMovedSince(input.expected, current)) {
+    // Already where this move puts it: an earlier send landed and only its
+    // answer was lost.
+    if (nodeMovedSince(input.expected, current) && nodeMovedSince(input, current)) {
       return {
         ok: false,
         reason: NODE_MOVED_ELSEWHERE_REASON,
@@ -319,6 +351,7 @@ export async function updateNodeAction(
       .eq("walkthrough_id", access.walkthroughId)
       .is("deleted_at", null)
       .maybeSingle();
+    throwOnServerTrouble(floorError);
     if (floorError || !floor) return { ok: false, reason: "Plan not found." };
     patch.floor_id = input.floorId;
   }
@@ -330,6 +363,7 @@ export async function updateNodeAction(
         .eq("id", input.nodeTypeId)
         .is("deleted_at", null)
         .maybeSingle();
+      throwOnServerTrouble(nodeTypeErr);
       if (
         nodeTypeErr ||
         !nodeType ||
@@ -356,9 +390,11 @@ export async function updateNodeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .select("walkthrough_id, updated_at")
-    .single();
-  if (error || !data)
-    return { ok: false, reason: error?.message ?? "Save failed." };
+    .maybeSingle();
+  throwOnServerTrouble(error);
+  if (error) return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
+  // Deleted between the look-up and the save.
+  if (!data) return { ok: false, reason: "Node not found." };
 
   // Pin moves and titles update optimistically. Route revalidation would
   // remount the PDF renderer and briefly invalidate pin portal targets.
@@ -392,6 +428,7 @@ export async function deleteNodeAction(input: {
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .single();
+  throwOnServerTrouble(lookupErr);
   if (lookupErr || !node) return { ok: false, reason: "Node not found." };
 
   const access = await authorizeWalkthroughAction({
@@ -399,6 +436,7 @@ export async function deleteNodeAction(input: {
     userId: user.id,
     walkthroughId: node.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Node not found." };
 
@@ -414,7 +452,8 @@ export async function deleteNodeAction(input: {
         .is("deleted_at", null)
         .gt("updated_at", madeAt)
         .limit(1);
-      if (newerErr) return { ok: false, reason: newerErr.message };
+      throwOnServerTrouble(newerErr);
+      if (newerErr) return { ok: false, reason: dbErrorReason(newerErr, NODE_SAVE_FAILED) };
       if (newer && newer.length > 0) {
         return { ok: false, reason: NODE_CHANGED_SINCE_DELETE_REASON, changedSince: true };
       }
@@ -428,7 +467,8 @@ export async function deleteNodeAction(input: {
     .update({ deleted_at: now })
     .eq("id", input.nodeId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (nodeErr) return { ok: false, reason: nodeErr.message };
+  throwOnServerTrouble(nodeErr);
+  if (nodeErr) return { ok: false, reason: dbErrorReason(nodeErr, NODE_SAVE_FAILED) };
 
   // Hard FK cascades would discard dependent offline-replay identity. Rows
   // already deleted keep their own time, so undo leaves them deleted.
@@ -478,6 +518,7 @@ export async function restoreNodeAction(input: {
     .select("id, walkthrough_id, deleted_at, updated_at")
     .eq("id", input.nodeId)
     .maybeSingle();
+  throwOnServerTrouble(lookupErr);
   if (lookupErr || !node) return { ok: false, reason: "Node not found." };
 
   const access = await authorizeWalkthroughAction({
@@ -485,6 +526,7 @@ export async function restoreNodeAction(input: {
     userId: user.id,
     walkthroughId: node.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Node not found." };
   if (!node.deleted_at) return { ok: true, updatedAt: node.updated_at };
@@ -498,8 +540,9 @@ export async function restoreNodeAction(input: {
     .eq("deleted_at", deletedAt)
     .select("updated_at")
     .maybeSingle();
+  throwOnServerTrouble(error);
   if (error || !data)
-    return { ok: false, reason: error?.message ?? "Restore failed." };
+    return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
 
   for (const table of ["notes", "media_assets", "audio_ranges"] as const) {
     await supabase

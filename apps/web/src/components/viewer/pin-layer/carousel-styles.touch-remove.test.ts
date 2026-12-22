@@ -1,6 +1,6 @@
 import { compile } from "tailwindcss";
 import { describe, expect, it } from "vitest";
-import { CAROUSEL_THUMB_DELETE_X_CLASS } from "./carousel-styles";
+import { CAROUSEL_STEP_BUTTON_CLASS, CAROUSEL_THUMB_DELETE_X_CLASS } from "./carousel-styles";
 
 // Tailwind 4 applies group-hover only on screens that can hover, so a
 // hover-only Remove never shows on a phone (#584). Build the real class list
@@ -25,5 +25,19 @@ describe("saved photo and video Remove on touch (#584)", () => {
     const css = await cssFor(CAROUSEL_THUMB_DELETE_X_CLASS);
     expect(css).toMatch(/\.hidden \{\s*display:\s*none;/);
     expect(css).toMatch(/:hover \*\)\s*\{\s*@media \(hover: hover\)\s*\{\s*display:\s*flex;/);
+  });
+});
+
+describe("controls on and under a photo", () => {
+  // A theme colour turned the x near-white on its white disc in dark mode.
+  it("draws the x in fixed colours, never the theme's", () => {
+    expect(CAROUSEL_THUMB_DELETE_X_CLASS).not.toMatch(/var\(--text/);
+    expect(CAROUSEL_THUMB_DELETE_X_CLASS).toContain("bg-black/65");
+    expect(CAROUSEL_THUMB_DELETE_X_CLASS).toContain("text-white");
+  });
+
+  it("gives a finger 44px on the arrows", async () => {
+    const css = await cssFor(CAROUSEL_STEP_BUTTON_CLASS);
+    expect(css).toMatch(/@media \(pointer:\s*coarse\)/);
   });
 });

@@ -1,5 +1,6 @@
 import type { TranscriptCue } from "@walkthrough/shared";
 import { transcribeWithAssemblyAi } from "./assemblyai-transcription-provider";
+import { CLOUD_NOT_CONFIGURED, type TranscriptionFailure } from "./cloud-transcription-failure";
 import { transcribeWithDeepgram } from "./deepgram-transcription-provider";
 import {
   hasOpenAiTranscriptionKey,
@@ -38,16 +39,13 @@ export type CloudTranscriptionOutput =
       /** Real line times, when the engine gives them. */
       segments?: TranscriptCue[];
     }
-  | { ok: false; reason: string; failure?: CloudTranscriptionFailure };
-
-/** What went wrong at the provider, for the line the Audio tab shows (#836). */
-export type CloudTranscriptionFailure = { statusCode?: number; kind?: "provider_timeout" };
+  | TranscriptionFailure;
 
 export async function transcribeWithCloudProviders(
   input: CloudTranscriptionProviderInput,
 ): Promise<CloudTranscriptionOutput> {
   if (!isCloudAiEnabled(input.env)) {
-    return { ok: false, reason: "Cloud AI is currently disabled." };
+    return { ...CLOUD_NOT_CONFIGURED, reason: "Cloud AI is currently disabled." };
   }
 
   const openAiConfigured = hasOpenAiTranscriptionKey(input.env);
@@ -55,7 +53,7 @@ export async function transcribeWithCloudProviders(
   const assemblyAiConfigured = hasAssemblyAiKey(input.env);
 
   if (!openAiConfigured && !deepgramConfigured && !assemblyAiConfigured) {
-    return { ok: false, reason: "Cloud transcription is not configured." };
+    return CLOUD_NOT_CONFIGURED;
   }
 
   // OpenAI first: it runs on the monthly API credits (owner 2026-11-24).

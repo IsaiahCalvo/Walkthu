@@ -33,6 +33,7 @@ export function WalkthroughAudioPlayer({
 }: WalkthroughAudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const rafRef = useRef<number | null>(null);
+  const rateRef = useRef<HTMLDivElement>(null);
   const attempt = useRef(0);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -77,6 +78,25 @@ export function WalkthroughAudioPlayer({
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = rate;
   }, [rate, src]);
+
+  // The speed choices close like any menu: a press elsewhere, or Escape.
+  useEffect(() => {
+    if (!rateOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rateRef.current?.contains(event.target as Node)) setRateOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      setRateOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [rateOpen]);
 
   useEffect(() => {
     return () => {
@@ -277,7 +297,7 @@ export function WalkthroughAudioPlayer({
           )}
         </button>
 
-        <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1">
+        <div ref={rateRef} className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1">
           {rateOpen ? (
             <div data-testid="audio-rate-options" className="absolute bottom-full right-0 z-10 flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]">
               {PLAYBACK_RATES.map((option) => (

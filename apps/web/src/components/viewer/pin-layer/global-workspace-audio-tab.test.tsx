@@ -114,6 +114,14 @@ describe("GlobalWorkspaceAudioTab", () => {
     cleanup();
   });
 
+  it("shows the Summary without naming the engine that wrote it", () => {
+    const { container } = render(
+      <GlobalWorkspaceAudioTab {...audioTabProps({ selectedInsight: insight })} />,
+    );
+    expect(screen.getByText("Scope confirmed.")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/offline|local/);
+  });
+
   it("forwards transcript view and edit actions", () => {
     const onStartTranscriptEdit = vi.fn();
     const onTranscriptViewChange = vi.fn();

@@ -62,7 +62,7 @@ describe("Send to Plot when the photo list can't be read", () => {
     const pkg = JSON.parse(await zip.file("package.json")!.async("string"));
     expect(pkg.items).toHaveLength(1);
     expect(pkg.notes).toContain(
-      "The walk's photos and videos could not be read, so none are in this file. They stay in Walkthru.",
+      "The walk's photos, videos and recordings could not be read, so none are in this file. They stay in Walkthru.",
     );
   });
 });
