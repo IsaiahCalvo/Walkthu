@@ -109,6 +109,7 @@ function MediaRemoveButton({
 export function PendingMediaSlide({
   entry,
   thumbClass,
+  savedUrl,
   onRetry,
   onDismiss,
   onOpenSaved,
@@ -116,6 +117,8 @@ export function PendingMediaSlide({
 }: {
   entry: PendingMediaUpload;
   thumbClass: string;
+  /** The saved file. The server turns a HEIC into a JPEG, which this browser can show. */
+  savedUrl?: string | null;
   onRetry?: (localId: string) => void;
   onDismiss?: (localId: string) => void;
   /** Once the file is saved, the preview opens and removes it like a saved item (#586). */
@@ -155,7 +158,13 @@ export function PendingMediaSlide({
           file={entry.file}
           kind={entry.kind}
           thumbClass={thumbClass}
-          fallback={pendingFallback}
+          fallback={
+            savedUrl && isPendingImage ? (
+              <img src={savedUrl} alt="" className={thumbClass} decoding="async" />
+            ) : (
+              pendingFallback
+            )
+          }
           controls={!(isUploaded && onOpenSaved)}
         />
       ) : pendingFallback ? (
