@@ -31,6 +31,7 @@ import {
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { saveNodeChange } from "./node-change-outbox";
+import { announceNodeChangeRefused } from "./node-change-refusals";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "../viewer-active-state";
 import { nodeUpdateCommand } from "./node-history";
@@ -256,6 +257,16 @@ export function Pin({
         // Where it was, so a move kept offline can't land on a newer one (#610).
         { xPct, yPct },
       );
+      if (!result.ok && viewerWalkthroughId) {
+        // Refused: put the Node back and say so (node-change-notice.tsx).
+        dispatch({ type: "NODE_POSITION_OPTIMISTIC", pinId, xPct, yPct });
+        announceNodeChangeRefused({
+          walkthroughId: viewerWalkthroughId,
+          change: { nodeId: pinId, fields: { xPct: newXPct, yPct: newYPct } },
+          reason: result.reason,
+        });
+        return;
+      }
       if (result.ok && viewerWalkthroughId) {
         recordNodeHistory(
           nodeUpdateCommand(

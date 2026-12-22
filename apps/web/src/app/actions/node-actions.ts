@@ -11,6 +11,7 @@ import {
 } from "@/lib/node-change-conflict";
 import { requireUser } from "@/lib/auth";
 import { isRevisionConflictCode } from "@/lib/postgres-conflict";
+import { throwOnServerTrouble } from "@/lib/server-trouble";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -105,6 +106,7 @@ export async function createNodeAction(
     userId: user.id,
     walkthroughId: input.walkthroughId,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
 
@@ -120,6 +122,7 @@ export async function createNodeAction(
       .is("deleted_at", null)
       .limit(1)
       .maybeSingle();
+    throwOnServerTrouble(existingError);
     if (existingError) return { ok: false, reason: existingError.message };
     if (existing) {
       return {
@@ -148,6 +151,7 @@ export async function createNodeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
+  throwOnServerTrouble(floorError);
   if (floorError || !floor) return { ok: false, reason: "Plan not found." };
 
   if (input.nodeTypeId) {
@@ -157,6 +161,7 @@ export async function createNodeAction(
       .eq("id", input.nodeTypeId)
       .is("deleted_at", null)
       .maybeSingle();
+    throwOnServerTrouble(nodeTypeErr);
     if (
       nodeTypeErr ||
       !nodeType ||
@@ -177,6 +182,7 @@ export async function createNodeAction(
     p_y_pct: input.yPct,
     p_node_type_id: input.nodeTypeId ?? null,
   });
+  throwOnServerTrouble(error);
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
     return { ok: false, reason: error?.message ?? "Create failed." };
   }
@@ -263,6 +269,7 @@ export async function updateNodeAction(
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .maybeSingle();
+  throwOnServerTrouble(lookupError);
   if (lookupError || !existingNode) {
     return { ok: false, reason: "Node not found." };
   }
@@ -271,6 +278,7 @@ export async function updateNodeAction(
     userId: user.id,
     walkthroughId: existingNode.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Node not found." };
   if (input.expected) {
@@ -319,6 +327,7 @@ export async function updateNodeAction(
       .eq("walkthrough_id", access.walkthroughId)
       .is("deleted_at", null)
       .maybeSingle();
+    throwOnServerTrouble(floorError);
     if (floorError || !floor) return { ok: false, reason: "Plan not found." };
     patch.floor_id = input.floorId;
   }
@@ -330,6 +339,7 @@ export async function updateNodeAction(
         .eq("id", input.nodeTypeId)
         .is("deleted_at", null)
         .maybeSingle();
+      throwOnServerTrouble(nodeTypeErr);
       if (
         nodeTypeErr ||
         !nodeType ||
@@ -356,9 +366,11 @@ export async function updateNodeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .select("walkthrough_id, updated_at")
-    .single();
-  if (error || !data)
-    return { ok: false, reason: error?.message ?? "Save failed." };
+    .maybeSingle();
+  throwOnServerTrouble(error);
+  if (error) return { ok: false, reason: error.message };
+  // Deleted between the look-up and the save.
+  if (!data) return { ok: false, reason: "Node not found." };
 
   // Pin moves and titles update optimistically. Route revalidation would
   // remount the PDF renderer and briefly invalidate pin portal targets.
@@ -392,6 +404,7 @@ export async function deleteNodeAction(input: {
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .single();
+  throwOnServerTrouble(lookupErr);
   if (lookupErr || !node) return { ok: false, reason: "Node not found." };
 
   const access = await authorizeWalkthroughAction({
@@ -399,6 +412,7 @@ export async function deleteNodeAction(input: {
     userId: user.id,
     walkthroughId: node.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Node not found." };
 
@@ -414,6 +428,7 @@ export async function deleteNodeAction(input: {
         .is("deleted_at", null)
         .gt("updated_at", madeAt)
         .limit(1);
+      throwOnServerTrouble(newerErr);
       if (newerErr) return { ok: false, reason: newerErr.message };
       if (newer && newer.length > 0) {
         return { ok: false, reason: NODE_CHANGED_SINCE_DELETE_REASON, changedSince: true };
@@ -428,6 +443,7 @@ export async function deleteNodeAction(input: {
     .update({ deleted_at: now })
     .eq("id", input.nodeId)
     .eq("walkthrough_id", access.walkthroughId);
+  throwOnServerTrouble(nodeErr);
   if (nodeErr) return { ok: false, reason: nodeErr.message };
 
   // Hard FK cascades would discard dependent offline-replay identity. Rows
@@ -478,6 +494,7 @@ export async function restoreNodeAction(input: {
     .select("id, walkthrough_id, deleted_at, updated_at")
     .eq("id", input.nodeId)
     .maybeSingle();
+  throwOnServerTrouble(lookupErr);
   if (lookupErr || !node) return { ok: false, reason: "Node not found." };
 
   const access = await authorizeWalkthroughAction({
@@ -485,6 +502,7 @@ export async function restoreNodeAction(input: {
     userId: user.id,
     walkthroughId: node.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Node not found." };
   if (!node.deleted_at) return { ok: true, updatedAt: node.updated_at };
@@ -498,6 +516,7 @@ export async function restoreNodeAction(input: {
     .eq("deleted_at", deletedAt)
     .select("updated_at")
     .maybeSingle();
+  throwOnServerTrouble(error);
   if (error || !data)
     return { ok: false, reason: error?.message ?? "Restore failed." };
 

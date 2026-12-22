@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import type { FloorDriveFailure, FloorDriveLink } from "@/app/actions/floor-drive-actions";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { openSignInTab } from "@/lib/sign-in-tab";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { usePdfExport, type BuiltPdf, type PdfExportStatus } from "./use-pdf-export";
 import { useViewerActiveState } from "./viewer-active-state";
@@ -77,6 +78,8 @@ export type FloorSaveBack = {
   exportStatus: PdfExportStatus;
   exportError: string | null;
   saveBack: () => Promise<void>;
+  /** Save back once Microsoft is connected (a code was typed). */
+  afterSignIn: () => Promise<void>;
   saveOver: (pdf: BuiltPdf) => Promise<void>;
   saveCopy: (pdf: BuiltPdf) => Promise<void>;
   setMinutes: (minutes: number) => Promise<void>;
@@ -157,10 +160,14 @@ export function useFloorSaveBack({
     setLinks((current) => (current ?? []).map((candidate) => (candidate.floorId === next.floorId ? next : candidate)));
   }, []);
 
-  const connectThen = useCallback(async (retry: () => Promise<void>): Promise<void> => {
+  // `tab`: the sign-in tab, when the click that led here opened one.
+  const connectRound = useRef(0);
+  const connectThen = useCallback(async (retry: () => Promise<void>, tab?: Window | null): Promise<void> => {
+    const mine = (connectRound.current += 1);
     setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
     const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
-    const connected = await drive.connectMicrosoft(createClient());
+    const connected = await drive.connectMicrosoft(createClient(), { tab, cancelled: () => connectRound.current !== mine });
+    if (connectRound.current !== mine) return;
     if (!connected.ok) {
       setState({ kind: "error", text: connected.error, connect: true });
       return;
@@ -356,7 +363,16 @@ export function useFloorSaveBack({
     setState({ kind: "idle" });
   }, [floorId, markDirty, walkthroughId]);
 
+  // Pressed after "Connect Microsoft…": sign in first, with the tab opened by
+  // this very click (a tab opened later is blocked in Safari), then save.
+  const saveBack = useCallback(async (): Promise<void> => {
+    if (state.kind !== "error" || !state.connect) return run(false);
+    if (running.current) return;
+    await connectThen(() => run(false), openSignInTab());
+  }, [connectThen, run, state]);
+
   const dismiss = useCallback(() => {
+    connectRound.current += 1;
     setAuto(false);
     setState({ kind: "idle" });
   }, []);
@@ -368,7 +384,8 @@ export function useFloorSaveBack({
     needsAttention: auto && (state.kind === "conflict" || state.kind === "error"),
     exportStatus: pdf.status,
     exportError: pdf.error,
-    saveBack: () => run(false),
+    saveBack,
+    afterSignIn: () => run(false),
     saveOver,
     saveCopy,
     setMinutes: (minutes: number) => settings({ syncMinutes: minutes }),

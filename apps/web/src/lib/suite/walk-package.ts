@@ -12,7 +12,7 @@ import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
  *   name), Category and spot. A node with no Category stays in Walkthru.
  * - `position` is the node's own x/y: 0 to 1 from the page's top left, the
  *   page as drawn before any page turn (Walkthru's x_pct / y_pct).
- * - Each photo and video on an item's node goes in `media/<mediaId>.<ext>`,
+ * - Each photo, video and recording on an item's node goes in `media/<mediaId>.<ext>`,
  *   listed in `media` and named by the item's `mediaIds` (#585). A plain
  *   node's media stays in Walkthru with the node.
  *
@@ -60,11 +60,11 @@ export type WalkPackagePageLocation = {
   floorLabel: string | null;
 };
 
-/** A saved photo or video on a node, whose file the zip could read. */
+/** A saved photo, video or recording on a node, whose file the zip could read. */
 export type WalkPackageMediaInput = {
   id: string;
   nodeId: string;
-  kind: "photo" | "video";
+  kind: "photo" | "video" | "audio";
   capturedAtMs: number;
   /** The file's ending in the package, such as "jpg" or "mp4". */
   fileExtension: string;
@@ -101,7 +101,7 @@ export type WalkPackageInput = {
   nodes: readonly WalkPackageNodeInput[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations?: readonly WalkPackagePageLocation[];
-  /** Node photos and videos to carry, oldest first. */
+  /** Node photos, videos and recordings to carry, oldest first. */
   media?: readonly WalkPackageMediaInput[];
   /** Plain words about the file, such as a page that is a photo. */
   notes?: readonly string[];
@@ -148,7 +148,7 @@ export type KvjobItem = {
 
 export type KvjobMedia = {
   readonly mediaId: string;
-  readonly kind: "photo" | "video";
+  readonly kind: "photo" | "video" | "audio";
   readonly file: string;
   readonly capturedAt: string;
   /** The item it belongs to. */

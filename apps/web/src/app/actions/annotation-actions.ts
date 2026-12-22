@@ -16,6 +16,7 @@ import {
   type CanonicalAnnotationMutation,
 } from "@/lib/annotation-mutation";
 import type { WalkthroughAccess } from "@/lib/walkthrough-access";
+import { isServerTrouble, throwOnServerTrouble } from "@/lib/server-trouble";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 import { isRevisionConflictCode } from "@/lib/postgres-conflict";
@@ -72,6 +73,9 @@ async function floorBelongsToWalkthrough(
     .eq("walkthrough_id", walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
+  // A mark waiting on the device is dropped on a refusal, so a database that
+  // didn't answer must fail instead (server-trouble.ts).
+  throwOnServerTrouble(error);
 
   return (
     !error && floor?.id === floorId && floor.walkthrough_id === walkthroughId
@@ -174,6 +178,7 @@ export async function createAnnotationAction(
     userId: user.id,
     walkthroughId,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Walkthrough unavailable." };
   if (
@@ -366,6 +371,7 @@ function mutationErrorReason(error: unknown): string {
   if (code === "22023") return "Invalid annotation mutation.";
   if (
     code === "57014" ||
+    isServerTrouble(error) ||
     /statement timeout|timed?\s*out|etimedout|504|gateway timeout/i.test(message)
   ) {
     return SERVER_ANNOTATION_TIMEOUT_REASON;

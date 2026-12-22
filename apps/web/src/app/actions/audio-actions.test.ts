@@ -281,6 +281,7 @@ describe("audio action observability", () => {
     expect(result).toEqual({
       ok: false,
       reason: "Audio upload authorization is temporarily unavailable.",
+      retryable: true,
     });
     const event = consoleError.mock.calls[0]?.[0];
     expect(event).toMatchObject({

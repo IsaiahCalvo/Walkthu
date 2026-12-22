@@ -79,7 +79,7 @@ it("uses older Walkthrough and Plot RPCs before the new assets RPC deploys", asy
   mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({ error: { code: "PGRST202" } })
     .mockResolvedValueOnce({ data: [{ walkthrough_id: id, name: "Walk" }] })
     .mockReturnValueOnce({ eq: async () => ({ data: [{ id, name: "Plot" }] }) });
-  mocks.filter.is.mockResolvedValueOnce({ data: [{ id, name: "PDF" }] });
+  mocks.filter.is.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({ data: [{ id, name: "PDF" }] });
   const response = await GET(new Request(url + "?project=" + id));
   expect(mocks.rpc).toHaveBeenCalledWith("list_project_walkthroughs", { p_project_id: id });
   expect(mocks.rpc).toHaveBeenCalledWith("plot_list_jobs");
@@ -142,6 +142,19 @@ it("gives each Survey document its owner, so Delete counts only the maker's own 
     documents: [{ id, name: "A", ownerId: "user-1" }, { id: doc2, name: "B", ownerId: "user-2" }],
     drawings: [],
   });
+});
+
+it("lists only the current version of a Survey document (#1085)", async () => {
+  const older = "00000000-0000-4000-8000-000000000013";
+  mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
+    data: { walkthroughs: [], documents: [{ document_id: older, name: "Plan" }, { document_id: id, name: "Plan" }], plot_jobs: [] },
+    error: null,
+  });
+  mocks.filter.in.mockResolvedValueOnce({ data: [
+    { id: older, user_id: "user-1", superseded_by: id }, { id, user_id: "user-1", superseded_by: null },
+  ], error: null });
+  const response = await GET(new Request(url + "?project=" + id));
+  expect((await response.json()).documents).toEqual([{ id, name: "Plan", ownerId: "user-1" }]);
 });
 
 it("leaves out a Survey document that is in Archive (#1071)", async () => {

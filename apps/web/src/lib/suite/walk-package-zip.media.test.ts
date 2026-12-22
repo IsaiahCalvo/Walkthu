@@ -78,7 +78,7 @@ describe("Send to Plot carries a device's photos and videos (#585)", () => {
     expect(pkg.items[0].mediaIds).toEqual(["m-photo"]);
     expect(pkg.media).toHaveLength(1);
     expect(zip.file("media/m-video.mp4")).toBeNull();
-    expect(pkg.notes.join(" ")).toContain("1 photo or video could not be read");
+    expect(pkg.notes.join(" ")).toContain("1 photo, video or recording could not be read");
   });
 
   // Codex on PR 601: with the media list unreadable (a 503), the file went
@@ -90,7 +90,7 @@ describe("Send to Plot carries a device's photos and videos (#585)", () => {
 
     expect(pkg.media ?? []).toEqual([]);
     expect(pkg.notes).toContain(
-      "The walk's photos and videos could not be read, so none are in this file. They stay in Walkthru.",
+      "The walk's photos, videos and recordings could not be read, so none are in this file. They stay in Walkthru.",
     );
   });
 
@@ -98,4 +98,28 @@ describe("Send to Plot carries a device's photos and videos (#585)", () => {
     const { pkg } = await open((await writeWalkPackageZip(input())).bytes);
     expect((pkg.notes ?? []).join(" ")).not.toContain("photos and videos could not be read");
   });
+});
+
+describe("Send to Plot carries a device's recordings (#742)", () => {
+  const audio = (id: string, name = "note.m4a") => ({ id, nodeId: "n1", kind: "audio" as const, capturedAtMs: 0, storagePath: `u/${name}` });
+
+  it("puts a recording under media/ like a photo", async () => {
+    const { zip, pkg } = await open((await writeWalkPackageZip(input({
+      media: [audio("m-audio")], download: async (path) => (path.endsWith(".m4a") ? VIDEO : PNG),
+    }))).bytes);
+    expect(pkg.items[0].mediaIds).toEqual(["m-audio"]);
+    expect(pkg.media).toMatchObject([{ mediaId: "m-audio", kind: "audio", file: "media/m-audio.m4a", suiteId: "s1" }]);
+    expect(await zip.file("media/m-audio.m4a")!.async("uint8array")).toEqual(VIDEO);
+  });
+
+  it("leaves out a recording that would make the file too big to open, and says so", async () => {
+    const big = new Uint8Array(80 * 1024 * 1024);
+    const photo = { id: "m-photo", nodeId: "n1", kind: "photo" as const, capturedAtMs: 9, storagePath: "u/photo.jpg" };
+    const { package: pkg, mediaLeftOut } = await writeWalkPackageZip(input({
+      media: [audio("m-1"), audio("m-2"), photo], download: async (path) => (path.endsWith(".m4a") ? big : PNG),
+    }));
+    expect(pkg.media.map(({ mediaId }) => mediaId)).toEqual(["m-photo", "m-1"]);
+    expect(mediaLeftOut).toBe(1);
+    expect(pkg.notes?.join(" ")).toContain("1 recording would make this file too big to open in Plot");
+  }, 30_000);
 });

@@ -22,7 +22,19 @@ const cueQuery = {
     error: null,
   })),
 };
-const from = vi.fn(() => cueQuery);
+const placeRows = {
+  nodes: [{ id: "n1", suite_device_id: null, building: "Main", wing: "East", floor_label: "2", location: "Lobby" }],
+  page_locations: [],
+};
+const from = vi.fn((table: string) => {
+  if (!(table in placeRows)) return cueQuery;
+  const query = {
+    select: () => query, eq: () => query, is: () => query,
+    then: (done: (value: unknown) => unknown) =>
+      Promise.resolve({ data: placeRows[table as keyof typeof placeRows], error: null }).then(done),
+  };
+  return query;
+});
 vi.mock("@/utils/supabase/server", () => ({
   createClient: vi.fn(async () => ({ from })),
 }));
@@ -130,5 +142,16 @@ describe("node list download", () => {
     });
     expect(response.status).toBe(401);
     expect(getDetails).not.toHaveBeenCalled();
+  });
+
+  it.each(["csv", "xlsx"])("fills Building, Wing, Floor and Location without the suite flag in %s (#1000)", async (format) => {
+    getDetails.mockResolvedValue({ ...details, audioRanges: [] } as never);
+    const response = await GET(new Request(`http://localhost/x?format=${format}`), {
+      params: Promise.resolve({ id: "w1" }),
+    });
+    const text = format === "csv" ? await response.text()
+      : (await (await JSZip.loadAsync(await response.arrayBuffer())).file("xl/worksheets/sheet1.xml")!.async("string"))
+        .replace(/<\/c><c /g, ",<c ").replace(/<[^>]+>/g, "");
+    expect(text).toContain("Main,East,2,Lobby");
   });
 });

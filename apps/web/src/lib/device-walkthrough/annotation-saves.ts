@@ -24,6 +24,20 @@ export const ANNOTATION_SAVE_TIMEOUT_REASON = "Save timed out. Try again.";
 
 type ServerActionFailure = { ok: false; reason: string };
 
+/**
+ * Nothing came back: the sign-in ended and the page is on its way to the
+ * sign-in form (action-client.ts). It reads as an ordinary failed save, but
+ * nobody refused the mark, so `throwIfNoAnswer` lets a caller that can keep
+ * the mark on this device do so (KAL-977).
+ */
+const SAVE_GOT_NO_ANSWER: ServerActionFailure = { ok: false, reason: "Save failed." };
+
+export async function throwIfNoAnswer<T>(save: Promise<T>): Promise<T> {
+  const result = await save;
+  if ((result as unknown) === SAVE_GOT_NO_ANSWER) throw new TypeError("The server gave no answer.");
+  return result;
+}
+
 function isActionOutcome(value: unknown): value is { ok: boolean } {
   return Boolean(
     value &&
@@ -49,6 +63,7 @@ async function withAnnotationSaveTimeout<T extends { ok: boolean }>(
         }, timeoutMs);
       }),
     ]);
+    if (outcome == null) return SAVE_GOT_NO_ANSWER;
     return isActionOutcome(outcome) ? outcome : { ok: false, reason: "Save failed." };
   } finally {
     if (timer !== null) clearTimeout(timer);
