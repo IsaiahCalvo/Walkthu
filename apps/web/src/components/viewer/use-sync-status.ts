@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LOCAL_ROWS_ADDED_EVENT } from "@/lib/local-rows";
+import { layersWaiting } from "./layers/layers-store";
 import { countPendingMedia } from "@/lib/pending-media";
 import {
   countPendingRecordings,
@@ -17,9 +19,11 @@ import { listPendingNodes } from "./pin-layer/node-outbox";
 import { listPendingMarkChanges, listPendingMarks } from "./stroke-layer/stroke-outbox";
 
 // Reads the offline outboxes for one walkthrough. They keep their rows in
-// localStorage and IndexedDB and tell no one when a row comes or goes, so the
-// count is read again every couple of seconds, and at once when the
-// connection or the kept recordings change.
+// localStorage and IndexedDB, so the count is read again every couple of
+// seconds while anything waits, and at once when a change is kept
+// (local-rows.ts), or the connection or the kept recordings change. Without
+// that, a save that had just failed read "Up to date" for up to 30 s
+// (Walkthu #1002).
 
 const ACTIVE_POLL_MS = 2_000;
 const IDLE_POLL_MS = 30_000;
@@ -33,7 +37,8 @@ export async function countWaitingChanges(walkthroughId: string): Promise<number
     listPendingMarkChanges(walkthroughId).length +
     pendingCommentCount(walkthroughId) +
     countDrafts(walkthroughId) +
-    pendingWalkthroughRenameCount(walkthroughId);
+    pendingWalkthroughRenameCount(walkthroughId) +
+    (layersWaiting(walkthroughId) ? 1 : 0);
   const [media, recordings] = await Promise.all([
     countPendingMedia(walkthroughId),
     countPendingRecordings(walkthroughId),
@@ -116,6 +121,7 @@ export function useSyncStatus(
     window.addEventListener("online", read);
     window.addEventListener("offline", read);
     window.addEventListener("storage", read);
+    window.addEventListener(LOCAL_ROWS_ADDED_EVENT, read);
     document.addEventListener("visibilitychange", readIfVisible);
     return () => {
       cancelled = true;
@@ -124,6 +130,7 @@ export function useSyncStatus(
       window.removeEventListener("online", read);
       window.removeEventListener("offline", read);
       window.removeEventListener("storage", read);
+      window.removeEventListener(LOCAL_ROWS_ADDED_EVENT, read);
       document.removeEventListener("visibilitychange", readIfVisible);
     };
   }, [walkthroughId, enabled]);

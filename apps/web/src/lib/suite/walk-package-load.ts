@@ -57,7 +57,7 @@ export async function loadWalkPackageInput(
       .select("id,node_id,kind,captured_at_ms,storage_path")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .in("kind", ["photo", "video"])
+      .in("kind", ["photo", "video", "audio"])
       .order("captured_at_ms", { ascending: true });
   // Shared agent tokens use the service role. Scope every query and the
   // referenced Storage paths before allowing privileged reads.
@@ -114,13 +114,13 @@ export async function loadWalkPackageInput(
     marks,
     pageLocations: suite.pageLocations,
     // A walk whose media can't be read still sends its pages and devices,
-    // and the file says the photos and videos are missing.
+    // and the file says its photos, videos and recordings are missing.
     mediaUnreadable: Boolean(mediaResult.error),
     media: mediaResult.error
       ? []
       : (
           (mediaResult.data as
-            | { id: string; node_id: string | null; kind: "photo" | "video"; captured_at_ms: number; storage_path: string }[]
+            | { id: string; node_id: string | null; kind: "photo" | "video" | "audio"; captured_at_ms: number; storage_path: string }[]
             | null) ?? []
         ).flatMap((row) => row.node_id ? [{
           id: row.id,

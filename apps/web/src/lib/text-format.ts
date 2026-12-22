@@ -83,7 +83,9 @@ export function normalizeTextFormat(raw: unknown): TextFormat | null {
     }
     out[key] = value;
   }
-  return out as TextFormat;
+  // One key order, whatever order they came in: the database hands the keys
+  // back in its own order, and a saved box is compared as text (Walkthu #1158).
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1))) as TextFormat;
 }
 
 /** Survey's six text fonts, each mapped to a PDF standard font so export needs no files. */

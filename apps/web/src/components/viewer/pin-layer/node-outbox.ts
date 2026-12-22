@@ -1,4 +1,6 @@
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
+import { createLocalRows } from "@/lib/local-rows";
+import { asOnlySender } from "@/lib/one-sender";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { dropPendingNodeChange } from "./node-change-outbox";
 import {
@@ -38,33 +40,11 @@ export type PendingNode = {
 
 export type ConfirmedNode = Extract<CreateNodeResult, { ok: true }>["node"];
 
-const KEY_PREFIX = "walkthru:pending-nodes:";
-
-function storageKey(walkthroughId: string) {
-  return `${KEY_PREFIX}${walkthroughId}`;
-}
-
-function readAll(walkthroughId: string): PendingNode[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(storageKey(walkthroughId));
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as PendingNode[]).filter(isPendingNode) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeAll(walkthroughId: string, rows: PendingNode[]): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (rows.length === 0) window.localStorage.removeItem(storageKey(walkthroughId));
-    else window.localStorage.setItem(storageKey(walkthroughId), JSON.stringify(rows));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const nodeRows = createLocalRows<PendingNode>({
+  prefix: "walkthru:pending-nodes:",
+  idOf: (row) => row.tempId,
+  isRow: isPendingNode,
+});
 
 function isPendingNode(value: unknown): value is PendingNode {
   const row = value as Partial<PendingNode> | null;
@@ -81,18 +61,18 @@ function isPendingNode(value: unknown): value is PendingNode {
 
 /** Keeps a Node to send later. Resolves false when this device can't keep it. */
 export function keepPendingNode(node: PendingNode): boolean {
-  const rows = readAll(node.walkthroughId).filter((row) => row.tempId !== node.tempId);
-  return writeAll(node.walkthroughId, [...rows, node]);
+  return nodeRows.change(node.walkthroughId, (rows) => [
+    ...rows.filter((row) => row.tempId !== node.tempId),
+    node,
+  ]);
 }
 
 export function listPendingNodes(walkthroughId: string): PendingNode[] {
-  return readAll(walkthroughId);
+  return nodeRows.list(walkthroughId);
 }
 
 export function removePendingNodeRecord(walkthroughId: string, tempId: string) {
-  const rows = readAll(walkthroughId);
-  const next = rows.filter((row) => row.tempId !== tempId);
-  if (next.length !== rows.length) writeAll(walkthroughId, next);
+  nodeRows.change(walkthroughId, (rows) => rows.filter((row) => row.tempId !== tempId));
 }
 
 export function dropPendingNode(walkthroughId: string, tempId: string) {
@@ -101,7 +81,7 @@ export function dropPendingNode(walkthroughId: string, tempId: string) {
 }
 
 export function isPendingNodeId(walkthroughId: string, nodeId: string) {
-  return readAll(walkthroughId).some((row) => row.tempId === nodeId);
+  return nodeRows.list(walkthroughId).some((row) => row.tempId === nodeId);
 }
 
 /** Moves what was typed into a pending Node over to its saved id. */
@@ -152,25 +132,36 @@ export function flushPendingNodes(walkthroughId: string, env: FlushNodesEnv): Pr
   return run;
 }
 
+/**
+ * Sends one pending Node, unless it is already on its way: from the click
+ * that placed it, or from this walk in another tab (Walkthu #1159).
+ */
+export function sendPendingNode<T>(clientId: string, send: () => Promise<T>) {
+  return asOnlySender(`node:${clientId}`, send);
+}
+
 async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<number> {
   let sent = 0;
-  for (const pending of readAll(walkthroughId)) {
-    // Deleted on this device since the run started.
-    if (!readAll(walkthroughId).some((row) => row.tempId === pending.tempId)) continue;
-    const result = await orUnreachable(env.create(createInputFor(pending)));
-    if (isUnreachable(result)) break;
-    // Deleted while the send was in flight: the caller's created-event
-    // handler deletes the saved copy.
-    if (result.ok) {
-      const rows = readAll(walkthroughId).filter((row) => row.tempId !== pending.tempId);
-      writeAll(walkthroughId, rows);
-      moveNodeDrafts(walkthroughId, pending.tempId, result.node.id);
-      env.onConfirmed(pending, result.node);
-      sent += 1;
-    } else {
+  for (const pending of nodeRows.list(walkthroughId)) {
+    const outcome = await sendPendingNode(pending.clientId, async () => {
+      // Deleted on this device, or sent by another tab, since the run started.
+      if (!isPendingNodeId(walkthroughId, pending.tempId)) return "gone" as const;
+      const result = await orUnreachable(env.create(createInputFor(pending)));
+      if (isUnreachable(result)) return "unreachable" as const;
+      // Deleted while the send was in flight: the caller's created-event
+      // handler deletes the saved copy.
+      if (result.ok) {
+        removePendingNodeRecord(walkthroughId, pending.tempId);
+        moveNodeDrafts(walkthroughId, pending.tempId, result.node.id);
+        env.onConfirmed(pending, result.node);
+        return "sent" as const;
+      }
       dropPendingNode(walkthroughId, pending.tempId);
       env.onRefused(pending, result.reason);
-    }
+      return "refused" as const;
+    });
+    if (outcome === "unreachable") break;
+    if (outcome === "sent") sent += 1;
   }
   return sent;
 }

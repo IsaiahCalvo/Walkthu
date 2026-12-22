@@ -45,7 +45,7 @@ describe("Send to Plot warns on screen when photos or videos are left out", () =
     expect(click).toHaveBeenCalledTimes(1);
     expect(onDone).not.toHaveBeenCalled();
     expect(screen.getByRole("status").textContent).toBe(
-      "Saved, but 2 photos or videos could not be read, so they are left out of the job file. They stay in Walkthru.",
+      "Saved, but 2 photos, videos or recordings are left out of the job file. They stay in Walkthru.",
     );
   });
 
@@ -54,7 +54,7 @@ describe("Send to Plot warns on screen when photos or videos are left out", () =
 
     expect(onDone).not.toHaveBeenCalled();
     expect(screen.getByRole("status").textContent).toBe(
-      "Saved, but the walk's photos and videos could not be read, so none are in the job file. They stay in Walkthru.",
+      "Saved, but the walk's photos, videos and recordings could not be read, so none are in the job file. They stay in Walkthru.",
     );
   });
 
@@ -69,7 +69,7 @@ describe("Send to Plot warns on screen when photos or videos are left out", () =
 describe("mediaLeftOutWarning", () => {
   it("names one photo or video", () => {
     expect(mediaLeftOutWarning("1")).toBe(
-      "Saved, but 1 photo or video could not be read, so it is left out of the job file. It stays in Walkthru.",
+      "Saved, but 1 photo, video or recording is left out of the job file. It stays in Walkthru.",
     );
   });
 

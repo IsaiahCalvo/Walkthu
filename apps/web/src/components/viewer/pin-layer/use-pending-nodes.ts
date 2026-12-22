@@ -2,15 +2,18 @@ import { useEffect, type Dispatch } from "react";
 import { createNodeAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { confirmPlacedNode } from "./confirm-placed-node";
-import { resendDrafts } from "./draft-resend";
+import { resendDrafts, resendStuckNotes } from "./draft-resend";
 import { flushPendingNodes, listPendingNodes } from "./node-outbox";
 import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
-import { listPendingMedia } from "@/lib/pending-media";
+import { countPendingMedia, listPendingMedia } from "@/lib/pending-media";
+import { countPendingRecordings, requestPendingRecordingsRetry } from "@/lib/pending-recordings";
 import { flushPendingGlobalMedia } from "./global-media-outbox";
 import { flushPendingMedia } from "./media-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
 
 export const PENDING_NODE_RETRY_MS = 20_000;
+/** Photos, videos and recordings are big: each failed try doubles the wait, up to this. */
+export const PENDING_FILE_RETRY_MAX_MS = 5 * 60_000;
 
 /**
  * Shows Nodes placed offline again after a reload, and sends them when the
@@ -123,22 +126,43 @@ export function usePendingNodes({
     // short backend stall, not only no connection) went up only on the next
     // load or "online", which never comes while the device is online. Until
     // then the page asked "Changes you made may not be saved?" on any reload
-    // (Walkthu #1107). Try again now and then, and when the page comes back
-    // into view, while anything waits.
+    // (Walkthu #1107), and a note or a photo waited for ever (#1002). Try
+    // again now and then, and when the page comes back into view, while
+    // anything waits.
     const retry = () => {
       if (document.visibilityState === "hidden") return;
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-      if (listPendingNodes(walkthroughId).length === 0 && listPendingNodeChanges(walkthroughId).length === 0) return;
-      // Only the Nodes and their changes: photos and videos waiting go up on
-      // the next load or "online", so a stall doesn't upload them again and
-      // again on a field connection.
-      void flushPendingNodes(walkthroughId, nodeEnv)
-        .then(async (saved) => {
+      void (async () => {
+        if (listPendingNodes(walkthroughId).length > 0 || listPendingNodeChanges(walkthroughId).length > 0) {
+          const saved = await flushPendingNodes(walkthroughId, nodeEnv);
           // What was typed into a Node goes up once it has its saved id.
           if (saved > 0) await resendDrafts(walkthroughId);
           await flushPendingNodeChanges(walkthroughId);
-        })
-        .catch(() => undefined);
+        }
+        // Notes whose save failed the same way (Walkthu #1002).
+        await resendStuckNotes(walkthroughId);
+        await retryFiles();
+      })().catch(() => undefined);
+    };
+    // Photos, videos and recordings too, but less and less often, so a stall
+    // doesn't upload them again and again on a field connection.
+    let filesNextAt = 0;
+    let filesWait = PENDING_NODE_RETRY_MS;
+    const retryFiles = async () => {
+      if (cancelled || Date.now() < filesNextAt) return;
+      const media = await countPendingMedia(walkthroughId);
+      const recordings = await countPendingRecordings(walkthroughId);
+      if (media + recordings === 0) {
+        filesNextAt = 0;
+        filesWait = PENDING_NODE_RETRY_MS;
+        return;
+      }
+      filesWait = Math.min(filesWait * 2, PENDING_FILE_RETRY_MAX_MS);
+      filesNextAt = Date.now() + filesWait;
+      if (recordings > 0) requestPendingRecordingsRetry();
+      if (media === 0 || cancelled) return;
+      await flushPendingMedia(walkthroughId, dispatch);
+      await flushPendingGlobalMedia(walkthroughId);
     };
     const retryTimer = window.setInterval(retry, PENDING_NODE_RETRY_MS);
     flush();

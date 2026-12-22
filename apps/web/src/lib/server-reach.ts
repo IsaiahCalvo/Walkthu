@@ -10,8 +10,16 @@ export type Unreachable = { ok: false; reason: string; unreachable: true };
 
 export const UNREACHABLE: Unreachable = { ok: false, reason: UNREACHABLE_REASON, unreachable: true };
 
+/**
+ * No answer at all counts too: when the session has ended, the action client
+ * opens the sign-in page and hands back nothing (action-client.ts). Read as a
+ * refusal, that dropped the change waiting on this device (KAL-977).
+ */
 export function orUnreachable<T>(call: Promise<T>): Promise<T | Unreachable> {
-  return call.catch(() => UNREACHABLE);
+  return call.then(
+    (value) => value ?? UNREACHABLE,
+    () => UNREACHABLE,
+  );
 }
 
 export function isUnreachable(value: unknown): value is Unreachable {

@@ -1,4 +1,5 @@
 import type { CreateAnnotationInput, CreateAnnotationResult } from "@/app/actions/annotation-actions";
+import { createLocalRows } from "@/lib/local-rows";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 
@@ -22,33 +23,11 @@ export type PendingMark = {
   editedStroke?: AnnotationRecord["stroke"];
 };
 
-const KEY_PREFIX = "walkthru:pending-marks:";
-
-function storageKey(walkthroughId: string) {
-  return `${KEY_PREFIX}${walkthroughId}`;
-}
-
-function readAll(walkthroughId: string): PendingMark[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(storageKey(walkthroughId));
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as PendingMark[]).filter(isPendingMark) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeAll(walkthroughId: string, rows: PendingMark[]): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (rows.length === 0) window.localStorage.removeItem(storageKey(walkthroughId));
-    else window.localStorage.setItem(storageKey(walkthroughId), JSON.stringify(rows));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const markRows = createLocalRows<PendingMark>({
+  prefix: "walkthru:pending-marks:",
+  idOf: (row) => row.tempId,
+  isRow: isPendingMark,
+});
 
 function isPendingMark(value: unknown): value is PendingMark {
   const row = value as Partial<PendingMark> | null;
@@ -65,22 +44,19 @@ function isPendingMark(value: unknown): value is PendingMark {
 
 /** Keeps a mark to send later. False when this device can't keep it. */
 export function keepPendingMark(walkthroughId: string, mark: PendingMark): boolean {
-  const rows = readAll(walkthroughId).filter((row) => row.tempId !== mark.tempId);
-  return writeAll(walkthroughId, [...rows, mark]);
+  return markRows.change(walkthroughId, (rows) => [...rows.filter((row) => row.tempId !== mark.tempId), mark]);
 }
 
 export function listPendingMarks(walkthroughId: string): PendingMark[] {
-  return readAll(walkthroughId);
+  return markRows.list(walkthroughId);
 }
 
 export function dropPendingMark(walkthroughId: string, tempId: string) {
-  const rows = readAll(walkthroughId);
-  const next = rows.filter((row) => row.tempId !== tempId);
-  if (next.length !== rows.length) writeAll(walkthroughId, next);
+  markRows.change(walkthroughId, (rows) => rows.filter((row) => row.tempId !== tempId));
 }
 
 export function isPendingMarkId(walkthroughId: string, annotationId: string) {
-  return readAll(walkthroughId).some((row) => row.tempId === annotationId);
+  return markRows.list(walkthroughId).some((row) => row.tempId === annotationId);
 }
 
 export type SavedMark = Extract<CreateAnnotationResult, { ok: true }>["annotation"];
@@ -121,7 +97,7 @@ export function flushPendingMarks(walkthroughId: string, env: FlushMarksEnv): Pr
         const { sent, stopped } = await flushOnce(walkthroughId, env);
         total += sent;
         if (stopped) break;
-      } while (rerunMarks.has(walkthroughId) || readAll(walkthroughId).length > 0);
+      } while (rerunMarks.has(walkthroughId) || markRows.list(walkthroughId).length > 0);
       return total;
     } finally {
       rerunMarks.delete(walkthroughId);
@@ -141,7 +117,7 @@ async function flushOnce(
   // every time; stop rather than send it again and again.
   const handled = new Set<string>();
   while (true) {
-    const [mark] = readAll(walkthroughId);
+    const [mark] = markRows.list(walkthroughId);
     if (!mark) return { sent, stopped: false };
     if (handled.has(mark.tempId)) return { sent, stopped: true };
     handled.add(mark.tempId);
@@ -186,53 +162,36 @@ export type PendingMarkChange = {
   patches: PendingMarkPatch[];
 };
 
-const CHANGES_PREFIX = "walkthru:pending-mark-changes:";
+const changeRows = createLocalRows<PendingMarkChange>({
+  prefix: "walkthru:pending-mark-changes:",
+  idOf: (row) => row.mutationId,
+  isRow: isPendingMarkChange,
+});
 
-function readChanges(walkthroughId: string): PendingMarkChange[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(`${CHANGES_PREFIX}${walkthroughId}`);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed)
-      ? (parsed as PendingMarkChange[]).filter(
-          (row) => row && typeof row.mutationId === "string" && Array.isArray(row.operations) && Array.isArray(row.patches),
-        )
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeChanges(walkthroughId: string, rows: PendingMarkChange[]): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const key = `${CHANGES_PREFIX}${walkthroughId}`;
-    if (rows.length === 0) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, JSON.stringify(rows));
-    return true;
-  } catch {
-    return false;
-  }
+function isPendingMarkChange(value: unknown): value is PendingMarkChange {
+  const row = value as Partial<PendingMarkChange> | null;
+  return Boolean(
+    row && typeof row.mutationId === "string" && Array.isArray(row.operations) && Array.isArray(row.patches),
+  );
 }
 
 export function keepPendingMarkChange(walkthroughId: string, change: PendingMarkChange): boolean {
-  const rows = readChanges(walkthroughId).filter((row) => row.mutationId !== change.mutationId);
-  return writeChanges(walkthroughId, [...rows, change]);
+  return changeRows.change(walkthroughId, (rows) => [
+    ...rows.filter((row) => row.mutationId !== change.mutationId),
+    change,
+  ]);
 }
 
 export function listPendingMarkChanges(walkthroughId: string): PendingMarkChange[] {
-  return readChanges(walkthroughId);
+  return changeRows.list(walkthroughId);
 }
 
 export function hasPendingMarkChangeFor(walkthroughId: string, annotationId: string) {
-  return readChanges(walkthroughId).some((row) => row.patches.some((patch) => patch.annotationId === annotationId));
+  return changeRows.list(walkthroughId).some((row) => row.patches.some((patch) => patch.annotationId === annotationId));
 }
 
 function dropPendingMarkChange(walkthroughId: string, mutationId: string) {
-  writeChanges(
-    walkthroughId,
-    readChanges(walkthroughId).filter((row) => row.mutationId !== mutationId),
-  );
+  changeRows.change(walkthroughId, (rows) => rows.filter((row) => row.mutationId !== mutationId));
 }
 
 export type MutateResult =
@@ -264,7 +223,7 @@ export function flushPendingMarkChanges(walkthroughId: string, env: FlushMarkCha
         const { sent, stopped } = await flushChangesOnce(walkthroughId, env);
         total += sent;
         if (stopped) break;
-      } while (rerunChanges.has(walkthroughId) || readChanges(walkthroughId).length > 0);
+      } while (rerunChanges.has(walkthroughId) || changeRows.list(walkthroughId).length > 0);
       return total;
     } finally {
       rerunChanges.delete(walkthroughId);
@@ -282,7 +241,7 @@ async function flushChangesOnce(
   let sent = 0;
   const handled = new Set<string>();
   while (true) {
-    const [change] = readChanges(walkthroughId);
+    const [change] = changeRows.list(walkthroughId);
     if (!change) return { sent, stopped: false };
     if (handled.has(change.mutationId)) return { sent, stopped: true };
     handled.add(change.mutationId);

@@ -5,7 +5,7 @@ import {
   loadAnnotationLayersAction,
   saveAnnotationLayersAction,
 } from "@/app/actions/annotation-layer-actions";
-import { changeLayers, getLayersSnapshot, resetLayersStore, setActiveLayer, startLayers } from "./layers-store";
+import { changeLayers, getLayersSnapshot, layersWaiting, resetLayersStore, setActiveLayer, startLayers } from "./layers-store";
 
 vi.mock("@/app/actions/annotation-layer-actions", () => ({
   loadAnnotationLayersAction: vi.fn(),
@@ -64,6 +64,21 @@ describe("layers store", () => {
     await flush();
     expect(saveAnnotationLayersAction).toHaveBeenCalledTimes(2);
     expect(getLayersSnapshot(id).pending).toBe(false);
+  });
+
+  it("sends a change again by itself while the browser stays online (#1002)", async () => {
+    startLayers(id);
+    await flush();
+    vi.mocked(saveAnnotationLayersAction).mockRejectedValueOnce(new Error("stalled"));
+    changeLayers(id, (state) => setLayerVisible(state, "default", false));
+    await vi.advanceTimersByTimeAsync(500);
+    await flush();
+    expect(layersWaiting(id)).toBe(true);
+    // The store set its timer when the module loaded, before the fake clock.
+    document.dispatchEvent(new Event("visibilitychange"));
+    await flush();
+    expect(saveAnnotationLayersAction).toHaveBeenCalledTimes(2);
+    expect(layersWaiting(id)).toBe(false);
   });
 
   it("remembers the active layer and falls back when it is gone", async () => {

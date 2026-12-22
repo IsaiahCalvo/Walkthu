@@ -3,6 +3,8 @@
 // Per D-37: cleared on successful auto-save (caller responsibility).
 // Per D-38: survives accidental close, reload, tab close (localStorage semantics).
 
+import { announceLocalRowAdded } from "@/lib/local-rows";
+
 export type FieldKey = "title" | "notes";
 
 /**
@@ -98,7 +100,10 @@ export function writeDraft(
   if (typeof window === "undefined") return;
   writtenThisVisit.add(key);
   try {
+    // The first letter of a new draft: something waits to be saved now.
+    const isNew = window.localStorage.getItem(key) === null;
     window.localStorage.setItem(key, value);
+    if (isNew) announceLocalRowAdded();
     if (
       typeof options?.baseVersion === "number" &&
       Number.isInteger(options.baseVersion) &&
