@@ -6,6 +6,7 @@ import {
   verifiedTokenCacheSize,
   withCachedGetClaims,
 } from "./claims-cache";
+import { runWithRequestContext } from "@/lib/web-runtime/request-context";
 
 type Answer = { data: { claims: Record<string, unknown> } | null; error: unknown };
 
@@ -65,6 +66,34 @@ describe("withCachedGetClaims", () => {
     release();
     await both;
     expect(verify).toHaveBeenCalledTimes(1);
+  });
+
+  it("never waits on a check another request started, which Cloudflare may have dropped", async () => {
+    const stalled = {
+      getClaims: (() => new Promise(() => {})) as (jwt?: string, options?: never) => Promise<Answer>,
+      getSession: async () => ({ data: { session: { access_token: "t" } }, error: null }),
+    };
+    const next = fakeAuth("t", () => ok());
+    withCachedGetClaims(stalled);
+    withCachedGetClaims(next.auth);
+    const request = () => new Request("https://walkthru.example/");
+    await runWithRequestContext({ request: request() }, () => {
+      void stalled.getClaims();
+      return new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const { result } = await runWithRequestContext({ request: request() }, () => next.auth.getClaims());
+    expect(result.data?.claims.sub).toBe("user-1");
+  });
+
+  it("shares one verification between two clients in one request", async () => {
+    const first = fakeAuth("t", () => ok());
+    const second = fakeAuth("t", () => ok());
+    withCachedGetClaims(first.auth);
+    withCachedGetClaims(second.auth);
+    await runWithRequestContext({ request: new Request("https://walkthru.example/") }, () =>
+      Promise.all([first.auth.getClaims(), second.auth.getClaims()]),
+    );
+    expect(first.verify.mock.calls.length + second.verify.mock.calls.length).toBe(1);
   });
 
   it("never keeps a failed or anonymous answer", async () => {

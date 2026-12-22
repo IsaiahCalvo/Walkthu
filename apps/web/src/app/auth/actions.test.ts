@@ -48,6 +48,7 @@ vi.mock("@/utils/supabase/server", () => ({
 import {
   requestPasswordResetAction,
   signInAction,
+  signOutAction,
   signInWithCompanyAction,
   signInWithOAuthAction,
   signUpAction,
@@ -126,6 +127,12 @@ describe("auth actions", () => {
     expect(signInWithPasswordMock).toHaveBeenCalled();
     expect(signOutMock).toHaveBeenCalledWith({ scope: "local" });
     expect(error.url).toContain("view=company");
+  });
+
+  it("signs out this device only, so a walk open elsewhere stays open", async () => {
+    const error = await captureRedirect(signOutAction());
+    expect(signOutMock).toHaveBeenCalledExactlyOnceWith({ scope: "local" });
+    expect(error.url).toContain("/auth");
   });
 
   it("lets a password sign-in stand when the company check fails", async () => {
@@ -487,7 +494,7 @@ describe("auth actions", () => {
     expect(accepted.url).toContain("Account%20request%20received");
     expect(accepted.url).not.toContain("person%40example.com");
     expect(accepted.url).not.toContain("already%20registered");
-    expect(signOutMock).toHaveBeenCalledOnce();
+    expect(signOutMock).toHaveBeenCalledExactlyOnceWith({ scope: "local" });
     expect(signOutMock).toHaveBeenCalledWith({ scope: "local" });
   });
 });

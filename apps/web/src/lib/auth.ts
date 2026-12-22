@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import {
-  isAuthTransientServiceError,
+  isSessionRejectedError,
   SESSION_CHECK_TIMEOUT_MS,
   SESSION_CHECK_UNAVAILABLE_MESSAGE,
   withAuthTimeout,
 } from "@/lib/auth-errors";
 import { safeNextPath } from "@/lib/auth-redirect";
+import { getRequestContext } from "@/lib/web-runtime/request-context";
 import { createClient } from "@/utils/supabase/server";
 import {
   parseUserPreferences,
@@ -37,7 +38,7 @@ export type CurrentUserProfile = CurrentUser & {
 
 export type CurrentUserResult = {
   user: CurrentUser | null;
-  /** True when the session check failed due to a timeout, 5xx, or network outage. */
+  /** True when the check itself failed, so nobody knows if they are signed in. */
   transientError: boolean;
 };
 
@@ -58,10 +59,16 @@ export async function getCurrentUserResult(): Promise<CurrentUserResult> {
   }
 
   if (error || !data?.claims?.sub) {
-    return {
-      user: null,
-      transientError: Boolean(error && isAuthTransientServiceError(error)),
-    };
+    const transientError = Boolean(error && !isSessionRejectedError(error));
+    if (transientError) {
+      console.warn("[auth:session-check-unavailable]", {
+        name: (error as { name?: unknown }).name,
+        message: (error as { message?: unknown }).message,
+      });
+      const context = getRequestContext();
+      if (context) context.sessionCheckUnavailable = true;
+    }
+    return { user: null, transientError };
   }
 
   const claims = data.claims;

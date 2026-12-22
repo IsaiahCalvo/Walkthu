@@ -16,6 +16,7 @@ import { setCustomStamps } from "@/components/viewer/stroke-layer/stamp-tool";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
+import { SharedWalkAccess } from "./shared-walk-access";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
 import { usePhoneLayout } from "@/lib/phone-layout";
@@ -225,13 +226,20 @@ export function TabShell({ user, isNightly, children }: Props) {
                   onRetry={() => void retryWalkthrough(id)}
                 />
               ) : (
-                <DeferredWalkthroughViewer
-                  initialData={details}
+                <SharedWalkAccess
+                  walkthroughId={id}
+                  ownerId={details.owner_id}
+                  userId={user.id}
                   isActive={id === activeWalkthroughId}
-                  accountPlan={user.accountPlan}
-                  transcriptionMode={preferences.transcriptionMode}
-                  nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
-                />
+                >
+                  <DeferredWalkthroughViewer
+                    initialData={details}
+                    isActive={id === activeWalkthroughId}
+                    accountPlan={user.accountPlan}
+                    transcriptionMode={preferences.transcriptionMode}
+                    nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
+                  />
+                </SharedWalkAccess>
               )}
               {id === activeWalkthroughId &&
               activeWalkthroughLoadError?.stage === "full" ? (

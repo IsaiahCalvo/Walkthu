@@ -129,6 +129,28 @@ export function isAuthTransientServiceError(error: unknown): boolean {
   return info.cause ? isAuthTransientServiceError(info.cause) : false;
 }
 
+// Thrown while reading the session itself: a cookie or token that is not one.
+const UNREADABLE_SESSION_PATTERN = /base64-?url|utf-8 sequence|invalid alg claim/i;
+
+/**
+ * True only when Supabase refused this session or it can't be read: the person
+ * is signed out. Every other failure of a session check is an outage. That
+ * covers plain runtime errors too, such as Cloudflare cancelling a request,
+ * which used to pass for a sign-out and drop people on the sign-in page.
+ */
+export function isSessionRejectedError(error: unknown): boolean {
+  if (error instanceof SyntaxError) return true;
+  if (isAuthTransientServiceError(error)) return false;
+  const info = asErrorLike(error);
+  if (!info) return false;
+  if (info.name === "AuthSessionMissingError" || info.name === "AuthInvalidJwtError") {
+    return true;
+  }
+  const status = numericStatus(info);
+  if (status !== null) return status === 400 || status === 401 || status === 403 || status === 404;
+  return typeof info.message === "string" && UNREADABLE_SESSION_PATTERN.test(info.message);
+}
+
 /**
  * Plain-English message for password sign-in failures. Never leaks raw
  * backend error strings and never blames the user's email or password for a
