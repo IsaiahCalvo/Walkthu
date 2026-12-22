@@ -6,6 +6,7 @@ import type {
 import {
   billableResponseJsonRecord,
   fetchBillableProvider,
+  thrownProviderFailure,
 } from "./billable-provider-fetch";
 
 export async function transcribeWithDeepgram(
@@ -43,7 +44,11 @@ export async function transcribeWithDeepgram(
     });
     const raw = await billableResponseJsonRecord(response);
     if (!response.ok) {
-      return { ok: false, reason: deepgramError(raw) ?? "Cloud transcription failed." };
+      return {
+        ok: false,
+        reason: deepgramError(raw) ?? "Cloud transcription failed.",
+        failure: { statusCode: response.status },
+      };
     }
     const segments = extractDeepgramSegments(raw, input.durationMs);
     const text =
@@ -62,6 +67,7 @@ export async function transcribeWithDeepgram(
     return {
       ok: false,
       reason: error instanceof Error ? error.message : "Cloud transcription failed.",
+      failure: thrownProviderFailure(error),
     };
   }
 }
