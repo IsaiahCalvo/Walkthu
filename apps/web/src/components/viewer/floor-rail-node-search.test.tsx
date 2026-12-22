@@ -7,6 +7,7 @@ import type { NodeRecord } from "@/lib/walkthroughs";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { FloorRail } from "./floor-rail";
 import { NodeSearchProvider, usePublishSearchNodes } from "./floor-rail-node-search";
+import { marksHidden, setMarksHidden } from "./marks-hidden";
 import { pinJumpCenter } from "./pin-layer/pin-coords";
 import { rememberSavedLocation } from "./pin-layer/node-location-overrides";
 import { ViewerModeProvider } from "./viewer-mode";
@@ -175,4 +176,12 @@ it.each([
   page.dataset.viewRotation = String(view);
   Object.defineProperties(page, { offsetWidth: { value: 800 }, offsetHeight: { value: 400 } });
   expect(pinJumpCenter(page, { xPct: 0.25, yPct: 0.75 })).toEqual({ centerX, centerY });
+});
+
+it("shows hidden Nodes again when one is picked from the list (#851)", () => {
+  render(rail(nodes));
+  openNodes();
+  act(() => setMarksHidden(true));
+  fireEvent.click(screen.getByRole("button", { name: /^A2 Page 1/ }));
+  expect(marksHidden()).toBe(false);
 });

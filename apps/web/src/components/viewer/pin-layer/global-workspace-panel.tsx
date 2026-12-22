@@ -242,6 +242,7 @@ export function GlobalWorkspacePanel({
               <DeferredTipTapEditor
                 content={content}
                 placeholder="Notes for the whole walkthrough - type anything you want to remember."
+                label="Walkthrough notes"
                 density="full"
                 onChange={handleNotesChange}
                 toolbarLoadout={toolbarLoadout}

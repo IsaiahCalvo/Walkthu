@@ -180,6 +180,70 @@ describe("ViewerHistoryProvider", () => {
 });
 
 describe("replayViewerHistoryStep", () => {
+  it("lands steps in the order they were made, and Undo waits for the newest (quick undo)", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({ node: recordingHandler(log, "node") });
+    act(() => getApi().commit("node", command("older")));
+    let finishCreate!: () => void;
+    await act(async () => {
+      void getApi().track("node", () => new Promise((done) => (finishCreate = () => done(command("create")))));
+      // Kept on the device, so done at once, while the create is still going.
+      void getApi().track("node", async () => command("move"));
+    });
+
+    await press("undo");
+    await press("undo");
+    expect(log).toEqual([]);
+
+    await act(async () => {
+      finishCreate();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(log).toEqual(["node:undo:move", "node:undo:create"]);
+    await press("undo");
+    expect(log.at(-1)).toBe("node:undo:older");
+  });
+
+  it("does not undo an older step when the save it waited for failed", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({ node: recordingHandler(log, "node") });
+    act(() => getApi().commit("node", command("older")));
+    let fail!: () => void;
+    await act(async () => {
+      void getApi().track("node", () => new Promise((done) => (fail = () => done(null))));
+    });
+    await press("undo");
+    await act(async () => {
+      fail();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(log).toEqual([]);
+    await press("undo");
+    expect(log).toEqual(["node:undo:older"]);
+  });
+
+  it("keeps a step whose save ends while an Undo is running", async () => {
+    const log: string[] = [];
+    let finishUndo!: () => void;
+    const getApi = renderHistory({
+      node: async (direction, cmd) => {
+        log.push(`${direction}:${(cmd.undo as { label: string }).label}`);
+        if (log.length === 1) await new Promise<void>((done) => (finishUndo = done));
+        return { ok: true, command: cmd };
+      },
+    });
+    act(() => getApi().commit("node", command("older")));
+    await press("undo");
+    await act(async () => {
+      void getApi().track("node", async () => command("move"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      finishUndo();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await press("undo");
+    expect(log).toEqual(["undo:older", "undo:move"]);
+  });
+
   it("puts back finished parts when a later part fails", async () => {
     const log: string[] = [];
     const handlers = new Map<ViewerHistoryKind, ViewerHistoryHandler>([

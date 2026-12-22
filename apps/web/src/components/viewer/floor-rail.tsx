@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from "react-dom";
 import { beginPanelGlide } from "@/lib/panel-glide";
 import { NodeSearchPanel } from "./floor-rail-node-search";
+import { setMarksHidden } from "./marks-hidden";
 import type { FloorRecord, NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -310,6 +311,8 @@ export function FloorRail({
             nodeTypes={nodeTypes}
             nodes={nodes}
             onJump={(node) => {
+              // Asked for by name, so never one you cannot see (#851).
+              setMarksHidden(false);
               onJumpToNode(node);
               closeOnPhone();
             }}

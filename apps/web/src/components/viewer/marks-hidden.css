@@ -1,6 +1,8 @@
 /* Nightly "suite-match": "Hide all marks" (marks-hidden.ts; Survey's
    styles/marksHidden.css). Every page's mark layers are hidden, so they
-   can't be picked either. Nodes and the page picture stay. */
+   can't be picked either. Nodes go too, as Survey's markers do (#851). The
+   page picture stays. */
+html[data-marks-hidden] [data-pin-id],
 html[data-marks-hidden] svg[data-stroke-layer-page],
 html[data-marks-hidden] [data-pdf-imported-annotation-layer] {
   visibility: hidden !important;

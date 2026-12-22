@@ -11,6 +11,8 @@ import type { NodePlace } from "@/lib/node-change-conflict";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
 import { announceNodeChangeRefused } from "./node-change-refusals";
+import { createRowOutbox } from "./row-outbox";
+import { answerInTime, inLine } from "./send-in-turn";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 /**
@@ -58,48 +60,30 @@ export type NodeChangeRefusal = {
 
 const POSITION_FIELDS = ["pageIndex", "xPct", "yPct", "floorId"] as const;
 
-const KEY_PREFIX = "walkthru:pending-node-changes:";
-
-function storageKey(walkthroughId: string) {
-  return `${KEY_PREFIX}${walkthroughId}`;
-}
-
-function readAll(walkthroughId: string): PendingNodeChange[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(storageKey(walkthroughId));
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) return [];
-    return (parsed as PendingNodeChange[]).filter(
-      (row) => row && typeof row.nodeId === "string" && row.fields && typeof row.fields === "object",
-    );
-  } catch {
-    return [];
-  }
-}
-
-function writeAll(walkthroughId: string, rows: PendingNodeChange[]): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (rows.length === 0) window.localStorage.removeItem(storageKey(walkthroughId));
-    else window.localStorage.setItem(storageKey(walkthroughId), JSON.stringify(rows));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const outbox = createRowOutbox<PendingNodeChange>({
+  prefix: "walkthru:pending-node-changes:",
+  idOf: (row) => row.nodeId,
+  isRow: (value): value is PendingNodeChange => {
+    const row = value as Partial<PendingNodeChange> | null;
+    return Boolean(row && typeof row.nodeId === "string" && row.fields && typeof row.fields === "object");
+  },
+});
 
 /** What waits to go up, as the screen shows it. */
 export function listPendingNodeChanges(walkthroughId: string): PendingNodeChange[] {
-  return readAll(walkthroughId).map((row) => ({
+  return outbox.list(walkthroughId).map((row) => ({
     nodeId: row.nodeId,
     fields: row.fields,
     ...(row.deleted ? { deleted: true } : {}),
   }));
 }
 
+export function getPendingNodeChange(walkthroughId: string, nodeId: string): PendingNodeChange | undefined {
+  return outbox.get(walkthroughId, nodeId);
+}
+
 export function hasPendingNodeChange(walkthroughId: string, nodeId: string) {
-  return readAll(walkthroughId).some((row) => row.nodeId === nodeId);
+  return outbox.get(walkthroughId, nodeId) !== undefined;
 }
 
 /** Adds a change to the Node's waiting save. False when this device can't keep it. */
@@ -108,30 +92,26 @@ export function queueNodeChange(
   nodeId: string,
   change: { fields?: NodeChangeFields; deleted?: boolean; base?: NodePlace },
 ): boolean {
-  const rows = readAll(walkthroughId);
-  const index = rows.findIndex((row) => row.nodeId === nodeId);
-  const previous: PendingNodeChange = index >= 0 ? rows[index]! : { nodeId, fields: {} };
+  const previous: PendingNodeChange = outbox.get(walkthroughId, nodeId) ?? { nodeId, fields: {} };
   if (change.deleted && previous.restore) {
     // The delete is on the server and its Undo hasn't gone up yet: deleting
     // again leaves nothing to send.
-    return writeAll(walkthroughId, rows.filter((row) => row.nodeId !== nodeId));
+    outbox.remove(walkthroughId, nodeId);
+    return true;
   }
   // The first spot seen is the one the server had; later moves start from
   // this device's own queued spot.
   const base = previous.base ?? (isUnsavedNodeId(nodeId) ? undefined : change.base);
   const deleted = previous.deleted || change.deleted;
   const deletedAt = previous.deletedAt ?? (change.deleted ? Date.now() : undefined);
-  const next: PendingNodeChange = {
+  return outbox.put(walkthroughId, {
     nodeId,
     fields: { ...previous.fields, ...(change.fields ?? {}) },
     ...(deleted ? { deleted: true } : {}),
     ...(base ? { base } : {}),
     ...(deleted && deletedAt !== undefined ? { deletedAt } : {}),
     ...(previous.restore ? { restore: true } : {}),
-  };
-  if (index >= 0) rows[index] = next;
-  else rows.push(next);
-  return writeAll(walkthroughId, rows);
+  });
 }
 
 // Deletes on their way to the server, by `walkthroughId:nodeId`.
@@ -142,36 +122,31 @@ const sendingDeletes = new Set<string>();
  * While it is on its way, the Node is asked back once it lands (#612).
  */
 export function cancelQueuedDelete(walkthroughId: string, nodeId: string): boolean {
-  const rows = readAll(walkthroughId);
-  const row = rows.find((entry) => entry.nodeId === nodeId);
+  const row = outbox.get(walkthroughId, nodeId);
   if (!row?.deleted) return false;
   delete row.deleted;
   delete row.deletedAt;
   if (sendingDeletes.has(`${walkthroughId}:${nodeId}`)) row.restore = true;
-  return writeAll(walkthroughId, rows);
+  return outbox.put(walkthroughId, row);
 }
 
 export function dropPendingNodeChange(walkthroughId: string, nodeId: string) {
-  const rows = readAll(walkthroughId);
-  const next = rows.filter((row) => row.nodeId !== nodeId);
-  if (next.length !== rows.length) writeAll(walkthroughId, next);
+  outbox.remove(walkthroughId, nodeId);
 }
 
 /** A Node placed offline got its saved id: its waiting changes follow it. */
 export function renamePendingNodeChange(walkthroughId: string, fromId: string, toId: string) {
-  const rows = readAll(walkthroughId);
-  const from = rows.find((row) => row.nodeId === fromId);
+  const from = outbox.get(walkthroughId, fromId);
   if (!from) return;
-  const rest = rows.filter((row) => row.nodeId !== fromId && row.nodeId !== toId);
-  const into = rows.find((row) => row.nodeId === toId);
+  const into = outbox.get(walkthroughId, toId);
   const deletedAt = into?.deletedAt ?? from.deletedAt;
-  rest.push({
+  outbox.put(walkthroughId, {
     nodeId: toId,
     fields: { ...(into?.fields ?? {}), ...from.fields },
     ...(into?.deleted || from.deleted ? { deleted: true } : {}),
     ...(deletedAt !== undefined ? { deletedAt } : {}),
   });
-  writeAll(walkthroughId, rest);
+  outbox.remove(walkthroughId, fromId);
 }
 
 type QueuedResult = { ok: true; updatedAt: string; queued: true };
@@ -202,7 +177,7 @@ export async function saveNodeChange(
       return queued();
     }
   }
-  const result = await orUnreachable(updateNodeAction({ nodeId, ...fields }));
+  const result = await orUnreachable(answerInTime(updateNodeAction({ nodeId, ...fields })));
   if (isUnreachable(result) && keepsOffline(walkthroughId) && queueNodeChange(walkthroughId, nodeId, { fields, base })) {
     return queued();
   }
@@ -221,7 +196,7 @@ export async function deleteNodeKeepingOffline(
       return queued();
     }
   }
-  const result = await orUnreachable(deleteNodeAction({ nodeId }));
+  const result = await orUnreachable(answerInTime(deleteNodeAction({ nodeId })));
   if (isUnreachable(result) && keepsOffline(walkthroughId) && queueNodeChange(walkthroughId, nodeId, { deleted: true })) {
     return queued();
   }
@@ -246,7 +221,9 @@ export function flushPendingNodeChanges(
 ): Promise<number> {
   const current = running.get(walkthroughId);
   if (current) return current;
-  const run = flushOnce(walkthroughId, env).finally(() => running.delete(walkthroughId));
+  const run = inLine(`walkthru-node-changes:${walkthroughId}`, () => flushOnce(walkthroughId, env)).finally(
+    () => running.delete(walkthroughId),
+  );
   running.set(walkthroughId, run);
   return run;
 }
@@ -260,25 +237,24 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
   };
   // Re-read each time: a change may join or a Node may be renamed meanwhile.
   for (;;) {
-    const change = readAll(walkthroughId).find((row) => !isUnsavedNodeId(row.nodeId));
+    const change = outbox.list(walkthroughId).find((row) => !isUnsavedNodeId(row.nodeId));
     if (!change) break;
 
     if (change.restore) {
       const restore = env.restore ?? ((input: { nodeId: string }) => restoreNodeAction(input));
-      const restored = await orUnreachable(restore({ nodeId: change.nodeId }));
+      const restored = await orUnreachable(answerInTime(restore({ nodeId: change.nodeId })));
       if (isUnreachable(restored)) break;
-      const rows = readAll(walkthroughId);
-      const row = rows.find((entry) => entry.nodeId === change.nodeId);
+      const row = outbox.get(walkthroughId, change.nodeId);
       if (!restored.ok) {
-        writeAll(walkthroughId, rows.filter((entry) => entry !== row));
+        outbox.remove(walkthroughId, change.nodeId);
         refuse(change, restored.reason, { restore: true });
         continue;
       }
       sent += 1;
       if (row) {
         delete row.restore;
-        const left = row.deleted || Object.keys(row.fields).length > 0;
-        writeAll(walkthroughId, left ? rows : rows.filter((entry) => entry !== row));
+        if (row.deleted || Object.keys(row.fields).length > 0) outbox.put(walkthroughId, row);
+        else outbox.remove(walkthroughId, change.nodeId);
       }
       continue;
     }
@@ -289,10 +265,12 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       sendingDeletes.add(key);
       try {
         result = await orUnreachable(
-          env.remove({
-            nodeId: change.nodeId,
-            ...(change.deletedAt !== undefined ? { queuedAgeMs: Math.max(0, Date.now() - change.deletedAt) } : {}),
-          }),
+          answerInTime(
+            env.remove({
+              nodeId: change.nodeId,
+              ...(change.deletedAt !== undefined ? { queuedAgeMs: Math.max(0, Date.now() - change.deletedAt) } : {}),
+            }),
+          ),
         );
       } finally {
         sendingDeletes.delete(key);
@@ -301,11 +279,13 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       result = { ok: true };
     } else {
       result = await orUnreachable(
-        env.update({ nodeId: change.nodeId, ...change.fields, ...(change.base ? { expected: change.base } : {}) }),
+        answerInTime(
+          env.update({ nodeId: change.nodeId, ...change.fields, ...(change.base ? { expected: change.base } : {}) }),
+        ),
       );
     }
     if (isUnreachable(result)) break;
-    const now = readAll(walkthroughId).find((row) => row.nodeId === change.nodeId);
+    const now = outbox.get(walkthroughId, change.nodeId);
     // Something joined while this one was on its way: send again with it.
     if (now && JSON.stringify(now) !== JSON.stringify(change)) continue;
     dropPendingNodeChange(walkthroughId, change.nodeId);

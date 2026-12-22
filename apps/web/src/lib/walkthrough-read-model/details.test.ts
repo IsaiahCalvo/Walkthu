@@ -64,6 +64,36 @@ describe("walkthrough detail query shape", () => {
     );
   });
 
+  it("reads every Node, photo and note of a walk past the 1,000 row cap (#803)", async () => {
+    const many = <T,>(count: number, row: (index: number) => T) => Array.from({ length: count }, (_, index) => row(index));
+    const rowsByTable: RowsByTable = {
+      nodes: many(1_200, (index) => ({
+        id: `node-${index}`, floor_id: "floor-1", node_type_id: null, title: `Node ${index}`, page_index: 0,
+        x_pct: 0.5, y_pct: 0.5, updated_at: "2026-12-22T00:00:00.000Z", created_during_recording_id: null,
+      })),
+      media_assets: many(2_000, (index) => ({ kind: "photo", node_id: `node-${index % 1_200}` })),
+      notes: many(1_001, (index) => ({ node_id: `node-${index}` })),
+    };
+    // As the live API: any read that asks for no range ends at 1,000 rows.
+    const capped = Object.fromEntries(
+      Object.entries(rowsByTable).map(([table, rows]) => [table, (rows ?? []).slice(0, 1_000)]),
+    );
+    createClientMock.mockResolvedValueOnce({
+      from: vi.fn((table: string) => {
+        const query = makeQuery(table, capped);
+        query.range = makeQuery(table, rowsByTable).range;
+        return query;
+      }),
+      storage: { from: vi.fn(() => ({ createSignedUrls: vi.fn(async () => ({ data: [], error: null })) })) },
+    });
+
+    const details = await getWalkthroughDetails("walkthrough-1", { detailLevel: "initial" });
+
+    expect(details?.nodes).toHaveLength(1_200);
+    expect(Object.values((details?.nodeContentAudit ?? {})).reduce((sum, audit) => sum + audit.mediaCount, 0)).toBe(2_000);
+    expect(Object.values((details?.nodeContentAudit ?? {})).filter((audit) => audit.hasNotes)).toHaveLength(1_001);
+  });
+
   it("loads only content-presence columns for the initial viewer payload", async () => {
     const queries: QueryForTest[] = [];
     const rowsByTable: RowsByTable = {

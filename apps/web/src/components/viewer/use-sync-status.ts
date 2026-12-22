@@ -9,6 +9,7 @@ import {
 } from "@/lib/pending-recordings";
 import { SYNC_STALL_MS, syncStatusView, type SyncStatusView } from "@/lib/sync-status";
 import { useSignedOut } from "@/lib/use-signed-out";
+import { subscribeWaitingChanges } from "@/lib/waiting-changes";
 import { pendingWalkthroughRenameCount } from "@/lib/walkthrough-rename-outbox";
 import { pendingCommentCount } from "./comments/comments-store";
 import { countDrafts } from "./pin-layer/draft-resend";
@@ -16,13 +17,15 @@ import { listPendingNodeChanges } from "./pin-layer/node-change-outbox";
 import { listPendingNodes } from "./pin-layer/node-outbox";
 import { listPendingMarkChanges, listPendingMarks } from "./stroke-layer/stroke-outbox";
 
-// Reads the offline outboxes for one walkthrough. They keep their rows in
-// localStorage and IndexedDB and tell no one when a row comes or goes, so the
-// count is read again every couple of seconds, and at once when the
-// connection or the kept recordings change.
+// Reads the offline outboxes for one walkthrough. Node changes and typed notes
+// say when one is kept or sent (lib/waiting-changes.ts), and so do recordings.
+// The other outboxes tell no one, so the count is also read again every couple
+// of seconds.
 
 const ACTIVE_POLL_MS = 2_000;
 const IDLE_POLL_MS = 30_000;
+/** Lets a burst of changes, or a word being typed, count once. */
+const CHANGE_SETTLE_MS = 150;
 
 /** Every change kept on this device that hasn't reached the server yet. */
 export async function countWaitingChanges(walkthroughId: string): Promise<number> {
@@ -113,6 +116,13 @@ export function useSyncStatus(
     };
     readIfVisible();
     const unsubscribe = subscribePendingRecordings(read);
+    let settle: number | null = null;
+    const unsubscribeWaiting = subscribeWaitingChanges(() => {
+      settle ??= window.setTimeout(() => {
+        settle = null;
+        readIfVisible();
+      }, CHANGE_SETTLE_MS);
+    });
     window.addEventListener("online", read);
     window.addEventListener("offline", read);
     window.addEventListener("storage", read);
@@ -121,6 +131,8 @@ export function useSyncStatus(
       cancelled = true;
       clearTimer();
       unsubscribe();
+      unsubscribeWaiting();
+      if (settle !== null) window.clearTimeout(settle);
       window.removeEventListener("online", read);
       window.removeEventListener("offline", read);
       window.removeEventListener("storage", read);

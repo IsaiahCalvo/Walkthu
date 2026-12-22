@@ -6,10 +6,11 @@ import {
 } from "@/app/actions/node-actions";
 import {
   clearDraft,
+  draftIdleMs,
   readDraft,
   readDraftBaseVersion,
 } from "./pin-draft-persistence";
-import { applyNoteSaveResult } from "./note-conflict-store";
+import { applyNoteSaveResult, getNoteConflict } from "./note-conflict-store";
 import { enqueueNoteSave } from "./note-save-queue";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
@@ -81,25 +82,45 @@ export function countDrafts(walkthroughId: string): number {
   return draftKeysFor(walkthroughId).length;
 }
 
+/** How often a draft whose save failed is tried again while the page is open (#1002). */
+export const DRAFT_RETRY_MS = 20_000;
+/** Typed into this recently: the editor's own save is about to run. */
+const STILL_TYPING_MS = 5_000;
+
+// What the server refused, by draft key. The same words are not sent again by
+// the timer; typing more, reopening or reconnecting does send them.
+const refusedValues = new Map<string, string>();
+
+function worthRetrying(key: string): boolean {
+  if (draftIdleMs(key) < STILL_TYPING_MS || getNoteConflict(key)) return false;
+  return refusedValues.get(key) !== readDraft(key);
+}
+
 const running = new Map<string, Promise<number>>();
 
 /** Sends every draft left for one walkthrough. Resolves with how many landed. */
 export function resendDrafts(
   walkthroughId: string,
   actions: ResendActions = DEFAULT_ACTIONS,
+  wanted: (key: string) => boolean = () => true,
 ): Promise<number> {
   const current = running.get(walkthroughId);
   if (current) return current;
-  const run = resendOnce(walkthroughId, actions).finally(() => {
+  const run = resendOnce(walkthroughId, actions, wanted).finally(() => {
     running.delete(walkthroughId);
   });
   running.set(walkthroughId, run);
   return run;
 }
 
-async function resendOnce(walkthroughId: string, actions: ResendActions): Promise<number> {
+async function resendOnce(
+  walkthroughId: string,
+  actions: ResendActions,
+  wanted: (key: string) => boolean,
+): Promise<number> {
   let sent = 0;
   for (const key of draftKeysFor(walkthroughId)) {
+    if (!wanted(key)) continue;
     const target = draftTarget(walkthroughId, key);
     const value = readDraft(key);
     if (!target || value === null) continue;
@@ -148,6 +169,8 @@ async function resendOnce(walkthroughId: string, actions: ResendActions): Promis
         return;
       }
       outcome = result.ok ? "sent" : "refused";
+      if (result.ok) refusedValues.delete(key);
+      else refusedValues.set(key, value);
       if (target.kind === "node-title") {
         // A refused title is cleared, as the title field has already gone back.
         if (readDraft(key) === value) clearDraft(key);
@@ -172,15 +195,28 @@ async function resendOnce(walkthroughId: string, actions: ResendActions): Promis
   return sent;
 }
 
-/** Sends a walkthrough's drafts when it opens and whenever the connection comes back. */
+/**
+ * Sends a walkthrough's drafts when it opens, whenever the connection comes
+ * back, and now and then while one waits: a save that failed with the device
+ * still online got no "online" event, so it waited for the next visit (#1002).
+ */
 export function useResendDraftsWhenOnline(walkthroughId: string, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const resend = () => {
       void resendDrafts(walkthroughId);
     };
+    const retry = () => {
+      if (document.visibilityState === "hidden" || navigator.onLine === false) return;
+      if (countDrafts(walkthroughId) === 0) return;
+      void resendDrafts(walkthroughId, DEFAULT_ACTIONS, worthRetrying);
+    };
     resend();
+    const timer = window.setInterval(retry, DRAFT_RETRY_MS);
     window.addEventListener("online", resend);
-    return () => window.removeEventListener("online", resend);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("online", resend);
+    };
   }, [walkthroughId, enabled]);
 }

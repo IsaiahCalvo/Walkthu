@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef } from "react";
 import {
   CONFIRM_DIALOG_CLASS,
   CONFIRM_HEAD_CLASS,
@@ -10,39 +10,43 @@ import {
   CONFIRM_KEEP_BTN_CLASS,
 } from "./smart-delete-dialog-styles";
 import { DialogCloseButton } from "../../dialog-close-button";
-import { deleteNodeKeepingOffline } from "./node-change-outbox";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 export type SmartDeleteDialogProps = {
   open: boolean;
-  /** Lets a delete made offline wait on this device (KAL-688). */
-  walkthroughId?: string;
-  nodeId: string | null;
+  /** The Node asked about, or the first of them that has something attached. */
   nodeTitle?: string | null;
   attachedContent?: string[];
+  /** What one press deletes; more than one Node or any drawing asks for the set. */
+  nodeCount?: number;
+  annotationCount?: number;
+  /** How many of the Nodes have something attached. */
+  withContentCount?: number;
   onClose: () => void;
-  onDeleted?: (nodeId: string) => void;
-  /** Fires once the server confirms the delete (records the undo step). */
-  onDeleteConfirmed?: (nodeId: string) => void;
+  onConfirm: () => void;
 };
 
 const TITLE_COPY = "Are you sure you want to delete";
-const KEEP_COPY = "Keep Node";
-const DELETE_COPY = "Delete Node";
+
+function plural(count: number, one: string) {
+  return `${count} ${one}${count === 1 ? "" : "s"}`;
+}
 
 export function SmartDeleteDialog({
   open,
-  walkthroughId,
-  nodeId,
   nodeTitle,
   attachedContent = [],
+  nodeCount = 1,
+  annotationCount = 0,
+  withContentCount = 0,
   onClose,
-  onDeleted,
-  onDeleteConfirmed,
+  onConfirm,
 }: SmartDeleteDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [, startTransition] = useTransition();
   const displayName = nodeTitle?.trim() || "Untitled node";
+  const isSet = nodeCount + annotationCount > 1;
+  const setName = annotationCount > 0
+    ? `${plural(nodeCount, "Node")} and ${plural(annotationCount, "annotation")}`
+    : plural(nodeCount, "Node");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -50,23 +54,6 @@ export function SmartDeleteDialog({
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
   }, [open]);
-
-  function handleConfirm() {
-    if (!nodeId) return;
-    onDeleted?.(nodeId);
-    startTransition(async () => {
-      const result = await deleteNodeKeepingOffline(walkthroughId, nodeId);
-      if (result.ok) {
-        dispatchWalkthroughEvent("walkthrough.node.deleted", { nodeId });
-        onDeleteConfirmed?.(nodeId);
-      } else {
-        console.warn("[smart-delete] delete failed", {
-          nodeId,
-          reason: result.reason,
-        });
-      }
-    });
-  }
 
   return (
     <dialog
@@ -84,10 +71,15 @@ export function SmartDeleteDialog({
         <DialogCloseButton onClick={onClose} label="Close dialog" />
       </header>
       <div className={CONFIRM_BODY_CLASS}>
-        <p className="font-semibold text-[var(--ink)]">&quot;{displayName}&quot;?</p>
-        {attachedContent.length > 0 ? (
+        <p className="font-semibold text-[var(--ink)]">{isSet ? setName : `"${displayName}"`}?</p>
+        {isSet ? (
           <p className="mt-2">
-            This node has {attachedContent.join(", ")} attached to it.
+            {withContentCount === 1 ? "1 of the Nodes has" : `${withContentCount} of the Nodes have`} notes, media or
+            audio attached.
+          </p>
+        ) : attachedContent.length > 0 ? (
+          <p className="mt-2">
+            This Node has {attachedContent.join(", ")} attached to it.
           </p>
         ) : null}
       </div>
@@ -97,15 +89,15 @@ export function SmartDeleteDialog({
           onClick={onClose}
           className={CONFIRM_KEEP_BTN_CLASS}
         >
-          {KEEP_COPY}
+          {isSet ? "Keep all" : "Keep Node"}
         </button>
         <button
           type="button"
-          onClick={handleConfirm}
+          onClick={onConfirm}
           className={CONFIRM_DELETE_BTN_CLASS}
           data-testid="smart-delete-confirm"
         >
-          {DELETE_COPY}
+          {isSet ? "Delete all" : "Delete Node"}
         </button>
       </footer>
     </dialog>

@@ -3,7 +3,7 @@ import { createNodeAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { resendDrafts } from "./draft-resend";
-import { flushPendingNodes, listPendingNodes } from "./node-outbox";
+import { flushPendingNodes, listPendingNodes, pendingNodeGoneInOtherTab } from "./node-outbox";
 import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
 import { listPendingMedia } from "@/lib/pending-media";
 import { flushPendingGlobalMedia } from "./global-media-outbox";
@@ -140,11 +140,18 @@ export function usePendingNodes({
         })
         .catch(() => undefined);
     };
+    // Another tab sent or deleted a Node this one shows as waiting: the saved
+    // one comes in from the server, so the stand-in goes.
+    const onOtherTab = (event: StorageEvent) => {
+      const tempId = pendingNodeGoneInOtherTab(walkthroughId, event);
+      if (tempId) dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
+    };
     const retryTimer = window.setInterval(retry, PENDING_NODE_RETRY_MS);
     flush();
     window.addEventListener("online", flush);
     window.addEventListener("focus", retry);
     document.addEventListener("visibilitychange", retry);
+    window.addEventListener("storage", onOtherTab);
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => {
       cancelled = true;
@@ -152,6 +159,7 @@ export function usePendingNodes({
       window.removeEventListener("online", flush);
       window.removeEventListener("focus", retry);
       document.removeEventListener("visibilitychange", retry);
+      window.removeEventListener("storage", onOtherTab);
       window.removeEventListener("beforeunload", onBeforeUnload);
     };
   }, [walkthroughId, dispatch, enabled]);

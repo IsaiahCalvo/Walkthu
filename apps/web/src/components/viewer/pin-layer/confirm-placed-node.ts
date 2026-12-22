@@ -5,6 +5,7 @@ import { flushPendingNodeChanges, renamePendingNodeChange } from "./node-change-
 import { renamePendingMediaNode } from "@/lib/pending-media";
 import { flushPendingMedia } from "./media-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
+import { noteSavedNode } from "./stand-in-nodes";
 
 /** Swaps a placed Node's stand-in for the saved one and tells the app it exists. */
 export function confirmPlacedNode({
@@ -18,6 +19,7 @@ export function confirmPlacedNode({
   tempId: string;
   node: ConfirmedNode;
 }) {
+  noteSavedNode(tempId, node.id);
   dispatch({
     type: "OPTIMISTIC_NODE_CONFIRMED",
     tempId,

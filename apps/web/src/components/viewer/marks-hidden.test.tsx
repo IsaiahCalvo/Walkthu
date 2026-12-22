@@ -44,12 +44,12 @@ describe("Hide all marks (Nightly suite-match)", () => {
     stop();
   });
 
-  it("hides the stroke layer and the imported PDF marks, not the nodes", () => {
+  it("hides the stroke layer, the imported PDF marks and the Nodes (#851)", () => {
     const css = readFileSync(join(__dirname, "marks-hidden.css"), "utf8");
     expect(css).toContain("html[data-marks-hidden] svg[data-stroke-layer-page]");
     expect(css).toContain("html[data-marks-hidden] [data-pdf-imported-annotation-layer]");
     expect(css).toMatch(/visibility: hidden !important/);
-    expect(css).not.toMatch(/pin/);
+    expect(css).toContain("html[data-marks-hidden] [data-pin-id]");
   });
 
   it("blocks Survey's keys, and leaves typing alone", () => {
@@ -81,7 +81,7 @@ describe("Hide all marks (Nightly suite-match)", () => {
     render(<MarksHiddenChip />);
     expect(screen.queryByRole("status")).toBeNull();
     act(() => setMarksHidden(true));
-    expect(screen.getByRole("status").textContent).toBe("Marks hiddenShow");
+    expect(screen.getByRole("status").textContent).toBe("Marks and Nodes hiddenShow");
     fireEvent.click(screen.getByRole("button", { name: "Show" }));
     expect(marksHidden()).toBe(false);
     expect(screen.queryByRole("status")).toBeNull();

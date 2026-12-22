@@ -35,7 +35,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "../viewer-active-state";
 import { nodeUpdateCommand } from "./node-history";
 import { useIsReadonly } from "../viewer-mode";
-import { useRecordNodeHistory } from "./use-node-history";
+import { useTrackNodeStep } from "./use-node-history";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PageRotation } from "@walkthrough/shared";
 
@@ -120,7 +120,7 @@ export function Pin({
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
   const viewerWalkthroughId = useViewerActiveState().walkthroughId;
-  const recordNodeHistory = useRecordNodeHistory();
+  const trackNodeStep = useTrackNodeStep();
   // React-tracked hover so we can compose `transform` inline. Tailwind hover
   // utilities can't combine with the inline counter-scale (same property,
   // last write wins).
@@ -249,23 +249,22 @@ export function Pin({
       clearInlineStyles(newXPct, newYPct);
 
       // Offline (KAL-688): the move is kept on this device and sent later.
-      const result = await saveNodeChange(
-        viewerWalkthroughId,
-        pinId,
-        { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
-        // Where it was, so a move kept offline can't land on a newer one (#610).
-        { xPct, yPct },
-      );
-      if (result.ok && viewerWalkthroughId) {
-        recordNodeHistory(
-          nodeUpdateCommand(
-            viewerWalkthroughId,
-            pinId,
-            { xPct, yPct, pageIndex, floorId },
-            { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
-          ),
+      await trackNodeStep(async () => {
+        const result = await saveNodeChange(
+          viewerWalkthroughId,
+          pinId,
+          { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
+          // Where it was, so a move kept offline can't land on a newer one (#610).
+          { xPct, yPct },
         );
-      }
+        if (!result.ok || !viewerWalkthroughId) return null;
+        return nodeUpdateCommand(
+          viewerWalkthroughId,
+          pinId,
+          { xPct, yPct, pageIndex, floorId },
+          { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
+        );
+      });
     },
   });
 
