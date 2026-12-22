@@ -85,6 +85,7 @@ describe("Cloudflare/Vite unified api-router", () => {
     expect(res).not.toBeNull();
     expect(res!.status).toBe(200);
     expect(res!.headers.get("content-type")).toContain("application/manifest+json");
+    expect(res!.headers.get("cache-control")).toBe("public, max-age=86400");
     const json = (await res!.json()) as { name?: string; icons?: unknown[] };
     expect(json.name).toBe("Walkthru");
     expect(Array.isArray(json.icons)).toBe(true);
