@@ -31,3 +31,13 @@ it("keeps the filter box inside the dialog (#919)", async () => {
   expect(filter.className).not.toMatch(/(^|\s)m[xlr]-/);
   expect(filter.parentElement?.className).toContain("px-[18px]");
 });
+
+it("keeps one height while a folder opens (KAL-977)", async () => {
+  browseDrive.mockResolvedValue({ folders: ["Projects"], places: [], files: [] });
+  render(<OneDrivePicker onPicked={vi.fn()} onClose={vi.fn()} />);
+  const size = () => /(?:^|\s)h-\[[^\]]+\]/.exec(screen.getByRole("dialog").className)?.[0];
+  const opening = size();
+  await screen.findByLabelText("Filter this location");
+  expect(opening).toBeTruthy();
+  expect(size()).toBe(opening);
+});

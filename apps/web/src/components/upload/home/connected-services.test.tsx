@@ -49,3 +49,31 @@ it("lists the Kal Voe account, Microsoft and Google, and unlinks Google's sign-i
   fireEvent.click(screen.getByRole("button", { name: "Unlink Google" }));
   await waitFor(() => expect(auth.unlinkIdentity).toHaveBeenCalledWith(google));
 });
+
+it("a check that failed marks neither company as ended or not linked, and offers it again (#1061)", async () => {
+  auth.getUserIdentities.mockResolvedValue({ data: { identities: [email] }, error: null });
+  invoke.mockResolvedValue({ data: null, error: { context: { status: 409, json: async () => ({ error: "Connect Microsoft again to continue.", code: "reconnect" }) } } });
+  render(<ConnectedServices email="me@x.test" />);
+  expect(await screen.findByText("Could not check Google Drive. Check your connection.")).toBeTruthy();
+  expect(screen.queryByText(/Sign-in ran out/)).toBeNull();
+  expect(screen.queryByText("Not linked")).toBeNull();
+  invoke.mockResolvedValue({ data: { microsoft: { connected: false }, google: { connected: true, email: "me@gmail.test" } }, error: null });
+  fireEvent.click(screen.getByRole("button", { name: "Try Google again" }));
+  expect(await screen.findByText("Linked as me@gmail.test · Google Drive")).toBeTruthy();
+});
+
+it("waiting for a company's page can be cancelled, and a blocked tab says so", async () => {
+  auth.getUserIdentities.mockResolvedValue({ data: { identities: [email] }, error: null });
+  invoke.mockResolvedValue({ data: { url: "https://login.test/x", microsoft: { connected: false }, google: { connected: false } }, error: null });
+  const tab = { closed: false, close: vi.fn(), location: { href: "" }, opener: null };
+  const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+  render(<ConnectedServices email="me@x.test" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Link Microsoft" }));
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText("Say yes on the Microsoft page in the new tab.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cancel linking Microsoft" }));
+  expect(screen.getByRole("button", { name: "Link Microsoft" }).hasAttribute("disabled")).toBe(false);
+  open.mockReturnValue(null);
+  fireEvent.click(screen.getByRole("button", { name: "Link Google" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Your browser stopped the Google sign-in tab/);
+});

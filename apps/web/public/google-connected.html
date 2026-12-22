@@ -11,8 +11,9 @@
    sends it to <this site>/google-connected.html, the same path Survey uses).
    It leaves the sign-in code for the Walkthru tab that pressed Connect
    (src/lib/microsoft-drive.ts), which sends it to the server and removes it. */
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--muted:#6b6a65;--rule:#dedad0;--ok:#3d7a5a;--bad:#b4453f}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0f14;--card:#171a21;--ink:#dadfe8;--muted:#959eae;--rule:#2b303b;--ok:#548c71;--bad:#e57f7b}}
+/* The suite's greys (docs/suite/SUITE-RULES.md), dark until the person picks. */
+:root{--bg:#131315;--card:#1c1c1e;--ink:#e8e7e2;--muted:#9a9a97;--rule:#2c2c2f;--ok:#8baa6e;--bad:#f87171;color-scheme:dark}
+html[data-theme="light"]{--bg:#f4f4f6;--card:#fff;--ink:#131313;--muted:#666;--rule:#ececec;--ok:#1f7a4d;--bad:#b42318;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--bg);color:var(--ink);font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{width:100%;max-width:400px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:28px 24px;text-align:center}
@@ -44,6 +45,10 @@ p{margin:0;color:var(--muted)}
 </main>
 <script>
 (function () {
+  try {
+    var look = localStorage.getItem('kalvoe.appearance');
+    if (look === 'light' || (look === 'system' && !matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'light');
+  } catch (e) { /* stays dark */ }
   var CLAIM_KEY = 'survey-sheet-sync-claim';
   var RESULT_KEY = 'survey-sheet-sync-claim-result';
   var params = new URLSearchParams(location.search);
@@ -109,8 +114,8 @@ p{margin:0;color:var(--muted)}
     failed: ['Something went wrong', company + ' did not finish connecting. Close this tab and try again.', 'bad']
   };
   if (result !== 'finish') {
-    if (provider === 'google' && result !== 'connected') {
-      try { localStorage.setItem(RESULT_KEY, JSON.stringify({ provider: provider, cancelled: true, at: Date.now() })); } catch (e) { /* storage off */ }
+    if (result !== 'connected') {
+      try { localStorage.setItem(RESULT_KEY, JSON.stringify({ provider: provider, cancelled: true, result: copy[result] ? result : 'failed', at: Date.now() })); } catch (e) { /* storage off */ }
     }
     var c = copy[result] || copy.failed;
     say(c[0], c[1], c[2]);
