@@ -55,6 +55,9 @@ import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
+import { PhoneHomeTabs, useHomeTabsNav } from "./home/phone-home-tabs";
+import { PullToRefresh } from "./home/use-pull-to-refresh";
+import { useHomePhone } from "./home/home-pointer";
 import { useExitPresence } from "@/components/viewer/use-exit-presence";
 import { useKeptWhileLeaving } from "./home/home-popover";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
@@ -936,12 +939,24 @@ export function HomeTabContent({
   // The phone header's first row (Survey's: menu and title, count, Select,
   // avatar) is the rail's; Documents puts its count and Select into it.
   const [phoneHeaderSlot, setPhoneHeaderSlot] = useState<HTMLElement | null>(null);
+  // Inside the phone app the sections are a tab bar at the foot.
+  const tabsNav = useHomeTabsNav();
+  // A phone pulls the list down to read it again (Projects reads its own).
+  const phoneHome = useHomePhone();
+  const homeRootRef = useRef<HTMLDivElement>(null);
+  const [projectsReload, setProjectsReload] = useState(0);
+  const pullRefresh = useCallback(() => {
+    setSearchRefresh((n) => n + 1);
+    setProjectsReload((n) => n + 1);
+    router.refresh();
+  }, [router]);
 
   return (
     <div
+      ref={homeRootRef}
       data-testid="home-tab-content"
       style={homeSurface}
-      className="flex h-full min-h-0 phone:flex-col"
+      className="relative flex h-full min-h-0 phone:flex-col"
     >
       <EditorialSidebar
         section={shownSection}
@@ -966,9 +981,10 @@ export function HomeTabContent({
           },
         }}
       />
+      <PullToRefresh hostRef={homeRootRef} enabled={phoneHome} onRefresh={pullRefresh} />
 
       {shownSection === "projects" ? <ProjectsPanel
-        key={JSON.stringify([linkedProjectId, linkedDocId])}
+        key={JSON.stringify([linkedProjectId, linkedDocId, projectsReload])}
         initialProjectId={linkedProjectId}
         initialDocumentId={linkedDocId}
         editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
@@ -978,6 +994,7 @@ export function HomeTabContent({
         uploadError={errorMessage}
         onRetry={() => { if (selected) void handleUpload(selected, uploadProjectId); }}
         onChanged={() => router.refresh()}
+        phoneHeaderSlot={phoneHeaderSlot}
       /> : null}
 
       {shownSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
@@ -1048,7 +1065,10 @@ export function HomeTabContent({
         aria-hidden={shownSection === "home" ? undefined : true}
       >
         <HomeIndex
-          phoneHeaderSlot={phoneHeaderSlot}
+          // Documents stays mounted behind the other sections; only while it
+          // is the section on screen does its count and Select fill the
+          // shared header row (Projects and Templates showed "10 files").
+          phoneHeaderSlot={shownSection === "home" ? phoneHeaderSlot : null}
           userId={user.id}
           view={homeView}
           onViewChange={setHomeView}
@@ -1117,6 +1137,7 @@ export function HomeTabContent({
           }}
         />
       </div>
+      {tabsNav ? <PhoneHomeTabs section={shownSection} onChange={selectHomeSection} /> : null}
 
       {(phase === "in-flight" || phase === "opening") && selected ? (
         <UploadProgressOverlay

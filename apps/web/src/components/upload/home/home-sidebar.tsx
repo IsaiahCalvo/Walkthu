@@ -5,7 +5,8 @@ import { useBackLayer } from "@/lib/back-layer";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { HomeIcon } from "./home-icons";
 import { useHomePhone } from "./home-pointer";
-import { PhoneSectionMenu } from "./phone-section-menu";
+import { PhoneSectionMenu, phoneSectionTitle } from "./phone-section-menu";
+import { useHomeTabsNav } from "./phone-home-tabs";
 import { HelpSupportDialog, HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from "./help-support-dialog";
 import { accountMenuFooter } from "./account-menu-footer";
 import { signOutAction } from "@/app/auth/actions";
@@ -133,6 +134,7 @@ export function EditorialSidebar({
 }) {
   const channel = webReleaseChannel();
   const phone = useHomePhone();
+  const tabsNav = useHomeTabsNav();
   const nightly = channel === "nightly";
   const view = documentsNav?.view ?? "all";
   const pickedLabel = documentsNav?.labels?.picked ?? null;
@@ -183,18 +185,31 @@ export function EditorialSidebar({
     // was drawn under that panel past the column's edge (#962).
     // A desktop window keeps this column at any width, as Survey's does; only
     // a phone (the screen's short side under 600px) turns it into a top row.
+    // A flex item with a z-index draws its own layer even when static, so on
+    // a phone the row sits above the list (z-30): the section menu and the
+    // account menu that open from it covered a row's ⋮ button (z-10) badly.
     <nav
       aria-label="Home navigation"
       data-testid="home-rail"
       // A phone: Survey's header row, 14px 12px round 28px rows, 8px apart:
       // the menu and title, then (Documents) the count and Select, then the
       // avatar. Documents' search row sits under it and draws the line.
-      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:py-[14px] ${section === "home" ? "phone:border-b-0 phone:pb-0" : "phone:border-b"}`}
-      style={{ background: "var(--paper-deep)", borderColor: "var(--rule)", paddingTop: phone ? "calc(14px + env(safe-area-inset-top, 0px))" : undefined }}
+      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:z-30 phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:py-[14px] ${section === "home" ? "phone:border-b-0 phone:pb-0" : "phone:border-b"}`}
+      // The app frame (.app-viewport) already keeps clear of the notch, so
+      // the phone row adds no safe-area inset of its own (it doubled it).
+      style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
     >
       {phone ? (
         <>
-          <PhoneSectionMenu section={section} onChange={onChange} />
+          {tabsNav ? (
+            // The phone app's sections are its tab bar (PhoneHomeTabs), so
+            // the title is only a title, as in Survey's phone app.
+            <h1 className="m-0 min-w-0 truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)]" data-testid="home-section-title">
+              {phoneSectionTitle(section)}
+            </h1>
+          ) : (
+            <PhoneSectionMenu section={section} onChange={onChange} />
+          )}
           <div ref={phoneHeaderSlotRef} className="flex min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
         </>
       ) : null}
