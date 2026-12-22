@@ -1,5 +1,5 @@
 import type { AnnotationPoint } from "@/lib/annotation-mutation";
-import { getPointOnCurve } from "@/vendor/survey-geometry/lineGeometry";
+import { getPointOnCurve } from "@/vendor/survey-viewer/src/utils/lineGeometry";
 
 /** Stored lines keep their two ends and through-point. Paint, hits and PDF
  * export all use the same sampled quadratic between them. */

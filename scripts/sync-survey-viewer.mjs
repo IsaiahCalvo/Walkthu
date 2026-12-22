@@ -24,7 +24,30 @@ export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-viewer");
 
 export const CONFIG = Object.freeze({
-  entries: ["src/components/PdfjsViewerContainer.jsx", "src/utils/alignMarks.js", "src/utils/searchMatchOptions.js", "src/mobile/sheetMotionMath.js", "src/mobile/keyboardViewport.js", "src/hooks/usePenEraserFlip.js"],
+  entries: [
+    "src/components/PdfjsViewerContainer.jsx",
+    "src/utils/alignMarks.js",
+    "src/utils/searchMatchOptions.js",
+    "src/mobile/sheetMotionMath.js",
+    "src/mobile/keyboardViewport.js",
+    "src/hooks/usePenEraserFlip.js",
+    "src/utils/ruler.js",
+    "src/utils/annotationSize.js",
+    "src/utils/calloutGeometry.js",
+    "src/utils/eraserLook.js",
+    "src/utils/handleCursors.js",
+    "src/utils/heldShapeAdjust.js",
+    "src/utils/inkSmoothing.js",
+    "src/utils/keepOnScreen.js",
+    "src/utils/laserTrail.js",
+    "src/utils/lineDragMath.js",
+    "src/utils/lineGeometry.js",
+    "src/utils/moveModifier.js",
+    "src/utils/paperOverlays.js",
+    "src/utils/rotationInputHelpers.js",
+    "src/utils/snapGuides.js",
+    "src/utils/swipeActions.js",
+  ],
   shims: [
     "src/agent/webmcp.js",
     "src/utils/surveyAnalytics.js",

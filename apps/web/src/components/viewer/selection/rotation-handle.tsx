@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 import {
   computeInputPosition,
   normalizeTypedDegrees,
-} from "@/vendor/survey-geometry/rotationInputHelpers";
+} from "@/vendor/survey-viewer/src/utils/rotationInputHelpers";
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   angle: number;

@@ -8,7 +8,7 @@
 // list outside the sheet (a choice of a few is a segmented row, a number is
 // a slider with its typed value beside it).
 
-import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderMarks, sizeSliderValueAt } from "@/vendor/survey-geometry/annotationSize";
+import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderMarks, sizeSliderValueAt } from "@/vendor/survey-viewer/src/utils/annotationSize";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChosenCheck } from "@/vendor/survey-color/components/QuickStyleControls";
 import {

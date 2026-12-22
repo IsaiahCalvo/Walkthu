@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fitHeldStroke, heldShapePreview, HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX } from "./hold-to-shape";
-import { adjustHeldShape } from "@/vendor/survey-geometry/heldShapeAdjust.js";
+import { adjustHeldShape } from "@/vendor/survey-viewer/src/utils/heldShapeAdjust.js";
 
 const stroke = (...points: [number, number][]) => points.flatMap(([x, y], index) => {
   const next = points[index + 1];

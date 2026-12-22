@@ -373,7 +373,7 @@ import {
   trailWidths,
 } from "./eraser-look";
 import { HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX, fitHeldStroke, heldShapePreview, type HeldShape } from "./hold-to-shape";
-import { adjustHeldShape } from "@/vendor/survey-geometry/heldShapeAdjust.js";
+import { adjustHeldShape } from "@/vendor/survey-viewer/src/utils/heldShapeAdjust.js";
 import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/lib/measure/draw-readout";
@@ -2007,6 +2007,10 @@ function PageStrokeOverlay({
   const [eraserTrail, setEraserTrail] = useState<StrokePoint[] | null>(null);
   const [eraserNodeTap] = useState(() => createEraserNodeTap());
   useEffect(() => () => eraserNodeTap.cancel(), [eraserNodeTap]);
+  // The press that picks a mark can open the tool row, which moves the page
+  // under a still pointer. The lift then lands on bare page, and the browser
+  // sends that click to the page, so the click alone can't mean "drop the pick".
+  const pressBeganOnMark = useRef(false);
   const eraseSession = useRef<{
     pointerId: number;
     versions: Map<string, number | string>;
@@ -5144,6 +5148,9 @@ function PageStrokeOverlay({
               ? 55
               : 5,
         }}
+        onPointerDownCapture={() => {
+          pressBeganOnMark.current = false;
+        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -5153,6 +5160,9 @@ function PageStrokeOverlay({
         }}
         onClick={(e) => {
           if (eraserNodeTap.passOn()) return;
+          const beganOnMark = pressBeganOnMark.current;
+          pressBeganOnMark.current = false;
+          if (beganOnMark) return;
           if (isSelectTool && e.target === e.currentTarget) onClearSelection();
         }}
         // touch-action: none so the browser doesn't treat the pen-drag as
@@ -6258,7 +6268,13 @@ function PageStrokeOverlay({
 
       {shouldPaintAnnotations &&
       ((canSelect && isSelectTool && !isTextSelectMode) || (canMutate && isEraserTool && eraserMode === "entire"))
-        ? <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", zIndex: 56 }}>
+        ? <svg
+            aria-hidden="true"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", zIndex: 56 }}
+            onPointerDownCapture={() => {
+              pressBeganOnMark.current = true;
+            }}
+          >
           {annotations.flatMap((annotation) => {
             const canEditMark = canTransformMark(annotation.id);
             if (
