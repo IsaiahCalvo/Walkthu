@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useBackLayer } from "@/lib/back-layer";
@@ -55,7 +56,11 @@ function ProjectsPanelBody({
   onRetry,
   userId = null,
   onChanged,
+  phoneHeaderSlot = null,
 }: {
+  /** A phone's header row (the rail's), where the count goes beside the
+   * title, as Documents puts its own (Survey's phone header). */
+  phoneHeaderSlot?: HTMLElement | null;
   /** The server changed a document (moved, removed, archived): Home reads
    * its list again. */
   onChanged?: () => void;
@@ -173,6 +178,7 @@ function ProjectsPanelBody({
   const count = list
     ? `${total}${list.nextOffset !== null ? "+" : ""} project${total === 1 ? "" : "s"}`
     : " ";
+  const countInHeader = phone && phoneHeaderSlot !== null;
   const emptyText = !list
     ? null
     : !needle && total === 0 && !list.looseSurveyCount
@@ -352,10 +358,16 @@ function ProjectsPanelBody({
     >
       {/* Survey's page head: a 20px title and its count, search on the right. */}
       <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
-        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
-          <h1 className={PAGE_TITLE}>Projects</h1>
-          <p className={PAGE_HEAD_COUNT} data-testid="projects-count">{count}</p>
-        </div>
+        {countInHeader ? createPortal(
+          // A phone: the header row says Projects; its count sits beside it.
+          <span className="min-w-0 flex-1 truncate text-[12px] leading-7 text-[var(--ink-muted)]" data-testid="projects-count" aria-live="polite">{count}</span>,
+          phoneHeaderSlot!,
+        ) : (
+          <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
+            <h1 className={PAGE_TITLE}>Projects</h1>
+            <p className={PAGE_HEAD_COUNT} data-testid="projects-count">{count}</p>
+          </div>
+        )}
         <div className={`${PAGE_HEAD_ACTIONS} phone:w-full phone:justify-start ${showDetailOnPhone ? onePaneHidden : ""}`}>
           <HomeSearchField label="Search projects" value={query} onChange={(next) => {
             const term = next.trim().toLowerCase();
