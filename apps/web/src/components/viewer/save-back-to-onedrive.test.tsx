@@ -159,6 +159,8 @@ describe("SaveBackToOneDrive", () => {
     floorSavedBackAction.mockImplementation(async () => ({ ok: true, link: { ...link, lastSavedAt: new Date().toISOString() } }));
     render(<Harness />);
     await screen.findByText("Not saved back yet");
+    // The words can show a moment before the hook starts to listen for edits.
+    await act(async () => {});
 
     act(() => dispatchWalkthroughEvent("walkthrough.plan.edited", { walkthroughId: "w1" }));
     expect(await screen.findByText("Changes save back soon")).toBeTruthy();
