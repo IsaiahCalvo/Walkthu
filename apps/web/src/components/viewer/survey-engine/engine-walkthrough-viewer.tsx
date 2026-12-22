@@ -437,6 +437,10 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  // Lifted over the phone keyboard while a box low on the
+                  // page is typed in and the page can't scroll (one page
+                  // that fits), as the phone plan page's room (KAL-959).
+                  data-keyboard-room=""
                   data-active-page-key={activePageKey ?? undefined}
                   data-mobile-pdf-surface=""
                   data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}
