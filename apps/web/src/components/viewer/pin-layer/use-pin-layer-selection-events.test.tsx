@@ -20,12 +20,14 @@ import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationState } from "../stroke-layer/use-stroke-annotation-state";
 import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state";
+import { marksHidden, setMarksHidden } from "../marks-hidden";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import {
   useAnnotationSelectionChangedEvent,
   useDirectMarkSelection,
   useAvailableAnnotationIds,
   useEscapeDropsPick,
+  useNodesHideWithMarks,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 
@@ -437,5 +439,24 @@ describe("Escape", () => {
     expect(picked()).toEqual(["node", "mark"]);
     escape();
     expect(picked()).toEqual([]);
+  });
+});
+
+describe("Hide marks (#851)", () => {
+  it("lets go of the open and picked Nodes, and opening one shows them again", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, { type: "POPUP_OPENED", pinId: "node" });
+    const dispatch = (action: PinLayerAction) => { state = pinReducer(state, action); };
+    function Harness({ open }: { open: boolean }) {
+      useNodesHideWithMarks(dispatch, open);
+      return null;
+    }
+    const { rerender } = render(<Harness open />);
+    act(() => setMarksHidden(true));
+    rerender(<Harness open={state.openPopupIds.size > 0} />);
+    expect([state.openPopupIds.size, state.selectedPinIds.size]).toEqual([0, 0]);
+    expect(marksHidden()).toBe(true);
+
+    rerender(<Harness open />);
+    expect(marksHidden()).toBe(false);
   });
 });

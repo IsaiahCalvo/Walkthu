@@ -6,6 +6,7 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
+import { marksHidden, setMarksHidden, subscribeMarksHidden } from "../marks-hidden";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -113,6 +114,26 @@ export function useSelectAllHotkey({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [availableAnnotationIdsRef, dispatch, effectiveNodes, isActive, walkthroughId]);
+}
+
+/**
+ * Hiding the marks hides the Nodes too (#851): what is open or picked is let
+ * go first, and a Node opened or placed after that shows them again, so
+ * nobody works on one they can't see.
+ */
+export function useNodesHideWithMarks(dispatch: Dispatch<PinLayerAction>, hasOpenCard: boolean) {
+  useEffect(
+    () =>
+      subscribeMarksHidden(() => {
+        if (!marksHidden()) return;
+        dispatch({ type: "POPUPS_ALL_CLOSED" });
+        dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds: [], annotationIds: [] });
+      }),
+    [dispatch],
+  );
+  useEffect(() => {
+    if (hasOpenCard) setMarksHidden(false);
+  }, [hasOpenCard]);
 }
 
 /**
