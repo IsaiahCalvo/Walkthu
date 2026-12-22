@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { openGooglePdf } from "./google-drive";
 import {
   CLAIM_KEY,
   CLAIM_RESULT_KEY,
@@ -211,6 +212,15 @@ describe("microsoft drive", () => {
     expect((file as File).name).toBe("Level 2.pdf");
     expect((file as File).type).toBe("application/pdf");
     expect(client.calls[0]).toMatchObject({ action: "driveOpen", driveId: "d1", itemId: "i1" });
+  });
+
+  it("says a file is too large before downloading it (KAL-977)", async () => {
+    const size = 300 * 1024 * 1024;
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const client = fakeClient({ driveOpen: { downloadUrl: "https://dl.example/plan", name: "Huge.pdf", size } });
+    expect(await openDrivePdf(client, { driveId: "d1", itemId: "i1", name: "Huge.pdf" }, fetchImpl)).toEqual({ error: "File too large — 100 MB max." });
+    await expect(openGooglePdf(client, { id: "g1", name: "Huge.pdf" })).rejects.toThrow("File too large — 100 MB max.");
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
   it("remembers where a picked PDF came from, for Save back to OneDrive", async () => {

@@ -1,4 +1,4 @@
-import { driveCall, GOOGLE_OFFLINE, isDriveError, type DriveAnswer, type FunctionsClient } from "./microsoft-drive";
+import { driveCall, GOOGLE_OFFLINE, isDriveError, tooLargeToOpen, type DriveAnswer, type FunctionsClient } from "./microsoft-drive";
 
 const provider = "google";
 export type GooglePdf = { id: string; name: string };
@@ -85,10 +85,12 @@ export async function listGooglePdfs({ accessToken }: GoogleDriveToken, cursor?:
 }
 
 export async function openGooglePdf(client: FunctionsClient, file: GooglePdf) {
-  const opened = await driveCall<{ downloadUrl: string; accessToken: string; name?: string }>(client, "driveOpen", {
+  const opened = await driveCall<{ downloadUrl: string; accessToken: string; name?: string; size?: number }>(client, "driveOpen", {
     provider, driveId: provider, itemId: file.id,
   });
   if (isDriveError(opened)) throw new GoogleDriveSaveError(opened.error, signInCode(opened.code));
+  const tooLarge = tooLargeToOpen(opened.size);
+  if (tooLarge) throw new Error(tooLarge);
   const url = opened.downloadUrl ? new URL(opened.downloadUrl) : null;
   if (url?.origin !== "https://www.googleapis.com" || !opened.accessToken) throw new Error("Google Drive did not send a download link.");
   const response = await google(fetch, url, { headers: { Authorization: `Bearer ${opened.accessToken}` } }, "Could not download the Google Drive PDF.");

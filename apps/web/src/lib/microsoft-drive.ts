@@ -379,17 +379,23 @@ export async function browseDrive(
 }
 
 /** A picked PDF as a File, downloaded straight from Microsoft. */
+// Walkthru takes plans up to 100 MB (upload-flow.ts). Said before the download, not after it.
+const MAX_OPEN_BYTES = 100 * 1024 * 1024;
+export const tooLargeToOpen = (size?: number) => (Number(size) > MAX_OPEN_BYTES ? "File too large — 100 MB max." : null);
+
 export async function openDrivePdf(
   client: FunctionsClient,
   file: Pick<DriveFile, "driveId" | "itemId" | "name">,
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<File | { error: string; code?: string }> {
-  const opened = await driveCall<{ downloadUrl?: string; name?: string; eTag?: string | null; cTag?: string | null; webUrl?: string | null }>(client, "driveOpen", {
+  const opened = await driveCall<{ downloadUrl?: string; name?: string; size?: number; eTag?: string | null; cTag?: string | null; webUrl?: string | null }>(client, "driveOpen", {
     driveId: file.driveId,
     itemId: file.itemId,
     ...(/\.vsdx$/i.test(file.name) ? { kind: "vsdx" } : {}),
   });
   if (isDriveError(opened)) return opened;
+  const tooLarge = tooLargeToOpen(opened.size);
+  if (tooLarge) return { error: tooLarge };
   if (!opened.downloadUrl) return { error: "Microsoft did not give a download link for that file." };
   try {
     const response = await fetchDrive(fetchImpl, opened.downloadUrl);
