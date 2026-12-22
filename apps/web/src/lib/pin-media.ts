@@ -9,6 +9,7 @@ import {
   getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions/media-actions";
 import { drawablePhoto } from "@/lib/heic-photo";
+import { photoWithoutLocation } from "@/lib/photo-location";
 
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
 const SUPPORTED_IMAGE_EXT = ["png", "jpg", "jpeg", "heic", "webp", "gif"];
@@ -241,7 +242,7 @@ export async function uploadPinMedia(args: {
   // retry requests a fresh pair (the previous one is soft-deleted inside
   // prepAndUpload before this returns). Cap retries at 1 to avoid looping
   // on a real outage.
-  const upload = kind === "photo" ? await drawablePhoto(file) : file;
+  const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
   let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient) {
     attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
@@ -288,16 +289,16 @@ export async function uploadWalkthroughMedia(args: {
   if (!kind) {
     return {
       ok: false,
-      reason: "That file type isn't supported â€” try a photo or video.",
+      reason: "That file type isn't supported — try a photo or video.",
       code: "unsupported_format",
     };
   }
   if (file.size <= 0) return { ok: false, reason: "Empty file.", code: "empty" };
   if (file.size > MAX_BYTES) {
-    return { ok: false, reason: "File too large â€” 100 MB max.", code: "too_large" };
+    return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
   }
 
-  const upload = kind === "photo" ? await drawablePhoto(file) : file;
+  const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
   let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient) {
     attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
