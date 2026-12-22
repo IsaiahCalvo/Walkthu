@@ -16,6 +16,10 @@ import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
+import { dbErrorReason } from "@/lib/db-error-reason";
+
+/** Shown when the database refuses for a reason only we can read. */
+const NODE_SAVE_FAILED = "Couldn’t save the Node. Try again.";
 
 export type CreateNodeInput = {
   walkthroughId: string;
@@ -103,7 +107,7 @@ async function findNodeByClientId(
     .limit(1)
     .maybeSingle();
   throwOnServerTrouble(error);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   if (!data) return null;
   if (data.deleted_at) return { ok: false, reason: "This Node was deleted." };
   return {
@@ -202,7 +206,7 @@ export async function createNodeAction(
   }
   throwOnServerTrouble(error);
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
-    return { ok: false, reason: error?.message ?? "Create failed." };
+    return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   }
   const row = Array.isArray(data) ? data[0] : data;
   const activeRecording = await findActiveWalkthroughRecording(
@@ -388,7 +392,7 @@ export async function updateNodeAction(
     .select("walkthrough_id, updated_at")
     .maybeSingle();
   throwOnServerTrouble(error);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   // Deleted between the look-up and the save.
   if (!data) return { ok: false, reason: "Node not found." };
 
@@ -449,7 +453,7 @@ export async function deleteNodeAction(input: {
         .gt("updated_at", madeAt)
         .limit(1);
       throwOnServerTrouble(newerErr);
-      if (newerErr) return { ok: false, reason: newerErr.message };
+      if (newerErr) return { ok: false, reason: dbErrorReason(newerErr, NODE_SAVE_FAILED) };
       if (newer && newer.length > 0) {
         return { ok: false, reason: NODE_CHANGED_SINCE_DELETE_REASON, changedSince: true };
       }
@@ -464,7 +468,7 @@ export async function deleteNodeAction(input: {
     .eq("id", input.nodeId)
     .eq("walkthrough_id", access.walkthroughId);
   throwOnServerTrouble(nodeErr);
-  if (nodeErr) return { ok: false, reason: nodeErr.message };
+  if (nodeErr) return { ok: false, reason: dbErrorReason(nodeErr, NODE_SAVE_FAILED) };
 
   // Hard FK cascades would discard dependent offline-replay identity. Rows
   // already deleted keep their own time, so undo leaves them deleted.
@@ -538,7 +542,7 @@ export async function restoreNodeAction(input: {
     .maybeSingle();
   throwOnServerTrouble(error);
   if (error || !data)
-    return { ok: false, reason: error?.message ?? "Restore failed." };
+    return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
 
   for (const table of ["notes", "media_assets", "audio_ranges"] as const) {
     await supabase

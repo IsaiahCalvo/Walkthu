@@ -314,7 +314,7 @@ export async function createSignedUploadUrlAction(
       reason: scaffoldErr?.message ?? "scaffold was not created",
       fileName: input.fileName,
     });
-    return { ok: false, reason: "Could not prepare this upload." };
+    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
   }
 
   // The exact reference now exists, so Storage can mint the upload capability.
@@ -356,7 +356,7 @@ export async function createSignedUploadUrlAction(
     return {
       ok: false,
       // The storage error is database text; the cause is logged above.
-      reason: "Could not prepare this upload. Try again.",
+      reason: UPLOAD_SAVE_FAILED_REASON,
     };
   }
 
@@ -391,7 +391,7 @@ export async function createSignedUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -420,7 +420,7 @@ export async function createSignedUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -575,7 +575,7 @@ export async function createExistingFloorUploadUrlAction(
     previewPersistence = "legacy";
   }
   if (scaffoldErr || scaffoldCreated !== true) {
-    return { ok: false, reason: "Could not prepare this upload." };
+    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
   }
 
   const { data: signed, error: signErr } = await supabase.storage
@@ -601,7 +601,7 @@ export async function createExistingFloorUploadUrlAction(
     return {
       ok: false,
       // The storage error is database text; the cause is logged above.
-      reason: "Could not prepare this upload. Try again.",
+      reason: UPLOAD_SAVE_FAILED_REASON,
     };
   }
 
@@ -624,7 +624,7 @@ export async function createExistingFloorUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -653,7 +653,7 @@ export async function createExistingFloorUploadUrlAction(
         floorId,
         assetId,
       });
-      return { ok: false, reason: "Could not prepare this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -851,7 +851,7 @@ async function registerUploadedFloorAsset(
           walkthroughId: input.walkthroughId,
         },
       );
-      return { ok: false, reason: "Could not finalize this upload." };
+      return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
 
@@ -894,7 +894,7 @@ async function registerUploadedFloorAsset(
       assetId: input.assetId,
       walkthroughId: input.walkthroughId,
     });
-    return { ok: false, reason: "Could not finalize this upload." };
+    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
   }
 
   // The validated active asset makes the walkthrough ready for read models.

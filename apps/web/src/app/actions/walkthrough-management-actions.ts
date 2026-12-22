@@ -1,5 +1,6 @@
 "use server";
 
+import { dbErrorReason } from "@/lib/db-error-reason";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -58,7 +59,7 @@ export async function renameWalkthroughAction(input: {
   if (expectedName !== null) update = update.eq("name", expectedName);
   const { data, error } = await update.select("updated_at").maybeSingle();
   if (error) {
-    return { ok: false, reason: error.message ?? "Save failed." };
+    return { ok: false, reason: dbErrorReason(error, "Couldn’t save the walkthrough. Try again.") };
   }
   if (!data) {
     if (expectedName === null) return { ok: false, reason: "Save failed." };

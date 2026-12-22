@@ -173,7 +173,10 @@
     min-height: 20px;
   }
 
+  /* The touch area sits on each half. On the pair it lay over both and took
+     every tap, so the Eraser could not go back to Full. */
   [data-phone-strip] .chrome-segmented > button {
+    position: relative;
     min-width: 0;
     font-size: 11px;
   }
@@ -185,7 +188,7 @@
     height: 20px;
   }
 
-  [data-phone-strip] :is(.chrome-pill, .chrome-toggle, .chrome-text-toggle, .chrome-field, .chrome-segmented, [data-testid="viewer-tool-subrow"] span[data-tip] > button)::after {
+  [data-phone-strip] :is(.chrome-pill, .chrome-toggle, .chrome-text-toggle, .chrome-field, .chrome-segmented > button, [data-testid="viewer-tool-subrow"] span[data-tip] > button)::after {
     content: "";
     position: absolute;
     inset: -8px -2px;
