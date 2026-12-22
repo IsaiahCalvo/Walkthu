@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { requireUser } from "@/lib/auth";
 import {
   getWalkthroughDetails,
+  getWalkthroughRest,
   WalkthroughFloorsLoadError,
 } from "@/lib/walkthroughs";
 import { GET } from "./route";
@@ -16,6 +17,7 @@ vi.mock("@/lib/walkthroughs", async () => {
   );
   return {
     WalkthroughFloorsLoadError,
+    getWalkthroughRest: vi.fn(async () => ({ id: "walkthrough-1", detailLevel: "rest" })),
     getWalkthroughDetails: vi.fn(async () => ({
       id: "walkthrough-1",
       detailLevel: "initial",
@@ -53,6 +55,20 @@ describe("walkthrough details API", () => {
         nodeContentAuditComplete: true,
       }),
     });
+  });
+
+  it("answers level=rest with the second load only, and 404 when the walk is gone (KAL-982)", async () => {
+    const ask = () =>
+      GET(new Request("http://localhost/api/walkthroughs/walkthrough-1/details?level=rest"), {
+        params: Promise.resolve({ id: "walkthrough-1" }),
+      });
+    const response = await ask();
+    expect(requireUserMock).toHaveBeenCalledTimes(1);
+    expect(getWalkthroughDetailsMock).not.toHaveBeenCalled();
+    await expect(response.json()).resolves.toEqual({ details: { id: "walkthrough-1", detailLevel: "rest" } });
+
+    vi.mocked(getWalkthroughRest).mockResolvedValueOnce(null);
+    expect((await ask()).status).toBe(404);
   });
 
   it("returns 503 instead of empty floors when the floors query fails (#417)", async () => {

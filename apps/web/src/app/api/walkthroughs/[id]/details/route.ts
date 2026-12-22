@@ -7,6 +7,7 @@ import {
 } from "@/lib/performance/server-timing";
 import {
   getWalkthroughDetails,
+  getWalkthroughRest,
   WalkthroughFloorsLoadError,
 } from "@/lib/walkthroughs";
 
@@ -23,15 +24,16 @@ export async function GET(
   const timing = createServerTiming();
   const user = await timing.measure("auth", () => requireUser());
   const { id } = await timing.measure("params", () => ctx.params);
-  const detailLevel = timing.measureSync("parse", () =>
-    new URL(request.url).searchParams.get("level") === "initial"
-      ? "initial"
-      : "full",
-  );
-  let details: Awaited<ReturnType<typeof getWalkthroughDetails>>;
+  const detailLevel = timing.measureSync("parse", () => {
+    const level = new URL(request.url).searchParams.get("level");
+    return level === "initial" || level === "rest" ? level : "full";
+  });
+  let details: Awaited<ReturnType<typeof getWalkthroughDetails | typeof getWalkthroughRest>>;
   try {
-    details = await timing.measure("details", () =>
-      getWalkthroughDetails(id, { detailLevel }),
+    details = await timing.measure("details", async () =>
+      detailLevel === "rest"
+        ? getWalkthroughRest(id)
+        : getWalkthroughDetails(id, { detailLevel }),
     );
   } catch (error) {
     if (error instanceof WalkthroughFloorsLoadError) {
