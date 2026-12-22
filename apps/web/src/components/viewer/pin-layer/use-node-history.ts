@@ -2,11 +2,7 @@
 
 import { useCallback, useEffect, type Dispatch } from "react";
 import { restoreNodeAction } from "@/app/actions/node-actions";
-import {
-  cancelQueuedDelete,
-  deleteNodeKeepingOffline,
-  saveNodeChange,
-} from "./node-change-outbox";
+import { cancelQueuedDelete, saveNodeChange } from "./node-change-outbox";
 import type { NodePlace } from "@/lib/node-change-conflict";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useIsReadonly } from "../viewer-mode";
@@ -18,6 +14,7 @@ import {
   type NodeHistoryOp,
 } from "./node-history";
 import type { PinLayerAction } from "./pin-state";
+import { bringBackStandIn, deleteNodeOrStandIn, savedNodeId } from "./stand-in-nodes";
 
 /** Shows a node operation on screen right away. */
 export function applyNodeHistoryOpLocally(
@@ -68,19 +65,19 @@ export function applyNodeHistoryOpLocally(
 
 export async function saveNodeHistoryOp(
   op: NodeHistoryOp,
-  walkthroughId?: string,
+  walkthroughId: string,
   base?: NodePlace,
 ): Promise<boolean> {
   try {
     // Offline (KAL-688): moves, Category changes and deletes are kept on this
     // device and sent later, so Undo and Redo work with no connection too.
-    if (op.type === "delete")
-      return (await deleteNodeKeepingOffline(walkthroughId, op.nodeId)).ok;
+    if (op.type === "delete") return await deleteNodeOrStandIn(walkthroughId, op.nodeId);
+    const nodeId = savedNodeId(op.nodeId);
     if (op.type === "restore") {
-      if (walkthroughId && cancelQueuedDelete(walkthroughId, op.nodeId)) return true;
-      return (await restoreNodeAction({ nodeId: op.nodeId })).ok;
+      if (bringBackStandIn(walkthroughId, nodeId) || cancelQueuedDelete(walkthroughId, nodeId)) return true;
+      return (await restoreNodeAction({ nodeId })).ok;
     }
-    return (await saveNodeChange(walkthroughId, op.nodeId, op.fields, base)).ok;
+    return (await saveNodeChange(walkthroughId, nodeId, op.fields, base)).ok;
   } catch {
     return false;
   }
@@ -98,10 +95,12 @@ export async function replayNodeHistoryCommand(
   direction: "undo" | "redo",
   command: NodeHistoryCommand,
   dispatch: Dispatch<PinLayerAction>,
-  save: (op: NodeHistoryOp, walkthroughId?: string, base?: NodePlace) => Promise<boolean> = saveNodeHistoryOp,
+  save: (op: NodeHistoryOp, walkthroughId: string, base?: NodePlace) => Promise<boolean> = saveNodeHistoryOp,
 ): Promise<boolean> {
-  const ops = command[direction].ops;
-  const inverse = command[direction === "undo" ? "redo" : "undo"].ops;
+  // A step made while the Node was still being saved names its stand-in.
+  const known = (op: NodeHistoryOp): NodeHistoryOp => ({ ...op, nodeId: savedNodeId(op.nodeId) });
+  const ops = command[direction].ops.map(known);
+  const inverse = command[direction === "undo" ? "redo" : "undo"].ops.map(known);
   for (const op of ops)
     applyNodeHistoryOpLocally(op, dispatch, command.walkthroughId);
   const persist = (op: NodeHistoryOp, opposite?: NodeHistoryOp) => {
@@ -153,13 +152,15 @@ export function useNodeHistoryHandler({
   }, [dispatch, ownsActiveViewer, register, walkthroughId]);
 }
 
-/** Records a confirmed node change on the shared undo timeline. */
-export function useRecordNodeHistory() {
-  const { commit } = useViewerHistory();
+/**
+ * Saves a node change and puts the step it resolves with on the shared undo
+ * timeline, in the order the changes were made.
+ */
+export function useTrackNodeStep() {
+  const { track } = useViewerHistory();
   return useCallback(
-    (command: NodeHistoryCommand | null, groupId?: string | null) => {
-      if (command) commit("node", command, { groupId: groupId ?? null });
-    },
-    [commit],
+    (save: () => Promise<NodeHistoryCommand | null | undefined>, groupId?: string | null) =>
+      track("node", save, { groupId: groupId ?? null }),
+    [track],
   );
 }

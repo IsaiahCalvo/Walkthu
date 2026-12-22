@@ -18,7 +18,7 @@ import {
 import { isUnreachable } from "@/lib/server-reach";
 import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
-import { useRecordNodeHistory } from "./use-node-history";
+import { useTrackNodeStep } from "./use-node-history";
 import { useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
@@ -47,7 +47,7 @@ export function PopupHeader({
 }: PopupHeaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
-  const recordNodeHistory = useRecordNodeHistory();
+  const trackNodeStep = useTrackNodeStep();
   const titleBaseline = useTitleEditBaseline(initialTitle);
 
   const [titleFocused, setTitleFocused] = useState(false);
@@ -150,7 +150,7 @@ export function PopupHeader({
     }
 
     const savedTitle = baseline;
-    startTransition(async () => {
+    startTransition(() => trackNodeStep(async () => {
       // Through the Node outbox, as Location and Category go: a Tag typed
       // before a new Node finished saving went out with its stand-in id and
       // the server dropped it ("Node not found"). The outbox holds it until
@@ -161,31 +161,26 @@ export function PopupHeader({
       );
       // Unreachable and not kept by the outbox: keep the typed title and its
       // draft; draft-resend.ts sends it once the connection is back.
-      if (!result || isUnreachable(result)) return;
+      if (!result || isUnreachable(result)) return null;
       if (result.ok) {
         clearDraft(titleKey);
-        // A queued change has no server copy yet to undo back to.
-        if (!("queued" in result)) {
-          recordNodeHistory(
-            nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
-          );
-        }
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId,
           fields: { title: trimmed },
         });
-      } else {
-        // Refused for good: the draft would only bring the refused title back.
-        clearDraft(titleKey);
-        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
-        setTitleState((current) => ({
-          ...current,
-          name: baseline,
-          focusedPreviousTitle: null,
-        }));
+        return nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed });
       }
-    });
+      // Refused for good: the draft would only bring the refused title back.
+      clearDraft(titleKey);
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      setTitleState((current) => ({
+        ...current,
+        name: baseline,
+        focusedPreviousTitle: null,
+      }));
+      return null;
+    }));
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {

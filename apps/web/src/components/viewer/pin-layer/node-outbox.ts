@@ -83,6 +83,10 @@ export function dropPendingNode(walkthroughId: string, tempId: string) {
   removePendingNodeRecord(walkthroughId, tempId);
 }
 
+export function getPendingNode(walkthroughId: string, tempId: string): PendingNode | undefined {
+  return outbox.get(walkthroughId, tempId);
+}
+
 export function isPendingNodeId(walkthroughId: string, nodeId: string) {
   return outbox.get(walkthroughId, nodeId) !== undefined;
 }

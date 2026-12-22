@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useState, type Dispatch } from "react";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
@@ -14,12 +14,11 @@ import type {
 import { useViewerActiveState } from "../viewer-active-state";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
-import { dropPendingNode } from "./node-outbox";
-import { deleteNodeKeepingOffline } from "./node-change-outbox";
+import { deleteNodeOrStandIn, takeSetAside } from "./stand-in-nodes";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import { nodeDeleteCommand } from "./node-history";
-import { useRecordNodeHistory } from "./use-node-history";
+import { useTrackNodeStep } from "./use-node-history";
 import { randomUuid } from "../stroke-layer/annotation-history-mutation";
 
 type DeleteSet = { pinIds: string[]; annotationIds: string[] };
@@ -89,67 +88,44 @@ export function usePinLayerSmartDelete({
     ],
   );
 
-  // A node dropped a moment ago still carries its placeholder id until the
-  // server answers. Deleting it then must wait for the real id, or the server
-  // call misses and the node comes back once the save lands.
-  const unsavedDeletesRef = useRef(new Set<string>());
-
-  const recordNodeHistory = useRecordNodeHistory();
+  const trackNodeStep = useTrackNodeStep();
 
   const deleteNodeOnServer = useCallback(
     async (nodeId: string): Promise<boolean> => {
       // Offline (KAL-688): the delete is kept on this device and sent later.
-      const result = await deleteNodeKeepingOffline(walkthroughId, nodeId);
-      if (result.ok) {
-        dispatchWalkthroughEvent("walkthrough.node.deleted", {
-          walkthroughId,
-          nodeId,
-        });
-      }
-      return result.ok;
+      const ok = await deleteNodeOrStandIn(walkthroughId, nodeId);
+      if (ok) dispatchWalkthroughEvent("walkthrough.node.deleted", { walkthroughId, nodeId });
+      return ok;
     },
     [walkthroughId],
   );
 
+  // A node dropped a moment ago still carries its placeholder id until the
+  // server answers. Deleted before then, the saved one has to go too, or it
+  // comes back once the save lands.
   useEffect(
     () =>
       addWalkthroughEventListener("walkthrough.node.created", (event) => {
         const detail = event.detail;
         const realId = detail?.nodeId;
         if (!detail?.tempId || !realId || detail.walkthroughId !== walkthroughId) return;
-        if (!unsavedDeletesRef.current.delete(detail.tempId)) return;
+        if (!takeSetAside(detail.tempId)) return;
         dispatch({ type: "NODE_DELETED", nodeId: realId });
-        void deleteNodeOnServer(realId).then((ok) => {
-          if (ok) recordNodeHistory(nodeDeleteCommand(walkthroughId, [realId]));
-        });
+        void deleteNodeOrStandIn(walkthroughId, realId);
       }),
-    [deleteNodeOnServer, dispatch, recordNodeHistory, walkthroughId],
+    [dispatch, walkthroughId],
   );
 
   const deletePinsNow = useCallback(
     (pinIds: string[], historyGroupId: string | null = null) => {
-      const saved: string[] = [];
-      for (const pinId of pinIds) {
-        dispatch({ type: "NODE_DELETED", nodeId: pinId });
-        if (isUnsavedNodeId(pinId)) {
-          unsavedDeletesRef.current.add(pinId);
-          dropPendingNode(walkthroughId, pinId);
-        } else {
-          saved.push(pinId);
-        }
-      }
-      if (saved.length === 0) return;
-      void Promise.all(saved.map((pinId) => deleteNodeOnServer(pinId))).then(
-        (results) => {
-          const deleted = saved.filter((_, index) => results[index]);
-          recordNodeHistory(
-            nodeDeleteCommand(walkthroughId, deleted),
-            historyGroupId,
-          );
-        },
-      );
+      if (pinIds.length === 0) return;
+      for (const pinId of pinIds) dispatch({ type: "NODE_DELETED", nodeId: pinId });
+      void trackNodeStep(async () => {
+        const deleted = await Promise.all(pinIds.map((pinId) => deleteNodeOnServer(pinId)));
+        return nodeDeleteCommand(walkthroughId, pinIds.filter((_, index) => deleted[index]));
+      }, historyGroupId);
     },
-    [deleteNodeOnServer, dispatch, recordNodeHistory, walkthroughId],
+    [deleteNodeOnServer, dispatch, trackNodeStep, walkthroughId],
   );
 
   const deleteAnnotationsNow = useCallback(

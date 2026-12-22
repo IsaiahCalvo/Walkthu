@@ -78,6 +78,10 @@ export function listPendingNodeChanges(walkthroughId: string): PendingNodeChange
   }));
 }
 
+export function getPendingNodeChange(walkthroughId: string, nodeId: string): PendingNodeChange | undefined {
+  return outbox.get(walkthroughId, nodeId);
+}
+
 export function hasPendingNodeChange(walkthroughId: string, nodeId: string) {
   return outbox.get(walkthroughId, nodeId) !== undefined;
 }
