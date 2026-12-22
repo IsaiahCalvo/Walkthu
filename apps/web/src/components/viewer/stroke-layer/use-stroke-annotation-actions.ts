@@ -30,6 +30,7 @@ import {
 import { canonicalGeometry } from "./geometry-eraser";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { retryWhileOnline } from "@/lib/retry-while-online";
+import { beginSaveInFlight, endSaveInFlight } from "@/lib/saves-in-flight";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
 import {
   dropPendingMark,
@@ -153,12 +154,14 @@ export function useStrokeAnnotationActions({
   const openSavesRef = useRef(0);
   const beginSave = useCallback(() => {
     openSavesRef.current += 1;
+    beginSaveInFlight(walkthroughId);
     setMutationBusy(true);
-  }, []);
+  }, [walkthroughId]);
   const endSave = useCallback(() => {
     openSavesRef.current -= 1;
+    endSaveInFlight(walkthroughId);
     if (openSavesRef.current === 0) setMutationBusy(false);
-  }, []);
+  }, [walkthroughId]);
   // Edits in line, oldest first, per mark: what to show while they wait.
   const queuedEditsRef = useRef(
     new Map<string, Array<{ mutationId: string; stroke: AnnotationStroke | null }>>(),

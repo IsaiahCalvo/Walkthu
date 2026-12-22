@@ -77,14 +77,14 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
             value={audioQuality}
             onChange={setAudioQuality}
             options={[
-              { id: "low", label: "Low (32 kbps)" },
-              { id: "std", label: "Standard (64 kbps)" },
-              { id: "high", label: "High (128 kbps)" },
+              { id: "low", label: "Low" },
+              { id: "std", label: "Standard" },
+              { id: "high", label: "High" },
             ]}
           />
           <FieldDesc>
-            Standard is right for speech, even in a noisy room. High makes files
-            twice as big.
+            Standard (64 kbps) is right for speech, even in a noisy room. High
+            (128 kbps) makes files twice as big. Low (32 kbps) halves them.
           </FieldDesc>
         </FieldRow>
       </SettingsBlock>

@@ -1,3 +1,4 @@
+import { whileSaving } from "@/lib/saves-in-flight";
 import { UNREACHABLE, type Unreachable } from "@/lib/server-reach";
 
 /**
@@ -18,7 +19,9 @@ export const SEND_TURN_MS = 30_000;
 const lastTurn = new Map<string, Promise<unknown>>();
 
 export function createNodeInTurn<T>(walkthroughId: string, send: () => Promise<T>) {
-  return inLine(`walkthru-node-create:${walkthroughId}`, () => answerInTime(send()));
+  return whileSaving(walkthroughId, () =>
+    inLine(`walkthru-node-create:${walkthroughId}`, () => answerInTime(send())),
+  );
 }
 
 /** Runs `turn` once every earlier one in the same line, in any tab, is done. */
