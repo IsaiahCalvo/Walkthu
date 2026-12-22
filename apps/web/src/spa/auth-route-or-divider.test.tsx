@@ -33,7 +33,7 @@ describe("the or line on /auth", () => {
   it("is hidden while there are no Google or Microsoft buttons", () => {
     render(<AuthRoute oauthProviders={[]} />);
     expect(screen.queryByText("or")).toBeNull();
-    expect(screen.getByRole("link", { name: "Sign in with your company's sign-in" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Sign in with company SSO" })).toBeTruthy();
   });
 
   it("shows with the buttons", () => {

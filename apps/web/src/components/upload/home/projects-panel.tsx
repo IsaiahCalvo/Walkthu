@@ -678,16 +678,37 @@ function load<T>(path: string, set: (result: Loaded<T>) => void, scope: string |
     });
   return () => controller.abort();
 }
-function ProjectMembers({ projectId }: { projectId: string }) {
-  const [result, setResult] = useState<{ rows: { id: string; email: string | null; role: string }[] } | { error: true } | null>(null);
+type ProjectMember = { id: string; user_id: string | null; email: string | null; role: string; name?: string | null };
+type ProjectPerson = { user_id: string; name: string | null; email: string | null };
+
+/** Members with the names Survey shows, in name order (#1083). */
+function namedMembers(rows: ProjectMember[], people: ProjectPerson[]): ProjectMember[] {
+  const byUser = new Map(people.map((person) => [person.user_id, person]));
+  const shown = (member: ProjectMember) => member.name || member.email || "";
+  return rows.map((row) => {
+    const person = row.user_id ? byUser.get(row.user_id) : undefined;
+    const email = row.email || person?.email || null;
+    const name = person?.name?.trim() || null;
+    return { ...row, email, name: name === email ? null : name };
+  }).sort((a, b) => shown(a).localeCompare(shown(b)));
+}
+
+export function ProjectMembers({ projectId }: { projectId: string }) {
+  const [result, setResult] = useState<{ rows: ProjectMember[] } | { error: true } | null>(null);
   useEffect(() => {
     const abort = new AbortController();
     async function load() {
       try {
-        const { data, error } = await createClient().schema("public").from("project_collaborators")
-          .select("id,email,role").eq("project_id", projectId).eq("status", "active").order("email").abortSignal(abort.signal);
+        const db = createClient().schema("public");
+        const [{ data, error }, names] = await Promise.all([
+          db.from("project_collaborators")
+            .select("id,user_id,email,role").eq("project_id", projectId).eq("status", "active").order("email").abortSignal(abort.signal),
+          // Survey's own lookup of who is who. Without it the emails still show.
+          Promise.resolve(db.rpc("project_people_names", { p_project_ids: [projectId] }).abortSignal(abort.signal))
+            .then(({ data: people }) => (Array.isArray(people) ? people as ProjectPerson[] : []), () => []),
+        ]);
         if (error) throw error;
-        if (!abort.signal.aborted) setResult({ rows: data ?? [] });
+        if (!abort.signal.aborted) setResult({ rows: namedMembers(data ?? [], names) });
       } catch {
         if (!abort.signal.aborted) setResult({ error: true });
       }
@@ -701,7 +722,10 @@ function ProjectMembers({ projectId }: { projectId: string }) {
   if (!result.rows.length) return <p className={PAGE_COUNT}>No members listed.</p>;
   return <ul className="divide-y divide-[var(--rule)]" aria-label="Project members">
     {result.rows.map((member) => <li key={member.id} className="flex justify-between gap-2 break-all py-2 text-xs">
-      <span>{member.email || "Project member"}</span>
+      <span className="min-w-0">
+        <span className="block">{member.name || member.email || "Project member"}</span>
+        {member.name && member.email ? <span className="block text-[var(--ink-muted)]">{member.email}</span> : null}
+      </span>
       <span className="capitalize text-[var(--ink-muted)]">{member.role}</span>
     </li>)}
   </ul>;

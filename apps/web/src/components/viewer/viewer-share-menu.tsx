@@ -28,6 +28,7 @@ import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
 import "./phone-rail.css";
+import { useScrollEdges } from "./scroll-more-hint";
 import { DownloadRowIcon, ShareMenuSeparator } from "./share-menu-icons";
 
 type Props = {
@@ -107,6 +108,9 @@ export function ViewerShareMenu({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const menuKeys = useMenuKeyboard({ open: menuOpen, menuRef, triggerRef, onClose: closeMenu });
+  // On a short screen (a phone held sideways) the menu scrolls; a fade at its
+  // foot says there are more rows, as no scrollbar shows (#729).
+  const edges = useScrollEdges(menuRef, menuOpen);
   // Saving back and the Excel sync run with the viewer, once
   // (viewer-save-back.tsx), so they keep going wherever Share is drawn, or
   // when it is not. A menu used alone, with no viewer round it, runs its own.
@@ -154,6 +158,26 @@ export function ViewerShareMenu({
     });
   }, [menuOpen]);
 
+  const canShare = !guestSession && !editInvite;
+  const shareRow = (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={() => {
+        setMenuOpen(false);
+        if (deviceFile) askForAccount("sharing");
+        else setShareOpen(true);
+      }}
+      className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+    >
+      <ShareIcon className="h-4 w-4" />
+      Share walkthrough
+      {deviceFile ? (
+        <span className="ml-auto pl-3 text-[11px] text-[var(--ink-muted)]">Needs an account</span>
+      ) : null}
+    </button>
+  );
+
   return (
     <>
       <div ref={rootRef} className="relative flex">
@@ -179,25 +203,11 @@ export function ViewerShareMenu({
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))]"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
-            {guestSession || editInvite ? null : (
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  if (deviceFile) askForAccount("sharing");
-                  else setShareOpen(true);
-                }}
-                className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
-              >
-                <ShareIcon className="h-4 w-4" />
-                Share walkthrough
-              </button>
-            )}
+            {canShare && !deviceFile ? shareRow : null}
             {/* Groups, each after a line as in Survey's export menu (#900):
                 share, the PDF, PowerPoint, the plan saved back, the node
                 list, then sending to another app. */}
-            {guestSession || editInvite ? null : <ShareMenuSeparator />}
+            {canShare && !deviceFile ? <ShareMenuSeparator /> : null}
             <PdfExportButton
               walkthroughId={walkthroughId}
               floors={floors}
@@ -215,6 +225,9 @@ export function ViewerShareMenu({
               inMenu
               onDone={() => setMenuOpen(false)}
             />
+            {/* A file with no account: what works now comes first (#739). */}
+            {canShare && deviceFile ? <ShareMenuSeparator /> : null}
+            {canShare && deviceFile ? shareRow : null}
             {deviceFile ? null : (
               <SavePdfToOneDrive
                 walkthroughId={walkthroughId}
@@ -270,6 +283,13 @@ export function ViewerShareMenu({
             {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
             {deviceFile || guestSession || editInvite ? null : <ShareMenuSeparator />}
             {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
+            <div aria-hidden="true" className="pointer-events-none sticky bottom-0 z-[1] h-0">
+              <div
+                data-testid="share-menu-more-below"
+                data-shown={edges.below ? "true" : "false"}
+                className={`absolute inset-x-0 -bottom-1.5 h-10 bg-gradient-to-t from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.below ? "opacity-100" : "opacity-0"}`}
+              />
+            </div>
           </div>
         ) : null}
         <span className="inline-flex" data-tip="Share or export" data-tip-side={rail ? "right" : "below"}>

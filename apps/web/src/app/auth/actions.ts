@@ -37,8 +37,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CAPTCHA_FAILED_MESSAGE = "The security check failed. Complete it again and retry.";
 const INVALID_EMAIL_MESSAGE = "Enter a valid email address.";
 const SIGN_IN_ERROR_MESSAGE = SIGN_IN_INVALID_CREDENTIALS_MESSAGE;
+// Survey's "check your email" words, without naming the address: the reply is
+// the same for a new and a known email.
 const SIGN_UP_RESULT_MESSAGE =
-  "Account request received. Check your email if confirmation is required, then sign in.";
+  "Check your inbox for a confirmation link. Click it to verify your account, then sign in.";
 const RESET_REQUEST_MESSAGE =
   "If that email has an account, a reset link is on its way. Check your inbox.";
 const OAUTH_FAILED_MESSAGE = "That sign-in option is not available right now.";

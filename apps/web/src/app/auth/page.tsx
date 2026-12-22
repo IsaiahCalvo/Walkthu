@@ -7,6 +7,7 @@ import { WALKTHRU_APP_URL } from "@/lib/legal-info";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
+import { AuthTermsNote } from "@/components/auth/auth-terms-note";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
 import { SignInForm } from "@/components/auth/sign-in-form";
@@ -148,18 +149,8 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               defaultValue={domain ?? ""}
               className={AUTH_INPUT}
             />
-            <p className="mt-3 text-[12px] leading-[1.5] text-[var(--ink-muted)]">
-              By continuing you agree to the{" "}
-              <Link href="/terms" className={AUTH_LINK}>
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className={AUTH_LINK}>
-                Privacy Policy
-              </Link>
-              .
-            </p>
-            <button className={AUTH_PRIMARY}>Continue</button>
+            <AuthTermsNote />
+            <button className={AUTH_PRIMARY}>Continue with SSO</button>
             {backToSignIn}
           </form>
         ) : (
@@ -237,21 +228,11 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 ))}
               </form>
             ) : null}
-            {/* Survey's AuthModal: company sign-in is a grey provider
-                button beside Google and Microsoft. */}
-            <Link href={authHref("company")} className={AUTH_PROVIDER}>
-              Sign in with company SSO
-            </Link>
-            <p className="mt-3 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
-              By continuing you agree to the{" "}
-              <Link href="/terms" className={AUTH_LINK}>
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className={AUTH_LINK}>
-                Privacy Policy
+            <AuthTermsNote />
+            <p className="mt-3 text-center text-[12.5px]">
+              <Link href={authHref("company")} className={AUTH_LINK}>
+                Sign in with company SSO
               </Link>
-              .
             </p>
 
             <div className={AUTH_FOOT}>

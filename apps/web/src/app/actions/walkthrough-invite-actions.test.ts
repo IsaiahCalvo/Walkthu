@@ -173,7 +173,7 @@ describe("Invite by email", () => {
           inviterName: "Dana",
           walkthroughName: "Collier NYC",
           role: "Editor",
-          inviteUrl: "https://walkthru.tools/walkthroughs/wt-1",
+          inviteUrl: "https://walkthru.kalvoe.com/walkthroughs/wt-1",
         },
       },
     });

@@ -1,3 +1,5 @@
+import { publicAppUrl } from "@/lib/public-app-url";
+
 // Helpers for sign-in flows that leave the app and come back: password reset
 // emails, email confirmation links, and Google / Microsoft sign-in.
 
@@ -35,6 +37,18 @@ export function enabledOAuthProviders(
   return OAUTH_PROVIDERS.filter((provider) => wanted.has(provider));
 }
 
+/**
+ * The ways to sign in that Home names, from the same list as the buttons on
+ * Sign in: "Google, Microsoft or your email", or just "your email" (#736).
+ */
+export function signInWaysText(providers: readonly OAuthProvider[]): string {
+  const names = [
+    providers.includes("google") ? "Google" : null,
+    providers.includes("azure") ? "Microsoft" : null,
+  ].filter((name): name is string => name !== null);
+  return names.length ? `${names.join(", ")} or your email` : "your email";
+}
+
 export function isOAuthProvider(value: unknown): value is OAuthProvider {
   return (
     typeof value === "string" &&
@@ -51,10 +65,7 @@ export function requestOrigin(headerList: Pick<Headers, "get">): string {
     firstValue(headerList.get("x-forwarded-host")) ??
     firstValue(headerList.get("host"));
   if (!host) {
-    return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(
-      /\/+$/,
-      "",
-    );
+    return publicAppUrl() || "http://localhost:3000";
   }
   const forwardedProto = firstValue(headerList.get("x-forwarded-proto"));
   const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);

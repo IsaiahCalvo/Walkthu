@@ -92,15 +92,15 @@ export async function sendOrganizationInviteEmail({
     body: JSON.stringify({
       sender: parseBrevoSender(from),
       to: [{ email: to }],
-      subject: `You're invited to ${organizationName} on Walkthrough`,
+      subject: `You're invited to ${organizationName} on Walkthru`,
       textContent: [
-        `You've been invited to ${organizationName} on Walkthrough.`,
+        `You've been invited to ${organizationName} on Walkthru.`,
         "",
         "Accept the invite:",
         inviteUrl,
       ].join("\n"),
       htmlContent: [
-        `<p>You've been invited to <strong>${safeOrganizationName}</strong> on Walkthrough.</p>`,
+        `<p>You've been invited to <strong>${safeOrganizationName}</strong> on Walkthru.</p>`,
         `<p><a href="${safeInviteUrl}">Accept invite</a></p>`,
         `<p>If the button does not work, open this link: ${safeInviteUrl}</p>`,
       ].join(""),

@@ -45,9 +45,26 @@ describe("syncStatusView words (Survey's syncStatusViewModel)", () => {
       "1 change is safe locally and waiting to back up.",
     );
   });
+
+  it("never says Up to date once the sign-in has ended (#1075)", () => {
+    const view = syncStatusView({ online: true, waiting: 0, signedOut: true });
+    expect(view).toMatchObject({ state: "offline", dot: "var(--danger)", label: "Not saved", signIn: true });
+  });
 });
 
 describe("SyncStatusControl", () => {
+  it("opens its card by itself to ask for a new sign-in, and closes it once signed in", () => {
+    window.history.replaceState(null, "", "/walkthroughs/w1?page=2");
+    const { rerender } = render(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} badge />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    rerender(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0, signedOut: true })} badge />);
+    expect(screen.getByRole("dialog").textContent).toContain("Your sign-in expired");
+    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/auth?next=%2Fwalkthroughs%2Fw1%3Fpage%3D2");
+    rerender(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} badge />);
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+  });
+
+
   it.each([
     [{ online: true, waiting: 0 }, "var(--ok)"],
     [{ online: true, waiting: 1 }, null],

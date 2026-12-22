@@ -9,6 +9,8 @@ import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash, guestLinkUrl, readGuestLink } from "@/lib/guest-links";
+import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
+import { buttonClass } from "@/components/upload/home/home-control-classes";
 import { createClient } from "@/utils/supabase/client";
 
 type Redeemed = { walkthrough_id: string };
@@ -41,6 +43,7 @@ export function GuestJoin() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const needsAccount = useGuestNeedsAccount();
 
   useEffect(() => {
     let found = readGuestLink(new URL(window.location.href), window.history);
@@ -115,6 +118,42 @@ export function GuestJoin() {
         <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
           Open the full link you were sent, or ask for a new one.
         </p>
+      </section>
+    );
+  }
+
+  // No guests without an account right now: ask for the sign-in at once, not
+  // after a name is typed. Signing in comes back here with the link.
+  if (needsAccount && !signedIn) {
+    const next = encodeURIComponent("/guest");
+    return (
+      <section
+        data-testid="guest-sign-in"
+        className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6"
+      >
+        <h1 className="text-xl font-semibold">Join a walkthrough as a guest</h1>
+        <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
+          Sign in or make an account to open it. You can change this one walkthrough until the link
+          ends.
+        </p>
+        <div className="mt-5 flex items-center gap-3">
+          <Link
+            href={`/auth?next=${next}`}
+            onClick={() => stashToken(token)}
+            className={buttonClass("primary", "md")}
+            data-state-control
+          >
+            Sign in
+          </Link>
+          <Link
+            href={`/auth?view=create&next=${next}`}
+            onClick={() => stashToken(token)}
+            className={buttonClass("ghost", "md")}
+            data-state-control
+          >
+            Create account
+          </Link>
+        </div>
       </section>
     );
   }

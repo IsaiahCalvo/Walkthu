@@ -25,8 +25,6 @@ import {
 } from "@/lib/web-runtime/navigation";
 import { isTeamsRoute } from "@/lib/security-headers";
 import { TeamsRoute } from "@/spa/teams-route";
-import PrivacyPage from "@/app/privacy/page";
-import TermsPage from "@/app/terms/page";
 import { loadBootstrap } from "@/spa/load-bootstrap";
 import {
   AuthRoute,
@@ -34,6 +32,8 @@ import {
   HomeRoute,
   InviteRoute,
   SuiteImportRoute,
+  SettingsAliasRoute,
+  SuiteLegalRoute,
   NotFoundRoute,
   SharedWalkthroughRoute,
   SurveyProjectWalkRoute,
@@ -67,7 +67,7 @@ function RouteSwitch({
   if (isTeamsRoute(pathname)) return <TeamsRoute user={user} bootstrapped={bootstrapped} />;
 
   if (pathname === "/" || pathname === "") {
-    return <HomeRoute user={user} bootstrapped={bootstrapped} />;
+    return <HomeRoute user={user} bootstrapped={bootstrapped} oauthProviders={oauthProviders} />;
   }
   if (pathname === "/import" || pathname === "/import/") {
     return <SuiteImportRoute user={user} bootstrapped={bootstrapped} />;
@@ -84,11 +84,14 @@ function RouteSwitch({
   if (pathname === "/try") {
     return <TryRoute signedIn={Boolean(user)} />;
   }
+  if (pathname === "/settings" || pathname === "/settings/") {
+    return <SettingsAliasRoute />;
+  }
   if (pathname === "/privacy" || pathname === "/privacy/") {
-    return <PrivacyPage />;
+    return <SuiteLegalRoute page="privacy" />;
   }
   if (pathname === "/terms" || pathname === "/terms/") {
-    return <TermsPage />;
+    return <SuiteLegalRoute page="terms" />;
   }
 
   const walkMatch = /^\/walkthroughs\/([^/]+)\/?$/.exec(pathname);
@@ -113,7 +116,7 @@ function RouteSwitch({
   }
 
   const projectMatch = /^\/survey-projects\/([^/]+)\/?$/.exec(pathname);
-  if (projectMatch) return <HomeRoute user={user} bootstrapped={bootstrapped} projectId={decodeURIComponent(projectMatch[1])} />;
+  if (projectMatch) return <HomeRoute user={user} bootstrapped={bootstrapped} projectId={decodeURIComponent(projectMatch[1])} oauthProviders={oauthProviders} />;
 
   const projectWalkMatch =
     /^\/survey-projects\/([^/]+)\/walks\/([^/]+)\/?$/.exec(pathname);

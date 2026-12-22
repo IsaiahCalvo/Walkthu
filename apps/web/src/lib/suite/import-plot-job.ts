@@ -1,6 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
-import { parseImportKvjob, type ImportPage } from "./import-kvjob";
+import { parseImportKvjob, type ImportPage, type ImportPin } from "./import-kvjob";
+import { SUITE_UUID } from "./suite-transfer";
 
 const underlay = z.object({
   kind: z.enum(["pdf", "image"]),
@@ -8,14 +9,36 @@ const underlay = z.object({
   bytesBase64: z.string().min(1),
   page: z.number().int().positive().default(1),
 });
+/** Where the plan page sits on Plot's sheet, in inches. */
+const placement = z.object({
+  xIn: z.number(), yIn: z.number(), widthIn: z.number().positive(), heightIn: z.number().positive(),
+});
+const plotDevice = z.object({
+  id: z.string(),
+  suiteId: z.string().optional().catch(undefined),
+  name: z.string(),
+  blockId: z.string().optional().catch(undefined),
+  status: z.string().optional().catch(undefined),
+  placement: z.object({ kind: z.literal("placed"), sheetId: z.string(), xIn: z.number(), yIn: z.number() }),
+  fields: z.object({ location: z.string().optional() }).optional().catch(undefined),
+});
+const plotStencil = z.object({
+  blocks: z.array(z.object({ id: z.string(), categoryId: z.string().nullish() })),
+  categories: z.array(z.object({ id: z.string(), name: z.string() })),
+});
 const plot = z.object({
   kind: z.literal("plot.plt"),
   version: z.union([z.literal(1), z.literal(2)]),
   files: z.record(z.string(), z.string()).optional(),
   project: z.object({ name: z.string() }),
+  devices: z.array(z.unknown()).catch([]),
+  stencil: plotStencil.catch({ blocks: [], categories: [] }),
   sections: z.array(z.object({ sheets: z.array(z.object({
+    id: z.string().optional(),
     name: z.string(),
-    viewport: z.object({ underlay: z.object({ source: underlay }).nullish() }).optional(),
+    viewport: z.object({ underlay: z.object({
+      source: underlay, placement: placement.optional().catch(undefined),
+    }).nullish() }).optional(),
   })) })),
 });
 
@@ -62,6 +85,41 @@ async function underlayPdf(source: z.infer<typeof underlay>, files?: Record<stri
   return plan.save();
 }
 
+const share = (at: number, start: number, size: number) => Math.min(1, Math.max(0, (at - start) / size));
+
+/**
+ * The job's placed devices as nodes, by sheet id: the same devices Plot puts
+ * in its own .kvjob export (not the ones marked for removal). The page here is
+ * the plan alone, not the whole sheet, so a spot is a share of the plan.
+ */
+function plotPins(job: z.infer<typeof plot>): Map<string, ImportPin[]> {
+  const categoryNames = new Map(job.stencil.categories.map(({ id, name }) => [id, name.trim().slice(0, 200)]));
+  const categoryOfBlock = new Map(job.stencil.blocks.map(({ id, categoryId }) => [id, categoryId ? categoryNames.get(categoryId) : undefined]));
+  const plans = new Map(job.sections.flatMap(({ sheets }) => sheets).flatMap(({ id, viewport }) =>
+    id && viewport?.underlay?.placement ? [[id, viewport.underlay.placement] as const] : []));
+  const pins = new Map<string, ImportPin[]>();
+  for (const entry of job.devices) {
+    const device = plotDevice.safeParse(entry).data;
+    if (!device || device.status === "remove") continue;
+    const { sheetId, xIn, yIn } = device.placement;
+    const plan = plans.get(sheetId);
+    if (!plan) continue;
+    const categoryName = device.blockId ? categoryOfBlock.get(device.blockId) : undefined;
+    const suiteId = device.suiteId ?? device.id;
+    const onSheet = pins.get(sheetId) ?? [];
+    pins.set(sheetId, onSheet);
+    onSheet.push({
+      pageId: sheetId,
+      tag: device.name.slice(0, 250),
+      position: { x: share(xIn, plan.xIn, plan.widthIn), y: share(yIn, plan.yIn, plan.heightIn) },
+      suiteId: categoryName && SUITE_UUID.test(suiteId) ? suiteId : undefined,
+      library: categoryName ? { categoryName } : undefined,
+      location: device.fields?.location?.trim().slice(0, 250) || undefined,
+    });
+  }
+  return pins;
+}
+
 export async function parsePlotJob(blob: Blob, title: string): Promise<{ title: string; pages: ImportPage[] }> {
   const signature = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
   if (signature[0] === 0x50 && signature[1] === 0x4b) return parseImportKvjob(blob);
@@ -78,14 +136,15 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<{ title: 
   const sheets = job.data.sections.flatMap(({ sheets }) => sheets.filter(({ viewport }) => viewport?.underlay));
   if (!sheets.length) throw new Error("This Plot drawing has no background plans to import.");
   if (sheets.length > 500) throw new Error("A Plot drawing can have up to 500 background plans per import.");
+  const pins = plotPins(job.data);
   const pages: ImportPage[] = [];
-  for (const { name, viewport } of sheets) {
+  for (const { id, name, viewport } of sheets) {
     if (!viewport?.underlay) continue;
     const sheetTitle = name.trim().slice(0, 200) || `Sheet ${pages.length + 1}`;
     const bytes = await underlayPdf(viewport.underlay.source, job.data.files).catch(() => {
       throw new Error(`Could not read the background plan for ${sheetTitle}.`);
     });
-    pages.push({ title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), pins: [] });
+    pages.push({ title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), pins: (id && pins.get(id)) || [] });
   }
   return { title: job.data.project.name.trim().slice(0, 200) || title, pages };
 }

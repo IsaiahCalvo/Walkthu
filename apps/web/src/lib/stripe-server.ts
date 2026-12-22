@@ -9,6 +9,7 @@ import {
   type BillingPlanId,
 } from "@/lib/account-plan";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { publicAppUrl } from "@/lib/public-app-url";
 
 const STRIPE_API_VERSION = "2026-06-24.dahlia";
 
@@ -175,7 +176,7 @@ export function getStripeWebhookSecret(): string {
 
 export function getAppUrl(): string {
   return (
-    process.env.NEXT_PUBLIC_APP_URL ??
+    (publicAppUrl() || undefined) ??
     process.env.VERCEL_PROJECT_PRODUCTION_URL?.replace(/^/, "https://") ??
     "http://localhost:3000"
   ).replace(/\/$/, "");
