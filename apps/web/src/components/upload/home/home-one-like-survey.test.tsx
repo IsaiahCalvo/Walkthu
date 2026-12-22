@@ -247,6 +247,7 @@ describe("Shared by me / Shared with me", () => {
         select: () => chain,
         in: () => chain,
         is: () => chain,
+        order: () => chain,
         then: (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve),
       };
       return chain;

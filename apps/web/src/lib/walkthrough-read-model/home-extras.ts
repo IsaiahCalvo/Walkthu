@@ -1,5 +1,6 @@
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import type { createClient } from "@/utils/supabase/server";
+import { readHomeWalkthroughRows, type HomeWalkthroughRows } from "./home-walkthrough-rows";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -44,16 +45,19 @@ export async function loadHomeExtras(
   readSizes: (paths: string[]) => Promise<Map<string, number>> = readStorageSizes,
   /** Each document's owner, for Shared by me (none read without it). */
   owners?: ReadonlyMap<string, string>,
+  walkthroughRows?: Promise<HomeWalkthroughRows>,
 ): Promise<HomeExtras> {
   const unique = [...new Set(ids)];
   if (unique.length === 0) {
     return { createdAt: new Map(), projects: new Map(), projectIds: new Map(), sizes: new Map(), sharedByMe: new Set(), labels: new Map(), openedAt: new Map() };
   }
+  // Both the Project column and Shared by me need it: one read for the two.
+  const projectLinks = readProjectLinks(supabase, unique);
   const [createdAt, links, sizes, sharedByMe, labels, openedAt] = await Promise.all([
-    loadCreatedAt(supabase, unique).catch(() => new Map<string, string>()),
-    loadProjects(supabase, unique).catch(() => ({ projects: new Map<string, { id: string; name: string }>(), projectIds: new Map<string, string[]>() })),
+    loadCreatedAt(walkthroughRows ?? readHomeWalkthroughRows(supabase, unique)).catch(() => new Map<string, string>()),
+    loadProjects(supabase, projectLinks).catch(() => ({ projects: new Map<string, { id: string; name: string }>(), projectIds: new Map<string, string[]>() })),
     loadSizes(supabase, unique, readSizes).catch(() => new Map<string, number>()),
-    owners ? loadSharedByMe(supabase, unique, owners).catch(() => new Set<string>()) : Promise.resolve(new Set<string>()),
+    owners ? loadSharedByMe(supabase, unique, owners, undefined, projectLinks).catch(() => new Set<string>()) : Promise.resolve(new Set<string>()),
     loadLabels(supabase, unique).catch(() => new Map<string, string[]>()),
     loadOpenedAt(supabase, unique).catch(() => new Map<string, string>()),
   ]);
@@ -84,6 +88,7 @@ export async function loadSharedByMe(
   ids: string[],
   owners: ReadonlyMap<string, string>,
   now = Date.now(),
+  projectLinksRead: Promise<ProjectLinksRead> = readProjectLinks(supabase, ids),
 ): Promise<Set<string>> {
   const shared = new Set<string>();
   const mark = (id: unknown, other?: unknown) => {
@@ -105,11 +110,7 @@ export async function loadSharedByMe(
       .select("walkthrough_id,expires_at")
       .in("walkthrough_id", ids)
       .is("revoked_at", null)),
-    typeof supabase.schema === "function"
-      ? quiet(() => supabase.schema("public").from("project_walkthroughs")
-        .select("walkthrough_id,project_id")
-        .in("walkthrough_id", ids))
-      : Promise.resolve(null),
+    projectLinksRead,
   ]);
   for (const row of rowsOf(invites)) mark(row.walkthrough_id, row.invitee_user_id);
   for (const row of rowsOf(viewLinks)) if (liveAt(row.expires_at, now)) mark(row.walkthrough_id);
@@ -176,13 +177,9 @@ export async function loadOpenedAt(supabase: Supabase, ids: string[]): Promise<M
   return found;
 }
 
-async function loadCreatedAt(supabase: Supabase, ids: string[]) {
+async function loadCreatedAt(walkthroughRows: Promise<HomeWalkthroughRows>) {
   const found = new Map<string, string>();
-  const { data, error } = await supabase
-    .from("walkthroughs")
-    .select("id,created_at")
-    .in("id", ids)
-    .is("deleted_at", null);
+  const { data, error } = await walkthroughRows;
   if (error || !Array.isArray(data)) return found;
   for (const raw of data as { id?: unknown; created_at?: unknown }[]) {
     if (typeof raw?.id === "string" && typeof raw.created_at === "string") {
@@ -192,25 +189,37 @@ async function loadCreatedAt(supabase: Supabase, ids: string[]) {
   return found;
 }
 
+type ProjectLinksRead = { data: unknown; error: unknown } | null;
+
+/** Which projects each document is in, first put first. Null when it can't
+ * be read; the standalone database has no projects. */
+async function readProjectLinks(supabase: Supabase, ids: string[]): Promise<ProjectLinksRead> {
+  if (typeof supabase.schema !== "function") return null;
+  try {
+    const { data, error } = await supabase.schema("public")
+      .from("project_walkthroughs")
+      .select("walkthrough_id,project_id,created_at")
+      .in("walkthrough_id", ids)
+      .order("created_at");
+    return { data, error };
+  } catch {
+    return null;
+  }
+}
+
 /** The first project each document was put in, among the projects this
  * person belongs to, and every one of them (a document can be in several).
  * The standalone database has no projects: none then. */
-async function loadProjects(supabase: Supabase, ids: string[]) {
+async function loadProjects(supabase: Supabase, projectLinks: Promise<ProjectLinksRead>) {
   const found = new Map<string, { id: string; name: string }>();
   const all = new Map<string, string[]>();
   const result = { projects: found, projectIds: all };
-  if (typeof supabase.schema !== "function") return result;
-  const db = supabase.schema("public");
-  const links = await db
-    .from("project_walkthroughs")
-    .select("walkthrough_id,project_id,created_at")
-    .in("walkthrough_id", ids)
-    .order("created_at");
-  if (links.error || !Array.isArray(links.data) || links.data.length === 0) return result;
+  const links = await projectLinks;
+  if (!links || links.error || !Array.isArray(links.data) || links.data.length === 0) return result;
   const rows = links.data as { walkthrough_id?: unknown; project_id?: unknown }[];
   const projectIds = [...new Set(rows.flatMap((row) =>
     typeof row.project_id === "string" ? [row.project_id] : []))];
-  const members = await db.rpc("plot_my_projects").in("project_id", projectIds);
+  const members = await supabase.schema("public").rpc("plot_my_projects").in("project_id", projectIds);
   if (members.error || !Array.isArray(members.data)) return result;
   const names = new Map<string, string>();
   for (const raw of members.data as { project_id?: unknown; name?: unknown }[]) {
