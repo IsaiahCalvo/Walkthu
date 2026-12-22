@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 import { FloorRail } from "./floor-rail";
 import { PhoneMoreMenu } from "./phone-rail-foot";
-import { PHONE_RAIL_WIDTH, railMenuBottom } from "./phone-rail-look";
+import { PHONE_RAIL_WIDTH, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
 import { setDrawInputSetting } from "./stroke-layer/draw-input-settings";
 
 vi.mock("./floor-rail-sheets-panel", () => ({ SheetsPanel: () => <div>Pages body</div> }));
@@ -234,5 +234,15 @@ describe("More at the rail's foot (Survey's phone More)", () => {
     vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 790, 44, 50));
     expect(railMenuBottom(button)).toBe(8);
     expect(railMenuBottom(null)).toBeNull();
+  });
+
+  it("keeps a long rail menu under the top bar", () => {
+    const rail = document.createElement("div");
+    rail.dataset.testid = "floor-rail-strip";
+    const button = rail.appendChild(document.createElement("button"));
+    vi.spyOn(rail, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 92, 36, 600));
+    vi.spyOn(button, "getBoundingClientRect").mockReturnValue(new DOMRect(0, window.innerHeight - 110, 36, 36));
+    expect(railMenuMaxHeight(button)).toBe(window.innerHeight - 74 - 92 - 8);
+    expect(railMenuMaxHeight(document.createElement("button"))).toBeNull();
   });
 });

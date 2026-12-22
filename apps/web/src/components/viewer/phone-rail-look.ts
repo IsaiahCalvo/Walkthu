@@ -27,6 +27,18 @@ export function railMenuBottom(button: Element | null): number | null {
   return Math.max(8, Math.round(window.innerHeight - rect.bottom));
 }
 
+/**
+ * How tall a rail menu may be: from its bottom edge up to 8px under the top
+ * bar, where the rail starts. A longer menu scrolls; without this its first
+ * rows sat under the top bar, out of reach.
+ */
+export function railMenuMaxHeight(button: Element | null): number | null {
+  const bottom = railMenuBottom(button);
+  const rail = button?.closest('[data-testid="floor-rail-strip"]');
+  if (bottom === null || !rail) return null;
+  return Math.max(120, Math.round(window.innerHeight - bottom - rail.getBoundingClientRect().top - 8));
+}
+
 /** Left edge of a rail menu: 3px past the rail, clear of the notch, as
  * Survey's (`left: calc(var(--mobile-rail-w) + 3px)`). */
 export const RAIL_MENU_LEFT = `calc(env(safe-area-inset-left, 0px) + ${PHONE_RAIL_WIDTH + 3}px)`;

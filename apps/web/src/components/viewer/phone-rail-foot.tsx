@@ -5,7 +5,7 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import type { FloorRecord } from "@/lib/walkthroughs";
-import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom } from "./phone-rail-look";
+import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
 import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { ViewerShareMenu } from "./viewer-share-menu";
@@ -98,6 +98,7 @@ export function PhoneMoreMenu() {
   const [open, setOpen] = useState(false);
   const [shown, leaving] = useExitPresence(open);
   const [bottom, setBottom] = useState<number | null>(null);
+  const [maxHeight, setMaxHeight] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -128,7 +129,7 @@ export function PhoneMoreMenu() {
           data-menu-motion="right"
           {...leavingProps(leaving)}
           onKeyDown={menuKeys}
-          style={{ left: RAIL_MENU_LEFT, bottom: bottom ?? 8 }}
+          style={{ left: RAIL_MENU_LEFT, bottom: bottom ?? 8, maxHeight: maxHeight ?? undefined }}
           className="phone-rail-menu fixed z-[90] w-max min-w-56 max-w-[calc(100vw-60px)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
         >
           <div role="group" aria-labelledby={headingId}>
@@ -193,6 +194,7 @@ export function PhoneMoreMenu() {
           aria-expanded={open}
           onClick={(event) => {
             setBottom(railMenuBottom(event.currentTarget));
+            setMaxHeight(railMenuMaxHeight(event.currentTarget));
             setOpen((value) => !value);
           }}
           className={PHONE_RAIL_BUTTON}

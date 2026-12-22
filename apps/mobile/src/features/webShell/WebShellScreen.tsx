@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, BackHandler, Linking, Pressable, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import NetInfo from "@react-native-community/netinfo";
+import * as ExpoLinking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import type { Session } from "@supabase/supabase-js";
 import {
   parseWebToShell,
@@ -26,6 +28,26 @@ import { createWebShellRecordingBridge } from "./webShellRecording";
 import { phoneIsOffline } from "./shellOffline";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { emptyPageReloadScript } from "./emptyPageReload";
+import { createShellFileSaver } from "./shellFiles";
+import { placeForAddress, shellMayLoad, shellPathForLink, shellPathOf } from "./shellLinks";
+import { LOAD_STALL_MS, createCrashGuard, retryWaitMs } from "./shellRecovery";
+
+// The address that closes the sign-in sheet: walkthrough://drive-connected in
+// the installed app, exp://…/--/drive-connected in Expo Go.
+const AUTH_RETURN_TO = ExpoLinking.createURL("drive-connected");
+
+/** Opens an address outside the web screens. */
+async function openOutside(url: string, appUrl: string) {
+  try {
+    if (placeForAddress(url, appUrl) === "system") await Linking.openURL(url);
+    else await WebBrowser.openBrowserAsync(url);
+  } catch {
+    await Linking.openURL(url).catch(() => undefined);
+  }
+}
+
+/** The last link that opened a page, so signing in again doesn't replay it. */
+let openedLink: string | null = null;
 
 export function WebShellScreen({
   session,
@@ -38,21 +60,126 @@ export function WebShellScreen({
   const styles = useStyles();
   const webRef = useRef<WebView<object>>(null);
   const canGoBack = useRef(false);
-  const [failed, setFailed] = useState(false);
+  const appUrl = useMemo(() => webShellAppUrl(), []);
+  const [failure, setFailure] = useState<"connection" | "crash" | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  // The page is loaded once with the session native had at that moment;
+  // The page the person is on, to come back to when the web view starts again.
+  const currentUrl = useRef("");
+  const path = useRef("/");
+
+  // Each start of the web view hands over the session native holds then;
   // later sessions come from the page, so a new token must not reload it.
   const firstSession = useRef(session);
-  const source = useMemo(() => ({ uri: phoneWebShellUrl(webShellAppUrl()) }), []);
+  const latestSession = useRef(session);
+  latestSession.current = session;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const source = useMemo(() => ({ uri: phoneWebShellUrl(appUrl, path.current) }), [appUrl, reloadKey]);
   const bootScript = useMemo(() => {
-    const s = firstSession.current;
+    const s = latestSession.current;
     return phoneWebShellBootScript({
       v: 1,
       session: { accessToken: s.access_token, refreshToken: s.refresh_token, userId: s.user.id },
       recording: true,
+      files: true,
+      authReturnTo: AUTH_RETURN_TO,
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  const start = useCallback(() => {
+    currentUrl.current = "";
+    setFailure(null);
+    setReloadKey((key) => key + 1);
   }, []);
+
+  // A load that fails or stalls: offline, the phone's own screens take over;
+  // otherwise this screen says so and keeps trying.
+  const stall = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const failedTries = useRef(0);
+  const loadFailed = useCallback(() => {
+    if (stall.current) clearTimeout(stall.current);
+    stall.current = null;
+    void NetInfo.fetch()
+      .then((net) => (phoneIsOffline(net) ? onOffline() : setFailure("connection")))
+      .catch(() => setFailure("connection"));
+  }, [onOffline]);
+  // Once the page has started it owns the screen: one slow picture must not
+  // count as a stalled load.
+  const pageReady = useRef(false);
+  const watchLoad = useCallback(() => {
+    if (stall.current) clearTimeout(stall.current);
+    if (pageReady.current) return;
+    const since = Date.now();
+    stall.current = setTimeout(() => {
+      // The phone slept in between: give the load its full time again.
+      if (Date.now() - since > LOAD_STALL_MS * 1.5) watchLoad();
+      else loadFailed();
+    }, LOAD_STALL_MS);
+  }, [loadFailed]);
+  const loadDone = useCallback(() => {
+    if (stall.current) clearTimeout(stall.current);
+    stall.current = null;
+  }, []);
+  useEffect(() => loadDone, [loadDone]);
+
+  useEffect(() => {
+    if (failure !== "connection") return;
+    const again = () => {
+      failedTries.current += 1;
+      start();
+    };
+    const timer = setTimeout(again, retryWaitMs(failedTries.current));
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active") again();
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, [failure, start]);
+
+  // The phone ends a web view's process to free memory, mostly while the app
+  // is in the background. The screen would stay blank, so load the page again.
+  const crashGuard = useRef(createCrashGuard()).current;
+  const endedAway = useRef(false);
+  const processEnded = useCallback(() => {
+    // Away from the app this is the phone saving memory, not a fault in the
+    // page, and a load would stop halfway: wait for the person to come back.
+    if (AppState.currentState !== "active") endedAway.current = true;
+    else if (crashGuard.mayReload()) start();
+    else setFailure("crash");
+  }, [crashGuard, start]);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next !== "active" || !endedAway.current) return;
+      endedAway.current = false;
+      start();
+    });
+    return () => sub.remove();
+  }, [start]);
+
+  // A link to a walk opens that walk.
+  useEffect(() => {
+    const open = (link: string | null) => {
+      const next = shellPathForLink(link);
+      if (!next) return;
+      path.current = next;
+      start();
+    };
+    void Linking.getInitialURL().then((link) => {
+      // The app was opened by this link, once: a later start keeps its page.
+      if (link && link !== openedLink) {
+        openedLink = link;
+        open(link);
+      }
+    }).catch(() => undefined);
+    const sub = Linking.addEventListener("url", (event) => {
+      openedLink = event.url;
+      open(event.url);
+    });
+    return () => sub.remove();
+  }, [start]);
 
   // The page refreshes the tokens; native refreshing the same token too
   // would make Supabase revoke the pair.
@@ -79,6 +206,14 @@ export function WebShellScreen({
     [],
   );
   useEffect(() => () => recording.dispose(), [recording]);
+
+  const saver = useMemo(
+    () =>
+      createShellFileSaver((id, ok) =>
+        webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "file-result", id, ok })),
+      ),
+    [],
+  );
   useEffect(() => {
     const sub = AppState.addEventListener("change", (next) => {
       void recording.appStateChanged(next);
@@ -99,6 +234,11 @@ export function WebShellScreen({
     const message = parseWebToShell(event.nativeEvent.data);
     if (!message) return;
     if (recording.handle(message)) return;
+    if (message.type === "ready") {
+      pageReady.current = true;
+      loadDone();
+      return;
+    }
     if (message.type === "session") {
       if (message.session.userId !== firstSession.current.user.id) return;
       void supabase.auth.setSession({
@@ -108,24 +248,38 @@ export function WebShellScreen({
     } else if (message.type === "signed-out") {
       void signOutNow();
     } else if (message.type === "open-external") {
-      void Linking.openURL(message.url).catch(() => undefined);
+      void openOutside(message.url, appUrl);
+    } else if (message.type === "file-chunk") {
+      void saver.take(message);
+    } else if (message.type === "open-auth") {
+      const answer = (url: string | null) =>
+        webRef.current?.injectJavaScript(phoneWebShellEventScript({ v: 1, type: "auth-result", id: message.id, url }));
+      void WebBrowser.openAuthSessionAsync(message.url, AUTH_RETURN_TO)
+        .then((result) => answer(result.type === "success" ? result.url : null))
+        .catch(() => answer(null));
     }
-  }, [recording]);
+  }, [appUrl, loadDone, recording, saver]);
 
-  if (failed) {
+  if (failure) {
     return (
       <View style={styles.center}>
-        <Text style={styles.title}>Couldn’t open Walkthru</Text>
-        <Text style={styles.body}>Check your connection, then try again.</Text>
+        <Text style={styles.title}>{failure === "crash" ? "Walkthru had to close" : "Couldn’t open Walkthru"}</Text>
+        <Text style={styles.body}>
+          {failure === "crash"
+            ? "This device ran out of memory to show it. Close other apps, then open it again."
+            : "Check your connection. Walkthru keeps trying."}
+        </Text>
         <Pressable
           accessibilityRole="button"
           style={styles.button}
           onPress={() => {
-            setFailed(false);
-            setReloadKey((k) => k + 1);
+            crashGuard.reset();
+            // After crashes, Home is the lighter place to start.
+            if (failure === "crash") path.current = "/";
+            start();
           }}
         >
-          <Text style={styles.buttonText}>Try again</Text>
+          <Text style={styles.buttonText}>{failure === "crash" ? "Open Walkthru" : "Try again"}</Text>
         </Pressable>
       </View>
     );
@@ -141,16 +295,44 @@ export function WebShellScreen({
       containerStyle={styles.web}
       injectedJavaScriptBeforeContentLoaded={bootScript}
       onMessage={onMessage}
+      onLoadStart={() => {
+        pageReady.current = false;
+        watchLoad();
+      }}
+      onLoadProgress={(event) => {
+        if (event.nativeEvent.progress < 1) watchLoad();
+        else loadDone();
+      }}
+      onLoad={() => {
+        failedTries.current = 0;
+      }}
       // An empty answer (seen as a new web build went live) is not a load
       // error: check the app is there, and reload if it is not.
-      onLoadEnd={() => webRef.current?.injectJavaScript(emptyPageReloadScript)}
-      onNavigationStateChange={(nav: { canGoBack: boolean }) => {
-        canGoBack.current = nav.canGoBack;
+      onLoadEnd={() => {
+        loadDone();
+        webRef.current?.injectJavaScript(emptyPageReloadScript);
       }}
-      onError={() => {
-        void NetInfo.fetch()
-          .then((net) => (phoneIsOffline(net) ? onOffline() : setFailed(true)))
-          .catch(() => setFailed(true));
+      onNavigationStateChange={(nav: { canGoBack: boolean; url: string }) => {
+        canGoBack.current = nav.canGoBack;
+        currentUrl.current = nav.url;
+        path.current = shellPathOf(nav.url, appUrl) ?? path.current;
+      }}
+      onError={loadFailed}
+      onHttpError={(event) => {
+        // The site is down or restarting; a missing page still shows itself.
+        if (event.nativeEvent.statusCode >= 500 && shellPathOf(event.nativeEvent.url, appUrl)) loadFailed();
+      }}
+      onContentProcessDidTerminate={processEnded}
+      onRenderProcessGone={processEnded}
+      // Another site opens over the app, never in its place.
+      onShouldStartLoadWithRequest={(request) => {
+        if (shellMayLoad(request, currentUrl.current, appUrl)) return true;
+        void openOutside(request.url, appUrl);
+        return false;
+      }}
+      onOpenWindow={(event) => {
+        const url = event.nativeEvent.targetUrl;
+        if (/^https?:/.test(url)) void openOutside(url, appUrl);
       }}
       startInLoadingState
       renderLoading={() => (

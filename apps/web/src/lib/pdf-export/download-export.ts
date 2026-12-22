@@ -10,6 +10,7 @@ import type { ExportAnnotationsByPage } from "./export-annotation";
 import { PDF_EXPORT_LIMITS } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 import type { ExportPageLayout } from "./page-layout-export";
+import { nativeShellSavesFiles, saveFileThroughNativeShell } from "@/lib/native-shell-window";
 
 export type ExportPdfRequest = {
   sourceUrl: string;
@@ -382,8 +383,15 @@ function framePrintUnreliable(): boolean {
  * PDF loads in a frame kept off screen; where a frame cannot print it
  * (Safari), it opens in a new tab with the browser's own print button.
  */
-export function printPdfBlob(blob: Blob): () => void {
+export function printPdfBlob(blob: Blob, fileName = "Walkthru.pdf"): () => void {
   if (typeof document === "undefined" || typeof URL === "undefined") return () => {};
+  if (nativeShellSavesFiles()) {
+    // The phone's share sheet has Print in it.
+    void saveFileThroughNativeShell(blob, fileName).then((ok) => {
+      if (!ok) window.alert("Couldn’t open Print. Try again.");
+    });
+    return () => {};
+  }
   const objectUrl = URL.createObjectURL(blob);
   const frame = document.createElement("iframe");
   let done = false;
@@ -428,6 +436,6 @@ export async function exportAndPrintPdf(
 ): Promise<ExportPdfResult> {
   const result = await buildAnnotatedPdfBlob(request, fetchImpl);
   throwIfPdfExportAborted(request.signal);
-  printPdfBlob(result.blob);
+  printPdfBlob(result.blob, result.fileName);
   return result;
 }

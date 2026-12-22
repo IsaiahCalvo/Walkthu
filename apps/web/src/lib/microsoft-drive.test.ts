@@ -7,6 +7,7 @@ import {
   SHAREPOINT_SITES,
   childFolder,
   claimMicrosoftCode,
+  connectDrive,
   connectMicrosoft,
   driveCall,
   openDrivePdf,
@@ -84,6 +85,25 @@ describe("microsoft drive", () => {
     expect(client.calls[0]).toMatchObject({ action: "connect", appOrigin: "https://walkthru.kalvoe.com", provider: "msgraph" });
     expect(client.calls.find((c) => c.action === "claim")).toMatchObject({ code: "ABCD-EFGH" });
     expect(items.has(CLAIM_KEY)).toBe(false);
+  });
+
+  it("connects in the phone app through the phone's sign-in sheet", async () => {
+    const client = fakeClient({ connect: { url: "https://accounts.google.com/o?a=1&b=2" }, claim: { ok: true } });
+    const back = "exp://u.expo.dev/x?channel-name=nightly";
+    const open = vi.fn(async (): Promise<string | null> => `${back}&result=finish&code=ABCD-EFGH`);
+    expect(await connectDrive(client, "google", { origin: "https://walkthru.kalvoe.com", phone: { returnTo: back, open } })).toEqual({ ok: true });
+    expect(client.calls[0]).toMatchObject({ action: "connect", appOrigin: "https://walkthru.kalvoe.com", provider: "google", client: "phone" });
+    expect(client.calls[1]).toMatchObject({ action: "claim", provider: "google", code: "ABCD-EFGH" });
+    const opened = new URL((open.mock.calls as unknown as string[][])[0][0]);
+    expect(opened.origin + opened.pathname).toBe("https://walkthru.kalvoe.com/google-connected.html");
+    const hash = new URLSearchParams(opened.hash.slice(1));
+    expect(hash.get("start")).toBe("https://accounts.google.com/o?a=1&b=2");
+    expect(hash.get("return")).toBe(back);
+
+    open.mockResolvedValue(null);
+    expect(await connectDrive(client, "google", { origin: "https://walkthru.kalvoe.com", phone: { returnTo: back, open } })).toMatchObject({ ok: false, error: "Google sign-in was closed. Try again." });
+    open.mockResolvedValue(`${back}&result=no_access`);
+    expect(await connectDrive(client, "msgraph", { origin: "https://walkthru.kalvoe.com", phone: { returnTo: back, open } })).toMatchObject({ ok: false, error: "Microsoft sign-in did not finish. Try again." });
   });
 
   it("tells the finish page a refused code was refused, before it removes the code", async () => {

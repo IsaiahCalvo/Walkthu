@@ -86,7 +86,7 @@ describe("the phone records for the web screens", () => {
     const { bridge, sent } = bridgeWith(capture);
     bridge.handle({ v: 1, type: "record", action: "start", walkthroughId: "w1" });
     await flush();
-    expect(sent.map((m) => (m.type === "record-state" ? m.phase : `result:${m.ok}`))).toEqual([
+    expect(sent.map((m) => (m.type === "record-state" ? m.phase : m.type === "record-result" ? `result:${m.ok}` : m.type))).toEqual([
       "starting",
       "recording",
       "result:true",

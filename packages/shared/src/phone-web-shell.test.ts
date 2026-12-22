@@ -31,11 +31,23 @@ describe("phone web shell bridge", () => {
   });
 
   it("reads the caps native sets, keeping a bad session out", () => {
-    expect(readPhoneWebShellCaps({ v: 1, session: tokens })).toEqual({ v: 1, session: tokens, recording: false });
+    expect(readPhoneWebShellCaps({ v: 1, session: tokens })).toEqual({
+      v: 1,
+      session: tokens,
+      recording: false,
+      files: false,
+      authReturnTo: null,
+    });
     expect(readPhoneWebShellCaps({ v: 1, session: { accessToken: "" }, recording: true })).toEqual({
       v: 1,
       session: null,
       recording: true,
+      files: false,
+      authReturnTo: null,
+    });
+    expect(readPhoneWebShellCaps({ v: 1, session: null, files: true, authReturnTo: "walkthrough://drive" })).toMatchObject({
+      files: true,
+      authReturnTo: "walkthrough://drive",
     });
     expect(readPhoneWebShellCaps(undefined)).toBeNull();
     expect(readPhoneWebShellCaps({ v: 9 })).toBeNull();
@@ -64,6 +76,22 @@ describe("phone web shell bridge", () => {
       session: { accessToken: "</script><b>", refreshToken: "r", userId: "u" },
       recording: false,
     });
+  });
+
+  it("reads file pieces and sign-in requests, and native's answers to them", () => {
+    const chunk = { v: 1, type: "file-chunk", id: "f1", index: 0, last: true, name: "Plan.pdf", mime: "application/pdf", data: "JVBE" };
+    expect(parseWebToShell(JSON.stringify(chunk))).toEqual(chunk);
+    expect(parseWebToShell({ ...chunk, mime: "" })).toMatchObject({ mime: "application/octet-stream" });
+    expect(parseWebToShell({ ...chunk, id: "" })).toBeNull();
+    expect(parseWebToShell({ ...chunk, index: -1 })).toBeNull();
+    expect(parseWebToShell({ ...chunk, data: 5 })).toBeNull();
+    expect(parseWebToShell({ v: 1, type: "open-auth", id: "a1", url: "https://walkthru.kalvoe.com/x" })).toEqual({
+      v: 1, type: "open-auth", id: "a1", url: "https://walkthru.kalvoe.com/x",
+    });
+    expect(parseWebToShell({ v: 1, type: "open-auth", id: "a1", url: "walkthrough://x" })).toBeNull();
+    expect(parseShellToWeb({ v: 1, type: "file-result", id: "f1", ok: true })).toEqual({ v: 1, type: "file-result", id: "f1", ok: true });
+    expect(parseShellToWeb({ v: 1, type: "auth-result", id: "a1" })).toEqual({ v: 1, type: "auth-result", id: "a1", url: null });
+    expect(parseShellToWeb({ v: 1, type: "auth-result" })).toBeNull();
   });
 
   it("reads the page's Start and Stop, and native's recorder news", () => {

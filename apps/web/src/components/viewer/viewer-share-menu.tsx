@@ -1,7 +1,7 @@
 "use client";
 
 import { leavingProps, useExitPresence } from "./use-exit-presence";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useBackLayer } from "@/lib/back-layer";
 import { watchLightPopover } from "@/lib/dismiss-rules";
@@ -26,7 +26,7 @@ import { useViewerSaveBack } from "./viewer-save-back";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
-import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom } from "./phone-rail-look";
+import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
 import "./phone-rail.css";
 import { DownloadRowIcon, ShareMenuSeparator } from "./share-menu-icons";
 
@@ -55,6 +55,7 @@ export function ViewerShareMenu({
   const rail = placement === "rail";
   const [menuOpen, setMenuOpen] = useState(false);
   const [railBottom, setRailBottom] = useState<number | null>(null);
+  const [railMaxHeight, setRailMaxHeight] = useState<number | null>(null);
   // On the phone the back gesture closes the menu first (Survey's useBackLayer).
   useBackLayer(rail && menuOpen, () => setMenuOpen(false));
   // The menu slides back up and fades on the menu exit time when it closes.
@@ -128,6 +129,13 @@ export function ViewerShareMenu({
     setMenuOpen(true);
   }, [deviceFile, walkthroughId]);
 
+  // Beside its button, however it was opened (a tap, or ?share=1 above).
+  useLayoutEffect(() => {
+    if (!rail || !menuOpen) return;
+    setRailBottom(railMenuBottom(triggerRef.current));
+    setRailMaxHeight(railMenuMaxHeight(triggerRef.current));
+  }, [menuOpen, rail]);
+
   // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
   // the menu and still does its job (R1), a press on the bare page only
   // closes it (R2), and Escape closes only the topmost layer (R5): with Save
@@ -165,7 +173,7 @@ export function ViewerShareMenu({
             // On the phone's rail it opens beside its button instead, bottom
             // edges lined up, as Survey's phone rail menus do.
             data-placement={placement}
-            style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8 } : undefined}
+            style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8, maxHeight: railMaxHeight ?? undefined } : undefined}
             className={`${rail
               ? "fixed max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] max-w-[calc(100vw-60px)]"
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))]"
@@ -273,7 +281,6 @@ export function ViewerShareMenu({
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={(event) => {
-              if (rail) setRailBottom(railMenuBottom(event.currentTarget));
               setMenuOpen((open) => !open);
             }}
             className={`${rail ? PHONE_RAIL_BUTTON : TOP_BAR_BUTTON} relative`}

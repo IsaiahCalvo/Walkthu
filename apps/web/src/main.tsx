@@ -6,6 +6,7 @@ import { SpaApp } from "./SpaApp";
 import { installInputKindTracker } from "./lib/input-kind";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
 import { adoptNativeShellSession, inNativeShell } from "./lib/native-shell-session";
+import { installNativeShellWindow } from "./lib/native-shell-window";
 
 function render() {
   const rootEl = document.getElementById("root");
@@ -22,6 +23,7 @@ if (!redirectLegacySpa(window)) {
   installInputKindTracker();
 
   if (inNativeShell(window)) {
+    installNativeShellWindow(window);
     // Inside Walkthru's phone app (KAL-966): take native's session before
     // the first data request, which reads the sign-in cookie.
     void import("./utils/supabase/client")
