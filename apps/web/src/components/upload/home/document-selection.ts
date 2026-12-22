@@ -1,7 +1,8 @@
 /**
- * Home's selection, copied from Survey (home/documentSelection.js and
- * utils/disabledActions.js, KAL-932). Pure rules, so tests pin them without
- * a browser. Documents, Projects and Archive all pick rows this way:
+ * Home's selection. Which rows a click picks is Survey's own code
+ * (vendor/survey-home/documentSelection.js): change it in Survey, then sync.
+ * The rest follows Survey's utils/disabledActions.js (KAL-932). Pure rules, so
+ * tests pin them without a browser. Documents, Projects and Archive all pick rows this way:
  *
  *   - a plain click picks that one row (and previews it);
  *   - Shift-click picks the range from the last plain or Cmd/Ctrl click (the
@@ -12,61 +13,26 @@
  * and Shift-click still picks a range.
  */
 
-export type SelectionMode = "single" | "toggle" | "range";
+import {
+  nextDocumentSelection,
+  selectionModeFromEvent as surveySelectionMode,
+  type SelectionMode,
+} from "@/vendor/survey-home/documentSelection.js";
 
-type ClickKeys = { shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean } | null | undefined;
+export { pruneSelection, selectAllCheckState } from "@/vendor/survey-home/documentSelection.js";
+export type { SelectionMode };
 
 /** Which rule a click asks for. In Select mode a plain click toggles. */
-export function selectionModeFromEvent(event: ClickKeys, selectMode = false): SelectionMode {
-  if (event?.shiftKey) return "range";
-  if (event?.metaKey || event?.ctrlKey) return "toggle";
-  return selectMode ? "toggle" : "single";
+export function selectionModeFromEvent(
+  event: Parameters<typeof surveySelectionMode>[0],
+  selectMode = false,
+): SelectionMode {
+  const mode = surveySelectionMode(event);
+  return selectMode && mode === "single" ? "toggle" : mode;
 }
 
 /** The selection after a click on `id`. */
-export function nextSelection({
-  order,
-  selected,
-  anchor,
-  id,
-  mode,
-}: {
-  /** Ids in the order the list shows them. */
-  order: readonly string[];
-  selected: ReadonlySet<string>;
-  /** The row a range starts from. */
-  anchor: string | null;
-  id: string;
-  mode: SelectionMode;
-}): { selected: Set<string>; anchor: string | null } {
-  const current = new Set(selected);
-  if (mode === "toggle") {
-    if (current.has(id)) current.delete(id);
-    else current.add(id);
-    return { selected: current, anchor: id };
-  }
-  if (mode === "range") {
-    const from = anchor === null ? -1 : order.indexOf(anchor);
-    const to = order.indexOf(id);
-    if (from < 0 || to < 0) return { selected: new Set([id]), anchor: id };
-    const [lo, hi] = from <= to ? [from, to] : [to, from];
-    return { selected: new Set(order.slice(lo, hi + 1)), anchor };
-  }
-  return { selected: new Set([id]), anchor: id };
-}
-
-/** Drops ids no longer shown (archived, moved away, filtered out). Returns
- * the same set when nothing changed, so a state update is skipped. */
-export function pruneSelection(selected: ReadonlySet<string>, visibleIds: readonly string[]): ReadonlySet<string> {
-  const visible = new Set(visibleIds);
-  let changed = false;
-  const next = new Set<string>();
-  for (const id of selected) {
-    if (visible.has(id)) next.add(id);
-    else changed = true;
-  }
-  return changed ? next : selected;
-}
+export const nextSelection = nextDocumentSelection;
 
 /** Every shown row, or none when every shown row is already picked. */
 export function toggleAll(selected: ReadonlySet<string>, visibleIds: readonly string[]): Set<string> {
@@ -75,12 +41,6 @@ export function toggleAll(selected: ReadonlySet<string>, visibleIds: readonly st
 
 export function allPicked(selected: ReadonlySet<string>, visibleIds: readonly string[]): boolean {
   return visibleIds.length > 0 && visibleIds.every((id) => selected.has(id));
-}
-
-/** The header box: "true" (all), "mixed" (some) or "false" (none). */
-export function selectAllCheckState(selectedCount: number, total: number): "true" | "mixed" | "false" {
-  if (!total || !selectedCount) return "false";
-  return selectedCount >= total ? "true" : "mixed";
 }
 
 /**

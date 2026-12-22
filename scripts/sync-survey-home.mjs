@@ -1,6 +1,7 @@
 // Survey's Home rules, mirrored byte for byte into apps/web/src/vendor/survey-home/
 // (KAL-966): the account's name (src/home/accountName.js), count words
-// (src/home/countLabel.js), the middle cut of a long file name
+// (src/home/countLabel.js), which rows a click picks
+// (src/home/documentSelection.js), the middle cut of a long file name
 // (src/home/fileNameDisplay.js) and each person's chip colour
 // (src/utils/userColors.js). Survey holds the one copy; Walkthru's Home reads these.
 //
@@ -17,7 +18,7 @@ import { fileURLToPath } from "node:url";
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-home");
 /** Survey files copied in. Each must import nothing, so the copy runs as it is. */
-export const FILES = Object.freeze(["src/home/accountName.js", "src/home/countLabel.js", "src/home/fileNameDisplay.js", "src/utils/userColors.js"]);
+export const FILES = Object.freeze(["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/utils/userColors.js"]);
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const mirrorPath = (file) => path.join(MIRROR_ROOT, path.basename(file));
