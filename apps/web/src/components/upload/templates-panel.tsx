@@ -59,6 +59,7 @@ import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
+import { matchesSearch } from "@/lib/search-match";
 
 type Props = {
   templates: TemplateRecord[];
@@ -491,8 +492,8 @@ export function TemplatesPanel({
   const templateNeedle = templateQuery.trim().toLowerCase();
   const listedTemplates = templateNeedle
     ? templates.filter((template) =>
-        template.name.toLowerCase().includes(templateNeedle)
-        || template.nodeTypes.some((category) => category.name.toLowerCase().includes(templateNeedle)),
+        matchesSearch(template.name, templateNeedle)
+        || template.nodeTypes.some((category) => matchesSearch(category.name, templateNeedle)),
       )
     : templates;
   // Select acts on what the list shows (Survey's visibleSelectedIds): a
@@ -519,7 +520,7 @@ export function TemplatesPanel({
   const categoryNeedle = phoneDetail ? categoryQuery.trim().toLowerCase() : "";
   const listedCategories = selectedTemplate
     ? categoryNeedle
-      ? selectedTemplate.nodeTypes.filter((type) => type.name.toLowerCase().includes(categoryNeedle))
+      ? selectedTemplate.nodeTypes.filter((type) => matchesSearch(type.name, categoryNeedle))
       : selectedTemplate.nodeTypes
     : [];
   const visibleSelectedCategoryIds = listedCategories

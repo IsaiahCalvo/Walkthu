@@ -29,6 +29,7 @@ import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { ProjectDetailBody } from "./projects-detail";
 import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
+import { matchesSearch } from "@/lib/search-match";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
@@ -130,7 +131,7 @@ function ProjectsPanelBody({
   const matches = list?.projects
     .filter(({ id }) => !projectActions.hiddenIds.has(id))
     .map(projectActions.shownEntry)
-    .filter((entry) => !needle || entry.name.toLowerCase().includes(needle));
+    .filter((entry) => !needle || matchesSearch(entry.name, needle));
   const linkedPath = !picked && linkedProjectId ? `/api/suite/projects?project=${encodeURIComponent(linkedProjectId)}` : null;
   const linkedDetail = linkedPath && detailResult?.path === linkedPath && "data" in detailResult ? detailResult.data : null;
   // A link opens its project; else the desktop opens on the first project and the phone waits for a tap.
@@ -171,7 +172,7 @@ function ProjectsPanelBody({
   const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
   // "Survey documents" (yours, in no project) leads the first page's list.
   const showLoose = Boolean(list?.looseSurveyCount) &&
-    (!needle || `${LOOSE_SURVEY_DOCUMENTS.name} not in a project`.toLowerCase().includes(needle));
+    (!needle || matchesSearch(`${LOOSE_SURVEY_DOCUMENTS.name} not in a project`, needle));
   const shownProjects = list
     ? [
       ...(showLoose ? [LOOSE_SURVEY_DOCUMENTS] : []),
@@ -438,7 +439,7 @@ function ProjectsPanelBody({
               const term = next.trim().toLowerCase();
               if (term !== needle) {
                 setOffset(0);
-                if (!complete || !pickedShown?.name.toLowerCase().includes(term)) showAllProjects();
+                if (!complete || !pickedShown || !matchesSearch(pickedShown.name, term)) showAllProjects();
               }
               setQuery(next);
             }} />

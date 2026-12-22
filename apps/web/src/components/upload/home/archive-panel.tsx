@@ -41,6 +41,7 @@ import { Segment } from "./settings-controls-primitives";
 import { announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
+import { matchesSearch } from "@/lib/search-match";
 
 type DocumentRow = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
 
@@ -163,7 +164,7 @@ export function ArchivePanel({ onRestore, phoneHeaderSlot = null }: {
   const search = query.trim().toLowerCase();
   const visible = useMemo(
     () => sortArchive(entries?.filter((entry) =>
-      (filter === "all" || entry.kind === filter) && entry.name.toLowerCase().includes(search)) ?? [], sort),
+      (filter === "all" || entry.kind === filter) && matchesSearch(entry.name, search)) ?? [], sort),
     [entries, filter, search, sort],
   );
   const visibleKeys = useMemo(() => visible.map(({ key }) => key), [visible]);

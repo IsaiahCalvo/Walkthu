@@ -11,6 +11,7 @@ import { BUTTON, PAGE_COUNT, buttonClass } from "./home-control-classes";
 import type { Walkthrough } from "./home-types";
 import { ProjectFiles } from "./project-files";
 import { AssetTable, DetailPlaceholder, TABLE_ROW } from "./projects-panel-parts";
+import { matchesSearch } from "@/lib/search-match";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 
@@ -63,7 +64,7 @@ export function ProjectDetailBody({
     entry.transferId ?? transfers.find((transfer) =>
       transfer.sourceApp === app && transfer.metadata?.sourceId === entry.id)?.transferId;
   const search = query.trim().toLowerCase();
-  const matches = ({ name }: ProjectAsset) => name.toLowerCase().includes(search);
+  const matches = ({ name }: ProjectAsset) => matchesSearch(name, search);
   const available = transfers
     .filter(({ transferId }) =>
       !detail.documents.some((entry) => matchingTransfer(entry, "survey") === transferId) &&
