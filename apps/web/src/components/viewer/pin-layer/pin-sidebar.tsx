@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { usePhoneWidth } from "../use-phone-width";
 import { viewerScopeForId } from "../viewer-scope";
 import { glidePanelChange } from "@/lib/panel-glide";
@@ -98,6 +99,7 @@ export function PinSidebar({
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
+  const phone = usePhoneLayout();
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
   const recordNodeHistory = useRecordNodeHistory();
   const titleBaseline = useTitleEditBaseline(node?.title ?? "");
@@ -411,7 +413,9 @@ export function PinSidebar({
   function handleCloseSidebar() {
     if (!node) return;
     dispatch({ type: "SIDEBAR_CLOSED" });
-    dispatch({ type: "POPUP_OPENED", pinId: node.id });
+    // On a phone the sheet covered the plan, so closing it goes back to the
+    // plan: the card opening again would hide the Nodes under it (#1089).
+    if (!phone) dispatch({ type: "POPUP_OPENED", pinId: node.id });
   }
 
   function handleMediaDeleted(mediaId: string) {
