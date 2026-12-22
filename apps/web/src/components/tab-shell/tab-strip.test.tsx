@@ -183,3 +183,13 @@ describe("TabStrip touch swipe and desktop wheel scrolling (#554)", () => {
     expect(wheelOnTab.defaultPrevented).toBe(false);
   });
 });
+
+describe("TabStrip on a phone's Home", () => {
+  it("hides while Home is the only tab and comes in with the first walkthrough", () => {
+    const { strip } = renderStrip({ tabCount: 0 });
+    expect(strip.className).toContain("phone:data-home-only:hidden");
+    expect(strip.hasAttribute("data-home-only")).toBe(true);
+    cleanup();
+    expect(renderStrip({ tabCount: 1 }).strip.hasAttribute("data-home-only")).toBe(false);
+  });
+});

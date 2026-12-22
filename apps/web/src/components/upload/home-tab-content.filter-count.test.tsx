@@ -80,7 +80,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     navMocks.replace.mockReset();
   });
 
-  it("keeps the sidebar Documents badge in sync with search and clear", () => {
+  it("keeps the side menu on the full count while a search narrows the head, as Survey", () => {
     renderHome([
       walkthrough({ id: "w1", name: "Pass28 Wing A", status: "field-ready" }),
       walkthrough({ id: "w2", name: "Pass28 Wing B", status: "field-ready" }),
@@ -97,12 +97,12 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     // Search matching 2 rows
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
     expect(heading()).toBe("2 of 3 files");
-    expect(sidebarCount()).toBe("2");
+    expect(sidebarCount()).toBe("3");
 
     // Search matching 0 rows
     fireEvent.change(searchInput, { target: { value: "Zorvelxyz" } });
     expect(heading()).toBe("0 of 3 files");
-    expect(sidebarCount()).toBe("0");
+    expect(sidebarCount()).toBe("3");
 
     // Clear via "Clear search"
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
@@ -123,7 +123,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(sidebarCount()).toBe("3");
   });
 
-  it("resets the sidebar Documents badge to the unfiltered total when leaving Home", () => {
+  it("keeps the full count when leaving Home mid-search", () => {
     renderHome([
       walkthrough({ id: "w1", name: "Pass28 Wing A", status: "field-ready" }),
       walkthrough({ id: "w2", name: "Building B", status: "field-ready" }),
@@ -133,7 +133,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     const searchInput = screen.getByPlaceholderText("Search documents");
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 files");
-    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
+    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
     // Navigating away to Settings resets the sidebar badge back to total
     fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
@@ -147,7 +147,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
 
     // Same for navigating away to Templates while a search is active
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "Pass28" } });
-    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
+    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
     fireEvent.click(screen.getByRole("button", { name: /Templates/i }));
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
   });

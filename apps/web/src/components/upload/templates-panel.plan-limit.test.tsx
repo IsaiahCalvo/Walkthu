@@ -100,7 +100,7 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
     );
 
     expect(screen.queryByRole("button", { name: /Upgrade to Pro/i })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /New template/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /New template/i })[0]!);
     fireEvent.change(screen.getByPlaceholderText(/Lighting plan/i), {
       target: { value: "Free T1" },
     });
@@ -178,7 +178,7 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /New template/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /New template/i })[0]!);
     fireEvent.change(screen.getByPlaceholderText(/Lighting plan/i), {
       target: { value: "Free T2" },
     });
@@ -203,7 +203,7 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
       );
 
       expect(screen.queryByRole("button", { name: /Upgrade to Pro/i })).toBeNull();
-      fireEvent.click(screen.getByRole("button", { name: /New template/i }));
+      fireEvent.click(screen.getAllByRole("button", { name: /New template/i })[0]!);
       expect(screen.getByPlaceholderText(/Lighting plan/i)).toBeTruthy();
       expect(screen.getByRole("button", { name: "Create" })).toBeTruthy();
     }

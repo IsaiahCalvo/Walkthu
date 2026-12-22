@@ -10,7 +10,7 @@ import { HelpSupportDialog, HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from
 import { accountMenuFooter } from "./account-menu-footer";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
-import { PICK_OFF, PICK_ON } from "./home-control-classes";
+import { PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { cachedDropProjects, isDocumentDrag, readDropProjects, useDocumentDrag } from "./document-drag";
@@ -39,7 +39,8 @@ import { userColorFill } from "@/vendor/survey-home/userColors.js";
 // a 15px quiet icon (SUITE-RULES "Menu text").
 /** A rail row that isn't picked: Survey's .nav button hover (--hover) and
  * press (--pressed) fills, easing over the state time (KAL-907 round 5). */
-const RAIL_OFF = `${PICK_OFF} hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
+// Survey's side menu: a hovered row takes the fill and keeps its grey words.
+const RAIL_OFF = `cursor-pointer text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
 
 // Survey's rail rows (hub.css .nav button): 6px 8px padding round a 12px
 // line at 1.4, so 28.8px tall, 8px between the 14px icon and the words.
@@ -187,9 +188,9 @@ export function EditorialSidebar({
       aria-label="Home navigation"
       data-testid="home-rail"
       // A phone: Survey's header row, 14px 12px round 28px rows, 8px apart:
-      // the menu and title, then (Documents) the count and Select, then the
-      // avatar. Documents' search row sits under it and draws the line.
-      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:py-[14px] ${section === "home" ? "phone:border-b-0 phone:pb-0" : "phone:border-b"}`}
+      // the menu and title, then the page's count and Select, then the
+      // avatar. The page's search row sits under it and draws the line.
+      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:pt-[14px] phone:pb-0`}
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)", paddingTop: phone ? "calc(14px + env(safe-area-inset-top, 0px))" : undefined }}
     >
       {phone ? (

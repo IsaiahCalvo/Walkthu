@@ -45,8 +45,7 @@ describe("OneDrivePicker", () => {
     render(<OneDrivePicker onPicked={vi.fn()} onClose={vi.fn()} />);
 
     const close = screen.getByRole("button", { name: "Close" });
-    expect(close.classList).toContain("pointer-coarse:h-11");
-    expect(close.classList).toContain("pointer-coarse:w-11");
+    expect(close.classList).toContain("pointer-coarse:after:-inset-2.5");
     for (const name of ["Projects", "Team site"]) {
       expect((await screen.findByRole("button", { name })).classList).toContain("pointer-coarse:min-h-11");
     }

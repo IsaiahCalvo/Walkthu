@@ -268,7 +268,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
                     setSource(app);
                   }} disabled={busy}>{app === "survey" ? "Survey" : "Plot"}</button>)}
               </div>
-              <a href={appUrl} target="_blank" rel="noreferrer" className="text-[12px]">Open {appName}</a>
+              <a href={appUrl} target="_blank" rel="noreferrer" className="text-[12px] underline underline-offset-2 hover:text-[var(--ink)]">Open {appName}</a>
             </div>
             <section aria-label={`${appName} files`} className="suite-import-results">
               {entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading {appName} files…</p>}

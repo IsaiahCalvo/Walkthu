@@ -10,17 +10,21 @@ import {
   BUTTON,
   BUTTON_DANGER,
   LEDGER_HEAD,
+  SORT_HEAD,
   PAGE_CARD,
-  PAGE_COUNT,
   PAGE_HEAD,
   PAGE_HEAD_ACTIONS,
   PAGE_HEAD_COUNT,
   PAGE_HEAD_TITLE,
   PAGE_TITLE,
-  buttonClass,
+  PHONE_HEAD,
+  PHONE_HEAD_ACTIONS,
 } from "./home-control-classes";
 import { fmtLongDate } from "./home-formatters";
 import { HomeSearchField } from "./home-search-field";
+import { HomeEmptyState } from "./home-empty-state";
+import { CountWords } from "./count-words";
+import { PhoneHeaderRow } from "./phone-header";
 import { opensOnTap, useHomePhone } from "./home-pointer";
 import { useHomeToast } from "./home-toast";
 import {
@@ -106,7 +110,11 @@ const ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-1 text-[13px] po
  * Cmd/Ctrl-click one more) and the bar acts on them; Select mode adds the
  * checkboxes. On a phone a tap starts Select mode with that row picked.
  */
-export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
+export function ArchivePanel({ onRestore, phoneHeaderSlot = null }: {
+  onRestore: () => void;
+  /** A phone's header row (the rail's), for the count and Select. */
+  phoneHeaderSlot?: HTMLElement | null;
+}) {
   const [documents, setDocuments] = useState<DocumentRow[] | null>(null);
   const [projects, setProjects] = useState<ArchiveEntry[]>([]);
   const [error, setError] = useState("");
@@ -284,54 +292,65 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
   const foreverCan = busy ? "Working…" : picked.some(({ kind }) => kind === "project") ? PROJECT_FOREVER_IN_SURVEY : true;
   // Survey's Archive keeps Select on the count's line, as Documents does
   // (KAL-907 round 4): the same 24px box; a phone keeps its own row.
-  const selectToggle = (look: "word" | "count") => entries?.length ? (
-    <SelectToggle look={look} active={selectMode} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
+  const selectToggle = entries?.length ? (
+    <SelectToggle look="count" active={selectMode} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
   ) : null;
   const docCount = documents?.length ?? 0;
   const projectCount = projects.length;
   const countText = !entries
     ? " "
     : [
-      countLabel(docCount, "document"),
+      docCount || projectCount ? countLabel(docCount, "document") : "0 items",
       projectCount ? countLabel(projectCount, "project") : "",
     ].filter(Boolean).join(", ");
+  const headCount = selectMode ? `${picked.length} selected` : countText;
+  const phoneHead = phone && phoneHeaderSlot !== null;
+  const selectBar = holding ? (
+    <SelectModeBar
+      phone={phone}
+      rowBar={phoneHead}
+      count={picked.length}
+      total={visibleKeys.length}
+      allSelected={everyPicked}
+      onToggleAll={onToggleAll}
+      onExplain={(reason) => toast.show({ text: reason })}
+      actions={[
+        { key: "restore", label: "Restore", verb: "restore", icon: SELECT_ICONS.restore, can, run: () => void change(picked, false) },
+        { key: "delete", label: "Delete forever…", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: foreverCan, run: () => void change(picked, true) },
+      ]}
+    />
+  ) : null;
 
   return (
     <main ref={mainRef} className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
       data-surface="home" data-surface-current="">
       {/* Survey's page head, the same on every Home page (KAL-907). */}
-      <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
-        <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
-          <h1 className={PAGE_TITLE}>Archive</h1>
-          <div className={`${PAGE_HEAD_COUNT} gap-2.5`} data-testid="archive-count-row">
-            <span className="leading-[1.4]" data-testid="archive-count">{countText}</span>
-            {phone ? null : selectToggle("count")}
+      {phoneHead && phoneHeaderSlot ? (
+        <PhoneHeaderRow slot={phoneHeaderSlot} count={headCount} countTestId="archive-count">{selectToggle}</PhoneHeaderRow>
+      ) : null}
+      <header className={`${PAGE_HEAD} ${phoneHead ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
+        {phoneHead ? null : (
+          <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
+            <h1 className={PAGE_TITLE}>Archive</h1>
+            {/* Documents' count row: the count, Select, then Select mode's
+                actions on the same line. */}
+            <div className={`${PAGE_HEAD_COUNT} gap-2.5`} data-testid="archive-count-row">
+              <span className="leading-[1.4]" data-testid="archive-count"><CountWords label={headCount} /></span>
+              <span className="inline-flex items-center">
+                {selectToggle}
+                {selectBar ? <span className="ml-2 inline-flex items-center">{selectBar}</span> : null}
+              </span>
+            </div>
           </div>
-        </div>
-        <div className={`${PAGE_HEAD_ACTIONS} phone:w-full phone:flex-wrap`}>
-          {/* On a phone the Select-mode actions take the search field's
-              row, and Done stays first in it (Survey's hub head). */}
-          {phone && selectMode ? null : <HomeSearchField label="Search archive" value={query} onChange={setQuery} />}
-          {phone ? selectToggle("word") : null}
-          {holding ? (
-            <SelectModeBar
-              phone={phone}
-              count={picked.length}
-              total={visibleKeys.length}
-              allSelected={everyPicked}
-              onToggleAll={onToggleAll}
-              onExplain={(reason) => toast.show({ text: reason })}
-              actions={[
-                { key: "restore", label: "Restore", verb: "restore", icon: SELECT_ICONS.restore, can, run: () => void change(picked, false) },
-                { key: "delete", label: "Delete forever…", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: foreverCan, run: () => void change(picked, true) },
-              ]}
-            />
-          ) : null}
+        )}
+        <div className={`${PAGE_HEAD_ACTIONS} ${phoneHead ? PHONE_HEAD_ACTIONS : "phone:w-full phone:flex-wrap"}`}>
+          {/* On a phone the Select-mode actions take the search field's row. */}
+          {phoneHead && selectMode ? selectBar : <HomeSearchField shortcut label="Search archive" value={query} onChange={setQuery} />}
         </div>
       </header>
       {projectCount ? (
         // Survey's Archive filter: everything, or one kind.
-        <div className="px-[18px] pb-2 phone:px-3" data-testid="archive-filter">
+        <div className="px-[18px] pb-2 phone:px-2 phone:pb-0 phone:pt-2" data-testid="archive-filter">
           <Segment<ArchiveFilter>
             value={filter}
             onChange={setFilter}
@@ -340,10 +359,11 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
         </div>
       ) : null}
       <div
-        className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 phone:px-0"
+        className="flex min-h-0 flex-1 flex-col px-2 pb-2 phone:pt-2"
         onPointerDownCapture={(event) => { lastPointerType.current = event.pointerType; }}
       >
-        <div className={`${PAGE_CARD} phone:rounded-none phone:border-x-0`}>
+        {/* One card down to the foot of the page, its rows scrolling inside. */}
+        <div className={`${PAGE_CARD} min-h-0 flex-1 overflow-y-auto`} data-testid="archive-card">
           {!entries ? (
             error ? (
               <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
@@ -351,28 +371,32 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
                 <button type="button" className={BUTTON} onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Try again</button>
               </div>
             ) : (
-              <ListRowsSkeleton rows={5} secondLine={false} label="Loading Archive…" />
+              <ListRowsSkeleton rows={5} secondLine={false} label="Loading Archive…" className="[&_.sk-list-row]:px-3!" />
             )
           ) : entries.length === 0 ? (
-            <div className="flex flex-col items-center gap-2.5 px-4 py-12 text-center">
-              <p className="text-[13px] font-semibold text-[var(--ink)]" role="status">Nothing in Archive</p>
-              <p className={PAGE_COUNT}>Documents and projects you delete wait here, so you can restore them.</p>
+            <div role="status">
+              <HomeEmptyState
+                top={96}
+                icon="clock"
+                line="Nothing in Archive"
+                description="Documents and projects you delete wait here, so you can restore them."
+              />
             </div>
           ) : visible.length === 0 ? (
-            <div className="flex flex-col items-center gap-2.5 px-4 py-12 text-center">
-              <p className="text-[13px] font-semibold text-[var(--ink)]" role="status">Nothing in Archive matches.</p>
-              <p className={PAGE_COUNT}>
-                {search ? <>Nothing here has &ldquo;{query.trim()}&rdquo; in its name.</> : "Nothing of this kind is in Archive."}
-              </p>
-              <button type="button" className={buttonClass("ghost")} onClick={() => { setQuery(""); setFilter("all"); }}>
-                {search ? "Clear search" : "Show everything"}
-              </button>
+            <div role="status">
+              <HomeEmptyState
+                top={48}
+                icon={search ? "search" : "filter"}
+                line={search ? "No archived items match your search" : "Nothing of this kind in Archive"}
+                secondaryLabel={search ? "Clear search" : "Show everything"}
+                onSecondary={() => { setQuery(""); setFilter("all"); }}
+              />
             </div>
           ) : (
             <>
-              <div role="presentation" className={`${LEDGER_HEAD} flex items-center gap-2 rounded-t-[10px] px-3`}>
+              <div role="presentation" className={`${LEDGER_HEAD} flex items-center gap-2.5 rounded-t-[10px] px-3`}>
                 {selectMode ? (
-                  <span className="-my-[7px] flex">
+                  <span className="-mx-[7px] -my-[7px] flex pointer-coarse:-mx-[15px]">
                     <SelectAllBox count={picked.length} total={visibleKeys.length} onToggleAll={onToggleAll} />
                   </span>
                 ) : null}
@@ -409,7 +433,7 @@ export function ArchivePanel({ onRestore }: { onRestore: () => void }) {
                           <button type="button" className={BUTTON} disabled={busy} onClick={() => void change([entry], false)}>Restore</button>
                           <button
                             type="button"
-                            className={`${BUTTON_DANGER} ${project ? "!text-[var(--disabled-ink)]" : ""}`}
+                            className={project ? `${BUTTON} border-[var(--border-1)]! text-[var(--disabled-ink)]! cursor-not-allowed!` : BUTTON_DANGER}
                             disabled={busy && !project}
                             aria-disabled={project || undefined}
                             data-tip={project ? PROJECT_FOREVER_IN_SURVEY : undefined}
@@ -440,15 +464,14 @@ function SortHead({ label, active, dir, onClick }: { label: string; active: bool
   return (
     <button
       type="button"
-      data-plain-states=""
       aria-label={`Sort by ${label}`}
       aria-pressed={active}
       onClick={onClick}
-      className="flex min-h-7 cursor-pointer select-none items-center whitespace-nowrap pointer-coarse:min-h-11"
+      className={`${SORT_HEAD} -mx-1.5 px-1.5 pointer-coarse:min-h-11 phone:min-h-11`}
       style={{ color: active ? "var(--ink)" : "inherit" }}
     >
       {label}
-      {active ? <span aria-hidden="true">{dir === "asc" ? " ↑" : " ↓"}</span> : null}
+      {active ? <span aria-hidden="true" className="whitespace-pre">{dir === "asc" ? " ↑" : " ↓"}</span> : null}
     </button>
   );
 }

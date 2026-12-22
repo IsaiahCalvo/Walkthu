@@ -92,15 +92,27 @@
 }
 
 /* Hover affordance for inline-rename targets (template H2 + category
-   identity-row name in templates-panel.tsx). The element grows slightly and
-   shifts to the app accent so the user discovers it's clickable. The solid
-   underline is permanent so the target reads as editable at rest, too. */
-.rename-target:hover {
-  color: var(--accent) !important;
-  border-bottom-color: var(--accent) !important;
-  text-decoration-color: var(--accent) !important;
-  transform: scale(1.04);
+   identity-row name in templates-panel.tsx): a line under the words, the
+   words keeping their size and ink (suite rules: a hover never changes a
+   thing's size, and the accent is for the main button). */
+@media (hover: hover) {
+  .rename-target:hover { border-bottom-color: var(--edge) !important; }
 }
+.rename-target:active { border-bottom-color: var(--ink) !important; }
+
+/* A search field's own clear button: the app's thin 11px cross in caption
+   ink, not the browser's heavy one. */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  background: var(--text-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+input[type="search"]::-webkit-search-cancel-button:hover { background: var(--text-primary); }
 
 /*
  * One colour set: grey and coral, dark and light (docs/suite/SUITE-RULES.md,
@@ -1745,6 +1757,11 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 116px 36px; }
   .home-ledger-grid:not(.is-preview) .home-col-project { display: none; }
 }
+/* A project's files beside its list on a tablet: the name keeps the room. */
+@container (max-width: 380px) {
+  .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 36px; }
+  .home-ledger-grid:not(.is-preview) .home-col-edited { display: none; }
+}
 /* KAL-907 6(b), as Survey's hub.css: a card too narrow for the list and the
    Preview side by side drops the pane and gives the list the card. The pane
    needs 190px at a third of 3.2 parts, so it shows from a 608px card
@@ -1908,8 +1925,9 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 /* Phone: the full-screen page clears the notch and the home bar itself, its
    24px close gets a 44px pad for a finger, and the sections are Survey's
-   48px strip under a hairline: tabs share the width (a long name takes two
-   short lines), the chosen one has a 2px accent underline and no fill. */
+   48px strip under a hairline: every name on one line, the strip scrolling
+   sideways when they don't fit (Survey under 640px), the chosen one with a
+   2px accent underline and no fill. */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [role="dialog"][aria-labelledby="settings-dialog-title"] {
     height: 100dvh;
@@ -1939,17 +1957,15 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     scrollbar-width: none;
   }
   aside[aria-label="Settings navigation"] > div > button {
-    flex: 1 0 0;
-    min-width: 72px;
+    flex: 1 0 auto;
     min-height: 0;
     height: 48px;
     justify-content: center;
-    padding: 0 6px;
+    padding: 0 12px;
     border-radius: 0;
     background: transparent;
     text-align: center;
-    white-space: normal;
-    line-height: 1.15;
+    white-space: nowrap;
   }
   aside[aria-label="Settings navigation"] > div > button[aria-current="page"] {
     background: transparent;
@@ -2078,12 +2094,14 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-tag-cell > svg { width: 12px; height: 12px; flex: none; }
 .home-tag-cell.is-empty { color: var(--text-3); }
 @media (hover: hover) and (pointer: fine) {
-  .home-tag-cell:hover { background: var(--surface-3); }
+  .home-tag-cell:hover { background: var(--hover); }
   [data-home-row] .home-tag-cell.is-empty { opacity: 0; }
   [data-home-row]:hover .home-tag-cell.is-empty,
   [data-home-row][data-filled="true"] .home-tag-cell.is-empty,
   .home-tag-cell.is-empty:focus-visible { opacity: 1; }
 }
+
+.home-tag-cell:active { background: var(--pressed); transition-duration: 0s; }
 
 /* A popover under a Home control (Add label, Filter), portalled to <body>. */
 .home-popover {
@@ -2116,7 +2134,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
    is a 28px row: Survey's drawn 16px mark (square for a tick, round for a
    pick, gold with a 10px check or a 6px dot when on), 12px words in full
    ink, an 11px hint under them. Clear filters sits 4px closer, no line. */
-.home-filter { display: flex; flex-direction: column; gap: 12px; max-height: min(560px, calc(100vh - 16px)); overflow-y: auto; }
+.home-filter { display: flex; flex-direction: column; gap: 12px; max-height: max(320px, var(--popover-room, calc(100vh - 16px))); overflow-y: auto; }
 .home-filter__section { display: flex; flex-direction: column; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
 .home-filter > .home-filter__section:last-of-type { padding-bottom: 0; border-bottom: 0; }
 .home-filter__heading { margin: 0; font: 600 11px/1.35 var(--font-ui); color: var(--text-1); letter-spacing: 0; }

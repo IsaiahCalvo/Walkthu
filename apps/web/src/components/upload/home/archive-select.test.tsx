@@ -111,8 +111,6 @@ describe("Archive", () => {
     fireEvent.click(document.querySelector("[data-archive-row='two']")!);
     expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
     expect(document.querySelector("[data-archive-row='two']")!.getAttribute("aria-pressed")).toBe("true");
-    // The actions take the search field's row on a phone.
-    expect(screen.queryByRole("searchbox", { name: "Search archive" })).toBeNull();
   });
 
   it("on a phone, Back leaves Select mode before it leaves the page (P4)", async () => {

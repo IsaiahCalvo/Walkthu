@@ -14,6 +14,7 @@ import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/sk
 import {
   DOCUMENT_EXPORT,
   LEDGER_HEAD,
+  PHONE_PANEL,
   DOCUMENT_ROW_BUTTON, DOCUMENT_ROW_GRID, DOCUMENT_PICTURE, DOCUMENT_FILE,
   PAGE_CARD,
   DOCUMENT_HEAD,
@@ -74,8 +75,9 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         <header
           className={DOCUMENT_HEAD}
         >
-          <div className={DOCUMENT_TITLE_ROW}>
-            <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
+          {/* On a phone the header row above has the title and count. */}
+          <div className={`${DOCUMENT_TITLE_ROW} phone:hidden`}>
+            <h1 className={PAGE_TITLE}>Documents</h1>
             <div className={DOCUMENT_COUNT} data-testid="home-skeleton-count">
               <Skeleton label="Loading documents…" className="flex items-center">
                 <SkeletonBlock w={46} h={9} />
@@ -89,7 +91,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           </div>
           {/* The loaded head's own controls, unseen, so the head is its height. */}
           <div aria-hidden="true" className={`${DOCUMENT_ACTIONS} invisible`} data-testid="home-skeleton-actions">
-            <HomeSearchField documents label="Search documents" value="" onChange={noop} />
+            <HomeSearchField shortcut label="Search documents" value="" onChange={noop} />
             <div className={DOCUMENT_BUTTONS}>
               <button type="button" tabIndex={-1} className={DOCUMENT_EXPORT}><svg aria-hidden="true" /><span className="desk:[@media(max-width:1099px)]:hidden">Export list</span></button>
               <button type="button" tabIndex={-1} className={DOCUMENT_NEW}>
@@ -101,7 +103,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </header>
         <section
           aria-hidden="true"
-          className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:m-0 phone:rounded-none phone:border-0 phone:bg-transparent ${
+          className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL} ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
           data-home-card=""

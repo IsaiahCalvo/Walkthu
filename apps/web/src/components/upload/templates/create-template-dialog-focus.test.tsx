@@ -28,10 +28,12 @@ describe("New template dialog keeps Walkthru's dialog focus rule (#951)", () => 
     expect(document.activeElement).toBe(field);
     const cancel = screen.getByRole("button", { name: "Cancel" });
     cancel.focus();
-    // Create is disabled with no name, so Cancel is the last stop: Tab wraps.
+    // Create is disabled with no name, so Cancel is the last stop: Tab wraps
+    // to the ×, the first one.
     fireEvent.keyDown(cancel, { key: "Tab" });
-    expect(document.activeElement).toBe(field);
-    fireEvent.keyDown(field, { key: "Tab", shiftKey: true });
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(cancel);
     fireEvent.keyDown(cancel, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();

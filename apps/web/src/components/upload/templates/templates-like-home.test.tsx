@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TemplateListSidebar } from "./template-navigation";
+import { TemplateListSidebar, TemplateSelectBar } from "./template-navigation";
 import { TemplateCategoryGrid } from "./template-category-grid";
 import {
   MoreButton,
@@ -83,7 +83,7 @@ describe("Templates' Select bars are Home's, behind Survey's section toggle", ()
         selectedTemplateIds={["t1"]}
         onStartSelect={vi.fn()}
         onExitSelect={vi.fn()}
-        onSelectAll={vi.fn()}
+        selectBar={<TemplateSelectBar count={1} total={templates.length} />}
       />,
     );
     const bar = screen.getByTestId("template-select-bar");

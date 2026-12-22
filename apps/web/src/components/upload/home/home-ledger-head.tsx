@@ -1,6 +1,6 @@
 "use client";
 
-import { LEDGER_HEAD } from "./home-control-classes";
+import { LEDGER_HEAD, SORT_HEAD } from "./home-control-classes";
 import type { HomeDensity, LedgerColumns } from "./home-columns";
 import { HOME_SORTS, type HomeSort } from "./home-sort";
 import { ListViewButton } from "./home-view-button";
@@ -39,23 +39,22 @@ export function LedgerHead({
   /** Select mode: the first column's box picks every shown row, or none. */
   selectAll?: { count: number; total: number; onToggleAll: () => void } | null;
 }) {
-  const label = (key: HomeSort["key"], text: string, className = "pr-2") => {
+  const label = (key: HomeSort["key"], text: string, className = "-ml-1.5 pl-1.5 pr-2") => {
     const active = sort.key === key;
     return (
       <button
         key={key}
         type="button"
-        data-plain-states=""
         data-ledger-sort={key}
         data-home-col={key}
         aria-label={`Sort by ${text}`}
         aria-pressed={active}
         onClick={() => onSort(key)}
-        className={`flex min-w-0 cursor-pointer select-none items-center overflow-hidden whitespace-nowrap text-left ${className}`}
+        className={`${SORT_HEAD} min-w-0 overflow-hidden text-left ${className}`}
         style={{ color: active ? "var(--ink)" : "inherit" }}
       >
         <span data-ledger-label="" className="truncate">{text}</span>
-        {active ? <span aria-hidden="true">{sort.dir === "asc" ? " ↑" : " ↓"}</span> : null}
+        {active ? <span aria-hidden="true" className="whitespace-pre">{sort.dir === "asc" ? " ↑" : " ↓"}</span> : null}
       </button>
     );
   };
@@ -76,7 +75,7 @@ export function LedgerHead({
       >
         <span className="flex min-w-0 items-center gap-4 overflow-hidden px-[14px]">
           <span className="shrink-0">Sort by</span>
-          {HOME_SORTS.filter(([key]) => key !== "project" && key !== "pages").map(([key, text]) => label(key, text, "shrink-0"))}
+          {HOME_SORTS.filter(([key]) => key !== "project" && key !== "pages").map(([key, text]) => label(key, text, "-mx-1.5 shrink-0 px-1.5"))}
         </span>
         {viewCell}
       </div>

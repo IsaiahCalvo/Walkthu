@@ -119,6 +119,12 @@ export function TabShell({ user, isNightly, children }: Props) {
   const layersRef = useRef<HTMLDivElement>(null);
   const leavingLayerKey = useLayerFadeOver(activeLayerKey, layersRef, ROUTE_LAYER);
   const routeLayer = layerPresence(ROUTE_LAYER, activeLayerKey, leavingLayerKey);
+  // The phone's strip comes in with the first walkthrough (tab-strip.tsx).
+  // Home, sliding away under it, stays where it was instead of dropping 44px.
+  const homeOnly = tab.tabs.every(({ kind }) => kind === "home");
+  const leftBareHome = useRef(homeOnly);
+  if (activeLayerKey === ROUTE_LAYER) leftBareHome.current = homeOnly;
+  const routeLift = phone && activeLayerKey !== ROUTE_LAYER && leftBareHome.current ? { top: -44 } : null;
   const openingLayer = layerPresence(OPENING_LAYER, activeLayerKey, leavingLayerKey);
   const openingName = activeTab?.kind === "walkthrough" ? activeTab.name : "Walkthrough";
 
@@ -161,7 +167,7 @@ export function TabShell({ user, isNightly, children }: Props) {
         <div
           data-tab-layer={ROUTE_LAYER}
           className="absolute inset-0 min-h-0 flex flex-col"
-          style={routeLayer.style}
+          style={{ ...routeLayer.style, ...routeLift }}
           aria-hidden={routeLayer.ariaHidden}
           inert={routeLayer.inert}
         >

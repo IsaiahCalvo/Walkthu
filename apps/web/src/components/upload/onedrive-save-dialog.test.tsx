@@ -92,8 +92,7 @@ describe("OneDriveSaveDialog", () => {
     open();
     await screen.findByText("Save in Walkthru");
     const close = screen.getByRole("button", { name: "Close" });
-    expect(close.classList).toContain("pointer-coarse:h-11");
-    expect(close.classList).toContain("pointer-coarse:w-11");
+    expect(close.classList).toContain("pointer-coarse:after:-inset-2.5");
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     for (const name of ["Jobs", "Team site"]) {
       expect((await screen.findByRole("button", { name })).classList).toContain("pointer-coarse:min-h-11");
