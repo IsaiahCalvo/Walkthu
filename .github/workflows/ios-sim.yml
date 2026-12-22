@@ -126,8 +126,28 @@ jobs:
             done
             echo "== $name: exit $rc"; tail -40 "$d/out.txt"
             xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true
-            [ $rc -eq 0 ] || failed="$failed $name"
+            if [ $rc -ne 0 ]; then
+              failed="$failed $name"
+              xcrun simctl spawn "$UDID" log show --last 6m --style compact \
+                --predicate 'process == "Expo Go" AND (messageType >= error OR subsystem BEGINSWITH "com.facebook.react" OR subsystem BEGINSWITH "dev.expo" OR subsystem BEGINSWITH "host.exp")' \
+                > "$d/device.log" 2>&1 || true
+              ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i expo && cp ~/Library/Logs/DiagnosticReports/Expo* "$d/" || true
+              # The other flows start from the signed-in app.
+              [ "$name" = 1-sign-in ] && break
+            fi
           done
+          if [ "${failed# }" = 1-sign-in ]; then
+            # The app didn't start: say why, with the app in development mode,
+            # which prints its own errors in the bundler's log.
+            pkill -f "expo start" || true
+            (cd apps/mobile && CI=1 nohup npx expo start --go --offline --port 8081 > "$OUT/metro-dev.log" 2>&1 &)
+            for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
+            xcrun simctl terminate "$UDID" host.exp.Exponent || true
+            xcrun simctl openurl "$UDID" exp://127.0.0.1:8081
+            sleep 150
+            xcrun simctl io "$UDID" screenshot "$OUT/dev-mode.png" || true
+            tail -60 "$OUT/metro-dev.log"
+          fi
           kill -INT $video; wait $video || true
           if [ -n "$failed" ]; then echo "::error title=iPhone simulator check::Failed:$failed"; exit 1; fi
 
