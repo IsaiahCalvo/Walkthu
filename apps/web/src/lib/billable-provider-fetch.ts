@@ -59,8 +59,11 @@ export async function fetchBillableProvider(
     if (trackedResponse) responseDeadlines.delete(trackedResponse);
   };
 
+  // Cloudflare's own fetch throws "Illegal invocation" when it is called as a
+  // method of another object, so it must be called on its own.
+  const { fetchImpl } = input;
   try {
-    const response = await input.fetchImpl(input.url, {
+    const response = await fetchImpl(input.url, {
       ...(input.init ?? {}),
       signal: controller.signal,
     });
