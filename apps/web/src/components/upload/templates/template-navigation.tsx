@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type MouseEvent, type Ref } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode, type Ref } from "react";
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { usePhoneLayout } from "@/lib/phone-layout";
@@ -20,6 +20,10 @@ import {
   DIALOG_TITLE,
 } from "@/components/dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
+import { DialogCloseButton } from "@/components/dialog-close-button";
+import { HomeIcon } from "../home/home-icons";
+import { CountWords } from "../home/count-words";
+import { PhoneHeaderRow } from "../home/phone-header";
 import {
   BUTTON_PRIMARY,
   LIST_CARD_HEAD,
@@ -32,6 +36,9 @@ import {
   PAGE_HEAD_COUNT,
   PAGE_HEAD_TITLE,
   PAGE_TITLE,
+  PHONE_CONTROL,
+  PHONE_HEAD,
+  PHONE_HEAD_ACTIONS,
   PICK_OFF,
   PICK_ON, buttonClass } from "../home/home-control-classes";
 
@@ -46,6 +53,10 @@ export function TemplatesPanelHeader({
   onQueryChange,
   searchLabel = "Search templates",
   phone = false,
+  phoneHeaderSlot = null,
+  phoneActions = null,
+  phoneSelect = null,
+  phoneCount,
   back,
 }: {
   templateCount: number;
@@ -57,6 +68,14 @@ export function TemplatesPanelHeader({
   searchLabel?: string;
   /** The phone layout (useHomePhone): the head wraps its search under the title. */
   phone?: boolean;
+  /** A phone's header row (the rail's): the count and Select go beside its
+   * title, and this head is the search and New template (Survey's phone). */
+  phoneHeaderSlot?: HTMLElement | null;
+  /** After the search on that phone row, or in its place in Select mode. */
+  phoneActions?: { bar?: ReactNode; button?: ReactNode } | null;
+  phoneSelect?: ReactNode;
+  /** The words for the header row's count while they aren't the usual ones. */
+  phoneCount?: string;
   /**
    * A template open on a phone: the head row holds the way back to the list
    * and the open template's own count, where Survey's phone puts them.
@@ -70,6 +89,40 @@ export function TemplatesPanelHeader({
   // Survey's page head (KAL-789, KAL-907): the title and its count on the
   // left, search on the right. New template sits at the head of the list,
   // where Survey puts it.
+  const count = back
+    ? back.countLine
+    : `${matchCount !== undefined ? `${matchCount} of ` : ""}${templateCount} template${templateCount === 1 ? "" : "s"}`;
+  if (phone && phoneHeaderSlot) {
+    return (
+      <>
+        <PhoneHeaderRow slot={phoneHeaderSlot} count={phoneCount ?? count} countTestId="templates-count">
+          {phoneSelect}
+        </PhoneHeaderRow>
+        <header className={`${PAGE_HEAD} ${PHONE_HEAD}`}>
+          <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>
+            {back ? (
+              <button
+                ref={back.buttonRef}
+                type="button"
+                onClick={back.onBack}
+                aria-label="Back to Templates"
+                className={`${buttonClass("ghost", "sm")} ${PHONE_CONTROL}`}
+              >
+                <HomeIcon name="chevronLeft" />
+                Templates
+              </button>
+            ) : null}
+            {phoneActions?.bar ?? (
+              <>
+                {onQueryChange ? <HomeSearchField shortcut label={searchLabel} value={query ?? ""} onChange={onQueryChange} /> : null}
+                {phoneActions?.button}
+              </>
+            )}
+          </div>
+        </header>
+      </>
+    );
+  }
   return (
     <header className={`${PAGE_HEAD} ${phone ? "flex-wrap gap-3 px-3" : ""}`}>
       <div className={`${PAGE_HEAD_TITLE} shrink`}>
@@ -91,17 +144,15 @@ export function TemplatesPanelHeader({
           <h1 className={PAGE_TITLE}>Templates</h1>
         )}
         <p className={`${PAGE_HEAD_COUNT} truncate`}>
-          {!back && matchCount !== undefined && `${matchCount} of `}
-          {back
-            ? back.countLine
-            : atTemplateLimit
-              ? `${templateCount} template${templateCount === 1 ? "" : "s"} · Free plan limit reached`
-              : `${templateCount} template${templateCount === 1 ? "" : "s"} · reusable sets of Categories`}
+          <CountWords label={count} />
+          {back ? null : (
+            <span className="whitespace-pre">{atTemplateLimit ? " · Free plan limit reached" : " · reusable sets of Categories"}</span>
+          )}
         </p>
       </div>
       {onQueryChange ? (
         <div className={`${PAGE_HEAD_ACTIONS} ${phone ? "w-full justify-start" : ""}`}>
-          <HomeSearchField label={searchLabel} value={query ?? ""} onChange={onQueryChange} />
+          <HomeSearchField shortcut label={searchLabel} value={query ?? ""} onChange={onQueryChange} />
         </div>
       ) : null}
     </header>
@@ -172,6 +223,7 @@ export function CreateTemplateForm({
       >
         <div className={DIALOG_HEAD}>
           <h2 id="new-template-title" className={DIALOG_TITLE}>New template</h2>
+          <DialogCloseButton onClick={onCancel} disabled={pending} touchTarget />
         </div>
         <div className={DIALOG_BODY}>
           <label className="block">
@@ -244,6 +296,126 @@ function BusySpinner() {
   );
 }
 
+/** The page's one coral button: New template, or Upgrade to Pro at the Free
+ * plan's limit. In Select mode it sheds its noun so the actions fit. */
+export function TemplateMainAction({
+  atTemplateLimit,
+  onUpgradeClick,
+  onCreateClick,
+  pending = false,
+  short = false,
+}: {
+  atTemplateLimit: boolean;
+  onUpgradeClick?: () => void;
+  onCreateClick?: () => void;
+  pending?: boolean;
+  short?: boolean;
+}) {
+  if (atTemplateLimit) {
+    return (
+      <button type="button" onClick={onUpgradeClick} className={`${BUTTON_PRIMARY} ${PHONE_CONTROL}`}>
+        Upgrade to Pro
+      </button>
+    );
+  }
+  if (!onCreateClick) return null;
+  return (
+    <button
+      type="button"
+      onClick={onCreateClick}
+      disabled={pending}
+      aria-label="New template"
+      className={`${BUTTON_PRIMARY} ${PHONE_CONTROL}`}
+    >
+      <HomeIcon name="plus" />
+      {/* One flex child, so the button's gap sits only after the icon. */}
+      <span>
+        New
+        {short ? null : <span aria-hidden="true"> template</span>}
+      </span>
+    </button>
+  );
+}
+
+/** Select mode's actions over the template list. */
+export function NoTemplatesYet({ onCreate, disabled = false }: { onCreate?: () => void; disabled?: boolean }) {
+  return (
+    <TemplatesEmptyState
+      line="No templates yet"
+      description="A template is a reusable set of Categories for your Nodes."
+      actionLabel={onCreate ? "New template" : undefined}
+      actionDisabled={disabled}
+      onAction={onCreate}
+    />
+  );
+}
+
+export function TemplateSelectBar({
+  count,
+  total,
+  phone = false,
+  rowBar = false,
+  onSelectAll,
+  allSelected = false,
+  onDuplicateSelected,
+  duplicateDisabled = false,
+  duplicateDisabledReason,
+  onShareSelected,
+  onDeleteSelected,
+  onExplain,
+}: {
+  count: number;
+  /** How many rows All would pick (shared ones can't be). */
+  total: number;
+  phone?: boolean;
+  /** The phone's second header row (select-mode-bar.tsx). */
+  rowBar?: boolean;
+  /** All flips every listed row on; None, shown when all are on, flips them off. */
+  onSelectAll?: () => void;
+  allSelected?: boolean;
+  onDuplicateSelected?: () => void;
+  duplicateDisabled?: boolean;
+  /** Why Duplicate can't act now; a tap says it. */
+  duplicateDisabledReason?: string;
+  onShareSelected?: () => void;
+  onDeleteSelected?: () => void;
+  /** Says why something can't be done, where a finger can read it. */
+  onExplain?: (reason: string) => void;
+}) {
+  return (
+    <SelectModeBar
+      testId="template-select-bar"
+      label="Template actions"
+      phone={phone}
+      rowBar={rowBar}
+      count={count}
+      total={total}
+      allSelected={allSelected}
+      onToggleAll={onSelectAll}
+      onExplain={onExplain}
+      actions={[
+        {
+          key: "duplicate",
+          label: "Duplicate",
+          verb: "duplicate",
+          icon: ACTION_ICONS.duplicate,
+          can: duplicateDisabled ? duplicateDisabledReason ?? false : true,
+          run: () => onDuplicateSelected?.(),
+        },
+        { key: "share", label: "Share", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
+        {
+          key: "delete",
+          label: "Delete forever",
+          verb: "delete",
+          icon: ACTION_ICONS.delete,
+          danger: true,
+          run: () => onDeleteSelected?.(),
+        },
+      ]}
+    />
+  );
+}
+
 export function TemplateListSidebar({
   templates,
   selectedTemplateId,
@@ -253,14 +425,8 @@ export function TemplateListSidebar({
   onStartSelect,
   onExitSelect,
   onToggleTemplate,
-  onSelectAll,
-  allSelected = false,
-  selectableCount,
-  onDuplicateSelected,
-  duplicateDisabled = false,
-  duplicateDisabledReason,
-  onShareSelected,
-  onDeleteSelected,
+  selectBar = null,
+  headless = false,
   onCreateClick,
   createPending = false,
   atTemplateLimit = false,
@@ -282,17 +448,11 @@ export function TemplateListSidebar({
   onStartSelect?: () => void;
   onExitSelect?: () => void;
   onToggleTemplate?: (id: string) => void;
-  /** All flips every listed row on; None, shown when all are on, flips them off. */
-  onSelectAll?: () => void;
-  allSelected?: boolean;
-  /** How many rows All would pick (shared ones can't be); all rows if unset. */
-  selectableCount?: number;
-  onDuplicateSelected?: () => void;
-  duplicateDisabled?: boolean;
-  /** Why Duplicate can't act now; a tap says it. */
-  duplicateDisabledReason?: string;
-  onShareSelected?: () => void;
-  onDeleteSelected?: () => void;
+  /** Select mode's actions (TemplateSelectBar), after Done. */
+  selectBar?: ReactNode;
+  /** A phone: New template and Select sit in the page's header rows, so the
+   * card is the rows alone. */
+  headless?: boolean;
   /** The page's one coral action, at the head of the list as in Survey. */
   onCreateClick?: () => void;
   createPending?: boolean;
@@ -313,49 +473,31 @@ export function TemplateListSidebar({
   onExplain?: (reason: string) => void;
   className?: string;
 }) {
-  const selectedCount = selectedTemplateIds.length;
   const doneToggle = <SelectToggle look="icon" testId="template-select-toggle" active onChange={() => onExitSelect?.()} />;
-  const emptyList = templates.length === 0 && !searching && !atTemplateLimit && Boolean(onCreateClick);
-  // Survey's list head: the coral button on the left, the quiet Select on the
-  // right. In Select mode the button sheds its noun so the actions fit.
-  const mainAction = atTemplateLimit ? (
-    <button type="button" onClick={onUpgradeClick} className={BUTTON_PRIMARY}>
-      Upgrade to Pro
-    </button>
-  ) : onCreateClick ? (
-    <button
-      type="button"
-      onClick={onCreateClick}
-      disabled={createPending}
-      aria-label="New template"
-      className={BUTTON_PRIMARY}
-    >
-      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M8 3v10M3 8h10" />
-      </svg>
-      {/* One flex child, so the button's gap sits only after the icon. */}
-      <span>
-        New
-        {selectMode ? null : <span aria-hidden="true"> template</span>}
-      </span>
-    </button>
-  ) : null;
+  const mainAction = (
+    <TemplateMainAction
+      atTemplateLimit={atTemplateLimit}
+      onUpgradeClick={onUpgradeClick}
+      onCreateClick={onCreateClick}
+      pending={createPending}
+      short={selectMode}
+    />
+  );
   return (
     <aside
       aria-label="Template list"
-      className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} ${phone ? "rounded-none border-x-0" : ""} ${className}`}
+      className={`flex min-h-0 flex-col overflow-hidden ${headless ? "" : "p-2"} ${PAGE_CARD} ${className}`}
     >
       {/* Survey's list head (.hub-panel-head, KAL-907): one 28px line, 49px
           from the card's edge to the list's line under it. On a phone the
           Select bar wraps to a second line instead of scrolling sideways,
           so every action stays in reach; on a desk it stays one line. */}
-      <div
+      {headless ? null : <div
         className={`${LIST_CARD_HEAD} gap-1 ${phone ? "flex-wrap" : "overflow-x-auto whitespace-nowrap"}`}
         data-testid="template-list-head"
       >
-        {/* With no templates at all, the empty state below holds the one
-            New template, so the page never shows it twice. */}
-        {emptyList ? null : mainAction}
+        {/* Upgrade to Pro is too long to sit beside the Select actions. */}
+        {selectMode && atTemplateLimit ? null : mainAction}
         <span aria-hidden="true" className="mr-auto" />
         {onStartSelect ? (
           selectMode ? (
@@ -364,47 +506,19 @@ export function TemplateListSidebar({
                   section-head toggle: Done stays where Select was, first in
                   the row, on a desk and a phone (Survey's TemplatesEditor). */}
               {doneToggle}
-              <SelectModeBar
-                testId="template-select-bar"
-                label="Template actions"
-                phone={phone}
-                count={selectedCount}
-                total={selectableCount ?? templates.length}
-                allSelected={allSelected}
-                onToggleAll={onSelectAll}
-                onExplain={onExplain}
-                actions={[
-                  {
-                    key: "duplicate",
-                    label: "Duplicate",
-                    verb: "duplicate",
-                    icon: ACTION_ICONS.duplicate,
-                    can: duplicateDisabled ? duplicateDisabledReason ?? false : true,
-                    run: () => onDuplicateSelected?.(),
-                  },
-                  { key: "share", label: "Share", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
-                  {
-                    key: "delete",
-                    label: "Delete forever",
-                    verb: "delete",
-                    icon: ACTION_ICONS.delete,
-                    danger: true,
-                    run: () => onDeleteSelected?.(),
-                  },
-                ]}
-              />
+              {selectBar}
             </>
           ) : templates.length > 0 ? (
             // Nothing to pick: no Select at all, as Home's lists.
             <SelectToggle look="icon" testId="template-select-toggle" active={false} onChange={() => onStartSelect()} />
           ) : null
         ) : null}
-      </div>
+      </div>}
       {/* Survey's side list: a line on top, full-width 50px rows each with a
           line under it, the picked one filled edge to edge. */}
       <div
         data-testid="template-list-rows"
-        className={`${LIST_CARD_LIST} -mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto`}
+        className={`${headless ? "" : `${LIST_CARD_LIST} -mb-2`} grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto`}
       >
         {templates.length === 0 ? (
           searching ? (
@@ -412,13 +526,11 @@ export function TemplateListSidebar({
               No templates match your search.
             </p>
           ) : (
-            <TemplatesEmptyState
-              line="No templates yet"
-              description="A template is a reusable set of Categories for your Nodes."
-              actionLabel={onCreateClick && !atTemplateLimit ? "New template" : undefined}
-              actionDisabled={createPending}
-              onAction={onCreateClick}
-            />
+            // A phone shows the list alone. Beside it, the pane on the right
+            // says this, as Projects does, and the list stays quiet.
+            headless ? (
+              <NoTemplatesYet onCreate={atTemplateLimit ? undefined : onCreateClick} disabled={createPending} />
+            ) : null
           )
         ) : (
           templates.map((template) => {
@@ -587,10 +699,10 @@ function TemplateListItem({
         // A long name is cut with "…" in the narrow list; hover shows it whole (#467).
         data-tip={template.name}
         data-tip-side="right"
-        // Survey's template row (KAL-907): a full-width 50px row with a line
+        // Survey's template row (KAL-907): a full-width row, 50px or as tall as its three lines, with a line
         // under it, the picked one filled edge to edge; the 13px/600 name on
         // top and the 14px swatches 3px under it, each line cut with "…".
-        className={`${LIST_CARD_ROW} relative ${showMenu ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
+        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${showMenu ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
       >
         <div className="flex min-w-0 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">

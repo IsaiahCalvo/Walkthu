@@ -48,7 +48,7 @@ export function AppearanceSection({ user }: { user: SettingsUser }) {
   return (
     <>
       <p
-        className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
+        className="mb-4 max-w-[60ch] text-[12px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
         Control how much of the viewer interface is shown by default.

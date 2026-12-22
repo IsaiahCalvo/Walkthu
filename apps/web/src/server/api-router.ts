@@ -231,8 +231,13 @@ export async function handleServerRequest(
   }
 
   if (pathname === "/manifest.webmanifest") {
+    // It never changes between releases: a day in the browser saves a Function
+    // call on every visit (#759).
     return Response.json(manifest(), {
-      headers: { "content-type": "application/manifest+json; charset=utf-8" },
+      headers: {
+        "content-type": "application/manifest+json; charset=utf-8",
+        "cache-control": "public, max-age=86400",
+      },
     });
   }
 

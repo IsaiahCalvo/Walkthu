@@ -262,7 +262,7 @@ describe("Shared by me / Shared with me", () => {
 
 describe("Survey's search hint and Preview footer", () => {
   it("draws Ctrl K as Survey's .kbd: mono 11px, quiet grey, raised fill, a 1px border-grey line", () => {
-    render(<HomeSearchField documents label="Search documents" value="" onChange={vi.fn()} />);
+    render(<HomeSearchField shortcut label="Search documents" value="" onChange={vi.fn()} />);
     const hint = document.querySelector("[data-search-hint]") as HTMLElement;
     expect(hint.textContent).toMatch(/Ctrl K|⌘K/);
     for (const cls of [

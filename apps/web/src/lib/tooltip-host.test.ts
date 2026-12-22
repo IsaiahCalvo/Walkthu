@@ -53,6 +53,23 @@ describe("tooltip host", () => {
     expect(chip()?.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("shows no chip over a button whose own menu is open", () => {
+    const more = button({ "data-tip": "More", "aria-haspopup": "menu", "aria-expanded": "true" });
+    pointer("pointerover", more);
+    vi.advanceTimersByTime(TOOLTIP_DELAY_MS);
+    expect(chipOpen()).toBe(false);
+  });
+
+  it("shows no chip over a row's More button while the rows' one menu is open", () => {
+    const more = button({ "data-tip": "More", "aria-haspopup": "menu" });
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    document.body.appendChild(menu);
+    pointer("pointerover", more);
+    vi.advanceTimersByTime(TOOLTIP_DELAY_MS);
+    expect(chipOpen()).toBe(false);
+  });
+
   it("shows the next chip at once while warm, then waits again", () => {
     const a = button({ "data-tip": "Undo" });
     const b = button({ "data-tip": "Redo" });

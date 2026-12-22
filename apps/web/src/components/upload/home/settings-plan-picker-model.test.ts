@@ -14,9 +14,9 @@ import {
 
 describe("settings plan picker model", () => {
   it("labels each picker view", () => {
-    expect(planPickerTitle("tiers")).toBe("Tier list");
+    expect(planPickerTitle("tiers")).toBe("Plans");
     expect(planPickerSubtitle("pro")).toBe(
-      "Choose a Pro subscription. Transcription availability and usage limits depend on account configuration.",
+      "Pick a Pro plan. Cloud transcription and its limits depend on your account.",
     );
     expect(planPickerTitle("enterprise")).toBe("Enterprise seats");
   });
@@ -24,7 +24,7 @@ describe("settings plan picker model", () => {
   it("uses exact neutral feature rows for every visible plan", () => {
     expect(planTierFeatures("free")).toEqual([
       "Limits: 2 active documents / 1 template",
-      "Transcription: Cloud access depends on account; server-local when configured",
+      "Transcription: Depends on your account",
       "Storage: 2 GB",
       "Create documents",
       "Floor plans and images",
@@ -35,18 +35,17 @@ describe("settings plan picker model", () => {
     ]);
     expect(planTierFeatures("pro")).toEqual([
       "Limits: Unlimited personal",
-      "Transcription: Cloud access depends on account; server-local when configured",
+      "Transcription: Depends on your account",
       "Storage: 100 GB",
       "Unlimited documents",
       "Templates + node styles",
-      "Transcription access by account configuration",
       "Transcript + summary",
       "Actions + next steps",
       "Playback + exports",
     ]);
     expect(planTierFeatures("enterprise")).toEqual([
       "Limits: Unlimited team",
-      "Transcription: Cloud access depends on account; server-local when configured",
+      "Transcription: Depends on your account",
       "Storage: Scales with team",
       "Everything in Pro",
       "Team workspace",
@@ -88,8 +87,7 @@ describe("settings plan picker model", () => {
   it("uses the same exact neutral transcription copy for every Pro tier", () => {
     for (const tier of PRO_CLOUD_TIERS) {
       expect(proTierFeatures(tier)).toEqual([
-        "Cloud transcription availability depends on account configuration",
-        "Server-local processing is available only when configured",
+        "Cloud transcription depends on your account",
         "Transcripts and summaries",
         "Talking points, action items, and next steps",
       ]);
@@ -128,7 +126,7 @@ describe("settings plan picker model", () => {
 
   it("keeps current-plan copy neutral across account types", () => {
     expect(CURRENT_PLAN_TRANSCRIPTION_COPY).toBe(
-      "Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured.",
+      "Cloud transcription and its limits depend on your account.",
     );
   });
 

@@ -138,7 +138,7 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: " CAMERA  " } });
     expect(list.textContent).toContain("Pass99 Template QA");
     expect(list.textContent).not.toContain("VoIP");
-    expect(screen.getByText(/2 of 3 templates/)).toBeTruthy();
+    expect(screen.getByRole("banner").textContent).toContain("2 of 3 templates");
     expect(screen.getByRole("heading", { level: 2, name: "VoIP" })).toBeTruthy();
   });
 
@@ -167,7 +167,7 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     // Survey's phone puts them, and its search looks inside the template.
     const head = screen.getByRole("banner");
     const back = within(head).getByRole("button", { name: "Back to Templates" });
-    expect(within(head).getByText("1 category")).toBeTruthy();
+    expect(head.textContent).toContain("1 category");
     expect(within(head).queryByRole("heading", { name: "Templates" })).toBeNull();
     expect(document.activeElement).toBe(back);
     expect(screen.queryByPlaceholderText("Search templates")).toBeNull();

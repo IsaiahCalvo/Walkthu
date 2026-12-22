@@ -20,8 +20,7 @@ describe("settings plan picker components", () => {
   it("maps plan tier details into stable card copy", () => {
     expect(planTierCardDetails("enterprise")).toEqual({
       featureLimit: "Unlimited team",
-      transcription:
-        "Cloud access depends on account; server-local when configured",
+      transcription: "Depends on your account",
       storage: "Scales with team",
       features: [
         "Everything in Pro",
@@ -51,7 +50,7 @@ describe("settings plan picker components", () => {
     expect(onChoosePlan).toHaveBeenCalledWith("pro");
   });
 
-  it("keeps Tier list spacing without adding a second divider", () => {
+  it("keeps the plan list's spacing without adding a second divider", () => {
     render(
       <PlanPickerSection
         view="tiers"
@@ -67,7 +66,7 @@ describe("settings plan picker components", () => {
       />,
     );
 
-    const section = screen.getByRole("heading", { name: "Tier list" }).closest(
+    const section = screen.getByRole("heading", { name: "Plans" }).closest(
       "section",
     );
 
@@ -93,14 +92,10 @@ describe("settings plan picker components", () => {
 
     expect(
       screen.getByText(
-        "Cloud transcription availability depends on account configuration",
+        "Cloud transcription depends on your account",
       ),
     ).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Server-local processing is available only when configured",
-      ),
-    ).toBeTruthy();
+    expect(screen.queryByText(/server-local|account configuration/i)).toBeNull();
     expect(
       screen.queryByText(/cloud transcription hours per month/i),
     ).toBeNull();

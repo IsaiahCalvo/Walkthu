@@ -11,6 +11,7 @@ import { BUTTON, PAGE_COUNT, buttonClass } from "./home-control-classes";
 import type { Walkthrough } from "./home-types";
 import { ProjectFiles } from "./project-files";
 import { AssetTable, DetailPlaceholder, TABLE_ROW } from "./projects-panel-parts";
+import { matchesSearch } from "@/lib/search-match";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 
@@ -63,7 +64,7 @@ export function ProjectDetailBody({
     entry.transferId ?? transfers.find((transfer) =>
       transfer.sourceApp === app && transfer.metadata?.sourceId === entry.id)?.transferId;
   const search = query.trim().toLowerCase();
-  const matches = ({ name }: ProjectAsset) => name.toLowerCase().includes(search);
+  const matches = ({ name }: ProjectAsset) => matchesSearch(name, search);
   const available = transfers
     .filter(({ transferId }) =>
       !detail.documents.some((entry) => matchingTransfer(entry, "survey") === transferId) &&
@@ -128,16 +129,20 @@ function CrossAppRow({ entry, app, project, transferId, importing, onImportPdf }
   const href = canImport && (transfer ? importHref(project.id, { transfer })
     : app === "Plot" && !localPlot ? importHref(project.id, { plotJob: entry.id }) : null);
   return (
-    <div className={`${TABLE_ROW} flex-wrap`}>
-      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+    <div className={`${TABLE_ROW} flex-wrap gap-y-1.5`}>
+      {/* A narrow card puts the buttons under the name, never the name in
+          a column one letter wide. */}
+      <div className="min-w-0 flex-[1_1_180px] [overflow-wrap:anywhere]">
         <p>{entry.name}</p>
         {localPlot && <p className={PAGE_COUNT}>{LOCAL_PLOT_JOB}</p>}
       </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
       <a className={ROW_BUTTON} href={open}>Open in {app}</a>
       {href && <Link className={ROW_BUTTON} href={href}>Import into Walkthru</Link>}
       {!href && canImport && onImportPdf && (
         <button type="button" className={ROW_BUTTON} disabled={importing} onClick={onImportPdf}>Import PDF into Walkthru</button>
       )}
+      </div>
     </div>
   );
 }

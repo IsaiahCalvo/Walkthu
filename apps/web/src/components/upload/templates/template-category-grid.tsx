@@ -311,7 +311,7 @@ export function TemplateCategoryGrid({
         <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
           <div
             ref={setSortableGridElement}
-            className={`grid gap-2 ${phone ? "grid-cols-1" : "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]"}`}
+            className={`grid gap-2 ${phone ? "grid-cols-1" : "grid-cols-[repeat(auto-fill,minmax(160px,1fr))] pointer-coarse:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]"}`}
           >
             {categoryTiles}
             {addTile}

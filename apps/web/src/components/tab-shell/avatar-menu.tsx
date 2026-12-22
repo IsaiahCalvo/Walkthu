@@ -5,6 +5,7 @@ import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useRouter } from "next/navigation";
 import { signOutAction } from "@/app/auth/actions";
 import { isWebFeatureOn, webReleaseChannel } from "@/lib/release-channel";
+import { accountFace } from "@/lib/account-face";
 import { surveyAppUrl } from "@/lib/suite-apps";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { SyncStatusAvatarBadge } from "@/components/viewer/sync-status-rail";
@@ -52,9 +53,8 @@ export function AvatarMenu({ user, onOpenSettings, walkthroughId = null }: Props
     }
   }, [open]);
 
-  const initialSource =
-    (user.displayName && user.displayName.trim()) || user.email || "?";
-  const initial = initialSource.charAt(0).toUpperCase();
+  // The same letters and colour as Home's picture (KAL-976).
+  const face = accountFace(user);
 
   function openSettings() {
     setOpen(false);
@@ -65,8 +65,9 @@ export function AvatarMenu({ user, onOpenSettings, walkthroughId = null }: Props
 
   return (
     <div ref={ref} className="relative shrink-0" data-testid="avatar-menu">
-      {/* The picture covers the whole button, so it paints the hover and
-          press steps itself: panel, raised on hover, ground on press. */}
+      {/* The picture covers the whole button and its colour is your own, so
+          hover and press are a ring round it (SUITE-RULES: a colour never
+          takes a fill over it). */}
       <button
         ref={triggerRef}
         type="button"
@@ -75,8 +76,11 @@ export function AvatarMenu({ user, onOpenSettings, walkthroughId = null }: Props
         aria-expanded={open}
         className="group relative flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] after:absolute after:-inset-2 after:content-[''] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:after:hidden max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:after:hidden"
       >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] group-hover:bg-[var(--bg-elev-2)] group-active:bg-[var(--bg-canvas-deep)] group-active:duration-0">
-          {initial}
+        <span
+          className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)] group-hover:shadow-[0_0_0_2px_var(--bg-elev-3)] group-active:shadow-[0_0_0_2px_var(--edge)] group-active:duration-0"
+          style={{ background: face.fill, color: face.ink }}
+        >
+          {face.initials}
         </span>
       </button>
       {/* Owner 2026-12-08: the sync dot on your picture, on its edge at 4:30

@@ -46,7 +46,9 @@ export type HomeIconName =
   | "copy"
   | "paste"
   | "duplicate"
-  | "moveTo";
+  | "moveTo"
+  | "sendToSurvey"
+  | "sendToPlot";
 
 const STROKE = {
   stroke: "currentColor",
@@ -63,6 +65,19 @@ const GLYPHS: Record<HomeIconName, ReactNode> = {
     </g>
   ),
   close: <path {...STROKE} d="M18 6L6 18M6 6L18 18" />,
+  // The app a document goes to: Lucide clipboard-check and drafting-compass.
+  sendToSurvey: (
+    <g {...STROKE}>
+      <rect width="8" height="4" x="8" y="2" rx="1" />
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4" />
+    </g>
+  ),
+  sendToPlot: (
+    <g {...STROKE}>
+      <circle cx="12" cy="5" r="2" />
+      <path d="M12.99 6.74l1.93 3.44M19.136 12a10 10 0 0 1-14.271 0M21 21l-2.16-3.84M3 21l8.02-14.26" />
+    </g>
+  ),
   check: <path {...STROKE} d="M20 6L9 17L4 12" />,
   more: (
     <g fill="currentColor">

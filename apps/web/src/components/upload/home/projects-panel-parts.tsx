@@ -1,13 +1,27 @@
 "use client";
 
-import { useState, type MouseEvent, type ReactNode } from "react";
-import { DIALOG_INPUT } from "@/components/dialog-look";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_INPUT,
+  DIALOG_LABEL,
+  DIALOG_TITLE,
+  buttonClass,
+} from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
+import { DialogCloseButton } from "@/components/dialog-close-button";
+import { Spinner } from "@/components/spinner";
+import { HomeIcon } from "./home-icons";
 import { createSuiteProject } from "@/lib/suite/project-client";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
-import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
+import { PROJECT_NAME_MAX, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 import {
   BUTTON,
   BUTTON_PRIMARY,
+  PHONE_CONTROL,
   DETAIL_HEAD,
   LABEL,
   LIST_CARD_HEAD,
@@ -65,10 +79,12 @@ export function ProjectListPane({
   hiddenClass,
   pickedId,
   emptyText,
+  empty = null,
   onPick,
   onRetry,
   footer,
-  onProjectCreated,
+  onNewProject,
+  headless = false,
   selectMode = false,
   selectedIds,
   onRowClick,
@@ -95,7 +111,10 @@ export function ProjectListPane({
   /** In Select mode, the head row instead: the actions and Done. */
   selectHead?: ReactNode;
   /** Survey's list card opens with "+ New project" (KAL-917). */
-  onProjectCreated?: (project: ProjectEntry) => void;
+  onNewProject?: () => void;
+  /** A phone: New project and Select sit in the page's header rows, so the
+   * card is the rows alone. */
+  headless?: boolean;
   projects: ProjectEntry[] | null;
   loading: boolean;
   failed: boolean;
@@ -103,6 +122,9 @@ export function ProjectListPane({
   hiddenClass: string;
   pickedId: string | null;
   emptyText: string | null;
+  /** Instead of `emptyText`: the whole-page empty look, where the list is
+   * all that shows. */
+  empty?: ReactNode;
   onPick: (project: ProjectEntry) => void;
   onRetry: () => void;
   footer: ReactNode;
@@ -110,30 +132,37 @@ export function ProjectListPane({
   return (
     <section
       aria-label="Project list"
-      className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} phone:rounded-none phone:border-x-0 ${
+      className={`flex min-h-0 flex-col overflow-hidden ${headless ? "" : "p-2"} ${PAGE_CARD} ${
         hiddenClass
       }`}
     >
-      {selectMode && selectHead ? (
+      {headless ? null : selectMode && selectHead ? (
         // Select mode takes the head row's own box (KAL-907 sizes): the
         // actions and Done, wrapping on a phone rather than scrolling.
         <div className={`${LIST_CARD_HEAD} gap-1 phone:flex-wrap`} data-testid="project-list-head">{selectHead}</div>
-      ) : onProjectCreated ? <NewProjectHead onCreated={onProjectCreated} end={headEnd} /> : null}
+      ) : onNewProject ? (
+        // Survey's list head (.hub-panel-head): one 28px line, the coral
+        // button on the left, 49px from the card's edge to the list's line.
+        <div className={`${LIST_CARD_HEAD} shrink-0`} data-testid="project-list-head">
+          <NewProjectButton onClick={onNewProject} />
+          {headEnd ? <span className="ml-auto flex items-center">{headEnd}</span> : null}
+        </div>
+      ) : null}
       {/* Survey's side list: a line on top, full-width 50px rows each with a
           line under it, the picked one filled edge to edge (KAL-907). Block
           flow, so a swipe row never shrinks under the list's height. */}
       <div
         data-testid="project-list-rows"
-        className={`${LIST_CARD_LIST} min-h-0 flex-1 overflow-y-auto ${footer ? "" : "-mb-2"}`}
+        className={`${headless ? "" : LIST_CARD_LIST} min-h-0 flex-1 overflow-y-auto ${footer || headless ? "" : "-mb-2"}`}
       >
         {loading ? <PlaceholderRows count={6} rowClass={LIST_CARD_ROW} label="Loading projects…" /> : null}
         {failed ? (
-          <div role="alert" className="flex flex-col items-start gap-2 px-4 py-3">
+          <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
             <p className={PAGE_COUNT}>Could not load projects.</p>
             <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
           </div>
         ) : null}
-        {emptyText ? <p className={`px-4 py-3.5 ${PAGE_COUNT}`}>{emptyText}</p> : null}
+        {empty ?? (emptyText ? <p className={`px-4 py-3.5 ${PAGE_COUNT}`}>{emptyText}</p> : null)}
         {projects?.map((entry) => {
           const picked = entry.id === pickedId;
           const checked = selectedIds?.has(entry.id) ?? false;
@@ -180,47 +209,74 @@ export function ProjectListPane({
   );
 }
 
-function NewProjectHead({ onCreated, end = null }: { onCreated: (project: ProjectEntry) => void; end?: ReactNode }) {
-  const [open, setOpen] = useState(false);
+/** The page's coral "+ New project": the list card's head, or a phone's
+ * second header row. */
+export function NewProjectButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className={`${BUTTON_PRIMARY} ${PHONE_CONTROL}`} aria-haspopup="dialog" onClick={onClick}>
+      <HomeIcon name="plus" />
+      New project
+    </button>
+  );
+}
+
+/** Naming a new project, in a dialog over the page as Survey's Create
+ * project is, so the list never moves down to make room for a field. */
+export function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (project: ProjectEntry) => void }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  // Focused once the scrim has noted what opened it, so focus goes back.
+  useEffect(() => field.current?.focus({ preventScroll: true }), []);
   return (
-    <div className="shrink-0">
-      {/* Survey's list head (.hub-panel-head): one 28px line, the coral
-          button on the left, 49px from the card's edge to the list's line. */}
-      <div className={LIST_CARD_HEAD} data-testid="project-list-head">
-        <button type="button" className={BUTTON_PRIMARY} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M8 3v10M3 8h10" />
-          </svg>
-          New project
-        </button>
-        {end ? <span className="ml-auto flex items-center">{end}</span> : null}
-      </div>
-      {open ? (
-        <form className="mx-1.5 mb-2 grid gap-2" onSubmit={(event) => {
+    <DialogScrim
+      onClose={onClose}
+      busy={busy}
+      className="z-[120]"
+      onMouseDown={(event) => {
+        if (event.target !== event.currentTarget || busy) return;
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-project-title"
+        className={`${DIALOG_CARD} max-w-[420px]`}
+        onSubmit={(event) => {
           event.preventDefault();
+          if (busy || !name.trim()) return;
           setBusy(true);
           setError("");
-          void createSuiteProject(name.trim()).then((entry) => {
+          void createSuiteProject(name.trim()).then(onCreated, (failure: Error) => {
             setBusy(false);
-            setOpen(false);
-            setName("");
-            onCreated(entry);
-          }, (failure: Error) => { setBusy(false); setError(failure.message); });
-        }}>
-          <input autoFocus className={DIALOG_INPUT} aria-label="Project name" placeholder="Project name" required maxLength={200}
-            value={name} onChange={(event) => setName(event.target.value)}
-            onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }} />
-          <div className="flex justify-end gap-[5px]">
-            <button type="button" className={BUTTON} onClick={() => setOpen(false)}>Cancel</button>
-            <button type="submit" className={BUTTON_PRIMARY} disabled={busy || !name.trim()}>Create project</button>
-          </div>
-          {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
-        </form>
-      ) : null}
-    </div>
+            setError(failure.message);
+          });
+        }}
+      >
+        <div className={DIALOG_HEAD}>
+          <h2 id="new-project-title" className={DIALOG_TITLE}>Create project</h2>
+          <DialogCloseButton onClick={onClose} disabled={busy} touchTarget />
+        </div>
+        <div className={DIALOG_BODY}>
+          <label className="block">
+            <span className={DIALOG_LABEL}>Project name</span>
+            <input ref={field} className={`mt-1.5 ${DIALOG_INPUT}`} required maxLength={PROJECT_NAME_MAX}
+              value={name} onChange={(event) => setName(event.target.value)} />
+          </label>
+          {error ? <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+        </div>
+        <div className={DIALOG_FOOT}>
+          <button type="button" className={buttonClass("ghost", "md")} disabled={busy} onClick={onClose}>Cancel</button>
+          <button type="submit" className={buttonClass("primary", "md")} disabled={busy || !name.trim()} aria-busy={busy || undefined}>
+            {busy ? <Spinner size={11} /> : null}
+            Create project
+          </button>
+        </div>
+      </form>
+    </DialogScrim>
   );
 }
 

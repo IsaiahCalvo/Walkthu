@@ -2,7 +2,6 @@
 
 import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -26,6 +25,8 @@ import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { DocumentListControl } from "./document-list-control";
 import { HomeSearchField } from "./home-search-field";
+import { PhoneHeaderRow } from "./phone-header";
+import { CountWords } from "./count-words";
 import { opensOnTap, useHomePhone } from "./home-pointer";
 import { inHomeView, type HomeView } from "./home-views";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
@@ -47,6 +48,7 @@ import { SwipeActionsRow } from "./swipe-actions-row";
 import {
   BUTTON,
   PAGE_CARD,
+  PHONE_PANEL,
   DOCUMENT_HEAD,
   DOCUMENT_TITLE_ROW,
   DOCUMENT_COUNT,
@@ -217,6 +219,15 @@ export function HomeIndex({
     event.preventDefault();
     if (!uploadDisabled) setOver(true);
   };
+  // Escape gives up a file drag: the drop outline goes with it (#1068).
+  useEffect(() => {
+    if (!over) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setOver(false);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [over]);
   const openCardMenu = onWalkthroughAction
     ? (walkthroughId: string) =>
         (at: RowMenuAt) =>
@@ -341,6 +352,10 @@ export function HomeIndex({
       : isFiltered
         ? `${filteredSuffix} of ${totalSuffix} ${files(viewTotal)}`
         : `${totalSuffix} ${files(viewTotal)}`;
+
+  // While Select mode is on the count says how many are picked, "0 selected"
+  // before the first (Survey's documents head).
+  const headCount = selectMode ? `${selectedDocs.length} selected` : countLabel;
 
   // Survey's Preview (DocumentsLedger): on a desktop a click picks a row and
   // the pane beside the list shows it; double-click or Enter opens. The list
@@ -489,7 +504,9 @@ export function HomeIndex({
     () => homeLedgerColumns({ width: listWidth, shown: columns, thumb: DENSITY_ROW[rowDensity].thumb }),
     [listWidth, columns, rowDensity],
   );
-  const showListHeader = filtered.length > 0;
+  // The heads stay while a search or filter finds nothing, as Survey's do,
+  // so the list doesn't jump up and back as you type.
+  const showListHeader = !isEmpty && !viewEmpty;
   // A tile's line under its name (Survey's tileMeta): when it was opened or
   // made while that is the sort, else its project and last edit.
   const tileMeta = (w: Walkthrough) => {
@@ -632,17 +649,13 @@ export function HomeIndex({
     >
       {/* Survey's page head (KAL-907): the 20px title over its count's 22px
           band, and every control 28px tall on one line, the coral one last. */}
-      {phone && phoneHeaderSlot ? createPortal(
+      {phone && phoneHeaderSlot ? (
         // Survey's phone header row 1 (KAL-907 round 5): the count fills
         // the space after the title, then Select, then the avatar. No
         // Filter on a phone: the Show/Sort menu holds what it would.
-        <>
-          <span data-testid="home-walkthrough-count" aria-live="polite" className="min-w-0 flex-1 truncate text-[12px] leading-7 text-[var(--ink-muted)]" data-home-phone-count="">
-            <CountWords label={selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel} />
-          </span>
+        <PhoneHeaderRow slot={phoneHeaderSlot} count={headCount} countTestId="home-walkthrough-count">
           {selectToggle}
-        </>,
-        phoneHeaderSlot,
+        </PhoneHeaderRow>
       ) : null}
       <header className={DOCUMENT_HEAD}>
         {phone && phoneHeaderSlot ? null : (<div className={DOCUMENT_TITLE_ROW}>
@@ -651,7 +664,7 @@ export function HomeIndex({
               count's line (KAL-907 round 4). */}
           <div className={DOCUMENT_COUNT} data-testid="home-count-row">
             <span data-testid="home-walkthrough-count" aria-live="polite" className="leading-[1.4]">
-              <CountWords label={selectMode && selectedDocs.length ? `${selectedDocs.length} selected` : countLabel} />
+              <CountWords label={headCount} />
             </span>
             {filterButton || selectToggle ? (
               // Survey's count row: 10px between the count, Filter and
@@ -675,7 +688,7 @@ export function HomeIndex({
           {/* A phone in Select mode: the Select bar takes the whole of this
               row, as Survey's does. */}
           {phone && selectMode ? null : (
-            <HomeSearchField documents compact={phone} label="Search documents" value={query} onChange={setQuery} controlKey="search" />
+            <HomeSearchField shortcut compact={phone} label="Search documents" value={query} onChange={setQuery} controlKey="search" />
           )}
           <div className={DOCUMENT_BUTTONS}>
             {!selectMode && (
@@ -759,7 +772,7 @@ export function HomeIndex({
           dragged file it takes the selected fill and a 2px coral outline. */}
       <section
         ref={sectionRef}
-        className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} phone:m-0 phone:rounded-none phone:border-0 phone:bg-transparent`}
+        className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL}`}
         data-preview={showPreview ? "open" : "closed"}
         data-home-card=""
         data-testid="dropzone"
@@ -858,9 +871,7 @@ export function HomeIndex({
               ))}
             </div>
           ) : (
-            // A phone lists Survey's cards: 8px apart, 8px 10px 10px round
-            // the list (hub.css .mobile-doc-list).
-            <div className="grid phone:gap-2 phone:px-2.5 phone:pt-2 phone:pb-[calc(10px+env(safe-area-inset-bottom,0px))]" data-home-list="">
+            <div className="grid" data-home-list="">
               {filtered.map((w) => (
                 <SwipeActionsRow
                   key={w.id}
@@ -1004,19 +1015,6 @@ export function HomeIndex({
 }
 
 const NO_ROWS: Walkthrough[] = [];
-
-/** Survey's count band (hub.css .crumb b): the number in bright semibold,
- * the words after it quiet. */
-function CountWords({ label }: { label: string }) {
-  const match = /^(\d+\+?)(.*)$/.exec(label);
-  if (!match) return <>{label}</>;
-  return (
-    <>
-      <b className="font-semibold text-[var(--ink)]">{match[1]}</b>
-      {match[2]}
-    </>
-  );
-}
 
 /**
  * Shared by me or Shared with me with nothing in it, in Survey's words and

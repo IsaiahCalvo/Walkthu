@@ -4,12 +4,16 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-control-classes";
 import { isPanelsOverlay } from "@/lib/phone-layout";
+import { SelectToggle } from "./home/select-mode-bar";
 import { useHomePhone, useHomeTwoPane } from "./home/home-pointer";
 import { useHomeToast } from "./home/home-toast";
 import { useBackLayer } from "@/lib/back-layer";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
+  TemplateMainAction,
+  TemplateSelectBar,
+  NoTemplatesYet,
   TemplatesEmptyState,
   TemplatesPanelHeader,
 } from "./templates/template-navigation";
@@ -55,6 +59,7 @@ import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
+import { matchesSearch } from "@/lib/search-match";
 
 type Props = {
   templates: TemplateRecord[];
@@ -62,6 +67,8 @@ type Props = {
   /** The signed-in person; a template someone else owns doesn't count toward the limit. */
   userId?: string;
   onUpgradeClick?: () => void;
+  /** A phone's header row, while Templates is the section on screen. */
+  phoneHeaderSlot?: HTMLElement | null;
 };
 
 export { resolveNodeGlyph } from "./templates/template-node-appearance";
@@ -87,6 +94,7 @@ export function TemplatesPanel({
   accountPlan,
   userId,
   onUpgradeClick,
+  phoneHeaderSlot = null,
 }: Props) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -484,8 +492,8 @@ export function TemplatesPanel({
   const templateNeedle = templateQuery.trim().toLowerCase();
   const listedTemplates = templateNeedle
     ? templates.filter((template) =>
-        template.name.toLowerCase().includes(templateNeedle)
-        || template.nodeTypes.some((category) => category.name.toLowerCase().includes(templateNeedle)),
+        matchesSearch(template.name, templateNeedle)
+        || template.nodeTypes.some((category) => matchesSearch(category.name, templateNeedle)),
       )
     : templates;
   // Select acts on what the list shows (Survey's visibleSelectedIds): a
@@ -512,7 +520,7 @@ export function TemplatesPanel({
   const categoryNeedle = phoneDetail ? categoryQuery.trim().toLowerCase() : "";
   const listedCategories = selectedTemplate
     ? categoryNeedle
-      ? selectedTemplate.nodeTypes.filter((type) => type.name.toLowerCase().includes(categoryNeedle))
+      ? selectedTemplate.nodeTypes.filter((type) => matchesSearch(type.name, categoryNeedle))
       : selectedTemplate.nodeTypes
     : [];
   const visibleSelectedCategoryIds = listedCategories
@@ -680,6 +688,33 @@ export function TemplatesPanel({
   // storage at once, since the preview needs them; the Category's link to
   // the icon is part of the saved look (see saveAppearance).
 
+  function startCreateTemplate() {
+    if (atTemplateLimit) {
+      handleUpgradeClick();
+      return;
+    }
+    // A new template opens once made, so unsaved look edits ask first.
+    afterLookEdits(() => setCreating(true));
+  }
+
+  // On a phone the header rows hold the count, Select and New template.
+  const phoneHead = phone && phoneHeaderSlot !== null;
+  const templateSelectBar = (
+    <TemplateSelectBar
+      phone={phone}
+      rowBar={phoneHead}
+      count={visibleSelectedTemplateIds.length}
+      total={selectableTemplates.length}
+      onSelectAll={toggleAllTemplates}
+      allSelected={allTemplatesSelected}
+      onDuplicateSelected={() => duplicateTemplates(visibleSelectedTemplateIds)}
+      duplicateDisabled={atTemplateLimit}
+      duplicateDisabledReason={atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined}
+      onShareSelected={() => openTemplateShareDialog(visibleSelectedTemplateIds)}
+      onDeleteSelected={() => deleteTemplatesAndRefocus(visibleSelectedTemplateIds)}
+      onExplain={explain}
+    />
+  );
   const showList = !phoneDetail;
   const showEditor = !onePane || phoneDetail;
   const menuTemplate = templateMenu ? templates.find((item) => item.id === templateMenu.id) : null;
@@ -698,6 +733,27 @@ export function TemplatesPanel({
         matchCount={templateNeedle ? listedTemplates.length : undefined}
         atTemplateLimit={atTemplateLimit}
         phone={phone}
+        phoneHeaderSlot={phoneHeaderSlot}
+        phoneCount={!phoneDetail && templateSelectMode ? `${visibleSelectedTemplateIds.length} selected` : undefined}
+        phoneSelect={!phoneDetail && (templateSelectMode || listedTemplates.length > 0) ? (
+          <SelectToggle
+            look="count"
+            testId="template-select-toggle"
+            active={templateSelectMode}
+            onChange={(on) => (on ? startTemplateSelectMode() : exitTemplateSelectMode())}
+          />
+        ) : null}
+        phoneActions={phoneDetail ? null : {
+          bar: templateSelectMode ? templateSelectBar : undefined,
+          button: (
+            <TemplateMainAction
+              atTemplateLimit={atTemplateLimit}
+              onUpgradeClick={handleUpgradeClick}
+              onCreateClick={startCreateTemplate}
+              pending={pending && creating}
+            />
+          ),
+        }}
         // A template open on a phone: the head holds the way back and its own
         // count, and the search looks inside it (Survey's phone).
         back={
@@ -783,7 +839,7 @@ export function TemplatesPanel({
         // through here; the phone alone loses the page's side gutters.
         className={`grid flex-1 items-stretch gap-2 ${
           phone
-            ? "grid-cols-1 px-0 pb-0"
+            ? "grid-cols-1 p-2"
             : onePane
               ? "grid-cols-1 px-2 pb-2"
               : `grid-cols-[240px_minmax(0,1fr)] px-2 pb-2 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`
@@ -798,14 +854,8 @@ export function TemplatesPanel({
             atTemplateLimit={atTemplateLimit}
             onUpgradeClick={handleUpgradeClick}
             createPending={pending && creating}
-            onCreateClick={() => {
-              if (atTemplateLimit) {
-                handleUpgradeClick();
-                return;
-              }
-              // A new template opens once made, so unsaved look edits ask first.
-              afterLookEdits(() => setCreating(true));
-            }}
+            onCreateClick={startCreateTemplate}
+            headless={phoneHead}
             // With one pane the rows open a template; none is "picked" there.
             selectedTemplateId={onePane ? "" : selectedTemplateId}
             onSelectTemplate={openTemplate}
@@ -814,14 +864,7 @@ export function TemplatesPanel({
             onStartSelect={startTemplateSelectMode}
             onExitSelect={exitTemplateSelectMode}
             onToggleTemplate={toggleTemplateSelection}
-            onSelectAll={toggleAllTemplates}
-            allSelected={allTemplatesSelected}
-            selectableCount={selectableTemplates.length}
-            onDuplicateSelected={() => duplicateTemplates(visibleSelectedTemplateIds)}
-            duplicateDisabled={atTemplateLimit}
-            duplicateDisabledReason={atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined}
-            onShareSelected={() => openTemplateShareDialog(visibleSelectedTemplateIds)}
-            onDeleteSelected={() => deleteTemplatesAndRefocus(visibleSelectedTemplateIds)}
+            selectBar={templateSelectBar}
             isReadOnly={isReadOnly}
             onExplain={explain}
             swipeActions={(template) =>
@@ -856,10 +899,7 @@ export function TemplatesPanel({
                   description="Pick a template in the list to edit its Categories and how their Nodes look."
                 />
               ) : (
-                <TemplatesEmptyState
-                  line="Your first template opens here"
-                  description="Make one with New template, then add the Categories your Nodes use."
-                />
+                <NoTemplatesYet onCreate={atTemplateLimit ? undefined : startCreateTemplate} disabled={pending && creating} />
               )
             ) : (
               <>

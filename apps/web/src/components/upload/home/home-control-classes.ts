@@ -99,10 +99,21 @@ export const PAGE_HEAD_COUNT = `mt-1.5 flex h-[22px] items-center whitespace-now
 export const PAGE_HEAD_ACTIONS = "ml-auto flex min-w-0 items-center gap-1.5 [@media(max-width:780px)]:flex-wrap [@media(max-width:780px)]:justify-end desk:[@media(max-width:780px)]:flex-[1_1_180px] desk:[@media(max-width:780px)]:max-w-full";
 
 /** Both the loading and loaded Documents headers reserve the same rows. */
-export const DOCUMENT_HEAD = `${PAGE_HEAD} phone:flex-col phone:items-stretch phone:gap-3 phone:px-3 phone:pt-3 phone:pb-[14px] phone:border-b phone:border-[var(--rule)]`;
+/** A phone's second header row, the same on every Home page: the search
+ * field and the page's coral button on one line, a line under it. */
+export const PHONE_HEAD = "phone:flex-col phone:items-stretch phone:gap-3 phone:px-3 phone:pt-3 phone:pb-[14px] phone:border-b phone:border-[var(--rule)]";
+export const PHONE_HEAD_ACTIONS = "phone:ml-0 phone:gap-2";
+/** A button in that row: painted 28px like the field beside it, with 8px
+ * more to touch above and below. */
+export const PHONE_CONTROL =
+  "relative phone:h-7! phone:min-h-7! phone:px-2.5! phone:text-[11px]! phone:after:absolute phone:after:-inset-y-2 phone:after:inset-x-0";
+/** A phone's list is one panel down to the foot of the screen with a line
+ * between its rows, 8px in from each side (Survey's "one panel per list"). */
+export const PHONE_PANEL = "phone:mx-2 phone:my-2";
+export const DOCUMENT_HEAD = `${PAGE_HEAD} ${PHONE_HEAD}`;
 export const DOCUMENT_TITLE_ROW = `${PAGE_HEAD_TITLE} shrink-0 phone:flex phone:items-center phone:gap-2`;
 export const DOCUMENT_COUNT = `${PAGE_HEAD_COUNT} gap-2.5 phone:mt-0 phone:h-7 phone:flex-1`;
-export const DOCUMENT_ACTIONS = `${PAGE_HEAD_ACTIONS} phone:ml-0 phone:gap-2`;
+export const DOCUMENT_ACTIONS = `${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`;
 export const DOCUMENT_BUTTONS = "flex flex-none items-center gap-1.5 phone:gap-2 phone:min-w-0 phone:has-[[role=toolbar]]:flex-1 [@media(max-width:780px)]:flex-initial [@media(max-width:780px)]:flex-wrap [@media(max-width:780px)]:justify-end";
 // Keep the 28px painted height even for a coarse pointer. An extra 8px on
 // each side gives the full 44px hit area without shifting the header.
@@ -122,6 +133,9 @@ export function ledgerGridClass(preview: boolean): string {
 /** The list's column heads: Survey's 11px labels, no tracking. */
 export const LEDGER_HEAD =
   "sticky top-0 z-[3] border-b border-l-2 border-b-[var(--rule)] border-l-transparent bg-[var(--paper)] py-2 text-[11px] font-semibold leading-[1.4] tracking-normal text-[var(--ink-muted)]";
+/** A column head that sorts: a 24px plate behind its 11px word shows the
+ * shared hover and press (globals.css) without making the head taller. */
+export const SORT_HEAD = "-my-1 flex h-6 cursor-pointer select-none items-center whitespace-nowrap rounded-[4px]";
 /** One row: a line under it, the 2px edge Survey's previewed row wears. */
 export const LEDGER_ROW = "border-b border-l-2 border-b-[var(--rule)] border-l-transparent";
 // On phones the menu takes the checkbox slot and the picture moves to the
@@ -129,12 +143,12 @@ export const LEDGER_ROW = "border-b border-l-2 border-b-[var(--rule)] border-l-t
 export const DOCUMENT_ROW = `${LEDGER_ROW} phone:grid-cols-[22px_minmax(0,1fr)_52px]! phone:gap-2 phone:py-2 phone:pl-1 phone:pr-2.5 phone:border-l-0`;
 /** A Documents row's wrapper, which holds the row's grid (round 4): the
  * same phone columns as the row, so its subgrid row lines up on a phone. */
-// A phone row is Survey's card (hub.css .mobile-doc-card): 64px, its own
-// raised box 8px from the next, ⋮ | name and details | 52px picture.
-export const DOCUMENT_ROW_GRID = "items-center border-l-2 border-l-transparent phone:mb-2 phone:min-h-16 phone:rounded-[8px] phone:border phone:border-[var(--border)] phone:bg-[var(--surface-2)] phone:grid-cols-[28px_minmax(0,1fr)_52px]! phone:gap-2.5 phone:[&[data-filled]]:border-[var(--border-strong)]";
+// A phone row is a line in Survey's one panel (hub.css .documents-mobile-list):
+// at least 64px, a line under it, ⋮ | name and details | 52px picture.
+export const DOCUMENT_ROW_GRID = "items-center border-l-2 border-l-transparent phone:min-h-16 phone:border-l-0 phone:border-b phone:border-b-[var(--rule)] phone:grid-cols-[22px_minmax(0,1fr)_52px]! phone:gap-2";
 /** The row's own button inside that wrapper: the line under it; the
  * wrapper keeps the 2px edge, so the tracks line up with the heads'. */
-export const DOCUMENT_ROW_BUTTON = "border-b border-b-[var(--rule)] phone:border-b-0 phone:min-h-16 phone:rounded-[8px] phone:grid-cols-[28px_minmax(0,1fr)_52px]! phone:gap-2.5 phone:px-2.5 phone:py-1 phone:active:bg-[var(--pressed)]!";
+export const DOCUMENT_ROW_BUTTON = "border-b border-b-[var(--rule)] phone:border-b-0 phone:min-h-16 phone:grid-cols-[22px_minmax(0,1fr)_52px]! phone:gap-2 phone:py-1 phone:pl-1 phone:pr-2.5";
 export const DOCUMENT_PICTURE = "flex items-center justify-center phone:order-last phone:h-[54px] phone:overflow-hidden";
 export const DOCUMENT_FILE = "flex min-w-0 flex-col justify-center px-[14px] py-3 phone:p-0";
 

@@ -160,15 +160,15 @@ export function Segment<T extends string>({
   // a line between picks, 32px picks of 13px words. The chosen pick is
   // raised-2 with heading ink at 600; the others hover and press with the
   // state tints (suite rules). w-fit: the field column is a flex column,
-  // which would stretch the row and leave a wide empty cell. On narrow
-  // screens (phone:) stretch to full width and let labels wrap inside
-  // equal columns so long labels (e.g. "High (128 kbps)") never clip.
+  // which would stretch the row and leave a wide empty cell. On a phone the
+  // md row takes the full width; a label always stays on one line ("24 h"
+  // never breaks in two), and a row too long for the screen scrolls.
   return (
     <div
       role="group"
       aria-labelledby={labelledBy}
       data-segment-size={size}
-      className={`inline-flex w-fit max-w-full shrink-0 self-start overflow-hidden rounded-[6px] ${size === "sm" ? "" : "phone:flex phone:w-full"}`}
+      className={`inline-flex w-fit max-w-full shrink-0 self-start overflow-hidden rounded-[6px] phone:overflow-x-auto phone:[scrollbar-width:none] ${size === "sm" ? "" : "phone:flex phone:w-full"}`}
       style={{
         background: "var(--bg-elev-1)",
         border: "1px solid var(--border-1)",
@@ -182,7 +182,7 @@ export function Segment<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.id)}
-            className={`${pick} whitespace-nowrap leading-[1.2] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:min-h-[44px] phone:min-w-0 phone:flex-1 phone:whitespace-normal phone:break-words phone:px-2 phone:py-1.5 phone:text-center ${
+            className={`${pick} whitespace-nowrap leading-[1.2] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] phone:min-h-[44px] phone:flex-[1_0_auto] phone:px-2.5 phone:text-center ${
               active
                 ? "cursor-default bg-[var(--bg-elev-3)] font-semibold text-[var(--text-primary)]"
                 : "cursor-pointer font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

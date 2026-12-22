@@ -3,7 +3,7 @@ import { projectNamePattern } from "@walkthrough/shared";
 import { planConfigFor } from "@/lib/account-plan";
 import { getCurrentUserResult, type CurrentUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
-import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ArchivedProject, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
+import { LOOSE_SURVEY_DOCUMENTS, PROJECT_NAME_MAX, PROJECT_NAME_TAKEN, isLooseSurveyDocuments, type ArchivedProject, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 
 const PAGE_SIZE = 50;
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -71,19 +71,22 @@ export async function GET(request: Request): Promise<Response> {
     const project: ProjectEntry = { id: projectId, name, role, ...(created && !created.error ? { creator: Boolean(created.data) } : {}) };
     // Each Survey document's owner, so Delete's confirm counts only the ones
     // that go to Archive with the project (archive_project takes the
-    // creator's own and leaves the members' where they are).
+    // creator's own and leaves the members' where they are). The asset RPC
+    // also lists documents in Survey's Archive: those are left out (#1071).
     const ownedDocuments = async (documents: ProjectAsset[]) => {
       if (!documents.length) return documents;
       const owners = new Map<string, string>();
+      const archived = new Set<string>();
       for (let at = 0; at < documents.length; at += 100) {
         const page = documents.slice(at, at + 100);
-        const found = await db.from("documents").select("id,user_id").in("id", page.map(({ id }) => id));
+        const found = await db.from("documents").select("id,user_id,user_archived_at").in("id", page.map(({ id }) => id));
         if (found.error) return documents;
-        for (const row of (found.data ?? []) as { id: string; user_id?: string | null }[]) {
+        for (const row of (found.data ?? []) as { id: string; user_id?: string | null; user_archived_at?: string | null }[]) {
+          if (row.user_archived_at) archived.add(row.id);
           if (typeof row.user_id === "string") owners.set(row.id, row.user_id);
         }
       }
-      return documents.map((document) => {
+      return documents.filter(({ id }) => !archived.has(id)).map((document) => {
         const ownerId = owners.get(document.id);
         return ownerId ? { ...document, ownerId } : document;
       });
@@ -261,7 +264,11 @@ export async function POST(request: Request): Promise<Response> {
   const db = supabase.schema("public");
   if (input.op === "create-project") {
     const name = typeof input.name === "string" ? input.name.trim() : "";
-    if (!name || name.length > 200) return fail(400);
+    if (!name || name.length > PROJECT_NAME_MAX) return fail(400);
+    // Any case, and any run of spaces, reads as the same name (Survey's rule).
+    const taken = await db.rpc("plot_my_projects")
+      .regexIMatch("name", `^\\s*${name.split(/\s+/).map(projectNamePattern).join("\\s+")}\\s*$`).limit(1);
+    if (taken.data?.length) return NextResponse.json({ error: PROJECT_NAME_TAKEN }, { status: 409, headers });
     const { data, error } = await db.from("projects").insert({ name, user_id: user.id })
       .select("id,name").single();
     if (error) return fail(502);
@@ -292,7 +299,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (input.op === "rename-project") {
     const name = typeof input.name === "string" ? input.name.trim() : "";
-    if (!name || name.length > 200) return fail(400);
+    if (!name || name.length > PROJECT_NAME_MAX) return fail(400);
     const { data, error } = await db.from("projects").update({ name }).eq("id", projectId)
       .select("id").maybeSingle();
     if (error) return fail(error.code === "42501" ? 403 : 502);

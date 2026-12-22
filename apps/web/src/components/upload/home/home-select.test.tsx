@@ -177,7 +177,7 @@ describe("bulk actions", () => {
     expect(mocks.setArchived.mock.calls).toEqual([["a", true], ["c", true]]);
     expect(card("a")).toBeNull();
     expect(card("c")).toBeNull();
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 files");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 selected");
     expect(onChanged).toHaveBeenCalled();
     const toast = await screen.findByTestId("home-toast");
     expect(toast.textContent).toContain("Moved 2 documents to Archive");

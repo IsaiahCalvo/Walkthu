@@ -6,6 +6,7 @@ import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { loadHomeExtras } from "./home-extras";
 import { createStorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
+import { matchesSearch } from "@/lib/search-match";
 
 export const DEFAULT_WALKTHROUGH_PAGE_SIZE = 50;
 export const MAX_WALKTHROUGH_PAGE_SIZE = 100;
@@ -95,8 +96,8 @@ export async function getWalkthroughsPage(
         if (statusFilter && row.status !== statusFilter) continue;
         if (
           trimmedQuery &&
-          !row.name.toLowerCase().includes(trimmedQuery) &&
-          !(row.address ?? "").toLowerCase().includes(trimmedQuery)
+          !matchesSearch(row.name, trimmedQuery) &&
+          !matchesSearch(row.address ?? "", trimmedQuery)
         ) {
           continue;
         }

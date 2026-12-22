@@ -77,7 +77,6 @@ import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
-import { filterHomeWalkthroughs } from "./home/walkthrough-status";
 
 // Walkthroughs deleted from Home in this session. A Home list that arrives
 // later from a cache (the router's or the tab shell's) can still name one;
@@ -899,21 +898,14 @@ export function HomeTabContent({
       activeSearchResults ? withoutDeleted(activeSearchResults.walkthroughs) : null,
     [activeSearchResults],
   );
-  const filteredWalkthroughs = useMemo(
-    () =>
-      filterHomeWalkthroughs(
-        displayedSearchResults ?? visibleWalkthroughs,
-        searchQuery,
-      ),
-    [displayedSearchResults, visibleWalkthroughs, searchQuery],
-  );
-  const sidebarWalkthroughCount =
-    shownSection === "home" ? filteredWalkthroughs.length : visibleWalkthroughs.length;
+  // The side menu's counts say what is there, not what a search shows, so
+  // they hold still while you type (Survey's).
+  const sidebarWalkthroughCount = visibleWalkthroughs.length;
   // The Documents fold's views (KAL-907 round 3): counted over the same rows
   // as the All files count, so the three agree.
   const viewCounts = useMemo(
-    () => homeViewCounts(shownSection === "home" ? filteredWalkthroughs : visibleWalkthroughs, user.id),
-    [shownSection, filteredWalkthroughs, visibleWalkthroughs, user.id],
+    () => homeViewCounts(visibleWalkthroughs, user.id),
+    [visibleWalkthroughs, user.id],
   );
   // This person's labels (KAL-907 round 4), shared by the list and the
   // rail's Labels group, counted over the same rows as All files.
@@ -923,8 +915,8 @@ export function HomeTabContent({
   );
   const homeLabels = useHomeLabels(labelSource, (text) => setActionNotice({ kind: "error", text }));
   const labelRows = useMemo(
-    () => labelCounts(homeLabels.byDoc, (shownSection === "home" ? filteredWalkthroughs : visibleWalkthroughs).map(({ id }) => id)),
-    [homeLabels, shownSection, filteredWalkthroughs, visibleWalkthroughs],
+    () => labelCounts(homeLabels.byDoc, visibleWalkthroughs.map(({ id }) => id)),
+    [homeLabels, visibleWalkthroughs],
   );
 
   // Settings fades out over the dialog exit time, as Survey's (KAL-907 round 5).
@@ -937,7 +929,7 @@ export function HomeTabContent({
   if (picker !== null && picker !== lastPicker) setLastPicker(picker);
   const shownPicker = picker ?? (pickerShown ? lastPicker : null);
   // The phone header's first row (Survey's: menu and title, count, Select,
-  // avatar) is the rail's; Documents puts its count and Select into it.
+  // avatar) is the rail's; each section puts its count and Select into it.
   const [phoneHeaderSlot, setPhoneHeaderSlot] = useState<HTMLElement | null>(null);
   // Inside the phone app the sections are a tab bar at the foot.
   const tabsNav = useHomeTabsNav();
@@ -997,7 +989,7 @@ export function HomeTabContent({
         phoneHeaderSlot={phoneHeaderSlot}
       /> : null}
 
-      {shownSection === "archive" && <ArchivePanel onRestore={() => router.refresh()} />}
+      {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} />}
       {shownPicker && <NewDocumentPicker
         open={picker !== null}
         storageOnly={shownPicker === "storage"}
@@ -1037,6 +1029,7 @@ export function HomeTabContent({
                 accountPlan={user.accountPlan}
                 userId={user.id}
                 onUpgradeClick={openUpgradeSettings}
+                phoneHeaderSlot={shownSection === "templates" ? phoneHeaderSlot : null}
               />
             </DynamicLoadErrorBoundary>
           </main>

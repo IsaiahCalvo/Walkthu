@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { archiveRowMeta } from "./archive-panel";
 import { splitFileNameMiddle } from "./file-name-display";
-import { accountName } from "./home-sidebar";
+import { accountName } from "@/lib/account-face";
 import { USER_COLORS, userColorFill } from "@/vendor/survey-home/userColors.js";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url));
