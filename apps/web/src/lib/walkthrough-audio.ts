@@ -249,7 +249,7 @@ export function startWalkthroughRecorder(args: {
 }): WalkthroughRecorderHandle {
   const mimeType = pickMimeType();
   // Standard is 64 kbps, about 480 KB a minute: a 30-minute walk is 14 MB.
-  // High (128 kbps) doubles it, still well under the 100 MB upload cap.
+  // The recording toggle starts a new take before one passes the upload cap.
   const audioBitsPerSecond = recordingBitsPerSecond();
   const recorder = new MediaRecorder(
     args.stream,

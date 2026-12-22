@@ -4,6 +4,7 @@
 // hands back a short-lived download link; the PDF bytes come straight from
 // Microsoft to the browser.
 
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { rememberDriveSource } from "./drive-source";
 import { nativeShellSignIn } from "./native-shell-window";
 import { openSignInTab } from "./sign-in-tab";
@@ -379,9 +380,8 @@ export async function browseDrive(
 }
 
 /** A picked PDF as a File, downloaded straight from Microsoft. */
-// Walkthru takes plans up to 100 MB (upload-flow.ts). Said before the download, not after it.
-const MAX_OPEN_BYTES = 100 * 1024 * 1024;
-export const tooLargeToOpen = (size?: number) => (Number(size) > MAX_OPEN_BYTES ? "File too large — 100 MB max." : null);
+// Walkthru takes plans up to 50 MB (upload-flow.ts). Said before the download, not after it.
+export const tooLargeToOpen = (size?: number) => (Number(size) > MAX_UPLOAD_BYTES ? "File too large — 50 MB max." : null);
 
 export async function openDrivePdf(
   client: FunctionsClient,

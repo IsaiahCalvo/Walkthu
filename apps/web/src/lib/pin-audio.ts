@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   createSignedUploadUrlForPinMediaAction,
   attachAudioAction,
@@ -11,7 +12,6 @@ import { dispatchWalkthroughEvent } from "./walkthrough-events";
 // Re-export UploadProgress so callers only need to import from pin-audio.
 export type { UploadProgress };
 
-const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
 const ALLOWED_AUDIO_MIME = new Set([
   "audio/mpeg",
   "audio/mp4",
@@ -113,8 +113,8 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   if (blob.size <= 0) {
     return { ok: false, reason: "Empty audio blob.", code: "empty" };
   }
-  if (blob.size > MAX_BYTES) {
-    return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
+  if (blob.size > MAX_UPLOAD_BYTES) {
+    return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
   }
 
   // The clip's length goes on its row so the walk's Audio total counts it (tester report Walkthu #347).

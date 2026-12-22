@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { RECORDING_BITS_PER_SECOND, recordingRoom } from "@walkthrough/shared";
 import { useNativeShellRecording } from "@/lib/native-shell-recording";
 import { createClient } from "@/utils/supabase/client";
 import type { AudioRecordingRecord } from "@/lib/walkthrough-read-model/types";
@@ -16,6 +17,8 @@ import { usePhoneDockStart } from "./phone-dock-store";
 
 // The phone sends no mic level, so the wave holds a steady middle height.
 const STEADY_LEVEL = 0.45;
+const NEARLY_FULL =
+  "This recording is almost as long as one file can hold. Stop it in the next few minutes and start another.";
 
 /**
  * After Stop the phone keeps the take and uploads it in the background, so
@@ -106,6 +109,21 @@ export function NativeShellRecordingToggle({
   }, [isRecording, rec.startedAtMs]);
   const elapsedMs = isRecording && rec.startedAtMs !== null ? Math.max(0, now - rec.startedAtMs) : 0;
 
+  // The phone records at the Standard rate; one file holds this much (KAL-980).
+  const nearlyFull =
+    isRecording &&
+    recordingRoom((elapsedMs / 8000) * RECORDING_BITS_PER_SECOND.std, RECORDING_BITS_PER_SECOND.std) !== "ok";
+  const [fullNoteClosed, setFullNoteClosed] = useState(false);
+  useEffect(() => {
+    if (!nearlyFull) setFullNoteClosed(false);
+  }, [nearlyFull]);
+  const note =
+    rec.message ?? (nearlyFull && !fullNoteClosed ? { text: NEARLY_FULL, tone: "info" as const } : null);
+  const dismissNote = () => {
+    if (rec.message) rec.dismissMessage();
+    else setFullNoteClosed(true);
+  };
+
   const shared = {
     isRecording,
     recordingElsewhere: elsewhere,
@@ -124,9 +142,9 @@ export function NativeShellRecordingToggle({
       <>
         {createPortal(<RecordingDockControl {...shared} />, dockStart)}
         <RecordingPhoneNote
-          error={rec.message?.text ?? null}
-          errorTone={rec.message?.tone ?? "danger"}
-          onDismissError={rec.dismissMessage}
+          error={note?.text ?? null}
+          errorTone={note?.tone ?? "danger"}
+          onDismissError={dismissNote}
         />
       </>
     );
@@ -134,9 +152,9 @@ export function NativeShellRecordingToggle({
   return (
     <RecordingToggleView
       {...shared}
-      error={rec.message?.text ?? null}
-      errorTone={rec.message?.tone ?? "danger"}
-      onDismissError={rec.dismissMessage}
+      error={note?.text ?? null}
+      errorTone={note?.tone ?? "danger"}
+      onDismissError={dismissNote}
     />
   );
 }

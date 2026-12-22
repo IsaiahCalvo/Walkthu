@@ -2191,7 +2191,7 @@ describe("mobile sync outbox replay", () => {
 
   it("dead-letters audio larger than the Storage boundary before uploading", async () => {
     mocks.listOutboxOperations.mockResolvedValue([
-      audioUploadOperation({ fileSizeBytes: 100 * 1024 * 1024 + 1 }),
+      audioUploadOperation({ fileSizeBytes: 50 * 1024 * 1024 + 1 }),
     ]);
 
     const result = await syncOutbox("owner-1");

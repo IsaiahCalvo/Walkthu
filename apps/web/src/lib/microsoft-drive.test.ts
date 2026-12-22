@@ -218,8 +218,8 @@ describe("microsoft drive", () => {
     const size = 300 * 1024 * 1024;
     const fetchImpl = vi.fn() as unknown as typeof fetch;
     const client = fakeClient({ driveOpen: { downloadUrl: "https://dl.example/plan", name: "Huge.pdf", size } });
-    expect(await openDrivePdf(client, { driveId: "d1", itemId: "i1", name: "Huge.pdf" }, fetchImpl)).toEqual({ error: "File too large — 100 MB max." });
-    await expect(openGooglePdf(client, { id: "g1", name: "Huge.pdf" })).rejects.toThrow("File too large — 100 MB max.");
+    expect(await openDrivePdf(client, { driveId: "d1", itemId: "i1", name: "Huge.pdf" }, fetchImpl)).toEqual({ error: "File too large — 50 MB max." });
+    await expect(openGooglePdf(client, { id: "g1", name: "Huge.pdf" })).rejects.toThrow("File too large — 50 MB max.");
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 

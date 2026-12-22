@@ -1,3 +1,4 @@
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import "server-only";
 
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
@@ -5,7 +6,7 @@ import type {
   RangedUploadedObjectValidationResult,
 } from "@/lib/uploaded-object-validation";
 
-export const MAX_WALKTHROUGH_AUDIO_BYTES = 100 * 1024 * 1024;
+export const MAX_WALKTHROUGH_AUDIO_BYTES = MAX_UPLOAD_BYTES;
 const POSTGRES_INTEGER_MAX = 2_147_483_647;
 
 export const ALLOWED_WALKTHROUGH_AUDIO_MIME_TYPES = new Set([

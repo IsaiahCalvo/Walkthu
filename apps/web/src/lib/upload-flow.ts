@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   cancelExistingFloorAssetUploadAction,
   cancelFloorAssetUploadAction,
@@ -25,7 +26,6 @@ export type UploadResult =
   | { ok: false; reason: string; code?: UploadResultErrorCode };
 
 const SUPPORTED_EXTENSIONS = ["pdf", "png", "jpg", "jpeg", "heic"] as const;
-const MAX_BYTES = 100 * 1024 * 1024;
 
 /**
  * Read the first 64 bytes of `file` and return true if the prefix decodes to
@@ -175,10 +175,10 @@ export async function uploadAndCreateWalkthrough({
   if (file.size <= 0) {
     return { ok: false, reason: "Empty file", code: "empty" };
   }
-  if (file.size > MAX_BYTES) {
+  if (file.size > MAX_UPLOAD_BYTES) {
     return {
       ok: false,
-      reason: "File too large — 100 MB max.",
+      reason: "File too large — 50 MB max.",
       code: "too_large",
     };
   }
@@ -333,10 +333,10 @@ export async function uploadFloorPlanToWalkthrough({
   if (file.size <= 0) {
     return { ok: false, reason: "Empty file", code: "empty" };
   }
-  if (file.size > MAX_BYTES) {
+  if (file.size > MAX_UPLOAD_BYTES) {
     return {
       ok: false,
-      reason: "File too large — 100 MB max.",
+      reason: "File too large — 50 MB max.",
       code: "too_large",
     };
   }

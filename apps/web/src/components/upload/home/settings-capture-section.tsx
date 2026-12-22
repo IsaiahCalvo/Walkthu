@@ -84,7 +84,8 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
           />
           <FieldDesc>
             Standard (64 kbps) is right for speech, even in a noisy room. High
-            (128 kbps) makes files twice as big. Low (32 kbps) halves them.
+            (128 kbps) makes files twice as big. Low (32 kbps) halves them. A
+            long recording is saved in parts.
           </FieldDesc>
         </FieldRow>
       </SettingsBlock>

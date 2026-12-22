@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   createSignedUploadUrlForPinMediaAction,
   createSignedUploadUrlForWalkthroughMediaAction,
@@ -11,7 +12,6 @@ import {
 import { drawablePhoto } from "@/lib/heic-photo";
 import { photoWithoutLocation } from "@/lib/photo-location";
 
-const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
 const SUPPORTED_IMAGE_EXT = ["png", "jpg", "jpeg", "heic", "webp", "gif"];
 const SUPPORTED_VIDEO_EXT = ["mp4", "mov", "webm", "m4v"];
 
@@ -288,8 +288,8 @@ export async function uploadPinMedia(args: {
   if (file.size <= 0) {
     return { ok: false, reason: "Empty file.", code: "empty" };
   }
-  if (file.size > MAX_BYTES) {
-    return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
   }
 
   // The last try may have landed without an answer: finish that one first. A
@@ -359,8 +359,8 @@ export async function uploadWalkthroughMedia(args: {
     };
   }
   if (file.size <= 0) return { ok: false, reason: "Empty file.", code: "empty" };
-  if (file.size > MAX_BYTES) {
-    return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
   }
 
   if (resumeAssetId) {
