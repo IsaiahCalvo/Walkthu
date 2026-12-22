@@ -105,6 +105,7 @@ describe("transcribeWithOpenAi", () => {
     const settled: number[] = [];
     const fetchImpl = vi.fn(async () => ({
       ok: false,
+      status: 400,
       json: async () => ({ error: { message: "Invalid file format." } }),
     })) as unknown as typeof fetch;
     const result = await transcribeWithOpenAi({
@@ -115,7 +116,7 @@ describe("transcribeWithOpenAi", () => {
         settled.push(actual);
       },
     });
-    expect(result).toEqual({ ok: false, reason: "Invalid file format." });
+    expect(result).toEqual({ ok: false, reason: "Invalid file format.", failure: { statusCode: 400 } });
     expect(settled).toEqual([0]);
   });
 

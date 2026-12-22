@@ -19,6 +19,10 @@ import { ImportTransfer } from "@/app/import/import-transfer";
 import { importSignInHref } from "@/lib/suite/import-link";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
+import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
+import { AuthTermsNote } from "@/components/auth/auth-terms-note";
+import { SignInPasswordField } from "@/components/auth/sign-in-form";
+import { Spinner } from "@/components/spinner";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
 import {
   AUTH_CARD,
@@ -55,14 +59,17 @@ import {
   enabledOAuthProviders,
   OAUTH_PROVIDER_LABELS,
   safeNextPath,
+  signInWaysText,
   type OAuthProvider,
 } from "@/lib/auth-redirect";
 import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
+import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { shareTitle } from "@/lib/share-links";
 import { useAccessWatch, type AccessAnswer } from "@/lib/use-access-watch";
 import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { QuietLoading } from "@/components/skeleton/quiet-loading";
+import { BUTTON } from "@/components/upload/home/home-control-classes";
 import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
 
 function formatAuthActionError(
@@ -115,15 +122,18 @@ export function HomeRoute({
   user,
   bootstrapped = true,
   projectId,
+  oauthProviders,
 }: {
   user: CurrentUser | null;
   bootstrapped?: boolean;
   projectId?: string;
+  oauthProviders?: OAuthProvider[];
 }) {
   const { refreshNonce, search } = useRouterLocation();
   const [state, setState] = useState<any>(
     !bootstrapped ? null : user ? null : { kind: "signed-out" },
   );
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!bootstrapped) {
@@ -161,7 +171,7 @@ export function HomeRoute({
     return () => {
       cancelled = true;
     };
-  }, [bootstrapped, user, refreshNonce]);
+  }, [attempt, bootstrapped, user, refreshNonce]);
 
   // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
@@ -194,7 +204,8 @@ export function HomeRoute({
             </div>
           </section>
           <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
-            Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or your email.
+            Sign in to your {SUITE_ACCOUNT_NAME} with{" "}
+            {signInWaysText(oauthProviders ?? enabledOAuthProviders())}.
           </p>
           <AuthTrustFooter />
         </div>
@@ -220,8 +231,18 @@ export function HomeRoute({
 
   if (state.kind === "error") {
     return (
-      <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[13px] text-[var(--text-muted)]">
-        Could not load your documents. Refresh the page to try again.
+      <main className="flex h-full flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)] px-5 text-center text-[13px] text-[var(--text-muted)]">
+        <p role="alert">Could not load your documents.</p>
+        <button
+          type="button"
+          className={BUTTON}
+          onClick={() => {
+            setState(null);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Try again
+        </button>
       </main>
     );
   }
@@ -302,12 +323,25 @@ export function AuthRoute({
   const [serverOAuthProviders, setServerOAuthProviders] = useState<OAuthProvider[] | null>(
     bootstrapOAuthProviders ?? null,
   );
-  const [busy, setBusy] = useState(false);
+  // Which button is waiting on the server: "form" for a form's main button,
+  // else the provider pressed.
+  const [busyWith, setBusyWith] = useState<string | null>(null);
+  const busy = busyWith !== null;
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     setSubmitError(null);
   }, [view, error, notice]);
+
+  useEffect(() => {
+    // Back from Google or Microsoft: the browser can show this page again
+    // just as it was left, spinner and all.
+    const wake = (event: PageTransitionEvent) => {
+      if (event.persisted) setBusyWith(null);
+    };
+    window.addEventListener("pageshow", wake);
+    return () => window.removeEventListener("pageshow", wake);
+  }, []);
 
   useEffect(() => {
     if (bootstrapOAuthProviders !== undefined) {
@@ -400,23 +434,24 @@ export function AuthRoute({
         setSubmitError("Complete the security check and try again.");
         return;
       }
+      const submitter = (event.nativeEvent as SubmitEvent).submitter as
+        | HTMLButtonElement
+        | HTMLInputElement
+        | null;
+      if (submitter?.name) {
+        formData.set(submitter.name, submitter.value);
+      }
       setSubmitError(null);
-      setBusy(true);
+      setBusyWith(submitter?.value || "form");
       try {
-        const submitter = (event.nativeEvent as SubmitEvent).submitter as
-          | HTMLButtonElement
-          | HTMLInputElement
-          | null;
-        if (submitter?.name) {
-          formData.set(submitter.name, submitter.value);
-        }
+        // It ends by leaving this page, so the spinner stays up until the
+        // next page takes over.
         await action(formData);
       } catch (caught) {
         console.error("[auth] Form action failed:", caught);
         setSubmitError(formatAuthActionError(caught, networkFallback, serviceFallback));
-      } finally {
         if (humanCheck) setChallengeAttempt((attempt) => attempt + 1);
-        setBusy(false);
+        setBusyWith(null);
       }
     };
 
@@ -461,9 +496,9 @@ export function AuthRoute({
               className={AUTH_INPUT}
             />
             <TurnstileWidget key={challengeAttempt} />
-            <button disabled={busy} className={AUTH_PRIMARY}>
+            <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Sending link…">
               Send reset link
-            </button>
+            </AuthSubmitButton>
             {backToSignIn}
           </form>
         ) : isCompanyView ? (
@@ -494,9 +529,10 @@ export function AuthRoute({
               defaultValue={domain ?? ""}
               className={AUTH_INPUT}
             />
-            <button disabled={busy} className={AUTH_PRIMARY}>
-              Continue
-            </button>
+            <AuthTermsNote />
+            <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Continuing…">
+              Continue with SSO
+            </AuthSubmitButton>
             {backToSignIn}
           </form>
         ) : (
@@ -543,9 +579,9 @@ export function AuthRoute({
                   labelClassName={AUTH_LABEL}
                 />
                 <TurnstileWidget key={challengeAttempt} />
-                <button disabled={busy} className={AUTH_PRIMARY}>
+                <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Creating account…">
                   Create account
-                </button>
+                </AuthSubmitButton>
               </form>
             ) : (
               <form
@@ -578,21 +614,11 @@ export function AuthRoute({
                   placeholder="you@example.com"
                   className={AUTH_INPUT}
                 />
-                <label className={AUTH_LABEL} htmlFor="signin-password">
-                  Password
-                </label>
-                <input
-                  id="signin-password"
-                  name="password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  className={AUTH_INPUT}
-                />
+                <SignInPasswordField forgotHref={authHref("forgot")} />
                 <TurnstileWidget key={challengeAttempt} />
-                <button disabled={busy} className={AUTH_PRIMARY}>
+                <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Signing in…">
                   Sign in
-                </button>
+                </AuthSubmitButton>
               </form>
             )}
 
@@ -624,9 +650,10 @@ export function AuthRoute({
                     name="provider"
                     value={provider}
                     disabled={busy}
-                    className={AUTH_PROVIDER}
+                    aria-busy={busyWith === provider || undefined}
+                    className={`${AUTH_PROVIDER} disabled:cursor-not-allowed aria-busy:!cursor-progress`}
                   >
-                    <OAuthProviderIcon provider={provider} />
+                    {busyWith === provider ? <Spinner size={16} /> : <OAuthProviderIcon provider={provider} />}
                     {OAUTH_PROVIDER_LABELS[provider]}
                   </button>
                 ))}
@@ -643,9 +670,10 @@ export function AuthRoute({
                 ))}
               </div>
             ) : null}
+            <AuthTermsNote />
             <p className="mt-3 text-center text-[12.5px]">
               <Link href={authHref("company")} className={AUTH_LINK}>
-                Sign in with your company&apos;s sign-in
+                Sign in with company SSO
               </Link>
             </p>
 
@@ -658,17 +686,12 @@ export function AuthRoute({
                   </Link>
                 </p>
               ) : (
-                <>
-                  <p>
-                    Don&apos;t have an account?{" "}
-                    <Link href={authHref("create")} className={AUTH_LINK}>
-                      Create an account
-                    </Link>
-                  </p>
-                  <Link href={authHref("forgot")} className={AUTH_LINK}>
-                    Forgot password?
+                <p>
+                  Don&apos;t have an account?{" "}
+                  <Link href={authHref("create")} className={AUTH_LINK}>
+                    Create an account
                   </Link>
-                </>
+                </p>
               )}
             </div>
           </div>
@@ -729,7 +752,6 @@ export function UpdatePasswordRoute({
           "Could not save your new password right now. The account service is unavailable—please try again in a moment.",
         ),
       );
-    } finally {
       setBusy(false);
     }
   };
@@ -760,9 +782,9 @@ export function UpdatePasswordRoute({
             inputClassName={AUTH_INPUT}
             labelClassName={AUTH_LABEL}
           />
-          <button disabled={busy} className={AUTH_PRIMARY}>
+          <AuthSubmitButton busy={busy} busyLabel="Saving…">
             Save password
-          </button>
+          </AuthSubmitButton>
         </form>
       </div>
     </main>
@@ -978,8 +1000,22 @@ export function InviteRoute({
         ) : null}
         {user ? (
           <form onSubmit={handleAccept} className="mt-6">
-            <button type="submit" disabled={busy} className={buttonClassName}>
-              Accept invite
+            <button
+              type="submit"
+              disabled={busy}
+              aria-busy={busy || undefined}
+              className={`${buttonClassName} relative disabled:cursor-not-allowed aria-busy:!cursor-progress`}
+            >
+              {/* The spinner takes the words' place, so the button keeps its size. */}
+              <span className={busy ? "opacity-0" : undefined}>Accept invite</span>
+              {busy ? (
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <Spinner
+                    color="var(--on-accent)"
+                    className="[--spinner-track:color-mix(in_srgb,var(--on-accent)_30%,transparent)]"
+                  />
+                </span>
+              ) : null}
             </button>
           </form>
         ) : (
@@ -1029,6 +1065,28 @@ export function TryRoute({ signedIn }: { signedIn: boolean }) {
   }, []);
 
   return <DeviceTry signedIn={signedIn} />;
+}
+
+/**
+ * Walkthru's own /privacy and /terms open the suite's one Privacy Policy and
+ * Terms, the same pages the sign-in footer links to, so an old link never
+ * shows an older text (#1081).
+ */
+export function SuiteLegalRoute({ page }: { page: "privacy" | "terms" }) {
+  useEffect(() => {
+    window.location.replace(`${KAL_VOE_SUITE_URL}/${page}`);
+  }, [page]);
+  return <LoadingScreen />;
+}
+
+/** Settings is a dialog over Home; older links and emails say /settings (#1028). */
+export function SettingsAliasRoute() {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("section", "settings");
+    navigateTo(`/?${params}`, { replace: true });
+  }, []);
+  return <LoadingScreen />;
 }
 
 export function NotFoundRoute() {

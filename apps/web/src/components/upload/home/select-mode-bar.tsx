@@ -37,7 +37,7 @@ export type SelectAction = {
 };
 
 const ICON_BUTTON =
-  "home-count-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:w-11";
+  "home-count-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 relative pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2 pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:content-['']";
 const PHONE_ICON_BUTTON = "h-11 w-11 [&_svg]:!h-[18px] [&_svg]:!w-[18px]";
 /** The phone Documents bar's buttons: Survey's 28px boxes with a 16px
  * glyph and a see-through pad to 44px. */
@@ -103,9 +103,11 @@ export function SelectModeBar({
       role="toolbar"
       aria-label={label}
       data-testid={testId}
+      // The phone's bar pulls its 44px into the row, so the list under it
+      // stays put when Select mode starts.
       // Survey's .documents-select-actions: 4px between the word and glyphs.
       className={rowBar
-        ? "flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-x-auto overflow-y-hidden px-0.5 [scrollbar-width:none]"
+        ? "-my-2 flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-x-auto overflow-y-hidden px-0.5 [scrollbar-width:none]"
         : `flex min-w-0 items-center gap-1 ${phone ? "flex-wrap" : ""}`}
     >
       {/* How many are picked: shown on a phone, read out everywhere. */}

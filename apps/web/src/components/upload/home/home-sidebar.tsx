@@ -11,7 +11,7 @@ import { HelpSupportDialog, HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from
 import { accountMenuFooter } from "./account-menu-footer";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
-import { PICK_OFF, PICK_ON } from "./home-control-classes";
+import { PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { cachedDropProjects, isDocumentDrag, readDropProjects, useDocumentDrag } from "./document-drag";
@@ -29,8 +29,7 @@ import {
   type HomeView,
   type HomeViewCounts,
 } from "./home-views";
-import { accountDisplayName } from "@/vendor/survey-home/accountName.js";
-import { userColorFill } from "@/vendor/survey-home/userColors.js";
+import { accountFace, accountName } from "@/lib/account-face";
 
 // Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
 // 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
@@ -40,7 +39,8 @@ import { userColorFill } from "@/vendor/survey-home/userColors.js";
 // a 15px quiet icon (SUITE-RULES "Menu text").
 /** A rail row that isn't picked: Survey's .nav button hover (--hover) and
  * press (--pressed) fills, easing over the state time (KAL-907 round 5). */
-const RAIL_OFF = `${PICK_OFF} hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
+// Survey's side menu: a hovered row takes the fill and keeps its grey words.
+const RAIL_OFF = `cursor-pointer text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)] active:duration-0 transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)]`;
 
 // Survey's rail rows (hub.css .nav button): 6px 8px padding round a 12px
 // line at 1.4, so 28.8px tall, 8px between the 14px icon and the words.
@@ -192,9 +192,9 @@ export function EditorialSidebar({
       aria-label="Home navigation"
       data-testid="home-rail"
       // A phone: Survey's header row, 14px 12px round 28px rows, 8px apart:
-      // the menu and title, then (Documents) the count and Select, then the
-      // avatar. Documents' search row sits under it and draws the line.
-      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:z-30 phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:py-[14px] ${section === "home" ? "phone:border-b-0 phone:pb-0" : "phone:border-b"}`}
+      // the menu and title, then the page's count and Select, then the
+      // avatar. The page's search row sits under it and draws the line.
+      className={`sticky top-0 z-10 flex h-full w-[168px] shrink-0 self-start flex-col gap-0.5 border-r px-2.5 py-4 phone:static phone:z-30 phone:h-auto phone:min-h-[56px] phone:w-full phone:flex-row phone:items-center phone:gap-2 phone:border-r-0 phone:px-3 phone:pt-[14px] phone:pb-0`}
       // The app frame (.app-viewport) already keeps clear of the notch, so
       // the phone row adds no safe-area inset of its own (it doubled it).
       style={{ background: "var(--paper-deep)", borderColor: "var(--rule)" }}
@@ -210,7 +210,7 @@ export function EditorialSidebar({
           ) : (
             <PhoneSectionMenu section={section} onChange={onChange} />
           )}
-          <div ref={phoneHeaderSlotRef} className="flex min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
+          <div ref={phoneHeaderSlotRef} className="flex min-h-11 min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
         </>
       ) : null}
       <p
@@ -380,7 +380,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
   useBackLayer(open, closeMenu);
   const phone = useHomePhone();
   const name = accountName(user);
-  const initials = avatarInitials(name);
+  const face = accountFace(user);
   const online = useOnline();
   const [versionLine, buildLine] = accountMenuFooter();
   useEffect(() => {
@@ -407,7 +407,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
         className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
         onClick={() => (open ? closeMenu() : setOpen(true))}>
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold phone:size-7 phone:text-[11px]"
-          style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
+          style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
         <span className="min-w-0 phone:hidden">
           <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
           <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
@@ -441,7 +441,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
           >
             <div className="home-account-menu__head">
               <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
-                style={{ background: avatarFill(user.id || name), color: "#1c1f26" }}>{initials}</span>
+                style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-semibold leading-[1.4]">{name}</span>
                 {user.email && user.email !== name ? <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{user.email}</span> : null}
@@ -497,25 +497,6 @@ function ProfileMenu({ user, onChange, onStorage }: {
       <HomeShortcutsSheet />
     </div>
   );
-}
-
-/** The account's name, by Survey's own rule (vendor/survey-home/accountName.js,
- * KAL-907 round 5): the profile name unless it is empty or an email, else the
- * email's part before the @ as typed. */
-export function accountName(user: Pick<SettingsUser, "displayName" | "email">): string {
-  return accountDisplayName({ email: user.email ?? "", name: user.displayName ?? "" }, "Account");
-}
-
-// Survey's own colours and id hash (vendor/survey-home/userColors.js), so the
-// same account gets the same colour in every app.
-function avatarFill(id: string) {
-  return userColorFill(id);
-}
-
-function avatarInitials(name: string) {
-  const parts = name.split("@")[0].split(/[\s._-]+/).map((part) => part.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
-  if (parts.length < 2) return (parts[0]?.slice(0, 2) || "?").toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 const iconProps = {

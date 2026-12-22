@@ -72,7 +72,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
             setAttempt((value) => value + 1);
           }}>Try again</button>
         </>
-      ) : <p role="status" className={PAGE_COUNT}>{fromPlot ? "Importing Plot background plans…" : "Importing sheets and nodes…"}</p>}
+      ) : <p role="status" className={PAGE_COUNT}>Importing sheets and nodes…</p>}
     </main>
   );
 }

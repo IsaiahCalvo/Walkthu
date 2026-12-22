@@ -382,7 +382,7 @@ function MoreButton({
           ? "relative"
           : placement === "grid"
             ? "absolute z-10 right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-[3px]"
+            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-[-7px]"
       }`}
     >
       <MoreDots />

@@ -50,17 +50,17 @@ type Item = { action: WalkthroughCardAction; label: string; danger?: boolean; ic
  * Walkthru's Move and Copy to project where Survey has Lock, and Delete
  * last behind a line. A cloud document has no Open: a click or a tap opens
  * it (Survey's rule, decision 5). Each glyph is Survey's menuIconFor's; the
- * Send rows have none, as Survey's, with the slot kept.
+ * Send rows wear the app they go to (SUITE-RULES, "One icon for one thing").
  */
 const ONE: Item[] = [
-  { action: "details", label: "Details" },
+  { action: "details", label: "Details", icon: "infoCircle" },
   { action: "rename", label: "Rename", icon: "edit" },
   { action: "clipboard-copy", label: "Copy", icon: "copy" },
   { action: "paste", label: "Paste", icon: "paste" },
   { action: "labels", label: "Add label…", icon: "tag" },
   { action: "download", label: "Download", icon: "download" },
-  { action: "send-survey", label: "Send to Survey" },
-  { action: "send-plot", label: "Send to Plot" },
+  { action: "send-survey", label: "Send to Survey", icon: "sendToSurvey" },
+  { action: "send-plot", label: "Send to Plot", icon: "sendToPlot" },
   { action: "share", label: "Share", icon: "share" },
   { action: "move", label: "Move to project…", icon: "moveTo" },
   { action: "copy", label: "Copy to project…", icon: "moveTo" },

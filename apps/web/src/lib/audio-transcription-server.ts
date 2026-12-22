@@ -3,6 +3,7 @@ import {
   transcribeWithCloudProviders,
   type CloudTranscriptionComparison,
   type CloudTranscriptionProvider,
+  type CloudTranscriptionFailure,
 } from "./cloud-transcription-providers";
 import { transcribeAudioBlobWithLocalWhisper } from "./local-transcription";
 
@@ -21,7 +22,7 @@ export type AudioTranscriptionOutput =
       comparison?: CloudTranscriptionComparison;
       segments?: TranscriptCue[];
     }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; failure?: CloudTranscriptionFailure };
 
 export async function transcribeAudioBlob(input: {
   recordingId: string;
@@ -35,6 +36,7 @@ export async function transcribeAudioBlob(input: {
 }): Promise<AudioTranscriptionOutput> {
   const env = input.env ?? process.env;
 
+  let cloudFailure: CloudTranscriptionFailure | undefined;
   if (input.mode === "cloud" || input.mode === "auto") {
     const cloud = await transcribeWithCloudProviders({
       blob: input.blob,
@@ -45,6 +47,7 @@ export async function transcribeAudioBlob(input: {
     });
     if (cloud.ok) return cloud;
     if (input.mode === "cloud") return cloud;
+    cloudFailure = cloud.failure;
   }
 
   if (input.mode === "offline" || input.mode === "auto") {
@@ -68,5 +71,6 @@ export async function transcribeAudioBlob(input: {
     ok: false,
     reason:
       "No transcription engine is available. Install the Offline Transcription Pack or configure cloud transcription.",
+    ...(cloudFailure ? { failure: cloudFailure } : {}),
   };
 }

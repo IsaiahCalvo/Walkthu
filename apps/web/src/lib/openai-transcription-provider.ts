@@ -6,6 +6,7 @@ import type {
 import {
   billableResponseJsonRecord,
   fetchBillableProvider,
+  thrownProviderFailure,
 } from "./billable-provider-fetch";
 
 // OpenAI takes at most 25 MB in one transcription request. A longer walk
@@ -169,6 +170,7 @@ export async function transcribeWithOpenAi(
       return {
         ok: false,
         reason: typeof error?.message === "string" ? error.message : "Cloud transcription failed.",
+        failure: { statusCode: response.status },
       };
     }
     // OpenAI reports the length it billed for some models; trust it over ours.
@@ -195,6 +197,7 @@ export async function transcribeWithOpenAi(
     return {
       ok: false,
       reason: error instanceof Error ? error.message : "Cloud transcription failed.",
+      failure: thrownProviderFailure(error),
     };
   } finally {
     await timingRun;

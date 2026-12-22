@@ -5,6 +5,7 @@
 // an icon so the words line up, and the menu is as wide as its longest row.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ViewerModeProvider } from "./viewer-mode";
 import { ViewerShareMenu } from "./viewer-share-menu";
 
 vi.mock("./pdf-export-button", () => ({
@@ -43,6 +44,19 @@ describe("the Share menu's groups", () => {
     // Never two lines in a row, and never one at either end.
     expect(order.join(",")).not.toContain("|,|");
     expect(order[order.length - 1]).not.toBe("|");
+  });
+
+  it("puts what works first for a file with no account, and says sharing needs one (#739)", () => {
+    render(
+      <ViewerModeProvider value={{ mode: "edit", deviceFile: true }}>
+        <ViewerShareMenu walkthroughId="w1" title="Plan" floors={[]} activeFloorId={null} />
+      </ViewerModeProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    const rows = Array.from(
+      screen.getByRole("menu").querySelectorAll('[role="menuitem"], [role="separator"]'),
+    ).map((el) => (el.getAttribute("role") === "separator" ? "|" : (el.textContent ?? "").trim()));
+    expect(rows).toEqual(["Download PDF", "Print", "|", "Share walkthroughNeeds an account"]);
   });
 
   it("gives every row an icon, so the words line up", () => {

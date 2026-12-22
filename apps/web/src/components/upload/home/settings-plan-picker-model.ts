@@ -11,7 +11,7 @@ export type VisiblePlan = Extract<AccountPlan, "free" | "pro" | "enterprise">;
 export const PLAN_ORDER: VisiblePlan[] = ["free", "pro", "enterprise"];
 
 export const CURRENT_PLAN_TRANSCRIPTION_COPY =
-  "Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured.";
+  "Cloud transcription and its limits depend on your account.";
 
 export type PlanTierCardDetails = {
   featureLimit: string;
@@ -23,8 +23,7 @@ export type PlanTierCardDetails = {
 const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   free: {
     featureLimit: "2 active documents / 1 template",
-    transcription:
-      "Cloud access depends on account; server-local when configured",
+    transcription: "Depends on your account",
     storage: "2 GB",
     features: [
       "Create documents",
@@ -37,13 +36,11 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
   pro: {
     featureLimit: "Unlimited personal",
-    transcription:
-      "Cloud access depends on account; server-local when configured",
+    transcription: "Depends on your account",
     storage: "100 GB",
     features: [
       "Unlimited documents",
       "Templates + node styles",
-      "Transcription access by account configuration",
       "Transcript + summary",
       "Actions + next steps",
       "Playback + exports",
@@ -51,8 +48,7 @@ const PLAN_TIER_DETAILS: Record<VisiblePlan, PlanTierCardDetails> = {
   },
   enterprise: {
     featureLimit: "Unlimited team",
-    transcription:
-      "Cloud access depends on account; server-local when configured",
+    transcription: "Depends on your account",
     storage: "Scales with team",
     features: [
       "Everything in Pro",
@@ -70,15 +66,15 @@ export function planPickerTitle(view: PlanPickerView): string {
     ? "Choose Pro"
     : view === "enterprise"
       ? "Enterprise seats"
-      : "Tier list";
+      : "Plans";
 }
 
 export function planPickerSubtitle(view: PlanPickerView): string {
   return view === "pro"
-    ? "Choose a Pro subscription. Transcription availability and usage limits depend on account configuration."
+    ? "Pick a Pro plan. Cloud transcription and its limits depend on your account."
     : view === "enterprise"
-      ? "Enterprise is billed per seat, with dynamic AI usage metered separately."
-      : "A visual breakdown of what each account level unlocks.";
+      ? "You pay for each seat. AI use is billed on its own."
+      : "What each plan includes.";
 }
 
 export function planTierCardDetails(plan: VisiblePlan): PlanTierCardDetails {
@@ -119,8 +115,7 @@ export function proTierFeatures(tier: ProCloudTier): string[] {
   // Preserve the billing-tier input while interim copy remains entitlement-neutral.
   void tier;
   return [
-    "Cloud transcription availability depends on account configuration",
-    "Server-local processing is available only when configured",
+    "Cloud transcription depends on your account",
     "Transcripts and summaries",
     "Talking points, action items, and next steps",
   ];

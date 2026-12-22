@@ -74,7 +74,7 @@ export function ManageAccountSection({
   return (
     <>
       <p
-        className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
+        className="mb-4 max-w-[60ch] text-[12px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
         {MANAGE_ACCOUNT_INTRO_COPY}
@@ -129,7 +129,7 @@ export function ManageAccountSection({
 
       <SettingsBlock
         title="Current plan"
-        sub="Stripe manages paid subscriptions. Developer accounts bypass billing for testing."
+        sub={isDeveloper ? "Developer accounts aren’t billed." : "Stripe takes the payment for a paid plan."}
       >
         <FieldRow label="Plan" hint="Access">
           <div className="flex flex-wrap items-center gap-3">
@@ -149,7 +149,8 @@ export function ManageAccountSection({
             </FieldDesc>
           </div>
         </FieldRow>
-        <FieldRow label="Billing" hint="Stripe">
+        {/* A Free account has nothing to bill, so no empty row. */}
+        {canManageBilling || isDeveloper ? <FieldRow label="Billing" hint="Stripe">
           <div className="flex flex-wrap gap-3">
             {canManageBilling ? (
               <button
@@ -165,7 +166,7 @@ export function ManageAccountSection({
               <FieldDesc>Developer accounts do not use Stripe billing.</FieldDesc>
             ) : null}
           </div>
-        </FieldRow>
+        </FieldRow> : null}
       </SettingsBlock>
 
       <PlanPickerSection

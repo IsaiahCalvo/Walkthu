@@ -30,7 +30,7 @@ it("filters Archive by document name and distinguishes an empty search", async (
   expect(screen.queryByText("School")).toBeNull();
   expect(screen.getByText("Office")).toBeTruthy();
   fireEvent.change(search, { target: { value: "gym" } });
-  expect(screen.getByText("Nothing in Archive matches.")).toBeTruthy();
+  expect(screen.getByText("No archived items match your search")).toBeTruthy();
 });
 
 it("uses Document name and active documents in the relevant UI copy", () => {

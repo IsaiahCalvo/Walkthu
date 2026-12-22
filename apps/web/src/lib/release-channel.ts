@@ -13,7 +13,8 @@ export function webReleaseChannel(): ReleaseChannel {
 }
 
 export const NIGHTLY_NAME = "Walkthru Nightly";
-export const NIGHTLY_COLOR = "#8b5cf6";
+// White words on it read at 5.7:1 (#696).
+export const NIGHTLY_COLOR = "#7c3aed";
 
 export function nightlyTitle(title: string): string {
   const t = title.trim();

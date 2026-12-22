@@ -43,7 +43,7 @@ describe("settings pick row", () => {
     expect(onChange).toHaveBeenCalledWith("24h");
   });
 
-  it("fits 100% width with wrapping labels and 44px touch height on narrow screens without changing desktop sizing (#466)", () => {
+  it("fits 100% width with one-line labels and 44px touch height on narrow screens without changing desktop sizing (#466)", () => {
     const { container } = render(
       <Segment
         value="std"
@@ -61,6 +61,7 @@ describe("settings pick row", () => {
     expect(group.className).toContain("max-w-full");
     expect(group.className).toContain("phone:flex");
     expect(group.className).toContain("phone:w-full");
+    expect(group.className).toContain("phone:overflow-x-auto");
 
     for (const label of ["Low (32 kbps)", "Standard (64 kbps)", "High (128 kbps)"]) {
       const btn = screen.getByRole("button", { name: label });
@@ -68,10 +69,10 @@ describe("settings pick row", () => {
       expect(btn.className).toContain("whitespace-nowrap");
       expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
       expect(btn.className).toContain("phone:min-h-[44px]");
-      expect(btn.className).toContain("phone:flex-1");
-      expect(btn.className).toContain("phone:min-w-0");
-      expect(btn.className).toContain("phone:whitespace-normal");
-      expect(btn.className).toContain("phone:break-words");
+      // One line each: a choice never breaks in two ("24 / h"); a row too
+      // wide for the phone scrolls sideways instead.
+      expect(btn.className).toContain("phone:flex-[1_0_auto]");
+      expect(btn.className).not.toContain("phone:whitespace-normal");
     }
   });
 });

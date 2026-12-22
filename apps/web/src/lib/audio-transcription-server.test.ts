@@ -277,7 +277,7 @@ describe("transcribeAudioBlob", () => {
       fetchImpl,
     });
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
       reason: "Deepgram unavailable",
     });

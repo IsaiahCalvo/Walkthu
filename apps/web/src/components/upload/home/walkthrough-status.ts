@@ -1,3 +1,5 @@
+import { matchesSearch } from "@/lib/search-match";
+
 // A walkthrough's stored status (walkthroughs.status) in plain words. The
 // phone uses the same words (apps/mobile walkthroughList.ts). Home's web list
 // shows no status at all (KAL-907): no column, no dot and no filter tabs
@@ -45,8 +47,8 @@ export function filterHomeWalkthroughs<T extends { id?: string; name: string; ad
   if (!trimmedQuery) return [...walkthroughs];
   return walkthroughs.filter(
     (w) =>
-      w.name.toLowerCase().includes(trimmedQuery) ||
-      (w.address ?? "").toLowerCase().includes(trimmedQuery) ||
-      Boolean(labelsOf && w.id && labelsOf(w.id).some((label) => label.toLowerCase().includes(trimmedQuery))),
+      matchesSearch(w.name, trimmedQuery) ||
+      matchesSearch(w.address ?? "", trimmedQuery) ||
+      Boolean(labelsOf && w.id && labelsOf(w.id).some((label) => matchesSearch(label, trimmedQuery))),
   );
 }

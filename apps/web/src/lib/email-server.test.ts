@@ -80,7 +80,7 @@ describe("sendOrganizationInviteEmail", () => {
     expect(body).toMatchObject({
       sender: { name: "Walkthrough", email: "invites@example.com" },
       to: [{ email: "person@example.com" }],
-      subject: "You're invited to Calvo Electric on Walkthrough",
+      subject: "You're invited to Calvo Electric on Walkthru",
     });
     expect(body.textContent).toContain("https://app.test/invites/token");
     expect(body.htmlContent).toContain("https://app.test/invites/token");

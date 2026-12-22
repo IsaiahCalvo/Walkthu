@@ -21,6 +21,7 @@ import {
   deletePreparedSupabaseAccount,
   type AccountDeletionResult,
 } from "@/lib/account-deletion";
+import { publicAppUrl } from "@/lib/public-app-url";
 
 // ---------------------------------------------------------------------------
 // Settings — display name + account preferences persist to Supabase Auth
@@ -366,7 +367,7 @@ export async function inviteOrganizationMemberAction(input: {
   ).select("id").maybeSingle();
   if (error) return { ok: false, reason: error.message };
   const invitePath = `/invites/${token}`;
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  const appUrl = publicAppUrl() || "http://localhost:3000";
   const emailResult = await sendCompanyInviteEmail({
     inviteId: typeof inviteRow?.id === "string" ? inviteRow.id : null,
     to: email,
@@ -496,10 +497,16 @@ export async function acceptOrganizationInviteAction(
   if (!user.email) return { ok: false, reason: "Your account needs an email address." };
   const supabase = createSupabaseAdminClient();
   const { data: identity, error: identityError } = await supabase.auth.admin.getUserById(user.id);
-  const confirmedEmail = identity?.user?.email_confirmed_at ? identity.user.email : null;
-  if (identityError || !confirmedEmail ||
-      normalizeInviteEmail(confirmedEmail) !== normalizeInviteEmail(user.email)) {
+  // Not being able to look is not the person's email being unconfirmed (#1084).
+  if (identityError || !identity?.user) {
+    return { ok: false, reason: "Couldn't check your account. Try again in a moment." };
+  }
+  const confirmedEmail = identity.user.email_confirmed_at ? identity.user.email : null;
+  if (!confirmedEmail) {
     return { ok: false, reason: "Confirm your email before accepting this invite." };
+  }
+  if (normalizeInviteEmail(confirmedEmail) !== normalizeInviteEmail(user.email)) {
+    return { ok: false, reason: "Your account's email has changed. Sign out, sign in again, then accept." };
   }
   const { data: invite, error: inviteErr } = await supabase
     .from("organization_invites")

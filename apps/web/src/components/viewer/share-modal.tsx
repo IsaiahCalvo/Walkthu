@@ -114,6 +114,7 @@ export function ShareModal({ walkthroughId, open, onClose, returnFocusRef }: Pro
 
   function handleRevoke(shareLinkId: string) {
     setError(null);
+    setCopyFeedback(null);
     startTransition(async () => {
       const result = await orUnreachable(revokeShareLinkAction({ shareLinkId }));
       if (!result.ok) {
@@ -155,7 +156,7 @@ export function ShareModal({ walkthroughId, open, onClose, returnFocusRef }: Pro
       }}
       className={SHARE_MODAL_CLASS}
     >
-      <div className={`${DIALOG_HEAD} shrink-0 [&>button]:h-11 [&>button]:w-11`}>
+      <div className={`${DIALOG_HEAD} shrink-0`}>
         <div className="min-w-0">
           <h2 className={DIALOG_TITLE}>Share walkthrough</h2>
           <p className={DIALOG_SUB}>

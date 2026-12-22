@@ -185,7 +185,10 @@ export function TabStrip({
   return (
     <div
       data-testid="tab-strip"
-      className="viewer-editorial relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
+      data-home-only={drawings.length === 0 ? "" : undefined}
+      // On a phone Home alone needs no tab over it (Survey's and Plot's phone
+      // show none): the strip comes in with the first open walkthrough.
+      className="viewer-editorial phone:data-home-only:hidden relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
     >
       <div
         ref={scroller}

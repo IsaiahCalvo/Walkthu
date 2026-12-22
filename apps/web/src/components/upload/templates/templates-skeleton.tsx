@@ -19,6 +19,8 @@ import {
   PAGE_HEAD_COUNT,
   PAGE_HEAD_TITLE,
   PAGE_TITLE,
+  PHONE_HEAD,
+  PHONE_HEAD_ACTIONS,
 } from "../home/home-control-classes";
 
 const ROWS = 4;
@@ -32,30 +34,31 @@ export function TemplatesSkeleton() {
       style={{ background: "var(--paper-deep)" }}
       data-testid="templates-skeleton"
     >
-      <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
-        <div className={`${PAGE_HEAD_TITLE} shrink`}>
-          <h1 className={`${PAGE_TITLE} phone:hidden`}>Templates</h1>
+      <header className={`${PAGE_HEAD} ${PHONE_HEAD}`}>
+        {/* A phone's header row above has the title. */}
+        <div className={`${PAGE_HEAD_TITLE} shrink phone:hidden`}>
+          <h1 className={PAGE_TITLE}>Templates</h1>
           <div className={PAGE_HEAD_COUNT} data-testid="templates-skeleton-count">
             <Skeleton label="Loading templates…" className="flex items-center">
               <SkeletonBlock w={150} h={9} />
             </Skeleton>
           </div>
         </div>
-        <div aria-hidden="true" className={`${PAGE_HEAD_ACTIONS} invisible phone:w-full phone:justify-start`}>
-          <HomeSearchField label="Search templates" value="" onChange={noop} />
+        <div aria-hidden="true" className={`${PAGE_HEAD_ACTIONS} invisible ${PHONE_HEAD_ACTIONS}`}>
+          <HomeSearchField shortcut label="Search templates" value="" onChange={noop} />
         </div>
       </header>
       {/* The loaded page's own columns (templates-panel.tsx): the list and
           the editor side by side on a desk, the list alone on a phone. */}
-      <div className="grid flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-2 px-2 pb-2 lg:grid-cols-[260px_minmax(0,1fr)] phone:grid-cols-1 phone:px-0 phone:pb-0">
-        <aside aria-hidden="true" className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} phone:rounded-none phone:border-x-0`}>
-          <div className={LIST_CARD_HEAD} data-testid="templates-skeleton-head">
+      <div className="grid flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-2 px-2 pb-2 lg:grid-cols-[260px_minmax(0,1fr)] phone:grid-cols-1 phone:pt-2">
+        <aside aria-hidden="true" className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} phone:p-0`}>
+          <div className={`${LIST_CARD_HEAD} phone:hidden`} data-testid="templates-skeleton-head">
             <button type="button" tabIndex={-1} className={`${BUTTON_PRIMARY} invisible`}>
               <svg aria-hidden="true" viewBox="0 0 16 16" />
               New template
             </button>
           </div>
-          <Skeleton label="Loading templates…" className={`${LIST_CARD_LIST} -mb-2`}>
+          <Skeleton label="Loading templates…" className={`${LIST_CARD_LIST} -mb-2 phone:m-0 phone:border-t-0`}>
             {range(ROWS).map((i) => (
               <div key={i} className={`${LIST_CARD_ROW} gap-[7px]`} data-testid="templates-skeleton-row">
                 <SkeletonBlock w={skeletonWidth(i)} h={11} />

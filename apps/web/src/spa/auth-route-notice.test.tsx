@@ -25,7 +25,7 @@ vi.mock("@/lib/web-runtime/navigation", async (importOriginal) => {
 import { AuthRoute } from "./pages";
 
 const RECEIVED =
-  "Account request received. Check your email if confirmation is required, then sign in.";
+  "Check your inbox for a confirmation link. Click it to verify your account, then sign in.";
 
 beforeEach(() => {
   vi.stubGlobal(

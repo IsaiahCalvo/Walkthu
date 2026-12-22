@@ -29,11 +29,9 @@ export function PlanTierCards({
 }) {
   return (
     <div
-      className="grid gap-4"
-      style={{
-        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-        width: "100%",
-      }}
+      // Side by side where there is room; one under the other on a phone or
+      // a tablet, as Survey's plan grid does.
+      className="grid w-full grid-cols-3 gap-4 [@media(max-width:860px)]:grid-cols-1 phone:grid-cols-1"
     >
       {PLAN_ORDER.map((plan) => (
         <PlanTierCard
@@ -72,14 +70,14 @@ export function PlanTierCard({
 
   return (
     <div
-      className="flex min-h-[440px] min-w-0 flex-col gap-4 rounded-[8px] p-4"
+      className="flex min-h-[440px] [@media(max-width:860px)]:min-h-0 phone:min-h-0 min-w-0 flex-col gap-4 rounded-[8px] p-4"
       style={{
         border: current ? "1px solid var(--accent)" : "1px solid var(--rule)",
         background: "var(--paper-deep)",
         opacity: dimmed ? 0.72 : 1,
       }}
     >
-      <div className="min-h-[118px]">
+      <div className="min-h-[118px] [@media(max-width:860px)]:min-h-0 phone:min-h-0">
         <div className="flex min-h-[28px] items-center justify-between gap-3">
           <h3 className="whitespace-nowrap text-[15px] font-semibold">
             {config.name}

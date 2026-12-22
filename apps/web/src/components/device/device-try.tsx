@@ -300,7 +300,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             <span className="sm:hidden">On this device only.</span>
             <span className="hidden sm:inline">Kept on this device only. Sign in to keep it in your account.</span>
           </span>
-          <SignInLink className="flex h-7 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] px-3 font-semibold transition-shadow hover:shadow-[inset_0_0_0_999px_var(--state-fill-hover)] active:shadow-[inset_0_0_0_999px_var(--state-fill-press)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]" />
+          <SignInLink className="flex h-7 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] px-3 font-semibold transition-shadow hover:shadow-[inset_0_0_0_999px_var(--state-fill-hover)] active:shadow-[inset_0_0_0_999px_var(--state-fill-press)] relative max-sm:h-8 pointer-coarse:h-8 pointer-coarse:min-w-[44px] max-sm:after:absolute max-sm:after:-inset-y-1.5 max-sm:after:inset-x-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:inset-x-0" />
         </div>
         <div className="min-h-0 flex-1">
           <DynamicLoadErrorBoundary
@@ -351,7 +351,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
         <Link
           href="/"
           aria-label="Walkthru home"
-          className="mb-4 inline-flex self-start rounded-[6px] text-[var(--ink)] max-sm:mb-0"
+          className="mb-4 inline-flex self-start rounded-[6px] text-[var(--ink)] max-sm:mb-0 max-sm:self-center"
         >
           <WalkthroughLogo size={21} />
         </Link>

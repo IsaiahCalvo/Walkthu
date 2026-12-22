@@ -4,7 +4,7 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
-import { LABEL, LEDGER_HEAD, LEDGER_ROW, PAGE_COUNT, ledgerGridClass } from "./home-control-classes";
+import { DOCUMENT_FILE, DOCUMENT_PICTURE, DOCUMENT_ROW, LABEL, LEDGER_HEAD, PAGE_COUNT, ledgerGridClass } from "./home-control-classes";
 import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { opensOnTap, useHomePhone } from "./home-pointer";
@@ -273,6 +273,7 @@ export function ProjectFiles({
               />
             ) : null}
             <SelectToggle
+              look="icon"
               testId="project-files-select"
               active={selectMode}
               onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())}
@@ -287,7 +288,7 @@ export function ProjectFiles({
             lastPointerType.current = event.pointerType;
           }}
         >
-          <div role="presentation" className={`${LEDGER_HEAD} ${ledgerGridClass(false)} phone:hidden`} data-testid="project-documents-head">
+          <div role="presentation" className={`${LEDGER_HEAD} ${ledgerGridClass(false)} phone:hidden!`} data-testid="project-documents-head">
             <span className="flex items-center justify-center">
               {selectMode ? <span className="-my-[7px] flex"><SelectAllBox count={picked.length} total={shownIds.length} onToggleAll={onToggleAll} /></span> : null}
             </span>
@@ -327,16 +328,16 @@ export function ProjectFiles({
                         onDoubleClick={selectMode ? undefined : () => openEntry(entry)}
                         onKeyDown={onRowKeyDown(entry)}
                         {...dragProps(entry)}
-                        className={`${LEDGER_ROW} ${ledgerGridClass(false)} w-full cursor-pointer text-left text-[var(--ink)] transition-[background-color,opacity] [&_img]:pointer-events-none`}
+                        className={`${DOCUMENT_ROW} ${ledgerGridClass(false)} w-full cursor-pointer text-left text-[var(--ink)] transition-[background-color,opacity] [&_img]:pointer-events-none`}
                         style={{ background: isPicked ? "var(--bg-elev-3)" : undefined, opacity: dragging ? 0.5 : undefined }}
                       >
-                        <span className="flex items-center justify-center px-2 empty:px-0">
+                        <span className="flex items-center justify-center px-2 empty:px-0 phone:px-0">
                           {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
                         </span>
-                        <span className="flex items-center justify-center">
+                        <span className={DOCUMENT_PICTURE}>
                           <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
                         </span>
-                        <span className="flex min-w-0 flex-col justify-center px-[14px] py-3">
+                        <span className={DOCUMENT_FILE}>
                           <span className="truncate text-[13px] font-semibold">{name}</span>
                           <span className="hidden truncate text-[12px] leading-[1.4] text-[var(--ink-muted)] phone:block">
                             {[project.name, fmtLongDate(doc?.updated_at) || null].filter(Boolean).join(" · ")}
@@ -350,10 +351,10 @@ export function ProjectFiles({
                           <span className="block text-[var(--ink-muted)]">{doc ? fmtLongDate(doc.updated_at) : " "}</span>
                         </span>
                         <span className="home-col-size min-w-0 py-3 text-[11px] tabular-nums">{fmtSize(doc?.size_bytes)}</span>
-                        <span />
+                        <span className="phone:hidden" />
                       </button>
                       {selectMode ? null : (
-                        <span className="absolute right-[6px] top-1/2 z-10 -translate-y-1/2 phone:right-0">
+                        <span className="absolute right-[6px] top-1/2 z-10 -translate-y-1/2 phone:left-[-7px] phone:right-auto">
                           <RowMoreButton name={name} onOpen={(at) => rowMenu.open(entry, at)} />
                         </span>
                       )}

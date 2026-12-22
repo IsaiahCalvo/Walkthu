@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
 import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
+import { useIsReadonly, useViewerMode } from "./viewer-mode";
 
 type WalkthroughViewerEmptyStateProps = {
   walkthroughId: string;
@@ -10,6 +12,8 @@ type WalkthroughViewerEmptyStateProps = {
 export function WalkthroughViewerEmptyState({
   walkthroughId,
 }: WalkthroughViewerEmptyStateProps) {
+  const readonly = useIsReadonly();
+  const { editInvite } = useViewerMode();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,9 +48,13 @@ export function WalkthroughViewerEmptyState({
           This walkthrough is empty
         </h2>
         <p className="mt-2 text-[13px] text-[var(--text-muted)]">
-          Add a floor plan to get started, or delete this walkthrough from Home.
+          {readonly
+            ? "It has no plan yet."
+            : editInvite
+              ? "Add a floor plan to get started."
+              : "Add a floor plan to get started, or delete this walkthrough from Home."}
         </p>
-        <div className="mt-6">
+        {readonly ? null : <div className="mt-6">
           <input
             ref={fileRef}
             type="file"
@@ -63,7 +71,7 @@ export function WalkthroughViewerEmptyState({
             type="button"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+            className={BUTTON_PRIMARY}
           >
             {uploading ? "Preparing plan…" : "Add plan"}
           </button>
@@ -72,7 +80,7 @@ export function WalkthroughViewerEmptyState({
               {error}
             </p>
           ) : null}
-        </div>
+        </div>}
       </div>
     </div>
   );

@@ -26,6 +26,7 @@ const mockState = vi.hoisted(() => ({
     organization_invites: [] as DbRow[],
   },
   confirmedEmail: true,
+  accountLookupFails: false,
   beforeAccept: undefined as (() => void) | undefined,
   sentEmails: [] as Array<{ to: string; organizationName: string; inviteUrl: string }>,
 }));
@@ -161,7 +162,7 @@ function createAdminQuery(table: keyof TestDb) {
 vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(() => ({
     from: (table: keyof TestDb) => createAdminQuery(table),
-    auth: { admin: { getUserById: async () => ({
+    auth: { admin: { getUserById: async () => mockState.accountLookupFails ? { data: { user: null }, error: { message: "down" } } : ({
       data: { user: { email: mockState.user.email, email_confirmed_at: mockState.confirmedEmail ? "2026-12-01" : null } },
       error: null,
     }) } },
@@ -202,6 +203,7 @@ describe("Company invites, owner protection, and seat math (#589, #590)", () => 
     };
     mockState.sentEmails = [];
     mockState.confirmedEmail = true;
+    mockState.accountLookupFails = false;
     mockState.beforeAccept = undefined;
     mockState.db = {
       organizations: [
@@ -241,6 +243,13 @@ describe("Company invites, owner protection, and seat math (#589, #590)", () => 
     });
     expect(mockState.db.organization_members.map((row) => row.user_id)).toEqual(["owner-1"]);
     expect(invite.status).toBe(condition === "revoked" ? "revoked" : "pending");
+  });
+
+  it("doesn't blame the email when the account couldn't be checked (#1084)", async () => {
+    mockState.accountLookupFails = true;
+    expect(await acceptOrganizationInviteAction("token")).toEqual({
+      ok: false, reason: "Couldn't check your account. Try again in a moment.",
+    });
   });
 
   it("inviting a pending address again sends the same invite, so the first link still opens", async () => {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useBackLayer } from "@/lib/back-layer";
@@ -11,7 +10,8 @@ import { newProjectWalk } from "@/lib/suite/project-client";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
-import { BUTTON, BUTTON_PRIMARY, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE } from "./home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE, PHONE_CONTROL, PHONE_HEAD, PHONE_HEAD_ACTIONS } from "./home-control-classes";
+import { HomeEmptyState } from "./home-empty-state";
 import { HomeSearchField } from "./home-search-field";
 import { useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { HomeToastProvider, useHomeToast } from "./home-toast";
@@ -21,10 +21,15 @@ import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { projectActionReason, useProjectListActions } from "./use-project-list-actions";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
-import { DetailHeadPlaceholder, DetailPlaceholder, ProjectListPane } from "./projects-panel-parts";
+import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, NewProjectDialog, ProjectListPane } from "./projects-panel-parts";
+import { HomeIcon } from "./home-icons";
+import { CountWords } from "./count-words";
+import { PhoneHeaderRow } from "./phone-header";
+import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { ProjectDetailBody } from "./projects-detail";
 import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
+import { matchesSearch } from "@/lib/search-match";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
@@ -97,6 +102,7 @@ function ProjectsPanelBody({
   const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers } | null>(null);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");
+  const [namingProject, setNamingProject] = useState(false);
   const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
   const [sharedProjectId, setSharedProjectId] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
@@ -125,7 +131,7 @@ function ProjectsPanelBody({
   const matches = list?.projects
     .filter(({ id }) => !projectActions.hiddenIds.has(id))
     .map(projectActions.shownEntry)
-    .filter((entry) => !needle || entry.name.toLowerCase().includes(needle));
+    .filter((entry) => !needle || matchesSearch(entry.name, needle));
   const linkedPath = !picked && linkedProjectId ? `/api/suite/projects?project=${encodeURIComponent(linkedProjectId)}` : null;
   const linkedDetail = linkedPath && detailResult?.path === linkedPath && "data" in detailResult ? detailResult.data : null;
   // A link opens its project; else the desktop opens on the first project and the phone waits for a tap.
@@ -166,7 +172,7 @@ function ProjectsPanelBody({
   const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
   // "Survey documents" (yours, in no project) leads the first page's list.
   const showLoose = Boolean(list?.looseSurveyCount) &&
-    (!needle || `${LOOSE_SURVEY_DOCUMENTS.name} not in a project`.toLowerCase().includes(needle));
+    (!needle || matchesSearch(`${LOOSE_SURVEY_DOCUMENTS.name} not in a project`, needle));
   const shownProjects = list
     ? [
       ...(showLoose ? [LOOSE_SURVEY_DOCUMENTS] : []),
@@ -178,14 +184,27 @@ function ProjectsPanelBody({
   const count = list
     ? `${total}${list.nextOffset !== null ? "+" : ""} project${total === 1 ? "" : "s"}`
     : " ";
+  // A phone: the header row says Projects, with the count and Select beside
+  // it; the row under it holds the search and New project, or, inside a
+  // project, the way back, its search and New / Import (Survey's phone).
   const countInHeader = phone && phoneHeaderSlot !== null;
-  const emptyText = !list
-    ? null
-    : !needle && total === 0 && !list.looseSurveyCount
-      ? "No projects yet."
-      : shownProjects?.length === 0
-        ? "No projects match your search."
-        : null;
+  const noProjects = Boolean(list) && !needle && total === 0 && !list?.looseSurveyCount;
+  const noMatch = Boolean(list) && !noProjects && shownProjects?.length === 0;
+  // Survey's words. Two panes show it on the right with the list left quiet;
+  // one pane (a phone, a narrow window) shows it in the list.
+  const emptyLook = noProjects ? (
+    <HomeEmptyState
+      top={96}
+      icon="folder"
+      line="No projects yet"
+      description="Create a project to group related documents."
+      actionLabel="New project"
+      onAction={() => setNamingProject(true)}
+    />
+  ) : noMatch ? (
+    <HomeEmptyState top={48} icon="search" line="No projects match your search" />
+  ) : null;
+  const emptyText = noMatch ? "No projects match your search." : null;
 
   async function createWalk(projectId: string) {
     setCreating(true);
@@ -291,12 +310,20 @@ function ProjectsPanelBody({
     listAnchor.current = next.anchor;
     setListSelected(next.selected);
   };
+  const listSelectToggle = selectableIds.length || listSelectMode ? (
+    <SelectToggle
+      look={countInHeader ? "count" : "icon"}
+      testId="projects-select"
+      active={listSelectMode}
+      onChange={(on) => (on ? setListSelectMode(true) : exitListSelect())}
+    />
+  ) : null;
   const listSelectHead = (
     <>
-      {phone ? <SelectToggle testId="projects-select" active onChange={exitListSelect} /> : null}
       <SelectModeBar
         label="Project actions"
         phone={phone}
+        rowBar={phone}
         count={pickedProjects.length}
         total={selectableIds.length}
         allSelected={allPicked(listSelected, selectableIds)}
@@ -315,7 +342,7 @@ function ProjectsPanelBody({
           },
         ]}
       />
-      {phone ? null : <span className="ml-auto"><SelectToggle testId="projects-select" active onChange={exitListSelect} /></span>}
+      {countInHeader ? null : <span className="ml-auto">{listSelectToggle}</span>}
     </>
   );
   const menuEntry = rowMenu.menu?.row ?? null;
@@ -345,6 +372,29 @@ function ProjectsPanelBody({
   // One pane (phone, or a desktop window too narrow for two) hides the pane
   // not in use; `phone:hidden` keeps the phone's first paint right too.
   const onePaneHidden = twoPane ? "phone:hidden" : "hidden";
+  // Beside the name on a desktop; in the phone's second header row.
+  const backToProjects = countInHeader ? (
+    <button type="button" className={`${BUTTON} ${PHONE_CONTROL}`} aria-label="All projects" onClick={showAllProjects}>
+      <HomeIcon name="chevronLeft" />
+      Projects
+    </button>
+  ) : (
+    <button type="button" className={BUTTON} onClick={showAllProjects}>All projects</button>
+  );
+  const documentSearch = (
+    <HomeSearchField label="Search documents" compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
+  );
+  const newInProject = project && !loose && project.role !== "viewer" ? (onFile ? (
+    <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label="New / Import in project"
+      onClick={() => setPicker({ project })}>
+      <HomeIcon name="plus" />
+      New / Import
+    </button>
+  ) : (
+    <button type="button" className={`${BUTTON} ${countInHeader ? PHONE_CONTROL : ""}`} disabled={creating} onClick={() => void createWalk(project.id)}>
+      {creating ? "Creating…" : "New document in project"}
+    </button>
+  )) : null;
   const shareOpen = project !== null && sharedProjectId === project.id;
 
   return (
@@ -356,31 +406,58 @@ function ProjectsPanelBody({
       data-surface="home"
       data-surface-current=""
     >
+      {countInHeader && phoneHeaderSlot ? (
+        <PhoneHeaderRow
+          slot={phoneHeaderSlot}
+          count={showDetailOnPhone
+            ? detail ? countLabel(detail.walks.length + detail.documents.length + (detail.drawings?.length ?? 0), "file") : " "
+            : listSelectMode ? `${pickedProjects.length} selected` : count}
+          countTestId="projects-count"
+        >
+          {showDetailOnPhone ? null : listSelectToggle}
+        </PhoneHeaderRow>
+      ) : null}
       {/* Survey's page head: a 20px title and its count, search on the right. */}
-      <header className={`${PAGE_HEAD} phone:flex-wrap phone:gap-3 phone:px-3`}>
-        {countInHeader ? createPortal(
-          // A phone: the header row says Projects; its count sits beside it.
-          <span className="min-w-0 flex-1 truncate text-[12px] leading-7 text-[var(--ink-muted)]" data-testid="projects-count" aria-live="polite">{count}</span>,
-          phoneHeaderSlot!,
-        ) : (
+      <header className={`${PAGE_HEAD} ${countInHeader ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
+        {countInHeader ? null : (
           <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
             <h1 className={PAGE_TITLE}>Projects</h1>
-            <p className={PAGE_HEAD_COUNT} data-testid="projects-count">{count}</p>
+            <p className={PAGE_HEAD_COUNT} data-testid="projects-count"><CountWords label={count} /></p>
           </div>
         )}
-        <div className={`${PAGE_HEAD_ACTIONS} phone:w-full phone:justify-start ${showDetailOnPhone ? onePaneHidden : ""}`}>
-          <HomeSearchField label="Search projects" value={query} onChange={(next) => {
-            const term = next.trim().toLowerCase();
-            if (term !== needle) {
-              setOffset(0);
-              if (!complete || !pickedShown?.name.toLowerCase().includes(term)) showAllProjects();
-            }
-            setQuery(next);
-          }} />
-          {/* Survey's Projects head holds search only: + New project opens the
-              list card, and New / Import sits on the picked project (KAL-917). */}
-        </div>
+        {countInHeader && showDetailOnPhone ? (
+          <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>
+            {backToProjects}
+            {project ? documentSearch : null}
+            {project ? newInProject : null}
+          </div>
+        ) : countInHeader && listSelectMode ? (
+          <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>{listSelectHead}</div>
+        ) : (
+          <div className={`${PAGE_HEAD_ACTIONS} ${countInHeader ? PHONE_HEAD_ACTIONS : "phone:w-full phone:justify-start"} ${showDetailOnPhone ? onePaneHidden : ""}`}>
+            <HomeSearchField shortcut label="Search projects" value={query} onChange={(next) => {
+              const term = next.trim().toLowerCase();
+              if (term !== needle) {
+                setOffset(0);
+                if (!complete || !pickedShown || !matchesSearch(pickedShown.name, term)) showAllProjects();
+              }
+              setQuery(next);
+            }} />
+            {/* On a desktop + New project opens the list card, and New /
+                Import sits on the picked project (KAL-917). */}
+            {countInHeader ? <NewProjectButton onClick={() => setNamingProject(true)} /> : null}
+          </div>
+        )}
       </header>
+      {namingProject ? (
+        <NewProjectDialog
+          onClose={() => setNamingProject(false)}
+          onCreated={(entry) => {
+            setNamingProject(false);
+            router.push(`/survey-projects/${entry.id}`);
+          }}
+        />
+      ) : null}
       {uploadError && <div role="alert" className="flex items-center gap-2 px-[18px] pb-3 text-sm text-[var(--danger-text)]">
         {uploadError}{onRetry && <button type="button" className={BUTTON} onClick={onRetry}>Retry</button>}
       </div>}
@@ -390,7 +467,7 @@ function ProjectsPanelBody({
           const { id } = await newProjectWalk(picker.project?.id);
           router.push(`/walkthroughs/${id}`);
         }} />}
-      <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:px-0 phone:pb-0`}>
+      <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:pt-2`}>
         <ProjectListPane
           projects={shownProjects}
           loading={!list && !listFailed}
@@ -398,13 +475,15 @@ function ProjectsPanelBody({
           hiddenClass={showDetailOnPhone ? onePaneHidden : ""}
           pickedId={project?.id ?? null}
           emptyText={emptyText}
+          empty={twoPane ? null : emptyLook}
           onPick={pick}
           onRetry={() => {
             setListResult(null);
             setListAttempt((value) => value + 1);
           }}
           footer={paging}
-          onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
+          onNewProject={() => setNamingProject(true)}
+          headless={countInHeader}
           selectMode={listSelectMode}
           selectedIds={listSelected}
           onRowClick={onProjectRowClick}
@@ -412,16 +491,14 @@ function ProjectsPanelBody({
           swipeActions={rowActions}
           swipe={phone}
           onExplain={(reason) => toast.show({ text: reason })}
-          headEnd={selectableIds.length ? (
-            <SelectToggle testId="projects-select" active={false} onChange={() => setListSelectMode(true)} />
-          ) : null}
+          headEnd={listSelectToggle}
           selectHead={listSelectHead}
         />
         <section
           ref={detailRef}
           aria-label={project ? project.name : "Project"}
           data-testid="project-detail"
-          className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${PAGE_CARD} phone:rounded-none phone:border-x-0 ${
+          className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${PAGE_CARD} ${
             showDetailOnPhone ? "" : onePaneHidden
           }`}
         >
@@ -435,12 +512,12 @@ function ProjectsPanelBody({
                   shows (a phone, or a desktop window too narrow for two) or
                   a link opened this project; beside the list it hides. */}
               <div className={DETAIL_HEAD} data-testid="project-detail-head">
-                <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`}>
-                  <button type="button" className={BUTTON} onClick={showAllProjects}>
-                    All projects
-                  </button>
-                  {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
-                </nav>
+                {countInHeader ? null : (
+                  <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`}>
+                    {backToProjects}
+                    {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
+                  </nav>
+                )}
                 <div className="flex min-w-[160px] flex-1 items-center gap-2.5">
                   <h2 className={DETAIL_TITLE}>
                     {project.name}
@@ -450,26 +527,15 @@ function ProjectsPanelBody({
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   {!loose && linkedProjectId !== project.id ? (
                     <Link href={`/survey-projects/${project.id}`} aria-label="Project details" className={ICON_BUTTON}>
-                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="8" cy="8" r="2" />
-                        <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" />
-                        <circle cx="8" cy="8" r="4.2" />
-                      </svg>
+                      <HomeIcon name="settings" size={14} />
                     </Link>
                   ) : null}
-                  <HomeSearchField label="Search documents" value={documentQuery} onChange={setDocumentQuery} />
+                  {countInHeader ? null : documentSearch}
                   {!loose && <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => {
                     setCopyStatus("");
                     setSharedProjectId(shareOpen ? null : project.id);
                   }}>Share / Members</button>}
-                  {!loose && project.role !== "viewer" && (onFile ? (
-                    <button type="button" className={BUTTON_PRIMARY} aria-label="New / Import in project"
-                      onClick={() => setPicker({ project })}>New / Import</button>
-                  ) : (
-                    <button type="button" className={BUTTON} disabled={creating} onClick={() => void createWalk(project.id)}>
-                      {creating ? "Creating…" : "New document in project"}
-                    </button>
-                  ))}
+                  {countInHeader ? null : newInProject}
                 </div>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5">
@@ -529,9 +595,11 @@ function ProjectsPanelBody({
                 </div>
               )}
             </div>
+          ) : !linkedProjectId && noProjects ? (
+            emptyLook
           ) : !linkedProjectId && list && total === 0 ? (
             <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>
-              {showLoose ? "Select Survey documents to view your files." : needle ? "Try a different project name." : "No projects yet."}
+              {showLoose ? "Select Survey documents to view your files." : "Try a different project name."}
             </p>
           ) : (!list && !listFailed) || linkedProjectId ? (
             <>
@@ -610,16 +678,37 @@ function load<T>(path: string, set: (result: Loaded<T>) => void, scope: string |
     });
   return () => controller.abort();
 }
-function ProjectMembers({ projectId }: { projectId: string }) {
-  const [result, setResult] = useState<{ rows: { id: string; email: string | null; role: string }[] } | { error: true } | null>(null);
+type ProjectMember = { id: string; user_id: string | null; email: string | null; role: string; name?: string | null };
+type ProjectPerson = { user_id: string; name: string | null; email: string | null };
+
+/** Members with the names Survey shows, in name order (#1083). */
+function namedMembers(rows: ProjectMember[], people: ProjectPerson[]): ProjectMember[] {
+  const byUser = new Map(people.map((person) => [person.user_id, person]));
+  const shown = (member: ProjectMember) => member.name || member.email || "";
+  return rows.map((row) => {
+    const person = row.user_id ? byUser.get(row.user_id) : undefined;
+    const email = row.email || person?.email || null;
+    const name = person?.name?.trim() || null;
+    return { ...row, email, name: name === email ? null : name };
+  }).sort((a, b) => shown(a).localeCompare(shown(b)));
+}
+
+export function ProjectMembers({ projectId }: { projectId: string }) {
+  const [result, setResult] = useState<{ rows: ProjectMember[] } | { error: true } | null>(null);
   useEffect(() => {
     const abort = new AbortController();
     async function load() {
       try {
-        const { data, error } = await createClient().schema("public").from("project_collaborators")
-          .select("id,email,role").eq("project_id", projectId).eq("status", "active").order("email").abortSignal(abort.signal);
+        const db = createClient().schema("public");
+        const [{ data, error }, names] = await Promise.all([
+          db.from("project_collaborators")
+            .select("id,user_id,email,role").eq("project_id", projectId).eq("status", "active").order("email").abortSignal(abort.signal),
+          // Survey's own lookup of who is who. Without it the emails still show.
+          Promise.resolve(db.rpc("project_people_names", { p_project_ids: [projectId] }).abortSignal(abort.signal))
+            .then(({ data: people }) => (Array.isArray(people) ? people as ProjectPerson[] : []), () => []),
+        ]);
         if (error) throw error;
-        if (!abort.signal.aborted) setResult({ rows: data ?? [] });
+        if (!abort.signal.aborted) setResult({ rows: namedMembers(data ?? [], names) });
       } catch {
         if (!abort.signal.aborted) setResult({ error: true });
       }
@@ -633,7 +722,10 @@ function ProjectMembers({ projectId }: { projectId: string }) {
   if (!result.rows.length) return <p className={PAGE_COUNT}>No members listed.</p>;
   return <ul className="divide-y divide-[var(--rule)]" aria-label="Project members">
     {result.rows.map((member) => <li key={member.id} className="flex justify-between gap-2 break-all py-2 text-xs">
-      <span>{member.email || "Project member"}</span>
+      <span className="min-w-0">
+        <span className="block">{member.name || member.email || "Project member"}</span>
+        {member.name && member.email ? <span className="block text-[var(--ink-muted)]">{member.email}</span> : null}
+      </span>
       <span className="capitalize text-[var(--ink-muted)]">{member.role}</span>
     </li>)}
   </ul>;

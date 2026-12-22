@@ -169,6 +169,10 @@ export function installTooltipHost(win: Window = window): () => void {
   const show = (target: HTMLElement) => {
     const text = tipText(target);
     if (!text || !target.isConnected) return;
+    // A menu button's menu is open under it: the chip would sit on the menu.
+    // A row's More button opens one shared menu and has no aria-expanded.
+    if (target.getAttribute("aria-haspopup")
+      && (target.getAttribute("aria-expanded") === "true" || doc.querySelector('[role="menu"]'))) return;
     if (!chip) {
       chip = doc.createElement("div");
       // viewer-editorial carries the grey palette for anything on <body>.

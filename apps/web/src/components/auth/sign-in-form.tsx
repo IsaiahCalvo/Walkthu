@@ -11,10 +11,10 @@ import {
   AUTH_INPUT,
   AUTH_LABEL,
   AUTH_LINK,
-  AUTH_PRIMARY,
   AUTH_SUB,
   AUTH_TITLE,
 } from "./auth-look";
+import { AuthSubmitButton } from "./auth-submit-button";
 
 // Slightly longer than the server action's 15s Supabase deadline so the
 // server's own error redirect wins whenever the server can reply, while a
@@ -35,6 +35,51 @@ type SignInFormProps = {
   /** Where "Forgot password?" goes; it sits on the Password label's row, as Survey's. */
   forgotHref?: string;
 };
+
+/**
+ * Survey's AuthModal (.auth-form-group.has-forgot): "Forgot password?" sits
+ * on the Password label's row, by the field it is about. It comes after the
+ * field in the page, so Tab reaches the password first; on touch it keeps a
+ * 44px tap area (#689).
+ */
+export function SignInPasswordField({ forgotHref }: { forgotHref?: string }) {
+  return (
+    <div
+      className={
+        forgotHref
+          ? "mt-3.5 grid grid-cols-[1fr_auto] items-baseline gap-x-2 [&>label]:!mt-0"
+          : undefined
+      }
+    >
+      <label
+        className={forgotHref ? `${AUTH_LABEL} col-start-1 row-start-1` : `${AUTH_LABEL} !mt-3.5`}
+        htmlFor="signin-password"
+      >
+        Password
+      </label>
+      <input
+        id="signin-password"
+        name="password"
+        type="password"
+        required
+        autoComplete="current-password"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        className={forgotHref ? `${AUTH_INPUT} col-span-2 row-start-2` : AUTH_INPUT}
+      />
+      {forgotHref ? (
+        <Link
+          href={forgotHref}
+          data-forgot-password=""
+          className={`${AUTH_LINK} relative -my-1 col-start-2 row-start-1 justify-self-end text-[12px] font-normal no-underline hover:underline pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-['']`}
+        >
+          Forgot password?
+        </Link>
+      ) : null}
+    </div>
+  );
+}
 
 function SignInFormFields({
   next,
@@ -106,52 +151,10 @@ function SignInFormFields({
         placeholder="you@example.com"
         className={AUTH_INPUT}
       />
-      {/* Survey's AuthModal (.auth-form-group.has-forgot): "Forgot password?"
-          sits on the Password label's row, by the field it is about. It
-          comes after the field in the page, so Tab reaches the password
-          first; on touch it keeps a 44px tap area (#689). */}
-      <div
-        className={
-          forgotHref
-            ? "mt-3.5 grid grid-cols-[1fr_auto] items-baseline gap-x-2 [&>label]:!mt-0"
-            : undefined
-        }
-      >
-        <label
-          className={forgotHref ? `${AUTH_LABEL} col-start-1 row-start-1` : `${AUTH_LABEL} !mt-3.5`}
-          htmlFor="signin-password"
-        >
-          Password
-        </label>
-        <input
-          id="signin-password"
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          className={forgotHref ? `${AUTH_INPUT} col-span-2 row-start-2` : AUTH_INPUT}
-        />
-        {forgotHref ? (
-          <Link
-            href={forgotHref}
-            data-forgot-password=""
-            className={`${AUTH_LINK} relative col-start-2 row-start-1 justify-self-end text-[12px] font-normal no-underline hover:underline pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-['']`}
-          >
-            Forgot password?
-          </Link>
-        ) : null}
-      </div>
-      <button
-        type="submit"
-        disabled={isBusy}
-        aria-busy={isBusy || undefined}
-        className={`${AUTH_PRIMARY} disabled:cursor-not-allowed disabled:opacity-70`}
-      >
-        {isBusy ? "Signing in…" : "Sign in"}
-      </button>
+      <SignInPasswordField forgotHref={forgotHref} />
+      <AuthSubmitButton busy={isBusy} busyLabel="Signing in…">
+        Sign in
+      </AuthSubmitButton>
     </>
   );
 }

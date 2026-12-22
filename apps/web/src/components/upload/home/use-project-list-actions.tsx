@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { archiveSuiteProject, renameSuiteProject, restoreSuiteProject } from "@/lib/suite/project-client";
-import { isLooseSurveyDocuments, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
+import { PROJECT_NAME_MAX, isLooseSurveyDocuments, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
 import { archivedMessage, batchResultMessage } from "./document-selection";
 import type { HomeToastInput } from "./home-toast";
 import { forgetDropProjects } from "./document-drag";
@@ -189,6 +189,7 @@ export function useProjectListActions({
     <RenameWalkthroughDialog
       title="Rename project"
       fieldLabel="Project name"
+      maxLength={PROJECT_NAME_MAX}
       initialName={names.get(renaming.id) ?? renaming.name}
       onClose={() => setRenaming(null)}
       onSave={async (name) => {

@@ -160,7 +160,7 @@ export function SettingsView({
                   className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium leading-[1.2] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] compact:shrink-0 phone:min-h-[44px] ${
                     active
                       ? "cursor-default bg-[var(--surface-3)] text-[var(--ink)]"
-                      : "cursor-pointer text-[var(--text-3)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)]"
+                      : "cursor-pointer text-[var(--text-3)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] active:bg-[var(--pressed-ground)] active:duration-0"
                   }`}
                 >
                   {s.label}

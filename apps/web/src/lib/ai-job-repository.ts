@@ -249,6 +249,8 @@ export type FailAiJobAttemptInput = {
   errorCode: unknown;
   errorMessage: unknown;
   retryRunAfter?: string | Date | null;
+  /** False: this failure waits for the person's own Retry, whatever its code. */
+  automaticRetry?: false;
   providerRequestId?: string | null;
   /** Optional provider output snapshot retained on retryable failures (#626). */
   result?: Record<string, unknown> | null;
@@ -510,7 +512,7 @@ export async function failAiJobAttempt(
   });
   if (!attempt.ok) return attempt;
 
-  const retryable = canRetryAiJob(
+  const retryable = input.automaticRetry !== false && canRetryAiJob(
     {
       status: "retrying",
       attempts: input.job.attempts,

@@ -46,9 +46,7 @@ describe("ShareModal (#412)", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog.classList).toContain("open:flex");
     const close = screen.getByRole("button", { name: "Close share dialog" });
-    expect(close.classList).toContain("phone:h-11");
-    expect(close.classList).toContain("phone:w-11");
-    expect(close.parentElement?.classList).toContain("[&>button]:h-11");
+    expect(close.classList).toContain("phone:after:-inset-2.5");
     expect(dialog.classList).toContain("h-[min(520px,calc(100dvh-32px))]");
     const content = screen.getByRole("heading", { name: "Create new link" })
       .closest("section")?.parentElement;

@@ -38,7 +38,10 @@ export type CloudTranscriptionOutput =
       /** Real line times, when the engine gives them. */
       segments?: TranscriptCue[];
     }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; failure?: CloudTranscriptionFailure };
+
+/** What went wrong at the provider, for the line the Audio tab shows (#836). */
+export type CloudTranscriptionFailure = { statusCode?: number; kind?: "provider_timeout" };
 
 export async function transcribeWithCloudProviders(
   input: CloudTranscriptionProviderInput,

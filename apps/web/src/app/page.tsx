@@ -20,6 +20,7 @@ import {
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { getCurrentUserProfile, getCurrentUserResult } from "@/lib/auth";
 import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
+import { enabledOAuthProviders, signInWaysText } from "@/lib/auth-redirect";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
 
@@ -62,8 +63,8 @@ export default async function Home() {
             </div>
           </section>
           <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
-            Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or your
-            email.
+            Sign in to your {SUITE_ACCOUNT_NAME} with{" "}
+            {signInWaysText(enabledOAuthProviders())}.
           </p>
           <AuthTrustFooter />
         </div>

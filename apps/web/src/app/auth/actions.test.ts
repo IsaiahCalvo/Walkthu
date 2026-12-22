@@ -491,7 +491,7 @@ describe("auth actions", () => {
     );
 
     expect(accepted.url).toBe(duplicate.url);
-    expect(accepted.url).toContain("Account%20request%20received");
+    expect(accepted.url).toContain("confirmation%20link");
     expect(accepted.url).not.toContain("person%40example.com");
     expect(accepted.url).not.toContain("already%20registered");
     expect(signOutMock).toHaveBeenCalledExactlyOnceWith({ scope: "local" });
