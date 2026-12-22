@@ -29,14 +29,14 @@ import { placeSelectionMenu, toolbarSelection } from "./selection/clear-menu-pla
 import { placeHangingPopover } from "@/lib/keep-on-screen";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
-import CompactColorPickerJs from "@/vendor/survey-color/components/CompactColorPicker";
-import DismissBarrierJs from "@/vendor/survey-color/components/DismissBarrier";
+import CompactColorPickerJs from "@/vendor/survey-viewer/src/components/CompactColorPicker";
+import DismissBarrierJs from "@/vendor/survey-viewer/src/components/DismissBarrier";
 import {
   QuickColourDots as QuickColourDotsJs,
   QuickPaintSwatch as QuickPaintSwatchJs,
-} from "@/vendor/survey-color/components/QuickStyleControls";
-import { quickColoursForTool } from "@/vendor/survey-color/utils/quickStylePresets";
-import "@/vendor/survey-color/styles/swatches.css";
+} from "@/vendor/survey-viewer/src/components/QuickStyleControls";
+import { quickColoursForTool } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
+import "@/vendor/survey-viewer/src/styles/swatches.css";
 import "./markup-chrome.css";
 import "./phone-tool-sheet.css";
 import { PhoneSheet } from "@/components/phone-sheet";

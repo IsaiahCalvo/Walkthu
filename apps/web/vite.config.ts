@@ -6,7 +6,6 @@ import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { walkthruServerActionsPlugin } from "./vite-plugin-server-actions.mjs";
-import { oneDismissRulesPlugin } from "./scripts/vite-one-dismiss-rules.mjs";
 import { surveyPdfjsPlugins, surveyPdfjsPolyfillPlugin, surveyPdfjsRoot } from "./scripts/vite-survey-pdfjs.mjs";
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -53,7 +52,6 @@ export default defineConfig(({ mode }) => {
       walkthruServerActionsPlugin({ srcRoot }),
       react(),
       ...surveyPdfjsPlugins(webRoot),
-      oneDismissRulesPlugin(webRoot),
       {
         name: "walkthru-pages-static-assets",
         apply: "build",

@@ -3,7 +3,6 @@
 // phone app. It loads from file:// (base "./"), reaches no server (the
 // shims and the guard in scripts/vite-phone-plan-guard.mjs), and carries
 // Survey's page engine with its own pdf.js 6.4 and assets.
-import { oneDismissRulesPlugin } from "./scripts/vite-one-dismiss-rules.mjs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
@@ -37,7 +36,6 @@ export default defineConfig({
   plugins: [
     phonePlanShimPlugin({ srcRoot }),
     phonePlanGuardPlugin({ srcRoot }),
-    oneDismissRulesPlugin(webRoot),
     react(),
     ...surveyPdfjsPlugins(webRoot),
     phonePlanClassicScriptPlugin(),
