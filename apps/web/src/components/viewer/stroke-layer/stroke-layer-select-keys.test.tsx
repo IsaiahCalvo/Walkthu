@@ -121,6 +121,24 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
   });
 
+  // The first finger of a pinch lands on a mark; the engine then cancels it
+  // (edit-cancel-on-pinch.ts).
+  it("a pinch that starts on a mark leaves the pick as it was", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.1, 0.7, 0.3)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    const touch = { button: 0, pointerType: "touch", clientX: 200, clientY: 100 };
+    fireEvent.pointerDown(hitOf(A), { ...touch, pointerId: 1 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    fireEvent.pointerCancel(hitOf(A), { ...touch, pointerId: 1 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
+
+    click(hitOf(B), { ...touch, pointerId: 2 });
+    fireEvent.pointerDown(hitOf(A), { ...touch, pointerId: 3 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    fireEvent.pointerCancel(hitOf(A), { ...touch, pointerId: 3 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([B])));
+  });
+
   // A resize or a turn ends with the lift on bare page, and the browser sends
   // the click there.
   it("keeps the pick after a drag on a handle", async () => {

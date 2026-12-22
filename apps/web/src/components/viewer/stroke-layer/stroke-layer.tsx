@@ -2638,6 +2638,10 @@ function PageStrokeOverlay({
     [canMutate, canSelect],
   );
 
+  // What was picked before a finger's press picked a new mark, for as long as
+  // that press may still turn into a pinch.
+  const pressPickRef = useRef<{ pointerId: number; before: readonly string[] } | null>(null);
+
   const beginTransform = useCallback(
     (
       event: Pick<PointerEvent, "pointerId" | "clientX" | "clientY" | "pointerType" | "isPrimary" | "shiftKey" | "altKey" | "preventDefault" | "stopPropagation">,
@@ -2646,6 +2650,10 @@ function PageStrokeOverlay({
       handle?: ResizeHandle,
       vertex?: { index: number; stroke?: AnnotationStroke },
     ) => {
+      pressPickRef.current =
+        event.pointerType !== "mouse" && !selectedAnnotationIds.has(annotation.id)
+          ? { pointerId: event.pointerId, before: [...selectedAnnotationIds] }
+          : null;
       if (
         (mode === "move" || mode === "resize") &&
         longPressMayArm(event.pointerType) &&
@@ -4122,6 +4130,15 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      // A pinch or a scroll that began on a mark was never a pick.
+      const pressPick = pressPickRef.current;
+      pressPickRef.current = null;
+      if (pressPick && pressPick.pointerId === event.pointerId) {
+        const [first, ...rest] = pressPick.before;
+        if (first === undefined) onClearSelection();
+        else onSelectAnnotation(first);
+        for (const id of rest) onChangeSelection(id, "add");
+      }
       if (eraseSession.current && eraseSession.current.pointerId !== event.pointerId) return;
       eraseSession.current = null;
       clearTouchTextTap();
@@ -4155,7 +4172,17 @@ function PageStrokeOverlay({
         onStrokeCancel(event.pointerId);
       }
     },
-    [clearSmartInk, clearTouchTextTap, liveStroke, liveStrokeRef, onStrokeCancel, pageKey],
+    [
+      clearSmartInk,
+      clearTouchTextTap,
+      liveStroke,
+      liveStrokeRef,
+      onChangeSelection,
+      onClearSelection,
+      onSelectAnnotation,
+      onStrokeCancel,
+      pageKey,
+    ],
   );
 
   // Live-stroke style — pulled per-tool so the in-progress path looks like
@@ -4596,9 +4623,17 @@ function PageStrokeOverlay({
       armMarkLongPress(event);
       beginTransform(event, annotation, "move");
     };
+    // That press can land beside the mark's own path, so its cancel (a pinch,
+    // edit-cancel-on-pinch.ts) may never cross the drawing.
+    const cancelled = (event: PointerEvent) =>
+      handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>);
     page.addEventListener("pointerdown", press, true);
-    return () => page.removeEventListener("pointerdown", press, true);
-  }, [armMarkLongPress, beginTransform, canTransformMark, canSelect, hitCandidates,
+    page.addEventListener("pointercancel", cancelled);
+    return () => {
+      page.removeEventListener("pointerdown", press, true);
+      page.removeEventListener("pointercancel", cancelled);
+    };
+  }, [armMarkLongPress, handlePointerCancel, beginTransform, canTransformMark, canSelect, hitCandidates,
     pickMarkAtClientPoint, isSelectTool, isTextSelectMode, onSelectAnnotation, shouldPaintAnnotations]);
   useEffect(() => {
     const page = svgRef.current?.parentElement;
