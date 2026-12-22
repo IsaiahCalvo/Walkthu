@@ -1,6 +1,7 @@
+import JSZip from "jszip";
 import { beforeEach, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { importLocalWalkthrough, leftOutSentence, markBatches, pagePlace } from "./import-walkthrough";
+import { fewAtOnce, importLocalWalkthrough, leftOutSentence, markBatches, pagePlace } from "./import-walkthrough";
 import { strokeFromMarkup } from "./import-marks";
 import { normalizeAnnotationMutation } from "@/lib/annotation-mutation";
 import { noteToPlainText } from "@/lib/node-list-export";
@@ -152,4 +153,60 @@ it("splits many marks into saves the server takes (#743)", () => {
   for (const batch of batches) {
     expect(normalizeAnnotationMutation({ walkthroughId: WALK, mutationId: crypto.randomUUID(), operations: batch }).ok).toBe(true);
   }
+});
+
+async function pagesPackage(count: number) {
+  const plan = await PDFDocument.create();
+  plan.addPage([600, 400]);
+  const zip = new JSZip();
+  zip.file("pages/plan.pdf", await plan.save());
+  zip.file("package.json", JSON.stringify({
+    format: "kalvoe.job", version: 1, sourceApp: "plot", job: { name: "School" },
+    pages: Array.from({ length: count }, (_, index) => ({ pageId: `P${index}`, file: "pages/plan.pdf", title: `Sheet ${index}` })),
+    items: Array.from({ length: count }, (_, index) => ({ pageId: `P${index}`, tag: `CAM-${index}`, position: { x: 0.5, y: 0.5 } })),
+  }));
+  return new Blob([await zip.generateAsync({ type: "arraybuffer" })]);
+}
+
+it("sends pages a few at once and keeps their order (#1007)", async () => {
+  let busy = 0;
+  let most = 0;
+  mocks.next.mockImplementation(async ({ levelIndex }) => {
+    busy += 1;
+    most = Math.max(most, busy);
+    // Later pages finish first.
+    await new Promise((resolve) => setTimeout(resolve, 20 - levelIndex));
+    busy -= 1;
+    return { ok: true, floorId: `floor-${levelIndex}` };
+  });
+  await importLocalWalkthrough(await pagesPackage(13), "user");
+  expect(most).toBe(4);
+  expect(mocks.next.mock.calls.map(([{ levelIndex, floorName }]) => [levelIndex, floorName]))
+    .toEqual(Array.from({ length: 12 }, (_, index) => [index + 1, `Sheet ${index + 1}`]));
+  expect(rowsOf("nodes").map(({ title, floor_id }: { title: string; floor_id: string }) => [title, floor_id]))
+    .toEqual(Array.from({ length: 13 }, (_, index) => [`CAM-${index}`, index ? `floor-${index}` : FLOOR]));
+});
+
+it("waits for the pages still going up before it takes a failed import back (#1007)", async () => {
+  let busy = 0;
+  mocks.next.mockImplementation(async ({ levelIndex }) => {
+    busy += 1;
+    await new Promise((resolve) => setTimeout(resolve, levelIndex === 2 ? 1 : 20));
+    busy -= 1;
+    return levelIndex === 2 ? { ok: false, reason: "Upload failed" } : { ok: true, floorId: `floor-${levelIndex}` };
+  });
+  mocks.remove.mockImplementation(async () => {
+    expect(busy).toBe(0);
+    return { ok: true };
+  });
+  await expect(importLocalWalkthrough(await pagesPackage(13), "user")).rejects.toThrow("Upload failed");
+  expect(mocks.remove).toHaveBeenCalledExactlyOnceWith([WALK]);
+  // Nothing new started after the failure.
+  expect(mocks.next).toHaveBeenCalledTimes(4);
+  expect(rowsOf("nodes")).toEqual([]);
+});
+
+it("gives results in order and none for an empty list (#1007)", async () => {
+  await expect(fewAtOnce([], async () => 1)).resolves.toEqual([]);
+  await expect(fewAtOnce([3, 2, 1], async (ms) => new Promise((resolve) => setTimeout(() => resolve(ms), ms)))).resolves.toEqual([3, 2, 1]);
 });

@@ -44,7 +44,7 @@ export async function importLocalWalkthrough(blob: Blob, userId: string, project
 }
 
 /** Uploads at once: enough to be quick, few enough for a weak connection. */
-const AT_ONCE = 1;
+const AT_ONCE = 4;
 
 /**
  * Runs `work` on every item, a few at a time, with the results in order. After
