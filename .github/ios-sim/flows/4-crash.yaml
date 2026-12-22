@@ -4,8 +4,7 @@ appId: host.exp.Exponent
 name: 4-crash
 ---
 - runFlow: parts/home.yaml
-- tapOn: "Open the walk"
-- assertVisible: "Page: /walkthroughs/.*"
+- runFlow: parts/open-walk.yaml
 - pressKey: home
 - runScript:
     file: switch.js
