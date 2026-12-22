@@ -277,6 +277,7 @@ export function GlobalWorkspacePanel({
             selectedInsight={audioWorkspace.selectedInsight}
             selectedActionItems={audioWorkspace.selectedActionItems}
             transcriptText={audioWorkspace.transcriptText}
+            summaryRetry={audioWorkspace.summaryRetry}
             toolbarLoadout={toolbarLoadout}
             toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
             dispatch={dispatch}

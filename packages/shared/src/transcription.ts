@@ -36,36 +36,6 @@ export function cleanTranscriptText(text: string): string {
     .join(" ");
 }
 
-export function extractActionItemTitles(text: string): string[] {
-  const triggers = [
-    "follow up",
-    "send",
-    "schedule",
-    "replace",
-    "repair",
-    "check",
-    "confirm",
-    "call",
-    "email",
-    "order",
-    "fix",
-  ];
-
-  const seen = new Set<string>();
-  const titles: string[] = [];
-  for (const sentence of splitSentences(text)) {
-    const trimmed = sentence.replace(/[.!?]+$/g, "").trim();
-    const lower = trimmed.toLowerCase();
-    if (!triggers.some((trigger) => lower.startsWith(trigger))) continue;
-    const title = capitalizeFirst(trimmed);
-    const key = title.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    titles.push(title);
-  }
-  return titles;
-}
-
 export function deriveAudioTranscriptionStatus(
   input: DeriveAudioTranscriptionStatusInput,
 ): AudioTranscriptionStatus {

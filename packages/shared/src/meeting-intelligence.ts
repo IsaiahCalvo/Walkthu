@@ -1,6 +1,3 @@
-import { splitSentences } from "./sentences";
-import { extractActionItemTitles } from "./transcription";
-
 export type MeetingActionItem = {
   owner: string | null;
   title: string;
@@ -49,41 +46,6 @@ export function parseMeetingIntelligenceJson(raw: string): MeetingIntelligence {
     actionItems,
     nextSteps,
     documentJson: cleanDocumentJson(parsed.documentJson) ?? buildMeetingDocumentJson(sections),
-  };
-}
-
-export function buildFallbackMeetingIntelligence(
-  transcript: string,
-): MeetingIntelligence {
-  const sentences = plainSentences(transcript);
-  const actionTitles = extractActionItemTitles(transcript);
-  const actionTitleSet = new Set(actionTitles.map((title) => title.toLowerCase()));
-  const talkingPoints = sentences
-    .filter((sentence) => !actionTitleSet.has(stripPunctuation(sentence).toLowerCase()))
-    .slice(0, 8);
-  const actionItems = actionTitles.map((title) => ({
-    owner: null,
-    title,
-    due: null,
-    evidenceQuote: findEvidenceQuote(sentences, title),
-  }));
-  const nextSteps = actionTitles.slice(0, 5);
-  const summary = sentences.slice(0, 2).join(" ") || "No summary generated.";
-  const sections = normalizeSections({
-    raw: [],
-    summary,
-    talkingPoints,
-    actionItems,
-    nextSteps,
-  });
-
-  return {
-    summary,
-    talkingPoints,
-    sections,
-    actionItems,
-    nextSteps,
-    documentJson: buildMeetingDocumentJson(sections),
   };
 }
 
@@ -271,23 +233,6 @@ function cleanStringArray(raw: unknown): string[] {
 
 function cleanString(raw: unknown): string {
   return typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
-}
-
-function plainSentences(text: string): string[] {
-  return splitSentences(text).map(stripPunctuation).filter(Boolean);
-}
-
-function stripPunctuation(text: string): string {
-  return text.replace(/[.!?]+$/g, "").trim();
-}
-
-function findEvidenceQuote(sentences: string[], title: string): string | null {
-  const normalizedTitle = stripPunctuation(title).toLowerCase();
-  return (
-    sentences.find(
-      (sentence) => stripPunctuation(sentence).toLowerCase() === normalizedTitle,
-    ) ?? null
-  );
 }
 
 function slugSectionTitle(title: string): string {

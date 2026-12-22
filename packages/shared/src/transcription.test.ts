@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   cleanTranscriptText,
   deriveAudioTranscriptionStatus,
-  extractActionItemTitles,
 } from "./transcription";
 
 describe("audio transcription helpers", () => {
@@ -30,17 +29,6 @@ describe("audio transcription helpers", () => {
     expect(cleanTranscriptText("Uh, the door is, you know, stuck. You know, call them. Ah, it opens.")).toBe(
       "The door is, stuck. Call them. It opens.",
     );
-  });
-
-  it("extracts action item titles from cleaned transcript text", () => {
-    expect(
-      extractActionItemTitles(
-        "Follow up with the electrician about panel access. Schedule ceiling repair. The lobby looks fine.",
-      ),
-    ).toEqual([
-      "Follow up with the electrician about panel access",
-      "Schedule ceiling repair",
-    ]);
   });
 
   it("reports not started until a cleaned transcript exists", () => {

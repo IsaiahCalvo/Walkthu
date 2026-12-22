@@ -11,6 +11,7 @@ import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
 import { useGlobalWorkspaceMeetingNotesEdit } from "./use-global-workspace-meeting-notes-edit";
+import type { SummaryRetryState } from "./use-global-workspace-summary-retry";
 import {
   documentJsonForInsight,
   fallbackMeetingSections,
@@ -30,6 +31,7 @@ export type GlobalWorkspaceMeetingNotesTabProps = {
   selectedInsight: TranscriptInsightRecord | null;
   selectedActionItems: ActionItemRecord[];
   transcriptText: string | null;
+  summaryRetry?: SummaryRetryState;
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
   dispatch: Dispatch<PinLayerAction>;
@@ -49,6 +51,7 @@ export function GlobalWorkspaceMeetingNotesTab({
   selectedInsight,
   selectedActionItems,
   transcriptText,
+  summaryRetry,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
   dispatch,
@@ -143,6 +146,26 @@ export function GlobalWorkspaceMeetingNotesTab({
             )
           }
         />
+      ) : null}
+      {summaryRetry?.needed && !editingMeetingNotes ? (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
+          <p role="status" className="min-w-0 text-[13px] leading-5 text-[var(--text-secondary)]">
+            {summaryRetry.writing
+              ? "Writing the Summary..."
+              : (summaryRetry.error ??
+                (selectedInsight
+                  ? "These are only the first lines of the transcript. The Summary could not be written."
+                  : "The Summary could not be written. The transcript is in the Audio tab."))}
+          </p>
+          <button
+            type="button"
+            onClick={summaryRetry.onRetry}
+            disabled={summaryRetry.writing}
+            className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-progress disabled:opacity-60"
+          >
+            Retry
+          </button>
+        </div>
       ) : null}
       {selectedInsight ? (
         <>
@@ -259,7 +282,7 @@ export function GlobalWorkspaceMeetingNotesTab({
             ))
           )}
         </>
-      ) : (
+      ) : summaryRetry?.needed ? null : (
         <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3 text-[13px] text-[var(--text-secondary)]">
           Transcribe the audio to generate a Summary.
         </div>

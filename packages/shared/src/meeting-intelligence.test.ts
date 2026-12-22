@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildFallbackMeetingIntelligence,
   meetingIntelligencePrompt,
   parseMeetingIntelligenceJson,
 } from "./meeting-intelligence";
@@ -80,39 +79,6 @@ describe("meeting intelligence", () => {
       nextSteps: ["Meet with customer"],
       documentJson: expect.objectContaining({ type: "doc" }),
     });
-  });
-
-  it("builds useful fallback sections without pretending to be AI", () => {
-    const result = buildFallbackMeetingIntelligence(
-      "Follow up with Lisa about coax type. Schedule customer meeting. The lobby cameras are fine.",
-    );
-
-    expect(result.summary).toContain("Follow up with Lisa");
-    expect(result.talkingPoints).toContain("The lobby cameras are fine");
-    expect(result.actionItems.map((item) => item.title)).toEqual([
-      "Follow up with Lisa about coax type",
-      "Schedule customer meeting",
-    ]);
-    expect(result.sections.map((section) => section.title)).toEqual([
-      "Key Outcomes",
-      "Discussion Notes",
-      "Action Items",
-      "Next Steps",
-    ]);
-    expect(result.documentJson).toEqual(expect.objectContaining({ type: "doc" }));
-  });
-
-  it("keeps a meeting notes document even when no action items are detected", () => {
-    const result = buildFallbackMeetingIntelligence(
-      "The lobby cameras are working well. Marketing strategy focused on parent newsletter timing.",
-    );
-
-    expect(result.actionItems).toEqual([]);
-    expect(result.sections.map((section) => section.title)).toContain("Action Items");
-    expect(
-      result.sections.find((section) => section.title === "Action Items")?.items,
-    ).toEqual([]);
-    expect(result.documentJson).toEqual(expect.objectContaining({ type: "doc" }));
   });
 
   it("delimits transcript text as untrusted JSON in the model prompt", () => {
