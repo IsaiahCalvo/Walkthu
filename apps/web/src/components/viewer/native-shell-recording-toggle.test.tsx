@@ -4,8 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KEPT_TAKE_REFRESH_MS, NativeShellRecordingToggle } from "./native-shell-recording-toggle";
 
-const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => { throw new Error("no network in tests"); } }));
 
 type ShellTestWindow = Window & {
   __walkthruNativeShell?: unknown;
@@ -22,7 +21,6 @@ function fromPhone(detail: unknown) {
 
 beforeEach(() => {
   posted = [];
-  refresh.mockClear();
   const win = window as ShellTestWindow;
   win.__walkthruNativeShell = { v: 1, session: null, recording: true };
   win.ReactNativeWebView = { postMessage: (m) => posted.push(JSON.parse(m)) };
@@ -48,21 +46,33 @@ describe("recording inside Walkthru's phone app", () => {
     expect(posted[2]).toEqual({ v: 1, type: "record", action: "stop", walkthroughId: "w1" });
   });
 
-  it("reloads the walk's data after Stop until the phone's upload can land", () => {
+  it("looks for the kept take after Stop and hands it to Audio once it lands", async () => {
     vi.useFakeTimers();
     try {
-      render(<NativeShellRecordingToggle walkthroughId="w1" />);
+      const take = { id: "r9", duration_ms: 21000, storage_path: "w1/r9.m4a", started_at: "2026-12-22T01:02:26Z", ended_at: "2026-12-22T01:02:48Z", paused_at: null, paused_duration_ms: 0 };
+      let landed = false;
+      const findTakes = vi.fn(async () => (landed ? [take] : []));
+      const completed = vi.fn();
+      render(<NativeShellRecordingToggle walkthroughId="w1" onRecordingCompleted={completed} findTakes={findTakes} />);
+      fromPhone({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: 1_000_000 });
       fromPhone({ v: 1, type: "record-result", action: "stop", walkthroughId: "w1", ok: true, message: null });
-      expect(refresh).not.toHaveBeenCalled();
-      act(() => vi.advanceTimersByTime(KEPT_TAKE_REFRESH_MS[0]));
-      expect(refresh).toHaveBeenCalledTimes(1);
-      act(() => vi.advanceTimersByTime(KEPT_TAKE_REFRESH_MS[KEPT_TAKE_REFRESH_MS.length - 1]));
-      expect(refresh).toHaveBeenCalledTimes(KEPT_TAKE_REFRESH_MS.length);
-      // Another walk's Stop, or a failed one, reloads nothing.
+      expect(findTakes).not.toHaveBeenCalled();
+      await act(async () => { await vi.advanceTimersByTimeAsync(KEPT_TAKE_REFRESH_MS[0]); });
+      expect(findTakes).toHaveBeenCalledWith("w1", 1_000_000);
+      expect(completed).not.toHaveBeenCalled();
+      landed = true;
+      await act(async () => { await vi.advanceTimersByTimeAsync(KEPT_TAKE_REFRESH_MS[1] - KEPT_TAKE_REFRESH_MS[0]); });
+      expect(completed).toHaveBeenCalledWith(take);
+      // Found: it stops looking, and never hands the same take over twice.
+      const calls = findTakes.mock.calls.length;
+      await act(async () => { await vi.advanceTimersByTimeAsync(120000); });
+      expect(findTakes.mock.calls.length).toBe(calls);
+      expect(completed).toHaveBeenCalledTimes(1);
+      // Another walk's Stop, or a failed one, looks for nothing.
       fromPhone({ v: 1, type: "record-result", action: "stop", walkthroughId: "w2", ok: true, message: null });
       fromPhone({ v: 1, type: "record-result", action: "stop", walkthroughId: "w1", ok: false, message: "No." });
-      act(() => vi.advanceTimersByTime(120000));
-      expect(refresh).toHaveBeenCalledTimes(KEPT_TAKE_REFRESH_MS.length);
+      await act(async () => { await vi.advanceTimersByTimeAsync(120000); });
+      expect(findTakes.mock.calls.length).toBe(calls);
     } finally {
       vi.useRealTimers();
     }

@@ -85,3 +85,109 @@
   max-width: none;
   padding: 6px;
 }
+
+/* The tool's strip on a phone, as Survey's (mobilePdfViewer.css
+   .mobile-pdf-properties, owner 2026-09-30): it spans the screen edge to
+   edge over the top of the rail (engine-walkthrough-viewer.tsx puts its slot
+   there), and the rail always keeps the strip's 36px band free above its
+   first tool, so the tools never move when a strip comes or goes. */
+[data-testid="phone-tool-rail"] {
+  padding-top: 42px;
+}
+
+/* Survey's strip numbers (--mobile-strip-*): a 36px band, 20px controls,
+   16px colour discs in 22px boxes 4px apart, 1 x 16px dividers with 5px of
+   air, 11px words, a 22 x 20px "...". The phone's 44px rule
+   (markup-chrome.css, #411) made every control twice Survey's size here;
+   each control's pad (::after) takes the band's full height instead, and the
+   discs stop at half the gap so a press never lands on the next colour. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  [data-phone-strip] > [data-testid="viewer-tool-subrow"] {
+    height: 36px;
+    padding-inline: 8px;
+  }
+
+  [data-phone-strip] [data-testid="viewer-tool-subrow"] > div,
+  [data-phone-strip] [data-testid="annotation-tool-dock"] {
+    gap: 4px;
+  }
+
+  [data-phone-strip] .chrome-divider {
+    height: 16px;
+    margin-inline: 5px;
+  }
+
+  [data-phone-strip] .quick-style--colours {
+    gap: 4px;
+  }
+
+  [data-phone-strip] :is(.quick-style__dot, .quick-style__swatch) {
+    width: 22px;
+    height: 22px;
+  }
+
+  [data-phone-strip] :is(.quick-style__dot, .quick-style__swatch)::after {
+    inset: -7px -2px;
+    border-radius: 0;
+  }
+
+  [data-phone-strip] .quick-style__dot.hero-swatch .quick-style__dot-fill.hero-swatch__fill {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  [data-phone-strip] .quick-style__dot.hero-swatch[data-selected="true"] .quick-style__dot-fill.hero-swatch__fill {
+    box-shadow:
+      0 0 0 1.5px var(--quick-style-gap, var(--bg-chrome)),
+      0 0 0 3px var(--quick-style-ring, var(--quick-style-dot)) !important;
+  }
+
+  [data-phone-strip] :is(
+    .quick-style__dot--custom .quick-style__rainbow,
+    .quick-style__dot--custom .quick-style__custom-glyph,
+    .quick-style__dot--custom.is-current::before,
+    .quick-style__swatch .quick-style__swatch-disc,
+    .quick-style__swatch .quick-style__rainbow,
+    .quick-style__swatch .quick-style__custom-glyph
+  ) {
+    inset: 3px;
+  }
+
+  [data-phone-strip] :is(.quick-style__dot--custom, .quick-style__swatch) .quick-style__rainbow {
+    -webkit-mask: radial-gradient(circle, transparent 4.5px, #000 5px);
+    mask: radial-gradient(circle, transparent 4.5px, #000 5px);
+  }
+
+  [data-phone-strip] .chrome-pill {
+    position: relative;
+    height: 20px;
+    min-height: 20px;
+    padding: 0 6px 0 8px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+
+  [data-phone-strip] :is(.chrome-toggle, .chrome-text-toggle, .chrome-field, .chrome-segmented) {
+    position: relative;
+    height: 20px;
+    min-height: 20px;
+  }
+
+  [data-phone-strip] .chrome-segmented > button {
+    min-width: 0;
+    font-size: 11px;
+  }
+
+  [data-phone-strip] [data-testid="viewer-tool-subrow"] span[data-tip] > button {
+    position: relative;
+    width: 22px;
+    min-width: 22px;
+    height: 20px;
+  }
+
+  [data-phone-strip] :is(.chrome-pill, .chrome-toggle, .chrome-text-toggle, .chrome-field, .chrome-segmented, [data-testid="viewer-tool-subrow"] span[data-tip] > button)::after {
+    content: "";
+    position: absolute;
+    inset: -8px -2px;
+  }
+}

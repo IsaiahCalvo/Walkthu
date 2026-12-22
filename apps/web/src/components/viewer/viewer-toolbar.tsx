@@ -1038,6 +1038,7 @@ export function ViewerToolbar({
             </ToolButtonTooltip>
           </>
         ) : null}
+        {phoneMoreOn && !sheetIsText ? <span className="chrome-divider" aria-hidden="true" /> : null}
         {phoneMoreOn ? (
           <ToolButtonTooltip label={moreLabel}>
             <button
