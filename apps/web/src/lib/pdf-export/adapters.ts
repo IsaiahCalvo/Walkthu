@@ -149,7 +149,8 @@ function strokeAndFillCommands({
     `${stroke.map(pdfNumberToken).join(" ")} RG`,
     fill ? `${fill.map(pdfNumberToken).join(" ")} rg` : null,
     path,
-    fill ? "B" : "S",
+    // A width of 0 still draws a hairline in a PDF: with no line, only fill.
+    fill ? (strokeWidth > 0 ? "B" : "f") : "S",
   ]
     .filter((value): value is string => value !== null)
     .join("\n");
@@ -438,10 +439,13 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
     bboxPoints.push(p);
   }
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints(bboxPoints);
-  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  // An erased mark's outline has no line, only its fill.
+  const strokeWidth =
+    annotation.strokeWidthPx > 0 ? cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit) : 0;
   const rect = strokePaddedPdfRect(
     { x1: minX, y1: minY, x2: maxX, y2: maxY },
-    strokeWidth,
+    // Half a point round a bare fill, so a sliver still has a box to draw in.
+    strokeWidth || 1,
     media,
   );
   const stroke = cssColorToRgbTriplet(annotation.color);

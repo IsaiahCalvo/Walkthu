@@ -61,6 +61,8 @@ describe("mapSourceAnnotation", () => {
       widthPx: 2,
     }, "123"));
     expect(mapped.map((item) => item.id)).toEqual(["123", "123:outline:1"]);
+    // The outline is the ink's own edge: a line on it would thicken the mark.
+    expect(mapped.map((item) => item.type === "polygon" && item.strokeWidthPx)).toEqual([0, 0]);
   });
 
   it("maps stored text and callout boxes to native free text", () => {
@@ -85,16 +87,21 @@ describe("mapSourceAnnotation", () => {
     });
   });
 
-  it("rejects outline holes instead of silently filling them", () => {
-    const outer = [p(0, 0), p(1, 0), p(1, 1), p(0, 0)];
-    const hole = [p(0.2, 0.2), p(0.4, 0.2), p(0.4, 0.4), p(0.2, 0.2)];
-    expect(() => mapSourceAnnotation(source({
+  it("joins a hole the eraser left to the outer ring, running the other way", () => {
+    const outer = [p(0, 0), p(1, 0), p(1, 1), p(0, 1)];
+    const hole = [p(0.2, 0.2), p(0.4, 0.2), p(0.4, 0.4), p(0.2, 0.4)];
+    const [mapped] = mapSourceAnnotation(source({
       points: outer,
       geometry: { type: "outline", polygons: [[outer, hole]] },
       color: "#000000",
       opacity: 1,
       widthPx: 2,
-    }))).toThrow(/hole/i);
+    }));
+    expect(mapped?.type === "polygon" && mapped.rings).toEqual([[
+      p(0, 0),
+      p(0.2, 0.2), p(0.2, 0.4), p(0.4, 0.4), p(0.4, 0.2), p(0.2, 0.2),
+      p(0, 0), p(1, 0), p(1, 1), p(0, 1),
+    ]]);
   });
 
   it("rejects empty geometry instead of returning a partial export", () => {
