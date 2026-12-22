@@ -111,7 +111,7 @@ export async function uploadWalkthroughRecording(args: {
       }
       return { ok: false, reason: DIFFERENT_COPY_ON_SERVER, retryable: false };
     }
-    return { ok: false, reason: prep.reason, retryable: false };
+    return { ok: false, reason: prep.reason, retryable: prep.retryable === true };
   }
 
   if (prep.uploadRequired) {
