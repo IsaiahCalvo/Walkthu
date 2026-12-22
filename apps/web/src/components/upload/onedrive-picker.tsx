@@ -199,11 +199,12 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
         if (e.target === e.currentTarget) onClose();
       }}
     >
+      {/* One height in every state, so nothing jumps between a folder and the next. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Open a plan from OneDrive or SharePoint"
-        className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[520px] flex-col`}
+        className={`${DIALOG_CARD} flex h-[min(80vh,640px)] max-w-[520px] flex-col`}
       >
         <div className={DIALOG_HEAD}>
           <div className="min-w-0">
@@ -218,13 +219,13 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
         </div>
 
         {view.kind === "checking" || view.kind === "busy" ? (
-          <p className="px-[18px] py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+          <p className="my-auto px-[18px] py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
             {view.kind === "busy" ? view.text : "Checking your Microsoft sign-in…"}
           </p>
         ) : null}
 
         {view.kind === "connecting" ? (
-          <div className="px-[18px] py-8 text-center">
+          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
               Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.
             </p>
@@ -236,7 +237,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
         ) : null}
 
         {view.kind === "connect" ? (
-          <div className="px-[18px] py-8 text-center">
+          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
               Connect Microsoft once to your {SUITE_ACCOUNT_NAME}, and Walkthru can open your files.
             </p>
@@ -257,7 +258,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
         ) : null}
 
         {view.kind === "error" ? (
-          <div className="px-[18px] py-8 text-center">
+          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
             <p role="alert" className="text-[13px]">
               {view.error}
             </p>
@@ -275,7 +276,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
         {view.kind === "list" ? (
           <>
             <form
-              className="flex gap-[5px] border-b border-[var(--rule)] px-[18px] pb-3"
+              className="mb-2.5 flex gap-[5px] border-b border-[var(--rule)] px-[18px] pb-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = search.trim();
@@ -311,7 +312,7 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
               </div>
             ) : null}
             {showRecent ? null : (
-              <div className="flex h-9 items-center gap-2 px-[18px] text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              <div className="flex min-h-9 items-center gap-2 px-[18px] py-1.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
                 {view.search || parentFolder(view.folder) !== null ? (
                   <button
                     type="button"
