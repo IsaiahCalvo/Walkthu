@@ -122,7 +122,7 @@ export async function startDrawingRevisionAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
-  if (!quota.ok) return quota;
+  if (!quota.ok) return { ok: false, reason: quota.reason };
 
   // The version in the path is only a label; the database numbers the row.
   const { data: latest } = await supabase

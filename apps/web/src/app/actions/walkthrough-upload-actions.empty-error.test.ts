@@ -59,7 +59,7 @@ describe("upload quota checks that fail on the database", () => {
 
   it("a failed storage usage check shows the plain message", async () => {
     rpc.mockResolvedValue({ data: null, error: { message: "" } });
-    await expect(upload()).resolves.toEqual({ ok: false, reason: PLAIN });
+    await expect(upload()).resolves.toEqual({ ok: false, reason: "Couldn’t check your storage. Try again." });
   });
 
   it("the storage plan limit still shows its own words", async () => {

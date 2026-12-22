@@ -10,6 +10,7 @@ import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-i
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import "./phone-rail.css";
+import { toolIconMask } from "./survey-tool-icons";
 
 /**
  * The foot of the phone's left rail, as Survey's (SUITE-RULES, "Where things
@@ -175,8 +176,8 @@ export function PhoneMoreMenu() {
               aria-hidden="true"
               className="block h-4 w-4 shrink-0 bg-current"
               style={{
-                mask: "url('/survey-icons/tools/shapes-group.svg') center / contain no-repeat",
-                WebkitMask: "url('/survey-icons/tools/shapes-group.svg') center / contain no-repeat",
+                mask: toolIconMask("/survey-icons/tools/shapes-group.svg"),
+                WebkitMask: toolIconMask("/survey-icons/tools/shapes-group.svg"),
               }}
             />
             <span>Hold to shape</span>

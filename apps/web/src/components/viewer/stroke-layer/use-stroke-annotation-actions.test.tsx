@@ -10,6 +10,7 @@ import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationActions } from "./use-stroke-annotation-actions";
 import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import { shapeDraftStroke } from "./shape-geometry";
+import { listPendingMarkChanges, listPendingMarks } from "./stroke-outbox";
 
 const mutateSavedAnnotationsAction = vi.fn();
 const createAnnotationAction = vi.fn();
@@ -454,7 +455,7 @@ describe("useStrokeAnnotationActions", () => {
     expect(second.annotationId).toBe(first.annotationId);
     expect(second.mutationId).toBe(first.mutationId);
     await waitFor(() => expect(result.current.mutationError).toBeNull());
-    expect(window.localStorage.getItem(`walkthru:pending-marks:${walkthroughId}`)).toBeNull();
+    expect(listPendingMarks(walkthroughId)).toEqual([]);
   });
 
   it.each(["line", "arrow", "rect", "ellipse"] as const)(
@@ -695,7 +696,7 @@ describe("useStrokeAnnotationActions", () => {
     expect(
       mutateSavedAnnotationsAction.mock.calls.map((call) => call[0].operations[0].expectedRevision),
     ).toEqual(Array(offlineCalls).fill(5));
-    expect(window.localStorage.getItem(`walkthru:pending-mark-changes:${walkthroughId}`)).toContain("ff0000");
+    expect(JSON.stringify(listPendingMarkChanges(walkthroughId))).toContain("ff0000");
 
     mutateSavedAnnotationsAction.mockImplementation(async (input: { operations: Array<{ expectedRevision: number; stroke: AnnotationStroke }> }) => ({
       ok: true,
@@ -725,7 +726,7 @@ describe("useStrokeAnnotationActions", () => {
         updated_at: "saved",
       }),
     );
-    expect(window.localStorage.getItem(`walkthru:pending-mark-changes:${walkthroughId}`)).toBeNull();
+    expect(listPendingMarkChanges(walkthroughId)).toEqual([]);
     mutateSavedAnnotationsAction.mockReset();
   });
 
@@ -912,8 +913,7 @@ describe("useStrokeAnnotationActions", () => {
     act(() => {
       window.dispatchEvent(new Event("pagehide"));
     });
-    const kept = JSON.parse(window.localStorage.getItem(`walkthru:pending-marks:${walkthroughId}`) ?? "[]");
-    expect(kept.map((mark: { input: { stroke: AnnotationStroke } }) => mark.input.stroke.points[0]!.xPct)).toEqual([0.1, 0.2]);
+    expect(listPendingMarks(walkthroughId).map((mark) => mark.input.stroke.points[0]!.xPct)).toEqual([0.1, 0.2]);
     window.localStorage.clear();
     createAnnotationAction.mockReset();
   });
@@ -993,8 +993,6 @@ describe("useStrokeAnnotationActions", () => {
     );
     expect(result.current.mutationError?.retryable).toBe(true);
     expect(result.current.mutationError?.message).not.toMatch(/kept on this device/i);
-    expect(
-      window.localStorage.getItem(`walkthru:pending-mark-changes:${walkthroughId}`),
-    ).toBeNull();
+    expect(listPendingMarkChanges(walkthroughId)).toEqual([]);
   });
 });

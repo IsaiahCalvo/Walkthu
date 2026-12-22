@@ -8,6 +8,7 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   createAnnotationAction,
   mutateSavedAnnotationsAction,
+  throwIfNoAnswer,
 } from "@/lib/device-walkthrough/annotation-saves";
 import {
   ANNOTATION_MUTATION_LIMITS,
@@ -28,6 +29,8 @@ import {
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { retryWhileOnline } from "@/lib/retry-while-online";
+import { ServerActionError } from "@/lib/web-runtime/action-client";
 import {
   dropPendingMark,
   flushPendingMarkChanges,
@@ -324,7 +327,7 @@ export function useStrokeAnnotationActions({
         };
         let unreachable = false;
         try {
-          const response = await createAnnotationAction(input);
+          const response = await throwIfNoAnswer(createAnnotationAction(input));
           result =
             response && typeof response === "object" && "ok" in response
               ? response
@@ -625,11 +628,9 @@ export function useStrokeAnnotationActions({
             }
           }
 
-          const response = await mutateSavedAnnotationsAction({
-            walkthroughId,
-            mutationId,
-            operations,
-          });
+          const response = await throwIfNoAnswer(
+            mutateSavedAnnotationsAction({ walkthroughId, mutationId, operations }),
+          );
           result =
             response && typeof response === "object" && "ok" in response
               ? response
@@ -886,14 +887,17 @@ export function useStrokeAnnotationActions({
       }
     }
     let cancelled = false;
+    // A retry nobody asked for doesn't repeat "timed out, try again".
+    let quiet = false;
     const retryPendingFlush = async () => {
       if (cancelled) return;
+      quiet = false;
       setMutationError(null);
       await flush();
     };
     const flushChanges = () =>
       flushPendingMarkChanges(walkthroughId, {
-        mutate: (input) => mutateSavedAnnotationsAction(input),
+        mutate: (input) => throwIfNoAnswer(mutateSavedAnnotationsAction(input)),
         onSaved: (change, rows) => {
           if (cancelled) return;
           change.patches.forEach((patch, index) => {
@@ -910,6 +914,7 @@ export function useStrokeAnnotationActions({
         onRetryableFailure: (change, reason) => {
           console.warn("[draw:canvas:pending-change-timed-out]", { mutationId: change.mutationId, reason });
           if (cancelled) return;
+          if (quiet) return;
           retryRef.current = retryPendingFlush;
           setMutationError({
             message: PENDING_CHANGE_TIMEOUT_NOTE,
@@ -929,7 +934,7 @@ export function useStrokeAnnotationActions({
     const flush = (): Promise<void> => {
       let markTimedOut = false;
       return flushPendingMarks(walkthroughId, {
-        create: createAnnotationAction,
+        create: (input) => throwIfNoAnswer(createAnnotationAction(input)),
         onSaved: (mark, saved) => {
           if (cancelled) return;
           const real = savedAnnotationToRecord(saved);
@@ -944,6 +949,7 @@ export function useStrokeAnnotationActions({
           markTimedOut = true;
           console.warn("[draw:canvas:pending-mark-timed-out]", { tempId: mark.tempId, reason });
           if (cancelled) return;
+          if (quiet) return;
           retryRef.current = retryPendingFlush;
           setMutationError({
             message: PENDING_MARK_TIMEOUT_NOTE,
@@ -975,15 +981,22 @@ export function useStrokeAnnotationActions({
         .catch(() => undefined);
     };
     const triggerFlush = () => {
+      quiet = false;
       void flush();
     };
     flushRef.current = triggerFlush;
     triggerFlush();
     window.addEventListener("online", triggerFlush);
+    const stopRetry = retryWhileOnline(() => {
+      if (listPendingMarks(walkthroughId).length + listPendingMarkChanges(walkthroughId).length === 0) return;
+      quiet = true;
+      void flush();
+    });
     return () => {
       cancelled = true;
       flushRef.current = () => {};
       window.removeEventListener("online", triggerFlush);
+      stopRetry();
     };
   }, [
     addOptimisticAnnotation,
@@ -1034,6 +1047,8 @@ function isOfflineNetworkError(error: unknown): boolean {
     return true;
   }
   if (error instanceof TypeError) return true;
+  // The app's own server call never got an answer from the app.
+  if (error instanceof ServerActionError && error.isTransportError) return true;
   return /failed to fetch|networkerror|network error|load failed|fetch failed|internet disconnected|err_internet_disconnected|err_network/i.test(
     errorMessage(error),
   );

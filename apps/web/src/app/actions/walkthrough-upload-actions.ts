@@ -13,7 +13,6 @@ import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import {
   assertWalkthroughStorageAvailable,
-  isStorageLimitReason,
 } from "@/lib/storage-quota";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import {
@@ -92,12 +91,6 @@ function isMissingCombinedPdfRpc(error: { code?: string } | null) {
 // raw database text: it can be technical, or empty (a HEAD count has no body),
 // which left Home with no message and no Retry (Walkthu #929).
 const UPLOAD_SAVE_FAILED_REASON = "Couldn\u2019t save this plan. Try again.";
-
-function plainQuotaFailure(reason: string): { ok: false; reason: string } {
-  if (isStorageLimitReason(reason)) return { ok: false, reason };
-  console.error("[upload] storage usage check failed", { message: reason });
-  return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
-}
 
 async function assertCanCreateWalkthrough(input: {
   supabase: Awaited<ReturnType<typeof createClient>>;
@@ -248,7 +241,7 @@ export async function createSignedUploadUrlAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
-  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
+  if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
 
   const walkthroughId = randomUUID();
   const floorId = randomUUID();
@@ -520,7 +513,7 @@ export async function createExistingFloorUploadUrlAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize + (preview?.fileSize ?? 0),
   });
-  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
+  if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
 
   const walkthroughId = access.walkthroughId;
   const floorId = randomUUID();

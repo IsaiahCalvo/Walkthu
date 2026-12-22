@@ -1,8 +1,8 @@
 import type { Dispatch } from "react";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { clearMediaLeftovers } from "@/lib/media-leftovers";
-import { dropPendingMedia, keepPendingMedia, listPendingMedia } from "@/lib/pending-media";
+import { asOnlySender, BUSY } from "@/lib/one-sender";
+import { dropPendingMedia, keepPendingMedia, listPendingMedia, noteLeftAsset } from "@/lib/pending-media";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { MediaRecord } from "@/lib/walkthroughs";
@@ -11,26 +11,25 @@ import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 export const WAITING_TO_UPLOAD = "Waiting to upload. It goes up when the connection is back.";
 
-const OFFLINE_REASON = /check your connection|failed to fetch|network/i;
-
 type Kind = "photo" | "video";
 
 type Outcome =
   | { state: "uploaded"; record: MediaRecord }
-  | { state: "offline" }
+  | { state: "offline"; leftAssetId?: string }
   | { state: "refused"; reason: string };
 
-async function tryUpload(nodeId: string, file: File, kind: Kind): Promise<Outcome> {
+async function tryUpload(nodeId: string, file: File, kind: Kind, resumeAssetId?: string): Promise<Outcome> {
   // A Node placed offline has no saved id yet: its files wait for it.
-  if (isUnsavedNodeId(nodeId)) return { state: "offline" };
+  if (isUnsavedNodeId(nodeId)) return { state: "offline", leftAssetId: resumeAssetId };
   let result: Awaited<ReturnType<typeof uploadPinMedia>>;
   try {
-    result = await uploadPinMedia({ nodeId, file });
+    result = await uploadPinMedia({ nodeId, file, ...(resumeAssetId ? { resumeAssetId } : {}) });
   } catch {
     return { state: "offline" };
   }
   if (!result.ok) {
-    if (result.code === "transport" && OFFLINE_REASON.test(result.reason)) return { state: "offline" };
+    // A stall or a busy server too, not only no connection: try again later.
+    if (result.transient) return { state: "offline", leftAssetId: result.leftAssetId };
     return { state: "refused", reason: result.reason };
   }
   const url = await getSignedReadUrlForMediaAssetAction({ mediaAssetId: result.mediaAssetId }).catch(() => null);
@@ -112,7 +111,7 @@ export async function uploadOrKeepMedia({
   if (
     outcome.state === "offline" &&
     !isDeviceWalkthrough(walkthroughId) &&
-    (await keepPendingMedia({ localId, walkthroughId, nodeId, kind, file }))
+    (await keepPendingMedia({ localId, walkthroughId, nodeId, kind, file, leftAssetId: outcome.leftAssetId }))
   ) {
     dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId });
     return;
@@ -136,16 +135,17 @@ export function flushPendingMedia(
 ): Promise<number> {
   const current = running.get(walkthroughId);
   if (current) return current;
-  const run = (async () => {
+  // One tab at a time, or the same photo goes up twice.
+  const run = asOnlySender(`media:${walkthroughId}`, async () => {
     let sent = 0;
-    await clearMediaLeftovers();
     for (const media of await listPendingMedia(walkthroughId)) {
       // Walkthrough-wide files go through global-media-outbox.ts.
       if (!media.nodeId || isUnsavedNodeId(media.nodeId)) continue;
       const nodeId = media.nodeId;
       dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: nodeId, localId: media.localId });
-      const outcome = await tryUpload(nodeId, media.file, media.kind);
+      const outcome = await tryUpload(nodeId, media.file, media.kind, media.leftAssetId);
       if (outcome.state === "offline") {
+        await noteLeftAsset(media.localId, outcome.leftAssetId);
         dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId: media.localId });
         break;
       }
@@ -158,7 +158,9 @@ export function flushPendingMedia(
       }
     }
     return sent;
-  })().finally(() => running.delete(walkthroughId));
+  })
+    .then((sent) => (sent === BUSY ? 0 : sent))
+    .finally(() => running.delete(walkthroughId));
   running.set(walkthroughId, run);
   return run;
 }

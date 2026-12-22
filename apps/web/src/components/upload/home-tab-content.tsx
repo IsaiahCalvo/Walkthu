@@ -54,6 +54,7 @@ import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
+import { useHomeToast } from "./home/home-toast";
 import { EditorialSidebar } from "./home/home-sidebar";
 import { PhoneHomeTabs, useHomeTabsNav } from "./home/phone-home-tabs";
 import { PullToRefresh } from "./home/use-pull-to-refresh";
@@ -196,6 +197,7 @@ export function HomeTabContent({
   const [actionNotice, setActionNotice] = useState<
     { kind: "busy" | "error"; text: string } | null
   >(null);
+  const { show: showImportToast, node: importToast } = useHomeToast();
   const duplicatingRef = useRef(false);
   const router = useRouter();
   // A plan bought on kalvoe.com, or through Walkthru's checkout (which sends
@@ -561,9 +563,14 @@ export function HomeTabContent({
     setErrorMessage(null);
 
     if (/\.kvjob$/i.test(file.name)) {
+      setActionNotice(null);
       try {
         const { importLocalWalkthrough } = await import("@/lib/suite/import-walkthrough");
-        const id = await importLocalWalkthrough(file, user.id, projectId);
+        const id = await importLocalWalkthrough(file, user.id, projectId, (text) => {
+          // The new document covers Home, so say it over that, and keep it on Home.
+          showImportToast({ text, kind: "error" });
+          setActionNotice({ kind: "error", text });
+        });
         homeStaleRef.current = true;
         openWalkthroughTab(id, deriveWalkthroughName({ fileName: file.name }));
         setPhase("idle");
@@ -950,6 +957,7 @@ export function HomeTabContent({
       style={homeSurface}
       className="relative flex h-full min-h-0 phone:flex-col"
     >
+      {importToast}
       <EditorialSidebar
         section={shownSection}
         onChange={selectHomeSection}

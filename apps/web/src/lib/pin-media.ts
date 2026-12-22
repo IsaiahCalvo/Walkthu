@@ -4,15 +4,14 @@ import {
   createSignedUploadUrlForPinMediaAction,
   createSignedUploadUrlForWalkthroughMediaAction,
   attachMediaAction,
+  deleteMediaAction,
   finalizeWalkthroughMediaAction,
   getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions/media-actions";
 import { drawablePhoto } from "@/lib/heic-photo";
-import { clearMediaLeftovers, discardUpload } from "@/lib/media-leftovers";
 import { photoWithoutLocation } from "@/lib/photo-location";
 
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB cap, matches Phase 2.
-const CONNECTION_LOST = "Upload failed — check your connection.";
 const SUPPORTED_IMAGE_EXT = ["png", "jpg", "jpeg", "heic", "webp", "gif"];
 const SUPPORTED_VIDEO_EXT = ["mp4", "mov", "webm", "m4v"];
 
@@ -33,6 +32,13 @@ export type UploadPinMediaResult =
       ok: false;
       reason: string;
       code: "unsupported_format" | "too_large" | "empty" | "server" | "transport";
+      /** The connection or the server gave out: the same file can go up later. */
+      transient?: boolean;
+      /**
+       * The server may still have this file: its answer never came. Pass it
+       * back as `resumeAssetId` next time, so the file isn't added twice.
+       */
+      leftAssetId?: string;
     };
 
 export type UploadWalkthroughMediaResult = UploadPinMediaResult;
@@ -76,7 +82,7 @@ async function putToSignedUrl(
     xhr.onerror = () =>
       resolve({
         ok: false,
-        reason: CONNECTION_LOST,
+        reason: "Upload failed — check your connection.",
         transient: true,
       });
     xhr.ontimeout = () =>
@@ -101,7 +107,48 @@ type PrepAndUploadResult =
       reason: string;
       transient: boolean;
       code: "server" | "transport";
+      leftAssetId?: string;
     };
+
+const NO_ANSWER = "Upload failed — check your connection.";
+
+/**
+ * Asks the server to check a sent file and show it. "no answer" when the
+ * request never came back, or the sign-in ended: the file may be up there.
+ */
+async function askToFinish(
+  ask: () => Promise<{ ok: true } | { ok: false; reason: string }>,
+): Promise<{ state: "done" } | { state: "refused"; reason: string } | { state: "no answer" }> {
+  try {
+    const result = await ask();
+    return result.ok ? { state: "done" } : { state: "refused", reason: result.reason };
+  } catch {
+    return { state: "no answer" };
+  }
+}
+
+/** Takes back the row of a file that didn't make it up. False: no answer. */
+async function takeBack(mediaAssetId: string): Promise<boolean> {
+  try {
+    await deleteMediaAction({ mediaAssetId });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function finishedEarlier(mediaAssetId: string): UploadPinMediaResult {
+  return {
+    ok: true,
+    mediaAssetId,
+    createdDuringRecordingId: null,
+    createdDuringRecordingStartedAt: null,
+  };
+}
+
+function leftBehind(mediaAssetId: string): UploadPinMediaResult {
+  return { ok: false, reason: NO_ANSWER, code: "transport", transient: true, leftAssetId: mediaAssetId };
+}
 
 // 03.5-09l: full prep + PUT cycle for one attempt. Pre-inserts the media_assets
 // row, requests a signed upload URL, PUTs the file. On any failure (server prep
@@ -131,12 +178,15 @@ async function prepAndUpload(args: {
 
   const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
   if (!put.ok) {
-    await discardUpload(prep.mediaAssetId);
+    // Soft-delete the orphaned row. When that gets no answer either, the row
+    // is handed back, so the next try finishes or clears it first.
+    const cleared = await takeBack(prep.mediaAssetId);
     return {
       ok: false,
       reason: put.reason,
       transient: put.transient,
       code: "transport",
+      ...(cleared ? {} : { leftAssetId: prep.mediaAssetId }),
     };
   }
   // A Node's file is checked and made visible by attachMediaAction in
@@ -175,30 +225,29 @@ async function prepAndUploadWalkthrough(args: {
 
   const put = await putToSignedUrl(prep.uploadUrl, args.file, args.onProgress);
   if (!put.ok) {
-    await discardUpload(prep.mediaAssetId);
+    const cleared = await takeBack(prep.mediaAssetId);
     return {
       ok: false,
       reason: put.reason,
       transient: put.transient,
       code: "transport",
+      ...(cleared ? {} : { leftAssetId: prep.mediaAssetId }),
     };
   }
 
-  const finalize = await finalizeWalkthroughMediaAction({
-    mediaAssetId: prep.mediaAssetId,
-  }).catch(() => null);
-  if (!finalize) {
-    await discardUpload(prep.mediaAssetId);
-    return { ok: false, reason: CONNECTION_LOST, transient: false, code: "transport" };
-  }
-  if (!finalize.ok) {
-    await discardUpload(prep.mediaAssetId);
-    return {
-      ok: false,
-      reason: finalize.reason,
-      transient: false,
-      code: "server",
-    };
+  const finish = await askToFinish(() =>
+    finalizeWalkthroughMediaAction({ mediaAssetId: prep.mediaAssetId }),
+  );
+  if (finish.state !== "done") {
+    return finish.state === "refused"
+      ? { ok: false, reason: finish.reason, transient: false, code: "server" }
+      : {
+          ok: false,
+          reason: NO_ANSWER,
+          transient: true,
+          code: "transport",
+          leftAssetId: prep.mediaAssetId,
+        };
   }
 
   return {
@@ -213,8 +262,10 @@ export async function uploadPinMedia(args: {
   nodeId: string;
   file: File;
   onProgress?: (p: UploadProgress) => void;
+  /** `leftAssetId` of the last try. */
+  resumeAssetId?: string;
 }): Promise<UploadPinMediaResult> {
-  const { nodeId, file, onProgress } = args;
+  const { nodeId, file, onProgress, resumeAssetId } = args;
 
   // 1. Pre-validate extension + MIME
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -241,33 +292,36 @@ export async function uploadPinMedia(args: {
     return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
   }
 
+  // The last try may have landed without an answer: finish that one first. A
+  // refusal means it never got there (the server clears it), so send again.
+  if (resumeAssetId) {
+    const finish = await askToFinish(() => attachMediaAction({ nodeId, mediaAssetId: resumeAssetId }));
+    if (finish.state === "done") return finishedEarlier(resumeAssetId);
+    if (finish.state === "no answer") return leftBehind(resumeAssetId);
+  }
+
   // 2 + 3 (bundled): prep + PUT with a one-shot retry on transient failures.
   // The pre-inserted media_assets row + signed URL are single-use, so the
   // retry requests a fresh pair (the previous one is soft-deleted inside
   // prepAndUpload before this returns). Cap retries at 1 to avoid looping
   // on a real outage.
-  await clearMediaLeftovers();
   const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
   let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
-  if (!attempt.ok && attempt.transient) {
+  if (!attempt.ok && attempt.transient && !attempt.leftAssetId) {
     attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
   }
   if (!attempt.ok) {
-    return { ok: false, reason: attempt.reason, code: attempt.code };
+    const { reason, code, transient, leftAssetId } = attempt;
+    return { ok: false, reason, code, ...(transient ? { transient } : {}), ...(leftAssetId ? { leftAssetId } : {}) };
   }
 
   // 4. Server Action register — marks the media_assets row as visible.
-  const finalize = await attachMediaAction({
-    nodeId,
-    mediaAssetId: attempt.mediaAssetId,
-  }).catch(() => null);
-  if (!finalize) {
-    await discardUpload(attempt.mediaAssetId);
-    return { ok: false, reason: CONNECTION_LOST, code: "transport" };
-  }
-  if (!finalize.ok) {
-    await discardUpload(attempt.mediaAssetId);
-    return { ok: false, reason: finalize.reason, code: "server" };
+  const sentAssetId = attempt.mediaAssetId;
+  const finish = await askToFinish(() => attachMediaAction({ nodeId, mediaAssetId: sentAssetId }));
+  if (finish.state === "no answer") return leftBehind(sentAssetId);
+  if (finish.state === "refused") {
+    await takeBack(sentAssetId);
+    return { ok: false, reason: finish.reason, code: "server" };
   }
 
   return {
@@ -282,8 +336,10 @@ export async function uploadWalkthroughMedia(args: {
   walkthroughId: string;
   file: File;
   onProgress?: (p: UploadProgress) => void;
+  /** `leftAssetId` of the last try. */
+  resumeAssetId?: string;
 }): Promise<UploadWalkthroughMediaResult> {
-  const { walkthroughId, file, onProgress } = args;
+  const { walkthroughId, file, onProgress, resumeAssetId } = args;
 
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const isImage =
@@ -307,14 +363,20 @@ export async function uploadWalkthroughMedia(args: {
     return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
   }
 
-  await clearMediaLeftovers();
+  if (resumeAssetId) {
+    const finish = await askToFinish(() => finalizeWalkthroughMediaAction({ mediaAssetId: resumeAssetId }));
+    if (finish.state === "done") return finishedEarlier(resumeAssetId);
+    if (finish.state === "no answer") return leftBehind(resumeAssetId);
+  }
+
   const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
   let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
-  if (!attempt.ok && attempt.transient) {
+  if (!attempt.ok && attempt.transient && !attempt.leftAssetId) {
     attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
   }
   if (!attempt.ok) {
-    return { ok: false, reason: attempt.reason, code: attempt.code };
+    const { reason, code, transient, leftAssetId } = attempt;
+    return { ok: false, reason, code, ...(transient ? { transient } : {}), ...(leftAssetId ? { leftAssetId } : {}) };
   }
 
   return {

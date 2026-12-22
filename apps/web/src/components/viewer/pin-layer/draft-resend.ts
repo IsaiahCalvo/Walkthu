@@ -6,7 +6,6 @@ import {
 } from "@/app/actions/node-actions";
 import {
   clearDraft,
-  draftIdleMs,
   readDraft,
   readDraftBaseVersion,
 } from "./pin-draft-persistence";
@@ -82,45 +81,57 @@ export function countDrafts(walkthroughId: string): number {
   return draftKeysFor(walkthroughId).length;
 }
 
-/** How often a draft whose save failed is tried again while the page is open (#1002). */
-export const DRAFT_RETRY_MS = 20_000;
-/** Typed into this recently: the editor's own save is about to run. */
-const STILL_TYPING_MS = 5_000;
-
-// What the server refused, by draft key. The same words are not sent again by
-// the timer; typing more, reopening or reconnecting does send them.
-const refusedValues = new Map<string, string>();
-
-function worthRetrying(key: string): boolean {
-  if (draftIdleMs(key) < STILL_TYPING_MS || getNoteConflict(key)) return false;
-  return refusedValues.get(key) !== readDraft(key);
-}
-
 const running = new Map<string, Promise<number>>();
+
+/** Notes the server refused as they are now; they wait for the user. */
+const refusedNotes = new Map<string, string>();
+/** The notes waiting at the last retry, to tell a stuck one from one being typed. */
+const waitingNotes = new Map<string, string>();
+
+/**
+ * Sends again the notes a failed save left on this device while the browser
+ * still says "online", when no "online" event will ever come (Walkthu #1002).
+ * Only a note that hasn't changed since the last call: one being typed is
+ * saved by its editor. Titles are not sent here; they wait in the Node
+ * outbox, and a title draft may still be half typed.
+ */
+export async function resendStuckNotes(
+  walkthroughId: string,
+  actions: ResendActions = DEFAULT_ACTIONS,
+): Promise<number> {
+  const stuck: string[] = [];
+  for (const key of draftKeysFor(walkthroughId)) {
+    if (draftTarget(walkthroughId, key)?.kind === "node-title") continue;
+    const value = readDraft(key);
+    if (value === null || getNoteConflict(key) || refusedNotes.get(key) === value) continue;
+    if (waitingNotes.get(key) === value) stuck.push(key);
+    waitingNotes.set(key, value);
+  }
+  if (stuck.length === 0 || running.has(walkthroughId)) return 0;
+  return startResend(walkthroughId, actions, stuck);
+}
 
 /** Sends every draft left for one walkthrough. Resolves with how many landed. */
 export function resendDrafts(
   walkthroughId: string,
   actions: ResendActions = DEFAULT_ACTIONS,
-  wanted: (key: string) => boolean = () => true,
 ): Promise<number> {
   const current = running.get(walkthroughId);
   if (current) return current;
-  const run = resendOnce(walkthroughId, actions, wanted).finally(() => {
+  return startResend(walkthroughId, actions, draftKeysFor(walkthroughId));
+}
+
+function startResend(walkthroughId: string, actions: ResendActions, keys: string[]): Promise<number> {
+  const run = resendOnce(walkthroughId, actions, keys).finally(() => {
     running.delete(walkthroughId);
   });
   running.set(walkthroughId, run);
   return run;
 }
 
-async function resendOnce(
-  walkthroughId: string,
-  actions: ResendActions,
-  wanted: (key: string) => boolean,
-): Promise<number> {
+async function resendOnce(walkthroughId: string, actions: ResendActions, keys: string[]): Promise<number> {
   let sent = 0;
-  for (const key of draftKeysFor(walkthroughId)) {
-    if (!wanted(key)) continue;
+  for (const key of keys) {
     const target = draftTarget(walkthroughId, key);
     const value = readDraft(key);
     if (!target || value === null) continue;
@@ -169,14 +180,14 @@ async function resendOnce(
         return;
       }
       outcome = result.ok ? "sent" : "refused";
-      if (result.ok) refusedValues.delete(key);
-      else refusedValues.set(key, value);
       if (target.kind === "node-title") {
         // A refused title is cleared, as the title field has already gone back.
         if (readDraft(key) === value) clearDraft(key);
       } else {
         // A refused note stays on this device (never drop typed words); a version
         // conflict records both versions so the open editor can show them to merge.
+        if (outcome === "refused") refusedNotes.set(key, value);
+        else refusedNotes.delete(key);
         applyNoteSaveResult({
           key,
           sentText: value,
@@ -195,28 +206,15 @@ async function resendOnce(
   return sent;
 }
 
-/**
- * Sends a walkthrough's drafts when it opens, whenever the connection comes
- * back, and now and then while one waits: a save that failed with the device
- * still online got no "online" event, so it waited for the next visit (#1002).
- */
+/** Sends a walkthrough's drafts when it opens and whenever the connection comes back. */
 export function useResendDraftsWhenOnline(walkthroughId: string, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const resend = () => {
       void resendDrafts(walkthroughId);
     };
-    const retry = () => {
-      if (document.visibilityState === "hidden" || navigator.onLine === false) return;
-      if (countDrafts(walkthroughId) === 0) return;
-      void resendDrafts(walkthroughId, DEFAULT_ACTIONS, worthRetrying);
-    };
     resend();
-    const timer = window.setInterval(retry, DRAFT_RETRY_MS);
     window.addEventListener("online", resend);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("online", resend);
-    };
+    return () => window.removeEventListener("online", resend);
   }, [walkthroughId, enabled]);
 }

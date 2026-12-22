@@ -1,5 +1,6 @@
 import "server-only";
 
+import { WALKTHROUGH_ACCESS_UNRESOLVED } from "@/lib/server-trouble";
 import type { createClient } from "@/utils/supabase/server";
 
 // "guest": a live guest edit link (reads and writes, never manages).
@@ -78,7 +79,7 @@ export async function resolveWalkthroughAccess(input: {
   try {
     session = await input.supabase.auth.getClaims();
   } catch {
-    throw new Error("Could not resolve walkthrough access.");
+    throw new Error(WALKTHROUGH_ACCESS_UNRESOLVED);
   }
   const actorId = session.data?.claims?.sub;
   if (session.error || typeof actorId !== "string" || !actorId) return null;
@@ -91,7 +92,7 @@ export async function resolveWalkthroughAccess(input: {
     .is("deleted_at", null)
     .maybeSingle();
 
-  if (error) throw new Error("Could not resolve walkthrough access.");
+  if (error) throw new Error(WALKTHROUGH_ACCESS_UNRESOLVED);
   if (!walkthrough) return null;
 
   if (walkthrough.organization_id) {
@@ -103,7 +104,7 @@ export async function resolveWalkthroughAccess(input: {
       .eq("user_id", actorId)
       .eq("status", "active")
       .maybeSingle();
-    if (membershipError) throw new Error("Could not resolve walkthrough access.");
+    if (membershipError) throw new Error(WALKTHROUGH_ACCESS_UNRESOLVED);
 
     const memberRole = isOrganizationRole(membership?.role)
       ? membership.role
@@ -154,7 +155,7 @@ async function guestRole(
     "current_user_walkthrough_guest_role",
     { p_walkthrough_id: walkthroughId },
   );
-  if (error) throw new Error("Could not resolve walkthrough access.");
+  if (error) throw new Error(WALKTHROUGH_ACCESS_UNRESOLVED);
   return data === "editor" ? "guest" : null;
 }
 

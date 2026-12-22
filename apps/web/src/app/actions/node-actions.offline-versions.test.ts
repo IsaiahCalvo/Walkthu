@@ -142,3 +142,22 @@ describe("nodeMovedSince", () => {
     expect(nodeMovedSince({ floorId: "f2" }, current)).toBe(true);
   });
 });
+
+// KAL-977: the device drops a waiting change on a refusal, so a database that
+// didn't answer must not read as "Node not found."
+describe("a save while the database doesn't answer", () => {
+  it("fails, so the device keeps the change", async () => {
+    const trouble = { data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } };
+    const store = createStore(tables);
+    mocks.createClient.mockResolvedValue({
+      from(table: string) {
+        const builder = store.from(table);
+        builder.single = async () => trouble as never;
+        builder.maybeSingle = async () => trouble as never;
+        return builder;
+      },
+    });
+    await expect(updateNodeAction({ nodeId: "n1", xPct: 0.2, yPct: 0.3 })).rejects.toThrow();
+    await expect(deleteNodeAction({ nodeId: "n1" })).rejects.toThrow();
+  });
+});

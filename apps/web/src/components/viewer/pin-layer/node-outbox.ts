@@ -1,7 +1,8 @@
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
+import { createLocalRows } from "@/lib/local-rows";
+import { asOnlySender } from "@/lib/one-sender";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { dropPendingNodeChange } from "./node-change-outbox";
-import { createRowOutbox } from "./row-outbox";
 import { createNodeInTurn } from "./send-in-turn";
 import {
   clearDraft,
@@ -40,6 +41,12 @@ export type PendingNode = {
 
 export type ConfirmedNode = Extract<CreateNodeResult, { ok: true }>["node"];
 
+const nodeRows = createLocalRows<PendingNode>({
+  prefix: "walkthru:pending-nodes:",
+  idOf: (row) => row.tempId,
+  isRow: isPendingNode,
+});
+
 function isPendingNode(value: unknown): value is PendingNode {
   const row = value as Partial<PendingNode> | null;
   return Boolean(
@@ -53,29 +60,26 @@ function isPendingNode(value: unknown): value is PendingNode {
   );
 }
 
-const outbox = createRowOutbox<PendingNode>({
-  prefix: "walkthru:pending-nodes:",
-  idOf: (row) => row.tempId,
-  isRow: isPendingNode,
-});
-
 /** Keeps a Node to send later. Resolves false when this device can't keep it. */
 export function keepPendingNode(node: PendingNode): boolean {
-  return outbox.put(node.walkthroughId, node);
+  return nodeRows.change(node.walkthroughId, (rows) => [
+    ...rows.filter((row) => row.tempId !== node.tempId),
+    node,
+  ]);
 }
 
 /** Oldest first, the order they were placed in. */
 export function listPendingNodes(walkthroughId: string): PendingNode[] {
-  return outbox.list(walkthroughId).sort((a, b) => (a.placedAt ?? "").localeCompare(b.placedAt ?? ""));
+  return nodeRows.list(walkthroughId);
 }
 
 /** The Node another tab just sent or deleted, from its storage event. */
 export function pendingNodeGoneInOtherTab(walkthroughId: string, event: StorageEvent): string | null {
-  return event.newValue === null ? outbox.idFromKey(walkthroughId, event.key) : null;
+  return event.newValue === null ? nodeRows.idFromKey(walkthroughId, event.key) : null;
 }
 
 export function removePendingNodeRecord(walkthroughId: string, tempId: string) {
-  outbox.remove(walkthroughId, tempId);
+  nodeRows.change(walkthroughId, (rows) => rows.filter((row) => row.tempId !== tempId));
 }
 
 export function dropPendingNode(walkthroughId: string, tempId: string) {
@@ -84,11 +88,11 @@ export function dropPendingNode(walkthroughId: string, tempId: string) {
 }
 
 export function getPendingNode(walkthroughId: string, tempId: string): PendingNode | undefined {
-  return outbox.get(walkthroughId, tempId);
+  return nodeRows.list(walkthroughId).find((row) => row.tempId === tempId);
 }
 
 export function isPendingNodeId(walkthroughId: string, nodeId: string) {
-  return outbox.get(walkthroughId, nodeId) !== undefined;
+  return nodeRows.list(walkthroughId).some((row) => row.tempId === nodeId);
 }
 
 /** Moves what was typed into a pending Node over to its saved id. */
@@ -139,30 +143,38 @@ export function flushPendingNodes(walkthroughId: string, env: FlushNodesEnv): Pr
   return run;
 }
 
+/**
+ * Sends one pending Node, unless it is already on its way: from the click
+ * that placed it, or from this walk in another tab (Walkthu #1159).
+ */
+export function sendPendingNode<T>(clientId: string, send: () => Promise<T>) {
+  return asOnlySender(`node:${clientId}`, send);
+}
+
 async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<number> {
   let sent = 0;
-  for (const pending of listPendingNodes(walkthroughId)) {
-    const result = await orUnreachable(
-      createNodeInTurn(walkthroughId, async () => {
-        // Deleted on this device since the run started, or saved by the send
-        // that was ahead of this one.
-        if (!isPendingNodeId(walkthroughId, pending.tempId)) return null;
-        return env.create(createInputFor(pending));
-      }),
-    );
-    if (result === null) continue;
-    if (isUnreachable(result)) break;
-    // Deleted while the send was in flight: the caller's created-event
-    // handler deletes the saved copy.
-    if (result.ok) {
-      removePendingNodeRecord(walkthroughId, pending.tempId);
-      moveNodeDrafts(walkthroughId, pending.tempId, result.node.id);
-      env.onConfirmed(pending, result.node);
-      sent += 1;
-    } else {
+  for (const pending of nodeRows.list(walkthroughId)) {
+    const outcome = await sendPendingNode(pending.clientId, async () => {
+      // Deleted on this device, or sent by another tab, since the run started.
+      if (!isPendingNodeId(walkthroughId, pending.tempId)) return "gone" as const;
+      const result = await orUnreachable(
+        createNodeInTurn(walkthroughId, () => env.create(createInputFor(pending))),
+      );
+      if (isUnreachable(result)) return "unreachable" as const;
+      // Deleted while the send was in flight: the caller's created-event
+      // handler deletes the saved copy.
+      if (result.ok) {
+        removePendingNodeRecord(walkthroughId, pending.tempId);
+        moveNodeDrafts(walkthroughId, pending.tempId, result.node.id);
+        env.onConfirmed(pending, result.node);
+        return "sent" as const;
+      }
       dropPendingNode(walkthroughId, pending.tempId);
       env.onRefused(pending, result.reason);
-    }
+      return "refused" as const;
+    });
+    if (outcome === "unreachable") break;
+    if (outcome === "sent") sent += 1;
   }
   return sent;
 }

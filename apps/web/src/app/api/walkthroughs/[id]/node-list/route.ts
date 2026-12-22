@@ -7,6 +7,7 @@ import {
 } from "@/lib/node-list-export";
 import { buildNodeListXlsx } from "@/lib/node-list-xlsx";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
+import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
 import { readCuePages } from "@/lib/transcript-cue-pages";
@@ -74,11 +75,17 @@ export async function GET(
       status: 503, headers: { "Cache-Control": "private, no-store" },
     });
   }
+  // The read model leaves places out while the `suite` flag is off, though they
+  // are saved all the same, so a file that has columns for them reads them here.
+  const nodes = details.pageLocations || format === "summary" ? details.nodes : withSuiteFields(
+    details.nodes,
+    (await loadSuiteFields({ supabase: await createClient(), walkthroughId: id })).nodeFields,
+  );
   const input: NodeListInput = {
     walkthroughName: details.name,
     floors: details.floors,
     pageOrder: details.pageOrder,
-    nodes: details.nodes,
+    nodes,
     nodeTypes: details.nodeTypes,
     nodeMedia: details.nodeMedia,
     nodeAudio: details.nodeAudio,

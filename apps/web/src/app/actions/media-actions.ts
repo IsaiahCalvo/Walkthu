@@ -6,7 +6,8 @@ import { requireUser } from "@/lib/auth";
 import { dbErrorReason } from "@/lib/db-error-reason";
 import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
-import { assertWalkthroughStorageAvailable, isStorageLimitReason } from "@/lib/storage-quota";
+import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import { isServerTrouble, throwOnServerTrouble } from "@/lib/server-trouble";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   removeWalkthroughStorageObject,
@@ -96,7 +97,10 @@ export async function createSignedUploadUrlForPinMediaAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize,
   });
-  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
+  if (!storageQuota.ok) {
+    throwOnServerTrouble(storageQuota.error);
+    return { ok: false, reason: storageQuota.reason };
+  }
   if (input.kind === "photo") {
     if (!input.fileType.startsWith("image/"))
       return { ok: false, reason: "Photo must be an image file." };
@@ -121,12 +125,16 @@ export async function createSignedUploadUrlForPinMediaAction(
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .single();
+  // A photo waiting on the device is dropped on a refusal, so a database that
+  // didn't answer must fail instead (server-trouble.ts).
+  throwOnServerTrouble(nodeErr);
   if (nodeErr || !node) return { ok: false, reason: "Node not found." };
   const access = await authorizeWalkthroughAction({
     supabase,
     userId: user.id,
     walkthroughId: node.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Node not found." };
 
@@ -163,6 +171,7 @@ export async function createSignedUploadUrlForPinMediaAction(
       : {}),
   });
   if (insertErr) {
+    throwOnServerTrouble(insertErr);
     return { ok: false, reason: dbErrorReason(insertErr, "Couldn’t save the file. Try again.") };
   }
 
@@ -177,6 +186,7 @@ export async function createSignedUploadUrlForPinMediaAction(
       .delete()
       .eq("id", mediaAssetId)
       .eq("walkthrough_id", access.walkthroughId);
+    throwOnServerTrouble(signErr);
     return {
       ok: false,
       reason: dbErrorReason(signErr, "Couldn’t save the file. Try again."),
@@ -211,7 +221,10 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize,
   });
-  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
+  if (!storageQuota.ok) {
+    throwOnServerTrouble(storageQuota.error);
+    return { ok: false, reason: storageQuota.reason };
+  }
   if (input.kind === "photo") {
     if (!input.fileType.startsWith("image/"))
       return { ok: false, reason: "Photo must be an image file." };
@@ -227,6 +240,7 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
     userId: user.id,
     walkthroughId: input.walkthroughId,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
 
@@ -254,7 +268,10 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
     captured_at_ms: Date.now(),
     created_during_recording_id: activeRecording?.id ?? null,
   });
-  if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, "Couldn’t save the file. Try again.") };
+  if (insertErr) {
+    throwOnServerTrouble(insertErr);
+    return { ok: false, reason: dbErrorReason(insertErr, "Couldn’t save the file. Try again.") };
+  }
 
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
@@ -265,6 +282,7 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
       .delete()
       .eq("id", mediaAssetId)
       .eq("walkthrough_id", access.walkthroughId);
+    throwOnServerTrouble(signErr);
     return {
       ok: false,
       reason: dbErrorReason(signErr, "Couldn’t save the file. Try again."),
@@ -282,11 +300,6 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
 }
 
 // Local helper — keep alongside the action body, NOT exported.
-function plainQuotaFailure(reason: string): { ok: false; reason: string } {
-  if (isStorageLimitReason(reason)) return { ok: false, reason };
-  return { ok: false, reason: dbErrorReason({ message: reason }, "Couldn’t save the file. Try again.") };
-}
-
 function mimeToExt(mime: string): string {
   if (mime === "audio/mpeg") return "mp3";
   if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac")
@@ -347,6 +360,7 @@ async function validateMediaAssetUpload(input: {
   }
 
   const { data: row, error } = await query.single();
+  throwOnServerTrouble(error);
   if (error || !row) {
     return { ok: false, reason: "Media asset not found." };
   }
@@ -355,6 +369,7 @@ async function validateMediaAssetUpload(input: {
     userId: input.userId,
     walkthroughId: row.walkthrough_id,
     permission: "write",
+    failOnTrouble: true,
   });
   if (!access) return { ok: false, reason: "Media asset not found." };
   if (input.requireGlobal && row.node_id !== null) {
@@ -376,6 +391,10 @@ async function validateMediaAssetUpload(input: {
     allowedMimeTypes,
   });
   if (!validation.ok) {
+    // Storage didn't answer, so nothing is wrong with the file: keep it.
+    if (isServerTrouble({ message: validation.reason })) {
+      throw new Error("The server is busy. Try again in a moment.");
+    }
     await cleanupRejectedMediaUpload({
       supabase: input.supabase,
       walkthroughId: access.walkthroughId,
@@ -410,6 +429,9 @@ export async function attachMediaAction(
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .single();
+  // A photo waiting on the device is dropped on a refusal, so a database that
+  // didn't answer must fail instead (server-trouble.ts).
+  throwOnServerTrouble(nodeErr);
   if (nodeErr || !node) return { ok: false, reason: "Node not found." };
 
   const upload = await validateMediaAssetUpload({
@@ -430,6 +452,7 @@ export async function attachMediaAction(
     .eq("id", input.mediaAssetId)
     .eq("node_id", input.nodeId)
     .eq("walkthrough_id", node.walkthrough_id);
+  throwOnServerTrouble(error);
   if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t save the file. Try again.") };
 
   // Client state adds the confirmed media without remounting the viewer.
@@ -461,6 +484,7 @@ export async function finalizeWalkthroughMediaAction(
     .eq("id", input.mediaAssetId)
     .eq("walkthrough_id", upload.row.walkthrough_id)
     .is("deleted_at", null);
+  throwOnServerTrouble(error);
   if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t save the file. Try again.") };
 
   return { ok: true };

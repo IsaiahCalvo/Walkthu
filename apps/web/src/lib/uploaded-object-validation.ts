@@ -281,6 +281,9 @@ export async function validateUploadedWalkthroughObjectRange(input: {
       plan: input.plan,
       additionalBytes: 0,
     });
+    // The check failing says nothing about the file: keep it, and let the
+    // device finish the upload again later.
+    if (!quota.ok && quota.error) return rangedFailure("storage_unavailable", quota.reason, false);
     if (!quota.ok) {
       return rangedFailure("quota_exceeded", quota.reason, true);
     }

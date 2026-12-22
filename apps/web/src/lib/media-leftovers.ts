@@ -3,7 +3,7 @@
 import { deleteMediaAction } from "@/app/actions/media-actions";
 
 /**
- * A file's row is made before the file goes up, so it shows on the walk as
+ * Voice clips (pin-audio.ts). A clip's row is made before the file goes up, so it shows on the walk as
  * soon as both are there. When a later step fails, the person is told it did
  * not upload and the file goes up again: the first copy must go, or the walk
  * gets it twice. With no connection that delete fails too, so its id waits

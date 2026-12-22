@@ -2,6 +2,7 @@ import {
   planConfigFor,
   type AccountPlan,
 } from "@/lib/account-plan";
+import { dbErrorReason } from "@/lib/db-error-reason";
 
 export type StorageQuotaClient = {
   rpc: (
@@ -11,7 +12,8 @@ export type StorageQuotaClient = {
 
 export type StorageQuotaResult =
   | { ok: true; usedBytes: number; limitBytes: number | null }
-  | { ok: false; reason: string };
+  /** `error` is there when the check itself failed; `reason` is always for a person. */
+  | { ok: false; reason: string; error?: { message: string } };
 
 export async function assertWalkthroughStorageAvailable(input: {
   supabase: StorageQuotaClient;
@@ -26,7 +28,13 @@ export async function assertWalkthroughStorageAvailable(input: {
   const { data, error } = await input.supabase.rpc(
     "get_walkthrough_storage_usage_bytes",
   );
-  if (error) return { ok: false, reason: error.message };
+  if (error) {
+    return {
+      ok: false,
+      reason: dbErrorReason(error, "Couldn’t check your storage. Try again."),
+      error,
+    };
+  }
 
   const usedBytes = parseUsageBytes(data);
   const limitBytes = storageGb * 1024 * 1024 * 1024;
@@ -53,11 +61,4 @@ export function parseUsageBytes(value: unknown): number {
     return parseUsageBytes((value as { total_bytes: unknown }).total_bytes);
   }
   return 0;
-}
-
-// The plan-limit refusal is the one quota answer meant for the person. Any
-// other failure carries raw database text (sometimes "", from a HEAD count),
-// which callers swap for a plain message (Walkthu #929).
-export function isStorageLimitReason(reason: string): boolean {
-  return /^This upload would exceed the \d+(\.\d+)? GB storage limit for your plan\.$/.test(reason);
 }

@@ -25,6 +25,7 @@ import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
 } from "@/lib/observability";
+import { isServerTrouble } from "@/lib/server-trouble";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { authorizeMobileAudioUpload } from "@/lib/audio-upload-authorization";
@@ -343,9 +344,12 @@ export type CreateWalkthroughRecordingUploadUrlResult =
   // reply that never arrived lands here, and the upload is done (#598).
   // `attachedSizeBytes` is that copy's size (null if unknown), so the device
   // can tell its own bytes from a different take's.
+  // `retryable`: the server failed on its side, or is busy, so a later try
+  // can work (as when attaching, #598).
   | {
       ok: false;
       reason: string;
+      retryable?: true;
       attachedStoragePath?: string;
       attachedSizeBytes?: number | null;
     };
@@ -392,7 +396,9 @@ export async function createWalkthroughRecordingUploadUrlAction(
       },
       error: lookupErr,
     });
-    return { ok: false, reason: "Recording not found." };
+    return lookupErr && isServerTrouble(lookupErr)
+      ? { ok: false, reason: "Recording not found.", retryable: true }
+      : { ok: false, reason: "Recording not found." };
   }
   const access = await authorizeWalkthroughAction({
     supabase,
@@ -475,7 +481,9 @@ export async function createWalkthroughRecordingUploadUrlAction(
         cause: authorization.diagnostic.cause,
       },
     });
-    return { ok: false, reason: authorization.reason };
+    return authorization.status >= 500 || authorization.status === 429
+      ? { ok: false, reason: authorization.reason, retryable: true }
+      : { ok: false, reason: authorization.reason };
   }
 
   emitObservabilityEvent({
