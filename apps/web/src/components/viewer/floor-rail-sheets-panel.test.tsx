@@ -79,6 +79,32 @@ describe("SheetsPanel", () => {
     expect(onJump).toHaveBeenCalledWith("floor-2", 0);
   });
 
+  it("on a phone, shows Survey's page count over a two-column grid, and Add puts a blank page after the open one", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: true, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+    }));
+    const onInsertBlankPage = vi.fn();
+    const entries = [
+      sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 }),
+      sheet({ key: "floor-1:1", floorId: "floor-1", pageIndex: 1, sheetNumber: 2 }),
+      sheet({ key: "floor-2:0", floorId: "floor-2", sheetNumber: 3 }),
+    ];
+    render(
+      <SheetsPanel
+        entries={entries}
+        activePageKey="floor-1:1"
+        thumbnails={{}}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+        pageActions={{ onMovePage: vi.fn(), onDeletePages: vi.fn(), onInsertBlankPage }}
+      />,
+    );
+    expect(screen.getByTestId("phone-pages-counter").textContent).toBe("2/ 3 pages");
+    expect(screen.getByTestId("sheets-list").hasAttribute("data-phone-pages")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(onInsertBlankPage).toHaveBeenCalledWith("floor-1:1", "after");
+  });
+
   it("renders PDF thumbnails when available", () => {
     render(
       <SheetsPanel
