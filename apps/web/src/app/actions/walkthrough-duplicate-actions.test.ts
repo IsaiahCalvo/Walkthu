@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireUser } from "@/lib/auth";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -54,12 +54,11 @@ function userClient(rpcResult: { data: unknown; error: unknown }, documents: { a
   return { client: { from, rpc }, inserts, rpc };
 }
 
-function adminClient() {
+function adminClient(floorRows: unknown[] = []) {
   const removed: string[][] = [];
   const deleted: string[] = [];
   const copies: Array<[string, string]> = [];
   const bucket = {
-    info: vi.fn(async () => ({ data: { size: 1000 }, error: null })),
     copy: vi.fn(async (from: string, to: string) => {
       copies.push([from, to]);
       return { data: {}, error: null };
@@ -71,11 +70,22 @@ function adminClient() {
   };
   const client = {
     storage: { from: () => bucket },
-    from: () => {
+    rpc: vi.fn(async (_name: string, args: { p_paths: string[] }) => ({
+      data: args.p_paths.map((path) => ({ path, storage_size: "1000" })),
+      error: null,
+    })),
+    from: (table: string) => {
       const builder: Record<string, unknown> = {};
-      builder.delete = () => builder;
+      for (const name of ["select", "is"]) builder[name] = () => builder;
+      builder.limit = async () => ({ data: table === "floors" ? floorRows : [], error: null });
+      builder.maybeSingle = async () => ({ data: { id: "copy" }, error: null });
+      let deleting = false;
+      builder.delete = () => {
+        deleting = true;
+        return builder;
+      };
       builder.eq = (column: string, value: string) => {
-        if (column === "id") deleted.push(value);
+        if (deleting && column === "id") deleted.push(value);
         return builder;
       };
       builder.then = (resolve: (value: unknown) => unknown) => resolve({ error: null });
@@ -155,6 +165,59 @@ describe("duplicateWalkthroughAction", () => {
     expect(result).toEqual({ ok: false, reason: "This copy would exceed the 1 GB storage limit for your plan." });
     expect(user.inserts).toEqual([]);
     expect(admin.copies).toEqual([]);
+  });
+
+  describe("with more files than one request may copy", () => {
+    const media = Array.from({ length: 60 }, (_, index) => ({ id: `m${index}`, node_id: "n1", storage_path: `u/w/photo-${index}.jpg` }));
+    beforeEach(() => { tables.media_assets = media; });
+    afterEach(() => { tables.media_assets = []; });
+
+    it("copies them over several passes into one walkthrough, then fills it", async () => {
+      const user = userClient({ data: "ECHO", error: null });
+      const admin = adminClient();
+      vi.mocked(createClient).mockResolvedValue(user.client as never);
+      vi.mocked(createSupabaseAdminClient).mockReturnValue(admin.client as never);
+
+      let result = await duplicateWalkthroughAction({ walkthroughId: sourceId });
+      const perPass = [admin.copies.length];
+      while (!result.ok && result.next) {
+        expect(user.rpc).not.toHaveBeenCalled();
+        result = await duplicateWalkthroughAction({ walkthroughId: sourceId, next: result.next });
+        perPass.push(admin.copies.length);
+      }
+      expect(perPass).toEqual([26, 52, 61]);
+      expect(result.ok).toBe(true);
+      expect(user.inserts).toHaveLength(1);
+      expect(new Set(admin.copies.map(([, to]) => to)).size).toBe(61);
+      const plan = (user.rpc.mock.calls[0][1] as unknown as { p_plan: { blobs: Record<string, string> } }).p_plan;
+      expect(Object.fromEntries(admin.copies)).toEqual(plan.blobs);
+    });
+
+    it("stops when the walkthrough changed between passes", async () => {
+      const user = userClient({ data: "ECHO", error: null });
+      vi.mocked(createClient).mockResolvedValue(user.client as never);
+      vi.mocked(createSupabaseAdminClient).mockReturnValue(adminClient().client as never);
+      const first = await duplicateWalkthroughAction({ walkthroughId: sourceId });
+      tables.media_assets = media.slice(1);
+      expect(await duplicateWalkthroughAction({ walkthroughId: sourceId, next: first.ok ? undefined : first.next })).toEqual({
+        ok: false,
+        reason: "The walkthrough changed while copying. Try again.",
+      });
+      expect(user.rpc).not.toHaveBeenCalled();
+    });
+
+    it("never goes on into a walkthrough that already has pages", async () => {
+      const admin = adminClient([{ id: "f9" }]);
+      vi.mocked(createClient).mockResolvedValue(userClient({ data: "ECHO", error: null }).client as never);
+      vi.mocked(createSupabaseAdminClient).mockReturnValue(admin.client as never);
+      const result = await duplicateWalkthroughAction({
+        walkthroughId: sourceId,
+        next: { walkthroughId: "00000000-0000-4000-8000-0000000000ff", from: 26, planKey: "x" },
+      });
+      expect(result.ok).toBe(false);
+      expect(admin.copies).toEqual([]);
+      expect(admin.deleted).toEqual([]);
+    });
   });
 
   it("refuses a walkthrough the person can't read", async () => {

@@ -24,7 +24,7 @@ import {
   type WalkthroughStats,
 } from "./home-stats";
 import { deleteWalkthroughsInChunks } from "./home/delete-in-chunks";
-import { duplicateWalkthroughAction } from "@/app/actions/walkthrough-duplicate-actions";
+import { duplicateWalkthrough } from "./home/duplicate-walkthrough";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type {
   TemplateRecord,
@@ -761,7 +761,7 @@ export function HomeTabContent({
     duplicatingRef.current = true;
     setActionNotice({ kind: "busy", text: `Duplicating “${walkthrough.name}”…` });
     try {
-      const result = await duplicateWalkthroughAction({ walkthroughId: walkthrough.id });
+      const result = await duplicateWalkthrough(walkthrough.id);
       if (!result.ok) {
         setActionNotice({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
         return;

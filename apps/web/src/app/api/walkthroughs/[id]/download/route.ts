@@ -1,6 +1,6 @@
-import { zipSync } from "fflate";
+import { Zip, ZipPassThrough } from "fflate";
 import { getCurrentUser } from "@/lib/auth";
-import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
+import { createStorageBlobReader } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
@@ -16,8 +16,6 @@ export const revalidate = 0;
  * what they may download, as it decides what they may open.
  */
 type AssetRow = { id: string; storage_path: string; original_filename: string | null; format: string | null };
-
-const MAX_TOTAL_BYTES = 500 * 1024 * 1024;
 
 const CONTENT_TYPE: Record<string, string> = {
   pdf: "application/pdf",
@@ -93,50 +91,75 @@ export async function GET(
   }
   if (!assets.length) return new Response("This document has no plan file", { status: 404 });
 
-  const bucket = supabase.storage.from("walkthrough-assets");
-  const files: Array<{ name: string; bytes: Uint8Array<ArrayBuffer>; ext: string }> = [];
-  let total = 0;
-  for (const row of assets) {
-    const { data, error } = await downloadStorageBlobViaR2({ bucket, storagePath: row.storage_path });
-    if (error || !data) return new Response("Could not download the plan file", { status: 502 });
-    const bytes = new Uint8Array(await data.arrayBuffer());
-    total += bytes.byteLength;
-    if (total > MAX_TOTAL_BYTES) return new Response("The plan files are too large to download together", { status: 413 });
-    const ext = extensionOf(row);
-    const base = safeFileName((row.original_filename ?? "").replace(/\.[a-z0-9]{2,5}$/i, ""), safeFileName(walkthrough.name ?? "", "plan"));
-    files.push({ name: `${base}.${ext}`, bytes, ext });
-  }
-
+  const readBlob = createStorageBlobReader({
+    bucket: supabase.storage.from("walkthrough-assets"),
+    storagePaths: assets.map((row) => row.storage_path),
+  });
   const title = safeFileName(String(walkthrough.name ?? ""), "plan");
-  if (files.length === 1) {
-    const [file] = files;
+  if (assets.length === 1) {
+    const [row] = assets;
+    const { data, error } = await readBlob(row.storage_path);
+    if (error || !data) return new Response("Could not download the plan file", { status: 502 });
+    const ext = extensionOf(row);
     // A single plan takes the document's name, as Survey's download does.
-    const name = `${title}.${file.ext}`;
-    return new Response(file.bytes, {
+    return new Response(data.stream(), {
       headers: {
-        "Content-Type": CONTENT_TYPE[file.ext] ?? "application/octet-stream",
-        "Content-Length": String(file.bytes.byteLength),
-        "Content-Disposition": attachment(name),
+        "Content-Type": CONTENT_TYPE[ext] ?? "application/octet-stream",
+        "Content-Length": String(data.size),
+        "Content-Disposition": attachment(`${title}.${ext}`),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },
     });
   }
 
-  const entries: Record<string, Uint8Array> = {};
-  for (const file of files) {
-    let name = file.name;
-    for (let n = 2; entries[name]; n += 1) name = file.name.replace(/(\.[a-z0-9]+)$/i, ` (${n})$1`);
-    entries[name] = file.bytes;
-  }
-  const zip = new Uint8Array(zipSync(entries, { level: 0 }));
-  return new Response(zip, {
+  const names = new Set<string>();
+  const entries = assets.map((row) => {
+    const base = safeFileName((row.original_filename ?? "").replace(/\.[a-z0-9]{2,5}$/i, ""), safeFileName(walkthrough.name ?? "", "plan"));
+    const full = `${base}.${extensionOf(row)}`;
+    let name = full;
+    for (let n = 2; names.has(name); n += 1) name = full.replace(/(\.[a-z0-9]+)$/i, ` (${n})$1`);
+    names.add(name);
+    return { name, storagePath: row.storage_path };
+  });
+  return new Response(zipStream(entries, readBlob), {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Length": String(zip.byteLength),
       "Content-Disposition": attachment(`${title}.zip`),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+/**
+ * The plans in one zip, read and sent one at a time: Cloudflare gives a
+ * request 128 MB, so the zip is never held whole. A plan that can't be read
+ * breaks the stream, and Home says the download failed.
+ */
+function zipStream(
+  entries: { name: string; storagePath: string }[],
+  readBlob: ReturnType<typeof createStorageBlobReader>,
+): ReadableStream<Uint8Array> {
+  let zip: Zip;
+  let next = 0;
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      zip = new Zip((error, chunk, final) => {
+        if (error) return controller.error(error);
+        controller.enqueue(chunk);
+        if (final) controller.close();
+      });
+    },
+    async pull() {
+      const entry = entries[next];
+      next += 1;
+      if (!entry) return zip.end();
+      const { data, error } = await readBlob(entry.storagePath);
+      if (error || !data) throw new Error("Could not read a plan file");
+      const file = new ZipPassThrough(entry.name);
+      zip.add(file);
+      file.push(new Uint8Array(await data.arrayBuffer()), true);
     },
   });
 }

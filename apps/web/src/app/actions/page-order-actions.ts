@@ -88,7 +88,8 @@ export async function savePageOrderAction(input: {
 
 const WALKTHROUGH_ASSETS_BUCKET = "walkthrough-assets";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_COPIED_FILES = 500;
+// Each file is one call, and Cloudflare stops a request at 50 (KAL-979).
+const MAX_COPIED_FILES = 35;
 
 function fileExtension(path: string) {
   const name = path.split("/").pop() ?? "";

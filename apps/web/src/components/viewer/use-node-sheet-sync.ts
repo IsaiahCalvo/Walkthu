@@ -59,6 +59,7 @@ export function syncSummaryLines(result: Extract<NodeSheetSyncResult, { ok: true
     lines.push(`${clash.node}: ${clash.field} changed in both. Walkthru's kept.`);
   }
   if (result.clashes.length > 5) lines.push(`${result.clashes.length - 5} more changed in both. Walkthru's kept.`);
+  if (result.more) lines.push(`${result.more} more ${result.more === 1 ? "change is" : "changes are"} still in Excel. Sync again to bring ${result.more === 1 ? "it" : "them"} in.`);
   for (const no of result.refused.slice(0, 5)) lines.push(`${no.node}: ${no.field} not saved. ${no.reason}`);
   if (result.keptRows) {
     const one = result.keptRows === 1;
@@ -154,8 +155,19 @@ export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: st
         if (signIn && !(await connect())) return;
         if (!timed) setState({ kind: "busy", text: make ? "Making the workbook…" : "Syncing with Excel…" });
         const actions = await import("@/app/actions/node-sheet-actions");
-        const once = () =>
-          (make ? actions.linkNodeSheetAction(walkthroughId) : actions.syncNodeSheetAction(walkthroughId)).catch(() => UNREACHABLE);
+        const sync = () => actions.syncNodeSheetAction(walkthroughId).catch(() => UNREACHABLE);
+        const once = async (): Promise<NodeSheetSyncResult> => {
+          if (make) return actions.linkNodeSheetAction(walkthroughId).catch(() => UNREACHABLE);
+          let result = await sync();
+          let broughtIn = 0;
+          // Many Excel changes come in over several requests. One that saves
+          // nothing ends it, so a change Walkthru can't save never loops.
+          while (result.ok && result.more && result.broughtIn > 0) {
+            broughtIn += result.broughtIn;
+            result = await sync();
+          }
+          return result.ok ? { ...result, broughtIn: result.broughtIn + broughtIn } : result;
+        };
         let result = await once();
         if (!result.ok && !timed && (result.code === "not_connected" || result.code === "reconnect") && !signIn) {
           if (!(await connect())) return;
