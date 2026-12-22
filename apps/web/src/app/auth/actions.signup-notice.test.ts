@@ -58,7 +58,7 @@ describe("sign-up comes back as a note, not an error", () => {
     const url = await redirectOf(signUpAction(form("new.person@example.com")));
     expect(url.pathname).toBe("/auth");
     expect(url.searchParams.get("error")).toBeNull();
-    expect(url.searchParams.get("notice")).toMatch(/^Account request received/);
+    expect(url.searchParams.get("notice")).toMatch(/^Check your inbox for a confirmation link/);
     expect(url.searchParams.get("step")).toBe("confirm");
     expect(url.toString()).not.toContain("example.com");
   });

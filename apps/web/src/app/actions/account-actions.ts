@@ -496,10 +496,16 @@ export async function acceptOrganizationInviteAction(
   if (!user.email) return { ok: false, reason: "Your account needs an email address." };
   const supabase = createSupabaseAdminClient();
   const { data: identity, error: identityError } = await supabase.auth.admin.getUserById(user.id);
-  const confirmedEmail = identity?.user?.email_confirmed_at ? identity.user.email : null;
-  if (identityError || !confirmedEmail ||
-      normalizeInviteEmail(confirmedEmail) !== normalizeInviteEmail(user.email)) {
+  // Not being able to look is not the person's email being unconfirmed (#1084).
+  if (identityError || !identity?.user) {
+    return { ok: false, reason: "Couldn't check your account. Try again in a moment." };
+  }
+  const confirmedEmail = identity.user.email_confirmed_at ? identity.user.email : null;
+  if (!confirmedEmail) {
     return { ok: false, reason: "Confirm your email before accepting this invite." };
+  }
+  if (normalizeInviteEmail(confirmedEmail) !== normalizeInviteEmail(user.email)) {
+    return { ok: false, reason: "Your account's email has changed. Sign out, sign in again, then accept." };
   }
   const { data: invite, error: inviteErr } = await supabase
     .from("organization_invites")

@@ -5,6 +5,7 @@ import type {
 import {
   billableResponseJsonRecord,
   fetchBillableProvider,
+  thrownProviderFailure,
 } from "./billable-provider-fetch";
 
 export async function transcribeWithAssemblyAi(
@@ -49,6 +50,7 @@ export async function transcribeWithAssemblyAi(
       return {
         ok: false,
         reason: assemblyAiError(uploadRaw) ?? "AssemblyAI upload failed.",
+        failure: { statusCode: uploadResponse.status },
       };
     }
     const uploadUrl = stringField(uploadRaw, "upload_url");
@@ -79,6 +81,7 @@ export async function transcribeWithAssemblyAi(
       return {
         ok: false,
         reason: assemblyAiError(submitRaw) ?? "AssemblyAI transcription failed.",
+        failure: { statusCode: submitResponse.status },
       };
     }
     const transcriptId = stringField(submitRaw, "id");
@@ -102,6 +105,7 @@ export async function transcribeWithAssemblyAi(
         return {
           ok: false,
           reason: assemblyAiError(pollRaw) ?? "AssemblyAI transcription failed.",
+          failure: { statusCode: pollResponse.status },
         };
       }
 
@@ -128,11 +132,12 @@ export async function transcribeWithAssemblyAi(
       await sleep(pollIntervalMs);
     }
 
-    return { ok: false, reason: "AssemblyAI transcription timed out." };
+    return { ok: false, reason: "AssemblyAI transcription timed out.", failure: { kind: "provider_timeout" } };
   } catch (error) {
     return {
       ok: false,
       reason: error instanceof Error ? error.message : "Cloud transcription failed.",
+      failure: thrownProviderFailure(error),
     };
   }
 }

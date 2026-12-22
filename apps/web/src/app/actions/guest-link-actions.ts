@@ -89,7 +89,9 @@ export async function createGuestEditLinkAction(input: {
     | null
     | undefined;
   if (error || !row) {
-    return { ok: false, reason: error?.code === "22023" ? error.message : "Could not make a guest link." };
+    if (error?.code === "22023") return { ok: false, reason: error.message };
+    if (error?.code === "42501") return { ok: false, reason: "Only someone who can share this walkthrough can make a guest link." };
+    return { ok: false, reason: "Could not make a guest link." };
   }
   return {
     ok: true,

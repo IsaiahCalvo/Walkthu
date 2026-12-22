@@ -10,6 +10,9 @@ const supabase = vi.hoisted(() => ({
 }));
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => supabase }));
 
+const guestSignIn = vi.hoisted(() => ({ needsAccount: false }));
+vi.mock("@/lib/guest-sign-in", () => ({ useGuestNeedsAccount: () => guestSignIn.needsAccount }));
+
 import { GuestJoin } from "./guest-join";
 
 const token = "0123456789abcdef".repeat(4);
@@ -69,6 +72,16 @@ describe("GuestJoin", () => {
     });
     expect(supabase.auth.signInAnonymously).not.toHaveBeenCalled();
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+  });
+
+  it("asks for the sign-in at once when guests need an account (#831)", async () => {
+    guestSignIn.needsAccount = true;
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    render(<GuestJoin />);
+    expect((await screen.findByText("Sign in")).getAttribute("href")).toBe("/auth?next=%2Fguest");
+    expect(screen.getByText("Create account").getAttribute("href")).toBe("/auth?view=create&next=%2Fguest");
+    expect(screen.queryByLabelText("Your name")).toBeNull();
+    guestSignIn.needsAccount = false;
   });
 
   it("says when guest sign-in is closed or the link has ended", async () => {

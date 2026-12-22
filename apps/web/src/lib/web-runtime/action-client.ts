@@ -44,6 +44,21 @@ export function isSessionCheckOutageRedirect(dest: string): boolean {
   }
 }
 
+const SIGNED_OUT_MESSAGE = "Your sign-in expired. Sign in again to keep saving.";
+
+function isSignInRedirect(dest: string): boolean {
+  return dest === "/auth" || dest.startsWith("/auth?");
+}
+
+/** An action's sign-in redirect rarely knows the page it was called from. */
+function signInRedirectBackHere(dest: string): string {
+  const params = new URLSearchParams(dest.split("?")[1] ?? "");
+  const here = `${window.location.pathname}${window.location.search}`;
+  if (params.has("next") || here === "/" || here.startsWith("/auth")) return dest;
+  params.set("next", here);
+  return `/auth?${params}`;
+}
+
 /**
  * Browser RPC transport used by Vite-transformed `"use server"` modules.
  * Preserves exact function signatures while keeping all server code out of
@@ -101,6 +116,13 @@ export async function invokeServerAction<T = unknown>(
         status: 503,
         isTransportError: true,
       });
+    }
+    // Signed out in the middle of something: sign in, then back to this page.
+    // The call fails like a lost connection, so what it was saving (a photo, a
+    // moved Node, a typed note) stays on the device and goes up after (#1075).
+    if (typeof window !== "undefined" && moduleId !== AUTH_ACTIONS_MODULE && isSignInRedirect(dest)) {
+      window.location.assign(signInRedirectBackHere(dest));
+      throw new ServerActionError(SIGNED_OUT_MESSAGE, { status: 401, isTransportError: true });
     }
     if (typeof window !== "undefined") {
       if (

@@ -18,6 +18,8 @@ export type SyncStatusView = {
   label: string;
   /** The one sentence in the details card. */
   message: string;
+  /** Nothing can go up until the person signs in: the card offers it. */
+  signIn?: true;
 };
 
 export type SyncFacts = {
@@ -25,6 +27,8 @@ export type SyncFacts = {
   waiting: number;
   /** Changes have waited a while with a connection: sending isn't working. */
   stalled?: boolean;
+  /** This page's sign-in has ended (#1075). */
+  signedOut?: boolean;
 };
 
 const DOT: Record<SyncState, string> = {
@@ -43,7 +47,7 @@ function waitingMessage(count: number) {
   return `${count} changes are safe locally and waiting to back up.`;
 }
 
-export function syncStatusView({ online, waiting, stalled = false }: SyncFacts): SyncStatusView {
+export function syncStatusView({ online, waiting, stalled = false, signedOut = false }: SyncFacts): SyncStatusView {
   const count = Math.max(0, Math.floor(waiting));
   if (!online && count > 0) {
     return view(
@@ -58,6 +62,12 @@ export function syncStatusView({ online, waiting, stalled = false }: SyncFacts):
       "Offline",
       "You are offline; new changes are saved on this device and sync when you are back.",
     );
+  }
+  if (signedOut) {
+    return {
+      ...view("offline", "Not saved", "Your sign-in expired. Sign in again to keep saving."),
+      signIn: true,
+    };
   }
   if (count === 0) {
     return view("synced", "Up to date", "Everything is backed up to the cloud.");

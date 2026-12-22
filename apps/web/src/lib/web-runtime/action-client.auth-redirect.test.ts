@@ -87,8 +87,26 @@ it("a real sign-out still goes to sign-in", async () => {
   const assign = vi.fn();
   vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign } as Location);
 
-  await invokeServerAction("app/actions/walkthrough-actions", "saveNode", []);
+  // The call itself fails like a lost connection, so the outboxes keep what it
+  // was saving until the person is back (#1075).
+  await expect(invokeServerAction("app/actions/walkthrough-actions", "saveNode", []))
+    .rejects.toMatchObject({ isTransportError: true, status: 401 });
   expect(assign).toHaveBeenCalledWith("/auth?next=%2Fwalkthroughs%2Fw1");
+});
+
+it("a sign-out in the middle of a walk comes back to that walk", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify({ ok: true, __redirect: "/auth" }), {
+      headers: { "content-type": "application/json" },
+    }),
+  );
+  const assign = vi.fn();
+  vi.spyOn(window, "location", "get").mockReturnValue({
+    ...window.location, pathname: "/walkthroughs/w1", search: "?page=2", assign,
+  } as unknown as Location);
+
+  await expect(invokeServerAction("app/actions/node-actions", "updateNodeAction", [])).rejects.toThrow("sign-in expired");
+  expect(assign).toHaveBeenCalledWith("/auth?next=%2Fwalkthroughs%2Fw1%3Fpage%3D2");
 });
 
 it("tells an outage redirect from a sign-out", () => {

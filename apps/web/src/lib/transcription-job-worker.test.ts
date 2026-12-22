@@ -732,6 +732,34 @@ describe("executeTranscriptionJob", () => {
       locked_by: null,
     });
   });
+
+  // #836: a named line in the Audio tab, and no second paid call by itself.
+  it.each([
+    [{ kind: "provider_timeout" as const }, "provider_timeout", "The provider timed out. Retry in a moment."],
+    [{ statusCode: 429 }, "provider_rate_limited", "The provider is busy. Retry in a moment."],
+    [{ statusCode: 500 }, "provider_5xx", "The provider is temporarily unavailable."],
+    [{ statusCode: 400 }, "unknown", "The job failed. Retry or contact support if it continues."],
+  ])("names why every provider failed: %o", async (failure, errorCode, errorMessage) => {
+    const supabase = createTranscriptionSupabaseMock({
+      jobResult: makeJobRow({ status: "failed", errorCode, errorMessage }),
+      attemptResult: makeAttempt({ status: "failed", errorCode, errorMessage }),
+    });
+    await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ status: "running", attempts: 1, maxAttempts: 3 }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: { id: "recording-1", storage_path: "audio/source.webm", duration_ms: 30_000 },
+        effectiveMode: "offline",
+        estimatedSeconds: 30,
+      },
+      { transcribeAudio: vi.fn(async () => ({ ok: false as const, reason: "Provider failed", failure })) },
+    );
+    expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({ error_code: errorCode, error_message: errorMessage });
+    expect(supabase.updates.ai_jobs?.[0]).toMatchObject({ status: "failed", error_code: errorCode });
+  });
 });
 
 function createTranscriptionSupabaseMock(input: {
