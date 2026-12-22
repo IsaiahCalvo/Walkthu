@@ -93,6 +93,9 @@ jobs:
           WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
           node scripts/pack-phone-plan.mjs --build
           cd apps/mobile
+          # With an Expo project id the bundler tries to sign what it sends, has
+          # no certificate here, and two requests at once answer 500.
+          jq 'del(.expo.extra.eas.projectId)' app.json > app.tmp && mv app.tmp app.json
           CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8081 > "$OUT/metro.log" 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
           # Build the bundle now, so the app doesn't wait for it on screen.

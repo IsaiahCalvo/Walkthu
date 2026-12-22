@@ -11,7 +11,18 @@ name: 1-sign-in
       - tapOn: "Open"
 - extendedWaitUntil:
     visible: "Welcome back|Continue"
-    timeout: 180000
+    timeout: 90000
+    optional: true
+# Expo Go can sit on the app's start screen on a slow machine: open it once more.
+- runFlow:
+    when:
+      notVisible: "Welcome back|Continue"
+    commands:
+      - stopApp
+      - openLink: exp://127.0.0.1:8081
+      - extendedWaitUntil:
+          visible: "Welcome back|Continue"
+          timeout: 120000
 - tapOn:
     text: "Continue"
     optional: true
