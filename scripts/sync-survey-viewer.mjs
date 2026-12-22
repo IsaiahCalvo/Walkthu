@@ -31,6 +31,7 @@ export const CONFIG = Object.freeze({
     "src/mobile/sheetMotionMath.js",
     "src/mobile/keyboardViewport.js",
     "src/hooks/usePenEraserFlip.js",
+    "src/tabs/tabStripGlide.js",
     "src/utils/ruler.js",
     "src/utils/annotationSize.js",
     "src/utils/calloutGeometry.js",
