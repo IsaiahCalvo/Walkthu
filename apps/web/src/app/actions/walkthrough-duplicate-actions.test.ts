@@ -98,7 +98,7 @@ function adminClient(floorRows: unknown[] = []) {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(requireUser).mockResolvedValue({ id: userId, accountPlan: "pro" } as never);
-  vi.mocked(authorizeWalkthroughAction).mockResolvedValue({ walkthroughId: sourceId } as never);
+  vi.mocked(authorizeWalkthroughAction).mockResolvedValue({ walkthroughId: sourceId, canWrite: true } as never);
   vi.mocked(assertWalkthroughStorageAvailable).mockResolvedValue({ ok: true } as never);
 });
 
@@ -120,6 +120,21 @@ describe("duplicateWalkthroughAction", () => {
     expect(user.rpc).toHaveBeenCalledWith("duplicate_walkthrough", expect.objectContaining({ p_source_walkthrough_id: sourceId }));
     expect(assertWalkthroughStorageAvailable).toHaveBeenCalledWith(expect.objectContaining({ additionalBytes: 1000 }));
     expect(admin.removed).toEqual([]);
+  });
+
+  it("refuses a Viewer before it makes anything (#1065)", async () => {
+    vi.mocked(authorizeWalkthroughAction).mockResolvedValue({ walkthroughId: sourceId, canWrite: false } as never);
+    const user = userClient({ data: "ECHO", error: null });
+    const admin = adminClient();
+    vi.mocked(createClient).mockResolvedValue(user.client as never);
+    vi.mocked(createSupabaseAdminClient).mockReturnValue(admin.client as never);
+
+    await expect(duplicateWalkthroughAction({ walkthroughId: sourceId })).resolves.toEqual({
+      ok: false,
+      reason: "Viewers can look but not copy this document.",
+    });
+    expect(user.inserts).toHaveLength(0);
+    expect(admin.copies).toHaveLength(0);
   });
 
   it("can duplicate on the free plan after archiving a document", async () => {

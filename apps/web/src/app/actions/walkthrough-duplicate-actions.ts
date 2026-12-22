@@ -29,6 +29,7 @@ const BUCKET = "walkthrough-assets";
 // reads and checks round them take up to 20.
 const FILES_PER_PASS = 26;
 const CHANGED = "The walkthrough changed while copying. Try again.";
+const VIEWER_CANNOT_COPY = "Viewers can look but not copy this document.";
 const FAILED = "Could not duplicate the walkthrough. Try again.";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -168,6 +169,8 @@ export async function duplicateWalkthroughAction(input: {
     permission: "read",
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
+  // As in Survey: someone who may only look can't take a copy of their own.
+  if (!access.canWrite) return { ok: false, reason: VIEWER_CANNOT_COPY };
   const sourceId = access.walkthroughId;
 
   const { data: source, error: sourceError } = await supabase
