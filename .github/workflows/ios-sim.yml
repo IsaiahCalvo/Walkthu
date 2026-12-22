@@ -4,7 +4,8 @@ name: iPhone simulator check
 # checks what only a real iPhone web view can show about the web screens
 # (KAL-966, flag "phone-web-shell"): signing in, the share sheet, Google's
 # sign-in sheet, outside links, the web view's process ending, and a lost
-# connection. .github/ios-sim/stand-in-server.mjs plays the web app and the
+# connection; then the real web app's keyboard, flick and taps (flow 6).
+# .github/ios-sim/stand-in-server.mjs plays the web app and the
 # sign-in server, so no account, token or live database is used.
 #
 # To run it: add the label `ios-sim` to a pull request (again on each push
@@ -81,8 +82,15 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Start the stand-in server and the app's bundler
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
+          NEXT_PUBLIC_SUPABASE_DB_SCHEMA: walkthru
+          NEXT_PUBLIC_RELEASE_CHANNEL: nightly
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
         run: |
-          STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
+          (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
+          WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
           node scripts/pack-phone-plan.mjs --build
           cd apps/mobile
           CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8081 > "$OUT/metro.log" 2>&1 &

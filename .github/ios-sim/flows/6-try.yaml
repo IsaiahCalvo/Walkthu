@@ -1,0 +1,40 @@
+# The real web app in the phone app's web view: a flick runs on by itself, and
+# the keyboard never covers a text box low on the page. measure.js takes the
+# numbers (measure.jsonl in the results).
+appId: host.exp.Exponent
+name: 6-try
+---
+- tapOn: "Open the real web app"
+- extendedWaitUntil:
+    visible: "Pan tool"
+    timeout: 60000
+- takeScreenshot: 6-open
+- tapOn: "Pan tool"
+- swipe:
+    start: 60%,70%
+    end: 60%,45%
+    duration: 120
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 6-flicked
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: flick-ran-on
+- tapOn: "Text tools"
+- tapOn: "Text tool"
+- tapOn:
+    point: 55%,72%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 6-keyboard-up
+- inputText: "Low on the page"
+- takeScreenshot: 6-typed
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: field-clear
+- tapOn: "Pan tool"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 6-keyboard-down

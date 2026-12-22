@@ -5,17 +5,36 @@
 // 4173: what the phone app talks to. Every page is test-page.html; the
 //       sign-in and database addresses answer just enough for the app to
 //       start signed in with one walk (stand-in-walk.mjs).
+//       With WEB_DIST set (the built web app), /try is the real web app, with
+//       measure.js in it, for the checks only an iPhone's Safari can answer.
+//       What it measures lands in MEASURE_LOG, one JSON line each.
 // 4174: the flows' switches (flows/switch.js): end the web view's process,
-//       take the pages down and bring them back, make the phone look offline.
+//       take the pages down and bring them back, make the phone look offline,
+//       and check what measure.js found.
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
+import path from "node:path";
 import { USER_ID, WALK_ID, fileFor, rowsFor } from "./stand-in-walk.mjs";
 
 const PAGE_PORT = 4173;
 const SWITCH_PORT = 4174;
 const LOG = process.env.STAND_IN_LOG || "/tmp/stand-in.log";
 const page = readFileSync(new URL("./test-page.html", import.meta.url), "utf8");
+const WEB_DIST = process.env.WEB_DIST;
+const MEASURE_LOG = process.env.MEASURE_LOG || "/tmp/measure.jsonl";
+const measure = readFileSync(new URL("./measure.js", import.meta.url));
+const TYPES = {
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".mjs": "text/javascript",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json",
+  ".woff2": "font/woff2",
+};
 const log = (line) => appendFileSync(LOG, `${new Date().toISOString()} ${line}\n`);
 
 const USER = {
@@ -40,6 +59,23 @@ function session() {
   };
 }
 
+// The real web app, for /try. True when it answered.
+function answerWeb(req, res, pathname) {
+  const send = (type, body) => {
+    res.writeHead(200, { "content-type": type, "cache-control": "no-store" });
+    res.end(body);
+    return true;
+  };
+  if (pathname === "/try") {
+    const html = readFileSync(path.join(WEB_DIST, "index.html"), "utf8");
+    return send("text/html; charset=utf-8", html.replace("<head>", '<head><script src="/measure.js"></script>'));
+  }
+  if (pathname === "/measure.js") return send("text/javascript", measure);
+  const file = path.join(WEB_DIST, path.normalize(decodeURIComponent(pathname)));
+  if (!file.startsWith(WEB_DIST) || !existsSync(file) || !statSync(file).isFile()) return false;
+  return send(TYPES[path.extname(file)] ?? "application/octet-stream", readFileSync(file));
+}
+
 // What the phone has read of the walk, for the page to show the flows.
 const kept = new Set();
 let loads = 0;
@@ -50,6 +86,14 @@ function answer(req, res) {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(value));
   };
+  if (url.pathname === "/measure") {
+    req.setEncoding("utf8");
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => appendFileSync(MEASURE_LOG, `${body}\n`));
+    return json({});
+  }
+  if (WEB_DIST && req.method === "GET" && answerWeb(req, res, url.pathname)) return;
   if (url.pathname === "/auth/v1/token") return json(session());
   if (url.pathname === "/auth/v1/user") return json(USER);
   if (url.pathname.startsWith("/auth/v1/")) return json({});
@@ -108,7 +152,29 @@ function down() {
 // NetInfo asks this address whether the internet is there.
 const REACHABLE_HOST = "clients3.google.com";
 const sudo = (...args) => execFileSync("sudo", args);
+const measured = (kind) =>
+  existsSync(MEASURE_LOG)
+    ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((line) => line.kind === kind)
+    : [];
+const must = (ok, problem) => {
+  if (!ok) throw new Error(problem);
+};
 const switches = {
+  // The box typed in sits above the keyboard, and the app didn't move
+  // (SUITE-RULES, "The phone keyboard").
+  "field-clear"() {
+    const last = measured("field").filter((line) => line.when === 1200).at(-1);
+    must(last, "no field was typed in");
+    must(last.keyboard > 150, `the keyboard never came up: ${JSON.stringify(last)}`);
+    must(last.top >= 0 && last.bottom <= last.keyboardTop, `the keyboard covers the field: ${JSON.stringify(last)}`);
+    must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
+  },
+  // A flick runs on after the finger lifts, and comes to rest.
+  "flick-ran-on"() {
+    const last = measured("glide").at(-1);
+    must(last, "no flick was seen");
+    must(last.why === "rested" && last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
+  },
   "end-web-view"() {
     try {
       execFileSync("pkill", ["-9", "-f", "com.apple.WebKit.WebContent"]);

@@ -1,0 +1,124 @@
+// Put into the real web app's page by stand-in-server.mjs (WEB_DIST), for the
+// checks only an iPhone's Safari can answer (flows/6-try.yaml). It opens a
+// six-page PDF on /try, then reports what the phone did, one line per event:
+//
+//   field  where the field being typed in sits once the keyboard is up, and
+//          whether the page behind it moved
+//   glide  how a flick ran on after the finger left, frame by frame
+//   tap    how long a tap took to reach the app
+(() => {
+  const report = (kind, data) =>
+    fetch("/measure", { method: "POST", keepalive: true, body: JSON.stringify({ kind, ...data }) }).catch(() => {});
+  addEventListener("error", (event) => report("error", { message: event.message }));
+
+  // Six Letter pages, each with its number and a frame.
+  const sixPages = () => {
+    const objects = ["<</Type/Catalog/Pages 2 0 R>>", null, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"];
+    const kids = [];
+    for (let page = 1; page <= 6; page += 1) {
+      const ink = `BT /F 48 Tf 80 690 Td (Page ${page}) Tj ET 40 40 532 712 re S`;
+      objects.push(`<</Length ${ink.length}>>stream\n${ink}\nendstream`);
+      objects.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F 3 0 R>>>>/Contents ${objects.length} 0 R>>`);
+      kids.push(`${objects.length} 0 R`);
+    }
+    objects[1] = `<</Type/Pages/Count 6/Kids[${kids.join(" ")}]>>`;
+    let pdf = "%PDF-1.4\n";
+    const offsets = objects.map((object, i) => {
+      const at = pdf.length;
+      pdf += `${i + 1} 0 obj${object}endobj\n`;
+      return String(at).padStart(10, "0");
+    });
+    const xref = pdf.length;
+    return `${pdf}xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((at) => `${at} 00000 n \n`).join("")}trailer<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+  };
+
+  const open = async () => {
+    for (let i = 0; i < 100; i += 1) {
+      const input = document.querySelector("input[type=file]");
+      if (input) {
+        const files = new DataTransfer();
+        files.items.add(new File([sixPages()], "Stand-in plan.pdf", { type: "application/pdf" }));
+        input.files = files.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        return report("open", { after: i * 100 });
+      }
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    report("error", { message: "no file field on /try" });
+  };
+  // The stand-in sign-in is only good for the phone app's own calls: given to
+  // the real web app, the page would find it empty and sign the phone out.
+  delete window.__walkthruNativeShell;
+  window.ReactNativeWebView?.postMessage(JSON.stringify({ v: 1, type: "ready" }));
+  addEventListener("load", open);
+
+  const round = (value) => Math.round(value * 10) / 10;
+  const typing = "input:not([type=file]):not([type=range]):not([type=checkbox]), textarea, [contenteditable]:not([contenteditable=false])";
+  const field = (el, when) => {
+    if (!el.isConnected || document.activeElement !== el) return;
+    const box = el.getBoundingClientRect();
+    const view = visualViewport;
+    report("field", {
+      when,
+      label: el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.tagName,
+      top: round(box.top - view.offsetTop),
+      bottom: round(box.bottom - view.offsetTop),
+      keyboardTop: round(view.height),
+      keyboard: round(innerHeight - view.height),
+      pageMoved: round(view.offsetTop + scrollY),
+    });
+  };
+  addEventListener("focusin", ({ target }) => {
+    if (!target.matches?.(typing)) return;
+    for (const ms of [100, 300, 1200]) setTimeout(() => field(target, ms), ms);
+  });
+
+  // Where the pages sit, frame by frame, from the touch until they rest.
+  let glide = null;
+  addEventListener("touchstart", (event) => {
+    if (glide) glide.stop("touched");
+    const surface = event.target.closest?.(".survey-pdfjs-mobile-surface");
+    if (!surface) return;
+    const pages = surface.querySelector("[data-pdfjs-content]");
+    const samples = [];
+    let lifted = 0;
+    let quiet = 0;
+    let frame = 0;
+    const end = (why) => {
+      cancelAnimationFrame(frame);
+      glide = null;
+      if (!lifted) return;
+      const at = samples.findIndex((s) => s[0] >= lifted);
+      const after = samples.slice(Math.max(0, at));
+      const moving = after.filter((s, i) => i && (s[1] !== after[i - 1][1] || s[2] !== after[i - 1][2]));
+      const last = moving.at(-1);
+      report("glide", {
+        why,
+        fingerPx: round(Math.hypot(samples[Math.max(0, at)]?.[1] - samples[0][1], samples[Math.max(0, at)]?.[2] - samples[0][2])),
+        glidePx: last ? round(Math.hypot(last[1] - after[0][1], last[2] - after[0][2])) : 0,
+        glideMs: last ? round(last[0] - lifted) : 0,
+        worstFrameMs: round(Math.max(0, ...after.slice(1).map((s, i) => s[0] - after[i][0]))),
+        path: after.filter((_, i) => i % 4 === 0).slice(0, 60).map((s) => [round(s[0] - lifted), round(s[1]), round(s[2])]),
+      });
+    };
+    const tick = (now) => {
+      const previous = samples.at(-1);
+      const { left, top } = pages.getBoundingClientRect();
+      samples.push([now, left, top]);
+      const still = previous && previous[1] === left && previous[2] === top;
+      quiet = still ? quiet + 1 : 0;
+      if ((lifted && quiet > 20) || samples.length > 600) return end("rested");
+      frame = requestAnimationFrame(tick);
+    };
+    glide = { stop: end, lift: () => { lifted = performance.now(); quiet = 0; } };
+    frame = requestAnimationFrame(tick);
+  }, { capture: true, passive: true });
+  addEventListener("touchend", (event) => { if (!event.touches.length) glide?.lift(); }, { capture: true, passive: true });
+
+  let down = 0;
+  addEventListener("pointerdown", () => { down = performance.now(); }, true);
+  addEventListener("click", ({ target }) => {
+    const control = target.closest?.("button, [role=button], a, [role=radio], [role=tab]");
+    if (control && down) report("tap", { label: control.getAttribute("aria-label") || control.textContent.trim().slice(0, 40), ms: round(performance.now() - down) });
+  }, true);
+})();
