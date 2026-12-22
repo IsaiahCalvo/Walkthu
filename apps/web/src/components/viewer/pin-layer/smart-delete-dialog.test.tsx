@@ -14,7 +14,7 @@ afterEach(cleanup);
 describe("SmartDeleteDialog", () => {
   it("names the one Node it asks about", () => {
     render(<SmartDeleteDialog open nodeTitle="C-1-01" attachedContent={["1 photo"]} onClose={vi.fn()} onConfirm={vi.fn()} />);
-    expect(screen.getByText('"C-1-01"?')).toBeTruthy();
+    expect(screen.getByText('Delete "C-1-01"?')).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Node" })).toBeTruthy();
   });
 
@@ -23,7 +23,7 @@ describe("SmartDeleteDialog", () => {
     render(
       <SmartDeleteDialog open nodeTitle="C-1-01" nodeCount={6} annotationCount={1} withContentCount={2} onClose={vi.fn()} onConfirm={onConfirm} />,
     );
-    expect(screen.getByText("6 Nodes and 1 annotation?")).toBeTruthy();
+    expect(screen.getByText("Delete 6 Nodes and 1 annotation?")).toBeTruthy();
     expect(screen.getByText("2 of the Nodes have notes, media or audio attached.")).toBeTruthy();
     screen.getByRole("button", { name: "Delete all" }).click();
     expect(onConfirm).toHaveBeenCalledOnce();

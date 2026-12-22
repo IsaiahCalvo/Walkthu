@@ -4997,6 +4997,7 @@ function PageStrokeOverlay({
   ]);
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
+  const groupFrameRef = useRef<SVGRectElement | null>(null);
   // Local units per page point; null on a page with no PDF size (a photo).
   const pxPerPt =
     pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : null;
@@ -5800,6 +5801,7 @@ function PageStrokeOverlay({
           >
             {/* Survey's group frame: one dashed box round every picked mark, at 0.6. */}
             <rect
+              ref={groupFrameRef}
               x={groupBox.left - groupPad}
               y={groupBox.top - groupPad}
               width={groupBox.width + groupPad * 2}
@@ -6910,6 +6912,18 @@ function PageStrokeOverlay({
           onMore={(point) => openCanvasMenu(point, selectedAnnotation.id)}
         />
       ) : null}
+      {/* Several picked marks get the same bar, as in Survey: how many, then
+          what can be done to all of them. */}
+      {isSelectTool && canEditSelected && groupBox && groupMembers.length > 1 ? (
+        <SelectionQuickBar
+          frameRef={groupFrameRef}
+          visible={!selectionGesture && !textEdit}
+          count={groupMembers.length}
+          onDuplicate={groupLocked ? undefined : () => onMarkCommand("duplicate", groupMembers)}
+          onDelete={groupLocked ? undefined : () => onMarkCommand("delete", groupMembers)}
+          onMore={(point) => openCanvasMenu(point, groupMembers[0].id)}
+        />
+      ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (
         <BlankPageDialog
           pageLabel="this page"
@@ -6922,7 +6936,9 @@ function PageStrokeOverlay({
           x={canvasMenu.x}
           y={canvasMenu.y}
           touch={canvasMenu.touch}
-          selectionTarget={canvasMenu.annotationId ? () => selectionFrameRef.current : undefined}
+          selectionTarget={
+            canvasMenu.annotationId ? () => groupFrameRef.current ?? selectionFrameRef.current : undefined
+          }
           label={
             canvasMenu.annotationId
               ? menuTargets.length > 1

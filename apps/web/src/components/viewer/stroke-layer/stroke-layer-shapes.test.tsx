@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
@@ -303,7 +303,9 @@ describe("StrokeLayer shapes", () => {
         expect(document.querySelectorAll("[data-selection-handle]")).toHaveLength(3);
       } else if (nextPick === "both") {
         expect(picks.current.selectedIds).toEqual(new Set([input.annotationId, existing.id]));
-        expect(screen.queryByRole("toolbar", { name: "Selection actions" })).toBeNull();
+        const bar = screen.getByRole("toolbar", { name: "Selection actions", hidden: true });
+        expect(within(bar).getByLabelText("2 marks picked")).toBeTruthy();
+        expect(within(bar).getByRole("button", { name: "Delete", hidden: true })).toBeTruthy();
       } else {
         expect(picks.current.selectedIds).toEqual(new Set(nextPick === "other" ? [existing.id] : []));
       }

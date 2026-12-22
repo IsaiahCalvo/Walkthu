@@ -25,8 +25,6 @@ export type SmartDeleteDialogProps = {
   onConfirm: () => void;
 };
 
-const TITLE_COPY = "Are you sure you want to delete";
-
 function plural(count: number, one: string) {
   return `${count} ${one}${count === 1 ? "" : "s"}`;
 }
@@ -48,6 +46,8 @@ export function SmartDeleteDialog({
     ? `${plural(nodeCount, "Node")} and ${plural(annotationCount, "annotation")}`
     : plural(nodeCount, "Node");
 
+  const title = isSet ? `Delete ${setName}?` : `Delete "${displayName}"?`;
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -67,18 +67,17 @@ export function SmartDeleteDialog({
       className={CONFIRM_DIALOG_CLASS}
     >
       <header className={CONFIRM_HEAD_CLASS}>
-        <h2 className={CONFIRM_TITLE_CLASS}>{TITLE_COPY}</h2>
+        <h2 className={CONFIRM_TITLE_CLASS}>{title}</h2>
         <DialogCloseButton onClick={onClose} label="Close dialog" />
       </header>
       <div className={CONFIRM_BODY_CLASS}>
-        <p className="font-semibold text-[var(--ink)]">{isSet ? setName : `"${displayName}"`}?</p>
         {isSet ? (
-          <p className="mt-2">
+          <p>
             {withContentCount === 1 ? "1 of the Nodes has" : `${withContentCount} of the Nodes have`} notes, media or
             audio attached.
           </p>
         ) : attachedContent.length > 0 ? (
-          <p className="mt-2">
+          <p>
             This Node has {attachedContent.join(", ")} attached to it.
           </p>
         ) : null}

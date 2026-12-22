@@ -42,7 +42,7 @@ export function PopupNotesTabPanel({
       <div
         className={`${TIPTAP_EDITOR_COMPACT_MIN_H} ${
           conflictBanner ? "flex flex-col" : "h-full"
-        } w-[215px] px-0 -mx-[10px]`}
+        } w-[215px] pointer-coarse:w-[259px] px-0 -mx-[10px]`}
       >
         {conflictBanner}
         <DeferredTipTapEditor
