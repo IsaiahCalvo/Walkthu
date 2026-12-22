@@ -28,6 +28,7 @@ import { useIsDeviceFile, useViewerMode } from "./viewer-mode";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
 import "./phone-rail.css";
+import { useScrollEdges } from "./scroll-more-hint";
 import { DownloadRowIcon, ShareMenuSeparator } from "./share-menu-icons";
 
 type Props = {
@@ -107,6 +108,9 @@ export function ViewerShareMenu({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const menuKeys = useMenuKeyboard({ open: menuOpen, menuRef, triggerRef, onClose: closeMenu });
+  // On a short screen (a phone held sideways) the menu scrolls; a fade at its
+  // foot says there are more rows, as no scrollbar shows (#729).
+  const edges = useScrollEdges(menuRef, menuOpen);
   // Saving back and the Excel sync run with the viewer, once
   // (viewer-save-back.tsx), so they keep going wherever Share is drawn, or
   // when it is not. A menu used alone, with no viewer round it, runs its own.
@@ -270,6 +274,13 @@ export function ViewerShareMenu({
             {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
             {deviceFile || guestSession || editInvite ? null : <ShareMenuSeparator />}
             {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
+            <div aria-hidden="true" className="pointer-events-none sticky bottom-0 z-[1] h-0">
+              <div
+                data-testid="share-menu-more-below"
+                data-shown={edges.below ? "true" : "false"}
+                className={`absolute inset-x-0 -bottom-1.5 h-10 bg-gradient-to-t from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.below ? "opacity-100" : "opacity-0"}`}
+              />
+            </div>
           </div>
         ) : null}
         <span className="inline-flex" data-tip="Share or export" data-tip-side={rail ? "right" : "below"}>

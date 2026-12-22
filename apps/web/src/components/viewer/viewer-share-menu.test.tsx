@@ -110,6 +110,25 @@ describe("ViewerShareMenu", () => {
     resetBackLayersForTests();
   });
 
+  it("fades its foot while more rows sit below, on a phone held sideways (#729)", () => {
+    const proto = HTMLElement.prototype;
+    const client = vi.spyOn(proto, "clientHeight", "get").mockReturnValue(280);
+    const full = vi.spyOn(proto, "scrollHeight", "get").mockReturnValue(420);
+    try {
+      render(<ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} />);
+      fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+      const fade = screen.getByTestId("share-menu-more-below");
+      expect(fade.dataset.shown).toBe("true");
+      const menu = screen.getByRole("menu", { name: "Share or export" });
+      menu.scrollTop = 140;
+      fireEvent.scroll(menu);
+      expect(fade.dataset.shown).toBe("false");
+    } finally {
+      client.mockRestore();
+      full.mockRestore();
+    }
+  });
+
   it("drops down from the top bar by default", () => {
     render(<ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} />);
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
