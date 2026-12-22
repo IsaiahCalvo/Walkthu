@@ -2053,6 +2053,8 @@ function PageStrokeOverlay({
   // The press that made a path's first corner: Length and Cloud also draw by
   // dragging from it.
   const pathPressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  // The path as it was before the press now down, for a press that turns into a pinch.
+  const pathBeforePressRef = useRef<{ pointerId: number; before: PathDraft | null } | null>(null);
   const [cloudBox, setCloudBox] = useState<PathDraft | null>(null);
   const setPathDraft = useCallback((next: PathDraft | null) => {
     pathDraftRef.current = next;
@@ -3126,6 +3128,8 @@ function PageStrokeOverlay({
       if (isClickPathTool(activeTool)) {
         if (scalePrompt) return;
         if (e.button !== 0) return;
+        // A pinch's second finger never places a corner.
+        if (e.pointerType === "touch" && e.isPrimary === false) return;
         setCloudBox(null);
         const point = eventToPercent(e);
         if (!point) return;
@@ -3137,6 +3141,7 @@ function PageStrokeOverlay({
         });
         // A known length is one straight line: its second end finishes it.
         const knownLength = calibrating && result.draft.points.length === 2;
+        pathBeforePressRef.current = null;
         if (result.type === "finish" || knownLength) {
           pathPressRef.current = null;
           commitPathDraft(result.draft);
@@ -3153,6 +3158,7 @@ function PageStrokeOverlay({
               // Capture can fail in synthetic environments.
             }
           }
+          pathBeforePressRef.current = { pointerId: e.pointerId, before: pathDraftRef.current };
           setPathDraft(result.draft);
           setPathHover(null);
         }
@@ -3724,6 +3730,7 @@ function PageStrokeOverlay({
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      if (pathBeforePressRef.current?.pointerId === e.pointerId) pathBeforePressRef.current = null;
       const pathPress = pathPressRef.current;
       if (pathPress && pathPress.pointerId === e.pointerId) {
         pathPressRef.current = null;
@@ -4147,6 +4154,11 @@ function PageStrokeOverlay({
       calloutPressRef.current = null;
       setCalloutPreview(null);
       pathPressRef.current = null;
+      const beforePress = pathBeforePressRef.current;
+      if (beforePress?.pointerId === event.pointerId) {
+        pathBeforePressRef.current = null;
+        setPathDraft(beforePress.before);
+      }
       setCloudBox(null);
       highlightDragRef.current = null;
       setHighlightPreview(null);
@@ -4184,6 +4196,7 @@ function PageStrokeOverlay({
       onSelectAnnotation,
       onStrokeCancel,
       pageKey,
+      setPathDraft,
     ],
   );
 

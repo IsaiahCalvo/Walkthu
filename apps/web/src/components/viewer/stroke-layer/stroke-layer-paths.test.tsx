@@ -208,6 +208,29 @@ describe("StrokeLayer polyline and polygon", () => {
     expect(createAnnotationAction.mock.calls[0]![0].stroke.points).toHaveLength(2);
   });
 
+  it("a pinch leaves no corner behind and keeps the corners already placed", async () => {
+    const svg = await renderLayer("shape-polyline");
+    const press = (pointerId: number, x: number, isPrimary: boolean) =>
+      fireEvent.pointerDown(svg, {
+        pointerId, pointerType: "touch", isPrimary, button: 0, clientX: x, clientY: 100,
+      });
+    const cancel = (pointerId: number) =>
+      fireEvent.pointerCancel(svg, { pointerId, pointerType: "touch" });
+
+    press(1, 100, true);
+    cancel(1);
+    press(2, 500, false);
+    cancel(2);
+    expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(0);
+
+    click(svg, 100, 100);
+    click(svg, 400, 100);
+    press(1, 700, true);
+    cancel(1);
+    press(2, 900, false);
+    expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(2);
+  });
+
   it("keeps an open path when the user switches tools", async () => {
     const svg = await renderLayer("shape-polyline");
     click(svg, 100, 100);
