@@ -1773,8 +1773,8 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   [data-home-docs] { container: home-docs / inline-size; }
 }
 @container home-docs (width < 626px) {
-  [data-home-card] { grid-template-columns: minmax(0, 1fr) !important; }
-  [data-home-card] > [data-home-pane] { display: none !important; }
+  [data-home-card=""] { grid-template-columns: minmax(0, 1fr) !important; }
+  [data-home-card=""] > [data-home-pane] { display: none !important; }
 }
 /* A phone (the suite's one phone rule, lib/phone-layout.ts, as `phone:`)
    has no column heads: each row stacks its name over the project and the

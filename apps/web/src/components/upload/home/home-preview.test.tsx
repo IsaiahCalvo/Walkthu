@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import type { ComponentProps } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -106,6 +107,15 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     expect(onOpenWalkthrough).not.toHaveBeenCalled();
     fireEvent.doubleClick(card("w2"));
     expect(onOpenWalkthrough).toHaveBeenCalledWith("w2", "Level 2");
+  });
+
+  it("drops the pane by the card alone, so a narrow list keeps its rows' columns (#1003)", () => {
+    const rules = readFileSync("src/app/globals.css", "utf8");
+    const narrow = rules.slice(rules.indexOf("@container home-docs"));
+    const [card, pane] = [...narrow.matchAll(/^\s*(\[data-home-card.*?) \{/gm)].map((match) => match[1]!);
+    render(<HomeIndex {...props()} />);
+    expect(Array.from(document.querySelectorAll(card!))).toEqual([screen.getByTestId("dropzone")]);
+    expect(document.querySelector(pane!)).toBe(document.querySelector("[data-home-pane]"));
   });
 
   it("opens on a tap on the phone, but a modified click there still never opens (D2)", () => {
