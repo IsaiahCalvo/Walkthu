@@ -412,6 +412,7 @@ export function PinLayer({
             pinElement={pinElement}
             freshFocus={state.freshNodeId === pinId}
             dispatch={dispatch}
+            onDelete={readonly ? undefined : () => handleSmartDeleteRef.current(pinId)}
             notes={nodeNotes[pinId] ?? null}
             notesLoaded={notesLoaded}
             recentNoteText={recentText}
