@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, type ReactNode } from "react";
 import { releaseKeyboardRoom, revealFocusedField } from "@/lib/keyboard-reveal";
-import { installFocusWithoutPan, isAppleTouchWebKit } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
 
 const properties = ["--app-viewport-width", "--app-viewport-height", "--app-viewport-left", "--app-viewport-top", "--app-shell-height", "--keyboard-inset"] as const;
 
@@ -74,15 +73,6 @@ export function AppViewport({ children }: { children: ReactNode }) {
       if (frame === null) frame = window.requestAnimationFrame(measure);
     };
 
-    // iPhone and iPad only (SUITE-RULES, The phone keyboard, step 5): a tap
-    // on a field, or our own focus() on one, focuses it without WebKit's own
-    // scroll, or WebKit pans the whole app, bars and all, to centre the field
-    // and leaves a blank band. Survey's own code, copied byte for byte
-    // (KAL-966); the reveal above then moves only what holds the field.
-    const focusTakeover = isAppleTouchWebKit(window)
-      ? installFocusWithoutPan(window, { desktop: !window.matchMedia?.("(max-width: 767px)")?.matches })
-      : null;
-
     measure();
     viewport?.addEventListener("resize", schedule);
     viewport?.addEventListener("scroll", schedule);
@@ -91,7 +81,6 @@ export function AppViewport({ children }: { children: ReactNode }) {
     window.addEventListener("pageshow", schedule);
     document.addEventListener("focusin", onFocusIn);
     return () => {
-      focusTakeover?.dispose();
       document.removeEventListener("focusin", onFocusIn);
       if (frame !== null) window.cancelAnimationFrame(frame);
       viewport?.removeEventListener("resize", schedule);

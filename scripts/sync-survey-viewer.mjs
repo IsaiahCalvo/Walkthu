@@ -24,7 +24,7 @@ export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-viewer");
 
 export const CONFIG = Object.freeze({
-  entries: ["src/components/PdfjsViewerContainer.jsx", "src/utils/alignMarks.js", "src/utils/searchMatchOptions.js", "src/mobile/sheetMotionMath.js", "src/mobile/keyboardViewport.js"],
+  entries: ["src/components/PdfjsViewerContainer.jsx", "src/utils/alignMarks.js", "src/utils/searchMatchOptions.js"],
   shims: [
     "src/agent/webmcp.js",
     "src/utils/surveyAnalytics.js",

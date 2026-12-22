@@ -39,15 +39,11 @@ export type ToastKind = keyof typeof TOAST_DURATION_MS;
 /** The phone sheet's own arc (Survey src/mobile/useMobileSheetMotion.js):
  * it rises on the iOS sheet curve and leaves faster on the same curve. Owner
  * 2026-12-21 (KAL-969): opening matches Drawboard's ~450ms settle. */
-/* Survey's own numbers, copied byte for byte into vendor/survey-viewer
- * (KAL-966): change them in Survey's src/mobile/sheetMotionMath.js. */
-export {
-  SHEET_CLOSE_MS,
-  SHEET_OPEN_EASING as SHEET_EASE,
-  SHEET_OPEN_MS,
-  /** A sheet that holds several panels fades its content through on a switch. */
-  SHEET_SWAP_MS,
-} from "@/vendor/survey-viewer/src/mobile/sheetMotionMath";
+export const SHEET_OPEN_MS = 450;
+export const SHEET_CLOSE_MS = 220;
+export const SHEET_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+/** A sheet that holds several panels fades its content through on a switch. */
+export const SHEET_SWAP_MS = 200;
 
 /** Ease out: cubic-bezier(0.33, 1, 0.68, 1), the curve things arrive on. */
 export const EASE_OUT = "cubic-bezier(0.33, 1, 0.68, 1)";
