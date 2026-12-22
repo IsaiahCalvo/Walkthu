@@ -4,7 +4,7 @@ import {
   cloudCommandsToPathData,
   ellipseCloudPoints,
   type CloudCommand,
-} from "@/vendor/survey-cloud/pdfAnnotationAppearance";
+} from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 
 /**
  * Revision clouds, drawn by Survey's own cloud engine (vendored) so a cloud

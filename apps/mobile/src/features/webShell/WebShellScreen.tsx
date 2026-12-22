@@ -22,19 +22,24 @@ import { makeStyles } from "@/appearance";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { masterAudioCaptureFailureCopy } from "@/features/capture/masterAudioCapture";
 import { recordingStartInput } from "@/features/capture/recordingStartInput";
-import { syncOutbox } from "@/sync/syncQueue";
+import { keepWalkOffline } from "@/sync/keepWalkOffline";
+import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { webShellAppUrl } from "./webShellAppUrl";
 import { createWebShellRecordingBridge } from "./webShellRecording";
 import { phoneIsOffline } from "./shellOffline";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { emptyPageReloadScript } from "./emptyPageReload";
 import { createShellFileSaver } from "./shellFiles";
+import { createOfflineKeeper } from "./shellOfflineKeeper";
 import { placeForAddress, shellMayLoad, shellPathForLink, shellPathOf } from "./shellLinks";
 import { LOAD_STALL_MS, createCrashGuard, retryWaitMs } from "./shellRecovery";
 
 // The address that closes the sign-in sheet: walkthrough://drive-connected in
 // the installed app, exp://…/--/drive-connected in Expo Go.
 const AUTH_RETURN_TO = ExpoLinking.createURL("drive-connected");
+
+/** Longer than the page's own head start on renewing a session (90 s). */
+const SESSION_NEARLY_OVER_MS = 3 * 60_000;
 
 /** Opens an address outside the web screens. */
 async function openOutside(url: string, appUrl: string) {
@@ -207,6 +212,21 @@ export function WebShellScreen({
   );
   useEffect(() => () => recording.dispose(), [recording]);
 
+  // The walks the page opens are saved on the phone too, for when the web
+  // screens can't open.
+  const keeper = useMemo(() => {
+    const userId = firstSession.current.user.id;
+    // The page renews the session shortly before it runs out. Native asking
+    // for data then would renew it too and end the pair, so it holds off.
+    const mayRun = () => (latestSession.current.expires_at ?? 0) * 1000 - Date.now() > SESSION_NEARLY_OVER_MS;
+    return createOfflineKeeper({
+      mayRun,
+      saveList: () => cacheRemoteWalkthroughs({ userId }),
+      saveWalk: async (walkthroughId) => (await keepWalkOffline({ userId, walkthroughId }, mayRun)).length === 0,
+    });
+  }, []);
+  useEffect(() => () => keeper.dispose(), [keeper]);
+
   const saver = useMemo(
     () =>
       createShellFileSaver((id, ok) =>
@@ -217,9 +237,10 @@ export function WebShellScreen({
   useEffect(() => {
     const sub = AppState.addEventListener("change", (next) => {
       void recording.appStateChanged(next);
+      keeper.appStateChanged(next);
     });
     return () => sub.remove();
-  }, [recording]);
+  }, [keeper, recording]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -237,6 +258,7 @@ export function WebShellScreen({
     if (message.type === "ready") {
       pageReady.current = true;
       loadDone();
+      keeper.pageReady();
       return;
     }
     if (message.type === "session") {
@@ -258,7 +280,7 @@ export function WebShellScreen({
         .then((result) => answer(result.type === "success" ? result.url : null))
         .catch(() => answer(null));
     }
-  }, [appUrl, loadDone, recording, saver]);
+  }, [appUrl, keeper, loadDone, recording, saver]);
 
   if (failure) {
     return (
@@ -316,6 +338,7 @@ export function WebShellScreen({
         canGoBack.current = nav.canGoBack;
         currentUrl.current = nav.url;
         path.current = shellPathOf(nav.url, appUrl) ?? path.current;
+        keeper.pathChanged(path.current);
       }}
       onError={loadFailed}
       onHttpError={(event) => {

@@ -9,7 +9,6 @@ import { installFocusRingSource } from "./focus-ring-source";
 const ring = () => document.documentElement.getAttribute("data-focus-ring");
 const key = (type: "keydown" | "keyup", k: string) => window.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true }));
 
-let stop: () => void;
 let opener: HTMLButtonElement;
 let inBox: HTMLButtonElement;
 
@@ -18,12 +17,11 @@ beforeEach(() => {
   document.body.innerHTML = '<button id="opener">Delete</button><button id="in-box">Cancel</button>';
   opener = document.getElementById("opener") as HTMLButtonElement;
   inBox = document.getElementById("in-box") as HTMLButtonElement;
-  stop = installFocusRingSource(window);
+  installFocusRingSource(window);
   window.dispatchEvent(new Event("pointerdown"));
 });
 
 afterEach(() => {
-  stop();
   vi.restoreAllMocks();
   document.documentElement.removeAttribute("data-focus-ring");
   document.body.innerHTML = "";

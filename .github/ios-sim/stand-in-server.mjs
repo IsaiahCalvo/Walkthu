@@ -1,0 +1,225 @@
+// The web screens and the sign-in server, played by one small program, so the
+// phone app can be tested on a GitHub Mac with no real account, no token and
+// no live database (.github/workflows/ios-sim.yml).
+//
+// 4173: what the phone app talks to. Every page is test-page.html; the
+//       sign-in and database addresses answer just enough for the app to
+//       start signed in with one walk (stand-in-walk.mjs).
+//       With WEB_DIST set (the built web app), /try and /auth are the real web app, with
+//       measure.js in it, for the checks only an iPhone's Safari can answer.
+//       What it measures lands in MEASURE_LOG, one JSON line each.
+// 4174: the flows' switches (flows/switch.js): end the web view's process,
+//       take the pages down and bring them back, make the phone look offline,
+//       and check what measure.js found.
+import { execFileSync } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { USER_ID, WALK_ID, fileFor, rowsFor } from "./stand-in-walk.mjs";
+
+const PAGE_PORT = 4173;
+const SWITCH_PORT = 4174;
+const LOG = process.env.STAND_IN_LOG || "/tmp/stand-in.log";
+const page = readFileSync(new URL("./test-page.html", import.meta.url), "utf8");
+const WEB_DIST = process.env.WEB_DIST;
+const MEASURE_LOG = process.env.MEASURE_LOG || "/tmp/measure.jsonl";
+const measure = readFileSync(new URL("./measure.js", import.meta.url));
+const TYPES = {
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".mjs": "text/javascript",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json",
+  ".woff2": "font/woff2",
+};
+const log = (line) => appendFileSync(LOG, `${new Date().toISOString()} ${line}\n`);
+
+const USER = {
+  id: USER_ID,
+  aud: "authenticated",
+  role: "authenticated",
+  email: "ios-sim@example.com",
+  app_metadata: { provider: "email" },
+  user_metadata: { full_name: "Sim Tester" },
+  created_at: "2026-01-01T00:00:00Z",
+};
+const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+function session() {
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  return {
+    access_token: `${part({ alg: "none", typ: "JWT" })}.${part({ sub: USER.id, role: "authenticated", exp })}.stand-in`,
+    refresh_token: `stand-in-${exp}`,
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: exp,
+    user: USER,
+  };
+}
+
+// The real web app, for /try. True when it answered.
+function answerWeb(req, res, pathname) {
+  const send = (type, body) => {
+    res.writeHead(200, { "content-type": type, "cache-control": "no-store" });
+    res.end(body);
+    return true;
+  };
+  if (pathname === "/try" || pathname === "/auth") {
+    const html = readFileSync(path.join(WEB_DIST, "index.html"), "utf8");
+    return send("text/html; charset=utf-8", html.replace("<head>", '<head><script src="/measure.js"></script>'));
+  }
+  if (pathname === "/measure.js") return send("text/javascript", measure);
+  const file = path.join(WEB_DIST, path.normalize(decodeURIComponent(pathname)));
+  if (!file.startsWith(WEB_DIST) || !existsSync(file) || !statSync(file).isFile()) return false;
+  return send(TYPES[path.extname(file)] ?? "application/octet-stream", readFileSync(file));
+}
+
+// What the phone has read of the walk, for the page to show the flows.
+const kept = new Set();
+let loads = 0;
+function answer(req, res) {
+  const url = new URL(req.url, `http://127.0.0.1:${PAGE_PORT}`);
+  log(`${req.method} ${url.pathname}${url.search}`);
+  const json = (value) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify(value));
+  };
+  if (url.pathname === "/measure") {
+    req.setEncoding("utf8");
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => appendFileSync(MEASURE_LOG, `${body}\n`));
+    return json({});
+  }
+  if (WEB_DIST && req.method === "GET" && answerWeb(req, res, url.pathname)) return;
+  if (url.pathname === "/auth/v1/token") return json(session());
+  if (url.pathname === "/auth/v1/user") return json(USER);
+  if (url.pathname.startsWith("/auth/v1/")) return json({});
+  if (url.pathname.startsWith("/rest/v1/rpc/")) return json(null);
+  if (url.pathname.startsWith("/rest/v1/")) {
+    const table = url.pathname.slice("/rest/v1/".length);
+    if (req.method !== "GET") return json([]);
+    const rows = rowsFor(table, url.searchParams);
+    if (url.searchParams.get("walkthrough_id") === `eq.${WALK_ID}` && rows.length) kept.add(table);
+    const from = Number(url.searchParams.get("offset") ?? 0);
+    const page = rows.slice(from, from + Number(url.searchParams.get("limit") ?? 1000));
+    res.setHeader("content-range", `${page.length ? `${from}-${from + page.length - 1}` : "*"}/${rows.length}`);
+    return json(req.headers.accept?.includes("vnd.pgrst.object") ? page[0] ?? null : page);
+  }
+  const signed = "/storage/v1/object/sign/";
+  if (url.pathname.startsWith(signed)) {
+    if (req.method === "POST") return json({ signedURL: `${url.pathname.slice("/storage/v1".length)}?token=stand-in` });
+    const file = fileFor(url.pathname);
+    if (file) {
+      res.writeHead(200, { "content-type": file.type, "content-length": file.body.length });
+      res.once("finish", () => kept.add(file.type === "application/pdf" ? "PDF" : "picture"));
+      return res.end(file.body);
+    }
+  }
+  if (url.pathname === "/stand-in-kept") return json([...kept].sort());
+  if (url.pathname === "/plan.pdf") {
+    res.writeHead(200, { "content-type": "application/pdf" });
+    return res.end(fileFor("plan.pdf").body);
+  }
+  if (url.pathname.startsWith("/storage/") || url.pathname.startsWith("/api/")) return json({});
+  // Google's or Microsoft's sign-in: agrees at once and goes back to the app.
+  if (url.pathname === "/stand-in-google") {
+    res.writeHead(302, { location: `${url.searchParams.get("back")}?linked=google` });
+    return res.end();
+  }
+  if (req.method !== "GET" || /\.\w+$/.test(url.pathname)) {
+    res.writeHead(404);
+    return res.end();
+  }
+  loads += 1;
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+  res.end(page.replaceAll("{{LOADS}}", String(loads)).replaceAll("{{WALK}}", WALK_ID));
+}
+
+let pages = null;
+function up() {
+  if (pages) return;
+  pages = http.createServer(answer).listen(PAGE_PORT, "127.0.0.1");
+}
+function down() {
+  pages?.close();
+  pages?.closeAllConnections();
+  pages = null;
+}
+
+// NetInfo asks this address whether the internet is there.
+const REACHABLE_HOST = "clients3.google.com";
+const sudo = (...args) => execFileSync("sudo", args);
+const measured = (kind) =>
+  existsSync(MEASURE_LOG)
+    ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((line) => line.kind === kind)
+    : [];
+const must = (ok, problem) => {
+  if (!ok) throw new Error(problem);
+};
+const switches = {
+  // The box typed in sits above the keyboard, and the app didn't move
+  // (SUITE-RULES, "The phone keyboard").
+  "field-clear"() {
+    const last = measured("field").filter((line) => line.when === 1200).at(-1);
+    must(last, "no field was typed in");
+    must(last.keyboard > 150, `the keyboard never came up: ${JSON.stringify(last)}`);
+    must(last.top >= 0 && last.bottom <= last.keyboardTop, `the keyboard covers the field: ${JSON.stringify(last)}`);
+    must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
+  },
+  // A PDF opened again shows its page, where it was the first time.
+  "same-page-again"() {
+    const pages = measured("page").filter((line) => line.ink > 0);
+    const [first, last] = [pages[0], measured("page").at(-1)];
+    must(first, "page 1 never showed");
+    must(last.ink > 0, `the page is blank: ${JSON.stringify(last)}`);
+    must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);
+  },
+  // A flick runs on after the finger lifts, and comes to rest.
+  "flick-ran-on"() {
+    const last = measured("glide").at(-1);
+    must(last, "no flick was seen");
+    must(last.why === "rested" && last.glidePx > 40, `the page didn't run on: ${JSON.stringify({ ...last, path: undefined })}`);
+  },
+  "end-web-view"() {
+    try {
+      execFileSync("pkill", ["-9", "-f", "com.apple.WebKit.WebContent"]);
+    } catch (error) {
+      // 1: none was running.
+      if (error.status !== 1) throw error;
+      log("no web view was running");
+    }
+  },
+  "pages-down": down,
+  "pages-up": up,
+  offline() {
+    down();
+    sudo("sh", "-c", `echo '127.0.0.1 ${REACHABLE_HOST}' >> /etc/hosts; echo '::1 ${REACHABLE_HOST}' >> /etc/hosts`);
+    sudo("killall", "-HUP", "mDNSResponder");
+  },
+  online() {
+    up();
+    sudo("sed", "-i", "", `/${REACHABLE_HOST}/d`, "/etc/hosts");
+    sudo("killall", "-HUP", "mDNSResponder");
+  },
+};
+
+http
+  .createServer((req, res) => {
+    const name = req.url.slice(1);
+    let said = "ok";
+    try {
+      if (!switches[name]) throw new Error("no such switch");
+      switches[name]();
+    } catch (error) {
+      said = `failed: ${error.message}`;
+    }
+    log(`SWITCH ${name} ${said}`);
+    res.writeHead(said === "ok" ? 200 : 500);
+    res.end(said);
+  })
+  .listen(SWITCH_PORT, "127.0.0.1");
+up();
+log("ready");

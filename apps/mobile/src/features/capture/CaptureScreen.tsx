@@ -22,7 +22,8 @@ import { paintChange, repaintedStroke, selectionPaint } from "./selectionPaint";
 import { usePlanMarks } from "./usePlanMarks";
 import { supabase } from "@/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { displayPages, readOrder, type FloorLayout } from "@/lib/planLayout";
+import { displayPages, type FloorLayout } from "@/lib/planLayout";
+import { remoteWalkLayout, savedWalkLayout } from "@/lib/walkLayout";
 import { MAX_MARK_POINTS, type DrawTool, type EraserMode, type EraserRadius, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { MeasurePageSize } from "./MeasurePageSize";
 import { measurePage, calibratedScale, savedPageScale, measurementStroke, measurementLabel, type PaperSize, type MeasureKind, type PageScale } from "./pageMeasure";
@@ -377,28 +378,12 @@ export function CaptureScreen({
 
   async function loadFloors() {
     const request = ++layoutRequest.current;
-    const key = `walkthrough.pages.${session.user.id}.${walkthrough.id}`;
-    let cached: FloorLayout | undefined;
-    try {
-      const value = JSON.parse(await AsyncStorage.getItem(key) ?? "null");
-      if (Array.isArray(value?.floors) && value.floors.every((row: { id: unknown; name: unknown }) =>
-        typeof row?.id === "string" && typeof row.name === "string")) {
-        cached = { floors: value.floors, order: readOrder(value.order) };
-        if (request === layoutRequest.current && mountedRef.current) setLayout(cached);
-      }
-    } catch { /* An unreadable cache must not prevent the next refresh. */ }
-    const [plans, order] = await Promise.allSettled([
-      supabase.from("floors").select("id,name,active_asset_id")
-        .eq("walkthrough_id", walkthrough.id).is("deleted_at", null).order("level_index").order("id"),
-      supabase.from("walkthroughs").select("page_order").eq("id", walkthrough.id).maybeSingle(),
-    ]);
-    if (request !== layoutRequest.current || !mountedRef.current || plans.status !== "fulfilled" || plans.value.error) return;
-    const raw = order.status === "fulfilled" && !order.value.error && order.value.data
-      ? order.value.data.page_order : undefined;
-    const floors = plans.value.data ?? [];
-    setLayout({ floors, order: raw === undefined ? cached?.order ?? [] : readOrder(raw) });
-    if (raw !== undefined) void AsyncStorage.setItem(key, JSON.stringify({ floors, order: raw })).catch(() => {});
-
+    const cached = await savedWalkLayout(session.user.id, walkthrough.id);
+    if (cached && request === layoutRequest.current && mountedRef.current) setLayout(cached);
+    const remote = await remoteWalkLayout(session.user.id, walkthrough.id);
+    if (request !== layoutRequest.current || !mountedRef.current || !remote) return;
+    setLayout({ floors: remote.floors, order: remote.order ?? cached?.order ?? [] });
+    void remote.keep();
   }
 
   async function completePlanUpload(plan: SelectedPlan, preview?: string) {

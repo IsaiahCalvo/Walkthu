@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Stand-in web screens</title>
+    <style>
+      body { margin: 0; padding: calc(env(safe-area-inset-top) + 12px) 16px 40px; font: 16px system-ui; background: #1c1c1e; color: #e8e7e2; }
+      p { margin: 6px 0; }
+      button, a { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 12px; border: 0; border-radius: 8px; background: #2c2c2f; color: inherit; font: inherit; text-align: left; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <!-- Plays Walkthru's web screens in the phone app's web view: each button
+         sends the message the real page sends (packages/shared
+         phone-web-shell.ts), and the lines on top say what came back. -->
+    <div id="root">
+      <p>Load {{LOADS}}</p>
+      <p id="path"></p>
+      <p id="caps"></p>
+      <p id="file">File: none</p>
+      <p id="link">Link: none</p>
+      <p id="kept">Kept: nothing</p>
+      <button id="walk">Open the walk</button>
+      <button id="pdf">Save the PDF</button>
+      <button id="google">Link Google</button>
+      <button id="outside">Open an outside page</button>
+      <a href="/try">Open the real web app</a>
+      <a href="https://example.com/">Follow an outside link</a>
+    </div>
+    <script>
+      const caps = window.__walkthruNativeShell;
+      const $ = (id) => document.getElementById(id);
+      const send = (message) => window.ReactNativeWebView.postMessage(JSON.stringify({ v: 1, ...message }));
+      const showPath = () => ($("path").textContent = "Page: " + location.pathname);
+      showPath();
+      $("caps").textContent = caps
+        ? "Shell: signed in " + Boolean(caps.session) + ", files " + caps.files + ", recording " + caps.recording
+        : "Shell: missing";
+      window.addEventListener("walkthru-native-shell", ({ detail }) => {
+        if (detail.type === "file-result") $("file").textContent = "File: " + (detail.ok ? "handed over" : "failed");
+        if (detail.type === "auth-result") {
+          $("link").textContent = "Link: " + (detail.url ? new URL(detail.url).search : "closed");
+        }
+      });
+      $("walk").onclick = () => {
+        history.pushState(null, "", "/walkthroughs/{{WALK}}" + location.search);
+        showPath();
+      };
+      // A real one-page PDF, sent in pieces as the export does.
+      $("pdf").onclick = async () => {
+        $("file").textContent = "File: sending";
+        const answer = await fetch("/plan.pdf");
+        const bytes = String.fromCharCode(...new Uint8Array(await answer.arrayBuffer()));
+        const id = "file-" + Date.now();
+        const size = 300;
+        for (let index = 0; index * size < bytes.length; index++) {
+          send({
+            type: "file-chunk",
+            id,
+            index,
+            last: (index + 1) * size >= bytes.length,
+            name: "Stand-in plan.pdf",
+            mime: "application/pdf",
+            data: btoa(bytes.slice(index * size, (index + 1) * size)),
+          });
+        }
+      };
+      $("google").onclick = () =>
+        send({
+          type: "open-auth",
+          id: "auth-" + Date.now(),
+          url: location.origin + "/stand-in-google?back=" + encodeURIComponent(caps.authReturnTo),
+        });
+      $("outside").onclick = () => send({ type: "open-external", url: "https://example.com/" });
+      // What native has saved of the walk behind this page.
+      setInterval(() => {
+        fetch("/stand-in-kept")
+          .then((answer) => answer.json())
+          .then((parts) => ($("kept").textContent = "Kept: " + (parts.join(", ") || "nothing")))
+          .catch(() => undefined);
+      }, 1000);
+      send({ type: "ready" });
+    </script>
+  </body>
+</html>

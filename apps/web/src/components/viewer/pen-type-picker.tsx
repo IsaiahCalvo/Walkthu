@@ -8,10 +8,10 @@
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   PEN_TYPES,
-  penWidthFactors,
   variableWidthPreviewD,
   type PenType,
 } from "@/lib/markup-geometry/pen-types";
+import { penWidthFactors } from "@/lib/markup-geometry/pen-width";
 import { PillMenu } from "./markup-style-controls";
 
 const SAMPLE = (() => {

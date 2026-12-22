@@ -7,12 +7,8 @@ import {
   type ArrowheadStyle,
 } from "@/lib/annotation-mutation";
 import { canHoldHatch, isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
-import {
-  isPenType,
-  penWidthFactors,
-  roundPenFactors,
-  type PenType,
-} from "@/lib/markup-geometry/pen-types";
+import { isPenType, type PenType } from "@/lib/markup-geometry/pen-types";
+import { penWidthFactors, roundPenFactors } from "@/lib/markup-geometry/pen-width";
 import type { StrokePoint } from "./stroke-path";
 import {
   SPLINE_MAX_CORNERS,

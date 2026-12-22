@@ -1,4 +1,4 @@
-import { buildCloudRenderPaths } from "../../../../web/src/vendor/survey-cloud/pdfAnnotationAppearance";
+import { buildCloudRenderPaths } from "../../../../web/src/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 import type { MarkPoint, MarkStroke } from "./marks";
 
 // Use the same revision cloud engine as the PDF renderer. Both the native

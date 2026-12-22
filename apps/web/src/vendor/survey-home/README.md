@@ -5,6 +5,8 @@ follows the same rules as Survey's and Plot's:
 
 - `accountName.js` (Survey `src/home/`): the name the account menu shows.
 - `countLabel.js` (Survey `src/home/`): "1 file", "3 files".
+- `documentSelection.js` (Survey `src/home/`): which rows a click, a Shift-click
+  or a Cmd/Ctrl-click picks in a list.
 - `fileNameDisplay.js` (Survey `src/home/`): cuts a long file name in the
   middle so its end (a sheet's suffix) stays in view.
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.

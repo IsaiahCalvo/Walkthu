@@ -5,14 +5,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { isFeatureOn } from "@walkthrough/shared";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
+import { variableWidthPolygon, variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
 import {
   calligraphyFactor,
   penWidthFactors,
   proPressureFactor,
   proSpeedFactor,
-  variableWidthPolygon,
-  variableWidthPreviewD,
-} from "@/lib/markup-geometry/pen-types";
+  variablePenInk,
+} from "@/lib/markup-geometry/pen-width";
 import { ENDING_GRID, LineStylePill } from "./markup-style-controls";
 import { PenTypeMenu } from "./pen-type-picker";
 import { AnnotationToolDock } from "./annotation-tool-dock";
@@ -32,7 +32,9 @@ describe("Walkthru shared annotation tool parity with Survey", () => {
     expect(proPressureFactor(0.13)).toBeCloseTo(0.75, 4);
     expect(proPressureFactor(0.27)).toBe(1);
     expect(proSpeedFactor(0.2)).toBe(1);
-    expect(proSpeedFactor(1.5)).toBe(0.5);
+    // Survey's #1620: an ordinary mouse curve must still vary, not sit at half width.
+    expect(proSpeedFactor(1.5)).toBeGreaterThan(0.7);
+    expect(proSpeedFactor(3.5)).toBe(0.5);
 
     expect(calligraphyFactor(90)).toBeCloseTo(1.75, 4);
     expect(calligraphyFactor(0)).toBeCloseTo(0.5, 4);
@@ -56,6 +58,21 @@ describe("Walkthru shared annotation tool parity with Survey", () => {
 
     const poly = variableWidthPolygon(pts, callig.map((f) => f * 2));
     expect(poly.length).toBeGreaterThan(0);
+  });
+
+  it("smooths a mouse's pixel steps out of a Calligraphy stroke (Survey #1620)", () => {
+    // A slow diagonal as a mouse sends it: one pixel right, one pixel down.
+    const stroke = {
+      penType: "calligraphy" as const,
+      points: Array.from({ length: 41 }, (_, i) => ({ xPct: Math.ceil(i / 2) * 0.0016, yPct: Math.floor(i / 2) * 0.0016 })),
+    };
+    const ink = variablePenInk(stroke, 2, 1000, 1000)!;
+    expect(ink.samples).toHaveLength(41);
+    expect(ink.samples[0]).toMatchObject({ x: 0, y: 0 });
+    expect(ink.samples[40]!.x).toBeCloseTo(32, 6);
+    const middle = ink.factors.slice(8, 33);
+    expect(Math.max(...middle) - Math.min(...middle)).toBeLessThan(0.1);
+    expect(variablePenInk({ ...stroke, penType: "basic" }, 2, 1000, 1000)).toBeNull();
   });
 
   it("renders PenTypeMenu with Basic, Pro, and Calligraphy tiles in the Pen tool dock", () => {

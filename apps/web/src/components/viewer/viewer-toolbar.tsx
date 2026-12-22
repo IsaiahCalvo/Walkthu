@@ -1,6 +1,6 @@
 "use client";
 
-import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-toolbar/hooks/useLoadoutTransition";
+import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-viewer/src/hooks/useLoadoutTransition.js";
 import { useSelectionMode } from "./selection/selection-mode";
 import { cycleLassoMode } from "@/vendor/survey-selection/lassoGeometry";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";

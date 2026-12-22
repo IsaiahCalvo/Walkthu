@@ -2,7 +2,7 @@ import { importedDashArray } from "../imported-shape-line-style";
 import { PDFArray, PDFDict, PDFName, PDFNumber, type PDFDocument, type PDFPage } from "pdf-lib";
 import type { ImportedPdfAnnotationStyle } from "../imported-pdf-annotation-edit-contract";
 import { cloudCommands, cloudFillCommands, DEFAULT_CLOUD_INTENSITY } from "../markup-geometry/cloud";
-import type { CloudCommand } from "@/vendor/survey-cloud/pdfAnnotationAppearance";
+import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 import {
   ellipseAppearancePath, pdfNumberToken as n, registerNormalAppearance, type PdfAnnotationRect,
 } from "./appearance-stream";

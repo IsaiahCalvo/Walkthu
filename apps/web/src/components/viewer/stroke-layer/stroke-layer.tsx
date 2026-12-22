@@ -153,12 +153,8 @@ import {
   transformGroup,
   transformGroupMember,
 } from "../selection/group-transform";
-import {
-  penWidthFactors,
-  roundPenFactors,
-  variableWidthPreviewD,
-  type LivePenSample,
-} from "@/lib/markup-geometry/pen-types";
+import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
+import { roundPenFactors, variablePenInk, type LivePenSample } from "@/lib/markup-geometry/pen-width";
 import {
   visibleGeometry,
   outlineGeometryToSvgPath,
@@ -4072,14 +4068,13 @@ function PageStrokeOverlay({
         onStrokeEnd(e.pointerId, (rawStroke) => {
           if (rawStroke.points.length === 0) return null;
           const stroke = compactLiveStroke(rawStroke, pageRect.w, pageRect.h);
-          const samples = stroke.points.map((pt, index) => ({
-            x: pt.xPct * pageRect.w,
-            y: pt.yPct * pageRect.h,
-            ...(stroke.penSamples?.[index] ?? {}),
-          }));
-          const factors = penWidthFactors(samples, stroke.penType, penStyle.widthPx);
-          return factors && factors.length === stroke.points.length
-            ? { ...stroke, penWidths: roundPenFactors(factors) }
+          const ink = variablePenInk(stroke, penStyle.widthPx, pageRect.w, pageRect.h);
+          return ink
+            ? {
+                ...stroke,
+                points: ink.samples.map((p) => ({ xPct: p.x / pageRect.w, yPct: p.y / pageRect.h })),
+                penWidths: roundPenFactors(ink.factors),
+              }
             : stroke;
         });
         return;
@@ -5835,16 +5830,11 @@ function PageStrokeOverlay({
             liveStroke.kind === "pen" &&
             (liveStroke.penType === "pro" || liveStroke.penType === "calligraphy")
               ? (() => {
-                  const samples = liveStroke.points.map((pt, index) => ({
-                    x: pt.xPct * pageRect.w,
-                    y: pt.yPct * pageRect.h,
-                    ...(liveStroke.penSamples?.[index] ?? {}),
-                  }));
-                  const factors = penWidthFactors(samples, liveStroke.penType, liveStyle.widthPx);
-                  return factors
+                  const ink = variablePenInk(liveStroke, liveStyle.widthPx, pageRect.w, pageRect.h);
+                  return ink
                     ? variableWidthPreviewD(
-                        samples,
-                        factors.map((f) => Math.max(0.25, (liveStyle.widthPx * f) / 2)),
+                        ink.samples,
+                        ink.factors.map((f) => Math.max(0.25, (liveStyle.widthPx * f) / 2)),
                       )
                     : null;
                 })()

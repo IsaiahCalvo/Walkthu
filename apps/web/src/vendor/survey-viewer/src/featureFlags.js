@@ -17,6 +17,8 @@ export const PINNED_FLAGS = Object.freeze({
   'zoom-to-area': true,
   // Following another person's view is Survey's (no Walkthru spotlight).
   spotlight: false,
+  // Survey's own pen picker reads this; Walkthru keeps the picked pen itself.
+  'pen-types': true,
   // Page keys: Walkthru's own key handlers turn pages (use-viewer-page-navigation),
   // so the engine's copies stay off and a key never turns two pages.
   'page-turn-keys': false,
