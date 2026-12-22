@@ -2027,6 +2027,14 @@ function PageStrokeOverlay({
     isTextHighlightActive;
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
+  useEffect(() => {
+    if (!isSelectTool) return;
+    const onPress = (event: PointerEvent) => {
+      pressTarget.current = event.target;
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    return () => window.removeEventListener("pointerdown", onPress, true);
+  }, [isSelectTool]);
   const isPanTool = activeTool === "pan";
   // Nightly "suite-match": the selection frame and grabbers as Survey draws them.
   const suiteMatch = useWebFeatureOn("suite-match");
@@ -2041,8 +2049,10 @@ function PageStrokeOverlay({
   useEffect(() => () => eraserNodeTap.cancel(), [eraserNodeTap]);
   // The press that picks a mark can open the tool row, which moves the page
   // under a still pointer. The lift then lands on bare page, and the browser
-  // sends that click to the page, so the click alone can't mean "drop the pick".
-  const pressBeganOnMark = useRef(false);
+  // sends that click to the page. So does letting go of a resize or rotate
+  // handle. The click alone can't mean "drop the pick": its press must have
+  // begun on the bare page too.
+  const pressTarget = useRef<EventTarget | null>(null);
   const eraseSession = useRef<{
     pointerId: number;
     marks: Map<string, AnnotationRecord>;
@@ -5170,9 +5180,6 @@ function PageStrokeOverlay({
               ? 55
               : 5,
         }}
-        onPointerDownCapture={() => {
-          pressBeganOnMark.current = false;
-        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -5182,9 +5189,9 @@ function PageStrokeOverlay({
         }}
         onClick={(e) => {
           if (eraserNodeTap.passOn()) return;
-          const beganOnMark = pressBeganOnMark.current;
-          pressBeganOnMark.current = false;
-          if (beganOnMark) return;
+          const press = pressTarget.current;
+          pressTarget.current = null;
+          if (press && press !== e.currentTarget) return;
           if (isSelectTool && e.target === e.currentTarget) onClearSelection();
         }}
         // touch-action: none so the browser doesn't treat the pen-drag as
@@ -6341,13 +6348,7 @@ function PageStrokeOverlay({
 
       {shouldPaintAnnotations &&
       ((canSelect && isSelectTool && !isTextSelectMode) || (canMutate && isEraserTool && eraserMode === "entire"))
-        ? <svg
-            aria-hidden="true"
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", zIndex: 56 }}
-            onPointerDownCapture={() => {
-              pressBeganOnMark.current = true;
-            }}
-          >
+        ? <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", zIndex: 56 }}>
           {annotations.flatMap((annotation) => {
             const canEditMark = canTransformMark(annotation.id);
             if (

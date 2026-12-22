@@ -121,6 +121,23 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
   });
 
+  // A resize or a turn ends with the lift on bare page, and the browser sends
+  // the click there.
+  it("keeps the pick after a drag on a handle", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    const page = document.querySelector("[data-stroke-layer-page]")!;
+    click(hitOf(A));
+    fireEvent.click(page);
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    const handle = document.querySelector("[data-selection-handle]")!;
+    fireEvent.pointerDown(handle, { pointerId: 2, button: 0, clientX: 100, clientY: 50 });
+    fireEvent.pointerUp(page, { pointerId: 2, clientX: 60, clientY: 30 });
+    fireEvent.click(page);
+    await act(async () => {});
+    expect(picks.current.selectedIds).toEqual(new Set([A]));
+  });
+
   it("adds a mark to the pick with Shift-click and takes it out with Alt-click", async () => {
     render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
     const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
