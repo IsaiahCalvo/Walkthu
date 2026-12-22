@@ -1,0 +1,56 @@
+# The site is down: the app says so and comes back by itself. The phone is
+# offline: its own screens take over until it is back online.
+appId: host.exp.Exponent
+name: 5-connection
+---
+- tapOn: "Open the walk"
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: pages-down
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: end-web-view
+- extendedWaitUntil:
+    visible: "Couldn.t open Walkthru"
+    timeout: 60000
+- takeScreenshot: 5-couldnt-open
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: pages-up
+- extendedWaitUntil:
+    visible: "Page: /walkthroughs/test-walk"
+    timeout: 60000
+- takeScreenshot: 5-came-back
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: offline
+# The phone asks whether the internet is there once a minute.
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 70000
+    optional: true
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: end-web-view
+- extendedWaitUntil:
+    visible: "Documents.*"
+    timeout: 90000
+- takeScreenshot: 5-offline-own-screens
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: online
+- extendedWaitUntil:
+    visible: "Open full app"
+    timeout: 60000
+- takeScreenshot: 5-back-online
+- tapOn: "Open full app"
+- extendedWaitUntil:
+    visible: "Load [0-9]+"
+    timeout: 60000
+- takeScreenshot: 5-full-app

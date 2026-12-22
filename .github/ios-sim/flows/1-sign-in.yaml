@@ -1,0 +1,37 @@
+# The phone app opens in Expo Go, signs in on its own screen, and hands that
+# session to the web screens.
+appId: host.exp.Exponent
+name: 1-sign-in
+---
+- openLink: exp://127.0.0.1:8081
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Welcome back|Continue"
+    timeout: 180000
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 60000
+- takeScreenshot: 1-welcome
+- tapOn: "Email"
+- inputText: "ios-sim@example.com"
+- pressKey: Enter
+- inputText: "stand-in"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Load [0-9]+"
+    timeout: 60000
+- tapOn:
+    text: "Not Now"
+    optional: true
+- assertVisible: "Shell: signed in true, files true, recording true"
+- takeScreenshot: 1-web-screens

@@ -1,0 +1,46 @@
+# The phone ends the web view to free memory: the app comes back to the same
+# page by itself, and stops with words after three times in a minute.
+appId: host.exp.Exponent
+name: 4-crash
+---
+- tapOn: "Open the walk"
+- assertVisible: "Page: /walkthroughs/test-walk"
+- pressKey: home
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: end-web-view
+- waitForAnimationToEnd:
+    timeout: 3000
+- launchApp:
+    appId: host.exp.Exponent
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Page: /walkthroughs/test-walk"
+    timeout: 30000
+- takeScreenshot: 4-back-after-ending-away
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: end-web-view
+- extendedWaitUntil:
+    visible: "Page: /walkthroughs/test-walk"
+    timeout: 30000
+- takeScreenshot: 4-back-after-ending-in-front
+- repeat:
+    times: 4
+    while:
+      notVisible: "Walkthru had to close"
+    commands:
+      - runScript:
+          file: switch.js
+          env:
+            SWITCH: end-web-view
+      - waitForAnimationToEnd:
+          timeout: 2000
+- assertVisible: "Walkthru had to close"
+- takeScreenshot: 4-had-to-close
+- tapOn: "Open Walkthru"
+- extendedWaitUntil:
+    visible: "Page: /"
+    timeout: 30000

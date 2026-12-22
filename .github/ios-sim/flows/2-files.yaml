@@ -1,0 +1,27 @@
+# A PDF the page sends reaches the phone's share sheet whole.
+appId: host.exp.Exponent
+name: 2-files
+---
+- tapOn: "Save the PDF"
+- extendedWaitUntil:
+    visible: ".*(Save to Files|AirDrop|Copy|Print|Options).*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 2-share-sheet
+- assertVisible: ".*Stand-in plan.*"
+- tapOn:
+    text: "Close"
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Open the walk"
+    commands:
+      - swipe:
+          start: 50%, 55%
+          end: 50%, 98%
+          duration: 250
+- extendedWaitUntil:
+    visible: "File: handed over"
+    timeout: 20000
+- takeScreenshot: 2-after

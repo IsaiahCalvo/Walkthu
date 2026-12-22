@@ -1,0 +1,126 @@
+// The web screens and the sign-in server, played by one small program, so the
+// phone app can be tested on a GitHub Mac with no real account, no token and
+// no live database (.github/workflows/ios-sim.yml).
+//
+// 4173: what the phone app talks to. Every page is test-page.html; the
+//       sign-in and database addresses answer just enough for the app to
+//       start signed in with an empty Home.
+// 4174: the flows' switches (flows/switch.js): end the web view's process,
+//       take the pages down and bring them back, make the phone look offline.
+import { execFileSync } from "node:child_process";
+import { appendFileSync, readFileSync } from "node:fs";
+import http from "node:http";
+
+const PAGE_PORT = 4173;
+const SWITCH_PORT = 4174;
+const LOG = process.env.STAND_IN_LOG || "/tmp/stand-in.log";
+const page = readFileSync(new URL("./test-page.html", import.meta.url), "utf8");
+const log = (line) => appendFileSync(LOG, `${new Date().toISOString()} ${line}\n`);
+
+const USER = {
+  id: "00000000-0000-4000-8000-000000000001",
+  aud: "authenticated",
+  role: "authenticated",
+  email: "ios-sim@example.com",
+  app_metadata: { provider: "email" },
+  user_metadata: { full_name: "Sim Tester" },
+  created_at: "2026-01-01T00:00:00Z",
+};
+const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+function session() {
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  return {
+    access_token: `${part({ alg: "none", typ: "JWT" })}.${part({ sub: USER.id, role: "authenticated", exp })}.stand-in`,
+    refresh_token: `stand-in-${exp}`,
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: exp,
+    user: USER,
+  };
+}
+
+let loads = 0;
+function answer(req, res) {
+  const url = new URL(req.url, `http://127.0.0.1:${PAGE_PORT}`);
+  log(`${req.method} ${url.pathname}${url.search}`);
+  const json = (value) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify(value));
+  };
+  if (url.pathname === "/auth/v1/token") return json(session());
+  if (url.pathname === "/auth/v1/user") return json(USER);
+  if (url.pathname.startsWith("/auth/v1/")) return json({});
+  if (url.pathname.startsWith("/rest/v1/rpc/")) return json(null);
+  if (url.pathname.startsWith("/rest/v1/")) {
+    return json(req.headers.accept?.includes("vnd.pgrst.object") ? null : []);
+  }
+  if (url.pathname.startsWith("/storage/") || url.pathname.startsWith("/api/")) return json({});
+  // Google's or Microsoft's sign-in: agrees at once and goes back to the app.
+  if (url.pathname === "/stand-in-google") {
+    res.writeHead(302, { location: `${url.searchParams.get("back")}?linked=google` });
+    return res.end();
+  }
+  if (req.method !== "GET" || /\.\w+$/.test(url.pathname)) {
+    res.writeHead(404);
+    return res.end();
+  }
+  loads += 1;
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+  res.end(page.replaceAll("{{LOADS}}", String(loads)));
+}
+
+let pages = null;
+function up() {
+  if (pages) return;
+  pages = http.createServer(answer).listen(PAGE_PORT, "127.0.0.1");
+}
+function down() {
+  pages?.close();
+  pages?.closeAllConnections();
+  pages = null;
+}
+
+// NetInfo asks this address whether the internet is there.
+const REACHABLE_HOST = "clients3.google.com";
+const sudo = (...args) => execFileSync("sudo", args);
+const switches = {
+  "end-web-view"() {
+    try {
+      execFileSync("pkill", ["-9", "-f", "com.apple.WebKit.WebContent"]);
+    } catch (error) {
+      // 1: none was running.
+      if (error.status !== 1) throw error;
+      log("no web view was running");
+    }
+  },
+  "pages-down": down,
+  "pages-up": up,
+  offline() {
+    down();
+    sudo("sh", "-c", `echo '127.0.0.1 ${REACHABLE_HOST}' >> /etc/hosts; echo '::1 ${REACHABLE_HOST}' >> /etc/hosts`);
+    sudo("killall", "-HUP", "mDNSResponder");
+  },
+  online() {
+    up();
+    sudo("sed", "-i", "", `/${REACHABLE_HOST}/d`, "/etc/hosts");
+    sudo("killall", "-HUP", "mDNSResponder");
+  },
+};
+
+http
+  .createServer((req, res) => {
+    const name = req.url.slice(1);
+    let said = "ok";
+    try {
+      if (!switches[name]) throw new Error("no such switch");
+      switches[name]();
+    } catch (error) {
+      said = `failed: ${error.message}`;
+    }
+    log(`SWITCH ${name} ${said}`);
+    res.writeHead(said === "ok" ? 200 : 500);
+    res.end(said);
+  })
+  .listen(SWITCH_PORT, "127.0.0.1");
+up();
+log("ready");

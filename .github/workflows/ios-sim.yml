@@ -1,0 +1,132 @@
+name: iPhone simulator check
+
+# Runs the phone app in Expo Go on an iPhone simulator, on a GitHub Mac, and
+# checks what only a real iPhone web view can show about the web screens
+# (KAL-966, flag "phone-web-shell"): signing in, the share sheet, Google's
+# sign-in sheet, outside links, the web view's process ending, and a lost
+# connection. .github/ios-sim/stand-in-server.mjs plays the web app and the
+# sign-in server, so no account, token or live database is used.
+#
+# To run it: add the label `ios-sim` to a pull request (again on each push
+# while the label is on), or Actions > iPhone simulator check > Run workflow
+# once this file is on master. Nothing runs without the label.
+#
+# Results: the run's artifact holds a screenshot per step, a video and logs.
+# The repository is public, so GitHub's Macs are free.
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-sim-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EXPO_GO_VERSION: "58.0.9"
+  EXPO_PUBLIC_RELEASE_CHANNEL: nightly
+  EXPO_PUBLIC_APP_URL: http://127.0.0.1:4173
+  EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:4173
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
+  # Expo Go refuses the installed app's fixed runtime (apps/mobile/app.config.js).
+  WALKTHRU_EXPO_GO: "1"
+  EXPO_NO_TELEMETRY: "1"
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+
+jobs:
+  simulator:
+    name: Web screens on an iPhone
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'ios-sim') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'ios-sim'))
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Boot an iPhone
+        run: |
+          OUT="$RUNNER_TEMP/ios-sim"; mkdir -p "$OUT"; echo "OUT=$OUT" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          runtime=$(xcrun simctl list -j runtimes | jq -r '[.runtimes[] | select(.isAvailable and (.identifier | test("iOS")))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          UDID=$(xcrun simctl create ios-sim "iPhone 16" "$runtime")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "iPhone 16 on $runtime" | tee "$OUT/device.txt"
+          xcrun simctl boot "$UDID"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          curl -fsSL https://get.maestro.mobile.dev | bash > "$OUT/maestro-install.log" 2>&1
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Start the stand-in server and the app's bundler
+        run: |
+          STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
+          node scripts/pack-phone-plan.mjs --build
+          cd apps/mobile
+          CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8081 > "$OUT/metro.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
+          # Build the bundle now, so the app doesn't wait for it on screen.
+          bundle=$(curl -fsS -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' http://127.0.0.1:8081/ | jq -r .launchAsset.url)
+          curl -fsS -o "$OUT/bundle.js" -w 'bundle %{size_download} bytes in %{time_total}s\n' "$bundle"
+          rm "$OUT/bundle.js"
+
+      - name: Install Expo Go
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir "$RUNNER_TEMP/ExpoGo.app"
+          curl -fsSL "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.tar.gz" | tar -xz -C "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl status_bar "$UDID" override --time "9:41" || true
+          # Skip the keyboard's one-time "slide to type" card.
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+
+      - name: Walk the phone app
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/video.mov" > /dev/null 2>&1 &
+          video=$!
+          failed=""
+          for flow in .github/ios-sim/flows/*.yaml; do
+            name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
+            for try in 1 2; do
+              rc=0
+              maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
+              [ $rc -eq 0 ] && break
+              # Maestro losing its own driver is not a test result: one more try.
+              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable" "$d/out.txt" "$d/debug/maestro.log" || break
+            done
+            echo "== $name: exit $rc"; tail -40 "$d/out.txt"
+            xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true
+            [ $rc -eq 0 ] || failed="$failed $name"
+          done
+          kill -INT $video; wait $video || true
+          if [ -n "$failed" ]; then echo "::error title=iPhone simulator check::Failed:$failed"; exit 1; fi
+
+      - name: Keep the results
+        if: always() && env.OUT != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-sim-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}
+          retention-days: 7
