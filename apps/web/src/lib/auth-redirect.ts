@@ -35,6 +35,18 @@ export function enabledOAuthProviders(
   return OAUTH_PROVIDERS.filter((provider) => wanted.has(provider));
 }
 
+/**
+ * The ways to sign in that Home names, from the same list as the buttons on
+ * Sign in: "Google, Microsoft or your email", or just "your email" (#736).
+ */
+export function signInWaysText(providers: readonly OAuthProvider[]): string {
+  const names = [
+    providers.includes("google") ? "Google" : null,
+    providers.includes("azure") ? "Microsoft" : null,
+  ].filter((name): name is string => name !== null);
+  return names.length ? `${names.join(", ")} or your email` : "your email";
+}
+
 export function isOAuthProvider(value: unknown): value is OAuthProvider {
   return (
     typeof value === "string" &&
