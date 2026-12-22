@@ -1288,6 +1288,9 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.getByRole("button", { name: "Remove pinned Pen" }),
     ).toBeTruthy();
+    // The cross takes the corner the width number sits in.
+    const pen = screen.getByRole("button", { name: /^Use pinned Pen/ });
+    expect(pen.textContent).toBe("");
     fireEvent.click(
       screen.getByRole("button", { name: "Open tool set settings" }),
     );
@@ -1297,6 +1300,7 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.queryByRole("button", { name: "Remove pinned Pen" }),
     ).toBeNull();
+    expect(pen.textContent).toMatch(/\d/);
   });
 
   it("lets a bare-page press through while editing pinned tools, and Escape ends editing", () => {
