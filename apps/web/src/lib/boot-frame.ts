@@ -14,5 +14,14 @@ export function bootFrameShown(doc: Document = document): boolean {
  */
 export function markFrameReady(doc: Document = document): void {
   doc.documentElement.setAttribute("data-frame-ready", "");
+  doc.dispatchEvent(new Event(FRAME_READY_EVENT));
+}
+
+const FRAME_READY_EVENT = "walkthru:frame-ready";
+
+/** Calls back when the app's own frame comes up. Returns the way to stop. */
+export function onFrameReady(done: () => void, doc: Document = document): () => void {
+  doc.addEventListener(FRAME_READY_EVENT, done);
+  return () => doc.removeEventListener(FRAME_READY_EVENT, done);
 }
 

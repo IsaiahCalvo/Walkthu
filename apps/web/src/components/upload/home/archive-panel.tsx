@@ -111,8 +111,10 @@ const ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-1 text-[13px] po
  * Cmd/Ctrl-click one more) and the bar acts on them; Select mode adds the
  * checkboxes. On a phone a tap starts Select mode with that row picked.
  */
-export function ArchivePanel({ onRestore, phoneHeaderSlot = null }: {
+export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = null }: {
   onRestore: () => void;
+  /** "Go to documents" on an empty Archive. */
+  onOpenDocuments?: () => void;
   /** A phone's header row (the rail's), for the count and Select. */
   phoneHeaderSlot?: HTMLElement | null;
 }) {
@@ -346,7 +348,7 @@ export function ArchivePanel({ onRestore, phoneHeaderSlot = null }: {
         )}
         <div className={`${PAGE_HEAD_ACTIONS} ${phoneHead ? PHONE_HEAD_ACTIONS : "phone:w-full phone:flex-wrap"}`}>
           {/* On a phone the Select-mode actions take the search field's row. */}
-          {phoneHead && selectMode ? selectBar : <HomeSearchField shortcut label="Search archive" value={query} onChange={setQuery} />}
+          {phoneHead && selectMode ? selectBar : entries?.length === 0 ? null : <HomeSearchField shortcut label="Search archive" value={query} onChange={setQuery} />}
         </div>
       </header>
       {projectCount ? (
@@ -381,6 +383,9 @@ export function ArchivePanel({ onRestore, phoneHeaderSlot = null }: {
                 icon="clock"
                 line="Nothing in Archive"
                 description="Documents and projects you delete wait here, so you can restore them."
+                actionIcon="document"
+                actionLabel={onOpenDocuments ? "Go to documents" : undefined}
+                onAction={onOpenDocuments}
               />
             </div>
           ) : visible.length === 0 ? (

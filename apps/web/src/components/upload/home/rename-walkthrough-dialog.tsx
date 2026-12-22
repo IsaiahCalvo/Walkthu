@@ -37,17 +37,13 @@ export function RenameWalkthroughDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Off while there is nothing to save, so a press always does something.
+  const trimmed = name.trim();
+  const canSave = Boolean(trimmed) && trimmed !== initialName.trim();
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setError("Name cannot be blank.");
-      return;
-    }
-    if (trimmed === initialName) {
-      onClose();
-      return;
-    }
+    if (!canSave) return;
     setSaving(true);
     setError(null);
     let failure: string | null;
@@ -115,7 +111,7 @@ export function RenameWalkthroughDialog({
           </button>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || !canSave}
             aria-busy={saving || undefined}
             className={buttonClass("primary")}
           >

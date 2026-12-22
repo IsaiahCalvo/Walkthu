@@ -158,7 +158,7 @@ export function WalkthroughPreviewPane({
         className="mt-2 flex-none text-center text-[11px] pointer-coarse:hidden"
         style={{ color: "var(--ink-muted)" }}
       >
-        Double-click a row to open it
+        Double-click a row or press Enter to open it
       </p>
     </aside>
   );

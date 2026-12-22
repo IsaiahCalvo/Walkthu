@@ -136,7 +136,7 @@ export function SettingsView({
       <div className="grid min-h-0 flex-1 grid-cols-[200px_minmax(0,1fr)] compact:grid-cols-1 compact:grid-rows-[auto_minmax(0,1fr)]">
         <aside
           aria-label="Settings navigation"
-          className="border-r bg-[var(--surface-0)] compact:border-b compact:border-r-0"
+          className="border-r bg-[var(--surface-0)] phone:bg-[var(--paper)] compact:border-b compact:border-r-0"
           style={{ borderColor: "var(--border)" }}
         >
           {/* On a phone, and in a window too narrow for the side column (Walkthru
@@ -173,7 +173,7 @@ export function SettingsView({
         <main
           role="tabpanel"
           aria-label={currentLabel}
-          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] compact:px-4"
+          className="min-h-0 min-w-0 overflow-y-auto bg-[var(--surface-1)] px-6 py-[18px] phone:bg-[var(--paper)]"
           data-surface="settings"
           data-surface-current=""
         >

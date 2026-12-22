@@ -29,11 +29,11 @@ describe("the frame paints before the app's code runs (#954)", () => {
     expect(tag).toBeLessThan(html.indexOf("</head>"));
   });
 
-  it("draws the strip at the tab strip's size: 32px on a desk, 44px for touch", () => {
+  it("draws the strip at the tab strip's size: 33px with its line on a desk, 44px for touch", () => {
     const start = html.indexOf('html[data-boot-frame="shell"] #root:empty::before {');
     expect(start).toBeGreaterThan(-1);
     const rule = html.slice(start, html.indexOf("}", start));
-    expect(rule).toContain("height: 32px");
+    expect(rule).toContain("height: 33px");
     expect(rule).toContain("background: var(--bg-chrome");
     expect(rule).toContain("border-bottom: 1px solid var(--border-1");
     const touch = html.indexOf("@media (pointer: coarse), (max-width: 767px)", start);

@@ -68,7 +68,10 @@ export function HomePopover({
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     let top = anchor.bottom + 6;
-    if (top + h > vh - 8) top = Math.max(8, anchor.top - h - 6);
+    // One that scrolls (Filter) stays under its button, as Survey's does: it
+    // only grows to the room there. A plain one flips above.
+    const scrolls = getComputedStyle(el).overflowY === "auto" && vh - top >= 240;
+    if (!scrolls && top + h > vh - 8) top = Math.max(8, anchor.top - h - 6);
     const wanted = align === "end" ? anchor.right - w : anchor.left;
     const left = Math.max(8, Math.min(wanted, vw - w - 8));
     setPos({ top, left });

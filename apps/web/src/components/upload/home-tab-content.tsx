@@ -997,7 +997,7 @@ export function HomeTabContent({
         phoneHeaderSlot={phoneHeaderSlot}
       /> : null}
 
-      {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} />}
+      {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} onOpenDocuments={() => selectHomeSection("home")} />}
       {shownPicker && <NewDocumentPicker
         open={picker !== null}
         storageOnly={shownPicker === "storage"}
