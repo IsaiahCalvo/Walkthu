@@ -82,6 +82,17 @@ describe("useGlobalWorkspaceTranscription", () => {
     expect(screen.getByTestId("status")).toHaveTextContent("transcribing");
   });
 
+  it("keeps the panel up and says so when the connection drops mid-request", async () => {
+    vi.stubGlobal("fetch", fetchJobs([]));
+    vi.mocked(transcribeWalkthroughAudioAction).mockRejectedValue(new Error("network error"));
+    render(<Harness />);
+    act(() => screen.getByRole("button", { name: "Transcribe" }).click());
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach the server."),
+    );
+    expect(screen.getByTestId("status")).toHaveTextContent("failed");
+  });
+
   it("leaves one recording's message behind when the panel moves to another (#833)", async () => {
     vi.stubGlobal("fetch", fetchJobs([]));
     vi.mocked(transcribeWalkthroughAudioAction).mockResolvedValue({

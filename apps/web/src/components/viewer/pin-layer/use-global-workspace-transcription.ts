@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranscriptionReady } from "@/components/transcription-ready-context";
+import { orUnreachable } from "@/lib/server-reach";
 import { canTranscribeWith } from "@/lib/transcription-ready";
 import {
   useCallback,
@@ -208,11 +209,9 @@ export function useGlobalWorkspaceTranscription({
     setTranscriptionJob(null);
     setLocalStatus("transcribing");
     startTranscription(async () => {
-      const result = await transcribeWalkthroughAudioAction({
-        walkthroughId,
-        recordingId,
-        mode: transcriptionMode,
-      });
+      const result = await orUnreachable(
+        transcribeWalkthroughAudioAction({ walkthroughId, recordingId, mode: transcriptionMode }),
+      );
       const stillShown = recordingIdRef.current === recordingId;
       if (!result.ok) {
         setFailure({ recordingId, reason: result.reason });
