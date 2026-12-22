@@ -11,6 +11,7 @@ vi.mock("@/app/actions/node-actions", () => ({
   upsertNodeNotesAction: mocks.upsertNodeNotesAction,
   upsertWalkthroughNotesAction: vi.fn(),
 }));
+vi.mock("@/lib/use-signed-out", () => ({ useSignedOut: () => false }));
 vi.mock("@/lib/pending-media", () => ({ countPendingMedia: async () => 0 }));
 vi.mock("@/lib/pending-recordings", () => ({
   countPendingRecordings: async () => 0,

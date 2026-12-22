@@ -21,7 +21,7 @@ it("keeps the phone's Share menu below the header", () => {
     return this.tagName === "ASIDE" ? new DOMRect(0, 93, 36, 606) : new DOMRect(4, 620, 28, 28);
   });
   render(
-    <aside>
+    <aside data-testid="floor-rail-strip">
       <ViewerShareMenu walkthroughId="w1" title="Plan" floors={[]} activeFloorId={null} placement="rail" />
     </aside>,
   );
@@ -29,6 +29,6 @@ it("keeps the phone's Share menu below the header", () => {
   const menu = screen.getByRole("menu");
   expect(menu.style.bottom).toBe("97px");
   // 745 - 97 - 93 leaves 555; 8 of it is air under the header.
-  expect(menu.style.maxHeight).toBe("calc(100dvh - 198px)");
+  expect(menu.style.maxHeight).toBe("547px");
   expect(menu.className).not.toContain("max-h-");
 });
