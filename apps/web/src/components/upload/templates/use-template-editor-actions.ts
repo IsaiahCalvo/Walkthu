@@ -48,6 +48,7 @@ import {
   DEFAULT_FILL,
   pickUniqueRingColor,
 } from "./template-node-appearance";
+import { retryWhileOnline } from "@/lib/retry-while-online";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { NAME_BLANK_HINT } from "./template-panel-model";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -394,9 +395,12 @@ export function useTemplateEditorActions({
       flush();
     });
     window.addEventListener("online", flush);
+    // A save that failed while the browser stayed online (#1002).
+    const stopRetry = retryWhileOnline(flush);
     return () => {
       alive = false;
       cancelSeed();
+      stopRetry();
       window.removeEventListener("online", flush);
     };
   }, []);

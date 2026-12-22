@@ -4,6 +4,8 @@ import type { ImportedPdfAnnotationEditScopeIdentity } from "../pdf-imported-ann
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useEffect, useSyncExternalStore } from "react";
+import { announceLocalRowAdded } from "@/lib/local-rows";
+import { retryWhileOnline } from "@/lib/retry-while-online";
 import { createClient } from "@/utils/supabase/client";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { notifyCommentMentionsAction } from "@/app/actions/annotation-comment-actions";
@@ -399,6 +401,13 @@ if (typeof window !== "undefined") {
       void load(walkthroughId, entry);
     }
   });
+  // A comment whose send failed while the browser stayed online (#1002).
+  retryWhileOnline(() => {
+    for (const [walkthroughId, entry] of entries) {
+      if (!entry.started || !entry.account || pendingCommentCount(walkthroughId) === 0) continue;
+      void sendOutbox(walkthroughId, entry.account);
+    }
+  });
 }
 
 /** Posts a comment or reply. Resolves with an error message, or null once it is posted or queued. */
@@ -429,6 +438,7 @@ export async function postComment(input: Omit<Outgoing, "id" | "createdAt" | "ow
     return accountChanged;
   }
   writeOutbox(input.walkthroughId, [...readOutbox(input.walkthroughId), item]);
+  announceLocalRowAdded();
   if (hasSession) applyComment(input.walkthroughId, pendingComment(item));
   return sendOutbox(input.walkthroughId, account);
 }

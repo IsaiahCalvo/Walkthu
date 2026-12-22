@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { announceLocalRowAdded } from "@/lib/local-rows";
+import { retryWhileOnline } from "@/lib/retry-while-online";
 import {
   DEFAULT_LAYER_ID,
   DEFAULT_LAYER_STATE,
@@ -187,6 +189,17 @@ if (typeof window !== "undefined") {
       if (entry.started && entry.snapshot.pending) void save(walkthroughId);
     }
   });
+  // A save that failed while the browser stayed online (#1002).
+  retryWhileOnline(() => {
+    for (const [walkthroughId, entry] of entries) {
+      if (entry.started && entry.snapshot.pending && !entry.timer) void save(walkthroughId);
+    }
+  });
+}
+
+/** True while a layer change waits for the server (the sync status). */
+export function layersWaiting(walkthroughId: string): boolean {
+  return entries.get(walkthroughId)?.snapshot.pending === true;
 }
 
 export function changeLayers(
@@ -196,6 +209,7 @@ export function changeLayers(
   const entry = entryFor(walkthroughId);
   const next = normalizeLayerState(change(entry.snapshot.layers));
   setSnapshot(walkthroughId, { layers: next, pending: true });
+  announceLocalRowAdded();
   scheduleSave(walkthroughId);
 }
 
