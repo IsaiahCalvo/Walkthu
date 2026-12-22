@@ -12,9 +12,11 @@ name: Weekly database backup and restore drill
 # On failure it raises one `alert` issue; the next good run closes it.
 # Uses the same secrets as supabase-advisor.yml. Ported from Survey.
 
+# 2026-12-22 (KAL-978): no schedule any more. Walkthru's data moved to Survey's
+# database, and SUPABASE_PROJECT_REF here still names the old, paused project, so
+# every run failed. Survey's weekly Backup drill restores every schema, walkthru included.
+# Kept to run by hand if Walkthru gets a project of its own again.
 on:
-  schedule:
-    - cron: '40 8 * * 1'
   workflow_dispatch:
 
 permissions:
