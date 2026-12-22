@@ -20,6 +20,7 @@
       <p id="caps"></p>
       <p id="file">File: none</p>
       <p id="link">Link: none</p>
+      <p id="kept">Kept: nothing</p>
       <button id="walk">Open the walk</button>
       <button id="pdf">Save the PDF</button>
       <button id="google">Link Google</button>
@@ -42,31 +43,14 @@
         }
       });
       $("walk").onclick = () => {
-        history.pushState(null, "", "/walkthroughs/test-walk" + location.search);
+        history.pushState(null, "", "/walkthroughs/{{WALK}}" + location.search);
         showPath();
       };
       // A real one-page PDF, sent in pieces as the export does.
-      function pdfBytes() {
-        const words = "BT /F 28 Tf 40 150 Td (Stand-in plan page) Tj ET";
-        const objects = [
-          "<</Type/Catalog/Pages 2 0 R>>",
-          "<</Type/Pages/Kids[3 0 R]/Count 1>>",
-          "<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 300]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>",
-          "<</Length " + words.length + ">>stream\n" + words + "\nendstream",
-          "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
-        ];
-        let out = "%PDF-1.4\n";
-        const at = objects.map((body, i) => {
-          const start = out.length;
-          out += i + 1 + " 0 obj" + body + "endobj\n";
-          return String(start).padStart(10, "0") + " 00000 n \n";
-        });
-        const xref = out.length;
-        return out + "xref\n0 6\n0000000000 65535 f \n" + at.join("") + "trailer<</Size 6/Root 1 0 R>>\nstartxref\n" + xref + "\n%%EOF";
-      }
-      $("pdf").onclick = () => {
+      $("pdf").onclick = async () => {
         $("file").textContent = "File: sending";
-        const bytes = pdfBytes();
+        const answer = await fetch("/plan.pdf");
+        const bytes = String.fromCharCode(...new Uint8Array(await answer.arrayBuffer()));
         const id = "file-" + Date.now();
         const size = 300;
         for (let index = 0; index * size < bytes.length; index++) {
@@ -88,6 +72,13 @@
           url: location.origin + "/stand-in-google?back=" + encodeURIComponent(caps.authReturnTo),
         });
       $("outside").onclick = () => send({ type: "open-external", url: "https://example.com/" });
+      // What native has saved of the walk behind this page.
+      setInterval(() => {
+        fetch("/stand-in-kept")
+          .then((answer) => answer.json())
+          .then((parts) => ($("kept").textContent = "Kept: " + (parts.join(", ") || "nothing")))
+          .catch(() => undefined);
+      }, 1000);
       send({ type: "ready" });
     </script>
   </body>

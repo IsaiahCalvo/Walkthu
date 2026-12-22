@@ -5,7 +5,7 @@ import type { MeasureScale } from "../../../../web/src/lib/measure/measure-scale
 import { validVertices } from "./vertexPath";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createUuid } from "@/lib/ids";
-import { supabase } from "@/lib/supabase";
+import { REMOTE_MARK_PAGE_SIZE, remoteMarks } from "@/sync/remoteMarks";
 import { listCachedWalkthroughs, listPlanMarks, storePlanMarks } from "@/storage/localDatabase";
 import { syncOutbox } from "@/sync/syncQueue";
 import { eraserHitTest, makeStroke, type DrawTool, type EraserRadius, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
@@ -87,17 +87,14 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
   }
 
   async function refresh() {
-    for (let offset = 0; ; offset += 500) {
-      const { data, error } = await supabase.from("annotations")
-        .select("id,walkthrough_id,floor_id,page_index,version,deleted_at,kind,stroke,updated_at")
-        .eq("walkthrough_id", walkthroughId).order("id").range(offset, offset + 499);
-      if (error) throw error;
+    for (let offset = 0; ; offset += REMOTE_MARK_PAGE_SIZE) {
+      const data = await remoteMarks(walkthroughId, offset);
       // Network waits stay outside the queue. Merge a batch and reconcile
       // history together so a queued Undo cannot see pre-sync revisions.
       await queue(async () => {
         if (activeScope.current?.cache !== cache) return;
         const versions = new Map(cache.marks.map((mark) => [mark.id, mark.version]));
-        const incoming = ((data ?? []) as PlanMark[]).filter((mark) =>
+        const incoming = data.filter((mark) =>
           mark.walkthrough_id === walkthroughId && mark.version >= (versions.get(mark.id) ?? 0));
         if (incoming.length) {
           await storePlanMarks(userId, incoming);
@@ -105,7 +102,7 @@ export function usePlanMarks(userId: string, walkthroughId: string, floorId: str
         }
         await load();
       });
-      if (!data || data.length < 500 || activeScope.current?.cache !== cache) break;
+      if (data.length < REMOTE_MARK_PAGE_SIZE || activeScope.current?.cache !== cache) break;
     }
   }
 

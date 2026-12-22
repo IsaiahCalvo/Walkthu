@@ -4,12 +4,13 @@
 //
 // 4173: what the phone app talks to. Every page is test-page.html; the
 //       sign-in and database addresses answer just enough for the app to
-//       start signed in with an empty Home.
+//       start signed in with one walk (stand-in-walk.mjs).
 // 4174: the flows' switches (flows/switch.js): end the web view's process,
 //       take the pages down and bring them back, make the phone look offline.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import http from "node:http";
+import { USER_ID, WALK_ID, fileFor, rowsFor } from "./stand-in-walk.mjs";
 
 const PAGE_PORT = 4173;
 const SWITCH_PORT = 4174;
@@ -18,7 +19,7 @@ const page = readFileSync(new URL("./test-page.html", import.meta.url), "utf8");
 const log = (line) => appendFileSync(LOG, `${new Date().toISOString()} ${line}\n`);
 
 const USER = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: USER_ID,
   aud: "authenticated",
   role: "authenticated",
   email: "ios-sim@example.com",
@@ -39,6 +40,8 @@ function session() {
   };
 }
 
+// What the phone has read of the walk, for the page to show the flows.
+const kept = new Set();
 let loads = 0;
 function answer(req, res) {
   const url = new URL(req.url, `http://127.0.0.1:${PAGE_PORT}`);
@@ -52,7 +55,29 @@ function answer(req, res) {
   if (url.pathname.startsWith("/auth/v1/")) return json({});
   if (url.pathname.startsWith("/rest/v1/rpc/")) return json(null);
   if (url.pathname.startsWith("/rest/v1/")) {
-    return json(req.headers.accept?.includes("vnd.pgrst.object") ? null : []);
+    const table = url.pathname.slice("/rest/v1/".length);
+    if (req.method !== "GET") return json([]);
+    const rows = rowsFor(table, url.searchParams);
+    if (url.searchParams.get("walkthrough_id") === `eq.${WALK_ID}` && rows.length) kept.add(table);
+    const from = Number(url.searchParams.get("offset") ?? 0);
+    const page = rows.slice(from, from + Number(url.searchParams.get("limit") ?? 1000));
+    res.setHeader("content-range", `${page.length ? `${from}-${from + page.length - 1}` : "*"}/${rows.length}`);
+    return json(req.headers.accept?.includes("vnd.pgrst.object") ? page[0] ?? null : page);
+  }
+  const signed = "/storage/v1/object/sign/";
+  if (url.pathname.startsWith(signed)) {
+    if (req.method === "POST") return json({ signedURL: `${url.pathname.slice("/storage/v1".length)}?token=stand-in` });
+    const file = fileFor(url.pathname);
+    if (file) {
+      res.writeHead(200, { "content-type": file.type, "content-length": file.body.length });
+      res.once("finish", () => kept.add(file.type === "application/pdf" ? "PDF" : "picture"));
+      return res.end(file.body);
+    }
+  }
+  if (url.pathname === "/stand-in-kept") return json([...kept].sort());
+  if (url.pathname === "/plan.pdf") {
+    res.writeHead(200, { "content-type": "application/pdf" });
+    return res.end(fileFor("plan.pdf").body);
   }
   if (url.pathname.startsWith("/storage/") || url.pathname.startsWith("/api/")) return json({});
   // Google's or Microsoft's sign-in: agrees at once and goes back to the app.
@@ -66,7 +91,7 @@ function answer(req, res) {
   }
   loads += 1;
   res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-  res.end(page.replaceAll("{{LOADS}}", String(loads)));
+  res.end(page.replaceAll("{{LOADS}}", String(loads)).replaceAll("{{WALK}}", WALK_ID));
 }
 
 let pages = null;

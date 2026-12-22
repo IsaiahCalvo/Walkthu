@@ -4,7 +4,7 @@ appId: host.exp.Exponent
 name: 4-crash
 ---
 - tapOn: "Open the walk"
-- assertVisible: "Page: /walkthroughs/test-walk"
+- assertVisible: "Page: /walkthroughs/.*"
 - pressKey: home
 - runScript:
     file: switch.js
@@ -16,7 +16,7 @@ name: 4-crash
     appId: host.exp.Exponent
     stopApp: false
 - extendedWaitUntil:
-    visible: "Page: /walkthroughs/test-walk"
+    visible: "Page: /walkthroughs/.*"
     timeout: 30000
 - takeScreenshot: 4-back-after-ending-away
 - runScript:
@@ -24,7 +24,7 @@ name: 4-crash
     env:
       SWITCH: end-web-view
 - extendedWaitUntil:
-    visible: "Page: /walkthroughs/test-walk"
+    visible: "Page: /walkthroughs/.*"
     timeout: 30000
 - takeScreenshot: 4-back-after-ending-in-front
 - repeat:
