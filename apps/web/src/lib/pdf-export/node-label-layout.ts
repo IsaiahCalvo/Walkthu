@@ -32,7 +32,10 @@ export function createNodeLabelLayout(display: Size, anchors: readonly PctPoint[
   }));
   const labels: Rect[] = [];
 
-  return (anchor: PctPoint, width: number, height: number): Rect => {
+  /** The box's place, or null when `onlyIfClear` and it would cover a pin or a label. */
+  function place(anchor: PctPoint, width: number, height: number): Rect;
+  function place(anchor: PctPoint, width: number, height: number, onlyIfClear: boolean): Rect | null;
+  function place(anchor: PctPoint, width: number, height: number, onlyIfClear = false): Rect | null {
     const x = clamp(anchor.xPct * display.widthPt, pad, display.widthPt - pad);
     const y = clamp(anchor.yPct * display.heightPt, pad, display.heightPt - pad);
     const margin = Math.min(4, display.widthPt * 0.1, display.heightPt * 0.1);
@@ -46,7 +49,8 @@ export function createNodeLabelLayout(display: Size, anchors: readonly PctPoint[
       { x: middle, y: y + clearance },
       { x: middle, y: y - clearance - height },
     ];
-    for (const row of [1, -1, 2, -2, 3, -3, 4, -4]) {
+    // A name more than one row from its pin reads as another pin's name.
+    for (const row of onlyIfClear ? [1, -1] : [1, -1, 2, -2, 3, -3, 4, -4]) {
       const top = centeredTop + row * (height + 3);
       candidates.push({ x: right, y: top }, { x: left, y: top }, { x: middle, y: top });
     }
@@ -70,9 +74,11 @@ export function createNodeLabelLayout(display: Size, anchors: readonly PctPoint[
         if (pinOverlap === 0 && labelOverlap === 0) break;
       }
     }
+    if (onlyIfClear && (leastPinOverlap > 0 || leastLabelOverlap > 0)) return null;
     labels.push(best);
     return best;
-  };
+  }
+  return place;
 }
 
 export function ellipsizeNodeLabel(

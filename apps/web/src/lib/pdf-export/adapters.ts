@@ -84,6 +84,8 @@ export type AdapterContext = {
   /** Embedded pictures, by annotation id (Images on a page). */
   images?: ReadonlyMap<string, PDFRef>;
   placeNodeLabel?: ReturnType<typeof createNodeLabelLayout>;
+  /** Puts a label that has no room on the plan in the Node key, and gives its number there. */
+  listNodeLabel?: (label: string) => number;
 };
 
 type Adapter<T extends ExportAnnotation> = (
@@ -949,15 +951,23 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       ? browserMeasure(text, index === 0 ? titleFontPt : subFontPt, index === 0)
       : (index === 0 ? titleWidth : subWidth)(text);
     const nativeText = (line: string) => Array.from(line, (char) => supported.has(char.codePointAt(0)!) ? char : "?").join("");
-    const lines = visibleLines.map((line, index) => {
+    let lines = visibleLines.map((line, index) => {
       const paintable = browserMeasure ? line : nativeText(line);
       return ellipsizeNodeLabel(paintable, maxBoxW - padX * 2, (value) => measure(value, index));
     });
-    const boxW = Math.min(maxBoxW, Math.max(titleFontPt * 4, Math.max(...lines.map(measure)) + padX * 2));
-    const boxH = lines.length * lineHeight + padY * 2;
+    let boxW = Math.min(maxBoxW, Math.max(titleFontPt * 4, Math.max(...lines.map(measure)) + padX * 2));
+    let boxH = lines.length * lineHeight + padY * 2;
     const anchor = annotation.nodeLabel.anchor;
     const place = ctx.placeNodeLabel ?? createNodeLabelLayout(display, [anchor]);
-    const { x: left, y: top } = place(anchor, boxW, boxH);
+    let box = place(anchor, boxW, boxH, ctx.listNodeLabel !== undefined);
+    if (!box) {
+      // No room for the name: a number here, the name in the Node key (#725).
+      lines = [String(ctx.listNodeLabel!(sourceLines.join(", ")))];
+      boxW = measure(lines[0]!, 0) + padX * 2;
+      boxH = lineHeight + padY * 2;
+      box = place(anchor, boxW, boxH);
+    }
+    const { x: left, y: top } = box;
 
     const { toPdf, u, v } = displayBasisInPdf(media, rotation, display);
     const corners = [

@@ -22,6 +22,9 @@ export type NodeReportNote = {
   photosLeftOut?: number;
 };
 
+/** A Node whose name had no room on the plan; its number is its place in the list. */
+export type NodeKeyEntry = { label: string; planPage: PDFPage };
+
 const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
 const MARGIN = 48;
@@ -64,9 +67,10 @@ export async function appendNodeNotes(
   notes: readonly NodeReportNote[],
   signal?: AbortSignal,
   walkNote?: string,
+  nodeKey: readonly NodeKeyEntry[] = [],
 ) {
   const walkText = walkNote?.trim() ?? "";
-  if (notes.length === 0 && !walkText) return;
+  if (notes.length === 0 && !walkText && nodeKey.length === 0) return;
   const pageNumbers = new Map(doc.getPages().map((page, index) => [page, index + 1]));
   const ordered = [...notes].sort((first, second) => pageNumbers.get(first.planPage)! - pageNumbers.get(second.planPage)!);
   const regular = doc.embedStandardFont(StandardFonts.Helvetica);
@@ -82,7 +86,12 @@ export async function appendNodeNotes(
   let added = 0;
 
   // The walk's own note (KAL-960) comes first, under its own heading.
-  let heading = walkText ? "Walk notes" : "Node notes";
+  let heading = "";
+
+  function startSection(title: string) {
+    heading = title;
+    nextPage();
+  }
 
   function nextPage() {
     throwIfPdfExportAborted(signal);
@@ -160,14 +169,23 @@ export async function appendNodeNotes(
     }
   }
 
-  nextPage();
   if (walkText) {
+    startSection("Walk notes");
     printLines(walkText, false);
-    if (ordered.length) {
-      heading = "Node notes";
-      nextPage();
-    }
   }
+  if (nodeKey.length) {
+    startSection("Node key");
+    let planPage: PDFPage | null = null;
+    nodeKey.forEach((entry, index) => {
+      if (entry.planPage !== planPage) {
+        if (planPage) y -= LINE_HEIGHT;
+        planPage = entry.planPage;
+        printLines(`Page ${pageNumbers.get(planPage)}`, true);
+      }
+      printLines(`${index + 1}. ${entry.label}`, false);
+    });
+  }
+  if (ordered.length) startSection("Node notes");
   for (const note of ordered) {
     throwIfPdfExportAborted(signal);
     if (y < MARGIN + LINE_HEIGHT * 2) nextPage();
