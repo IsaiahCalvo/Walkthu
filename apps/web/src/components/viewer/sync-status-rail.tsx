@@ -4,6 +4,7 @@ import { autoUpdate, FloatingPortal, offset, shift, useFloating } from "@floatin
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { SyncStatusView } from "@/lib/sync-status";
+import { BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
 import { Spinner } from "@/components/spinner";
 import { SIDE_STRIP_BUTTON } from "./side-rail-look";
 import { useExitPresence } from "./use-exit-presence";
@@ -70,6 +71,14 @@ export function SyncStatusControl({
     });
   }, [open, refs.domReference, refs.floating]);
 
+  // A sign-in that ended opens its own card, once: until the person signs in
+  // again, nothing they do here is kept (#1075).
+  const [askedToSignIn, setAskedToSignIn] = useState(false);
+  if (Boolean(status.signIn) !== askedToSignIn) {
+    setAskedToSignIn(Boolean(status.signIn));
+    setOpen(Boolean(status.signIn));
+  }
+
   const activate = () => {
     setOpen((value) => !value);
   };
@@ -126,6 +135,11 @@ export function SyncStatusControl({
   );
 }
 
+/** Sign in, then back to this very page. */
+function signInHref() {
+  return `/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`;
+}
+
 /** Survey's details card: status summary that wraps, and a round Retry now button. */
 function DetailsCard({
   status,
@@ -166,7 +180,11 @@ function DetailsCard({
         <span className="block font-semibold text-[var(--text-1)]">{status.label}</span>
         <span className="block text-[var(--text-2)]">{status.message}</span>
       </span>
-      {onRetry ? (
+      {status.signIn ? (
+        <a href={signInHref()} className={BUTTON_PRIMARY} data-state-control>
+          Sign in
+        </a>
+      ) : onRetry ? (
         <button
           type="button"
           aria-label="Retry now"

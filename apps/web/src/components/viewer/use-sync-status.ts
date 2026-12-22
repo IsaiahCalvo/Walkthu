@@ -8,6 +8,7 @@ import {
   subscribePendingRecordings,
 } from "@/lib/pending-recordings";
 import { SYNC_STALL_MS, syncStatusView, type SyncStatusView } from "@/lib/sync-status";
+import { useSignedOut } from "@/lib/use-signed-out";
 import { pendingWalkthroughRenameCount } from "@/lib/walkthrough-rename-outbox";
 import { pendingCommentCount } from "./comments/comments-store";
 import { countDrafts } from "./pin-layer/draft-resend";
@@ -60,6 +61,7 @@ export function useSyncStatus(
   const [waiting, setWaiting] = useState(0);
   const [stalled, setStalled] = useState(false);
   const waitingSinceRef = useRef<number | null>(null);
+  const signedOut = useSignedOut(enabled);
 
   useEffect(() => {
     if (!enabled) return;
@@ -133,5 +135,5 @@ export function useSyncStatus(
     retryWaitingChanges();
   };
 
-  return { status: syncStatusView({ online, waiting, stalled }), retry };
+  return { status: syncStatusView({ online, waiting, stalled, signedOut }), retry };
 }
