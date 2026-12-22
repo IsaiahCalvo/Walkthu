@@ -40,6 +40,7 @@ export function TimedTranscript({
               </div>
             ) : null}
             <textarea
+              aria-label={`Line ${index + 1}`}
               value={cue.text}
               onChange={(event) => {
                 const next = cues.slice();

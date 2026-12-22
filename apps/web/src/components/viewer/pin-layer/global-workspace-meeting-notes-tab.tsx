@@ -170,13 +170,8 @@ export function GlobalWorkspaceMeetingNotesTab({
       {selectedInsight ? (
         <>
           <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-            <div className="min-w-0">
-              <div className="truncate text-[12px] font-medium text-[var(--text-primary)]">
-                Summary
-              </div>
-              <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-                Scrollable recap, editable after transcription.
-              </div>
+            <div className="min-w-0 truncate text-[12px] font-medium text-[var(--text-primary)]">
+              Summary
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {editingMeetingNotes ? (
