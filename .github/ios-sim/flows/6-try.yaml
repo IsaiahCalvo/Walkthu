@@ -34,6 +34,17 @@ name: 6-try
     file: switch.js
     env:
       SWITCH: same-page-again
+# Both menus on the left rail must show (they were invisible in Safari's engine).
+- tapOn: "Share or export"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 6-share-menu
+- tapOn: "Share or export"
+- tapOn: "More document options"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 6-more-menu
+- tapOn: "More document options"
 - tapOn: "Pan tool"
 - swipe:
     start: 60%,70%
