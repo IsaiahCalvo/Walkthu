@@ -27,6 +27,11 @@ export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-view
 export const CONFIG = Object.freeze({
   entries: [
     "src/components/PdfjsViewerContainer.jsx",
+    "src/components/CompactColorPicker.jsx",
+    "src/components/DismissBarrier.jsx",
+    "src/components/QuickStyleControls.jsx",
+    "src/components/dismissRules.js",
+    "src/styles/swatches.css",
     "src/utils/alignMarks.js",
     "src/utils/searchMatchOptions.js",
     "src/mobile/sheetMotionMath.js",
@@ -60,6 +65,7 @@ export const CONFIG = Object.freeze({
   ],
   shims: [
     "src/agent/webmcp.js",
+    "src/components/Tooltip.jsx",
     "src/utils/surveyAnalytics.js",
     "src/featureFlags.js",
     "src/services/annotationSpotlight.js",

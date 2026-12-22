@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import * as rules from "@/vendor/survey-color/components/dismissRules";
+import * as rules from "@/vendor/survey-viewer/src/components/dismissRules";
 
 /**
  * Dismiss rules: the one answer to "what does a press outside an open thing
  * do?", Survey's own (docs/DISMISS-RULES.md, owner ruling 2026-09-23). The
  * rules and their single registry live in the vendored Survey module
- * (vendor/survey-color/components/dismissRules.js), which the colour picker,
+ * (vendor/survey-viewer/src/components/dismissRules.js), which the colour picker,
  * the selection quick bar and the Node dock already use; this file is its
  * typed door for the rest of Walkthru, plus a React hook.
  *
@@ -76,6 +76,12 @@ export function isInsideOpenLayer(target: Element | null): boolean {
 export const registerBarePageProbe = rules.registerBarePageProbe as (
   probe: (event: PointerEvent | MouseEvent, target: Element) => boolean,
 ) => () => void;
+
+// Walkthru's own on-page targets, which Survey's list doesn't name: imported
+// PDF annotations, selection handles and a polyline's vertices.
+registerBarePageProbe((_event, target) =>
+  Boolean(target.closest("[data-pdf-imported-annotation-id], [data-selection-handle], [data-poly-vertex]")),
+);
 
 /**
  * While `open`, the popover follows the dismiss rules. `refs` are its own

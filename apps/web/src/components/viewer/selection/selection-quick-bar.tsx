@@ -23,7 +23,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { createPortal } from "react-dom";
-import { watchLightPopover } from "@/vendor/survey-color/components/dismissRules";
+import { watchLightPopover } from "@/vendor/survey-viewer/src/components/dismissRules";
 import { ColourCluster, type ColourChange } from "../markup-style-controls";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";

@@ -6,7 +6,6 @@ import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { walkthruServerActionsPlugin } from "./vite-plugin-server-actions.mjs";
-import { oneDismissRulesPlugin } from "./scripts/vite-one-dismiss-rules.mjs";
 import { surveyPdfjsPlugins, surveyPdfjsPolyfillPlugin, surveyPdfjsRoot } from "./scripts/vite-survey-pdfjs.mjs";
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -40,6 +39,9 @@ export default defineConfig(({ mode }) => {
   publicEnvDefine["process.env.NEXT_PUBLIC_APP_VERSION"] = JSON.stringify(appVersion());
   publicEnvDefine["process.env.NEXT_PUBLIC_BUILD_STAMP"] = JSON.stringify(buildStamp());
 
+  // Where this build writes (--outDir included).
+  let pagesOutDir = path.join(webRoot, "dist");
+
   return {
     root: webRoot,
     envPrefix: ["VITE_", "NEXT_PUBLIC_"],
@@ -50,12 +52,14 @@ export default defineConfig(({ mode }) => {
       walkthruServerActionsPlugin({ srcRoot }),
       react(),
       ...surveyPdfjsPlugins(webRoot),
-      oneDismissRulesPlugin(webRoot),
       {
         name: "walkthru-pages-static-assets",
         apply: "build",
+        configResolved(config) {
+          pagesOutDir = path.resolve(config.root, config.build.outDir);
+        },
         closeBundle() {
-          const outDir = path.join(webRoot, "dist");
+          const outDir = pagesOutDir;
           const routesPath = path.join(outDir, "_routes.json");
           const routes = JSON.parse(readFileSync(routesPath, "utf8")) as {
             include: string[];

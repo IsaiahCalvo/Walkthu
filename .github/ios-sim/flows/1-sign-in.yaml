@@ -33,8 +33,10 @@ name: 1-sign-in
     visible: "Welcome back"
     timeout: 60000
 - takeScreenshot: 1-welcome
-- tapOn: "Email"
+# The field by its grey hint: the word "Email" alone is the label above it.
+- tapOn: "you@example.com"
 - inputText: "ios-sim@example.com"
+- assertVisible: "ios-sim@example.com"
 - pressKey: Enter
 - inputText: "stand-in"
 - pressKey: Enter

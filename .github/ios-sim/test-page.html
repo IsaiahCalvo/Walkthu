@@ -20,9 +20,12 @@
       <p id="caps"></p>
       <p id="file">File: none</p>
       <p id="link">Link: none</p>
+      <p id="recording">Recording: idle</p>
       <p id="kept">Kept: nothing</p>
       <button id="walk">Open the walk</button>
       <button id="pdf">Save the PDF</button>
+      <button id="record">Record</button>
+      <button id="stop">End the take</button>
       <button id="google">Link Google</button>
       <button id="outside">Open an outside page</button>
       <a href="/try">Open the real web app</a>
@@ -39,6 +42,10 @@
         : "Shell: missing";
       window.addEventListener("walkthru-native-shell", ({ detail }) => {
         if (detail.type === "file-result") $("file").textContent = "File: " + (detail.ok ? "handed over" : "failed");
+        if (detail.type === "record-state") $("recording").textContent = "Recording: " + detail.phase;
+        if (detail.type === "record-result") {
+          $("recording").textContent = "Recording: " + detail.action + (detail.ok ? " worked" : " failed, " + detail.message);
+        }
         if (detail.type === "auth-result") {
           $("link").textContent = "Link: " + (detail.url ? new URL(detail.url).search : "closed");
         }
@@ -66,6 +73,8 @@
           });
         }
       };
+      $("record").onclick = () => send({ type: "record", action: "start", walkthroughId: "{{WALK}}" });
+      $("stop").onclick = () => send({ type: "record", action: "stop", walkthroughId: "{{WALK}}" });
       $("google").onclick = () =>
         send({
           type: "open-auth",

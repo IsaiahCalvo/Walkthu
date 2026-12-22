@@ -234,7 +234,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
 
 /*
  * Survey's colour names, for the parts copied from Survey as-is
- * (src/vendor/survey-color: the colour picker and the quick colour discs).
+ * (src/vendor/survey-viewer: the colour picker and the quick colour discs).
  * Each one points at the Walkthru colour with the same value, in both modes,
  * so those parts look exactly as they do in Survey.
  */

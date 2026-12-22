@@ -1,0 +1,26 @@
+# The web screens' Record starts the phone's own recorder; Stop keeps the take.
+# The stand-in server reads the kept file: length, rate, channels, loudness.
+appId: host.exp.Exponent
+name: 5b-record
+---
+- tapOn: "Record"
+- tapOn:
+    text: "Allow|OK"
+    optional: true
+- extendedWaitUntil:
+    visible: "Recording: (recording|start worked)"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 10000
+    optional: true
+- takeScreenshot: 5b-recording
+- tapOn: "End the take"
+- extendedWaitUntil:
+    visible: "Recording: (stop worked|idle)"
+    timeout: 30000
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: recording-kept
+- takeScreenshot: 5b-kept
