@@ -32,8 +32,11 @@ export type StrokeToolStyle = {
   /** Text tools: bold, italic, underline, strike and alignment. */
   textFormat?: TextFormat;
   /** Sheet-words tool: highlight (default), underline or strikeout. */
-  textMarkupKind?: "underline" | "strikeout" | "squiggly";
+  textMarkupKind?: TextLineKind;
 };
+/** The sheet-words tool's marks that draw a line instead of a band. */
+export const TEXT_LINE_KINDS = ["underline", "strikeout", "squiggly"] as const;
+export type TextLineKind = (typeof TEXT_LINE_KINDS)[number];
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
 /** The Shapes group's tools. Each keeps its own style, as Survey's do. */
@@ -54,6 +57,8 @@ export type ShapeStyleTool = (typeof SHAPE_STYLE_TOOLS)[number];
 export type StrokeStyleState = {
   pen: StrokeToolStyle;
   highlighter: StrokeToolStyle;
+  /** The last colour of each sheet-words line. Highlight uses the highlighter's. */
+  textLineColors: Record<TextLineKind, string>;
   text: StrokeToolStyle;
   callout: StrokeToolStyle;
   shapes: Record<ShapeStyleTool, StrokeToolStyle>;
@@ -75,6 +80,8 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   // Survey's first quick colours and widths, so a new pen draws the same in both apps.
   pen: { ...annotationDefaults.pen, lineStyle: "solid" },
   highlighter: { ...annotationDefaults.highlighter, lineStyle: "solid" },
+  // Survey starts all three lines in the same red.
+  textLineColors: { underline: "#ff0000", strikeout: "#ff0000", squiggly: "#ff0000" },
   // Survey's text starts at 16 pt.
   text: { color: annotationDefaults.text.color, widthPx: annotationDefaults.text.fontSizePx, opacity: 1, lineStyle: "solid" },
   callout: { color: annotationDefaults.text.color, widthPx: annotationDefaults.text.fontSizePx, opacity: 1, lineStyle: "solid" },
@@ -102,10 +109,17 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
  */
 export function styleForTool(state: StrokeStyleState, tool: string): StrokeToolStyle {
   if (isShapeStyleTool(tool)) return state.shapes[tool];
-  if (tool === "highlighter" || tool === "text-highlight") return state.highlighter;
+  if (tool === "text-highlight") return textHighlightStyle(state);
+  if (tool === "highlighter") return state.highlighter;
   if (tool === "callout") return state.callout;
   if (tool === "text") return state.text;
   return state.pen;
+}
+
+/** Highlight wears the highlighter's paint; each line wears its own, solid. */
+function textHighlightStyle(state: StrokeStyleState): StrokeToolStyle {
+  const kind = state.highlighter.textMarkupKind;
+  return kind ? { ...state.highlighter, color: state.textLineColors[kind], opacity: 1 } : state.highlighter;
 }
 
 const STORAGE_KEY = "walkthrough.viewer.strokeStyles.v1";
@@ -138,7 +152,7 @@ export function createStrokeStyleStore(
       if (isShapeStyleTool(tool)) {
         snapshot = { ...state, shapes: { ...state.shapes, [tool]: { ...state.shapes[tool], ...patch } } };
       } else {
-        const key = tool === "highlighter" ? "highlighter" : "pen";
+        const key = tool === "highlighter" || tool === "text-highlight" ? "highlighter" : "pen";
         snapshot = { ...state, [key]: { ...state[key], ...patch } };
       }
     }
@@ -180,7 +194,25 @@ export function createStrokeStyleStore(
             [tool]: sanitizeToolStyle({ ...state.shapes[tool], ...patch }, DEFAULT_STROKE_STYLE_STATE.shapes[tool]),
           },
         });
-      } else if (tool === "highlighter" || tool === "text-highlight") {
+      } else if (tool === "text-highlight") {
+        const { color, opacity, ...rest } = patch;
+        const kind = "textMarkupKind" in patch ? patch.textMarkupKind : state.highlighter.textMarkupKind;
+        const paint = {
+          ...(color !== undefined ? { color } : {}),
+          ...(opacity !== undefined ? { opacity } : {}),
+        };
+        update({
+          ...state,
+          highlighter: sanitizeToolStyle(
+            { ...state.highlighter, ...rest, ...(kind ? {} : paint) },
+            DEFAULT_STROKE_STYLE_STATE.highlighter,
+          ),
+          textLineColors:
+            kind && color !== undefined
+              ? sanitizeTextLineColors({ ...state.textLineColors, [kind]: color })
+              : state.textLineColors,
+        });
+      } else if (tool === "highlighter") {
         store.setHighlighterStyle(patch);
       } else if (tool === "callout") {
         store.setCalloutStyle(patch);
@@ -203,6 +235,7 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
   return {
     pen: sanitizeToolStyle(state.pen, DEFAULT_STROKE_STYLE_STATE.pen),
     highlighter: sanitizeToolStyle(state.highlighter, DEFAULT_STROKE_STYLE_STATE.highlighter),
+    textLineColors: sanitizeTextLineColors(state.textLineColors),
     text: sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text),
     callout: sanitizeToolStyle(state.callout ?? state.text, DEFAULT_STROKE_STYLE_STATE.callout),
     shapes: Object.fromEntries(
@@ -217,13 +250,15 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
   };
 }
 
+const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
+
 function sanitizeToolStyle(
   raw: Partial<StrokeToolStyle> | undefined,
   fallback: StrokeToolStyle,
 ): StrokeToolStyle {
   return {
     color:
-      typeof raw?.color === "string" && /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(raw.color)
+      typeof raw?.color === "string" && HEX_COLOR.test(raw.color)
         ? raw.color
         : fallback.color,
     widthPx:
@@ -265,6 +300,14 @@ function sanitizeToolStyle(
       ? { textMarkupKind: raw.textMarkupKind }
       : {}),
   };
+}
+
+function sanitizeTextLineColors(raw: Partial<Record<TextLineKind, unknown>> | undefined): Record<TextLineKind, string> {
+  const color = (kind: TextLineKind) => {
+    const value = raw?.[kind];
+    return typeof value === "string" && HEX_COLOR.test(value) ? value : DEFAULT_STROKE_STYLE_STATE.textLineColors[kind];
+  };
+  return { underline: color("underline"), strikeout: color("strikeout"), squiggly: color("squiggly") };
 }
 
 function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {

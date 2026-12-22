@@ -315,6 +315,12 @@ export function followPanelGlide(boundary: Element, update: () => void): () => v
   return () => cancelAnimationFrame(frame);
 }
 
+/** Lets the card take its own size again, so flip() measures all of it. */
+export function clearPopupCaps(floating: HTMLElement) {
+  floating.style.removeProperty(POPUP_MAX_HEIGHT_VAR);
+  floating.style.removeProperty(POPUP_MAX_WIDTH_VAR);
+}
+
 /**
  * The card's height cap is set from the room it had at the last placement.
  * On an iPhone the phone keyboard shrinks the visual viewport, so a card
@@ -331,8 +337,7 @@ export function followViewportResize(floating: HTMLElement, update: () => void):
   const onResize = () => {
     if (Math.abs(viewport.height - height) < 1) return;
     height = viewport.height;
-    floating.style.removeProperty(POPUP_MAX_HEIGHT_VAR);
-    floating.style.removeProperty(POPUP_MAX_WIDTH_VAR);
+    clearPopupCaps(floating);
     update();
   };
   viewport.addEventListener("resize", onResize);
@@ -342,9 +347,12 @@ export function followViewportResize(floating: HTMLElement, update: () => void):
 export function usePopupFloatingPosition({
   pinElement,
   zoom,
+  stage,
 }: {
   pinElement: HTMLElement | null;
   zoom: number;
+  /** The card's size step (compact, full). */
+  stage: string;
 }) {
   const [arrowElement, setArrowElement] = useState<SVGSVGElement | null>(null);
   const phone = usePhoneWidth();
@@ -459,7 +467,7 @@ export function usePopupFloatingPosition({
     });
   }, [arrowElement, boundary, pinElement, pinGapPx, popupScale, portalRoot]);
 
-  const { refs, floatingStyles, context, placement, x, y } = useFloating({
+  const { refs, floatingStyles, context, placement, update, x, y } = useFloating({
     open: true,
     // animationFrame:true recomputes per frame so the popup tracks the pin
     // through canvas zoom/pan, which happens through CSS transforms.
@@ -476,6 +484,19 @@ export function usePopupFloatingPosition({
     },
     [refs],
   );
+
+  // A card that grows (a tab opens, a first photo lands) was measured under
+  // the cap the small card was given, so flip() took it for a fit above its
+  // Node and hid the photo with free room below. Measure it whole again;
+  // usePopupGlide cross-fades the change of side before the next paint.
+  const placedStage = useRef(stage);
+  useLayoutEffect(() => {
+    if (placedStage.current === stage) return;
+    placedStage.current = stage;
+    if (!cardRef.current) return;
+    clearPopupCaps(cardRef.current);
+    update();
+  }, [stage, update]);
 
   useEffect(() => {
     if (!card || !pinElement) return;

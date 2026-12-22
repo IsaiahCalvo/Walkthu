@@ -138,16 +138,6 @@ export function Popup({
   // Read once per popup; the flag only changes between builds or reloads.
   const [suiteOn] = useState(() => isWebFeatureOn("suite"));
   const {
-    context,
-    floatingStyles,
-    portalRoot,
-    popupScale,
-    setArrowElement,
-    setFloatingRef,
-    transformOrigin,
-  } = usePopupFloatingPosition({ pinElement, zoom });
-
-  const {
     content: notesContent,
     focusRequestId: notesFocusRequestId,
     handleNotesChange,
@@ -273,6 +263,15 @@ export function Popup({
   const hasAudio = nodeAudio.length > 0;
   const hasNotes = !isNotesEmpty(recentNoteText ?? notes?.text ?? null);
   const stage = computeStage({ titleEmpty, hasMedia, hasAudio, hasNotes, activeTab });
+  const {
+    context,
+    floatingStyles,
+    portalRoot,
+    popupScale,
+    setArrowElement,
+    setFloatingRef,
+    transformOrigin,
+  } = usePopupFloatingPosition({ pinElement, zoom, stage });
   // 03.5-09g: in stage-3, derive an `effectiveTab` so the body always knows
   // which surface to render — defaults to "notes" if no explicit tab was
   // chosen yet (e.g. content reopen).

@@ -533,6 +533,10 @@ export function StrokeLayer({
     activeViewer.isActive &&
     activeViewer.walkthroughId === walkthroughId;
   const strokeStyles = useStrokeStyles();
+  const highlighterStyle = useMemo(
+    () => styleForTool(strokeStyles, activeTool === "text-highlight" ? "text-highlight" : "highlighter"),
+    [strokeStyles, activeTool],
+  );
 
   // [draw:canvas:hydrate] — log once on first render with the total stroke
   // count so the Ctrl+Shift+L dump shows what came from the server.
@@ -1612,7 +1616,7 @@ export function StrokeLayer({
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={styleForTool(strokeStyles, activeTool)}
-            highlighterStyle={strokeStyles.highlighter}
+            highlighterStyle={highlighterStyle}
             textStyle={activeTool === "callout" ? strokeStyles.callout : strokeStyles.text}
             annotations={shownByPage[pageKey] ?? []}
             scaleRecord={scaleRecords[pageKey]}
@@ -5193,6 +5197,8 @@ function PageStrokeOverlay({
     return undefined;
   })();
   const frameLook: HandleLook = { suite: true, spacingPx: resizeHitSpacing, phone: phoneLook };
+  const rotatePlaceKey = (box: { left: number; top: number; width: number; height: number }, angle: number) =>
+    [box.left, box.top, box.width, box.height, angle, handleScale, selectionGesture].join();
   const rotateLook: HandleLook = { suite: true, spacingPx: selectedRotationOffset / handleScale, phone: phoneLook };
   const groupFrameLook: HandleLook | undefined = (() => {
     if (!paddedGroupBox || !groupHandleSpec) return undefined;
@@ -6731,18 +6737,21 @@ function PageStrokeOverlay({
             data-tip=""
             data-suite-handle=""
             className="selection-handle-hit"
-            style={{
+            placeKey={rotatePlaceKey(paddedSelectedBBox!, frameAngle)}
+            styleAt={(above) => ({
               ...rotateHandleStyle(
                 framePoint({
                   x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
                   // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
-                  y: paddedSelectedBBox!.top + paddedSelectedBBox!.height + selectedRotationOffset,
+                  y: above
+                    ? paddedSelectedBBox!.top - selectedRotationOffset
+                    : paddedSelectedBBox!.top + paddedSelectedBBox!.height + selectedRotationOffset,
                 }),
                 handleScale,
                 rotateLook,
               ),
               ...(selectionGesture ? { opacity: 0 } : null),
-            }}
+            })}
             onPointerDown={(event) => {
               if (rotatePressOnMark(event)) return;
               beginTransform(event, selectedAnnotation, "rotate");
@@ -6817,17 +6826,20 @@ function PageStrokeOverlay({
               data-tip=""
               data-suite-handle=""
               className="selection-handle-hit"
-              style={{
+              placeKey={rotatePlaceKey(paddedGroupBox, 0)}
+              styleAt={(above) => ({
                 ...rotateHandleStyle(
                   {
                     x: paddedGroupBox.left + paddedGroupBox.width / 2,
-                    y: paddedGroupBox.top + paddedGroupBox.height + groupHandleSpec.rotationOffset,
+                    y: above
+                      ? paddedGroupBox.top - groupHandleSpec.rotationOffset
+                      : paddedGroupBox.top + paddedGroupBox.height + groupHandleSpec.rotationOffset,
                   },
                   handleScale,
                   groupRotateLook,
                 ),
                 ...(selectionGesture ? { opacity: 0 } : null),
-              }}
+              })}
               onPointerDown={(event) => {
                 if (rotatePressOnMark(event)) return;
                 beginGroupTransform(event, "rotate");

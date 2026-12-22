@@ -567,12 +567,13 @@ export function PdfImportedAnnotationSelectionBox({
         data-pdf-imported-annotation-rotation-handle
         data-suite-handle=""
         className="selection-handle-hit"
-        style={{
+        placeKey={[selectedBox.left, selectedBox.top, frameW, frameH, selectedAnnotation.rotation, visualScale, held].join()}
+        styleAt={(above) => ({
           ...rotateHandleStyle(
             {
               x: midX,
               // KAL-968 (Drawboard): the rotate grabber hangs below the frame.
-              y: frameBottom + handleSpec.rotationOffset,
+              y: above ? frameTop - handleSpec.rotationOffset : frameBottom + handleSpec.rotationOffset,
             },
             visualScale,
             { suite: true, spacingPx: handleSpec.rotationOffset / visualScale, phone },
@@ -581,7 +582,7 @@ export function PdfImportedAnnotationSelectionBox({
           pointerEvents: "auto",
           touchAction: "none",
           ...(held ? { opacity: 0 } : null),
-        }}
+        })}
         onPointerDown={(e) => startDrag(e, selectedAnnotation, "rotate")}
         onPointerMove={moveDrag}
         onPointerUp={stopDrag}
