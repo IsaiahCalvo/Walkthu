@@ -27,7 +27,7 @@ import { zoomGlideOn, zoomStepFactor } from "../use-viewer-zoom-controls";
 import type { ZoomMode } from "../zoom-controls-model";
 import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint, walkthruScaleToEngineScale } from "./coords";
 import type { SheetDocument } from "./sheet-document";
-import { keepSheetView, nearestPageLeft, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
+import { hasPagesLaidOut, keepSheetView, nearestPageLeft, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
 
 /** A search hit or a picked mark reads at Walkthru's 150% at least (engine 200%). */
 export const ENGINE_FOCUS_MIN_SCALE = walkthruScaleToEngineScale(SEARCH_RESULT_MIN_SCALE);
@@ -228,8 +228,19 @@ export function useEngineNavigation({
       }, 0);
     }
     const n = activePageKeyRef.current ? doc.pageNumberOf(activePageKeyRef.current) : 0;
-    if (n > 1) engine.goToPage(n);
-    else if (doc.pageKeyAt(1)) setActivePageKey(doc.pageKeyAt(1));
+    if (n > 1) {
+      engine.goToPage(n);
+      // The engine lays its pages out over the next frames. Until then there
+      // is nothing to scroll: the jump above only names the page, and the plan
+      // stayed on page 1 under a counter that said another.
+      let tries = 0;
+      const land = () => {
+        if (sheetRef.current !== doc || (tries += 1) > 120) return;
+        if (hasPagesLaidOut(engine)) engine.goToPage(n);
+        else requestAnimationFrame(land);
+      };
+      requestAnimationFrame(land);
+    } else if (doc.pageKeyAt(1)) setActivePageKey(doc.pageKeyAt(1));
   }, [engineRef, liveScale, returnToView, sheetRef]);
 
   // ---- Walkthru -> engine -------------------------------------------------

@@ -17,6 +17,12 @@ export type KeptSheetView = {
   offset: { x: number; y: number } | null;
 };
 
+/** Whether a jump to a page can scroll yet: a page has its place and size. */
+export function hasPagesLaidOut(engine: SurveyEngineHandle): boolean {
+  const page = engine.element?.querySelector<HTMLElement>(".survey-pdfjs-page-div");
+  return Boolean(page && page.offsetHeight > 0);
+}
+
 function pageOffset(engine: SurveyEngineHandle, pageNumber: number) {
   const scroller = engine.element;
   const page = scroller?.querySelector<HTMLElement>(`.survey-pdfjs-page-div[data-page-number="${pageNumber}"]`);

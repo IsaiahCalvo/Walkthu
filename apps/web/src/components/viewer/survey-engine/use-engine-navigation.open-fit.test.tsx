@@ -10,7 +10,7 @@ import type { MutableRefObject } from "react";
 import { useEngineNavigation } from "./use-engine-navigation";
 import type { SheetDocument } from "./sheet-document";
 
-function setup(initialZoomMode: "fit-page" | "fit-width" | "custom") {
+function setup(initialZoomMode: "fit-page" | "fit-width" | "custom", initialActivePageKey: string | null = null) {
   const magnificationModule = {
     fitToPage: vi.fn(),
     fitToWidth: vi.fn(),
@@ -30,7 +30,7 @@ function setup(initialZoomMode: "fit-page" | "fit-width" | "custom") {
       floors: [],
       nodes: [],
       pageOrder: [],
-      initialActivePageKey: null,
+      initialActivePageKey,
       initialZoomMode,
       initialZoomPct: initialZoomMode === "custom" ? 150 : null,
     }),
@@ -66,6 +66,31 @@ describe("engine opening fit", () => {
     act(() => vi.runAllTimers());
     expect(magnificationModule.zoomTo).toHaveBeenCalledWith(150);
     expect(magnificationModule.fitToPage).not.toHaveBeenCalled();
+  });
+
+  it("jumps to the remembered page again once the engine has laid its pages out", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 16));
+    const { hook, engine, sheetRef } = setup("fit-page", "f:2");
+    sheetRef.current = {
+      pageKeyAt: (n: number) => `f:${n - 1}`,
+      pageNumberOf: (key: string) => Number(key.slice(2)) + 1,
+    } as unknown as SheetDocument;
+    const scroller = document.createElement("div");
+    Object.assign(engine, { element: scroller });
+    act(() => hook.result.current.onEngineDocumentLoaded());
+    act(() => vi.advanceTimersByTime(100));
+    // Nothing to scroll yet: the first jump went nowhere.
+    expect(engine.goToPage).toHaveBeenCalledOnce();
+
+    const page = document.createElement("div");
+    page.className = "survey-pdfjs-page-div";
+    Object.defineProperty(page, "offsetHeight", { value: 700 });
+    scroller.append(page);
+    act(() => vi.advanceTimersByTime(100));
+    expect(engine.goToPage).toHaveBeenCalledTimes(2);
+    expect(engine.goToPage).toHaveBeenLastCalledWith(3);
+    vi.unstubAllGlobals();
   });
 
   it("comes back to the page and zoom when a page change opens a new sheet (#723)", () => {
