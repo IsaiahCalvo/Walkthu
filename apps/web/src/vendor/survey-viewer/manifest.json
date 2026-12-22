@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "ba63003bf8af0f347ab116903009f24c2aa7ca28",
+  "surveyCommit": "ebf13d0d134e156d1f43eeb551c41095c03c8af1",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/utils/alignMarks.js",
