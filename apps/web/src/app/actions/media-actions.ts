@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { dbErrorReason } from "@/lib/db-error-reason";
 import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
-import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
+import { assertWalkthroughStorageAvailable, isStorageLimitReason } from "@/lib/storage-quota";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
   removeWalkthroughStorageObject,
@@ -96,7 +96,7 @@ export async function createSignedUploadUrlForPinMediaAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize,
   });
-  if (!storageQuota.ok) return storageQuota;
+  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
   if (input.kind === "photo") {
     if (!input.fileType.startsWith("image/"))
       return { ok: false, reason: "Photo must be an image file." };
@@ -211,7 +211,7 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
     plan: user.accountPlan,
     additionalBytes: input.fileSize,
   });
-  if (!storageQuota.ok) return storageQuota;
+  if (!storageQuota.ok) return plainQuotaFailure(storageQuota.reason);
   if (input.kind === "photo") {
     if (!input.fileType.startsWith("image/"))
       return { ok: false, reason: "Photo must be an image file." };
@@ -282,6 +282,11 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
 }
 
 // Local helper — keep alongside the action body, NOT exported.
+function plainQuotaFailure(reason: string): { ok: false; reason: string } {
+  if (isStorageLimitReason(reason)) return { ok: false, reason };
+  return { ok: false, reason: dbErrorReason({ message: reason }, "Couldn’t save the file. Try again.") };
+}
+
 function mimeToExt(mime: string): string {
   if (mime === "audio/mpeg") return "mp3";
   if (mime === "audio/mp4" || mime === "audio/x-m4a" || mime === "audio/aac")
