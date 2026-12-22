@@ -4,7 +4,7 @@ name: iPhone simulator check
 # checks what only a real iPhone web view can show about the web screens
 # (KAL-966, flag "phone-web-shell"): signing in, the share sheet, Google's
 # sign-in sheet, outside links, the web view's process ending, and a lost
-# connection; then the real web app's keyboard, flick and taps (flow 6).
+# connection; then the real web app's keyboard, flick and taps (flows 6 and 7).
 # .github/ios-sim/stand-in-server.mjs plays the web app and the
 # sign-in server, so no account, token or live database is used.
 #
@@ -117,8 +117,8 @@ jobs:
           failed=""
           for flow in .github/ios-sim/flows/*.yaml; do
             name=$(basename "$flow" .yaml)
-            # Flows 2 to 5 start from the signed-in app; 6 can run in Safari.
-            [ "${failed# }" = 1-sign-in ] && [ "$name" != 6-try ] && continue
+            # Flows 2 to 5 start from the signed-in app; 6 and 7 can run in Safari.
+            [[ "$failed" == *1-sign-in* && "$name" != [67]-* ]] && continue
             d="$OUT/$name"; mkdir -p "$d"
             for try in 1 2; do
               rc=0

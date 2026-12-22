@@ -1,0 +1,34 @@
+# The real web app again, after flow 6: the first drag with the eraser erases
+# and the page stays still; the sign-in page's fields and its button sit above
+# the keyboard.
+appId: host.exp.Exponent
+name: 7-draw
+---
+- tapOn: "Draw tools"
+- tapOn: "Pen tool"
+- swipe:
+    start: 25%,45%
+    end: 85%,45%
+    duration: 400
+- takeScreenshot: 7-line
+- tapOn: "Eraser tool"
+- swipe:
+    start: 55%,35%
+    end: 55%,58%
+    duration: 200
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 7-erased
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Email.*"
+    timeout: 30000
+- takeScreenshot: 7-sign-in
+- tapOn: "Email.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 7-email
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: field-clear

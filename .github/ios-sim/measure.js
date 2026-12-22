@@ -1,5 +1,5 @@
 // Put into the real web app's page by stand-in-server.mjs (WEB_DIST), for the
-// checks only an iPhone's Safari can answer (flows/6-try.yaml). It opens a
+// checks only an iPhone's Safari can answer (flows 6 and 7). It opens a
 // six-page PDF on /try, then reports what the phone did, one line per event:
 //
 //   field  where the field being typed in sits once the keyboard is up, and
@@ -52,7 +52,7 @@
   // the real web app, the page would find it empty and sign the phone out.
   delete window.__walkthruNativeShell;
   window.ReactNativeWebView?.postMessage(JSON.stringify({ v: 1, type: "ready" }));
-  addEventListener("load", open);
+  if (location.pathname === "/try") addEventListener("load", open);
 
   const round = (value) => Math.round(value * 10) / 10;
   const typing = "input:not([type=file]):not([type=range]):not([type=checkbox]), textarea, [contenteditable]:not([contenteditable=false])";

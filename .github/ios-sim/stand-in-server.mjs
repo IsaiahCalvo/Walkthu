@@ -5,7 +5,7 @@
 // 4173: what the phone app talks to. Every page is test-page.html; the
 //       sign-in and database addresses answer just enough for the app to
 //       start signed in with one walk (stand-in-walk.mjs).
-//       With WEB_DIST set (the built web app), /try is the real web app, with
+//       With WEB_DIST set (the built web app), /try and /auth are the real web app, with
 //       measure.js in it, for the checks only an iPhone's Safari can answer.
 //       What it measures lands in MEASURE_LOG, one JSON line each.
 // 4174: the flows' switches (flows/switch.js): end the web view's process,
@@ -66,7 +66,7 @@ function answerWeb(req, res, pathname) {
     res.end(body);
     return true;
   };
-  if (pathname === "/try") {
+  if (pathname === "/try" || pathname === "/auth") {
     const html = readFileSync(path.join(WEB_DIST, "index.html"), "utf8");
     return send("text/html; charset=utf-8", html.replace("<head>", '<head><script src="/measure.js"></script>'));
   }
