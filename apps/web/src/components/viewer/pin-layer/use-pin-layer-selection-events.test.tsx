@@ -373,3 +373,32 @@ function addSelectionEventListener(
       eventListener,
     );
 }
+
+describe("select all", () => {
+  it("picks only the page in view (#1087)", () => {
+    const node = (id: string, pageIndex: number) => ({ ...nodeRecord("walk-a"), id, floor_id: "floor-1", pageIndex });
+    const nodes = [node("here", 0), node("next-page", 1)];
+    const marks = { current: ["mark-here", "mark-next-page"] };
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    function Harness() {
+      useSelectAllHotkey({ dispatch, effectiveNodes: nodes, availableAnnotationIdsRef: marks });
+      return (
+        <div data-active-page-key="floor-1:0">
+          <div data-page-key="floor-1:0"><i data-annotation-id="mark-here" /></div>
+          <div data-page-key="floor-1:1"><i data-annotation-id="mark-next-page" /></div>
+        </div>
+      );
+    }
+    render(<ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}><Harness /></ViewerActiveStateProvider>);
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true }));
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["here"],
+      annotationIds: ["mark-here"],
+    });
+  });
+});

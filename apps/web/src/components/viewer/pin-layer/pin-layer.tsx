@@ -39,13 +39,12 @@ import { usePendingNodes } from "./use-pending-nodes";
 import { mapPageLocationFields, pageLocationFieldsFor } from "./page-location-fields";
 import { useIsReadonly } from "../viewer-mode";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { useNodeHistoryHandler, useRecordNodeHistory } from "./use-node-history";
+import { useNodeHistoryHandler } from "./use-node-history";
 import { useMediaHistoryHandler } from "./use-media-history";
 import {
   useAudioRangeHistoryHandler,
   useLiveAudioRanges,
 } from "./use-audio-range-history";
-import { nodeDeleteCommand } from "./node-history";
 import type { ToolId } from "../viewer-toolbar";
 import type {
   AnnotationRecord,
@@ -66,7 +65,6 @@ import type {
 } from "@/lib/walkthroughs";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 import { NodeChangeNotice } from "./node-change-notice";
 
@@ -193,7 +191,6 @@ export function PinLayer({
   const readonly = useIsReadonly();
   usePendingNodes({ walkthroughId, dispatch, enabled: !readonly && !isDeviceWalkthrough(walkthroughId) });
   const audioRanges = useLiveAudioRanges(walkthroughId, serverAudioRanges);
-  const recordNodeHistory = useRecordNodeHistory();
 
   // Sync activeTool prop into reducer state (single source of truth: parent's tool state).
   useEffect(() => {
@@ -270,8 +267,11 @@ export function PinLayer({
   );
 
   const {
-    advanceContentDeleteDialog,
+    closeDeleteDialog,
+    confirmDeleteDialog,
     deleteDialogContent,
+    deleteDialogSet,
+    deleteDialogWithContent,
     handleSmartDelete,
   } = usePinLayerSmartDelete({
     walkthroughId,
@@ -454,27 +454,13 @@ export function PinLayer({
       {/* D-15: smart-delete confirm dialog — only shown when pin has content. */}
       <SmartDeleteDialog
         open={state.deleteDialogPinId !== null}
-        walkthroughId={walkthroughId}
-        nodeId={state.deleteDialogPinId}
         nodeTitle={deleteDialogNode?.title ?? null}
         attachedContent={deleteDialogContent}
-        onClose={() => {
-          advanceContentDeleteDialog(state.deleteDialogPinId);
-        }}
-        onDeleted={(nodeId) => {
-          dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
-          // 03.5-09j: tombstone the node client-side so the pin disappears
-          // immediately without waiting for a route revalidate.
-          dispatch({ type: "NODE_DELETED", nodeId });
-          dispatchWalkthroughEvent("walkthrough.node.deleted", {
-            walkthroughId,
-            nodeId,
-          });
-          advanceContentDeleteDialog(nodeId);
-        }}
-        onDeleteConfirmed={(nodeId) => {
-          recordNodeHistory(nodeDeleteCommand(walkthroughId, [nodeId]));
-        }}
+        nodeCount={deleteDialogSet.pinIds.length}
+        annotationCount={deleteDialogSet.annotationIds.length}
+        withContentCount={deleteDialogWithContent}
+        onClose={closeDeleteDialog}
+        onConfirm={confirmDeleteDialog}
       />
 
       {/* D-21: per-pin sidebar (380px) — mutex with drawer (D-35); restored 03.5-01. */}

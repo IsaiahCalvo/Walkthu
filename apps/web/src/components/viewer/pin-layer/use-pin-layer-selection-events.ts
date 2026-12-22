@@ -63,6 +63,24 @@ export function useAnnotationSelectionChangedEvent(
   }, [isActive, selectedAnnotationIds, walkthroughId]);
 }
 
+/** The page in view, as the viewer on screen marks it on its viewport. */
+function pageInView(): string | null {
+  for (const viewport of document.querySelectorAll("[data-active-page-key]")) {
+    if (!viewport.closest('[aria-hidden="true"]')) return viewport.getAttribute("data-active-page-key");
+  }
+  return null;
+}
+
+function annotationIdsOnPage(pageKey: string): Set<string> {
+  const page = document.querySelector(`[data-page-key="${pageKey}"]`);
+  const marks = page?.querySelectorAll("[data-annotation-id]") ?? [];
+  return new Set(Array.from(marks, (mark) => mark.getAttribute("data-annotation-id") ?? ""));
+}
+
+/**
+ * Ctrl+A picks everything on the page in view. It used to pick every page's
+ * Nodes and marks, so Delete took things that were not on screen (#1087).
+ */
 export function useSelectAllHotkey({
   dispatch,
   effectiveNodes,
@@ -79,10 +97,14 @@ export function useSelectAllHotkey({
       if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       if (!isSelectAllHotkey(e)) return;
       e.preventDefault();
+      const pageKey = pageInView();
+      const onPage = pageKey === null ? null : annotationIdsOnPage(pageKey);
       dispatch({
         type: "MARQUEE_SELECTION_REPLACED",
-        pinIds: effectiveNodes.map((node) => node.id),
-        annotationIds: availableAnnotationIdsRef.current,
+        pinIds: effectiveNodes
+          .filter((node) => pageKey === null || `${node.floor_id}:${node.pageIndex}` === pageKey)
+          .map((node) => node.id),
+        annotationIds: availableAnnotationIdsRef.current.filter((id) => onPage === null || onPage.has(id)),
       });
     }
 
