@@ -77,7 +77,17 @@ export type UploadPinAudioResult =
  *
  * Storage path (D-49): walkthroughs/{walkthroughId}/nodes/{nodeId}/audio/{mediaAssetId}.{ext}
  */
-export async function uploadPinAudio(args: {
+export async function uploadPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioResult> {
+  try {
+    return await sendPinAudio(args);
+  } catch {
+    // With no connection a server action rejects. Left inside a transition,
+    // that closes the whole walkthrough (KAL-687), clip and all.
+    return { ok: false, reason: "Upload failed — check your connection.", code: "transport" };
+  }
+}
+
+export type UploadPinAudioArgs = {
   nodeId: string;
   blob: Blob;
   fileName: string; // e.g. "recording-1714302000000.webm" for live record; original name for upload
@@ -85,7 +95,9 @@ export async function uploadPinAudio(args: {
   /** Length of the clip. A live recording knows it; a picked file is measured here. */
   durationMs?: number;
   onProgress?: (p: UploadProgress) => void;
-}): Promise<UploadPinAudioResult> {
+};
+
+async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioResult> {
   const { nodeId, blob, fileName, onProgress } = args;
   const normalizedType = normalizeAudioMime(args.fileType);
 

@@ -20,7 +20,7 @@ import {
 import { DialogCloseButton } from "../../dialog-close-button";
 import { isClickOutsideDialog } from "../share-modal-behavior";
 import { startAudioRecording, formatDuration, type AudioRecorderHandle } from "./audio-recorder";
-import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
+import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio, type UploadPinAudioArgs } from "@/lib/pin-audio";
 import { Spinner } from "@/components/spinner";
 import type { PinLayerAction } from "./pin-state";
 import { showUploadedAudio } from "./show-uploaded-audio";
@@ -120,7 +120,7 @@ export const PERMISSION_BLOCKED_COPY =
   "Microphone access blocked. Allow it in your browser settings to record here.";
 export const RECORD_FAILED_COPY = "Recording stopped unexpectedly. Try again.";
 
-type RecordedClip = Parameters<typeof uploadPinAudio>[0] & { capturedAtMs: number };
+type RecordedClip = UploadPinAudioArgs & { capturedAtMs: number };
 
 export type AudioAttachModalProps = {
   open: boolean;
