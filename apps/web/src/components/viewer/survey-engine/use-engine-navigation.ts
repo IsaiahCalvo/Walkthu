@@ -27,7 +27,7 @@ import { zoomGlideOn, zoomStepFactor } from "../use-viewer-zoom-controls";
 import type { ZoomMode } from "../zoom-controls-model";
 import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint, walkthruScaleToEngineScale } from "./coords";
 import type { SheetDocument } from "./sheet-document";
-import { hasPagesLaidOut, keepSheetView, nearestPageLeft, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
+import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
 
 /** A search hit or a picked mark reads at Walkthru's 150% at least (engine 200%). */
 export const ENGINE_FOCUS_MIN_SCALE = walkthruScaleToEngineScale(SEARCH_RESULT_MIN_SCALE);
@@ -35,6 +35,9 @@ export const ENGINE_FOCUS_MIN_SCALE = walkthruScaleToEngineScale(SEARCH_RESULT_M
 type EngineRef = MutableRefObject<SurveyEngineHandle | null>;
 
 /** As use-viewer-page-navigation.ts: in the Paged view the arrows turn the page. */
+/** Frames to watch for a late zoom after a page change (about a fifth of a second). */
+const VIEW_SETTLE_FRAMES = 12;
+
 const PAGE_STEP_KEYS: Partial<Record<string, number>> = {
   ArrowDown: 1,
   ArrowRight: 1,
@@ -187,8 +190,26 @@ export function useEngineNavigation({
         step(() => {
           if (zooming() && tries < 59) return false;
           engine.goToPage(n);
-          if (kept.offset && sameSpot(kept, doc, key)) restorePageOffset(engine, n, kept.offset);
-          keptViewRef.current = null;
+          const offset = sameSpot(kept, doc, key) ? kept.offset : null;
+          if (!offset) {
+            keptViewRef.current = null;
+            return true;
+          }
+          restorePageOffset(engine, n, offset);
+          // A zoom is laid out a few frames after it is asked for, and lands
+          // the page itself then: put the spot back when the page's size changes.
+          let width = pageDrawnWidth(engine, n);
+          let frames = 0;
+          tries = 0;
+          step(() => {
+            const next = pageDrawnWidth(engine, n);
+            if (next !== width) restorePageOffset(engine, n, offset);
+            width = next;
+            frames += 1;
+            if (frames < VIEW_SETTLE_FRAMES) return false;
+            keptViewRef.current = null;
+            return true;
+          });
           return true;
         });
         return true;

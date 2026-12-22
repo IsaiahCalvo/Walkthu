@@ -62,6 +62,12 @@ export function sameSpot(kept: KeptSheetView, next: SheetDocument, pageKey: stri
   );
 }
 
+/** The page's drawn width on screen, which changes when a new zoom is laid out. */
+export function pageDrawnWidth(engine: SurveyEngineHandle, pageNumber: number): number {
+  const page = engine.element?.querySelector<HTMLElement>(`.survey-pdfjs-page-div[data-page-number="${pageNumber}"]`);
+  return page?.getBoundingClientRect().width ?? 0;
+}
+
 /** Scrolls so page `pageNumber` sits where it was on screen. */
 export function restorePageOffset(engine: SurveyEngineHandle, pageNumber: number, offset: { x: number; y: number }) {
   const now = pageOffset(engine, pageNumber);

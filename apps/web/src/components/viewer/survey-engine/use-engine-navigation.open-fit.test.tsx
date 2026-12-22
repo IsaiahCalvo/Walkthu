@@ -121,4 +121,53 @@ describe("engine opening fit", () => {
     expect(magnificationModule.zoomTo).toHaveBeenCalledWith(100);
     vi.unstubAllGlobals();
   });
+
+  it("keeps the page where it was when Fit page lands late after a page change (#723)", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 16));
+    const doc = (keys: string[]) =>
+      ({
+        specs: keys.map((key) => ({ key })),
+        pageKeyAt: (n: number) => keys[n - 1] ?? null,
+        pageNumberOf: (key: string) => keys.indexOf(key) + 1,
+        turnAt: () => 0,
+      }) as unknown as SheetDocument;
+    const { hook, engine, sheetRef } = setup("fit-page");
+    const scroller = document.createElement("div");
+    const page = document.createElement("div");
+    page.className = "survey-pdfjs-page-div";
+    page.dataset.pageNumber = "2";
+    Object.defineProperty(page, "offsetHeight", { value: 250 });
+    scroller.append(page);
+    let width = 330;
+    scroller.getBoundingClientRect = () => new DOMRect(0, 0, 340, 557);
+    page.getBoundingClientRect = () => new DOMRect(0, 400 - scroller.scrollTop, width, 250);
+    Object.assign(engine, { element: scroller });
+    engine.goToPage.mockImplementation(() => {
+      scroller.scrollTop = 380;
+    });
+
+    sheetRef.current = doc(["f:0", "f:1"]);
+    act(() => hook.result.current.onEngineDocumentLoaded());
+    act(() => hook.result.current.onEnginePageChanged(2));
+    act(() => vi.runAllTimers());
+    scroller.scrollTop = 300;
+    act(() => hook.result.current.keepView());
+    sheetRef.current = doc(["f:0", "f:1", "f:2"]);
+    act(() => hook.result.current.onEngineDocumentLoaded());
+    act(() => vi.advanceTimersByTime(40));
+    expect(scroller.scrollTop).toBe(300);
+
+    // The engine lays its fit out now and lands the page by itself.
+    width = 329;
+    scroller.scrollTop = 380;
+    act(() => vi.advanceTimersByTime(400));
+    expect(scroller.scrollTop).toBe(300);
+
+    // From then on the scroll is the reader's.
+    scroller.scrollTop = 120;
+    act(() => vi.runAllTimers());
+    expect(scroller.scrollTop).toBe(120);
+    vi.unstubAllGlobals();
+  });
 });
