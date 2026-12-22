@@ -18,6 +18,7 @@ import {
   type PublicShareBundleRow,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
 import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/public-share-asset-urls";
+import { hashShareToken } from "@/lib/share-links-server";
 import { createStorageUrlSigner } from "@/lib/walkthrough-read-model/storage-urls";
 import { cookies } from "@/lib/web-runtime/headers";
 import { createClient } from "@/utils/supabase/server";
@@ -29,7 +30,7 @@ const PROJECT_WALK_URL_TTL_SECONDS = 60 * 60;
 // A session check that timed out or hit a 5xx says nothing about whether the
 // person is signed in. Answering 503 lets the app try again instead of drawing
 // the signed-out page over a session that is still good (KAL-957).
-function sessionCheckUnavailable(): Response {
+export function sessionCheckUnavailable(): Response {
   return Response.json(
     { error: "session_check_unavailable" },
     { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "5" } },
@@ -161,6 +162,34 @@ export async function handleSharedWalkthroughDataRequest(
     details,
     linkMeta: bundle.linkMeta,
   });
+}
+
+/**
+ * Whether a view link still opens, for a page that already has the walk on
+ * screen. Reads two rows and does not count as a view (#1017).
+ */
+export async function handleSharedWalkthroughCheckRequest(
+  token: string,
+): Promise<Response> {
+  const { data, error } = await createSupabaseAdminClient()
+    .from("share_links")
+    .select("revoked_at,expires_at,walkthroughs(deleted_at)")
+    .eq("token_hash", hashShareToken(token))
+    .maybeSingle();
+  if (error) return Response.json({ error: "Try again." }, { status: 503 });
+  const link = data as {
+    revoked_at: string | null;
+    expires_at: string | null;
+    walkthroughs: { deleted_at: string | null } | null;
+  } | null;
+  const open =
+    link !== null &&
+    link.revoked_at === null &&
+    link.expires_at !== null &&
+    Date.parse(link.expires_at) > Date.now() &&
+    link.walkthroughs !== null &&
+    link.walkthroughs.deleted_at === null;
+  return Response.json({ open }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function handleSurveyProjectWalkDataRequest(

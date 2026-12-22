@@ -22,6 +22,8 @@ export type RequestContextStore = {
   requestCookies: Map<string, string>;
   responseCookies: Map<string, StoredCookie>;
   waitUntil?: (promise: Promise<unknown>) => void;
+  /** The sign-in service could not say who this is, so no one is signed out. */
+  sessionCheckUnavailable?: boolean;
 };
 
 const storage = new AsyncLocalStorage<RequestContextStore>();
