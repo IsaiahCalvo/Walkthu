@@ -83,9 +83,9 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
             ]}
           />
           <FieldDesc>
-            Standard (40 kbps) is right for speech and fits a walk of almost 3
-            hours. High (64 kbps) fits about 1 hour 45 minutes. Low (32 kbps)
-            makes the smallest files.
+            Standard (64 kbps) is right for speech, even in a noisy room. High
+            (128 kbps) makes files twice as big. Low (32 kbps) halves them. A
+            long recording is saved in parts.
           </FieldDesc>
         </FieldRow>
       </SettingsBlock>

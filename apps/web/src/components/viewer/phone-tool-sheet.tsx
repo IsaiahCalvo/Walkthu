@@ -901,7 +901,7 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
       setEraser: (patch) => store.setEraserSettings(patch),
     };
   }
-  const style = tool === "text-highlight" ? styles.highlighter : styleForTool(styles, tool);
+  const style = styleForTool(styles, tool);
   return {
     values: {
       tool,

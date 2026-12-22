@@ -571,7 +571,7 @@ export function ViewerToolbar({
 
   function handleTextMarkupPick(kind: "highlight" | "underline" | "squiggly" | "strikeout") {
     if (isReadonly) return;
-    getStrokeStyleStore().setHighlighterStyle({
+    getStrokeStyleStore().setToolStyle("text-highlight", {
       textMarkupKind: kind === "highlight" ? undefined : kind,
     });
     handleClick("text-highlight");

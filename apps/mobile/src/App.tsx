@@ -82,7 +82,11 @@ function AppShell() {
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
     // One voice channel, small enough that a long walk fits one file (KAL-980).
+    // At 44.1 kHz this bit rate goes on hiss that speech to text can't hear,
+    // and more words came out wrong in a loud room. At 24 kHz the words
+    // match the old 128 kbps stereo setting.
     numberOfChannels: 1,
+    sampleRate: 24_000,
     bitRate: RECORDING_BITS_PER_SECOND.std,
     extension: ".m4a",
     isMeteringEnabled: MULTI_DEVICE_RECORDING,

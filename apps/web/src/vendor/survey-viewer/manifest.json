@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "92d88d044eff4eb039e0a8e2d8d3288fab2a09b4",
+  "surveyCommit": "2b08cfefbb9ddaf3bff4e496c34e081e3e90261e",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/utils/alignMarks.js",
@@ -21,6 +21,7 @@
     "src/utils/lineGeometry.js",
     "src/utils/moveModifier.js",
     "src/utils/paperOverlays.js",
+    "src/utils/rotateGrabberRoom.js",
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",
     "src/utils/swipeActions.js"
@@ -97,6 +98,7 @@
     "src/utils/pdfjsTextLayerCache.js": "3cf5c35e5d49f09904f5222b49b0c5e5463014cf0ca5252f61e012b35c204bda",
     "src/utils/penEraserEnd.js": "0bc3a94653229ba31d65c77d8eaa489b6bb197b651f25a6bc01bb10b1eeb8acc",
     "src/utils/pencilMode.js": "6689fdba94e3eae52f09464aacf44612c9890004ab6671d5e17d43db35836cc3",
+    "src/utils/rotateGrabberRoom.js": "931d9af774deac307cebb4a360d53ce42421fa7a6c68f8030158353ce87c5bd2",
     "src/utils/rotationInputHelpers.js": "09a5721675ec7559690d4245def8f71222b49180ee444a0774969391382cf169",
     "src/utils/ruler.js": "e08e7e4d24076e386eefa61754cc053200909694fd00477c6d7dd81c3e4f0dac",
     "src/utils/searchMatchOptions.js": "ea3009774ae07ba1827af52a8d2b5d9e3aed5b6bc0fe60f6e535ed687e1a0ceb",

@@ -102,7 +102,7 @@ afterEach(() => {
 });
 
 const sized = (size: number) => ({ size }) as Blob;
-const MINUTE = (60 * 40_000) / 8;
+const MINUTE = (60 * 64_000) / 8;
 
 // KAL-980: one stored file holds 50 MB. A longer take used to record on and
 // then be refused at the upload.

@@ -49,7 +49,7 @@ describe("walkthrough recorder upload", () => {
       startWalkthroughRecorder({ stream: {} as MediaStream, recordingId: "recording-1" }).abort();
     }
     setRecordingQuality("std");
-    expect(rates).toEqual([40_000, 32_000, 64_000]);
+    expect(rates).toEqual([64_000, 32_000, 128_000]);
   });
 
   it("returns a failure instead of throwing when the server can't be reached", async () => {

@@ -1185,15 +1185,16 @@ export function AnnotationToolDock({
   }
 
   if (activeTool === "text-highlight") {
+    const markStyle = styleForTool(styles, "text-highlight");
     return (
       <div data-testid="annotation-tool-dock" className={rootClass}>
         <ColorControl
-          style={styles.highlighter}
+          style={markStyle}
           onChange={(patch) => {
             const next: Partial<StrokeToolStyle> = {};
             if (patch.color) next.color = patch.color;
             if (patch.opacity !== undefined) next.opacity = patch.opacity;
-            if (Object.keys(next).length > 0) store.setHighlighterStyle(next);
+            if (Object.keys(next).length > 0) store.setToolStyle("text-highlight", next);
           }}
           placement={placement}
           tool="highlighter"
@@ -1210,7 +1211,7 @@ export function AnnotationToolDock({
               ["squiggly", "Squiggly"],
             ] as const
           ).map(([value, label]) => {
-            const current = styles.highlighter.textMarkupKind ?? "highlight";
+            const current = markStyle.textMarkupKind ?? "highlight";
             return (
               <button
                 key={value}
@@ -1218,7 +1219,7 @@ export function AnnotationToolDock({
                 aria-label={`Mark: ${label}`}
                 aria-pressed={current === value}
                 onClick={() =>
-                  store.setHighlighterStyle({ textMarkupKind: value === "highlight" ? undefined : value })
+                  store.setToolStyle("text-highlight", { textMarkupKind: value === "highlight" ? undefined : value })
                 }
                 className="chrome-toggle"
               >

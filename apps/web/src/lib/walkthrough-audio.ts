@@ -248,8 +248,8 @@ export function startWalkthroughRecorder(args: {
   onChunk?: (chunk: Blob, seq: number) => void;
 }): WalkthroughRecorderHandle {
   const mimeType = pickMimeType();
-  // Standard is 40 kbps, about 300 KB a minute: a 30-minute walk is 9 MB, and
-  // almost 3 hours fit under the 50 MB upload cap.
+  // Standard is 64 kbps, about 480 KB a minute: a 30-minute walk is 14 MB.
+  // The recording toggle starts a new take before one passes the upload cap.
   const audioBitsPerSecond = recordingBitsPerSecond();
   const recorder = new MediaRecorder(
     args.stream,

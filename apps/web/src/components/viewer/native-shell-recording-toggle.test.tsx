@@ -51,7 +51,7 @@ describe("recording inside Walkthru's phone app", () => {
     try {
       render(<NativeShellRecordingToggle walkthroughId="w1" />);
       const minutesAgo = (m: number) => Date.now() - m * 60_000;
-      fromPhone({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: minutesAgo(150) });
+      fromPhone({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: minutesAgo(80) });
       act(() => vi.advanceTimersByTime(300));
       expect(screen.queryByText(/almost as long as one file can hold/)).toBeNull();
       act(() => vi.advanceTimersByTime(20 * 60_000));
