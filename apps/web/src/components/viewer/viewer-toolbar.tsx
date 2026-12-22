@@ -62,7 +62,7 @@ import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
-import { toggleLaser, useLaserOn } from "./laser-switch";
+import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
 
 export type ToolId =
@@ -403,7 +403,7 @@ function ToolbarToolButton({
   onClick,
 }: {
   tool: (typeof VIEWER_TOOLS)[number];
-  activeTool: ToolId;
+  activeTool: ToolId | null;
   onClick: (toolId: ToolId) => void;
 }) {
   const isActive = tool.id === activeTool;
@@ -543,7 +543,17 @@ export function ViewerToolbar({
               ? "node"
               : null;
 
+  // The laser catches every press on the plan, so picking a tool, by any way
+  // or the same one again (handleClick), puts it down, as Survey's.
+  const laserToolRef = useRef(activeTool);
+  useEffect(() => {
+    if (laserToolRef.current === activeTool) return;
+    laserToolRef.current = activeTool;
+    setLaserOn(false);
+  }, [activeTool]);
+
   function handleClick(toolId: ToolId) {
+    setLaserOn(false);
     if (isReadonly && !READONLY_VISIBLE_TOOLS.has(toolId)) {
       console.warn("[share:readonly-mutation-blocked]", {
         attemptedAction: `tool:${toolId}`,
@@ -597,7 +607,7 @@ export function ViewerToolbar({
               ? INSERT_TOOLS
               : [];
   const activeTextMarkupKind = strokeStyles.highlighter.textMarkupKind ?? "highlight";
-  const annotationToolOn = !editingText && (
+  const annotationToolOn = !editingText && !laserOn && (
     activeTool === "pen" ||
     activeTool === "highlighter" ||
     activeTool === "eraser" ||
@@ -656,7 +666,7 @@ export function ViewerToolbar({
       ) : entry.kind === "scale" ? (
         <Fragment key={entry.id}>{pageScaleButton}</Fragment>
       ) : (
-        <ToolbarToolButton key={entry.id} tool={entry.tool} activeTool={contextTool} onClick={handleClick} />
+        <ToolbarToolButton key={entry.id} tool={entry.tool} activeTool={laserOn ? null : contextTool} onClick={handleClick} />
       ),
     );
   // Survey's second bar: the settings of the armed tool or the picked mark.
