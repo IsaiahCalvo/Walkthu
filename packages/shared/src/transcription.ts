@@ -14,11 +14,18 @@ export type DeriveAudioTranscriptionStatusInput = {
   hasCleanedTranscript: boolean;
 };
 
-const FILLER_WORD_RE = /\b(um+|uh+|erm|ah|like|you know|kind of|sort of)\b[,\s]*/gi;
+// Sounds, not words. "AH-2" (an air handler) and "uh-huh" are not one.
+const FILLER_SOUND_RE = /\b(?:[Uu]m+|[Uu]h+|[Ee]rm|[Aa]h)\b(?!-)[,\s]*/g;
+// "Like," and "You know," as a run-up to a sentence, marked by its comma.
+// Anywhere else they are what was said: "looks like the frame is loose",
+// "a kind of drop tile" (#796).
+const FILLER_START_RE = /^(?:(?:like|you know),\s+)+/i;
 
 export function cleanTranscriptText(text: string): string {
   return splitSentences(text)
-    .map((sentence) => sentence.replace(FILLER_WORD_RE, ""))
+    .map((sentence) =>
+      sentence.replace(FILLER_SOUND_RE, "").replace(FILLER_START_RE, "").replace(/, you know,/gi, ","),
+    )
     .map(removeSimpleRepeatedStarts)
     .map((sentence) => sentence.replace(/\s+/g, " ").trim())
     .filter(Boolean)
