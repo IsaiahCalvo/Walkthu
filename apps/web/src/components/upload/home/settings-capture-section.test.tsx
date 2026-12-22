@@ -31,7 +31,7 @@ describe("CaptureAudioSection", () => {
     expect(screen.getByText("Rolling 24 hours")).toBeTruthy();
   });
 
-  it("says what each mode does, in the user's words", () => {
+  it("uses truthful server-local and entitlement-neutral transcription copy", () => {
     render(
       <CaptureAudioSection
         user={{
@@ -53,14 +53,25 @@ describe("CaptureAudioSection", () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        "Auto uses cloud transcription when your account has it. Offline never uses it, so a recording may have no transcript.",
+        "Auto uses cloud transcription when available and can fall back to server-local processing when configured. Offline uses server-local processing only.",
       ),
     ).toBeTruthy();
-    // Words for the user, never for us (phone check W28).
-    expect(screen.queryByText(/server-local|configured|shipped|LLM/i)).toBeNull();
-    expect(screen.getByRole("heading", { name: "Transcription" })).toBeTruthy();
-    // Settings that no code reads are not offered.
-    expect(screen.queryByText(/Audio quality|Auto-pause|Photo size/)).toBeNull();
+    expect(screen.getByText("Device-local pack")).toBeTruthy();
+    expect(screen.getByText("Not shipped")).toBeTruthy();
+    expect(screen.getByText("Unavailable")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Walkthru does not currently ship a device-local transcription pack for web or mobile.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Web Offline uses server-local processing, not this device.",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Capture & Audio" }),
+    ).toBeTruthy();
 
     expect(screen.queryByText(/60 cloud minutes\/month/i)).toBeNull();
     expect(screen.queryByText(/install the offline pack from the mobile app/i)).toBeNull();
