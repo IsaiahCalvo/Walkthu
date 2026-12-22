@@ -431,6 +431,52 @@ export function useGlobalWorkspaceAudio({
     onDeleteRecording,
     onDeleted: deletedRecordingsState.reloadDeletedRecordings,
   });
+  const loadTranscriptContext = useCallback(
+    async (contextRecordingId: string, signal?: AbortSignal, replaceSummary = false) => {
+      const response = await fetch(
+        `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/recordings/${encodeURIComponent(contextRecordingId)}/transcript-context`,
+        {
+          cache: "no-store",
+          signal,
+        },
+      );
+      if (!response.ok) {
+        throw new Error("Transcript context could not be loaded.");
+      }
+      const payload = (await response.json()) as {
+        transcripts?: TranscriptRecord[];
+        transcriptCues?: TranscriptCueRecord[];
+        transcriptInsights?: TranscriptInsightRecord[];
+        actionItems?: ActionItemRecord[];
+      };
+      const transcriptIds = new Set((payload.transcripts ?? []).map((item) => item.id));
+      setLocalTranscripts((prev) =>
+        mergeTranscriptMetadata(prev, payload.transcripts ?? []),
+      );
+      setLocalTranscriptCues((prev) =>
+        mergeRecordsById(prev, payload.transcriptCues ?? []),
+      );
+      setLocalTranscriptInsights((prev) =>
+        mergeRecordsById(
+          replaceSummary
+            ? prev.filter((item) => item.recording_id !== contextRecordingId)
+            : prev,
+          payload.transcriptInsights ?? [],
+        ),
+      );
+      setLocalActionItems((prev) =>
+        mergeRecordsById(
+          replaceSummary
+            ? prev.filter((item) => !item.transcript_id || !transcriptIds.has(item.transcript_id))
+            : prev,
+          payload.actionItems ?? [],
+        ),
+      );
+      setContextLoadedIds((prev) => new Set(prev).add(contextRecordingId));
+    },
+    [walkthroughId],
+  );
+
   const transcription = useGlobalWorkspaceTranscription({
     enabled: audioTabActive,
     walkthroughId,
@@ -446,7 +492,10 @@ export function useGlobalWorkspaceAudio({
     setLocalTranscriptCues,
     setLocalActionItems,
     setLocalTranscriptInsights,
-    refresh: () => router.refresh(),
+    refresh: (transcribedId) => {
+      void loadTranscriptContext(transcribedId, undefined, true).catch(() => {});
+      router.refresh();
+    },
   });
   const transcriptEdit = useGlobalWorkspaceTranscriptEdit({
     walkthroughId,
@@ -537,52 +586,6 @@ export function useGlobalWorkspaceAudio({
     if (!workspaceAudioActive) return;
     queueMicrotask(() => setAudioCurrentMs(0));
   }, [recordingId, transcriptView, workspaceAudioActive]);
-
-  const loadTranscriptContext = useCallback(
-    async (contextRecordingId: string, signal?: AbortSignal, replaceSummary = false) => {
-      const response = await fetch(
-        `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/recordings/${encodeURIComponent(contextRecordingId)}/transcript-context`,
-        {
-          cache: "no-store",
-          signal,
-        },
-      );
-      if (!response.ok) {
-        throw new Error("Transcript context could not be loaded.");
-      }
-      const payload = (await response.json()) as {
-        transcripts?: TranscriptRecord[];
-        transcriptCues?: TranscriptCueRecord[];
-        transcriptInsights?: TranscriptInsightRecord[];
-        actionItems?: ActionItemRecord[];
-      };
-      const transcriptIds = new Set((payload.transcripts ?? []).map((item) => item.id));
-      setLocalTranscripts((prev) =>
-        mergeTranscriptMetadata(prev, payload.transcripts ?? []),
-      );
-      setLocalTranscriptCues((prev) =>
-        mergeRecordsById(prev, payload.transcriptCues ?? []),
-      );
-      setLocalTranscriptInsights((prev) =>
-        mergeRecordsById(
-          replaceSummary
-            ? prev.filter((item) => item.recording_id !== contextRecordingId)
-            : prev,
-          payload.transcriptInsights ?? [],
-        ),
-      );
-      setLocalActionItems((prev) =>
-        mergeRecordsById(
-          replaceSummary
-            ? prev.filter((item) => !item.transcript_id || !transcriptIds.has(item.transcript_id))
-            : prev,
-          payload.actionItems ?? [],
-        ),
-      );
-      setContextLoadedIds((prev) => new Set(prev).add(contextRecordingId));
-    },
-    [walkthroughId],
-  );
 
   useEffect(() => {
     if (!workspaceAudioActive || !recordingId) return;

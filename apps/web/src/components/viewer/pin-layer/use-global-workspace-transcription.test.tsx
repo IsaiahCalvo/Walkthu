@@ -3,6 +3,7 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { transcribeWalkthroughAudioAction } from "@/app/actions/transcript-actions";
 import type { AiJobReadModelItem } from "@/lib/ai-job-read-model";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 import { useGlobalWorkspaceTranscription } from "./use-global-workspace-transcription";
@@ -71,6 +72,22 @@ describe("useGlobalWorkspaceTranscription", () => {
     );
   });
 
+  it("leaves one recording's message behind when the panel moves to another (#833)", async () => {
+    vi.stubGlobal("fetch", fetchJobs([]));
+    vi.mocked(transcribeWalkthroughAudioAction).mockResolvedValue({
+      ok: false,
+      reason: "Transcription is already complete.",
+    });
+    const { rerender } = render(<Harness />);
+    act(() => screen.getByRole("button", { name: "Transcribe" }).click());
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Transcription is already complete."),
+    );
+
+    rerender(<Harness shown={{ ...recording, id: "recording-2" }} />);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("does not poll when no active durable job exists", async () => {
     vi.useFakeTimers();
     const fetchMock = fetchJobs([]);
@@ -92,13 +109,13 @@ describe("useGlobalWorkspaceTranscription", () => {
   });
 });
 
-function Harness() {
+function Harness({ shown = recording }: { shown?: AudioRecordingRecord }) {
   const transcription = useGlobalWorkspaceTranscription({
     walkthroughId: "walkthrough-1",
     transcriptionMode: "auto",
-    recordingId: "recording-1",
-    selectedRecording: recording,
-    latestCompletedRecording: recording,
+    recordingId: shown.id,
+    selectedRecording: shown,
+    latestCompletedRecording: shown,
     hasActiveRecording: false,
     hasCleanedTranscript: false,
     cloudAllowed: true,
@@ -117,7 +134,11 @@ function Harness() {
       {transcription.transcriptionError ? (
         <p role="alert">{transcription.transcriptionError}</p>
       ) : null}
-      <button type="button" disabled={!transcription.canRunTranscription}>
+      <button
+        type="button"
+        disabled={!transcription.canRunTranscription}
+        onClick={transcription.onRunTranscription}
+      >
         {transcription.transcriptionButtonLabel ?? "Transcribe"}
       </button>
     </div>

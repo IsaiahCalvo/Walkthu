@@ -40,6 +40,24 @@ export function buildEvenTranscriptCues(input: {
   });
 }
 
+/**
+ * True when the line times are only `buildEvenTranscriptCues`' guess: back to
+ * back from 0, each line as long as its share of the words. The engine gave no
+ * times, so a line must not claim one (#793). Holds after a word or two of a
+ * line is edited.
+ */
+export function transcriptCueTimesAreGuessed(cues: readonly TranscriptCue[]): boolean {
+  if (cues.length < 2 || cues[0].startMs !== 0) return false;
+  if (cues.some((cue, index) => index > 0 && cue.startMs !== cues[index - 1].endMs)) return false;
+  const msPerWord = cues.map((cue) => (cue.endMs - cue.startMs) / cueWeight(cue.text));
+  const middle = [...msPerWord].sort((a, b) => a - b)[Math.floor(cues.length / 2)];
+  const uneven = cues.filter(
+    (cue, index) =>
+      Math.abs(msPerWord[index] - middle) > middle * 0.03 && cue.endMs - cue.startMs !== 600,
+  ).length;
+  return uneven <= cues.length / 4;
+}
+
 export function normalizeTranscriptCues(cues: TranscriptCue[]): TranscriptCue[] {
   return cues
     .map((cue) => {
