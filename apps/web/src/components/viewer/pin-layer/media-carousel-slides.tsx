@@ -66,16 +66,19 @@ export function RealMediaSlide({
         mediaNode
       )}
 
-      {onDelete ? <MediaRemoveButton isVideo={isVideo} onDelete={onDelete} /> : null}
+      {onDelete ? <MediaRemoveButton isVideo={isVideo} onNode={item.node_id !== null} onDelete={onDelete} /> : null}
     </div>
   );
 }
 
 function MediaRemoveButton({
   isVideo,
+  onNode,
   onDelete,
 }: {
   isVideo: boolean;
+  /** False for the whole walkthrough's own photos and videos. */
+  onNode: boolean;
   onDelete: () => void;
 }) {
   // The app's own dialog: the box drawn inside the thumbnail wrapped
@@ -90,7 +93,7 @@ function MediaRemoveButton({
         onClick={() => {
           void confirm({
             title: `Delete this ${isVideo ? "video" : "photo"}?`,
-            message: "It is removed from this Node for everyone.",
+            message: `It is removed from this ${onNode ? "Node" : "walkthrough"} for everyone.`,
             confirmLabel: "Delete",
             danger: true,
           }).then((ok) => {
@@ -110,6 +113,7 @@ export function PendingMediaSlide({
   entry,
   thumbClass,
   savedUrl,
+  savedOnNode = true,
   onRetry,
   onDismiss,
   onOpenSaved,
@@ -119,6 +123,7 @@ export function PendingMediaSlide({
   thumbClass: string;
   /** The saved file. The server turns a HEIC into a JPEG, which this browser can show. */
   savedUrl?: string | null;
+  savedOnNode?: boolean;
   onRetry?: (localId: string) => void;
   onDismiss?: (localId: string) => void;
   /** Once the file is saved, the preview opens and removes it like a saved item (#586). */
@@ -205,7 +210,7 @@ export function PendingMediaSlide({
       )}
 
       {isUploaded && onDeleteSaved ? (
-        <MediaRemoveButton isVideo={isPendingVideo} onDelete={onDeleteSaved} />
+        <MediaRemoveButton isVideo={isPendingVideo} onNode={savedOnNode} onDelete={onDeleteSaved} />
       ) : null}
 
       {isUploading && (

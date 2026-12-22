@@ -123,6 +123,15 @@ describe("a finished upload in the Node's Media tab (#586)", () => {
     expect(onDeleted).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["node-1", "It is removed from this Node for everyone."],
+    [null, "It is removed from this walkthrough for everyone."],
+  ])("names where the photo is removed from (node %s)", async (nodeId, words) => {
+    render(<MediaCarousel items={[{ ...savedPhoto, node_id: nodeId }]} thumbSize="compact" />);
+    fireEvent.click(screen.getByRole("button", { name: "Remove item" }));
+    expect(await screen.findByText(words)).toBeTruthy();
+  });
+
   it("offers no Open or Remove while the file is still uploading", async () => {
     render(
       <MediaCarousel

@@ -184,6 +184,7 @@ export function MediaCarousel({
             entry={pendingEntry}
             thumbClass={thumbClass}
             savedUrl={savedBehindPending?.signedUrl}
+            savedOnNode={savedBehindPending?.node_id !== null}
             onRetry={onRetryUpload}
             onDismiss={onDismissUpload}
             onOpenSaved={
