@@ -4,6 +4,7 @@ import { loadWalkthroughDeletePermissions } from "./delete-permissions";
 import { pgrErrorFields } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { loadHomeExtras } from "./home-extras";
+import { readHomeWalkthroughRows, type HomeWalkthroughRows } from "./home-walkthrough-rows";
 import { createStorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
 import { matchesSearch } from "@/lib/search-match";
@@ -128,16 +129,21 @@ export async function getWalkthroughsPage(
   const lastRow = pageRows.at(-1);
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
+  const walkthroughRows = readHomeWalkthroughRows(
+    supabase,
+    pageRows.map(({ id }) => id),
+  );
   const [pdfRasterThumbnails, deletePermissions, thumbnailRotations, extras] =
     await Promise.all([
       loadPdfRasterThumbnails(supabase, pageRows),
-      loadWalkthroughDeletePermissions(supabase, pageRows),
-      loadThumbnailRotations(supabase, pageRows),
+      loadWalkthroughDeletePermissions(supabase, pageRows, walkthroughRows),
+      loadThumbnailRotations(walkthroughRows, pageRows),
       loadHomeExtras(
         supabase,
         pageRows.map(({ id }) => id),
         undefined,
         new Map(pageRows.map(({ id, owner_id }) => [id, owner_id])),
+        walkthroughRows,
       ),
     ]);
 
@@ -339,7 +345,7 @@ async function loadPdfRasterThumbnails(
 }
 
 async function loadThumbnailRotations(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  walkthroughRows: Promise<HomeWalkthroughRows>,
   rows: WalkthroughHomeSummaryRow[],
 ) {
   const assetByWalkthroughId = new Map<string, string>();
@@ -351,11 +357,7 @@ async function loadThumbnailRotations(
   const rotations = new Map<string, PageRotationDegrees>();
   if (assetByWalkthroughId.size === 0) return rotations;
 
-  const { data, error } = await supabase
-    .from("walkthroughs")
-    .select("id,page_order")
-    .in("id", [...assetByWalkthroughId.keys()])
-    .is("deleted_at", null);
+  const { data, error } = await walkthroughRows;
 
   if (error || !Array.isArray(data)) return rotations;
 

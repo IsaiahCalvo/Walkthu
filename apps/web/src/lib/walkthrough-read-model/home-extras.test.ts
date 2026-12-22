@@ -27,6 +27,26 @@ function client(tables: Record<string, Answer>, projects: Answer = { data: [], e
 }
 
 describe("Home's list extras (KAL-907)", () => {
+  it("reads which projects the documents are in once for the Project column and Shared by me", async () => {
+    const supabase = client(
+      {
+        project_walkthroughs: { data: [{ walkthrough_id: "w1", project_id: "p1" }], error: null },
+        project_collaborators: {
+          data: [
+            { project_id: "p1", user_id: "me", status: "active" },
+            { project_id: "p1", user_id: "teammate", status: "active" },
+          ],
+          error: null,
+        },
+      },
+      { data: [{ project_id: "p1", name: "School" }], error: null },
+    );
+    const extras = await loadHomeExtras(supabase as never, ["w1"], async () => new Map(), new Map([["w1", "me"]]));
+    expect(extras.projects.get("w1")).toEqual({ id: "p1", name: "School" });
+    expect([...extras.sharedByMe]).toEqual(["w1"]);
+    expect(supabase.from.mock.calls.filter(([table]) => table === "project_walkthroughs")).toHaveLength(1);
+  });
+
   it("reads each document's created date, first project and plan files' size", async () => {
     const supabase = client(
       {
