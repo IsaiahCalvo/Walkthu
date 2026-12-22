@@ -6,6 +6,13 @@ import {
 } from "./meeting-intelligence";
 
 describe("meeting intelligence", () => {
+  // #795: the prompt was written for Zoom meetings.
+  it("asks for notes on a site walk, not a meeting", () => {
+    const prompt = meetingIntelligencePrompt("Door 4.2 needs a reader.");
+    expect(prompt).toContain("site walk");
+    expect(prompt).not.toMatch(/zoom|marketing/i);
+  });
+
   it("parses model JSON into Zoom-style sections", () => {
     expect(
       parseMeetingIntelligenceJson(
