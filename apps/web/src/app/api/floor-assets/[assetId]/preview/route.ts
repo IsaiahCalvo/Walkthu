@@ -1,5 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
 import { PRIVATE_IMMUTABLE_PREVIEW_CACHE } from "@/lib/http-cache";
+import { openFloorFile } from "@/lib/r2/open-floor-file";
 import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
 
 export const runtime = "nodejs";
@@ -8,12 +9,23 @@ export const revalidate = 0;
 
 const MAX_PREVIEW_BYTES = 300 * 1024;
 
-export async function GET(
-  _request: Request,
-  ctx: { params: Promise<{ assetId: string }> },
-): Promise<Response> {
-  const { assetId } = await ctx.params;
-  const supabase = await createClient();
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** From the R2 copy, for one database call. */
+async function openedPreview(supabase: Supabase, assetId: string): Promise<Blob | null> {
+  const opened = await openFloorFile(supabase, assetId, { firstPage: true });
+  if (!opened) return null;
+  try {
+    const response = await fetch(opened.url, { cache: "no-store" });
+    if (response.ok) return await response.blob();
+    await response.body?.cancel();
+  } catch {
+    // R2 did not answer: Storage has the same bytes.
+  }
+  return null;
+}
+
+async function storedPreview(supabase: Supabase, assetId: string): Promise<Blob | Response> {
   const { data: preview, error } = await supabase
     .from("floor_assets")
     .select("id,storage_path")
@@ -35,8 +47,19 @@ export async function GET(
   if (downloadError || !data) {
     return new Response("Could not load preview", { status: 500 });
   }
+  return data;
+}
 
-  const bytes = new Uint8Array(await data.arrayBuffer());
+export async function GET(
+  _request: Request,
+  ctx: { params: Promise<{ assetId: string }> },
+): Promise<Response> {
+  const { assetId } = await ctx.params;
+  const supabase = await createClient();
+  const image = (await openedPreview(supabase, assetId)) ?? (await storedPreview(supabase, assetId));
+  if (image instanceof Response) return image;
+
+  const bytes = new Uint8Array(await image.arrayBuffer());
   if (
     bytes.byteLength === 0 ||
     bytes.byteLength > MAX_PREVIEW_BYTES ||
