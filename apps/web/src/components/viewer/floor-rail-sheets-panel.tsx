@@ -15,7 +15,7 @@ import {
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
-import { useReorderGlide } from "@/lib/drag-motion";
+import { useDragCursor, useReorderGlide } from "@/lib/drag-motion";
 import { reopenRailAfterReload } from "./viewer-session";
 import { PaperSweep } from "@/components/skeleton/skeleton";
 import { railPageShape, useRailPageShapes } from "./rail-page-shapes";
@@ -513,6 +513,7 @@ export function SheetsPanel({
 }) {
   const isPhone = usePhoneWidth();
   const [dragKey, setDragKey] = useState<string | null>(null);
+  useDragCursor(dragKey !== null);
   // While a page is held, the order the list shows: the held page sits in
   // the gap it would land in and the pages it passed slide aside. After a
   // drop it holds until the saved order arrives, so nothing jumps back.

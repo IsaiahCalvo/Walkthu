@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DRAG_GLIDE, DRAG_GLIDE_MS, dragGlide, glideFrom } from "./drag-motion";
+import { DRAG_GLIDE, DRAG_GLIDE_MS, dragGlide, glideFrom, useDragCursor } from "./drag-motion";
 
 const box = (left: number, top: number) =>
   ({ left, top, right: left + 40, bottom: top + 20, width: 40, height: 20, x: left, y: top }) as DOMRect;
@@ -69,5 +70,21 @@ describe("drag motion", () => {
     glideFrom(node, { left: 0, top: 50 });
     glideFrom(node, { left: 200, top: 50 });
     expect(first.cancel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useDragCursor", () => {
+  it("marks <html> while any drag is lifted, and clears it after the last", () => {
+    const root = document.documentElement;
+    const a = renderHook(({ on }) => useDragCursor(on), { initialProps: { on: false } });
+    expect(root.hasAttribute("data-drag-cursor")).toBe(false);
+    a.rerender({ on: true });
+    const b = renderHook(() => useDragCursor(true));
+    expect(root.hasAttribute("data-drag-cursor")).toBe(true);
+    a.rerender({ on: false });
+    expect(root.hasAttribute("data-drag-cursor")).toBe(true);
+    b.unmount();
+    expect(root.hasAttribute("data-drag-cursor")).toBe(false);
+    a.unmount();
   });
 });
