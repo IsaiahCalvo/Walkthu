@@ -111,12 +111,15 @@ describe("tool groups (Nightly suite-match)", () => {
     expect(isLaserOn()).toBe(true);
     expect(laser.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("viewer-viewport").getAttribute("data-laser-pointer")).toBe("true");
-    // The armed tool is still the Pen.
-    expect(screen.getByRole("button", { name: "Pen tool" }).getAttribute("aria-pressed")).toBe("true");
+    // Only the laser lights while it is on, as in Survey.
+    const pen = screen.getByRole("button", { name: "Pen tool" });
+    expect(pen.getAttribute("aria-pressed")).toBe("false");
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(isLaserOn()).toBe(false);
     expect(laser.getAttribute("aria-pressed")).toBe("false");
+    // The armed tool is still the Pen.
+    expect(pen.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("viewer-viewport").hasAttribute("data-laser-pointer")).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
