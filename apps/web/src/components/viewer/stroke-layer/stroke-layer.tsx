@@ -331,7 +331,7 @@ import {
   registerMarkupsLoader,
   setMarkupPageSize,
 } from "../markups/markups-store";
-import type { MeasureScale } from "@/lib/measure/measure-scale";
+import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS, CLOUD_SHAPE_KINDS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
 import { mergeMarkPaint } from "./mark-paint";
@@ -347,6 +347,7 @@ import {
 import { stampLayout } from "@/lib/stamp-layout";
 import { markupLinePlacement, squigglyPoints, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
+import { pageWordBoxes, placeMeasureLabel } from "./measure-label-place";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from "../ruler";
 import {
@@ -2346,6 +2347,22 @@ function PageStrokeOverlay({
       live = false;
     };
   }, [isNearViewport, isTextHighlightActive, pageKey]);
+
+  // A measurement's reading keeps off the plan's own words, so those are read
+  // for a page that has one or is being measured.
+  const [pageWords, setPageWords] = useState<ReturnType<typeof pageWordBoxes>>([]);
+  const readsWords =
+    isNearViewport && (isMeasureTool(activeTool) || annotations.some((mark) => Boolean(mark.stroke.measure)));
+  useEffect(() => {
+    if (!readsWords) return;
+    let live = true;
+    void loadTextForPage(pageKey).then((data) => {
+      if (live && data) setPageWords(pageWordBoxes(data));
+    });
+    return () => {
+      live = false;
+    };
+  }, [pageKey, readsWords]);
 
   // Keep selection handle scale synced with live zoom/resize without burning a
   // 60fps requestAnimationFrame loop while the user sits idle on a selected mark.
@@ -5587,9 +5604,11 @@ function PageStrokeOverlay({
                   {heads}
                   {label && pageSizePt ? <MeasureLabelText
                     label={label}
-                    color={stroke.color}
+                    kind={stroke.measure!.kind}
+                    points={geometry?.type === "centerline" ? geometry.segments[0] ?? [] : []}
                     pageRect={pageRect}
-                    pageSizePt={pageSizePt}
+                    screenToLocal={visualScreenToLocalScale}
+                    words={pageWords}
                     annotationId={a.id}
                   /> : null}
                 </g>
@@ -5961,9 +5980,11 @@ function PageStrokeOverlay({
                       {label ? (
                         <MeasureLabelText
                           label={label}
-                          color={penStyle.color}
+                          kind={kind}
+                          points={preview}
                           pageRect={pageRect}
-                          pageSizePt={pageSizePt}
+                          screenToLocal={visualScreenToLocalScale}
+                          words={pageWords}
                         />
                       ) : null}
                       {livePill}
@@ -6900,42 +6921,61 @@ function TextMarkupBand({
   );
 }
 
+/** Survey's measurement pill: one screen size at any zoom, clear of the line. */
 function MeasureLabelText({
   label,
-  color,
+  kind,
+  points,
   pageRect,
-  pageSizePt,
+  screenToLocal,
+  words,
   annotationId,
 }: {
   label: MeasurementLabel;
-  color: string;
+  kind: MeasureKind;
+  points: ReadonlyArray<StrokePoint>;
   pageRect: { w: number; h: number };
-  pageSizePt: PageSizePt;
+  screenToLocal: number;
+  words: ReturnType<typeof pageWordBoxes>;
   annotationId?: string;
 }) {
-  // Page CSS px at 100% zoom are PDF points x 96/72.
-  const fontSize = Math.max(6, (12 * pageRect.w) / (pageSizePt.width * (96 / 72)));
-  const x = label.xPct * pageRect.w;
-  const y = label.yPct * pageRect.h;
+  const xs = points.map((point) => point.xPct * pageRect.w);
+  const ys = points.map((point) => point.yPct * pageRect.h);
+  const room =
+    kind === "length"
+      ? points.length === 2 ? Math.hypot(xs[1]! - xs[0]!, ys[1]! - ys[0]!) : 0
+      : Math.max(...ys) - Math.min(...ys);
+  const pill = placeMeasureLabel({ label, kind, unitsPerPx: screenToLocal, page: pageRect, room, words });
   return (
-    <text
+    <g
       data-measure-label={annotationId ?? "draft"}
-      x={x}
-      y={y - fontSize * 0.45}
-      transform={label.angle ? `rotate(${label.angle} ${x} ${y})` : undefined}
-      textAnchor="middle"
-      fontFamily="Helvetica, Arial, sans-serif"
-      fontSize={fontSize}
-      fontWeight={600}
-      fill={color}
-      stroke="#ffffff"
-      strokeWidth={fontSize * 0.28}
-      strokeLinejoin="round"
-      paintOrder="stroke"
+      transform={pill.angle ? `rotate(${pill.angle} ${pill.cx} ${pill.cy})` : undefined}
       pointerEvents="none"
     >
-      {label.text}
-    </text>
+      <rect
+        x={pill.cx - pill.width / 2}
+        y={pill.cy - pill.height / 2}
+        width={pill.width}
+        height={pill.height}
+        rx={pill.height / 2}
+        fill="#ffffff"
+        fillOpacity={0.95}
+        stroke="#d1d5db"
+        strokeWidth={pill.fontSize / 12}
+      />
+      <text
+        x={pill.cx}
+        y={pill.cy}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontFamily="Helvetica, Arial, sans-serif"
+        fontSize={pill.fontSize}
+        fontWeight={600}
+        fill="#1f2937"
+      >
+        {label.text}
+      </text>
+    </g>
   );
 }
 
