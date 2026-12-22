@@ -10,11 +10,8 @@ export type BillableProviderFetchInput = {
 const DEFAULT_MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const PROVIDER_TIMEOUT_MESSAGE = "Billable provider request timed out.";
 
-/** Names a timeout, so the person is told that and not just "failed" (#836). */
-export function thrownProviderFailure(error: unknown): { kind: "provider_timeout" } | undefined {
-  return error instanceof Error && error.message === PROVIDER_TIMEOUT_MESSAGE
-    ? { kind: "provider_timeout" }
-    : undefined;
+export function isProviderTimeout(error: unknown): boolean {
+  return error instanceof Error && error.message === PROVIDER_TIMEOUT_MESSAGE;
 }
 
 type ActiveDeadline = {

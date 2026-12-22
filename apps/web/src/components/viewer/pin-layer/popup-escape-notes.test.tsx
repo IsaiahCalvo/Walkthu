@@ -108,6 +108,8 @@ describe("Popup Escape from the notes editor (#717)", () => {
       if (!found) throw new Error("notes editor not mounted yet");
       return found;
     }, { timeout: 30000 });
+    // A screen reader says what the box is for (#697).
+    expect(editor.getAttribute("aria-label")).toBe("Node notes");
     editor.focus();
 
     // keyCode 27 as a browser sends it: ProseMirror calls preventDefault on that Escape.

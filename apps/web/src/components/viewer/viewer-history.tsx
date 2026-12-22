@@ -83,6 +83,16 @@ export type ViewerHistoryApi = {
     command: AnnotationHistoryCommand<unknown>,
     options?: { groupId?: string | null },
   ) => void;
+  /**
+   * Runs a save and commits the step it resolves with. Steps land in the order
+   * the saves started, and an Undo pressed meanwhile waits for them, so it
+   * never reverts an older step than the one just made.
+   */
+  track: (
+    kind: ViewerHistoryKind,
+    save: () => Promise<AnnotationHistoryCommand<unknown> | null | undefined>,
+    options?: { groupId?: string | null },
+  ) => Promise<void>;
   reconcile: (
     kind: ViewerHistoryKind,
     mapCommand: (
@@ -100,6 +110,9 @@ export type ViewerHistoryApi = {
 const noopHistory: ViewerHistoryApi = {
   mutationGate: null,
   commit: () => {},
+  track: async (_kind, save) => {
+    await save();
+  },
   reconcile: () => {},
   register: () => () => {},
   reportBusy: () => {},
@@ -237,6 +250,44 @@ export function ViewerHistoryProvider({
     [commitStep],
   );
 
+  const latestRef = useRef({ commit, undo, redo });
+  useLayoutEffect(() => {
+    latestRef.current = { commit, undo, redo };
+  }, [commit, redo, undo]);
+  // Everything that must finish before the next tracked step or waiting Undo.
+  const lineRef = useRef<Promise<unknown>>(Promise.resolve());
+  const savingRef = useRef(0);
+  const unsavedRef = useRef(0);
+
+  const track = useCallback<ViewerHistoryApi["track"]>(async (kind, save, options) => {
+    savingRef.current += 1;
+    const saving = save();
+    const ahead = lineRef.current;
+    lineRef.current = saving
+      .catch(() => null)
+      .then(async (command) => {
+        await ahead;
+        savingRef.current -= 1;
+        if (command) latestRef.current.commit(kind, command, options);
+        else unsavedRef.current += 1;
+      });
+    await saving;
+  }, []);
+
+  const requestReplay = useCallback((direction: "undo" | "redo", repeat = false) => {
+    const replay = () => latestRef.current[direction]();
+    const ahead = lineRef.current;
+    if (savingRef.current === 0) {
+      const running = replay();
+      lineRef.current = Promise.all([ahead, running]);
+      return;
+    }
+    if (repeat) return;
+    // A save that made no step has nothing to undo: leave the older steps be.
+    const unsaved = unsavedRef.current;
+    lineRef.current = ahead.then(() => (unsavedRef.current === unsaved ? replay() : undefined));
+  }, []);
+
   const reconcile = useCallback<ViewerHistoryApi["reconcile"]>(
     (kind, mapCommand) => {
       reconcileStack((stepCommand) => {
@@ -306,10 +357,7 @@ export function ViewerHistoryProvider({
     if (!ownsActiveViewer) return;
     const removeRequest = onAnnotationHistoryRequest(
       walkthroughId,
-      (direction) => {
-        if (direction === "undo") void undo();
-        else void redo();
-      },
+      (direction) => requestReplay(direction),
     );
     const handleKeyDown = (event: KeyboardEvent) => {
       if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
@@ -317,15 +365,14 @@ export function ViewerHistoryProvider({
       if (!direction) return;
       if (isModalDialogOpen()) return;
       event.preventDefault();
-      if (direction === "undo") void undo();
-      else void redo();
+      requestReplay(direction, event.repeat);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       removeRequest();
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [ownsActiveViewer, redo, undo, walkthroughId]);
+  }, [ownsActiveViewer, requestReplay, walkthroughId]);
 
   useEffect(() => {
     if (!ownsActiveViewer) return;
@@ -339,8 +386,8 @@ export function ViewerHistoryProvider({
   }, [ownsActiveViewer, walkthroughId]);
 
   const value = useMemo<ViewerHistoryApi>(
-    () => ({ mutationGate, commit, reconcile, register, reportBusy }),
-    [commit, mutationGate, reconcile, register, reportBusy],
+    () => ({ mutationGate, commit, track, reconcile, register, reportBusy }),
+    [commit, mutationGate, reconcile, register, reportBusy, track],
   );
 
   return (

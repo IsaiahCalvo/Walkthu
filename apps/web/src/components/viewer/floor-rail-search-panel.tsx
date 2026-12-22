@@ -127,7 +127,7 @@ const SearchResultRow = memo(function SearchResultRow({
           {index + 1}
         </span>
         <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[var(--accent)]">
-          Sheet {result.sheetNumber}
+          Page {result.sheetNumber}
         </span>
       </div>
       <div className="overflow-hidden text-[12px] leading-[1.4] text-[var(--text-muted)]">
@@ -515,7 +515,7 @@ export function SearchPanel({
       >
         {isSearching ? (
           <div className="p-5 text-center text-[13px] text-[var(--text-muted)]">
-            {progress.total ? `Searching... (${progress.current}/${progress.total} sheets)` : "Searching..."}
+            {progress.total ? `Searching... (${progress.current}/${progress.total} pages)` : "Searching..."}
           </div>
         ) : null}
         {!isSearching && query && searchResults.length === 0 ? (

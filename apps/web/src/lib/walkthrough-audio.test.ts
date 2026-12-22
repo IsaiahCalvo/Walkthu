@@ -8,6 +8,7 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock("@/app/actions/audio-actions", () => actions);
 
+import { setRecordingQuality } from "./recording-quality";
 import { startWalkthroughRecorder } from "./walkthrough-audio";
 
 class FakeRecorder {
@@ -30,6 +31,25 @@ describe("walkthrough recorder upload", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.clearAllMocks();
+  });
+
+  it("records at the quality picked in Settings", () => {
+    const rates: unknown[] = [];
+    vi.stubGlobal(
+      "MediaRecorder",
+      class extends FakeRecorder {
+        constructor(_stream: MediaStream, options: MediaRecorderOptions) {
+          super();
+          rates.push(options.audioBitsPerSecond);
+        }
+      },
+    );
+    for (const quality of ["std", "low", "high"] as const) {
+      setRecordingQuality(quality);
+      startWalkthroughRecorder({ stream: {} as MediaStream, recordingId: "recording-1" }).abort();
+    }
+    setRecordingQuality("std");
+    expect(rates).toEqual([64_000, 32_000, 128_000]);
   });
 
   it("returns a failure instead of throwing when the server can't be reached", async () => {

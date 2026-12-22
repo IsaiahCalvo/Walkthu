@@ -28,7 +28,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
+  type FocusEvent as ReactFocusEvent,
   type RefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -42,6 +42,8 @@ import { useImportedPaste } from "./use-imported-paste";
 import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
 import { StackedToast } from "@/components/toast-stack";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
+import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
+import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import {
   MARK_PASTE_OFFSET_PCT,
   copyMarks,
@@ -159,9 +161,7 @@ import {
 } from "@/lib/markup-geometry/pen-types";
 import {
   visibleGeometry,
-  eraseStrokeGeometry,
   outlineGeometryToSvgPath,
-  strokeGeometryPoints,
   type CanonicalAnnotationStroke,
   type StrokeGeometry,
 } from "./geometry-eraser";
@@ -174,6 +174,7 @@ import {
 } from "./callout-leader";
 import {
   pointsToSvgPath,
+  ellipseSvgPath,
   segmentsToSvgPath,
   type StrokePoint,
 } from "./stroke-path";
@@ -197,6 +198,8 @@ import {
   type AnnotationHistoryMutationCommand,
 } from "./annotation-history-mutation";
 import { useViewerHistory } from "../viewer-history";
+import { erasedChanges } from "./erase-session";
+import { advancePartialErase, type PartialErase } from "./partial-erase";
 import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import {
   useStrokeAnnotationActions,
@@ -264,6 +267,7 @@ import {
 import {
   addPathClick,
   closesRing,
+  cloudBoxDraft,
   isClickPathTool,
   minPathCorners,
   pathDraftStroke,
@@ -330,7 +334,7 @@ import {
   registerMarkupsLoader,
   setMarkupPageSize,
 } from "../markups/markups-store";
-import type { MeasureScale } from "@/lib/measure/measure-scale";
+import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS, CLOUD_SHAPE_KINDS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
 import { mergeMarkPaint } from "./mark-paint";
@@ -346,6 +350,7 @@ import {
 import { stampLayout } from "@/lib/stamp-layout";
 import { markupLinePlacement, squigglyPoints, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
+import { pageWordBoxes, placeMeasureLabel } from "./measure-label-place";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from "../ruler";
 import {
@@ -357,10 +362,6 @@ import { useEraserRing } from "../use-eraser-ring";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
-  isPartialErasePageWithinBudget,
-  strokeInkPaddingPx,
-  strokeIntersectsEraserBounds,
-  strokePointBounds,
   type PartialEraserDrag,
 } from "./use-eraser-drag";
 import {
@@ -387,6 +388,13 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
 const TOUCH_DOUBLE_TAP_DISTANCE_PX = 36;
+/** The phone's sheet of the same controls (phone-tool-sheet.tsx). */
+const TEXT_STYLE_SHEET = '[data-testid="tool-settings-sheet"]';
+/** Font, size, colour and format: using them keeps an open text box open. */
+const TEXT_STYLE_CONTROLS =
+  `[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"], ${TEXT_STYLE_SHEET}, [data-testid="tool-settings-sheet-backdrop"]`;
+/** A path tool's press that moves this far draws by dragging, not by clicks. */
+const PATH_DRAG_PX = 10;
 
 function isEditableTextAnnotation(annotation: AnnotationRecord): boolean {
   const text = annotation.stroke.text;
@@ -583,6 +591,42 @@ export function StrokeLayer({
   const isFrontViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
 
+  // Escape drops the pick, Nodes with it, as in Survey (and as a tap round
+  // the pages does). An open menu, box or draft takes its own Escape first,
+  // and a drag in progress is left alone.
+  const pickedCount = selectedAnnotationIds.size;
+  const pickedIdsRef = useRef(selectedAnnotationIds);
+  useEffect(() => {
+    pickedIdsRef.current = selectedAnnotationIds;
+  }, [selectedAnnotationIds]);
+  useEffect(() => {
+    if (!isFrontViewer || !walkthroughId || activeTool !== "select" || pickedCount === 0) return;
+    let pressed = false;
+    const onPress = () => {
+      pressed = true;
+    };
+    const onLift = () => {
+      pressed = false;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || pressed) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (shouldIgnoreViewerHotkeyTarget(event.target) || hasBlockingEscapeOverlay()) return;
+      event.preventDefault();
+      replaceMarkSelection(walkthroughId, { nativeIds: [] });
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    window.addEventListener("pointerup", onLift, true);
+    window.addEventListener("pointercancel", onLift, true);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPress, true);
+      window.removeEventListener("pointerup", onLift, true);
+      window.removeEventListener("pointercancel", onLift, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeTool, isFrontViewer, pickedCount, walkthroughId]);
+
   // Layers (Nightly): marks on hidden layers are not drawn and can't be
   // picked; new marks go on the active layer; the page picture fades.
   const layersOn = useWebFeatureOn("layers") && !isReadonly;
@@ -655,9 +699,11 @@ export function StrokeLayer({
     reconcile: reconcileViewerHistory,
     register: registerViewerHistory,
   } = viewerHistory;
+  const noteOwnRevisionsRef = useRef<(rows: readonly AnnotationMutationRow[]) => void>(() => {});
   const reconcileAnnotationHistoryRows = useCallback(
     (rows: readonly AnnotationMutationRow[]) => {
       if (rows.length === 0) return;
+      noteOwnRevisionsRef.current(rows);
       reconcileViewerHistory("annotation", (command) =>
         syncHistoryCommandRevisions(
           command as AnnotationHistoryMutationCommand,
@@ -746,6 +792,7 @@ export function StrokeLayer({
     dismissMutationError,
     discardMutationRetry,
     mutationBusy,
+    noteOwnRevisions,
   } = useStrokeAnnotationActions({
     walkthroughId,
     addOptimisticAnnotation,
@@ -763,10 +810,12 @@ export function StrokeLayer({
 
   useEffect(() => {
     discardMutationRetryRef.current = discardMutationRetry;
+    noteOwnRevisionsRef.current = noteOwnRevisions;
     return () => {
       discardMutationRetryRef.current = () => {};
+      noteOwnRevisionsRef.current = () => {};
     };
-  }, [discardMutationRetry]);
+  }, [discardMutationRetry, noteOwnRevisions]);
 
   const { reportBusy: reportHistoryBusy } = viewerHistory;
   useEffect(() => {
@@ -874,6 +923,7 @@ export function StrokeLayer({
     walkthroughId,
   ]);
 
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
   useEffect(() => {
     if (!ownsActiveViewer) return;
     const annotationId =
@@ -890,6 +940,8 @@ export function StrokeLayer({
       selection:
         annotation &&
         !annotation.stroke.locked &&
+        // A picture has no colour, line or fill to set (Survey's NO_PAINT_KINDS).
+        !annotation.stroke.image &&
         (annotation.kind === "pen" || annotation.kind === "highlighter")
           ? {
               kind: annotation.kind,
@@ -923,12 +975,13 @@ export function StrokeLayer({
                     textKind: annotation.stroke.text.kind,
                     fontSizePx: annotation.stroke.text.fontSizePx,
                     textFormat: annotation.stroke.text.format ?? {},
+                    ...(annotation.id === editingTextId ? { editing: true } : {}),
                   }
                 : {}),
             }
           : null,
     });
-  }, [effectiveByPage, ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
+  }, [editingTextId, effectiveByPage, ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
 
   const {
     liveStroke,
@@ -956,6 +1009,22 @@ export function StrokeLayer({
     () => readCopiedMarks() !== null,
     () => false,
   );
+  // New marks become the pick, first by the temporary ids they show under.
+  const pickNewMarks = useCallback(
+    async (shown: readonly string[], saves: ReadonlyArray<Promise<boolean>>) => {
+      if (shown.length === 0 || !walkthroughId) return;
+      replaceMarkSelection(walkthroughId, { nativeIds: [...shown] });
+      await Promise.all(saves);
+      // Saved, each has its real id. Name those to the rest of the viewer,
+      // unless something else was picked meanwhile.
+      const real = shown.map((id) => id.replace(/^optimistic-/, ""));
+      const picked = pickedIdsRef.current;
+      if (picked.size === real.length && real.every((id) => picked.has(id) || picked.has(`optimistic-${id}`))) {
+        replaceMarkSelection(walkthroughId, { nativeIds: real });
+      }
+    },
+    [walkthroughId],
+  );
   const runMarkCommand = useCallback(
     (
       command: MarkCommand,
@@ -965,16 +1034,19 @@ export function StrokeLayer({
     ) => {
       const pageOf = (pageKey: string | undefined) =>
         pageKey ? pages.find((page) => page.pageKey === pageKey) ?? null : null;
-      // New marks save one at a time (the save gate allows one), sharing a
-      // history group so one undo removes the whole paste.
+      // The copies show at once and save in turn (the save gate allows one),
+      // sharing a history group so one undo removes the whole paste. They
+      // become the pick, as in Survey, so a move or Delete acts on them.
       const createAll = async (copies: Array<CopiedMark & { pageKey: string }>) => {
         const historyGroupId = copies.length > 1 ? crypto.randomUUID() : null;
+        const shown: string[] = [];
+        const saves: Array<Promise<boolean>> = [];
         // Copies of a group form a new group of their own.
         const made = regroupedCopies(copies, () => crypto.randomUUID());
         for (const mark of made) {
           const page = pageOf(mark.pageKey);
           if (!page) continue;
-          const saved = await handleStrokeFinalized(
+          saves.push(handleStrokeFinalized(
             {
               pageKey: page.pageKey,
               floorId: page.floorId,
@@ -984,10 +1056,10 @@ export function StrokeLayer({
               pointerId: -1,
               shapeStroke: mark.stroke as AnnotationStroke,
             },
-            { historyGroupId },
-          );
-          if (!saved) return;
+            { historyGroupId, onShown: (id) => shown.push(id) },
+          ));
         }
+        await pickNewMarks(shown, saves);
       };
       if (command === "place-copies") {
         if (target && copies?.length) {
@@ -1144,6 +1216,7 @@ export function StrokeLayer({
       handleStrokeFinalized,
       handleStrokeUpdated,
       pages,
+      pickNewMarks,
     ],
   );
   // Where the pointer last was, so a paste lands under it (Survey).
@@ -1329,6 +1402,10 @@ export function StrokeLayer({
   // Images on a page (Nightly): the toolbar's Image button and a pasted
   // picture land where the pointer is over a page, else mid-view.
   const insertImageOn = useWebFeatureOn("insert-image") && ownsActiveViewer;
+  const selectToolRef = useRef(activeTool === "select");
+  useEffect(() => {
+    selectToolRef.current = activeTool === "select";
+  }, [activeTool]);
   useEffect(() => {
     if (!insertImageOn) return;
     let pointer: { clientX: number; clientY: number } | null = null;
@@ -1377,15 +1454,21 @@ export function StrokeLayer({
           };
           const stroke = imageStroke({ image, center: spot.center, pageSizePt });
           if (!stroke) return;
-          void handleStrokeFinalized({
-            pageKey: spot.page.pageKey,
-            floorId: spot.page.floorId,
-            pageIndex: spot.page.pageIndex,
-            kind: "pen",
-            points: stroke.points,
-            pointerId: -1,
-            shapeStroke: stroke as AnnotationStroke,
-          });
+          const shown: string[] = [];
+          const save = handleStrokeFinalized(
+            {
+              pageKey: spot.page.pageKey,
+              floorId: spot.page.floorId,
+              pageIndex: spot.page.pageIndex,
+              kind: "pen",
+              points: stroke.points,
+              pointerId: -1,
+              shapeStroke: stroke as AnnotationStroke,
+            },
+            { onShown: (id) => shown.push(id) },
+          );
+          // The new picture is the pick, ready to move and size, as in Survey.
+          if (selectToolRef.current) void pickNewMarks(shown, [save]);
         });
     };
     const onPaste = (event: ClipboardEvent) => {
@@ -1404,7 +1487,7 @@ export function StrokeLayer({
       window.removeEventListener(INSERT_IMAGE_EVENT, onInsert);
       document.removeEventListener("paste", onPaste);
     };
-  }, [handleStrokeFinalized, insertImageOn, pages, setHistoryError, walkthroughId]);
+  }, [handleStrokeFinalized, insertImageOn, pages, pickNewMarks, setHistoryError, walkthroughId]);
 
   // A finished mark from outside the layer (the phone's Counter): saved as a
   // new mark of the page's own, so Undo here takes it back.
@@ -1525,7 +1608,7 @@ export function StrokeLayer({
             isActivePage={activePageKey === null || activePageKey === pageKey}
             activeTool={activeTool}
             canSelect={ownsActiveViewer}
-            canMutate={ownsActiveViewer && !mutationBusy}
+            canMutate={ownsActiveViewer}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={styleForTool(strokeStyles, activeTool)}
@@ -1547,6 +1630,7 @@ export function StrokeLayer({
             onEraseAnnotation={handleEraseAnnotation}
             onUpdateAnnotation={handleStrokeUpdated}
             onPartialErase={handlePartialErase}
+            onEditingText={setEditingTextId}
             onPartialEraseRejected={reportPartialEraseRejected}
             onSelectAnnotation={selectAnnotation}
             onChangeSelection={changeSelection}
@@ -1647,6 +1731,8 @@ type PageStrokeOverlayProps = {
     stroke: AnnotationStroke,
   ) => void;
   onPartialErase: (changes: SavedStrokeMutation[]) => void | Promise<void>;
+  /** The saved text box whose words are open for typing, or null. */
+  onEditingText: (annotationId: string | null) => void;
   onPartialEraseRejected: () => void;
   onSelectAnnotation: (annotationId: string) => void;
   /** Shift-click adds a mark to the pick, Alt-click takes it out (Survey). */
@@ -1688,7 +1774,7 @@ function PageStrokeOverlay({
   floorId,
   pageIndex,
   pageKey,
-  activeTool,
+  activeTool: chosenTool,
   canSelect,
   canMutate,
   eraserMode,
@@ -1710,6 +1796,7 @@ function PageStrokeOverlay({
   onEraseAnnotation,
   onUpdateAnnotation,
   onPartialErase,
+  onEditingText,
   onPartialEraseRejected,
   onSelectAnnotation,
   onChangeSelection,
@@ -1726,6 +1813,15 @@ function PageStrokeOverlay({
   // Draw order (Bring to front / Send to back): later marks paint and take
   // clicks on top.
   const annotations = useMemo(() => sortByStackOrder(pageAnnotations), [pageAnnotations]);
+  // Calibration draws one known length, whichever measure tool asked for it,
+  // then asks for its real size. Picking another tool ends it.
+  const [calibrating, setCalibrating] = useState(false);
+  const [lastTool, setLastTool] = useState(chosenTool);
+  if (lastTool !== chosenTool) {
+    setLastTool(chosenTool);
+    if (chosenTool !== "measure-length") setCalibrating(false);
+  }
+  const activeTool: ToolId = calibrating ? "measure-length" : chosenTool;
   const svgRef = useRef<SVGSVGElement | null>(null);
   // Counter for rate-limited [draw:canvas:stroke-point] logging.
   const pointCounterRef = useRef(0);
@@ -1744,7 +1840,8 @@ function PageStrokeOverlay({
   const erasePreviewRef = useRef<
     ReadonlyMap<string, StrokeGeometry | "deleted">
   >(new Map());
-  const eraseBudgetRejectedRef = useRef(false);
+  const partialEraseRef = useRef<PartialErase>(new Map());
+  const partialEraseStuckRef = useRef(false);
   const eraseDragRef = useRef<PartialEraserDrag | null>(null);
   const [transformDragging, setTransformDragging] = useState(false);
   const transformAnnotationRef = useRef<AnnotationRecord | null>(null);
@@ -1847,6 +1944,8 @@ function PageStrokeOverlay({
   const textEditRef = useRef<{ annotationId: string; value: string } | null>(null);
   const textEditCaretAtEndRef = useRef(false);
   const commitTextEditRef = useRef<() => void>(() => {});
+  /** The press that closed an edited box: it does not open a new one as well. */
+  const closingTextPressRef = useRef<Event | null>(null);
   const setTextEdit = useCallback(
     (
       next:
@@ -1863,6 +1962,11 @@ function PageStrokeOverlay({
     [],
   );
   const textEditAnnotationId = textEdit?.annotationId ?? null;
+  useEffect(() => {
+    if (!textEditAnnotationId) return;
+    onEditingText(textEditAnnotationId);
+    return () => onEditingText(null);
+  }, [onEditingText, textEditAnnotationId]);
   useEffect(() => {
     if (!textEditAnnotationId) return;
     const textarea = textEditInputRef.current;
@@ -1946,7 +2050,12 @@ function PageStrokeOverlay({
   // A finger pressed for a Length's first end: dragging before lifting it
   // measures in one stroke, as Survey's phone does, instead of leaving a
   // one-point draft that the next tool change throws away.
+  // The press that made a path's first corner: Length and Cloud also draw by
+  // dragging from it.
   const pathPressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  // The path as it was before the press now down, for a press that turns into a pinch.
+  const pathBeforePressRef = useRef<{ pointerId: number; before: PathDraft | null } | null>(null);
+  const [cloudBox, setCloudBox] = useState<PathDraft | null>(null);
   const setPathDraft = useCallback((next: PathDraft | null) => {
     pathDraftRef.current = next;
     setPathDraftState(next);
@@ -1969,8 +2078,6 @@ function PageStrokeOverlay({
     });
   }, []);
   const [pageSizePt, setPageSizePt] = useState<PageSizePt | null>(null);
-  // Calibration draws a known length before asking for its real size.
-  const [calibrating, setCalibrating] = useState(false);
   const [scalePrompt, setScalePrompt] = useState<{
     draft: PathDraft | null;
     armLength?: () => void;
@@ -1995,6 +2102,14 @@ function PageStrokeOverlay({
     isTextHighlightActive;
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
+  useEffect(() => {
+    if (!isSelectTool) return;
+    const onPress = (event: PointerEvent) => {
+      pressTarget.current = event.target;
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    return () => window.removeEventListener("pointerdown", onPress, true);
+  }, [isSelectTool]);
   const isPanTool = activeTool === "pan";
   // Nightly "suite-match": the selection frame and grabbers as Survey draws them.
   const suiteMatch = useWebFeatureOn("suite-match");
@@ -2009,11 +2124,13 @@ function PageStrokeOverlay({
   useEffect(() => () => eraserNodeTap.cancel(), [eraserNodeTap]);
   // The press that picks a mark can open the tool row, which moves the page
   // under a still pointer. The lift then lands on bare page, and the browser
-  // sends that click to the page, so the click alone can't mean "drop the pick".
-  const pressBeganOnMark = useRef(false);
+  // sends that click to the page. So does letting go of a resize or rotate
+  // handle. The click alone can't mean "drop the pick": its press must have
+  // begun on the bare page too.
+  const pressTarget = useRef<EventTarget | null>(null);
   const eraseSession = useRef<{
     pointerId: number;
-    versions: Map<string, number | string>;
+    marks: Map<string, AnnotationRecord>;
   } | null>(null);
   const fullEraseDragRef = useRef<{
     moved: boolean;
@@ -2076,7 +2193,7 @@ function PageStrokeOverlay({
       const scale = (svg && screenToLocalScale(svg)) || visualScreenToLocalScale;
       const hit = fullEraserSweep(from, to, pageRect.w, pageRect.h, eraserRadiusPx * scale, cloudUnitScale);
       for (const { id, stroke } of annotations) {
-        if (hitIds.has(id) || id.startsWith("optimistic-") || id === textEdit?.annotationId) continue;
+        if (hitIds.has(id) || id === textEdit?.annotationId) continue;
         if (hit(stroke)) hitIds.add(id);
       }
     },
@@ -2316,6 +2433,22 @@ function PageStrokeOverlay({
     };
   }, [isNearViewport, isTextHighlightActive, pageKey]);
 
+  // A measurement's reading keeps off the plan's own words, so those are read
+  // for a page that has one or is being measured.
+  const [pageWords, setPageWords] = useState<ReturnType<typeof pageWordBoxes>>([]);
+  const readsWords =
+    isNearViewport && (isMeasureTool(activeTool) || annotations.some((mark) => Boolean(mark.stroke.measure)));
+  useEffect(() => {
+    if (!readsWords) return;
+    let live = true;
+    void loadTextForPage(pageKey).then((data) => {
+      if (live && data) setPageWords(pageWordBoxes(data));
+    });
+    return () => {
+      live = false;
+    };
+  }, [pageKey, readsWords]);
+
   // Keep selection handle scale synced with live zoom/resize without burning a
   // 60fps requestAnimationFrame loop while the user sits idle on a selected mark.
   useEffect(() => {
@@ -2489,69 +2622,17 @@ function PageStrokeOverlay({
       const svg = svgRef.current;
       if (!svg || pageRect.w <= 0 || pageRect.h <= 0) return;
       const screenToPageScale = screenToLocalScale(svg);
-      const next = new Map<string, StrokeGeometry | "deleted">();
-      const localRadius = eraserRadiusPx * screenToPageScale;
-      const bounds = strokePointBounds(points);
-      if (!bounds) return;
-      if (!isPartialErasePageWithinBudget(annotations)) {
-        eraseBudgetRejectedRef.current = true;
-        erasePreviewRef.current = new Map();
-        setErasePreview(new Map());
-        return;
-      }
-      const candidates = annotations.filter((annotation) => {
-        if (
-          annotation.stroke.text ||
-          annotation.stroke.textMarkup ||
-          annotation.stroke.image ||
-          annotation.stroke.shape ||
-          annotation.stroke.measure ||
-          annotation.stroke.opacity === 0 ||
-          annotation.stroke.locked
-        )
-          return false;
-        const inkRadius =
-          strokeInkPaddingPx(annotation.stroke);
-        return strokeIntersectsEraserBounds(
-          annotation.stroke,
-          bounds,
-          (localRadius + inkRadius) / pageRect.w,
-          (localRadius + inkRadius) / pageRect.h,
-        );
+      const { preview, stuck } = advancePartialErase(partialEraseRef.current, {
+        annotations,
+        points,
+        pageWidth: pageRect.w,
+        pageHeight: pageRect.h,
+        eraserRadiusPx,
+        screenToPageScale,
       });
-      const totalPoints = candidates.reduce(
-        (count, annotation) =>
-          count + strokeGeometryPoints(annotation.stroke).length,
-        0,
-      );
-      if (candidates.length > 8 || totalPoints > 1_000) {
-        eraseBudgetRejectedRef.current = true;
-        erasePreviewRef.current = new Map();
-        setErasePreview(new Map());
-        return;
-      }
-      eraseBudgetRejectedRef.current = false;
-      for (const annotation of candidates) {
-        if (annotation.id.startsWith("optimistic-")) continue;
-        const result = eraseStrokeGeometry({
-          stroke: annotation.stroke,
-          eraserPoints: points,
-          pageWidth: pageRect.w,
-          pageHeight: pageRect.h,
-          eraserRadiusPx,
-          screenToPageScale,
-        });
-        if (result.kind === "rejected") {
-          eraseBudgetRejectedRef.current = true;
-          erasePreviewRef.current = new Map();
-          setErasePreview(new Map());
-          return;
-        }
-        if (result.kind === "updated") next.set(annotation.id, result.geometry);
-        else if (result.kind === "deleted") next.set(annotation.id, "deleted");
-      }
-      erasePreviewRef.current = next;
-      setErasePreview(next);
+      partialEraseStuckRef.current = stuck;
+      erasePreviewRef.current = preview;
+      setErasePreview(preview);
     },
     [annotations, eraserRadiusPx, pageRect.h, pageRect.w],
   );
@@ -2561,6 +2642,10 @@ function PageStrokeOverlay({
     [canMutate, canSelect],
   );
 
+  // What was picked before a finger's press picked a new mark, for as long as
+  // that press may still turn into a pinch.
+  const pressPickRef = useRef<{ pointerId: number; before: readonly string[] } | null>(null);
+
   const beginTransform = useCallback(
     (
       event: Pick<PointerEvent, "pointerId" | "clientX" | "clientY" | "pointerType" | "isPrimary" | "shiftKey" | "altKey" | "preventDefault" | "stopPropagation">,
@@ -2569,6 +2654,10 @@ function PageStrokeOverlay({
       handle?: ResizeHandle,
       vertex?: { index: number; stroke?: AnnotationStroke },
     ) => {
+      pressPickRef.current =
+        event.pointerType !== "mouse" && !selectedAnnotationIds.has(annotation.id)
+          ? { pointerId: event.pointerId, before: [...selectedAnnotationIds] }
+          : null;
       if (
         (mode === "move" || mode === "resize") &&
         longPressMayArm(event.pointerType) &&
@@ -2846,6 +2935,25 @@ function PageStrokeOverlay({
     [annotations, onPartialErase, saveMeasurement, scalePrompt, scaleRecord, onTextCreate, pageKey, floorId, pageIndex],
   );
 
+  const strokeForPathDraft = useCallback(
+    (draft: PathDraft) =>
+      pathDraftStroke({
+        draft,
+        color: penStyle.color,
+        widthPx: penStyle.widthPx,
+        lineStyle: penStyle.lineStyle ?? "solid",
+        startArrowhead: penStyle.startArrowhead,
+        endArrowhead: penStyle.endArrowhead,
+        fillColor: penStyle.fillColor,
+        fillOpacity: penStyle.fillOpacity,
+        cloudIntensity: penStyle.cloudIntensity,
+        hatch: hatchOn ? penStyle.hatch : undefined,
+        curved: curveOn && penStyle.curved === true,
+        frame: { width: pageRect.w, height: pageRect.h },
+      }),
+    [curveOn, hatchOn, pageRect.h, pageRect.w, penStyle],
+  );
+
   const commitPathDraft = useCallback(
     (draft: PathDraft, leavingTool = false) => {
       // Survey leaves a short draft on screen when Enter is pressed too early.
@@ -2881,20 +2989,7 @@ function PageStrokeOverlay({
         }
         return;
       }
-      const stroke = pathDraftStroke({
-        draft,
-        color: penStyle.color,
-        widthPx: penStyle.widthPx,
-        lineStyle: penStyle.lineStyle ?? "solid",
-        startArrowhead: penStyle.startArrowhead,
-        endArrowhead: penStyle.endArrowhead,
-        fillColor: penStyle.fillColor,
-        fillOpacity: penStyle.fillOpacity,
-        cloudIntensity: penStyle.cloudIntensity,
-        hatch: hatchOn ? penStyle.hatch : undefined,
-        curved: curveOn && penStyle.curved === true,
-        frame: { width: pageRect.w, height: pageRect.h },
-      });
+      const stroke = strokeForPathDraft(draft);
       if (!stroke) return;
       // Nightly "suite-match": a polygon or cloud is drawn at its Border
       // opacity, as in Survey (suite-opacity.ts).
@@ -2918,22 +3013,11 @@ function PageStrokeOverlay({
       pageRect.h,
       pageRect.w,
       pageScale,
-      penStyle.color,
-      penStyle.endArrowhead,
-      penStyle.fillColor,
-      penStyle.fillOpacity,
-      penStyle.cloudIntensity,
-      penStyle.curved,
-      penStyle.hatch,
-      penStyle.lineStyle,
-      penStyle.startArrowhead,
-      penStyle.widthPx,
       penStyle.opacity,
-      hatchOn,
-      curveOn,
       suiteMatch,
       saveMeasurement,
       setPathDraft,
+      strokeForPathDraft,
     ],
   );
   const commitPathDraftRef = useRef(commitPathDraft);
@@ -3016,13 +3100,14 @@ function PageStrokeOverlay({
         }
         eraseSession.current = {
           pointerId: e.pointerId,
-          versions: new Map(annotations.filter(({ stroke }) => !stroke.locked && stroke.opacity > 0)
-            .map((a) => [a.id, a.revision ?? a.updated_at])),
+          marks: new Map(annotations.filter(({ stroke }) => !stroke.locked && stroke.opacity > 0)
+            .map((a) => [a.id, a])),
         };
         if (partialEraserActive) {
           const drag = beginPartialEraserDrag(point);
           eraseDragRef.current = drag;
-          eraseBudgetRejectedRef.current = false;
+          partialEraseRef.current = new Map();
+          partialEraseStuckRef.current = false;
           setEraserTrail(drag.points);
           previewPartialErase(drag.points);
           return;
@@ -3043,6 +3128,9 @@ function PageStrokeOverlay({
       if (isClickPathTool(activeTool)) {
         if (scalePrompt) return;
         if (e.button !== 0) return;
+        // A pinch's second finger never places a corner.
+        if (e.pointerType === "touch" && e.isPrimary === false) return;
+        setCloudBox(null);
         const point = eventToPercent(e);
         if (!point) return;
         e.preventDefault();
@@ -3051,12 +3139,16 @@ function PageStrokeOverlay({
           pageHeight: pageRect.h,
           constrain: e.shiftKey,
         });
-        if (result.type === "finish") {
+        // A known length is one straight line: its second end finishes it.
+        const knownLength = calibrating && result.draft.points.length === 2;
+        pathBeforePressRef.current = null;
+        if (result.type === "finish" || knownLength) {
           pathPressRef.current = null;
           commitPathDraft(result.draft);
         } else {
           pathPressRef.current =
-            activeTool === "measure-length" && e.pointerType !== "mouse" && result.draft.points.length === 1
+            result.draft.points.length === 1 &&
+            (activeTool === "shape-cloud" || activeTool === "measure-length")
               ? { pointerId: e.pointerId, x: e.clientX, y: e.clientY }
               : null;
           if (pathPressRef.current) {
@@ -3066,6 +3158,7 @@ function PageStrokeOverlay({
               // Capture can fail in synthetic environments.
             }
           }
+          pathBeforePressRef.current = { pointerId: e.pointerId, before: pathDraftRef.current };
           setPathDraft(result.draft);
           setPathHover(null);
         }
@@ -3137,6 +3230,10 @@ function PageStrokeOverlay({
           e.preventDefault();
           textEditCaretAtEndRef.current = true;
           beginTextEdit(tapped);
+          return;
+        }
+        if (closingTextPressRef.current === e.nativeEvent) {
+          e.preventDefault();
           return;
         }
       }
@@ -3232,6 +3329,7 @@ function PageStrokeOverlay({
       canMutate,
       stylusOnly,
       beginTextEdit,
+      calibrating,
       commitPathDraft,
       eventToPercent,
       eventToStrokePercent,
@@ -3311,12 +3409,6 @@ function PageStrokeOverlay({
         const nextDrag = advancePartialEraserDrag(eraseDrag, point);
         eraseDragRef.current = nextDrag;
         setEraserTrail(nextDrag.points);
-        if (nextDrag.rejected) {
-          eraseBudgetRejectedRef.current = true;
-          erasePreviewRef.current = new Map();
-          setErasePreview(new Map());
-          return;
-        }
         previewPartialErase(nextDrag.points);
         return;
       }
@@ -3530,6 +3622,15 @@ function PageStrokeOverlay({
       }
       if (pathDraft) {
         const point = eventToPercent(e);
+        const press = pathPressRef.current;
+        if (point && pathDraft.tool === "shape-cloud" && press?.pointerId === e.pointerId) {
+          if (cloudBox || Math.hypot(e.clientX - press.x, e.clientY - press.y) > PATH_DRAG_PX) {
+            setCloudBox(cloudBoxDraft(pathDraft.points[0]!, point, {
+              pageWidth: pageRect.w, pageHeight: pageRect.h, square: e.shiftKey,
+            }));
+          }
+          return;
+        }
         if (point) setPathHover({ point, constrain: e.shiftKey });
         return;
       }
@@ -3604,6 +3705,7 @@ function PageStrokeOverlay({
       }
     },
     [
+      cloudBox,
       clientToPercent,
       eventToPercent,
       eventToStrokePercent,
@@ -3628,12 +3730,20 @@ function PageStrokeOverlay({
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      if (pathBeforePressRef.current?.pointerId === e.pointerId) pathBeforePressRef.current = null;
       const pathPress = pathPressRef.current;
       if (pathPress && pathPress.pointerId === e.pointerId) {
         pathPressRef.current = null;
         const draft = pathDraftRef.current;
         const end = eventToPercent(e);
-        const dragged = Math.hypot(e.clientX - pathPress.x, e.clientY - pathPress.y) > 10;
+        setCloudBox(null);
+        const dragged = Math.hypot(e.clientX - pathPress.x, e.clientY - pathPress.y) > PATH_DRAG_PX;
+        if (dragged && end && draft?.tool === "shape-cloud" && draft.points.length === 1) {
+          commitPathDraft(cloudBoxDraft(draft.points[0]!, end, {
+            pageWidth: pageRect.w, pageHeight: pageRect.h, square: e.shiftKey,
+          }));
+          return;
+        }
         if (dragged && end && draft?.tool === "measure-length" && draft.points.length === 1) {
           const result = addPathClick(draft, draft.tool, end, {
             pageWidth: pageRect.w,
@@ -3702,10 +3812,8 @@ function PageStrokeOverlay({
         return;
       }
       if (eraseSession.current && eraseSession.current.pointerId !== e.pointerId) return;
-      const session = eraseSession.current;
+      const startedMarks = eraseSession.current?.marks ?? new Map<string, AnnotationRecord>();
       eraseSession.current = null;
-      const stillEditable = (a: AnnotationRecord) =>
-        !a.stroke.locked && a.stroke.opacity > 0 && session?.versions.get(a.id) === (a.revision ?? a.updated_at);
       const fullEraseDrag = fullEraseDragRef.current;
       if (fullEraseDrag) {
         const hitIds = fullEraseDrag.hitIds;
@@ -3716,11 +3824,7 @@ function PageStrokeOverlay({
         const end = eventToPercent(e);
         if (end) hitTestFullEraser(fullEraseDrag.points.at(-1)!, end, hitIds);
         if (hitIds.size > 0) {
-          const changes: SavedStrokeMutation[] = [];
-          for (const annotation of annotations) {
-            if (!hitIds.has(annotation.id) || !stillEditable(annotation)) continue;
-            changes.push({ annotation, stroke: null });
-          }
+          const changes = erasedChanges([...hitIds].map((id) => [id, null] as const), startedMarks, annotations);
           if (changes.length > 0) void onPartialErase(changes);
         } else if (!fullEraseDrag.moved && isEraserTap(fullEraseDrag.startClient, e.clientX, e.clientY)) {
           // This layer sits over the Nodes while the eraser is on, so a tap
@@ -3737,35 +3841,28 @@ function PageStrokeOverlay({
       if (eraseDrag) {
         const end = eventToPercent(e);
         const last = eraseDrag.points.at(-1)!;
-        // Pointer-up often repeats the last sample. Don't charge it twice
-        // against the sample limit or discard a rejected drag.
+        // Pointer-up often repeats the last sample.
         const finalDrag = end && (end.xPct !== last.xPct || end.yPct !== last.yPct)
           ? advancePartialEraserDrag(eraseDrag, end) : eraseDrag;
-        if (finalDrag !== eraseDrag && !finalDrag.rejected && !eraseBudgetRejectedRef.current) {
+        if (finalDrag !== eraseDrag) {
           previewPartialErase(finalDrag.points);
         }
         const preview = erasePreviewRef.current;
-        const wasRejected = finalDrag.rejected || eraseBudgetRejectedRef.current;
+        const stuck = partialEraseStuckRef.current;
         eraseDragRef.current = null;
         erasePreviewRef.current = new Map();
-        eraseBudgetRejectedRef.current = false;
+        partialEraseRef.current = new Map();
+        partialEraseStuckRef.current = false;
         setEraserTrail(null);
         setErasePreview(new Map());
         if (!canMutate || !partialEraserActive || !isNearViewport || marksHidden()) return;
-        if (wasRejected) {
-          onPartialEraseRejected();
-        } else if (preview.size > 0) {
-          const changes: SavedStrokeMutation[] = [];
-          for (const annotation of annotations) {
-            const erased = preview.get(annotation.id);
-            if (!erased || !stillEditable(annotation)) continue;
-            changes.push({
-              annotation,
-              stroke: erased === "deleted" ? null : erased,
-            });
-          }
-          if (changes.length > 0) void onPartialErase(changes);
-        }
+        const changes = erasedChanges(
+          [...preview].map(([id, erased]) => [id, erased === "deleted" ? null : erased] as const),
+          startedMarks,
+          annotations,
+        );
+        if (changes.length > 0) void onPartialErase(changes);
+        else if (stuck) onPartialEraseRejected();
         return;
       }
       const activeTouchTap = activeTouchTapRef.current;
@@ -4042,11 +4139,27 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      // A pinch or a scroll that began on a mark was never a pick.
+      const pressPick = pressPickRef.current;
+      pressPickRef.current = null;
+      if (pressPick && pressPick.pointerId === event.pointerId) {
+        const [first, ...rest] = pressPick.before;
+        if (first === undefined) onClearSelection();
+        else onSelectAnnotation(first);
+        for (const id of rest) onChangeSelection(id, "add");
+      }
       if (eraseSession.current && eraseSession.current.pointerId !== event.pointerId) return;
       eraseSession.current = null;
       clearTouchTextTap();
       calloutPressRef.current = null;
       setCalloutPreview(null);
+      pathPressRef.current = null;
+      const beforePress = pathBeforePressRef.current;
+      if (beforePress?.pointerId === event.pointerId) {
+        pathBeforePressRef.current = null;
+        setPathDraft(beforePress.before);
+      }
+      setCloudBox(null);
       highlightDragRef.current = null;
       setHighlightPreview(null);
       fullEraseDragRef.current = null;
@@ -4054,7 +4167,8 @@ function PageStrokeOverlay({
       setFullEraseHitIds(new Set());
       eraseDragRef.current = null;
       erasePreviewRef.current = new Map();
-      eraseBudgetRejectedRef.current = false;
+      partialEraseRef.current = new Map();
+      partialEraseStuckRef.current = false;
       setErasePreview(new Map());
       clearSmartInk();
       if (groupTransformRef.current) {
@@ -4072,7 +4186,18 @@ function PageStrokeOverlay({
         onStrokeCancel(event.pointerId);
       }
     },
-    [clearSmartInk, clearTouchTextTap, liveStroke, liveStrokeRef, onStrokeCancel, pageKey],
+    [
+      clearSmartInk,
+      clearTouchTextTap,
+      liveStroke,
+      liveStrokeRef,
+      onChangeSelection,
+      onClearSelection,
+      onSelectAnnotation,
+      onStrokeCancel,
+      pageKey,
+      setPathDraft,
+    ],
   );
 
   // Live-stroke style — pulled per-tool so the in-progress path looks like
@@ -4251,13 +4376,7 @@ function PageStrokeOverlay({
       // without opening a second empty box on the same press (#486).
       if (svgRef.current?.contains(target)) return;
       // Keep the draft open while adjusting font/color settings in the subrow.
-      if (
-        target.closest(
-          '[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"]',
-        )
-      ) {
-        return;
-      }
+      if (target.closest(TEXT_STYLE_CONTROLS)) return;
       commitTextDraftRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
@@ -4267,6 +4386,37 @@ function PageStrokeOverlay({
     if (activeTool === "text" || activeTool === "callout") return;
     if (textDraftRef.current) commitTextDraftRef.current();
   }, [activeTool]);
+  // A press on a style control takes the focus out of the box (in Safari with
+  // no new focus to see), so the press itself says why it was lost.
+  const stylingTextRef = useRef(false);
+  useEffect(() => {
+    if (!textTypingOpen) return;
+    const field = () => textEditInputRef.current ?? textDraftInputRef.current;
+    const onPress = (event: PointerEvent) => {
+      stylingTextRef.current = event.target instanceof Element && event.target.closest(TEXT_STYLE_CONTROLS) !== null;
+    };
+    let timers: number[] = [];
+    const backToTyping = () => {
+      const active = document.activeElement;
+      if (document.querySelector(`[data-tool-dock-popover], ${TEXT_STYLE_SHEET}:not([hidden], [inert])`) || active?.matches("input, select, textarea")) return;
+      field()?.focus({ preventScroll: true });
+    };
+    const onClick = () => {
+      if (!stylingTextRef.current) return;
+      // Again once a menu has had time to close.
+      timers = [0, 160].map((delay) => window.setTimeout(backToTyping, delay));
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    window.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPress, true);
+      window.removeEventListener("click", onClick, true);
+      timers.forEach((timer) => window.clearTimeout(timer));
+      stylingTextRef.current = false;
+    };
+  }, [textTypingOpen]);
+  const leftForStyling = (event: ReactFocusEvent) =>
+    stylingTextRef.current || Boolean(event.relatedTarget?.closest(TEXT_STYLE_CONTROLS));
   const commitTextEdit = useCallback(() => {
     const activeEdit = textEditRef.current;
     if (!activeEdit) return;
@@ -4314,13 +4464,8 @@ function PageStrokeOverlay({
       const target = event.target as Element | null;
       if (!target) return;
       if (textEditInputRef.current?.contains(target)) return;
-      if (
-        target.closest(
-          '[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"]',
-        )
-      ) {
-        return;
-      }
+      if (target.closest(TEXT_STYLE_CONTROLS)) return;
+      closingTextPressRef.current = event;
       commitTextEditRef.current();
     };
     window.addEventListener("pointerdown", onOutsidePointerDown, true);
@@ -4493,9 +4638,17 @@ function PageStrokeOverlay({
       armMarkLongPress(event);
       beginTransform(event, annotation, "move");
     };
+    // That press can land beside the mark's own path, so its cancel (a pinch,
+    // edit-cancel-on-pinch.ts) may never cross the drawing.
+    const cancelled = (event: PointerEvent) =>
+      handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>);
     page.addEventListener("pointerdown", press, true);
-    return () => page.removeEventListener("pointerdown", press, true);
-  }, [armMarkLongPress, beginTransform, canTransformMark, canSelect, hitCandidates,
+    page.addEventListener("pointercancel", cancelled);
+    return () => {
+      page.removeEventListener("pointerdown", press, true);
+      page.removeEventListener("pointercancel", cancelled);
+    };
+  }, [armMarkLongPress, handlePointerCancel, beginTransform, canTransformMark, canSelect, hitCandidates,
     pickMarkAtClientPoint, isSelectTool, isTextSelectMode, onSelectAnnotation, shouldPaintAnnotations]);
   useEffect(() => {
     const page = svgRef.current?.parentElement;
@@ -4704,7 +4857,7 @@ function PageStrokeOverlay({
           : []),
         {
           label: "Copy format",
-          icon: "copy",
+          icon: "copyFormat",
           disabled: !canCopyFmt,
           onSelect: () => {
             const s = menuAnnotation.stroke;
@@ -4721,7 +4874,7 @@ function PageStrokeOverlay({
         },
         {
           label: "Paste format",
-          icon: "paste",
+          icon: "pasteFormat",
           disabled: !hasFormat || allLocked,
           onSelect: () => {
             const fmt = copiedMarkFormatClipboard;
@@ -4771,6 +4924,7 @@ function PageStrokeOverlay({
               "separator",
               {
                 label: "Properties",
+                icon: "expandMenu",
                 onSelect: () => {
                   if (!selectedAnnotationIds.has(menuAnnotation.id)) {
                     onSelectAnnotation(menuAnnotation.id);
@@ -4843,6 +4997,7 @@ function PageStrokeOverlay({
   ]);
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
+  const groupFrameRef = useRef<SVGRectElement | null>(null);
   // Local units per page point; null on a page with no PDF size (a photo).
   const pxPerPt =
     pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : null;
@@ -5148,9 +5303,6 @@ function PageStrokeOverlay({
               ? 55
               : 5,
         }}
-        onPointerDownCapture={() => {
-          pressBeganOnMark.current = false;
-        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -5160,9 +5312,9 @@ function PageStrokeOverlay({
         }}
         onClick={(e) => {
           if (eraserNodeTap.passOn()) return;
-          const beganOnMark = pressBeganOnMark.current;
-          pressBeganOnMark.current = false;
-          if (beganOnMark) return;
+          const press = pressTarget.current;
+          pressTarget.current = null;
+          if (press && press !== e.currentTarget) return;
           if (isSelectTool && e.target === e.currentTarget) onClearSelection();
         }}
         // touch-action: none so the browser doesn't treat the pen-drag as
@@ -5486,7 +5638,9 @@ function PageStrokeOverlay({
                   : cloud
                     ? cloud
                     : geometry?.type === "centerline"
-                      ? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                      ? (stroke.shape?.kind === "ellipse"
+                          ? ellipseSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                          : null) ?? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
                       : "";
               const label =
                 stroke.measure && pageSizePt && geometry?.type === "centerline"
@@ -5582,9 +5736,11 @@ function PageStrokeOverlay({
                   {heads}
                   {label && pageSizePt ? <MeasureLabelText
                     label={label}
-                    color={stroke.color}
+                    kind={stroke.measure!.kind}
+                    points={geometry?.type === "centerline" ? geometry.segments[0] ?? [] : []}
                     pageRect={pageRect}
-                    pageSizePt={pageSizePt}
+                    screenToLocal={visualScreenToLocalScale}
+                    words={pageWords}
                     annotationId={a.id}
                   /> : null}
                 </g>
@@ -5645,6 +5801,7 @@ function PageStrokeOverlay({
           >
             {/* Survey's group frame: one dashed box round every picked mark, at 0.6. */}
             <rect
+              ref={groupFrameRef}
               x={groupBox.left - groupPad}
               y={groupBox.top - groupPad}
               width={groupBox.width + groupPad * 2}
@@ -5732,7 +5889,10 @@ function PageStrokeOverlay({
                 cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)
                   ? cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)!
                   : liveShapeStroke?.geometry?.type === "centerline"
-                  ? segmentsToSvgPath(
+                  ? (liveShapeStroke.shape?.kind === "ellipse"
+                      ? ellipseSvgPath(liveShapeStroke.geometry.segments, pageRect.w, pageRect.h)
+                      : null) ??
+                    segmentsToSvgPath(
                       liveShapeStroke.geometry.segments,
                       pageRect.w,
                       pageRect.h,
@@ -5830,7 +5990,37 @@ function PageStrokeOverlay({
           );
         })() : null}
 
-        {pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (
+        {cloudBox && pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (() => {
+          const stroke = strokeForPathDraft(cloudBox);
+          const d = stroke && cloudSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale);
+          return stroke && d ? (
+            <path
+              data-cloud-box=""
+              d={d}
+              stroke={stroke.color}
+              strokeWidth={stroke.widthPx}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+              pointerEvents="none"
+            />
+          ) : null;
+        })() : null}
+
+        {scalePrompt?.draft && pageRect.w > 0 && pageRect.h > 0 ? (
+          // "This line is": the line stays while its length is asked.
+          <path
+            data-calibration-line=""
+            d={pointsToSvgPath(scalePrompt.draft.points, pageRect.w, pageRect.h)}
+            stroke={penStyle.color}
+            strokeWidth={penStyle.widthPx}
+            strokeLinecap="round"
+            fill="none"
+            pointerEvents="none"
+          />
+        ) : null}
+
+        {pathDraft && !cloudBox && pageRect.w > 0 && pageRect.h > 0 ? (
           <g data-path-draft={pathDraft.tool} pointerEvents="none">
             <path
               d={pointsToSvgPath(
@@ -5926,9 +6116,11 @@ function PageStrokeOverlay({
                       {label ? (
                         <MeasureLabelText
                           label={label}
-                          color={penStyle.color}
+                          kind={kind}
+                          points={preview}
                           pageRect={pageRect}
-                          pageSizePt={pageSizePt}
+                          screenToLocal={visualScreenToLocalScale}
+                          words={pageWords}
                         />
                       ) : null}
                       {livePill}
@@ -6046,6 +6238,11 @@ function PageStrokeOverlay({
               maxLength={ANNOTATION_MUTATION_LIMITS.maxTextLength}
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => {
+                // Back from a style button: the caret stays where it was.
+                if (stylingTextRef.current) {
+                  stylingTextRef.current = false;
+                  return;
+                }
                 // A Text tool tap puts the caret after the words, to add to them;
                 // a double-click or Edit text selects them all, as before.
                 const field = event.currentTarget;
@@ -6061,12 +6258,16 @@ function PageStrokeOverlay({
                   current ? { ...current, value: event.target.value } : current,
                 )
               }
-              onBlur={commitTextEdit}
+              onBlur={(event) => {
+                if (!leftForStyling(event)) commitTextEdit();
+              }}
               onKeyDown={(event) => {
                 event.stopPropagation();
+                // Escape closes the box and keeps the words, as Survey: typed
+                // text is the one thing nobody can get back.
                 if (event.key === "Escape") {
                   event.preventDefault();
-                  setTextEdit(null);
+                  commitTextEdit();
                 }
                 if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
                   event.currentTarget.blur();
@@ -6139,6 +6340,9 @@ function PageStrokeOverlay({
             ref={textDraftInputRef}
             autoFocus
             data-text-draft=""
+            onFocus={() => {
+              stylingTextRef.current = false;
+            }}
             aria-label={textDraft.kind === "callout" ? "Callout text" : "Text annotation"}
             value={textDraft.value}
             maxLength={ANNOTATION_MUTATION_LIMITS.maxTextLength}
@@ -6151,12 +6355,15 @@ function PageStrokeOverlay({
                 current ? { ...current, value: event.target.value } : current,
               )
             }
-            onBlur={commitTextDraft}
+            onBlur={(event) => {
+              if (!leftForStyling(event)) commitTextDraft();
+            }}
             onKeyDown={(event) => {
               event.stopPropagation();
+              // Escape keeps the words too; an empty box goes.
               if (event.key === "Escape") {
                 event.preventDefault();
-                setTextDraft(null);
+                commitTextDraft();
                 return;
               }
               if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -6196,33 +6403,40 @@ function PageStrokeOverlay({
       isActivePage &&
       isMeasureTool(activeTool) &&
       activeTool !== "measure-angle" &&
-      !pageScale &&
+      (calibrating || !pageScale) &&
       !scalePrompt &&
-      !calibrating &&
       typeof document !== "undefined"
         ? createPortal(
             // Survey's chip (PDFViewer .measure-no-scale-chip, marksHidden.css):
             // fixed above the bottom edge, at the window's own size, so the
             // page's zoom never shrinks it and the tool bar never covers it (#678).
+            // On a phone it stands on the pinned tools (49px) over the dock, and
+            // under a sheet (94), whose buttons it would cover.
             <div
               data-measure-scale-chip={pageKey}
               role="status"
-              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
+              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] phone:bottom-[calc(var(--phone-dock-bar,46px)+57px)] phone:z-[90] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
             >
-              <span>No scale set. Lengths read 1:1.</span>
+              <span>{calibrating ? "Draw along a length you know." : "No scale set. Lengths read 1:1."}</span>
               <button
                 type="button"
-                data-measure-set-scale-button=""
-                onClick={() =>
+                data-measure-set-scale-button={calibrating ? undefined : ""}
+                onClick={() => {
+                  if (calibrating) {
+                    setCalibrating(false);
+                    setPathDraft(null);
+                    setPathHover(null);
+                    return;
+                  }
                   setScalePrompt({
                     draft: null,
                     left: Math.max(8, (window.innerWidth - 248) / 2),
                     top: Math.max(8, (window.innerHeight - 240) / 2),
-                  })
-                }
+                  });
+                }}
                 className="flex-none rounded-full bg-[var(--accent)] px-3 py-1 font-medium text-[var(--on-accent)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:duration-0"
               >
-                Set scale
+                {calibrating ? "Cancel" : "Set scale"}
               </button>
             </div>,
             document.body,
@@ -6268,13 +6482,7 @@ function PageStrokeOverlay({
 
       {shouldPaintAnnotations &&
       ((canSelect && isSelectTool && !isTextSelectMode) || (canMutate && isEraserTool && eraserMode === "entire"))
-        ? <svg
-            aria-hidden="true"
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", zIndex: 56 }}
-            onPointerDownCapture={() => {
-              pressBeganOnMark.current = true;
-            }}
-          >
+        ? <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", zIndex: 56 }}>
           {annotations.flatMap((annotation) => {
             const canEditMark = canTransformMark(annotation.id);
             if (
@@ -6681,7 +6889,7 @@ function PageStrokeOverlay({
         <SelectionQuickBar
           frameRef={selectionFrameRef}
           visible={!selectionGesture && !textEdit}
-          mark={quickBarMark(selectedAnnotation.kind, selectedStroke)}
+          mark={selectedStroke.image ? undefined : quickBarMark(selectedAnnotation.kind, selectedStroke)}
           onEditText={
             isEditableTextAnnotation(selectedAnnotation)
               ? () => beginTextEdit(selectedAnnotation)
@@ -6704,6 +6912,18 @@ function PageStrokeOverlay({
           onMore={(point) => openCanvasMenu(point, selectedAnnotation.id)}
         />
       ) : null}
+      {/* Several picked marks get the same bar, as in Survey: how many, then
+          what can be done to all of them. */}
+      {isSelectTool && canEditSelected && groupBox && groupMembers.length > 1 ? (
+        <SelectionQuickBar
+          frameRef={groupFrameRef}
+          visible={!selectionGesture && !textEdit}
+          count={groupMembers.length}
+          onDuplicate={groupLocked ? undefined : () => onMarkCommand("duplicate", groupMembers)}
+          onDelete={groupLocked ? undefined : () => onMarkCommand("delete", groupMembers)}
+          onMore={(point) => openCanvasMenu(point, groupMembers[0].id)}
+        />
+      ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (
         <BlankPageDialog
           pageLabel="this page"
@@ -6716,7 +6936,9 @@ function PageStrokeOverlay({
           x={canvasMenu.x}
           y={canvasMenu.y}
           touch={canvasMenu.touch}
-          selectionTarget={canvasMenu.annotationId ? () => selectionFrameRef.current : undefined}
+          selectionTarget={
+            canvasMenu.annotationId ? () => groupFrameRef.current ?? selectionFrameRef.current : undefined
+          }
           label={
             canvasMenu.annotationId
               ? menuTargets.length > 1
@@ -6848,42 +7070,61 @@ function TextMarkupBand({
   );
 }
 
+/** Survey's measurement pill: one screen size at any zoom, clear of the line. */
 function MeasureLabelText({
   label,
-  color,
+  kind,
+  points,
   pageRect,
-  pageSizePt,
+  screenToLocal,
+  words,
   annotationId,
 }: {
   label: MeasurementLabel;
-  color: string;
+  kind: MeasureKind;
+  points: ReadonlyArray<StrokePoint>;
   pageRect: { w: number; h: number };
-  pageSizePt: PageSizePt;
+  screenToLocal: number;
+  words: ReturnType<typeof pageWordBoxes>;
   annotationId?: string;
 }) {
-  // Page CSS px at 100% zoom are PDF points x 96/72.
-  const fontSize = Math.max(6, (12 * pageRect.w) / (pageSizePt.width * (96 / 72)));
-  const x = label.xPct * pageRect.w;
-  const y = label.yPct * pageRect.h;
+  const xs = points.map((point) => point.xPct * pageRect.w);
+  const ys = points.map((point) => point.yPct * pageRect.h);
+  const room =
+    kind === "length"
+      ? points.length === 2 ? Math.hypot(xs[1]! - xs[0]!, ys[1]! - ys[0]!) : 0
+      : Math.max(...ys) - Math.min(...ys);
+  const pill = placeMeasureLabel({ label, kind, unitsPerPx: screenToLocal, page: pageRect, room, words });
   return (
-    <text
+    <g
       data-measure-label={annotationId ?? "draft"}
-      x={x}
-      y={y - fontSize * 0.45}
-      transform={label.angle ? `rotate(${label.angle} ${x} ${y})` : undefined}
-      textAnchor="middle"
-      fontFamily="Helvetica, Arial, sans-serif"
-      fontSize={fontSize}
-      fontWeight={600}
-      fill={color}
-      stroke="#ffffff"
-      strokeWidth={fontSize * 0.28}
-      strokeLinejoin="round"
-      paintOrder="stroke"
+      transform={pill.angle ? `rotate(${pill.angle} ${pill.cx} ${pill.cy})` : undefined}
       pointerEvents="none"
     >
-      {label.text}
-    </text>
+      <rect
+        x={pill.cx - pill.width / 2}
+        y={pill.cy - pill.height / 2}
+        width={pill.width}
+        height={pill.height}
+        rx={pill.height / 2}
+        fill="#ffffff"
+        fillOpacity={0.95}
+        stroke="#d1d5db"
+        strokeWidth={pill.fontSize / 12}
+      />
+      <text
+        x={pill.cx}
+        y={pill.cy}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontFamily="Helvetica, Arial, sans-serif"
+        fontSize={pill.fontSize}
+        fontWeight={600}
+        fill="#1f2937"
+      >
+        {label.text}
+      </text>
+    </g>
   );
 }
 
@@ -7059,8 +7300,8 @@ function groupMenuItems(
   if (!plan.canGroup && !plan.canUngroup) return [];
   return [
     "separator",
-    ...(plan.canGroup ? [{ label: "Group", onSelect: () => onMarkCommand("group", targets) }] : []),
-    ...(plan.canUngroup ? [{ label: "Ungroup", onSelect: () => onMarkCommand("ungroup", targets) }] : []),
+    ...(plan.canGroup ? [{ label: "Group", icon: "group" as const, onSelect: () => onMarkCommand("group", targets) }] : []),
+    ...(plan.canUngroup ? [{ label: "Ungroup", icon: "group" as const, onSelect: () => onMarkCommand("ungroup", targets) }] : []),
   ];
 }
 
@@ -7073,6 +7314,7 @@ function arrangeMenuItems(
   return [
     {
       label: "Align",
+      icon: "alignLeft",
       submenu: [
         ...ALIGN_MENU.map(({ mode, label }) => ({
           label,

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { deleteAudioAction } from "@/app/actions/media-actions";
+import { orUnreachable } from "@/lib/server-reach";
 import { useRecordMediaDelete } from "./use-media-history";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import {
@@ -95,7 +96,7 @@ export function AudioCarousel({
       setIndex(safeIndex - 1);
     }
     startDelete(async () => {
-      const result = await deleteAudioAction({ audioId: targetId });
+      const result = await orUnreachable(deleteAudioAction({ audioId: targetId }));
       if (result.ok) recordMediaDelete(deletedRecord);
       if (!result.ok) {
         console.warn("[audio-carousel] delete failed", { id: targetId, reason: result.reason });

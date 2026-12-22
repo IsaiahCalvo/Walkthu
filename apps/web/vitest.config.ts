@@ -1,9 +1,12 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
+import { oneDismissRulesPlugin } from "./scripts/vite-one-dismiss-rules.mjs";
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
+  // As vite.config.ts.
+  plugins: [oneDismissRulesPlugin(r("."))],
   resolve: {
     alias: {
       "@": r("./src"),

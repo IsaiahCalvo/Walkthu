@@ -12,6 +12,7 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { createLocalRows } from "@/lib/local-rows";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
 import { announceNodeChangeRefused } from "./node-change-refusals";
+import { answerInTime, inLine } from "./send-in-turn";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 /**
@@ -126,6 +127,10 @@ export function listPendingNodeChanges(walkthroughId: string): PendingNodeChange
     fields: row.fields,
     ...(row.deleted ? { deleted: true } : {}),
   }));
+}
+
+export function getPendingNodeChange(walkthroughId: string, nodeId: string): PendingNodeChange | undefined {
+  return changeRows.list(walkthroughId).find((row) => row.nodeId === nodeId);
 }
 
 export function hasPendingNodeChange(walkthroughId: string, nodeId: string) {
@@ -245,7 +250,7 @@ export async function saveNodeChange(
       return queued();
     }
   }
-  const result = await orUnreachable(updateNodeAction({ nodeId, ...fields }));
+  const result = await orUnreachable(answerInTime(updateNodeAction({ nodeId, ...fields })));
   if (
     isUnreachable(result) &&
     keepsOffline(walkthroughId) &&
@@ -269,7 +274,7 @@ export async function deleteNodeKeepingOffline(
       return queued();
     }
   }
-  const result = await orUnreachable(deleteNodeAction({ nodeId }));
+  const result = await orUnreachable(answerInTime(deleteNodeAction({ nodeId })));
   if (isUnreachable(result) && keepsOffline(walkthroughId) && queueNodeChange(walkthroughId, nodeId, { deleted: true })) {
     return queued();
   }
@@ -294,7 +299,9 @@ export function flushPendingNodeChanges(
 ): Promise<number> {
   const current = running.get(walkthroughId);
   if (current) return current;
-  const run = flushOnce(walkthroughId, env).finally(() => running.delete(walkthroughId));
+  const run = inLine(`walkthru-node-changes:${walkthroughId}`, () => flushOnce(walkthroughId, env)).finally(
+    () => running.delete(walkthroughId),
+  );
   running.set(walkthroughId, run);
   return run;
 }
@@ -313,7 +320,7 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
 
     if (change.restore) {
       const restore = env.restore ?? ((input: { nodeId: string }) => restoreNodeAction(input));
-      const restored = await orUnreachable(restore({ nodeId: change.nodeId }));
+      const restored = await orUnreachable(answerInTime(restore({ nodeId: change.nodeId })));
       if (isUnreachable(restored)) break;
       if (!restored.ok) {
         dropPendingNodeChange(walkthroughId, change.nodeId);
@@ -335,10 +342,12 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       sendingDeletes.add(key);
       try {
         result = await orUnreachable(
-          env.remove({
-            nodeId: change.nodeId,
-            ...(change.deletedAt !== undefined ? { queuedAgeMs: Math.max(0, Date.now() - change.deletedAt) } : {}),
-          }),
+          answerInTime(
+            env.remove({
+              nodeId: change.nodeId,
+              ...(change.deletedAt !== undefined ? { queuedAgeMs: Math.max(0, Date.now() - change.deletedAt) } : {}),
+            }),
+          ),
         );
       } finally {
         sendingDeletes.delete(key);
@@ -347,7 +356,9 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       result = { ok: true };
     } else {
       result = await orUnreachable(
-        env.update({ nodeId: change.nodeId, ...change.fields, ...(change.base ? { expected: change.base } : {}) }),
+        answerInTime(
+          env.update({ nodeId: change.nodeId, ...change.fields, ...(change.base ? { expected: change.base } : {}) }),
+        ),
       );
     }
     if (isUnreachable(result)) {

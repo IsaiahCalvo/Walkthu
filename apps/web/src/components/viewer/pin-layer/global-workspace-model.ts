@@ -1,5 +1,4 @@
 import {
-  buildEvenTranscriptCues,
   buildMeetingDocumentJson,
   fallbackMeetingSections,
   type MeetingDocumentJson,
@@ -110,22 +109,11 @@ export function recordsFromTranscriptionResult(input: {
   recordingId: string;
   result: LocalTranscriptionSuccess;
   createdAt: string;
-  durationMs?: number | null;
 }): {
   transcripts: TranscriptRecord[];
-  transcriptCues: TranscriptCueRecord[];
   actionItems: ActionItemRecord[];
   transcriptInsights: TranscriptInsightRecord[];
 } {
-  const rawCues = buildEvenTranscriptCues({
-    text: input.result.rawText,
-    durationMs: input.durationMs,
-  });
-  const cleanedCues = buildEvenTranscriptCues({
-    text: input.result.cleanedText,
-    durationMs: input.durationMs,
-  });
-
   return {
     transcripts: [
       {
@@ -144,30 +132,6 @@ export function recordsFromTranscriptionResult(input: {
         text: input.result.cleanedText,
         created_at: input.createdAt,
       },
-    ],
-    transcriptCues: [
-      ...cueRecordsFromTranscriptEdit({
-        transcript: {
-          id: input.result.rawTranscriptId,
-          recording_id: input.recordingId,
-          kind: "raw",
-          storage_path: "",
-          text: input.result.rawText,
-          created_at: input.createdAt,
-        },
-        cues: rawCues,
-      }),
-      ...cueRecordsFromTranscriptEdit({
-        transcript: {
-          id: input.result.cleanedTranscriptId,
-          recording_id: input.recordingId,
-          kind: "cleaned",
-          storage_path: "",
-          text: input.result.cleanedText,
-          created_at: input.createdAt,
-        },
-        cues: cleanedCues,
-      }),
     ],
     actionItems: input.result.actionItems.map((item) => ({
       id: item.id,

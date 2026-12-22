@@ -2,12 +2,12 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { TranscriptCue } from "@walkthrough/shared";
+import { buildEvenTranscriptCues, type TranscriptCue } from "@walkthrough/shared";
 import { TimedTranscript } from "./global-workspace-transcript";
 
 const cues: TranscriptCue[] = [
   { startMs: 0, endMs: 2_000, text: "First cue" },
-  { startMs: 2_000, endMs: 4_000, text: "Second cue" },
+  { startMs: 2_100, endMs: 4_000, text: "Second cue" },
 ];
 
 describe("TimedTranscript", () => {
@@ -51,6 +51,22 @@ describe("TimedTranscript", () => {
       cues[0],
       { ...cues[1], text: "Updated cue" },
     ]);
+  });
+
+  it("shows no time, and does not jump, when the engine gave no times (#793)", () => {
+    const onSeek = vi.fn();
+    const guessed = buildEvenTranscriptCues({
+      text: "Door 4.2 is missing a reader. The lobby camera looks at the wall. Call Lisa.",
+      durationMs: 600_000,
+    });
+    const { rerender } = render(
+      <TimedTranscript cues={guessed} currentMs={5_000} editing={false} onChange={vi.fn()} onSeek={onSeek} />,
+    );
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getByText("Door 4.2 is missing a reader.").textContent).toBe("Door 4.2 is missing a reader.");
+    rerender(<TimedTranscript cues={guessed} currentMs={0} editing onChange={vi.fn()} />);
+    expect(screen.queryByText(/\d:\d\d - /)).toBeNull();
+    expect(screen.getAllByRole("textbox")).toHaveLength(3);
   });
 
   it("shows speaker labels alongside timestamps when cues carry speakers", () => {

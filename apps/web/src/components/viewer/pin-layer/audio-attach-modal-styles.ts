@@ -1,4 +1,4 @@
-// Audio attach modal styles — three-option card layout (record / upload / link-master).
+// Audio attach modal styles — two cards (record, upload).
 // It wears Survey's DialogCard look, the same one every Walkthru dialog uses
 // (KAL-851, KAL-925): scrim under an 8px blur, a 10px card with a line
 // border, a 16px bold title, the shared close (DialogCloseButton) and buttons.
@@ -32,8 +32,6 @@ export const AUDIO_OPTION_CARD_CLASS = `${AUDIO_OPTION_CARD_SHAPE} bg-[var(--sur
  * Survey's chosen row does: grey, never a coral frame. */
 export const AUDIO_OPTION_CARD_SELECTED_CLASS = `${AUDIO_OPTION_CARD_SHAPE} bg-[var(--bg-elev-3)]`;
 
-export const AUDIO_OPTION_CARD_DISABLED_CLASS = "opacity-50 cursor-not-allowed";
-
 export const AUDIO_OPTION_HEADER_CLASS =
   "text-[13px] font-semibold flex items-center gap-2";
 
@@ -41,6 +39,8 @@ export const AUDIO_OPTION_SUB_CLASS =
   "text-[13px] text-[var(--text-on-surface-muted)]";
 
 export const AUDIO_OPTION_CTA_CLASS = `${buttonClass("primary")} self-start`;
+
+export const AUDIO_OPTION_QUIET_CTA_CLASS = `${buttonClass("ghost")} self-start`;
 
 // Recording-active indicator — destructive color per UI-SPEC §Color.
 export const RECORDING_DOT_CLASS =

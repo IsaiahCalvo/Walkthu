@@ -224,6 +224,11 @@
   }
 }
 
+/* Six tools on a phone: two rows of three, as Survey's phone card. */
 .view-card-calm__tools[data-phone] {
   flex-wrap: wrap;
+}
+
+.view-card-calm__tools[data-phone] > * {
+  flex-basis: calc((100% - 8px) / 3);
 }

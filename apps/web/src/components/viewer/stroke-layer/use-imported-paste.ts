@@ -53,7 +53,7 @@ export function useImportedPaste(
       if (!ambiguous && ready && selecting) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      show(!selecting ? "Choose Select to paste this shape." : ambiguous ? "Select the destination sheet first." : "Open a sheet in the same PDF to paste.");
+      show(!selecting ? "Choose Select to paste this shape." : ambiguous ? "Click the page to paste on first." : "Open a page of the same PDF to paste.");
     };
     window.addEventListener("keydown", guard, true);
     return () => {

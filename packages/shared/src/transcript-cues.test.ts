@@ -3,6 +3,7 @@ import {
   buildEvenTranscriptCues,
   normalizeTranscriptCues,
   textFromTranscriptCues,
+  transcriptCueTimesAreGuessed,
 } from "./transcript-cues";
 
 describe("transcript cues", () => {
@@ -15,6 +16,25 @@ describe("transcript cues", () => {
     expect(cues).toHaveLength(2);
     expect(cues[0]).toMatchObject({ startMs: 0, text: "Install the camera." });
     expect(cues[1].endMs).toBe(10000);
+  });
+
+  it("tells guessed line times from the engine's own (#793)", () => {
+    const guessed = buildEvenTranscriptCues({
+      text: "Door 4.2 is missing a reader. Yes. The lobby camera looks at the wall. Move it. Then call Lisa about the coax run.",
+      durationMs: 38_650,
+    });
+    expect(transcriptCueTimesAreGuessed(guessed)).toBe(true);
+    const edited = guessed.map((cue, i) => (i === 2 ? { ...cue, text: `${cue.text} East wall.` } : cue));
+    expect(transcriptCueTimesAreGuessed(edited)).toBe(true);
+    // Whisper's lines can also run back to back from 0, at the pace of speech.
+    expect(
+      transcriptCueTimesAreGuessed([
+        { startMs: 0, endMs: 2_400, text: "Door 4.2 is missing a reader." },
+        { startMs: 2_400, endMs: 6_100, text: "The lobby camera looks at the wall." },
+        { startMs: 6_100, endMs: 7_000, text: "Call Lisa." },
+      ]),
+    ).toBe(false);
+    expect(transcriptCueTimesAreGuessed([{ startMs: 400, endMs: 900, text: "Yes." }])).toBe(false);
   });
 
   it("rebuilds clean text from edited cues", () => {

@@ -4,9 +4,14 @@ import type {
   CloudTranscriptionProviderInput,
 } from "./cloud-transcription-providers";
 import {
+  CLOUD_NOT_CONFIGURED,
+  engineCallFailed,
+  NO_TRANSCRIPT_TEXT,
+  refusedByEngine,
+} from "./cloud-transcription-failure";
+import {
   billableResponseJsonRecord,
   fetchBillableProvider,
-  thrownProviderFailure,
 } from "./billable-provider-fetch";
 
 export async function transcribeWithDeepgram(
@@ -14,7 +19,7 @@ export async function transcribeWithDeepgram(
 ): Promise<CloudTranscriptionOutput> {
   const apiKey =
     input.env.DEEPGRAM_API_KEY ?? input.env.WALKTHROUGH_DEEPGRAM_API_KEY;
-  if (!apiKey) return { ok: false, reason: "Cloud transcription is not configured." };
+  if (!apiKey) return CLOUD_NOT_CONFIGURED;
   const model = input.env.WALKTHROUGH_DEEPGRAM_MODEL ?? "nova-3";
   const diarize = input.env.WALKTHROUGH_DEEPGRAM_DIARIZE === "true";
   const timeoutMs = positiveInteger(
@@ -44,17 +49,13 @@ export async function transcribeWithDeepgram(
     });
     const raw = await billableResponseJsonRecord(response);
     if (!response.ok) {
-      return {
-        ok: false,
-        reason: deepgramError(raw) ?? "Cloud transcription failed.",
-        failure: { statusCode: response.status },
-      };
+      return refusedByEngine(response.status, deepgramError(raw));
     }
     const segments = extractDeepgramSegments(raw, input.durationMs);
     const text =
       extractDeepgramTranscript(raw) ??
       (segments.length > 0 ? segments.map((segment) => segment.text).join(" ").trim() : null);
-    if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
+    if (!text) return NO_TRANSCRIPT_TEXT;
     return {
       ok: true,
       text,
@@ -64,11 +65,7 @@ export async function transcribeWithDeepgram(
       ...(segments.length > 0 ? { segments } : {}),
     };
   } catch (error) {
-    return {
-      ok: false,
-      reason: error instanceof Error ? error.message : "Cloud transcription failed.",
-      failure: thrownProviderFailure(error),
-    };
+    return engineCallFailed(error);
   }
 }
 

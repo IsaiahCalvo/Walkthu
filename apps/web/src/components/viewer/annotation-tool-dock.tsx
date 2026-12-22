@@ -464,7 +464,7 @@ export function HatchControl({
       label="Hatch"
       value={value === "none" ? "None" : labelOf(value)}
       preview={<HatchIcon pattern={value} />}
-      width="96px"
+      width="var(--chrome-field-w-hatch)"
       testId="markup-hatch-pill"
     >
       {(close) =>

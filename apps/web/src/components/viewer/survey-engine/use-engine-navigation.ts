@@ -27,6 +27,7 @@ import { zoomGlideOn, zoomStepFactor } from "../use-viewer-zoom-controls";
 import type { ZoomMode } from "../zoom-controls-model";
 import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint, walkthruScaleToEngineScale } from "./coords";
 import type { SheetDocument } from "./sheet-document";
+import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
 
 /** A search hit or a picked mark reads at Walkthru's 150% at least (engine 200%). */
 export const ENGINE_FOCUS_MIN_SCALE = walkthruScaleToEngineScale(SEARCH_RESULT_MIN_SCALE);
@@ -34,6 +35,9 @@ export const ENGINE_FOCUS_MIN_SCALE = walkthruScaleToEngineScale(SEARCH_RESULT_M
 type EngineRef = MutableRefObject<SurveyEngineHandle | null>;
 
 /** As use-viewer-page-navigation.ts: in the Paged view the arrows turn the page. */
+/** Frames to watch for a late zoom after a page change (about a fifth of a second). */
+const VIEW_SETTLE_FRAMES = 12;
+
 const PAGE_STEP_KEYS: Partial<Record<string, number>> = {
   ArrowDown: 1,
   ArrowRight: 1,
@@ -149,14 +153,82 @@ export function useEngineNavigation({
 
   // The document laid out: land on the page the session remembers.
   const landedForRef = useRef<SheetDocument | null>(null);
+  // A page turned, moved, added or deleted: the view to come back to.
+  const keptViewRef = useRef<KeptSheetView | null>(null);
+  const keepView = useCallback(() => {
+    const doc = sheetRef.current;
+    const engine = engineRef.current;
+    const key = activePageKeyRef.current;
+    // Two changes in a row keep the first one's view until it is back.
+    if (!doc || !engine || !key || landedForRef.current !== doc || keptViewRef.current) return;
+    keptViewRef.current = keepSheetView(engine, doc, key, zoomModeRef.current);
+  }, [engineRef, sheetRef]);
+  const returnToView = useCallback(
+    (doc: SheetDocument, engine: SurveyEngineHandle, kept: KeptSheetView) => {
+      const key = nearestPageLeft(kept, doc);
+      if (!key) return;
+      setActivePageKey(key);
+      const n = doc.pageNumberOf(key);
+      const zoom = engine.magnificationModule;
+      // The engine lays its pages out over the next frames, then the zoom.
+      let tries = 0;
+      const zooming = () => kept.zoomMode === "custom" && Math.abs(engine.getZoomValue() - kept.zoomPct) > 1;
+      const step = (run: () => boolean) => {
+        requestAnimationFrame(() => {
+          if (sheetRef.current !== doc) return;
+          tries += 1;
+          if (!run() && tries < 60) step(run);
+        });
+      };
+      step(() => {
+        if (engine.goToPage(n) === false) return false;
+        if (kept.zoomMode === "custom") zoom.zoomTo(kept.zoomPct);
+        else if (kept.zoomMode === "fit-width") zoom.fitToWidth();
+        else if (kept.zoomMode === "fit-height") zoom.fitToHeight();
+        else zoom.fitToPage();
+        setZoomMode(kept.zoomMode);
+        step(() => {
+          if (zooming() && tries < 59) return false;
+          engine.goToPage(n);
+          const offset = sameSpot(kept, doc, key) ? kept.offset : null;
+          if (!offset) {
+            keptViewRef.current = null;
+            return true;
+          }
+          restorePageOffset(engine, n, offset);
+          // A zoom is laid out a few frames after it is asked for, and lands
+          // the page itself then: put the spot back when the page's size changes.
+          let width = pageDrawnWidth(engine, n);
+          let frames = 0;
+          tries = 0;
+          step(() => {
+            const next = pageDrawnWidth(engine, n);
+            if (next !== width) restorePageOffset(engine, n, offset);
+            width = next;
+            frames += 1;
+            if (frames < VIEW_SETTLE_FRAMES) return false;
+            keptViewRef.current = null;
+            return true;
+          });
+          return true;
+        });
+        return true;
+      });
+    },
+    [sheetRef],
+  );
   const onEngineDocumentLoaded = useCallback(() => {
     const doc = sheetRef.current;
     const engine = engineRef.current;
     if (!doc || !engine) return;
     setScale(engine.getZoomValue() / 100);
     liveScale.set(engine.getZoomValue() / 100);
-    if (landedForRef.current) return;
+    const opened = landedForRef.current !== null;
     landedForRef.current = doc;
+    if (opened) {
+      if (keptViewRef.current) returnToView(doc, engine, keptViewRef.current);
+      return;
+    }
     // The view this tab last had: its zoom first, then its page.
     const opening = openingRef.current;
     if (opening.zoomMode === "fit-width") engine.magnificationModule.fitToWidth();
@@ -177,9 +249,20 @@ export function useEngineNavigation({
       }, 0);
     }
     const n = activePageKeyRef.current ? doc.pageNumberOf(activePageKeyRef.current) : 0;
-    if (n > 1) engine.goToPage(n);
-    else if (doc.pageKeyAt(1)) setActivePageKey(doc.pageKeyAt(1));
-  }, [engineRef, liveScale, sheetRef]);
+    if (n > 1) {
+      engine.goToPage(n);
+      // The engine lays its pages out over the next frames. Until then there
+      // is nothing to scroll: the jump above only names the page, and the plan
+      // stayed on page 1 under a counter that said another.
+      let tries = 0;
+      const land = () => {
+        if (sheetRef.current !== doc || (tries += 1) > 120) return;
+        if (hasPagesLaidOut(engine)) engine.goToPage(n);
+        else requestAnimationFrame(land);
+      };
+      requestAnimationFrame(land);
+    } else if (doc.pageKeyAt(1)) setActivePageKey(doc.pageKeyAt(1));
+  }, [engineRef, liveScale, returnToView, sheetRef]);
 
   // ---- Walkthru -> engine -------------------------------------------------
   const pageNumberOf = useCallback(
@@ -387,6 +470,7 @@ export function useEngineNavigation({
     onFitWidth,
     onFitHeight,
     // engine callbacks
+    keepView,
     onEnginePageChanged,
     onEngineZoomChanged,
     onEngineZoomPhase,

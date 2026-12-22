@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { StrokeLayer } from "./stroke-layer";
 
 const createAnnotationAction = vi.fn();
@@ -177,6 +178,87 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("a style button keeps the box open for typing, and the row works on the box being edited (#711)", async () => {
+    const styles: Array<{ editing?: boolean } | null> = [];
+    const off = addWalkthroughEventListener("walkthrough.stroke.selectionStyle.changed", ({ detail }) => {
+      styles.push(detail.selection);
+    });
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
+    const row = document.createElement("div");
+    row.setAttribute("data-testid", "viewer-tool-subrow");
+    row.innerHTML = "<button>Bold</button>";
+    document.body.append(row);
+    const bold = row.querySelector("button")!;
+    const press = () => {
+      fireEvent.pointerDown(bold);
+      fireEvent.blur(document.activeElement!);
+      bold.focus();
+      fireEvent.click(bold);
+    };
+    const svg = await waitFor(() => {
+      const el = document.querySelector<SVGSVGElement>("svg[data-page-key]") ?? document.querySelector("svg");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // A saved box.
+    fireEvent.pointerDown(svg, { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 220, clientY: 120 });
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect(styles.at(-1)?.editing).toBe(true);
+    press();
+    await waitFor(() => expect(document.activeElement).toBe(editor));
+    fireEvent.pointerDown(svg, { pointerId: 8, button: 0, clientX: 800, clientY: 400 });
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
+    expect(styles.at(-1)?.editing).toBeUndefined();
+
+    // A new one.
+    fireEvent.pointerDown(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
+    const draft = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(draft, { target: { value: "Typed" } });
+    press();
+    await waitFor(() => expect(document.activeElement).toBe(draft));
+    expect((draft as HTMLTextAreaElement).value).toBe("Typed");
+    row.remove();
+    off();
+  });
+
+  it("the phone's style sheet keeps the box open, and closing it goes back to typing (#711)", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
+    const svg = await waitFor(() => {
+      const el = document.querySelector<SVGSVGElement>("svg[data-page-key]") ?? document.querySelector("svg");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.pointerDown(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
+    const draft = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(draft, { target: { value: "Typed" } });
+    draft.focus();
+
+    // The sheet opens and takes the focus.
+    const sheet = document.createElement("div");
+    sheet.setAttribute("data-testid", "tool-settings-sheet");
+    sheet.innerHTML = "<button>Bold</button>";
+    const dim = document.createElement("div");
+    dim.setAttribute("data-testid", "tool-settings-sheet-backdrop");
+    document.body.append(dim, sheet);
+    const bold = sheet.querySelector("button")!;
+    bold.focus();
+    fireEvent.pointerDown(bold);
+    fireEvent.click(bold);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.activeElement).toBe(bold);
+    expect(screen.getByRole("textbox", { name: "Text annotation" })).toBe(draft);
+
+    // A tap on the dim shuts it.
+    fireEvent.pointerDown(dim);
+    fireEvent.click(dim);
+    sheet.setAttribute("inert", "");
+    await waitFor(() => expect(document.activeElement).toBe(draft));
+    expect((draft as HTMLTextAreaElement).value).toBe("Typed");
+    sheet.remove();
+    dim.remove();
+  });
+
   it("a Text tool tap on a text box edits it instead of opening a new box (KAL-959)", async () => {
     renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
     const svg = await waitFor(() => {
@@ -232,6 +314,24 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     const op = mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
     expect(op.type).toBe("update");
     expect(op.stroke.text.value).toBe("Edited by touch");
+  });
+
+  it("Escape keeps the words typed into a saved box, as Survey", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")]);
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    touchTap(hitTarget, { pointerId: 1 });
+    touchTap(hitTarget, { pointerId: 2 });
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    fireEvent.change(editor, { target: { value: "Changed" } });
+    fireEvent.keyDown(editor, { key: "Escape" });
+
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].stroke.text.value).toBe("Changed");
   });
 
   it("deletes a text box whose words are all cleared, never bringing the old words back", async () => {

@@ -7,6 +7,7 @@
 // Walkthru keeps no turn on a mark (a turn moves its points), so "Turn"
 // turns the picked marks by the typed degrees, clockwise, round their middle.
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { markupKindLabel } from "../markups/markups-model";
 import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { marksBounds, shiftMark } from "../stroke-layer/mark-clipboard";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
@@ -38,31 +39,9 @@ export function headerCountText(count: number): string {
   return `${n} annotation${n === 1 ? "" : "s"} selected`;
 }
 
-const SHAPE_NAMES: Record<string, string> = {
-  line: "Line",
-  arrow: "Arrow",
-  rect: "Rectangle",
-  ellipse: "Ellipse",
-  polyline: "Polyline",
-  polygon: "Polygon",
-};
-const TEXT_NAMES: Record<string, string> = { text: "Text", callout: "Callout", stamp: "Stamp" };
-
-/** What one mark reads as in the header, in the tool bar's words. */
-export function kindLabel(annotation: Pick<AnnotationRecord, "kind" | "stroke">): string {
-  const stroke = annotation.stroke;
-  if (stroke.textMarkup) return "Text highlight";
-  if (stroke.measure) return "Measurement";
-  if (stroke.text) return TEXT_NAMES[stroke.text.kind] ?? "Text";
-  if (stroke.shape) return SHAPE_NAMES[stroke.shape.kind] ?? "Shape";
-  return annotation.kind === "highlighter" ? "Highlighter" : "Pen";
-}
-
-/** One kind for several marks, or "Mixed". */
-export function selectionKindLabel(
-  annotations: ReadonlyArray<Pick<AnnotationRecord, "kind" | "stroke">>,
-): string {
-  const kinds = new Set(annotations.map(kindLabel));
+/** One kind for several marks, or "Mixed", in the Annotations panel's words. */
+export function selectionKindLabel(annotations: readonly AnnotationRecord[]): string {
+  const kinds = new Set(annotations.map(markupKindLabel));
   if (kinds.size === 0) return "";
   return kinds.size === 1 ? [...kinds][0]! : "Mixed";
 }

@@ -39,6 +39,40 @@ function toPctPoints(
     .map((p) => ({ xPct: p.xPct, yPct: p.yPct }));
 }
 
+function signedArea(ring: readonly PctPoint[]): number {
+  return ring.reduce((sum, a, i) => {
+    const b = ring[(i + 1) % ring.length]!;
+    return sum + a.xPct * b.yPct - b.xPct * a.yPct;
+  }, 0);
+}
+
+/**
+ * A PDF polygon has one ring. Each hole is joined to it by a bridge of no
+ * width, walked there and back, and runs the other way round, so a plain
+ * fill leaves it empty.
+ */
+function cutHoles(outer: PctPoint[], holes: PctPoint[][]): PctPoint[] {
+  let ring = outer;
+  for (const hole of holes) {
+    if (ring.length < 3 || hole.length < 3) continue;
+    const inner = signedArea(hole) * signedArea(outer) > 0 ? [...hole].reverse() : hole;
+    let best = { distance: Infinity, at: 0, from: 0 };
+    ring.forEach((a, at) =>
+      inner.forEach((b, from) => {
+        const distance = (a.xPct - b.xPct) ** 2 + (a.yPct - b.yPct) ** 2;
+        if (distance < best.distance) best = { distance, at, from };
+      }),
+    );
+    ring = [
+      ...ring.slice(0, best.at + 1),
+      ...inner.slice(best.from),
+      ...inner.slice(0, best.from + 1),
+      ...ring.slice(best.at),
+    ];
+  }
+  return ring;
+}
+
 const DOT_LENGTH_PCT = 1e-6;
 
 function dotPath(point: PctPoint): PctPoint[] {
@@ -299,16 +333,12 @@ export function mapSourceAnnotation(
 
   const highlighterMultiply = source.kind === "highlighter" && !uniformBlend;
 
-  // 2) Post-erase outline → filled polygon.
+  // 2) Post-erase outline → filled polygon. The outline is already the edge
+  // of the ink, so it gets no line of its own: one drew the mark twice as thick.
   if (stroke.geometry.type === "outline") {
     const mapped: ExportAnnotation[] = [];
     for (const [polygonIndex, polygon] of stroke.geometry.polygons.entries()) {
-      if (polygon.length > 1) {
-        throw new UnsupportedPdfExportError(
-          "This PDF contains an erased annotation with a hole, which cannot be exported safely yet.",
-        );
-      }
-      const outer = toPctPoints(polygon[0] ?? []);
+      const outer = cutHoles(toPctPoints(polygon[0] ?? []), polygon.slice(1).map(toPctPoints));
       if (outer.length >= 3) {
         mapped.push({
         type: "polygon",
@@ -316,7 +346,7 @@ export function mapSourceAnnotation(
         rings: [outer],
         color: stroke.color,
         fill: stroke.color,
-        strokeWidthPx: stroke.widthPx,
+        strokeWidthPx: 0,
         opacity: stroke.opacity,
         ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),
         });

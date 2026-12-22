@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
-import { CAROUSEL_THUMB_FULL_CLASS } from "./carousel-styles";
+import { CAROUSEL_STEP_BUTTON_CLASS, CAROUSEL_THUMB_FULL_CLASS } from "./carousel-styles";
 import { deleteMediaAction } from "@/app/actions/media-actions";
 import { useRecordMediaDelete } from "./use-media-history";
+import { orUnreachable } from "@/lib/server-reach";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { useIsReadonly } from "../viewer-mode";
 import {
@@ -44,7 +45,12 @@ export function MediaCarousel({
   onDismissUpload,
 }: MediaCarouselProps) {
   const isReadonly = useIsReadonly();
-  const visibleItems = getVisibleMediaItems(items, pendingUploads);
+  // Being deleted: out of sight at once, and back if the server says no.
+  const [deletingIds, setDeletingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const visibleItems = getVisibleMediaItems(items, pendingUploads).filter(
+    (media) => !deletingIds.has(media.id),
+  );
   // Default to the LATEST item — most users want to see the freshest photo
   // or video, not the oldest. Older items remain reachable via prev arrow.
   const [index, setIndex] = useState(() =>
@@ -136,10 +142,8 @@ export function MediaCarousel({
   }
 
   function deleteRecord(record: MediaRecord) {
-    // Optimistic — drop from the UI immediately so the click feels instant.
-    const targetId = record.id;
-    const deletedRecord = record;
-    onDeleted?.(targetId);
+    setDeleteError(null);
+    setDeletingIds((prev) => new Set(prev).add(record.id));
     const nextIndex = getMediaCarouselIndexAfterDelete({
       safeIndex,
       visibleItemCount: visibleItems.length,
@@ -148,24 +152,39 @@ export function MediaCarousel({
       setIndex(nextIndex);
     }
     startDelete(async () => {
-      const result = await deleteMediaAction({ mediaAssetId: targetId });
-      if (result.ok) recordMediaDelete(deletedRecord);
-      if (!result.ok) {
-        console.warn("[media-carousel] delete failed", {
-          id: targetId,
-          reason: result.reason,
-        });
+      const result = await orUnreachable(deleteMediaAction({ mediaAssetId: record.id }));
+      if (result.ok) {
+        onDeleted?.(record.id);
+        recordMediaDelete(record);
+      } else {
+        setIndex(items.indexOf(record));
+        setDeleteError(
+          `Couldn’t delete the ${record.kind === "video" ? "video" : "photo"}. Check the connection and try again.`,
+        );
       }
+      // Also after a success: Undo brings the same item back.
+      setDeletingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(record.id);
+        return next;
+      });
     });
   }
 
   return (
     <div data-testid="media-carousel" className="-my-[10px] w-full py-0">
+      {deleteError ? (
+        <p role="alert" className="mb-1 text-center text-[11px] leading-tight text-[var(--danger-text)]">
+          {deleteError}
+        </p>
+      ) : null}
       <div className="relative flex items-center justify-center">
         {isPendingSlide && pendingEntry ? (
           <PendingMediaSlide
             entry={pendingEntry}
             thumbClass={thumbClass}
+            savedUrl={savedBehindPending?.signedUrl}
+            savedOnNode={savedBehindPending?.node_id !== null}
             onRetry={onRetryUpload}
             onDismiss={onDismissUpload}
             onOpenSaved={
@@ -183,7 +202,7 @@ export function MediaCarousel({
           <RealMediaSlide
             item={item}
             thumbClass={thumbClass}
-            safeIndex={safeIndex}
+            safeIndex={items.indexOf(item)}
             onItemClick={onItemClick}
             onDelete={isReadonly ? undefined : handleDelete}
           />
@@ -195,8 +214,11 @@ export function MediaCarousel({
           type="button"
           aria-label="Previous item"
           disabled={safeIndex === 0}
-          onClick={() => setIndex((i) => getPreviousMediaCarouselIndex(i))}
-          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          onClick={() => {
+            setDeleteError(null);
+            setIndex((i) => getPreviousMediaCarouselIndex(i));
+          }}
+          className={CAROUSEL_STEP_BUTTON_CLASS}
         >
           &lsaquo;
         </button>
@@ -207,10 +229,11 @@ export function MediaCarousel({
           type="button"
           aria-label="Next item"
           disabled={safeIndex === totalCount - 1}
-          onClick={() =>
-            setIndex((i) => getNextMediaCarouselIndex(i, totalCount))
-          }
-          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          onClick={() => {
+            setDeleteError(null);
+            setIndex((i) => getNextMediaCarouselIndex(i, totalCount));
+          }}
+          className={CAROUSEL_STEP_BUTTON_CLASS}
         >
           &rsaquo;
         </button>

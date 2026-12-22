@@ -383,7 +383,7 @@ export function CommentsPanel({
       const kind = importedMark.subtype === "Square" ? "Rectangle" : "Ellipse";
       return sheet ? `${kind} · page ${sheet.sheetNumber}` : `${kind} · deleted page`;
     }
-    const where = sheet ? `Sheet ${sheet.sheetNumber}` : "A deleted sheet";
+    const where = sheet ? `Page ${sheet.sheetNumber}` : "A deleted page";
     if (!annotationId) return where;
     const row = markFor(annotationId, floorId, pageIndex);
     return row ? `${row.kindLabel} · ${where}` : `Removed annotation · ${where}`;

@@ -215,6 +215,7 @@ function createGuardSupabaseMock(input: {
   activeAiJobCount?: number;
   recentAiJobCount?: number;
   cloudTranscriptionUsageRows?: Array<{ quantity: number | null }>;
+  failedTakeSeconds?: number[];
 }) {
   const selectCalls: Array<{ table: string; columns: string }> = [];
   let aiJobSelectCount = 0;
@@ -224,6 +225,14 @@ function createGuardSupabaseMock(input: {
       return {
         select(columns: string) {
           selectCalls.push({ table, columns });
+          if (table === "ai_jobs" && columns === "metadata") {
+            return makeGuardQuery({
+              data: (input.failedTakeSeconds ?? []).map((estimatedSeconds) => ({
+                metadata: { estimatedSeconds },
+              })),
+              error: null,
+            });
+          }
           if (table === "ai_jobs") {
             aiJobSelectCount += 1;
             return makeGuardQuery({
@@ -249,7 +258,7 @@ function createGuardSupabaseMock(input: {
 }
 
 function makeGuardQuery(result: {
-  data: Array<{ quantity?: number | null }> | null;
+  data: Array<{ quantity?: number | null; metadata?: unknown }> | null;
   error: { message?: string } | null;
   count?: number | null;
 }) {
@@ -271,4 +280,24 @@ it("reads the same rolling daily allowance for the Settings meter and the guard"
     supabase, ownerId: "owner-1", now: new Date("2026-12-07T12:00:00Z"),
     env: { WALKTHROUGH_AI_MAX_CLOUD_TRANSCRIPTION_SECONDS_PER_DAY: "3600" },
   })).resolves.toEqual({ ok: true, limitSeconds: 3600, availableSeconds: 3000 });
+});
+
+it("counts failed takes an engine may have billed for toward the daily cap (#839)", async () => {
+  const supabase = createGuardSupabaseMock({
+    cloudTranscriptionUsageRows: [{ quantity: 600 }],
+    failedTakeSeconds: [1200, 1200],
+  });
+  await expect(getDailyCloudTranscriptionQuota({
+    supabase, ownerId: "owner-1", now: new Date("2026-12-07T12:00:00Z"),
+    env: { WALKTHROUGH_AI_MAX_CLOUD_TRANSCRIPTION_SECONDS_PER_DAY: "3600" },
+  })).resolves.toEqual({ ok: true, limitSeconds: 3600, availableSeconds: 600 });
+});
+
+it("lets a 3-hour walk's transcript have a Summary (#859)", async () => {
+  await expect(assertPaidAiTextUsageAllowed({
+    supabase: createGuardSupabaseMock({}),
+    ownerId: "owner-1", feature: "meeting_notes", mode: "cloud",
+    requestedCharacters: 162_000,
+    env: { WALKTHROUGH_CLOUD_AI_ENABLED: "true" },
+  })).resolves.toEqual({ ok: true });
 });

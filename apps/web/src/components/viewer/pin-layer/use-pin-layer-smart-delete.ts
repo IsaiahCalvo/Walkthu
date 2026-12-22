@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useState, type Dispatch } from "react";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
@@ -13,14 +13,17 @@ import type {
 } from "@/lib/walkthroughs";
 import { useViewerActiveState } from "../viewer-active-state";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
-import { advanceDeleteQueue, isUnsavedNodeId } from "./smart-delete-behavior";
-import { dropPendingNode } from "./node-outbox";
-import { deleteNodeKeepingOffline } from "./node-change-outbox";
+import { isUnsavedNodeId } from "./smart-delete-behavior";
+import { deleteNodeOrStandIn, takeSetAside } from "./stand-in-nodes";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import { nodeDeleteCommand } from "./node-history";
-import { useRecordNodeHistory } from "./use-node-history";
+import { useTrackNodeStep } from "./use-node-history";
 import { randomUuid } from "../stroke-layer/annotation-history-mutation";
+
+type DeleteSet = { pinIds: string[]; annotationIds: string[] };
+
+const NOTHING_TO_DELETE: DeleteSet = { pinIds: [], annotationIds: [] };
 
 export function usePinLayerSmartDelete({
   walkthroughId,
@@ -47,7 +50,8 @@ export function usePinLayerSmartDelete({
   const ownsActiveViewer =
     activeViewer.isActive &&
     activeViewer.walkthroughId === walkthroughId;
-  const [confirmDeleteQueue, setConfirmDeleteQueue] = useState<string[]>([]);
+  // What the open dialog asks about: everything one Delete press would take.
+  const [confirmDelete, setConfirmDelete] = useState<DeleteSet>(NOTHING_TO_DELETE);
   const {
     activeTool,
     confirmedMedia,
@@ -84,67 +88,44 @@ export function usePinLayerSmartDelete({
     ],
   );
 
-  // A node dropped a moment ago still carries its placeholder id until the
-  // server answers. Deleting it then must wait for the real id, or the server
-  // call misses and the node comes back once the save lands.
-  const unsavedDeletesRef = useRef(new Set<string>());
-
-  const recordNodeHistory = useRecordNodeHistory();
+  const trackNodeStep = useTrackNodeStep();
 
   const deleteNodeOnServer = useCallback(
     async (nodeId: string): Promise<boolean> => {
       // Offline (KAL-688): the delete is kept on this device and sent later.
-      const result = await deleteNodeKeepingOffline(walkthroughId, nodeId);
-      if (result.ok) {
-        dispatchWalkthroughEvent("walkthrough.node.deleted", {
-          walkthroughId,
-          nodeId,
-        });
-      }
-      return result.ok;
+      const ok = await deleteNodeOrStandIn(walkthroughId, nodeId);
+      if (ok) dispatchWalkthroughEvent("walkthrough.node.deleted", { walkthroughId, nodeId });
+      return ok;
     },
     [walkthroughId],
   );
 
+  // A node dropped a moment ago still carries its placeholder id until the
+  // server answers. Deleted before then, the saved one has to go too, or it
+  // comes back once the save lands.
   useEffect(
     () =>
       addWalkthroughEventListener("walkthrough.node.created", (event) => {
         const detail = event.detail;
         const realId = detail?.nodeId;
         if (!detail?.tempId || !realId || detail.walkthroughId !== walkthroughId) return;
-        if (!unsavedDeletesRef.current.delete(detail.tempId)) return;
+        if (!takeSetAside(detail.tempId)) return;
         dispatch({ type: "NODE_DELETED", nodeId: realId });
-        void deleteNodeOnServer(realId).then((ok) => {
-          if (ok) recordNodeHistory(nodeDeleteCommand(walkthroughId, [realId]));
-        });
+        void deleteNodeOrStandIn(walkthroughId, realId);
       }),
-    [deleteNodeOnServer, dispatch, recordNodeHistory, walkthroughId],
+    [dispatch, walkthroughId],
   );
 
   const deletePinsNow = useCallback(
     (pinIds: string[], historyGroupId: string | null = null) => {
-      const saved: string[] = [];
-      for (const pinId of pinIds) {
-        dispatch({ type: "NODE_DELETED", nodeId: pinId });
-        if (isUnsavedNodeId(pinId)) {
-          unsavedDeletesRef.current.add(pinId);
-          dropPendingNode(walkthroughId, pinId);
-        } else {
-          saved.push(pinId);
-        }
-      }
-      if (saved.length === 0) return;
-      void Promise.all(saved.map((pinId) => deleteNodeOnServer(pinId))).then(
-        (results) => {
-          const deleted = saved.filter((_, index) => results[index]);
-          recordNodeHistory(
-            nodeDeleteCommand(walkthroughId, deleted),
-            historyGroupId,
-          );
-        },
-      );
+      if (pinIds.length === 0) return;
+      for (const pinId of pinIds) dispatch({ type: "NODE_DELETED", nodeId: pinId });
+      void trackNodeStep(async () => {
+        const deleted = await Promise.all(pinIds.map((pinId) => deleteNodeOnServer(pinId)));
+        return nodeDeleteCommand(walkthroughId, pinIds.filter((_, index) => deleted[index]));
+      }, historyGroupId);
     },
-    [deleteNodeOnServer, dispatch, recordNodeHistory, walkthroughId],
+    [deleteNodeOnServer, dispatch, trackNodeStep, walkthroughId],
   );
 
   const deleteAnnotationsNow = useCallback(
@@ -163,63 +144,50 @@ export function usePinLayerSmartDelete({
     [dispatch, walkthroughId],
   );
 
-  const handleSmartDelete = useCallback(
-    (pinId: string) => {
-      const node = nodes.find((candidate) => candidate.id === pinId);
-      if (!node) return;
-
-      const contentDetails = getNodeContentDetails(pinId);
-      if (contentDetails.hasContent && !isUnsavedNodeId(pinId)) {
-        setConfirmDeleteQueue([pinId]);
-        dispatch({ type: "DELETE_DIALOG_OPENED", pinId });
-      } else {
-        deletePinsNow([pinId]);
-      }
-    },
-    [deletePinsNow, dispatch, getNodeContentDetails, nodes],
-  );
-
-  const advanceContentDeleteDialog = useCallback(
-    (nodeId: string | null) => {
-      if (!nodeId) {
-        setConfirmDeleteQueue([]);
-        dispatch({ type: "DELETE_DIALOG_CLOSED" });
-        return;
-      }
-      const next = advanceDeleteQueue(confirmDeleteQueue, nodeId);
-      setConfirmDeleteQueue(next.remaining);
-      if (next.nextPinId) {
-        dispatch({ type: "DELETE_DIALOG_OPENED", pinId: next.nextPinId });
-      } else {
-        dispatch({ type: "DELETE_DIALOG_CLOSED" });
-      }
-    },
-    [confirmDeleteQueue, dispatch],
-  );
-
-  const handleDeleteSelection = useCallback(
-    (pinIds: string[], annotationIds: string[]) => {
-      const pinsWithContent: string[] = [];
-      const pinsWithoutContent: string[] = [];
-      for (const pinId of pinIds) {
-        if (getNodeContentDetails(pinId).hasContent && !isUnsavedNodeId(pinId)) {
-          pinsWithContent.push(pinId);
-        }
-        else pinsWithoutContent.push(pinId);
-      }
-
+  const deleteSetNow = useCallback(
+    ({ pinIds, annotationIds }: DeleteSet) => {
       // One Delete press is one undo step, nodes and drawings together.
       const historyGroupId = randomUuid();
-      deletePinsNow(pinsWithoutContent, historyGroupId);
+      deletePinsNow(pinIds, historyGroupId);
       deleteAnnotationsNow(annotationIds, historyGroupId);
-
-      if (pinsWithContent.length > 0) {
-        setConfirmDeleteQueue(pinsWithContent);
-        dispatch({ type: "DELETE_DIALOG_OPENED", pinId: pinsWithContent[0] });
-      }
     },
-    [deleteAnnotationsNow, deletePinsNow, dispatch, getNodeContentDetails],
+    [deleteAnnotationsNow, deletePinsNow],
   );
+
+  /**
+   * Asks once, before anything goes, when a Node in the set has something
+   * attached. It used to delete the others first and then ask Node by Node,
+   * so Keep could not keep the set (#1087).
+   */
+  const handleDeleteSelection = useCallback(
+    (pinIds: string[], annotationIds: string[]) => {
+      const withContent = pinIds.find((pinId) => !isUnsavedNodeId(pinId) && getNodeContentDetails(pinId).hasContent);
+      if (withContent === undefined) {
+        deleteSetNow({ pinIds, annotationIds });
+        return;
+      }
+      setConfirmDelete({ pinIds, annotationIds });
+      dispatch({ type: "DELETE_DIALOG_OPENED", pinId: withContent });
+    },
+    [deleteSetNow, dispatch, getNodeContentDetails],
+  );
+
+  const handleSmartDelete = useCallback(
+    (pinId: string) => {
+      if (nodes.some((candidate) => candidate.id === pinId)) handleDeleteSelection([pinId], []);
+    },
+    [handleDeleteSelection, nodes],
+  );
+
+  const closeDeleteDialog = useCallback(() => {
+    setConfirmDelete(NOTHING_TO_DELETE);
+    dispatch({ type: "DELETE_DIALOG_CLOSED" });
+  }, [dispatch]);
+
+  const confirmDeleteDialog = useCallback(() => {
+    deleteSetNow(confirmDelete);
+    closeDeleteDialog();
+  }, [closeDeleteDialog, confirmDelete, deleteSetNow]);
 
   useEffect(() => {
     if (!ownsActiveViewer) return;
@@ -258,10 +226,15 @@ export function usePinLayerSmartDelete({
   ]);
 
   return {
-    advanceContentDeleteDialog,
+    closeDeleteDialog,
+    confirmDeleteDialog,
     deleteDialogContent: deleteDialogPinId
       ? getNodeContentDetails(deleteDialogPinId).attachedContent
       : [],
+    /** Everything the open dialog would delete. */
+    deleteDialogSet: confirmDelete,
+    /** How many of those Nodes have something attached. */
+    deleteDialogWithContent: confirmDelete.pinIds.filter((pinId) => getNodeContentDetails(pinId).hasContent).length,
     handleSmartDelete,
   };
 }

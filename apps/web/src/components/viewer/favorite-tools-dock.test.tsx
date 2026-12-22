@@ -8,6 +8,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { pagePxToPt } from "./markup-units";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { createFavoriteToolsStore } from "./favorite-tools-store";
 import {
@@ -331,7 +332,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     expect(dock.dataset.placement).toBe("left");
-    expect(screen.getByText("8")).toBeTruthy();
+    expect(screen.getByText("6")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /^Use pinned Pen,/ }));
     expect(onToolChange).toHaveBeenCalledWith("pen");
@@ -479,7 +480,7 @@ describe("FavoriteToolsDock", () => {
     expect(tool.getAttribute("aria-pressed")).toBe("true");
     expect(tool.className).toContain("aria-pressed:text-[var(--accent)]");
     expect(dock.textContent).toContain(
-      String(DEFAULT_STROKE_STYLE_STATE.pen.widthPx),
+      String(pagePxToPt(DEFAULT_STROKE_STYLE_STATE.pen.widthPx)),
     );
     const colorBefore = tool.querySelector<HTMLElement>(
       'span[aria-hidden="true"]',
@@ -1016,11 +1017,11 @@ describe("FavoriteToolsDock", () => {
     expect(store.getState().placement).toBe("right");
     fireEvent.keyDown(moveButton, { key: "ArrowDown" });
     expect(store.getState().placement).toBe("bottom");
-    expect(
-      screen.getByRole("button", {
-        name: "Use pinned Pen, 3 points, 100% opacity, color #ff0000",
-      }),
-    ).toBeTruthy();
+    const pen = screen.getByRole("button", {
+      name: "Use pinned Pen, 3 points, 100% opacity, color #ff0000",
+    });
+    // The number on the face is the same points, not the stored page pixels.
+    expect(pen.textContent).toBe("3");
   });
 
   it("removes pickup and morph motion when reduced motion is requested", () => {
@@ -1287,6 +1288,9 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.getByRole("button", { name: "Remove pinned Pen" }),
     ).toBeTruthy();
+    // The cross takes the corner the width number sits in.
+    const pen = screen.getByRole("button", { name: /^Use pinned Pen/ });
+    expect(pen.textContent).toBe("");
     fireEvent.click(
       screen.getByRole("button", { name: "Open tool set settings" }),
     );
@@ -1296,6 +1300,7 @@ describe("FavoriteToolsDock", () => {
     expect(
       screen.queryByRole("button", { name: "Remove pinned Pen" }),
     ).toBeNull();
+    expect(pen.textContent).toMatch(/\d/);
   });
 
   it("lets a bare-page press through while editing pinned tools, and Escape ends editing", () => {

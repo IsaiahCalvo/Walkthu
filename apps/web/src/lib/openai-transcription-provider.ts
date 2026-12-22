@@ -1,12 +1,18 @@
+import { splitSentences } from "@walkthrough/shared";
 import { holdAiCredit, type AiCreditHolder } from "./ai-credit";
 import type {
   CloudTranscriptionOutput,
   CloudTranscriptionProviderInput,
 } from "./cloud-transcription-providers";
 import {
+  CLOUD_NOT_CONFIGURED,
+  engineCallFailed,
+  NO_TRANSCRIPT_TEXT,
+  refusedByEngine,
+} from "./cloud-transcription-failure";
+import {
   billableResponseJsonRecord,
   fetchBillableProvider,
-  thrownProviderFailure,
 } from "./billable-provider-fetch";
 
 // OpenAI takes at most 25 MB in one transcription request. A longer walk
@@ -71,7 +77,7 @@ export async function transcribeWithOpenAi(
   input: CloudTranscriptionProviderInput & { holdCredit?: AiCreditHolder },
 ): Promise<CloudTranscriptionOutput> {
   const apiKey = input.env.OPENAI_API_KEY;
-  if (!apiKey) return { ok: false, reason: "Cloud transcription is not configured." };
+  if (!apiKey) return CLOUD_NOT_CONFIGURED;
   if (input.blob.size > OPENAI_TRANSCRIPTION_MAX_BYTES) {
     return { ok: false, reason: "Recording is too large for OpenAI transcription." };
   }
@@ -93,7 +99,7 @@ export async function transcribeWithOpenAi(
     micros: microsFor(holdSeconds, perMinute) + microsFor(holdSeconds, timingPerMinute),
   });
   if (!settle) {
-    return { ok: false, reason: "This month's AI allowance is used up." };
+    return { ok: false, reason: "This month's AI allowance is used up.", errorCode: "quota_exceeded" };
   }
 
   const prompt = hintPrompt(input.hints);
@@ -167,20 +173,18 @@ export async function transcribeWithOpenAi(
     }
     if (!response.ok) {
       const error = raw.error as Record<string, unknown> | undefined;
-      return {
-        ok: false,
-        reason: typeof error?.message === "string" ? error.message : "Cloud transcription failed.",
-        failure: { statusCode: response.status },
-      };
+      return refusedByEngine(response.status, typeof error?.message === "string" ? error.message : null);
     }
     // OpenAI reports the length it billed for some models; trust it over ours.
     const usage = raw.usage as Record<string, unknown> | undefined;
     const billedSeconds = usage?.type === "duration" ? Number(usage.seconds) : NaN;
+    const text = typeof raw.text === "string" ? raw.text.trim() : "";
+    // An empty or broken answer counts only what OpenAI says it billed, never
+    // our estimate: the next engine is asked for the same recording (#837).
     spent = Number.isFinite(billedSeconds) && billedSeconds > 0
       ? microsFor(billedSeconds, perMinute)
-      : costMicros;
-    const text = typeof raw.text === "string" ? raw.text.trim() : "";
-    if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
+      : text ? costMicros : 0;
+    if (!text) return NO_TRANSCRIPT_TEXT;
     let segments = timedSegments(raw);
     if (segments.length === 0 && timingModel) {
       segments = alignWordsToTimes(text, await timingRun);
@@ -194,11 +198,7 @@ export async function transcribeWithOpenAi(
       model,
     };
   } catch (error) {
-    return {
-      ok: false,
-      reason: error instanceof Error ? error.message : "Cloud transcription failed.",
-      failure: thrownProviderFailure(error),
-    };
+    return engineCallFailed(error);
   } finally {
     await timingRun;
     await settle(spent + timingSpent);
@@ -323,7 +323,6 @@ function matchWordLines(keys: string[], timed: Array<{ key: string; line: number
 const JOIN_GAP_MS = 1500;
 const JOIN_MAX_MS = 12_000;
 const SPLIT_OVER_MS = 15_000;
-const SENTENCE_END_RE = /[.?!]["')\]\u201d\u2019]*$/;
 const MIN_MID_SENTENCE_SPLIT_WORDS = 6;
 
 function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
@@ -358,16 +357,7 @@ function splitLongLine(line: TimedTranscriptSegment): TimedTranscriptSegment[] {
   const total = tokens.length;
   if (total < 2) return [line];
 
-  const sentences: string[][] = [];
-  let current: string[] = [];
-  for (const token of tokens) {
-    current.push(token);
-    if (SENTENCE_END_RE.test(token)) {
-      sentences.push(current);
-      current = [];
-    }
-  }
-  if (current.length > 0) sentences.push(current);
+  const sentences = splitSentences(line.text).map((sentence) => sentence.split(" "));
 
   const target = Math.max(1, Math.round((total * JOIN_MAX_MS) / span));
   const parts: string[][] = [];

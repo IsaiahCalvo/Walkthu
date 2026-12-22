@@ -20,11 +20,14 @@ import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationState } from "../stroke-layer/use-stroke-annotation-state";
 import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state";
+import { marksHidden, setMarksHidden } from "../marks-hidden";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import {
   useAnnotationSelectionChangedEvent,
   useDirectMarkSelection,
   useAvailableAnnotationIds,
+  useEscapeDropsPick,
+  useNodesHideWithMarks,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 
@@ -373,3 +376,87 @@ function addSelectionEventListener(
       eventListener,
     );
 }
+
+describe("select all", () => {
+  it("picks only the page in view (#1087)", () => {
+    const node = (id: string, pageIndex: number) => ({ ...nodeRecord("walk-a"), id, floor_id: "floor-1", pageIndex });
+    const nodes = [node("here", 0), node("next-page", 1)];
+    const marks = { current: ["mark-here", "mark-next-page"] };
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    function Harness() {
+      useSelectAllHotkey({ dispatch, effectiveNodes: nodes, availableAnnotationIdsRef: marks });
+      return (
+        <div data-active-page-key="floor-1:0">
+          <div data-page-key="floor-1:0"><i data-annotation-id="mark-here" /></div>
+          <div data-page-key="floor-1:1"><i data-annotation-id="mark-next-page" /></div>
+        </div>
+      );
+    }
+    render(<ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}><Harness /></ViewerActiveStateProvider>);
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true }));
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["here"],
+      annotationIds: ["mark-here"],
+    });
+  });
+});
+
+describe("Escape", () => {
+  function renderPick() {
+    let state = pinReducer(INITIAL_PIN_STATE, { type: "MARQUEE_SELECTION_REPLACED", pinIds: ["node"], annotationIds: ["mark"] });
+    function Harness() {
+      useDirectMarkSelection((action) => { state = pinReducer(state, action); });
+      useEscapeDropsPick(true);
+      return null;
+    }
+    render(<ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}><Harness /></ViewerActiveStateProvider>);
+    return () => [...state.selectedPinIds, ...state.selectedAnnotationIds];
+  }
+  const escape = () => act(() => {
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  });
+
+  it("drops the pick of Nodes and marks", () => {
+    const picked = renderPick();
+    expect(picked()).toEqual(["node", "mark"]);
+    escape();
+    expect(picked()).toEqual([]);
+  });
+
+  it("closes what is open first, even when it closes before the key gets here", () => {
+    const picked = renderPick();
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    document.body.append(menu);
+    const close = () => menu.remove();
+    document.body.addEventListener("keydown", close, { once: true });
+    escape();
+    expect(picked()).toEqual(["node", "mark"]);
+    escape();
+    expect(picked()).toEqual([]);
+  });
+});
+
+describe("Hide marks (#851)", () => {
+  it("lets go of the open and picked Nodes, and opening one shows them again", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, { type: "POPUP_OPENED", pinId: "node" });
+    const dispatch = (action: PinLayerAction) => { state = pinReducer(state, action); };
+    function Harness({ open }: { open: boolean }) {
+      useNodesHideWithMarks(dispatch, open);
+      return null;
+    }
+    const { rerender } = render(<Harness open />);
+    act(() => setMarksHidden(true));
+    rerender(<Harness open={state.openPopupIds.size > 0} />);
+    expect([state.openPopupIds.size, state.selectedPinIds.size]).toEqual([0, 0]);
+    expect(marksHidden()).toBe(true);
+
+    rerender(<Harness open />);
+    expect(marksHidden()).toBe(false);
+  });
+});

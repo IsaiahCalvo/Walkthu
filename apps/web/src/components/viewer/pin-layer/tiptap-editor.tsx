@@ -51,6 +51,8 @@ export type TipTapEditorProps = {
   /** TipTap JSON string from notes.text (D-32), or null for empty. */
   content: string | null;
   placeholder: string;
+  /** What a screen reader calls the box (#697). */
+  label?: string;
   density: TipTapEditorDensity;
   /** Receives the updated TipTap JSON string; debounce upstream before saving. */
   onChange: (json: string) => void;
@@ -98,6 +100,7 @@ export type TipTapEditorProps = {
 export function TipTapEditor({
   content,
   placeholder,
+  label = "Notes",
   density,
   onChange,
   onFocus,
@@ -228,6 +231,7 @@ export function TipTapEditor({
     editorProps: {
       attributes: {
         class: `${TIPTAP_EDITOR_PROSE_CLASS} ${minHeightClass}`,
+        "aria-label": label,
       },
     },
     onUpdate: ({ editor: e }) => {

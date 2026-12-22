@@ -526,7 +526,7 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
       },
     });
 
-    expect(result).toEqual({ ok: false, reason: "Could not prepare this upload." });
+    expect(result).toEqual({ ok: false, reason: "Couldn’t save this plan. Try again." });
     expect(adminMocks.rpc).not.toHaveBeenCalledWith(
       "create_walkthrough_upload_scaffold",
       expect.anything(),
@@ -1137,7 +1137,7 @@ describe("registerFloorAssetAction storage path fallback", () => {
         floorId: "floor-1",
         assetId: "asset-1",
       }),
-    ).resolves.toEqual({ ok: false, reason: "Could not finalize this upload." });
+    ).resolves.toEqual({ ok: false, reason: "Couldn’t save this plan. Try again." });
     expect(adminMocks.rpc).not.toHaveBeenCalledWith(
       "finalize_walkthrough_upload_scaffold",
       expect.anything(),

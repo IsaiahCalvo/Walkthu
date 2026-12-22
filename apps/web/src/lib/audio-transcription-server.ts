@@ -1,9 +1,9 @@
 import type { TranscriptCue } from "@walkthrough/shared";
+import type { TranscriptionFailure } from "./cloud-transcription-failure";
 import {
   transcribeWithCloudProviders,
   type CloudTranscriptionComparison,
   type CloudTranscriptionProvider,
-  type CloudTranscriptionFailure,
 } from "./cloud-transcription-providers";
 import { transcribeAudioBlobWithLocalWhisper } from "./local-transcription";
 
@@ -22,7 +22,7 @@ export type AudioTranscriptionOutput =
       comparison?: CloudTranscriptionComparison;
       segments?: TranscriptCue[];
     }
-  | { ok: false; reason: string; failure?: CloudTranscriptionFailure };
+  | TranscriptionFailure;
 
 export async function transcribeAudioBlob(input: {
   recordingId: string;
@@ -36,7 +36,7 @@ export async function transcribeAudioBlob(input: {
 }): Promise<AudioTranscriptionOutput> {
   const env = input.env ?? process.env;
 
-  let cloudFailure: CloudTranscriptionFailure | undefined;
+  let cloudFailure: TranscriptionFailure | null = null;
   if (input.mode === "cloud" || input.mode === "auto") {
     const cloud = await transcribeWithCloudProviders({
       blob: input.blob,
@@ -47,7 +47,7 @@ export async function transcribeAudioBlob(input: {
     });
     if (cloud.ok) return cloud;
     if (input.mode === "cloud") return cloud;
-    cloudFailure = cloud.failure;
+    cloudFailure = cloud;
   }
 
   if (input.mode === "offline" || input.mode === "auto") {
@@ -66,11 +66,13 @@ export async function transcribeAudioBlob(input: {
     }
     if (input.mode === "offline") return offline;
   }
+  // Auto with no local model: say why the cloud engine failed (busy, timed
+  // out), not that there is no engine (#836).
+  if (cloudFailure && cloudFailure.errorCode !== "provider_not_configured") return cloudFailure;
 
   return {
     ok: false,
     reason:
       "No transcription engine is available. Install the Offline Transcription Pack or configure cloud transcription.",
-    ...(cloudFailure ? { failure: cloudFailure } : {}),
   };
 }
