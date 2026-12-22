@@ -158,6 +158,26 @@ export function ViewerShareMenu({
     });
   }, [menuOpen]);
 
+  const canShare = !guestSession && !editInvite;
+  const shareRow = (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={() => {
+        setMenuOpen(false);
+        if (deviceFile) askForAccount("sharing");
+        else setShareOpen(true);
+      }}
+      className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+    >
+      <ShareIcon className="h-4 w-4" />
+      Share walkthrough
+      {deviceFile ? (
+        <span className="ml-auto pl-3 text-[11px] text-[var(--ink-muted)]">Needs an account</span>
+      ) : null}
+    </button>
+  );
+
   return (
     <>
       <div ref={rootRef} className="relative flex">
@@ -183,25 +203,11 @@ export function ViewerShareMenu({
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))]"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
-            {guestSession || editInvite ? null : (
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  if (deviceFile) askForAccount("sharing");
-                  else setShareOpen(true);
-                }}
-                className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
-              >
-                <ShareIcon className="h-4 w-4" />
-                Share walkthrough
-              </button>
-            )}
+            {canShare && !deviceFile ? shareRow : null}
             {/* Groups, each after a line as in Survey's export menu (#900):
                 share, the PDF, PowerPoint, the plan saved back, the node
                 list, then sending to another app. */}
-            {guestSession || editInvite ? null : <ShareMenuSeparator />}
+            {canShare && !deviceFile ? <ShareMenuSeparator /> : null}
             <PdfExportButton
               walkthroughId={walkthroughId}
               floors={floors}
@@ -219,6 +225,9 @@ export function ViewerShareMenu({
               inMenu
               onDone={() => setMenuOpen(false)}
             />
+            {/* A file with no account: what works now comes first (#739). */}
+            {canShare && deviceFile ? <ShareMenuSeparator /> : null}
+            {canShare && deviceFile ? shareRow : null}
             {deviceFile ? null : (
               <SavePdfToOneDrive
                 walkthroughId={walkthroughId}
