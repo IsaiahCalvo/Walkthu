@@ -13,3 +13,15 @@ export const RECORDING_BITS_PER_SECOND = {
   std: 40_000,
   high: 64_000,
 } as const;
+
+/** Say so this long before a recording fills its file. */
+export const RECORDING_ROOM_WARNING_MS = 10 * 60 * 1000;
+// Ends a take a little early: the last chunk still has to fit.
+const RECORDING_FULL_BYTES = MAX_UPLOAD_BYTES - 512 * 1024;
+
+/** Whether a take of this size still has room in one stored file. */
+export function recordingRoom(bytes: number, bitsPerSecond: number): "ok" | "nearly-full" | "full" {
+  if (bytes >= RECORDING_FULL_BYTES) return "full";
+  const leftMs = ((RECORDING_FULL_BYTES - bytes) * 8 * 1000) / bitsPerSecond;
+  return leftMs <= RECORDING_ROOM_WARNING_MS ? "nearly-full" : "ok";
+}

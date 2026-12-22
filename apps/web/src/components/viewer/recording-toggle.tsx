@@ -41,6 +41,8 @@ import {
 import { RecordingPhoneNote, RecordingToggleView } from "./recording-toggle-view";
 import { RecordingDockControl } from "./recording-dock-control";
 import { usePhoneDockStart } from "./phone-dock-store";
+import { recordingRoom } from "@walkthrough/shared";
+import { recordingBitsPerSecond } from "@/lib/recording-quality";
 import { useDeviceRecording } from "./use-device-recording";
 import { createPortal } from "react-dom";
 
@@ -58,6 +60,10 @@ type ServerStep = { kind: "pause" | "resume"; recordingId: string; at: string };
 
 const KEPT_ON_DEVICE =
   "The recording is saved on this device. It uploads when the connection is back.";
+
+const NEARLY_FULL =
+  "This recording is almost as long as one file can hold. In about 10 minutes it saves by itself and a new one starts.";
+const STARTED_NEXT = "The last recording was full, so it was saved and a new one started.";
 
 // A Start that answers this late has audio from well before the row's start,
 // so Stop sends the device's own span with the end (Codex on PR 606).
@@ -137,6 +143,9 @@ export function RecordingToggle({
     releaseTabRef.current = null;
   }
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
+  // A take that fills one stored file (KAL-980) is saved, then the next starts.
+  const [startNext, setStartNext] = useState(false);
+  const onTakeRoomRef = useRef<(room: "nearly-full" | "full") => void>(() => {});
 
   const elsewhere = activeRecordingId !== null && activeRecordingId !== ownTakeId;
   const isRecording = activeRecordingId !== null && !elsewhere;
@@ -433,6 +442,9 @@ export function RecordingToggle({
       const earlyChunks: Array<[Blob, number]> = [];
       let passChunk: ((chunk: Blob, seq: number) => void) | null = null;
       let recorder: WalkthroughRecorderHandle | null = null;
+      const bitsPerSecond = recordingBitsPerSecond();
+      let takeBytes = 0;
+      let takeRoom: ReturnType<typeof recordingRoom> = "ok";
       try {
         recorder = startWalkthroughRecorder({
           stream,
@@ -440,6 +452,13 @@ export function RecordingToggle({
           onChunk: (chunk, seq) => {
             if (passChunk) passChunk(chunk, seq);
             else earlyChunks.push([chunk, seq]);
+            takeBytes += chunk.size;
+            const room = recordingRoom(takeBytes, bitsPerSecond);
+            if (room === takeRoom || room === "ok") return;
+            // Stop's own last chunk comes after the recorder is let go.
+            if (recorderRef.current === null || recorderRef.current !== recorder) return;
+            takeRoom = room;
+            onTakeRoomRef.current(room);
           },
         });
       } catch (e) {
@@ -764,6 +783,28 @@ export function RecordingToggle({
       }
     });
   }
+
+  useEffect(() => {
+    onTakeRoomRef.current = (room) => {
+      if (room === "full") {
+        setStartNext(true);
+        handleStop();
+      } else {
+        setErrorTone("info");
+        setError(NEARLY_FULL);
+      }
+    };
+  });
+  useEffect(() => {
+    if (!startNext || isPending || activeRecordingId !== null) return;
+    setStartNext(false);
+    const problem = error;
+    handleStart();
+    setErrorTone(problem ? errorTone : "info");
+    setError(problem ?? STARTED_NEXT);
+    // Runs once the full take is saved; the rest is read as it stands then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startNext, isPending, activeRecordingId]);
 
   // For a take whose screen died (a crash, a flat battery): ending it from
   // here is the way out, after saying what it costs.
