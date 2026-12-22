@@ -21,6 +21,7 @@ import {
   deletePreparedSupabaseAccount,
   type AccountDeletionResult,
 } from "@/lib/account-deletion";
+import { publicAppUrl } from "@/lib/public-app-url";
 
 // ---------------------------------------------------------------------------
 // Settings — display name + account preferences persist to Supabase Auth
@@ -366,7 +367,7 @@ export async function inviteOrganizationMemberAction(input: {
   ).select("id").maybeSingle();
   if (error) return { ok: false, reason: error.message };
   const invitePath = `/invites/${token}`;
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  const appUrl = publicAppUrl() || "http://localhost:3000";
   const emailResult = await sendCompanyInviteEmail({
     inviteId: typeof inviteRow?.id === "string" ? inviteRow.id : null,
     to: email,
