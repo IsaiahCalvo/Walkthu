@@ -100,21 +100,19 @@ builds don't take that update; publish them one without `WALKTHRU_EXPO_GO`.
 or a config plugin that changes native code, breaks Expo Go: check Expo Go's
 module list first.
 
-### The plan page on Survey's engine (Nightly `phone-plan-engine`)
+### The plan page on Survey's engine (`phone-plan-engine`)
 
-With `phone-plan-engine` on, the plan screen is the web page
+With `phone-plan-engine` on (everywhere since 2026-12-22), the plan screen is the web page
 `apps/web/phone-plan.html` running in a WebView from the phone's own files
 (KAL-953 step 2). The page is built and zipped into the app by
 `npm run pack:phone-plan -w @walkthrough/mobile`.
 
 - `npm start` packs it first (`prestart`), and goes on without it if it
   can't (the phone then shows its own plan screen).
-- An EAS build packs it after install (`eas-build-post-install`) for the
-  `nightly` profile only, and **fails** there if it can't, so a Nightly
-  build never ships without the page by accident. Other profiles skip it:
-  the flag is off there, and the app is smaller without the page.
+- An EAS build packs it after install (`eas-build-post-install`)
+  and **fails** if it can't, so no build ships without the page by accident.
 - An over-the-air update carries the page only if it was packed on the
-  publishing machine first. Before every Nightly `eas update`, run:
+  publishing machine first. Before every `eas update`, run:
 
 ```sh
 npm run pack:phone-plan -w @walkthrough/mobile

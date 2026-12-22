@@ -99,23 +99,11 @@ function gitStamp() {
   }
 }
 
-/**
- * Whether an EAS build packs the page: Nightly does (the flag is on there,
- * and a Nightly build without the page would quietly show the old plan), any
- * other profile doesn't (the flag is off, and the app is smaller without it).
- */
-export function easPacks(env = process.env) {
-  return env.EAS_BUILD_PROFILE === "nightly" || env.EXPO_PUBLIC_RELEASE_CHANNEL === "nightly";
-}
-
 async function main(argv) {
   const buildFirst = argv.includes("--build");
   const eas = argv.includes("--eas");
-  if (eas && !easPacks()) {
-    console.log(`phone plan page not packed: EAS profile ${process.env.EAS_BUILD_PROFILE ?? "(none)"} isn't Nightly`);
-    return;
-  }
-  // An EAS Nightly build must carry the page; npm start may go without it.
+  // An EAS build must carry the page, or it would quietly show the old plan;
+  // npm start may go without it.
   const lenient = argv.includes("--if-possible") && !eas;
   try {
     if (buildFirst) {

@@ -66,12 +66,11 @@ describe("survey-page-engine (KAL-953, on for everyone since KAL-966)", () => {
   });
 });
 
-describe("phone-plan-engine (KAL-953 step 2)", () => {
-  it("is Nightly only, like every beta flag", () => {
-    expect(isFeatureOn("phone-plan-engine", { channel: "nightly" })).toBe(true);
-    expect(isFeatureOn("phone-plan-engine", { channel: "stable" })).toBe(false);
-    expect(isFeatureOn("phone-plan-engine", { channel: "stable", override: true })).toBe(false);
-    expect(isFeatureOn("phone-plan-engine", { channel: "nightly", override: false })).toBe(false);
+describe.each(["phone-plan-engine", "phone-web-shell"] as const)("%s (on for everyone since KAL-966)", (flag) => {
+  it("is on in Nightly and Stable, and one device can still turn it off", () => {
+    expect(isFeatureOn(flag, { channel: "nightly" })).toBe(true);
+    expect(isFeatureOn(flag, { channel: "stable" })).toBe(true);
+    expect(isFeatureOn(flag, { channel: "stable", override: false })).toBe(false);
   });
 });
 
