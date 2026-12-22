@@ -2,7 +2,7 @@
 
 import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "@/components/auth/turnstile-widget";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
@@ -59,6 +59,7 @@ import {
 } from "@/lib/auth-redirect";
 import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { shareTitle } from "@/lib/share-links";
+import { useAccessWatch, type AccessAnswer } from "@/lib/use-access-watch";
 import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { QuietLoading } from "@/components/skeleton/quiet-loading";
@@ -780,6 +781,15 @@ export function UpdatePasswordRoute({
   );
 }
 
+async function checkShareLink(token: string): Promise<AccessAnswer> {
+  const res = await fetch(`/api/_page-data/shared/${encodeURIComponent(token)}/check`, {
+    cache: "no-store",
+  });
+  if (!res.ok) return "unknown";
+  const data = (await res.json()) as { open?: boolean };
+  return data.open === false ? "ended" : data.open === true ? "open" : "unknown";
+}
+
 export function SharedWalkthroughRoute({ token }: { token: string }) {
   const [state, setState] = useState<
     | { status: "loading" }
@@ -822,8 +832,12 @@ export function SharedWalkthroughRoute({ token }: { token: string }) {
     };
   }, [token]);
 
+  const ready = state.status === "ready";
+  const check = useMemo(() => (ready ? () => checkShareLink(token) : null), [ready, token]);
+  const linkEnded = useAccessWatch(check);
+
   if (state.status === "loading") return <LoadingScreen />;
-  if (state.status === "not-found") return <NotFound />;
+  if (state.status === "not-found" || linkEnded) return <NotFound />;
   return (
     <PublicShareViewer
       initialData={state.details}

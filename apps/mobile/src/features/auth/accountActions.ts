@@ -13,7 +13,8 @@ export const SIGN_OUT_NOTE = "Documents saved on this device stay here until you
  */
 export async function signOutNow(): Promise<boolean> {
   try {
-    const { error } = await supabase.auth.signOut();
+    // This device only: the default scope ends the account's other sessions too.
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) throw error;
     return true;
   } catch {

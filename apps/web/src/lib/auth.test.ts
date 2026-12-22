@@ -73,6 +73,25 @@ describe("auth session verification", () => {
     expect(url.searchParams.get("error")).toBe(SESSION_CHECK_UNAVAILABLE_MESSAGE);
   });
 
+  it.each([
+    ["a request Cloudflare cancelled", new Error("The Workers runtime canceled this request because it detected that your Workers' code had hung")],
+    ["a check owned by another request", new Error("Cannot perform I/O on behalf of a different request.")],
+    ["a session another tab just refreshed", { name: "AuthRefreshDiscardedError", status: 409, message: "discarded" }],
+  ])("does not call someone signed out after %s", async (_name, error) => {
+    getClaimsMock.mockRejectedValueOnce(error);
+    expect(await getCurrentUserResult()).toEqual({ user: null, transientError: true });
+  });
+
+  it.each([
+    ["no session", { name: "AuthSessionMissingError", status: 400, message: "Auth session missing!" }],
+    ["a bad token", { name: "AuthInvalidJwtError", status: 400, message: "JWT has expired" }],
+    ["a session that was ended", { name: "AuthApiError", status: 403, code: "session_not_found", message: "Session not found" }],
+    ["a cookie that can't be read", new Error('Invalid Base64-URL character "*" at position 3')],
+  ])("calls someone signed out with %s", async (_name, error) => {
+    getClaimsMock.mockResolvedValueOnce({ data: null, error });
+    expect(await getCurrentUserResult()).toEqual({ user: null, transientError: false });
+  });
+
   it("does not show an outage message when a visitor is simply signed out", async () => {
     getClaimsMock.mockResolvedValueOnce({ data: null, error: null });
 

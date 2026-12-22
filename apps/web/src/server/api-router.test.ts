@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cookies, headers } from "@/lib/web-runtime/headers";
 import { runWithRequestContext } from "@/lib/web-runtime/request-context";
 import { NextRequest, NextResponse } from "@/lib/web-runtime/server";
@@ -139,7 +139,34 @@ describe("Cloudflare/Vite unified api-router", () => {
     }
   });
 
-  it("redirects signed-out /api/workspace and /api/walkthroughs/home to /auth instead of 500", async () => {
+  it("answers 503, not signed out, while the sign-in service is down", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test_key");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("runtime canceled this request"); }));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const accessToken = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: "u1", exp })}.c2ln`;
+    const session = encode({ access_token: accessToken, refresh_token: "r", expires_at: exp, expires_in: 3600, token_type: "bearer", user: { id: "u1" } });
+    try {
+      // One route sends signed-out people to sign-in, the other answers 401.
+      for (const path of ["walk-1/details", "walk-1/node-list"]) {
+        const res = await handleServerRequest(
+          new Request(`https://walkthru.example/api/walkthroughs/${path}`, {
+            headers: { cookie: `sb-example-auth-token=base64-${session}` },
+          }),
+        );
+        expect(res?.status).toBe(503);
+        expect(await res?.json()).toEqual({ error: "session_check_unavailable" });
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("answers signed-out data requests with 401, and sends only an opened page to sign-in", async () => {
     const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const prevKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
@@ -148,11 +175,13 @@ describe("Cloudflare/Vite unified api-router", () => {
       const workspaceRes = await handleServerRequest(
         new Request("https://walkthru.kalvoe.com/api/workspace"),
       );
-      expect(workspaceRes?.status).toBe(307);
-      expect(workspaceRes?.headers.get("location")).toBe("https://walkthru.kalvoe.com/auth");
+      expect(workspaceRes?.status).toBe(401);
+      expect(await workspaceRes?.json()).toEqual({ error: "Unauthorized" });
 
       const homeRes = await handleServerRequest(
-        new Request("https://walkthru.kalvoe.com/api/walkthroughs/home"),
+        new Request("https://walkthru.kalvoe.com/api/walkthroughs/home", {
+          headers: { "sec-fetch-mode": "navigate" },
+        }),
       );
       expect(homeRes?.status).toBe(307);
       expect(homeRes?.headers.get("location")).toBe("https://walkthru.kalvoe.com/auth");

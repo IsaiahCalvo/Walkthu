@@ -23,3 +23,11 @@ it.each(["returned", "thrown"])("gives a useful error on a %s sign-out failure",
   expect(mock.signOut).toHaveBeenCalledOnce();
   expect(mock.toastError).toHaveBeenCalledWith(expect.stringContaining("try again"));
 });
+
+it("signs out this device only", async () => {
+  mock.confirm.mockResolvedValueOnce(true);
+  mock.signOut.mockResolvedValueOnce({ error: null });
+  await confirmSignOut();
+  expect(mock.signOut).toHaveBeenCalledExactlyOnceWith({ scope: "local" });
+  expect(mock.toastError).not.toHaveBeenCalled();
+});

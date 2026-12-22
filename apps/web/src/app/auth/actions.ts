@@ -372,7 +372,8 @@ export async function signInWithOAuthAction(formData: FormData) {
 
 export async function signOutAction(formData?: FormData) {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // This device only: the default scope would also stop a walk on a phone.
+  await supabase.auth.signOut({ scope: "local" });
   // "Sign out and switch" (a walk shared with another email) comes back to
   // the walk after the next sign-in.
   const next = formData ? nextFrom(formData) : "/";

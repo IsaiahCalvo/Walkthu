@@ -9,13 +9,17 @@
 // from zero.
 //
 // This keeps the answer for an access token that Supabase has already
-// verified: concurrent checks of the same token share one verification, and a
-// verified token is reused for a short time. Only a successful verification is
+// verified: concurrent checks of the same token in one request share one
+// verification, and a verified token is reused for a short time. A check that
+// is still running is never shared between requests: Cloudflare drops it with
+// the request that started it, and everyone waiting on it would fail. Only a successful verification is
 // kept, never longer than the token's own `exp`, and a token is looked up by
 // its exact string, so nothing unverified is ever trusted. The cost is that a
 // token revoked server-side (sign-out elsewhere, a deleted user) can keep
 // working here for up to VERIFIED_TOKEN_TTL_MS; with asymmetric keys
 // supabase-js itself trusts a token until its `exp`.
+
+import { getRequestContext } from "@/lib/web-runtime/request-context";
 
 export const VERIFIED_TOKEN_TTL_MS = 30_000;
 export const MAX_VERIFIED_TOKENS = 500;
@@ -41,11 +45,20 @@ type ClaimsCall = (jwt?: string, options?: unknown) => Promise<ClaimsAnswer>;
 type Entry = { expiresAt: number; answer: ClaimsAnswer };
 
 const verified = new Map<string, Entry>();
-const inflight = new Map<string, Promise<ClaimsAnswer>>();
+type RunningChecks = Map<string, Promise<ClaimsAnswer>>;
+const runningByRequest = new WeakMap<object, RunningChecks>();
+
+function runningChecks(owner: object): RunningChecks {
+  let checks = runningByRequest.get(owner);
+  if (!checks) {
+    checks = new Map();
+    runningByRequest.set(owner, checks);
+  }
+  return checks;
+}
 
 export function resetVerifiedTokenCache() {
   verified.clear();
-  inflight.clear();
 }
 
 export function verifiedTokenCacheSize() {
@@ -109,7 +122,8 @@ export function withCachedGetClaims<T extends ClaimsAuth>(
       verified.delete(token);
     }
 
-    const pending = inflight.get(token);
+    const running = runningChecks(getRequestContext() ?? auth);
+    const pending = running.get(token);
     if (pending) return pending;
 
     const check = original(token)
@@ -118,9 +132,9 @@ export function withCachedGetClaims<T extends ClaimsAuth>(
         return answer;
       })
       .finally(() => {
-        inflight.delete(token);
+        running.delete(token);
       });
-    inflight.set(token, check);
+    running.set(token, check);
     return check;
   };
   (auth as unknown as { getClaims: ClaimsCall }).getClaims = cached;

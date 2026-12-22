@@ -43,15 +43,17 @@ import {
   STORAGE_SIGNED_URL_PROXY_PREFIX,
 } from "@/lib/storage-signed-url-proxy";
 import { isNotFoundSignal, isRedirectSignal } from "@/lib/web-runtime/navigation";
-import { runWithRequestContext } from "@/lib/web-runtime/request-context";
+import { getRequestContext, runWithRequestContext } from "@/lib/web-runtime/request-context";
 import { NextRequest } from "@/lib/web-runtime/server";
 import { handleServerActionRequest } from "./action-registry";
 import {
   handleAuthStateRequest,
   handleBootstrapRequest,
   handleHomePageDataRequest,
+  handleSharedWalkthroughCheckRequest,
   handleSharedWalkthroughDataRequest,
   handleSurveyProjectWalkDataRequest,
+  sessionCheckUnavailable,
 } from "./page-data";
 
 type RouteHandler = (
@@ -266,6 +268,10 @@ export async function handleServerRequest(
         if (pathname === "/api/_page-data/home") {
           return await handleHomePageDataRequest();
         }
+        const sharedCheckMatch = /^\/api\/_page-data\/shared\/([^/]+)\/check$/.exec(pathname);
+        if (sharedCheckMatch) {
+          return await handleSharedWalkthroughCheckRequest(decodeURIComponent(sharedCheckMatch[1]));
+        }
         const sharedMatch = /^\/api\/_page-data\/shared\/([^/]+)$/.exec(pathname);
         if (sharedMatch) {
           return await handleSharedWalkthroughDataRequest(decodeURIComponent(sharedMatch[1]));
@@ -295,7 +301,11 @@ export async function handleServerRequest(
             params[name] = decodeURIComponent(match[index + 1] ?? "");
           });
 
-          return await handler(nextReq, { params: Promise.resolve(params) });
+          const answer = await handler(nextReq, { params: Promise.resolve(params) });
+          // The route saw no user because the check failed, not a sign-out.
+          return answer.status === 401 && getRequestContext()?.sessionCheckUnavailable
+            ? sessionCheckUnavailable()
+            : answer;
         }
 
         return Response.json({ error: "Not found." }, { status: 404 });
@@ -305,6 +315,17 @@ export async function handleServerRequest(
             ("url" in error && typeof error.url === "string"
               ? error.url
               : String(error.digest ?? "").split(";")[2]) || "/auth";
+          // A script asking for data gets an answer it can read, not the
+          // sign-in page's HTML. Someone opening the address still goes there.
+          if (
+            pathname.startsWith("/api/") &&
+            /^\/auth(?:\?|$)/.test(location) &&
+            request.headers.get("sec-fetch-mode") !== "navigate"
+          ) {
+            return getRequestContext()?.sessionCheckUnavailable
+              ? sessionCheckUnavailable()
+              : Response.json({ error: "Unauthorized" }, { status: 401 });
+          }
           return Response.redirect(new URL(location, url.origin).toString(), 307);
         }
         if (isNotFoundSignal(error)) {
