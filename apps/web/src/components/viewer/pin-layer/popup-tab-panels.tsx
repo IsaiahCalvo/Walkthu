@@ -48,6 +48,7 @@ export function PopupNotesTabPanel({
         <DeferredTipTapEditor
           content={content}
           placeholder="Type notes for this node…"
+          label="Node notes"
           density="compact"
           onChange={onChange}
           focusRequestId={focusRequestId}
