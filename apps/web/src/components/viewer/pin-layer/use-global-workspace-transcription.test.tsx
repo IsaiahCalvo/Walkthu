@@ -72,6 +72,16 @@ describe("useGlobalWorkspaceTranscription", () => {
     );
   });
 
+  it("says Transcribing for as long as the request takes", async () => {
+    vi.stubGlobal("fetch", fetchJobs([]));
+    vi.mocked(transcribeWalkthroughAudioAction).mockReturnValue(new Promise(() => {}));
+    render(<Harness />);
+    await waitFor(() => expect(screen.getByRole("button")).not.toBeDisabled());
+    act(() => screen.getByRole("button").click());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 450)));
+    expect(screen.getByTestId("status")).toHaveTextContent("transcribing");
+  });
+
   it("leaves one recording's message behind when the panel moves to another (#833)", async () => {
     vi.stubGlobal("fetch", fetchJobs([]));
     vi.mocked(transcribeWalkthroughAudioAction).mockResolvedValue({

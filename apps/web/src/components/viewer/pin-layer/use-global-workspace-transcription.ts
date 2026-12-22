@@ -80,7 +80,6 @@ export function useGlobalWorkspaceTranscription({
     }),
   );
   const [, startTranscription] = useTransition();
-  const cleaningTimerRef = useRef<number | null>(null);
   const fetchSequenceRef = useRef(0);
   const activeJobIdRef = useRef<string | null>(null);
   const refreshRef = useRef(refresh);
@@ -199,12 +198,6 @@ export function useGlobalWorkspaceTranscription({
     return () => window.clearInterval(interval);
   }, [enabled, loadAiJobStatus, transcriptionJob?.id, transcriptionJob?.presentation.isActive]);
 
-  useEffect(() => {
-    return () => {
-      if (cleaningTimerRef.current !== null) window.clearTimeout(cleaningTimerRef.current);
-    };
-  }, []);
-
   function runTranscription() {
     if (!enabled || !recordingId || !canRunTranscription) return;
     if (transcriptionMode === "cloud" && !cloudAllowed) {
@@ -214,20 +207,12 @@ export function useGlobalWorkspaceTranscription({
     setFailure(null);
     setTranscriptionJob(null);
     setLocalStatus("transcribing");
-    if (cleaningTimerRef.current !== null) window.clearTimeout(cleaningTimerRef.current);
-    cleaningTimerRef.current = window.setTimeout(() => {
-      setLocalStatus((current) => (current === "transcribing" ? "cleaning" : current));
-    }, 350);
     startTranscription(async () => {
       const result = await transcribeWalkthroughAudioAction({
         walkthroughId,
         recordingId,
         mode: transcriptionMode,
       });
-      if (cleaningTimerRef.current !== null) {
-        window.clearTimeout(cleaningTimerRef.current);
-        cleaningTimerRef.current = null;
-      }
       const stillShown = recordingIdRef.current === recordingId;
       if (!result.ok) {
         setFailure({ recordingId, reason: result.reason });
