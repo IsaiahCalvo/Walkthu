@@ -3,6 +3,8 @@
 // Per D-37: cleared on successful auto-save (caller responsibility).
 // Per D-38: survives accidental close, reload, tab close (localStorage semantics).
 
+import { announceWaitingChange } from "@/lib/waiting-changes";
+
 export type FieldKey = "title" | "notes";
 
 /**
@@ -30,8 +32,14 @@ export function readDraft(key: string): string | null {
   }
 }
 
-/** Drafts typed since this page loaded, as opposed to left from an earlier visit. */
-const writtenThisVisit = new Set<string>();
+/** When each draft typed since this page loaded was last written, as opposed to left from an earlier visit. */
+const writtenThisVisit = new Map<string, number>();
+
+/** How long ago a draft was last typed into, or Infinity for one from an earlier visit. */
+export function draftIdleMs(key: string): number {
+  const written = writtenThisVisit.get(key);
+  return written === undefined ? Infinity : Date.now() - written;
+}
 
 /**
  * True for a draft left from an earlier visit (a crash, a closed tab): only
@@ -96,7 +104,7 @@ export function writeDraft(
   options?: WriteDraftOptions,
 ): void {
   if (typeof window === "undefined") return;
-  writtenThisVisit.add(key);
+  writtenThisVisit.set(key, Date.now());
   try {
     window.localStorage.setItem(key, value);
     if (
@@ -115,6 +123,7 @@ export function writeDraft(
       console.warn("[draft-persistence] localStorage write failed", e);
     }
   }
+  announceWaitingChange();
 }
 
 /**
@@ -128,4 +137,5 @@ export function clearDraft(key: string): void {
   } catch {
     /* ignore */
   }
+  announceWaitingChange();
 }
