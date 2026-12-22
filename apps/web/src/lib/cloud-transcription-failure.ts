@@ -17,6 +17,8 @@ export const NO_TRANSCRIPT_TEXT: TranscriptionFailure = {
 };
 
 export function refusedByEngine(status: number, reason: string | null): TranscriptionFailure {
+  // The status only: OpenAI repeats part of the key in its message.
+  console.error("[transcription] engine refused the recording", status);
   return {
     ok: false,
     reason: reason ?? "Cloud transcription failed.",
@@ -25,6 +27,7 @@ export function refusedByEngine(status: number, reason: string | null): Transcri
 }
 
 export function engineCallFailed(error: unknown): TranscriptionFailure {
+  console.error("[transcription] engine call failed", error);
   return {
     ok: false,
     reason: error instanceof Error ? error.message : "Cloud transcription failed.",
