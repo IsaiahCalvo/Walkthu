@@ -210,7 +210,7 @@ export function EditorialSidebar({
           ) : (
             <PhoneSectionMenu section={section} onChange={onChange} />
           )}
-          <div ref={phoneHeaderSlotRef} className="flex min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
+          <div ref={phoneHeaderSlotRef} className="flex min-h-11 min-w-0 flex-1 items-center gap-2" data-home-phone-slot="" />
         </>
       ) : null}
       <p
