@@ -275,9 +275,19 @@ function useLiveThumbnail(walkthroughId: string) {
   return live;
 }
 
-/** True once the box is near the screen (within 320px), when Survey's rows
- * start their render; always true where IntersectionObserver is missing. */
-function useNearViewport(ref: RefObject<HTMLElement | null>, always: boolean) {
+/** The box Home scrolls in. The 320px margin below only counts from the
+ * observer's own root, so a list inside a scrolling box needs that box. */
+function scrollBoxOf(node: HTMLElement): HTMLElement | null {
+  for (let box = node.parentElement; box && box !== document.body; box = box.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box;
+  }
+  return null;
+}
+
+/** True while the box is near the screen (within 320px), when Survey's rows
+ * start their render; always true where IntersectionObserver is missing.
+ * With `stay`, it stays true from the first time. */
+function useNearViewport(ref: RefObject<HTMLElement | null>, always: boolean, stay = false) {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     if (always) return;
@@ -287,12 +297,17 @@ function useNearViewport(ref: RefObject<HTMLElement | null>, always: boolean) {
       return;
     }
     const observer = new IntersectionObserver(
-      ([entry]) => setSeen(Boolean(entry?.isIntersecting)),
-      { rootMargin: "320px 0px" },
+      (entries) => {
+        const near = Boolean(entries[entries.length - 1]?.isIntersecting);
+        if (stay && !near) return;
+        setSeen(near);
+        if (stay) observer.disconnect();
+      },
+      { root: scrollBoxOf(node), rootMargin: "320px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [ref, always]);
+  }, [ref, always, stay]);
   return always || seen;
 }
 
@@ -481,6 +496,7 @@ function ServerThumbnail({
         knownAspect={known}
         rotation={rotation}
         variant={variant}
+        priority={priority}
       />
     );
   }
@@ -603,6 +619,7 @@ function ImageThumbnail({
   knownAspect,
   rotation,
   variant,
+  priority,
 }: {
   walkthroughId: string;
   url: string;
@@ -610,18 +627,24 @@ function ImageThumbnail({
   knownAspect: number | null;
   rotation: ThumbnailRotation;
   variant: ThumbnailVariant;
+  priority: boolean;
 }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(hostRef, priority, true);
   const remembered = useRememberedAspect(walkthroughId);
   const [natural, setNatural] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const aspect = knownAspect ?? natural ?? remembered ?? DEFAULT_ASPECT;
   return (
-    <Frame variant={variant} aspect={aspect} loaded={loaded} rotation={rotation}>
+    <Frame variant={variant} aspect={aspect} loaded={loaded} rotation={rotation} hostRef={hostRef}>
       {/* Raw <img> is intentional: these are short-lived Supabase signed URLs.
           next/image can cache a URL after the storage signature expires. */}
       <img
-        src={url}
-        alt={alt}
+        // Each picture is one database check. loading="lazy" alone let Chrome
+        // fetch 47 of Home's 50 at once, since it counts far past the screen
+        // (KAL-982), so the address waits until the row is near.
+        src={near ? url : undefined}
+        alt={near ? alt : ""}
         data-thumbnail-rotation={rotation || undefined}
         // Home lists 50 walks; only the cards on screen should fetch at
         // first, and not ahead of the app's own code (#853).

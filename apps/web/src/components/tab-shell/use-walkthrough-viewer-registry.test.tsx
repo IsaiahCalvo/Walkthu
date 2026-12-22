@@ -224,6 +224,35 @@ describe("useWalkthroughViewerRegistry", () => {
     expect(result.current.viewerRegistry.get("walk-1")?.notes).toHaveLength(1);
   });
 
+  it("asks only for what an open walk still lacks once its plans are here (KAL-982)", async () => {
+    vi.useFakeTimers();
+    const floors = [{ id: "floor-1", floor_assets: [] }] as unknown as WalkthroughDetails["floors"];
+    const initial = { ...makeDetails("walk-1"), floors };
+    const { floors: _floors, nodes: _nodes, nodeTypes: _types, templates: _templates, ...others } = initial;
+    const rest = { ...others, detailLevel: "rest", mediaAssets: [{ id: "photo-1" }] };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ details: initial }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ details: rest }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { result } = renderHook(() => useWalkthroughViewerRegistry({ tabs: [] }));
+
+    await act(async () => {
+      await result.current.warmWalkthrough("walk-1");
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(4_000);
+    });
+
+    expect(fetchMock.mock.calls[1]![0]).toBe("/api/walkthroughs/walk-1/details?level=rest");
+    const walk = result.current.viewerRegistry.get("walk-1");
+    expect(walk?.detailLevel).toBe("full");
+    expect(walk?.floors).toEqual(floors);
+    expect(walk?.mediaAssets).toEqual([{ id: "photo-1" }]);
+    expect(window.__walkthroughPayloadRegistry?.get("walk-1")?.detailLevel).toBe("full");
+    expect(result.current.viewerLoadErrors.size).toBe(0);
+  });
+
   it("exposes full-stage failures and supports a cancellable manual retry", async () => {
     vi.useFakeTimers();
     const initial = makeDetails("walk-1");

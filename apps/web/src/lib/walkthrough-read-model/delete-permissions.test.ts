@@ -28,7 +28,8 @@ function fakeClient(opts: {
   const query = (data: unknown) => {
     const q = {
       select: vi.fn(() => q),
-      in: vi.fn(async () => ({ data, error: null })),
+      in: vi.fn(() => q),
+      is: vi.fn(() => q),
       eq: vi.fn(() => q),
       then: (resolve: (v: unknown) => unknown) => resolve({ data, error: null }),
     };

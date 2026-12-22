@@ -387,6 +387,8 @@ describe("getWalkthroughs", () => {
 
     const summaries = await getWalkthroughs();
     expect(summaries[0]?.thumbnail?.rotation).toBe(90);
+    // Delete, the created date and the turn share one read of walkthroughs.
+    expect(client.from.mock.calls.filter(([table]) => table === "walkthroughs")).toHaveLength(1);
   });
 
   it("parses home list pagination search params", () => {

@@ -1,4 +1,5 @@
 import type { createClient } from "@/utils/supabase/server";
+import { readHomeWalkthroughRows, type HomeWalkthroughRows } from "./home-walkthrough-rows";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,6 +29,10 @@ export function walkthroughCanDelete(
 export async function loadWalkthroughDeletePermissions(
   supabase: SupabaseServerClient,
   rows: ReadonlyArray<{ id: string; owner_id: string }>,
+  walkthroughRows: Promise<HomeWalkthroughRows> = readHomeWalkthroughRows(
+    supabase,
+    rows.map((row) => row.id),
+  ),
 ): Promise<Map<string, boolean> | null> {
   if (rows.length === 0) return new Map();
   try {
@@ -36,13 +41,7 @@ export async function loadWalkthroughDeletePermissions(
     if (claims.error || typeof userId !== "string" || !userId) return null;
 
     const [walkthroughs, memberships] = await Promise.all([
-      supabase
-        .from("walkthroughs")
-        .select("id,organization_id")
-        .in(
-          "id",
-          rows.map((row) => row.id),
-        ),
+      walkthroughRows,
       supabase
         .from("organization_members")
         .select("organization_id,role")

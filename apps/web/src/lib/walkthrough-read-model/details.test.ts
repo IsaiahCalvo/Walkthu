@@ -8,7 +8,7 @@ vi.mock("@/utils/supabase/server", () => ({
   createClient: createClientMock,
 }));
 
-import { getWalkthroughDetails } from "./details";
+import { getWalkthroughDetails, getWalkthroughRest } from "./details";
 
 describe("walkthrough detail query shape", () => {
   it("loads notes through walkthrough RLS without owner-only filtering", async () => {
@@ -188,6 +188,65 @@ describe("walkthrough detail query shape", () => {
         }),
       ],
     });
+  });
+
+  it("answers the second load with the same attachments as a full one, and reads nothing it already sent (KAL-982)", async () => {
+    const recording = {
+      id: "rec-1", duration_ms: 60_000, storage_path: "o/w/rec-1.webm", started_at: "2026-12-22T00:00:00.000Z",
+      ended_at: "2026-12-22T00:01:00.000Z", paused_at: null, paused_duration_ms: 0,
+    };
+    const media = (id: string, kind: string, node_id: string | null) => ({
+      id, kind, node_id, captured_at_ms: 1_000, storage_path: `o/w/${id}`, created_during_recording_id: "rec-1",
+    });
+    const note = (id: string, node_id: string | null) => ({
+      id, node_id, floor_id: null, walkthrough_id: "walkthrough-1", input_kind: "rich_text", text: id, version: 1,
+      updated_at: "2026-12-22T00:00:30.000Z", created_during_recording_id: null,
+    });
+    const rowsByTable: RowsByTable = {
+      media_assets: [media("photo-1", "photo", "node-1"), media("clip-1", "audio", "node-1"), media("photo-2", "photo", null)],
+      notes: [note("note-1", "node-1"), note("note-2", null)],
+      walkthrough_shares: [{ id: "share-1", invitee_email: "a@example.com", role: "viewer", revoked_at: null }],
+      audio_recordings: [recording],
+      transcripts: [{ id: "t-1", recording_id: "rec-1", kind: "cleaned", created_at: "2026-12-22T00:02:00.000Z" }],
+    };
+    const load = async <T,>(run: () => Promise<T>) => {
+      const tables: string[] = [];
+      const rpc = vi.fn(async () => ({ data: null, error: null }));
+      createClientMock.mockResolvedValueOnce({
+        rpc,
+        from: vi.fn((table: string) => {
+          tables.push(table);
+          return makeQuery(table, rowsByTable);
+        }),
+        storage: {
+          from: vi.fn(() => ({
+            createSignedUrls: vi.fn(async (paths: string[]) => ({
+              data: paths.map((path) => ({ path, signedUrl: `https://files.test/${path}`, error: null })),
+              error: null,
+            })),
+          })),
+        },
+      });
+      return { answer: await run(), tables, rpc };
+    };
+
+    const full = await load(() => getWalkthroughDetails("walkthrough-1", { detailLevel: "full" }));
+    const rest = await load(() => getWalkthroughRest("walkthrough-1"));
+
+    const withoutTimes = (value: unknown) => JSON.parse(JSON.stringify(value, (key, item) => (/ExpiresAt$/i.test(key) ? undefined : item)));
+    const { detailLevel, ...content } = rest.answer!;
+    expect(detailLevel).toBe("rest");
+    expect(content.mediaAssets).toHaveLength(3);
+    expect(content.mediaAssets[0]).toMatchObject({ id: "photo-1", signedUrl: "https://files.test/o/w/photo-1" });
+    expect(content.hasCleanedTranscript).toBe(true);
+    for (const [key, value] of Object.entries(content)) {
+      expect(withoutTimes(value), key).toEqual(withoutTimes(full.answer![key as keyof typeof content]));
+    }
+    expect(rest.rpc).not.toHaveBeenCalled();
+    for (const table of ["floors", "floor_assets", "nodes", "node_types", "templates", "imported_pdf_annotation_edits"]) {
+      expect(rest.tables).not.toContain(table);
+    }
+    expect(rest.tables.filter((table) => table === "walkthroughs")).toHaveLength(1);
   });
 
   it("starts initial detail reads before the summary row returns", async () => {
@@ -626,6 +685,7 @@ function makeQuery(
     eq: vi.fn(() => query),
     in: vi.fn(() => query),
     is: vi.fn(() => query),
+    not: vi.fn(() => query),
     order: vi.fn(() => query),
     limit: vi.fn(() => query),
     range: vi.fn(async (start: number, end: number) => {
