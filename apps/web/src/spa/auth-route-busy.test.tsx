@@ -28,7 +28,7 @@ vi.mock("@/lib/web-runtime/navigation", async (importOriginal) => {
   return { ...actual, useSearchParams: () => mocks.searchParams };
 });
 
-import { AuthRoute, HomeRoute, SuiteLegalRoute } from "./pages";
+import { AuthRoute, HomeRoute, SettingsAliasRoute, SuiteLegalRoute } from "./pages";
 
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})));
@@ -114,4 +114,11 @@ it("sends Walkthru's own /terms and /privacy to the suite's pages (#1081)", () =
   vi.stubGlobal("location", { replace });
   render(<SuiteLegalRoute page="terms" />);
   expect(replace).toHaveBeenCalledWith("https://kalvoe.com/terms");
+});
+
+it("opens Settings over Home for an old /settings link (#1028)", () => {
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/settings?billing=portal");
+  render(<SettingsAliasRoute />);
+  expect(`${window.location.pathname}${window.location.search}`).toBe("/?billing=portal&section=settings");
 });

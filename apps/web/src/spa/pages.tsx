@@ -1067,6 +1067,16 @@ export function SuiteLegalRoute({ page }: { page: "privacy" | "terms" }) {
   return <LoadingScreen />;
 }
 
+/** Settings is a dialog over Home; older links and emails say /settings (#1028). */
+export function SettingsAliasRoute() {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("section", "settings");
+    navigateTo(`/?${params}`, { replace: true });
+  }, []);
+  return <LoadingScreen />;
+}
+
 export function NotFoundRoute() {
   return <NotFound />;
 }

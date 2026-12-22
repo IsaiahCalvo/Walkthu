@@ -32,6 +32,7 @@ import {
   HomeRoute,
   InviteRoute,
   SuiteImportRoute,
+  SettingsAliasRoute,
   SuiteLegalRoute,
   NotFoundRoute,
   SharedWalkthroughRoute,
@@ -82,6 +83,9 @@ function RouteSwitch({
   }
   if (pathname === "/try") {
     return <TryRoute signedIn={Boolean(user)} />;
+  }
+  if (pathname === "/settings" || pathname === "/settings/") {
+    return <SettingsAliasRoute />;
   }
   if (pathname === "/privacy" || pathname === "/privacy/") {
     return <SuiteLegalRoute page="privacy" />;
