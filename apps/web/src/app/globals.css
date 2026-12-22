@@ -1507,6 +1507,11 @@ html[data-theme="light"] select {
   }
 }
 
+/* The phone's strip is Survey's 36px band (phone-rail.css). */
+[data-popup-portal]:has(> [data-phone-strip] > [data-testid="viewer-tool-subrow"]) {
+  --viewer-notice-subrow: 36px;
+}
+
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-popup-portal] > [data-load-failure="compact"] {
     top: calc(64px + var(--viewer-notice-subrow, 0px));

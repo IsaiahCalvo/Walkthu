@@ -7,8 +7,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
 import { useNativeShellRecording } from "@/lib/native-shell-recording";
+import { createClient } from "@/utils/supabase/client";
+import type { AudioRecordingRecord } from "@/lib/walkthrough-read-model/types";
 import { RecordingPhoneNote, RecordingToggleView } from "./recording-toggle-view";
 import { RecordingDockControl } from "./recording-dock-control";
 import { usePhoneDockStart } from "./phone-dock-store";
@@ -18,16 +19,51 @@ const STEADY_LEVEL = 0.45;
 
 /**
  * After Stop the phone keeps the take and uploads it in the background, so
- * the walk's Audio can't show it at once. The page reloads its data on this
- * schedule (ms after Stop) until the upload has had time to land; each
- * reload is cheap and a new Stop starts the schedule again.
+ * the walk's Audio can't show it at once. The page looks for it on this
+ * schedule (ms after Stop) until it lands, then hands it to the Audio list,
+ * as the web recorder does with its own take. A reload of the route would
+ * not do: the open walk keeps the data it opened with. A new Stop starts the
+ * schedule again.
  */
 export const KEPT_TAKE_REFRESH_MS = [1500, 4000, 8000, 15000, 30000, 60000] as const;
 
-export function NativeShellRecordingToggle({ walkthroughId }: { walkthroughId: string }) {
+const KEPT_TAKE_COLUMNS = "id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms";
+
+/** The walk's uploaded takes that started at or after `sinceMs`, with a minute's slack for the phone's clock. */
+export async function findKeptTakes(walkthroughId: string, sinceMs: number): Promise<AudioRecordingRecord[]> {
+  try {
+    const { data, error } = await createClient()
+      .from("audio_recordings")
+      .select(KEPT_TAKE_COLUMNS)
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .not("ended_at", "is", null)
+      .not("storage_path", "is", null)
+      .gte("started_at", new Date(sinceMs - 60_000).toISOString())
+      .order("started_at", { ascending: false })
+      .limit(5);
+    if (error || !data) return [];
+    return data as AudioRecordingRecord[];
+  } catch {
+    return [];
+  }
+}
+
+export function NativeShellRecordingToggle({
+  walkthroughId,
+  onRecordingCompleted,
+  findTakes = findKeptTakes,
+}: {
+  walkthroughId: string;
+  onRecordingCompleted?: (recording: AudioRecordingRecord) => void;
+  findTakes?: typeof findKeptTakes;
+}) {
   const dockStart = usePhoneDockStart(walkthroughId);
-  const router = useRouter();
   const refreshTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const takeStartedAt = useRef<number | null>(null);
+  const handedOver = useRef(new Set<string>());
+  const completedRef = useRef(onRecordingCompleted);
+  completedRef.current = onRecordingCompleted;
   const clearRefreshes = useCallback(() => {
     for (const t of refreshTimers.current) clearTimeout(t);
     refreshTimers.current = [];
@@ -35,8 +71,23 @@ export function NativeShellRecordingToggle({ walkthroughId }: { walkthroughId: s
   useEffect(() => clearRefreshes, [clearRefreshes]);
   const onStopKept = useCallback(() => {
     clearRefreshes();
-    refreshTimers.current = KEPT_TAKE_REFRESH_MS.map((ms) => setTimeout(() => router.refresh(), ms));
-  }, [clearRefreshes, router]);
+    const since = takeStartedAt.current ?? Date.now() - 3 * 60 * 60 * 1000;
+    let found = false;
+    refreshTimers.current = KEPT_TAKE_REFRESH_MS.map((ms) =>
+      setTimeout(() => {
+        if (found) return;
+        void findTakes(walkthroughId, since).then((takes) => {
+          for (const take of takes) {
+            if (handedOver.current.has(take.id)) continue;
+            handedOver.current.add(take.id);
+            found = true;
+            completedRef.current?.(take);
+          }
+          if (found) clearRefreshes();
+        });
+      }, ms),
+    );
+  }, [clearRefreshes, findTakes, walkthroughId]);
   const rec = useNativeShellRecording(walkthroughId, window, onStopKept);
   const busy = rec.phase === "starting" || rec.phase === "stopping";
   const live = rec.phase === "recording" || rec.phase === "stopping";
@@ -50,6 +101,9 @@ export function NativeShellRecordingToggle({ walkthroughId }: { walkthroughId: s
     const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
   }, [isRecording]);
+  useEffect(() => {
+    if (isRecording && rec.startedAtMs !== null) takeStartedAt.current = rec.startedAtMs;
+  }, [isRecording, rec.startedAtMs]);
   const elapsedMs = isRecording && rec.startedAtMs !== null ? Math.max(0, now - rec.startedAtMs) : 0;
 
   const shared = {
