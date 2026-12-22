@@ -299,7 +299,9 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --chrome-colour-gap: 4px;
   --chrome-field-radius: 10px;
   --chrome-field-w: 72px;
-  --chrome-field-w-style: 92px;
+  /* Room for "Long dash", the longest style, and "Back diagonal lines". */
+  --chrome-field-w-style: 106px;
+  --chrome-field-w-hatch: 156px;
   --chrome-field-w-arrowhead: 90px;
   --chrome-field-w-font: 104px;
   /* suite-match: room for "Calligraphy" and "100%", same as Survey. */

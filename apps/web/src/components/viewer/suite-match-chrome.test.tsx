@@ -54,6 +54,9 @@ describe("pen menu and pills (Nightly suite-match)", () => {
   it("defines the tokens and lets the menu shrink inside its 280px card", () => {
     expect(globals).toMatch(/--chrome-field-w-pen:\s*118px/);
     expect(globals).toMatch(/--chrome-field-w-opacity:\s*80px/);
+    // "Long dash" and "Back diagonal lines" read in full (measured in Chrome).
+    expect(globals).toMatch(/--chrome-field-w-style:\s*106px/);
+    expect(globals).toMatch(/--chrome-field-w-hatch:\s*156px/);
     const block = css.slice(css.indexOf(".pen-types-popover--suite {"));
     expect(block).toMatch(/min-width:\s*0/);
     expect(css).toMatch(/\.pen-types-popover--suite \.pen-types \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);

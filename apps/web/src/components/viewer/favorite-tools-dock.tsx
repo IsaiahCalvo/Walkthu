@@ -1770,13 +1770,13 @@ function FavoriteToolFace({
       {favorite.strokeStyle ? (
         <span
           aria-hidden="true"
-          className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-[var(--edge)]"
+          className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border phone:bottom-2.5 phone:left-2.5 border-[var(--edge)]"
           data-drag-keep-fill
           style={{ backgroundColor: favorite.strokeStyle.color }}
         />
       ) : null}
       {badge ? (
-        <span className="absolute right-0.5 top-0.5 min-w-3.5 rounded bg-[var(--bg-chrome)] px-0.5 text-center text-[8px] leading-3.5 text-[var(--text-muted)]">
+        <span className="absolute right-0.5 top-0.5 phone:right-2 phone:top-2 min-w-3.5 rounded bg-[var(--bg-chrome)] px-0.5 text-center text-[8px] leading-3.5 text-[var(--text-muted)]">
           {badge}
         </span>
       ) : null}
