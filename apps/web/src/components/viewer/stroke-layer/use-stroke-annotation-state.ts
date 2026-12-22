@@ -21,6 +21,30 @@ import {
   type OptimisticAnnotationPatch,
 } from "./stroke-layer-model";
 
+// A page's marks are asked for once, when the page draws, so a dropped answer
+// would leave them missing until the walk is opened again.
+const PAGE_LOAD_RETRY_DELAYS_MS = [1_000, 4_000];
+
+async function fetchPageAnnotations(url: string): Promise<AnnotationRecord[]> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = (await response.json()) as {
+        annotations?: AnnotationRecord[];
+      };
+      return Array.isArray(payload.annotations) ? payload.annotations : [];
+    } catch (error) {
+      const delay = PAGE_LOAD_RETRY_DELAYS_MS[attempt];
+      if (delay === undefined) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
 export function useStrokeAnnotationState(
   annotationsByPage: Record<string, AnnotationRecord[]>,
   options: {
@@ -121,23 +145,10 @@ export function useStrokeAnnotationState(
       if (!lazyLoad || !walkthroughId) return;
       if (pageRequestCacheRef.current.has(pageKey)) return;
 
-      const request = fetch(
+      const request = fetchPageAnnotations(
         pageAnnotationsApiUrl({ walkthroughId, floorId, pageIndex }),
-        {
-          credentials: "same-origin",
-          headers: { Accept: "application/json" },
-        },
       )
-        .then(async (response) => {
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          const payload = (await response.json()) as {
-            annotations?: AnnotationRecord[];
-          };
-          const annotations = Array.isArray(payload.annotations)
-            ? payload.annotations
-            : [];
+        .then((annotations) => {
           setLoadedAnnotationsByPage((prev) =>
             mergeFetchedAnnotationsByPage(prev, pageKey, annotations),
           );

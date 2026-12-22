@@ -1,3 +1,5 @@
+import { getRequestContext } from "@/lib/web-runtime/request-context";
+
 // Session checks on the server, without a Supabase Auth round trip per call.
 //
 // `auth.getClaims()` verifies the session's access token. With asymmetric JWT
@@ -16,6 +18,11 @@
 // token revoked server-side (sign-out elsewhere, a deleted user) can keep
 // working here for up to VERIFIED_TOKEN_TTL_MS; with asymmetric keys
 // supabase-js itself trusts a token until its `exp`.
+//
+// Cloudflare Workers tie a promise to the request that made it. A request
+// that waits on another request's check can come back without its own request
+// context, so its next cookies() is empty and a signed-in person is sent to
+// /auth. There, only checks within one request share a verification.
 
 export const VERIFIED_TOKEN_TTL_MS = 30_000;
 export const MAX_VERIFIED_TOKENS = 500;
@@ -41,11 +48,33 @@ type ClaimsCall = (jwt?: string, options?: unknown) => Promise<ClaimsAnswer>;
 type Entry = { expiresAt: number; answer: ClaimsAnswer };
 
 const verified = new Map<string, Entry>();
-const inflight = new Map<string, Promise<ClaimsAnswer>>();
+type Inflight = Map<string, Promise<ClaimsAnswer>>;
+const sharedInflight: Inflight = new Map();
+let inflightByRequest = new WeakMap<object, Inflight>();
+
+function onCloudflareWorkers() {
+  return (
+    typeof navigator !== "undefined" &&
+    navigator.userAgent === "Cloudflare-Workers"
+  );
+}
+
+function inflightChecks(): Inflight {
+  if (!onCloudflareWorkers()) return sharedInflight;
+  const request = getRequestContext();
+  if (!request) return new Map();
+  let checks = inflightByRequest.get(request);
+  if (!checks) {
+    checks = new Map();
+    inflightByRequest.set(request, checks);
+  }
+  return checks;
+}
 
 export function resetVerifiedTokenCache() {
   verified.clear();
-  inflight.clear();
+  sharedInflight.clear();
+  inflightByRequest = new WeakMap();
 }
 
 export function verifiedTokenCacheSize() {
@@ -109,6 +138,7 @@ export function withCachedGetClaims<T extends ClaimsAuth>(
       verified.delete(token);
     }
 
+    const inflight = inflightChecks();
     const pending = inflight.get(token);
     if (pending) return pending;
 
