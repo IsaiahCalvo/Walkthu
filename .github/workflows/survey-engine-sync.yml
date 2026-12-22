@@ -45,7 +45,9 @@ jobs:
           repository: IsaiahCalvo/Survey
           ref: main
           path: .survey
-          sparse-checkout: src
+          sparse-checkout: |
+            src
+            supabase/functions/_shared
           persist-credentials: false
 
       - name: Copy the engine

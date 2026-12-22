@@ -87,6 +87,25 @@ test("reads a shim's exports", () => {
   );
 });
 
+test("copies the plain files Survey shares with its server, only the named ones", async () => {
+  const { dir, survey, mirror } = fixture();
+  try {
+    const shared = "supabase/functions/_shared/tools.js";
+    appendFileSync(path.join(survey, "src/utils/glide.js"), `export { TOOLS } from '../../${shared}';\n`);
+    write(survey, shared, "export const TOOLS = ['pen'];\n");
+    assert.throws(() => syncMirror(survey, mirror, CONFIG), /Survey plumbing needs a shim/);
+    const config = { ...CONFIG, shared: [shared] };
+    syncMirror(survey, mirror, config);
+    assert.equal(readFileSync(path.join(mirror, shared), "utf8"), "export const TOOLS = ['pen'];\n");
+    assert.deepEqual(await verifyMirror(mirror, config), []);
+    write(survey, shared, "import { db } from './db.js';\nexport const TOOLS = db;\n");
+    write(survey, "supabase/functions/_shared/db.js", "export const db = 1;\n");
+    assert.throws(() => syncMirror(survey, mirror, config), /a shared file must import nothing/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("walks the engine's imports and stops at the shims", () => {
   const { dir, survey } = fixture();
   try {

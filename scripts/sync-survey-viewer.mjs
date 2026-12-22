@@ -13,7 +13,8 @@
 // plumbing. Walkthru writes those itself (same path, only the exports the
 // engine reads). Anything that reaches Survey's database, agent, live
 // editing, flags or viewer state without a shim, or a package the mirror
-// does not already use, stops the sync.
+// does not already use, stops the sync. The few plain files Survey shares with
+// its server are named one by one (`shared`).
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -48,6 +49,7 @@ export const CONFIG = Object.freeze({
     "src/utils/moveModifier.js",
     "src/utils/paperOverlays.js",
     "src/utils/penTypes.js",
+    "src/utils/polySpline.js",
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",
     "src/utils/swipeActions.js",
@@ -58,6 +60,12 @@ export const CONFIG = Object.freeze({
     "src/featureFlags.js",
     "src/services/annotationSpotlight.js",
     "src/viewerShared.js",
+  ],
+  // Plain files Survey keeps beside its server code, so its server can load
+  // them too. They import nothing, and are copied like the rest.
+  shared: [
+    "supabase/functions/_shared/annotationToolCatalog.js",
+    "supabase/functions/_shared/utils/polySpline.js",
   ],
   // A path like these is Survey's own plumbing: it must be a shim.
   deny: /supabase|(^|\/)agent\/|collab|featureFlags|viewerShared/i,
@@ -195,6 +203,7 @@ function resolveRelative(root, fromRel, spec) {
  */
 export function walkGraph(root, config = CONFIG) {
   const shims = new Set(config.shims);
+  const shared = new Set(config.shared ?? []);
   const files = new Set();
   const shimUse = new Map();
   const bare = new Set();
@@ -214,7 +223,9 @@ export function walkGraph(root, config = CONFIG) {
     if (!SCANNED.test(rel)) continue;
     const source = readFileSync(path.join(root, rel), "utf8");
     for (const key of readFlagKeys(source)) flagKeys.add(key);
-    for (const { spec, names } of readImports(source)) {
+    const imports = readImports(source);
+    if (shared.has(rel) && imports.length) problems.push(`${rel} imports ${imports[0].spec}: a shared file must import nothing`);
+    for (const { spec, names } of imports) {
       if (!spec.startsWith(".")) {
         bare.add(spec);
         if (!config.bareImports.includes(spec)) problems.push(`new package import "${spec}" in ${rel}`);
@@ -231,7 +242,7 @@ export function walkGraph(root, config = CONFIG) {
         shimUse.set(target, use);
         continue;
       }
-      if (config.deny.test(target)) problems.push(`${rel} reaches ${target}: Survey plumbing needs a shim`);
+      if (config.deny.test(target) && !shared.has(target)) problems.push(`${rel} reaches ${target}: Survey plumbing needs a shim`);
       queue.push(target);
     }
   }
@@ -298,7 +309,7 @@ export async function verifyMirror(mirrorRoot = MIRROR_ROOT, config = CONFIG) {
   }
   for (const rel of listFiles(mirrorRoot)) {
     if (rel.startsWith("src/")) continue;
-    if (!config.local.includes(rel)) problems.push(`${rel} is not one of the mirror's own files`);
+    if (!config.local.includes(rel) && !known.has(rel)) problems.push(`${rel} is not one of the mirror's own files`);
   }
   for (const rel of manifest.types ?? []) {
     if (!existsSync(path.join(mirrorRoot, rel))) problems.push(`missing type file ${rel}`);
