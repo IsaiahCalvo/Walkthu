@@ -1,0 +1,116 @@
+/* The Pages tab on a phone, as Survey's (src/mobile/mobilePdfViewer.css
+   .mobile-pages-counter, .mobile-pages-track, .mobile-page-card,
+   .mobile-pages-actions): the open page's number over a two-column grid of
+   page cards that scrolls down, and a small pill of page actions under it.
+   Walkthru keeps its own Pages panel; only the phone layout copies Survey's
+   numbers (KAL-966, Drawboard eval round 3). */
+
+.phone-pages-counter {
+  height: 28px;
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.phone-pages-counter > span {
+  min-width: 44px;
+  height: 20px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+  background: var(--bg-canvas-deep);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-pages-counter > strong {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-testid="sheets-list"][data-phone-pages] {
+  padding: 8px 16px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+[data-phone-pages] [data-page-card] {
+  padding: 8px;
+  display: block;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-1);
+  border-radius: 8px;
+}
+
+[data-phone-pages] [data-page-picture] {
+  width: 100%;
+}
+
+/* The page's round "..." sits in its own corner, as Survey's card. */
+[data-phone-pages] [data-page-more] {
+  right: 8px;
+  bottom: 8px;
+}
+
+.phone-pages-actions {
+  align-self: center;
+  margin: 8px auto 4px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-1);
+  border-radius: 16px;
+}
+
+.phone-pages-actions > button {
+  position: relative;
+  height: 28px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: -0.01em;
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+
+/* A finger's 44px: the pad takes the pill's margin above and below. */
+.phone-pages-actions > button::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0 -8px;
+}
+
+.phone-pages-actions > button:not(:disabled):active {
+  background: var(--state-pressed);
+  transition-duration: 0s;
+}
+
+.phone-pages-actions > button:disabled {
+  color: var(--text-off);
+  cursor: not-allowed;
+}
