@@ -138,6 +138,37 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     expect(picks.current.selectedIds).toEqual(new Set([A]));
   });
 
+  it("drops the pick on Escape, but not while a box is being typed in", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    click(hitOf(A));
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    const field = document.body.appendChild(document.createElement("input"));
+    fireEvent.keyDown(field, { key: "Escape" });
+    field.remove();
+    await act(async () => {});
+    expect(picks.current.selectedIds).toEqual(new Set([A]));
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
+  });
+
+  it("shows an icon on every row of the mark menu", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    click(hitOf(A));
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    click(hitOf(B), { shiftKey: true, clientX: 600, clientY: 300 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
+    fireEvent.contextMenu(document.querySelector('[data-page-key="floor-1:0"]')!, { clientX: 600, clientY: 300 });
+    const rows = await waitFor(() => {
+      const found = [...document.querySelectorAll('[role="menu"][aria-label="2 annotations"] [role="menuitem"]')];
+      expect(found.length).toBeGreaterThan(5);
+      return found;
+    });
+    expect(rows.map((row) => row.textContent)).toEqual(expect.arrayContaining(["Group", "Align", "Properties"]));
+    expect(rows.filter((row) => !row.querySelector("svg")).map((row) => row.textContent)).toEqual([]);
+  });
+
   it("adds a mark to the pick with Shift-click and takes it out with Alt-click", async () => {
     render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
     const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;

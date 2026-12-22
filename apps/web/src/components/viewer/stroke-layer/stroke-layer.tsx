@@ -42,6 +42,8 @@ import { useImportedPaste } from "./use-imported-paste";
 import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
 import { StackedToast } from "@/components/toast-stack";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
+import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
+import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import {
   MARK_PASTE_OFFSET_PCT,
   copyMarks,
@@ -585,6 +587,38 @@ export function StrokeLayer({
   // The rail's Markups list reads the live marks of the viewer in front.
   const isFrontViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
+
+  // Escape drops the pick, Nodes with it, as in Survey (and as a tap round
+  // the pages does). An open menu, box or draft takes its own Escape first,
+  // and a drag in progress is left alone.
+  const pickedCount = selectedAnnotationIds.size;
+  useEffect(() => {
+    if (!isFrontViewer || !walkthroughId || activeTool !== "select" || pickedCount === 0) return;
+    let pressed = false;
+    const onPress = () => {
+      pressed = true;
+    };
+    const onLift = () => {
+      pressed = false;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || pressed) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (shouldIgnoreViewerHotkeyTarget(event.target) || hasBlockingEscapeOverlay()) return;
+      event.preventDefault();
+      replaceMarkSelection(walkthroughId, { nativeIds: [] });
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    window.addEventListener("pointerup", onLift, true);
+    window.addEventListener("pointercancel", onLift, true);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPress, true);
+      window.removeEventListener("pointerup", onLift, true);
+      window.removeEventListener("pointercancel", onLift, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeTool, isFrontViewer, pickedCount, walkthroughId]);
 
   // Layers (Nightly): marks on hidden layers are not drawn and can't be
   // picked; new marks go on the active layer; the page picture fades.
@@ -4736,7 +4770,7 @@ function PageStrokeOverlay({
           : []),
         {
           label: "Copy format",
-          icon: "copy",
+          icon: "copyFormat",
           disabled: !canCopyFmt,
           onSelect: () => {
             const s = menuAnnotation.stroke;
@@ -4753,7 +4787,7 @@ function PageStrokeOverlay({
         },
         {
           label: "Paste format",
-          icon: "paste",
+          icon: "pasteFormat",
           disabled: !hasFormat || allLocked,
           onSelect: () => {
             const fmt = copiedMarkFormatClipboard;
@@ -4803,6 +4837,7 @@ function PageStrokeOverlay({
               "separator",
               {
                 label: "Properties",
+                icon: "expandMenu",
                 onSelect: () => {
                   if (!selectedAnnotationIds.has(menuAnnotation.id)) {
                     onSelectAnnotation(menuAnnotation.id);
@@ -7152,8 +7187,8 @@ function groupMenuItems(
   if (!plan.canGroup && !plan.canUngroup) return [];
   return [
     "separator",
-    ...(plan.canGroup ? [{ label: "Group", onSelect: () => onMarkCommand("group", targets) }] : []),
-    ...(plan.canUngroup ? [{ label: "Ungroup", onSelect: () => onMarkCommand("ungroup", targets) }] : []),
+    ...(plan.canGroup ? [{ label: "Group", icon: "group" as const, onSelect: () => onMarkCommand("group", targets) }] : []),
+    ...(plan.canUngroup ? [{ label: "Ungroup", icon: "group" as const, onSelect: () => onMarkCommand("ungroup", targets) }] : []),
   ];
 }
 
@@ -7166,6 +7201,7 @@ function arrangeMenuItems(
   return [
     {
       label: "Align",
+      icon: "alignLeft",
       submenu: [
         ...ALIGN_MENU.map(({ mode, label }) => ({
           label,

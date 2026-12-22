@@ -34,7 +34,7 @@ function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
   return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
 }
 
-function hasBlockingEscapeOverlay(): boolean {
+export function hasBlockingEscapeOverlay(): boolean {
   if (typeof document === "undefined") return false;
   const overlays = document.querySelectorAll<HTMLElement>(
     BLOCKING_ESCAPE_OVERLAY_SELECTOR,
