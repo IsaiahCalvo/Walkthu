@@ -10,6 +10,7 @@ import { useEffect, useMemo, type Dispatch, type MutableRefObject, type ReactEle
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { WALKTHROUGH_VIEWER_INTERACTION_EVENT, dispatchWalkthroughSignal } from "@/lib/walkthrough-events";
 import { isAddedPageIndex } from "@/lib/page-order";
 import { LIVE_ZOOM_EVENT, isLiveZoomEventForViewer, type SurveyEngineHandle } from "@/vendor/survey-viewer";
 import { resolveActiveFloorAsset, type RailSearchResult } from "../floor-rail-model";
@@ -130,6 +131,12 @@ export function EngineCanvasLayer({
     window.addEventListener(LIVE_ZOOM_EVENT, onLive);
     return () => window.removeEventListener(LIVE_ZOOM_EVENT, onLive);
   }, [onEngineLiveZoom, viewerId]);
+
+  // The engine zooms in CSS, which no resize observer sees. Say so once a zoom
+  // lands: the marks layer keeps its handles, ticks and labels at one size.
+  useEffect(() => {
+    dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
+  }, [engineScale]);
 
   return (
     <ImportedPdfAnnotationEditProvider
