@@ -185,15 +185,19 @@ export function useDocumentActions({
   const duplicate = useCallback((docs: readonly DocumentRef[]) => run(async () => {
     if (!docs.length) return;
     showToast({ text: docs.length === 1 ? `Duplicating “${docs[0].name}”…` : `Duplicating ${docs.length} documents…` });
+    let reason = "";
     const { done, failed } = await eachOf(docs, async (doc) => {
       const result = await duplicateWalkthrough(doc.id);
-      if (!result.ok) return false;
+      if (!result.ok) {
+        reason ||= result.reason;
+        return false;
+      }
       await copyLiveThumbnail(doc.id, result.walkthroughId).catch(() => {});
       return true;
     });
     if (done.length) onChanged?.();
     showToast(failed
-      ? { kind: "error", text: batchResultMessage(done.length, failed, { past: "duplicated", verb: "duplicate" }) }
+      ? { kind: "error", text: [batchResultMessage(done.length, failed, { past: "duplicated", verb: "duplicate" }), reason].filter(Boolean).join(". ") }
       : { text: done.length === 1 ? "Duplicated" : `Duplicated ${done.length} documents` });
   }), [onChanged, run, showToast]);
 
