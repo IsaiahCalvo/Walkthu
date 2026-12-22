@@ -8,9 +8,17 @@ const outbox = vi.hoisted(() => ({
   deleteNodeKeepingOffline: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock("./node-change-outbox", () => outbox);
+const actions = vi.hoisted(() => ({
+  restoreNodeAction: vi.fn(async () => ({ ok: true, updatedAt: "now" })),
+  updateNodeAction: vi.fn(),
+  upsertNodeNotesAction: vi.fn(async () => ({ ok: true, updatedAt: "now" })),
+  upsertWalkthroughNotesAction: vi.fn(),
+}));
+vi.mock("@/app/actions/node-actions", () => actions);
 
 import { NodeChangeNotice } from "./node-change-notice";
 import { announceNodeChangeRefused } from "./node-change-refusals";
+import { draftKey, writeDraft } from "./pin-draft-persistence";
 
 const dispatch = vi.fn();
 
@@ -72,6 +80,37 @@ describe("NodeChangeNotice", () => {
     expect(screen.getByTestId("node-change-notice").textContent).toContain(
       "This Node was deleted on another device, so your change wasn't saved.",
     );
+  });
+
+  it("shows the Tag someone else gave the Node and offers to use mine", () => {
+    render(<NodeChangeNotice walkthroughId="w1" dispatch={dispatch} />);
+    announce({
+      walkthroughId: "w1",
+      change: { nodeId: "n1", fields: { title: "Mine" } },
+      reason: "This Node's Tag was changed on another device, so yours wasn't saved.",
+      refusal: { renamedTo: "Theirs" },
+    });
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "NODE_TITLE_OPTIMISTIC", pinId: "n1", title: "Theirs" });
+    fireEvent.click(screen.getByRole("button", { name: "Use my Tag" }));
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "NODE_TITLE_OPTIMISTIC", pinId: "n1", title: "Mine" });
+    expect(outbox.saveNodeChange).toHaveBeenCalledWith("w1", "n1", { title: "Mine" });
+  });
+
+  it("brings a Node back for the note typed on it, which is then sent", async () => {
+    render(<NodeChangeNotice walkthroughId="w1" dispatch={dispatch} isShown={(id) => id === "n1"} />);
+    writeDraft(draftKey.node("w1", "n1", "notes"), "Door is locked");
+    const refused = { reason: "Node not found.", refusal: { note: true as const } };
+    // A note left on a Node that went long ago says nothing.
+    announce({ walkthroughId: "w1", change: { nodeId: "old", fields: {} }, ...refused });
+    expect(dispatch).not.toHaveBeenCalled();
+    announce({ walkthroughId: "w1", change: { nodeId: "n1", fields: {} }, ...refused });
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "NODE_DELETED", nodeId: "n1" });
+    expect(screen.getByTestId("node-change-notice").textContent).toContain("so your note wasn't saved.");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Bring it back" }));
+    });
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "NODE_RESTORED", nodeId: "n1" });
+    expect(actions.upsertNodeNotesAction).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "n1", text: "Door is locked" }));
   });
 
   it("says so when Undo of a delete couldn't bring the Node back", () => {

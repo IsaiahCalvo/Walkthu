@@ -7,11 +7,11 @@ import {
   type UpdateNodeInput,
   type UpdateNodeResult,
 } from "@/app/actions/node-actions";
-import { nodeMovedSince, type NodePlace } from "@/lib/node-change-conflict";
+import { nodeMovedSince, savedNodeTitle, type NodeBefore, type NodePlace } from "@/lib/node-change-conflict";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { createLocalRows } from "@/lib/local-rows";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
-import { announceNodeChangeRefused } from "./node-change-refusals";
+import { announceNewerWork, announceNodeChangeRefused } from "./node-change-refusals";
 import { answerInTime, inLine } from "./send-in-turn";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
@@ -43,8 +43,8 @@ export type PendingNodeChange = {
   nodeId: string;
   fields: NodeChangeFields;
   deleted?: boolean;
-  /** Where the Node was when this device first moved it offline. */
-  base?: NodePlace;
+  /** Where the Node was, and its Tag, when this device first changed them offline. */
+  base?: NodeBefore;
   /** When the delete was made, by this device's clock. */
   deletedAt?: number;
   /** Undo came after the delete had gone up: ask for the Node back. */
@@ -55,13 +55,18 @@ export type PendingNodeChange = {
    * made on another one (KAL-977).
    */
   sentTo?: NodePlace[];
+  /** Tags sent with no answer, for the same reason. */
+  sentTitles?: string[];
 };
 
 /** Why a change was refused, when the server says more than a reason. */
 export type NodeChangeRefusal = {
   movedTo?: Required<NodePlace>;
+  renamedTo?: string;
   changedSince?: true;
   restore?: true;
+  /** It was a note, which stays on this device. */
+  note?: true;
 };
 
 const POSITION_FIELDS = ["pageIndex", "xPct", "yPct", "floorId"] as const;
@@ -114,6 +119,15 @@ function isAt(place: NodePlace, spot: Required<NodePlace>) {
   });
 }
 
+/** Notes on the row what a send without an answer may have changed. */
+function withSent(row: PendingNodeChange, fields: NodeChangeFields | undefined): PendingNodeChange {
+  if (!fields) return row;
+  const next = withSentTo(row, placeOf(fields));
+  if (fields.title === undefined) return next;
+  const known = (next.sentTitles ?? []).filter((title) => title !== fields.title);
+  return { ...next, sentTitles: [...known, fields.title].slice(-SENT_TO_LIMIT) };
+}
+
 function withSentTo(row: PendingNodeChange, place: NodePlace | null): PendingNodeChange {
   if (!place) return row;
   const known = (row.sentTo ?? []).filter((spot) => JSON.stringify(spot) !== JSON.stringify(place));
@@ -144,9 +158,9 @@ export function queueNodeChange(
   change: {
     fields?: NodeChangeFields;
     deleted?: boolean;
-    base?: NodePlace;
-    /** The spot a send without an answer may have moved the Node to. */
-    sentTo?: NodePlace | null;
+    base?: NodeBefore;
+    /** What a send without an answer may already have saved. */
+    sent?: NodeChangeFields;
   },
 ): boolean {
   const rows = changeRows.list(walkthroughId);
@@ -157,9 +171,13 @@ export function queueNodeChange(
     // again leaves nothing to send.
     return changeRow(walkthroughId, nodeId, () => null);
   }
-  // The first spot seen is the one the server had; later moves start from
-  // this device's own queued spot.
-  const base = previous.base ?? (isUnsavedNodeId(nodeId) ? undefined : change.base);
+  // The first spot and Tag seen are the ones the server had; later changes
+  // start from this device's own queued ones.
+  const base = isUnsavedNodeId(nodeId)
+    ? previous.base
+    : previous.base || change.base
+      ? { ...change.base, ...previous.base }
+      : undefined;
   const deleted = previous.deleted || change.deleted;
   const deletedAt = previous.deletedAt ?? (change.deleted ? Date.now() : undefined);
   const next: PendingNodeChange = {
@@ -170,8 +188,9 @@ export function queueNodeChange(
     ...(deleted && deletedAt !== undefined ? { deletedAt } : {}),
     ...(previous.restore ? { restore: true } : {}),
     ...(previous.sentTo ? { sentTo: previous.sentTo } : {}),
+    ...(previous.sentTitles ? { sentTitles: previous.sentTitles } : {}),
   };
-  const kept = withSentTo(next, change.sentTo ?? null);
+  const kept = withSent(next, change.sent);
   return changeRows.change(walkthroughId, (all) =>
     all.some((row) => row.nodeId === nodeId)
       ? all.map((row) => (row.nodeId === nodeId ? kept : row))
@@ -236,9 +255,9 @@ export async function saveNodeChange(
   walkthroughId: string | null | undefined,
   nodeId: string,
   fields: NodeChangeFields,
-  /** Where the Node was before this change, for a move (#610). */
-  base?: NodePlace,
-): Promise<UpdateNodeResult | QueuedResult | { ok: false; reason: string }> {
+  /** The Node's spot or Tag before this change (#610, #1026). */
+  base?: NodeBefore,
+): Promise<UpdateNodeResult | QueuedResult | Unreachable> {
   const queued = (): QueuedResult => ({ ok: true, updatedAt: new Date().toISOString(), queued: true });
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   if (
@@ -250,15 +269,17 @@ export async function saveNodeChange(
       return queued();
     }
   }
-  const result = await orUnreachable(answerInTime(updateNodeAction({ nodeId, ...fields })));
+  const expected = base?.title === undefined ? {} : { expected: { title: base.title } };
+  const result = await orUnreachable(answerInTime(updateNodeAction({ nodeId, ...fields, ...expected })));
   if (
     isUnreachable(result) &&
     keepsOffline(walkthroughId) &&
     // The save went out, so it may have landed without its answer.
-    queueNodeChange(walkthroughId, nodeId, { fields, base, sentTo: offline ? null : placeOf(fields) })
+    queueNodeChange(walkthroughId, nodeId, { fields, base, ...(offline ? {} : { sent: fields }) })
   ) {
     return queued();
   }
+  if (walkthroughId && !isUnreachable(result)) announceNewerWork(walkthroughId, { nodeId, fields }, result);
   return result;
 }
 
@@ -362,8 +383,7 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       );
     }
     if (isUnreachable(result)) {
-      const place = change.deleted ? null : placeOf(change.fields);
-      if (place) changeRow(walkthroughId, change.nodeId, (row) => withSentTo(row, place));
+      if (!change.deleted) changeRow(walkthroughId, change.nodeId, (row) => withSent(row, change.fields));
       break;
     }
     if ("movedTo" in result && result.movedTo) {
@@ -374,16 +394,36 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       const target = placeOf(change.fields);
       if ([...(change.sentTo ?? []), ...(target ? [target] : [])].some((place) => isAt(place, spot))) {
         changeRow(walkthroughId, change.nodeId, (row) => {
-          const next = { ...row, base: spot };
+          const next = { ...row, base: { ...row.base, ...spot } };
           delete next.sentTo;
           return next;
         });
         continue;
       }
     }
+    const renamedTo = "renamedTo" in result ? result.renamedTo : undefined;
+    if (renamedTo !== undefined && change.sentTitles?.some((title) => savedNodeTitle(title) === renamedTo)) {
+      // This device's own Tag, from a send whose answer was lost.
+      changeRow(walkthroughId, change.nodeId, (row) => {
+        const next = { ...row, base: { ...row.base, title: renamedTo } };
+        delete next.sentTitles;
+        return next;
+      });
+      continue;
+    }
     const now = changeRows.list(walkthroughId).find((row) => row.nodeId === change.nodeId);
     // Something joined while this one was on its way: send again with it.
-    if (now && JSON.stringify(now) !== JSON.stringify(change)) continue;
+    if (now && JSON.stringify(now) !== JSON.stringify(change)) {
+      // What just landed is what the next send starts from.
+      if (result.ok && !change.deleted && change.base) {
+        const { title } = change.fields;
+        changeRow(walkthroughId, change.nodeId, (row) => ({
+          ...row,
+          base: { ...row.base, ...placeOf(change.fields), ...(title !== undefined ? { title } : {}) },
+        }));
+      }
+      continue;
+    }
     dropPendingNodeChange(walkthroughId, change.nodeId);
     if (result.ok) {
       sent += 1;
@@ -394,8 +434,21 @@ async function flushOnce(walkthroughId: string, env: FlushNodeChangesEnv): Promi
       // goes up.
       const rest: NodeChangeFields = { ...change.fields };
       for (const field of POSITION_FIELDS) delete rest[field];
-      if (Object.keys(rest).length > 0) queueNodeChange(walkthroughId, change.nodeId, { fields: rest });
+      const title = change.base?.title;
+      if (Object.keys(rest).length > 0) {
+        queueNodeChange(walkthroughId, change.nodeId, { fields: rest, ...(title !== undefined ? { base: { title } } : {}) });
+      }
       refuse(change, result.reason, { movedTo: result.movedTo });
+      continue;
+    }
+    if (renamedTo !== undefined && !result.ok) {
+      // The same for a Tag: the newer one stays, the rest still goes up.
+      const rest: NodeChangeFields = { ...change.fields };
+      delete rest.title;
+      if (Object.keys(rest).length > 0) {
+        queueNodeChange(walkthroughId, change.nodeId, { fields: rest, ...(change.base ? { base: change.base } : {}) });
+      }
+      refuse(change, result.reason, { renamedTo });
       continue;
     }
     if ("changedSince" in result && result.changedSince) {

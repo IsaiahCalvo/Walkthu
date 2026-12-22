@@ -167,7 +167,7 @@ describe("an answer that never came", () => {
 
   it("a move really made on another device still wins", async () => {
     const refused = vi.fn();
-    queueNodeChange(W, "n1", { fields: spot(0.2), base: { xPct: 0.1 }, sentTo: spot(0.2) });
+    queueNodeChange(W, "n1", { fields: spot(0.2), base: { xPct: 0.1 }, sent: spot(0.2) });
     const update = vi.fn().mockResolvedValue({ ok: false, reason: "moved elsewhere", movedTo: spot(0.8) });
     await flushPendingNodeChanges(W, { update, remove: vi.fn(), onRefused: refused });
     expect(refused).toHaveBeenCalledTimes(1);

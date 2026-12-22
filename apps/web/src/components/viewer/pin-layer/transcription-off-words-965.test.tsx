@@ -10,6 +10,12 @@ import { useGlobalWorkspaceTranscription } from "./use-global-workspace-transcri
 
 vi.mock("@/app/actions/transcript-actions", () => ({ transcribeWalkthroughAudioAction: vi.fn() }));
 // Transcription is off on this server, as it is live today.
+const waiting = vi.hoisted(() => ({ rows: [] as unknown[] }));
+vi.mock("@/lib/pending-recordings", () => ({
+  listPendingRecordings: vi.fn(async () => waiting.rows),
+  pendingRecordingsVersion: () => 0,
+  subscribePendingRecordings: () => () => {},
+}));
 vi.mock("@/components/transcription-ready-context", () => ({
   useTranscriptionReady: () => ({ cloud: false, local: false }),
 }));
@@ -53,6 +59,14 @@ it("says there is no recording yet when the walk has none", () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ jobs: [] }))));
   render(<Reason withRecording={false} />);
   expect(screen.getByTestId("reason").textContent).toBe("No recording yet, so there is nothing to transcribe.");
+});
+
+it("says the recording is still on this device while it waits to upload (#1066)", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ jobs: [] }))));
+  waiting.rows = [{ recordingId: "recording-1" }];
+  render(<Reason withRecording={false} />);
+  expect(await screen.findByText("The recording is still on this device. You can transcribe it once it uploads.")).toBeTruthy();
+  waiting.rows = [];
 });
 
 it("keeps the transcription words while the first take is recording", () => {

@@ -91,6 +91,7 @@ describe("PopupPillHead", () => {
       expect(updateNodeAction).toHaveBeenCalledWith({
         nodeId: "node-1",
         title: "Pantry",
+        expected: { title: "Kitchen" },
       });
       expect(window.localStorage.getItem(titleDraftKey())).toBeNull();
       expect(nodeUpdated).toHaveBeenCalled();
@@ -109,6 +110,7 @@ describe("PopupPillHead", () => {
       expect(updateNodeAction).toHaveBeenCalledWith({
         nodeId: "node-1",
         title: "Pantry",
+        expected: { title: "Kitchen" },
       });
     });
   });
