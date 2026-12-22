@@ -1,4 +1,3 @@
-import { RECORDING_BITS_PER_SECOND } from "@walkthrough/shared";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect, useRef, useState } from "react";
 import { BackHandler, Linking, Platform, View } from "react-native";
@@ -28,6 +27,7 @@ import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { WebShellScreen } from "@/features/webShell/WebShellScreen";
 import { BackOnlineBar } from "@/features/webShell/BackOnlineBar";
+import { withVoiceSettings } from "@/features/capture/recordingSettings";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
 import { onUnfinishedTakes, unfinishedTakesMessage } from "@/features/capture/unfinishedTakes";
@@ -76,21 +76,16 @@ export default function App() {
   );
 }
 
+const USUAL_RECORDING = {
+  ...RecordingPresets.HIGH_QUALITY,
+  extension: ".m4a",
+  isMeteringEnabled: MULTI_DEVICE_RECORDING,
+};
+
 function AppShell() {
   const { theme } = useTheme();
   const styles = useStyles();
-  const recorder = useAudioRecorder({
-    ...RecordingPresets.HIGH_QUALITY,
-    // One voice channel, small enough that a long walk fits one file (KAL-980).
-    // At 44.1 kHz this bit rate goes on hiss that speech to text can't hear,
-    // and more words came out wrong in a loud room. At 24 kHz the words
-    // match the old 128 kbps stereo setting.
-    numberOfChannels: 1,
-    sampleRate: 24_000,
-    bitRate: RECORDING_BITS_PER_SECOND.std,
-    extension: ".m4a",
-    isMeteringEnabled: MULTI_DEVICE_RECORDING,
-  });
+  const recorder = useAudioRecorder(USUAL_RECORDING);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeWalkthrough, setActiveWalkthrough] =
@@ -159,7 +154,7 @@ function AppShell() {
   }, []);
 
   useEffect(() => {
-    activeAudioCapture.setRecorder(recorder);
+    activeAudioCapture.setRecorder(withVoiceSettings(recorder, USUAL_RECORDING));
   }, [recorder]);
 
   useEffect(() => installMobileCrashReporter(supabase, Platform.OS), []);
