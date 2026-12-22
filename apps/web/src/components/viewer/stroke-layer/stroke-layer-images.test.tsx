@@ -91,7 +91,10 @@ describe("StrokeLayer images", () => {
       y: 0,
       toJSON: () => ({}),
     });
-    createAnnotationAction.mockResolvedValue({ ok: false, error: "offline", retryable: true });
+    createAnnotationAction.mockImplementation(async (input) => ({
+      ok: true,
+      annotation: { ...input, id: input.annotationId, revision: 1, createdAt: "2026-11-16T00:00:00.000Z", updatedAt: "2026-11-16T00:00:00.000Z" },
+    }));
   });
 
   afterEach(() => {
@@ -128,6 +131,8 @@ describe("StrokeLayer images", () => {
     // Centred on the middle of the page.
     const xs = stroke.points.map((p: { xPct: number }) => p.xPct);
     expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(0.5);
+    // It is the pick, ready to move and size, as in Survey.
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
   });
 
   it("ignores pictures meant for another walkthrough", async () => {

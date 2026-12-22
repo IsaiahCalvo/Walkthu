@@ -1004,6 +1004,22 @@ export function StrokeLayer({
     () => readCopiedMarks() !== null,
     () => false,
   );
+  // New marks become the pick, first by the temporary ids they show under.
+  const pickNewMarks = useCallback(
+    async (shown: readonly string[], saves: ReadonlyArray<Promise<boolean>>) => {
+      if (shown.length === 0 || !walkthroughId) return;
+      replaceMarkSelection(walkthroughId, { nativeIds: [...shown] });
+      await Promise.all(saves);
+      // Saved, each has its real id. Name those to the rest of the viewer,
+      // unless something else was picked meanwhile.
+      const real = shown.map((id) => id.replace(/^optimistic-/, ""));
+      const picked = pickedIdsRef.current;
+      if (picked.size === real.length && real.every((id) => picked.has(id) || picked.has(`optimistic-${id}`))) {
+        replaceMarkSelection(walkthroughId, { nativeIds: real });
+      }
+    },
+    [walkthroughId],
+  );
   const runMarkCommand = useCallback(
     (
       command: MarkCommand,
@@ -1038,16 +1054,7 @@ export function StrokeLayer({
             { historyGroupId, onShown: (id) => shown.push(id) },
           ));
         }
-        if (shown.length === 0 || !walkthroughId) return;
-        replaceMarkSelection(walkthroughId, { nativeIds: shown });
-        await Promise.all(saves);
-        // Saved, each has its real id. Name those to the rest of the viewer,
-        // unless something else was picked meanwhile.
-        const real = shown.map((id) => id.replace(/^optimistic-/, ""));
-        const picked = pickedIdsRef.current;
-        if (picked.size === real.length && real.every((id) => picked.has(id) || picked.has(`optimistic-${id}`))) {
-          replaceMarkSelection(walkthroughId, { nativeIds: real });
-        }
+        await pickNewMarks(shown, saves);
       };
       if (command === "place-copies") {
         if (target && copies?.length) {
@@ -1204,7 +1211,7 @@ export function StrokeLayer({
       handleStrokeFinalized,
       handleStrokeUpdated,
       pages,
-      walkthroughId,
+      pickNewMarks,
     ],
   );
   // Where the pointer last was, so a paste lands under it (Survey).
@@ -1390,6 +1397,10 @@ export function StrokeLayer({
   // Images on a page (Nightly): the toolbar's Image button and a pasted
   // picture land where the pointer is over a page, else mid-view.
   const insertImageOn = useWebFeatureOn("insert-image") && ownsActiveViewer;
+  const selectToolRef = useRef(activeTool === "select");
+  useEffect(() => {
+    selectToolRef.current = activeTool === "select";
+  }, [activeTool]);
   useEffect(() => {
     if (!insertImageOn) return;
     let pointer: { clientX: number; clientY: number } | null = null;
@@ -1438,15 +1449,21 @@ export function StrokeLayer({
           };
           const stroke = imageStroke({ image, center: spot.center, pageSizePt });
           if (!stroke) return;
-          void handleStrokeFinalized({
-            pageKey: spot.page.pageKey,
-            floorId: spot.page.floorId,
-            pageIndex: spot.page.pageIndex,
-            kind: "pen",
-            points: stroke.points,
-            pointerId: -1,
-            shapeStroke: stroke as AnnotationStroke,
-          });
+          const shown: string[] = [];
+          const save = handleStrokeFinalized(
+            {
+              pageKey: spot.page.pageKey,
+              floorId: spot.page.floorId,
+              pageIndex: spot.page.pageIndex,
+              kind: "pen",
+              points: stroke.points,
+              pointerId: -1,
+              shapeStroke: stroke as AnnotationStroke,
+            },
+            { onShown: (id) => shown.push(id) },
+          );
+          // The new picture is the pick, ready to move and size, as in Survey.
+          if (selectToolRef.current) void pickNewMarks(shown, [save]);
         });
     };
     const onPaste = (event: ClipboardEvent) => {
@@ -1465,7 +1482,7 @@ export function StrokeLayer({
       window.removeEventListener(INSERT_IMAGE_EVENT, onInsert);
       document.removeEventListener("paste", onPaste);
     };
-  }, [handleStrokeFinalized, insertImageOn, pages, setHistoryError, walkthroughId]);
+  }, [handleStrokeFinalized, insertImageOn, pages, pickNewMarks, setHistoryError, walkthroughId]);
 
   // A finished mark from outside the layer (the phone's Counter): saved as a
   // new mark of the page's own, so Undo here takes it back.

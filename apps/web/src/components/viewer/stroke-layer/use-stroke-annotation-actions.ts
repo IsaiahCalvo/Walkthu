@@ -43,8 +43,8 @@ import {
 
 const OFFLINE_MARK_NOTE =
   "No connection. The mark is kept on this device and saves when the connection is back.";
-const PENDING_MARK_TIMEOUT_NOTE = "Saving that stroke timed out. Try again.";
-const PENDING_CHANGE_TIMEOUT_NOTE = "Saving that stroke change timed out. Try again.";
+const PENDING_MARK_TIMEOUT_NOTE = "Saving that annotation timed out. Try again.";
+const PENDING_CHANGE_TIMEOUT_NOTE = "Saving that annotation change timed out. Try again.";
 import {
   useAnnotationMutationGate,
   type AnnotationMutationGate,
@@ -388,10 +388,10 @@ export function useStrokeAnnotationActions({
         }
         setMutationError({
           message: timedOut
-            ? "Saving that stroke timed out. Try again."
+            ? "Saving that annotation timed out. Try again."
             : retryable
-              ? "Couldn’t save that stroke. Try again."
-              : "That stroke could not be saved safely.",
+              ? "Couldn’t save that annotation. Try again."
+              : "That annotation could not be saved safely.",
           retryable,
         });
         console.warn("[draw:canvas:stroke-save-failed]", {
@@ -549,7 +549,7 @@ export function useStrokeAnnotationActions({
             ? canonicalGeometry(change.stroke)
             : null;
           if (change.stroke && !geometry) {
-            refuse("That stroke geometry can’t be saved safely.");
+            refuse("That annotation can’t be saved safely.");
             return;
           }
           const stroke =
@@ -693,10 +693,10 @@ export function useStrokeAnnotationActions({
         else keepForRetry(preparedChanges.map((change) => change.annotation.id), commit);
         setMutationError({
           message: stale
-            ? "That stroke changed elsewhere. The previous version was restored; reload before editing it."
+            ? "That annotation changed elsewhere. The previous version was restored; reload before editing it."
             : timedOut
-              ? "Saving that stroke change timed out. The previous version was restored. Try again."
-              : "Couldn’t save that stroke change. The previous version was restored. Try again.",
+              ? "Saving that annotation change timed out. The previous version was restored. Try again."
+              : "Couldn’t save that annotation change. The previous version was restored. Try again.",
           retryable: !stale,
         });
         console.warn("[draw:canvas:mutation-failed]", {
