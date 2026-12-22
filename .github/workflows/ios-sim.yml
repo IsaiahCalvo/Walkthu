@@ -156,6 +156,8 @@ jobs:
               rc=0
               maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
               [ $rc -eq 0 ] && break
+              # Flows 2 to 5b need the sign-in, so that one gets a second try.
+              [ "$name$try" = 1-sign-in1 ] && { cp "$d/out.txt" "$d/out-1.txt"; xcrun simctl terminate "$UDID" host.exp.Exponent || true; continue; }
               # Maestro losing its own driver is not a test result: one more try.
               grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/out.txt" "$d/debug/maestro.log" || break
             done
