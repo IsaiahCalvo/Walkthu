@@ -35,7 +35,7 @@ function setup(initialZoomMode: "fit-page" | "fit-width" | "custom") {
       initialZoomPct: initialZoomMode === "custom" ? 150 : null,
     }),
   );
-  return { hook, magnificationModule };
+  return { hook, magnificationModule, engine, sheetRef };
 }
 
 describe("engine opening fit", () => {
@@ -66,5 +66,34 @@ describe("engine opening fit", () => {
     act(() => vi.runAllTimers());
     expect(magnificationModule.zoomTo).toHaveBeenCalledWith(150);
     expect(magnificationModule.fitToPage).not.toHaveBeenCalled();
+  });
+
+  it("comes back to the page and zoom when a page change opens a new sheet (#723)", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 0));
+    const doc = (keys: string[]) =>
+      ({
+        specs: keys.map((key) => ({ key })),
+        pageKeyAt: (n: number) => keys[n - 1] ?? null,
+        pageNumberOf: (key: string) => keys.indexOf(key) + 1,
+        turnAt: () => 0,
+      }) as unknown as SheetDocument;
+    const { hook, magnificationModule, engine, sheetRef } = setup("custom");
+    sheetRef.current = doc(["f:0", "f:1", "f:2"]);
+    act(() => hook.result.current.onEngineDocumentLoaded());
+    act(() => hook.result.current.onEnginePageChanged(3));
+    act(() => vi.runAllTimers());
+    magnificationModule.zoomTo.mockClear();
+    engine.goToPage.mockClear();
+
+    // The page being looked at is deleted: the engine opens the new sheet.
+    act(() => hook.result.current.keepView());
+    sheetRef.current = doc(["f:0", "f:1"]);
+    act(() => hook.result.current.onEngineDocumentLoaded());
+    act(() => vi.runAllTimers());
+    expect(hook.result.current.activePageKey).toBe("f:1");
+    expect(engine.goToPage).toHaveBeenLastCalledWith(2);
+    expect(magnificationModule.zoomTo).toHaveBeenCalledWith(100);
+    vi.unstubAllGlobals();
   });
 });

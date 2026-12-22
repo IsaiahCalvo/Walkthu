@@ -209,9 +209,11 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     layout: pageLayout,
     onPagesLoaded: handlePagesLoaded,
   });
+  const { keepView } = nav;
   useLayoutEffect(() => {
+    if (sheetRef.current && sheetRef.current !== sheet) keepView();
     sheetRef.current = sheet;
-  }, [sheet]);
+  }, [keepView, sheet]);
 
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
 

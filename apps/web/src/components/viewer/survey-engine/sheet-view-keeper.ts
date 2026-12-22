@@ -1,0 +1,66 @@
+// Turning, moving, adding or deleting a page builds a new sheet document, and
+// the engine opens that like a new file: at the top of page 1, fitted. This
+// keeps the reader's view across it: the same page at the same spot, or the
+// nearest page left when that page was deleted.
+
+import type { SurveyEngineHandle } from "@/vendor/survey-viewer";
+import type { ZoomMode } from "../zoom-controls-model";
+import type { SheetDocument } from "./sheet-document";
+
+export type KeptSheetView = {
+  doc: SheetDocument;
+  pageKey: string;
+  /** The engine's zoom, Survey's %. */
+  zoomPct: number;
+  zoomMode: ZoomMode;
+  /** The page's corner on screen, from the scroller's own, in px. */
+  offset: { x: number; y: number } | null;
+};
+
+function pageOffset(engine: SurveyEngineHandle, pageNumber: number) {
+  const scroller = engine.element;
+  const page = scroller?.querySelector<HTMLElement>(`.survey-pdfjs-page-div[data-page-number="${pageNumber}"]`);
+  if (!scroller || !page) return null;
+  const from = scroller.getBoundingClientRect();
+  const box = page.getBoundingClientRect();
+  return { x: box.left - from.left, y: box.top - from.top };
+}
+
+/** Read just before a new sheet replaces `doc`. */
+export function keepSheetView(engine: SurveyEngineHandle, doc: SheetDocument, pageKey: string, zoomMode: ZoomMode): KeptSheetView {
+  const pageNumber = doc.pageNumberOf(pageKey);
+  return {
+    doc,
+    pageKey,
+    zoomPct: engine.getZoomValue(),
+    zoomMode,
+    offset: pageNumber ? pageOffset(engine, pageNumber) : null,
+  };
+}
+
+/** The kept page in the new sheet, else the page that took its place, else the one before. */
+export function nearestPageLeft(kept: Pick<KeptSheetView, "doc" | "pageKey">, next: SheetDocument): string | null {
+  if (next.pageNumberOf(kept.pageKey)) return kept.pageKey;
+  const old = kept.doc.specs.map((spec) => spec.key);
+  const at = old.indexOf(kept.pageKey);
+  const order = at < 0 ? [] : [...old.slice(at + 1), ...old.slice(0, at).reverse()];
+  return order.find((key) => next.pageNumberOf(key) > 0) ?? next.pageKeyAt(1);
+}
+
+/** Whether the kept spot on the page still means the same place. */
+export function sameSpot(kept: KeptSheetView, next: SheetDocument, pageKey: string): boolean {
+  return (
+    pageKey === kept.pageKey &&
+    kept.offset !== null &&
+    kept.doc.turnAt(kept.doc.pageNumberOf(pageKey)) === next.turnAt(next.pageNumberOf(pageKey))
+  );
+}
+
+/** Scrolls so page `pageNumber` sits where it was on screen. */
+export function restorePageOffset(engine: SurveyEngineHandle, pageNumber: number, offset: { x: number; y: number }) {
+  const now = pageOffset(engine, pageNumber);
+  const scroller = engine.element;
+  if (!now || !scroller) return;
+  scroller.scrollTop += now.y - offset.y;
+  scroller.scrollLeft += now.x - offset.x;
+}
