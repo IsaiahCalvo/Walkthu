@@ -48,7 +48,7 @@ describe("CaptureAudioSection", () => {
 
     expect(
       screen.getByText(
-        "Free account. Transcription availability and usage limits depend on account configuration.",
+        "Free account. Cloud transcription and its limits depend on your account.",
       ),
     ).toBeTruthy();
     expect(

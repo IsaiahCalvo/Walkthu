@@ -12,10 +12,14 @@ import { HomeIcon } from "./home-icons";
 
 /** Survey's 24px icon button (hub-icon-btn): no box, the glyph brightens. */
 const ICON_BUTTON =
-  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11";
+  "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']";
+
+/** The footer stays 28px on a tablet too, so all three buttons fit the pane;
+ * the touch pad reaches 44px tall round each one. */
+const PANE_CONTROL = "relative h-7! min-h-7! text-[11px]! after:absolute after:-inset-y-2 after:inset-x-0";
 
 /** Survey's square icon button beside Open: 28px, a 16px glyph. */
-const SQUARE_BUTTON = `${buttonClass("ghost")} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:w-auto pointer-coarse:min-w-[44px] phone:w-auto phone:min-w-[44px]`;
+const SQUARE_BUTTON = `${buttonClass("ghost")} ${PANE_CONTROL} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:after:-inset-x-1`;
 
 /**
  * Survey's Preview pane (DocumentsLedger, KAL-907): the picked document's
@@ -118,7 +122,7 @@ export function WalkthroughPreviewPane({
           type="button"
           data-testid="walkthrough-preview-open"
           onClick={onOpen}
-          className={`${buttonClass("primary")} flex-1`}
+          className={`${buttonClass("primary")} ${PANE_CONTROL} min-w-0 flex-1`}
         >
           Open file
         </button>

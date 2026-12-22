@@ -21,6 +21,7 @@ import { useDialogFocus } from "@/lib/dialog-focus";
 import { isLooseSurveyDocuments, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { useHomePhone } from "./home-pointer";
 import { Segment } from "./settings-controls-primitives";
+import { matchesSearch } from "@/lib/search-match";
 
 export type ProjectChangeMode = "move" | "copy";
 
@@ -146,7 +147,7 @@ export function MoveToProjectDialog({
   }, [loadProjects, attempt]);
 
   const needle = query.trim().toLowerCase();
-  const shown = projects?.filter((entry) => !needle || entry.name.toLowerCase().includes(needle)) ?? [];
+  const shown = projects?.filter((entry) => !needle || matchesSearch(entry.name, needle)) ?? [];
   const destination = projects?.find((entry) => entry.id === destId) ?? null;
   const here = (id: string) => mode === "move" && currentProjectId !== null && id === currentProjectId;
   const canConfirm = destination !== null && !here(destination.id) && !busy;

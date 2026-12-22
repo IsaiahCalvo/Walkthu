@@ -182,7 +182,7 @@ describe("phone layout (decision 13)", () => {
     render(<PhoneHome />);
     const row = document.querySelector("[data-home-card='w2']") as HTMLElement;
     expect(row.className).toContain("phone:min-h-16");
-    expect(row.className).toContain("phone:grid-cols-[28px_minmax(0,1fr)_52px]!");
+    expect(row.className).toContain("phone:grid-cols-[22px_minmax(0,1fr)_52px]!");
     const name = row.querySelector("[data-phone-name]") as HTMLElement;
     expect(name.textContent).toBe("Smith Job - A101 Level 2 Plan");
     expect(name.children).toHaveLength(2);

@@ -15,7 +15,7 @@ import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
 import { createSuiteProject } from "@/lib/suite/project-client";
-import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
+import { PROJECT_NAME_MAX, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers, SUITE_UUID } from "@/lib/suite/suite-transfer";
 import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
 import type { ImportSource } from "./import-source";
@@ -234,7 +234,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
             void createSuiteProject(name.trim()).then((entry) => { onProjectCreated(entry); onClose(); },
               (failure) => { setBusy(false); setError(failure.message); });
           }}>
-            <input className={`${DIALOG_INPUT} min-w-0 flex-1`} aria-label="Project name" placeholder="Project name" required maxLength={200} value={name} onChange={(event) => setName(event.target.value)} />
+            <input className={`${DIALOG_INPUT} min-w-0 flex-1`} aria-label="Project name" placeholder="Project name" required maxLength={PROJECT_NAME_MAX} value={name} onChange={(event) => setName(event.target.value)} />
             <button className={BUTTON_PRIMARY} disabled={busy || !name.trim()}>Create project</button>
           </form>}
         </section> : null}
@@ -251,7 +251,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
                     setSource(app);
                   }} disabled={busy}>{app === "survey" ? "Survey" : "Plot"}</button>)}
               </div>
-              <a href={appUrl} target="_blank" rel="noreferrer" className="text-[12px]">Open {appName}</a>
+              <a href={appUrl} target="_blank" rel="noreferrer" className="text-[12px] underline underline-offset-2 hover:text-[var(--ink)]">Open {appName}</a>
             </div>
             <section aria-label={`${appName} files`} className="suite-import-results">
               {entries === null && !error && <p role="status" className={PAGE_COUNT}>Loading {appName} files…</p>}

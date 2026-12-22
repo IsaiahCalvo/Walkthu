@@ -526,13 +526,13 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
   });
 
   describe("empty states", () => {
-    it("offers one New template when there are no templates", async () => {
+    it("says so once, in the open pane, with the list left quiet, as Survey", async () => {
       render(<TemplatesPanel templates={[]} userId="me" accountPlan="pro" />);
       await flush();
 
       expect(screen.getByText("No templates yet")).toBeTruthy();
-      expect(screen.getAllByRole("button", { name: "New template" })).toHaveLength(1);
-      expect(screen.getByText("Your first template opens here")).toBeTruthy();
+      expect(within(screen.getByTestId("template-editor-section")).getByRole("button", { name: "New template" })).toBeTruthy();
+      expect(screen.getByTestId("template-list-rows").textContent).toBe("");
     });
 
     it("says a template has no Categories yet, and names its add field", async () => {

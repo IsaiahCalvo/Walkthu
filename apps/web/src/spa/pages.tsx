@@ -69,6 +69,7 @@ import { useAccessWatch, type AccessAnswer } from "@/lib/use-access-watch";
 import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { QuietLoading } from "@/components/skeleton/quiet-loading";
+import { BUTTON } from "@/components/upload/home/home-control-classes";
 import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
 
 function formatAuthActionError(
@@ -132,6 +133,7 @@ export function HomeRoute({
   const [state, setState] = useState<any>(
     !bootstrapped ? null : user ? null : { kind: "signed-out" },
   );
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!bootstrapped) {
@@ -169,7 +171,7 @@ export function HomeRoute({
     return () => {
       cancelled = true;
     };
-  }, [bootstrapped, user, refreshNonce]);
+  }, [attempt, bootstrapped, user, refreshNonce]);
 
   // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
@@ -229,8 +231,18 @@ export function HomeRoute({
 
   if (state.kind === "error") {
     return (
-      <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[13px] text-[var(--text-muted)]">
-        Could not load your documents. Refresh the page to try again.
+      <main className="flex h-full flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)] px-5 text-center text-[13px] text-[var(--text-muted)]">
+        <p role="alert">Could not load your documents.</p>
+        <button
+          type="button"
+          className={BUTTON}
+          onClick={() => {
+            setState(null);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Try again
+        </button>
       </main>
     );
   }

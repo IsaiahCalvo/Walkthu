@@ -135,7 +135,7 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe(
       "1 of 50+ files",
     );
-    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("1");
+    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("50");
 
     // Clearing search restores the loaded page without losing Load more.
     fireEvent.change(searchInput, { target: { value: "" } });

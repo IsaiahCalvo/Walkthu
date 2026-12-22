@@ -20,6 +20,7 @@ export function RenameWalkthroughDialog({
   onClose,
   title = "Rename document",
   fieldLabel = "Document name",
+  maxLength = 200,
   leaving = false,
 }: {
   /** Closed and fading out (KAL-907 round 5). */
@@ -28,6 +29,7 @@ export function RenameWalkthroughDialog({
   /** The same dialog renames a project (KAL-932). */
   title?: string;
   fieldLabel?: string;
+  maxLength?: number;
   onSave: (name: string) => Promise<string | null>;
   onClose: () => void;
 }) {
@@ -92,7 +94,7 @@ export function RenameWalkthroughDialog({
             onFocus={(event) => event.currentTarget.select()}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            maxLength={200}
+            maxLength={maxLength}
             aria-label={fieldLabel}
             className={DIALOG_INPUT}
           />

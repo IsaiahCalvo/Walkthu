@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => {
     in: vi.fn().mockReturnThis(), not: vi.fn(),
     insert: vi.fn().mockReturnThis(), update: vi.fn().mockReturnThis(),
     range: vi.fn(), maybeSingle: vi.fn(), regexIMatch: vi.fn().mockReturnThis(),
+    limit: vi.fn(), single: vi.fn(),
   };
   return { user: vi.fn(), outage: false, schema: vi.fn(), from: vi.fn(), rpc: vi.fn(), filter };
 });
@@ -154,6 +155,43 @@ it("lists only the current version of a Survey document (#1085)", async () => {
   ], error: null });
   const response = await GET(new Request(url + "?project=" + id));
   expect((await response.json()).documents).toEqual([{ id, name: "Plan", ownerId: "user-1" }]);
+});
+
+it("leaves out a Survey document that is in Archive (#1071)", async () => {
+  const doc2 = "00000000-0000-4000-8000-000000000013";
+  mocks.rpc.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({
+    data: { walkthroughs: [], documents: [{ id, name: "A" }, { id: doc2, name: "B" }], plot_jobs: [] }, error: null,
+  });
+  mocks.filter.in.mockResolvedValueOnce({
+    data: [{ id, user_id: "user-1", user_archived_at: null }, { id: doc2, user_id: "user-1", user_archived_at: "2026-12-01T10:00:00Z" }],
+    error: null,
+  });
+  const response = await GET(new Request(url + "?project=" + id));
+  await expect(response.json()).resolves.toMatchObject({ documents: [{ id, name: "A", ownerId: "user-1" }] });
+});
+
+const createRequest = (name: string) => new Request(url, {
+  method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "create-project", name }),
+});
+
+it("refuses a project name already in use, whatever its case or spaces, in Survey's words (#1080)", async () => {
+  mocks.rpc.mockReturnValueOnce(mocks.filter);
+  mocks.filter.limit.mockResolvedValueOnce({ data: [{ name: "School (new)" }], error: null });
+  const response = await POST(createRequest("school  (NEW)"));
+  expect(mocks.filter.regexIMatch).toHaveBeenCalledWith("name", "^\\s*school\\s+\\(NEW\\)\\s*$");
+  expect(response.status).toBe(409);
+  await expect(response.json()).resolves.toEqual({ error: "A project with this name already exists. Please choose a different name." });
+  expect(mocks.filter.insert).not.toHaveBeenCalled();
+});
+
+it("takes a project name of up to 255 characters, as Survey does (#1072)", async () => {
+  const name = "n".repeat(255);
+  mocks.rpc.mockReturnValueOnce(mocks.filter);
+  mocks.filter.limit.mockResolvedValueOnce({ data: [], error: null });
+  mocks.filter.single.mockResolvedValueOnce({ data: { id, name }, error: null });
+  expect((await POST(createRequest(name))).status).toBe(200);
+  expect(mocks.filter.insert).toHaveBeenCalledWith({ name, user_id: "user-1" });
+  expect((await POST(createRequest(`${name}n`))).status).toBe(400);
 });
 
 it("requires edit permission to create a walkthrough in a shared project", async () => {

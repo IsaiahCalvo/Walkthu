@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
 import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type DriveProvider } from "@/lib/microsoft-drive";
 import { createClient } from "@/utils/supabase/client";
+import { useConfirmDialog, type ConfirmOptions } from "@/components/confirm-dialog";
 import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
 
 // Settings > Connected services, built as Survey's (KAL-917, Isaiah
@@ -27,7 +28,24 @@ export type AccountRow = {
   status: string;
   action: "link" | "unlink" | "reconnect" | "check" | null;
   unlinkBlocked?: boolean;
+  usedToSignIn?: boolean;
+  usesDrive?: boolean;
 };
+
+/** Unlink asks first, as Survey's does: one stray click used to drop the
+ *  account at once. Says only what this person really loses. */
+export function unlinkConfirmWords(row: AccountRow): ConfirmOptions {
+  const driveName = COMPANIES.find(({ key }) => key === row.key)?.driveName;
+  const lost = [
+    row.usesDrive ? `open your ${driveName} files` : null,
+    row.usedToSignIn ? `sign in with ${row.label}` : null,
+  ].filter(Boolean).join(" or ");
+  return {
+    title: `Unlink ${row.label}?`,
+    message: `You won’t be able to ${lost} until you link it again.`,
+    confirmLabel: "Unlink",
+  };
+}
 
 /** The rows, from what the account has linked. Pure, so tests can pin it. */
 export function accountRows(
@@ -60,6 +78,9 @@ export function accountRows(
         status: `Linked as ${who} · ${uses}`,
         // Its only way in, and no drive to let go of: unlinking would lock them out.
         unlinkBlocked: !drive?.connected && signIns.length > 0 && identities.length <= 1,
+        // The last sign-in stays even when its drive is let go (act() below).
+        usedToSignIn: signIns.length > 0 && identities.length > 1,
+        usesDrive: Boolean(drive?.connected),
       });
     } else {
       rows.push({ key: company.key, label: company.label, state: "none", action: "link", status: "Not linked" });
@@ -79,6 +100,7 @@ export function ConnectedServices({ email }: { email: string }) {
   useEffect(() => () => {
     round.current += 1;
   }, []);
+  const { confirm, dialog } = useConfirmDialog();
 
   const load = useCallback(async () => {
     const client = createClient();
@@ -107,6 +129,7 @@ export function ConnectedServices({ email }: { email: string }) {
   async function act(row: AccountRow) {
     const company = COMPANIES.find(({ key }) => key === row.key);
     if (!company) return;
+    if (row.action === "unlink" && !(await confirm(unlinkConfirmWords(row)))) return;
     const mine = (round.current += 1);
     const stopped = () => round.current !== mine;
     setBusy(row.key);
@@ -190,6 +213,7 @@ export function ConnectedServices({ email }: { email: string }) {
       {rows?.some((row) => row.unlinkBlocked) ? (
         <p className={`mt-2 ${PAGE_COUNT}`}>An account you sign in with stays linked until you link another.</p>
       ) : null}
+      {dialog}
     </section>
   );
 }

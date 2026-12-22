@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 // KAL-907 round 5: the row menu's glyphs are Survey's (utils/menuItems.js
-// menuIconFor): Send rows draw none (their slot stays, so the words line
-// up), Move and Copy to project share Survey's moveTo, and every other row
+// menuIconFor): the Send rows wear the app they go to (SUITE-RULES, "One
+// icon for one thing"), Move and Copy to project share Survey's moveTo, and every other row
 // has its own glyph.
 
 import { cleanup, render, screen } from "@testing-library/react";
@@ -11,7 +11,7 @@ import { WalkthroughCardMenu } from "./walkthrough-card-menu";
 
 afterEach(cleanup);
 
-it("draws Survey's glyph on each row, none on the Send rows", () => {
+it("draws Survey's glyph on each row", () => {
   render(
     <WalkthroughCardMenu
       menu={{ walkthroughId: "w", x: 10, y: 10, touch: false }}
@@ -21,11 +21,9 @@ it("draws Survey's glyph on each row, none on the Send rows", () => {
     />,
   );
   const row = (name: string) => screen.getByRole("menuitem", { name });
-  for (const name of ["Send to Survey", "Send to Plot"]) {
-    expect(row(name).querySelector("svg")).toBeNull();
-    expect(row(name).firstElementChild?.tagName).toBe("SPAN");
-  }
   const glyph = (name: string) => row(name).querySelector("svg")?.getAttribute("data-home-icon");
+  expect(glyph("Send to Survey")).toBe("sendToSurvey");
+  expect(glyph("Send to Plot")).toBe("sendToPlot");
   expect(glyph("Rename")).toBe("edit");
   expect(glyph("Copy")).toBe("copy");
   expect(glyph("Paste")).toBe("paste");

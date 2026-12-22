@@ -51,12 +51,12 @@ describe("the Home search field shows its focus ring (#946)", () => {
 
 // The picture covers its whole button, so the button's own hover and press
 // tints sat under it and press measured the same as hover (polish pass,
-// Dec 8). The picture paints the steps itself: raised on hover, ground on press.
+// Dec 8). The picture wears your own colour, so the steps are a ring round it.
 describe("the account picture's press is not its hover (#948)", () => {
   const avatar = read("../components/tab-shell/avatar-menu.tsx");
-  it("hovers to raised and presses to ground, at once", () => {
-    expect(avatar).toContain("group-hover:bg-[var(--bg-elev-2)]");
-    expect(avatar).toContain("group-active:bg-[var(--bg-canvas-deep)]");
+  it("hovers to one ring and presses to another, at once", () => {
+    expect(avatar).toContain("group-hover:shadow-[0_0_0_2px_var(--bg-elev-3)]");
+    expect(avatar).toContain("group-active:shadow-[0_0_0_2px_var(--edge)]");
     expect(avatar).toContain("group-active:duration-0");
   });
 });

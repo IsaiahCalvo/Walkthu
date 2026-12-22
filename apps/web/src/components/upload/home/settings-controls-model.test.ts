@@ -50,7 +50,7 @@ describe("settings controls model", () => {
   it("describes transcription availability without promising plan entitlements", () => {
     expect(captureTranscriptionCopy("Free")).toEqual({
       accountSummary:
-        "Free account. Transcription availability and usage limits depend on account configuration.",
+        "Free account. Cloud transcription and its limits depend on your account.",
       modeDescription:
         "Auto uses cloud transcription when available and can fall back to server-local processing when configured. Offline uses server-local processing only.",
       devicePackLabel: "Device-local pack",
@@ -65,7 +65,7 @@ describe("settings controls model", () => {
 
     expect(model).toHaveProperty(
       "MANAGE_ACCOUNT_INTRO_COPY",
-      "Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration.",
+      "See your plan, what it includes and your billing.",
     );
   });
 

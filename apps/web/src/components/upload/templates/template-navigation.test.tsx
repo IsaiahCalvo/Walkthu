@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
+  TemplateSelectBar,
   TemplatesPanelHeader,
 } from "./template-navigation";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
@@ -52,7 +53,7 @@ describe("template navigation", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: "Templates" })).toBeTruthy();
-    expect(screen.getByText(/^3 templates/)).toBeTruthy();
+    expect(screen.getByRole("banner").textContent).toContain("3 templates");
     fireEvent.change(screen.getByPlaceholderText("Search templates"), { target: { value: "Light" } });
     expect(onQueryChange).toHaveBeenCalledWith("Light");
     // New template sits at the head of the list, as in Survey, not here.
@@ -130,9 +131,11 @@ describe("template navigation", () => {
         selectedTemplateId=""
         onSelectTemplate={onSelectTemplate}
         onStartSelect={vi.fn()}
+        headless
       />,
     );
 
+    // A phone's list, the only pane there, says so.
     expect(screen.getByText("No templates yet")).toBeTruthy();
     // Nothing to select, so no Select button at all.
     expect(screen.queryByRole("button", { name: "Select" })).toBeNull();
@@ -175,10 +178,6 @@ describe("template navigation", () => {
         selectedTemplateIds={[]}
         onStartSelect={onStartSelect}
         onToggleTemplate={onToggleTemplate}
-        onSelectAll={onSelectAll}
-        onDuplicateSelected={onDuplicateSelected}
-        onShareSelected={onShareSelected}
-        onDeleteSelected={onDeleteSelected}
       />,
     );
 
@@ -194,10 +193,16 @@ describe("template navigation", () => {
         selectedTemplateIds={[second.id]}
         onStartSelect={onStartSelect}
         onToggleTemplate={onToggleTemplate}
-        onSelectAll={onSelectAll}
-        onDuplicateSelected={onDuplicateSelected}
-        onShareSelected={onShareSelected}
-        onDeleteSelected={onDeleteSelected}
+        selectBar={(
+          <TemplateSelectBar
+            count={1}
+            total={2}
+            onSelectAll={onSelectAll}
+            onDuplicateSelected={onDuplicateSelected}
+            onShareSelected={onShareSelected}
+            onDeleteSelected={onDeleteSelected}
+          />
+        )}
       />,
     );
 

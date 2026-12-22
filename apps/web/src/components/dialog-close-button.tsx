@@ -20,7 +20,7 @@ export function DialogCloseButton({
       aria-label={label}
       disabled={disabled}
       data-plain-states
-      className={`${DIALOG_CLOSE}${touchTarget ? " phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11" : ""}`}
+      className={`${DIALOG_CLOSE}${touchTarget ? " relative phone:after:absolute phone:after:-inset-2.5 phone:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']" : ""}`}
     >
       <CloseIcon size={13} />
     </button>

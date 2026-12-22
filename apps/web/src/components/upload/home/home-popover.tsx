@@ -122,7 +122,12 @@ export function HomePopover({
       data-menu-motion=""
       {...leavingProps(leaving)}
       className={`home-popover ${className}`}
-      style={pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }}
+      style={{
+        ...(pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }),
+        // The room under its button, for one that scrolls (Filter): it runs
+        // to the foot of the window before it scrolls.
+        ["--popover-room" as string]: `${Math.max(0, window.innerHeight - anchor.bottom - 14)}px`,
+      }}
     >
       {children}
     </div>,

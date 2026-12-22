@@ -89,7 +89,7 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
   return (
     <>
       <p
-        className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
+        className="mb-4 max-w-[60ch] text-[12px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
         Recording, upload, and transcription defaults for walkthrough capture.
