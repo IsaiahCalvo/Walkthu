@@ -138,17 +138,20 @@ export function useStrokeAnnotationState(
       pageIndex,
       pageKey,
     }: {
-      floorId: string;
+      floorId: string | null;
       pageIndex: number;
       pageKey: string;
     }) => {
       if (!lazyLoad || !walkthroughId) return;
       if (pageRequestCacheRef.current.has(pageKey)) return;
 
-      const request = fetchPageAnnotations(
+      const isCurrent = () => pageRequestCacheRef.current.get(pageKey) === request;
+      const request: Promise<void> = fetchPageAnnotations(
         pageAnnotationsApiUrl({ walkthroughId, floorId, pageIndex }),
       )
         .then((annotations) => {
+          // A newer read of this page is on its way.
+          if (!isCurrent()) return;
           setLoadedAnnotationsByPage((prev) =>
             mergeFetchedAnnotationsByPage(prev, pageKey, annotations),
           );
@@ -158,6 +161,7 @@ export function useStrokeAnnotationState(
           });
         })
         .catch((error: unknown) => {
+          if (!isCurrent()) return;
           pageRequestCacheRef.current = new Map(
             Array.from(pageRequestCacheRef.current).filter(
               ([key]) => key !== pageKey,
@@ -176,6 +180,26 @@ export function useStrokeAnnotationState(
     },
     [lazyLoad, walkthroughId],
   );
+
+  // The server changed marks itself: a duplicated page shows, and is read,
+  // before the server has copied its marks. Read the pages already read again.
+  useEffect(() => {
+    if (!lazyLoad || !walkthroughId) return;
+    return addWalkthroughEventListener("walkthrough.content.reload", ({ detail }) => {
+      if (detail?.walkthroughId !== walkthroughId) return;
+      const pageKeys = Array.from(pageRequestCacheRef.current.keys());
+      pageRequestCacheRef.current = new Map();
+      for (const pageKey of pageKeys) {
+        const split = pageKey.lastIndexOf(":");
+        const floor = pageKey.slice(0, split);
+        loadPageAnnotations({
+          floorId: floor === "all" ? null : floor,
+          pageIndex: Number(pageKey.slice(split + 1)),
+          pageKey,
+        });
+      }
+    });
+  }, [lazyLoad, loadPageAnnotations, walkthroughId]);
 
   // Every sheet's marks at once, for the Markups list. Sheets already loaded
   // keep their copy; the rest are filled in and skip their own fetch later.

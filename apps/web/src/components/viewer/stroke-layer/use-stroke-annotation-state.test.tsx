@@ -168,6 +168,32 @@ describe("useStrokeAnnotationState", () => {
     expect(screen.getByTestId("ids").textContent).toBe("server-1");
   });
 
+  it("reads a page again once the server has copied its marks (Duplicate page)", async () => {
+    const answers: Array<(ids: string[]) => void> = [];
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => {
+      answers.push((ids) => resolve(new Response(
+        JSON.stringify({ annotations: ids.map((id) => annotationRecord({ id })) }), { status: 200 },
+      )));
+    })));
+
+    render(<HookHarness />);
+    // The copy shows, and is read, before the server has copied anything.
+    fireEvent.click(screen.getByRole("button", { name: "Load page" }));
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId: "another-walk" });
+    });
+    expect(answers).toHaveLength(1);
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId: "walkthrough-1" });
+    });
+    expect(answers).toHaveLength(2);
+    await act(async () => answers[1]!(["copied-1"]));
+    await waitFor(() => expect(screen.getByTestId("ids").textContent).toBe("copied-1"));
+    // The slow first answer no longer empties the page.
+    await act(async () => answers[0]!([]));
+    expect(screen.getByTestId("ids").textContent).toBe("copied-1");
+  });
+
   it("keeps optimistic adds and deletes when a page fetch resolves", async () => {
     let resolveFetch: (response: Response) => void = () => {
       throw new Error("fetch was not started");
