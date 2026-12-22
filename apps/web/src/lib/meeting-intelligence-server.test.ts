@@ -63,6 +63,35 @@ describe("generateMeetingIntelligence", () => {
     expect(result.insight.documentJson).toEqual(expect.objectContaining({ type: "doc" }));
   });
 
+  it("gives up on a local model that never answers and goes on to the cloud (#797)", async () => {
+    const fetchImpl = vi.fn((url: RequestInfo | URL, init?: RequestInit) =>
+      String(url).includes("11434")
+        ? new Promise((_, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          })
+        : Promise.resolve({
+            ok: true,
+            json: async () => ({
+              candidates: [{ content: { parts: [{ text: JSON.stringify({ summary: "Walked the lobby." }) }] } }],
+            }),
+          }),
+    ) as unknown as typeof fetch;
+
+    const result = await generateMeetingIntelligence({
+      transcript: "Walked the lobby.",
+      mode: "auto",
+      fetchImpl,
+      env: {
+        WALKTHROUGH_LOCAL_LLM_URL: "http://localhost:11434/api/generate",
+        WALKTHROUGH_LOCAL_LLM_TIMEOUT_MS: "20",
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        GEMINI_API_KEY: "gem_test",
+      },
+    });
+
+    expect(result.provider).toBe("cloud");
+  });
+
   it("uses Gemini for cloud notes when a Gemini key is configured", async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,

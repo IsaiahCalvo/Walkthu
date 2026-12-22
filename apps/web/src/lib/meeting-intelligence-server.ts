@@ -6,6 +6,7 @@ import {
 } from "@walkthrough/shared";
 import {
   billableResponseJsonRecord,
+  billableResponseText,
   fetchBillableProvider,
   releaseBillableResponse,
 } from "./billable-provider-fetch";
@@ -87,18 +88,24 @@ async function tryLocalOllama(input: {
 
   let response: Response | null = null;
   try {
-    response = await input.fetcher(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        prompt: input.prompt,
-        stream: false,
-        format: "json",
-      }),
+    // A stuck local model gives up like the cloud ones, so Auto goes on (#797).
+    response = await fetchBillableProvider({
+      fetchImpl: input.fetcher,
+      url,
+      timeoutMs: positiveInteger(input.env.WALKTHROUGH_LOCAL_LLM_TIMEOUT_MS, 60_000),
+      init: {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          prompt: input.prompt,
+          stream: false,
+          format: "json",
+        }),
+      },
     });
     if (!response.ok) return null;
-    const raw = await response.text();
+    const raw = await billableResponseText(response);
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const content =
       typeof parsed.response === "string"
