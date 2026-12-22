@@ -19,10 +19,11 @@ import { getRequestContext } from "@/lib/web-runtime/request-context";
 // working here for up to VERIFIED_TOKEN_TTL_MS; with asymmetric keys
 // supabase-js itself trusts a token until its `exp`.
 //
-// Cloudflare Workers tie a promise to the request that made it. A request
-// that waits on another request's check can come back without its own request
-// context, so its next cookies() is empty and a signed-in person is sent to
-// /auth. There, only checks within one request share a verification.
+// Cloudflare Workers tie a promise to the request that made it. When that
+// request is cut off (a walk closed while it loads), its check never leaves
+// the shared list, and every later request on that isolate that waits on it
+// is sent to /auth although the person is signed in. There, only checks within
+// one request share a verification.
 
 export const VERIFIED_TOKEN_TTL_MS = 30_000;
 export const MAX_VERIFIED_TOKENS = 500;

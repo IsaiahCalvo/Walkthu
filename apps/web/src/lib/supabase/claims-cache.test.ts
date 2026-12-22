@@ -90,6 +90,19 @@ describe("withCachedGetClaims", () => {
       expect(second.verify).toHaveBeenCalledTimes(1);
     });
 
+    it("is not held up by a check whose request was cut off", async () => {
+      const cutOff = fakeAuth("t", () => ok());
+      cutOff.auth.getClaims = () => new Promise(() => {});
+      const next = fakeAuth("t", () => ok("user-1"));
+      withCachedGetClaims(cutOff.auth);
+      withCachedGetClaims(next.auth);
+
+      void inRequest(() => cutOff.auth.getClaims());
+      const { result } = await inRequest(() => next.auth.getClaims());
+
+      expect(result.data?.claims.sub).toBe("user-1");
+    });
+
     it("shares a check within one request, and a finished one across requests", async () => {
       const first = fakeAuth("t", () => ok());
       const second = fakeAuth("t", () => ok());
