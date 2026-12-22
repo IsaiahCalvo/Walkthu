@@ -119,7 +119,8 @@ jobs:
           # With an Expo project id the bundler tries to sign what it sends, has
           # no certificate here, and two requests at once answer 500.
           jq 'del(.expo.extra.eas.projectId)' app.json > app.tmp && mv app.tmp app.json
-          CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8081 > "$OUT/metro.log" 2>&1 &
+          CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8082 > "$OUT/metro.log" 2>&1 &
+          nohup node ../../.github/ios-sim/bundler-cache.mjs > "$OUT/bundler-cache.log" 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
           # Build the bundle now, so the app doesn't wait for it on screen.
           bundle=$(curl -fsS -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' http://127.0.0.1:8081/ | jq -r .launchAsset.url)
@@ -172,6 +173,7 @@ jobs:
             # The app didn't start: say why, with the app in development mode,
             # which prints its own errors in the bundler's log.
             pkill -f "expo start" || true
+            pkill -f bundler-cache.mjs || true
             (cd apps/mobile && CI=1 nohup npx expo start --go --offline --port 8081 > "$OUT/metro-dev.log" 2>&1 &)
             for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
             xcrun simctl terminate "$UDID" host.exp.Exponent || true
