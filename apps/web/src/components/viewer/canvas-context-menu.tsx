@@ -1,6 +1,7 @@
 "use client";
 
 import { usePhoneBackLayer } from "@/lib/back-layer";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { watchLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -144,6 +145,14 @@ function MenuRows({
  * rows sit in submenus that open beside their row and flip the same way.
  * Taller than the window, it scrolls (KAL-793).
  */
+/** The phone's docked pick bar, while it shows. */
+function phoneQuickBarBox() {
+  const bar = document.querySelector(".selection-quick-bar");
+  if (!bar || getComputedStyle(bar).visibility === "hidden") return null;
+  const r = bar.getBoundingClientRect();
+  return r.width > 0 ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+}
+
 export function CanvasContextMenu({
   x,
   y,
@@ -177,6 +186,9 @@ export function CanvasContextMenu({
   const menuExitRef = useExitCopyRef("menu", ref);
   const subExitRef = useExitCopyRef("menu", subRef);
   usePhoneBackLayer(true, onClose);
+  // A phone keeps the menu on the plan, clear of the pick bar, and scrolls it
+  // there, never over the top bar (Survey's phone menu, polish round 6).
+  const phone = usePhoneLayout();
   const [open, setOpen] = useState<{ index: number; row: RowBox; focusFirst: boolean } | null>(null);
   const openRowRef = useRef<HTMLButtonElement | null>(null);
   const hoverTimer = useRef<number | null>(null);
@@ -235,13 +247,14 @@ export function CanvasContextMenu({
     });
     const frame = selectionTarget?.();
     const naturalHeight = el.scrollHeight + (box.height - el.clientHeight);
+    const bar = phone ? phoneQuickBarBox() : null;
     const clear = frame ? placeSelectionMenu(frame, { width: box.width, height: naturalHeight }, place,
-      { scrollable: true }) : null;
+      { scrollable: true, stayInBounds: phone, extra: bar ? [bar] : [] }) : null;
     el.style.left = `${clear?.left ?? place.left}px`;
     el.style.top = `${clear?.top ?? place.top}px`;
     el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
     el.style.visibility = "visible";
-  }, [x, y, items.length, touch, drilledIndex, selectionTarget]);
+  }, [x, y, items.length, touch, drilledIndex, selectionTarget, phone]);
 
   useLayoutEffect(() => {
     const el = subRef.current;

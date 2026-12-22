@@ -1207,6 +1207,11 @@
     [data-testid="phone-right-rail-toggle"] {
     transform: translateY(48px);
   }
+
+  [data-testid="walkthrough-viewer"]:has([data-phone-strip] > [data-testid="viewer-tool-subrow"])
+    [data-testid="phone-right-rail-toggle"] {
+    transform: translateY(36px);
+  }
 }
 
 /* Phone with the header page pill (suite-match): the pill, Share and Start

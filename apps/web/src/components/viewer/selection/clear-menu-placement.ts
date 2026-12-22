@@ -91,12 +91,16 @@ export function clearPosition(bounds: ScreenBox, size: Size, desired: Point, obs
 
 export function placeSelectionMenu(frame: Element, size: Size, desired: Point, options: {
   extra?: ScreenBox[]; scrollable?: boolean; bounds?: ScreenBox; protectedBox?: ScreenBox | null;
+  /** Scroll inside the plan before spilling over the bars round it (the
+   *  phone: Survey's menu stays between its header and its dock). */
+  stayInBounds?: boolean;
 } = {}) {
   const bounds = options.bounds ?? viewerBounds(frame);
   const mark = options.protectedBox === undefined ? protectedSelection(frame, bounds) : options.protectedBox;
   const avoid = [...(mark ? [mark] : []), ...(options.extra ?? [])];
   const windowBox = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
   return clearPosition(bounds, size, desired, avoid)
+    ?? (options.scrollable && options.stayInBounds ? clearPosition(bounds, size, desired, avoid, true) : null)
     ?? clearPosition(windowBox, size, desired, avoid)
     ?? (options.scrollable ? clearPosition(windowBox, size, desired, avoid, true) : null);
 }

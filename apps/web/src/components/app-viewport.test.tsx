@@ -114,6 +114,27 @@ describe("AppViewport", () => {
     expect(value("height")).toBe("500px");
   });
 
+  it("focuses a field without WebKit's own scroll on an iPhone, and only there (KAL-966)", () => {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(max-width: 767px)", media: query }));
+    const { unmount } = render(<AppViewport><input aria-label="Name" /></AppViewport>);
+    screen.getByLabelText("Name").focus();
+    expect(focus).toHaveBeenLastCalledWith(expect.objectContaining({ preventScroll: true }));
+    unmount();
+    focus.mockClear();
+    screen.queryByLabelText("Name")?.focus();
+    document.body.focus();
+    expect(focus).not.toHaveBeenCalledWith(expect.objectContaining({ preventScroll: true }));
+  });
+
+  it("leaves focus alone off Apple touch devices", () => {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    render(<AppViewport><input aria-label="Name" /></AppViewport>);
+    screen.getByLabelText("Name").focus();
+    expect(focus).not.toHaveBeenCalledWith(expect.objectContaining({ preventScroll: true }));
+  });
+
   it("removes its listeners and pending frame on unmount", () => {
     const { unmount } = render(<AppViewport>Workspace</AppViewport>);
     viewport.dispatchEvent(new Event("resize")); unmount(); paint();

@@ -24,6 +24,7 @@ import { syncOutbox } from "@/sync/syncQueue";
 import { webShellAppUrl } from "./webShellAppUrl";
 import { createWebShellRecordingBridge } from "./webShellRecording";
 import { phoneIsOffline } from "./shellOffline";
+import { mobileReleaseChannel } from "@/lib/releaseChannel";
 
 export function WebShellScreen({
   session,
@@ -168,6 +169,9 @@ export function WebShellScreen({
       setSupportMultipleWindows={false}
       pullToRefreshEnabled={false}
       textInteractionEnabled
+      // Nightly only: Safari's Web Inspector can open the web screens on a
+      // test phone or the simulator (off by default since iOS 16.4).
+      webviewDebuggingEnabled={mobileReleaseChannel() === "nightly"}
     />
   );
 }

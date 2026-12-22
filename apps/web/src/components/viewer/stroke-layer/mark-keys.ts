@@ -2,7 +2,8 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { RestackMove } from "@/lib/annotation-mutation";
 import { getMarkupPageSize } from "../markups/markups-store";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
-import { marksBounds, shiftMark } from "./mark-clipboard";
+import type { CanvasMenuAction } from "../canvas-context-menu";
+import { marksBounds, shiftMark, shortcutModifier } from "./mark-clipboard";
 
 /**
  * Survey's keys for picked marks (utils/annotationFamilyRules.js and the
@@ -55,6 +56,33 @@ export function restackKeyMove(event: KeyLike): RestackMove | null {
 }
 
 /**
+ * Survey's turn and scale keys (selectionProperties.js turnScaleKeyStep,
+ * Drawboard's Ctrl + arrows): with one mark picked, Cmd/Ctrl + Left / Right
+ * turn it 1° (5° with Shift) and Cmd/Ctrl + Up / Down make it 10% bigger or
+ * smaller. Each press is one save.
+ */
+export const KEY_TURN_STEP_DEG = 1;
+export const KEY_TURN_STEP_LARGE_DEG = 5;
+export const KEY_SCALE_STEP = 1.1;
+export type TurnScaleStep = { op: "turn"; by: number } | { op: "scale"; factor: number };
+export function turnScaleKeyStep(event: KeyLike): TurnScaleStep | null {
+  if (event.altKey || !(event.ctrlKey || event.metaKey)) return null;
+  const turn = event.shiftKey ? KEY_TURN_STEP_LARGE_DEG : KEY_TURN_STEP_DEG;
+  switch (event.key) {
+    case "ArrowLeft":
+      return { op: "turn", by: -turn };
+    case "ArrowRight":
+      return { op: "turn", by: turn };
+    case "ArrowUp":
+      return event.shiftKey ? null : { op: "scale", factor: KEY_SCALE_STEP };
+    case "ArrowDown":
+      return event.shiftKey ? null : { op: "scale", factor: 1 / KEY_SCALE_STEP };
+    default:
+      return null;
+  }
+}
+
+/**
  * Where nudged marks land: each page's marks move together by the nudge in
  * points, cut short at the page edge so the group stays whole.
  */
@@ -84,4 +112,19 @@ export function nudgedStrokes<
     }
   }
   return moved;
+}
+
+/** Arrange ▸ for drawn marks: Drawboard's four rows and keys, as on imported shapes. */
+export function arrangeStackItems({ atTop, atBottom, run }: {
+  atTop: boolean;
+  atBottom: boolean;
+  run: (command: "front" | "forward" | "backward" | "back") => void;
+}): CanvasMenuAction[] {
+  const mod = shortcutModifier();
+  return [
+    { label: "Bring to front", icon: "bringFront", shortcut: mod + "Shift+]", disabled: atTop, onSelect: () => run("front") },
+    { label: "Bring forward", shortcut: mod + "]", disabled: atTop, onSelect: () => run("forward") },
+    { label: "Send backward", shortcut: mod + "[", disabled: atBottom, onSelect: () => run("backward") },
+    { label: "Send to back", icon: "sendBack", shortcut: mod + "Shift+[", disabled: atBottom, onSelect: () => run("back") },
+  ];
 }

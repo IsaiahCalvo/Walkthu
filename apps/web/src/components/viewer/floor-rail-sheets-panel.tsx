@@ -19,6 +19,8 @@ import { useReorderGlide } from "@/lib/drag-motion";
 import { reopenRailAfterReload } from "./viewer-session";
 import { PaperSweep } from "@/components/skeleton/skeleton";
 import { railPageShape, useRailPageShapes } from "./rail-page-shapes";
+import { usePhoneWidth } from "./use-phone-width";
+import "./phone-pages.css";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -509,6 +511,7 @@ export function SheetsPanel({
   onJump: (floorId: string, pageIndex: number) => void;
   pageActions?: SheetPageActions;
 }) {
+  const isPhone = usePhoneWidth();
   const [dragKey, setDragKey] = useState<string | null>(null);
   // While a page is held, the order the list shows: the held page sits in
   // the gap it would land in and the pages it passed slide aside. After a
@@ -578,6 +581,8 @@ export function SheetsPanel({
   );
   const busy = Boolean(pageActions?.pending);
   const menuIndex = menu ? entries.findIndex((entry) => entry.key === menu.key) : -1;
+  const activeIndex = entries.findIndex((entry) => entry.key === activePageKey);
+  const addAfterKey = entries[activeIndex >= 0 ? activeIndex : entries.length - 1]?.key ?? null;
 
   // dragend: a drop in the list was handled by dropHere; anything else
   // (Escape, or let go outside) is a cancel, and the page glides back.
@@ -622,7 +627,9 @@ export function SheetsPanel({
 
   return (
     <div
-      className="flex h-full flex-col bg-[var(--bg-chrome)]"
+      // On a phone the panel takes the sheet's own fill, as Survey's, so the
+      // sheet shows no second edge under the list.
+      className="flex h-full flex-col bg-[var(--bg-chrome)] phone:bg-transparent"
       style={{ fontFamily: FONT_FAMILY }}
     >
       {planUpload ? (
@@ -665,9 +672,18 @@ export function SheetsPanel({
           ) : null}
         </div>
       ) : null}
+      {isPhone ? (
+        // Survey's phone Pages (PagesPanel.jsx .mobile-pages-counter): the
+        // open page's number in a box, then how many pages there are.
+        <div data-testid="phone-pages-counter" className="phone-pages-counter">
+          <span>{activeIndex >= 0 ? activeIndex + 1 : 1}</span>
+          <strong>/ {entries.length} {entries.length === 1 ? "page" : "pages"}</strong>
+        </div>
+      ) : null}
       <div
         ref={listRef}
         data-testid="sheets-list"
+        data-phone-pages={isPhone ? "" : undefined}
         className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
         onDragOver={(event) => {
           if (!dragKey) return;
@@ -741,6 +757,7 @@ export function SheetsPanel({
                   : undefined
               }
               data-drag-lifted={dragKey === entry.key ? "" : undefined}
+              data-page-card=""
               aria-current={isSelected ? "page" : undefined}
               // Survey's page card: a 200px page centred in the panel, a coral
               // frame on the open one, a hairline on the rest (a white page
@@ -754,6 +771,7 @@ export function SheetsPanel({
               }}
             >
               <span
+                data-page-picture=""
                 className="relative block w-[200px] max-w-full rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
                 style={{
                   boxShadow: isSelected ? `0 0 0 2px ${RAIL_ACCENT}` : "0 0 0 1px var(--border-1)",
@@ -804,6 +822,7 @@ export function SheetsPanel({
                 type="button"
                 aria-label={`Page ${entry.sheetNumber} options`}
                 aria-haspopup="menu"
+                data-page-more=""
                 // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
                 // the page's own corner and always shows: a 20px dot on a 32px button
                 // at a desk, a 28px dot on a 44px button on a phone (#684).
@@ -830,6 +849,24 @@ export function SheetsPanel({
           );
         })}
       </div>
+      {isPhone && pageActions?.onInsertBlankPage && addAfterKey ? (
+        // Survey's phone page bar (PagesPanel.jsx .mobile-pages-actions): Add
+        // puts a blank page of the open page's size after it. Walkthru has
+        // no page clipboard or multi-page select, so Paste and Select are
+        // not offered here.
+        <div role="toolbar" aria-label="Page actions" className="phone-pages-actions">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => pageActions.onInsertBlankPage?.(addAfterKey, "after")}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Add</span>
+          </button>
+        </div>
+      ) : null}
       {pageActions && menu && menuIndex >= 0 ? (
         <SheetPageMenu
           menu={menu}
