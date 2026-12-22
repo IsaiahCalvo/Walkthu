@@ -60,7 +60,7 @@ import { useViewerActiveState } from "../viewer-active-state";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { createNodeInTurn } from "./node-create-queue";
+import { createNodeInTurn } from "./send-in-turn";
 import { dropPendingNode, keepPendingNode, removePendingNodeRecord } from "./node-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { shouldGuardPlacedNodeTap, swallowTapClickOnPlacedNode } from "./placed-node-tap-click";

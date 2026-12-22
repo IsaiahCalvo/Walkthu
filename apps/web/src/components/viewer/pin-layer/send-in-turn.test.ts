@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isUnreachable } from "@/lib/server-reach";
-import { createNodeInTurn, NODE_CREATE_TURN_MS } from "./node-create-queue";
+import { createNodeInTurn, SEND_TURN_MS } from "./send-in-turn";
 import { flushPendingNodes, keepPendingNode, listPendingNodes, removePendingNodeRecord } from "./node-outbox";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -77,7 +77,7 @@ describe("new Nodes are sent one at a time", () => {
     const hung = createNodeInTurn("w1", () => new Promise<never>(() => {}));
     const next = createNodeInTurn("w1", async () => "sent");
     expect(await failed).toBe("failed");
-    await vi.advanceTimersByTimeAsync(NODE_CREATE_TURN_MS);
+    await vi.advanceTimersByTimeAsync(SEND_TURN_MS);
     expect(isUnreachable(await hung)).toBe(true);
     expect(await next).toBe("sent");
   });

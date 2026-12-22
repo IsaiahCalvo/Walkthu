@@ -293,7 +293,9 @@ export async function updateNodeAction(
   if (!access) return { ok: false, reason: "Node not found." };
   if (input.expected) {
     const current = existingNode;
-    if (nodeMovedSince(input.expected, current)) {
+    // Already where this move puts it: an earlier send landed and only its
+    // answer was lost.
+    if (nodeMovedSince(input.expected, current) && nodeMovedSince(input, current)) {
       return {
         ok: false,
         reason: NODE_MOVED_ELSEWHERE_REASON,

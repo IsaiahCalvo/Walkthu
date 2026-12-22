@@ -1,7 +1,8 @@
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { dropPendingNodeChange } from "./node-change-outbox";
-import { createNodeInTurn } from "./node-create-queue";
+import { createRowOutbox } from "./row-outbox";
+import { createNodeInTurn } from "./send-in-turn";
 import {
   clearDraft,
   draftKey,
@@ -39,34 +40,6 @@ export type PendingNode = {
 
 export type ConfirmedNode = Extract<CreateNodeResult, { ok: true }>["node"];
 
-const KEY_PREFIX = "walkthru:pending-nodes:";
-
-function storageKey(walkthroughId: string) {
-  return `${KEY_PREFIX}${walkthroughId}`;
-}
-
-function readAll(walkthroughId: string): PendingNode[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(storageKey(walkthroughId));
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as PendingNode[]).filter(isPendingNode) : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeAll(walkthroughId: string, rows: PendingNode[]): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (rows.length === 0) window.localStorage.removeItem(storageKey(walkthroughId));
-    else window.localStorage.setItem(storageKey(walkthroughId), JSON.stringify(rows));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function isPendingNode(value: unknown): value is PendingNode {
   const row = value as Partial<PendingNode> | null;
   return Boolean(
@@ -80,20 +53,29 @@ function isPendingNode(value: unknown): value is PendingNode {
   );
 }
 
+const outbox = createRowOutbox<PendingNode>({
+  prefix: "walkthru:pending-nodes:",
+  idOf: (row) => row.tempId,
+  isRow: isPendingNode,
+});
+
 /** Keeps a Node to send later. Resolves false when this device can't keep it. */
 export function keepPendingNode(node: PendingNode): boolean {
-  const rows = readAll(node.walkthroughId).filter((row) => row.tempId !== node.tempId);
-  return writeAll(node.walkthroughId, [...rows, node]);
+  return outbox.put(node.walkthroughId, node);
 }
 
+/** Oldest first, the order they were placed in. */
 export function listPendingNodes(walkthroughId: string): PendingNode[] {
-  return readAll(walkthroughId);
+  return outbox.list(walkthroughId).sort((a, b) => (a.placedAt ?? "").localeCompare(b.placedAt ?? ""));
+}
+
+/** The Node another tab just sent or deleted, from its storage event. */
+export function pendingNodeGoneInOtherTab(walkthroughId: string, event: StorageEvent): string | null {
+  return event.newValue === null ? outbox.idFromKey(walkthroughId, event.key) : null;
 }
 
 export function removePendingNodeRecord(walkthroughId: string, tempId: string) {
-  const rows = readAll(walkthroughId);
-  const next = rows.filter((row) => row.tempId !== tempId);
-  if (next.length !== rows.length) writeAll(walkthroughId, next);
+  outbox.remove(walkthroughId, tempId);
 }
 
 export function dropPendingNode(walkthroughId: string, tempId: string) {
@@ -102,7 +84,7 @@ export function dropPendingNode(walkthroughId: string, tempId: string) {
 }
 
 export function isPendingNodeId(walkthroughId: string, nodeId: string) {
-  return readAll(walkthroughId).some((row) => row.tempId === nodeId);
+  return outbox.get(walkthroughId, nodeId) !== undefined;
 }
 
 /** Moves what was typed into a pending Node over to its saved id. */
@@ -155,7 +137,7 @@ export function flushPendingNodes(walkthroughId: string, env: FlushNodesEnv): Pr
 
 async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<number> {
   let sent = 0;
-  for (const pending of readAll(walkthroughId)) {
+  for (const pending of listPendingNodes(walkthroughId)) {
     const result = await orUnreachable(
       createNodeInTurn(walkthroughId, async () => {
         // Deleted on this device since the run started, or saved by the send
@@ -169,8 +151,7 @@ async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<num
     // Deleted while the send was in flight: the caller's created-event
     // handler deletes the saved copy.
     if (result.ok) {
-      const rows = readAll(walkthroughId).filter((row) => row.tempId !== pending.tempId);
-      writeAll(walkthroughId, rows);
+      removePendingNodeRecord(walkthroughId, pending.tempId);
       moveNodeDrafts(walkthroughId, pending.tempId, result.node.id);
       env.onConfirmed(pending, result.node);
       sent += 1;
