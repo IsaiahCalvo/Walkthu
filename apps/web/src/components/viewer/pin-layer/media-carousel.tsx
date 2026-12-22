@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
-import { CAROUSEL_THUMB_FULL_CLASS } from "./carousel-styles";
+import { CAROUSEL_STEP_BUTTON_CLASS, CAROUSEL_THUMB_FULL_CLASS } from "./carousel-styles";
 import { deleteMediaAction } from "@/app/actions/media-actions";
 import { useRecordMediaDelete } from "./use-media-history";
 import { orUnreachable } from "@/lib/server-reach";
@@ -218,7 +218,7 @@ export function MediaCarousel({
             setDeleteError(null);
             setIndex((i) => getPreviousMediaCarouselIndex(i));
           }}
-          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          className={CAROUSEL_STEP_BUTTON_CLASS}
         >
           &lsaquo;
         </button>
@@ -233,7 +233,7 @@ export function MediaCarousel({
             setDeleteError(null);
             setIndex((i) => getNextMediaCarouselIndex(i, totalCount));
           }}
-          className="inline-flex h-7 w-7 items-center justify-center text-[18px] leading-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+          className={CAROUSEL_STEP_BUTTON_CLASS}
         >
           &rsaquo;
         </button>
