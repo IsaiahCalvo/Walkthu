@@ -56,6 +56,29 @@ describe("GuestJoin", () => {
     replaceState.mockRestore();
   });
 
+  it("says a half link is not whole at once, while the session is still loading", () => {
+    window.location.href = `${window.origin}/guest`;
+    window.location.hash = "";
+    supabase.auth.getSession.mockReturnValue(new Promise(() => {}));
+    render(<GuestJoin />);
+    expect(screen.getByRole("heading").textContent).toBe("This guest link is not whole");
+  });
+
+  it("never signs a guest in over an account whose session is slow to load", async () => {
+    let answer: (value: unknown) => void = () => {};
+    supabase.auth.getSession.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    render(<GuestJoin />);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Ann" } });
+    expect(screen.queryByText("Sign in instead")).toBeNull();
+    fireEvent.click(screen.getByText("Open walkthrough"));
+    await act(async () => {
+      answer({ data: { session: { user: { user_metadata: { display_name: "Ann Lee" } } } } });
+    });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+    expect(supabase.auth.signInAnonymously).not.toHaveBeenCalled();
+    expect((screen.getByLabelText("Your name") as HTMLInputElement).value).toBe("Ann");
+  });
+
   it("uses an existing session and refuses an empty name", async () => {
     supabase.auth.getSession.mockResolvedValue({
       data: { session: { user: { user_metadata: {} } } },
