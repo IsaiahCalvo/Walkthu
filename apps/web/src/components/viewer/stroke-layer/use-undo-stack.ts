@@ -109,7 +109,8 @@ export function useUndoStack<TPayload>({
       const epoch = renderedScopeEpochRef.current;
       queueMicrotask(() => {
         const pending = pendingReplayRef.current;
-        if (!pending) return;
+        // More marks are still in line: the undo waits for the last of them.
+        if (!pending || gate.hasWaiting()) return;
         // If the released mutation did not commit a history step (e.g. create or
         // update failed and rolled back), drop the queued undo so we never undo
         // an older step the user did not target.
@@ -125,6 +126,7 @@ export function useUndoStack<TPayload>({
     if (
       !pending ||
       gate.isBusy() ||
+      gate.hasWaiting() ||
       pending.scopeKey !== scopeKey ||
       pending.scopeEpoch !== scopeEpoch
     ) {
@@ -242,7 +244,7 @@ export function useUndoStack<TPayload>({
   const replay = useCallback(
     async (direction: "undo" | "redo") => {
       if (scopeKey === null || busyRef.current) return;
-      if (gate.isBusy()) {
+      if (gate.isBusy() || gate.hasWaiting()) {
         // Queue an undo pressed while an optimistic annotation mutation is still
         // saving so it drains immediately once that mutation commits its step.
         if (direction === "undo") {

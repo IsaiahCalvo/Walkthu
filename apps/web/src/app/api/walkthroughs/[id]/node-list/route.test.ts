@@ -29,7 +29,7 @@ const placeRows = {
 const from = vi.fn((table: string) => {
   if (!(table in placeRows)) return cueQuery;
   const query = {
-    select: () => query, eq: () => query, is: () => query,
+    select: () => query, eq: () => query, is: () => query, order: () => query, range: () => query,
     then: (done: (value: unknown) => unknown) =>
       Promise.resolve({ data: placeRows[table as keyof typeof placeRows], error: null }).then(done),
   };

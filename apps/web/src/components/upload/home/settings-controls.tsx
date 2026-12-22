@@ -3,7 +3,6 @@
 import type { UserPreferences } from "@/lib/user-preferences";
 import { PICK_OFF, PICK_ON, buttonClass } from "./home-control-classes";
 import {
-  offlinePackStatusCopy,
   settingsActionStatusLabel,
   transcriptionModeOptions,
 } from "./settings-controls-model";
@@ -114,34 +113,6 @@ export function TranscriptionModePicker({
           </button>
         );
       })}
-    </div>
-  );
-}
-
-export function OfflinePackStatus({
-  status,
-}: {
-  status: UserPreferences["offlineTranscriptionPack"];
-}) {
-  const copy = offlinePackStatusCopy(status);
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span
-        className="rounded-[6px] px-2.5 py-1.5 text-[12px]"
-        style={{
-          border: "1px solid var(--rule)",
-          background: "var(--paper-deep)",
-          color: copy.installed ? "var(--ink-soft)" : "var(--ink-quiet)",
-        }}
-      >
-        {copy.label}
-      </span>
-      <span
-        className="text-[12.5px] leading-[1.5]"
-        style={{ color: "var(--ink-muted)" }}
-      >
-        {copy.description}
-      </span>
     </div>
   );
 }

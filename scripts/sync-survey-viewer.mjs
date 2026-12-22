@@ -44,6 +44,7 @@ export const CONFIG = Object.freeze({
     "src/utils/lineGeometry.js",
     "src/utils/moveModifier.js",
     "src/utils/paperOverlays.js",
+    "src/utils/rotateGrabberRoom.js",
     "src/utils/rotationInputHelpers.js",
     "src/utils/snapGuides.js",
     "src/utils/swipeActions.js",

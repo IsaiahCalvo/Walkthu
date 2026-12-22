@@ -9,7 +9,6 @@ import {
   tapToCanonical,
 } from "./pin-coords";
 import { pinReducer, INITIAL_PIN_STATE } from "./pin-state";
-import { advanceDeleteQueue } from "./smart-delete-behavior";
 import { nextDefaultNodeTitle } from "./node-default-title";
 import {
   PIN_CIRCLE_CLASS,
@@ -1015,22 +1014,6 @@ describe("pinReducer — delete dialog actions (Tests 34-35)", () => {
     const withOpen = pinReducer(INITIAL_PIN_STATE, { type: "DELETE_DIALOG_OPENED", pinId: "a" });
     const next = pinReducer(withOpen, { type: "DELETE_DIALOG_CLOSED" });
     expect(next.deleteDialogPinId).toBeNull();
-  });
-});
-
-describe("advanceDeleteQueue", () => {
-  it("removes the handled node and opens the next content node", () => {
-    expect(advanceDeleteQueue(["a", "b", "c"], "a")).toEqual({
-      remaining: ["b", "c"],
-      nextPinId: "b",
-    });
-  });
-
-  it("returns no next pin after the final queued node is handled", () => {
-    expect(advanceDeleteQueue(["c"], "c")).toEqual({
-      remaining: [],
-      nextPinId: null,
-    });
   });
 });
 

@@ -25,6 +25,8 @@ export type SyncStatusView = {
 export type SyncFacts = {
   online: boolean;
   waiting: number;
+  /** Saves on their way up, kept nowhere on this device yet (saves-in-flight.ts). */
+  sending?: number;
   /** Changes have waited a while with a connection: sending isn't working. */
   stalled?: boolean;
   /** This page's sign-in has ended (#1075). */
@@ -47,7 +49,7 @@ function waitingMessage(count: number) {
   return `${count} changes are safe locally and waiting to back up.`;
 }
 
-export function syncStatusView({ online, waiting, stalled = false, signedOut = false }: SyncFacts): SyncStatusView {
+export function syncStatusView({ online, waiting, sending = 0, stalled = false, signedOut = false }: SyncFacts): SyncStatusView {
   const count = Math.max(0, Math.floor(waiting));
   if (!online && count > 0) {
     return view(
@@ -68,6 +70,15 @@ export function syncStatusView({ online, waiting, stalled = false, signedOut = f
       ...view("offline", "Not saved", "Your sign-in expired. Sign in again to keep saving."),
       signIn: true,
     };
+  }
+  if (count === 0 && sending > 0) {
+    return view(
+      "syncing",
+      "Saving...",
+      stalled
+        ? "Backing up is taking longer than usual. Keep this page open."
+        : "Your changes are backing up now.",
+    );
   }
   if (count === 0) {
     return view("synced", "Up to date", "Everything is backed up to the cloud.");

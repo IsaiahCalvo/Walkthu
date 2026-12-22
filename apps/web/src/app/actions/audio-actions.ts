@@ -8,6 +8,7 @@ import {
   type RecordingDeletionMode,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
+import { dbErrorReason } from "@/lib/db-error-reason";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import {
   endWalkthroughRecording,
@@ -216,7 +217,7 @@ export async function pauseWalkthroughRecordingAction(
     })
     .eq("id", input.recordingId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (updateErr) return { ok: false, reason: updateErr.message };
+  if (updateErr) return { ok: false, reason: dbErrorReason(updateErr, "Couldn’t pause the recording. Try again.") };
   return { ok: true };
 }
 
@@ -275,7 +276,7 @@ export async function resumeWalkthroughRecordingAction(
     })
     .eq("id", input.recordingId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (updateErr) return { ok: false, reason: updateErr.message };
+  if (updateErr) return { ok: false, reason: dbErrorReason(updateErr, "Couldn’t resume the recording. Try again.") };
   return { ok: true, pausedDurationMs };
 }
 
@@ -851,7 +852,7 @@ export async function attachNodeAudioRangeAction(
     .select("id")
     .single();
   if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Could not attach range." };
+    return { ok: false, reason: dbErrorReason(error, "Couldn’t save the audio range. Try again.") };
   }
 
   return { ok: true, rangeId: data.id };
@@ -912,7 +913,7 @@ export async function getSignedReadUrlForRecordingAction(
   if (signErr || !signed) {
     return {
       ok: false,
-      reason: signErr?.message ?? "Could not create read URL.",
+      reason: dbErrorReason(signErr, "Couldn’t open the recording. Try again."),
     };
   }
 
@@ -966,7 +967,7 @@ export async function deleteAudioRangeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null);
   if (error) {
-    return { ok: false, reason: error.message };
+    return { ok: false, reason: dbErrorReason(error, "Couldn’t delete the audio range. Try again.") };
   }
   return { ok: true };
 }
@@ -1020,6 +1021,6 @@ export async function restoreAudioRangeAction(
     .update({ deleted_at: null })
     .eq("id", input.rangeId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t bring the audio range back. Try again.") };
   return { ok: true };
 }

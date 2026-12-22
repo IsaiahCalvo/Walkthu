@@ -14,6 +14,12 @@ import {
 import { DIALOG_INPUT } from "@/components/dialog-look";
 import { SELECT_FIELD } from "@/components/upload/home/home-control-classes";
 
+/** Survey's two groups, by its names. */
+const PRESET_GROUPS = [
+  { label: "Architectural", presets: MEASURE_PRESETS.filter((preset) => preset.unit === "ft") },
+  { label: "Ratio", presets: MEASURE_PRESETS.filter((preset) => preset.unit !== "ft") },
+];
+
 /** The dialog field look on a drop-down: 32px, 6px corners, an edge line. */
 const SCALE_SELECT = `${SELECT_FIELD} h-8 pointer-coarse:min-h-11 rounded-[6px] bg-[var(--paper-deep)] px-1.5 text-[13px] text-[var(--ink)]`;
 
@@ -81,6 +87,7 @@ export function MeasureScalePrompt({
         <label className="flex items-center gap-2">
           <input
             type="radio"
+            className="accent-[var(--accent)]"
             name="measure-scale-mode"
             checked={mode === "calibrate"}
             onChange={() => setMode("calibrate")}
@@ -121,6 +128,7 @@ export function MeasureScalePrompt({
         {canCalibrate ? (
           <input
             type="radio"
+            className="accent-[var(--accent)]"
             name="measure-scale-mode"
             checked={mode === "preset"}
             onChange={() => setMode("preset")}
@@ -136,10 +144,14 @@ export function MeasureScalePrompt({
           onChange={(event) => setPresetId(event.target.value)}
           className={`${SCALE_SELECT} ${canCalibrate ? "ml-5" : ""}`}
         >
-          {MEASURE_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.label}
-            </option>
+          {PRESET_GROUPS.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.presets.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
       ) : null}

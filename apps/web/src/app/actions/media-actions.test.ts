@@ -79,6 +79,28 @@ describe("media upload quota actions", () => {
     expect(mockStorageFrom).not.toHaveBeenCalled();
   });
 
+  it("keeps the database's own words out when the quota check itself fails", async () => {
+    mockRpc.mockResolvedValue({
+      data: null,
+      error: { message: "permission denied for schema walkthru" },
+    });
+    const clip = {
+      nodeId: "node-1",
+      kind: "audio" as const,
+      fileName: "clip.m4a",
+      fileSize: 1024,
+      fileType: "audio/mp4",
+    };
+    expect(await createSignedUploadUrlForPinMediaAction(clip)).toEqual({
+      ok: false,
+      reason: "Couldn’t check your storage. Try again.",
+    });
+
+    // No answer is not a no: the device keeps the file and tries again.
+    mockRpc.mockResolvedValue({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } });
+    await expect(createSignedUploadUrlForPinMediaAction(clip)).rejects.toThrow("The server is busy.");
+  });
+
   it("blocks walkthrough media through the same aggregate quota helper", async () => {
     const result = await createSignedUploadUrlForWalkthroughMediaAction({
       walkthroughId: "walkthrough-1",
@@ -188,7 +210,7 @@ describe("getSignedReadUrlForMediaAssetAction", () => {
     const signFailed = await getSignedReadUrlForMediaAssetAction({
       mediaAssetId: "media-1",
     });
-    expect(signFailed).toEqual({ ok: false, reason: "denied" });
+    expect(signFailed).toEqual({ ok: false, reason: "Couldn’t open the file. Try again." });
     expect(resolveR2ReadUrlMock).not.toHaveBeenCalled();
 
     mockMediaReadClient();

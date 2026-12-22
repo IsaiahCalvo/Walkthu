@@ -16,12 +16,39 @@ describe("stroke style store", () => {
     expect(store.getState()).toEqual({
       pen: { color: "#ef4444", widthPx: 8, opacity: 0.75, lineStyle: "solid" },
       highlighter: { color: "#93c5fd", widthPx: 20, opacity: 0.6, lineStyle: "solid" },
+      textLineColors: DEFAULT_STROKE_STYLE_STATE.textLineColors,
       text: DEFAULT_STROKE_STYLE_STATE.text,
       callout: DEFAULT_STROKE_STYLE_STATE.callout,
       shapes: DEFAULT_STROKE_STYLE_STATE.shapes,
       eraser: { radiusPx: 32, mode: "entire" },
     });
     expect(persist).toHaveBeenCalledTimes(3);
+  });
+
+  it("starts each sheet-words line in Survey's red and remembers its own colour", () => {
+    // Settings saved before the lines had their own colour.
+    const saved = sanitizeStrokeStyleState({
+      highlighter: { color: "#fde047", widthPx: 12, opacity: 0.4, textMarkupKind: "underline" },
+    });
+    const store = createStrokeStyleStore(saved);
+    const mark = () => styleForTool(store.getState(), "text-highlight");
+    expect(mark()).toMatchObject({ textMarkupKind: "underline", color: "#ff0000", opacity: 1 });
+
+    store.setToolStyle("text-highlight", { color: "#3b82f6" });
+    store.setToolStyle("text-highlight", { textMarkupKind: "squiggly" });
+    expect(mark().color).toBe("#ff0000");
+    store.setToolStyle("text-highlight", { textMarkupKind: "underline" });
+    expect(mark().color).toBe("#3b82f6");
+
+    // Highlight, and the Highlighter tool, keep their yellow throughout.
+    expect(styleForTool(store.getState(), "highlighter")).toMatchObject({ color: "#fde047", opacity: 0.4 });
+    store.setToolStyle("text-highlight", { textMarkupKind: undefined });
+    expect(mark()).toMatchObject({ color: "#fde047", opacity: 0.4 });
+    store.setToolStyle("text-highlight", { color: "#86efac" });
+    expect(mark().color).toBe("#86efac");
+
+    const reopened = sanitizeStrokeStyleState(JSON.parse(JSON.stringify(store.getState())));
+    expect(reopened.textLineColors).toEqual({ underline: "#3b82f6", strikeout: "#ff0000", squiggly: "#ff0000" });
   });
 
   it("keeps each shape tool's own style, apart from the pen's", () => {
@@ -49,6 +76,7 @@ describe("stroke style store", () => {
         ...DEFAULT_STROKE_STYLE_STATE.highlighter,
         color: "#abc",
       },
+      textLineColors: DEFAULT_STROKE_STYLE_STATE.textLineColors,
       text: DEFAULT_STROKE_STYLE_STATE.text,
       callout: DEFAULT_STROKE_STYLE_STATE.callout,
       shapes: DEFAULT_STROKE_STYLE_STATE.shapes,

@@ -17,3 +17,17 @@ it("shows a pending photo status until uploaded and announces offline queueing",
   rerender(<PendingMediaSlide entry={{ ...entry, status: "waiting" }} thumbClass="" />);
   expect(screen.getByText("Waiting to upload")).toBeTruthy();
 });
+
+it("says why an upload failed, whole, outside the small tile", () => {
+  const reason = "Couldn\u2019t save the file. Try again.";
+  render(
+    <PendingMediaSlide
+      entry={{ localId: "photo-1", fileName: "door.jpg", kind: "photo", status: "error", error: reason }}
+      thumbClass="tile"
+    />,
+  );
+  const message = screen.getByRole("alert");
+  expect(message.textContent).toBe(reason);
+  expect(message.className).not.toMatch(/line-clamp|break-all/);
+  expect(message.closest(".tile")).toBeNull();
+});

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
 import { PNG_SRC } from "@/lib/inserted-image.test-helper";
 import { requestInsertImage } from "@/lib/inserted-image";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 
 const createAnnotationAction = vi.fn();
 vi.mock("@/app/actions/annotation-actions", () => ({
@@ -91,7 +92,10 @@ describe("StrokeLayer images", () => {
       y: 0,
       toJSON: () => ({}),
     });
-    createAnnotationAction.mockResolvedValue({ ok: false, error: "offline", retryable: true });
+    createAnnotationAction.mockImplementation(async (input) => ({
+      ok: true,
+      annotation: { ...input, id: input.annotationId, revision: 1, createdAt: "2026-11-16T00:00:00.000Z", updatedAt: "2026-11-16T00:00:00.000Z" },
+    }));
   });
 
   afterEach(() => {
@@ -112,6 +116,10 @@ describe("StrokeLayer images", () => {
   });
 
   it("places an added picture on the page under the spot and saves it as a mark", async () => {
+    const styles: unknown[] = [];
+    const off = addWalkthroughEventListener("walkthrough.stroke.selectionStyle.changed", ({ detail }) => {
+      styles.push(detail.selection);
+    });
     renderLayer();
     await waitFor(() => expect(document.querySelector('svg[data-stroke-layer-page="floor-1:0"]')).not.toBeNull());
     // The Nightly flag turns on just after the first render.
@@ -128,6 +136,13 @@ describe("StrokeLayer images", () => {
     // Centred on the middle of the page.
     const xs = stroke.points.map((p: { xPct: number }) => p.xPct);
     expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(0.5);
+    // It is the pick, ready to move and size, as in Survey.
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
+    // A picture has no colour, line or fill to set, on the tool bar or its own bar.
+    expect(styles.filter(Boolean)).toEqual([]);
+    expect(await screen.findByRole("button", { name: /^Delete/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Line" })).toBeNull();
+    off();
   });
 
   it("ignores pictures meant for another walkthrough", async () => {

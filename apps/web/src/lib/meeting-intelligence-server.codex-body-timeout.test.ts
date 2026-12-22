@@ -3,7 +3,7 @@ import { generateMeetingIntelligence } from "./meeting-intelligence-server";
 
 afterEach(() => vi.useRealTimers());
 
-it("falls back when the Summary provider sends headers and stalls on the body", async () => {
+it("gives up when the Summary provider sends headers and stalls on the body", async () => {
   vi.useFakeTimers();
   let finishBody = () => {};
   const provider = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
@@ -27,7 +27,7 @@ it("falls back when the Summary provider sends headers and stalls on the body", 
       GEMINI_API_KEY: "mock-fixture-value",
     },
     fetchImpl: provider,
-  }).then((result) => { outcome = result.provider; });
+  }).then(() => {}, () => { outcome = "gave up"; });
 
   await vi.advanceTimersByTimeAsync(1000);
   const afterDeadline = outcome;
@@ -35,5 +35,5 @@ it("falls back when the Summary provider sends headers and stalls on the body", 
   await generation;
 
   expect(provider).toHaveBeenCalledOnce();
-  expect(afterDeadline).toBe("fallback");
+  expect(afterDeadline).toBe("gave up");
 });

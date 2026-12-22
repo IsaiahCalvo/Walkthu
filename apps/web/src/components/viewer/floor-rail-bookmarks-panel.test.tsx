@@ -156,7 +156,7 @@ describe("BookmarksPanel", () => {
     fireEvent.change(within(dialog).getByLabelText("Bookmark 1 name"), {
       target: { value: "AHU-1" },
     });
-    fireEvent.change(within(dialog).getByLabelText("Bookmark 1 sheet"), {
+    fireEvent.change(within(dialog).getByLabelText("Bookmark 1 page"), {
       target: { value: "" },
     });
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Group" }));

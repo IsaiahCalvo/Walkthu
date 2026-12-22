@@ -1,5 +1,4 @@
-import { diff, union } from "martinez-polygon-clipping";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   canonicalGeometry,
@@ -8,16 +7,6 @@ import {
   strokeSegments,
   type StrokeGeometry,
 } from "./geometry-eraser";
-
-vi.mock("martinez-polygon-clipping", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("martinez-polygon-clipping")>();
-  return {
-    ...actual,
-    diff: vi.fn(actual.diff),
-    union: vi.fn(actual.union),
-  };
-});
 
 const base: AnnotationStroke = {
   points: [
@@ -294,19 +283,49 @@ describe("eraseStrokeGeometry", () => {
     });
   });
 
-  it("rejects adversarial work before invoking polygon clipping", () => {
-    vi.mocked(union).mockClear();
-    vi.mocked(diff).mockClear();
+  it("cuts an ordinary pen loop anywhere along it", () => {
+    // Drawn by hand on a phone. The library used before froze the tab on this
+    // loop at some sizes and refused it at the rest.
+    // prettier-ignore
+    const xy = [
+    0.0884, 0.6676, 0.0915, 0.6643, 0.0947, 0.661, 0.0979, 0.6578, 0.1007, 0.655, 0.1035, 0.6521,
+    0.1049, 0.6508, 0.1063, 0.6493, 0.1077, 0.6477, 0.1091, 0.6461, 0.1119, 0.6428, 0.1147, 0.6395,
+    0.1182, 0.6358, 0.1217, 0.632, 0.1226, 0.6311, 0.1234, 0.6301, 0.1243, 0.6291, 0.1252, 0.6283,
+    0.1262, 0.6275, 0.1273, 0.6268, 0.1284, 0.6262, 0.1294, 0.6255, 0.1337, 0.6227, 0.1343, 0.6222,
+    0.135, 0.6216, 0.1357, 0.6211, 0.1364, 0.6206, 0.1371, 0.6202, 0.1379, 0.6199, 0.1386, 0.6196,
+    0.1395, 0.6195, 0.1403, 0.6195, 0.1411, 0.6195, 0.1419, 0.6194, 0.1428, 0.6194, 0.1477, 0.6189,
+    0.1484, 0.6188, 0.1491, 0.6187, 0.1498, 0.6186, 0.1505, 0.6184, 0.1512, 0.6184, 0.1519, 0.6184,
+    0.1526, 0.6185, 0.1532, 0.6186, 0.1538, 0.6189, 0.1544, 0.6193, 0.155, 0.6196, 0.1556, 0.62, 0.1562,
+    0.6204, 0.1568, 0.6208, 0.161, 0.6231, 0.1616, 0.6235, 0.1623, 0.6237, 0.1629, 0.624, 0.1635,
+    0.6243, 0.1641, 0.6247, 0.1647, 0.625, 0.1652, 0.6255, 0.1657, 0.626, 0.1661, 0.6265, 0.1665,
+    0.6271, 0.1669, 0.6278, 0.1673, 0.6284, 0.1677, 0.6291, 0.168, 0.6297, 0.1708, 0.6339, 0.1712,
+    0.6344, 0.1716, 0.6349, 0.172, 0.6354, 0.1724, 0.6359, 0.1728, 0.6364, 0.1731, 0.637, 0.1734,
+    0.6375, 0.1737, 0.6381, 0.1738, 0.6387, 0.1739, 0.6393, 0.174, 0.64, 0.174, 0.6406, 0.174, 0.6413,
+    0.174, 0.6419, 0.174, 0.6426, 0.174, 0.6433, 0.1744, 0.6484, 0.1744, 0.649, 0.1745, 0.6497, 0.1746,
+    0.6504, 0.1747, 0.651, 0.1748, 0.6517, 0.1748, 0.6523, 0.1748, 0.6529, 0.1747, 0.6535,
+    ];
+    const points = Array.from({ length: xy.length / 2 }, (_, i) => ({ xPct: xy[i * 2]!, yPct: xy[i * 2 + 1]! }));
+    for (const widthPx of [1, 2, 6, 12]) {
+      for (let i = 0; i < points.length; i += 9) {
+        const result = eraseStrokeGeometry({
+          stroke: { ...base, points, widthPx },
+          eraserPoints: [points[i]!],
+          pageWidth: 1728,
+          pageHeight: 1296,
+          eraserRadiusPx: 12,
+          screenToPageScale: 1,
+        });
+        expect(result.kind).toBe("updated");
+      }
+    }
+  });
+
+  it("cuts a long scribble that crosses itself all the way", () => {
     const points = Array.from({ length: 1_000 }, (_, index) => ({
       xPct: 0.1 + (index / 999) * 0.8,
-      yPct: index % 2 === 0 ? 0.49 : 0.51,
+      yPct: index % 2 === 0 ? 0.3 : 0.7,
     }));
-    expect(erase({ ...base, points })).toEqual({
-      kind: "rejected",
-      reason: "budget-exceeded",
-    });
-    expect(union).not.toHaveBeenCalled();
-    expect(diff).not.toHaveBeenCalled();
+    expect(erase({ ...base, points }).kind).toBe("updated");
   });
 
   it("compacts collinear outline vertices when partially erasing a multi-point highlighter stroke (#423)", () => {

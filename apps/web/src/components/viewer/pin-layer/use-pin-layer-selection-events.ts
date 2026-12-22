@@ -6,6 +6,9 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
+import { marksHidden, setMarksHidden, subscribeMarksHidden } from "../marks-hidden";
+import { replaceMarkSelection } from "../selection/replace-mark-selection";
+import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
 import { useViewerActiveState } from "../viewer-active-state";
 import { isSelectAllHotkey, shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { annotationIdsForAvailableEvent } from "../stroke-layer/stroke-layer-model";
@@ -63,6 +66,24 @@ export function useAnnotationSelectionChangedEvent(
   }, [isActive, selectedAnnotationIds, walkthroughId]);
 }
 
+/** The page in view, as the viewer on screen marks it on its viewport. */
+function pageInView(): string | null {
+  for (const viewport of document.querySelectorAll("[data-active-page-key]")) {
+    if (!viewport.closest('[aria-hidden="true"]')) return viewport.getAttribute("data-active-page-key");
+  }
+  return null;
+}
+
+function annotationIdsOnPage(pageKey: string): Set<string> {
+  const page = document.querySelector(`[data-page-key="${pageKey}"]`);
+  const marks = page?.querySelectorAll("[data-annotation-id]") ?? [];
+  return new Set(Array.from(marks, (mark) => mark.getAttribute("data-annotation-id") ?? ""));
+}
+
+/**
+ * Ctrl+A picks everything on the page in view. It used to pick every page's
+ * Nodes and marks, so Delete took things that were not on screen (#1087).
+ */
 export function useSelectAllHotkey({
   dispatch,
   effectiveNodes,
@@ -79,14 +100,66 @@ export function useSelectAllHotkey({
       if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       if (!isSelectAllHotkey(e)) return;
       e.preventDefault();
+      const pageKey = pageInView();
+      const onPage = pageKey === null ? null : annotationIdsOnPage(pageKey);
       dispatch({
         type: "MARQUEE_SELECTION_REPLACED",
-        pinIds: effectiveNodes.map((node) => node.id),
-        annotationIds: availableAnnotationIdsRef.current,
+        pinIds: effectiveNodes
+          .filter((node) => pageKey === null || `${node.floor_id}:${node.pageIndex}` === pageKey)
+          .map((node) => node.id),
+        annotationIds: availableAnnotationIdsRef.current.filter((id) => onPage === null || onPage.has(id)),
       });
     }
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [availableAnnotationIdsRef, dispatch, effectiveNodes, isActive, walkthroughId]);
+}
+
+/**
+ * Hiding the marks hides the Nodes too (#851): what is open or picked is let
+ * go first, and a Node opened or placed after that shows them again, so
+ * nobody works on one they can't see.
+ */
+export function useNodesHideWithMarks(dispatch: Dispatch<PinLayerAction>, hasOpenCard: boolean) {
+  useEffect(
+    () =>
+      subscribeMarksHidden(() => {
+        if (!marksHidden()) return;
+        dispatch({ type: "POPUPS_ALL_CLOSED" });
+        dispatch({ type: "MARQUEE_SELECTION_REPLACED", pinIds: [], annotationIds: [] });
+      }),
+    [dispatch],
+  );
+  useEffect(() => {
+    if (hasOpenCard) setMarksHidden(false);
+  }, [hasOpenCard]);
+}
+
+/**
+ * Escape with nothing left to close drops the pick of Nodes and marks, under
+ * any tool, as in Survey and as the shortcut list says. The first Escape goes
+ * to what is open (a Node's card), so that is looked at before it can close.
+ */
+export function useEscapeDropsPick(hasPick: boolean) {
+  const { walkthroughId, isActive } = useViewerActiveState();
+  useEffect(() => {
+    if (!walkthroughId || !isActive || !hasPick) return;
+    const dropsPick = (event: KeyboardEvent) =>
+      event.key === "Escape" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    let closesSomething = false;
+    const look = (event: KeyboardEvent) => {
+      if (dropsPick(event)) closesSomething = event.defaultPrevented || hasBlockingEscapeOverlay();
+    };
+    const drop = (event: KeyboardEvent) => {
+      if (!dropsPick(event) || closesSomething || shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      replaceMarkSelection(walkthroughId, { nativeIds: [] });
+    };
+    window.addEventListener("keydown", look, true);
+    window.addEventListener("keydown", drop);
+    return () => {
+      window.removeEventListener("keydown", look, true);
+      window.removeEventListener("keydown", drop);
+    };
+  }, [hasPick, isActive, walkthroughId]);
 }

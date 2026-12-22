@@ -151,7 +151,7 @@ export function AudioPlayer({
           data-testid="audio-delete-confirm"
         >
           <p className="m-0 text-center text-[13px] font-medium text-[var(--text-primary)]">
-            Are you sure you want to delete this audio?
+            Delete this audio?
           </p>
           <div className="flex items-center justify-center gap-2">
             <button

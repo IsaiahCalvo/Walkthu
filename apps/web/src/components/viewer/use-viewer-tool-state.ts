@@ -34,7 +34,8 @@ function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
   return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
 }
 
-function hasBlockingEscapeOverlay(): boolean {
+/** Something is open that Escape closes first (a Node's card, a menu, a dialog). */
+export function hasBlockingEscapeOverlay(): boolean {
   if (typeof document === "undefined") return false;
   const overlays = document.querySelectorAll<HTMLElement>(
     BLOCKING_ESCAPE_OVERLAY_SELECTOR,

@@ -24,6 +24,8 @@ export type LocalRows<T> = {
    * rows that differ are written. False when this device can't keep them.
    */
   change: (scope: string, next: (rows: T[]) => T[]) => boolean;
+  /** The row's id when `key` is one of this walk's rows, for a storage event. */
+  idFromKey: (scope: string, key: string | null) => string | null;
 };
 
 export function announceLocalRowAdded() {
@@ -87,6 +89,7 @@ export function createLocalRows<T>({
 
   return {
     list: (scope) => read(scope).map(({ row }) => row),
+    idFromKey: (scope, key) => (key?.startsWith(rowPrefix(scope)) ? key.slice(rowPrefix(scope).length) : null),
     change(scope, next) {
       if (typeof window === "undefined") return false;
       try {

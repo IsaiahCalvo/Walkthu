@@ -14,7 +14,7 @@ import {
   type AiJobRecord,
 } from "@/lib/ai-job-repository";
 import { normalizeProviderFailure } from "@/lib/ai-job-lifecycle";
-import type { CloudTranscriptionFailure } from "@/lib/cloud-transcription-providers";
+import type { TranscriptionFailure } from "@/lib/cloud-transcription-failure";
 import type { CloudMinutesReservation } from "@/lib/cloud-transcription-quota";
 import {
   assertPaidAiTextUsageAllowed,
@@ -108,7 +108,7 @@ export type ExecuteTranscriptionJobDependencies = {
         comparison?: TranscriptionProviderComparison | null;
         segments?: TranscriptCue[];
       }
-    | { ok: false; reason: string; failure?: CloudTranscriptionFailure }
+    | TranscriptionFailure
   >;
   generateMeetingIntelligence?: (input: {
     transcript: string;
@@ -175,14 +175,22 @@ export async function executeTranscriptionJob(
         }),
     ));
   if (!transcription.ok) {
+    if (input.autoCloudUnavailableReason) {
+      return failJob(input, {
+        reason: input.autoCloudUnavailableReason,
+        errorCode: "quota_exceeded",
+      });
+    }
+    // A named cause (timed out, busy, down) gets its own plain line, and the
+    // job keeps the same one for after a reload (#836).
+    const errorCode = transcription.errorCode ?? "unknown";
     return failJob(input, {
-      reason: input.autoCloudUnavailableReason ?? transcription.reason,
-      errorCode: input.autoCloudUnavailableReason
-        ? "quota_exceeded"
-        : providerFailureCode(transcription.failure),
-      // Every provider was asked already, and a call that failed may still be
-      // billed: the person decides whether to try again.
-      automaticRetry: false,
+      reason:
+        ["unknown", "provider_not_configured", "quota_exceeded"].includes(errorCode)
+          ? transcription.reason
+          : normalizeProviderFailure({ kind: errorCode }).errorMessage,
+      errorCode,
+      final: true,
     });
   }
 
@@ -813,19 +821,12 @@ function extractCachedTranscription(
   };
 }
 
-/** The failures the Audio tab has its own line for; anything else stays "unknown" (#836). */
-function providerFailureCode(failure: CloudTranscriptionFailure | undefined): string {
-  if (!failure) return "unknown";
-  const { errorCode } = normalizeProviderFailure(failure);
-  return ["provider_timeout", "provider_rate_limited", "provider_5xx"].includes(errorCode) ? errorCode : "unknown";
-}
-
 async function failJob(
   input: ExecuteTranscriptionJobInput,
   failure: {
     reason: string;
     errorCode: string;
-    automaticRetry?: false;
+    final?: boolean;
     cachedTranscription?: SuccessfulTranscriptionOutput;
   },
 ): Promise<TranscriptionJobExecutionResult> {
@@ -850,7 +851,7 @@ async function failJob(
     ownerId: input.ownerId,
     errorCode: failure.errorCode,
     errorMessage: failure.reason,
-    ...(failure.automaticRetry === false ? { automaticRetry: false as const } : {}),
+    final: failure.final,
     ...(cached ? { result: cached } : {}),
   });
   return { ok: false, reason: failure.reason };
@@ -892,7 +893,7 @@ async function transcribeAudioWithStorage(input: {
       comparison?: TranscriptionProviderComparison | null;
       segments?: TranscriptCue[];
     }
-  | { ok: false; reason: string; failure?: CloudTranscriptionFailure }
+  | TranscriptionFailure
 > {
   if (!input.storagePath) {
     return { ok: false, reason: "Recording audio is still uploading." };

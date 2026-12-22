@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PDFDocument, PDFName, PDFNumber, PDFWriter, degrees } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFWriter, decodePDFRawStream, degrees } from "pdf-lib";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import type { ExportAnnotation } from "./export-annotation";
 import {
@@ -351,6 +351,39 @@ describe("bakeAnnotationsIntoPdf — coordinate correctness (rotation 0)", () =>
     // First vertex (0,0) → (0,400).
     expect(read.vertices!.slice(0, 2)).toEqual([0, 400]);
     expect(read.interiorColor).toEqual([0, 0, 0]);
+  });
+
+  it("fills an erased mark's outline without a line round it, however thin", async () => {
+    const ring = (x: number) => [
+      { xPct: x, yPct: 0.1 },
+      { xPct: x + 0.01, yPct: 0.1 },
+      { xPct: x + 0.01, yPct: 0.5 },
+    ];
+    const flat = [0.1, 0.2, 0.3].map((yPct) => ({ xPct: 0.8, yPct }));
+    const { bytes: out, audit } = await bake(
+      await makePdf(0),
+      [ring(0.2), flat].map((points, i) => ({
+        type: "polygon" as const,
+        id: `erased-${i}`,
+        rings: [points],
+        color: "#ff0000",
+        fill: "#ff0000",
+        strokeWidthPx: 0,
+        opacity: 1,
+      })),
+    );
+    expect(audit.written).toBe(2);
+    const doc = await PDFDocument.load(out);
+    const drawn = doc.context
+      .enumerateIndirectObjects()
+      .flatMap(([, object]) => (object instanceof PDFRawStream ? [object] : []))
+      .map((stream) => new TextDecoder("latin1").decode(decodePDFRawStream(stream).decode()))
+      .filter((text) => text.includes("1 0 0 rg"));
+    expect(drawn).toHaveLength(2);
+    for (const text of drawn) {
+      expect(text).toMatch(/\nf\n/);
+      expect(text).not.toMatch(/\n[BS]\n/);
+    }
   });
 });
 

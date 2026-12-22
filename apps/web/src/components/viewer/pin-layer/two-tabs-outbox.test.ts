@@ -19,6 +19,7 @@ import {
   flushPendingNodes,
   keepPendingNode,
   listPendingNodes,
+  pendingNodeGoneInOtherTab,
   sendPendingNode,
   type PendingNode,
 } from "./node-outbox";
@@ -172,4 +173,22 @@ describe("an answer that never came", () => {
     expect(refused).toHaveBeenCalledTimes(1);
     expect(listPendingNodeChanges(W)).toEqual([]);
   });
+});
+
+it("says which Node another tab sent, and nothing for one it only kept", () => {
+  keepPendingNode(node(1));
+  const key = Object.keys(window.localStorage).find((name) => name.includes("optimistic-1"))!;
+  expect(pendingNodeGoneInOtherTab(W, new StorageEvent("storage", { key, newValue: null }))).toBe("optimistic-1");
+  expect(pendingNodeGoneInOtherTab(W, new StorageEvent("storage", { key, newValue: "{}" }))).toBeNull();
+  expect(pendingNodeGoneInOtherTab("walk-2", new StorageEvent("storage", { key, newValue: null }))).toBeNull();
+});
+
+it("a send that never answers is tried again later instead of blocking the rest", async () => {
+  vi.useFakeTimers();
+  queueNodeChange(W, "n1", { fields: { xPct: 0.1 } });
+  const run = flushPendingNodeChanges(W, { update: vi.fn(() => new Promise<never>(() => {})), remove: vi.fn() });
+  await vi.advanceTimersByTimeAsync(31_000);
+  expect(await run).toBe(0);
+  expect(listPendingNodeChanges(W)).toHaveLength(1);
+  vi.useRealTimers();
 });

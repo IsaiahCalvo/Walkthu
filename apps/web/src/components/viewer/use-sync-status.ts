@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LOCAL_ROWS_ADDED_EVENT } from "@/lib/local-rows";
+import { SAVES_IN_FLIGHT_EVENT, savesInFlight } from "@/lib/saves-in-flight";
 import { layersWaiting } from "./layers/layers-store";
 import { countPendingMedia } from "@/lib/pending-media";
 import {
@@ -27,6 +28,8 @@ import { listPendingMarkChanges, listPendingMarks } from "./stroke-layer/stroke-
 
 const ACTIVE_POLL_MS = 2_000;
 const IDLE_POLL_MS = 30_000;
+/** A save that is answered sooner than this doesn't flash the dot. */
+const SAVE_SHOWS_AFTER_MS = 400;
 
 /** Every change kept on this device that hasn't reached the server yet. */
 export async function countWaitingChanges(walkthroughId: string): Promise<number> {
@@ -64,6 +67,7 @@ export function useSyncStatus(
 ): { status: SyncStatusView; retry: () => void } {
   const [online, setOnline] = useState(true);
   const [waiting, setWaiting] = useState(0);
+  const [sending, setSending] = useState(0);
   const [stalled, setStalled] = useState(false);
   const waitingSinceRef = useRef<number | null>(null);
   const signedOut = useSignedOut(enabled);
@@ -97,13 +101,16 @@ export function useSyncStatus(
           if (cancelled) return;
           const isOnline = browserOnline();
           const now = Date.now();
-          if (count === 0 || !isOnline) waitingSinceRef.current = null;
+          const onTheWay = savesInFlight(walkthroughId);
+          const open = count + onTheWay;
+          if (open === 0 || !isOnline) waitingSinceRef.current = null;
           else waitingSinceRef.current ??= now;
           const since = waitingSinceRef.current;
           setOnline(isOnline);
           setWaiting(count);
+          setSending(onTheWay);
           setStalled(since !== null && now - since >= SYNC_STALL_MS);
-          scheduleNext(count > 0 || !isOnline ? ACTIVE_POLL_MS : IDLE_POLL_MS);
+          scheduleNext(open > 0 || !isOnline ? ACTIVE_POLL_MS : IDLE_POLL_MS);
         });
     };
     const readIfVisible = () => {
@@ -116,12 +123,17 @@ export function useSyncStatus(
       }
       read();
     };
+    const onSaves = () => {
+      if (savesInFlight(walkthroughId) > 0) scheduleNext(SAVE_SHOWS_AFTER_MS);
+      else read();
+    };
     readIfVisible();
     const unsubscribe = subscribePendingRecordings(read);
     window.addEventListener("online", read);
     window.addEventListener("offline", read);
     window.addEventListener("storage", read);
     window.addEventListener(LOCAL_ROWS_ADDED_EVENT, read);
+    window.addEventListener(SAVES_IN_FLIGHT_EVENT, onSaves);
     document.addEventListener("visibilitychange", readIfVisible);
     return () => {
       cancelled = true;
@@ -131,6 +143,7 @@ export function useSyncStatus(
       window.removeEventListener("offline", read);
       window.removeEventListener("storage", read);
       window.removeEventListener(LOCAL_ROWS_ADDED_EVENT, read);
+      window.removeEventListener(SAVES_IN_FLIGHT_EVENT, onSaves);
       document.removeEventListener("visibilitychange", readIfVisible);
     };
   }, [walkthroughId, enabled]);
@@ -142,5 +155,5 @@ export function useSyncStatus(
     retryWaitingChanges();
   };
 
-  return { status: syncStatusView({ online, waiting, stalled, signedOut }), retry };
+  return { status: syncStatusView({ online, waiting, sending, stalled, signedOut }), retry };
 }

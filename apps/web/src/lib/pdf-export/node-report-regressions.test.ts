@@ -96,6 +96,46 @@ describe("Download PDF Node notes (#663)", () => {
   });
 });
 
+describe("Download PDF with more Nodes than labels fit (#725)", () => {
+  it("numbers the ones with no room and names them in a Node key, so no label covers another", async () => {
+    // 7 rows of 15, about 40 px apart, as reported.
+    const nodes = Array.from({ length: 105 }, (_, i) =>
+      node({
+        id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+        title: `Camera ${i + 1}`,
+        location: "North lobby",
+        xPct: 0.06 + (i % 15) * 0.06,
+        yPct: 0.12 + Math.floor(i / 15) * 0.05,
+      }),
+    );
+    const doc = await bake(nodes);
+    const labels = doc.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray).asArray()
+      .map((ref) => doc.context.lookup(ref, PDFDict))
+      .filter((dict) => dict.lookup(PDFName.of("Subtype")) === PDFName.of("FreeText"));
+    expect(labels).toHaveLength(105);
+    const boxes = labels.map((dict) =>
+      dict.lookup(PDFName.of("Rect"), PDFArray).asArray().map((part) => (part as PDFNumber).asNumber()),
+    );
+    const covered = boxes.filter(([a, b, c, d], i) =>
+      boxes.some(([x, y, r, t], j) => i !== j && a! < r! - 0.5 && c! > x! + 0.5 && b! < t! - 0.5 && d! > y! + 0.5),
+    );
+    expect(covered).toEqual([]);
+
+    const painted = labels.map((dict) =>
+      paintedText(dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")))[0]!,
+    );
+    const key = doc.getPages().slice(1).flatMap((page) =>
+      (page.node.Contents() as PDFArray).asArray().flatMap((ref) => paintedText(doc.context.lookup(ref))),
+    );
+    expect(key.slice(0, 2)).toEqual(["Node key", "Page 1"]);
+    painted.forEach((text, i) => {
+      if (/^\d+$/.test(text)) expect(key).toContain(`${text}. Camera ${i + 1}, North lobby`);
+      else expect(text).toBe(`Camera ${i + 1}`);
+    });
+    expect(painted.some((text) => /^\d+$/.test(text))).toBe(true);
+  });
+});
+
 describe("PDF Node label placement (#658)", () => {
   it("fits a long label even when its letter pairs would normally be kerned", async () => {
     const doc = await bake([node({ title: "AV".repeat(100) })]);

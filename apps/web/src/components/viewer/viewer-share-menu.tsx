@@ -199,7 +199,7 @@ export function ViewerShareMenu({
             data-placement={placement}
             style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8, maxHeight: railMaxHeight ?? undefined } : undefined}
             className={`${rail
-              ? "fixed max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] max-w-[calc(100vw-60px)]"
+              ? "fixed max-w-[calc(100vw-60px)]"
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))]"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >

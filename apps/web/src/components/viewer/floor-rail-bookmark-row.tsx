@@ -236,7 +236,7 @@ export function BookmarkRow({
           <button
             type="button"
             aria-label={isFolder ? `Select ${bookmark.name}` : `Open ${bookmark.name}`}
-            className="min-w-0 flex-1 truncate text-left text-[12px] select-none"
+            className="min-w-0 flex-1 truncate text-left text-[12px] select-none hover:bg-transparent active:bg-transparent"
             onClick={(event) => {
               event.stopPropagation();
               if (isDraggingAny) return;
@@ -251,7 +251,7 @@ export function BookmarkRow({
         {!isFolder && isEditMode ? (
           <input
             type="text"
-            aria-label={`Sheet for ${bookmark.name}`}
+            aria-label={`Page for ${bookmark.name}`}
             inputMode="numeric"
             pattern="[0-9]*"
             value={editSheet}

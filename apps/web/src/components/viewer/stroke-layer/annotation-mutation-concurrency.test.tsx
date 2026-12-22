@@ -366,4 +366,52 @@ describe("annotation mutation concurrency", () => {
       redo: { annotationId: "earlier-stroke" },
     });
   });
+
+  it("one undo pressed after several quick strokes takes back the last of them", async () => {
+    const answers: Array<() => void> = [];
+    createAnnotationAction.mockImplementation((input: { annotationId: string }) => new Promise((resolve) => {
+      answers.push(() => resolve({
+        ok: true,
+        annotation: {
+          id: input.annotationId, walkthroughId, floorId, pageIndex: 0, kind: "pen", stroke,
+          revision: 1, updatedAt: "2026-12-22T00:00:00.000Z",
+        },
+      }));
+    }));
+    const apply = vi.fn().mockImplementation(async (_direction, command) => ({ ok: true as const, command }));
+    const { result } = renderHook(() => {
+      const gate = useAnnotationMutationGate();
+      const history = useUndoStack<{ annotationId: string }>({ walkthroughId, ownsActiveViewer: true, apply, mutationGate: gate });
+      const actions = useStrokeAnnotationActions({
+        walkthroughId,
+        mutationGate: gate,
+        addOptimisticAnnotation: vi.fn(),
+        replaceOptimisticAnnotation: vi.fn(),
+        removeOptimisticAnnotation: vi.fn(),
+        markAnnotationDeleted: vi.fn(),
+        restoreAnnotationDeleted: vi.fn(),
+        setAnnotationPatch: vi.fn(),
+        onCreateConfirmed: ({ id }) => history.commit({ walkthroughId, undo: { annotationId: id }, redo: { annotationId: id } }),
+      });
+      return { actions, history };
+    }, { wrapper });
+    const draw = () => result.current.actions.handleStrokeFinalized({
+      pageKey: `${floorId}:0`, floorId, pageIndex: 0, kind: "pen", points: stroke.points, pointerId: 1,
+    });
+    let strokes!: Promise<boolean[]>;
+    act(() => {
+      strokes = Promise.all([draw(), draw(), draw()]);
+    });
+    await act(() => result.current.history.undo());
+    for (let index = 0; index < 3; index += 1) {
+      await waitFor(() => expect(answers).toHaveLength(index + 1));
+      expect(apply).not.toHaveBeenCalled();
+      await act(async () => answers[index]!());
+    }
+    await act(() => strokes);
+    await waitFor(() => expect(apply).toHaveBeenCalledTimes(1));
+    const lastDrawn = createAnnotationAction.mock.calls[2]![0].annotationId;
+    expect(apply.mock.calls[0]![1].undo).toEqual({ annotationId: lastDrawn });
+    createAnnotationAction.mockReset();
+  });
 });

@@ -159,8 +159,9 @@ describe("StrokeLayer measure tools", () => {
     fireEvent.pointerMove(svg, { pointerId: 1, clientX: 750, clientY: 250 });
     expect(document.querySelector('[data-measure-label="draft"]')?.textContent).toBe("18 in (no scale)");
     click(svg, 750, 250);
-    click(svg, 750, 250);
     expect(screen.getByTestId("measure-scale-prompt")).toBeTruthy();
+    // The line stays in view while its length is asked.
+    expect(document.querySelector("[data-calibration-line]")).not.toBeNull();
     expect(createAnnotationAction).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText("Real length of the line"), { target: { value: `36'` } });
@@ -174,6 +175,31 @@ describe("StrokeLayer measure tools", () => {
     // 18 paper inches = 36 ft, so 1 ft = 36 pt.
     expect(stroke.measure.scale.ptPerUnit).toBeCloseTo(36, 9);
     expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
+  });
+
+  it("says what to do while calibrating, from any measure tool, until the line is drawn (#780)", async () => {
+    const svg = await renderLayer("measure-area");
+    fireEvent.click(screen.getByRole("button", { name: "Set scale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calibrate with a line" }));
+    expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
+    expect(screen.getByText("Draw along a length you know.")).toBeTruthy();
+
+    // One mouse drag draws the line and brings the box back.
+    const mouse = { pointerId: 3, pointerType: "mouse", isPrimary: true, button: 0 };
+    fireEvent.pointerDown(svg, { ...mouse, clientX: 250, clientY: 250 });
+    fireEvent.pointerMove(svg, { ...mouse, clientX: 500, clientY: 250 });
+    fireEvent.pointerUp(svg, { ...mouse, clientX: 750, clientY: 250 });
+    expect(screen.getByLabelText("Real length of the line")).toBeTruthy();
+    expect(screen.queryByText("Draw along a length you know.")).toBeNull();
+    expect(createAnnotationAction).not.toHaveBeenCalled();
+  });
+
+  it("Cancel stops calibrating (#780)", async () => {
+    await renderLayer("measure-length");
+    fireEvent.click(screen.getByRole("button", { name: "Set scale" }));
+    fireEvent.click(screen.getByRole("button", { name: "Calibrate with a line" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("No scale set. Lengths read 1:1.")).toBeTruthy();
   });
 
   it("a finger dragged with Length measures in one stroke and saves it (KAL-959)", async () => {

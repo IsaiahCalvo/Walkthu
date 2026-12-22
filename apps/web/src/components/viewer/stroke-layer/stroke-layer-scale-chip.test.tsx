@@ -70,6 +70,9 @@ describe("No scale set chip (#678)", () => {
     expect(chip.parentElement).toBe(document.body);
     expect(chip.className).toContain("fixed");
     expect(chip.className).toContain("bottom-[calc(env(safe-area-inset-bottom,0px)+72px)]");
+    // A phone: over the pinned tools, under a sheet (phone-sheet.css, 94).
+    expect(chip.className).toContain("phone:bottom-[calc(var(--phone-dock-bar,46px)+57px)]");
+    expect(chip.className).toContain("phone:z-[90]");
     expect(chip.className).toContain("text-[13px]");
     expect(chip.textContent).toContain("No scale set. Lengths read 1:1.");
     expect(chip.getAttribute("data-measure-scale-chip")).toBe("floor-1:1");

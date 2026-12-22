@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NodeRecord } from "@/lib/walkthroughs";
+import { INITIAL_PIN_STATE, pinReducer } from "./pin-state";
 import {
   confirmOptimisticNode,
   removeOptimisticNode,
@@ -29,7 +30,6 @@ describe("pin state node helpers", () => {
         optimisticTitles: new Map([["temp-1", "Typed title"]]),
         openPopupIds: new Set(["temp-1"]),
         selectedPinId: "temp-1",
-        selectedPinIds: new Set(["temp-1"]),
         freshNodeId: "temp-1",
       },
       "temp-1",
@@ -44,7 +44,6 @@ describe("pin state node helpers", () => {
     expect(next.optimisticTitles.get("real-1")).toBe("Typed title");
     expect(Array.from(next.openPopupIds)).toEqual(["real-1"]);
     expect(next.selectedPinId).toBe("real-1");
-    expect(Array.from(next.selectedPinIds)).toEqual(["real-1"]);
     expect(next.freshNodeId).toBe("real-1");
     // The open pop-up keeps its stand-in key, so a Tag being typed survives (Walkthu #346).
     expect(next.popupKeys?.get("real-1")).toBe("temp-1");
@@ -57,13 +56,30 @@ describe("pin state node helpers", () => {
         optimisticTitles: new Map(),
         openPopupIds: new Set(),
         selectedPinId: null,
-        selectedPinIds: new Set(),
         freshNodeId: null,
       },
       "temp-1",
       node({ id: "real-1" }),
     );
     expect(next.popupKeys?.get("real-1")).toBeUndefined();
+  });
+
+  it("keeps a move, Category, notes, pick and side panel made before the save landed", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, { type: "OPTIMISTIC_NODE_ADDED", node: node({ id: "temp-1" }) });
+    state = pinReducer(state, { type: "NODE_POSITION_OPTIMISTIC", pinId: "temp-1", xPct: 0.7, yPct: 0.8 });
+    state = pinReducer(state, { type: "NODE_TYPE_OPTIMISTIC", pinId: "temp-1", nodeTypeId: "camera" });
+    state = pinReducer(state, { type: "NODE_NOTES_OPTIMISTIC", pinId: "temp-1", text: "notes" });
+    state = pinReducer(state, { type: "SIDEBAR_OPENED", pinId: "temp-1" });
+    state = { ...state, selectedPinIds: new Set(["temp-1", "other"]) };
+
+    state = pinReducer(state, { type: "OPTIMISTIC_NODE_CONFIRMED", tempId: "temp-1", node: node({ id: "real-1" }) });
+
+    expect(state.optimisticPositions.get("real-1")).toEqual({ xPct: 0.7, yPct: 0.8 });
+    expect(state.optimisticNodeTypeIds.get("real-1")).toBe("camera");
+    expect(state.recentNoteText.get("real-1")).toBe("notes");
+    expect(state.sidebarPinId).toBe("real-1");
+    expect([...state.selectedPinIds]).toEqual(["real-1", "other"]);
+    expect(state.optimisticPositions.has("temp-1")).toBe(false);
   });
 
   it("removes a temp node from optimistic maps and related UI state", () => {

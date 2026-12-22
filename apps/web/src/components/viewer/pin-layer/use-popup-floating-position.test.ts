@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   followViewportResize,
@@ -7,6 +8,7 @@ import {
   getPopupScaleFactors,
   getPopupTransformOrigin,
   MIN_POPUP_SCALE,
+  usePopupFloatingPosition,
 } from "./use-popup-floating-position";
 
 describe("popup floating position helpers", () => {
@@ -70,5 +72,28 @@ describe("followViewportResize", () => {
     stop();
     expect(viewport.removeEventListener).toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("a card that grows", () => {
+  it("drops the small card's caps, so the side is judged by its whole height", () => {
+    const pin = document.body.appendChild(document.createElement("div"));
+    const card = document.body.appendChild(document.createElement("div"));
+    const { result, rerender } = renderHook(
+      ({ stage, zoom }) => usePopupFloatingPosition({ pinElement: pin, zoom, stage }),
+      { initialProps: { stage: "compact-mid", zoom: 1 } },
+    );
+    result.current.setFloatingRef(card as HTMLDivElement);
+    card.style.setProperty(POPUP_MAX_HEIGHT_VAR, "200px");
+    card.style.setProperty(POPUP_MAX_WIDTH_VAR, "180px");
+
+    rerender({ stage: "compact-mid", zoom: 1.5 });
+    expect(card.style.getPropertyValue(POPUP_MAX_HEIGHT_VAR)).toBe("200px");
+
+    rerender({ stage: "full", zoom: 1.5 });
+    expect(card.style.getPropertyValue(POPUP_MAX_HEIGHT_VAR)).toBe("");
+    expect(card.style.getPropertyValue(POPUP_MAX_WIDTH_VAR)).toBe("");
+    pin.remove();
+    card.remove();
   });
 });

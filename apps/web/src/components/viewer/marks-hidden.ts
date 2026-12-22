@@ -7,8 +7,9 @@ import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 // src/utils/marksHidden.js, styles/marksHidden.css, and the key guard in
 // PDFViewer.jsx). One switch for the whole viewer. While it is on, the root
 // element carries data-marks-hidden and marks-hidden.css hides every page's
-// mark layers (Walkthru's stroke layer and the imported PDF marks), so they
-// can't be picked either. Nodes stay: they are not marks. It is never saved:
+// mark layers (Walkthru's stroke layer and the imported PDF marks) and the
+// Nodes, as Survey's hides its markers (#851), so they can't be picked either.
+// Opening or placing a Node shows them again. It is never saved:
 // a reload, or leaving the viewer, shows the marks again, so nobody thinks
 // they are gone. A chip over the page says they are hidden and brings them
 // back (marks-hidden-chip.tsx).

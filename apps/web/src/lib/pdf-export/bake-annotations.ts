@@ -22,7 +22,7 @@ import type {
   ExportAnnotationsByPage,
 } from "./export-annotation";
 import { createNodeLabelLayout } from "./node-label-layout";
-import { appendNodeNotes, type NodeReportNote } from "./node-notes-appendix";
+import { appendNodeNotes, type NodeKeyEntry, type NodeReportNote } from "./node-notes-appendix";
 import { removeNativePdfAnnotationsByExactNames } from "./native-annotation-dedupe";
 import { PdfExportError, UnsupportedPdfExportError, throwIfPdfExportAborted } from "./errors";
 import {
@@ -321,6 +321,7 @@ export async function bakeAnnotationsIntoPdf(
   // Preserve ordinary source-native annotations. Only a saved annotation's
   // exact deterministic /NM is replaced immediately before its rewrite.
   const nodeNotes: NodeReportNote[] = [];
+  const nodeKey: NodeKeyEntry[] = [];
   for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
     const pageIndex = Number.parseInt(pageKey, 10) - 1;
     const added = isAddedPageIndex(pageIndex);
@@ -353,6 +354,7 @@ export async function bakeAnnotationsIntoPdf(
       userUnit: pageUserUnit(page),
       images,
       placeNodeLabel,
+      listNodeLabel: (label) => nodeKey.push({ label, planPage: page }),
     };
 
     for (const annotation of annotations) {
@@ -393,7 +395,7 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   throwIfPdfExportAborted(options.signal);
-  await appendNodeNotes(pdfDoc, nodeNotes, options.signal, options.walkNote);
+  await appendNodeNotes(pdfDoc, nodeNotes, options.signal, options.walkNote, nodeKey);
   // Pictures (Images on a page) are queued embeds: flushing writes them now so
   // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.

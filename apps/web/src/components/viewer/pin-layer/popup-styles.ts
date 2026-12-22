@@ -17,18 +17,20 @@ export const POPUP_CARD_CLASS =
   "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden";
 
 // Per-stage width and corners. The card stages share one width so typing
-// never reflows it; only the empty pill is narrower and fully round.
+// never reflows it; only the empty pill is narrower and fully round. On touch
+// the head's three buttons are 44px, so the card is wider to leave the Tag
+// room ("CAM-77" read "CAM-").
 export const POPUP_CARD_STAGE_CLASS: Record<
   "compact-pill" | "compact-mid" | "full",
   string
 > = {
   "compact-pill": "w-[160px] rounded-full",
   // Both narrow to the room on the node's side on a small screen (#1097).
-  "compact-mid": "w-[220px] max-w-[var(--popup-max-w,none)] rounded-[8px]",
+  "compact-mid": "w-[220px] pointer-coarse:w-[264px] max-w-[var(--popup-max-w,none)] rounded-[8px]",
   // Capped to the room on the card's side (use-popup-floating-position.ts).
   // On a short screen (a phone held sideways) the cap leaves no room for the
   // notes editor, so the card scrolls instead (#692).
-  "full": "w-[220px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
+  "full": "w-[220px] pointer-coarse:w-[264px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so

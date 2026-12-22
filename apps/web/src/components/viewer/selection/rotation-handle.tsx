@@ -7,15 +7,36 @@ import {
   useState,
   type RefObject,
   type ButtonHTMLAttributes,
+  type CSSProperties,
 } from "react";
+import { guardRotateFlip } from "@/vendor/survey-viewer/src/utils/rotateGrabberRoom.js";
 import { placeSelectionMenu } from "./clear-menu-placement";
+import { rotateGoesAbove } from "./rotate-room";
 import { createPortal } from "react-dom";
 import {
   computeInputPosition,
   normalizeTypedDegrees,
 } from "@/vendor/survey-viewer/src/utils/rotationInputHelpers";
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+/** The picked frame, whose middle is the turning centre. */
+function pickedFrame(handle: HTMLElement) {
+  return (
+    handle.closest("[data-pdf-imported-annotation-selection-box]") ??
+    handle
+      .closest("[data-page-key]")
+      ?.querySelector(
+        handle.hasAttribute("data-group-selection-handle")
+          ? "[data-stroke-group-selection] rect"
+          : "[data-stroke-selection] rect",
+      )
+  );
+}
+
+type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style"> & {
+  /** Where it sits: below the frame, or above it when something covers that spot. */
+  styleAt: (above: boolean) => CSSProperties;
+  /** Changes when the frame, the zoom or the drag state does, so the side is judged again. */
+  placeKey: string;
   angle: number;
   onAngle: (degrees: number) => void;
   openEditorRef?: RefObject<(() => void) | null>;
@@ -25,6 +46,8 @@ export function RotationHandle({
   angle,
   onAngle,
   openEditorRef,
+  styleAt,
+  placeKey,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -51,6 +74,47 @@ export function RotationHandle({
   }
   useImperativeHandle(openEditorRef, () => edit);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const [above, setAbove] = useState(false);
+  const flips = useRef<{ key: string | null; flips: number }>({ key: null, flips: 0 });
+  // Survey's SVGSelectionOverlay: judge the side now, on the next frame and
+  // once the page and the bars have settled, and again on every scroll.
+  useLayoutEffect(() => {
+    const check = () => {
+      const handle = button.current;
+      const frame = handle && !down.current ? pickedFrame(handle) : null;
+      if (!handle || !frame) return;
+      const box = frame.getBoundingClientRect();
+      const wanted = rotateGoesAbove(
+        handle,
+        { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+        above,
+      );
+      const place = `${placeKey}|${Math.round(box.left)},${Math.round(box.top)}`;
+      const next = guardRotateFlip(flips.current, place, above, wanted);
+      if (next !== above) setAbove(next);
+    };
+    check();
+    let frame = requestAnimationFrame(() => {
+      frame = 0;
+      check();
+    });
+    const settle = setTimeout(check, 250);
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        check();
+      });
+    };
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      clearTimeout(settle);
+    };
+  }, [placeKey, above]);
   useLayoutEffect(() => {
     if (mode !== "edit") return;
     input.current?.focus({ preventScroll: true });
@@ -62,11 +126,7 @@ export function RotationHandle({
       const handle = button.current,
         field = pill.current;
       if (!handle || !field) return;
-      const frame =
-        handle.closest("[data-pdf-imported-annotation-selection-box]") ??
-        handle
-          .closest("[data-page-key]")
-          ?.querySelector("[data-stroke-selection] rect");
+      const frame = pickedFrame(handle);
       const b = frame?.getBoundingClientRect();
       const pos = computeInputPosition(
         handle.getBoundingClientRect(),
@@ -94,7 +154,7 @@ export function RotationHandle({
       window.removeEventListener("scroll", position, true);
       window.removeEventListener("resize", position);
     };
-  }, [angle, mode]);
+  }, [angle, mode, above]);
   function leave() {
     clearTimeout(timer.current);
     timer.current = setTimeout(
@@ -114,6 +174,8 @@ export function RotationHandle({
         {...props}
         ref={button}
         type="button"
+        data-rotate-side={above ? "above" : "below"}
+        style={styleAt(above)}
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") {
             clearTimeout(timer.current);

@@ -17,7 +17,7 @@ type GuardTableBuilder = {
 };
 
 type GuardQueryBuilder = PromiseLike<{
-  data: Array<{ quantity?: number | null }> | null;
+  data: Array<{ quantity?: number | null; metadata?: unknown }> | null;
   error: GuardError | null;
   count?: number | null;
 }> & {
@@ -48,12 +48,15 @@ export type PaidAiUsageGuardResult =
   | { ok: false; reason: string };
 
 const ACTIVE_AI_JOB_STATUSES = ["queued", "running", "retrying"];
+// Failures after an engine took the audio: it may have billed for it.
+const MAYBE_BILLED_FAILURE_CODES = ["provider_timeout", "empty_output"];
 const PAID_AI_PROVIDER_PROFILES = ["auto", "cloud"];
 
 const DEFAULT_MAX_ACTIVE_PAID_AI_JOBS_PER_USER = 2;
 const DEFAULT_MAX_PAID_AI_JOBS_PER_HOUR_PER_USER = 8;
 const DEFAULT_MAX_CLOUD_TRANSCRIPTION_SECONDS_PER_DAY = 3 * 60 * 60;
-const DEFAULT_MAX_MEETING_NOTES_CHARS = 120_000;
+// A 3-hour walk, the most a day transcribes, is about 162,000 characters (#859).
+const DEFAULT_MAX_MEETING_NOTES_CHARS = 200_000;
 const DEFAULT_MAX_MEETING_NOTES_CHARS_PER_DAY = 300_000;
 const DEFAULT_MAX_TTS_CHARS = 5_000;
 const DEFAULT_MAX_TTS_CHARS_PER_DAY = 50_000;
@@ -153,10 +156,23 @@ export async function getDailyCloudTranscriptionQuota(
       reason: usageResult.error.message ?? "Could not check AI usage.",
     };
   }
-  const usedSeconds = (usageResult.data ?? []).reduce(
-    (sum, row) => sum + Number(row.quantity ?? 0),
-    0,
-  );
+  // Failed takes write no usage row, so a Transcribe that keeps failing would
+  // never reach the cap (#839).
+  const failed = await input.supabase
+    .from("ai_jobs")
+    .select("metadata")
+    .eq("owner_id", input.ownerId)
+    .eq("surface", "transcription")
+    .eq("status", "failed")
+    .in("provider_profile", PAID_AI_PROVIDER_PROFILES)
+    .in("error_code", MAYBE_BILLED_FAILURE_CODES)
+    .gte("created_at", dayStart);
+  if (failed.error) {
+    return { ok: false, reason: failed.error.message ?? "Could not check AI usage." };
+  }
+  const usedSeconds =
+    (usageResult.data ?? []).reduce((sum, row) => sum + Number(row.quantity ?? 0), 0) +
+    (failed.data ?? []).reduce((sum, row) => sum + estimatedSecondsOf(row.metadata), 0);
   const reservedElsewhereSeconds = Math.max(
     0,
     getInFlightReservedCloudSeconds(input.ownerId, now) -
@@ -237,6 +253,11 @@ async function countRows(
   }
   if (typeof count === "number") return { ok: true, count };
   return { ok: true, count: data?.length ?? 0 };
+}
+
+function estimatedSecondsOf(metadata: unknown): number {
+  const seconds = Number((metadata as { estimatedSeconds?: unknown } | null)?.estimatedSeconds);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
 }
 
 function positiveInteger(raw: string | undefined, fallback: number): number {

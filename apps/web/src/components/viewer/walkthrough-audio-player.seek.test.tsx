@@ -50,4 +50,24 @@ describe("WalkthroughAudioPlayer seeking", () => {
     expect(media.time()).toBe(5);
     expect(onTime).toHaveBeenLastCalledWith(5_000);
   });
+
+  it("closes the speed choices on a press elsewhere, and on Escape", () => {
+    render(<WalkthroughAudioPlayer src="a.webm" seedKey="r1" />);
+    const speed = screen.getByRole("button", { name: "Playback speed 1x" });
+    const open = () => screen.queryByTestId("audio-rate-options") !== null;
+
+    fireEvent.click(speed);
+    expect(open()).toBe(true);
+    fireEvent.pointerDown(document.body);
+    expect(open()).toBe(false);
+
+    fireEvent.click(speed);
+    fireEvent.keyDown(speed, { key: "Escape" });
+    expect(open()).toBe(false);
+
+    fireEvent.click(speed);
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Set playback speed 2x" }));
+    fireEvent.click(screen.getByRole("button", { name: "Set playback speed 2x" }));
+    expect(screen.getByRole("button", { name: "Playback speed 2x" })).toBeTruthy();
+  });
 });

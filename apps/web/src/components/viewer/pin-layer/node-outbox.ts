@@ -3,6 +3,7 @@ import { createLocalRows } from "@/lib/local-rows";
 import { asOnlySender } from "@/lib/one-sender";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { dropPendingNodeChange } from "./node-change-outbox";
+import { createNodeInTurn } from "./send-in-turn";
 import {
   clearDraft,
   draftKey,
@@ -67,8 +68,14 @@ export function keepPendingNode(node: PendingNode): boolean {
   ]);
 }
 
+/** Oldest first, the order they were placed in. */
 export function listPendingNodes(walkthroughId: string): PendingNode[] {
   return nodeRows.list(walkthroughId);
+}
+
+/** The Node another tab just sent or deleted, from its storage event. */
+export function pendingNodeGoneInOtherTab(walkthroughId: string, event: StorageEvent): string | null {
+  return event.newValue === null ? nodeRows.idFromKey(walkthroughId, event.key) : null;
 }
 
 export function removePendingNodeRecord(walkthroughId: string, tempId: string) {
@@ -78,6 +85,10 @@ export function removePendingNodeRecord(walkthroughId: string, tempId: string) {
 export function dropPendingNode(walkthroughId: string, tempId: string) {
   dropPendingNodeChange(walkthroughId, tempId);
   removePendingNodeRecord(walkthroughId, tempId);
+}
+
+export function getPendingNode(walkthroughId: string, tempId: string): PendingNode | undefined {
+  return nodeRows.list(walkthroughId).find((row) => row.tempId === tempId);
 }
 
 export function isPendingNodeId(walkthroughId: string, nodeId: string) {
@@ -146,7 +157,9 @@ async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<num
     const outcome = await sendPendingNode(pending.clientId, async () => {
       // Deleted on this device, or sent by another tab, since the run started.
       if (!isPendingNodeId(walkthroughId, pending.tempId)) return "gone" as const;
-      const result = await orUnreachable(env.create(createInputFor(pending)));
+      const result = await orUnreachable(
+        createNodeInTurn(walkthroughId, () => env.create(createInputFor(pending))),
+      );
       if (isUnreachable(result)) return "unreachable" as const;
       // Deleted while the send was in flight: the caller's created-event
       // handler deletes the saved copy.

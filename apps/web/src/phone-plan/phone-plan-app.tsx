@@ -680,7 +680,6 @@ export function PhonePlanApp({
                     textSelect={false}
                     selectionOwner={null}
                     engineRef={engineRef}
-                    userScale={zoom}
                     searchResultsByPage={{}}
                     activeSearchResultId={null}
                     onDocumentLoaded={handleLoaded}
