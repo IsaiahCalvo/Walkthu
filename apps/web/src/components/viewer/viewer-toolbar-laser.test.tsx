@@ -9,6 +9,9 @@ vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => true }));
 import { isLaserOn, setLaserOn } from "./laser-switch";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { FavoriteToolsDock } from "./favorite-tools-dock";
+import { createFavoriteToolsStore } from "./favorite-tools-store";
+import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
 
 let pickTool: (tool: ToolId) => void = () => {};
 function ToolbarHarness() {
@@ -49,5 +52,31 @@ describe("ViewerToolbar laser pointer", () => {
     fireEvent.click(button("Laser pointer"));
     act(() => pickTool("eraser"));
     expect(isLaserOn()).toBe(false);
+  });
+
+  it("leaves the pinned Pen unlit while on, and a tap on it puts the laser down", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "right",
+      favorites: [
+        { id: "pin", tool: "pen", label: "Pen", strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen },
+      ],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const pin = screen.getByRole("button", { name: /pinned Pen/ });
+    expect(pin.getAttribute("aria-pressed")).toBe("true");
+    act(() => setLaserOn(true));
+    expect(pin.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(pin);
+    expect(isLaserOn()).toBe(false);
+    expect(pin.getAttribute("aria-pressed")).toBe("true");
   });
 });
