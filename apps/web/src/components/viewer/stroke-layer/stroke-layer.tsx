@@ -937,6 +937,8 @@ export function StrokeLayer({
       selection:
         annotation &&
         !annotation.stroke.locked &&
+        // A picture has no colour, line or fill to set (Survey's NO_PAINT_KINDS).
+        !annotation.stroke.image &&
         (annotation.kind === "pen" || annotation.kind === "highlighter")
           ? {
               kind: annotation.kind,
@@ -6827,7 +6829,7 @@ function PageStrokeOverlay({
         <SelectionQuickBar
           frameRef={selectionFrameRef}
           visible={!selectionGesture && !textEdit}
-          mark={quickBarMark(selectedAnnotation.kind, selectedStroke)}
+          mark={selectedStroke.image ? undefined : quickBarMark(selectedAnnotation.kind, selectedStroke)}
           onEditText={
             isEditableTextAnnotation(selectedAnnotation)
               ? () => beginTextEdit(selectedAnnotation)

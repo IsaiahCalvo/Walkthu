@@ -79,6 +79,11 @@ export function markupKind(annotation: AnnotationRecord): MarkupKind {
   return isMarkupKind(annotation.kind) ? annotation.kind : "pen";
 }
 
+/** What one mark is called, such as "Rectangle" or "Image". */
+export function markupKindLabel(annotation: AnnotationRecord): string {
+  return KIND_WORD[markupKind(annotation)];
+}
+
 function isMarkupKind(kind: unknown): kind is MarkupKind {
   return typeof kind === "string" && Object.prototype.hasOwnProperty.call(KIND_ORDER, kind);
 }
