@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "92d88d044eff4eb039e0a8e2d8d3288fab2a09b4",
+  "surveyCommit": "ba63003bf8af0f347ab116903009f24c2aa7ca28",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/utils/alignMarks.js",
@@ -8,6 +8,7 @@
     "src/mobile/sheetMotionMath.js",
     "src/mobile/keyboardViewport.js",
     "src/hooks/usePenEraserFlip.js",
+    "src/tabs/tabStripGlide.js",
     "src/utils/ruler.js",
     "src/utils/annotationSize.js",
     "src/utils/calloutGeometry.js",
@@ -39,6 +40,7 @@
     "src/mobile/sheetMotionMath.js": "9325cb56ec4a9403a1f8bc1e605629ab3fcd4a6dd17f171b6f5dbd5b8e76845d",
     "src/services/pageThumbStore.js": "382aff4f2b2279db875629faea9b58769bec4ac189a5c0acc42744ab7beef173",
     "src/styles/pageReveal.css": "6645075cf432bbbe2ad4a5fe3aff9bee4579d31eb07504537a2e7c9ad515c60f",
+    "src/tabs/tabStripGlide.js": "e109ae6141cf5e07e9e030dc3c6d3d7f64a1429e1dd7bd96e24a8ccb5984651e",
     "src/utils/alignMarks.js": "8897b471d7d64e5a8a6fc70f44ee7bf8bb7f028879652f16f018abd25eebc98c",
     "src/utils/annotationPreferences.js": "848e5154b3217c560ac2e36e43140d9ec220b09b69353282401644a238a515a3",
     "src/utils/annotationSize.js": "822191e5cb9c29a14a5608c2b1987f3138e4d8823f3aa5e386a03f6b95fe50c2",
@@ -159,6 +161,7 @@
     "src/hooks/usePenEraserFlip.d.ts",
     "src/mobile/keyboardViewport.d.ts",
     "src/mobile/sheetMotionMath.d.ts",
+    "src/tabs/tabStripGlide.d.ts",
     "src/utils/alignMarks.d.ts",
     "src/utils/annotationSize.d.ts",
     "src/utils/calloutGeometry.d.ts",
