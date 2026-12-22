@@ -1,14 +1,39 @@
-# The real web app in the phone app's web view: a flick runs on by itself, and
-# the keyboard never covers a text box low on the page. measure.js takes the
-# numbers (measure.jsonl in the results).
+# The real web app in the phone app's web view: a PDF opened again still shows,
+# a flick runs on by itself, and the keyboard never covers a text box low on the
+# page. measure.js takes the numbers (measure.jsonl in the results).
 appId: host.exp.Exponent
 name: 6-try
 ---
-- tapOn: "Open the real web app"
+- runFlow:
+    when:
+      visible: "Open the real web app"
+    commands:
+      - tapOn: "Open the real web app"
+# The phone app didn't start: the same checks in Safari still count.
+- runFlow:
+    when:
+      notVisible: "Pan tool|On this device only.*|Load [0-9]+"
+    commands:
+      - openLink: http://127.0.0.1:4173/try
 - extendedWaitUntil:
     visible: "Pan tool"
     timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: 6-open
+# Away and back: the page must show again, at the same height.
+- tapOn: "Files"
+- tapOn: "Stand-in plan.*"
+- extendedWaitUntil:
+    visible: "Pan tool"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 6-open-again
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: same-page-again
 - tapOn: "Pan tool"
 - swipe:
     start: 60%,70%

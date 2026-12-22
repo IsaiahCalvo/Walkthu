@@ -5,6 +5,8 @@
 //   field  where the field being typed in sits once the keyboard is up, and
 //          whether the page behind it moved
 //   glide  how a flick ran on after the finger left, frame by frame
+//   page   where page 1 sits, and whether it has any ink (a page opened a
+//          second time must show again, at the same height)
 //   tap    how long a tap took to reach the app
 (() => {
   const report = (kind, data) =>
@@ -114,6 +116,20 @@
     frame = requestAnimationFrame(tick);
   }, { capture: true, passive: true });
   addEventListener("touchend", (event) => { if (!event.touches.length) glide?.lift(); }, { capture: true, passive: true });
+
+  let seen = "";
+  setInterval(() => {
+    const canvas = document.querySelector('[data-page-number="1"] .survey-pdfjs-page-canvas');
+    if (!canvas?.width) return;
+    const small = new OffscreenCanvas(64, 64).getContext("2d");
+    small.drawImage(canvas, 0, 0, 64, 64);
+    const pixels = small.getImageData(0, 0, 64, 64).data;
+    let ink = 0;
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 128 && pixels[i] < 200) ink += 1;
+    const now = { file: new URLSearchParams(location.search).get("file"), top: Math.round(canvas.getBoundingClientRect().top), ink };
+    if (JSON.stringify(now) !== seen) report("page", now);
+    seen = JSON.stringify(now);
+  }, 1000);
 
   let down = 0;
   addEventListener("pointerdown", () => { down = performance.now(); }, true);

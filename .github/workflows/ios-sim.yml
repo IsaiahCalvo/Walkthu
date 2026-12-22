@@ -116,7 +116,10 @@ jobs:
           video=$!
           failed=""
           for flow in .github/ios-sim/flows/*.yaml; do
-            name=$(basename "$flow" .yaml); d="$OUT/$name"; mkdir -p "$d"
+            name=$(basename "$flow" .yaml)
+            # Flows 2 to 5 start from the signed-in app; 6 can run in Safari.
+            [ "${failed# }" = 1-sign-in ] && [ "$name" != 6-try ] && continue
+            d="$OUT/$name"; mkdir -p "$d"
             for try in 1 2; do
               rc=0
               maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
@@ -132,11 +135,9 @@ jobs:
                 --predicate 'process == "Expo Go" AND (messageType >= error OR subsystem BEGINSWITH "com.facebook.react" OR subsystem BEGINSWITH "dev.expo" OR subsystem BEGINSWITH "host.exp")' \
                 > "$d/device.log" 2>&1 || true
               ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i expo && cp ~/Library/Logs/DiagnosticReports/Expo* "$d/" || true
-              # The other flows start from the signed-in app.
-              [ "$name" = 1-sign-in ] && break
             fi
           done
-          if [ "${failed# }" = 1-sign-in ]; then
+          if [[ "$failed" == *1-sign-in* ]]; then
             # The app didn't start: say why, with the app in development mode,
             # which prints its own errors in the bundler's log.
             pkill -f "expo start" || true

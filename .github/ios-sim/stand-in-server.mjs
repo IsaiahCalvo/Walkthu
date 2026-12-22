@@ -169,6 +169,14 @@ const switches = {
     must(last.top >= 0 && last.bottom <= last.keyboardTop, `the keyboard covers the field: ${JSON.stringify(last)}`);
     must(last.pageMoved === 0, `the whole app moved: ${JSON.stringify(last)}`);
   },
+  // A PDF opened again shows its page, where it was the first time.
+  "same-page-again"() {
+    const pages = measured("page").filter((line) => line.ink > 0);
+    const [first, last] = [pages[0], measured("page").at(-1)];
+    must(first, "page 1 never showed");
+    must(last.ink > 0, `the page is blank: ${JSON.stringify(last)}`);
+    must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);
+  },
   // A flick runs on after the finger lifts, and comes to rest.
   "flick-ran-on"() {
     const last = measured("glide").at(-1);
