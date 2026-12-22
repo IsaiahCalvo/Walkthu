@@ -126,7 +126,7 @@ export function BookmarkCreateMenu({
               <button
                 type="button"
                 onClick={onCreateBookmark}
-                className="w-full rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)] hover:brightness-110"
+                className="w-full rounded-md bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)]"
               >
                 Create Bookmark
               </button>
@@ -409,7 +409,7 @@ function ModalFooter({
         <button
           type="button"
           onClick={onSave}
-          className="rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:brightness-110"
+          className="rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-[var(--on-accent)]"
         >
           {confirmLabel}
         </button>
