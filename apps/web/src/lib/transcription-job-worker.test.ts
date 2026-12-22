@@ -732,6 +732,52 @@ describe("executeTranscriptionJob", () => {
       locked_by: null,
     });
   });
+
+  it("keeps the named cause, and lets the person retry at once (#836)", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      jobResult: makeJobRow({
+        status: "failed",
+        errorCode: "unknown",
+        errorMessage: "The job failed. Retry or contact support if it continues.",
+      }),
+      attemptResult: makeAttempt({
+        status: "failed",
+        errorCode: "unknown",
+        errorMessage: "The job failed. Retry or contact support if it continues.",
+      }),
+    });
+
+    const result = await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ status: "running", attempts: 1, maxAttempts: 3 }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: {
+          id: "recording-1",
+          storage_path: "audio/source.webm",
+          duration_ms: 30_000,
+        },
+        effectiveMode: "offline",
+        estimatedSeconds: 30,
+      },
+      {
+        transcribeAudio: vi.fn(async () => ({
+          ok: false as const,
+          reason: "Billable provider request timed out.",
+          errorCode: "provider_timeout",
+        })),
+      },
+    );
+
+    expect(result).toEqual({ ok: false, reason: "The provider timed out. Retry in a moment." });
+    expect(supabase.updates.ai_jobs?.[0]).toMatchObject({
+      status: "failed",
+      error_code: "provider_timeout",
+      error_message: "The provider timed out. Retry in a moment.",
+    });
+  });
 });
 
 function createTranscriptionSupabaseMock(input: {

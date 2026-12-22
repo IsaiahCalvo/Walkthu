@@ -97,7 +97,11 @@ describe("transcribeWithOpenAi", () => {
       fetchImpl,
       holdCredit: async () => null,
     });
-    expect(result).toEqual({ ok: false, reason: "This month's AI allowance is used up." });
+    expect(result).toEqual({
+      ok: false,
+      reason: "This month's AI allowance is used up.",
+      errorCode: "quota_exceeded",
+    });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
@@ -105,6 +109,7 @@ describe("transcribeWithOpenAi", () => {
     const settled: number[] = [];
     const fetchImpl = vi.fn(async () => ({
       ok: false,
+      status: 400,
       json: async () => ({ error: { message: "Invalid file format." } }),
     })) as unknown as typeof fetch;
     const result = await transcribeWithOpenAi({
@@ -115,8 +120,27 @@ describe("transcribeWithOpenAi", () => {
         settled.push(actual);
       },
     });
-    expect(result).toEqual({ ok: false, reason: "Invalid file format." });
+    expect(result).toMatchObject({ ok: false, reason: "Invalid file format." });
     expect(settled).toEqual([0]);
+  });
+
+  it.each([
+    ["an answer it can't read", {}, 0],
+    ["no words, and no bill", { text: "" }, 0],
+    ["no words, but billed 60 seconds", { text: "", usage: { type: "duration", seconds: 60 } }, 4500],
+  ])("counts only what OpenAI billed for %s (#837)", async (_case, body, billed) => {
+    const settled: number[] = [];
+    const result = await transcribeWithOpenAi({
+      blob: new Blob(["x"], { type: "audio/webm" }),
+      env,
+      fetchImpl: vi.fn(async () => ({ ok: true, json: async () => body })) as unknown as typeof fetch,
+      durationMs: 60_000,
+      holdCredit: async () => async (actual) => {
+        settled.push(actual);
+      },
+    });
+    expect(result).toMatchObject({ ok: false, errorCode: "empty_output" });
+    expect(settled).toEqual([billed]);
   });
 
   it("leaves a file over 25 MB to the next engine", async () => {
