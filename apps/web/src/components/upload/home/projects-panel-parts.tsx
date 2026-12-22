@@ -17,7 +17,7 @@ import { Spinner } from "@/components/spinner";
 import { HomeIcon } from "./home-icons";
 import { createSuiteProject } from "@/lib/suite/project-client";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
-import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
+import { PROJECT_NAME_MAX, type ProjectAsset, type ProjectEntry } from "@/lib/suite/project-types";
 import {
   BUTTON,
   BUTTON_PRIMARY,
@@ -263,7 +263,7 @@ export function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; 
         <div className={DIALOG_BODY}>
           <label className="block">
             <span className={DIALOG_LABEL}>Project name</span>
-            <input ref={field} className={`mt-1.5 ${DIALOG_INPUT}`} required maxLength={200}
+            <input ref={field} className={`mt-1.5 ${DIALOG_INPUT}`} required maxLength={PROJECT_NAME_MAX}
               value={name} onChange={(event) => setName(event.target.value)} />
           </label>
           {error ? <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">{error}</p> : null}

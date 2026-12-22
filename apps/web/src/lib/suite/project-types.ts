@@ -6,6 +6,10 @@ export type ProjectEntry = {
    * it. Absent when the server could not tell. */
   creator?: boolean;
 };
+/** Survey's own rules for a project's name (its projectNameRules.js). */
+export const PROJECT_NAME_MAX = 255;
+export const PROJECT_NAME_TAKEN = "A project with this name already exists. Please choose a different name.";
+
 export type ProjectAsset = {
   id: string;
   name: string;
