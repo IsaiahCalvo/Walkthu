@@ -113,6 +113,31 @@ describe("useStrokeAnnotationState", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("asks again when a page's marks come back as the sign-in page", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(new Response("<!doctype html>", { status: 200 }))
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({ annotations: [annotationRecord({ id: "server-1" })] }),
+            { status: 200 },
+          ),
+        );
+      vi.stubGlobal("fetch", fetchMock);
+
+      render(<HookHarness />);
+      fireEvent.click(screen.getByRole("button", { name: "Load page twice" }));
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+
+      expect(screen.getByTestId("ids").textContent).toBe("server-1");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("loads every sheet at once and skips those sheets' own fetch", async () => {
     const fetchMock = vi.fn(async (url: string) =>
       url.endsWith("/annotations/all")
