@@ -16,21 +16,34 @@
 
 export { SHEET_CLOSE_MS, SHEET_EASE, SHEET_OPEN_MS, SHEET_SWAP_MS } from "@/lib/motion";
 
-/** px of downward travel that closes the sheet on release (Survey's number). */
-export const SHEET_DISMISS_DY = 82;
-/** px/ms: a downward flick at least this fast closes it (Survey's number). */
-export const SHEET_DISMISS_VY = 0.65;
-/** A finger must move this far before the sheet follows it (Survey's 8px). */
-export const SHEET_SLOP_PX = 8;
-/** How far ahead (ms of the finger's speed) a release looks for the nearest height. */
-export const SHEET_PROJECT_MS = 180;
-/** Samples older than this don't count toward a flick's speed. */
-export const SHEET_VELOCITY_STALE_MS = 90;
+/* The numbers and rules below are Survey's own, copied byte for byte into
+ * vendor/survey-viewer (KAL-966): change them in Survey's
+ * src/mobile/sheetMotionMath.js, then run scripts/sync-survey-viewer.mjs. */
+import {
+  chooseSheetRelease,
+  SHEET_DETENT_FULL,
+  SHEET_DETENT_STANDARD,
+  SHEET_DISMISS_DY,
+  SHEET_DISMISS_VY,
+  springKeyframes as surveySpringKeyframes,
+} from "@/vendor/survey-viewer/src/mobile/sheetMotionMath";
 
-/** The spring (Survey's SHEET_SPRING_*): ~300ms for a 270px Standard to Full move. */
-export const SHEET_SPRING_OMEGA = 27;
-export const SHEET_SPRING_MIN_MS = 140;
-export const SHEET_SPRING_MAX_MS = 420;
+export {
+  /** px of downward travel that closes the sheet on release. */
+  SHEET_DISMISS_DY,
+  /** px/ms: a downward flick at least this fast closes it. */
+  SHEET_DISMISS_VY,
+  /** A finger must move this far before the sheet follows it. */
+  SHEET_SLOP_PX,
+  /** How far ahead (ms of the finger's speed) a release looks for the nearest height. */
+  SHEET_PROJECT_MS,
+  /** Samples older than this don't count toward a flick's speed. */
+  SHEET_VELOCITY_STALE_MS,
+  /** The spring: ~300ms for a 270px Standard to Full move. */
+  SHEET_SPRING_OMEGA,
+  SHEET_SPRING_MIN_MS,
+  SHEET_SPRING_MAX_MS,
+} from "@/vendor/survey-viewer/src/mobile/sheetMotionMath";
 
 export type Detent = "standard" | "full";
 
@@ -42,10 +55,11 @@ export function releaseOutcome(dy: number, vy: number): "close" | "settle" {
 }
 
 /**
- * Where a released drag goes (Survey's chooseRelease). `top` is where the
- * sheet's top edge is now, `topStandard` / `topFull` where it rests at each
- * height, `start` the height the drag began at. From Full a pull down only
- * steps to Standard, however hard; a one-height sheet only closes or settles.
+ * Where a released drag goes (Survey's chooseSheetRelease). `top` is where
+ * the sheet's top edge is now, `topStandard` / `topFull` where it rests at
+ * each height, `start` the height the drag began at. From Full a pull down
+ * only steps to Standard, however hard; a one-height sheet only closes or
+ * settles.
  */
 export function chooseRelease({
   expandable,
@@ -62,16 +76,10 @@ export function chooseRelease({
   topFull: number;
   vy: number;
 }): "close" | Detent {
-  const restTop = start === "full" ? topFull : topStandard;
-  const travel = top - restTop;
-  const canClose = !expandable || start === "standard";
-  const pushedBack = vy < -0.25;
-  if (canClose && travel > 0 && !pushedBack && (travel > SHEET_DISMISS_DY || vy > SHEET_DISMISS_VY)) return "close";
-  if (!expandable) return "standard";
-  if (-vy > SHEET_DISMISS_VY) return "full";
-  if (vy > SHEET_DISMISS_VY) return "standard";
-  const projected = top + Math.max(-3, Math.min(3, vy)) * SHEET_PROJECT_MS;
-  return Math.abs(projected - topFull) < Math.abs(projected - topStandard) ? "full" : "standard";
+  const drag = { start: start === "full" ? SHEET_DETENT_FULL : SHEET_DETENT_STANDARD, top, topStandard, topFull };
+  const outcome = chooseSheetRelease(drag, vy, expandable);
+  if (outcome === "close") return "close";
+  return outcome === SHEET_DETENT_FULL ? "full" : "standard";
 }
 
 /**
@@ -83,27 +91,10 @@ export function springKeyframes(
   from: number,
   to: number,
   velocity = 0,
-  { omega = SHEET_SPRING_OMEGA, min = -Infinity }: { omega?: number; min?: number } = {},
+  options: { omega?: number; min?: number } = {},
 ): { points: Array<{ y: number; offset: number }>; ms: number } {
-  const w = omega / 1000;
-  const x0 = from - to;
-  const v0 = Number.isFinite(velocity) ? velocity : 0;
-  const at = (t: number) => (x0 + (v0 + w * x0) * t) * Math.exp(-w * t);
-  const speed = (t: number) => (v0 - w * (v0 + w * x0) * t) * Math.exp(-w * t);
-  const step = 1000 / 60;
-  let end = SHEET_SPRING_MIN_MS;
-  for (let t = step; t <= SHEET_SPRING_MAX_MS; t += step) {
-    end = t;
-    if (Math.abs(at(t)) < 0.5 && Math.abs(speed(t)) < 0.05 && t >= SHEET_SPRING_MIN_MS) break;
-  }
-  const count = Math.max(2, Math.round(end / step));
-  const points: Array<{ y: number; offset: number }> = [];
-  for (let i = 0; i <= count; i += 1) {
-    const t = (end * i) / count;
-    const y = i === count ? to : Math.max(min, to + at(t));
-    points.push({ y: Math.round(y * 100) / 100, offset: i / count });
-  }
-  return { points, ms: Math.round(end) };
+  const { points, ms } = surveySpringKeyframes(from, to, velocity, options);
+  return { points, ms };
 }
 
 /**
