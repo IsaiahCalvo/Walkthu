@@ -6395,10 +6395,12 @@ function PageStrokeOverlay({
             // Survey's chip (PDFViewer .measure-no-scale-chip, marksHidden.css):
             // fixed above the bottom edge, at the window's own size, so the
             // page's zoom never shrinks it and the tool bar never covers it (#678).
+            // On a phone it stands on the pinned tools (49px) over the dock, and
+            // under a sheet (94), whose buttons it would cover.
             <div
               data-measure-scale-chip={pageKey}
               role="status"
-              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
+              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] phone:bottom-[calc(var(--phone-dock-bar,46px)+57px)] phone:z-[90] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
             >
               <span>{calibrating ? "Draw along a length you know." : "No scale set. Lengths read 1:1."}</span>
               <button
