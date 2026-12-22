@@ -211,10 +211,10 @@ it("gives results in order and none for an empty list (#1007)", async () => {
   await expect(fewAtOnce([3, 2, 1], async (ms) => new Promise((resolve) => setTimeout(() => resolve(ms), ms)))).resolves.toEqual([3, 2, 1]);
 });
 
-it("refuses a page over 100 MB before anything is sent (#1078)", async () => {
+it("refuses a page over 50 MB before anything is sent (#1078)", async () => {
   const blob = await pagesPackage(2);
-  const size = vi.spyOn(File.prototype, "size", "get").mockReturnValue(101 * 1024 * 1024);
-  await expect(importLocalWalkthrough(blob, "user")).rejects.toThrow("Sheet 0 is over 100 MB, the most Walkthru can take.");
+  const size = vi.spyOn(File.prototype, "size", "get").mockReturnValue(51 * 1024 * 1024);
+  await expect(importLocalWalkthrough(blob, "user")).rejects.toThrow("Sheet 0 is over 50 MB, the most Walkthru can take.");
   size.mockRestore();
   expect(mocks.first).not.toHaveBeenCalled();
 });

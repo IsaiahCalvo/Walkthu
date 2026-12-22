@@ -27,6 +27,7 @@ import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { WebShellScreen } from "@/features/webShell/WebShellScreen";
 import { BackOnlineBar } from "@/features/webShell/BackOnlineBar";
+import { withVoiceSettings } from "@/features/capture/recordingSettings";
 import { activeAudioCapture } from "@/features/capture/activeAudioCapture";
 import { OrphanedRecordingBar } from "@/features/capture/OrphanedRecordingBar";
 import { onUnfinishedTakes, unfinishedTakesMessage } from "@/features/capture/unfinishedTakes";
@@ -75,14 +76,16 @@ export default function App() {
   );
 }
 
+const USUAL_RECORDING = {
+  ...RecordingPresets.HIGH_QUALITY,
+  extension: ".m4a",
+  isMeteringEnabled: MULTI_DEVICE_RECORDING,
+};
+
 function AppShell() {
   const { theme } = useTheme();
   const styles = useStyles();
-  const recorder = useAudioRecorder({
-    ...RecordingPresets.HIGH_QUALITY,
-    extension: ".m4a",
-    isMeteringEnabled: MULTI_DEVICE_RECORDING,
-  });
+  const recorder = useAudioRecorder(USUAL_RECORDING);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeWalkthrough, setActiveWalkthrough] =
@@ -151,7 +154,7 @@ function AppShell() {
   }, []);
 
   useEffect(() => {
-    activeAudioCapture.setRecorder(recorder);
+    activeAudioCapture.setRecorder(withVoiceSettings(recorder, USUAL_RECORDING));
   }, [recorder]);
 
   useEffect(() => installMobileCrashReporter(supabase, Platform.OS), []);

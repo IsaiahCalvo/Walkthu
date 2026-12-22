@@ -46,6 +46,23 @@ describe("recording inside Walkthru's phone app", () => {
     expect(posted[2]).toEqual({ v: 1, type: "record", action: "stop", walkthroughId: "w1" });
   });
 
+  it("says so when a long take has almost filled its file (KAL-980)", () => {
+    vi.useFakeTimers();
+    try {
+      render(<NativeShellRecordingToggle walkthroughId="w1" />);
+      const minutesAgo = (m: number) => Date.now() - m * 60_000;
+      fromPhone({ v: 1, type: "record-state", phase: "recording", walkthroughId: "w1", startedAtMs: minutesAgo(80) });
+      act(() => vi.advanceTimersByTime(300));
+      expect(screen.queryByText(/almost as long as one file can hold/)).toBeNull();
+      // Move the clock, not the ticks: 20 minutes of one-second draws takes too long on a busy runner.
+      vi.setSystemTime(Date.now() + 20 * 60_000);
+      act(() => vi.advanceTimersByTime(1_000));
+      expect(screen.getAllByText(/almost as long as one file can hold/).length).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("looks for the kept take after Stop and hands it to Audio once it lands", async () => {
     vi.useFakeTimers();
     try {

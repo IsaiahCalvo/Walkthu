@@ -524,7 +524,7 @@ describe("audio finalization request validation", () => {
     ).toMatchObject({ ok: false });
     expect(
       parseAudioFinalizationBody(
-        { ...body, fileSizeBytes: 100 * 1024 * 1024 + 1 },
+        { ...body, fileSizeBytes: 50 * 1024 * 1024 + 1 },
         "recording-1",
       ),
     ).toMatchObject({ ok: false });

@@ -5,6 +5,7 @@ import {
   type ServerTiming,
   withServerTiming,
 } from "@/lib/performance/server-timing";
+import { openFloorFile } from "@/lib/r2/open-floor-file";
 import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 
@@ -21,7 +22,10 @@ type FloorAssetRow = {
 
 const SIGNED_PDF_URL_TTL_SECONDS = 5 * 60;
 
-function pdfHeaders(row: FloorAssetRow, contentType = "application/pdf") {
+function pdfHeaders(
+  row: Pick<FloorAssetRow, "original_filename">,
+  contentType = "application/pdf",
+) {
   const headers = new Headers();
   headers.set("Content-Type", contentType);
   headers.set("Accept-Ranges", "bytes");
@@ -234,6 +238,23 @@ async function proxyPdfFromStorage({
     return new Response("Could not load PDF", { status: 500 });
   }
 
+  return pdfResponse({ row, request, method, upstream, usedHeadRangeFallback });
+}
+
+async function pdfResponse({
+  row,
+  request,
+  method,
+  upstream,
+  usedHeadRangeFallback,
+}: {
+  row: Pick<FloorAssetRow, "id" | "original_filename">;
+  request: Request;
+  method: "GET" | "HEAD";
+  upstream: Response;
+  usedHeadRangeFallback: boolean;
+}) {
+  const range = request.headers.get("range");
   const embedPdf = new URL(request.url).searchParams.get("embedpdf") === "1";
   const headers = pdfHeaders(
     row,
@@ -271,11 +292,50 @@ async function proxyPdfFromStorage({
   });
 }
 
+/**
+ * The R2 copy for one database call (KAL-980), which carries the access check
+ * the sign-in, row and signing calls below make one by one. pdf.js asks for a
+ * plan in many small ranges, so each saved call counts.
+ */
+async function openedPdfResponse(
+  request: Request,
+  assetId: string,
+  method: "GET" | "HEAD",
+  timing: ServerTiming,
+): Promise<Response | null> {
+  const opened = await timing.measure("open", async () =>
+    openFloorFile(await createClient(), assetId),
+  );
+  if (!opened || opened.format !== "pdf") return null;
+  try {
+    const { upstream, usedHeadRangeFallback } = await timing.measure("r2-fetch", () =>
+      fetchSignedPdf({ signedUrl: opened.url, method, range: request.headers.get("range") }),
+    );
+    if (isUsableUpstreamStatus(upstream.status)) {
+      return pdfResponse({
+        row: { id: assetId, original_filename: opened.originalFilename },
+        request,
+        method,
+        upstream,
+        usedHeadRangeFallback,
+      });
+    }
+    await upstream.body?.cancel();
+  } catch {
+    // R2 did not answer: Storage has the same bytes.
+  }
+  return null;
+}
+
 export async function GET(
   request: Request,
   ctx: { params: Promise<{ assetId: string }> },
 ): Promise<Response> {
   const timing = createServerTiming();
+  const { assetId } = await timing.measure("params", () => ctx.params);
+  const opened = await openedPdfResponse(request, assetId, "GET", timing);
+  if (opened) return withServerTiming(opened, timing);
+
   const user = await timing.measure("auth", () => getCurrentUser());
   if (!user) {
     return withServerTiming(
@@ -284,7 +344,6 @@ export async function GET(
     );
   }
 
-  const { assetId } = await timing.measure("params", () => ctx.params);
   const { row, response } = await timing.measure("asset", () =>
     getPdfAsset(assetId),
   );
@@ -301,12 +360,15 @@ export async function HEAD(
   ctx: { params: Promise<{ assetId: string }> },
 ): Promise<Response> {
   const timing = createServerTiming();
+  const { assetId } = await timing.measure("params", () => ctx.params);
+  const opened = await openedPdfResponse(request, assetId, "HEAD", timing);
+  if (opened) return withServerTiming(opened, timing);
+
   const user = await timing.measure("auth", () => getCurrentUser());
   if (!user) {
     return withServerTiming(new Response(null, { status: 401 }), timing);
   }
 
-  const { assetId } = await timing.measure("params", () => ctx.params);
   const { row, response } = await timing.measure("asset", () =>
     getPdfAsset(assetId),
   );

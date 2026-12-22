@@ -6,6 +6,7 @@ import {
   computePausedDurationMs,
   isRecordingDeletionMode,
   type RecordingDeletionMode,
+  MAX_UPLOAD_BYTES,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
 import { dbErrorReason } from "@/lib/db-error-reason";
@@ -285,7 +286,6 @@ export async function resumeWalkthroughRecordingAction(
 // signed PUT URL for an immutable staging object. The companion attach action
 // range-validates and promotes it to the canonical recording path before the
 // row is attached. Mobile uses the same staging-to-canonical invariant.
-const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SIGNED_READ_URL_TTL_SECONDS = 15 * 60;
 const ALLOWED_WALKTHROUGH_AUDIO_MIME = new Set([
   "audio/webm",
@@ -363,8 +363,8 @@ export async function createWalkthroughRecordingUploadUrlAction(
   if (!input.recordingId)
     return { ok: false, reason: "Missing recording reference." };
   if (input.sizeBytes <= 0) return { ok: false, reason: "Empty audio." };
-  if (input.sizeBytes > MAX_PIN_UPLOAD_BYTES) {
-    return { ok: false, reason: "Audio too large (max 100 MB)." };
+  if (input.sizeBytes > MAX_UPLOAD_BYTES) {
+    return { ok: false, reason: "Audio too large (max 50 MB)." };
   }
 
   const bareType = (input.mimeType ?? "").split(";")[0].trim().toLowerCase();

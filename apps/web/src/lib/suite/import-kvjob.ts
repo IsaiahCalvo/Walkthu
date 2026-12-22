@@ -1,14 +1,14 @@
 import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
-import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX } from "@walkthrough/shared";
+import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX, MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
 import { SUITE_UUID } from "./suite-transfer";
 
 const MB = 1024 * 1024;
 /** The largest file Walkthru's storage takes. */
-export const MAX_IMPORT_FILE_BYTES = 100 * MB;
+export const MAX_IMPORT_FILE_BYTES = MAX_UPLOAD_BYTES;
 const position = z.object({ x: z.number().finite().min(0).max(1), y: z.number().finite().min(0).max(1) });
 /** Words that are nice to have: a wrong kind is dropped, never the whole job. */
 const words = z.string().max(100_000).nullish().catch(undefined);
@@ -97,7 +97,7 @@ function noteOf(item: z.infer<typeof pin>): string | undefined {
 
 class FileTooLarge extends Error {
   constructor(name = "A file in this job package") {
-    super(`${name} is over 100 MB, the most Walkthru can take.`);
+    super(`${name} is over 50 MB, the most Walkthru can take.`);
   }
 }
 

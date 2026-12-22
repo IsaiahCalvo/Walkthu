@@ -1,5 +1,6 @@
 "use server";
 
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
@@ -27,7 +28,6 @@ import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 // still be opened. Nodes and annotations stay on their page numbers.
 
 const BUCKET = "walkthrough-assets";
-const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const ALLOWED_MIME = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const FAILED = "Couldn’t upload the new version. Try again.";
 
@@ -76,7 +76,7 @@ export async function startDrawingRevisionAction(
     return { ok: false, reason: "Empty file" };
   }
   if (input.fileSize > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 100 MB max." };
+    return { ok: false, reason: "File too large — 50 MB max." };
   }
 
   let format: string;
