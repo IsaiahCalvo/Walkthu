@@ -26,15 +26,15 @@ import { planDisplayName } from "@/lib/plan-display-name";
  * drawing goes as uploaded (the walk's marks are not drawn on it); the nodes
  * travel as items. A PNG or JPEG plan becomes a one-page PDF the size of the
  * picture; any other picture (HEIC, WebP) goes as it is. Either way the file
- * says so in `notes`. The photos and videos of the nodes that travel go in
- * `media/` (#585).
+ * says so in `notes`. The photos, videos and recordings of the nodes that travel
+ * go in `media/` (#585, #742).
  */
 
-/** A saved photo or video on a node. */
+/** A saved photo, video or recording on a node. */
 export type WalkPackageZipMedia = {
   id: string;
   nodeId: string;
-  kind: "photo" | "video";
+  kind: "photo" | "video" | "audio";
   capturedAtMs: number;
   storagePath: string;
 };
@@ -65,9 +65,9 @@ export type WalkPackageZipInput = {
   marks?: readonly WalkPackageMark[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations: readonly WalkPackagePageLocation[];
-  /** Node photos and videos, oldest first. */
+  /** Node photos, videos and recordings, oldest first. */
   media?: readonly WalkPackageZipMedia[];
-  /** The list of photos and videos itself could not be read; the file says so. */
+  /** The list of photos, videos and recordings itself could not be read; the file says so. */
   mediaUnreadable?: boolean;
   /** A floor or media file's bytes by its storage path, or null when it can't be read. */
   download: (storagePath: string) => Promise<Uint8Array | null>;
@@ -210,11 +210,14 @@ async function onePagePdf(
   return out.save();
 }
 
+/** Plot opens 150 MB of files at most (its safe-unzip.ts); a little is kept for package.json. */
+const MAX_OPENED_BYTES = 145 * 1024 * 1024;
+
 type Left = { plainNodes: number; noPage: number };
 
 /**
- * Photos and videos the file goes without (#607): "all" when the walk's media
- * list could not be read, else how many files could not be read.
+ * Photos, videos and recordings the file goes without (#607): "all" when the
+ * walk's media list could not be read, else how many files were left out.
  */
 export type MediaLeftOut = number | "all";
 
@@ -223,7 +226,7 @@ function mediaExtension(storagePath: string, kind: WalkPackageZipMedia["kind"]):
   const name = storagePath.split("/").pop() ?? "";
   const dot = name.lastIndexOf(".");
   const ext = dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, "") : "";
-  return ext || (kind === "video" ? "mp4" : "jpg");
+  return ext || { photo: "jpg", video: "mp4", audio: "webm" }[kind];
 }
 
 /** The `.kvjob` file's bytes and its package. */
@@ -302,22 +305,34 @@ async function buildWalkPackageZip(
   );
   const media: WalkPackageMediaInput[] = [];
   let unreadMedia = 0;
-  for (const entry of input.media ?? []) {
+  let largeAudio = 0;
+  let total = files.reduce((sum, { bytes }) => sum + bytes.length, 0);
+  // Recordings last, so a long one never takes a photo's room.
+  const entries = [...(input.media ?? [])].sort((a, b) => Number(a.kind === "audio") - Number(b.kind === "audio"));
+  for (const entry of entries) {
     if (!itemNodeIds.has(entry.nodeId)) continue;
     const bytes = await input.download(entry.storagePath);
     if (!bytes) {
       unreadMedia += 1;
       continue;
     }
+    if (entry.kind === "audio" && total + bytes.length > MAX_OPENED_BYTES) {
+      largeAudio += 1;
+      continue;
+    }
+    total += bytes.length;
     const fileExtension = mediaExtension(entry.storagePath, entry.kind);
     media.push({ id: entry.id, nodeId: entry.nodeId, kind: entry.kind, capturedAtMs: entry.capturedAtMs, fileExtension });
     files.push({ path: `media/${entry.id}.${fileExtension}`, bytes });
   }
   if (input.mediaUnreadable) {
-    notes.push("The walk's photos and videos could not be read, so none are in this file. They stay in Walkthru.");
+    notes.push("The walk's photos, videos and recordings could not be read, so none are in this file. They stay in Walkthru.");
   }
   if (unreadMedia) {
-    notes.push(`${unreadMedia} ${unreadMedia === 1 ? "photo or video" : "photos or videos"} could not be read, so ${unreadMedia === 1 ? "it is" : "they are"} left out. ${unreadMedia === 1 ? "It stays" : "They stay"} in Walkthru.`);
+    notes.push(`${unreadMedia} ${unreadMedia === 1 ? "photo, video or recording" : "photos, videos or recordings"} could not be read, so ${unreadMedia === 1 ? "it is" : "they are"} left out. ${unreadMedia === 1 ? "It stays" : "They stay"} in Walkthru.`);
+  }
+  if (largeAudio) {
+    notes.push(`${largeAudio} ${largeAudio === 1 ? "recording" : "recordings"} would make this file too big to open in Plot, so ${largeAudio === 1 ? "it is" : "they are"} left out. ${largeAudio === 1 ? "It stays" : "They stay"} in Walkthru.`);
   }
   const built = buildWalkPackage({ ...base, media, notes });
   const zip = new JSZip();
@@ -329,6 +344,6 @@ async function buildWalkPackageZip(
     zip,
     package: built.package,
     left: built.left,
-    mediaLeftOut: input.mediaUnreadable ? "all" : unreadMedia,
+    mediaLeftOut: input.mediaUnreadable ? "all" : unreadMedia + largeAudio,
   };
 }

@@ -66,7 +66,7 @@ async function walkPackage() {
       { id: "m1", nodeId: "n1", kind: "photo", capturedAtMs: 1, storagePath: "a/one.jpg" },
       { id: "m2", nodeId: "n1", kind: "video", capturedAtMs: 2, storagePath: "a/two.mp4" },
       { id: "m3", nodeId: "n1", kind: "audio", capturedAtMs: 3, storagePath: "a/three.webm" },
-    ] as never,
+    ],
     marks: [{
       id: "a1", floor_id: "f1", page_index: 0, created_at: "2026-12-01T00:00:00Z", deleted_at: null,
       stroke: { points: line, geometry: { type: "centerline", segments: [line] }, color: "#1122cc", opacity: 1, widthPx: 2, shape: { kind: "line" } },
