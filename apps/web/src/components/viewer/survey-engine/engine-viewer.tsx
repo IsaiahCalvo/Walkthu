@@ -34,6 +34,7 @@ import {
 } from "@/vendor/survey-viewer";
 import type { RailSearchResult } from "../floor-rail-model";
 import { SearchHighlightOverlay } from "../pdf-search-highlight-overlay";
+import { registerTextPage, type TextPage } from "../text-highlight/page-text-registry";
 import { ENGINE_PT_PER_CSS_PX } from "./coords";
 import { installEditCancelOnPinch } from "./edit-cancel-on-pinch";
 import { readPageGeometry, type EnginePageGeometry, type SheetDocument, type SheetPageSpec } from "./sheet-document";
@@ -253,8 +254,18 @@ export function EngineViewer({
     if (!fresh.length) return;
     void Promise.all(
       fresh.map((n) =>
-        readPageGeometry(sheet, n).then(
-          (g) => [n, g] as const,
+        Promise.all([readPageGeometry(sheet, n), sheet.getPage(n)]).then(
+          ([g, page]) => {
+            // The text marks and the measurement labels read the page's words.
+            const pageKey = sheet.pageKeyAt(n);
+            if (pageKey && !cancelled) {
+              // Marks sit on the upright page, whatever way the user turned it.
+              const upright = (options: { scale: number }) => page.getViewport({ ...options, rotation: g.pageRotation });
+              const words = page as unknown as TextPage;
+              registerTextPage(pageKey, { getTextContent: () => words.getTextContent(), getViewport: upright });
+            }
+            return [n, g] as const;
+          },
           () => null,
         ),
       ),
@@ -276,6 +287,11 @@ export function EngineViewer({
       cancelled = true;
     };
   }, [geometry, overlayHosts, sheet]);
+
+  useEffect(() => {
+    if (!sheet) return;
+    return () => sheet.specs.forEach((spec) => registerTextPage(spec.key, null));
+  }, [sheet]);
 
   const callbacks = useRef({ onDocumentLoaded, onPageChanged, onZoomChanged, onZoomPhase, onPageRendered });
   useEffect(() => {
