@@ -37,7 +37,8 @@ function takeStashedToken(): string | null {
 
 export function GuestJoin() {
   const [token, setToken] = useState<string | null | undefined>(undefined);
-  const [signedIn, setSignedIn] = useState(false);
+  // undefined until the session is known.
+  const [signedIn, setSignedIn] = useState<boolean | undefined>(undefined);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +49,9 @@ export function GuestJoin() {
       found = takeStashedToken();
       if (found) window.history.replaceState(null, "", guestLinkUrl("", found));
     }
+    // A half link says so at once, and a whole one shows the form: neither
+    // waits for the sign-in service, which can be slow or out of reach (#1036).
+    setToken(found);
     let live = true;
     void createClient()
       .auth.getSession()
@@ -57,11 +61,11 @@ export function GuestJoin() {
         setSignedIn(Boolean(user));
         const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
         const known = typeof meta.display_name === "string" ? meta.display_name : "";
-        if (known) setName(cleanGuestName(known));
+        // Never over a name they have started to type.
+        if (known) setName((typed) => typed || cleanGuestName(known));
       })
-      .catch(() => {})
-      .finally(() => {
-        if (live) setToken(found);
+      .catch(() => {
+        if (live) setSignedIn(false);
       });
     return () => {
       live = false;
@@ -80,7 +84,10 @@ export function GuestJoin() {
     setError(null);
     try {
       const supabase = createClient();
-      if (!signedIn) {
+      // Asked again when the first look has not come back: a guest sign-in
+      // would replace the account they are already signed in to.
+      const known = signedIn ?? Boolean((await supabase.auth.getSession()).data.session);
+      if (!known) {
         const { error: signInError } = await supabase.auth.signInAnonymously({
           options: { data: { display_name: clean, guest: true } },
         });
@@ -153,7 +160,7 @@ export function GuestJoin() {
         >
           {busy ? "Opening…" : "Open walkthrough"}
         </button>
-        {signedIn ? null : (
+        {signedIn !== false ? null : (
           <Link
             href={`/auth?next=${encodeURIComponent("/guest")}`}
             onClick={() => stashToken(token)}
