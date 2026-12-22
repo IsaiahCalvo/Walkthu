@@ -81,6 +81,7 @@ export function MeasureScalePrompt({
         <label className="flex items-center gap-2">
           <input
             type="radio"
+            className="accent-[var(--accent)]"
             name="measure-scale-mode"
             checked={mode === "calibrate"}
             onChange={() => setMode("calibrate")}
@@ -121,6 +122,7 @@ export function MeasureScalePrompt({
         {canCalibrate ? (
           <input
             type="radio"
+            className="accent-[var(--accent)]"
             name="measure-scale-mode"
             checked={mode === "preset"}
             onChange={() => setMode("preset")}

@@ -1700,7 +1700,7 @@ function PageStrokeOverlay({
   floorId,
   pageIndex,
   pageKey,
-  activeTool,
+  activeTool: chosenTool,
   canSelect,
   canMutate,
   eraserMode,
@@ -1739,6 +1739,15 @@ function PageStrokeOverlay({
   // Draw order (Bring to front / Send to back): later marks paint and take
   // clicks on top.
   const annotations = useMemo(() => sortByStackOrder(pageAnnotations), [pageAnnotations]);
+  // Calibration draws one known length, whichever measure tool asked for it,
+  // then asks for its real size. Picking another tool ends it.
+  const [calibrating, setCalibrating] = useState(false);
+  const [lastTool, setLastTool] = useState(chosenTool);
+  if (lastTool !== chosenTool) {
+    setLastTool(chosenTool);
+    if (chosenTool !== "measure-length") setCalibrating(false);
+  }
+  const activeTool: ToolId = calibrating ? "measure-length" : chosenTool;
   const svgRef = useRef<SVGSVGElement | null>(null);
   // Counter for rate-limited [draw:canvas:stroke-point] logging.
   const pointCounterRef = useRef(0);
@@ -1993,8 +2002,6 @@ function PageStrokeOverlay({
     });
   }, []);
   const [pageSizePt, setPageSizePt] = useState<PageSizePt | null>(null);
-  // Calibration draws a known length before asking for its real size.
-  const [calibrating, setCalibrating] = useState(false);
   const [scalePrompt, setScalePrompt] = useState<{
     draft: PathDraft | null;
     armLength?: () => void;
@@ -3020,13 +3027,15 @@ function PageStrokeOverlay({
           pageHeight: pageRect.h,
           constrain: e.shiftKey,
         });
-        if (result.type === "finish") {
+        // A known length is one straight line: its second end finishes it.
+        const knownLength = calibrating && result.draft.points.length === 2;
+        if (result.type === "finish" || knownLength) {
           pathPressRef.current = null;
           commitPathDraft(result.draft);
         } else {
           pathPressRef.current =
             result.draft.points.length === 1 &&
-            (activeTool === "shape-cloud" || (activeTool === "measure-length" && e.pointerType !== "mouse"))
+            (activeTool === "shape-cloud" || activeTool === "measure-length")
               ? { pointerId: e.pointerId, x: e.clientX, y: e.clientY }
               : null;
           if (pathPressRef.current) {
@@ -3206,6 +3215,7 @@ function PageStrokeOverlay({
       canMutate,
       stylusOnly,
       beginTextEdit,
+      calibrating,
       commitPathDraft,
       eventToPercent,
       eventToStrokePercent,
@@ -5842,6 +5852,19 @@ function PageStrokeOverlay({
           ) : null;
         })() : null}
 
+        {scalePrompt?.draft && pageRect.w > 0 && pageRect.h > 0 ? (
+          // "This line is": the line stays while its length is asked.
+          <path
+            data-calibration-line=""
+            d={pointsToSvgPath(scalePrompt.draft.points, pageRect.w, pageRect.h)}
+            stroke={penStyle.color}
+            strokeWidth={penStyle.widthPx}
+            strokeLinecap="round"
+            fill="none"
+            pointerEvents="none"
+          />
+        ) : null}
+
         {pathDraft && !cloudBox && pageRect.w > 0 && pageRect.h > 0 ? (
           <g data-path-draft={pathDraft.tool} pointerEvents="none">
             <path
@@ -6220,9 +6243,8 @@ function PageStrokeOverlay({
       isActivePage &&
       isMeasureTool(activeTool) &&
       activeTool !== "measure-angle" &&
-      !pageScale &&
+      (calibrating || !pageScale) &&
       !scalePrompt &&
-      !calibrating &&
       typeof document !== "undefined"
         ? createPortal(
             // Survey's chip (PDFViewer .measure-no-scale-chip, marksHidden.css):
@@ -6233,20 +6255,26 @@ function PageStrokeOverlay({
               role="status"
               className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
             >
-              <span>No scale set. Lengths read 1:1.</span>
+              <span>{calibrating ? "Draw along a length you know." : "No scale set. Lengths read 1:1."}</span>
               <button
                 type="button"
-                data-measure-set-scale-button=""
-                onClick={() =>
+                data-measure-set-scale-button={calibrating ? undefined : ""}
+                onClick={() => {
+                  if (calibrating) {
+                    setCalibrating(false);
+                    setPathDraft(null);
+                    setPathHover(null);
+                    return;
+                  }
                   setScalePrompt({
                     draft: null,
                     left: Math.max(8, (window.innerWidth - 248) / 2),
                     top: Math.max(8, (window.innerHeight - 240) / 2),
-                  })
-                }
+                  });
+                }}
                 className="flex-none rounded-full bg-[var(--accent)] px-3 py-1 font-medium text-[var(--on-accent)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:duration-0"
               >
-                Set scale
+                {calibrating ? "Cancel" : "Set scale"}
               </button>
             </div>,
             document.body,
