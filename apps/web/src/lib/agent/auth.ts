@@ -14,6 +14,9 @@ export class AgentError extends Error {
   }
 }
 
+/** A sign-in made for another Kal Voe app (#806). */
+export const WRONG_APP_MESSAGE = "This sign-in does not cover Walkthru. Connect again and allow Walkthru.";
+
 export type AgentActor = {
   db: Awaited<ReturnType<typeof createClient>>;
   userId: string;
@@ -78,7 +81,7 @@ async function exchangeSharedToken(token: string, userId: string) {
   }
   if (response.status === 401 && grant?.error === "invalid_token") return invalidCredentials();
   if (response.status === 403) {
-    throw new AgentError(403, grant?.error === "invalid_audience" ? "invalid_audience" : "Walkthru access denied.");
+    throw new AgentError(403, grant?.error === "invalid_audience" ? WRONG_APP_MESSAGE : "Walkthru access denied.");
   }
   if (response.status !== 200 || typeof grant?.jwt !== "string" || !grant.jwt.trim() ||
       (grant.access !== "read" && grant.access !== "write")) {
@@ -87,7 +90,7 @@ async function exchangeSharedToken(token: string, userId: string) {
   if (grant.userId !== userId) return invalidCredentials();
   if (grant.allowedApps !== undefined &&
       (!Array.isArray(grant.allowedApps) || !grant.allowedApps.includes("walkthru"))) {
-    throw new AgentError(403, "invalid_audience");
+    throw new AgentError(403, WRONG_APP_MESSAGE);
   }
   return { jwt: grant.jwt, canWrite: grant.access === "write" };
 }
@@ -122,7 +125,7 @@ export async function authenticateAgent(request: Request, allowSession = false):
     }
     if (link.allowed_apps != null &&
         (!Array.isArray(link.allowed_apps) || !link.allowed_apps.includes("walkthru"))) {
-      throw new AgentError(403, "invalid_audience");
+      throw new AgentError(403, WRONG_APP_MESSAGE);
     }
     canWrite = link.scopes.includes("write");
     const grant = await exchangeSharedToken(token, link.user_id);

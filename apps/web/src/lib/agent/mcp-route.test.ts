@@ -251,7 +251,9 @@ describe("Pages agent API", () => {
     link = { ...link, allowed_apps: apps };
     const response = await rpc("tools/list", undefined, SAT);
     expect(response.status).toBe(403);
-    expect(await response.json()).toMatchObject({ error: { message: "invalid_audience" } });
+    expect(await response.json()).toMatchObject({
+      error: { message: "This sign-in does not cover Walkthru. Connect again and allow Walkthru." },
+    });
     expect(upstream.mock.calls).toHaveLength(1);
   });
 
