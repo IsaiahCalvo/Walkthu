@@ -114,6 +114,7 @@ export function ShareModal({ walkthroughId, open, onClose, returnFocusRef }: Pro
 
   function handleRevoke(shareLinkId: string) {
     setError(null);
+    setCopyFeedback(null);
     startTransition(async () => {
       const result = await orUnreachable(revokeShareLinkAction({ shareLinkId }));
       if (!result.ok) {

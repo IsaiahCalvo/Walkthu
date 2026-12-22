@@ -1,3 +1,5 @@
+import { publicAppUrl } from "@/lib/public-app-url";
+
 // Helpers for sign-in flows that leave the app and come back: password reset
 // emails, email confirmation links, and Google / Microsoft sign-in.
 
@@ -63,10 +65,7 @@ export function requestOrigin(headerList: Pick<Headers, "get">): string {
     firstValue(headerList.get("x-forwarded-host")) ??
     firstValue(headerList.get("host"));
   if (!host) {
-    return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(
-      /\/+$/,
-      "",
-    );
+    return publicAppUrl() || "http://localhost:3000";
   }
   const forwardedProto = firstValue(headerList.get("x-forwarded-proto"));
   const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
