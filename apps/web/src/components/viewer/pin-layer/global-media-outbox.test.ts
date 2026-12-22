@@ -83,6 +83,7 @@ describe("walkthrough-wide photos with no connection (KAL-696)", () => {
       ok: false as const,
       reason: "Upload failed — check your connection.",
       code: "transport" as const,
+      transient: true,
     }));
     expect(await flushPendingGlobalMedia("w-stop", env(offline))).toBe(0);
     expect(offline).toHaveBeenCalledTimes(1);
