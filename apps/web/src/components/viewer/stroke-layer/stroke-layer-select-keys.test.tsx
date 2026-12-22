@@ -138,6 +138,46 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     expect(picks.current.selectedIds).toEqual(new Set([A]));
   });
 
+  it("shows every copy at once and picks the copies, not the marks they came from", async () => {
+    const saves: Array<() => void> = [];
+    createAnnotationAction.mockImplementation(
+      (input: { annotationId: string; stroke: unknown; pageIndex: number; floorId: string; kind: string }) =>
+        new Promise((resolve) =>
+          saves.push(() =>
+            resolve({
+              ok: true,
+              annotation: {
+                id: input.annotationId,
+                walkthroughId: "walkthrough-1",
+                floorId: input.floorId,
+                pageIndex: input.pageIndex,
+                kind: input.kind,
+                stroke: input.stroke,
+                revision: 1,
+                updatedAt: "2026-11-23T00:00:01.000Z",
+              },
+            }),
+          ),
+        ),
+    );
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    click(hitOf(A));
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    click(hitOf(B), { shiftKey: true, clientX: 600, clientY: 300 });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
+    fireEvent.keyDown(window, { key: "d", code: "KeyD", ctrlKey: true });
+    // Neither copy is saved yet, and both are drawn and picked.
+    await waitFor(() => expect(document.querySelectorAll('[data-annotation-id^="optimistic-"]').length).toBe(2));
+    await waitFor(() => expect(picks.current.selectedIds.size).toBe(2));
+    expect(picks.current.selectedIds.has(A)).toBe(false);
+    await act(async () => saves.shift()!());
+    await waitFor(() => expect(saves.length).toBe(1));
+    await act(async () => saves.shift()!());
+    const made = createAnnotationAction.mock.calls.map(([input]) => input.annotationId);
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set(made)));
+  });
+
   it("drops the pick on Escape, but not while a box is being typed in", async () => {
     render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
     const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;

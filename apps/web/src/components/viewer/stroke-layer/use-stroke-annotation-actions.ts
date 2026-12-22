@@ -274,7 +274,11 @@ export function useStrokeAnnotationActions({
      */
     async (
       stroke: LiveStroke,
-      options?: { historyGroupId?: string | null },
+      options?: {
+        historyGroupId?: string | null;
+        /** Told the mark's id as soon as it is on the page, before it is saved. */
+        onShown?: (tempId: string) => void;
+      },
     ): Promise<boolean> => {
       if (!requireActiveViewer()) return false;
       const payload = withLayer(
@@ -397,7 +401,9 @@ export function useStrokeAnnotationActions({
         });
         return false;
       };
-      return commit();
+      const saving = commit();
+      options?.onShown?.(tempId);
+      return saving;
     },
     [
       addOptimisticAnnotation,

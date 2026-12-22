@@ -592,6 +592,10 @@ export function StrokeLayer({
   // the pages does). An open menu, box or draft takes its own Escape first,
   // and a drag in progress is left alone.
   const pickedCount = selectedAnnotationIds.size;
+  const pickedIdsRef = useRef(selectedAnnotationIds);
+  useEffect(() => {
+    pickedIdsRef.current = selectedAnnotationIds;
+  }, [selectedAnnotationIds]);
   useEffect(() => {
     if (!isFrontViewer || !walkthroughId || activeTool !== "select" || pickedCount === 0) return;
     let pressed = false;
@@ -1009,16 +1013,19 @@ export function StrokeLayer({
     ) => {
       const pageOf = (pageKey: string | undefined) =>
         pageKey ? pages.find((page) => page.pageKey === pageKey) ?? null : null;
-      // New marks save one at a time (the save gate allows one), sharing a
-      // history group so one undo removes the whole paste.
+      // The copies show at once and save in turn (the save gate allows one),
+      // sharing a history group so one undo removes the whole paste. They
+      // become the pick, as in Survey, so a move or Delete acts on them.
       const createAll = async (copies: Array<CopiedMark & { pageKey: string }>) => {
         const historyGroupId = copies.length > 1 ? crypto.randomUUID() : null;
+        const shown: string[] = [];
+        const saves: Array<Promise<boolean>> = [];
         // Copies of a group form a new group of their own.
         const made = regroupedCopies(copies, () => crypto.randomUUID());
         for (const mark of made) {
           const page = pageOf(mark.pageKey);
           if (!page) continue;
-          const saved = await handleStrokeFinalized(
+          saves.push(handleStrokeFinalized(
             {
               pageKey: page.pageKey,
               floorId: page.floorId,
@@ -1028,9 +1035,18 @@ export function StrokeLayer({
               pointerId: -1,
               shapeStroke: mark.stroke as AnnotationStroke,
             },
-            { historyGroupId },
-          );
-          if (!saved) return;
+            { historyGroupId, onShown: (id) => shown.push(id) },
+          ));
+        }
+        if (shown.length === 0 || !walkthroughId) return;
+        replaceMarkSelection(walkthroughId, { nativeIds: shown });
+        await Promise.all(saves);
+        // Saved, each has its real id. Name those to the rest of the viewer,
+        // unless something else was picked meanwhile.
+        const real = shown.map((id) => id.replace(/^optimistic-/, ""));
+        const picked = pickedIdsRef.current;
+        if (picked.size === real.length && real.every((id) => picked.has(id) || picked.has(`optimistic-${id}`))) {
+          replaceMarkSelection(walkthroughId, { nativeIds: real });
         }
       };
       if (command === "place-copies") {
@@ -1188,6 +1204,7 @@ export function StrokeLayer({
       handleStrokeFinalized,
       handleStrokeUpdated,
       pages,
+      walkthroughId,
     ],
   );
   // Where the pointer last was, so a paste lands under it (Survey).
