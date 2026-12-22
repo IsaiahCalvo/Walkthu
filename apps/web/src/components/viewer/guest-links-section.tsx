@@ -19,6 +19,7 @@ import {
   type GuestEditLinkRecord,
   type GuestLinkExpiry,
 } from "@/lib/guest-links";
+import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { formatExpiryLabel } from "@/lib/share-links";
 import { orUnreachable } from "@/lib/server-reach";
 import {
@@ -37,6 +38,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
+  const needsAccount = useGuestNeedsAccount(open);
 
   const refresh = useCallback(() => {
     startTransition(async () => {
@@ -99,7 +101,9 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
       <div>
         <h3 className={HEADING}>New guest edit link</h3>
         <p className="mt-1 text-[12px] leading-5 text-[var(--ink-muted)]">
-          Anyone with the link types a name and can change this walkthrough like a team member:
+          {needsAccount
+            ? "Anyone with the link signs in or makes an account, then can change"
+            : "Anyone with the link types a name and can change"} this walkthrough like a team member:
           nodes, pages, marks, photos and recordings. Their files count against your storage.
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
