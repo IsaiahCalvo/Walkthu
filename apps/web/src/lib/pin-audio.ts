@@ -4,6 +4,7 @@ import {
   createSignedUploadUrlForPinMediaAction,
   attachAudioAction,
 } from "@/app/actions/media-actions";
+import { clearMediaLeftovers, discardUpload } from "./media-leftovers";
 import type { UploadProgress } from "./pin-media";
 import { dispatchWalkthroughEvent } from "./walkthrough-events";
 
@@ -119,6 +120,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   // The clip's length goes on its row so the walk's Audio total counts it (tester report Walkthu #347).
   const durationMs = validDurationMs(args.durationMs) ?? (await readAudioDurationMs(blob));
 
+  await clearMediaLeftovers();
   // 2. Server Action prep — pre-insert media_assets row (kind='audio') + returns signed PUT URL
   const prep = await createSignedUploadUrlForPinMediaAction({
     nodeId,
@@ -164,6 +166,7 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
     });
   } catch (err) {
     const reason = err instanceof Error ? err.message : "Upload failed";
+    await discardUpload(prep.mediaAssetId);
     return { ok: false, reason, code: "transport" };
   }
 
@@ -171,8 +174,13 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   const finalize = await attachAudioAction({
     nodeId,
     mediaAssetId: prep.mediaAssetId,
-  });
+  }).catch(() => null);
+  if (!finalize) {
+    await discardUpload(prep.mediaAssetId);
+    return { ok: false, reason: "Upload failed — check your connection.", code: "transport" };
+  }
   if (!finalize.ok) {
+    await discardUpload(prep.mediaAssetId);
     return { ok: false, reason: finalize.reason, code: "server" };
   }
 

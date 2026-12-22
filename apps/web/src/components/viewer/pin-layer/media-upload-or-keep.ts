@@ -1,6 +1,7 @@
 import type { Dispatch } from "react";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { clearMediaLeftovers } from "@/lib/media-leftovers";
 import { dropPendingMedia, keepPendingMedia, listPendingMedia } from "@/lib/pending-media";
 import { uploadPinMedia } from "@/lib/pin-media";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -137,6 +138,7 @@ export function flushPendingMedia(
   if (current) return current;
   const run = (async () => {
     let sent = 0;
+    await clearMediaLeftovers();
     for (const media of await listPendingMedia(walkthroughId)) {
       // Walkthrough-wide files go through global-media-outbox.ts.
       if (!media.nodeId || isUnsavedNodeId(media.nodeId)) continue;
