@@ -1,5 +1,3 @@
-import { getRequestContext } from "@/lib/web-runtime/request-context";
-
 // Session checks on the server, without a Supabase Auth round trip per call.
 //
 // `auth.getClaims()` verifies the session's access token. With asymmetric JWT
@@ -18,12 +16,6 @@ import { getRequestContext } from "@/lib/web-runtime/request-context";
 // token revoked server-side (sign-out elsewhere, a deleted user) can keep
 // working here for up to VERIFIED_TOKEN_TTL_MS; with asymmetric keys
 // supabase-js itself trusts a token until its `exp`.
-//
-// Cloudflare Workers tie a promise to the request that made it. When that
-// request is cut off (a walk closed while it loads), its check never leaves
-// the shared list, and every later request on that isolate that waits on it
-// is sent to /auth although the person is signed in. There, only checks within
-// one request share a verification.
 
 export const VERIFIED_TOKEN_TTL_MS = 30_000;
 export const MAX_VERIFIED_TOKENS = 500;
@@ -49,33 +41,11 @@ type ClaimsCall = (jwt?: string, options?: unknown) => Promise<ClaimsAnswer>;
 type Entry = { expiresAt: number; answer: ClaimsAnswer };
 
 const verified = new Map<string, Entry>();
-type Inflight = Map<string, Promise<ClaimsAnswer>>;
-const sharedInflight: Inflight = new Map();
-let inflightByRequest = new WeakMap<object, Inflight>();
-
-function onCloudflareWorkers() {
-  return (
-    typeof navigator !== "undefined" &&
-    navigator.userAgent === "Cloudflare-Workers"
-  );
-}
-
-function inflightChecks(): Inflight {
-  if (!onCloudflareWorkers()) return sharedInflight;
-  const request = getRequestContext();
-  if (!request) return new Map();
-  let checks = inflightByRequest.get(request);
-  if (!checks) {
-    checks = new Map();
-    inflightByRequest.set(request, checks);
-  }
-  return checks;
-}
+const inflight = new Map<string, Promise<ClaimsAnswer>>();
 
 export function resetVerifiedTokenCache() {
   verified.clear();
-  sharedInflight.clear();
-  inflightByRequest = new WeakMap();
+  inflight.clear();
 }
 
 export function verifiedTokenCacheSize() {
@@ -139,7 +109,6 @@ export function withCachedGetClaims<T extends ClaimsAuth>(
       verified.delete(token);
     }
 
-    const inflight = inflightChecks();
     const pending = inflight.get(token);
     if (pending) return pending;
 

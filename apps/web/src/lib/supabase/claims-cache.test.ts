@@ -1,5 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { runWithRequestContext } from "@/lib/web-runtime/request-context";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_VERIFIED_TOKENS,
   VERIFIED_TOKEN_TTL_MS,
@@ -66,55 +65,6 @@ describe("withCachedGetClaims", () => {
     release();
     await both;
     expect(verify).toHaveBeenCalledTimes(1);
-  });
-
-  describe("on Cloudflare Workers", () => {
-    beforeEach(() => vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" }));
-    afterEach(() => vi.unstubAllGlobals());
-
-    const inRequest = <T,>(fn: () => Promise<T>) =>
-      runWithRequestContext({ request: new Request("https://walkthru.test/") }, fn);
-
-    it("never waits on another request's check", async () => {
-      const first = fakeAuth("t", () => ok());
-      const second = fakeAuth("t", () => ok());
-      withCachedGetClaims(first.auth);
-      withCachedGetClaims(second.auth);
-
-      await Promise.all([
-        inRequest(() => first.auth.getClaims()),
-        inRequest(() => second.auth.getClaims()),
-      ]);
-
-      expect(first.verify).toHaveBeenCalledTimes(1);
-      expect(second.verify).toHaveBeenCalledTimes(1);
-    });
-
-    it("is not held up by a check whose request was cut off", async () => {
-      const cutOff = fakeAuth("t", () => ok());
-      cutOff.auth.getClaims = () => new Promise(() => {});
-      const next = fakeAuth("t", () => ok("user-1"));
-      withCachedGetClaims(cutOff.auth);
-      withCachedGetClaims(next.auth);
-
-      void inRequest(() => cutOff.auth.getClaims());
-      const { result } = await inRequest(() => next.auth.getClaims());
-
-      expect(result.data?.claims.sub).toBe("user-1");
-    });
-
-    it("shares a check within one request, and a finished one across requests", async () => {
-      const first = fakeAuth("t", () => ok());
-      const second = fakeAuth("t", () => ok());
-      withCachedGetClaims(first.auth);
-      withCachedGetClaims(second.auth);
-
-      await inRequest(() => Promise.all([first.auth.getClaims(), first.auth.getClaims()]));
-      await inRequest(() => second.auth.getClaims());
-
-      expect(first.verify).toHaveBeenCalledTimes(1);
-      expect(second.verify).not.toHaveBeenCalled();
-    });
   });
 
   it("never keeps a failed or anonymous answer", async () => {
