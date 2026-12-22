@@ -188,7 +188,7 @@ describe("getSignedReadUrlForMediaAssetAction", () => {
     const signFailed = await getSignedReadUrlForMediaAssetAction({
       mediaAssetId: "media-1",
     });
-    expect(signFailed).toEqual({ ok: false, reason: "denied" });
+    expect(signFailed).toEqual({ ok: false, reason: "Couldn’t open the file. Try again." });
     expect(resolveR2ReadUrlMock).not.toHaveBeenCalled();
 
     mockMediaReadClient();

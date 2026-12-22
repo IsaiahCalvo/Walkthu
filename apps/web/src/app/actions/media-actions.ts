@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
+import { dbErrorReason } from "@/lib/db-error-reason";
 import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
@@ -162,7 +163,7 @@ export async function createSignedUploadUrlForPinMediaAction(
       : {}),
   });
   if (insertErr) {
-    return { ok: false, reason: insertErr.message };
+    return { ok: false, reason: dbErrorReason(insertErr, "Couldn’t save the file. Try again.") };
   }
 
   // Generate the signed upload URL.
@@ -178,7 +179,7 @@ export async function createSignedUploadUrlForPinMediaAction(
       .eq("walkthrough_id", access.walkthroughId);
     return {
       ok: false,
-      reason: signErr?.message ?? "Could not create upload URL.",
+      reason: dbErrorReason(signErr, "Couldn’t save the file. Try again."),
     };
   }
 
@@ -253,7 +254,7 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
     captured_at_ms: Date.now(),
     created_during_recording_id: activeRecording?.id ?? null,
   });
-  if (insertErr) return { ok: false, reason: insertErr.message };
+  if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, "Couldn’t save the file. Try again.") };
 
   const { data: signed, error: signErr } = await supabase.storage
     .from("walkthrough-assets")
@@ -266,7 +267,7 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
       .eq("walkthrough_id", access.walkthroughId);
     return {
       ok: false,
-      reason: signErr?.message ?? "Could not create upload URL.",
+      reason: dbErrorReason(signErr, "Couldn’t save the file. Try again."),
     };
   }
 
@@ -424,7 +425,7 @@ export async function attachMediaAction(
     .eq("id", input.mediaAssetId)
     .eq("node_id", input.nodeId)
     .eq("walkthrough_id", node.walkthrough_id);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t save the file. Try again.") };
 
   // Client state adds the confirmed media without remounting the viewer.
   return { ok: true };
@@ -455,7 +456,7 @@ export async function finalizeWalkthroughMediaAction(
     .eq("id", input.mediaAssetId)
     .eq("walkthrough_id", upload.row.walkthrough_id)
     .is("deleted_at", null);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t save the file. Try again.") };
 
   return { ok: true };
 }
@@ -500,7 +501,7 @@ export async function getSignedReadUrlForMediaAssetAction(
   if (signErr || !signed) {
     return {
       ok: false,
-      reason: signErr?.message ?? "Could not create read URL.",
+      reason: dbErrorReason(signErr, "Couldn’t open the file. Try again."),
     };
   }
 
@@ -548,7 +549,7 @@ export async function deleteMediaAction(
     .update({ deleted_at: now })
     .eq("id", input.mediaAssetId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (updateErr) return { ok: false, reason: updateErr.message };
+  if (updateErr) return { ok: false, reason: dbErrorReason(updateErr, "Couldn’t delete the file. Try again.") };
 
   // The file stays in Storage while the row is tombstoned so undo can bring
   // it back (restoreMediaAction).
@@ -599,7 +600,7 @@ export async function restoreMediaAction(input: {
     .update({ deleted_at: null })
     .eq("id", input.mediaAssetId)
     .eq("walkthrough_id", access.walkthroughId);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t bring the file back. Try again.") };
   return { ok: true };
 }
 
