@@ -60,6 +60,7 @@ import { useViewerActiveState } from "../viewer-active-state";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { createNodeInTurn } from "./node-create-queue";
 import { dropPendingNode, keepPendingNode, removePendingNodeRecord } from "./node-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { shouldGuardPlacedNodeTap, swallowTapClickOnPlacedNode } from "./placed-node-tap-click";
@@ -452,7 +453,9 @@ function PinOverlayComponent({
         placedAt: new Date().toISOString(),
       });
     startTransition(async () => {
-      const result = await orUnreachable(createNodeAction(input));
+      const result = await orUnreachable(
+        createNodeInTurn(walkthroughId, () => createNodeAction(input)),
+      );
       if (result.ok) {
         if (persistedLocally) removePendingNodeRecord(walkthroughId, tempId);
         confirmPlacedNode({ dispatch, walkthroughId, tempId, node: result.node });

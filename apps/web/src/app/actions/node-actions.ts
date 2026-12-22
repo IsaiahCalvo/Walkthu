@@ -84,6 +84,44 @@ function nodeSuiteFields(row: NodeSuiteRow | null | undefined): NodeSuiteFields 
 
 const CLIENT_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 
+/**
+ * The Node an earlier send made for this client id. One deleted since is a
+ * refusal: sending it again must not bring it back as a new Node (#1159).
+ */
+async function findNodeByClientId(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  walkthroughId: string,
+  clientId: string,
+): Promise<CreateNodeResult | null> {
+  const { data, error } = await supabase
+    .from("nodes")
+    .select(`id,title,page_index,x_pct,y_pct,floor_id,walkthrough_id,node_type_id,updated_at,created_during_recording_id,deleted_at,${NODE_SUITE_COLUMNS}`)
+    .eq("walkthrough_id", walkthroughId)
+    .eq("client_id", clientId)
+    .order("deleted_at", { ascending: false, nullsFirst: true })
+    .limit(1)
+    .maybeSingle();
+  if (error) return { ok: false, reason: error.message };
+  if (!data) return null;
+  if (data.deleted_at) return { ok: false, reason: "This Node was deleted." };
+  return {
+    ok: true,
+    node: {
+      id: data.id,
+      title: data.title,
+      pageIndex: data.page_index,
+      xPct: Number(data.x_pct),
+      yPct: Number(data.y_pct),
+      floorId: data.floor_id,
+      walkthroughId: data.walkthrough_id,
+      nodeTypeId: data.node_type_id ?? null,
+      updatedAt: data.updated_at,
+      createdDuringRecordingId: data.created_during_recording_id ?? null,
+      ...nodeSuiteFields(data),
+    },
+  };
+}
+
 export async function createNodeAction(
   input: CreateNodeInput,
 ): Promise<CreateNodeResult> {
@@ -112,33 +150,8 @@ export async function createNodeAction(
   if (clientId !== null && !CLIENT_ID_PATTERN.test(clientId))
     return { ok: false, reason: "Invalid client id." };
   if (clientId !== null) {
-    const { data: existing, error: existingError } = await supabase
-      .from("nodes")
-      .select(`id,title,page_index,x_pct,y_pct,floor_id,walkthrough_id,node_type_id,updated_at,created_during_recording_id,${NODE_SUITE_COLUMNS}`)
-      .eq("walkthrough_id", access.walkthroughId)
-      .eq("client_id", clientId)
-      .is("deleted_at", null)
-      .limit(1)
-      .maybeSingle();
-    if (existingError) return { ok: false, reason: existingError.message };
-    if (existing) {
-      return {
-        ok: true,
-        node: {
-          id: existing.id,
-          title: existing.title,
-          pageIndex: existing.page_index,
-          xPct: Number(existing.x_pct),
-          yPct: Number(existing.y_pct),
-          floorId: existing.floor_id,
-          walkthroughId: existing.walkthrough_id,
-          nodeTypeId: existing.node_type_id ?? null,
-          updatedAt: existing.updated_at,
-          createdDuringRecordingId: existing.created_during_recording_id ?? null,
-          ...nodeSuiteFields(existing),
-        },
-      };
-    }
+    const earlier = await findNodeByClientId(supabase, access.walkthroughId, clientId);
+    if (earlier) return earlier;
   }
 
   const { data: floor, error: floorError } = await supabase
@@ -177,6 +190,11 @@ export async function createNodeAction(
     p_y_pct: input.yPct,
     p_node_type_id: input.nodeTypeId ?? null,
   });
+  if (error?.code === "23505" && clientId !== null) {
+    // Another send of this Node saved first.
+    const earlier = await findNodeByClientId(supabase, access.walkthroughId, clientId);
+    if (earlier) return earlier;
+  }
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
     return { ok: false, reason: error?.message ?? "Create failed." };
   }

@@ -1,6 +1,7 @@
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { dropPendingNodeChange } from "./node-change-outbox";
+import { createNodeInTurn } from "./node-create-queue";
 import {
   clearDraft,
   draftKey,
@@ -155,9 +156,15 @@ export function flushPendingNodes(walkthroughId: string, env: FlushNodesEnv): Pr
 async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<number> {
   let sent = 0;
   for (const pending of readAll(walkthroughId)) {
-    // Deleted on this device since the run started.
-    if (!readAll(walkthroughId).some((row) => row.tempId === pending.tempId)) continue;
-    const result = await orUnreachable(env.create(createInputFor(pending)));
+    const result = await orUnreachable(
+      createNodeInTurn(walkthroughId, async () => {
+        // Deleted on this device since the run started, or saved by the send
+        // that was ahead of this one.
+        if (!isPendingNodeId(walkthroughId, pending.tempId)) return null;
+        return env.create(createInputFor(pending));
+      }),
+    );
+    if (result === null) continue;
     if (isUnreachable(result)) break;
     // Deleted while the send was in flight: the caller's created-event
     // handler deletes the saved copy.
