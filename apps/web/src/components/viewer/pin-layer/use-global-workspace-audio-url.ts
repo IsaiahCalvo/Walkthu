@@ -12,40 +12,39 @@ export function useGlobalWorkspaceAudioUrl(
   recordingId: string | null,
   enabled = true,
 ): GlobalWorkspaceAudioUrlState {
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [audioError, setAudioError] = useState<string | null>(null);
+  // Kept with the recording it is for: paging to another one must not leave
+  // the last one's audio playing under the new title while the link loads.
+  const [answer, setAnswer] = useState<{
+    recordingId: string;
+    audioUrl: string | null;
+    audioError: string | null;
+  } | null>(null);
 
   useEffect(() => {
-    if (!enabled || !recordingId) {
-      queueMicrotask(() => {
-        setAudioUrl(null);
-        setAudioError(null);
-      });
-      return;
-    }
+    if (!enabled || !recordingId) return;
     let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) setAudioError(null);
-    });
     void getSignedReadUrlForRecordingAction({ recordingId }).then((result) => {
       if (cancelled) return;
-      if (result.ok) {
-        setAudioUrl(result.signedReadUrl);
-      } else {
-        setAudioUrl(null);
-        setAudioError(result.reason);
-      }
+      setAnswer(
+        result.ok
+          ? { recordingId, audioUrl: result.signedReadUrl, audioError: null }
+          : { recordingId, audioUrl: null, audioError: result.reason },
+      );
     }).catch(() => {
       // A thrown action (server error, lost connection) must say so, not
       // leave the tab claiming there is no audio.
       if (cancelled) return;
-      setAudioUrl(null);
-      setAudioError("Couldn\u2019t load this recording. Check your connection and try again.");
+      setAnswer({
+        recordingId,
+        audioUrl: null,
+        audioError: "Couldn\u2019t load this recording. Check your connection and try again.",
+      });
     });
     return () => {
       cancelled = true;
     };
   }, [enabled, recordingId]);
 
-  return { audioUrl, audioError };
+  const current = enabled && answer?.recordingId === recordingId ? answer : null;
+  return { audioUrl: current?.audioUrl ?? null, audioError: current?.audioError ?? null };
 }
