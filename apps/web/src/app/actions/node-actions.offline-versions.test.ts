@@ -100,6 +100,28 @@ describe("a move kept offline", () => {
   });
 });
 
+// #1026: the last Tag won and the other person was never told.
+describe("a Tag typed over a Tag", () => {
+  beforeEach(() => {
+    tables.nodes[0]!.title = "Theirs";
+  });
+
+  it("is refused when someone else changed it meanwhile, and says what it is now", async () => {
+    expect(await updateNodeAction({ nodeId: "n1", title: "Mine", expected: { title: "Before" } })).toMatchObject({
+      ok: false,
+      renamedTo: "Theirs",
+    });
+    expect(tables.nodes[0]).toMatchObject({ title: "Theirs" });
+  });
+
+  it("lands on the Tag this device saw, on the same Tag, and from an app that sends no Tag to compare", async () => {
+    expect((await updateNodeAction({ nodeId: "n1", title: "Theirs ", expected: { title: "Before" } })).ok).toBe(true);
+    expect((await updateNodeAction({ nodeId: "n1", title: "Mine", expected: { title: " Theirs" } })).ok).toBe(true);
+    expect((await updateNodeAction({ nodeId: "n1", title: "Later" })).ok).toBe(true);
+    expect(tables.nodes[0]).toMatchObject({ title: "Later" });
+  });
+});
+
 describe("a delete kept offline", () => {
   it("keeps the Node when a photo was added after the delete was made", async () => {
     tables.media_assets!.push({

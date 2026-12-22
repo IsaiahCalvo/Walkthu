@@ -120,7 +120,7 @@ export function PopupPillHead({
     startTransition(() => trackNodeStep(async () => {
       // Through the Node outbox (KAL-684 / #377): keeps offline renames on
       // this device and sends them automatically once back online.
-      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }).catch(
+      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }, { title: savedTitle }).catch(
         () => null,
       );
       if (!result || isUnreachable(result)) return null;
@@ -135,10 +135,11 @@ export function PopupPillHead({
       }
       // Refused for good: the draft would only bring the refused title back.
       clearDraft(titleKey);
-      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      const kept = result.renamedTo ?? baseline;
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: kept });
       setTitleState((current) => ({
         ...current,
-        name: baseline,
+        name: kept,
         focusedPreviousTitle: null,
       }));
       return null;

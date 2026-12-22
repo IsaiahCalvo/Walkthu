@@ -31,6 +31,7 @@ import {
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { saveNodeChange } from "./node-change-outbox";
+import { NODE_NOT_FOUND_REASON } from "@/lib/node-change-conflict";
 import { announceNodeChangeRefused } from "./node-change-refusals";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -262,7 +263,8 @@ export function Pin({
         if (!result.ok) {
           // Refused: put the Node back and say so (node-change-notice.tsx).
           dispatch({ type: "NODE_POSITION_OPTIMISTIC", pinId, xPct, yPct });
-          announceNodeChangeRefused({
+          // A Node someone else deleted is told by saveNodeChange itself.
+          if (result.reason !== NODE_NOT_FOUND_REASON) announceNodeChangeRefused({
             walkthroughId: viewerWalkthroughId,
             change: { nodeId: pinId, fields: { xPct: newXPct, yPct: newYPct } },
             reason: result.reason,

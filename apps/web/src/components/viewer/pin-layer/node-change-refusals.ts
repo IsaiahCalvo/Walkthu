@@ -1,3 +1,4 @@
+import { NODE_NOT_FOUND_REASON } from "@/lib/node-change-conflict";
 import type { NodeChangeRefusal, PendingNodeChange } from "./node-change-outbox";
 
 /**
@@ -11,6 +12,29 @@ export type NodeChangeRefused = {
   reason: string;
   refusal?: NodeChangeRefusal;
 };
+
+/**
+ * A save made with a connection was refused because someone else deleted the
+ * Node or changed its Tag meanwhile (#1026). Other refusals are told where
+ * they happen.
+ */
+export function announceNewerWork(
+  walkthroughId: string,
+  change: PendingNodeChange,
+  result: { ok: boolean; reason?: string; renamedTo?: string },
+) {
+  if (result.ok || !result.reason) return;
+  if (result.renamedTo !== undefined) {
+    announceNodeChangeRefused({
+      walkthroughId,
+      change,
+      reason: result.reason,
+      refusal: { renamedTo: result.renamedTo },
+    });
+  } else if (result.reason === NODE_NOT_FOUND_REASON) {
+    announceNodeChangeRefused({ walkthroughId, change, reason: result.reason });
+  }
+}
 
 const listeners = new Set<(event: NodeChangeRefused) => void>();
 
