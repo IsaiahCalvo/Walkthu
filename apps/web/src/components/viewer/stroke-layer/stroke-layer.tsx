@@ -388,9 +388,11 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
 const TOUCH_DOUBLE_TAP_DISTANCE_PX = 36;
+/** The phone's sheet of the same controls (phone-tool-sheet.tsx). */
+const TEXT_STYLE_SHEET = '[data-testid="tool-settings-sheet"]';
 /** Font, size, colour and format: using them keeps an open text box open. */
 const TEXT_STYLE_CONTROLS =
-  '[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"]';
+  `[data-tool-dock-popover], [data-annotation-color-trigger], [data-testid="viewer-tool-subrow"], ${TEXT_STYLE_SHEET}, [data-testid="tool-settings-sheet-backdrop"]`;
 /** A path tool's press that moves this far draws by dragging, not by clicks. */
 const PATH_DRAG_PX = 10;
 
@@ -4383,7 +4385,7 @@ function PageStrokeOverlay({
     let timers: number[] = [];
     const backToTyping = () => {
       const active = document.activeElement;
-      if (document.querySelector("[data-tool-dock-popover]") || active?.matches("input, select, textarea")) return;
+      if (document.querySelector(`[data-tool-dock-popover], ${TEXT_STYLE_SHEET}:not([hidden], [inert])`) || active?.matches("input, select, textarea")) return;
       field()?.focus({ preventScroll: true });
     };
     const onClick = () => {

@@ -222,6 +222,43 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     off();
   });
 
+  it("the phone's style sheet keeps the box open, and closing it goes back to typing (#711)", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
+    const svg = await waitFor(() => {
+      const el = document.querySelector<SVGSVGElement>("svg[data-page-key]") ?? document.querySelector("svg");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.pointerDown(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
+    const draft = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(draft, { target: { value: "Typed" } });
+    draft.focus();
+
+    // The sheet opens and takes the focus.
+    const sheet = document.createElement("div");
+    sheet.setAttribute("data-testid", "tool-settings-sheet");
+    sheet.innerHTML = "<button>Bold</button>";
+    const dim = document.createElement("div");
+    dim.setAttribute("data-testid", "tool-settings-sheet-backdrop");
+    document.body.append(dim, sheet);
+    const bold = sheet.querySelector("button")!;
+    bold.focus();
+    fireEvent.pointerDown(bold);
+    fireEvent.click(bold);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.activeElement).toBe(bold);
+    expect(screen.getByRole("textbox", { name: "Text annotation" })).toBe(draft);
+
+    // A tap on the dim shuts it.
+    fireEvent.pointerDown(dim);
+    fireEvent.click(dim);
+    sheet.setAttribute("inert", "");
+    await waitFor(() => expect(document.activeElement).toBe(draft));
+    expect((draft as HTMLTextAreaElement).value).toBe("Typed");
+    sheet.remove();
+    dim.remove();
+  });
+
   it("a Text tool tap on a text box edits it instead of opening a new box (KAL-959)", async () => {
     renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
     const svg = await waitFor(() => {
