@@ -54,6 +54,28 @@ export function glideFrom(node: HTMLElement, from: Box, win?: Window): Animation
 
 const running = new WeakMap<HTMLElement, Animation>();
 
+let liftedCount = 0;
+
+/**
+ * Grabbing for the whole drag, over anything: while `active`, <html> carries
+ * `data-drag-cursor` and globals.css paints the grabbing cursor on every
+ * element. An attribute on <html>, not `html:has([data-drag-lifted]) *`:
+ * that rule made every node the page added or removed restyle the whole
+ * document, a dropped frame at the end of every pinch on a phone.
+ */
+export function useDragCursor(active: boolean) {
+  useLayoutEffect(() => {
+    if (!active || typeof document === "undefined") return;
+    const root = document.documentElement;
+    liftedCount += 1;
+    root.setAttribute("data-drag-cursor", "");
+    return () => {
+      liftedCount = Math.max(0, liftedCount - 1);
+      if (liftedCount === 0) root.removeAttribute("data-drag-cursor");
+    };
+  }, [active]);
+}
+
 /**
  * The drop, for an item held in place (no DragOverlay). dnd-kit puts it in
  * its gap in one frame from wherever the pointer left it; this keeps the
@@ -63,6 +85,7 @@ const running = new WeakMap<HTMLElement, Animation>();
 export function useDropGlide<T extends HTMLElement>(isDragging: boolean): RefObject<T | null> {
   const ref = useRef<T | null>(null);
   const held = useRef<Box | null>(null);
+  useDragCursor(isDragging);
   useLayoutEffect(() => {
     const node = ref.current;
     if (isDragging) {
@@ -94,20 +117,29 @@ export function useReorderGlide(
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const children = [...container.querySelectorAll<HTMLElement>("[data-glide-key]")];
+    const measure = () => {
+      const next = new Map<string, Box>();
+      for (const child of container.querySelectorAll<HTMLElement>("[data-glide-key]")) {
+        // Where it is drawn now, so a second swap mid-glide starts from there.
+        const rect = child.getBoundingClientRect();
+        next.set(child.dataset.glideKey ?? "", { left: rect.left, top: rect.top });
+      }
+      last.current = next;
+    };
     if (lastOrder.current !== order) {
-      for (const child of children) {
+      for (const child of container.querySelectorAll<HTMLElement>("[data-glide-key]")) {
         const from = last.current.get(child.dataset.glideKey ?? "");
         if (from) glideFrom(child, from);
       }
       lastOrder.current = order;
+      measure();
+      return;
     }
-    const next = new Map<string, Box>();
-    for (const child of children) {
-      // Where it is drawn now, so a second swap mid-glide starts from there.
-      const rect = child.getBoundingClientRect();
-      next.set(child.dataset.glideKey ?? "", { left: rect.left, top: rect.top });
-    }
-    last.current = next;
+    // Any other render (a zoom, a pinch ending) must not force a layout in
+    // the middle of React's commit: on a phone that cost a whole frame at the
+    // end of every pinch. Measure on the next frame instead, when the layout
+    // is done anyway.
+    const frame = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(frame);
   });
 }

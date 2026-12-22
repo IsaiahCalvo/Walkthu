@@ -7,7 +7,7 @@
 // this only asks it (goToPage, focusPageRect, magnificationModule) and
 // listens (onPageChanged, onZoomChanged, the live zoom event).
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import type { PageOrderReference } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import type { SurveyEngineHandle } from "@/vendor/survey-viewer";
@@ -126,17 +126,24 @@ export function useEngineNavigation({
   );
   const onEngineZoomChanged = useCallback(
     (next: number, fitMode: "fit" | "fitw" | "fith" | null) => {
-      setScale(next);
       liveScale.set(next);
-      if (fitMode === "fit") setZoomMode("fit-page");
-      else if (fitMode === "fitw") setZoomMode("fit-width");
-      else if (fitMode === "fith") setZoomMode("fit-height");
+      // The engine has already drawn the new zoom; the rest of the viewer
+      // catches up in a transition, so its re-render never shares a frame
+      // with the end of a pinch (it cost a dropped frame on phones).
+      startTransition(() => {
+        setScale(next);
+        if (fitMode === "fit") setZoomMode("fit-page");
+        else if (fitMode === "fitw") setZoomMode("fit-width");
+        else if (fitMode === "fith") setZoomMode("fit-height");
+      });
     },
     [liveScale],
   );
   // A pinch, a wheel zoom or a zoom button is a zoom of your own.
   const onEngineZoomPhase = useCallback((phase: "gesture-start" | "settle") => {
-    if (phase === "gesture-start") setZoomMode("custom");
+    // In a transition, as above: the viewer's re-render must not hold up
+    // the pinch's first frames.
+    if (phase === "gesture-start") startTransition(() => setZoomMode("custom"));
   }, []);
   const onEngineLiveZoom = useCallback((next: number) => liveScale.set(next), [liveScale]);
 

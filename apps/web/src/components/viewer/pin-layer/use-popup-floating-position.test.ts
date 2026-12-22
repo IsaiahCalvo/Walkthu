@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
 import {
+  followViewportResize,
+  POPUP_MAX_HEIGHT_VAR,
+  POPUP_MAX_WIDTH_VAR,
   getPopupScaleFactors,
   getPopupTransformOrigin,
   MIN_POPUP_SCALE,
@@ -36,5 +40,35 @@ describe("popup floating position helpers", () => {
     expect(getPopupTransformOrigin("bottom")).toBe("50% 0%");
     expect(getPopupTransformOrigin("left-end")).toBe("100% 50%");
     expect(getPopupTransformOrigin("right")).toBe("0% 50%");
+  });
+});
+
+describe("followViewportResize", () => {
+  it("clears the card's caps and places it again when the keyboard goes down", () => {
+    const listeners: Array<() => void> = [];
+    const viewport = {
+      height: 471,
+      addEventListener: (_: string, fn: () => void) => listeners.push(fn),
+      removeEventListener: vi.fn(),
+    };
+    vi.stubGlobal("visualViewport", viewport);
+    const card = document.createElement("div");
+    card.style.setProperty(POPUP_MAX_HEIGHT_VAR, "262px");
+    card.style.setProperty(POPUP_MAX_WIDTH_VAR, "220px");
+    const update = vi.fn();
+    const stop = followViewportResize(card, update);
+
+    listeners.forEach((fn) => fn());
+    expect(update).not.toHaveBeenCalled();
+
+    viewport.height = 874;
+    listeners.forEach((fn) => fn());
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(card.style.getPropertyValue(POPUP_MAX_HEIGHT_VAR)).toBe("");
+    expect(card.style.getPropertyValue(POPUP_MAX_WIDTH_VAR)).toBe("");
+
+    stop();
+    expect(viewport.removeEventListener).toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });

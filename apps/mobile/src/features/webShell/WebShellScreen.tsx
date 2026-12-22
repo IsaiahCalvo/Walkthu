@@ -25,6 +25,7 @@ import { webShellAppUrl } from "./webShellAppUrl";
 import { createWebShellRecordingBridge } from "./webShellRecording";
 import { phoneIsOffline } from "./shellOffline";
 import { mobileReleaseChannel } from "@/lib/releaseChannel";
+import { emptyPageReloadScript } from "./emptyPageReload";
 
 export function WebShellScreen({
   session,
@@ -140,6 +141,9 @@ export function WebShellScreen({
       containerStyle={styles.web}
       injectedJavaScriptBeforeContentLoaded={bootScript}
       onMessage={onMessage}
+      // An empty answer (seen as a new web build went live) is not a load
+      // error: check the app is there, and reload if it is not.
+      onLoadEnd={() => webRef.current?.injectJavaScript(emptyPageReloadScript)}
       onNavigationStateChange={(nav: { canGoBack: boolean }) => {
         canGoBack.current = nav.canGoBack;
       }}
