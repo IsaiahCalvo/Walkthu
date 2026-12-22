@@ -129,6 +129,9 @@ jobs:
           xcrun simctl privacy "$UDID" grant microphone host.exp.Exponent
           # Skip the keyboard's one-time "slide to type" card.
           xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          # Expo Go's own first-run card and its round tools button cover the app.
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool true || true
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuShowFloatingActionButton -bool false || true
 
       - name: Walk the phone app
         run: |
@@ -157,7 +160,7 @@ jobs:
               ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i expo && cp ~/Library/Logs/DiagnosticReports/Expo* "$d/" || true
             fi
           done
-          if [[ "$failed" == *1-sign-in* ]]; then
+          if [[ "$failed" == *1-sign-in* ]] && ! find "$OUT/1-sign-in" -name 1-welcome.png | grep -q .; then
             # The app didn't start: say why, with the app in development mode,
             # which prints its own errors in the bundler's log.
             pkill -f "expo start" || true

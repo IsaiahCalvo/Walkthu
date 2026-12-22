@@ -15,6 +15,14 @@ name: 6-try
       notVisible: "Pan tool|On this device only.*|Load [0-9]+"
     commands:
       - openLink: http://127.0.0.1:4173/try
+      # Safari's own one-time tip covers the page.
+      - extendedWaitUntil:
+          visible: "Close"
+          timeout: 20000
+          optional: true
+      - tapOn:
+          text: "Close"
+          optional: true
 - extendedWaitUntil:
     visible: "Pan tool"
     timeout: 60000
