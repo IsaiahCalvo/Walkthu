@@ -127,6 +127,31 @@ export function addPathClick(
   return { type: "continue", draft: { tool, points } };
 }
 
+/**
+ * The Cloud tool dragged like the Rectangle: the box from corner to corner,
+ * a square with Shift. As in Survey, where Cloud is a dragged box.
+ */
+export function cloudBoxDraft(
+  from: StrokePoint,
+  to: StrokePoint,
+  { pageWidth, pageHeight, square = false }: { pageWidth: number; pageHeight: number; square?: boolean },
+): PathDraft {
+  let end = to;
+  if (square) {
+    const dx = (to.xPct - from.xPct) * pageWidth;
+    const dy = (to.yPct - from.yPct) * pageHeight;
+    const side = Math.max(Math.abs(dx), Math.abs(dy));
+    end = {
+      xPct: clampUnit(from.xPct + (Math.sign(dx) * side) / pageWidth),
+      yPct: clampUnit(from.yPct + (Math.sign(dy) * side) / pageHeight),
+    };
+  }
+  return {
+    tool: "shape-cloud",
+    points: [from, { xPct: end.xPct, yPct: from.yPct }, end, { xPct: from.xPct, yPct: end.yPct }],
+  };
+}
+
 /** The corners plus the rubber-band edge to the pointer, for the preview. */
 export function pathPreviewPoints(
   draft: PathDraft,

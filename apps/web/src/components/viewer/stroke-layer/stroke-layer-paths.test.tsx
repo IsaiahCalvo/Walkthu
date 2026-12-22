@@ -79,7 +79,7 @@ describe("StrokeLayer polyline and polygon", () => {
     vi.unstubAllGlobals();
   });
 
-  function layer(activeTool: "shape-polyline" | "shape-polygon" | "pen") {
+  function layer(activeTool: "shape-polyline" | "shape-polygon" | "shape-cloud" | "pen") {
     return (
       <ViewerActiveStateProvider
         value={{ walkthroughId: "walkthrough-1", isActive: true }}
@@ -106,7 +106,7 @@ describe("StrokeLayer polyline and polygon", () => {
     );
   }
 
-  function renderLayer(activeTool: "shape-polyline" | "shape-polygon" | "pen") {
+  function renderLayer(activeTool: "shape-polyline" | "shape-polygon" | "shape-cloud" | "pen") {
     const view = render(layer(activeTool));
     return waitFor(() => {
       const element = document.querySelector<SVGSVGElement>(
@@ -160,6 +160,34 @@ describe("StrokeLayer polyline and polygon", () => {
     const points = createAnnotationAction.mock.calls[0]![0].stroke.points;
     expect(points).toHaveLength(4);
     expect(points[0]).toEqual(points[3]);
+  });
+
+  it("dragging the Cloud tool draws a cloud box, as Survey does (#776)", async () => {
+    const svg = await renderLayer("shape-cloud");
+    fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 300, clientY: 200 });
+    expect(document.querySelector("[data-cloud-box]")).not.toBeNull();
+    fireEvent.pointerUp(svg, { pointerId: 1, button: 0, clientX: 500, clientY: 300 });
+
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const { stroke } = createAnnotationAction.mock.calls[0]![0];
+    expect(stroke.lineStyle).toBe("cloud");
+    expect(stroke.points).toEqual([
+      { xPct: 0.1, yPct: 0.2 }, { xPct: 0.5, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.6 }, { xPct: 0.1, yPct: 0.2 },
+    ]);
+    expect(document.querySelector("[data-cloud-box], [data-path-draft]")).toBeNull();
+  });
+
+  it("clicking with the Cloud tool still adds corners", async () => {
+    const svg = await renderLayer("shape-cloud");
+    click(svg, 100, 100);
+    click(svg, 500, 100);
+    click(svg, 500, 400);
+    expect(createAnnotationAction).not.toHaveBeenCalled();
+    expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(3);
+    click(svg, 104, 102);
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
   });
 
   it("Escape drops the path, Backspace takes back a corner, Enter saves", async () => {

@@ -264,6 +264,7 @@ import {
 import {
   addPathClick,
   closesRing,
+  cloudBoxDraft,
   isClickPathTool,
   minPathCorners,
   pathDraftStroke,
@@ -383,6 +384,8 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 const TOUCH_TAP_MAX_DURATION_MS = 350;
 const TOUCH_DOUBLE_TAP_MS = 400;
 const TOUCH_DOUBLE_TAP_DISTANCE_PX = 36;
+/** A path tool's press that moves this far draws by dragging, not by clicks. */
+const PATH_DRAG_PX = 10;
 
 function isEditableTextAnnotation(annotation: AnnotationRecord): boolean {
   const text = annotation.stroke.text;
@@ -1948,7 +1951,10 @@ function PageStrokeOverlay({
   // A finger pressed for a Length's first end: dragging before lifting it
   // measures in one stroke, as Survey's phone does, instead of leaving a
   // one-point draft that the next tool change throws away.
+  // The press that made a path's first corner: Length and Cloud also draw by
+  // dragging from it.
   const pathPressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const [cloudBox, setCloudBox] = useState<PathDraft | null>(null);
   const setPathDraft = useCallback((next: PathDraft | null) => {
     pathDraftRef.current = next;
     setPathDraftState(next);
@@ -2796,6 +2802,25 @@ function PageStrokeOverlay({
     [annotations, onPartialErase, saveMeasurement, scalePrompt, scaleRecord, onTextCreate, pageKey, floorId, pageIndex],
   );
 
+  const strokeForPathDraft = useCallback(
+    (draft: PathDraft) =>
+      pathDraftStroke({
+        draft,
+        color: penStyle.color,
+        widthPx: penStyle.widthPx,
+        lineStyle: penStyle.lineStyle ?? "solid",
+        startArrowhead: penStyle.startArrowhead,
+        endArrowhead: penStyle.endArrowhead,
+        fillColor: penStyle.fillColor,
+        fillOpacity: penStyle.fillOpacity,
+        cloudIntensity: penStyle.cloudIntensity,
+        hatch: hatchOn ? penStyle.hatch : undefined,
+        curved: curveOn && penStyle.curved === true,
+        frame: { width: pageRect.w, height: pageRect.h },
+      }),
+    [curveOn, hatchOn, pageRect.h, pageRect.w, penStyle],
+  );
+
   const commitPathDraft = useCallback(
     (draft: PathDraft, leavingTool = false) => {
       // Survey leaves a short draft on screen when Enter is pressed too early.
@@ -2831,20 +2856,7 @@ function PageStrokeOverlay({
         }
         return;
       }
-      const stroke = pathDraftStroke({
-        draft,
-        color: penStyle.color,
-        widthPx: penStyle.widthPx,
-        lineStyle: penStyle.lineStyle ?? "solid",
-        startArrowhead: penStyle.startArrowhead,
-        endArrowhead: penStyle.endArrowhead,
-        fillColor: penStyle.fillColor,
-        fillOpacity: penStyle.fillOpacity,
-        cloudIntensity: penStyle.cloudIntensity,
-        hatch: hatchOn ? penStyle.hatch : undefined,
-        curved: curveOn && penStyle.curved === true,
-        frame: { width: pageRect.w, height: pageRect.h },
-      });
+      const stroke = strokeForPathDraft(draft);
       if (!stroke) return;
       // Nightly "suite-match": a polygon or cloud is drawn at its Border
       // opacity, as in Survey (suite-opacity.ts).
@@ -2868,22 +2880,11 @@ function PageStrokeOverlay({
       pageRect.h,
       pageRect.w,
       pageScale,
-      penStyle.color,
-      penStyle.endArrowhead,
-      penStyle.fillColor,
-      penStyle.fillOpacity,
-      penStyle.cloudIntensity,
-      penStyle.curved,
-      penStyle.hatch,
-      penStyle.lineStyle,
-      penStyle.startArrowhead,
-      penStyle.widthPx,
       penStyle.opacity,
-      hatchOn,
-      curveOn,
       suiteMatch,
       saveMeasurement,
       setPathDraft,
+      strokeForPathDraft,
     ],
   );
   const commitPathDraftRef = useRef(commitPathDraft);
@@ -2994,6 +2995,7 @@ function PageStrokeOverlay({
       if (isClickPathTool(activeTool)) {
         if (scalePrompt) return;
         if (e.button !== 0) return;
+        setCloudBox(null);
         const point = eventToPercent(e);
         if (!point) return;
         e.preventDefault();
@@ -3007,7 +3009,8 @@ function PageStrokeOverlay({
           commitPathDraft(result.draft);
         } else {
           pathPressRef.current =
-            activeTool === "measure-length" && e.pointerType !== "mouse" && result.draft.points.length === 1
+            result.draft.points.length === 1 &&
+            (activeTool === "shape-cloud" || (activeTool === "measure-length" && e.pointerType !== "mouse"))
               ? { pointerId: e.pointerId, x: e.clientX, y: e.clientY }
               : null;
           if (pathPressRef.current) {
@@ -3475,6 +3478,15 @@ function PageStrokeOverlay({
       }
       if (pathDraft) {
         const point = eventToPercent(e);
+        const press = pathPressRef.current;
+        if (point && pathDraft.tool === "shape-cloud" && press?.pointerId === e.pointerId) {
+          if (cloudBox || Math.hypot(e.clientX - press.x, e.clientY - press.y) > PATH_DRAG_PX) {
+            setCloudBox(cloudBoxDraft(pathDraft.points[0]!, point, {
+              pageWidth: pageRect.w, pageHeight: pageRect.h, square: e.shiftKey,
+            }));
+          }
+          return;
+        }
         if (point) setPathHover({ point, constrain: e.shiftKey });
         return;
       }
@@ -3549,6 +3561,7 @@ function PageStrokeOverlay({
       }
     },
     [
+      cloudBox,
       clientToPercent,
       eventToPercent,
       eventToStrokePercent,
@@ -3578,7 +3591,14 @@ function PageStrokeOverlay({
         pathPressRef.current = null;
         const draft = pathDraftRef.current;
         const end = eventToPercent(e);
-        const dragged = Math.hypot(e.clientX - pathPress.x, e.clientY - pathPress.y) > 10;
+        setCloudBox(null);
+        const dragged = Math.hypot(e.clientX - pathPress.x, e.clientY - pathPress.y) > PATH_DRAG_PX;
+        if (dragged && end && draft?.tool === "shape-cloud" && draft.points.length === 1) {
+          commitPathDraft(cloudBoxDraft(draft.points[0]!, end, {
+            pageWidth: pageRect.w, pageHeight: pageRect.h, square: e.shiftKey,
+          }));
+          return;
+        }
         if (dragged && end && draft?.tool === "measure-length" && draft.points.length === 1) {
           const result = addPathClick(draft, draft.tool, end, {
             pageWidth: pageRect.w,
@@ -3979,6 +3999,8 @@ function PageStrokeOverlay({
       clearTouchTextTap();
       calloutPressRef.current = null;
       setCalloutPreview(null);
+      pathPressRef.current = null;
+      setCloudBox(null);
       highlightDragRef.current = null;
       setHighlightPreview(null);
       fullEraseDragRef.current = null;
@@ -5763,7 +5785,24 @@ function PageStrokeOverlay({
           );
         })() : null}
 
-        {pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (
+        {cloudBox && pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (() => {
+          const stroke = strokeForPathDraft(cloudBox);
+          const d = stroke && cloudSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale);
+          return stroke && d ? (
+            <path
+              data-cloud-box=""
+              d={d}
+              stroke={stroke.color}
+              strokeWidth={stroke.widthPx}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+              pointerEvents="none"
+            />
+          ) : null;
+        })() : null}
+
+        {pathDraft && !cloudBox && pageRect.w > 0 && pageRect.h > 0 ? (
           <g data-path-draft={pathDraft.tool} pointerEvents="none">
             <path
               d={pointsToSvgPath(
