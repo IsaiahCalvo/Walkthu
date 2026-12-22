@@ -14,12 +14,14 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
+import https from "node:https";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { USER_ID, WALK_ID, fileFor, rowsFor } from "./stand-in-walk.mjs";
 
 const PAGE_PORT = 4173;
 const SWITCH_PORT = 4174;
+const SECURE_PORT = 4175;
 const LOG = process.env.STAND_IN_LOG || "/tmp/stand-in.log";
 const page = readFileSync(new URL("./test-page.html", import.meta.url), "utf8");
 const WEB_DIST = process.env.WEB_DIST;
@@ -137,6 +139,14 @@ function answer(req, res) {
   loads += 1;
   res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
   res.end(page.replaceAll("{{LOADS}}", String(loads)).replaceAll("{{WALK}}", WALK_ID));
+}
+
+// The shell opens a company's sign-in over https only, so that page has its own
+// port with a certificate the workflow makes and the iPhone trusts.
+if (process.env.TLS_KEY) {
+  https
+    .createServer({ key: readFileSync(process.env.TLS_KEY), cert: readFileSync(process.env.TLS_CERT) }, answer)
+    .listen(SECURE_PORT, "127.0.0.1");
 }
 
 let pages = null;

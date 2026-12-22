@@ -38,6 +38,9 @@ env:
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
   # Expo Go refuses the installed app's fixed runtime (apps/mobile/app.config.js).
   WALKTHRU_EXPO_GO: "1"
+  # One bundle, as a published update has. Split up, the parts the app asks for
+  # later (the walk's PDF kept for offline) never load from this bundler.
+  EXPO_NO_METRO_LAZY: "1"
   EXPO_NO_TELEMETRY: "1"
   MAESTRO_CLI_NO_ANALYTICS: "1"
   MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
@@ -51,7 +54,7 @@ jobs:
       (contains(github.event.pull_request.labels.*.name, 'ios-sim') &&
        (github.event.action != 'labeled' || github.event.label.name == 'ios-sim'))
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
 
@@ -106,7 +109,11 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
         run: |
           (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
-          WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
+          printf '%s\n' '[req]' 'prompt=no' 'distinguished_name=dn' 'x509_extensions=ext' '[dn]' 'CN=127.0.0.1' '[ext]' \
+            'basicConstraints=critical,CA:TRUE' 'subjectAltName=IP:127.0.0.1' 'extendedKeyUsage=serverAuth' > "$RUNNER_TEMP/tls.cnf"
+          openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -config "$RUNNER_TEMP/tls.cnf" \
+            -keyout "$RUNNER_TEMP/tls.key" -out "$RUNNER_TEMP/tls.pem"
+          TLS_KEY="$RUNNER_TEMP/tls.key" TLS_CERT="$RUNNER_TEMP/tls.pem" WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
           node scripts/pack-phone-plan.mjs --build
           cd apps/mobile
           # With an Expo project id the bundler tries to sign what it sends, has
@@ -122,6 +129,7 @@ jobs:
       - name: Install Expo Go
         run: |
           xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl keychain "$UDID" add-root-cert "$RUNNER_TEMP/tls.pem"
           mkdir "$RUNNER_TEMP/ExpoGo.app"
           curl -fsSL "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.tar.gz" | tar -xz -C "$RUNNER_TEMP/ExpoGo.app"
           xcrun simctl install "$UDID" "$RUNNER_TEMP/ExpoGo.app"

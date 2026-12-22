@@ -11,17 +11,9 @@ name: 2-files
     timeout: 4000
 - takeScreenshot: 2-share-sheet
 - assertVisible: ".*Stand-in plan.*"
+# This sheet has no Close button: a press on the page above it puts it away.
 - tapOn:
-    text: "Close"
-    optional: true
-- runFlow:
-    when:
-      notVisible: "Open the walk"
-    commands:
-      - swipe:
-          start: 50%, 55%
-          end: 50%, 98%
-          duration: 250
+    point: 50%,12%
 - extendedWaitUntil:
     visible: "File: handed over"
     timeout: 20000

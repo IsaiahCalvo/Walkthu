@@ -9,16 +9,20 @@ name: 6-try
       visible: "Open the real web app"
     commands:
       - tapOn: "Open the real web app"
+      - extendedWaitUntil:
+          visible: "Pan tool"
+          timeout: 60000
+          optional: true
 # The phone app didn't start: the same checks in Safari still count.
 - runFlow:
     when:
-      notVisible: "Pan tool|On this device only.*|Load [0-9]+"
+      notVisible: "Pan tool"
     commands:
       - openLink: http://127.0.0.1:4173/try
       # Safari's own one-time tip covers the page.
       - extendedWaitUntil:
           visible: "Close"
-          timeout: 20000
+          timeout: 60000
           optional: true
       - tapOn:
           text: "Close"
