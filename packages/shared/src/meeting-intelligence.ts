@@ -1,3 +1,4 @@
+import { splitSentences } from "./sentences";
 import { extractActionItemTitles } from "./transcription";
 
 export type MeetingActionItem = {
@@ -54,7 +55,7 @@ export function parseMeetingIntelligenceJson(raw: string): MeetingIntelligence {
 export function buildFallbackMeetingIntelligence(
   transcript: string,
 ): MeetingIntelligence {
-  const sentences = splitSentences(transcript);
+  const sentences = plainSentences(transcript);
   const actionTitles = extractActionItemTitles(transcript);
   const actionTitleSet = new Set(actionTitles.map((title) => title.toLowerCase()));
   const talkingPoints = sentences
@@ -272,11 +273,8 @@ function cleanString(raw: unknown): string {
   return typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";
 }
 
-function splitSentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => stripPunctuation(sentence).trim())
-    .filter(Boolean);
+function plainSentences(text: string): string[] {
+  return splitSentences(text).map(stripPunctuation).filter(Boolean);
 }
 
 function stripPunctuation(text: string): string {

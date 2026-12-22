@@ -1,3 +1,4 @@
+import { splitSentences } from "@walkthrough/shared";
 import { holdAiCredit, type AiCreditHolder } from "./ai-credit";
 import type {
   CloudTranscriptionOutput,
@@ -320,7 +321,6 @@ function matchWordLines(keys: string[], timed: Array<{ key: string; line: number
 const JOIN_GAP_MS = 1500;
 const JOIN_MAX_MS = 12_000;
 const SPLIT_OVER_MS = 15_000;
-const SENTENCE_END_RE = /[.?!]["')\]\u201d\u2019]*$/;
 const MIN_MID_SENTENCE_SPLIT_WORDS = 6;
 
 function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
@@ -355,16 +355,7 @@ function splitLongLine(line: TimedTranscriptSegment): TimedTranscriptSegment[] {
   const total = tokens.length;
   if (total < 2) return [line];
 
-  const sentences: string[][] = [];
-  let current: string[] = [];
-  for (const token of tokens) {
-    current.push(token);
-    if (SENTENCE_END_RE.test(token)) {
-      sentences.push(current);
-      current = [];
-    }
-  }
-  if (current.length > 0) sentences.push(current);
+  const sentences = splitSentences(line.text).map((sentence) => sentence.split(" "));
 
   const target = Math.max(1, Math.round((total * JOIN_MAX_MS) / span));
   const parts: string[][] = [];

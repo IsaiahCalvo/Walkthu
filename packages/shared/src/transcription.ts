@@ -1,3 +1,4 @@
+import { splitSentences } from "./sentences";
 import { writeSpokenIds } from "./spoken-ids";
 
 export type AudioTranscriptionStatus =
@@ -63,13 +64,6 @@ export function deriveAudioTranscriptionStatus(
 ): AudioTranscriptionStatus {
   if (!input.hasRecording || input.hasActiveRecording) return "not_started";
   return input.hasCleanedTranscript ? "done" : "not_started";
-}
-
-function splitSentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
 }
 
 function removeSimpleRepeatedStarts(sentence: string): string {
