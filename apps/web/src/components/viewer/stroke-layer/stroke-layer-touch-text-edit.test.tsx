@@ -279,6 +279,24 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     expect(op.stroke.text.value).toBe("Edited by touch");
   });
 
+  it("Escape keeps the words typed into a saved box, as Survey", async () => {
+    renderLayer([savedTextAnnotation(TEXT_ID, "Original text")]);
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${TEXT_ID}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    touchTap(hitTarget, { pointerId: 1 });
+    touchTap(hitTarget, { pointerId: 2 });
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    fireEvent.change(editor, { target: { value: "Changed" } });
+    fireEvent.keyDown(editor, { key: "Escape" });
+
+    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].stroke.text.value).toBe("Changed");
+  });
+
   it("deletes a text box whose words are all cleared, never bringing the old words back", async () => {
     renderLayer([savedTextAnnotation(TEXT_ID, "Original text")]);
     const hitTarget = await waitFor(() => {

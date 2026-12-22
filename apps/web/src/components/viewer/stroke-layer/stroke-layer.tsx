@@ -6186,9 +6186,11 @@ function PageStrokeOverlay({
               }}
               onKeyDown={(event) => {
                 event.stopPropagation();
+                // Escape closes the box and keeps the words, as Survey: typed
+                // text is the one thing nobody can get back.
                 if (event.key === "Escape") {
                   event.preventDefault();
-                  setTextEdit(null);
+                  commitTextEdit();
                 }
                 if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
                   event.currentTarget.blur();
@@ -6281,9 +6283,10 @@ function PageStrokeOverlay({
             }}
             onKeyDown={(event) => {
               event.stopPropagation();
+              // Escape keeps the words too; an empty box goes.
               if (event.key === "Escape") {
                 event.preventDefault();
-                setTextDraft(null);
+                commitTextDraft();
                 return;
               }
               if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
