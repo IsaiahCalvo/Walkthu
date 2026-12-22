@@ -24,6 +24,7 @@ import * as walkthroughAnnotationsAllRoute from "@/app/api/walkthroughs/[id]/ann
 import * as walkthroughAnnotationsRoute from "@/app/api/walkthroughs/[id]/annotations/route";
 import * as walkthroughAssetUrlsRoute from "@/app/api/walkthroughs/[id]/asset-urls/route";
 import * as walkthroughDetailsRoute from "@/app/api/walkthroughs/[id]/details/route";
+import * as walkthroughDownloadRoute from "@/app/api/walkthroughs/[id]/download/route";
 import * as walkthroughFirstPagePreviewRoute from "@/app/api/walkthroughs/[id]/first-page-preview/route";
 import * as walkthroughKvjobRoute from "@/app/api/walkthroughs/[id]/kvjob/route";
 import * as walkthroughNodeListRoute from "@/app/api/walkthroughs/[id]/node-list/route";
@@ -128,6 +129,7 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/api/walkthroughs/[id]/annotations", walkthroughAnnotationsRoute),
   compileRoute("/api/walkthroughs/[id]/asset-urls", walkthroughAssetUrlsRoute),
   compileRoute("/api/walkthroughs/[id]/details", walkthroughDetailsRoute),
+  compileRoute("/api/walkthroughs/[id]/download", walkthroughDownloadRoute),
   compileRoute("/api/walkthroughs/[id]/first-page-preview", walkthroughFirstPagePreviewRoute),
   compileRoute("/api/walkthroughs/[id]/kvjob", walkthroughKvjobRoute),
   compileRoute("/api/walkthroughs/[id]/node-list", walkthroughNodeListRoute),

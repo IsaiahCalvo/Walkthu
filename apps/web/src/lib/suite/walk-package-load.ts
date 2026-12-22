@@ -2,12 +2,12 @@ import "server-only";
 
 import { noteToPlainText } from "@/lib/node-list-export";
 import { parsePageOrder } from "@/lib/page-order";
-import { downloadStorageBlobViaR2, validStoragePath } from "@/lib/r2/r2-reads";
+import { createStorageBlobReader, validStoragePath } from "@/lib/r2/r2-reads";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
 import { packageCategoryName, type WalkPackageMark } from "./walk-package";
-import type { WalkPackageFloor, WalkPackageZipInput } from "./walk-package-zip";
+import { activeAsset, type WalkPackageFloor, type WalkPackageZipInput } from "./walk-package-zip";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -98,13 +98,24 @@ export async function loadWalkPackageInput(
     ),
     loadPackageMarks(supabase, walkthroughId, ownerId),
   ]);
+  const floors = (floorsResult.data as WalkPackageFloor[] | null) ?? [];
+  const mayRead = (storagePath: string) =>
+    !ownerId || isOwnedPackageStoragePath(storagePath, ownerId, walkthroughId);
+  const readBlob = createStorageBlobReader({
+    bucket: supabase.storage.from(BUCKET),
+    storagePaths: [
+      ...floors.flatMap((floor) => activeAsset(floor)?.storage_path ?? []),
+      ...((mediaResult.data as { node_id: string | null; storage_path: string }[] | null) ?? [])
+        .flatMap((row) => (row.node_id ? [row.storage_path] : [])),
+    ].filter(mayRead),
+  });
   return {
     // A walk note that can't be read is left out; the drawings still travel.
     walk: {
       id: walk.id, name: walk.name, address: walk.address,
       note: walkNoteResult.error ? null : noteToPlainText((walkNoteResult.data as { text: string }[] | null)?.[0]) || null,
     },
-    floors: (floorsResult.data as WalkPackageFloor[] | null) ?? [],
+    floors,
     pageOrder: parsePageOrder(walk.page_order),
     nodes: nodes.map((node) => ({
       ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null,
@@ -130,11 +141,8 @@ export async function loadWalkPackageInput(
           storagePath: row.storage_path,
         }] : []),
     download: async (storagePath) => {
-      if (ownerId && !isOwnedPackageStoragePath(storagePath, ownerId, walkthroughId)) return null;
-      const { data, error } = await downloadStorageBlobViaR2({
-        bucket: supabase.storage.from(BUCKET),
-        storagePath,
-      });
+      if (!mayRead(storagePath)) return null;
+      const { data, error } = await readBlob(storagePath);
       return error || !data ? null : new Uint8Array(await data.arrayBuffer());
     },
   };

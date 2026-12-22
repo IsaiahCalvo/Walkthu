@@ -1,7 +1,10 @@
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
 
-/** The most ids deleteWalkthroughsAction takes in one call. */
-export const DELETE_CHUNK = 100;
+/**
+ * How many go in one call. The action checks each document by itself, up to
+ * two database calls each, and Cloudflare stops a request at 50 (KAL-979).
+ */
+export const DELETE_CHUNK = 20;
 
 export type ChunkedDeleteResult = {
   /** Gone (already gone counts, as the action says). */
@@ -13,8 +16,8 @@ export type ChunkedDeleteResult = {
 };
 
 /**
- * Deletes documents forever, 100 at a time (the action refuses more in one
- * call), and adds up what happened (KAL-931 D13). A chunk that fails leaves
+ * Deletes documents forever, twenty at a time, and adds up what happened (KAL-931
+ * D13). A chunk that fails leaves
  * the others' results standing.
  */
 export async function deleteWalkthroughsInChunks(

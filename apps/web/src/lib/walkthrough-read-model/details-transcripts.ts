@@ -1,4 +1,4 @@
-import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
+import { createStorageBlobReader, downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
 import { readCuePages } from "../transcript-cue-pages";
 import { pgrErrorFields } from "./errors";
 import {
@@ -36,6 +36,13 @@ type StorageBucket = {
     path: string,
     expiresIn: number,
   ): Promise<{ data: { signedUrl?: string } | null; error: unknown }>;
+  createSignedUrls?(
+    paths: string[],
+    expiresIn: number,
+  ): Promise<{
+    data: { path: string | null; signedUrl?: string | null; error?: string | null }[] | null;
+    error: unknown;
+  }>;
   download(path: string): Promise<{ data: Blob | null; error: unknown }>;
 };
 
@@ -86,14 +93,14 @@ export async function loadTranscriptTexts(
   transcriptRows: TranscriptRecord[],
 ) {
   const db = supabase as SupabaseClient;
-  const bucket = db.storage.from("walkthrough-assets");
+  const readBlob = createStorageBlobReader({
+    bucket: db.storage.from("walkthrough-assets"),
+    storagePaths: transcriptRows.map((transcript) => transcript.storage_path),
+  });
   return Promise.all(
     transcriptRows.map(async (transcript) => {
       const { data: blob, error: transcriptDownloadErr } =
-        await downloadStorageBlobViaR2({
-          bucket,
-          storagePath: transcript.storage_path,
-        });
+        await readBlob(transcript.storage_path);
       if (transcriptDownloadErr || !blob) {
         return { ...transcript, text: null };
       }

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 // Builds the plan for Duplicate walkthrough (KAL-599): new ids for every row
 // the database copies, and a new Storage path for every file. The database
 // function walkthru.duplicate_walkthrough checks the plan against the live
@@ -39,6 +41,17 @@ export function duplicateName(name: string): string {
   const suffix = " (Copy)";
   const base = name.trim() || "Untitled walkthrough";
   return `${base.slice(0, MAX_NAME - suffix.length).trimEnd()}${suffix}`;
+}
+
+/** New ids that come out the same each time for one seed (a random uuid). */
+export function seededIds(seed: string): () => string {
+  let count = 0;
+  return () => {
+    const hex = createHash("sha256").update(`${seed}:${count}`).digest("hex");
+    count += 1;
+    const variant = ((parseInt(hex[16], 16) & 3) | 8).toString(16);
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-${variant}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+  };
 }
 
 function isPreview(asset: DuplicateSourceRows["assets"][number]) {

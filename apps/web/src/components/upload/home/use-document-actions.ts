@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { setDocumentArchived } from "@/app/actions/document-archive-actions";
-import { duplicateWalkthroughAction } from "@/app/actions/walkthrough-duplicate-actions";
+import { duplicateWalkthrough } from "./duplicate-walkthrough";
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { linkProjectWalk, moveProjectWalk, readProjectRoles, unlinkProjectWalk } from "@/lib/suite/project-client";
@@ -70,7 +70,7 @@ export function keepHidden(hidden: ReadonlySet<string>, listedIds: readonly stri
  * - Delete moves to Archive (setDocumentArchived) with Undo, as Survey's
  *   Delete does; the rows leave the list at once and come back on Undo or a
  *   failure. Deleting forever happens only in Archive.
- * - Duplicate (duplicateWalkthroughAction), one after another.
+ * - Duplicate (duplicateWalkthrough), one after another.
  * - Move joins the picked project and leaves the ones it was in, with Undo;
  *   Copy duplicates, then links the copy (the suite projects route).
  * - Remove from project takes it out of the project, nothing else.
@@ -186,7 +186,7 @@ export function useDocumentActions({
     if (!docs.length) return;
     showToast({ text: docs.length === 1 ? `Duplicating “${docs[0].name}”…` : `Duplicating ${docs.length} documents…` });
     const { done, failed } = await eachOf(docs, async (doc) => {
-      const result = await duplicateWalkthroughAction({ walkthroughId: doc.id });
+      const result = await duplicateWalkthrough(doc.id);
       if (!result.ok) return false;
       await copyLiveThumbnail(doc.id, result.walkthroughId).catch(() => {});
       return true;
@@ -246,7 +246,7 @@ export function useDocumentActions({
             }
             return true;
           }
-          const copy = await duplicateWalkthroughAction({ walkthroughId: doc.id });
+          const copy = await duplicateWalkthrough(doc.id);
           if (!copy.ok) throw new Error(copy.reason);
           await copyLiveThumbnail(doc.id, copy.walkthroughId).catch(() => {});
           try {

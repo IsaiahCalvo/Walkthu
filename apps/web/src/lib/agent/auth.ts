@@ -69,7 +69,9 @@ async function exchangeSharedToken(token: string, userId: string) {
       headers: { "Content-Type": "application/json", "x-kalvoe-suite-key": key },
       body: JSON.stringify({ token, app: "walkthru" }),
       cache: "no-store",
-      redirect: "error",
+      // Cloudflare throws on "error". A redirect comes back as a 3xx, which
+      // the status check below refuses.
+      redirect: "manual",
       signal: AbortSignal.timeout(5000),
     });
     grant = await response.json();
