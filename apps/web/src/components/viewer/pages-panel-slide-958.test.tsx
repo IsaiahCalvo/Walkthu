@@ -93,5 +93,7 @@ describe("the Pages panel slides on translate, in step with the drawing (#958)",
     expect(strip.className).toContain("z-[1]");
     // Only the left side is cut; the others reach far out, so menus never are.
     expect(rail.className).toContain("[clip-path:inset(-9999px_-9999px_-9999px_0px)]");
+    // A phone has no sliding panel, and Safari hides menus inside a clip.
+    expect(rail.className).toContain("phone:[clip-path:none]");
   });
 });
