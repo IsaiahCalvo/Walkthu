@@ -266,7 +266,7 @@ export function WebShellScreen({
         <Text style={styles.title}>{failure === "crash" ? "Walkthru had to close" : "Couldn’t open Walkthru"}</Text>
         <Text style={styles.body}>
           {failure === "crash"
-            ? "This phone ran out of room to show it. Close other apps, then open it again."
+            ? "This device ran out of memory to show it. Close other apps, then open it again."
             : "Check your connection. Walkthru keeps trying."}
         </Text>
         <Pressable

@@ -27,7 +27,7 @@ export type ShellFileStore = {
 
 export const phoneFileStore: ShellFileStore = {
   async create(name) {
-    if (!files.cacheDirectory) throw new Error("No room to save on this phone.");
+    if (!files.cacheDirectory) throw new Error("No room to save on this device.");
     // Its own folder, so the share sheet shows the file's real name.
     const folder = `${files.cacheDirectory}shell-file-${Date.now()}/`;
     await files.makeDirectoryAsync(folder, { intermediates: true });
