@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
+import {
+  PENDING_RECORDING_UPLOADED_EVENT,
+  type PendingRecordingUploadedDetail,
+} from "@/lib/pending-recording-events";
 
 export type GlobalWorkspaceAudioUrlState = {
   audioUrl: string | null;
@@ -19,6 +23,19 @@ export function useGlobalWorkspaceAudioUrl(
     audioUrl: string | null;
     audioError: string | null;
   } | null>(null);
+  const [uploads, setUploads] = useState(0);
+
+  // A take kept on this device (cut off by a reload, or made with no
+  // connection) uploads after its row shows: ask for its audio again then.
+  useEffect(() => {
+    if (!enabled || !recordingId) return;
+    const onUploaded = (event: Event) => {
+      const uploaded = (event as CustomEvent<PendingRecordingUploadedDetail>).detail?.recordingId;
+      if (uploaded === recordingId) setUploads((count) => count + 1);
+    };
+    window.addEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+    return () => window.removeEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+  }, [enabled, recordingId]);
 
   useEffect(() => {
     if (!enabled || !recordingId) return;
@@ -43,7 +60,7 @@ export function useGlobalWorkspaceAudioUrl(
     return () => {
       cancelled = true;
     };
-  }, [enabled, recordingId]);
+  }, [enabled, recordingId, uploads]);
 
   const current = enabled && answer?.recordingId === recordingId ? answer : null;
   return { audioUrl: current?.audioUrl ?? null, audioError: current?.audioError ?? null };
