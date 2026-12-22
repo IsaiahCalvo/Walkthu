@@ -159,9 +159,7 @@ import {
 } from "@/lib/markup-geometry/pen-types";
 import {
   visibleGeometry,
-  eraseStrokeGeometry,
   outlineGeometryToSvgPath,
-  strokeGeometryPoints,
   type CanonicalAnnotationStroke,
   type StrokeGeometry,
 } from "./geometry-eraser";
@@ -197,6 +195,8 @@ import {
   type AnnotationHistoryMutationCommand,
 } from "./annotation-history-mutation";
 import { useViewerHistory } from "../viewer-history";
+import { erasedChanges } from "./erase-session";
+import { advancePartialErase, type PartialErase } from "./partial-erase";
 import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import {
   useStrokeAnnotationActions,
@@ -357,10 +357,6 @@ import { useEraserRing } from "../use-eraser-ring";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
-  isPartialErasePageWithinBudget,
-  strokeInkPaddingPx,
-  strokeIntersectsEraserBounds,
-  strokePointBounds,
   type PartialEraserDrag,
 } from "./use-eraser-drag";
 import {
@@ -655,9 +651,11 @@ export function StrokeLayer({
     reconcile: reconcileViewerHistory,
     register: registerViewerHistory,
   } = viewerHistory;
+  const noteOwnRevisionsRef = useRef<(rows: readonly AnnotationMutationRow[]) => void>(() => {});
   const reconcileAnnotationHistoryRows = useCallback(
     (rows: readonly AnnotationMutationRow[]) => {
       if (rows.length === 0) return;
+      noteOwnRevisionsRef.current(rows);
       reconcileViewerHistory("annotation", (command) =>
         syncHistoryCommandRevisions(
           command as AnnotationHistoryMutationCommand,
@@ -746,6 +744,7 @@ export function StrokeLayer({
     dismissMutationError,
     discardMutationRetry,
     mutationBusy,
+    noteOwnRevisions,
   } = useStrokeAnnotationActions({
     walkthroughId,
     addOptimisticAnnotation,
@@ -763,10 +762,12 @@ export function StrokeLayer({
 
   useEffect(() => {
     discardMutationRetryRef.current = discardMutationRetry;
+    noteOwnRevisionsRef.current = noteOwnRevisions;
     return () => {
       discardMutationRetryRef.current = () => {};
+      noteOwnRevisionsRef.current = () => {};
     };
-  }, [discardMutationRetry]);
+  }, [discardMutationRetry, noteOwnRevisions]);
 
   const { reportBusy: reportHistoryBusy } = viewerHistory;
   useEffect(() => {
@@ -1525,7 +1526,7 @@ export function StrokeLayer({
             isActivePage={activePageKey === null || activePageKey === pageKey}
             activeTool={activeTool}
             canSelect={ownsActiveViewer}
-            canMutate={ownsActiveViewer && !mutationBusy}
+            canMutate={ownsActiveViewer}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={styleForTool(strokeStyles, activeTool)}
@@ -1744,7 +1745,8 @@ function PageStrokeOverlay({
   const erasePreviewRef = useRef<
     ReadonlyMap<string, StrokeGeometry | "deleted">
   >(new Map());
-  const eraseBudgetRejectedRef = useRef(false);
+  const partialEraseRef = useRef<PartialErase>(new Map());
+  const partialEraseStuckRef = useRef(false);
   const eraseDragRef = useRef<PartialEraserDrag | null>(null);
   const [transformDragging, setTransformDragging] = useState(false);
   const transformAnnotationRef = useRef<AnnotationRecord | null>(null);
@@ -2013,7 +2015,7 @@ function PageStrokeOverlay({
   const pressBeganOnMark = useRef(false);
   const eraseSession = useRef<{
     pointerId: number;
-    versions: Map<string, number | string>;
+    marks: Map<string, AnnotationRecord>;
   } | null>(null);
   const fullEraseDragRef = useRef<{
     moved: boolean;
@@ -2076,7 +2078,7 @@ function PageStrokeOverlay({
       const scale = (svg && screenToLocalScale(svg)) || visualScreenToLocalScale;
       const hit = fullEraserSweep(from, to, pageRect.w, pageRect.h, eraserRadiusPx * scale, cloudUnitScale);
       for (const { id, stroke } of annotations) {
-        if (hitIds.has(id) || id.startsWith("optimistic-") || id === textEdit?.annotationId) continue;
+        if (hitIds.has(id) || id === textEdit?.annotationId) continue;
         if (hit(stroke)) hitIds.add(id);
       }
     },
@@ -2489,69 +2491,17 @@ function PageStrokeOverlay({
       const svg = svgRef.current;
       if (!svg || pageRect.w <= 0 || pageRect.h <= 0) return;
       const screenToPageScale = screenToLocalScale(svg);
-      const next = new Map<string, StrokeGeometry | "deleted">();
-      const localRadius = eraserRadiusPx * screenToPageScale;
-      const bounds = strokePointBounds(points);
-      if (!bounds) return;
-      if (!isPartialErasePageWithinBudget(annotations)) {
-        eraseBudgetRejectedRef.current = true;
-        erasePreviewRef.current = new Map();
-        setErasePreview(new Map());
-        return;
-      }
-      const candidates = annotations.filter((annotation) => {
-        if (
-          annotation.stroke.text ||
-          annotation.stroke.textMarkup ||
-          annotation.stroke.image ||
-          annotation.stroke.shape ||
-          annotation.stroke.measure ||
-          annotation.stroke.opacity === 0 ||
-          annotation.stroke.locked
-        )
-          return false;
-        const inkRadius =
-          strokeInkPaddingPx(annotation.stroke);
-        return strokeIntersectsEraserBounds(
-          annotation.stroke,
-          bounds,
-          (localRadius + inkRadius) / pageRect.w,
-          (localRadius + inkRadius) / pageRect.h,
-        );
+      const { preview, stuck } = advancePartialErase(partialEraseRef.current, {
+        annotations,
+        points,
+        pageWidth: pageRect.w,
+        pageHeight: pageRect.h,
+        eraserRadiusPx,
+        screenToPageScale,
       });
-      const totalPoints = candidates.reduce(
-        (count, annotation) =>
-          count + strokeGeometryPoints(annotation.stroke).length,
-        0,
-      );
-      if (candidates.length > 8 || totalPoints > 1_000) {
-        eraseBudgetRejectedRef.current = true;
-        erasePreviewRef.current = new Map();
-        setErasePreview(new Map());
-        return;
-      }
-      eraseBudgetRejectedRef.current = false;
-      for (const annotation of candidates) {
-        if (annotation.id.startsWith("optimistic-")) continue;
-        const result = eraseStrokeGeometry({
-          stroke: annotation.stroke,
-          eraserPoints: points,
-          pageWidth: pageRect.w,
-          pageHeight: pageRect.h,
-          eraserRadiusPx,
-          screenToPageScale,
-        });
-        if (result.kind === "rejected") {
-          eraseBudgetRejectedRef.current = true;
-          erasePreviewRef.current = new Map();
-          setErasePreview(new Map());
-          return;
-        }
-        if (result.kind === "updated") next.set(annotation.id, result.geometry);
-        else if (result.kind === "deleted") next.set(annotation.id, "deleted");
-      }
-      erasePreviewRef.current = next;
-      setErasePreview(next);
+      partialEraseStuckRef.current = stuck;
+      erasePreviewRef.current = preview;
+      setErasePreview(preview);
     },
     [annotations, eraserRadiusPx, pageRect.h, pageRect.w],
   );
@@ -3016,13 +2966,14 @@ function PageStrokeOverlay({
         }
         eraseSession.current = {
           pointerId: e.pointerId,
-          versions: new Map(annotations.filter(({ stroke }) => !stroke.locked && stroke.opacity > 0)
-            .map((a) => [a.id, a.revision ?? a.updated_at])),
+          marks: new Map(annotations.filter(({ stroke }) => !stroke.locked && stroke.opacity > 0)
+            .map((a) => [a.id, a])),
         };
         if (partialEraserActive) {
           const drag = beginPartialEraserDrag(point);
           eraseDragRef.current = drag;
-          eraseBudgetRejectedRef.current = false;
+          partialEraseRef.current = new Map();
+          partialEraseStuckRef.current = false;
           setEraserTrail(drag.points);
           previewPartialErase(drag.points);
           return;
@@ -3311,12 +3262,6 @@ function PageStrokeOverlay({
         const nextDrag = advancePartialEraserDrag(eraseDrag, point);
         eraseDragRef.current = nextDrag;
         setEraserTrail(nextDrag.points);
-        if (nextDrag.rejected) {
-          eraseBudgetRejectedRef.current = true;
-          erasePreviewRef.current = new Map();
-          setErasePreview(new Map());
-          return;
-        }
         previewPartialErase(nextDrag.points);
         return;
       }
@@ -3702,10 +3647,8 @@ function PageStrokeOverlay({
         return;
       }
       if (eraseSession.current && eraseSession.current.pointerId !== e.pointerId) return;
-      const session = eraseSession.current;
+      const startedMarks = eraseSession.current?.marks ?? new Map<string, AnnotationRecord>();
       eraseSession.current = null;
-      const stillEditable = (a: AnnotationRecord) =>
-        !a.stroke.locked && a.stroke.opacity > 0 && session?.versions.get(a.id) === (a.revision ?? a.updated_at);
       const fullEraseDrag = fullEraseDragRef.current;
       if (fullEraseDrag) {
         const hitIds = fullEraseDrag.hitIds;
@@ -3716,11 +3659,7 @@ function PageStrokeOverlay({
         const end = eventToPercent(e);
         if (end) hitTestFullEraser(fullEraseDrag.points.at(-1)!, end, hitIds);
         if (hitIds.size > 0) {
-          const changes: SavedStrokeMutation[] = [];
-          for (const annotation of annotations) {
-            if (!hitIds.has(annotation.id) || !stillEditable(annotation)) continue;
-            changes.push({ annotation, stroke: null });
-          }
+          const changes = erasedChanges([...hitIds].map((id) => [id, null] as const), startedMarks, annotations);
           if (changes.length > 0) void onPartialErase(changes);
         } else if (!fullEraseDrag.moved && isEraserTap(fullEraseDrag.startClient, e.clientX, e.clientY)) {
           // This layer sits over the Nodes while the eraser is on, so a tap
@@ -3737,35 +3676,28 @@ function PageStrokeOverlay({
       if (eraseDrag) {
         const end = eventToPercent(e);
         const last = eraseDrag.points.at(-1)!;
-        // Pointer-up often repeats the last sample. Don't charge it twice
-        // against the sample limit or discard a rejected drag.
+        // Pointer-up often repeats the last sample.
         const finalDrag = end && (end.xPct !== last.xPct || end.yPct !== last.yPct)
           ? advancePartialEraserDrag(eraseDrag, end) : eraseDrag;
-        if (finalDrag !== eraseDrag && !finalDrag.rejected && !eraseBudgetRejectedRef.current) {
+        if (finalDrag !== eraseDrag) {
           previewPartialErase(finalDrag.points);
         }
         const preview = erasePreviewRef.current;
-        const wasRejected = finalDrag.rejected || eraseBudgetRejectedRef.current;
+        const stuck = partialEraseStuckRef.current;
         eraseDragRef.current = null;
         erasePreviewRef.current = new Map();
-        eraseBudgetRejectedRef.current = false;
+        partialEraseRef.current = new Map();
+        partialEraseStuckRef.current = false;
         setEraserTrail(null);
         setErasePreview(new Map());
         if (!canMutate || !partialEraserActive || !isNearViewport || marksHidden()) return;
-        if (wasRejected) {
-          onPartialEraseRejected();
-        } else if (preview.size > 0) {
-          const changes: SavedStrokeMutation[] = [];
-          for (const annotation of annotations) {
-            const erased = preview.get(annotation.id);
-            if (!erased || !stillEditable(annotation)) continue;
-            changes.push({
-              annotation,
-              stroke: erased === "deleted" ? null : erased,
-            });
-          }
-          if (changes.length > 0) void onPartialErase(changes);
-        }
+        const changes = erasedChanges(
+          [...preview].map(([id, erased]) => [id, erased === "deleted" ? null : erased] as const),
+          startedMarks,
+          annotations,
+        );
+        if (changes.length > 0) void onPartialErase(changes);
+        else if (stuck) onPartialEraseRejected();
         return;
       }
       const activeTouchTap = activeTouchTapRef.current;
@@ -4054,7 +3986,8 @@ function PageStrokeOverlay({
       setFullEraseHitIds(new Set());
       eraseDragRef.current = null;
       erasePreviewRef.current = new Map();
-      eraseBudgetRejectedRef.current = false;
+      partialEraseRef.current = new Map();
+      partialEraseStuckRef.current = false;
       setErasePreview(new Map());
       clearSmartInk();
       if (groupTransformRef.current) {

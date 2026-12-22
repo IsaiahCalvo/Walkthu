@@ -88,7 +88,9 @@ function callbacks() {
   };
 }
 
-function renderActions(state = callbacks()) {
+function renderActions(
+  state: ReturnType<typeof callbacks> & Pick<Parameters<typeof useStrokeAnnotationActions>[0], "onSavedMutationConfirmed"> = callbacks(),
+) {
   return {
     state,
     ...renderHook(
@@ -234,7 +236,7 @@ describe("useStrokeAnnotationActions", () => {
 
   it("saves one mutation and records one history step after a multi-mark opacity preview", async () => {
     const annotations = [annotation(), annotation(secondAnnotationId)];
-    const onSavedMutationConfirmed = vi.fn();
+    const onSavedMutationConfirmed = vi.fn((..._args: unknown[]) => {});
     const state = callbacks();
     mutateSavedAnnotationsAction.mockResolvedValue({
       ok: true,
@@ -727,46 +729,193 @@ describe("useStrokeAnnotationActions", () => {
     mutateSavedAnnotationsAction.mockReset();
   });
 
-  it("serializes mutations so a later outcome cannot arrive out of order", async () => {
-    let finish!: (value: unknown) => void;
-    mutateSavedAnnotationsAction.mockReturnValue(
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-    );
+  it("sends an edit made while another one saves after it, never at the same time", async () => {
+    const first = deferredResponse();
+    mutateSavedAnnotationsAction.mockReturnValueOnce(first.promise).mockResolvedValueOnce({
+      ok: true,
+      annotations: [{ id: secondAnnotationId, revision: 4, updatedAt: "erased", deletedAt: "erased" }],
+    });
     const { result, state } = renderActions();
     act(() => {
       void result.current.handleStrokeUpdated(annotation(), next);
     });
-    await waitFor(() =>
-      expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1),
-    );
-    await act(() =>
-      result.current.handleEraseAnnotation(annotation(secondAnnotationId, 3)),
-    );
+    let erase!: Promise<void>;
+    act(() => {
+      erase = result.current.handleEraseAnnotation(annotation(secondAnnotationId, 3));
+    });
+    // Gone from the page at once, but its save waits for the first one.
+    expect(state.markAnnotationDeleted).toHaveBeenCalledWith(secondAnnotationId);
     expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
-    expect(state.markAnnotationDeleted).not.toHaveBeenCalled();
-    expect(result.current.mutationError?.message).toMatch(/still saving/i);
+    expect(result.current.mutationError).toBeNull();
 
-    await act(async () =>
-      finish({
+    await act(async () => {
+      first.resolve({ ok: true, annotations: [savedRow(next, 6)] });
+      await erase;
+    });
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(2);
+    expect(mutateSavedAnnotationsAction.mock.calls[1]![0].operations).toEqual([
+      { type: "delete", annotationId: secondAnnotationId, expectedRevision: 3 },
+    ]);
+    expect(result.current.mutationBusy).toBe(false);
+  });
+
+  it("moves a waiting edit on to the revision the one before it made", async () => {
+    const first = deferredResponse();
+    mutateSavedAnnotationsAction.mockReturnValueOnce(first.promise).mockResolvedValueOnce({
+      ok: true, annotations: [savedRow(latest, 7)],
+    });
+    const { result, state } = renderActions();
+    let second!: Promise<void>;
+    act(() => {
+      void result.current.handlePartialErase([{ annotation: annotation(), stroke: next }]);
+      second = result.current.handlePartialErase([{ annotation: { ...annotation(), stroke: next }, stroke: latest }]);
+    });
+    await act(async () => {
+      first.resolve({ ok: true, annotations: [savedRow(next, 6)] });
+      await second;
+    });
+    expect(mutateSavedAnnotationsAction.mock.calls[1]![0].operations).toEqual([
+      { type: "update", annotationId, expectedRevision: 6, stroke: latest },
+    ]);
+    // The first save landing never puts the older ink back on the page.
+    const shown = state.setAnnotationPatch.mock.calls.map(([, patch]) => patch.stroke);
+    expect(shown.slice(1).every((stroke) => stroke.points[0].xPct === 0.4)).toBe(true);
+  });
+
+  const drawn = (index: number) => ({
+    pageKey: `${floorId}:0`, floorId, pageIndex: 0, kind: "pen" as const,
+    points: [{ xPct: index / 10, yPct: 0.5 }], pointerId: index,
+  });
+  const landed = (input: { annotationId: string; stroke: AnnotationStroke }) => ({
+    ok: true,
+    annotation: { ...savedRow(input.stroke, 1), id: input.annotationId, walkthroughId, floorId, pageIndex: 0, kind: "pen" },
+  });
+
+  it("keeps every mark drawn while the one before it saves, in order", async () => {
+    const first = deferredResponse();
+    createAnnotationAction
+      .mockReturnValueOnce(first.promise)
+      .mockImplementation(async (input) => landed(input));
+    const { result, state } = renderActions();
+    let all!: Promise<boolean[]>;
+    act(() => {
+      all = Promise.all([1, 2, 3].map((index) => result.current.handleStrokeFinalized(drawn(index))));
+    });
+    expect(state.addOptimisticAnnotation).toHaveBeenCalledTimes(3);
+    expect(createAnnotationAction).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      first.resolve(landed(createAnnotationAction.mock.calls[0]![0]));
+      expect(await all).toEqual([true, true, true]);
+    });
+    expect(createAnnotationAction.mock.calls.map(([input]) => input.stroke.points[0].xPct)).toEqual([0.1, 0.2, 0.3]);
+    expect(state.removeOptimisticAnnotation).not.toHaveBeenCalled();
+    createAnnotationAction.mockReset();
+  });
+
+  it("deletes a mark erased before its first save landed", async () => {
+    const first = deferredResponse();
+    createAnnotationAction.mockReturnValueOnce(first.promise);
+    mutateSavedAnnotationsAction.mockResolvedValueOnce({
+      ok: true, annotations: [{ id: annotationId, revision: 2, updatedAt: "gone", deletedAt: "gone" }],
+    });
+    const { result, state } = renderActions();
+    act(() => {
+      void result.current.handleStrokeFinalized(drawn(1));
+    });
+    const temp = state.addOptimisticAnnotation.mock.calls[0]![0] as AnnotationRecord;
+    let erase!: Promise<void>;
+    act(() => {
+      erase = result.current.handlePartialErase([{ annotation: temp, stroke: null }]);
+    });
+    expect(state.markAnnotationDeleted).toHaveBeenCalledWith(temp.id);
+    await act(async () => {
+      first.resolve({
         ok: true,
-        mutationId: "ignored",
-        annotations: [
-          {
-            id: annotationId,
-            revision: 6,
-            updatedAt: "updated",
-            deletedAt: null,
-            stroke: next,
-          },
-        ],
-      }),
-    );
-    expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(
-      annotationId,
-      expect.objectContaining({ revision: 6 }),
-    );
+        annotation: { ...savedRow(previous, 1), walkthroughId, floorId, pageIndex: 0, kind: "pen" },
+      });
+      await erase;
+    });
+    expect(state.markAnnotationDeleted).toHaveBeenCalledWith(annotationId);
+    expect(mutateSavedAnnotationsAction.mock.calls.at(-1)![0].operations).toEqual([
+      { type: "delete", annotationId, expectedRevision: 1 },
+    ]);
+  });
+
+  it("Retry sends every mark that failed while its message showed", async () => {
+    createAnnotationAction.mockResolvedValue({ ok: false, reason: "Save failed." });
+    const { result } = renderActions();
+    await act(async () => {
+      await Promise.all([1, 2].map((index) => result.current.handleStrokeFinalized(drawn(index))));
+    });
+    expect(result.current.mutationError?.retryable).toBe(true);
+    createAnnotationAction.mockClear();
+    createAnnotationAction.mockImplementation(async (input) => landed(input));
+    await act(() => result.current.retryMutation());
+    expect(createAnnotationAction.mock.calls.map(([input]) => input.stroke.points[0].xPct)).toEqual([0.1, 0.2]);
+    expect(result.current.mutationError).toBeNull();
+    createAnnotationAction.mockReset();
+  });
+
+  it("still says so, and offers Retry, when a later save goes through after one failed", async () => {
+    const other = annotation(secondAnnotationId, 3);
+    mutateSavedAnnotationsAction.mockReset();
+    mutateSavedAnnotationsAction
+      .mockResolvedValueOnce({ ok: false, reason: "Save failed." })
+      .mockImplementation(async (input: { operations: Array<{ annotationId: string; stroke: AnnotationStroke }> }) => ({
+        ok: true,
+        annotations: input.operations.map(({ annotationId: id, stroke }) => ({
+          ...annotation(), id, stroke, revision: 6, updatedAt: "2026-07-26T00:00:01.000Z",
+        })),
+      }));
+    const { result } = renderActions();
+    await act(async () => {
+      await Promise.all([
+        result.current.handlePartialErase([{ annotation: annotation(), stroke: next }]),
+        result.current.handlePartialErase([{ annotation: other, stroke: next }]),
+      ]);
+    });
+    expect(result.current.mutationError?.retryable).toBe(true);
+    await act(() => result.current.retryMutation());
+    const sent = mutateSavedAnnotationsAction.mock.calls.map(([input]) => input);
+    expect(sent.map((input) => input.operations[0].annotationId)).toEqual([annotationId, secondAnnotationId, annotationId]);
+    expect(sent[2].mutationId).toBe(sent[0].mutationId);
+    expect(result.current.mutationError).toBeNull();
+    mutateSavedAnnotationsAction.mockReset();
+  });
+
+  it("deletes more marks than one save holds in several saves, undone as one", async () => {
+    mutateSavedAnnotationsAction.mockReset();
+    mutateSavedAnnotationsAction.mockImplementation(async (input: { operations: Array<{ annotationId: string }> }) => ({
+      ok: true,
+      annotations: input.operations.map(({ annotationId: id }) => ({ id, revision: 6, updatedAt: "erased", deletedAt: "erased" })),
+    }));
+    const onSavedMutationConfirmed = vi.fn((..._args: unknown[]) => {});
+    const { result } = renderActions({ ...callbacks(), onSavedMutationConfirmed });
+    const many = Array.from({ length: 120 }, (_, index) => annotation(`mark-${index}`, 5));
+    await act(() => result.current.handleDeleteAnnotations(many, null));
+    expect(mutateSavedAnnotationsAction.mock.calls.map(([input]) => input.operations.length)).toEqual([50, 50, 20]);
+    const groups = new Set(onSavedMutationConfirmed.mock.calls.map(([, , meta]) => (meta as { historyGroupId: string | null }).historyGroupId));
+    expect(groups.size).toBe(1);
+    expect([...groups][0]).toBeTruthy();
+    expect(result.current.mutationError).toBeNull();
+    mutateSavedAnnotationsAction.mockReset();
+  });
+
+  it("keeps marks still in line on the device when the page closes", async () => {
+    window.localStorage.clear();
+    createAnnotationAction.mockReturnValue(new Promise(() => {}));
+    const { result } = renderActions();
+    act(() => {
+      void result.current.handleStrokeFinalized(drawn(1));
+      void result.current.handleStrokeFinalized(drawn(2));
+    });
+    act(() => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    const kept = JSON.parse(window.localStorage.getItem(`walkthru:pending-marks:${walkthroughId}`) ?? "[]");
+    expect(kept.map((mark: { input: { stroke: AnnotationStroke } }) => mark.input.stroke.points[0]!.xPct)).toEqual([0.1, 0.2]);
+    window.localStorage.clear();
+    createAnnotationAction.mockReset();
   });
 
   it("releases mutationBusy and unblocks drawing when a partial-erase save times out (#423, #424)", async () => {
