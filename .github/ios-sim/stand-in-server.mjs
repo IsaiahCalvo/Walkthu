@@ -202,7 +202,7 @@ const switches = {
   // The box typed in sits above the keyboard, and the app didn't move
   // (SUITE-RULES, "The phone keyboard").
   "field-clear"() {
-    const last = measured("field").filter((line) => line.when === 1200).at(-1);
+    const last = measured("field").filter((line) => line.when === 5000).at(-1);
     must(last, "no field was typed in");
     must(last.keyboard > 150, `the keyboard never came up: ${JSON.stringify(last)}`);
     must(last.top >= 0 && last.bottom <= last.keyboardTop, `the keyboard covers the field: ${JSON.stringify(last)}`);

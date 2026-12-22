@@ -3,6 +3,7 @@
 appId: host.exp.Exponent
 name: 4-crash
 ---
+- runFlow: parts/home.yaml
 - tapOn: "Open the walk"
 - assertVisible: "Page: /walkthroughs/.*"
 - pressKey: home

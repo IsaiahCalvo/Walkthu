@@ -2,6 +2,7 @@
 appId: host.exp.Exponent
 name: 2-files
 ---
+- runFlow: parts/home.yaml
 - tapOn: "Save the PDF"
 - extendedWaitUntil:
     visible: ".*(Save to Files|AirDrop|Copy|Print|Options).*"

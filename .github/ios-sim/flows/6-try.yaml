@@ -47,12 +47,16 @@ name: 6-try
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 6-share-menu
-- tapOn: "Share or export"
+# A press on the bare page closes a menu. (Its button's name also names the
+# menu, so a second tap by name lands on a row.)
+- tapOn:
+    point: 80%,35%
 - tapOn: "More document options"
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 6-more-menu
-- tapOn: "More document options"
+- tapOn:
+    point: 80%,35%
 - tapOn: "Pan tool"
 - swipe:
     start: 60%,70%
@@ -74,6 +78,10 @@ name: 6-try
 - takeScreenshot: 6-keyboard-up
 - inputText: "Low on the page"
 - takeScreenshot: 6-typed
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 5000
+    optional: true
 - runScript:
     file: switch.js
     env:

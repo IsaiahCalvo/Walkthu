@@ -28,6 +28,10 @@ name: 7-draw
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 7-email
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 5000
+    optional: true
 - runScript:
     file: switch.js
     env:

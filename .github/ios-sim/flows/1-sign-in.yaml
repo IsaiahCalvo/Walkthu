@@ -40,11 +40,15 @@ name: 1-sign-in
 - pressKey: Enter
 - inputText: "stand-in"
 - pressKey: Enter
+# iOS asks to keep the password, over the web screens.
 - extendedWaitUntil:
-    visible: "Load [0-9]+"
+    visible: "Load [0-9]+|Not Now"
     timeout: 60000
 - tapOn:
     text: "Not Now"
     optional: true
+- extendedWaitUntil:
+    visible: "Load [0-9]+"
+    timeout: 60000
 - assertVisible: "Shell: signed in true, files true, recording true"
 - takeScreenshot: 1-web-screens
