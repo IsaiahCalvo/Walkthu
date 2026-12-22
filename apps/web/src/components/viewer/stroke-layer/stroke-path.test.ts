@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pointsToSvgPath, segmentsToSvgPath } from "./stroke-path";
+import { ellipseSvgPath, pointsToSvgPath, segmentsToSvgPath } from "./stroke-path";
 
 describe("pointsToSvgPath", () => {
   it("returns empty string for empty points array", () => {
@@ -99,5 +99,41 @@ describe("segmentsToSvgPath", () => {
         100,
       ),
     ).toBe("M 10 50 L 40 50 M 60 50 L 90 50");
+  });
+});
+
+describe("ellipseSvgPath", () => {
+  // As shape-geometry.ts saves one: 32 pieces, first point again at the end.
+  const ring = (turn = 0) =>
+    Array.from({ length: 33 }, (_, index) => {
+      const angle = (index / 32) * Math.PI * 2;
+      const x = 100 * Math.cos(angle);
+      const y = 40 * Math.sin(angle);
+      return {
+        xPct: (300 + x * Math.cos(turn) - y * Math.sin(turn)) / 1000,
+        yPct: (300 + x * Math.sin(turn) + y * Math.cos(turn)) / 500,
+      };
+    });
+
+  it("draws a whole ellipse as four curves, not as straight pieces", () => {
+    const d = ellipseSvgPath([ring()], 1000, 500)!;
+    expect(d).not.toContain("L");
+    expect(d.match(/C/g)).toHaveLength(4);
+    expect(d.startsWith("M 400 300 C 400 322.09 355.23 340 300 340")).toBe(true);
+    expect(d.endsWith("400 300 Z")).toBe(true);
+  });
+
+  it("follows a turned ellipse", () => {
+    const d = ellipseSvgPath([ring(Math.PI / 2)], 1000, 500)!;
+    expect(d.startsWith("M 300 400 C")).toBe(true);
+    expect(d).toContain("260 300");
+  });
+
+  it("leaves anything but a whole ellipse to its own points", () => {
+    expect(ellipseSvgPath([ring().slice(0, 20)], 1000, 500)).toBeNull();
+    expect(ellipseSvgPath([ring().slice(0, 25)], 1000, 500)).toBeNull();
+    expect(ellipseSvgPath([ring().slice(0, 9), ring().slice(12)], 1000, 500)).toBeNull();
+    expect(ellipseSvgPath([[]], 1000, 500)).toBeNull();
+    expect(ellipseSvgPath([ring()], 0, 500)).toBeNull();
   });
 });

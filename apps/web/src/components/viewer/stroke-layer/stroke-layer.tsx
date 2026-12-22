@@ -174,6 +174,7 @@ import {
 } from "./callout-leader";
 import {
   pointsToSvgPath,
+  ellipseSvgPath,
   segmentsToSvgPath,
   type StrokePoint,
 } from "./stroke-path";
@@ -5586,7 +5587,9 @@ function PageStrokeOverlay({
                   : cloud
                     ? cloud
                     : geometry?.type === "centerline"
-                      ? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                      ? (stroke.shape?.kind === "ellipse"
+                          ? ellipseSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                          : null) ?? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
                       : "";
               const label =
                 stroke.measure && pageSizePt && geometry?.type === "centerline"
@@ -5834,7 +5837,10 @@ function PageStrokeOverlay({
                 cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)
                   ? cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)!
                   : liveShapeStroke?.geometry?.type === "centerline"
-                  ? segmentsToSvgPath(
+                  ? (liveShapeStroke.shape?.kind === "ellipse"
+                      ? ellipseSvgPath(liveShapeStroke.geometry.segments, pageRect.w, pageRect.h)
+                      : null) ??
+                    segmentsToSvgPath(
                       liveShapeStroke.geometry.segments,
                       pageRect.w,
                       pageRect.h,
