@@ -18,10 +18,10 @@ import {
   type SheetWrite,
 } from "@/lib/node-sheet-sync";
 import { readNodeSheet, writeNodeSheet } from "@/lib/node-sheet-workbook";
+import { saveSheetFields, sheetNoteSaver } from "@/lib/node-sheet-save";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
-import { updateNodeAction, upsertNodeNotesAction } from "./node-actions";
 
 export type NodeSheetLink = {
   name: string;
@@ -50,6 +50,8 @@ export type NodeSheetSyncResult =
       keptRows: number;
       /** The Walkthru id column was gone, so nothing came in. */
       idColumnMissing?: boolean;
+      /** Excel changes still to bring in: sync again until this is gone. */
+      more?: number;
     }
   | NodeSheetFailure;
 
@@ -73,6 +75,10 @@ type UploadedItem = {
 };
 
 const LINK_COLUMNS = "walkthrough_id,drive_id,item_id,name,web_url,e_tag,baseline,last_synced_at";
+// Cloudflare stops a request at 50 calls (KAL-979). Reading the walk and the
+// workbook, and writing the workbook, take up to 28; each saved Node or Note
+// is one more.
+const SAVES_PER_SYNC = 18;
 const OFFLINE = "Could not reach Microsoft. Check your connection.";
 
 const publicLink = (row: Pick<LinkRow, "name" | "web_url" | "last_synced_at">): NodeSheetLink => ({
@@ -237,7 +243,12 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
   const refused: { node: string; field: string; reason: string }[] = [];
   const byNode = new Map<string, SheetWrite[]>();
   for (const write of plan.writes) byNode.set(write.nodeId, [...(byNode.get(write.nodeId) ?? []), write]);
+  const saveNote = sheetNoteSaver({ supabase, userId: user.id, walkthroughId });
+  let saves = 0;
+  let handled = 0;
   for (const [nodeId, writes] of byNode) {
+    if (saves >= SAVES_PER_SYNC) break;
+    handled += writes.length;
     const category = writes.find((write) => write.field === "category");
     const categoryMatches = category?.value ? categoryIds.get(category.value) : undefined;
     if (category?.value && categoryMatches?.length !== 1) {
@@ -246,12 +257,13 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
     }
     const fields = writes.filter((w) => w.field !== "notes" && !failed.includes(w));
     if (fields.length) {
-      const patch: { nodeId: string; title?: string; location?: string; nodeTypeId?: string | null } = { nodeId };
+      const patch: { title?: string; location?: string; nodeTypeId?: string | null } = {};
       for (const w of fields) {
         if (w.field === "category") patch.nodeTypeId = categoryMatches?.[0] ?? null;
         else if (w.field === "title" || w.field === "location") patch[w.field] = w.value;
       }
-      const saved = await updateNodeAction(patch).catch(() => ({ ok: false as const, reason: "Couldn't reach the server." }));
+      saves += 1;
+      const saved = await saveSheetFields({ supabase, walkthroughId, nodeId, patch });
       if (!saved.ok) {
         failed.push(...fields);
         for (const w of fields) refused.push({ node: titleOf.get(nodeId) ?? "A node", field: FIELD_LABEL[w.field], reason: saved.reason });
@@ -259,15 +271,21 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
     }
     const note = writes.find((w) => w.field === "notes");
     if (note) {
-      const saved = await upsertNodeNotesAction({ nodeId, text: plainTextToNoteDoc(note.value) }).catch(() => ({
-        ok: false as const,
-        reason: "Couldn't reach the server.",
-      }));
+      saves += 1;
+      const saved = await saveNote(nodeId, plainTextToNoteDoc(note.value));
       if (!saved.ok) {
         failed.push(note);
         refused.push({ node: titleOf.get(nodeId) ?? "A node", field: FIELD_LABEL.notes, reason: saved.reason });
       }
     }
+  }
+  if (handled < plan.writes.length) {
+    // The workbook and the link stay as they are, so the next sync finds
+    // exactly what is left.
+    return {
+      ok: true, link: publicLink(link), broughtIn: handled - failed.length,
+      clashes: [], refused, keptRows: 0, more: plan.writes.length - handled,
+    };
   }
   plan = withoutFailedWrites(app, plan, failed);
   const summary = {

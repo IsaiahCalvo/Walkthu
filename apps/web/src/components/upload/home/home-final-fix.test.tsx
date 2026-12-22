@@ -155,16 +155,16 @@ describe("a pick of your own and company documents (D12)", () => {
   });
 });
 
-describe("delete forever in chunks of 100 (D13)", () => {
-  it("sends 250 ids as 100, 100 and 50, and adds up a chunk that fails", async () => {
-    const ids = Array.from({ length: 250 }, (_, index) => `id-${index}`);
-    const remove = vi.fn(async (chunk: string[]) => (chunk[0] === "id-100"
+describe("delete forever in chunks (D13)", () => {
+  it("sends 50 ids as 20, 20 and 10, and adds up a chunk that fails", async () => {
+    const ids = Array.from({ length: 50 }, (_, index) => `id-${index}`);
+    const remove = vi.fn(async (chunk: string[]) => (chunk[0] === "id-20"
       ? { ok: false as const, reason: "Not allowed." }
       : { ok: true as const, deleted: chunk.length }));
     const result = await deleteWalkthroughsInChunks(ids, remove);
-    expect(remove.mock.calls.map(([chunk]) => chunk.length)).toEqual([100, 100, 50]);
-    expect(result.deleted).toHaveLength(150);
-    expect(result.failed).toEqual(ids.slice(100, 200));
+    expect(remove.mock.calls.map(([chunk]) => chunk.length)).toEqual([20, 20, 10]);
+    expect(result.deleted).toHaveLength(30);
+    expect(result.failed).toEqual(ids.slice(20, 40));
     expect(result.reason).toBe("Not allowed.");
   });
 });

@@ -310,6 +310,15 @@ describe("Pages agent API", () => {
     expect(upstream.mock.calls).toHaveLength(2);
   });
 
+  it("refuses a redirect from Survey, asked for in the one way Cloudflare allows", async () => {
+    vi.stubEnv("KALVOE_SUITE_KEY", "test-suite-key");
+    exchangeResponse = () => new Response(null, { status: 302, headers: { location: "https://elsewhere.example" } });
+    expect((await rpc("tools/list", undefined, SAT)).status).toBe(503);
+    const exchange = upstream.mock.calls.find(([input]) => String(input).endsWith("/suite-entitlement/exchange"));
+    // Cloudflare's fetch throws on "error" (KAL-979).
+    expect(exchange?.[1]?.redirect).toBe("manual");
+  });
+
   it("requires an exchange in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const response = await rpc("tools/list", undefined, SAT);
