@@ -1,10 +1,11 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "da62eb87d4de029f5232c5d865c5eab3b7ab2dc8",
+  "surveyCommit": "fa436b50df37d366b172f91b6e8125c8acc1309b",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/utils/alignMarks.js",
-    "src/utils/searchMatchOptions.js"
+    "src/utils/searchMatchOptions.js",
+    "src/hooks/usePenEraserFlip.js"
   ],
   "files": {
     "src/components/PdfjsTextLayer.jsx": "cb2df0a6f2c9b076745e5a1ad1a401752436cebd167c7b4b6a4692d987149363",
@@ -13,6 +14,7 @@
     "src/components/dismissRules.js": "892c814aee9540a51e829681dabf3fdc567a54b54883c05194c326d0cdfc5d9f",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
     "src/hooks/useCoarsePointer.js": "00c6352c3d0ce79b66782e4c474e4d6bf39495f6fc8185e956e6106afaa158a4",
+    "src/hooks/usePenEraserFlip.js": "e8b9c96dd8b055201a3aebff5c2fac3c3362359d4a3775890b61b9c59e63298f",
     "src/hooks/usePhoneLayout.js": "8ff390bd5c78103c5b00dde22502e5866c800fb4df6dc16e5192592cc948edd9",
     "src/hooks/useSelectionGrabHandoff.js": "74f7c7ca5214e544db36341e3eb96f5238def15df7784efe8ced44292d35d3cf",
     "src/services/pageThumbStore.js": "382aff4f2b2279db875629faea9b58769bec4ac189a5c0acc42744ab7beef173",
@@ -60,6 +62,7 @@
     "src/utils/pdfjsAssets.js": "1fe5d27a524af664a2a13594d47b6b29ff8a9c8e283b787833c9878ea34d0ab2",
     "src/utils/pdfjsTextContent.js": "58758a91965b507f9b8d9b98c176a9357b46da47ddaf726c0acf6d73c524dadb",
     "src/utils/pdfjsTextLayerCache.js": "3cf5c35e5d49f09904f5222b49b0c5e5463014cf0ca5252f61e012b35c204bda",
+    "src/utils/penEraserEnd.js": "0bc3a94653229ba31d65c77d8eaa489b6bb197b651f25a6bc01bb10b1eeb8acc",
     "src/utils/pencilMode.js": "6689fdba94e3eae52f09464aacf44612c9890004ab6671d5e17d43db35836cc3",
     "src/utils/searchMatchOptions.js": "ea3009774ae07ba1827af52a8d2b5d9e3aed5b6bc0fe60f6e535ed687e1a0ceb",
     "src/utils/spaceKeyControls.js": "34ca97b1da9608053cea97ea4f05dd63ecd0f2f936d8dd32b28256eac5f95cd4",
@@ -115,12 +118,14 @@
     "zoom-to-area"
   ],
   "types": [
+    "src/hooks/usePenEraserFlip.d.ts",
     "src/utils/alignMarks.d.ts",
     "src/utils/elasticEdges.d.ts",
     "src/utils/mobilePinchGesture.d.ts",
     "src/utils/panAxisRules.d.ts",
     "src/utils/panMomentum.d.ts",
     "src/utils/pdfZoomMath.d.ts",
+    "src/utils/penEraserEnd.d.ts",
     "src/utils/searchMatchOptions.d.ts",
     "src/utils/zoomGlide.d.ts"
   ]

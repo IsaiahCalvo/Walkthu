@@ -28,6 +28,7 @@ import { PageOrderHistoryHandler } from "./page-order-history";
 import { usePageRasterBackfill } from "./use-page-raster-backfill";
 import { usePageOrderLayout } from "./use-sheet-page-actions";
 import { useViewerPageOrder } from "./use-viewer-page-order";
+import { usePenEraserFlip } from "@/vendor/survey-viewer/src/hooks/usePenEraserFlip";
 import { ViewerHistoryProvider } from "./viewer-history";
 import type { ImportedCommentTarget } from "@/lib/annotation-comments";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
@@ -147,6 +148,14 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
     readonly: mode === "readonly",
     isActive,
     refuseTool: deviceFile ? refuseNodeTool : undefined,
+  });
+  // Drawboard: the pen's eraser end erases whatever tool is picked, and its
+  // tip puts that tool back (Survey's own hook, mirrored byte for byte).
+  usePenEraserFlip({
+    enabled: isActive && mode === "edit",
+    activeTool,
+    setActiveTool,
+    pageSelector: ".survey-pdfjs-page-div",
   });
   const {
     selectedTemplateId,
