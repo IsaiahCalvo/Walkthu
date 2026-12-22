@@ -55,6 +55,8 @@ export function ViewerShareMenu({
   const rail = placement === "rail";
   const [menuOpen, setMenuOpen] = useState(false);
   const [railBottom, setRailBottom] = useState<number | null>(null);
+  // The rail's top edge: the header above it is drawn over the menu.
+  const [railTop, setRailTop] = useState(0);
   // On the phone the back gesture closes the menu first (Survey's useBackLayer).
   useBackLayer(rail && menuOpen, () => setMenuOpen(false));
   // The menu slides back up and fades on the menu exit time when it closes.
@@ -165,9 +167,13 @@ export function ViewerShareMenu({
             // On the phone's rail it opens beside its button instead, bottom
             // edges lined up, as Survey's phone rail menus do.
             data-placement={placement}
-            style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8 } : undefined}
+            style={rail ? {
+              left: RAIL_MENU_LEFT,
+              bottom: railBottom ?? 8,
+              maxHeight: `calc(100dvh - ${railTop + (railBottom ?? 8) + 8}px)`,
+            } : undefined}
             className={`${rail
-              ? "fixed max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] max-w-[calc(100vw-60px)]"
+              ? "fixed max-w-[calc(100vw-60px)]"
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))]"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
@@ -273,7 +279,11 @@ export function ViewerShareMenu({
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={(event) => {
-              if (rail) setRailBottom(railMenuBottom(event.currentTarget));
+              if (rail) {
+                const railBox = event.currentTarget.closest("aside")?.getBoundingClientRect();
+                setRailBottom(railMenuBottom(event.currentTarget));
+                setRailTop(Math.max(0, Math.round(railBox?.top ?? 0)));
+              }
               setMenuOpen((open) => !open);
             }}
             className={`${rail ? PHONE_RAIL_BUTTON : TOP_BAR_BUTTON} relative`}
