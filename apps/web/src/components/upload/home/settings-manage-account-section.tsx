@@ -129,7 +129,7 @@ export function ManageAccountSection({
 
       <SettingsBlock
         title="Current plan"
-        sub="Stripe manages paid subscriptions. Developer accounts bypass billing for testing."
+        sub={isDeveloper ? "Developer accounts aren’t billed." : "Stripe takes the payment for a paid plan."}
       >
         <FieldRow label="Plan" hint="Access">
           <div className="flex flex-wrap items-center gap-3">

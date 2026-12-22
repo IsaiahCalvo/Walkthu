@@ -351,7 +351,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
         <Link
           href="/"
           aria-label="Walkthru home"
-          className="mb-4 inline-flex self-start rounded-[6px] text-[var(--ink)] max-sm:mb-0"
+          className="mb-4 inline-flex self-start rounded-[6px] text-[var(--ink)] max-sm:mb-0 max-sm:self-center"
         >
           <WalkthroughLogo size={21} />
         </Link>

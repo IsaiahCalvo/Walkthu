@@ -14,11 +14,11 @@ export type OfflinePackStatusCopy = {
 };
 
 export const MANAGE_ACCOUNT_INTRO_COPY =
-  "Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration.";
+  "See your plan, what it includes and your billing.";
 
 export function captureTranscriptionCopy(accountLabel: string) {
   return {
-    accountSummary: `${accountLabel} account. Transcription availability and usage limits depend on account configuration.`,
+    accountSummary: `${accountLabel} account. Cloud transcription and its limits depend on your account.`,
     modeDescription:
       "Auto uses cloud transcription when available and can fall back to server-local processing when configured. Offline uses server-local processing only.",
     devicePackLabel: "Device-local pack",
