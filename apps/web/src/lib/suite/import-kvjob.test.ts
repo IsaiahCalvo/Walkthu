@@ -143,11 +143,11 @@ it("keeps a turned page's own turn, so its spots still fit (#743)", async () => 
   expect(pages[0].pins[0].position).toEqual({ x: 0.1, y: 0.2 });
 });
 
-it("names the page that is over 100 MB, and leaves out a photo that is (#1078)", async () => {
-  const big = new Uint8Array(100 * 1024 * 1024 + 1);
+it("names the page that is over 50 MB, and leaves out a photo that is (#1078)", async () => {
+  const big = new Uint8Array(50 * 1024 * 1024 + 1);
   await expect(parseImportKvjob(await job({ "pages/one.pdf": big }, {
     pages: [{ pageId: "P1", file: "pages/one.pdf", title: "First floor" }],
-  }))).rejects.toThrow("First floor is over 100 MB, the most Walkthru can take.");
+  }))).rejects.toThrow("First floor is over 50 MB, the most Walkthru can take.");
   const { pages, leftOut } = await parseImportKvjob(await job({ "pages/one.pdf": await pdfOf(200), "media/a.mp4": big }, {
     pages: [{ pageId: "P1", file: "pages/one.pdf", title: "First floor" }],
     items: [item({ mediaIds: ["m1"] })], media: [{ mediaId: "m1", kind: "video", file: "media/a.mp4" }],

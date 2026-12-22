@@ -4,6 +4,7 @@ import {
   decideOutboxMutationReplay,
   isRecordingDeletionMode,
   planOutboxFailure,
+  MAX_UPLOAD_BYTES,
 } from "@walkthrough/shared";
 import {
   createMobileSupabaseReplayClient,
@@ -54,7 +55,6 @@ import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { runOutboxReplay } from "@/sync/outboxReplayLock";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
-const MAX_AUDIO_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 type ReplaySupabaseClient = ReturnType<
   typeof createMobileSupabaseReplayClient
@@ -1375,10 +1375,10 @@ function normalizeAudioRecordingUploadPayload(
       "Audio upload payload targets an unsupported bucket.",
     );
   }
-  if (fileSizeBytes > MAX_AUDIO_UPLOAD_BYTES) {
+  if (fileSizeBytes > MAX_UPLOAD_BYTES) {
     throw createOutboxReplayError(
       "payload_mismatch",
-      "Audio upload exceeds the 100 MB storage limit.",
+      "Audio upload exceeds the 50 MB storage limit.",
     );
   }
   if (!ALLOWED_AUDIO_CONTENT_TYPES.has(contentType)) {

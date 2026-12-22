@@ -1,5 +1,6 @@
 "use server";
 
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { randomUUID } from "node:crypto";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
@@ -53,7 +54,6 @@ export type CreateSignedUploadUrlForWalkthroughMediaResult =
     }
   | { ok: false; reason: string };
 
-const MAX_PIN_UPLOAD_BYTES = 100 * 1024 * 1024;
 const SIGNED_READ_URL_TTL_SECONDS = 15 * 60;
 const ALLOWED_AUDIO_MIME = new Set([
   "audio/mpeg",
@@ -90,8 +90,8 @@ export async function createSignedUploadUrlForPinMediaAction(
   // 1. Validate file type / kind alignment.
   if (!input.fileName || input.fileSize <= 0)
     return { ok: false, reason: "Empty or unnamed file." };
-  if (input.fileSize > MAX_PIN_UPLOAD_BYTES)
-    return { ok: false, reason: "File too large (max 100 MB)." };
+  if (input.fileSize > MAX_UPLOAD_BYTES)
+    return { ok: false, reason: "File too large (max 50 MB)." };
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
@@ -214,8 +214,8 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
     return { ok: false, reason: "Missing walkthrough." };
   if (!input.fileName || input.fileSize <= 0)
     return { ok: false, reason: "Empty or unnamed file." };
-  if (input.fileSize > MAX_PIN_UPLOAD_BYTES)
-    return { ok: false, reason: "File too large (max 100 MB)." };
+  if (input.fileSize > MAX_UPLOAD_BYTES)
+    return { ok: false, reason: "File too large (max 50 MB)." };
   const storageQuota = await assertWalkthroughStorageAvailable({
     supabase,
     plan: user.accountPlan,
@@ -385,7 +385,7 @@ async function validateMediaAssetUpload(input: {
   const validation = await validateUploadedWalkthroughObject({
     supabase: input.supabase,
     storagePath: row.storage_path,
-    maxBytes: MAX_PIN_UPLOAD_BYTES,
+    maxBytes: MAX_UPLOAD_BYTES,
     plan: input.accountPlan,
     rejectSvg: row.kind === "photo",
     allowedMimeTypes,

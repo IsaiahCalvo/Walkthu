@@ -1,3 +1,4 @@
+import { RECORDING_BITS_PER_SECOND } from "@walkthrough/shared";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEffect, useRef, useState } from "react";
 import { BackHandler, Linking, Platform, View } from "react-native";
@@ -80,6 +81,9 @@ function AppShell() {
   const styles = useStyles();
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
+    // One voice channel, small enough that a long walk fits one file (KAL-980).
+    numberOfChannels: 1,
+    bitRate: RECORDING_BITS_PER_SECOND.std,
     extension: ".m4a",
     isMeteringEnabled: MULTI_DEVICE_RECORDING,
   });

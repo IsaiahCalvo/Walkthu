@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   cancelDrawingRevisionAction,
   finishDrawingRevisionAction,
@@ -10,7 +11,6 @@ import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
 import { putSignedUploads, sniffSvgPrefix } from "./upload-flow";
 
 const SUPPORTED = ["pdf", "png", "jpg", "jpeg", "webp"];
-const MAX_BYTES = 100 * 1024 * 1024;
 
 export type DrawingRevisionUploadResult =
   | { ok: true; version: number }
@@ -36,7 +36,7 @@ export async function uploadDrawingRevision({
     return { ok: false, reason: "That file type isn’t supported — try PDF, PNG or JPG." };
   }
   if (file.size <= 0) return { ok: false, reason: "Empty file" };
-  if (file.size > MAX_BYTES) return { ok: false, reason: "File too large — 100 MB max." };
+  if (file.size > MAX_UPLOAD_BYTES) return { ok: false, reason: "File too large — 50 MB max." };
   if (await sniffSvgPrefix(file)) {
     return { ok: false, reason: "SVG files aren’t supported. Try PDF, PNG or JPG." };
   }

@@ -9,7 +9,7 @@ import type { createSupabaseAdminClient } from "@/lib/supabase-admin";
 // no note comes, and the row would stay "recording" for good: it would block
 // the next recording on that walkthrough and stamp new Nodes onto a dead
 // take. So an open recording that has recorded longer than this counts as
-// ended. The upload cap (100 MB at 96 kbps) is about 2.3 hours, so no real
+// ended. The upload cap (50 MB at 40 kbps) is about 2.9 hours, so no real
 // web take records this long. Pauses don't count toward it (#599): a take
 // paused over lunch is still going.
 export const STALE_RECORDING_MS = 3 * 60 * 60 * 1000;

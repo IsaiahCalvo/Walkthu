@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { deriveWalkthroughName } from "@walkthrough/shared";
+import { deriveWalkthroughName, MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
 import {
   floorAssetFormatForFile,
@@ -74,7 +74,6 @@ export type RegisterFloorAssetResult =
 export type CancelFloorAssetUploadResult =
   { ok: true } | { ok: false; reason: string };
 
-const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const ALLOWED_FLOOR_ASSET_MIME = new Set([
   "application/pdf",
   "image/heic",
@@ -185,9 +184,9 @@ export async function createSignedUploadUrlAction(
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
     return { ok: false, reason: "Empty file" };
   }
-  // Keep floor uploads within the same 100 MB server cap used at validation.
+  // Keep floor uploads within the same 50 MB server cap used at validation.
   if (input.fileSize > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 100 MB max." };
+    return { ok: false, reason: "File too large — 50 MB max." };
   }
   // Re-derive format server-side; request MIME data is not trusted for routing.
   const lowerName = input.fileName.toLowerCase();
@@ -461,7 +460,7 @@ export async function createExistingFloorUploadUrlAction(
     return { ok: false, reason: "Empty file" };
   }
   if (input.fileSize > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 100 MB max." };
+    return { ok: false, reason: "File too large — 50 MB max." };
   }
   if (
     input.fileName.toLowerCase().endsWith(".svg") ||

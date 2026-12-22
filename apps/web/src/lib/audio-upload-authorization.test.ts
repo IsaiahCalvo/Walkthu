@@ -88,7 +88,7 @@ describe("audio upload authorization", () => {
         organizationId: "organization-1",
         plan: "enterprise",
         quotaLimitBytes: null,
-        reservedBytes: 100 * 1024 * 1024,
+        reservedBytes: 50 * 1024 * 1024,
       }),
     );
     expect(mocks.createSignedUploadAuthorization).toHaveBeenCalledWith(uploadPath);
