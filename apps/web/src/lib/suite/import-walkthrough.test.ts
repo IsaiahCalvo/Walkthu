@@ -103,10 +103,18 @@ it("uses the signed Plot cloud file when there is no suite transfer, and imports
     files: { f1: Buffer.from(bytes).toString("base64") },
     sections: [{ sheets: [
       { name: "Cover", viewport: { underlay: null } },
-      { name: "First floor", viewport: { underlay: { source: {
-        kind: "pdf", mimeType: "application/pdf", bytesBase64: "plot-file:f1", page: 2,
-      } } } },
+      { id: "b02", name: "First floor", viewport: { underlay: {
+        source: { kind: "pdf", mimeType: "application/pdf", bytesBase64: "plot-file:f1", page: 2 },
+        placement: { xIn: 2, yIn: 1, widthIn: 20, heightIn: 10 },
+      } } },
     ] }],
+    stencil: { blocks: [{ id: "dome", categoryId: "camera" }, { id: "box", categoryId: null }], categories: [{ id: "camera", name: "Camera" }] },
+    devices: [
+      { id: "native-1", suiteId: id, name: "CAM-1", blockId: "dome", fields: { location: "Lobby" }, placement: { kind: "placed", sheetId: "b02", xIn: 7, yIn: 9 } },
+      { id: "native-2", name: "BOX-1", blockId: "box", placement: { kind: "placed", sheetId: "b02", xIn: 40, yIn: 1 } },
+      { id: "native-3", name: "OLD-1", blockId: "dome", status: "remove", placement: { kind: "placed", sheetId: "b02", xIn: 7, yIn: 9 } },
+      { id: "native-4", name: "CAM-2", blockId: "dome", placement: { kind: "unplaced" } },
+    ],
   });
   const jobs = { eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: { name: "School drawing" } }) };
   mocks.rpc.mockResolvedValueOnce({ data: true }).mockReturnValueOnce(jobs);
@@ -126,6 +134,13 @@ it("uses the signed Plot cloud file when there is no suite transfer, and imports
   const imported = await PDFDocument.load(await file.arrayBuffer());
   expect(imported.getPageCount()).toBe(1);
   expect(imported.getPage(0).getWidth()).toBe(350);
+  // Its devices come along as nodes, placed on the plan page (#1004); a
+  // removed or unplaced one stays behind, as in Plot's own export.
+  expect(mocks.insert).toHaveBeenCalledWith("node_types", expect.objectContaining({ name: "Camera" }));
+  expect(mocks.insert).toHaveBeenCalledWith("nodes", [
+    expect.objectContaining({ title: "CAM-1", floor_id: "first", x_pct: 0.25, y_pct: 0.8, suite_device_id: id, location: "Lobby" }),
+    expect.objectContaining({ title: "BOX-1", x_pct: 1, y_pct: 0, node_type_id: null, suite_device_id: null }),
+  ]);
   expect(mocks.rename).toHaveBeenCalledWith({ walkthroughId: "walk", name: "School drawing" });
   expect(mocks.link).toHaveBeenCalledWith(id, "walk");
 });
