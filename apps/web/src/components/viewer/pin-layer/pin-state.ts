@@ -12,7 +12,7 @@ import {
   retryPendingMediaUpload,
   waitPendingMediaUpload,
 } from "./pin-state-media";
-import { confirmOptimisticNode, removeOptimisticNode } from "./pin-state-nodes";
+import { carryStandInWork, confirmOptimisticNode, removeOptimisticNode } from "./pin-state-nodes";
 
 // 03.5-09c: per-pin in-flight upload entries surfaced as a status line in the
 // popup. Distinct from `confirmedMedia` (which carries already-uploaded
@@ -472,20 +472,10 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, optimisticNodes: next };
     }
     case "OPTIMISTIC_NODE_CONFIRMED": {
-      const next = confirmOptimisticNode(state, action.tempId, action.node);
-      // Photos added while it waited (KAL-688) follow it to its saved id.
-      const waitingMedia = state.pendingMediaUploads.get(action.tempId);
-      let pendingMediaUploads = state.pendingMediaUploads;
-      if (waitingMedia) {
-        const moved = new Map(state.pendingMediaUploads);
-        moved.delete(action.tempId);
-        moved.set(action.node.id, [...(moved.get(action.node.id) ?? []), ...waitingMedia]);
-        pendingMediaUploads = moved;
-      }
       return {
         ...state,
-        ...next,
-        pendingMediaUploads,
+        ...confirmOptimisticNode(state, action.tempId, action.node),
+        ...carryStandInWork(state, action.tempId, action.node.id),
       };
     }
     case "OPTIMISTIC_NODE_REMOVED": {
