@@ -36,7 +36,10 @@ export function railMenuMaxHeight(button: Element | null): number | null {
   const bottom = railMenuBottom(button);
   const rail = button?.closest('[data-testid="floor-rail-strip"]');
   if (bottom === null || !rail) return null;
-  return Math.max(120, Math.round(window.innerHeight - bottom - rail.getBoundingClientRect().top - 8));
+  // On a 320px phone the top bar takes two rows and hangs over the rail's top.
+  const bar = document.querySelector('[data-testid="viewer-toolbar"]')?.getBoundingClientRect().bottom ?? 0;
+  const top = Math.max(rail.getBoundingClientRect().top, bar);
+  return Math.max(120, Math.round(window.innerHeight - bottom - top - 8));
 }
 
 /** Left edge of a rail menu: 3px past the rail, clear of the notch, as
