@@ -105,6 +105,22 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     vi.useRealTimers();
   });
 
+  // Picking opens the tool row, which slides the page under a still pointer:
+  // the browser then sends the click to the page, not to the mark.
+  it("keeps the pick when the page moves under the press, and drops it on a real click on bare page", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    const page = document.querySelector("[data-stroke-layer-page]")!;
+    fireEvent.pointerDown(hitOf(A), { pointerId: 1, button: 0, clientX: 200, clientY: 100 });
+    fireEvent.pointerUp(page, { pointerId: 1, clientX: 200, clientY: 100 });
+    fireEvent.click(page);
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    fireEvent.pointerDown(page, { pointerId: 2, button: 0, clientX: 800, clientY: 400 });
+    fireEvent.pointerUp(page, { pointerId: 2, clientX: 800, clientY: 400 });
+    fireEvent.click(page);
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
+  });
+
   it("adds a mark to the pick with Shift-click and takes it out with Alt-click", async () => {
     render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
     const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;

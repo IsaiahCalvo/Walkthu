@@ -1,3 +1,5 @@
+import { snapRotationDegrees as surveySnapRotationDegrees } from "@/vendor/survey-viewer/src/utils/snapGuides.js";
+
 export function turnPoint(
   point: { x: number; y: number },
   center: { x: number; y: number },
@@ -11,16 +13,7 @@ export function turnPoint(
   return { x: center.x + x * cos - y * sin, y: center.y + x * sin + y * cos };
 }
 
-// Survey snapGuides.js, snapRotationDegrees. Alt bypasses both magnets.
-export function snapRotationDegrees(
-  angle: number,
-  shift = false,
-  free = false,
-  magnet = true,
-) {
-  if (free) return angle;
-  if (shift) return Math.round(angle / 15) * 15;
-  const right = Math.round(angle / 90) * 90;
-  // The snapping switch (Shift+S) drops the right-angle magnet only.
-  return magnet && Math.abs(angle - right) <= 4 ? right : Math.round(angle);
+/** Survey's rotation feel: whole degrees, a right-angle magnet, 15 degree Shift steps, Alt free. */
+export function snapRotationDegrees(angle: number, shift = false, free = false, magnet = true) {
+  return surveySnapRotationDegrees(angle, { shift, free, magnet, step: 15 });
 }

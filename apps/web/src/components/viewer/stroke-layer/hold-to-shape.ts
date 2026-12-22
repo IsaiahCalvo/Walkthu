@@ -1,5 +1,5 @@
 import { fitStroke, fittedPreviewPoints, type SmartInkPoint, type SmartInkFit } from "@/lib/markup-geometry/smart-ink";
-import { turnHeldShapeOutline } from "@/vendor/survey-geometry/heldShapeAdjust.js";
+import { turnHeldShapeOutline } from "@/vendor/survey-viewer/src/utils/heldShapeAdjust.js";
 
 export const HOLD_TO_SHAPE_MS = 450;
 export const HOLD_TO_SHAPE_STILL_PX = 6;

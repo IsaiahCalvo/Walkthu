@@ -3,12 +3,12 @@
 // Owner 2026-12-21: "we only have toggle options, but we should be able to use
 // a slider" for the stroke width. The size card gets a slider between the
 // typed number and the picks, and the phone sheet's Width slides to any size,
-// on Survey's log scale (vendor/survey-geometry/annotationSize.js).
+// on Survey's log scale (vendor/survey-viewer/src/utils/annotationSize.js).
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WidthPill } from "./markup-style-controls";
 import { SheetScaleSlider } from "./phone-tool-sheet-controls";
-import { sizeSliderValueAt } from "@/vendor/survey-geometry/annotationSize";
+import { sizeSliderValueAt } from "@/vendor/survey-viewer/src/utils/annotationSize";
 
 afterEach(cleanup);
 

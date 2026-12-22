@@ -1,6 +1,6 @@
 // Freehand ink (pen, highlighter) as a curve through the finger's samples,
 // the way Drawboard's phone app draws it. The curve itself is Survey's own
-// code (vendor/survey-geometry/inkSmoothing.js, copied as-is from Survey's
+// code (vendor/survey-viewer/src/utils/inkSmoothing.js, copied as-is from Survey's
 // src/utils/inkSmoothing.js), so both apps draw the same line: change it in
 // Survey, then copy it here again. This file only turns Walkthru's
 // page-percent points into pixels and back.
@@ -9,7 +9,7 @@
 // change shape when the finger lifts.
 
 import type { StrokePoint } from "./stroke-path";
-import { smoothInkCenterline } from "@/vendor/survey-geometry/inkSmoothing";
+import { smoothInkCenterline } from "@/vendor/survey-viewer/src/utils/inkSmoothing";
 
 type XY = { x: number; y: number };
 

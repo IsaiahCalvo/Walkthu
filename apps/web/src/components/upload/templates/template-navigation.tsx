@@ -139,7 +139,8 @@ export function TemplatesPanelHeader({
             </svg>
             Templates
           </button>
-        ) : (
+        ) : phone ? null : (
+          // A phone's header row already says Templates (the rail's).
           <h1 className={PAGE_TITLE}>Templates</h1>
         )}
         <p className={`${PAGE_HEAD_COUNT} truncate`}>
