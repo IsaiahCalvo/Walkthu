@@ -7,8 +7,9 @@ import {
   dispatchWalkthroughEvent,
   type WalkthroughBrowserEvent,
 } from "@/lib/walkthrough-events";
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { WalkthroughDetails, WalkthroughRest } from "@/lib/walkthroughs";
 import {
+  addWalkthroughRest,
   applyNodeTypePatchToRegistry,
   mergeWalkthroughPayload,
   replaceWalkthroughContent,
@@ -175,8 +176,10 @@ export function useWalkthroughViewerRegistry({
     const controller = new AbortController();
     fullDetailsControllersRef.current.set(walkthroughId, controller);
     try {
+      // The plans and Nodes are already here; ask only for what is missing
+      // (KAL-982). A walk that came without plans asks for everything again.
       const response = await fetch(
-        `/api/walkthroughs/${walkthroughId}/details?level=full`,
+        `/api/walkthroughs/${walkthroughId}/details?level=${current.floors.length > 0 ? "rest" : "full"}`,
         { signal: controller.signal },
       );
       if (controller.signal.aborted) return;
@@ -184,20 +187,29 @@ export function useWalkthroughViewerRegistry({
         throw new Error(`Full details request failed (${response.status}).`);
       }
       const payload = (await response.json()) as {
-        details?: WalkthroughDetails;
+        details?: WalkthroughDetails | WalkthroughRest;
       };
       if (controller.signal.aborted) return;
-      if (!payload.details || !Array.isArray(payload.details.floors)) {
+      const details = payload.details;
+      // A server from before KAL-982 answers "rest" with everything.
+      const loaded =
+        details?.detailLevel === "rest"
+          ? Array.isArray(details.mediaAssets) && Array.isArray(details.notes)
+          : Array.isArray(details?.floors);
+      if (!details || !loaded) {
         throw new Error("Full details response was invalid.");
       }
       if (
-        payload.details.detailLevel !== "full" ||
-        payload.details.nodeContentAuditComplete !== true
+        (details.detailLevel !== "full" && details.detailLevel !== "rest") ||
+        details.nodeContentAuditComplete !== true
       ) {
         throw new Error("Full details content audit was incomplete.");
       }
       setViewerRegistry((previous) => {
-        const next = mergeWalkthroughPayload(previous, payload.details!);
+        const next =
+          details.detailLevel === "rest"
+            ? addWalkthroughRest(previous, details)
+            : mergeWalkthroughPayload(previous, details);
         viewerRegistryRef.current = next;
         const merged = next.get(walkthroughId);
         if (merged) {

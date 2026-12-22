@@ -5,6 +5,7 @@ import type {
   WalkthroughDetails,
 } from "@/lib/walkthroughs";
 import {
+  addWalkthroughRest,
   applyNodeTypePatchToRegistry,
   mergeWalkthroughPayload,
   nodeTypeSignature,
@@ -251,6 +252,43 @@ describe("mergeWalkthroughPayload", () => {
     );
     expect(refreshedFull.get("walk-1")?.floors).toBe(hydratedWithFloor.floors);
     expect(refreshedFull.get("walk-1")?.nodes).toBe(hydratedWithFloor.nodes);
+  });
+});
+
+describe("addWalkthroughRest (KAL-982)", () => {
+  const rest = {
+    id: "walkthrough-1",
+    detailLevel: "rest" as const,
+    nodeContentAudit: { "node-1": { mediaCount: 1, audioCount: 0, hasNotes: false } },
+    nodeContentAuditComplete: true,
+    shares: [],
+    mediaAssets: [{ id: "photo-1" } as WalkthroughDetails["mediaAssets"][number]],
+    notes: [],
+    transcripts: [],
+    nodeMedia: {},
+    nodeAudio: {},
+    globalMedia: [],
+    nodeNotes: {},
+    walkthroughNotes: null,
+    hasCleanedTranscript: false,
+    audioRanges: [],
+  };
+
+  it("adds the attachments and keeps the plans and Nodes on screen", () => {
+    const existing = { ...makeDetails(), detailLevel: "initial" as const };
+    const next = addWalkthroughRest(new Map([[existing.id, existing]]), { ...rest, id: existing.id });
+    expect(next.get(existing.id)).toMatchObject({ detailLevel: "full", mediaAssets: [{ id: "photo-1" }] });
+    expect(next.get(existing.id)?.floors).toBe(existing.floors);
+    expect(next.get(existing.id)?.nodes).toBe(existing.nodes);
+    expect(next.get(existing.id)?.nodeTypes).toBe(existing.nodeTypes);
+  });
+
+  it("leaves a walk that was closed, or loaded in full, alone", () => {
+    const none = new Map<string, WalkthroughDetails>();
+    expect(addWalkthroughRest(none, rest)).toBe(none);
+    const full = { ...makeDetails(), detailLevel: "full" as const };
+    const loaded = new Map([[full.id, full]]);
+    expect(addWalkthroughRest(loaded, { ...rest, id: full.id })).toBe(loaded);
   });
 });
 

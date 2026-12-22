@@ -1,5 +1,6 @@
 export {
   getWalkthroughDetails,
+  getWalkthroughRest,
   WalkthroughFloorsLoadError,
 } from "./walkthrough-read-model/details";
 export {
@@ -20,6 +21,7 @@ export type {
 export type {
   WalkthroughSummary,
   WalkthroughDetails,
+  WalkthroughRest,
   NodeContentAudit,
   AnnotationStrokeShape,
   AnnotationRecord,

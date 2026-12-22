@@ -104,6 +104,26 @@ export type WalkthroughDetails = WalkthroughSummary & {
   >;
 };
 
+/** What an open walk still lacks after its "initial" load (getWalkthroughRest). */
+export type WalkthroughRest = Pick<
+  WalkthroughDetails,
+  | "id"
+  | "shares"
+  | "mediaAssets"
+  | "notes"
+  | "transcripts"
+  | "nodeMedia"
+  | "nodeAudio"
+  | "globalMedia"
+  | "nodeNotes"
+  | "walkthroughNotes"
+  | "hasCleanedTranscript"
+  | "audioRanges"
+> &
+  Required<Pick<WalkthroughDetails, "nodeContentAudit" | "nodeContentAuditComplete">> & {
+    detailLevel: "rest";
+  };
+
 export type NodeContentAudit = {
   mediaCount: number;
   audioCount: number;

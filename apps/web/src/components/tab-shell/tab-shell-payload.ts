@@ -1,4 +1,4 @@
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { WalkthroughDetails, WalkthroughRest } from "@/lib/walkthroughs";
 
 export type WalkthroughNodeTypePatch = {
   id: string;
@@ -141,6 +141,20 @@ export function mergeWalkthroughPayload(
     nodeTypes: details.nodeTypes,
   });
   return next;
+}
+
+/**
+ * Adds the second load of an open walk (attachments, notes, shares and
+ * transcripts, KAL-982) to the plans and Nodes it already shows. A walk that
+ * was closed or loaded in full meanwhile stays as it is.
+ */
+export function addWalkthroughRest(
+  prev: Map<string, WalkthroughDetails>,
+  rest: WalkthroughRest,
+): Map<string, WalkthroughDetails> {
+  const existing = prev.get(rest.id);
+  if (!existing || existing.detailLevel === "full") return prev;
+  return new Map(prev).set(rest.id, { ...existing, ...rest, detailLevel: "full" });
 }
 
 /**

@@ -39,6 +39,7 @@ import { loadRecordingDeviceFields } from "@/lib/device-recordings";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import type {
   WalkthroughDetails,
+  WalkthroughRest,
   FloorRecord,
   ShareRecord,
   AudioRecordingRecord,
@@ -48,6 +49,8 @@ import {
   floorAssetPreviewProxyUrl,
   walkthroughFirstPagePreviewProxyUrl,
 } from "./floor-asset-proxy-url";
+
+type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
 type ContentMediaRow = {
   kind: "photo" | "video" | "audio";
@@ -80,6 +83,89 @@ function buildNodeContentAudit({
     getEntry(note.node_id).hasNotes = true;
   }
   return audit;
+}
+
+// Nodes, media and notes are read in pages: Supabase cuts each answer at
+// 1,000 rows without an error, so a big walk opened with Nodes and photos
+// missing (#803). The id keeps equal sort keys from skipping a row.
+function readMediaRows(supabase: SupabaseServerClient, walkthroughId: string) {
+  return readCuePages<RawMedia>((start, end) =>
+    supabase
+      .from("media_assets")
+      .select(
+        "id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id",
+      )
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("captured_at_ms", { ascending: true })
+      .order("id")
+      .range(start, end),
+  );
+}
+
+// RLS controls collaborator visibility; do not add owner-only filtering.
+function readNoteRows(supabase: SupabaseServerClient, walkthroughId: string) {
+  return readCuePages<RawNote>((start, end) =>
+    supabase
+      .from("notes")
+      .select(
+        "id,node_id,floor_id,walkthrough_id,input_kind,text,version,updated_at,created_during_recording_id",
+      )
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("updated_at", { ascending: false })
+      .order("id")
+      .range(start, end),
+  );
+}
+
+function readShareRows(supabase: SupabaseServerClient, walkthroughId: string) {
+  return supabase
+    .from("walkthrough_shares")
+    .select("id,invitee_email,role,revoked_at")
+    .eq("walkthrough_id", walkthroughId)
+    .order("created_at");
+}
+
+function readAudioRecordingRows(supabase: SupabaseServerClient, walkthroughId: string) {
+  return supabase
+    .from("audio_recordings")
+    .select(
+      "id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms",
+    )
+    .eq("walkthrough_id", walkthroughId)
+    .is("deleted_at", null)
+    .order("started_at", { ascending: false });
+}
+
+function readTranscriptRows(supabase: SupabaseServerClient, walkthroughId: string) {
+  return supabase
+    .from("transcripts")
+    .select(TRANSCRIPT_METADATA_SELECT)
+    .eq("walkthrough_id", walkthroughId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+}
+
+function pickRecordings(recordings: AudioRecordingRecord[]) {
+  // A take open over three hours was left by a crashed tab (KAL-820).
+  const now = new Date();
+  return {
+    activeRecording: recordings.find((r) => isLiveRecording(r, now)) ?? null,
+    latestCompletedRecording: recordings.find((r) => r.ended_at !== null) ?? null,
+  };
+}
+
+function hasCleanedTranscriptFor(
+  transcripts: { kind: string; recording_id: string | null }[],
+  latestCompletedRecording: AudioRecordingRecord | null,
+) {
+  return transcripts.some(
+    (t) =>
+      t.kind === "cleaned" &&
+      (!latestCompletedRecording ||
+        t.recording_id === latestCompletedRecording.id),
+  );
 }
 
 const FLOOR_ASSET_FIELDS = "id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at";
@@ -153,51 +239,30 @@ export async function getWalkthroughDetails(
   });
   const importedPdfAnnotationEditsPromise =
     loadImportedPdfAnnotationEditsByAssetPage({ supabase, walkthroughId });
-  // Nodes, media and notes are read in pages: Supabase cuts each answer at
-  // 1,000 rows without an error, so a big walk opened with Nodes and photos
-  // missing (#803). The id keeps equal sort keys from skipping a row.
-  const mediaDetailsPromise = readCuePages<RawMedia | ContentMediaRow>((start, end) =>
-    includeSecondary
-      ? supabase
-          .from("media_assets")
-          .select(
-            "id,kind,node_id,captured_at_ms,storage_path,created_during_recording_id",
-          )
-          .eq("walkthrough_id", walkthroughId)
-          .is("deleted_at", null)
-          .order("captured_at_ms", { ascending: true })
-          .order("id")
-          .range(start, end)
-      : supabase
+  const mediaDetailsPromise = includeSecondary
+    ? readMediaRows(supabase, walkthroughId)
+    : readCuePages<ContentMediaRow>((start, end) =>
+        supabase
           .from("media_assets")
           .select("kind,node_id")
           .eq("walkthrough_id", walkthroughId)
           .is("deleted_at", null)
           .order("id")
           .range(start, end),
-  );
+      );
   // Initial details still need lightweight note presence so smart-delete
   // cannot interpret deferred note bodies as an empty node.
-  const noteDetailsPromise = readCuePages<RawNote | ContentNoteRow>((start, end) =>
-    includeSecondary
-      ? supabase
-          .from("notes")
-          .select(
-            "id,node_id,floor_id,walkthrough_id,input_kind,text,version,updated_at,created_during_recording_id",
-          )
-          .eq("walkthrough_id", walkthroughId)
-          .is("deleted_at", null)
-          .order("updated_at", { ascending: false })
-          .order("id")
-          .range(start, end)
-      : supabase
+  const noteDetailsPromise = includeSecondary
+    ? readNoteRows(supabase, walkthroughId)
+    : readCuePages<ContentNoteRow>((start, end) =>
+        supabase
           .from("notes")
           .select("node_id")
           .eq("walkthrough_id", walkthroughId)
           .is("deleted_at", null)
           .order("id")
           .range(start, end),
-  );
+      );
 
   const [
     { data: walkthrough, error },
@@ -223,11 +288,7 @@ export async function getWalkthroughDetails(
       .is("deleted_at", null)
       .order("level_index"),
     includeSecondary
-      ? supabase
-          .from("walkthrough_shares")
-          .select("id,invitee_email,role,revoked_at")
-          .eq("walkthrough_id", walkthroughId)
-          .order("created_at")
+      ? readShareRows(supabase, walkthroughId)
       : Promise.resolve({ data: [], error: null }),
     readCuePages<RawNode>((start, end) =>
       supabase
@@ -242,23 +303,10 @@ export async function getWalkthroughDetails(
         .range(start, end),
     ),
     mediaDetailsPromise,
-    // RLS controls collaborator visibility; do not add owner-only filtering.
     noteDetailsPromise,
-    supabase
-      .from("audio_recordings")
-      .select(
-        "id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms",
-      )
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .order("started_at", { ascending: false }),
+    readAudioRecordingRows(supabase, walkthroughId),
     includeSecondary
-      ? supabase
-          .from("transcripts")
-          .select(TRANSCRIPT_METADATA_SELECT)
-          .eq("walkthrough_id", walkthroughId)
-          .is("deleted_at", null)
-          .order("created_at", { ascending: false })
+      ? readTranscriptRows(supabase, walkthroughId)
       : Promise.resolve({ data: [], error: null }),
     scopedNodeTypesPromise,
     importedPdfAnnotationEditsPromise,
@@ -436,12 +484,7 @@ export async function getWalkthroughDetails(
     walkthroughId,
     mapAudioRecordings((audioRecordings as AudioRecordingRecord[] | null) ?? []),
   );
-  // A take open over three hours was left by a crashed tab (KAL-820).
-  const now = new Date();
-  const activeRecording =
-    recordingsList.find((r) => isLiveRecording(r, now)) ?? null;
-  const latestCompletedRecording =
-    recordingsList.find((r) => r.ended_at !== null) ?? null;
+  const { activeRecording, latestCompletedRecording } = pickRecordings(recordingsList);
 
   // Initial canvas data does not need range rows; full details hydrate them
   // after the first viewer stage is interactive.
@@ -456,12 +499,7 @@ export async function getWalkthroughDetails(
     : [];
   const transcriptRows = (transcripts as RawTranscriptRow[] | null) ?? [];
   const transcriptList = loadTranscriptMetadata(transcriptRows);
-  const hasCleanedTranscript = transcriptList.some(
-    (t) =>
-      t.kind === "cleaned" &&
-      (!latestCompletedRecording ||
-        t.recording_id === latestCompletedRecording.id),
-  );
+  const hasCleanedTranscript = hasCleanedTranscriptFor(transcriptList, latestCompletedRecording);
 
   const { page_order: rawPageOrder, page_order_revision: rawPageOrderRevision, ...walkthroughSummary } =
     walkthrough as typeof walkthrough & { page_order?: unknown; page_order_revision?: unknown };
@@ -510,6 +548,77 @@ export async function getWalkthroughDetails(
     // Annotation stroke JSON remains page-scoped and loads on demand.
     annotationsByPage: {},
     importedPdfAnnotationEditsByAssetPage,
+  };
+}
+
+/**
+ * What an open walk still lacks after its "initial" load: attachments, note
+ * texts, shares and transcripts. The page keeps the plans, Nodes, Categories
+ * and page order it has, so a second "full" load read all of those again, and
+ * signed every plan link again, only to throw them away (KAL-982).
+ */
+export async function getWalkthroughRest(
+  walkthroughId: string,
+): Promise<WalkthroughRest | null> {
+  const supabase = await createClient();
+  const [
+    { data: walkthrough, error },
+    { data: shares, error: sharesErr },
+    { data: mediaAssets, error: mediaErr },
+    { data: notes, error: notesErr },
+    { data: audioRecordings, error: audioErr },
+    { data: transcripts, error: transcriptsErr },
+  ] = await Promise.all([
+    supabase
+      .from("walkthroughs")
+      .select("id")
+      .eq("id", walkthroughId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    readShareRows(supabase, walkthroughId),
+    readMediaRows(supabase, walkthroughId),
+    readNoteRows(supabase, walkthroughId),
+    readAudioRecordingRows(supabase, walkthroughId),
+    readTranscriptRows(supabase, walkthroughId),
+  ]);
+  if (error || !walkthrough) {
+    console.error("Failed to load walkthrough", error);
+    return null;
+  }
+  logDetailsQueryErrors(walkthroughId, { sharesErr, mediaErr, notesErr, audioErr, transcriptsErr });
+
+  const recordingRows = (audioRecordings as AudioRecordingRecord[] | null) ?? [];
+  const recordingStartedAtById = recordingStartedAtMap(recordingRows);
+  const allMedia = await mapMedia(
+    mediaAssets as RawMedia[] | null,
+    recordingStartedAtById,
+    createStorageUrlSigner(supabase).signedMediaUrlWithExpiry,
+  );
+  const allNotes = mapNotes(notes as RawNote[] | null, recordingStartedAtById);
+  const { activeRecording, latestCompletedRecording } = pickRecordings(
+    mapAudioRecordings(recordingRows),
+  );
+  const transcriptList = loadTranscriptMetadata((transcripts as RawTranscriptRow[] | null) ?? []);
+  return {
+    id: walkthroughId,
+    detailLevel: "rest",
+    nodeContentAudit: buildNodeContentAudit({
+      mediaRows: (mediaAssets as ContentMediaRow[] | null) ?? [],
+      noteRows: (notes as ContentNoteRow[] | null) ?? [],
+    }),
+    nodeContentAuditComplete: !mediaErr && !notesErr,
+    shares: (shares as ShareRecord[] | null) ?? [],
+    mediaAssets: allMedia,
+    notes: allNotes,
+    transcripts: transcriptList,
+    ...partitionMedia(allMedia),
+    ...partitionNotes(allNotes),
+    hasCleanedTranscript: hasCleanedTranscriptFor(transcriptList, latestCompletedRecording),
+    audioRanges: await loadAudioRanges({
+      supabase,
+      walkthroughId,
+      playbackRecordingId: latestCompletedRecording?.id ?? activeRecording?.id ?? null,
+    }),
   };
 }
 
