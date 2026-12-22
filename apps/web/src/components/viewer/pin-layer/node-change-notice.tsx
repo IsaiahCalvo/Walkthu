@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState, type Dispatch } from "react";
+import { useEffect, useRef, useState, type Dispatch } from "react";
+import { restoreNodeAction } from "@/app/actions/node-actions";
 import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
 import { StackedToast } from "@/components/toast-stack";
 import { CloseIcon } from "@/components/ui/action-icons";
+import { NODE_NOT_FOUND_REASON } from "@/lib/node-change-conflict";
+import { orUnreachable } from "@/lib/server-reach";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { resendDrafts } from "./draft-resend";
 import { deleteNodeKeepingOffline, saveNodeChange } from "./node-change-outbox";
-import { onNodeChangeRefused, type NodeChangeRefused } from "./node-change-refusals";
+import { announceNodeChangeRefused, onNodeChangeRefused, type NodeChangeRefused } from "./node-change-refusals";
 import type { PinLayerAction } from "./pin-state";
 
 type Notice = {
@@ -15,20 +19,26 @@ type Notice = {
   action?: { label: string; run: () => void };
 };
 
-const NODE_GONE = "Node not found.";
-
 /**
- * Says so when a Node change made offline was refused as it went up, and
- * puts the Node back the way the server has it (#610). A move or delete that
- * lost to newer work from another device offers to apply this one anyway.
+ * Says so when a Node change was refused, whether it was made offline (#610)
+ * or while someone else worked on the same Node (#1026), and puts the Node
+ * back the way the server has it. A move, Tag or delete that lost to newer
+ * work from another device offers to apply this one anyway.
  */
 export function NodeChangeNotice({
   walkthroughId,
   dispatch,
+  isShown,
 }: {
   walkthroughId: string;
   dispatch: Dispatch<PinLayerAction>;
+  /** Whether a Node is on this screen, so an old note of one long gone stays quiet. */
+  isShown?: (nodeId: string) => boolean;
 }) {
+  const isShownRef = useRef(isShown);
+  useEffect(() => {
+    isShownRef.current = isShown;
+  }, [isShown]);
   const [notice, setNotice] = useState<Notice | null>(null);
   // The last notice shown, so its words stay while it fades out.
   const [held, setHeld] = useState<Notice | null>(null);
@@ -38,6 +48,7 @@ export function NodeChangeNotice({
     () =>
       onNodeChangeRefused((event) => {
         if (event.walkthroughId !== walkthroughId) return;
+        if (event.refusal?.note && isShownRef.current?.(event.change.nodeId) === false) return;
         const next = noticeFor(event, walkthroughId, dispatch, () => setNotice(null));
         if (next) setNotice(next);
       }),
@@ -109,9 +120,26 @@ export function noticeFor(
       },
     };
   }
+  if (refusal?.renamedTo !== undefined) {
+    dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: refusal.renamedTo });
+    const mine = change.fields.title;
+    if (mine === undefined) return { text: reason, trouble: false };
+    return {
+      text: reason,
+      trouble: false,
+      action: {
+        label: "Use my Tag",
+        run: () => {
+          close();
+          dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: mine });
+          void saveNodeChange(walkthroughId, nodeId, { title: mine });
+        },
+      },
+    };
+  }
   if (change.deleted) {
     // Already gone on the server: what the delete wanted.
-    if (reason === NODE_GONE) return null;
+    if (reason === NODE_NOT_FOUND_REASON) return null;
     dispatch({ type: "NODE_RESTORED", nodeId });
     dispatchWalkthroughEvent("walkthrough.node.placed", { walkthroughId, nodeId });
     return {
@@ -129,7 +157,30 @@ export function noticeFor(
       },
     };
   }
-  if (reason === NODE_GONE) {
+  if (refusal?.note) {
+    dispatch({ type: "NODE_DELETED", nodeId });
+    return {
+      text: "This Node was deleted on another device, so your note wasn't saved.",
+      trouble: false,
+      action: {
+        label: "Bring it back",
+        run: () => {
+          close();
+          void orUnreachable(restoreNodeAction({ nodeId })).then((result) => {
+            if (!result.ok) {
+              announceNodeChangeRefused({ walkthroughId, change: { nodeId, fields: {} }, reason: result.reason, refusal: { restore: true } });
+              return;
+            }
+            dispatch({ type: "NODE_RESTORED", nodeId });
+            dispatchWalkthroughEvent("walkthrough.node.placed", { walkthroughId, nodeId });
+            // The note is still on this device: it goes up now.
+            void resendDrafts(walkthroughId);
+          });
+        },
+      },
+    };
+  }
+  if (reason === NODE_NOT_FOUND_REASON) {
     dispatch({ type: "NODE_DELETED", nodeId });
     return { text: "This Node was deleted on another device, so your change wasn't saved.", trouble: false };
   }

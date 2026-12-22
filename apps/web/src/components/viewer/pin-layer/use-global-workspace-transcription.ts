@@ -28,6 +28,7 @@ import type {
   TranscriptRecord,
 } from "@/lib/walkthroughs";
 import { recordsFromTranscriptionResult, type TranscriptView } from "./global-workspace-model";
+import { usePendingRecordings } from "./use-pending-recordings";
 
 const AI_JOB_POLL_INTERVAL_MS = 4_000;
 
@@ -93,6 +94,7 @@ export function useGlobalWorkspaceTranscription({
   const durableTranscriptionError = errorForAiJob(transcriptionJob);
   const transcriptionButtonLabel = buttonLabelForAiJob(transcriptionJob);
   const transcriptionReady = useTranscriptionReady();
+  const waitingRecordings = usePendingRecordings(walkthroughId);
   const serverCanTranscribe = canTranscribeWith(
     { cloud: transcriptionReady.cloud && cloudAllowed, local: transcriptionReady.local },
     transcriptionMode,
@@ -275,6 +277,8 @@ export function useGlobalWorkspaceTranscription({
           ? "Transcription isn’t turned on yet. Your recording is saved, and you can transcribe it once it is."
           : hasActiveRecording
             ? "Transcription isn’t turned on yet."
+            : waitingRecordings.length > 0
+              ? "The recording is still on this device. You can transcribe it once it uploads."
             // No recording on this walk: say so, not that one is saved (#965).
             : "No recording yet, so there is nothing to transcribe.",
     status,

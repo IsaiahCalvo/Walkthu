@@ -9,10 +9,21 @@ export type NodePlace = {
   floorId?: string;
 };
 
+/** What a device last saw of a Node before changing it. */
+export type NodeBefore = NodePlace & { title?: string };
+
+export const NODE_NOT_FOUND_REASON = "Node not found.";
+export const NODE_RENAMED_ELSEWHERE_REASON =
+  "This Node's Tag was changed on another device, so yours wasn't saved.";
 export const NODE_MOVED_ELSEWHERE_REASON =
   "This Node was moved on another device, so your move wasn't saved.";
 export const NODE_CHANGED_SINCE_DELETE_REASON =
   "This Node changed after you deleted it offline, so it was kept.";
+
+/** A Tag as the server keeps it. */
+export function savedNodeTitle(title: string | null | undefined): string {
+  return title?.trim() || "Untitled node";
+}
 
 /** True when the Node's spot is not the one the device expected. */
 export function nodeMovedSince(

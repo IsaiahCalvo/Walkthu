@@ -156,7 +156,7 @@ export function PopupHeader({
       // the server dropped it ("Node not found"). The outbox holds it until
       // the Node has its real id, and keeps it while offline (KAL-684). (A
       // rejection left to the transition would close the viewer.)
-      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }).catch(
+      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }, { title: savedTitle }).catch(
         () => null,
       );
       // Unreachable and not kept by the outbox: keep the typed title and its
@@ -173,10 +173,11 @@ export function PopupHeader({
       }
       // Refused for good: the draft would only bring the refused title back.
       clearDraft(titleKey);
-      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      const kept = result.renamedTo ?? baseline;
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: kept });
       setTitleState((current) => ({
         ...current,
-        name: baseline,
+        name: kept,
         focusedPreviousTitle: null,
       }));
       return null;

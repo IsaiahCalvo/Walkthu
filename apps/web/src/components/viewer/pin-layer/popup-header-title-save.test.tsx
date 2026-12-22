@@ -64,7 +64,21 @@ describe("PopupHeader title save", () => {
     expect(updateNodeAction).toHaveBeenCalledWith({
       nodeId: "node-1",
       title: "Front door",
+      expected: { title: "Node 1" },
     });
+  });
+
+  // #1026: the last save won and nobody was told.
+  it("shows the Tag someone else gave the Node meanwhile, not the one it had before", async () => {
+    vi.mocked(updateNodeAction).mockResolvedValueOnce({ ok: false, reason: "changed elsewhere", renamedTo: "Back door" });
+    render(<Harness />);
+    const input = screen.getByTestId<HTMLInputElement>("popup-title");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "Front door" } });
+    await act(async () => {
+      fireEvent.blur(input);
+    });
+    expect(input.value).toBe("Back door");
   });
 
   it("does not save when the title ends where it started", async () => {

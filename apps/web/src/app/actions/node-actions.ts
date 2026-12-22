@@ -6,7 +6,10 @@ import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import {
   NODE_CHANGED_SINCE_DELETE_REASON,
   NODE_MOVED_ELSEWHERE_REASON,
+  NODE_RENAMED_ELSEWHERE_REASON,
   nodeMovedSince,
+  savedNodeTitle,
+  type NodeBefore,
   type NodePlace,
 } from "@/lib/node-change-conflict";
 import { requireUser } from "@/lib/auth";
@@ -271,13 +274,15 @@ export type UpdateNodeInput = {
    * Where this device last saw the Node (#610). Sent with a move kept
    * offline: when the Node is no longer there, it was moved on another
    * device meanwhile, and the move is refused instead of replacing that.
+   * `title` is the Tag this device was editing: someone else's newer Tag is
+   * kept the same way (#1026).
    */
-  expected?: NodePlace;
+  expected?: NodeBefore;
 };
 
 export type UpdateNodeResult =
   | { ok: true; updatedAt: string }
-  | { ok: false; reason: string; movedTo?: Required<NodePlace> };
+  | { ok: false; reason: string; movedTo?: Required<NodePlace>; renamedTo?: string };
 
 export async function updateNodeAction(
   input: UpdateNodeInput,
@@ -287,7 +292,7 @@ export async function updateNodeAction(
 
   const { data: existingNode, error: lookupError } = await supabase
     .from("nodes")
-    .select("walkthrough_id, page_index, x_pct, y_pct, floor_id")
+    .select("walkthrough_id, title, page_index, x_pct, y_pct, floor_id")
     .eq("id", input.nodeId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -319,6 +324,13 @@ export async function updateNodeAction(
         },
       };
     }
+    if (input.expected.title !== undefined && input.title !== undefined) {
+      const title = savedNodeTitle(current.title);
+      // Already this Tag: an earlier send landed, or both typed the same.
+      if (title !== savedNodeTitle(input.expected.title) && title !== savedNodeTitle(input.title)) {
+        return { ok: false, reason: NODE_RENAMED_ELSEWHERE_REASON, renamedTo: title };
+      }
+    }
   }
 
   const patch: Record<string, unknown> = {};
@@ -326,7 +338,7 @@ export async function updateNodeAction(
     const t = input.title.trim();
     if (t.length > 200)
       return { ok: false, reason: "Title too long (max 200)." };
-    patch.title = t.length === 0 ? "Untitled node" : t;
+    patch.title = savedNodeTitle(t);
   }
   if (input.pageIndex !== undefined) {
     if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)

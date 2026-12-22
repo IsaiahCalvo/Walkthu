@@ -65,7 +65,7 @@ it("updates the open Node sidebar through Undo, Redo and a later Location edit (
   expect(input.value).toBe("Lobby draft");
   dispatch.mockClear();
   await act(async () => { input.blur(); });
-  expect(updateNodeAction).toHaveBeenCalledExactlyOnceWith({ nodeId: node.id, title: "Lobby draft" });
+  expect(updateNodeAction).toHaveBeenCalledExactlyOnceWith({ nodeId: node.id, title: "Lobby draft", expected: { title: "Lobby C" } });
   expect(dispatch).toHaveBeenLastCalledWith({
     type: "NODE_TITLE_OPTIMISTIC", pinId: node.id, title: "Lobby draft",
   });
@@ -97,5 +97,5 @@ it("limits the Node tag and saves the part that fits when Enter is pressed (#654
   expect(input.value).toBe(title.slice(0, 200));
   expect(screen.getByRole("status").textContent).toBe("200/200");
   await act(async () => { fireEvent.keyDown(input, { key: "Enter" }); });
-  expect(updateNodeAction).toHaveBeenCalledExactlyOnceWith({ nodeId: node.id, title: title.slice(0, 200) });
+  expect(updateNodeAction).toHaveBeenCalledExactlyOnceWith({ nodeId: node.id, title: title.slice(0, 200), expected: { title: node.title } });
 });

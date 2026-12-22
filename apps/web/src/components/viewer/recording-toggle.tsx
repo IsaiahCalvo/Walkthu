@@ -58,8 +58,11 @@ const UNREACHABLE = {
 // a pause or resume when it can (#571), with the time it was pressed.
 type ServerStep = { kind: "pause" | "resume"; recordingId: string; at: string };
 
-const KEPT_ON_DEVICE =
-  "The recording is saved on this device. It uploads when the connection is back.";
+const KEPT_ON_DEVICE = "The recording is saved on this device.";
+// With a connection it isn't the connection it waits for (#1066): the server
+// didn't take it, and the Audio tab says why.
+const keptOnDevice = () =>
+  `${KEPT_ON_DEVICE} ${navigator.onLine === false ? "It uploads when the connection is back." : "The Audio tab shows when it uploads."}`;
 
 const NEARLY_FULL =
   "This recording is almost as long as one file can hold. In about 10 minutes it saves by itself and a new one starts.";
@@ -263,7 +266,7 @@ export function RecordingToggle({
       const id = (event as CustomEvent<PendingRecordingUploadedDetail>).detail?.recordingId;
       if (!id || id !== keptTakeIdRef.current) return;
       keptTakeIdRef.current = null;
-      setError((current) => (current === KEPT_ON_DEVICE ? null : current));
+      setError((current) => (current?.startsWith(KEPT_ON_DEVICE) ? null : current));
     }
     window.addEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
     return () => window.removeEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
@@ -727,7 +730,7 @@ export function RecordingToggle({
             audioSafe = true;
             setErrorTone("info");
             keptTakeIdRef.current = completedRecordingId;
-            setError(KEPT_ON_DEVICE);
+            setError(keptOnDevice());
             // The connection may be back already, or the upload landed and
             // only its reply was lost: try at once, so the take joins the
             // Audio tab without a reload (#598).
