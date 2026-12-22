@@ -7,6 +7,7 @@ import { TabStrip } from "./tab-strip";
 import { DeferredWalkthroughViewer } from "./deferred-walkthrough-viewer";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
+import { setRecordingQuality } from "@/lib/recording-quality";
 import { useDisableNativeZoom } from "./use-disable-native-zoom";
 import { useHomeStatDeltas } from "./use-home-stat-deltas";
 import { useTabActivation } from "./use-tab-activation";
@@ -45,6 +46,7 @@ export function TabShell({ user, isNightly, children }: Props) {
   const pathname = usePathname();
   const preferences = useTabShellPreferences(user.preferences);
   useEffect(() => setCustomStamps(preferences.customStamps ?? []), [preferences.customStamps]);
+  useEffect(() => setRecordingQuality(preferences.audioQuality), [preferences.audioQuality]);
   const activeTab = tab.tabs[tab.activeIndex];
   const activeWalkthroughId =
     activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;

@@ -50,7 +50,7 @@ export function FieldRow({
   children,
 }: {
   label: string;
-  hint: string;
+  hint?: string;
   children: ReactNode;
 }) {
   // Survey's field: a 12px label over its control, the hint beside it.
@@ -60,7 +60,7 @@ export function FieldRow({
         <span className="font-semibold" style={{ color: "var(--ink)" }}>
           {label}
         </span>
-        <span style={{ color: "var(--ink-muted)" }}>{hint}</span>
+        {hint ? <span style={{ color: "var(--ink-muted)" }}>{hint}</span> : null}
       </div>
       <div className="flex flex-col gap-1.5">{children}</div>
     </div>
