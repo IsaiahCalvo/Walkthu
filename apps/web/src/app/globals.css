@@ -2133,11 +2133,61 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 
 .home-tag-cell:active { background: var(--pressed); transition-duration: 0s; }
 
+/* A project's files part with a line inset to the row's rounded fill, none
+   under the last (Survey's .projects-file-rows). */
+.home-file-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: auto 10px 0;
+  height: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
 /* Files held over a list card (Survey's .file-drop-overlay__outline tint). */
 .home-file-drop {
   background: color-mix(in srgb, var(--surface-3) 45%, transparent);
   animation: wt-scrim-in var(--motion-state) var(--ease-out);
 }
+
+/* A name renamed where it stands: Survey's .hub-autowidth and .hub-rename.
+   The ::after twin holds the same words in the same cell, so the field is as
+   wide as its text; a 1px dotted line shows on hover and while typing. */
+.home-rename-field {
+  display: inline-grid;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+.home-rename-field::after {
+  content: attr(data-value) " ";
+  grid-area: 1 / 1;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+  padding-inline: 2px;
+}
+.home-rename-field > input {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 3ch;
+  padding: 0 2px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  background: transparent;
+  border: 0;
+  border-block: 1px dotted transparent;
+  border-radius: 0;
+  outline: none;
+  cursor: text;
+}
+@media (hover: hover) {
+  .home-rename-field > input:hover { border-bottom-color: var(--edge); }
+}
+.home-rename-field > input:focus { border-bottom-color: var(--text-muted); }
 
 /* A popover under a Home control (Add label, Filter), portalled to <body>. */
 .home-popover {

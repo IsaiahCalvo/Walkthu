@@ -25,13 +25,17 @@ vi.mock("@/utils/supabase/client", () => ({
   }),
 }));
 
-import { ProjectMembers } from "./projects-panel";
+import { ProjectMembers } from "./manage-team-dialog";
 
 afterEach(cleanup);
 
 const rows = async () => {
   const list = await screen.findByRole("list", { name: "Project members" });
-  return within(list).getAllByRole("listitem").map((row) => row.textContent);
+  return within(list).getAllByRole("listitem").map((row) => {
+    const copy = row.cloneNode(true) as HTMLElement;
+    copy.querySelector("[data-member-face]")?.remove();
+    return copy.textContent;
+  });
 };
 
 it("lists members by the names Survey shows, with the email under it (#1083)", async () => {

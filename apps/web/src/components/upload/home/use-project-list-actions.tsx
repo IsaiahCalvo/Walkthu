@@ -186,6 +186,28 @@ export function useProjectListActions({
     return next;
   }, [names]);
 
+  const saveName = useCallback(async (id: string, name: string) => {
+    await renameSuiteProject(id, name);
+    setNames((prev) => new Map(prev).set(id, name));
+    forgetDropProjects();
+    onChanged();
+  }, [onChanged]);
+  /** Renamed where the name stands: it shows at once, and goes back with a
+   * note when the save fails. */
+  const renameTo = useCallback((id: string, name: string) => {
+    const before = names.get(id);
+    setNames((prev) => new Map(prev).set(id, name));
+    saveName(id, name).catch((error: unknown) => {
+      setNames((prev) => {
+        const next = new Map(prev);
+        if (before === undefined) next.delete(id);
+        else next.set(id, before);
+        return next;
+      });
+      showToast({ kind: "error", text: error instanceof Error ? error.message : "Could not rename the project." });
+    });
+  }, [names, saveName, showToast]);
+
   const renameDialog: ReactNode = renaming ? (
     <RenameWalkthroughDialog
       title="Rename project"
@@ -195,13 +217,10 @@ export function useProjectListActions({
       onClose={() => setRenaming(null)}
       onSave={async (name) => {
         try {
-          await renameSuiteProject(renaming.id, name);
+          await saveName(renaming.id, name);
         } catch (error) {
           return error instanceof Error ? error.message : "Could not rename the project.";
         }
-        setNames((prev) => new Map(prev).set(renaming.id, name));
-        forgetDropProjects();
-        onChanged();
         return null;
       }}
     />
@@ -211,6 +230,7 @@ export function useProjectListActions({
     hiddenIds,
     shownEntry,
     rename: setRenaming,
+    renameTo,
     archive,
     dialog: (
       <>

@@ -183,20 +183,18 @@ export function ProjectListPane({
                   aria-current={picked && !selectMode ? "true" : undefined}
                   aria-pressed={selectMode ? checked : undefined}
                   onClick={(event) => (onRowClick ? onRowClick(entry, event) : onPick(entry))}
-                  className={`${LIST_CARD_ROW} shrink-0 ${menu ? "pr-9 phone:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
+                  className={`${LIST_CARD_ROW} shrink-0 ${actions.length ? "pr-9 phone:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
                 >
-                  {selectMode && actions.length ? (
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <SelectCheckbox checked={checked} />
-                      <span className={LIST_CARD_NAME}>{entry.name}</span>
-                    </span>
-                  ) : (
-                    <span className={LIST_CARD_NAME}>{entry.name}</span>
-                  )}
+                  <span className={LIST_CARD_NAME} data-tip={entry.name} data-tip-side="right">{entry.name}</span>
                 </button>
                 {menu ? (
                   <span className="absolute right-1 top-1/2 -translate-y-1/2">
                     <RowMoreButton name={entry.name} onOpen={(at) => menu(entry, at)} />
+                  </span>
+                ) : selectMode && actions.length ? (
+                  // Where the ⋮ was, as Survey's, so the name never moves.
+                  <span className="pointer-events-none absolute right-[9px] top-1/2 grid -translate-y-1/2 place-items-center">
+                    <SelectCheckbox checked={checked} />
                   </span>
                 ) : null}
               </div>

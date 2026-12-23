@@ -151,8 +151,8 @@ describe("the open project's head (KAL-907)", () => {
     expectClasses(details, ICON_BUTTON);
     expect(classes(ICON_BUTTON)).toEqual(expect.arrayContaining(["h-6", "w-6"]));
     expect(details.textContent).toBe("");
-    expect(details.parentElement).toBe(within(head).getByRole("button", { name: "Share / Members" }).parentElement);
-    for (const name of ["Share / Members", "New / Import in project"]) {
+    expect(details.parentElement).toBe(within(head).getByRole("button", { name: "Manage team" }).parentElement);
+    for (const name of ["Manage team", "New / Import in project"]) {
       expect(within(head).getByRole("button", { name }).className).toContain("h-7");
     }
     // The way back to all projects shares the line and hides on a desktop
