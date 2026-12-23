@@ -1,4 +1,6 @@
 import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
+import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
+import type { QuickBarMark, QuickBarStylePatch } from "./selection-quick-bar";
 import type { StrokeTransform } from "./stroke-selection-model";
 
 /**
@@ -25,6 +27,10 @@ export type PickMover = {
   dropFrame?(change: StrokeTransform, page: { w: number; h: number }, groupId: string): void;
   /** The PDF's own marks only: deletes what is picked. */
   remove?(groupId: string): void;
+  /** The PDF's own marks only: a change from the bar. Without a group id it only shows; null puts it back. */
+  restyle?(patch: QuickBarStylePatch<ImportedLineStyle> | null, groupId?: string): void;
+  /** The PDF's own marks only: copies what is picked, moved by page fractions. Gives a call that picks the copies. */
+  duplicate?(dx: number, dy: number, groupId: string): () => void;
 };
 
 /** "imported" is the PDF's own marks. */
@@ -111,12 +117,44 @@ export function clampPickMove(box: PickBox, dx: number, dy: number) {
   };
 }
 
+const pdfMovers = (walkthroughId: string) =>
+  [...movers.values()].filter((entry) => entry.walkthroughId === walkthroughId && entry.kind === "imported");
+
 /** Deletes the PDF's own marks that are picked, in the same Undo step as the rest. */
 export function removePickedPdfMarks(walkthroughId: string, groupId: string): void {
-  for (const entry of [...movers.values()]) {
-    if (entry.walkthroughId === walkthroughId && entry.kind === "imported") entry.mover.remove?.(groupId);
-  }
+  for (const { mover } of pdfMovers(walkthroughId)) mover.remove?.(groupId);
 }
+
+/**
+ * Copies the PDF's own marks that are picked, in the same Undo step as the
+ * rest. Gives a call that picks the copies.
+ */
+export function duplicatePickedPdfMarks(
+  walkthroughId: string,
+  stepOn: (pageKey: string, box: PickBox) => { dx: number; dy: number },
+  groupId: string,
+): () => void {
+  const picks = pdfMovers(walkthroughId).flatMap(({ pageKey, mover }) => {
+    const { box } = pickedOn(walkthroughId, "imported", pageKey);
+    if (!box) return [];
+    const { dx, dy } = stepOn(pageKey, box);
+    return mover.duplicate?.(dx, dy, groupId) ?? [];
+  });
+  return () => picks.forEach((pick) => pick());
+}
+
+/** Paints the PDF's own marks that are picked with a change from the bar or the tool row. */
+export function restylePickedPdfMarks(
+  walkthroughId: string,
+  patch: QuickBarStylePatch<ImportedLineStyle> | null,
+  groupId?: string,
+): void {
+  for (const { mover } of pdfMovers(walkthroughId)) mover.restyle?.(patch, groupId);
+}
+
+/** How many of the PDF's own marks are picked in a walk. */
+export const pdfMarksPicked = (walkthroughId: string): number =>
+  pdfMovers(walkthroughId).reduce((count, { pageKey }) => count + pickedOn(walkthroughId, "imported", pageKey).count, 0);
 
 /** What one layer has picked on a page, for the one frame and bar round a mixed pick. */
 export type PickSummary = {
@@ -129,6 +167,10 @@ export type PickSummary = {
   slanted: boolean;
   /** A drag that began in that layer is moving the pick. */
   dragging: boolean;
+  /** The PDF's own marks only: what the bar shows for each; empty when one of them takes no paint. */
+  paint: readonly QuickBarMark<ImportedLineStyle>[];
+  /** The PDF's own marks only: all of them can be copied. */
+  copyable: boolean;
 };
 
 const NOTHING_PICKED: PickSummary = {
@@ -138,6 +180,8 @@ const NOTHING_PICKED: PickSummary = {
   transformable: false,
   slanted: false,
   dragging: false,
+  paint: [],
+  copyable: false,
 };
 const summaries = new Map<string, PickSummary>();
 const summaryListeners = new Set<() => void>();

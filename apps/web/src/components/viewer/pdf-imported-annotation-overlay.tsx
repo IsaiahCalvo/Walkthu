@@ -27,7 +27,7 @@ import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
 import { copyOrigin, samePdf } from "@/lib/imported-copy-origin";
-import { importedQuickBarMark, patchImportedPaint, resolveImportedPaint } from "./selection/imported-mark-paint";
+import { importedQuickBarMark, patchImportedPaint, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
 import {
   importedPdfAnnotationEditScopeKey,
@@ -137,6 +137,8 @@ type QueuedEdit =
       /** Several marks changed at once, in one Undo step. */
       ids: ReadonlySet<string>;
       apply: ImportedChange;
+      /** New marks, made in the same step. */
+      copies?: readonly PdfImportedAnnotation[];
       groupId: string;
       /** The change is on the marks themselves now, or will never be. */
       onTaken: () => void;
@@ -284,8 +286,9 @@ export function PdfImportedAnnotationOverlay({
           const changes = annotationsRef.current.flatMap((before) => {
             if (!queued.ids.has(before.id) || before.hidden) return [];
             const after = queued.apply(before);
-            return importedAnnotationGeometryChanged(before, after) ? [{ before, after }] : [];
+            return before.style !== after.style || importedAnnotationGeometryChanged(before, after) ? [{ before, after }] : [];
           });
+          for (const after of queued.copies ?? []) changes.push({ before: { ...after, hidden: true }, after });
           for (const { after } of changes) replaceAnnotation(after);
           queued.onTaken();
           const command = changes.length > 0
@@ -342,6 +345,25 @@ export function PdfImportedAnnotationOverlay({
         );
       }
       setShownChanges((shown) => [...shown.filter((change) => change.key !== HELD), ...waiting]);
+      void drainKeyboardEdits();
+    },
+    [drainKeyboardEdits, track],
+  );
+
+  const createTogether = useCallback(
+    (copies: readonly PdfImportedAnnotation[], groupId: string) => {
+      for (let from = 0; from < copies.length; from += IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH) {
+        const part = copies.slice(from, from + IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH);
+        void track(
+          "importedPdf",
+          () => new Promise<ImportedPdfHistoryCommand | null>((onSaved) => {
+            keyboardEditQueueRef.current.push({
+              ids: new Set(), apply: (annotation) => annotation, copies: part, groupId, onTaken: () => {}, onSaved,
+            });
+          }),
+          { groupId },
+        );
+      }
       void drainKeyboardEdits();
     },
     [drainKeyboardEdits, track],
@@ -436,6 +458,8 @@ export function PdfImportedAnnotationOverlay({
   const walkId = activeViewer.walkthroughId ?? "";
   const marksPicked = usePickedOn(walkId, "marks", pageKey).count;
   const pickedTogether = interactive && selectedAnnotations.length + marksPicked > 1;
+  const originalPaintOf = (annotation: PdfImportedAnnotation) =>
+    annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.originalPaint;
   const picksHere = interactive && !isReadonly && editScope !== null && selectedAnnotations.length > 0;
   const summary = picksHere
     ? {
@@ -447,6 +471,8 @@ export function PdfImportedAnnotationOverlay({
           !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id)),
         slanted: selectedAnnotations.some((annotation) => !isRightAngle(annotation.rotation)),
         dragging: capturedHandle !== null,
+        paint: selectedAnnotations.flatMap((annotation) => importedQuickBarMark(annotation, originalPaintOf(annotation)) ?? []),
+        copyable: selectedAnnotations.every(supportsImportedPaint),
       }
     : null;
   useLayoutEffect(() => {
@@ -483,6 +509,10 @@ export function PdfImportedAnnotationOverlay({
   useLayoutEffect(() => {
     pickedRef.current = selectedAnnotations.filter((annotation) =>
       !annotation.style?.locked && !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id));
+  });
+  const paintSourceRef = useRef(originalPaintOf);
+  useLayoutEffect(() => {
+    paintSourceRef.current = originalPaintOf;
   });
   const moverRef = useRef<PickMover | null>(null);
   const canMovePick = interactive && !isReadonly && editScope !== null;
@@ -547,6 +577,36 @@ export function PdfImportedAnnotationOverlay({
         // Undo brings them back unpicked, as Survey does.
         replaceMarkSelection(walkId, { importedIds: [], pageKey });
       },
+      restyle(patch, groupId) {
+        held = patch ? pickedRef.current.filter(supportsImportedPaint) : [];
+        const apply: ImportedChange | null = patch
+          ? (annotation) => patchImportedPaint(annotation, paintSourceRef.current(annotation), patch)
+          : null;
+        if (!apply || !groupId) {
+          show(apply);
+          return;
+        }
+        changeTogether(letGo(), apply, groupId);
+      },
+      duplicate(dx, dy, groupId) {
+        const top = sortedImportedMarks(annotationsRef.current).at(-1)?.rank ?? 0;
+        const copies = pickedRef.current.filter(supportsImportedPaint).map((annotation, index) =>
+          clampImportedAnnotationToPage({
+            ...annotation,
+            id: `copy:${cryptoRandomUuid()}`,
+            copySourceId: annotation.copySourceId ?? annotation.id,
+            left: annotation.left + dx * pageWidth,
+            top: annotation.top + dy * pageHeight,
+            hidden: false,
+            editRevision: 0,
+            style: { ...annotation.style, locked: false, order: top + 1024 * (index + 1) },
+          }, pageWidth, pageHeight));
+        if (copies.length > 0) createTogether(copies, groupId);
+        // Survey picks the copies. This leaves the drawings' own pick alone.
+        return () => dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+          walkthroughId: walkId, pageKey, annotationIds: copies.map(({ id }) => id),
+        });
+      },
     };
     moverRef.current = mover;
     const unregister = registerPickMover(walkId, "imported", pageKey, mover);
@@ -555,7 +615,7 @@ export function PdfImportedAnnotationOverlay({
       moverRef.current = null;
       unregister();
     };
-  }, [canMovePick, changeTogether, pageHeight, pageKey, pageWidth, walkId]);
+  }, [canMovePick, changeTogether, createTogether, pageHeight, pageKey, pageWidth, walkId]);
 
   const { showImportedShape } = useSelectionMode();
   const pickedSubtype = interactive && !isReadonly && selectedAnnotations.length === 1
@@ -726,6 +786,8 @@ export function PdfImportedAnnotationOverlay({
         (annotation) => annotation.id === primarySelectedAnnotationId && !annotation.hidden &&
           !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id),
       );
+      // The mark layer copies a pick of several.
+      if (command === "duplicate" && pickedTogether) return;
       if (command) {
         const pickedText = window.getSelection();
         if ((command === "cut" || command === "copy") && pickedText && !pickedText.isCollapsed) return;

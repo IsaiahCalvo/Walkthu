@@ -62,6 +62,7 @@ import {
   IMPORTED_PASTE_HINT,
   shiftMark,
   duplicatedMarks,
+  duplicateStep,
   subscribeCopiedMarks,
   type CopiedMark,
   type MarkClipboardCommand,
@@ -158,7 +159,11 @@ import {
   holdPick,
   holdPickOnEveryPage,
   registerPickMover,
+  duplicatePickedPdfMarks,
+  pdfMarksPicked,
+  pickedOn,
   removePickedPdfMarks,
+  restylePickedPdfMarks,
   unionPickBox,
   usePickedOn,
   usePublishCount,
@@ -978,6 +983,10 @@ export function StrokeLayer({
       ({ detail }) => {
         const { walkthroughId: eventWalkthroughId, patch, phase, several } = detail;
         if (eventWalkthroughId !== walkthroughId) return;
+        // The PDF's own marks in the pick take the change too, in one Undo step.
+        const withPdf = selectedAnnotationIds.size > 0 && pdfMarksPicked(walkthroughId) > 0;
+        const stepId = withPdf && phase !== "preview" && phase !== "cancel" ? crypto.randomUUID() : null;
+        if (withPdf) restylePickedPdfMarks(walkthroughId, phase === "cancel" ? null : patch, stepId ?? undefined);
         if (phase === "cancel") {
           previewStrokes(null);
           return;
@@ -998,10 +1007,10 @@ export function StrokeLayer({
             previewStrokes(new Map(changes.map(({ annotation, stroke }) => [annotation.id, stroke])));
             return;
           }
-          if (changes.length === 1 || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+          if ((changes.length === 1 && !stepId) || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
             for (const { annotation, stroke } of changes) void handleStrokeUpdated(annotation, stroke);
-          } else if (changes.length > 1) {
-            void handlePartialErase(changes);
+          } else if (changes.length > 0) {
+            void handlePartialErase(changes, stepId);
           }
           previewStrokes(null);
           return;
@@ -1020,7 +1029,8 @@ export function StrokeLayer({
           previewStrokes(new Map([[annotation.id, restyled]]));
           return;
         }
-        void handleStrokeUpdated(annotation, restyled);
+        if (stepId) void handlePartialErase([{ annotation, stroke: restyled }], stepId);
+        else void handleStrokeUpdated(annotation, restyled);
         previewStrokes(null);
       },
     );
@@ -1164,7 +1174,10 @@ export function StrokeLayer({
       const kept = saved.length === real.length ? real.filter((_, index) => saved[index]) : real;
       const picked = pickedIdsRef.current;
       if (picked.size === real.length && real.every((id) => picked.has(id) || picked.has(`optimistic-${id}`))) {
-        replaceMarkSelection(walkthroughId, { nativeIds: kept });
+        // The PDF's own marks copied with them stay picked.
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+          walkthroughId, annotationIds: kept, directPick: true,
+        });
       }
     },
     [walkthroughId],
@@ -1184,8 +1197,8 @@ export function StrokeLayer({
       // The copies show at once and save in turn (the save gate allows one),
       // sharing a history group so one undo removes the whole paste. They
       // become the pick, as in Survey, so a move or Delete acts on them.
-      const createAll = async (copies: Array<CopiedMark & { pageKey: string }>) => {
-        const historyGroupId = copies.length > 1 ? crypto.randomUUID() : null;
+      const createAll = async (copies: Array<CopiedMark & { pageKey: string }>, withStep: string | null = null) => {
+        const historyGroupId = withStep ?? (copies.length > 1 ? crypto.randomUUID() : null);
         const shown: string[] = [];
         const saves: Array<Promise<boolean>> = [];
         // Copies of a group form a new group of their own.
@@ -1229,12 +1242,35 @@ export function StrokeLayer({
         return;
       }
       const saved = targets.filter((annotation) => !annotation.id.startsWith("optimistic-"));
-      if (saved.length === 0) return;
+      // The PDF's own marks in the pick go along, in the same Undo step.
+      const stepId =
+        walkthroughId && (command === "delete" || command === "duplicate") && pdfMarksPicked(walkthroughId) > 0 &&
+        targets.every((annotation) => pickedIdsRef.current.has(annotation.id))
+          ? crypto.randomUUID()
+          : null;
+      const boxOf = (marks: ReadonlyArray<{ stroke: AnnotationStroke }>) =>
+        unionPickBox(marks.map((mark) => markBounds(mark.stroke as CanonicalAnnotationStroke)));
+      const pickPdfCopies = stepId && command === "duplicate"
+        ? duplicatePickedPdfMarks(
+            walkthroughId!,
+            (pageKey, box) => duplicateStep(
+              unionPickBox([box, boxOf(saved.filter((annotation) =>
+                annotationPageKey(annotation) === pageKey && markCanCopy(annotation.stroke)))])!,
+              getMarkupPageSize(pageKey),
+            ),
+            stepId,
+          )
+        : null;
+      if (stepId && command === "delete") removePickedPdfMarks(walkthroughId!, stepId);
+      if (saved.length === 0) {
+        pickPdfCopies?.();
+        return;
+      }
       const unlocked = saved.filter((annotation) => !annotation.stroke.locked);
       if (command === "delete") {
         if (unlocked.length === 0) return;
         clearSelection();
-        void handleDeleteAnnotations(unlocked, null);
+        void handleDeleteAnnotations(unlocked, stepId);
         return;
       }
       if (command === "lock" || command === "unlock") {
@@ -1331,7 +1367,10 @@ export function StrokeLayer({
         return;
       }
       const copyable = saved.filter((annotation) => markCanCopy(annotation.stroke));
-      if (copyable.length === 0) return;
+      if (copyable.length === 0) {
+        pickPdfCopies?.();
+        return;
+      }
       const marks = copyable.map((annotation) => ({
         kind: annotation.kind,
         stroke: annotation.stroke as CanonicalAnnotationStroke,
@@ -1342,8 +1381,14 @@ export function StrokeLayer({
         const byPage = new Map<string, typeof marks>();
         for (const mark of marks) byPage.set(mark.pageKey, [...(byPage.get(mark.pageKey) ?? []), mark]);
         void createAll(
-          [...byPage].flatMap(([pageKey, group]) => duplicatedMarks(group, getMarkupPageSize(pageKey))),
+          [...byPage].flatMap(([pageKey, group]) => duplicatedMarks(
+            group,
+            getMarkupPageSize(pageKey),
+            stepId ? pickedOn(walkthroughId!, "imported", pageKey).box : null,
+          )),
+          stepId,
         );
+        pickPdfCopies?.();
         return;
       }
       copyMarks(
@@ -1366,6 +1411,7 @@ export function StrokeLayer({
       handleStrokeUpdated,
       pages,
       pickNewMarks,
+      walkthroughId,
     ],
   );
   // Where the pointer last was, so a paste lands under it (Survey).
@@ -1419,7 +1465,10 @@ export function StrokeLayer({
         .filter((candidate) => selectedAnnotationIds.has(candidate.id));
       if (command === "paste") {
         if (!readCopiedMarks()) return;
-      } else if (!selected.some((annotation) => markCanCopy(annotation.stroke))) {
+      } else if (
+        !selected.some((annotation) => markCanCopy(annotation.stroke)) &&
+        !(command === "duplicate" && walkthroughId && pdfMarksPicked(walkthroughId) > 1)
+      ) {
         return;
       }
       event.preventDefault();
@@ -1429,7 +1478,7 @@ export function StrokeLayer({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [effectiveByPage, ownsActiveViewer, pagePointUnderPointer, runMarkCommand, selectedAnnotationIds]);
+  }, [effectiveByPage, ownsActiveViewer, pagePointUnderPointer, runMarkCommand, selectedAnnotationIds, walkthroughId]);
 
   // Arrow-key nudge (Survey): 1 pt a press, 10 with Shift, clamped to the
   // page. Marks show where they will land at once; a burst saves as one Undo
@@ -5686,25 +5735,28 @@ function PageStrokeOverlay({
       .filter((member) => !member.stroke.locked)
       .map(savedAnnotation)
       .map((annotation) => ({ annotation, stroke: restyledByBar(annotation.stroke, patch, pageSize) }));
+    const stepId = pdfPick.count > 0 && meta?.phase !== "preview" ? cryptoRandomUuid() : null;
+    if (pdfPick.count > 0) restylePickedPdfMarks(walkthroughId, patch, stepId ?? undefined);
     if (meta?.phase === "preview") {
       onPreviewStrokes(new Map(changes.map(({ annotation, stroke }) => [annotation.id, stroke])));
       return;
     }
-    if (changes.length === 1 || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+    if ((changes.length === 1 && !stepId) || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
       for (const { annotation, stroke } of changes) onUpdateAnnotation(annotation, stroke);
-    } else if (changes.length > 1) {
-      void onPartialErase(changes);
+    } else if (changes.length > 0) {
+      void onPartialErase(changes, stepId);
     }
     onPreviewStrokes(null);
   };
   const restyleGroup = (patch: QuickBarStylePatch, meta?: ColourChangeMeta) => {
     const picker = (patch.color && patch.opacity !== undefined) || (patch.fillColor && patch.fillOpacity !== undefined);
     if (!picker) return restylePick(groupMembers, patch, meta);
-    const shown = groupPaintStartRef.current ?? quickBarPick(groupMembers) ?? {};
+    const shown = groupPaintStartRef.current ?? quickBarPick(groupMembers, pdfPick) ?? {};
     groupPaintStartRef.current = meta?.phase === "preview" ? shown : null;
     const change = groupPaintChange(patch, shown, meta?.phase);
-    if (change) restylePick(groupMembers, change, meta);
-    else onPreviewStrokes(null);
+    if (change) return restylePick(groupMembers, change, meta);
+    onPreviewStrokes(null);
+    restylePickedPdfMarks(walkthroughId, null);
   };
   const groupAllowed =
     suiteGroup && canMutate && groupBox && !groupMembers.some((member) => member.id.startsWith("optimistic-"))
@@ -7675,22 +7727,14 @@ function PageStrokeOverlay({
           frameRef={groupFrameRef}
           visible={!selectionGesture && !textEdit}
           count={groupMembers.length + pdfPick.count}
-          mark={quickBarPick(groupMembers)}
-          onStyle={groupMembers.length > 0 ? restyleGroup : undefined}
-          onDuplicate={groupLocked || pdfPick.count > 0 ? undefined : () => onMarkCommand("duplicate", groupMembers)}
-          onDelete={groupLocked ? undefined : () => {
-            if (pdfPick.count === 0) {
-              onMarkCommand("delete", groupMembers);
-              return;
-            }
-            const historyGroupId = cryptoRandomUuid();
-            dispatchWalkthroughEvent("walkthrough.annotations.delete.requested", {
-              walkthroughId,
-              annotationIds: groupMembers.map(({ id }) => id),
-              historyGroupId,
-            });
-            removePickedPdfMarks(walkthroughId, historyGroupId);
-          }}
+          mark={quickBarPick(groupMembers, pdfPick)}
+          onStyle={restyleGroup}
+          onDuplicate={
+            groupLocked || (pdfPick.count > 0 && !pdfPick.copyable)
+              ? undefined
+              : () => onMarkCommand("duplicate", groupMembers)
+          }
+          onDelete={groupLocked ? undefined : () => onMarkCommand("delete", groupMembers)}
           onProperties={
             groupMembers.length > 0 && isWebFeatureOn("properties-panel")
               ? () => setPropertiesPanelOpen(true)

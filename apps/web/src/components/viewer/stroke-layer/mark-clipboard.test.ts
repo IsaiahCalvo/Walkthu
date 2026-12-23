@@ -4,6 +4,7 @@ import {
   clearCopiedMarks,
   copyMarks,
   duplicatedMarks,
+  duplicateStep,
   markClipboardCommand,
   movingBounds,
   pastedMarks,
@@ -99,6 +100,15 @@ describe("duplicatedMarks", () => {
     expect(step(0.1, 0.5)).toBeCloseTo(STEP);
     expect(step(0.5, 0.99)).toBeCloseTo(-STEP);
     expect(step(0.01, 0.99)).toBeCloseTo(0.01);
+  });
+
+  it("takes one step with the PDF's own marks in the same pick", () => {
+    const line = [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.5, yPct: 0.2 }];
+    const stroke = { ...square, points: line, geometry: { type: "centerline" as const, segments: [line] } };
+    const pdfBox = { left: 0.6, top: 0.1, right: 0.99, bottom: 0.2 };
+    const [copy] = duplicatedMarks([{ kind: "pen", stroke }], PAGE, pdfBox);
+    expect(copy!.stroke.points[0]!.xPct - 0.1).toBeCloseTo(-STEP);
+    expect(duplicateStep(pdfBox, PAGE).dx).toBeCloseTo(-STEP);
   });
 });
 
