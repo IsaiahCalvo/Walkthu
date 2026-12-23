@@ -1,38 +1,96 @@
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  PAGE_CONTROL_EDGE_MARGIN_PX,
+  PAGE_CONTROL_GAP_PX,
+  PAGE_CONTROL_LEADER_CLEARANCE_PX,
+  TEXT_DESCENDER_RATIO,
+  placeBesideMark,
+  visibleAreaInHost,
+} from "@/vendor/survey-viewer/src/utils/pageAnchoredControls.js";
 
 /** Survey's sizes: a 20px disc in a 44px target, 8px apart. */
 const TARGET = 44;
 const PAIR_WIDTH = TARGET * 2 + 8;
-const BOX_GAP = 4;
-const EDGE_MARGIN = 8;
 
 /**
- * The cross and the tick under a text box open for typing, as Survey's: the
+ * The cross and the tick beside a text box open for typing, as Survey's: the
  * cross throws away what was typed since the box opened, the tick keeps it.
+ * They sit under the box, or above it when the page's edge, the window's or
+ * the phone's keyboard is in the way, and never on a callout's leader.
  */
 export function TextEditActions({
   box,
-  page,
+  leader = [],
+  fontSizePx = 0,
   scale,
   onCancel,
   onKeep,
 }: {
   box: { x: number; y: number; w: number; h: number };
-  page: { w: number; h: number };
+  /** The open callout's leader, in page px. */
+  leader?: ReadonlyArray<{ x: number; y: number }>;
+  /** The room under the last line grows with the words, as in Survey. */
+  fontSizePx?: number;
   /** Page px in one screen px, so the pair stays one size at every zoom. */
   scale: number;
   onCancel: () => void;
   onKeep: () => void;
 }) {
-  const width = PAIR_WIDTH * scale;
-  const height = TARGET * scale;
-  const below = box.y + box.h + BOX_GAP * scale;
-  const top = below + height > page.h ? Math.max(0, box.y - BOX_GAP * scale - height) : below;
-  const margin = EDGE_MARGIN * scale;
-  const left = Math.max(margin, Math.min(box.x + box.w / 2 - width / 2, page.w - width - margin));
+  const pairRef = useRef<HTMLDivElement>(null);
+  const [spot, setSpot] = useState<{ left: number; top: number; side: string } | null>(null);
+  const leaderKey = leader.map((point) => `${point.x},${point.y}`).join(" ");
+
+  const place = useCallback(() => {
+    const host = pairRef.current?.offsetParent;
+    const points = leaderKey ? leaderKey.split(" ").map((pair) => pair.split(",").map(Number)) : [];
+    setSpot((current) => {
+      const next = placeBesideMark({
+        mark: { left: box.x, top: box.y, right: box.x + box.w, bottom: box.y + box.h + fontSizePx * TEXT_DESCENDER_RATIO },
+        width: PAIR_WIDTH * scale,
+        height: TARGET * scale,
+        gap: PAGE_CONTROL_GAP_PX * scale,
+        area: host instanceof HTMLElement ? visibleAreaInHost(host, PAGE_CONTROL_EDGE_MARGIN_PX * scale) : null,
+        avoid: points.slice(1).map(([x, y], index) => ({
+          a: { x: points[index]![0]!, y: points[index]![1]! },
+          b: { x: x!, y: y! },
+        })),
+        avoidClearance: PAGE_CONTROL_LEADER_CLEARANCE_PX * scale,
+        keepSide: current?.side ?? null,
+      });
+      return current && current.left === next.left && current.top === next.top && current.side === next.side
+        ? current
+        : { left: next.left, top: next.top, side: next.side };
+    });
+  }, [box.x, box.y, box.w, box.h, fontSizePx, leaderKey, scale]);
+
+  useLayoutEffect(place, [place]);
+  useEffect(() => {
+    let frame = 0;
+    const schedule = () => {
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
+    };
+    const viewport = window.visualViewport;
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("scroll", schedule);
+    };
+  }, [place]);
+
   return (
     <div
+      ref={pairRef}
       data-text-edit-actions=""
+      data-side={spot?.side}
       // The box keeps the caret, and the page never sees the press.
       onPointerDown={(event) => {
         event.preventDefault();
@@ -44,8 +102,9 @@ export function TextEditActions({
       }}
       style={{
         position: "absolute",
-        left,
-        top,
+        left: spot?.left ?? box.x,
+        top: spot?.top ?? box.y + box.h,
+        visibility: spot ? undefined : "hidden",
         width: PAIR_WIDTH,
         height: TARGET,
         display: "flex",

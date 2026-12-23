@@ -5,6 +5,8 @@ import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import type { StrokePoint } from "./stroke-path";
 
 export const TEXT_BOX_LINE_HEIGHT = 1.25;
+/** Survey gives each line of a text box 1.16 x 1.13 of its size; the box is that tall. */
+const TEXT_BOX_LINE_ROOM = 1.16 * 1.13;
 export const TEXT_BOX_MIN_WIDTH_PX = 120;
 export const TEXT_BOX_DEFAULT_WIDTH_PCT = 0.22;
 export const TEXT_BOX_MAX_WIDTH_PCT = 0.42;
@@ -245,6 +247,7 @@ export function measureTextBoxHeightPx(options: {
   // Reserve 2px horizontally for subpixel rounding / kerning variance between textarea and SVG div.
   const innerWidthPx = Math.max(1, boxWidthPx - pad * 2 - 2);
   const lines = countWrappedLines(value, innerWidthPx, fontSizePx, format);
+  if (kind === "text") return lines * fontSizePx * TEXT_BOX_LINE_ROOM + pad * 2;
   const bottomSafetyPx = Math.max(6, Math.ceil(fontSizePx * 0.35));
   return Math.ceil(lines * fontSizePx * TEXT_BOX_LINE_HEIGHT + pad * 2 + bottomSafetyPx);
 }

@@ -1,6 +1,6 @@
 import { visibleLineSegments } from "@/lib/markup-geometry/line-curve";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
-import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
+import { pathArrowheads, shaftBetweenHeads } from "@/lib/markup-geometry/arrowheads";
 import {
   DEFAULT_CLOUD_INTENSITY,
   cloudCommands,
@@ -8,6 +8,7 @@ import {
   cloudPathData,
   isCloudStroke,
 } from "@/lib/markup-geometry/cloud";
+import { segmentsToSvgPath } from "./stroke-path";
 
 type DecorStroke = Pick<
   AnnotationStroke,
@@ -155,6 +156,20 @@ export function hasArrowheads(stroke: Pick<AnnotationStroke, "shape">) {
   );
 }
 
+/** An open line's own path, stopped short of its heads; null when it has none. */
+export function shaftSvgPath(stroke: DecorStroke, pageWidth: number, pageHeight: number): string | null {
+  if (!hasArrowheads(stroke) || stroke.geometry?.type !== "centerline" || stroke.lineStyle === "cloud") return null;
+  const [shaft, ...rest] = visibleLineSegments(stroke.geometry.segments, stroke.shape?.midpoint);
+  if (!shaft) return null;
+  const body = shaftBetweenHeads(
+    shaft.map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight })),
+    stroke.shape?.startArrowheadStyle,
+    stroke.shape?.arrowheadStyle,
+    stroke.widthPx,
+  ).map((point) => ({ xPct: point.x / pageWidth, yPct: point.y / pageHeight }));
+  return segmentsToSvgPath(body.length > 1 ? [body, ...rest] : rest, pageWidth, pageHeight);
+}
+
 /** The line endings of one stroke, in page drawing units. */
 export function ArrowheadMarks({
   stroke,
@@ -183,8 +198,8 @@ export function ArrowheadMarks({
       stroke={stroke.color}
       strokeOpacity={stroke.opacity}
       strokeWidth={stroke.widthPx}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
       style={{ pointerEvents: "none" }}
     >
       {parts.map((part, index) =>
@@ -204,6 +219,7 @@ export function ArrowheadMarks({
             d={`M ${part.points.map((point) => `${point.x} ${point.y}`).join(" L ")}${part.closed ? " Z" : ""}`}
             fill={part.filled ? stroke.color : "none"}
             fillOpacity={part.filled ? stroke.opacity : undefined}
+            stroke={part.filled ? "none" : undefined}
           />
         ),
       )}

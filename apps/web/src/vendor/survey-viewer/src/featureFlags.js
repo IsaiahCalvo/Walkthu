@@ -19,6 +19,9 @@ export const PINNED_FLAGS = Object.freeze({
   spotlight: false,
   // Survey's own pen picker reads this; Walkthru keeps the picked pen itself.
   'pen-types': true,
+  // Read by the heads and callout rules Walkthru draws with.
+  'line-endings': true,
+  'word-wrap': true,
   // Page keys: Walkthru's own key handlers turn pages (use-viewer-page-navigation),
   // so the engine's copies stay off and a key never turns two pages.
   'page-turn-keys': false,

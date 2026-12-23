@@ -10,7 +10,7 @@
 
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import "../viewer-room.css";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { pdfjsAssetOptions, type SurveyEngineHandle } from "@/vendor/survey-viewer";
 import type { PinLayerAction } from "../pin-layer/pin-state";
@@ -69,6 +69,8 @@ import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
 import type { SheetDocument } from "./sheet-document";
 import { useViewerTopOverlayRef } from "@/vendor/survey-viewer/src/utils/viewerTopOverlay.js";
+import { registerPlanSnap } from "@/lib/plan-snap";
+import { sheetSnapLookup } from "./sheet-snap-index";
 
 type Props = {
   initialData: WalkthroughDetails;
@@ -225,6 +227,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     if (sheetRef.current && sheetRef.current !== sheet) keepView();
     sheetRef.current = sheet;
   }, [keepView, sheet]);
+
+  useEffect(() => (sheet ? registerPlanSnap(sheetSnapLookup(sheet)) : undefined), [sheet]);
 
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
 

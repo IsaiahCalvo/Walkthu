@@ -181,6 +181,7 @@ import {
   newCalloutKnee,
   calloutTip,
   defaultCalloutBoxOrigin,
+  PX_PER_PT,
   withCalloutLeader,
 } from "./callout-leader";
 import {
@@ -262,11 +263,12 @@ import {
   cloudFillSvgPath,
   cloudSvgPath,
   hasArrowheads,
+  shaftSvgPath,
   shapeFill,
   textBoxCloudFillSvgPath,
   textBoxCloudSvgPath,
 } from "./shape-decor";
-import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
+import { calloutHeadParts, calloutLeaderBody } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import {
   DEFAULT_FILL_OPACITY,
@@ -279,12 +281,10 @@ import {
 import {
   addPathClick,
   closesRing,
-  cloudBoxDraft,
   isClickPathTool,
   minPathCorners,
   pathDraftStroke,
   pathPreviewPoints,
-  constrainPathPoint,
   type PathDraft,
 } from "./path-tool";
 import { PathDraftCorners } from "./path-draft-corners";
@@ -376,6 +376,10 @@ import {
   SideCaptions,
   dimensionPaths,
 } from "./measure-marks";
+import { planSnapIndex } from "@/lib/plan-snap";
+import type { DrawSnapTarget } from "@/vendor/survey-viewer/src/utils/drawSnap.js";
+import { markSnapPoints, snapDrawnPoint, snapsWhileDrawing } from "./draw-snap";
+import { DrawSnapMark } from "./draw-snap-mark";
 import { isDimensionLine } from "@/lib/measure/measure-marks";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from "../ruler";
@@ -454,12 +458,9 @@ function CalloutLeader({
   if (!tip || !next) return null;
   const lineWidth = Math.max(1.25, widthPx);
   const headStyle = (arrowheadStyle || "solidTriangle") as ArrowheadStyle;
-  // Reverse points so the arrowhead sits at points[0] (the callout tip) pointing away from knee.
-  const reversed = [...points].reverse();
-  const parts =
-    headStyle === "none"
-      ? []
-      : pathArrowheads(reversed, "none", headStyle, lineWidth);
+  const parts = calloutHeadParts(headStyle, tip, next, lineWidth, PX_PER_PT);
+  const body = calloutLeaderBody([...points], headStyle, lineWidth, PX_PER_PT);
+  const headLine = Math.max(2 * PX_PER_PT, lineWidth);
   const dash = preview
     ? "4 3"
     : lineStyle && lineStyle !== "solid" && lineStyle !== "cloud"
@@ -472,7 +473,7 @@ function CalloutLeader({
       opacity={opacity}
     >
       <polyline
-        points={points.map((point) => `${point.x},${point.y}`).join(" ")}
+        points={body.map((point) => `${point.x},${point.y}`).join(" ")}
         fill="none"
         stroke={color}
         strokeWidth={lineWidth}
@@ -490,7 +491,7 @@ function CalloutLeader({
             r={part.r}
             fill="none"
             stroke={color}
-            strokeWidth={lineWidth}
+            strokeWidth={headLine}
           />
         ) : (
           <path
@@ -498,8 +499,8 @@ function CalloutLeader({
             data-callout-arrowhead=""
             d={`M ${part.points.map((pt) => `${pt.x} ${pt.y}`).join(" L ")}${part.closed ? " Z" : ""}`}
             fill={part.filled ? color : "none"}
-            stroke={color}
-            strokeWidth={lineWidth}
+            stroke={part.filled ? "none" : color}
+            strokeWidth={headLine}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -540,6 +541,10 @@ function newCalloutLeaderPx(
     { points: ring, geometry: { type: "centerline", segments: [ring] }, color: "", opacity: 1, widthPx: 1 } as CanonicalAnnotationStroke,
     tip, page.w, page.h, knee,
   );
+  return savedCalloutLeaderPx(stroke, page);
+}
+
+function savedCalloutLeaderPx(stroke: Pick<CanonicalAnnotationStroke, "geometry">, page: { w: number; h: number }) {
   const leader = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[1] ?? [] : [];
   return leader.map((point) => ({ x: point.xPct * page.w, y: point.yPct * page.h }));
 }
@@ -2214,12 +2219,11 @@ function PageStrokeOverlay({
   // A finger pressed for a Length's first end: dragging before lifting it
   // measures in one stroke, as Survey's phone does, instead of leaving a
   // one-point draft that the next tool change throws away.
-  // The press that made a path's first corner: Length and Cloud also draw by
+  // The press that made a path's first corner: a Length also draws by
   // dragging from it.
   const pathPressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   // The path as it was before the press now down, for a press that turns into a pinch.
   const pathBeforePressRef = useRef<{ pointerId: number; before: PathDraft | null } | null>(null);
-  const [cloudBox, setCloudBox] = useState<PathDraft | null>(null);
   const setPathDraft = useCallback((next: PathDraft | null) => {
     pathDraftRef.current = next;
     setPathDraftState(next);
@@ -2829,6 +2833,47 @@ function PageStrokeOverlay({
     (e: ReactPointerEvent<SVGSVGElement>): StrokePoint | null =>
       clientToPercent(e.clientX, e.clientY),
     [clientToPercent],
+  );
+  // Drawing snaps to other marks' ends and to the plan's own lines, as in
+  // Survey (draw-snap.ts). What the point landed on shows until the next move.
+  const [drawSnap, setDrawSnap] = useState<DrawSnapTarget | null>(null);
+  const showDrawSnap = useCallback((next: DrawSnapTarget | null) => {
+    setDrawSnap((now) =>
+      now === next || (now && next && now.x === next.x && now.y === next.y && now.coarse === next.coarse) ? now : next,
+    );
+  }, []);
+  const snapsNow = canMutate && snapsWhileDrawing(activeTool);
+  const drawSnapPoints = useMemo(() => (snapsNow ? markSnapPoints(annotations) : []), [annotations, snapsNow]);
+  useEffect(() => {
+    // Read the plan's lines when a tool that snaps is picked, so the first point finds them.
+    if (snapsNow && isNearViewport) planSnapIndex(pageKey);
+    if (!snapsNow) queueMicrotask(() => showDrawSnap(null));
+  }, [isNearViewport, pageKey, showDrawSnap, snapsNow]);
+  const snapPoint = useCallback(
+    (
+      anchor: StrokePoint | null,
+      point: StrokePoint,
+      e: ReactPointerEvent<SVGSVGElement>,
+      marks: ReadonlyArray<StrokePoint> = drawSnapPoints,
+    ): StrokePoint => {
+      if (pageRect.w <= 0 || pageRect.h <= 0) return point;
+      const page = pageSizePt ?? { width: pageRect.w, height: pageRect.h };
+      const svg = svgRef.current;
+      const screenToLocal = (svg && screenToLocalScale(svg)) || visualScreenToLocalScale;
+      const snapped = snapDrawnPoint({
+        anchor,
+        point,
+        event: e,
+        page,
+        unitsPerScreenPx: (screenToLocal * page.width) / pageRect.w,
+        marks,
+        plan: pageSizePt ? planSnapIndex(pageKey) : null,
+        enabled: readMarkSnapping(),
+      });
+      showDrawSnap(snapped.target);
+      return snapped.point;
+    },
+    [drawSnapPoints, pageKey, pageRect.h, pageRect.w, pageSizePt, showDrawSnap, visualScreenToLocalScale],
   );
   // Ruler (Nightly): a pen or highlighter line started just outside one of
   // its long edges runs along that edge, so it comes out straight.
@@ -3447,14 +3492,16 @@ function PageStrokeOverlay({
         if (e.button !== 0) return;
         // A pinch's second finger never places a corner.
         if (e.pointerType === "touch" && e.isPrimary === false) return;
-        setCloudBox(null);
-        const point = eventToPercent(e);
-        if (!point) return;
+        const pressed = eventToPercent(e);
+        if (!pressed) return;
         e.preventDefault();
+        const drawn = pathDraftRef.current?.tool === activeTool ? pathDraftRef.current.points : [];
+        const point = snapsNow ? snapPoint(drawn.at(-1) ?? null, pressed, e) : pressed;
         const result = addPathClick(pathDraftRef.current, activeTool, point, {
           pageWidth: pageRect.w,
           pageHeight: pageRect.h,
-          constrain: e.shiftKey,
+          constrain: !snapsNow && e.shiftKey,
+          pressed,
         });
         // A known length is one straight line: its second end finishes it.
         const knownLength = calibrating && result.draft.points.length === 2;
@@ -3464,8 +3511,7 @@ function PageStrokeOverlay({
           commitPathDraft(result.draft);
         } else {
           pathPressRef.current =
-            result.draft.points.length === 1 &&
-            (activeTool === "shape-cloud" || activeTool === "measure-length")
+            result.draft.points.length === 1 && activeTool === "measure-length"
               ? { pointerId: e.pointerId, x: e.clientX, y: e.clientY }
               : null;
           if (pathPressRef.current) {
@@ -3566,8 +3612,9 @@ function PageStrokeOverlay({
       const ruler =
         activeTool === "pen" || activeTool === "highlighter" ? getRulerPlace() : null;
       rulerEdgeRef.current = ruler ? rulerEdgeNear(ruler, e.clientX, e.clientY) : null;
-      const point = eventToStrokePercent(e);
-      if (!point) return;
+      const pressed = eventToStrokePercent(e);
+      if (!pressed) return;
+      const point = snapsNow ? snapPoint(null, pressed, e) : pressed;
       e.preventDefault();
       // Capture the pointer so move/up keep firing even if the cursor leaves
       // the SVG bounds mid-stroke.
@@ -3579,7 +3626,7 @@ function PageStrokeOverlay({
       pointCounterRef.current = 0;
       smartInkInterruptedRef.current = false;
       if (isShapeToolActive) {
-        setShapeConstrain(e.shiftKey);
+        setShapeConstrain(!snapsNow && e.shiftKey);
         console.log("[draw:canvas:shape-start]", {
           tool: activeTool,
           pageKey,
@@ -3622,6 +3669,8 @@ function PageStrokeOverlay({
       });
     },
     [
+      snapPoint,
+      snapsNow,
       activeTool,
       annotations,
       applyDrawPress,
@@ -3748,7 +3797,20 @@ function PageStrokeOverlay({
         }
         if (transformSession.mode === "line-handle") {
           const delta = {x:point.xPct * pageRect.w - transformSession.start.x, y:point.yPct * pageRect.h - transformSession.start.y};
-          const next = dragLineHandle(transformSession.initialStroke, transformSession.vertexIndex!, delta, pageRect.w, pageRect.h, pageSizePt ? pageRect.w / pageSizePt.width : 1, e.shiftKey);
+          const index = transformSession.vertexIndex!;
+          const line = index === 2 ? null : editableLine(transformSession.initialStroke, pageRect.w, pageRect.h);
+          if (line) {
+            const [moved, fixed] = index === 0 ? [line.start, line.end] : [line.end, line.start];
+            const at = snapPoint(
+              { xPct: fixed.x / pageRect.w, yPct: fixed.y / pageRect.h },
+              { xPct: (moved.x + delta.x) / pageRect.w, yPct: (moved.y + delta.y) / pageRect.h },
+              e,
+              markSnapPoints(annotations.filter(({ id }) => id !== transformSession.annotationId)),
+            );
+            delta.x = at.xPct * pageRect.w - moved.x;
+            delta.y = at.yPct * pageRect.h - moved.y;
+          }
+          const next = dragLineHandle(transformSession.initialStroke, index, delta, pageRect.w, pageRect.h, pageSizePt ? pageRect.w / pageSizePt.width : 1, false);
           if (next) setTransformPreview({annotationId:transformSession.annotationId, stroke:next});
           return;
         }
@@ -3756,21 +3818,16 @@ function PageStrokeOverlay({
           const poly = editablePoly(transformSession.initialStroke, pageRect.w, pageRect.h);
           const index = transformSession.vertexIndex ?? -1;
           if (!poly || !poly.points[index]) return;
-          let at = point;
-          if (e.shiftKey) {
-            // Shift keeps the side from the previous corner at 45° steps.
-            const previous =
-              poly.points[index - 1] ??
-              (poly.kind === "polygon" ? poly.points.at(-1) : poly.points[1]);
-            if (previous) {
-              at = constrainPathPoint(
-                { xPct: previous.x / pageRect.w, yPct: previous.y / pageRect.h },
-                point,
-                pageRect.w,
-                pageRect.h,
-              );
-            }
-          }
+          // Shift locks the side from the previous corner.
+          const previous =
+            poly.points[index - 1] ??
+            (poly.kind === "polygon" ? poly.points.at(-1) : poly.points[1]);
+          const at = snapPoint(
+            previous ? { xPct: previous.x / pageRect.w, yPct: previous.y / pageRect.h } : null,
+            point,
+            e,
+            markSnapPoints(annotations, { id: transformSession.annotationId, index }),
+          );
           const next = strokeWithPoly(
             transformSession.initialStroke,
             movePolyPoint(poly, index, { x: at.xPct * pageRect.w, y: at.yPct * pageRect.h }),
@@ -3940,29 +3997,33 @@ function PageStrokeOverlay({
       }
       if (pathDraft) {
         const point = eventToPercent(e);
-        const press = pathPressRef.current;
-        if (point && pathDraft.tool === "shape-cloud" && press?.pointerId === e.pointerId) {
-          if (cloudBox || Math.hypot(e.clientX - press.x, e.clientY - press.y) > PATH_DRAG_PX) {
-            setCloudBox(cloudBoxDraft(pathDraft.points[0]!, point, {
-              pageWidth: pageRect.w, pageHeight: pageRect.h, square: e.shiftKey,
-            }));
-          }
-          return;
+        if (point) {
+          setPathHover(
+            snapsNow
+              ? { point: snapPoint(pathDraft.points.at(-1) ?? null, point, e), constrain: false }
+              : { point, constrain: e.shiftKey },
+          );
         }
-        if (point) setPathHover({ point, constrain: e.shiftKey });
         return;
       }
       const activeLiveStroke =
         liveStrokeRef.current?.pageKey === pageKey
           ? liveStrokeRef.current
           : liveStroke;
-      if (!activeLiveStroke) return;
+      if (!activeLiveStroke) {
+        // Show where the first point would land.
+        if (snapsNow && !e.buttons && e.pointerType !== "touch") {
+          const point = eventToPercent(e);
+          if (point) snapPoint(null, point, e);
+        }
+        return;
+      }
       if (e.pointerId !== activeLiveStroke.pointerId) return;
       const point = activeLiveStroke.shapeTool ? eventToPercent(e) : eventToStrokePercent(e);
       if (!point) return;
       if (activeLiveStroke.shapeTool) {
-        setShapeConstrain(e.shiftKey);
-        onStrokePoint(point, e.pointerId);
+        setShapeConstrain(!snapsNow && e.shiftKey);
+        onStrokePoint(snapsNow ? snapPoint(activeLiveStroke.points[0] ?? null, point, e) : point, e.pointerId);
         return;
       }
       const samples = pointerSamples(e.nativeEvent);
@@ -4023,7 +4084,9 @@ function PageStrokeOverlay({
       }
     },
     [
-      cloudBox,
+      annotations,
+      snapPoint,
+      snapsNow,
       clientToPercent,
       eventToPercent,
       eventToStrokePercent,
@@ -4051,25 +4114,19 @@ function PageStrokeOverlay({
       const drawPress = drawPressRef.current?.pointerId === e.pointerId ? drawPressRef.current : null;
       if (drawPress) drawPressRef.current = null;
       if (pathBeforePressRef.current?.pointerId === e.pointerId) pathBeforePressRef.current = null;
+      if (e.pointerType !== "mouse" || !pathDraftRef.current) showDrawSnap(null);
       const pathPress = pathPressRef.current;
       if (pathPress && pathPress.pointerId === e.pointerId) {
         pathPressRef.current = null;
         const draft = pathDraftRef.current;
         const end = eventToPercent(e);
-        setCloudBox(null);
         const dragged = Math.hypot(e.clientX - pathPress.x, e.clientY - pathPress.y) > PATH_DRAG_PX;
-        if (dragged && end && draft?.tool === "shape-cloud" && draft.points.length === 1) {
-          commitPathDraft(cloudBoxDraft(draft.points[0]!, end, {
-            pageWidth: pageRect.w, pageHeight: pageRect.h, square: e.shiftKey,
-          }));
-          return;
-        }
         if (dragged && end && draft?.tool === "measure-length" && draft.points.length === 1) {
-          const result = addPathClick(draft, draft.tool, end, {
+          const result = addPathClick(draft, draft.tool, snapPoint(draft.points[0]!, end, e), {
             pageWidth: pageRect.w,
             pageHeight: pageRect.h,
-            constrain: e.shiftKey,
           });
+          showDrawSnap(null);
           if (result.draft.points.length >= 2) {
             commitPathDraft({ tool: result.draft.tool, points: result.draft.points.slice(0, 2) });
           }
@@ -4312,7 +4369,11 @@ function PageStrokeOverlay({
         ? smartInkFitRef.current : null;
       clearSmartInk();
       if (activeLiveStroke.shapeTool) {
-        const end = eventToPercent(e);
+        const released = eventToPercent(e);
+        const end = released && snapsNow
+          ? snapPoint(activeLiveStroke.points[0] ?? null, released, e)
+          : released;
+        showDrawSnap(null);
         setShapeConstrain(false);
         onStrokeEnd(e.pointerId, (stroke) => {
           const start = stroke.points[0];
@@ -4332,7 +4393,7 @@ function PageStrokeOverlay({
             tool: drawnShapeKindTool(stroke.shapeTool!),
             start,
             end,
-            constrain: e.shiftKey,
+            constrain: !snapsNow && e.shiftKey,
             pageWidth: pageRect.w,
             pageHeight: pageRect.h,
             color: penStyle.color,
@@ -4426,6 +4487,9 @@ function PageStrokeOverlay({
     },
     [
       applyDrawPress,
+      showDrawSnap,
+      snapPoint,
+      snapsNow,
       beginTextEdit,
       commitPathDraft,
       canMutate,
@@ -4485,6 +4549,7 @@ function PageStrokeOverlay({
       }
       if (eraseSession.current && eraseSession.current.pointerId !== event.pointerId) return;
       eraseSession.current = null;
+      showDrawSnap(null);
       clearTouchTextTap();
       textPressRef.current = null;
       setTextPreview(null);
@@ -4496,7 +4561,6 @@ function PageStrokeOverlay({
         pathBeforePressRef.current = null;
         setPathDraft(beforePress.before);
       }
-      setCloudBox(null);
       highlightDragRef.current = null;
       setHighlightPreview(null);
       fullEraseDragRef.current = null;
@@ -4524,6 +4588,7 @@ function PageStrokeOverlay({
       }
     },
     [
+      showDrawSnap,
       clearSmartInk,
       clearTouchTextTap,
       liveStroke,
@@ -4851,6 +4916,11 @@ function PageStrokeOverlay({
     : null;
   const draftFrame = textDraft ? textBoxFrame(textDraft.kind, textStyle.color, textStyle.textFormat) : null;
   const typedBox = draftBox ?? (textEdit && editRing && onPage ? editRing : null);
+  const typedLeader = textDraft?.tip && draftBox
+    ? newCalloutLeaderPx(textDraft.tip, textDraft.knee, draftBox, pageRect)
+    : textEdit && editedAnnotation
+      ? savedCalloutLeaderPx(editedAnnotation.stroke, pageRect)
+      : [];
   // "Edit text" in the picked mark's settings.
   useEffect(() => {
     if (!selectedAnnotation) return;
@@ -5724,6 +5794,7 @@ function PageStrokeOverlay({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
+        onPointerLeave={() => showDrawSnap(null)}
         onLostPointerCapture={(event) => {
           if (eraseSession.current?.pointerId === event.pointerId) handlePointerCancel(event);
         }}
@@ -6062,7 +6133,8 @@ function PageStrokeOverlay({
                     : geometry?.type === "centerline"
                       ? (stroke.shape?.kind === "ellipse"
                           ? ellipseSvgPath(geometry.segments, pageRect.w, pageRect.h)
-                          : null) ?? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                          : shaftSvgPath(stroke, pageRect.w, pageRect.h)) ??
+                        segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
                       : "";
               const label =
                 stroke.measure && pageSizePt && geometry?.type === "centerline"
@@ -6205,6 +6277,13 @@ function PageStrokeOverlay({
               );
             })
           : null}
+        {drawSnap ? (
+          <DrawSnapMark
+            target={drawSnap}
+            unitToLocal={pageSizePt && pageSizePt.width > 0 ? pageRect.w / pageSizePt.width : 1}
+            screenToLocal={visualScreenToLocalScale}
+          />
+        ) : null}
         {snapGuides ? (
           <SnapGuidesLayer guides={snapGuides} screenToLocal={visualScreenToLocalScale} />
         ) : null}
@@ -6344,7 +6423,7 @@ function PageStrokeOverlay({
                   : liveShapeStroke?.geometry?.type === "centerline"
                   ? (liveShapeStroke.shape?.kind === "ellipse"
                       ? ellipseSvgPath(liveShapeStroke.geometry.segments, pageRect.w, pageRect.h)
-                      : null) ??
+                      : shaftSvgPath(liveShapeStroke, pageRect.w, pageRect.h)) ??
                     segmentsToSvgPath(
                       liveShapeStroke.geometry.segments,
                       pageRect.w,
@@ -6443,23 +6522,6 @@ function PageStrokeOverlay({
           );
         })() : null}
 
-        {cloudBox && pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (() => {
-          const stroke = strokeForPathDraft(cloudBox);
-          const d = stroke && cloudSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale);
-          return stroke && d ? (
-            <path
-              data-cloud-box=""
-              d={d}
-              stroke={stroke.color}
-              strokeWidth={stroke.widthPx}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-              pointerEvents="none"
-            />
-          ) : null;
-        })() : null}
-
         {scalePrompt?.draft && pageRect.w > 0 && pageRect.h > 0 ? (
           // "This line is": the line stays while its length is asked.
           <path
@@ -6477,7 +6539,7 @@ function PageStrokeOverlay({
           <MeasureScaleBar scale={pageScale} size={pageSizePt} pageRect={pageRect} unit={visualScreenToLocalScale} />
         ) : null}
 
-        {pathDraft && !cloudBox && pageRect.w > 0 && pageRect.h > 0 ? (
+        {pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (
           <g data-path-draft={pathDraft.tool} pointerEvents="none">
             <path
               d={draftDimension ? draftDimension.line : pointsToSvgPath(
@@ -6814,7 +6876,8 @@ function PageStrokeOverlay({
       {typedBox ? (
         <TextEditActions
           box={typedBox}
-          page={pageRect}
+          leader={typedLeader}
+          fontSizePx={textDraft ? textStyle.widthPx : (editedAnnotation?.stroke.text?.fontSizePx ?? 0)}
           scale={visualScreenToLocalScale}
           onCancel={() => {
             setTextDraft(null);
