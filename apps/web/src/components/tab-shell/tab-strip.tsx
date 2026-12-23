@@ -196,7 +196,6 @@ export function TabStrip({
     <>
     <div
       data-testid="tab-strip"
-      data-home-only={drawings.length === 0 ? "" : undefined}
       // A phone shows no tabs, as Survey's and Plot's: an open walk has Back in
       // its own header (phone-walk-frame.tsx).
       className="viewer-editorial phone:hidden relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"

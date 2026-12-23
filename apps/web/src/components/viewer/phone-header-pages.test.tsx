@@ -57,7 +57,7 @@ function setup(overrides: Partial<Parameters<typeof PhoneHeaderPages>[0]> = {}, 
 }
 
 describe("phone header page and fit (Nightly suite-match)", () => {
-  it("opens the phone View dialog below the header with Snapping and no spread chooser", async () => {
+  it("opens the phone View dialog below the header with Snapping, and no Pages or Scroll chooser", async () => {
     flags.add("view-strip").add("suite-match").add("page-spreads");
     const props = setup();
     await act(async () => {});
@@ -66,7 +66,9 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     const view = screen.getByRole("dialog", { name: "View" });
     expect(view.getAttribute("data-view")).toBe("true");
     expect(within(view).queryByRole("radiogroup", { name: "Pages" })).toBeNull();
-    expect(within(view).getByRole("radio", { name: "Page by page" })).toBeTruthy();
+    for (const name of ["Across", "Down", "Page by page"]) {
+      expect(within(view).queryByRole("radio", { name })).toBeNull();
+    }
     const snap = within(view).getByRole("switch", { name: "Snapping" });
     expect(snap.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(snap);
@@ -236,7 +238,7 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
     const rule = (selector: string) =>
       new RegExp(`\\.viewer-toolbar-bar\\[data-tools-in-rail\\]\\[data-tools-in-rail\\] ${selector} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
-    expect(rule("\\.viewer-toolbar-grid")).toMatch(/grid-template-rows: 48px;/);
+    expect(rule("\\.viewer-toolbar-grid")).toMatch(/grid-template-rows: 44px;/);
     expect(rule('\\[data-testid="viewer-top-bar"\\]')).toMatch(/grid-column: 1;/);
     expect(rule('\\[data-testid="phone-header-pages"\\]')).toMatch(/grid-column: 2;/);
     expect(rule("\\.viewer-toolbar-history")).toMatch(/grid-column: 3;/);
@@ -247,17 +249,12 @@ describe("phone header page and fit (Nightly suite-match)", () => {
   });
 });
 
-it("switches scroll direction and boosts thin lines in the phone View menu", async () => {
+it("boosts thin lines in the phone View menu", async () => {
   flags.add("view-strip").add("suite-match").add("page-spreads");
   setup();
   await act(async () => {});
   fireEvent.click(screen.getByRole("button", { name: "View" }));
   const view = within(screen.getByRole("dialog", { name: "View" }));
-  for (const name of ["Across", "Down"]) {
-    const option = view.getByRole("radio", { name });
-    fireEvent.click(option);
-    expect(option.getAttribute("aria-checked")).toBe("true");
-  }
   fireEvent.click(view.getByRole("button", { name: "Thin PDF lines" }));
   const medium = screen.getByRole("radio", { name: "Medium" });
   fireEvent.click(medium);

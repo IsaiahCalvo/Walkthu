@@ -184,12 +184,10 @@ describe("TabStrip touch swipe and desktop wheel scrolling (#554)", () => {
   });
 });
 
-describe("TabStrip on a phone's Home", () => {
-  it("hides while Home is the only tab and comes in with the first walkthrough", () => {
-    const { strip } = renderStrip({ tabCount: 0 });
-    expect(strip.className).toContain("phone:data-home-only:hidden");
-    expect(strip.hasAttribute("data-home-only")).toBe(true);
+describe("TabStrip on a phone", () => {
+  it("never shows: the walk's own header has Back, as Survey's (KAL-992)", () => {
+    expect(renderStrip({ tabCount: 0 }).strip.className).toMatch(/(^| )phone:hidden( |$)/);
     cleanup();
-    expect(renderStrip({ tabCount: 1 }).strip.hasAttribute("data-home-only")).toBe(false);
+    expect(renderStrip({ tabCount: 1 }).strip.className).toMatch(/(^| )phone:hidden( |$)/);
   });
 });
