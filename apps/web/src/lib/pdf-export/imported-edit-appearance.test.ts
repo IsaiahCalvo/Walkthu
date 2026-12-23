@@ -44,7 +44,7 @@ describe("imported shape paint", () => {
     expect(shape.lookup(key("CA"))?.toString()).toBe("0.5");
     const border = shape.lookup(key("BS"), PDFDict);
     expect(border.lookup(key("W"))?.toString()).toBe("6");
-    expect(border.lookup(key("D"))?.toString()).toBe("[ 24 15 ]");
+    expect(border.lookup(key("D"))?.toString()).toBe("[ 18 12 ]");
     const ap = shape.lookup(key("AP"), PDFDict);
     expect(ap.get(key("R"))).toEqual(ap.get(key("N")));
     const annots = reopened.getPage(0).node.lookup(key("Annots"), PDFArray);
@@ -81,10 +81,11 @@ describe("imported shape paint", () => {
   });
 
   it.each([
-    ["Square", "longDash", [13, 6]],
-    ["Circle", "longDash", [13, 6]],
-    ["Square", "dashDot", [11, 4, 2, 4]],
-    ["Circle", "dashDot", [11, 4, 2, 4]],
+    // A 6 pt line: Survey's runs three times over (KAL-995).
+    ["Square", "longDash", [39, 18]],
+    ["Circle", "longDash", [39, 18]],
+    ["Square", "dashDot", [33, 12, 6, 12]],
+    ["Circle", "dashDot", [33, 12, 6, 12]],
   ] as const)("keeps the Survey pattern on a turned %s with %s after export and reimport", async (subtype, lineStyle, runs) => {
     const { doc, edit, target } = await fixture(subtype);
     // PDF.js synthesizes an appearance for an otherwise valid ellipse without /AP.

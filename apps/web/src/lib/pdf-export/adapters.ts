@@ -1,6 +1,7 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
+import { dashCap, lineDash } from "@/lib/line-dash";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { textBoxFrame, textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
 import {
@@ -142,16 +143,19 @@ function strokeAndFillCommands({
   fill,
   path,
   squareCorners,
+  lineStyle,
 }: {
   strokeWidth: number;
   stroke: [number, number, number];
   fill: [number, number, number] | null;
   path: string;
   squareCorners?: boolean;
+  lineStyle?: string;
 }): string {
   return [
+    lineStyle ? lineDashCommand(lineStyle, strokeWidth) : null,
     `${pdfNumberToken(strokeWidth)} w`,
-    "1 J",
+    lineCapCommand(lineStyle, true),
     squareCorners ? "0 j" : "1 j",
     `${stroke.map(pdfNumberToken).join(" ")} RG`,
     fill ? `${fill.map(pdfNumberToken).join(" ")} rg` : null,
@@ -163,24 +167,16 @@ function strokeAndFillCommands({
     .join("\n");
 }
 
-function lineDashNumbers(
-  lineStyle: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | undefined,
-  strokeWidth: number,
-): number[] {
-  if (lineStyle === "dashed") return [strokeWidth * 4, strokeWidth * 2.5];
-  if (lineStyle === "dotted") return [strokeWidth, strokeWidth * 2.5];
-  if (lineStyle === "longDash") return [strokeWidth * 6.5, strokeWidth * 3];
-  if (lineStyle === "dashDot") {
-    return [strokeWidth * 5.5, strokeWidth * 2, strokeWidth, strokeWidth * 2];
-  }
-  return [];
+/** The PDF line cap: 0 is flat, 1 is round. */
+function lineCapCommand(lineStyle: string | undefined, closed: boolean): string {
+  return dashCap(lineStyle, closed) === "butt" ? "0 J" : "1 J";
 }
 
 function lineDashCommand(
-  lineStyle: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | undefined,
+  lineStyle: string | undefined,
   strokeWidth: number,
 ): string {
-  const dash = lineDashNumbers(lineStyle, strokeWidth);
+  const dash = lineDash(lineStyle, strokeWidth);
   return dash.length > 0 ? `[${dash.map(pdfNumberToken).join(" ")}] 0 d` : "[] 0 d";
 }
 
@@ -417,7 +413,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
     ...(annotation.blendMode === "Multiply" ? { blendMode: "Multiply" as const } : {}),
     commands: [
       `${pdfNumberToken(strokeWidth)} w`,
-      "1 J",
+      lineCapCommand(annotation.lineStyle, annotation.closed === true),
       annotation.squareCorners ? "0 j" : "1 j",
       lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
@@ -486,11 +482,12 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
       ? {}
       : { fillOpacity: clampOpacity(annotation.fillOpacity) }),
     ...(annotation.blendMode === "Multiply" ? { blendMode: "Multiply" as const } : {}),
-    commands: (annotation.lineStyle ? `${lineDashCommand(annotation.lineStyle, strokeWidth)}\n` : "") + strokeAndFillCommands({
+    commands: strokeAndFillCommands({
       strokeWidth,
       stroke,
       fill,
       squareCorners: annotation.squareCorners,
+      lineStyle: annotation.lineStyle,
       path: [
         `${appearancePoint(bboxPoints[0]!, rect)} m`,
         ...bboxPoints.slice(1).map((point) => `${appearancePoint(point, rect)} l`),
@@ -1267,7 +1264,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       commands.push(
         "/Border gs",
         `${pdfNumberToken(borderWidthPt)} w`,
-        "1 J",
+        lineCapCommand(dashStyle, true),
         "1 j",
         `${borderColor.map(pdfNumberToken).join(" ")} RG`,
         boxCloud
@@ -1339,7 +1336,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     rect.x2 - box.x2,
     box.y1 - rect.y1,
   ];
-  const borderDash = dashStyle && frame.border ? lineDashNumbers(dashStyle, borderWidthPt) : [];
+  const borderDash = dashStyle && frame.border ? lineDash(dashStyle, borderWidthPt) : [];
 
   return registerAnnotationDict(ctx.pdfDoc, {
     Type: "Annot",
@@ -1636,38 +1633,48 @@ export const adaptDimension: Adapter<ExportDimension> = (annotation, ctx) => {
 // --- Stamp -------------------------------------------------------------------
 // Square border and centred bold capitals, sized to the box by the same rule
 // the viewer uses (stamp-layout.ts). Helvetica-Bold is a standard font, so
-// nothing is embedded. The box stays upright on the shown page.
+// nothing is embedded. The box stands on the shown page as on screen: upright,
+// or turned about its top-left corner.
 export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
   const value = annotation.value.trim();
   if (!value || !(annotation.widthPct > 0) || !(annotation.heightPct > 0)) return null;
   const { media, rotation, pdfDoc, page } = ctx;
   const display = displaySizeForPage(media, rotation);
   if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
-  const widthPt = annotation.widthPct * display.widthPt;
-  const heightPt = annotation.heightPct * display.heightPt;
-  const layout = stampLayout(value, widthPt, heightPt, annotation.fontSizePx);
+  const [tl, tr, , bl] = annotation.corners ?? [];
+  const across = tl && tr ? { x: (tr.xPct - tl.xPct) * display.widthPt, y: (tr.yPct - tl.yPct) * display.heightPt } : null;
+  const down = tl && bl ? { x: (bl.xPct - tl.xPct) * display.widthPt, y: (bl.yPct - tl.yPct) * display.heightPt } : null;
+  const widthPt = across ? Math.hypot(across.x, across.y) : annotation.widthPct * display.widthPt;
+  const heightPt = down ? Math.hypot(down.x, down.y) : annotation.heightPct * display.heightPt;
+  if (!(widthPt > 0) || !(heightPt > 0)) return null;
+  const turn = across ? { cos: across.x / widthPt, sin: across.y / widthPt } : { cos: 1, sin: 0 };
+  const layout = stampLayout(value, widthPt, heightPt, annotation.fontSizePx, annotation.borderPx);
 
   // Shown-page points → PDF user space, through the percent mapping so the
   // Y-flip and /Rotate are handled once.
   const toPdf = (x: number, y: number) =>
     pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, media, rotation);
-  const left = annotation.leftPct * display.widthPt;
-  const top = annotation.topPct * display.heightPt;
-  const at = (x: number, y: number) => toPdf(left + x, top + y);
+  const left = (tl?.xPct ?? annotation.leftPct) * display.widthPt;
+  const top = (tl?.yPct ?? annotation.topPct) * display.heightPt;
+  const at = (x: number, y: number) => toPdf(left + x * turn.cos - y * turn.sin, top + x * turn.sin + y * turn.cos);
   const origin = at(0, 0);
   const alongEnd = at(1, 0);
   const upEnd = at(0, -1);
   const u = { x: alongEnd.x - origin.x, y: alongEnd.y - origin.y };
   const v = { x: upEnd.x - origin.x, y: upEnd.y - origin.y };
-  const corners = [at(0, 0), at(widthPt, 0), at(widthPt, heightPt), at(0, heightPt)];
-  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(corners);
+  const boxInset = (by: number) => [
+    at(by, by),
+    at(widthPt - by, by),
+    at(widthPt - by, heightPt - by),
+    at(by, heightPt - by),
+  ];
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(boxInset(layout.inset - layout.border / 2));
   const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
   if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
 
   const local = (point: { x: number; y: number }) =>
     `${pdfNumberToken(point.x - rect.x1)} ${pdfNumberToken(point.y - rect.y1)}`;
-  const half = layout.border / 2;
-  const frame = [at(half, half), at(widthPt - half, half), at(widthPt - half, heightPt - half), at(half, heightPt - half)];
+  const frame = boxInset(layout.inset);
   // Helvetica's capitals are about 0.72 em tall; centre them on each line.
   const firstBaseline = heightPt / 2 - ((layout.lines.length - 1) * layout.lineStep) / 2 + layout.fontSize * 0.36;
   const font = layout.bold ? "HeBo" : "Helv";

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { adoptNativeShellSession, inNativeShell } from "./native-shell-session";
+import { adoptNativeShellSession, askShellToSignIn, inGuestShell, inNativeShell } from "./native-shell-session";
 
 type Listener = (event: string, session: unknown) => void;
 
@@ -9,6 +9,7 @@ function fakeAuth(
   current: { userId: string } | null,
   setError: unknown = null,
   refreshOnSet = false,
+  userError: { status?: number } | null = null,
 ) {
   let listener: Listener | null = null;
   let session: FakeSession | null = current
@@ -16,6 +17,10 @@ function fakeAuth(
     : null;
   return {
     getSession: vi.fn(async () => ({ data: { session } })),
+    getUser: vi.fn(async () => ({ data: { user: userError || !session ? null : session.user }, error: userError })),
+    signOut: vi.fn(async () => {
+      session = null;
+    }),
     setSession: vi.fn(async (t: { access_token: string; refresh_token: string }) => {
       if (setError) return { error: setError };
       // Supabase refreshes inside setSession when the handed access token
@@ -34,10 +39,10 @@ function fakeAuth(
   };
 }
 
-function shellWindow(session: unknown) {
+function shellWindow(session: unknown, more: object = {}) {
   const posted: unknown[] = [];
   const win = {
-    __walkthruNativeShell: { v: 1, session },
+    __walkthruNativeShell: { v: 1, session, ...more },
     ReactNativeWebView: { postMessage: (m: string) => posted.push(JSON.parse(m)) },
   } as unknown as Window;
   return { win, posted };
@@ -106,5 +111,52 @@ describe("adoptNativeShellSession", () => {
       { v: 1, type: "session", session: { accessToken: "a2", refreshToken: "r2", userId: "user-1" } },
       { v: 1, type: "signed-out" },
     ]);
+  });
+});
+
+describe("the phone app with nobody signed in (KAL-992)", () => {
+  const guest = { signIn: true };
+
+  it("is ready at once when the page holds no session either", async () => {
+    const auth = fakeAuth(null);
+    const { win, posted } = shellWindow(null, guest);
+    await adoptNativeShellSession(auth, win);
+    expect(inGuestShell(win)).toBe(true);
+    expect(posted).toEqual([{ v: 1, type: "ready" }]);
+  });
+
+  it("hands native a session the page still holds and the server still knows", async () => {
+    const auth = fakeAuth({ userId: "user-1" });
+    const { win, posted } = shellWindow(null, guest);
+    await adoptNativeShellSession(auth, win);
+    expect(posted).toEqual([
+      { v: 1, type: "session", session: { accessToken: "old-a", refreshToken: "old-r", userId: "user-1" } },
+      { v: 1, type: "ready" },
+    ]);
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("drops a session the server has ended", async () => {
+    const auth = fakeAuth({ userId: "user-1" }, null, false, { status: 403 });
+    const { win, posted } = shellWindow(null, guest);
+    await adoptNativeShellSession(auth, win);
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(posted).toEqual([{ v: 1, type: "ready" }]);
+  });
+
+  it("keeps it when the server could not be asked", async () => {
+    const auth = fakeAuth({ userId: "user-1" }, null, false, { status: 503 });
+    const { win } = shellWindow(null, guest);
+    await adoptNativeShellSession(auth, win);
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("asks for the phone's own sign-in, and only there", () => {
+    const { win, posted } = shellWindow(null, guest);
+    expect(askShellToSignIn("/try?file=1", win)).toBe(true);
+    expect(posted).toEqual([{ v: 1, type: "sign-in", next: "/try?file=1" }]);
+    // An older phone app has no such screen for the page to ask for.
+    expect(askShellToSignIn("/try", shellWindow(null).win)).toBe(false);
+    expect(askShellToSignIn("/try", {} as Window)).toBe(false);
   });
 });

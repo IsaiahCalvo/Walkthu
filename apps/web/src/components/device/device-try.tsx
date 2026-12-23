@@ -32,6 +32,7 @@ import {
   removeDeviceWalkthrough,
   updateDeviceWalkthrough,
 } from "@/lib/device-walkthrough/store";
+import { inNativeShell } from "@/lib/native-shell-session";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { DevicePhoneHome } from "./device-phone-home";
 import { SignInLink } from "./sign-in-link";
@@ -451,7 +452,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             </h1>
             <p className={`mt-2 ${PAGE_COUNT}`}>
               {signedIn
-                ? "These PDFs are only in this browser. Move one into your account to keep it, with its marks and pages."
+                ? `These PDFs are only ${inNativeShell() ? "on this phone" : "in this browser"}. Move one into your account to keep it, with its marks and pages.`
                 : `${fileCount} ${fileCount === 1 ? "file" : "files"} · no account needed. Files stay in this browser.`}
             </p>
           </div>
@@ -580,7 +581,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
           {files && files.length > 0 ? (
             <p className="mt-auto px-[18px] py-3 text-[12px] text-[var(--ink-muted)]">
               {signedIn
-                ? "Clearing this browser's data removes them. A file moved into your account is kept there."
+                ? `${inNativeShell() ? "Removing the app" : "Clearing this browser's data"} removes them. A file moved into your account is kept there.`
                 : "These files are only in this browser. Clearing its data removes them."}
             </p>
           ) : null}

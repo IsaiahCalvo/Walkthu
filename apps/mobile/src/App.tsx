@@ -1,6 +1,6 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { useEffect, useRef, useState } from "react";
-import { BackHandler, Linking, Platform, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BackHandler, Linking, Platform, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -22,7 +22,7 @@ import {
 } from "@/lib/sessionPrincipal";
 import type { LocalWalkthrough } from "@/storage/localDatabase";
 import { signOutNow } from "@/features/auth/accountActions";
-import { AuthScreen } from "@/features/auth/AuthScreen";
+import { AuthScreen, isSignInAnswer } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { WebShellScreen } from "@/features/webShell/WebShellScreen";
@@ -109,6 +109,11 @@ function AppShell() {
   // The web screens couldn't open offline, so the phone's own screens show
   // until the person opens the full app again (KAL-966 phase B2).
   const [shellOffline, setShellOffline] = useState(false);
+  // With no account the web Home opens over the files kept on this phone, as
+  // Survey's phone app does (KAL-992); its Sign in opens the phone's own
+  // sign-in over it. `next` is the page to open once signed in.
+  const [signIn, setSignIn] = useState<{ next: string | null } | null>(null);
+  const afterSignIn = useRef<string | null>(null);
   const [fontsLoaded, fontError] = useFonts({
     Geist_400Regular,
     Geist_500Medium,
@@ -147,6 +152,18 @@ function AppShell() {
     return () => sub.remove();
   }, []);
 
+  const signInRef = useRef(signIn);
+  signInRef.current = signIn;
+  const openSignIn = useCallback((next: string | null) => setSignIn({ next }), []);
+  const closeSignIn = useCallback(() => setSignIn(null), []);
+  useEffect(() => {
+    // The phone closed the app during a sign-in: its answer opens the app again.
+    if (!PHONE_WEB_SHELL) return;
+    void Linking.getInitialURL()
+      .then((url) => { if (isSignInAnswer(url ?? null) && !sessionPrincipalRef.current) setSignIn({ next: null }); })
+      .catch(() => undefined);
+  }, []);
+
   // Give up on the splash if starting takes too long, rather than hang on it.
   useEffect(() => {
     const timer = setTimeout(hideSplash, 6000);
@@ -175,6 +192,9 @@ function AppShell() {
         setSettingsOpen(false);
         setAccountOpen(false);
         setPlace("walkthroughs");
+        setShellOffline(false);
+        afterSignIn.current = nextSession ? signInRef.current?.next ?? null : null;
+        setSignIn(null);
       }
       sessionPrincipalRef.current = sessionPrincipalId(nextSession);
       setSession(nextSession);
@@ -208,6 +228,11 @@ function AppShell() {
       }
       controller.stop();
     };
+  }, [session?.user.id]);
+
+  // The web screens have opened at it by now; a later start goes Home.
+  useEffect(() => {
+    afterSignIn.current = null;
   }, [session?.user.id]);
 
   useEffect(() => {
@@ -249,9 +274,20 @@ function AppShell() {
             />
           ) : null}
           {!session ? (
-            <AuthScreen />
+            PHONE_WEB_SHELL ? (
+              <View style={styles.home}>
+                <WebShellScreen key="no-account" session={null} onSignIn={openSignIn} />
+                {signIn ? (
+                  <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+                    <AuthScreen onClose={closeSignIn} />
+                  </View>
+                ) : null}
+              </View>
+            ) : (
+              <AuthScreen />
+            )
           ) : PHONE_WEB_SHELL && !shellOffline ? (
-            <WebShellScreen key={session.user.id} session={session} onOffline={() => setShellOffline(true)} />
+            <WebShellScreen key={session.user.id} session={session} startPath={afterSignIn.current} onOffline={() => setShellOffline(true)} />
           ) : activeWalkthrough ? (
             <CaptureScreen
               session={session}

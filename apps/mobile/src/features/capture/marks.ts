@@ -2,6 +2,7 @@ import { markupBands } from "./markupBands";
 import type { AnnotationMeasure } from "../../../../web/src/lib/measure/measure-scale";
 import { annotationDefaults } from "@walkthrough/shared";
 import { markLines, type LineShape } from "./markLines";
+import { lineDashPx } from "../../../../web/src/lib/line-dash";
 import type { TextFormat } from "../../../../web/src/lib/text-format";
 import { alignedLineStart, nativeTextLook, verticalShift } from "./textStyle";
 
@@ -133,9 +134,8 @@ export function markFill({ shape }: MarkStroke) {
 }
 
 export function lineDashes(dash: MarkStroke["lineStyle"], width: number) {
-  const pattern = dash === "dashed" ? [4, 2.5] : dash === "dotted" ? [0, 2.2] :
-    dash === "longDash" ? [6.5, 3] : dash === "dashDot" ? [5.5, 2, 0.6, 2] : undefined;
-  return pattern?.map((value) => value * width);
+  const runs = lineDashPx(dash, width);
+  return runs.length ? runs : undefined;
 }
 
 export function transparentColor(color: string) {

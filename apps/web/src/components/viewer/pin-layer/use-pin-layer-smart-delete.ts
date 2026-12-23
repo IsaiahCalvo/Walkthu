@@ -19,6 +19,7 @@ import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-l
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import { nodeDeleteCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
+import { removePickedPdfMarks } from "../selection/pick-move";
 import { randomUuid } from "../stroke-layer/annotation-history-mutation";
 
 type DeleteSet = { pinIds: string[]; annotationIds: string[] };
@@ -149,8 +150,10 @@ export function usePinLayerSmartDelete({
       const historyGroupId = randomUuid();
       deletePinsNow(pinIds, historyGroupId);
       deleteAnnotationsNow(annotationIds, historyGroupId);
+      // The PDF's own marks picked with them go too (Survey).
+      removePickedPdfMarks(walkthroughId, historyGroupId);
     },
-    [deleteAnnotationsNow, deletePinsNow],
+    [deleteAnnotationsNow, deletePinsNow, walkthroughId],
   );
 
   /**

@@ -42,7 +42,7 @@ describe("native callout frame", () => {
     const [leader, frame] = drawing(stroke);
     expect(frame.props).toMatchObject({
       fill: "#123456", fillOpacity: 0.3, stroke: "#654321", strokeWidth: 2,
-      strokeOpacity: 0.6, strokeDasharray: [8, 5],
+      strokeOpacity: 0.6, strokeDasharray: [8, 16 / 3], strokeLinecap: "butt",
     });
     expect(leader.props).toMatchObject({ stroke: "#654321", strokeWidth: 2, opacity: 0.6 });
   });

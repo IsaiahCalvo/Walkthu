@@ -77,7 +77,9 @@ function enabledRows(root: HTMLElement | null): HTMLButtonElement[] {
 function stepFocus(root: HTMLElement | null, step: 1 | -1) {
   const rows = enabledRows(root);
   const at = rows.indexOf(document.activeElement as HTMLButtonElement);
-  rows[(at + step + rows.length) % rows.length]?.focus();
+  // From the menu itself, Down goes to the first row and Up to the last.
+  const next = at < 0 ? (step > 0 ? 0 : rows.length - 1) : (at + step + rows.length) % rows.length;
+  rows[next]?.focus();
 }
 
 function MenuRows({
@@ -158,6 +160,7 @@ export function CanvasContextMenu({
   y,
   touch,
   label,
+  heading,
   groupLabel,
   selectionTarget,
   vertexMenu,
@@ -170,6 +173,8 @@ export function CanvasContextMenu({
   /** A finger or pen opened it: finger-sized rows, submenus open in place. */
   touch: boolean;
   label: string;
+  /** A title over the rows, as Survey's page menu ("Page 3"). */
+  heading?: string;
   groupLabel?: string;
   /** Survey-style top icon strip (Duplicate, Cut, Copy, Paste, Delete). */
   quickActions?: CanvasMenuAction[];
@@ -223,7 +228,8 @@ export function CanvasContextMenu({
     };
     window.addEventListener("wheel", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", onClose);
-    enabledRows(ref.current)[0]?.focus({ preventScroll: true });
+    // The keys start from the menu, and no row lights up until one is used.
+    ref.current?.focus({ preventScroll: true });
     return () => {
       stopWatching();
       window.removeEventListener("wheel", onScroll, true);
@@ -321,11 +327,13 @@ export function CanvasContextMenu({
       <div
         ref={menuExitRef}
         role="menu"
+        tabIndex={-1}
         aria-label={drilled ? drilled.label : label}
         data-canvas-menu=""
         data-poly-vertex-menu={vertexMenu ? "" : undefined}
         data-keep-on-screen={selectionTarget ? "off" : undefined}
         data-touch-menu={touch ? "" : undefined}
+        data-phone-menu={phone ? "" : undefined}
         className="canvas-menu"
         style={{ left: x, top: y }}
         onContextMenu={(event) => event.preventDefault()}
@@ -342,6 +350,7 @@ export function CanvasContextMenu({
           }
         }}
       >
+        {!drilled && heading && <div className="canvas-menu-group">{heading}</div>}
         {!drilled && groupLabel && <div className="canvas-menu-group">{groupLabel}</div>}
         {!drilled && quickActions && quickActions.length > 0 ? (
           <>
@@ -352,7 +361,7 @@ export function CanvasContextMenu({
                   type="button"
                   role="menuitem"
                   aria-label={action.label}
-                  data-tip={touch ? undefined : action.label}
+                  data-tip={touch ? undefined : action.shortcut ? `${action.label} (${action.shortcut})` : action.label}
                   data-tip-side="above"
                   className={`canvas-menu-icon${action.destructive ? " is-danger" : ""}`}
                   disabled={action.disabled}
@@ -375,7 +384,7 @@ export function CanvasContextMenu({
           <>
             <button type="button" role="menuitem" className="canvas-menu-row canvas-menu-back" onClick={() => closeSub(true)}>
               <RailIcon name="chevronLeft" size={14} color="currentColor" />
-              <span className="canvas-menu-label">{drilled.label}</span>
+              <span className="canvas-menu-label">{heading ?? drilled.label}</span>
             </button>
             <div className="canvas-menu-sep" />
             <MenuRows
@@ -405,6 +414,7 @@ export function CanvasContextMenu({
           role="menu"
           aria-label={openItem.label}
           data-canvas-menu=""
+          data-submenu=""
           className="canvas-menu"
           style={{ left: open?.row.right ?? 0, top: open?.row.top ?? 0, visibility: "hidden" }}
           onContextMenu={(event) => event.preventDefault()}

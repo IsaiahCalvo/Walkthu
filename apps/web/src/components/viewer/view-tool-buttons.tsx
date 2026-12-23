@@ -16,7 +16,7 @@ import { viewToolWord } from "./view-card-layout";
 export type ViewToolPlacement = "rail" | "strip";
 
 const RAIL_CELL =
-  "flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]";
+  "flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)] active:transition-none hover:text-[var(--text-primary)]";
 
 /** In the View card a cell takes the shared hover and press (globals.css). */
 export const STRIP_CELL =

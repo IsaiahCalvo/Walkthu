@@ -22,6 +22,7 @@ import {
   SIDEBAR_HEAD_CLASS,
   SIDEBAR_OPEN_CLASS,
   SIDEBAR_OUTER_CLASS,
+  SIDEBAR_SHADOW_CLASS,
   SIDEBAR_SECTION_CLASS,
   SIDEBAR_SECTION_EYEBROW_CLASS,
   SIDEBAR_TITLE_INPUT_CLASS,
@@ -341,7 +342,7 @@ export function PinSidebarPanel({
       tabIndex={-1}
       data-testid="pin-sidebar"
       data-open={open}
-      className={`${SIDEBAR_OUTER_CLASS} ${open ? SIDEBAR_OPEN_CLASS : SIDEBAR_CLOSED_CLASS} outline-none`}
+      className={`${SIDEBAR_OUTER_CLASS} ${open ? `${SIDEBAR_OPEN_CLASS} ${SIDEBAR_SHADOW_CLASS}` : SIDEBAR_CLOSED_CLASS} outline-none`}
       aria-hidden={!open}
       inert={!open || undefined}
     >

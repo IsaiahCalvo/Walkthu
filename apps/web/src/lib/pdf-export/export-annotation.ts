@@ -44,6 +44,8 @@ export type ExportInk = {
   hatch?: HatchPattern;
   /** A rectangle: its outline is closed and its corners are square, as on screen. */
   squareCorners?: true;
+  /** The outline of a rectangle, ellipse or polygon: its dashes have flat ends. */
+  closed?: true;
   /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for freehand highlighters). */
   blendMode?: "Multiply";
 };
@@ -196,6 +198,9 @@ export type ExportDimension = {
 export type ExportStamp = {
   type: "stamp";
   id: string;
+  borderPx: number;
+  /** A turned stamp's corners: top-left, top-right, bottom-right, bottom-left. */
+  corners?: PctPoint[];
   leftPct: number;
   topPct: number;
   widthPct: number;

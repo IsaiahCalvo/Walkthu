@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ToolId } from "./viewer-toolbar";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
-import { useViewerToolState } from "./use-viewer-tool-state";
+import { markEscapeDropsPick, useViewerToolState } from "./use-viewer-tool-state";
 
 function ToolHarness({
   viewerId = "viewer",
@@ -157,6 +157,18 @@ describe("useViewerToolState", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
+  });
+
+  it.each([
+    ["pen", "pen"],
+    ["stamp", "pan"],
+  ] as const)("an Escape that drops a pick leaves %s on %s", (tool, after) => {
+    const mark = (event: KeyboardEvent) => markEscapeDropsPick(event);
+    window.addEventListener("keydown", mark, true);
+    render(<ToolHarness initialTool={tool} />);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    window.removeEventListener("keydown", mark, true);
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe(after);
   });
 
   it("does not drop the active tool when Escape is pressed in an input or already prevented", () => {

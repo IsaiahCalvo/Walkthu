@@ -311,7 +311,10 @@ function CalmScrollGlyph({ scroll }: { scroll: PageScroll }) {
       strokeLinejoin="round"
     >
       {scroll === "paged" ? (
-        <path d="M5 3h8v12H5zM1 9h2m12 0h2" />
+        <>
+          <rect x="8" y="4" width="8" height="16" rx="0.89" />
+          <path d="M5 9.5L2.5 12L5 14.5M19 9.5L21.5 12L19 14.5" />
+        </>
       ) : scroll === "across" ? (
         <>
           <rect x="3" y="3" width="8" height="10" rx="0.89" />

@@ -22,6 +22,7 @@ import { useImportedPaste } from "./stroke-layer/use-imported-paste";
 import { clearCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import { duplicatePickedPdfMarks, holdPick, pickedOn, removePickedPdfMarks, restylePickedPdfMarks } from "./selection/pick-move";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import {
@@ -38,6 +39,13 @@ const WALKTHROUGH_ID = "11111111-1111-4111-8111-111111111111";
 const FLOOR_ID = "22222222-2222-4222-8222-222222222222";
 const ASSET_ID = "33333333-3333-4333-8333-333333333333";
 const SOURCE_ASSET_ID = "44444444-4444-4444-8444-444444444444";
+
+const PAGE_KEY = `${FLOOR_ID}:0`;
+/** What the mark layer does for an arrow key: every picked thing takes one step. */
+function nudgeRight(groupId = "step") {
+  fireEvent.keyDown(window, { key: "ArrowRight" });
+  act(() => holdPick(WALKTHROUGH_ID, ["imported"], PAGE_KEY)?.mover.drop(1 / 200, 0, groupId));
+}
 
 function render(
   ui: ReactElement,
@@ -408,7 +416,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain("saved"),
+      expect(document.querySelector("[data-pdf-imported-annotation-save-status='saved']")).not.toBeNull(),
     );
     expect(mocks.commit).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -483,7 +491,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
     expect(drawImage.mock.calls.at(-1)?.[1]).toBe(20);
 
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    nudgeRight();
     await waitFor(() => {
       expect(mocks.commit).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId("loaded-revision").textContent).toBe("1");
@@ -493,7 +501,7 @@ describe("PdfImportedAnnotationOverlay", () => {
         ),
       ).not.toBeNull();
     });
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    nudgeRight();
     await waitFor(() => {
       expect(mocks.commit).toHaveBeenCalledTimes(2);
       expect(screen.getByTestId("loaded-revision").textContent).toBe("2");
@@ -567,11 +575,19 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(annotationButton.parentElement?.style.transform).toBe("rotate(90deg)");
   });
 
-  it("uses selectedAnnotationId as the keyboard primary in a multi-selection", async () => {
+  it("steps every picked mark with one save", async () => {
     mocks.commit.mockResolvedValueOnce({
       ok: true,
       idempotent: false,
       edits: [
+        {
+          sourceId: "array-first",
+          box: { leftPct: 0.055, topPct: 0.06, widthPct: 0.15, heightPct: 0.1 },
+          rotationDeg: 0,
+          hidden: false,
+          revision: 1,
+          updatedAt: "2026-07-15T20:00:00.000Z",
+        },
         {
           sourceId: "primary-2",
           box: {
@@ -604,14 +620,13 @@ describe("PdfImportedAnnotationOverlay", () => {
       />,
     );
 
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    nudgeRight();
 
     await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
-    expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
-      sourceId: "primary-2",
-      expectedRevision: 0,
-      box: { leftPct: 0.105 },
-    });
+    expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([
+      { sourceId: "array-first", expectedRevision: 0, box: { leftPct: 0.055 } },
+      { sourceId: "primary-2", expectedRevision: 0, box: { leftPct: 0.105 } },
+    ]);
   });
 
   it("sequences immediate keyboard edits from the live authoritative revision", async () => {
@@ -642,10 +657,8 @@ describe("PdfImportedAnnotationOverlay", () => {
       });
     renderEditable(<StatefulEditableOverlay />);
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
-    });
+    nudgeRight();
+    nudgeRight();
 
     expect(mocks.commit).toHaveBeenCalledTimes(1);
     expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
@@ -711,10 +724,8 @@ describe("PdfImportedAnnotationOverlay", () => {
     mocks.commit.mockReturnValueOnce(firstSave);
     const { unmount } = renderEditable(<StatefulEditableOverlay />);
 
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
-      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
-    });
+    nudgeRight();
+    nudgeRight();
     expect(mocks.commit).toHaveBeenCalledTimes(1);
 
     unmount();
@@ -849,7 +860,7 @@ describe("PdfImportedAnnotationOverlay", () => {
       clientX: 25,
       clientY: 25,
     });
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    nudgeRight();
 
     expect(mocks.commit).not.toHaveBeenCalled();
 
@@ -911,7 +922,7 @@ describe("PdfImportedAnnotationOverlay", () => {
       expect(screen.getByTestId("loaded-left").textContent).toBe("100");
       expect(screen.getByTestId("loaded-revision").textContent).toBe("3");
     });
-    fireEvent.keyDown(window, { key: "ArrowRight" });
+    nudgeRight();
     await waitFor(() => {
       expect(mocks.commit).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId("loaded-left").textContent).toBe("10");
@@ -1681,6 +1692,120 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelect).toHaveBeenCalledWith(null);
   });
 
+  describe("several picked marks act as one (KAL-987)", () => {
+    const saveAll = () => mocks.commit.mockImplementation(async ({ edits }) => ({
+      ok: true,
+      edits: edits.map((edit: { expectedRevision: number }) => ({
+        ...edit, revision: edit.expectedRevision + 1, updatedAt: "2026-12-23T00:00:00Z",
+      })),
+    }));
+    function Page({ first = "a" }: { first?: string }) {
+      const [items, setItems] = useState([
+        annotation({ id: first, subtype: "Square", left: 20, top: 20, width: 40, height: 20 }),
+        annotation({ id: "b", subtype: "Ink", left: 100, top: 60, width: 40, height: 20 }),
+        annotation({ id: "c", subtype: "Square", left: 20, top: 150, width: 20, height: 20 }),
+      ]);
+      const [picked, setPicked] = useState<ReadonlySet<string>>(new Set([first, "b"]));
+      return <PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={PAGE_KEY}
+        activeTool="select" annotations={items} selectedAnnotationIds={picked}
+        onSelectionChange={(ids) => setPicked(new Set(ids))} onAnnotationsChange={setItems} />;
+    }
+    const mark = (id: string) =>
+      document.querySelector(`[data-pdf-imported-annotation-id="${id}"]`)?.parentElement as HTMLElement | undefined;
+    const at = (id: string) => [mark(id)?.style.left, mark(id)?.style.top, mark(id)?.style.width];
+    const hold = () => holdPick(WALKTHROUGH_ID, ["imported"], PAGE_KEY)!;
+
+    it("shows a move before the save and saves it once", async () => {
+      saveAll();
+      renderEditable(<Page />);
+      const held = hold();
+      expect(held.box).toMatchObject({ left: 0.1, top: 0.1, right: 0.7, bottom: 0.4 });
+      act(() => held.mover.preview(0.1, 0.05));
+      expect(at("a")).toEqual(["40px", "30px", "40px"]);
+      expect(mocks.commit).not.toHaveBeenCalled();
+      act(() => held.mover.cancel());
+      expect(at("a")).toEqual(["20px", "20px", "40px"]);
+      act(() => hold().mover.drop(0.1, 0.05, "step"));
+      expect([at("a"), at("b"), at("c")].map((spot) => spot[0])).toEqual(["40px", "120px", "20px"]);
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      expect(mocks.commit.mock.calls[0]?.[0].edits.map((edit: { sourceId: string }) => edit.sourceId)).toEqual(["a", "b"]);
+    });
+
+    it("resizes them with the group frame, and refuses a step off the page", async () => {
+      saveAll();
+      renderEditable(<Page />);
+      const page = { w: 200, h: 200 };
+      const grow = (scale: number) => ({ kind: "resize", scaleX: scale, scaleY: scale, anchorX: 20, anchorY: 20 }) as const;
+      const held = hold();
+      expect(held.mover.previewFrame?.(grow(3), page)).toBe(false);
+      act(() => void held.mover.previewFrame?.(grow(1.25), page));
+      expect(at("b")).toEqual(["120px", "70px", "50px"]);
+      act(() => held.mover.dropFrame?.(grow(1.25), page, "step"));
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([
+        { sourceId: "a", box: { leftPct: 0.1, widthPct: 0.25 } },
+        { sourceId: "b", box: { leftPct: 0.6, widthPct: 0.25 } },
+      ]);
+    });
+
+    it("deletes them in one save and lets go of the pick", async () => {
+      saveAll();
+      renderEditable(<Page />);
+      act(() => removePickedPdfMarks(WALKTHROUGH_ID, "step"));
+      expect([mark("a"), mark("b")]).toEqual([undefined, undefined]);
+      expect(mark("c")).toBeDefined();
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([
+        { sourceId: "a", hidden: true }, { sourceId: "b", hidden: true },
+      ]);
+      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY).count).toBe(0);
+    });
+
+    it("restyles the shapes in one save, and shows a colour drag first", async () => {
+      saveAll();
+      renderEditable(<Page />);
+      const line = (id: string) =>
+        mark(id)?.querySelector("[data-pdf-imported-annotation-styled] path:nth-child(2)")?.getAttribute("stroke");
+      act(() => restylePickedPdfMarks(WALKTHROUGH_ID, { color: "#00ff00" }));
+      expect(line("a")).toBe("#00ff00");
+      act(() => restylePickedPdfMarks(WALKTHROUGH_ID, null));
+      expect(line("a")).toBeUndefined();
+      expect(mocks.commit).not.toHaveBeenCalled();
+      act(() => restylePickedPdfMarks(WALKTHROUGH_ID, { color: "#0000ff" }, "step"));
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      // Ink from a PDF takes no paint.
+      expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([{ sourceId: "a", style: { color: "#0000ff" } }]);
+      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY)).toMatchObject({ copyable: false, paint: [{ color: "#0000ff" }] });
+    });
+
+    it("copies the shapes and picks the copies", async () => {
+      saveAll();
+      renderEditable(<Page first="8R" />);
+      act(() => duplicatePickedPdfMarks(WALKTHROUGH_ID, () => ({ dx: 0.05, dy: 0.1 }), "step")());
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([
+        { copySourceId: "8R", expectedRevision: 0, hidden: false, box: { leftPct: 0.15, topPct: 0.2 } },
+      ]);
+      const copy = document.querySelector("[data-pdf-imported-annotation-id^='copy:']");
+      expect(copy?.getAttribute("data-pdf-imported-annotation-selected")).toBe("true");
+      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY).count).toBe(1);
+    });
+
+    it("puts every mark back when the save fails", async () => {
+      mocks.commit.mockResolvedValueOnce({ ok: false, reason: "No." });
+      renderEditable(<Page />);
+      act(() => hold().mover.drop(0.1, 0, "step"));
+      await waitFor(() => expect(at("a")[0]).toBe("20px"));
+      expect(at("b")[0]).toBe("100px");
+    });
+
+    it("Escape drops the pick", () => {
+      renderEditable(<Page />);
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY).count).toBe(0);
+    });
+  });
+
   it("reflects marquee-driven multi-selection events for imported PDF annotations", () => {
     const onSelectionChange = vi.fn();
     const selectedAnnotationIds = new Set(["ink-1", "polyline-1"]);
@@ -1702,9 +1827,10 @@ describe("PdfImportedAnnotationOverlay", () => {
       />,
     );
 
-    expect(
-      document.querySelectorAll("[data-pdf-imported-annotation-selection-box]"),
-    ).toHaveLength(2);
+    // The mark layer draws one frame round several picked marks.
+    expect(document.querySelectorAll("[data-pdf-imported-annotation-selected='true']")).toHaveLength(2);
+    expect(document.querySelectorAll("[data-pdf-imported-annotation-selection-box]")).toHaveLength(0);
+    expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY).count).toBe(2);
 
     window.dispatchEvent(
       new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {

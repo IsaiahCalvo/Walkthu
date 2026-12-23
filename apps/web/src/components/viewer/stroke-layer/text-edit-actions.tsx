@@ -159,7 +159,7 @@ function ActionDisc({
         className="flex h-5 w-5 items-center justify-center rounded-full"
         style={{ background: fill, border: `1px solid ${edge}`, boxShadow: "0 1px 3px rgba(15,23,42,0.28)" }}
       >
-        <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {children}
         </svg>
       </span>

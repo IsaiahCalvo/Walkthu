@@ -1,3 +1,4 @@
+import { GLOW_EXTRA_PX, GLOW_MIN_PX, HOVER_GLOW_COLOR, HOVER_GLOW_OPACITY } from "./selection/mark-hover-glow";
 import { useLayoutEffect, useRef, useState } from "react";
 import { viewRotationOf, unturnedScreenSize } from "./page-view-rotation";
 import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from "./selection/handle-cursors";
@@ -14,6 +15,7 @@ import {
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
+import { dashCap } from "@/lib/line-dash";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -144,6 +146,7 @@ export function PdfImportedAnnotationItem({
   annotation,
   appearance,
   selected,
+  washed = false,
   interactive,
   canTransform = interactive,
   userScale,
@@ -156,6 +159,8 @@ export function PdfImportedAnnotationItem({
   annotation: PdfImportedAnnotation;
   appearance?: PdfImportedAnnotationAppearance;
   selected: boolean;
+  /** One of several picked marks: Survey's blue wash lies over it. */
+  washed?: boolean;
   interactive: boolean;
   canTransform?: boolean;
   userScale: number;
@@ -191,6 +196,13 @@ export function PdfImportedAnnotationItem({
       ? [[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h},{x:0,y:0}]]
       : [Array.from({length:49}, (_,i) => ({x:w*(1+Math.cos(i*Math.PI/24))/2,y:h*(1+Math.sin(i*Math.PI/24))/2}))];
   }
+  // A box's line lies just inside its edge, and the wash goes over the line.
+  const boxed = !styled && (subtype === "square" || subtype === "circle");
+  const inset = boxed ? Math.min(inkStrokeWidth, coordinateWidth, coordinateHeight) / 2 : 0;
+  const washPaths = !washed ? [] : (geometryPaths ?? []).map((path) => inset === 0 ? path : path.map((point) => ({
+    x: inset + (point.x * (coordinateWidth - 2 * inset)) / coordinateWidth,
+    y: inset + (point.y * (coordinateHeight - 2 * inset)) / coordinateHeight,
+  })));
   const inkPoints = importedAnnotationPointsDataAttribute(filled ? undefined : geometryPaths, coordinateWidth, coordinateHeight);
   const hasGeometryHitTarget = geometryPaths && geometryPaths.length > 0 && coordinateWidth > 0 && coordinateHeight > 0;
   const hitStrokeWidth = Math.max(inkStrokeWidth, 8);
@@ -280,6 +292,8 @@ export function PdfImportedAnnotationItem({
             overflow: styled ? "hidden" : "visible",
             pointerEvents: "none",
             cursor: canTransform ? "grab" : interactive ? "pointer" : "default",
+            // The pick's own frame says where the keyboard is.
+            outline: selected ? "none" : undefined,
             touchAction: "none",
           }}
           onPointerDown={onMovePointerDown}
@@ -302,7 +316,7 @@ export function PdfImportedAnnotationItem({
             <g data-pdf-imported-annotation-styled pointerEvents="none">
               <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" />
               <path d={styled.outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth}
-                strokeLinecap="round" strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
+                strokeLinecap={dashCap(paint.lineStyle, true)} strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
             </g>
           ) : null}
           {styled && filled ? <path data-pdf-imported-annotation-hit-target d={styled.fill} fill="transparent" stroke="none" pointerEvents={interactive ? "fill" : "none"} /> : null}
@@ -323,6 +337,20 @@ export function PdfImportedAnnotationItem({
                 />
               ))
             : null}
+          {washPaths.map((path, index) => (
+            <polyline
+              key={`wash-${index}`}
+              data-pdf-imported-annotation-wash
+              points={path.map((point) => `${point.x},${point.y}`).join(" ")}
+              fill="none"
+              stroke={HOVER_GLOW_COLOR}
+              strokeOpacity={HOVER_GLOW_OPACITY}
+              strokeWidth={Math.max(GLOW_MIN_PX, inkStrokeWidth + GLOW_EXTRA_PX)}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pointerEvents="none"
+            />
+          ))}
           {(geometryPaths ?? []).map((path, index) => (
             <polyline
               key={index}
@@ -356,9 +384,11 @@ export function PdfImportedAnnotationItem({
             height: "100%",
             padding: 0,
             border: "0",
-            background: "transparent",
+            background: washed ? `color-mix(in srgb, ${HOVER_GLOW_COLOR} ${HOVER_GLOW_OPACITY * 100}%, transparent)` : "transparent",
             boxSizing: "border-box",
             cursor: canTransform ? "grab" : interactive ? "pointer" : "default",
+            // The pick's own frame says where the keyboard is.
+            outline: selected ? "none" : undefined,
             opacity: 1,
             pointerEvents: interactive ? "auto" : "none",
             touchAction: "none",
@@ -380,6 +410,7 @@ export function PdfImportedAnnotationItem({
 export function PdfImportedAnnotationSelectionBox({
   selectedAnnotation,
   selectedBox,
+  fixed = false,
   onAngle,
   onDelete,
   onComment,
@@ -395,6 +426,8 @@ export function PdfImportedAnnotationSelectionBox({
 }: {
   selectedAnnotation: PdfImportedAnnotation;
   selectedBox: ImportedAnnotationBox;
+  /** It belongs to the words under it: a frame, and no grabbers. */
+  fixed?: boolean;
   onAngle: (degrees:number)=>void;
   onDelete?: () => void;
   onComment?: () => void;
@@ -532,7 +565,7 @@ export function PdfImportedAnnotationSelectionBox({
       {mark?.locked ? (
         <LockBadgeOverlay x={frameRight} y={frameTop} scale={visualScale} />
       ) : null}
-      {!mark?.locked && handles.map((handle) => {
+      {!fixed && !mark?.locked && handles.map((handle) => {
         const isCorner = handle.mode.length === 9;
         const isHorizontalEdge = !isCorner && /[ns]$/.test(handle.mode);
         const point = handlePoints[handle.mode];
@@ -562,7 +595,7 @@ export function PdfImportedAnnotationSelectionBox({
           />
         );
       })}
-      {!mark?.locked && <RotationHandle
+      {!fixed && !mark?.locked && <RotationHandle
         openEditorRef={openRotationEditor}
         angle={selectedAnnotation.rotation}
         onAngle={onAngle}
@@ -594,7 +627,7 @@ export function PdfImportedAnnotationSelectionBox({
       {(onDelete || onMore) && (
         <SelectionQuickBar frameRef={ref} visible={showQuickBar} mark={mark} onStyle={onStyle}
           onComment={onComment} onDuplicate={onDuplicate} onMore={onMore}
-          onRotate={mark?.locked ? undefined : () => openRotationEditor.current?.()} onDelete={onDelete} />
+          onRotate={fixed || mark?.locked ? undefined : () => openRotationEditor.current?.()} onDelete={onDelete} />
       )}
     </div>
   );

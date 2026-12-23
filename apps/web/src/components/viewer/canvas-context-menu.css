@@ -21,6 +21,16 @@
   font: var(--menu-font);
 }
 
+/* The rows that open beside a row can be a little narrower (Survey). */
+.canvas-menu[data-submenu] {
+  min-width: 150px;
+}
+
+/* A mouse opens the menu with no row lit: the menu itself holds the focus. */
+.canvas-menu:focus {
+  outline: none;
+}
+
 .canvas-menu-group { padding: 4px var(--menu-item-pad-x) 2px; color: var(--text-muted); font-size: 11px; font-weight: 600; }
 
 /* Survey top quick-action icon row (Duplicate, Cut, Copy, Paste, Delete) (#440). */
@@ -29,15 +39,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 2px;
-  padding: 2px;
 }
 
 .canvas-menu-icon {
   display: grid;
   place-items: center;
-  flex: 1 1 0;
+  flex: none;
+  width: 28px;
   height: 28px;
-  min-width: 28px;
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -58,7 +67,7 @@
 }
 
 .canvas-menu-icon.is-danger:not(:disabled) {
-  color: var(--danger-text);
+  color: var(--destructive);
 }
 
 .canvas-menu-row {
@@ -103,6 +112,10 @@
   color: inherit;
 }
 
+.canvas-menu-row:disabled > .canvas-menu-key {
+  color: inherit;
+}
+
 .canvas-menu-row.is-danger:not(:disabled),
 .canvas-menu-row.is-danger:not(:disabled) > svg {
   color: var(--danger-text);
@@ -117,7 +130,6 @@
 
 .canvas-menu-key {
   flex: none;
-  margin-left: 12px;
   padding-left: 16px;
   color: var(--text-muted);
   font-size: 11px;
@@ -144,4 +156,41 @@
   height: auto;
   min-height: 44px;
   font-size: 14px;
+}
+
+.canvas-menu[data-touch-menu] .canvas-menu-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.canvas-menu[data-touch-menu] .canvas-menu-icon > svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A phone: Survey's phone menu rows, 15px words and 16px icons in the words'
+   own colour. */
+.canvas-menu[data-phone-menu] {
+  min-width: 188px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+}
+
+.canvas-menu[data-phone-menu] .canvas-menu-row {
+  padding: 0 8px;
+  font: 400 15px/20px var(--font-geist-sans), sans-serif;
+}
+
+.canvas-menu[data-phone-menu] .canvas-menu-row > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.canvas-menu[data-phone-menu] .canvas-menu-row:not(:disabled, .is-danger) > svg,
+.canvas-menu[data-phone-menu] .canvas-menu-back {
+  color: inherit;
+}
+
+.canvas-menu[data-phone-menu] .canvas-menu-row:not(:disabled) > .canvas-menu-label ~ svg {
+  color: var(--text-muted);
 }

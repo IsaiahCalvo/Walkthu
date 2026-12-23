@@ -71,9 +71,8 @@ type ImportedPdfAnnotationEditContextValue = {
 
 type EditApplier = (edits: readonly PersistedImportedPdfAnnotationEdit[]) => void;
 
-/** One side of an undo step for an imported PDF markup edit. */
-export type ImportedPdfHistorySide = {
-  scope: ImportedPdfAnnotationEditScopeIdentity;
+/** One mark on one side of an undo step for the PDF's own marks. */
+export type ImportedPdfHistoryEdit = {
   sourceId: string;
   box: PersistedImportedPdfAnnotationEdit["box"];
   copySourceId?: string;
@@ -82,6 +81,12 @@ export type ImportedPdfHistorySide = {
   rotationDeg: number;
   hidden: boolean;
   expectedRevision: number;
+};
+
+/** One side of that step: every mark changed at once, on one page. */
+export type ImportedPdfHistorySide = {
+  scope: ImportedPdfAnnotationEditScopeIdentity;
+  edits: ImportedPdfHistoryEdit[];
 };
 
 export type ImportedPdfHistoryCommand =
@@ -93,7 +98,7 @@ function isImportedPdfHistoryCommand(
   const ok = (value: unknown) =>
     !!value &&
     typeof value === "object" &&
-    typeof (value as { sourceId?: unknown }).sourceId === "string" &&
+    Array.isArray((value as { edits?: unknown }).edits) &&
     !!(value as { scope?: unknown }).scope;
   return ok(command.undo) && ok(command.redo);
 }
@@ -215,43 +220,41 @@ export function ImportedPdfAnnotationEditProvider({
         return { ok: false };
       }
       const side = command[direction];
-      const chain = localRevisions.current.get(importedPdfAnnotationEditScopeKey(side.scope) + "\u0000" + side.sourceId);
-      const expectedRevision = chain && side.expectedRevision >= chain.first && side.expectedRevision <= chain.last
-        ? chain.last : side.expectedRevision;
+      const edits = side.edits.map((edit) => {
+        const chain = localRevisions.current.get(importedPdfAnnotationEditScopeKey(side.scope) + "\u0000" + edit.sourceId);
+        return chain && edit.expectedRevision >= chain.first && edit.expectedRevision <= chain.last
+          ? { ...edit, expectedRevision: chain.last }
+          : edit;
+      });
       const opposite = direction === "undo" ? "redo" : "undo";
       try {
         const result = await commitImportedPdfAnnotationEditsAction({
           ...side.scope,
           mutationId: globalThis.crypto.randomUUID(),
-          edits: [
-            {
-              sourceId: side.sourceId,
-              box: side.box,
-              rotationDeg: side.rotationDeg,
-              hidden: side.hidden,
-              ...(side.copyOrigin ? { copyOrigin: side.copyOrigin } : {}), ...(side.copySourceId ? { copySourceId: side.copySourceId } : {}),
-              ...(side.style === undefined ? {} : { style: side.style }),
-              expectedRevision,
-            },
-          ],
+          edits,
         });
         if (!result.ok) return { ok: false };
-        const parsed = result.edits.map(parsePersistedImportedPdfAnnotationEdit);
-        const edit = parsed[0];
-        if (parsed.length !== 1 || !edit || edit.sourceId !== side.sourceId) {
-          return { ok: false };
-        }
-        recordLocalRevision(side.scope, side.sourceId, expectedRevision, edit.revision);
-        recordAuthoritativeEdits(side.scope, [edit]);
+        const saved = edits.flatMap(({ sourceId }) =>
+          result.edits.map(parsePersistedImportedPdfAnnotationEdit).find((edit) => edit?.sourceId === sourceId) ?? []);
+        if (saved.length !== edits.length || result.edits.length !== edits.length) return { ok: false };
+        saved.forEach((edit, index) =>
+          recordLocalRevision(side.scope, edit.sourceId, edits[index]!.expectedRevision, edit.revision));
+        recordAuthoritativeEdits(side.scope, saved);
         const appliers = appliersRef.current.get(
           importedPdfAnnotationEditScopeKey(side.scope),
         );
-        for (const apply of appliers ?? []) apply([edit]);
+        for (const apply of appliers ?? []) apply(saved);
         return {
           ok: true,
           command: {
             ...command,
-            [opposite]: { ...command[opposite], expectedRevision: edit.revision },
+            [opposite]: {
+              ...command[opposite],
+              edits: command[opposite].edits.map((edit) => ({
+                ...edit,
+                expectedRevision: saved.find(({ sourceId }) => sourceId === edit.sourceId)?.revision ?? edit.expectedRevision,
+              })),
+            },
           },
         };
       } catch {

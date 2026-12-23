@@ -63,7 +63,8 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   }
 }
-:is(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol:active {
+:is(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol:active,
+:is(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol.btn-ghost:active {
   background: var(--pressed);
   transition-duration: 0s;
 }

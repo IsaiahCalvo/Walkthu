@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  MARK_PASTE_OFFSET_PCT,
+  MARK_COPY_STEP_PT,
   clearCopiedMarks,
   copyMarks,
-  markCenteredAt,
+  duplicatedMarks,
+  duplicateStep,
   markClipboardCommand,
   movingBounds,
   pastedMarks,
@@ -72,11 +73,6 @@ describe("shiftMark", () => {
     expect(readCopiedMarks()!.marks).toHaveLength(1);
   });
 
-  it("centres a mark on a point", () => {
-    const centred = markCenteredAt(callout, { xPct: 0.5, yPct: 0.5 })!;
-    // Bounds include the arrow: x 0.1-0.4, y 0.2-0.5.
-    expect(centred.points[0]).toEqual({ xPct: 0.45, yPct: 0.35 });
-  });
 });
 
 const square: CanonicalAnnotationStroke = {
@@ -90,31 +86,61 @@ const square: CanonicalAnnotationStroke = {
   widthPx: 2,
 };
 
+const PAGE = { width: 800, height: 800 };
+const STEP = MARK_COPY_STEP_PT / PAGE.width;
+
+describe("duplicatedMarks", () => {
+  const step = (left: number, right: number) => {
+    const line = [{ xPct: left, yPct: 0.1 }, { xPct: right, yPct: 0.2 }];
+    const stroke = { ...square, points: line, geometry: { type: "centerline" as const, segments: [line] } };
+    return duplicatedMarks([{ kind: "pen", stroke }], PAGE)[0]!.stroke.points[0]!.xPct - left;
+  };
+
+  it("steps 16 points on, the other way at the far edge, and only as far as fits", () => {
+    expect(step(0.1, 0.5)).toBeCloseTo(STEP);
+    expect(step(0.5, 0.99)).toBeCloseTo(-STEP);
+    expect(step(0.01, 0.99)).toBeCloseTo(0.01);
+  });
+
+  it("takes one step with the PDF's own marks in the same pick", () => {
+    const line = [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.5, yPct: 0.2 }];
+    const stroke = { ...square, points: line, geometry: { type: "centerline" as const, segments: [line] } };
+    const pdfBox = { left: 0.6, top: 0.1, right: 0.99, bottom: 0.2 };
+    const [copy] = duplicatedMarks([{ kind: "pen", stroke }], PAGE, pdfBox);
+    expect(copy!.stroke.points[0]!.xPct - 0.1).toBeCloseTo(-STEP);
+    expect(duplicateStep(pdfBox, PAGE).dx).toBeCloseTo(-STEP);
+  });
+});
+
 describe("pastedMarks", () => {
   it("fans repeated pastes out on the source page and keeps the spot elsewhere", () => {
     expect(pastedMarks("f:0")).toBeNull();
     copyMarks([{ kind: "pen", stroke: callout }], "f:0");
-    const first = pastedMarks("f:0")![0]!.stroke;
-    const second = pastedMarks("f:0")![0]!.stroke;
-    expect(first.points[0]!.xPct).toBeCloseTo(0.2 + MARK_PASTE_OFFSET_PCT);
-    expect(second.points[0]!.xPct).toBeCloseTo(0.2 + 2 * MARK_PASTE_OFFSET_PCT);
-    expect(pastedMarks("f:1")![0]!.stroke.points[0]!.xPct).toBeCloseTo(0.2 + 2 * MARK_PASTE_OFFSET_PCT);
+    const first = pastedMarks("f:0", null, PAGE)![0]!.stroke;
+    const second = pastedMarks("f:0", null, PAGE)![0]!.stroke;
+    expect(first.points[0]!.xPct).toBeCloseTo(0.2 + STEP);
+    expect(second.points[0]!.xPct).toBeCloseTo(0.2 + 2 * STEP);
+    expect(pastedMarks("f:1", null, PAGE)![0]!.stroke.points[0]!.xPct).toBeCloseTo(0.2 + 2 * STEP);
   });
 
   it("pastes at a pressed point", () => {
     copyMarks([{ kind: "pen", stroke: callout }], "f:0");
-    const at = pastedMarks("f:3", { xPct: 0.5, yPct: 0.5 })![0]!.stroke;
-    expect(at.points[0]).toEqual({ xPct: 0.45, yPct: 0.35 });
+    // Its box (arrow included: x 0.1-0.4, y 0.2-0.5) starts at the point.
+    const paste = () => pastedMarks("f:3", { xPct: 0.5, yPct: 0.5 }, PAGE)![0]!.stroke.points[0]!;
+    expect(paste()).toEqual({ xPct: 0.6, yPct: 0.5 });
+    // Again at the same spot: one step further, so it doesn't hide the first.
+    expect(paste().xPct).toBeCloseTo(0.6 + STEP);
+    expect(pastedMarks("f:3", { xPct: 0.3, yPct: 0.5 }, PAGE)![0]!.stroke.points[0]!.xPct).toBeCloseTo(0.4);
   });
 
   it("moves several marks together and keeps their layout", () => {
     copyMarks([{ kind: "pen", stroke: callout }, { kind: "highlighter", stroke: square }], "f:0");
-    const [a, b] = pastedMarks("f:0")!;
+    const [a, b] = pastedMarks("f:0", null, PAGE)!;
     expect(a!.kind).toBe("pen");
     expect(b!.kind).toBe("highlighter");
-    expect(a!.stroke.points[0]!.xPct).toBeCloseTo(0.2 + MARK_PASTE_OFFSET_PCT);
-    expect(b!.stroke.points[0]!.xPct).toBeCloseTo(0.7 + MARK_PASTE_OFFSET_PCT);
-    // Centred on a point: the group's box (x 0.1-0.9) centres there as one.
+    expect(a!.stroke.points[0]!.xPct).toBeCloseTo(0.2 + STEP);
+    expect(b!.stroke.points[0]!.xPct).toBeCloseTo(0.7 + STEP);
+    // At a point the group lands as one, slid in from the page edge.
     const [c, d] = pastedMarks("f:2", { xPct: 0.5, yPct: 0.5 })!;
     expect(d!.stroke.points[0]!.xPct - c!.stroke.points[0]!.xPct).toBeCloseTo(0.5);
   });

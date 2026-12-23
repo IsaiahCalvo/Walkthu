@@ -98,7 +98,7 @@ export function importedEditAppearance(
     commands: [
       isCloud && "/WalkthruCloud BMC",
       colorCommand(stroke, true), colorCommand(fill, false),
-      n(width) + " w", "1 J 1 j", "[" + dash.map(n).join(" ") + "] 0 d",
+      n(width) + " w", dash.length ? "0 J 1 j" : "1 J 1 j", "[" + dash.map(n).join(" ") + "] 0 d",
       fill.length > 0 && interior + "\nf",
       width > 0 && stroke.length > 0 && outline + "\nS",
       isCloud && "EMC",

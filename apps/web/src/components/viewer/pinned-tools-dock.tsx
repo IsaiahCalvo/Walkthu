@@ -81,9 +81,9 @@ export function PinnedToolsDock({
   useEffect(() => {
     if (!walkthroughId) return undefined;
     setImagePicker(() =>
-      pickImageToInsert(walkthroughId, () => {
+      pickImageToInsert(walkthroughId, (aim) => {
         setLaserOn(false);
-        onToolChange("pan");
+        onToolChange(aim ? "select" : "pan");
       }),
     );
     return () => setImagePicker(null);

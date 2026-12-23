@@ -33,6 +33,12 @@ export function groupMates<T extends Mark>(mark: Mark, pageMarks: readonly T[]):
   return pageMarks.filter((other) => other.id !== mark.id && other.stroke.groupId === groupId);
 }
 
+/** True when the picked marks are one whole group: Align has nothing to line up then (Survey). */
+export function isOneGroup(strokes: readonly Grouped[]) {
+  const groupId = strokes[0]?.groupId;
+  return Boolean(groupId) && strokes.length > 1 && strokes.every((stroke) => stroke.groupId === groupId);
+}
+
 /** Which of Group / Ungroup the mark menu offers for these picked marks. */
 export function groupMenuPlan(strokes: readonly Grouped[]) {
   const unlocked = strokes.filter((stroke) => !stroke.locked);

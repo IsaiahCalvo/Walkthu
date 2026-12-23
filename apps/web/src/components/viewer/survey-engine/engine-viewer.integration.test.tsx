@@ -89,7 +89,7 @@ describe("EngineViewer on Survey's engine", () => {
           document={sheet}
           pages={pages}
           tabActive
-          panTool={false}
+          activeTool="select"
           textSelect={false}
           selectionOwner="w1"
           engineRef={engineRef}
@@ -157,7 +157,7 @@ describe("EngineViewer on Survey's engine", () => {
       viewerId: "engine-behind",
       document: sheet,
       pages,
-      panTool: false,
+      activeTool: "select" as const,
       selectionOwner: "w1",
       engineRef: { current: null as SurveyEngineHandle | null },
       searchResultsByPage: {},

@@ -137,12 +137,14 @@ export type RestackMove = "front" | "back" | "forward" | "backward";
  * Bring to front, Send backward, Send to back, for the whole pick). Forward
  * and backward step past the nearest unpicked mark. Only marks whose order
  * changes are returned; when ties leave no room between neighbours, the page
- * is numbered afresh.
+ * is numbered afresh. With `overlaps`, one mark on its own steps past the next
+ * mark it overlaps, so each press changes what you see (Survey, Figma).
  */
-export function restackSelection(
-  marks: readonly { id: string; stroke: { stackOrder?: number } }[],
+export function restackSelection<T extends { id: string; stroke: { stackOrder?: number } }>(
+  marks: readonly T[],
   picked: ReadonlySet<string>,
   move: RestackMove,
+  overlaps?: (a: T, b: T) => boolean,
 ): Array<{ id: string; stackOrder: number }> {
   const sorted = sortByStackOrder(marks);
   const order = sorted.map((mark) => mark.id);
@@ -151,6 +153,13 @@ export function restackSelection(
     const chosen = order.filter((id) => picked.has(id));
     const rest = order.filter((id) => !picked.has(id));
     order.splice(0, order.length, ...(move === "front" ? [...rest, ...chosen] : [...chosen, ...rest]));
+  } else if (overlaps && picked.size === 1) {
+    const from = sorted.findIndex((mark) => picked.has(mark.id));
+    const step = move === "forward" ? 1 : -1;
+    let to = from + step;
+    while (sorted[to] && !overlaps(sorted[from]!, sorted[to]!)) to += step;
+    if (!sorted[to]) return [];
+    order.splice(to, 0, ...order.splice(from, 1));
   } else if (move === "forward") {
     for (let i = order.length - 2; i >= 0; i -= 1) {
       if (picked.has(order[i]!) && !picked.has(order[i + 1]!)) {
