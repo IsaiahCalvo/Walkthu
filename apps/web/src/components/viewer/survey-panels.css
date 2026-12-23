@@ -1,0 +1,526 @@
+/* The rules Survey's Bookmarks and Layers panels (src/vendor/survey-viewer/src/
+   sidebar) take from its shared sheets, with Survey's values: its menu and
+   dialog buttons (home/hub.css), the header icons' hover and press
+   (styles/states.css) and the phone Bookmarks panel (mobile/mobilePdfViewer.css). */
+
+/* Survey's page has no line height and no word colour of Walkthru's kind for
+   the panels to inherit, so they (and their head and dialogs) start from its. */
+.survey-panel {
+  color: var(--text-2);
+  line-height: normal;
+}
+.survey-panel ::placeholder { color: var(--text-3); opacity: 1; }
+.survey-panel button:is(:disabled, [aria-disabled="true"]) {
+  color: var(--disabled-ink) !important;
+  cursor: not-allowed !important;
+}
+.survey-panel button:is(:disabled, [aria-disabled="true"]) * { color: inherit !important; }
+/* Icon-only controls answer by the glyph's size, with no plate. */
+:is(.survey-panel, .survey-panel-head) :is([data-glyph-only], .section-icon-btn) {
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+}
+/* A layer row lights up as one; the name inside it draws no plate of its own. */
+.survey-panel .layers-row__select {
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+}
+.app-trash-icon { color: var(--danger); }
+:is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
+.survey-panel .button-group { background: var(--surface-2); }
+.survey-panel .layers-panel .layers-panel__focus-switch { min-height: 40px; padding: 2px 4px; }
+
+/* A row's right-click menu. */
+.hub-menu {
+  position: fixed;
+  z-index: 4000;
+  box-sizing: border-box;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-ui);
+  animation: hub-menu-in var(--motion-menu) var(--ease-out);
+}
+.hub-menu.opens-up { animation-name: hub-menu-in-up; }
+.hub-menu[data-motion-state="closing"] {
+  animation: hub-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+}
+@keyframes hub-menu-in { from { opacity: 0; translate: 0 -8px; } }
+@keyframes hub-menu-in-up { from { opacity: 0; translate: 0 8px; } }
+@keyframes hub-menu-out { to { opacity: 0; } }
+
+.hub-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--menu-item-gap);
+  width: 100%;
+  min-height: var(--menu-item-h);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--menu-item-pad-x);
+  color: var(--text-1);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+  font: var(--menu-font);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--state-time) var(--state-ease), color var(--state-time) var(--state-ease);
+}
+.hub-menu__item > svg,
+.hub-menu__icon-gap {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.hub-menu__item:not(.is-danger):not(:disabled):not([aria-disabled="true"]) > svg { color: var(--text-3); }
+.hub-menu__item.is-danger { color: var(--danger-text); }
+.hub-menu__separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
+}
+.hub-menu__item:is(:disabled, [aria-disabled="true"]) {
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hub-menu__item:not(:disabled):not([aria-disabled="true"]):hover { background: var(--hover); }
+}
+.hub-menu__item:not(:disabled):not([aria-disabled="true"]):active {
+  background: var(--pressed);
+  transition-duration: 0s;
+}
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .hub-menu__item { min-height: var(--sheet-menu-item-h); }
+  .hub-menu__item > svg,
+  .hub-menu__icon-gap { width: 16px; height: 16px; }
+}
+
+/* The buttons and fields of the panels' dialogs. */
+.hub-btn {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-1);
+  font: 600 11px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--state-time) var(--state-ease),
+    background-color var(--state-time) var(--state-ease),
+    border-color var(--state-time) var(--state-ease);
+}
+.hub-btn > svg { width: 11px; height: 11px; flex: none; }
+.hub-btn:not(:disabled):hover { background: var(--hover); }
+.hub-btn:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
+.hub-btn.hub-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.hub-btn.hub-btn--primary:not(:disabled):hover { background: var(--accent-light); border-color: var(--accent-light); }
+.hub-btn.hub-btn--primary:not(:disabled):active { background: var(--accent-press); border-color: var(--accent-press); }
+.hub-btn.hub-btn--tertiary {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+}
+.hub-btn.hub-btn--tertiary:not(:disabled):is(:hover, :active) { background: transparent; color: var(--text-1); }
+.hub-btn:disabled {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.hub-btn.hub-btn--primary:disabled { background: var(--surface-2); }
+.hub-btn.hub-btn--tertiary:disabled { border-color: transparent; }
+@media (pointer: coarse) {
+  .dialog-touch-pad::after {
+    content: "";
+    position: absolute;
+    inset: -9px 0;
+  }
+  /* iOS zooms the page on a field under 16px. */
+  .dialog-prompt-input {
+    font-size: 16px !important;
+    height: 44px !important;
+  }
+}
+
+/* A panel header's icons: the glyph grows on hover, tightens on press. */
+.section-icon-btn > svg { transition: scale 120ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .section-icon-btn:not(:disabled):hover { background-color: transparent !important; color: var(--text-1); }
+  .section-icon-btn:not(:disabled):hover > svg { scale: 1.08; }
+}
+.section-icon-btn:not(:disabled):active { background-color: transparent !important; }
+.section-icon-btn:not(:disabled):active > svg { scale: 0.92; transition-duration: 80ms; }
+.section-icon-btn:disabled { color: var(--disabled-ink); cursor: not-allowed; }
+.section-icon-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .section-icon-btn > svg { scale: none !important; transition: none !important; }
+}
+
+/* Bookmarks in the phone's panel sheet. */
+.mobile-bookmark-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 8px;
+  overflow-y: auto;
+  background: var(--sheet-bg);
+  font-family: var(--sheet-font);
+}
+
+.mobile-bookmark-toolbar {
+  position: relative;
+  flex: 0 0 auto;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border);
+}
+
+.mobile-bookmark-actions {
+  margin-right: -9px;
+}
+
+.mobile-bookmark-newfolder {
+  position: relative;
+  flex: 0 0 auto;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  font: var(--sheet-action);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-bookmark-newfolder:active {
+  color: var(--text-1);
+}
+
+.mobile-bookmark-addkind {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mobile-bookmark-newfolder {
+  height: 36px;
+  font-weight: 500;
+}
+
+.mobile-bookmark-editor {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px auto;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 8px 5px calc(16px + var(--mobile-bookmark-depth-inset, 0px));
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border);
+}
+
+.mobile-bookmark-editor-folder {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mobile-bookmark-editor-existing {
+  grid-template-columns: minmax(0, 1fr) 56px auto auto;
+}
+
+.mobile-bookmark-editor input {
+  min-width: 0;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  color: var(--text-1);
+    background: var(--panel-well);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  outline: none;
+  font: 400 16px/1 var(--sheet-font);
+}
+
+.mobile-bookmark-editor input:focus {
+  border-color: var(--text-3);
+}
+
+.mobile-bookmark-editor button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  color: var(--accent);
+  background: transparent;
+  border: 0;
+  font: var(--sheet-action);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-bookmark-editor button.secondary {
+  color: var(--text-2);
+}
+
+.mobile-bookmark-list.is-dragging-active {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.mobile-bookmark-slot {
+  flex: 0 0 auto;
+}
+
+.mobile-bookmark-slot.is-dragging {
+  position: relative;
+  z-index: 2;
+}
+
+.mobile-bookmark-row {
+    min-height: var(--sheet-row-h);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+    padding: 0 16px 0 calc(6.5px + var(--mobile-bookmark-depth-inset, 0px));
+  box-sizing: border-box;
+  background: var(--sheet-bg);
+  border-bottom: 1px solid var(--border);
+  transition: padding-left var(--motion-drag) var(--ease-out);
+}
+
+.mobile-bookmark-row.is-dragging {
+  position: relative;
+  z-index: 2;
+}
+
+.mobile-bookmark-grip {
+  position: relative;
+    flex: 0 0 17.5px;
+  min-width: 0;
+  height: calc(var(--sheet-row-h) - 1px);
+  display: grid;
+  place-items: center start;
+  padding-left: 5px;
+  box-sizing: border-box;
+  color: var(--text-3);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-bookmark-grip::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.mobile-bookmark-row.is-dragging .mobile-bookmark-grip {
+  cursor: grabbing;
+}
+
+.mobile-bookmark-open {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--sheet-row-h) - 1px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+    font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-bookmark-caret {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  transition: transform var(--motion-state) var(--ease-out);
+}
+
+.mobile-bookmark-caret.is-open {
+  transform: rotate(90deg);
+}
+
+.mobile-bookmark-icon {
+  flex: 0 0 14px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+.mobile-bookmark-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-1);
+  font: var(--sheet-row-title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-bookmark-page {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  font: var(--sheet-row-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mobile-bookmark-moves {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  margin-right: -12.3px;
+}
+
+.mobile-bookmark-move {
+  width: 36px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-bookmark-delete {
+    color: var(--danger);
+}
+
+.mobile-bookmark-list .mobile-bookmark-open:active,
+.mobile-bookmark-list .mobile-bookmark-move:not(:disabled):active {
+  background: transparent;
+}
+
+.mobile-bookmark-grip svg,
+.mobile-bookmark-move svg {
+  transition: transform var(--motion-state) var(--ease-out);
+}
+
+.mobile-bookmark-grip:active svg,
+.mobile-bookmark-move:active svg {
+  transform: scale(0.84);
+  transition-duration: 0s;
+}
+
+.mobile-bookmark-open:active .mobile-bookmark-title,
+.mobile-bookmark-editor button:active {
+  opacity: 0.6;
+}
+
+.mobile-bookmark-empty {
+  flex: 1;
+  min-height: 76px;
+    max-height: 288px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+}
+
+.mobile-bookmark-empty span {
+  color: var(--text-3);
+  font: var(--sheet-empty);
+}
+
+/* The Search panel's field and bar, set inline in Survey's SearchTextPanel.jsx. */
+.search-text-panel { background: var(--panel-bg); }
+.search-text-panel__bar {
+  box-sizing: border-box;
+  padding: 8px 8px 0;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--border);
+}
+.search-text-panel__input {
+  width: 100%;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 30px 0 36px;
+  background: var(--panel-well);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+  outline: none;
+}
+
+/* The mirrored sheet's `font` shorthand on the chips is not valid CSS, so they
+   keep the browser's own button size in Survey. */
+.search-text-panel__option { font-size: 13.3333px; }
+
+/* The phone's Search sheet (Survey's mobile/mobilePdfViewer.css). */
+.mobile-search-panel__bar {
+  padding: 8px 16px 4px !important;
+  border-bottom: 0 !important;
+}
+.mobile-search-panel__bar .search-text-panel__input {
+  height: 42px;
+  padding-left: 38px;
+  color: var(--text-1);
+  font-size: 14px;
+}
+.mobile-search-panel__results {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 8px !important;
+}
+.mobile-search-empty {
+  flex: 1;
+  min-height: 142px;
+  max-height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mobile-search-empty span {
+  max-width: 280px;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 18px;
+}

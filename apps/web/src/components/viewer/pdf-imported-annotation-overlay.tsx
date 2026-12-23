@@ -55,6 +55,7 @@ import { markClipboardCommand, copyImportedMark, readCopiedImportedMark, subscri
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
 import { ImportedShapeColourSheet } from "./selection/imported-shape-colour-sheet";
 import type { QuickBarStylePatch } from "./selection/selection-quick-bar";
+import type { ColourChangeMeta } from "./markup-style-controls";
 import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { longPressMayArm, useTouchLongPress, type LongPress } from "./touch-long-press";
@@ -245,8 +246,20 @@ export function PdfImportedAnnotationOverlay({
   }, [replaceAnnotation, unsupportedAppearanceIds]);
 
   // One paint change for the quick bar and the phone colour sheet.
-  const restyle = (annotation: PdfImportedAnnotation, patch: QuickBarStylePatch<ImportedLineStyle>) => {
+  // A drag in the picker shows on the mark and saves once, on release.
+  const restyleStartRef = useRef<PdfImportedAnnotation | null>(null);
+  const restyle = (annotation: PdfImportedAnnotation, patch: QuickBarStylePatch<ImportedLineStyle>, meta?: ColourChangeMeta) => {
     const original = annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.originalPaint;
+    const start = restyleStartRef.current?.id === annotation.id ? restyleStartRef.current : annotation;
+    if (meta?.phase === "preview") {
+      restyleStartRef.current = start;
+      replaceAnnotation(patchImportedPaint(start, original, patch));
+      return;
+    }
+    if (restyleStartRef.current) {
+      restyleStartRef.current = null;
+      replaceAnnotation(start);
+    }
     keyboardEditQueueRef.current.push({ annotationId: annotation.id, apply: (next) => patchImportedPaint(next, original, patch) });
     void drainKeyboardEdits();
   };
@@ -810,7 +823,7 @@ export function PdfImportedAnnotationOverlay({
                 userScale,
               )}
               mark={importedQuickBarMark(selectedAnnotation,annotationAppearances.get(selectedAnnotation.copySourceId ?? selectedAnnotation.id)?.originalPaint)}
-              onStyle={patch=>restyle(selectedAnnotation,patch)}
+              onStyle={(patch, meta) => restyle(selectedAnnotation, patch, meta)}
               onMore={selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
                 ? point => setMenu({...point, id: selectedAnnotation.id}) : undefined}
               onComment={canEdit && selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
@@ -855,7 +868,7 @@ export function PdfImportedAnnotationOverlay({
           mark={colourAnnotation
             ? importedQuickBarMark(colourAnnotation, annotationAppearances.get(colourAnnotation.copySourceId ?? colourAnnotation.id)?.originalPaint)
             : null}
-          onStyle={(patch) => { if (colourAnnotation) restyle(colourAnnotation, patch); }}
+          onStyle={(patch, meta) => { if (colourAnnotation) restyle(colourAnnotation, patch, meta); }}
           onClose={() => setColourFor(null)}
         />
       ) : null}

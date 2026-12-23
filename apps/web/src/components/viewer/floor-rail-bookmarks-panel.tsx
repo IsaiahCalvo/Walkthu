@@ -1,30 +1,76 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import SurveyBookmarksPanel from "@/vendor/survey-viewer/src/sidebar/BookmarksPanel";
 import {
-  DndContext,
-  KeyboardSensor,
-  MeasuringStrategy,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type Modifier,
-} from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import type { SheetEntry } from "./floor-rail-model";
+  bookmarkDeleteMessage,
+  removeBookmarkWithDescendants,
+  restoreRemovedBookmarks,
+} from "@/vendor/survey-viewer/src/utils/bookmarkDeleteUndo";
+import { noteContextMenuPress } from "@/vendor/survey-viewer/src/utils/listContextMenu";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import { hasNameConflict } from "@/vendor/survey-viewer/src/viewerShared";
+import { normalizeBookmarkRecords } from "./floor-rail-bookmark-records";
 import {
-  BookmarkAddToGroupModal,
-  BookmarkCreateMenu,
-  BookmarkGroupModal,
-} from "./floor-rail-bookmark-create-controls";
-import { BookmarkRow } from "./floor-rail-bookmark-row";
-import { FONT_FAMILY } from "./floor-rail-bookmark-styles";
-import { SIDE_HEAD_BUTTON, SidePanelActions } from "./side-panel-head";
-import { buttonClass } from "../dialog-look";
-import { RailIcon } from "./floor-rail-icons";
-import { useFloorRailBookmarks } from "./use-floor-rail-bookmarks";
+  findBookmarkEntry,
+  generateBookmarkId,
+  safeReadBookmarks,
+  storageKeyForWalkthrough,
+  type RailBookmark,
+  type SheetEntry,
+} from "./floor-rail-model";
+import { useSidePanelActionsHost } from "./side-panel-head";
+import { usePhoneWidth } from "./use-phone-width";
+import "./survey-panels.css";
 
+/** A bookmark as Survey's panel holds it: `pageIds` are page numbers. */
+type SurveyBookmark = {
+  id: string;
+  name: string;
+  type: "bookmark" | "folder";
+  pageIds: number[];
+  parentId: string | null;
+  order: number;
+};
+type SurveyBookmarkChange = Partial<Omit<SurveyBookmark, "id">>;
+
+const Panel = SurveyBookmarksPanel as unknown as ComponentType<{
+  bookmarks: SurveyBookmark[];
+  onBookmarkCreate: (bookmark: SurveyBookmarkChange & { id?: string }) => void;
+  onBookmarkUpdate: (id: string, updates: SurveyBookmarkChange) => void;
+  onBookmarkDelete: (id: string) => void;
+  onNavigateToPage: (page: number | null) => void;
+  pageNum: number;
+  numPages: number;
+  mobileMode: boolean;
+  draftKey: string;
+  headActionsHost: HTMLElement | null;
+}>;
+
+const kindOf = (type: RailBookmark["type"]) => (type === "folder" ? "bookmark group" : "bookmark");
+
+/** Whether `name` can be this kind's name; says why not, in Survey's words. */
+function nameIsFree(rows: RailBookmark[], name: string, type: RailBookmark["type"], ignoreId?: string) {
+  const taken = hasNameConflict(rows, name, {
+    predicate: (row: RailBookmark) => row.type === type,
+    ignoreId,
+  });
+  if (taken) showToast(`A ${kindOf(type)} with this name already exists. Please choose a different name.`, "error");
+  return !taken;
+}
+
+/** Where a page number lands, kept with the bookmark so it follows its page when pages move. */
+function pagePlace(page: number | undefined, entries: SheetEntry[]) {
+  const entry = page ? entries.find((one) => one.sheetNumber === page) : undefined;
+  return {
+    sheetNumber: entry?.sheetNumber,
+    sheetKey: entry?.key,
+    floorId: entry?.floorId,
+    pageIndex: entry?.pageIndex,
+  };
+}
+
+/** Survey's own Bookmarks panel (KAL-990) over this walk's bookmarks, which this browser keeps. */
 export function BookmarksPanel({
   walkthroughId,
   entries,
@@ -36,194 +82,125 @@ export function BookmarksPanel({
   activePageKey: string | null;
   onJump: (floorId: string, pageIndex: number) => void;
 }) {
-  const bookmarks = useFloorRailBookmarks({
-    walkthroughId,
-    entries,
-    activePageKey,
-    onJump,
-  });
-  const addToGroupTarget = bookmarks.addToGroupTargetId
-    ? bookmarks.bookmarks.find(
-        (bookmark) => bookmark.id === bookmarks.addToGroupTargetId,
-      ) ?? null
-    : null;
-  const bookmarkCandidates = bookmarks.bookmarks.filter(
-    (bookmark) => bookmark.type === "bookmark",
-  );
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor),
-  );
-  const activeItem = bookmarks.activeId
-    ? bookmarks.flattenedItems.find((item) => item.id === bookmarks.activeId) ?? null
-    : null;
-  const restrictBookmarkTreeDrag = useMemo<Modifier>(
+  const [rows, setRows] = useState<RailBookmark[]>(() => normalizeBookmarkRecords(safeReadBookmarks(walkthroughId)));
+  // The panel can send many changes in one go (a drop renumbers every row),
+  // so each one builds on the last, not on the last render.
+  const latest = useRef(rows);
+  const change = useCallback((next: RailBookmark[]) => {
+    latest.current = next;
+    setRows(next);
+  }, []);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKeyForWalkthrough(walkthroughId), JSON.stringify(rows));
+    } catch {
+      // Browser storage can be unavailable in private modes.
+    }
+  }, [rows, walkthroughId]);
+
+  const bookmarks = useMemo<SurveyBookmark[]>(
     () =>
-      ({ active, transform }) => {
-        const minimumX = -((activeItem?.depth ?? 0) * 24);
-        const activeId = String(active?.id ?? "");
-        const activeRow = Array.from(
-          document.querySelectorAll<HTMLElement>("[data-bookmark-row-id]"),
-        ).find((row) => row.dataset.bookmarkRowId === activeId);
-        const list = activeRow?.closest<HTMLElement>("[data-bookmark-tree-list]");
-        if (!activeRow || !list) {
-          return { ...transform, x: Math.max(transform.x, minimumX) };
-        }
-        const rows = Array.from(
-          list.querySelectorAll<HTMLElement>("[data-bookmark-row-id]"),
-        );
-        const top = Math.min(...rows.map((row) => row.offsetTop));
-        const bottom = Math.max(
-          ...rows.map((row) => row.offsetTop + row.offsetHeight),
-        );
+      rows.map((row) => {
+        const page = row.type === "folder" ? undefined : findBookmarkEntry(row, entries)?.sheetNumber;
         return {
-          ...transform,
-          x: Math.max(transform.x, minimumX),
-          y: Math.min(
-            Math.max(transform.y, top - activeRow.offsetTop),
-            bottom - activeRow.offsetTop - activeRow.offsetHeight,
-          ),
+          id: row.id,
+          name: row.name,
+          type: row.type,
+          pageIds: page ? [page] : [],
+          parentId: row.parentId,
+          order: row.order,
         };
-      },
-    [activeItem?.depth],
+      }),
+    [entries, rows],
   );
 
+  const create = (bookmark: SurveyBookmarkChange & { id?: string }) => {
+    const type = bookmark.type === "folder" ? "folder" : "bookmark";
+    const name = bookmark.name?.trim() ?? "";
+    if (!name) {
+      showToast(`Please enter a ${kindOf(type)} name.`, "warn");
+      return;
+    }
+    const current = latest.current;
+    if (!nameIsFree(current, name, type)) return;
+    const parentId = bookmark.parentId ?? null;
+    const siblings = current.filter((row) => row.parentId === parentId);
+    change([
+      ...current,
+      {
+        id: bookmark.id ?? generateBookmarkId(),
+        name,
+        type,
+        ...(type === "bookmark" ? pagePlace(bookmark.pageIds?.[0], entries) : null),
+        parentId,
+        order: bookmark.order ?? Math.max(-1, ...siblings.map((row) => row.order)) + 1,
+      },
+    ]);
+  };
+
+  const update = (id: string, updates: SurveyBookmarkChange) => {
+    const current = latest.current;
+    const target = current.find((row) => row.id === id);
+    if (!target) return;
+    const next = { ...target };
+    if (updates.name !== undefined) {
+      const name = updates.name.trim();
+      if (!name) {
+        showToast(`${target.type === "folder" ? "Bookmark group" : "Bookmark"} name cannot be empty.`, "warn");
+        return;
+      }
+      if (!nameIsFree(current, name, target.type, id)) return;
+      next.name = name;
+    }
+    if (updates.pageIds) Object.assign(next, pagePlace(updates.pageIds[0], entries));
+    if (updates.parentId !== undefined) next.parentId = updates.parentId;
+    if (updates.order !== undefined) next.order = updates.order;
+    change(current.map((row) => (row.id === id ? next : row)));
+  };
+
+  const remove = (id: string) => {
+    const { next, removed } = removeBookmarkWithDescendants(latest.current, id);
+    if (!removed.length) return;
+    change(next);
+    showToast(bookmarkDeleteMessage(removed), "info", {
+      action: {
+        label: "Undo",
+        id: `bookmark:${id}`,
+        onClick: () => change(restoreRemovedBookmarks(latest.current, removed)),
+      },
+    });
+  };
+
+  const goToPage = (page: number | null) => {
+    const entry = entries.find((one) => one.sheetNumber === page);
+    if (entry) onJump(entry.floorId, entry.pageIndex);
+  };
+
+  const phone = usePhoneWidth();
+  const headActionsHost = useSidePanelActionsHost();
+  // A right press on a name puts the cursor in it; this tells that apart from
+  // a name being typed in, so the row's menu opens (utils/listContextMenu.js).
+  useEffect(() => {
+    const onPress = (event: MouseEvent) => {
+      if (event.button === 2 || event.ctrlKey) noteContextMenuPress(document.activeElement);
+    };
+    window.addEventListener("mousedown", onPress, true);
+    return () => window.removeEventListener("mousedown", onPress, true);
+  }, []);
   return (
-    <div
-      className="flex h-full flex-col bg-[var(--bg-chrome)]"
-      style={{ fontFamily: FONT_FAMILY }}
-    >
-      <SidePanelActions>
-        <button
-          type="button"
-          onClick={() => bookmarks.setIsEditMode((current) => !current)}
-          aria-pressed={bookmarks.isEditMode}
-          className={bookmarks.isEditMode ? buttonClass("primary", "xs") : SIDE_HEAD_BUTTON}
-        >
-          {bookmarks.isEditMode ? null : <RailIcon name="edit" size={12} color="currentColor" />}
-          {bookmarks.isEditMode ? "Done" : "Edit"}
-        </button>
-      </SidePanelActions>
-
-      <p id="bookmark-reorder-instructions" className="sr-only">
-        Drag to move. With focus on a reorder handle, use Up and Down to move
-        between siblings, Right to move into the previous group, and Left to
-        move out of a group.
-      </p>
-      <p
-        role="status"
-        aria-live="polite"
-        data-bookmark-reorder-status
-        className="sr-only"
-      >
-        {bookmarks.reorderAnnouncement}
-      </p>
-
-      <div className="relative flex-1 overflow-y-auto p-[6px] app-scrollbar">
-        <style>{`
-          .bookmark-tree-item { animation: bookmark-tree-row-in var(--motion-state) var(--ease-state) both; }
-          @keyframes bookmark-tree-row-in {
-            from { opacity: 0; transform: translateY(-3px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-        `}</style>
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          modifiers={[restrictBookmarkTreeDrag]}
-          measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-          onDragStart={bookmarks.handleDragStart}
-          onDragMove={bookmarks.handleDragMove}
-          onDragOver={bookmarks.handleDragOver}
-          onDragEnd={bookmarks.handleDragEnd}
-          onDragCancel={bookmarks.handleDragCancel}
-        >
-          <SortableContext
-            items={bookmarks.flattenedItems.map((item) => item.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {bookmarks.flattenedItems.length === 0 ? (
-              <div className="px-4 py-8 text-center text-[13px] leading-[1.4] text-[var(--text-muted)]">
-                No bookmarks yet. Create one to get started.
-              </div>
-            ) : (
-              <div
-                role="tree"
-                aria-label="Bookmarks"
-                data-bookmark-tree-list
-              >
-                {bookmarks.flattenedItems.map((bookmark) => (
-                  <BookmarkRow
-                    key={bookmark.id}
-                    bookmark={bookmark}
-                    entries={entries}
-                    projectedDepth={
-                      bookmark.id === bookmarks.activeId && bookmarks.projected
-                        ? bookmarks.projected.depth
-                        : null
-                    }
-                    isEditMode={bookmarks.isEditMode}
-                    isDraggingAny={Boolean(bookmarks.activeId)}
-                    isSelected={bookmarks.selectedBookmarkId === bookmark.id}
-                    onToggleFolder={bookmarks.toggleFolder}
-                    onSelectBookmark={bookmarks.setSelectedBookmarkId}
-                    onNavigate={bookmarks.navigateBookmark}
-                    onUpdateBookmark={bookmarks.updateBookmark}
-                    onDeleteBookmark={bookmarks.deleteBookmark}
-                    onAddToGroup={bookmarks.openAddToGroupModal}
-                    onKeyboardMove={bookmarks.moveBookmarkWithKeyboard}
-                  />
-                ))}
-              </div>
-            )}
-          </SortableContext>
-        </DndContext>
-      </div>
-
-      <BookmarkCreateMenu
-        menuRef={bookmarks.menuRef}
-        triggerRef={bookmarks.createMenuButtonRef}
-        showCreateMenu={bookmarks.showCreateMenu}
-        entriesLength={entries.length}
-        newBookmarkName={bookmarks.newBookmarkName}
-        newBookmarkSheet={bookmarks.newBookmarkSheet}
-        onToggleCreateMenu={bookmarks.toggleCreateMenu}
-        onOpenGroupModal={bookmarks.openGroupModal}
-        onBookmarkNameChange={bookmarks.setNewBookmarkName}
-        onBookmarkSheetChange={bookmarks.setNewBookmarkSheet}
-        onUseCurrentSheet={bookmarks.useCurrentSheet}
-        onCreateBookmark={bookmarks.createBookmark}
+    <div className="survey-panel contents">
+      <Panel
+        bookmarks={bookmarks}
+        onBookmarkCreate={create}
+        onBookmarkUpdate={update}
+        onBookmarkDelete={remove}
+        onNavigateToPage={goToPage}
+        pageNum={(entries.find((entry) => entry.key === activePageKey) ?? entries[0])?.sheetNumber ?? 1}
+        numPages={entries.length}
+        mobileMode={phone}
+        draftKey={walkthroughId}
+        headActionsHost={phone ? null : headActionsHost}
       />
-
-      {bookmarks.showGroupModal ? (
-        <BookmarkGroupModal
-          groupName={bookmarks.groupName}
-          drafts={bookmarks.groupDrafts}
-          existingCandidates={bookmarkCandidates}
-          activeSheetNumber={bookmarks.activeEntry?.sheetNumber ?? null}
-          maxSheetNumber={entries.length}
-          onGroupNameChange={bookmarks.setGroupName}
-          onDraftsChange={bookmarks.setGroupDrafts}
-          onClose={bookmarks.closeGroupModal}
-          onSave={bookmarks.saveGroup}
-          returnFocusRef={bookmarks.createMenuButtonRef}
-        />
-      ) : null}
-
-      {addToGroupTarget ? (
-        <BookmarkAddToGroupModal
-          targetGroupName={addToGroupTarget.name}
-          drafts={bookmarks.addToGroupDrafts}
-          existingCandidates={bookmarkCandidates.filter(
-            (bookmark) => bookmark.parentId !== addToGroupTarget.id,
-          )}
-          activeSheetNumber={bookmarks.activeEntry?.sheetNumber ?? null}
-          maxSheetNumber={entries.length}
-          onDraftsChange={bookmarks.setAddToGroupDrafts}
-          onClose={bookmarks.closeAddToGroupModal}
-          onSave={bookmarks.saveAddToGroup}
-        />
-      ) : null}
     </div>
   );
 }

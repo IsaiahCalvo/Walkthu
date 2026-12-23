@@ -522,7 +522,7 @@ export function ToolOpacityPills({
 }
 
 /** Survey's eraser sizes, from the ring's smallest to its largest. */
-const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
+const ERASER_SIZES = [1, 4, 8, 12, 16, 24, 32, 48, 64, 80, 100] as const;
 
 export function AnnotationToolDock({
   activeTool,
@@ -543,7 +543,7 @@ export function AnnotationToolDock({
 
   if (activeTool === "eraser") {
     // Survey's eraser row: Full then Partial as two icon buttons, then the size
-    // pill. The size is the ring's width across, in screen pixels.
+    // pill: how wide it reaches on the paper.
     return (
       <div data-testid="annotation-tool-dock" className={rootClass}>
         <div className="chrome-segmented" role="group" aria-label="Eraser type" style={{ width: 72 }}>

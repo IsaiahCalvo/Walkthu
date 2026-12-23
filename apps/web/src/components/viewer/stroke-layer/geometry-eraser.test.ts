@@ -320,6 +320,38 @@ describe("eraseStrokeGeometry", () => {
     }
   });
 
+  it("leaves the rest of a gentle curve whole, far from the cut", () => {
+    const size = 800;
+    const curve = Array.from({ length: 82 }, (_, index) => ({
+      x: 100 + index * 4,
+      y: 300 + Math.sin(index / 6) * 25,
+    }));
+    const result = eraseStrokeGeometry({
+      stroke: { ...base, widthPx: 2.7, points: curve.map(({ x, y }) => ({ xPct: x / size, yPct: y / size })) },
+      eraserPoints: [{ xPct: 200 / size, yPct: 260 / size }, { xPct: 200 / size, yPct: 340 / size }],
+      pageWidth: size,
+      pageHeight: size,
+      eraserRadiusPx: 9,
+      screenToPageScale: 1,
+    });
+    if (result.kind !== "updated" || result.geometry.geometry.type !== "outline") throw new Error(result.kind);
+    const rings = result.geometry.geometry.polygons.flat();
+    const inked = (x: number, y: number) =>
+      rings.reduce((inside, ring) => {
+        let crossed = inside;
+        ring.forEach((one, index) => {
+          const two = ring[(index + 1) % ring.length]!;
+          const [y1, y2] = [one.yPct * size, two.yPct * size];
+          if (y1 > y !== y2 > y && x < ((two.xPct - one.xPct) * size * (y - y1)) / (y2 - y1) + one.xPct * size) {
+            crossed = !crossed;
+          }
+        });
+        return crossed;
+      }, false);
+    const bare = curve.filter(({ x, y }) => Math.abs(x - 200) > 12 && ![-1.2, 0, 1.2].every((off) => inked(x, y + off)));
+    expect(bare).toEqual([]);
+  });
+
   it("cuts a long scribble that crosses itself all the way", () => {
     const points = Array.from({ length: 1_000 }, (_, index) => ({
       xPct: 0.1 + (index / 999) * 0.8,

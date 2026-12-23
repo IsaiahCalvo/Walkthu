@@ -22,9 +22,9 @@ vi.mock("./floor-rail-sheets-panel", () => ({
   ),
 }));
 vi.mock("./floor-rail-search-panel", () => ({
-  SearchPanel: ({ onJumpToSearchResult, autoFocus }: { onJumpToSearchResult: (result: unknown) => void; autoFocus?: boolean }) => {
+  SearchPanel: ({ onJumpToSearchResult, autoFocus }: { onJumpToSearchResult: (result: unknown, picked: boolean) => void; autoFocus?: boolean }) => {
     seen.searchAutoFocus = autoFocus;
-    return <button type="button" onClick={() => onJumpToSearchResult({ id: "r1" })}>Match on page 1</button>;
+    return <button type="button" onClick={() => onJumpToSearchResult({ id: "r1" }, true)}>Match on page 1</button>;
   },
 }));
 vi.mock("./floor-rail-bookmarks-panel", () => ({

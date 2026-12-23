@@ -1,9 +1,9 @@
 "use client";
 
-import { CloseIcon } from "@/components/ui/action-icons";
 import { createContext, useContext, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SIDE_PANEL_CLOSE, SIDE_PANEL_HEAD, SIDE_PANEL_TITLE } from "./side-rail-look";
+import "./survey-panels.css";
 
 /**
  * The head of an open side panel, as Survey's: its name with the panel's own
@@ -22,13 +22,15 @@ export function SidePanelHead({
   actionsRef?: (element: HTMLDivElement | null) => void;
 }) {
   return (
-    <div className={SIDE_PANEL_HEAD}>
+    <div className={`survey-panel survey-panel-head relative ${SIDE_PANEL_HEAD}`}>
       <div className="flex min-w-0 items-center gap-1.5">
         <h2 className={SIDE_PANEL_TITLE}>{title}</h2>
         {actionsRef ? <div ref={actionsRef} className="flex min-w-0 items-center gap-0.5" /> : null}
       </div>
       <button type="button" onClick={onClose} aria-label={closeLabel} className={SIDE_PANEL_CLOSE}>
-        <CloseIcon size={14} />
+        <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
       </button>
     </div>
   );
@@ -39,6 +41,9 @@ export function SidePanelHead({
 const SidePanelActionsTarget = createContext<HTMLElement | null | undefined>(undefined);
 
 export const SidePanelActionsProvider = SidePanelActionsTarget.Provider;
+
+/** Where a panel that draws its own head actions puts them (Survey's panels). */
+export const useSidePanelActionsHost = () => useContext(SidePanelActionsTarget) ?? null;
 
 /** A panel's own actions, carried up into the open panel's head. */
 export function SidePanelActions({ children }: { children: ReactNode }) {

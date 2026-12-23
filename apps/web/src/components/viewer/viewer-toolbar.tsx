@@ -50,7 +50,7 @@ import { MoreDots, PhoneSelectStrip, PhoneToolStrip } from "./phone-tool-strip";
 import { useTextTyping } from "./text-typing-store";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { CloudBumpControl, ColourCluster, EndsPill, OpacityPill, WidthPill } from "./markup-style-controls";
+import { CloudBumpControl, ColourCluster, type ColourChangeMeta, EndsPill, OpacityPill, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
@@ -58,6 +58,8 @@ import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./st
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "./markups/markups-store";
+import { groupStyle } from "./selection/group-style";
+import { GroupStyleRow, useGroupSheetBinding } from "./group-style-row";
 import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
@@ -491,7 +493,7 @@ export function ViewerToolbar({
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
     !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image);
-  const multiOpacity = suiteMatch && pickedMarks.length > 1 && opacityMarks.length > 0;
+  const several = useMemo(() => (pickedMarks.length > 1 ? groupStyle(pickedMarks) : null), [pickedMarks]);
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
   const selecting = activeTool === "select" || activeTool === "pan";
@@ -499,7 +501,7 @@ export function ViewerToolbar({
   // tool on: that box is what the user sees Bold on.
   const editingText = Boolean(selectedStrokeStyle?.editing);
   const textTyping = useTextTyping();
-  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || multiOpacity)) || editingText;
+  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || several !== null)) || editingText;
   const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
@@ -708,26 +710,32 @@ export function ViewerToolbar({
   // as its title, a preview, then colour, opacity, width and the rest as
   // 44px rows. A picked mark opens the same sheet, bound to the mark.
   const dockTool = activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"];
-  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle) && !annotationToolOn;
+  const requestGroupStyle: Parameters<typeof GroupStyleRow>[0]["onStyle"] = (patch, meta) => {
+    if (!activeViewer.walkthroughId) return;
+    dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeViewer.walkthroughId, patch, ...meta });
+  };
+  const groupSheet = useGroupSheetBinding(isPhone && strokePicked && !selectedStrokeStyle ? several : null, requestGroupStyle);
+  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !annotationToolOn;
   const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn);
-  const sheetTool = phonePickedOn ? (pickedTool ?? "pen") : activeTool;
+  const sheetTool = phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
   const [moreFor, setMoreFor] = useState<string | null>(null);
   const [sheetTab, setSheetTab] = useState<ToolSheetTab>("shape");
   const moreOpen = phoneMoreOn && moreFor === sheetTool;
   const toolName = VIEWER_TOOLS.find((tool) => tool.id === sheetTool)?.label ?? "this tool";
   const moreLabel = `More settings for ${toolName}`;
   const armedSheet = useArmedToolSheetBinding(activeTool);
-  const applyPickedInk = (patch: WalkthroughStrokeStylePatch) => {
+  const applyPickedInk = (patch: WalkthroughStrokeStylePatch, meta?: ColourChangeMeta) => {
     if (activeViewer.isActive && activeViewer.walkthroughId) {
       dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
         walkthroughId: activeViewer.walkthroughId,
         patch,
+        phase: meta?.phase,
       });
     }
   };
   const sheetBinding = phonePickedOn && selectedStrokeStyle
     ? pickedToolSheetBinding(selectedStrokeStyle, sheetTool, applyPickedInk, opacityMarks.length > 0)
-    : armedSheet;
+    : phonePickedOn && groupSheet ? groupSheet : armedSheet;
   const openSheet = (tab: ToolSheetTab) => {
     setSheetTab(tab);
     setMoreFor(sheetTool);
@@ -1068,13 +1076,12 @@ export function ViewerToolbar({
             selectedStyle={selectedStrokeStyle}
             opacityMarks={opacityMarks}
           />
-        ) : strokePicked && multiOpacity && activeViewer.walkthroughId ? (
-          <Fragment key={opacityMarks.map((mark) => mark.id).join(",")}>
-            <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="opacity" />
-            {opacityMarks.every(({ stroke }) => showsFillOpacity(stroke.shape?.fillColor, stroke.shape?.fillOpacity ?? 1)) ? (
-              <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="fill" />
-            ) : null}
-          </Fragment>
+        ) : strokePicked && several && activeViewer.walkthroughId && !phonePickedOn ? (
+          <GroupStyleRow
+            key={pickedMarks.map((mark) => mark.id).join(",")}
+            group={several}
+            onStyle={requestGroupStyle}
+          />
         ) : null}
       </div>
       <div ref={setSettingsLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center overflow-clip px-3" />
@@ -1252,11 +1259,12 @@ function StrokeStyleFlyout({
   const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
   const suiteMatch = useWebFeatureOn("suite-match");
-  const applyInk = (patch: WalkthroughStrokeStylePatch) => {
+  const applyInk = (patch: WalkthroughStrokeStylePatch, meta?: ColourChangeMeta) => {
     if (ownsActiveViewer && activeWalkthroughId) {
       dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
         walkthroughId: activeWalkthroughId,
         patch,
+        phase: meta?.phase,
       });
     }
   };
@@ -1280,7 +1288,7 @@ function StrokeStyleFlyout({
           format={selectedStyle.textFormat}
           onInk={applyInk}
           onFontSize={(fontSizePx) => applyInk({ fontSizePx })}
-          onFormat={(textFormat) => applyInk({ textFormat })}
+          onFormat={(textFormat, meta) => applyInk({ textFormat }, meta)}
           onEditText={() => {
             if (ownsActiveViewer && activeWalkthroughId) {
               dispatchWalkthroughEvent("walkthrough.stroke.text.edit.requested", { walkthroughId: activeWalkthroughId });
@@ -1307,13 +1315,13 @@ function StrokeStyleFlyout({
         swatch={fillable}
         lineStyle={selectedStyle.lineStyle}
         widthPx={selectedStyle.widthPx}
-        onChange={(change) => {
+        onChange={(change, meta) => {
           const patch: WalkthroughStrokeStylePatch = {};
           if (change.color) patch.color = change.color.toLowerCase();
           if (change.opacity !== undefined) patch.opacity = change.opacity;
           if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
           if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
-          applyInk(patch);
+          applyInk(patch, meta);
         }}
       />
       <span className="chrome-divider" aria-hidden="true" />

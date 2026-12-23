@@ -99,7 +99,7 @@ function rectsOverlap(a: RectBox, b: RectBox): boolean {
 
 export function getPopupObstacleRects(root?: ParentNode | null): PopupObstacle[] {
   if (!root || typeof root.querySelectorAll !== "function") return [];
-  const docks = root.querySelectorAll<HTMLElement>('[data-testid="favorite-tools-dock"]');
+  const docks = root.querySelectorAll<HTMLElement>('[data-pinned-tools-dock]');
   const obstacles: PopupObstacle[] = [];
   for (const dock of docks) {
     if (dock.closest("[hidden]")) continue;
