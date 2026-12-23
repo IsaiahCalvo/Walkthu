@@ -7,8 +7,7 @@ import { viewerScopeFor } from "./viewer-scope";
 export const TOOL_DOCK_ROOM_VAR = "--tool-dock-room";
 
 /**
- * The pinned tools bar at the foot of the viewer takes its own band, as a
- * tool's options row does at the top (use-tool-row-room.ts, #947). The bar
+ * The pinned tools bar at the foot of the viewer takes its own band. The bar
  * is opaque and runs the full width, so before this the plan's lower part
  * sat under it: on a phone a walk opened with the page cut off at the bottom
  * (#1098). The viewer's viewport now stops above the bar, so every fit and

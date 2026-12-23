@@ -7,7 +7,6 @@ import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-sele
 import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
-import { useToolRowRoom } from "./use-tool-row-room";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { ImageInsertButton } from "./image-insert-menu";
 import { StampPickerCard } from "./stamp-picker-card";
@@ -527,6 +526,9 @@ export function ViewerToolbar({
               ? "node"
               : null;
 
+  // A pick opens its own tools' row, but only the tool in hand lights up, as in Survey.
+  const groupLit = contextTool === activeTool;
+
   // The laser catches every press on the plan, so picking a tool, by any way
   // or the same one again (handleClick), puts it down, as Survey's.
   const laserToolRef = useRef(activeTool);
@@ -660,7 +662,7 @@ export function ViewerToolbar({
       ) : entry.kind === "scale" ? (
         <Fragment key={entry.id}>{pageScaleButton}</Fragment>
       ) : (
-        <ToolbarToolButton key={entry.id} tool={entry.tool} activeTool={laserOn ? null : contextTool} onClick={handleClick} />
+        <ToolbarToolButton key={entry.id} tool={entry.tool} activeTool={laserOn ? null : activeTool} onClick={handleClick} />
       ),
     );
   // Survey's second bar: the settings of the armed tool or the picked mark.
@@ -676,7 +678,6 @@ export function ViewerToolbar({
   const hasSubRow = touchLasso ||
     (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
   const motionEnabled = activeViewer.isActive && !isPhone;
-  useToolRowRoom(subRowPortalTarget ?? null, hasSubRow && !isPhone);
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
   const [toolLayer, setToolLayer] = useState<HTMLDivElement | null>(null);
   const [settingsRow, setSettingsRow] = useState<HTMLDivElement | null>(null);
@@ -816,7 +817,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Draw tools"
-                    aria-pressed={activeGroup === "draw"}
+                    aria-pressed={groupLit && activeGroup === "draw"}
                     onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -827,7 +828,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Shape tools"
-                    aria-pressed={activeGroup === "shapes"}
+                    aria-pressed={groupLit && activeGroup === "shapes"}
                     onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -838,7 +839,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Text tools"
-                    aria-pressed={activeGroup === "text"}
+                    aria-pressed={groupLit && activeGroup === "text"}
                     onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -849,7 +850,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Measure tools"
-                    aria-pressed={activeGroup === "measure"}
+                    aria-pressed={groupLit && activeGroup === "measure"}
                     onClick={(event) => openGroup(measureTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -860,7 +861,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Insert tools"
-                    aria-pressed={activeGroup === "insert"}
+                    aria-pressed={groupLit && activeGroup === "insert"}
                     onClick={(event) => {
                       if (activeGroup === "insert") return;
                       openInsertRow();
@@ -916,13 +917,13 @@ export function ViewerToolbar({
                                   <ToolbarToolButton
                                     key={tool.id}
                                     tool={tool}
-                                    activeTool={contextTool}
+                                    activeTool={activeTool}
                                     onClick={handleClick}
                                   />
                                 ))}
                               {TEXT_MARKUP_BUTTONS.map((button) => {
                                 const isActive =
-                                  contextTool === "text-highlight" &&
+                                  activeTool === "text-highlight" &&
                                   activeTextMarkupKind === button.kind;
                                 return (
                                   <ToolButtonTooltip key={button.kind} label={button.label}>
@@ -949,7 +950,7 @@ export function ViewerToolbar({
                               <ToolbarToolButton
                                 key={tool.id}
                                 tool={tool}
-                                activeTool={contextTool}
+                                activeTool={activeTool}
                                 onClick={handleClick}
                               />
                             ))

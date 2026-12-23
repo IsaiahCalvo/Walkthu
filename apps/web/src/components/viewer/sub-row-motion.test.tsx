@@ -79,15 +79,15 @@ describe("phone tool settings row leaves by sliding up (KAL-865)", () => {
 });
 
 describe("tool settings row entry (KAL-865)", () => {
-  it("fades in on the desktop and drops in from under the header on a phone, on the panel time", () => {
+  it("comes down 8px as it fades in on the desktop, and drops in from under the header on a phone", () => {
     expect(chromeCss).toContain(
-      '[data-testid="viewer-tool-subrow"] {\n  animation: wt-subrow-in var(--motion-panel) var(--ease-out);\n}',
+      '[data-testid="viewer-tool-subrow"] {\n  animation: wt-subrow-in var(--motion-state) var(--ease-out);\n}',
     );
-    expect(chromeCss).toMatch(/@keyframes wt-subrow-in \{\s*from \{\s*opacity: 0;\s*\}\s*\}/);
+    expect(chromeCss).toMatch(/@keyframes wt-subrow-in \{\s*from \{ opacity: 0; translate: 0px -8px; clip-path: inset\(8px 0px 0px 0px\); \}/);
     expect(chromeCss).toMatch(/@keyframes wt-subrow-drop-in \{\s*from \{\s*translate: 0 -100%;\s*\}\s*\}/);
     expect(chromeCss).toMatch(/@keyframes wt-subrow-lift-out \{\s*to \{\s*translate: 0 -100%;\s*\}\s*\}/);
     const phone = chromeCss.match(/@media screen and \(max-device-width: 599px\), screen and \(max-device-height: 599px\) \{\n {2}\[data-testid="viewer-tool-subrow"\][\s\S]*?\n\}/)?.[0] ?? "";
-    expect(phone).toContain("animation-name: wt-subrow-drop-in;");
+    expect(phone).toContain("animation: wt-subrow-drop-in var(--motion-panel) var(--ease-out);");
     expect(phone).toContain("animation: wt-subrow-lift-out var(--motion-panel) var(--ease-out) forwards;");
   });
 
