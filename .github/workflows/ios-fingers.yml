@@ -77,7 +77,7 @@ jobs:
 
       # Apple's test runner, as Appium packs it. One exact version, checked.
       - name: Build the fingers
-        timeout-minutes: 20
+        timeout-minutes: 25
         run: |
           mkdir "$RUNNER_TEMP/wda" && cd "$RUNNER_TEMP/wda"
           npm pack appium-webdriveragent@17.6.0 --silent
@@ -86,9 +86,15 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           args=(-project package/WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/wda/out" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO)
           xcodebuild build-for-testing "${args[@]}" > "$OUT/wda-build.log" 2>&1 || { tail -60 "$OUT/wda-build.log"; exit 1; }
-          nohup xcodebuild test-without-building "${args[@]}" > "$OUT/wda.log" 2>&1 &
-          for i in $(seq 1 120); do curl -fsS http://127.0.0.1:8100/status && break; sleep 2; done
-          curl -fsS -o /dev/null http://127.0.0.1:8100/status || { tail -60 "$OUT/wda.log"; exit 1; }
+          # On a slow Mac the driver sometimes never answers; a fresh start does.
+          for try in 1 2 3; do
+            nohup xcodebuild test-without-building "${args[@]}" > "$OUT/wda-$try.log" 2>&1 &
+            driver=$!
+            for i in $(seq 1 120); do curl -fs http://127.0.0.1:8100/status && exit 0; sleep 2; done
+            echo "The driver did not answer in 4 minutes (try $try)"; tail -20 "$OUT/wda-$try.log"
+            kill "$driver" || true
+          done
+          exit 1
         env:
           WDA_SHA512: e1871c39e8e643a9632c37edd59bae30f3a839d10e89b2795e11c3ad1ebe84c65c47826461b09e63cdbe85fcb0c5b514f731683d71fadab3a2e37a92776e4caf
 
