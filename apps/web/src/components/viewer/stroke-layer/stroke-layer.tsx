@@ -5095,6 +5095,8 @@ function PageStrokeOverlay({
     (point: { x: number; y: number; touch: boolean }, annotationId: string | null) => {
       // A press on one of the picked marks keeps the others picked.
       if (annotationId && !selectedAnnotationIds.has(annotationId)) onSelectAnnotation(annotationId);
+      // Under Select a press on bare page lets go of the pick, as a click does.
+      if (!annotationId && isSelectTool) onClearSelection();
       setVertexMenu(null);
       setCanvasMenu({
         ...point,
@@ -5102,7 +5104,7 @@ function PageStrokeOverlay({
         at: clientToPagePoint(point.x, point.y),
       });
     },
-    [clientToPagePoint, onSelectAnnotation, selectedAnnotationIds],
+    [clientToPagePoint, isSelectTool, onClearSelection, onSelectAnnotation, selectedAnnotationIds],
   );
   // iPad Safari sends no contextmenu for a held finger: a still hold opens
   // the same menu (Survey's long press on a mark or the page).
@@ -5120,7 +5122,8 @@ function PageStrokeOverlay({
       [clearTouchTextTap, openCanvasMenu],
     ),
   );
-  const canvasMenuEnabled = isSelectTool && canMutate && isNearViewport;
+  // Pan opens the same menus, by a right click or a held finger (Survey).
+  const canvasMenuEnabled = (isSelectTool || isPanTool) && canMutate && isNearViewport;
   const selectedIdRef = useRef<string | null>(null);
   useEffect(() => {
     selectedIdRef.current = selectedAnnotation?.id ?? null;
@@ -5189,6 +5192,13 @@ function PageStrokeOverlay({
       "[data-pin-id], [data-stroke-hit-segment], [data-selection-handle], [data-poly-vertex], [data-add-vertex], input, textarea, select, button, a, [contenteditable='true'], [role='menu']";
     const isOwn = (target: EventTarget | null) =>
       Boolean((target as Element | null)?.closest?.(own));
+    const pickedMark = () => selectedIdRef.current ?? [...pickedNowRef.current][0] ?? null;
+    // Anywhere inside the frame of the pick, one mark or several, is the pick.
+    const pickedMarkAt = (x: number, y: number) => {
+      const frame = (groupFrameRef.current ?? selectionFrameRef.current)?.getBoundingClientRect();
+      if (!frame || frame.width <= 0 || frame.height <= 0) return null;
+      return x >= frame.left && x <= frame.right && y >= frame.top && y <= frame.bottom ? pickedMark() : null;
+    };
     const onContextMenu = (event: MouseEvent) => {
       if (event.defaultPrevented) return;
       // The picked mark's own handles (box corners, side "+") give its menu.
@@ -5202,21 +5212,9 @@ function PageStrokeOverlay({
       event.preventDefault();
       cancelMarkLongPress();
       const pointerType = (event as PointerEvent).pointerType;
-      const frameRect = selectedIdRef.current
-        ? selectionFrameRef.current?.getBoundingClientRect()
-        : null;
-      const insideSelectedFrame = Boolean(
-        frameRect &&
-          frameRect.width > 0 &&
-          frameRect.height > 0 &&
-          event.clientX >= frameRect.left &&
-          event.clientX <= frameRect.right &&
-          event.clientY >= frameRect.top &&
-          event.clientY <= frameRect.bottom,
-      );
-      const textSelectMarkId =
-        !onHandle && isTextSelectMode
-          ? pickMarkAtClientPoint(event.clientX, event.clientY)
+      const markUnderId =
+        !onHandle && (isTextSelectMode || isPanTool)
+          ? pickMarkAtClientPoint(event.clientX, event.clientY, pointerType || "mouse")
           : null;
       openCanvasMenu(
         {
@@ -5224,12 +5222,14 @@ function PageStrokeOverlay({
           y: event.clientY,
           touch: pointerType === "touch" || pointerType === "pen",
         },
-        textSelectMarkId ?? (onHandle || insideSelectedFrame ? selectedIdRef.current : null),
+        markUnderId ?? (onHandle ? pickedMark() : pickedMarkAt(event.clientX, event.clientY)),
       );
     };
     const onPointerDown = (event: PointerEvent) => {
       if (isOwn(event.target)) return;
-      pressedMarkRef.current = null;
+      pressedMarkRef.current =
+        (isPanTool ? pickMarkAtClientPoint(event.clientX, event.clientY, event.pointerType) : null) ??
+        pickedMarkAt(event.clientX, event.clientY);
       armMarkLongPress(event);
     };
     // The lift that ends a hold must not also clear the selection or place
@@ -5240,11 +5240,12 @@ function PageStrokeOverlay({
       event.stopPropagation();
     };
     page.addEventListener("contextmenu", onContextMenu);
-    page.addEventListener("pointerdown", onPointerDown);
+    // The page view keeps a Pan press for itself, so it is read on the way down.
+    page.addEventListener("pointerdown", onPointerDown, isPanTool);
     page.addEventListener("click", onClick, true);
     return () => {
       page.removeEventListener("contextmenu", onContextMenu);
-      page.removeEventListener("pointerdown", onPointerDown);
+      page.removeEventListener("pointerdown", onPointerDown, isPanTool);
       page.removeEventListener("click", onClick, true);
     };
   }, [
@@ -5253,6 +5254,7 @@ function PageStrokeOverlay({
     canvasMenuEnabled,
     consumeMarkLongPressClick,
     pickMarkAtClientPoint,
+    isPanTool,
     isTextSelectMode,
     openCanvasMenu,
   ]);
