@@ -5504,9 +5504,9 @@ function PageStrokeOverlay({
           icon: "layers",
           // Drawboard's four Arrange rows, with its keys; the whole pick moves.
           submenu: arrangeStackItems({
+            // A lock does not hold a mark's place in the stack, as in Survey.
             can: (move) =>
-              !allLocked &&
-              (!single || restackSelection(annotations, new Set([menuAnnotation.id]), move, marksOverlap).length > 0),
+              !single || restackSelection(annotations, new Set([menuAnnotation.id]), move, marksOverlap).length > 0,
             run: (command) => onMarkCommand(command, menuTargets),
           }),
         },

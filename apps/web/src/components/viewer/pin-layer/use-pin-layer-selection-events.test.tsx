@@ -18,6 +18,7 @@ import {
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { useViewerToolState } from "../use-viewer-tool-state";
 import { useStrokeAnnotationState } from "../stroke-layer/use-stroke-annotation-state";
 import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state";
 import { marksHidden, setMarksHidden } from "../marks-hidden";
@@ -426,6 +427,22 @@ describe("Escape", () => {
     expect(picked()).toEqual(["node", "mark"]);
     escape();
     expect(picked()).toEqual([]);
+  });
+
+  it("lets go of the pick first and goes to Pan on the next one, as in Survey", () => {
+    let tool = "";
+    function Harness() {
+      const [hasPick, setHasPick] = useState(true);
+      tool = useViewerToolState({ initialTool: "select", readonly: false, isActive: true }).activeTool;
+      useDirectMarkSelection(() => setHasPick(false));
+      useEscapeDropsPick(hasPick);
+      return null;
+    }
+    render(<ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}><Harness /></ViewerActiveStateProvider>);
+    escape();
+    expect(tool).toBe("select");
+    escape();
+    expect(tool).toBe("pan");
   });
 
   it("closes what is open first, even when it closes before the key gets here", () => {
