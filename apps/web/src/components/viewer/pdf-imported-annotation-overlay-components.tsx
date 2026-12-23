@@ -587,7 +587,7 @@ export function PdfImportedAnnotationSelectionBox({
         onPointerMove={moveDrag}
         onPointerUp={stopDrag}
         onPointerCancel={stopDrag}
-      ><RotateGlyph /></RotationHandle>}
+      ><RotateGlyph angle={selectedAnnotation.rotation ?? 0} /></RotationHandle>}
       {(onDelete || onMore) && (
         <SelectionQuickBar frameRef={ref} visible={showQuickBar} mark={mark} onStyle={onStyle}
           onComment={onComment} onDuplicate={onDuplicate} onMore={onMore}

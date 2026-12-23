@@ -23,6 +23,7 @@ import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { HomeIcon } from "../home/home-icons";
 import { CountWords } from "../home/count-words";
+import { HomeEmptyState } from "../home/home-empty-state";
 import { PhoneHeaderRow } from "../home/phone-header";
 import {
   BUTTON_PRIMARY,
@@ -98,7 +99,7 @@ export function TemplatesPanelHeader({
         <PhoneHeaderRow slot={phoneHeaderSlot} count={phoneCount ?? count} countTestId="templates-count">
           {phoneSelect}
         </PhoneHeaderRow>
-        <header className={`${PAGE_HEAD} ${PHONE_HEAD}`}>
+        <header data-toast-chrome="" className={`${PAGE_HEAD} ${PHONE_HEAD}`}>
           <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>
             {back ? (
               <button
@@ -124,7 +125,7 @@ export function TemplatesPanelHeader({
     );
   }
   return (
-    <header className={`${PAGE_HEAD} ${phone ? "flex-wrap gap-3 px-3" : ""}`}>
+    <header data-toast-chrome="" className={`${PAGE_HEAD} ${phone ? "flex-wrap gap-3 px-3" : ""}`}>
       <div className={`${PAGE_HEAD_TITLE} shrink`}>
         {back ? (
           <button
@@ -572,13 +573,12 @@ export function TemplateListSidebar({
   );
 }
 
-/** Survey's EmptyState (KAL-851): an icon plate, a line, a sentence, one button. */
+/** The Templates page's empty state: Home's one, with Survey's purple
+ * template glyph. */
 export function TemplatesEmptyState({
-  line,
-  description,
-  actionLabel,
-  actionDisabled = false,
   onAction,
+  actionLabel,
+  ...words
 }: {
   line: string;
   description?: string;
@@ -586,35 +586,7 @@ export function TemplatesEmptyState({
   actionDisabled?: boolean;
   onAction?: () => void;
 }) {
-  return (
-    <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
-      <span
-        aria-hidden="true"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
-        style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
-      >
-        <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
-          <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
-          <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
-          <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
-          <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
-        </svg>
-      </span>
-      <p className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
-        {line}
-      </p>
-      {description ? (
-        <p className="max-w-[280px] text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
-          {description}
-        </p>
-      ) : null}
-      {actionLabel && onAction ? (
-        <button type="button" disabled={actionDisabled} onClick={onAction} className={BUTTON_PRIMARY}>
-          {actionLabel}
-        </button>
-      ) : null}
-    </div>
-  );
+  return <HomeEmptyState icon="template" {...words} actionLabel={onAction ? actionLabel : undefined} onAction={onAction} />;
 }
 
 /** Why a shared template can't be ticked in Select. */

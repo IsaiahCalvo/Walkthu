@@ -25,7 +25,8 @@ export function useHomeTabsNav(): boolean {
  * hairline, a 16px icon over 11px words in a 48px button; the open section
  * has the raised-2 fill and a 2px accent line across its top, drawn inside
  * the button so it keeps the button's round corners. The bar runs down to
- * the screen's edge under the home indicator.
+ * the screen's edge under the home indicator; its size is .phone-home-tabs
+ * in globals.css.
  */
 export function PhoneHomeTabs({
   section,
@@ -38,15 +39,7 @@ export function PhoneHomeTabs({
     <nav
       aria-label="Home sections"
       data-testid="phone-home-tabs"
-      className="relative z-10 grid shrink-0 auto-cols-[minmax(0,1fr)] grid-flow-col items-end border-t px-3 pt-1"
-      style={{
-        background: "var(--paper-deep)",
-        borderColor: "var(--rule)",
-        // The app frame stops above the home indicator; the bar's fill
-        // reaches past it to the screen's edge, its tabs stay above it.
-        marginBottom: "calc(-1 * var(--app-safe-bottom, 0px))",
-        paddingBottom: "calc(4px + var(--app-safe-bottom, 0px))",
-      }}
+      className="phone-home-tabs relative z-10 grid shrink-0 auto-cols-[minmax(0,1fr)] grid-flow-col items-end border-t"
     >
       {PHONE_SECTIONS.map((item) => {
         const active = section === item.key;
@@ -59,13 +52,15 @@ export function PhoneHomeTabs({
             onClick={() => {
               if (!active) onChange(item.key);
             }}
-            className={`flex h-12 min-w-0 flex-col items-center justify-center gap-[3px] rounded-[10px] text-[11px] leading-none transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] active:duration-0 ${
+            className={`flex h-12 min-w-0 flex-col items-center justify-center gap-[3px] rounded-[10px] text-[11px] leading-[15.4px] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] active:duration-0 ${
               active
                 ? "cursor-default bg-[var(--bg-elev-3)] text-[var(--ink)] shadow-[inset_0_2px_var(--accent)]"
                 : "cursor-pointer text-[var(--ink-muted)] active:bg-[var(--pressed-ground)]"
             }`}
           >
-            <HomeIcon name={item.icon} size={16} />
+            <span aria-hidden="true" className="grid h-4 w-4 items-start justify-items-center">
+              <HomeIcon name={item.icon} size={14} />
+            </span>
             <span className="max-w-full truncate">{item.label}</span>
           </button>
         );

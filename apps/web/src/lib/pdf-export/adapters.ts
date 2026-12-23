@@ -1398,6 +1398,11 @@ const HELVETICA_WIDTHS: Record<string, number> = {
   U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611,
 };
 
+/** Helvetica (WinAnsi) has no prime marks; the plain ' and " read the same. */
+function printMarks(text: string) {
+  return text.replace(/′/g, "'").replace(/″/g, '"');
+}
+
 function helveticaWidth(text: string, sizePt: number): number {
   let units = 0;
   for (const char of text) {
@@ -1481,14 +1486,15 @@ export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) 
     x: point.xPct * display.widthPt,
     y: point.yPct * display.heightPt,
   }));
-  const label = measureLabelPt(annotation.kind, points, annotation.scale);
-  if (!label) return null;
+  const measured = measureLabelPt(annotation.kind, points, annotation.scale);
+  if (!measured) return null;
+  const label = { ...measured, text: printMarks(measured.text) };
 
   const size = MEASURE_LABEL_FONT_PT;
   const at = { x: label.x, y: label.y, angle: label.angle };
   // A run of several sides: each side's own words, and the total beside the last.
   const sides = label.above
-    ? sideCaptions(points, annotation.scale).map((side) => centredWords(ctx, display, side, side.text, side.fontPt))
+    ? sideCaptions(points, annotation.scale).map((side) => centredWords(ctx, display, side, printMarks(side.text), side.fontPt))
     : [];
   if (label.above) {
     const { dx, dy } = runTotalOffset(
@@ -1565,7 +1571,7 @@ export const adaptDimension: Adapter<ExportDimension> = (annotation, ctx) => {
   const segments = runs(geo.segments);
   const extensions = runs(geo.extensions);
   const arrows = runs(geo.chevrons);
-  const words = centredWords(ctx, display, geo.caption, line.text, line.fontPt);
+  const words = centredWords(ctx, display, geo.caption, printMarks(line.text), line.fontPt);
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints([
     ...segments.flat(), ...extensions.flat(), ...arrows.flat(), ...words.corners,
   ]);

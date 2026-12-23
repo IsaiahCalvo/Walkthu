@@ -45,7 +45,7 @@ function rectMark(id: string, left: number, top: number, right: number, bottom: 
 }
 
 // A 36" x 24" sheet drawn 1000 x 500 px on screen (see the mocked rect).
-function layer(annotations: AnnotationRecord[]) {
+function layer(annotations: AnnotationRecord[], activeTool: "select" | "pan" = "select") {
   return (
     <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
       <div data-testid="viewer-viewport">
@@ -54,7 +54,7 @@ function layer(annotations: AnnotationRecord[]) {
           walkthroughId="walkthrough-1"
           floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
           pageCount={{ "floor-1": 1 }}
-          activeTool="select"
+          activeTool={activeTool}
           annotationsByPage={{ "floor-1:0": annotations }}
         />
       </div>
@@ -225,6 +225,64 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     });
     expect(rows.map((row) => row.textContent)).toEqual(expect.arrayContaining(["Group", "Align", "Properties"]));
     expect(rows.filter((row) => !row.querySelector("svg")).map((row) => row.textContent)).toEqual([]);
+  });
+
+  it("opens the page menu under Pan by a right click and by a held finger, and the mark's menu on a mark", async () => {
+    // jsdom draws no canvas: a point in a mark's bounds counts as on it.
+    vi.stubGlobal("Path2D", class {});
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      isPointInPath: () => true,
+      isPointInStroke: () => true,
+    } as unknown as CanvasRenderingContext2D);
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)], "pan"));
+    const pageEl = document.querySelector('[data-page-key="floor-1:0"]')!;
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    const pageMenu = () => document.querySelector('[role="menu"][aria-label="Page"]');
+    fireEvent.contextMenu(pageEl, { clientX: 800, clientY: 400 });
+    await waitFor(() => expect(pageMenu()).not.toBeNull());
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(pageMenu()).toBeNull());
+
+    // The page view stops a Pan press, so the hold must be read before it.
+    pageEl.addEventListener("pointerdown", (event) => event.stopPropagation());
+    vi.useFakeTimers();
+    const finger = { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 800, clientY: 400 };
+    fireEvent.pointerDown(pageEl, finger);
+    fireEvent.pointerMove(pageEl, { ...finger, clientY: 430 });
+    act(() => void vi.advanceTimersByTime(500));
+    expect(pageMenu()).toBeNull();
+    fireEvent.pointerUp(pageEl, finger);
+    fireEvent.pointerDown(pageEl, finger);
+    act(() => void vi.advanceTimersByTime(500));
+    vi.useRealTimers();
+    await waitFor(() => expect(pageMenu()).not.toBeNull());
+    fireEvent.pointerUp(pageEl, finger);
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    fireEvent.contextMenu(pageEl, { clientX: 200, clientY: 50 });
+    await waitFor(() => expect(document.querySelector('[role="menu"][aria-label="Annotation"]')).not.toBeNull());
+    expect(picks.current.selectedIds).toEqual(new Set([A]));
+  });
+
+  it("gives the pick's menu in the gap between two picked marks, and lets go of them on bare page", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
+    const pageEl = document.querySelector('[data-page-key="floor-1:0"]')!;
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    click(hitOf(A));
+    click(hitOf(B), { shiftKey: true });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
+    const frame = await waitFor(() => {
+      const found = document.querySelector("[data-stroke-group-selection] rect");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    vi.spyOn(frame, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 50, 600, 300));
+    fireEvent.contextMenu(pageEl, { clientX: 400, clientY: 200 });
+    await waitFor(() => expect(document.querySelector('[role="menu"][aria-label="2 annotations"]')).not.toBeNull());
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.contextMenu(pageEl, { clientX: 900, clientY: 450 });
+    await waitFor(() => expect(document.querySelector('[role="menu"][aria-label="Page"]')).not.toBeNull());
+    expect(picks.current.selectedIds).toEqual(new Set());
   });
 
   it("adds a mark to the pick with Shift-click and takes it out with Alt-click", async () => {

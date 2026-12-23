@@ -115,7 +115,6 @@ import { marksHidden, subscribeMarksHidden } from "../marks-hidden";
 import {
   clientPointInSvg,
   findHitAnnotationIdAtPoint,
-  svgPointToClient,
   screenToLocalScale,
   cornerKeepsProportions,
   transformForSession,
@@ -265,6 +264,7 @@ import {
   nudgeDeltaForKey,
   nudgeShift,
   nudgedStrokes,
+  ownsArrowKeys,
   arrangeStackItems,
   restackKeyMove,
   turnScaleKeyStep,
@@ -358,14 +358,18 @@ import {
   restampMeasurements,
   type PageSizePt,
 } from "./measure-tool";
-import { MeasureScalePrompt } from "./measure-scale-prompt";
+import { MeasureScaleDialog, type ApplyScaleOptions } from "./measure-scale-dialog";
 import {
   getMarkupPageSize,
   publishMarkups,
   registerMarkupsLoader,
   setMarkupPageSize,
 } from "../markups/markups-store";
-import type { MeasureScale } from "@/lib/measure/measure-scale";
+import { isValidMeasureScale, type MeasureScale } from "@/lib/measure/measure-scale";
+import {
+  readDefaultMeasureScale,
+  saveDefaultMeasureScale,
+} from "@/vendor/survey-viewer/src/utils/measure/measureFormat";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { PLACE_STAMP_EVENT, getPickedStamp, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { mergeMarkPaint } from "./mark-paint";
@@ -1083,7 +1087,7 @@ export function StrokeLayer({
     handleStrokeCancel,
   } = useLiveStrokeState(finishDrawnMark);
 
-  const { addedPages } = usePageOrderDisplay();
+  const { addedPages, positions: pagePositions } = usePageOrderDisplay();
   const pages = useMemo(
     () => enumerateStrokeLayerPages(floors, pageCount, addedPages),
     [addedPages, floors, pageCount],
@@ -1673,6 +1677,80 @@ export function StrokeLayer({
     return () => window.removeEventListener(ADD_MARK_EVENT, onAdd);
   }, [handleStrokeFinalized, ownsActiveViewer, pages, walkthroughId]);
 
+  // Set page scale, on one page or all of them: every measurement there reads
+  // in the new scale, a page with none keeps it in its own record, and a
+  // calibration line stays as a Length. One Undo takes all of it back.
+  const [defaultScale, setDefaultScale] = useState<MeasureScale | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => {
+      const saved = readDefaultMeasureScale();
+      if (isValidMeasureScale(saved)) setDefaultScale(saved);
+    });
+  }, []);
+  const [scaleStep, setScaleStep] = useState<{
+    scale: MeasureScale;
+    pageKeys: ReadonlySet<string>;
+    line: LiveStroke | null;
+  } | null>(null);
+  const appliedScaleStepRef = useRef<typeof scaleStep>(null);
+  const handleApplyScale = useCallback(
+    async (pageKey: string, scale: MeasureScale, { allPages, setDefault }: ApplyScaleOptions, line: LiveStroke | null) => {
+      if (setDefault) {
+        saveDefaultMeasureScale(scale);
+        setDefaultScale(scale);
+      }
+      let everyPage = allPages;
+      if (allPages) {
+        try {
+          await loadAllAnnotations();
+        } catch {
+          everyPage = false;
+          setHistoryError({
+            message: "Couldn’t reach the other pages. The scale is set on this page only.",
+            retryable: false,
+          });
+        }
+      }
+      // A step of its own, so it reads the marks that just loaded.
+      setScaleStep({ scale, pageKeys: new Set(everyPage ? pages.map((page) => page.pageKey) : [pageKey]), line });
+    },
+    [loadAllAnnotations, pages, setHistoryError],
+  );
+  useEffect(() => {
+    if (!scaleStep || appliedScaleStepRef.current === scaleStep) return;
+    appliedScaleStepRef.current = scaleStep;
+    const { scale, pageKeys, line } = scaleStep;
+    const groupId = crypto.randomUUID();
+    const changes: SavedStrokeMutation[] = [];
+    const bare: typeof pages = [];
+    for (const page of pages) {
+      if (!pageKeys.has(page.pageKey)) continue;
+      const marks = effectiveByPage[page.pageKey] ?? [];
+      const record = scaleRecords[page.pageKey];
+      changes.push(...restampMeasurements(marks, scale));
+      if (record && !sameMeasureScale(record.stroke.pageScale, scale)) {
+        changes.push({ annotation: record, stroke: { ...record.stroke, pageScale: scale } as AnnotationStroke });
+      }
+      const measured = line?.pageKey === page.pageKey || marks.some((mark) => mark.stroke.measure && !mark.stroke.locked);
+      if (!record && !measured) bare.push(page);
+    }
+    void (async () => {
+      if (line) void handleStrokeFinalized(line, { historyGroupId: groupId });
+      if (changes.length > 0) await handlePartialErase(changes, groupId);
+      for (let at = 0; at < bare.length; at += 4) {
+        await Promise.all(
+          bare.slice(at, at + 4).map(({ pageKey, floorId, pageIndex }) => {
+            const stroke = pageScaleStroke(scale);
+            return handleStrokeFinalized(
+              { pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke },
+              { historyGroupId: groupId },
+            );
+          }),
+        );
+      }
+    })();
+  }, [effectiveByPage, handlePartialErase, handleStrokeFinalized, pages, scaleRecords, scaleStep]);
+
   const visibleMutationError = mutationError ?? historyError;
 
   // Properties panel (Nightly): typed X / Y / W / H / Turn come back here and
@@ -1754,7 +1832,7 @@ export function StrokeLayer({
           </button>
         </div>
       </StackedToast>
-      {pages.map(({ floorId, pageIndex, pageKey }) => (
+      {pages.map(({ floorId, pageIndex, pageKey }, index) => (
         <PortalToPageWrapper
           key={pageKey}
           floorId={floorId}
@@ -1775,6 +1853,10 @@ export function StrokeLayer({
             textStyle={activeTool === "callout" ? strokeStyles.callout : strokeStyles.text}
             annotations={shownByPage[pageKey] ?? []}
             scaleRecord={scaleRecords[pageKey]}
+            defaultScale={defaultScale}
+            pageNumber={(pagePositions?.get(pageKey) ?? index) + 1}
+            pagesShown={pagePositions?.size ?? pages.length}
+            onApplyScale={handleApplyScale}
             selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
               liveStroke && liveStroke.pageKey === pageKey ? liveStroke : null
@@ -1811,16 +1893,6 @@ export function StrokeLayer({
 
 // Shift held for 10 pt steps must not save the nudge it is part of.
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
-
-/** Focused controls that move with the arrow keys keep them from the nudge. */
-function ownsArrowKeys(target: EventTarget | null) {
-  const element = target as HTMLElement | null;
-  return Boolean(
-    element?.closest?.(
-      '[role="menu"],[role="menuitem"],[role="listbox"],[role="option"],[role="slider"],[role="tablist"],[role="tab"],[role="radiogroup"],[role="radio"],[role="toolbar"],[role="dialog"],[role="tree"],[role="grid"]',
-    ),
-  );
-}
 
 type ArrangeCommand = `align-${AlignMode}` | `space-${DistributeMode}`;
 type MarkCommand =
@@ -1894,6 +1966,12 @@ type PageStrokeOverlayProps = {
   /** The saved text box whose words are open for typing, or null. */
   onEditingText: (annotationId: string | null) => void;
   onPartialEraseRejected: () => void;
+  onApplyScale: (pageKey: string, scale: MeasureScale, options: ApplyScaleOptions, line: LiveStroke | null) => void;
+  /** "Set as default" from Set page scale: what a page with no scale reads in. */
+  defaultScale: MeasureScale | null;
+  /** The page's place in the drawing, from 1, and how many there are. */
+  pageNumber: number;
+  pagesShown: number;
   onSelectAnnotation: (annotationId: string) => void;
   /** Shift-click adds a mark to the pick, Alt-click takes it out (Survey). */
   onChangeSelection: (annotationId: string, change: "add" | "remove") => void;
@@ -1958,6 +2036,10 @@ function PageStrokeOverlay({
   onPartialErase,
   onEditingText,
   onPartialEraseRejected,
+  onApplyScale,
+  defaultScale,
+  pageNumber,
+  pagesShown,
   onSelectAnnotation,
   onChangeSelection,
   onCopyDrop,
@@ -2251,11 +2333,11 @@ function PageStrokeOverlay({
   const [scalePrompt, setScalePrompt] = useState<{
     draft: PathDraft | null;
     armLength?: () => void;
-    /** Screen position (CSS px) beside the last corner, kept in the window. */
-    left: number;
-    top: number;
   } | null>(null);
-  const pageScale = useMemo(() => scaleRecord?.stroke.pageScale ?? pageMeasureScale(annotations), [annotations, scaleRecord]);
+  const pageScale = useMemo(
+    () => scaleRecord?.stroke.pageScale ?? pageMeasureScale(annotations) ?? defaultScale,
+    [annotations, defaultScale, scaleRecord],
+  );
   const isStampToolActive = activeTool === "stamp";
   const isTextHighlightActive = activeTool === "text-highlight";
   const pageTextRef = useRef<PageTextData | null>(null);
@@ -3230,9 +3312,9 @@ function PageStrokeOverlay({
     [annotations, canMutate, eventToPercent, pageRect.h, pageRect.w, selectedAnnotationIds, suiteMatch],
   );
 
-  const saveMeasurement = useCallback(
-    (draft: PathDraft, scale?: MeasureScale) => {
-      if (!isMeasureTool(draft.tool)) return;
+  const measuredMark = useCallback(
+    (draft: PathDraft, scale?: MeasureScale): LiveStroke | null => {
+      if (!isMeasureTool(draft.tool)) return null;
       const stroke = measurementStroke({
         // Survey: a Perimeter ended away from its first corner stays open.
         kind: draft.tool === "measure-perimeter" && !draft.closed ? "length" : measureKindForTool(draft.tool),
@@ -3245,20 +3327,10 @@ function PageStrokeOverlay({
         fillColor: penStyle.fillColor,
         fillOpacity: penStyle.fillOpacity,
       });
-      if (!stroke) return;
-      onTextCreate({
-        pageKey,
-        floorId,
-        pageIndex,
-        kind: "pen",
-        points: stroke.points,
-        pointerId: -1,
-        shapeStroke: stroke,
-      });
+      return stroke && { pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke };
     },
     [
       floorId,
-      onTextCreate,
       pageIndex,
       pageKey,
       penStyle.color,
@@ -3271,27 +3343,14 @@ function PageStrokeOverlay({
     ],
   );
 
-  const applyScaleFromPrompt = useCallback(
-    async (scale: MeasureScale) => {
+  const applyScale = useCallback(
+    (scale: MeasureScale, options: ApplyScaleOptions) => {
       const draft = scalePrompt?.draft ?? null;
       setScalePrompt(null);
       setCalibrating(false);
-      const changes = restampMeasurements(annotations, scale);
-      if (scaleRecord && !sameMeasureScale(scaleRecord.stroke.pageScale, scale)) {
-        changes.push({ annotation: scaleRecord, stroke: { ...scaleRecord.stroke, pageScale: scale } });
-      }
-      for (let i = 0; i < changes.length; i += ANNOTATION_MUTATION_LIMITS.maxOperations) {
-        await onPartialErase(changes.slice(i, i + ANNOTATION_MUTATION_LIMITS.maxOperations));
-      }
-      if (draft) {
-        saveMeasurement(draft, scale);
-      } else if (!scaleRecord && !annotations.some((mark) => mark.stroke.measure && !mark.stroke.locked)) {
-        // A blank sheet has no measurement to carry its scale yet.
-        const stroke = pageScaleStroke(scale);
-        onTextCreate({ pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke });
-      }
+      onApplyScale(pageKey, scale, options, draft && measuredMark(draft, scale));
     },
-    [annotations, onPartialErase, saveMeasurement, scalePrompt, scaleRecord, onTextCreate, pageKey, floorId, pageIndex],
+    [measuredMark, onApplyScale, pageKey, scalePrompt],
   );
 
   const strokeForPathDraft = useCallback(
@@ -3325,26 +3384,13 @@ function PageStrokeOverlay({
       if (isMeasureTool(draft.tool)) {
         if (!calibrating) {
           // An unscaled sheet reads in paper inches until its scale is set.
-          saveMeasurement(draft, pageScale ?? undefined);
+          const mark = measuredMark(draft, pageScale ?? undefined);
+          if (mark) onTextCreate(mark);
         } else if (
           new Set(draft.points.map((point) => `${point.xPct}:${point.yPct}`)).size >=
           minCorners
         ) {
-          const last = draft.points[draft.points.length - 1]!;
-          const anchor = svgRef.current
-            ? svgPointToClient(svgRef.current, last.xPct * pageRect.w, last.yPct * pageRect.h)
-            : null;
-          const promptWidth = 260;
-          const promptHeight = 240;
-          const viewportWidth = typeof window === "undefined" ? 1024 : window.innerWidth;
-          const viewportHeight = typeof window === "undefined" ? 768 : window.innerHeight;
-          const anchorX = anchor?.x ?? 0;
-          const anchorY = anchor?.y ?? 0;
-          setScalePrompt({
-            draft,
-            left: Math.max(8, Math.min(anchorX + 12, viewportWidth - promptWidth - 8)),
-            top: Math.max(8, Math.min(anchorY + 12, viewportHeight - promptHeight - 8)),
-          });
+          setScalePrompt({ draft });
         }
         return;
       }
@@ -3369,12 +3415,10 @@ function PageStrokeOverlay({
       pageIndex,
       pageKey,
       calibrating,
-      pageRect.h,
-      pageRect.w,
       pageScale,
       penStyle.opacity,
       suiteMatch,
-      saveMeasurement,
+      measuredMark,
       setPathDraft,
       strokeForPathDraft,
     ],
@@ -3420,11 +3464,7 @@ function PageStrokeOverlay({
       const activePage = viewport?.dataset.activePageKey ?? viewport?.querySelector<HTMLElement>("[data-page-key]")?.dataset.pageKey;
       if (activePage !== pageKey) return;
       const armLength = (event as CustomEvent<{ armLength?: () => void }>).detail?.armLength;
-      setScalePrompt({
-        draft: null, armLength,
-        left: Math.max(8, (window.innerWidth - 248) / 2),
-        top: Math.max(8, (window.innerHeight - 240) / 2),
-      });
+      setScalePrompt({ draft: null, armLength });
     };
     window.addEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
     return () => window.removeEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
@@ -5095,6 +5135,8 @@ function PageStrokeOverlay({
     (point: { x: number; y: number; touch: boolean }, annotationId: string | null) => {
       // A press on one of the picked marks keeps the others picked.
       if (annotationId && !selectedAnnotationIds.has(annotationId)) onSelectAnnotation(annotationId);
+      // Under Select a press on bare page lets go of the pick, as a click does.
+      if (!annotationId && isSelectTool) onClearSelection();
       setVertexMenu(null);
       setCanvasMenu({
         ...point,
@@ -5102,7 +5144,7 @@ function PageStrokeOverlay({
         at: clientToPagePoint(point.x, point.y),
       });
     },
-    [clientToPagePoint, onSelectAnnotation, selectedAnnotationIds],
+    [clientToPagePoint, isSelectTool, onClearSelection, onSelectAnnotation, selectedAnnotationIds],
   );
   // iPad Safari sends no contextmenu for a held finger: a still hold opens
   // the same menu (Survey's long press on a mark or the page).
@@ -5120,7 +5162,8 @@ function PageStrokeOverlay({
       [clearTouchTextTap, openCanvasMenu],
     ),
   );
-  const canvasMenuEnabled = isSelectTool && canMutate && isNearViewport;
+  // Pan opens the same menus, by a right click or a held finger (Survey).
+  const canvasMenuEnabled = (isSelectTool || isPanTool) && canMutate && isNearViewport;
   const selectedIdRef = useRef<string | null>(null);
   useEffect(() => {
     selectedIdRef.current = selectedAnnotation?.id ?? null;
@@ -5189,6 +5232,13 @@ function PageStrokeOverlay({
       "[data-pin-id], [data-stroke-hit-segment], [data-selection-handle], [data-poly-vertex], [data-add-vertex], input, textarea, select, button, a, [contenteditable='true'], [role='menu']";
     const isOwn = (target: EventTarget | null) =>
       Boolean((target as Element | null)?.closest?.(own));
+    const pickedMark = () => selectedIdRef.current ?? [...pickedNowRef.current][0] ?? null;
+    // Anywhere inside the frame of the pick, one mark or several, is the pick.
+    const pickedMarkAt = (x: number, y: number) => {
+      const frame = (groupFrameRef.current ?? selectionFrameRef.current)?.getBoundingClientRect();
+      if (!frame || frame.width <= 0 || frame.height <= 0) return null;
+      return x >= frame.left && x <= frame.right && y >= frame.top && y <= frame.bottom ? pickedMark() : null;
+    };
     const onContextMenu = (event: MouseEvent) => {
       if (event.defaultPrevented) return;
       // The picked mark's own handles (box corners, side "+") give its menu.
@@ -5202,21 +5252,9 @@ function PageStrokeOverlay({
       event.preventDefault();
       cancelMarkLongPress();
       const pointerType = (event as PointerEvent).pointerType;
-      const frameRect = selectedIdRef.current
-        ? selectionFrameRef.current?.getBoundingClientRect()
-        : null;
-      const insideSelectedFrame = Boolean(
-        frameRect &&
-          frameRect.width > 0 &&
-          frameRect.height > 0 &&
-          event.clientX >= frameRect.left &&
-          event.clientX <= frameRect.right &&
-          event.clientY >= frameRect.top &&
-          event.clientY <= frameRect.bottom,
-      );
-      const textSelectMarkId =
-        !onHandle && isTextSelectMode
-          ? pickMarkAtClientPoint(event.clientX, event.clientY)
+      const markUnderId =
+        !onHandle && (isTextSelectMode || isPanTool)
+          ? pickMarkAtClientPoint(event.clientX, event.clientY, pointerType || "mouse")
           : null;
       openCanvasMenu(
         {
@@ -5224,12 +5262,14 @@ function PageStrokeOverlay({
           y: event.clientY,
           touch: pointerType === "touch" || pointerType === "pen",
         },
-        textSelectMarkId ?? (onHandle || insideSelectedFrame ? selectedIdRef.current : null),
+        markUnderId ?? (onHandle ? pickedMark() : pickedMarkAt(event.clientX, event.clientY)),
       );
     };
     const onPointerDown = (event: PointerEvent) => {
       if (isOwn(event.target)) return;
-      pressedMarkRef.current = null;
+      pressedMarkRef.current =
+        (isPanTool ? pickMarkAtClientPoint(event.clientX, event.clientY, event.pointerType) : null) ??
+        pickedMarkAt(event.clientX, event.clientY);
       armMarkLongPress(event);
     };
     // The lift that ends a hold must not also clear the selection or place
@@ -5240,11 +5280,12 @@ function PageStrokeOverlay({
       event.stopPropagation();
     };
     page.addEventListener("contextmenu", onContextMenu);
-    page.addEventListener("pointerdown", onPointerDown);
+    // The page view keeps a Pan press for itself, so it is read on the way down.
+    page.addEventListener("pointerdown", onPointerDown, isPanTool);
     page.addEventListener("click", onClick, true);
     return () => {
       page.removeEventListener("contextmenu", onContextMenu);
-      page.removeEventListener("pointerdown", onPointerDown);
+      page.removeEventListener("pointerdown", onPointerDown, isPanTool);
       page.removeEventListener("click", onClick, true);
     };
   }, [
@@ -5253,6 +5294,7 @@ function PageStrokeOverlay({
     canvasMenuEnabled,
     consumeMarkLongPressClick,
     pickMarkAtClientPoint,
+    isPanTool,
     isTextSelectMode,
     openCanvasMenu,
   ]);
@@ -5777,8 +5819,11 @@ function PageStrokeOverlay({
   // Survey w58 (moveModifier.js, SVGAnnotationLayer.jsx:10966-10985): with
   // Cmd / Ctrl held the whole selection box is a move handle, on top of the
   // marks; the rotate grabber stays above it.
+  const inputKind = useInputKind();
+  const gripKind = boxDragMoveKind(inputKind) === "grip";
+  // A finger's grip shows under a drawing tool too, while that tool may grab the pick.
   const zoneMarks =
-    suiteMatch && (isSelectTool || panHoldsPick) && canMutate && !textEdit && !editingBox
+    suiteMatch && (isSelectTool || panHoldsPick || (gripKind && grabsPick)) && canMutate && !textEdit && !editingBox
       ? annotations.filter(
           (annotation) =>
             selectedAnnotationIds.has(annotation.id) &&
@@ -5792,15 +5837,14 @@ function PageStrokeOverlay({
   // Survey 'box-drag-move': with no key held the same box, under the marks and
   // the Nodes, moves the pick, so an empty rectangle moves from its inside. A
   // finger there still pans.
-  const inputKind = useInputKind();
   const boxZoneShown =
     zoneMarks.length > 0 &&
     !zoneShown &&
     !modifierMove &&
     !isTextSelectMode &&
     transformSession === null &&
-    boxDragMoveKind(inputKind) === "zone";
-  const gripShown = zoneMarks.length > 0 && !isTextSelectMode && boxDragMoveKind(inputKind) === "grip";
+    !gripKind;
+  const gripShown = zoneMarks.length > 0 && !isTextSelectMode && gripKind;
   const zoneBoxes = zoneShown || boxZoneShown || gripShown
     ? annotations.flatMap((annotation) => {
         if (!selectedAnnotationIds.has(annotation.id)) return [];
@@ -5838,6 +5882,35 @@ function PageStrokeOverlay({
           return { suite: true, spacingPx: span > 0 ? span / 2 / handleScale : undefined };
         })()
       : undefined;
+
+  // Survey's glow: on the mark under the pointer, on any selected text-markup,
+  // and on every member of a pick of more than one. It lies over the ink; a
+  // cloud's lies under it, so only its rim shows.
+  const hoverGlow = (underInk: boolean) =>
+    shouldPaintAnnotations && (glowsOnHover || showsPick) && !selectionGesture
+      ? annotations.flatMap((a) => {
+          const isPicked = selectedAnnotationIds.has(a.id);
+          const isTextMarkup = Boolean(a.stroke.textMarkup);
+          const glow =
+            a.id === hoveredMarkId
+              ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
+              : (isTextMarkup && isPicked) ||
+                (selectedAnnotationIds.size > 1 && isPicked);
+          if (!glow || erasePreview.get(a.id) === "deleted") return [];
+          if ((a.stroke.lineStyle === "cloud") !== underInk) return [];
+          return [
+            <MarkHoverGlow
+              key={`glow:${a.id}`}
+              stroke={previewStroke(a) as CanonicalAnnotationStroke}
+              pageWidth={pageRect.w}
+              pageHeight={pageRect.h}
+              screenToLocal={visualScreenToLocalScale}
+              cloudUnitScale={cloudUnitScale}
+              selected={isPicked}
+            />,
+          ];
+        })
+      : null;
 
   return (
     <>
@@ -5924,31 +5997,7 @@ function PageStrokeOverlay({
             ))}
           </g>
         ) : null}
-        {shouldPaintAnnotations && (glowsOnHover || showsPick) && !selectionGesture
-          ? annotations.flatMap((a) => {
-              // Survey's glow: on the mark under the pointer, on any selected
-              // text-markup, and on every member of a pick of more than one.
-              const isPicked = selectedAnnotationIds.has(a.id);
-              const isTextMarkup = Boolean(a.stroke.textMarkup);
-              const glow =
-                a.id === hoveredMarkId
-                  ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
-                  : (isTextMarkup && isPicked) ||
-                    (selectedAnnotationIds.size > 1 && isPicked);
-              if (!glow || erasePreview.get(a.id) === "deleted") return [];
-              return [
-                <MarkHoverGlow
-                  key={`glow:${a.id}`}
-                  stroke={previewStroke(a) as CanonicalAnnotationStroke}
-                  pageWidth={pageRect.w}
-                  pageHeight={pageRect.h}
-                  screenToLocal={visualScreenToLocalScale}
-                  cloudUnitScale={cloudUnitScale}
-                  selected={isPicked}
-                />,
-              ];
-            })
-          : null}
+        {hoverGlow(true)}
         {/* Saved and preview ink. The SVG hit paths are above the pin layer. */}
         {shouldPaintAnnotations
           ? [...copyOrigins, ...annotations].map((a) => {
@@ -6369,6 +6418,7 @@ function PageStrokeOverlay({
               );
             })
           : null}
+        {hoverGlow(false)}
         {drawSnap ? (
           <DrawSnapMark
             target={drawSnap}
@@ -6998,70 +7048,60 @@ function PageStrokeOverlay({
             <div
               data-measure-scale-chip={pageKey}
               role="status"
-              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] phone:bottom-[calc(var(--phone-dock-bar,46px)+57px)] phone:z-[90] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
+              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] phone:bottom-[calc(var(--phone-dock-bar,46px)+57px)] phone:z-[90] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[11px] leading-[13px] text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
             >
-              <span>{calibrating ? "Draw along a length you know." : "No scale set. Lengths read 1:1."}</span>
-              <button
-                type="button"
-                data-measure-set-scale-button={calibrating ? undefined : ""}
-                onClick={() => {
-                  if (calibrating) {
+              <span>{calibrating ? "Trace a known distance to set the scale." : "No scale set. Lengths read 1:1."}</span>
+              {calibrating ? (
+                <button
+                  type="button"
+                  aria-label="Stop calibrating"
+                  data-plain-states
+                  onClick={() => {
                     setCalibrating(false);
                     setPathDraft(null);
                     setPathHover(null);
-                    return;
-                  }
-                  setScalePrompt({
-                    draft: null,
-                    left: Math.max(8, (window.innerWidth - 248) / 2),
-                    top: Math.max(8, (window.innerHeight - 240) / 2),
-                  });
-                }}
-                className="flex-none rounded-full bg-[var(--accent)] px-3 py-1 font-medium text-[var(--on-accent)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:duration-0"
-              >
-                {calibrating ? "Cancel" : "Set scale"}
-              </button>
+                  }}
+                  className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] pointer-coarse:h-9 pointer-coarse:w-9"
+                >
+                  <CloseIcon size={12} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-measure-set-scale-button=""
+                  onClick={() => setScalePrompt({ draft: null })}
+                  className="flex-none rounded-full bg-[var(--accent)] px-3 py-1 font-medium text-[var(--on-accent)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:duration-0"
+                >
+                  Set scale
+                </button>
+              )}
             </div>,
             document.body,
           )
         : null}
 
-      {scalePrompt && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              className="fixed inset-0 z-[1000] bg-black/25"
-              onPointerDown={(event) => {
-                if (event.currentTarget !== event.target) return;
-                setScalePrompt(null);
-                setCalibrating(false);
-              }}
-            >
-              <div style={{ position: "absolute", left: scalePrompt.left, top: scalePrompt.top }}>
-              <MeasureScalePrompt
-                calibrationLengthPt={
-                  scalePrompt.draft?.tool === "measure-length" &&
-                  scalePrompt.draft.points.length === 2 &&
-                  pageSizePt
-                    ? measuredValuePt("length", scalePrompt.draft.points, pageSizePt)
-                    : null
-                }
-                current={pageScale}
-                onDrawCalibration={!scalePrompt.draft ? () => {
-                  scalePrompt.armLength?.();
-                  setCalibrating(true);
-                  setScalePrompt(null);
-                } : undefined}
-                onApply={(scale) => void applyScaleFromPrompt(scale)}
-                onCancel={() => {
-                  setScalePrompt(null);
-                  setCalibrating(false);
-                }}
-              />
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      {scalePrompt ? (
+        <MeasureScaleDialog
+          pageNumber={pageNumber}
+          pageCount={pagesShown}
+          lengthPt={
+            scalePrompt.draft?.tool === "measure-length" && scalePrompt.draft.points.length === 2 && pageSizePt
+              ? measuredValuePt("length", scalePrompt.draft.points, pageSizePt)
+              : null
+          }
+          currentScale={pageScale}
+          onApply={applyScale}
+          onCalibrate={() => {
+            scalePrompt.armLength?.();
+            setCalibrating(true);
+            setScalePrompt(null);
+          }}
+          onCancel={() => {
+            setScalePrompt(null);
+            setCalibrating(false);
+          }}
+        />
+      ) : null}
 
       {shouldPaintAnnotations &&
       ((canSelect && showsPick && !isTextSelectMode) || (canMutate && isEraserTool && eraserMode === "entire"))
@@ -7085,7 +7125,15 @@ function PageStrokeOverlay({
               <g
                 key={annotation.id}
                 data-pan-interactive={panHoldsPick ? "true" : undefined}
-                style={{ cursor: showsPick && canEditMark ? (selectionGesture ? "grabbing" : "move") : "pointer" }}
+                style={{
+                  // Survey: a pointer on a mark that can be picked, a move cross on the pick.
+                  cursor:
+                    showsPick && canEditMark && selectionGesture
+                      ? "grabbing"
+                      : showsPick && canEditMark && selectedAnnotationIds.has(annotation.id)
+                        ? "move"
+                        : "pointer",
+                }}
                 onPointerDown={
                   showsPick
                     ? (event) => {
@@ -7343,7 +7391,7 @@ function PageStrokeOverlay({
               )
             }
           >
-            <RotateGlyph />
+            <RotateGlyph angle={frameAngle} />
           </RotationHandle>
           )}
         </>

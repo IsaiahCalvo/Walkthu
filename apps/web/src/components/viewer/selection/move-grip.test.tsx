@@ -53,6 +53,19 @@ describe("the finger's move grip", () => {
     expect(spot()).toEqual([200, 264]);
   });
 
+  it("goes beside the turn handle when the settings strip covers its top half", () => {
+    // The strip lies over the first 35px of the view: the middle of the grip is clear, its top is not.
+    const strip = document.body.appendChild(document.createElement("div"));
+    document.elementsFromPoint = (_x, y) => (y < 135 ? [strip] : []);
+    try {
+      render(page(180, 316));
+      expect(spot()).toEqual([244, 316]);
+    } finally {
+      strip.remove();
+      Reflect.deleteProperty(document, "elementsFromPoint");
+    }
+  });
+
   it("steps aside when the turn handle has gone above", () => {
     render(page(300, 264));
     expect(spot()).toEqual([244, 264]);

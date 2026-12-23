@@ -37,6 +37,19 @@ type KeyLike = {
   altKey: boolean;
 };
 
+/**
+ * Focused controls that move with the arrow keys keep them from the nudge. The
+ * bar over a pick has none of its own, so its buttons leave the arrows to the
+ * pick (Survey); a card or menu opened from it still keeps them.
+ */
+export function ownsArrowKeys(target: EventTarget | null) {
+  if (!(target instanceof Element)) return false;
+  const owner = target.closest(
+    '[role="menu"],[role="menuitem"],[role="listbox"],[role="option"],[role="slider"],[role="tablist"],[role="tab"],[role="radiogroup"],[role="radio"],[role="toolbar"],[role="dialog"],[role="tree"],[role="grid"]',
+  );
+  return owner !== null && !owner.matches("[data-selection-quick-bar]");
+}
+
 /** Points to move for an arrow key: 1, or 10 with Shift. Null for other keys. */
 export function nudgeDeltaForKey(event: KeyLike) {
   if (!isArrowKey(event.key)) return null;
