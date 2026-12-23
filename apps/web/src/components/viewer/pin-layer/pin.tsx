@@ -30,12 +30,9 @@ import {
   pinScreenStyle,
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
-import { saveNodeChange } from "./node-change-outbox";
-import { NODE_NOT_FOUND_REASON } from "@/lib/node-change-conflict";
-import { announceNodeChangeRefused } from "./node-change-refusals";
+import { saveNodeMove } from "./save-node-move";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "../viewer-active-state";
-import { nodeUpdateCommand } from "./node-history";
 import { useIsReadonly } from "../viewer-mode";
 import { useTrackNodeStep } from "./use-node-history";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
@@ -97,6 +94,17 @@ export type PinProps = {
    * the pin to track the cursor 1:1 at any zoom level.
    */
   zoom?: number;
+  /** Moves the whole pick when this Node is dragged as one of several (Survey). */
+  pickDrag?: NodePickDrag;
+};
+
+/** Moves are page fractions, in the page's own directions. */
+export type NodePickDrag = {
+  /** False when this Node is not part of a bigger pick, so it moves alone. */
+  start: (pinId: string) => boolean;
+  move: (dx: number, dy: number) => void;
+  end: (dx: number, dy: number) => void;
+  cancel: () => void;
 };
 
 export function Pin({
@@ -119,6 +127,7 @@ export function Pin({
   onEraserClick,
   cursorOverride,
   zoom = 1,
+  pickDrag,
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
   const viewerWalkthroughId = useViewerActiveState().walkthroughId;
@@ -134,6 +143,7 @@ export function Pin({
   const readonly = useIsReadonly();
   const canDrag = dragEnabled && !readonly;
   const draggedRef = useRef(false);
+  const draggingPickRef = useRef(false);
 
   // Report the pin element to PinLayer so Popup + PinHoverTooltip can anchor to it.
   const reportMount = useCallback(
@@ -177,13 +187,36 @@ export function Pin({
     }
   }
 
+  /** A screen move as fractions of the page, in the page's own directions. */
+  function pageFractionOf(dx: number, dy: number) {
+    const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
+    if (!wrapper) return { dx: 0, dy: 0 };
+    const viewRotation = viewRotationOf(wrapper);
+    const size = unturnedScreenSize(wrapper.getBoundingClientRect(), viewRotation);
+    const move = screenDeltaToLocal(dx, dy, viewRotation);
+    return {
+      dx: size.width > 0 ? move.dx / size.width : 0,
+      dy: size.height > 0 ? move.dy / size.height : 0,
+    };
+  }
+
   usePinDrag(elRef, pinId, canDrag, {
     onDragStart: () => {
       draggedRef.current = true;
+      draggingPickRef.current = pickDrag?.start(pinId) ?? false;
+      if (draggingPickRef.current) {
+        dispatch({ type: "DRAG_STARTED", pinId, keepPick: true });
+        return;
+      }
       clearImportedSelection();
       dispatch({ type: "DRAG_STARTED", pinId });
     },
     onDragMove: (_id, dx, dy) => {
+      if (draggingPickRef.current) {
+        const move = pageFractionOf(dx, dy);
+        pickDrag?.move(move.dx, move.dy);
+        return;
+      }
       // Inline style mutation during drag — React doesn't track this, so it's
       // cheap (no re-render per frame). Cleared on DRAG_ENDED.
       //
@@ -209,10 +242,17 @@ export function Pin({
       }
     },
     onDragCancel: () => {
-      clearInlineStyles();
+      if (draggingPickRef.current) pickDrag?.cancel();
+      else clearInlineStyles();
       dispatch({ type: "DRAG_ENDED" });
     },
     onDragEnd: async (_id, dx, dy) => {
+      if (draggingPickRef.current) {
+        const move = pageFractionOf(dx, dy);
+        pickDrag?.end(move.dx, move.dy);
+        dispatch({ type: "DRAG_ENDED" });
+        return;
+      }
       const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
       if (!wrapper) {
         dispatch({ type: "DRAG_ENDED" });
@@ -250,34 +290,17 @@ export function Pin({
       dispatch({ type: "DRAG_ENDED" });
       clearInlineStyles(newXPct, newYPct);
 
-      // Offline (KAL-688): the move is kept on this device and sent later.
-      await trackNodeStep(async () => {
-        const result = await saveNodeChange(
-          viewerWalkthroughId,
+      await trackNodeStep(() =>
+        saveNodeMove({
+          walkthroughId: viewerWalkthroughId,
           pinId,
-          { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
-          // Where it was, so a move kept offline can't land on a newer one (#610).
-          { xPct, yPct },
-        );
-        if (!viewerWalkthroughId) return null;
-        if (!result.ok) {
-          // Refused: put the Node back and say so (node-change-notice.tsx).
-          dispatch({ type: "NODE_POSITION_OPTIMISTIC", pinId, xPct, yPct });
-          // A Node someone else deleted is told by saveNodeChange itself.
-          if (result.reason !== NODE_NOT_FOUND_REASON) announceNodeChangeRefused({
-            walkthroughId: viewerWalkthroughId,
-            change: { nodeId: pinId, fields: { xPct: newXPct, yPct: newYPct } },
-            reason: result.reason,
-          });
-          return null;
-        }
-        return nodeUpdateCommand(
-          viewerWalkthroughId,
-          pinId,
-          { xPct, yPct, pageIndex, floorId },
-          { xPct: newXPct, yPct: newYPct, pageIndex, floorId },
-        );
-      });
+          floorId,
+          pageIndex,
+          from: { xPct, yPct },
+          to: { xPct: newXPct, yPct: newYPct },
+          dispatch,
+        }),
+      );
     },
   });
 

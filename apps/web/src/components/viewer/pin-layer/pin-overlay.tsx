@@ -51,6 +51,7 @@ import {
 import { createNodeAction } from "@/app/actions/node-actions";
 import { nodeCreateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
+import { useNodePickMove } from "./use-node-pick-move";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type {
   MarqueeSelectionMode,
@@ -311,6 +312,16 @@ function PinOverlayComponent({
   } | null>(null);
   const marqueeDragRef = useRef<MarqueeDragState | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const { shown: movedNodes, pickDrag } = useNodePickMove({
+    walkthroughId,
+    floorId,
+    pageIndex,
+    nodes,
+    selectedPinIds: overlayState.selectedPinIds,
+    optimisticPositions: overlayState.optimisticPositions,
+    overlayRef,
+    dispatch,
+  });
   const isPlaceMode = overlayState.activeTool === "place-node";
   const isEraserMode = overlayState.activeTool === "eraser";
   const dragEnabled = PIN_TOOLS.has(overlayState.activeTool);  // D-08
@@ -1172,7 +1183,7 @@ function PinOverlayComponent({
         // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
         // updateNodeAction no longer revalidates the route, so initialData.nodes only
         // refreshes on full reload; until then this map keeps the new coords visible.
-        const optimistic = overlayState.optimisticPositions.get(n.id);
+        const optimistic = movedNodes?.get(n.id) ?? overlayState.optimisticPositions.get(n.id);
         return (
           <Pin
             key={n.id}
@@ -1195,6 +1206,7 @@ function PinOverlayComponent({
             onEraserClick={onEraserClick}
             cursorOverride={isMarqueeActive ? "crosshair" : isPanMode ? "grab" : undefined}
             zoom={zoom}
+            pickDrag={pickDrag}
           />
         );
       })}

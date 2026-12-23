@@ -400,7 +400,7 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     expect(document.querySelector('[data-selection-handle="mb"]')).toBeNull();
   });
 
-  it("exposes Edit text in the selection quick bar and More menu for a selected text markup", async () => {
+  it("opens the words from More, Edit text; the quick bar has no button for it, as in Survey", async () => {
     renderLayer([savedTextAnnotation(TEXT_ID, "Check door frame")]);
 
     const hitTarget = await waitFor(() => {
@@ -417,16 +417,7 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
       return el!;
     });
 
-    // Quick bar exposes Edit text directly.
-    const editTextButton = within(quickBar).getByRole("button", { name: "Edit text" });
-    fireEvent.click(editTextButton);
-
-    const editor = await screen.findByRole("textbox", { name: "Edit text" });
-    expect((editor as HTMLTextAreaElement).value).toBe("Check door frame");
-    fireEvent.keyDown(editor, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
-
-    // More menu also exposes Edit text and opens the editor.
+    expect(within(quickBar).queryByRole("button", { name: "Edit text" })).toBeNull();
     const moreButton = within(quickBar).getByRole("button", { name: "More" });
     fireEvent.click(moreButton);
 
@@ -552,14 +543,9 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     });
     const blankPlan = document.querySelector<HTMLElement>('[data-page-key="floor-1:0"]')!;
 
-    // 1. Open via quick bar Edit text, change words, then touch-tap blank plan space (no blur event).
+    // 1. Open with a double tap, change words, then touch-tap blank plan space (no blur event).
+    touchTap(hitTarget, { pointerId: 19 });
     touchTap(hitTarget, { pointerId: 20 });
-    const quickBar = await waitFor(() => {
-      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
-      expect(el).not.toBeNull();
-      return el!;
-    });
-    fireEvent.click(within(quickBar).getByRole("button", { name: "Edit text" }));
 
     const touchEditor = await screen.findByRole("textbox", { name: "Edit text" });
     fireEvent.change(touchEditor, { target: { value: "Saved by blank touch tap" } });

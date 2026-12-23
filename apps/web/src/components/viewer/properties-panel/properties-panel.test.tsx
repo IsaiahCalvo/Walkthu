@@ -8,6 +8,7 @@ import { PropertiesPanel } from "./properties-panel";
 import {
   isPropertiesPanelOpen,
   PROPERTIES_APPLY_EVENT,
+  resetPropertiesPanelForTests,
   setPropertiesPanelOpen,
   type PropertiesApplyDetail,
 } from "./properties-panel-store";
@@ -43,7 +44,22 @@ afterEach(() => {
 });
 
 describe("PropertiesPanel", () => {
-  it("opens automatically when a mark is picked and sends a typed X (#441)", async () => {
+  it("a pick alone never opens it; Expand menu does, and the next visit keeps the choice, as in Survey", () => {
+    window.localStorage.clear();
+    resetPropertiesPanelForTests();
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+    });
+    render(<PropertiesPanel walkthroughId="w" />);
+    expect(screen.queryByText("1 annotation selected")).toBeNull();
+    act(() => setPropertiesPanelOpen(true));
+    expect(screen.getByText("1 annotation selected")).toBeTruthy();
+    resetPropertiesPanelForTests();
+    expect(isPropertiesPanelOpen()).toBe(true);
+  });
+
+  it("shows the picked mark and sends a typed X (#441)", async () => {
     act(() => {
       setMarkupPageSize("f:0", { width: 600, height: 400 });
       publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));

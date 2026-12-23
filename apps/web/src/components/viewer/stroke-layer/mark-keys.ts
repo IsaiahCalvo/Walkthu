@@ -4,6 +4,7 @@ import { getMarkupPageSize } from "../markups/markups-store";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import type { CanvasMenuAction } from "../canvas-context-menu";
 import { marksBounds, shiftMark, shortcutModifier } from "./mark-clipboard";
+import { clampPickMove, unionPickBox, type PickBox } from "../selection/pick-move";
 
 /**
  * Survey's keys for picked marks (utils/annotationFamilyRules.js and the
@@ -82,9 +83,18 @@ export function turnScaleKeyStep(event: KeyLike): TurnScaleStep | null {
   }
 }
 
+/** A nudge in points as page fractions, cut short so the box stays on its page. */
+export function nudgeShift(pageKey: string, box: PickBox | null, nudge: { dxPt: number; dyPt: number }) {
+  const size = getMarkupPageSize(pageKey) ?? { width: 612, height: 792 };
+  if (!box || !(size.width > 0) || !(size.height > 0)) return null;
+  const { dx, dy } = clampPickMove(box, nudge.dxPt / size.width, nudge.dyPt / size.height);
+  return Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9 ? null : { dx, dy };
+}
+
 /**
  * Where nudged marks land: each page's marks move together by the nudge in
- * points, cut short at the page edge so the group stays whole.
+ * points, cut short at the page edge so the group stays whole. The Nodes
+ * picked with them (their box per page) count as part of the group.
  */
 export function nudgedStrokes<
   T extends { id: string; floor_id: string | null; pageIndex: number; stroke: AnnotationStroke },
@@ -92,27 +102,31 @@ export function nudgedStrokes<
   marks: readonly T[],
   nudge: { dxPt: number; dyPt: number },
   pageKeyOf: (mark: T) => string,
+  nodeBoxes?: ReadonlyMap<string, PickBox>,
 ): Map<string, AnnotationStroke> {
-  const byPage = new Map<string, T[]>();
-  for (const mark of marks) {
-    const key = pageKeyOf(mark);
-    byPage.set(key, [...(byPage.get(key) ?? []), mark]);
-  }
   const moved = new Map<string, AnnotationStroke>();
-  for (const [pageKey, group] of byPage) {
-    const size = getMarkupPageSize(pageKey) ?? { width: 612, height: 792 };
-    const bounds = marksBounds(group.map((mark) => mark.stroke as CanonicalAnnotationStroke));
-    if (!bounds || !(size.width > 0) || !(size.height > 0)) continue;
-    const dx = Math.max(-bounds.left, Math.min(1 - bounds.right, nudge.dxPt / size.width));
-    const dy = Math.max(-bounds.top, Math.min(1 - bounds.bottom, nudge.dyPt / size.height));
-    if (Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9) continue;
+  for (const [pageKey, group] of marksByPage(marks, pageKeyOf)) {
+    const shift = nudgeShift(pageKey, unionPickBox([marksBox(group), nodeBoxes?.get(pageKey)]), nudge);
+    if (!shift) continue;
     for (const mark of group) {
-      const stroke = shiftMark(mark.stroke as CanonicalAnnotationStroke, dx, dy);
+      const stroke = shiftMark(mark.stroke as CanonicalAnnotationStroke, shift.dx, shift.dy);
       if (stroke) moved.set(mark.id, stroke as AnnotationStroke);
     }
   }
   return moved;
 }
+
+export function marksByPage<T>(marks: readonly T[], pageKeyOf: (mark: T) => string) {
+  const byPage = new Map<string, T[]>();
+  for (const mark of marks) {
+    const key = pageKeyOf(mark);
+    byPage.set(key, [...(byPage.get(key) ?? []), mark]);
+  }
+  return byPage;
+}
+
+export const marksBox = (marks: readonly { stroke: AnnotationStroke }[]) =>
+  marksBounds(marks.map((mark) => mark.stroke as CanonicalAnnotationStroke));
 
 /** Arrange ▸ for drawn marks: Drawboard's four rows and keys, as on imported shapes. */
 export function arrangeStackItems({ atTop, atBottom, run }: {

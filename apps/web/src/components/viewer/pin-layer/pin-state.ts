@@ -131,7 +131,8 @@ export type PinLayerAction =
       annotationIds?: string[];
       selectionMode?: MarqueeSelectionMode;
     }
-  | { type: "DRAG_STARTED"; pinId: string }
+  /** keepPick: the Node is dragged as one of several, which all stay picked. */
+  | { type: "DRAG_STARTED"; pinId: string; keepPick?: true }
   | { type: "DRAG_ENDED" }
   | { type: "TOOL_CHANGED"; tool: ToolId }
   // Plan 05 actions — declared here to keep the reducer single-source-of-truth.
@@ -315,6 +316,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       };
     }
     case "DRAG_STARTED":
+      if (action.keepPick) return { ...state, dragPinId: action.pinId };
       return {
         ...state,
         dragPinId: action.pinId,
