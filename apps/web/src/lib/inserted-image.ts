@@ -194,7 +194,18 @@ export async function imageFileToStrokeImage(file: Blob): Promise<StrokeImage | 
 // The toolbar's Image button and a paste both ask the stroke layer to place
 // a picture: at the pointer when it is over a page, else mid-view.
 export const INSERT_IMAGE_EVENT = "walkthru:insert-image";
-export type InsertImageRequest = { walkthroughId: string; file: Blob; at?: { clientX: number; clientY: number } | null };
+export type InsertImageRequest = {
+  walkthroughId: string;
+  file: Blob;
+  at?: { clientX: number; clientY: number } | null;
+  /** The picture goes on the pointer, and lands where the page is pressed. */
+  aim?: boolean;
+};
+
+/** A mouse or pen can aim; on a finger-only screen a picture lands mid-page. */
+function canAim(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: fine)").matches;
+}
 
 export function requestInsertImage(request: InsertImageRequest) {
   window.dispatchEvent(new CustomEvent<InsertImageRequest>(INSERT_IMAGE_EVENT, { detail: request }));
@@ -203,11 +214,11 @@ export function requestInsertImage(request: InsertImageRequest) {
 /**
  * Opens the file picker, or with `camera` the device's own camera; the picture
  * goes to the stroke layer. `onPicked` runs once there is a file, not when the
- * picker is cancelled.
+ * picker is cancelled, and hears whether the picture waits on the pointer.
  */
 export function pickImageToInsert(
   walkthroughId: string,
-  onPicked?: () => void,
+  onPicked?: (aim: boolean) => void,
   { camera = false }: { camera?: boolean } = {},
 ) {
   const input = document.createElement("input");
@@ -221,8 +232,9 @@ export function pickImageToInsert(
       const file = input.files?.[0];
       input.remove();
       if (!file) return;
-      onPicked?.();
-      requestInsertImage({ walkthroughId, file });
+      const aim = canAim();
+      onPicked?.(aim);
+      requestInsertImage({ walkthroughId, file, aim });
     },
     { once: true },
   );

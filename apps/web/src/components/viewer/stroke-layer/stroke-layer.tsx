@@ -45,6 +45,7 @@ import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
 import { StackedToast } from "@/components/toast-stack";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
+import { usePickPresence } from "../selection/pick-presence";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import { quickEditActions } from "../quick-edit-actions";
 import { pageMenuRows, selectPageText } from "./page-menu-rows";
@@ -391,7 +392,10 @@ import {
   saveDefaultMeasureScale,
 } from "@/vendor/survey-viewer/src/utils/measure/measureFormat";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
-import { PLACE_STAMP_EVENT, getPickedStamp, stampStroke, type PlaceStampRequest } from "./stamp-tool";
+import { PLACE_STAMP_EVENT, stampStroke, type PlaceStampRequest } from "./stamp-tool";
+import { holdImage, type HeldMark } from "./held-mark";
+import { HeldMarkLayer, type HeldMarkSize } from "./held-mark-layer";
+import { svgScreenTransform } from "../svg-screen-transform";
 import { mergeMarkPaint } from "./mark-paint";
 import { ADD_MARK_EVENT, type AddMarkRequest } from "./add-mark-request";
 import {
@@ -707,6 +711,7 @@ export function StrokeLayer({
   // the pages does). An open menu, box or draft takes its own Escape first,
   // and a drag in progress is left alone. Under a Shapes or Text tool it drops
   // the pick and leaves the tool on: a second Escape puts the tool away.
+  usePickPresence(selectedAnnotationIds, isFrontViewer);
   const pickedCount = selectedAnnotationIds.size;
   const pickedIdsRef = useRef(selectedAnnotationIds);
   useEffect(() => {
@@ -1647,11 +1652,77 @@ export function StrokeLayer({
         const xPct = local.x / width;
         const yPct = local.y / height;
         if (xPct < 0 || xPct > 1 || yPct < 0 || yPct > 1) continue;
-        return { page, center: { xPct, yPct }, width, height };
+        return { page, svg, center: { xPct, yPct }, width, height };
       }
       return null;
     },
     [pages],
+  );
+
+  type PageSpot = NonNullable<ReturnType<typeof pageSpotAt>>;
+  const heldStroke = useCallback((held: HeldMark, spot: PageSpot): AnnotationStroke | null => {
+    if (held.kind === "stamp") {
+      return stampStroke({ text: held.text, center: spot.center, pageWidth: spot.width, pageHeight: spot.height });
+    }
+    const pageSizePt = getMarkupPageSize(spot.page.pageKey) ?? {
+      width: 612,
+      height: (612 * spot.height) / spot.width,
+    };
+    return imageStroke({ image: held.image, center: spot.center, pageSizePt }) as AnnotationStroke | null;
+  }, []);
+  /** Saves a stamp or a picture where it was set down; it is the pick, as in Survey. */
+  const placeHeldMark = useCallback(
+    (held: HeldMark, spot: PageSpot) => {
+      const stroke = heldStroke(held, spot);
+      if (!stroke) return;
+      const shown: string[] = [];
+      const save = handleStrokeFinalized(
+        {
+          pageKey: spot.page.pageKey,
+          floorId: spot.page.floorId,
+          pageIndex: spot.page.pageIndex,
+          kind: "pen",
+          points: stroke.points,
+          pointerId: -1,
+          shapeStroke: stroke,
+        },
+        { onShown: (id) => shown.push(id) },
+      );
+      void pickNewMarks(shown, [save]);
+    },
+    [handleStrokeFinalized, heldStroke, pickNewMarks],
+  );
+  const placeHeldMarkAt = useCallback(
+    (held: HeldMark, clientX: number, clientY: number) => {
+      const spot = pageSpotAt(clientX, clientY);
+      if (spot) placeHeldMark(held, spot);
+    },
+    [pageSpotAt, placeHeldMark],
+  );
+  const dropPick = useCallback(() => {
+    if (walkthroughId) replaceMarkSelection(walkthroughId, { nativeIds: [] });
+  }, [walkthroughId]);
+  const heldMarkSizeAt = useCallback(
+    (held: HeldMark, clientX: number, clientY: number): HeldMarkSize | null => {
+      const spot = pageSpotAt(clientX, clientY);
+      const ring = spot && heldStroke(held, spot)?.points;
+      const [p0, p1, , p3] = ring || [];
+      if (!spot || !p0 || !p1 || !p3) return null;
+      const matrix = svgScreenTransform(spot.svg) ?? { a: 1, b: 0, c: 0, d: 1 };
+      const side = (end: StrokePoint) => {
+        const x = (end.xPct - p0.xPct) * spot.width;
+        const y = (end.yPct - p0.yPct) * spot.height;
+        return { x: matrix.a * x + matrix.c * y, y: matrix.b * x + matrix.d * y };
+      };
+      const across = side(p1);
+      const down = side(p3);
+      return {
+        width: Math.hypot(across.x, across.y),
+        height: Math.hypot(down.x, down.y),
+        angle: Math.round((Math.atan2(across.y, across.x) * 180) / Math.PI),
+      };
+    },
+    [heldStroke, pageSpotAt],
   );
 
   // A stamp tapped with a finger lands mid-view and is the pick, as in Survey.
@@ -1661,39 +1732,19 @@ export function StrokeLayer({
       const detail = (event as CustomEvent<PlaceStampRequest>).detail;
       if (!detail || detail.walkthroughId !== walkthroughId) return;
       const spot = pageSpotAt(window.innerWidth / 2, window.innerHeight / 2);
-      const stamp = spot
-        ? stampStroke({ text: detail.text, center: spot.center, pageWidth: spot.width, pageHeight: spot.height })
-        : null;
-      if (!spot || !stamp) {
+      if (!spot) {
         setHistoryError({ message: "Scroll a page into view, then pick the stamp again.", retryable: false });
         return;
       }
-      const shown: string[] = [];
-      const save = handleStrokeFinalized(
-        {
-          pageKey: spot.page.pageKey,
-          floorId: spot.page.floorId,
-          pageIndex: spot.page.pageIndex,
-          kind: "pen",
-          points: stamp.points,
-          pointerId: -1,
-          shapeStroke: stamp,
-        },
-        { onShown: (id) => shown.push(id) },
-      );
-      void pickNewMarks(shown, [save]);
+      placeHeldMark({ kind: "stamp", text: detail.text }, spot);
     };
     window.addEventListener(PLACE_STAMP_EVENT, onPlace);
     return () => window.removeEventListener(PLACE_STAMP_EVENT, onPlace);
-  }, [handleStrokeFinalized, ownsActiveViewer, pageSpotAt, pickNewMarks, setHistoryError, walkthroughId]);
+  }, [ownsActiveViewer, pageSpotAt, placeHeldMark, setHistoryError, walkthroughId]);
 
-  // Images on a page (Nightly): the toolbar's Image button and a pasted
-  // picture land where the pointer is over a page, else mid-view.
+  // Images on a page: the toolbar's picture waits on the pointer when it can
+  // aim. A pasted one lands where the pointer is over a page, else mid-view.
   const insertImageOn = useWebFeatureOn("insert-image") && ownsActiveViewer;
-  const selectToolRef = useRef(activeTool === "select" || activeTool === "pan");
-  useEffect(() => {
-    selectToolRef.current = activeTool === "select" || activeTool === "pan";
-  }, [activeTool]);
   useEffect(() => {
     if (!insertImageOn) return;
     let pointer: { clientX: number; clientY: number } | null = null;
@@ -1707,38 +1758,16 @@ export function StrokeLayer({
       const spot =
         (at ? pageSpotAt(at.clientX, at.clientY) : null) ??
         pageSpotAt(window.innerWidth / 2, window.innerHeight / 2);
-      if (!spot) {
+      if (!spot && !detail.aim) {
         setHistoryError({ message: "Scroll a page into view, then add the image again.", retryable: false });
         return;
       }
       void imageFileToStrokeImage(detail.file)
         .catch(() => null)
         .then((image) => {
-          if (!image) {
-            setHistoryError({ message: "Could not read that image.", retryable: false });
-            return;
-          }
-          const pageSizePt = getMarkupPageSize(spot.page.pageKey) ?? {
-            width: 612,
-            height: (612 * spot.height) / spot.width,
-          };
-          const stroke = imageStroke({ image, center: spot.center, pageSizePt });
-          if (!stroke) return;
-          const shown: string[] = [];
-          const save = handleStrokeFinalized(
-            {
-              pageKey: spot.page.pageKey,
-              floorId: spot.page.floorId,
-              pageIndex: spot.page.pageIndex,
-              kind: "pen",
-              points: stroke.points,
-              pointerId: -1,
-              shapeStroke: stroke as AnnotationStroke,
-            },
-            { onShown: (id) => shown.push(id) },
-          );
-          // The new picture is the pick, ready to move and size, as in Survey.
-          if (selectToolRef.current) void pickNewMarks(shown, [save]);
+          if (!image) setHistoryError({ message: "Could not read that image.", retryable: false });
+          else if (detail.aim) holdImage(image);
+          else if (spot) placeHeldMark({ kind: "image", image }, spot);
         });
     };
     const onPaste = (event: ClipboardEvent) => {
@@ -1757,7 +1786,7 @@ export function StrokeLayer({
       window.removeEventListener(INSERT_IMAGE_EVENT, onInsert);
       document.removeEventListener("paste", onPaste);
     };
-  }, [handleStrokeFinalized, insertImageOn, pageSpotAt, pickNewMarks, setHistoryError, walkthroughId]);
+  }, [insertImageOn, pageSpotAt, placeHeldMark, setHistoryError, walkthroughId]);
 
   // A finished mark from outside the layer (the phone's Counter): saved as a
   // new mark of the page's own, so Undo here takes it back.
@@ -1898,6 +1927,7 @@ export function StrokeLayer({
       {propertiesEnabled && ownsActiveViewer ? (
         <PropertiesPanel walkthroughId={walkthroughId} />
       ) : null}
+      {ownsActiveViewer ? <HeldMarkLayer sizeAt={heldMarkSizeAt} place={placeHeldMarkAt} onLetGo={dropPick} /> : null}
       <StackedToast show={Boolean(snapNotice) && ownsActiveViewer} kind="info" clockKey={snapNotice} onDone={() => setSnapNotice(null)}>
         <div role="status" data-snap-notice="" className={TOAST}>
           {snapNotice}
@@ -3795,29 +3825,6 @@ function PageStrokeOverlay({
         setHighlightPreview(pick?.rects ?? null);
         return;
       }
-      if (isStampToolActive) {
-        if (e.button !== 0) return;
-        const point = eventToPercent(e);
-        if (!point) return;
-        e.preventDefault();
-        const stamp = stampStroke({
-          text: getPickedStamp() ?? "",
-          center: point,
-          pageWidth: pageRect.w,
-          pageHeight: pageRect.h,
-        });
-        if (!stamp) return;
-        onTextCreate({
-          pageKey,
-          floorId,
-          pageIndex,
-          kind: "pen",
-          points: stamp.points,
-          pointerId: -1,
-          shapeStroke: stamp,
-        });
-        return;
-      }
       // A click away from an open text box finishes it, as in Survey. Commit
       // directly from textDraftRef so click-away works even if focus already
       // moved or preventDefault suppresses blur, and never opens an empty box
@@ -3943,7 +3950,6 @@ function PageStrokeOverlay({
       isDrawingToolActive,
       isShapeToolActive,
       isTextToolActive,
-      isStampToolActive,
       isTextHighlightActive,
       onStrokeStart,
       onTextCreate,
@@ -6175,7 +6181,7 @@ function PageStrokeOverlay({
                 const { x: left, y: top, w: width, h: height } = extent;
                 const stamp =
                   stroke.text.kind === "stamp"
-                    ? stampLayout(stroke.text.value, width, height, stroke.text.fontSizePx)
+                    ? stampLayout(stroke.text.value, width, height, stroke.text.fontSizePx, stroke.widthPx)
                     : null;
                 const leader =
                   stroke.text.kind === "callout" && fittedGeometry.segments[1]?.length === 3
@@ -6283,10 +6289,10 @@ function PageStrokeOverlay({
                     ) : stamp ? (
                       <rect
                         data-stamp-frame=""
-                        x={left + stamp.border / 2}
-                        y={top + stamp.border / 2}
-                        width={Math.max(1, width - stamp.border)}
-                        height={Math.max(1, height - stamp.border)}
+                        x={left + stamp.inset}
+                        y={top + stamp.inset}
+                        width={Math.max(1, width - stamp.inset * 2)}
+                        height={Math.max(1, height - stamp.inset * 2)}
                         fill="none"
                         stroke={stroke.color}
                         strokeOpacity={stroke.opacity}
@@ -7454,7 +7460,7 @@ function PageStrokeOverlay({
               onClose={() => setVertexMenu(null)}
             />
           ) : null}
-          {selectedStroke?.textMarkup || (selectedStroke?.text && selectedStroke.text.kind !== "text") || selectedPoly || selectedLine ? null : (
+          {selectedStroke?.textMarkup || selectedStroke?.text?.kind === "callout" || selectedPoly || selectedLine ? null : (
           <RotationHandle
             angle={frameAngle}
             onAngle={angle => {

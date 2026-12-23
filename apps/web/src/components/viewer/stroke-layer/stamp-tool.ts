@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { AnnotationStrokeShape } from "@/lib/walkthroughs";
-import { STAMP_BOX_PT, STAMP_FONT_PX } from "@/lib/stamp-layout";
+import { STAMP_BORDER_PX, STAMP_BOX_PT, STAMP_FONT_PX } from "@/lib/stamp-layout";
 
 /**
  * Stamps, as Survey's Stamp card: pick a tile, click the page, and a boxed
@@ -78,7 +78,7 @@ export function stampStroke({
     geometry: { type: "centerline", segments: [points] },
     color: STAMP_COLOR,
     opacity: 1,
-    widthPx: 2 * PAGE_PX_PER_PT,
+    widthPx: STAMP_BORDER_PX,
     text: { kind: "stamp", value, fontSizePx: STAMP_FONT_PX },
   };
 }
@@ -87,6 +87,9 @@ export function stampStroke({
 // Nothing is picked until a tile is pressed, and the pick goes with the card.
 
 let picked: string | null = null;
+// The page under an open Stamp card: it pans until a tile is picked, then it is
+// on Select, so the stamp just set down can be moved at once (Survey).
+let pageTool: "pan" | "select" = "pan";
 const listeners = new Set<() => void>();
 
 export function getPickedStamp(): string | null {
@@ -96,10 +99,25 @@ export function getPickedStamp(): string | null {
 export function setPickedStamp(next: string | null) {
   if (next === picked) return;
   picked = next;
+  if (next) pageTool = "select";
   for (const listener of listeners) listener();
 }
 
-function subscribe(listener: () => void) {
+/** A tile is being dragged to the page: nothing stays picked, and the page is on Select. */
+export function startStampDrag() {
+  picked = null;
+  pageTool = "select";
+  for (const listener of listeners) listener();
+}
+
+/** The Stamp card closed: nothing in hand, and the next one starts on Pan. */
+export function closeStampPick() {
+  picked = null;
+  pageTool = "pan";
+  for (const listener of listeners) listener();
+}
+
+export function subscribePickedStamp(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -107,13 +125,13 @@ function subscribe(listener: () => void) {
 }
 
 export function usePickedStamp(): string | null {
-  return useSyncExternalStore(subscribe, getPickedStamp, () => null);
+  return useSyncExternalStore(subscribePickedStamp, getPickedStamp, () => null);
 }
 
-/** The Stamp card is open but no tile is picked: the page pans, as in Survey. */
-export function useStampPageTool<Tool extends string>(activeTool: Tool): Tool | "pan" {
-  const stamp = usePickedStamp();
-  return activeTool === "stamp" && !stamp ? "pan" : activeTool;
+/** The page's own tool while the Stamp card is open. */
+export function useStampPageTool<Tool extends string>(activeTool: Tool): Tool | "pan" | "select" {
+  const tool = useSyncExternalStore(subscribePickedStamp, () => pageTool, () => "pan" as const);
+  return activeTool === "stamp" ? tool : activeTool;
 }
 
 /** Drops a stamp in the middle of the page in view: a finger only pans. */

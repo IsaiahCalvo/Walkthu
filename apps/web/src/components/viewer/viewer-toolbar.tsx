@@ -10,6 +10,7 @@ import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { ImageInsertButton } from "./image-insert-menu";
 import { StampPickerCard } from "./stamp-picker-card";
+import { useStampPageTool } from "./stroke-layer/stamp-tool";
 import { useToolHint } from "./tool-key-bindings";
 import { PenTypeMenu } from "./pen-type-picker";
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -497,7 +498,9 @@ export function ViewerToolbar({
   const several = useMemo(() => (pickedMarks.length > 1 ? groupStyle(pickedMarks) : null), [pickedMarks]);
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
-  const selecting = activeTool === "select" || activeTool === "pan";
+  // With the Stamp card open the page is on Pan or Select, and that button lights too.
+  const pageTool = useStampPageTool(activeTool);
+  const selecting = pageTool === "select" || pageTool === "pan";
   // A saved text box open for typing takes the row's style even with the Text
   // tool on: that box is what the user sees Bold on.
   const editingText = Boolean(selectedStrokeStyle?.editing);
@@ -512,7 +515,10 @@ export function ViewerToolbar({
         : selectedStrokeStyle.shapeKind === "polyline"
           ? "measure-perimeter"
           : "measure-length"
-      : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
+      : pickedMarks.length === 1 && pickedMarks[0]!.stroke.text?.kind === "stamp"
+        ? // Survey shows the Text tools for a picked stamp.
+          "text"
+        : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
     : (selecting && !railColumn && pickedMarks.length > 1 ? sharedPickTool(pickedMarks) : null) ?? importedShapeTool;
   // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
@@ -806,12 +812,12 @@ export function ViewerToolbar({
           >
             <ToolbarToolButton
               tool={panTool}
-              activeTool={activeTool}
+              activeTool={pageTool}
               onClick={handleClick}
             />
             <ToolbarToolButton
               tool={selectTool}
-              activeTool={activeTool}
+              activeTool={pageTool}
               onClick={(toolId) => {
                 if (selection.mode === "text") {
                   selection.choose("rectangle");
@@ -922,7 +928,7 @@ export function ViewerToolbar({
                               // Survey shuts the Stamp card first, so the next click
                               // picks the picture and never stamps (#801).
                               onOpen={openInsertRow}
-                              onPicked={openInsertRow}
+                              onPicked={(aim) => (aim ? handleClick("select") : openInsertRow())}
                             />
                           ) : null}
                           {activeGroup === "text" ? (
@@ -1124,7 +1130,7 @@ export function ViewerToolbar({
           : null}
       {moreSheet}
       {activeTool === "stamp" && activeViewer.isActive ? (
-        <StampPickerCard walkthroughId={activeViewer.walkthroughId} onClose={openInsertRow} />
+        <StampPickerCard walkthroughId={activeViewer.walkthroughId} belowRow={hasSubRow && !isPhone} onClose={openInsertRow} />
       ) : null}
       {toolsInRail && phoneToolRail
         ? createPortal(<ToolTipSide.Provider value="right">{toolRow}</ToolTipSide.Provider>, phoneToolRail)

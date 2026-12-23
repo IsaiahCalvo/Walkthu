@@ -152,8 +152,10 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
       } else if (!open || (e.target instanceof Element && e.target.closest('[role="slider"]'))) {
         return;
       } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
         goPrev();
       } else if (e.key === "ArrowRight") {
+        e.preventDefault();
         goNext();
       }
     }

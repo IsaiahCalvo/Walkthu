@@ -127,7 +127,7 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
       // separately. The foreignObject turns around its top-left corner.
       const rotate = (p: Point) => stroke.rotationDeg ? turnPoint(p, box, stroke.rotationDeg) : p;
       const border = stroke.text.kind === "stamp"
-        ? stampLayout(stroke.text.value, box.w, box.h, stroke.text.fontSizePx).border
+        ? stampLayout(stroke.text.value, box.w, box.h, stroke.text.fontSizePx, stroke.widthPx).border
         : frame?.border?.widthPx;
       if (border && format?.lineStyle !== "cloud") {
         addChain(rectangle(box.x, box.y, box.w, box.h).map(rotate), border, true);

@@ -24,7 +24,6 @@ function setup(initialZoomMode: "fit-page" | "fit-width" | "custom", initialActi
   } as MutableRefObject<SheetDocument | null>;
   const hook = renderHook(() =>
     useEngineNavigation({
-      isActive: true,
       engineRef,
       sheetRef,
       floors: [],
