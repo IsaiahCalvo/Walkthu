@@ -32,8 +32,26 @@
   }
 }
 
+/* The suite's one font, bundled as Survey bundles it (the same files), so it
+   works offline and the words never load in another font and then change.
+   Licence: fonts/Geist-OFL.txt. */
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* One font for the chrome, as in every suite app: Geist for words, Geist Mono
-   for numbers that line up. next/font loads both in layout.tsx. Words drawn
+   for numbers that line up. Words drawn
    on a page keep their own font (see [data-mark-font] below). */
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
@@ -2236,7 +2254,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 /* Survey's lone-glyph button (hub.css .hub-icon-btn): no plate ever; the
    glyph brightens and grows to 112% under a mouse, shrinks to 88% on a
    press, over 100ms. Row More, the Preview's x, the List view button. */
-.home-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+.home-icon-btn > svg { transition: transform 120ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .home-icon-btn:not(:disabled):not([aria-disabled="true"]):hover:not(:active) > svg { transform: scale(1.12); }
 }
