@@ -93,7 +93,7 @@ function routeFetch(overrides: { list?: () => Promise<Response> } = {}) {
 describe("Projects in two panes, as Survey's (KAL-907)", () => {
   it("lists the projects on the left and opens the first one on the right", async () => {
     vi.stubGlobal("fetch", routeFetch());
-    render(<ProjectsPanel />);
+    render(<ProjectsPanel onFile={vi.fn()} />);
     const detail = screen.getByTestId("project-detail");
     expect(await within(detail).findByRole("heading", { name: "School fit-out" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "School fit-out" }).getAttribute("aria-current")).toBe("true");

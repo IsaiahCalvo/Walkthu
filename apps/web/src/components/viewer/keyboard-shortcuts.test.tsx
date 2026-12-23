@@ -65,7 +65,7 @@ describe("keyboard shortcuts", () => {
     const penKey = screen.getByRole("button", { name: "Key for Pen" });
     expect(penKey.textContent).toBe("P");
     fireEvent.click(penKey);
-    expect(penKey.textContent).toBe("Press a key");
+    expect(penKey.textContent).toBe("Press a key…");
     fireEvent.keyDown(penKey, { key: "h" });
     expect(screen.getByRole("alert").textContent).toBe("H is already Highlighter.");
     fireEvent.keyDown(penKey, { key: "q" });

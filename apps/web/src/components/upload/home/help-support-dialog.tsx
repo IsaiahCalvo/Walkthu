@@ -61,8 +61,8 @@ export function HelpSupportDialog({ open, onClose }: { open: boolean; onClose: (
 function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void }) {
   const card = useRef<HTMLDivElement>(null);
   const keepFocus = useDialogFocus(card);
-  const done = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
+  // The first control, the x, takes focus, as in every Survey dialog.
+  useLayoutEffect(() => card.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true }), []);
   const pressedGround = useRef(false);
   return (
     <div
@@ -136,7 +136,7 @@ function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void 
           >
             Keyboard shortcuts
           </button>
-          <button ref={done} type="button" className={buttonClass("primary")} onClick={onClose}>Done</button>
+          <button type="button" className={buttonClass("primary")} onClick={onClose}>Done</button>
         </div>
       </div>
     </div>

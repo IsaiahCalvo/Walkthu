@@ -2421,6 +2421,20 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .value-select-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (pointer: coarse) { .value-select-menu > button { min-height: 44px; } }
 
+/* A tool's key in the shortcuts list (Survey's .shortcut-key-field): as wide
+   as its key, resting on raised; while it listens, a 2px accent edge. */
+.shortcut-key-field {
+  box-sizing: border-box; min-width: 44px; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--hover); color: var(--text-1); font-size: 12px; line-height: 24px; text-align: center; white-space: nowrap;
+  cursor: pointer; outline: none;
+  transition: background-color var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state);
+}
+@media (hover: hover) { .shortcut-key-field:hover:not([aria-pressed="true"]) { background: var(--surface-3); } }
+.shortcut-key-field:active { background: var(--pressed-2); transition: none; }
+.shortcut-key-field:is([aria-pressed="true"], :focus-visible):not(:active) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.shortcut-key-field[aria-pressed="true"]:not(:active) { background: var(--surface-2); color: var(--text-2); }
+@media (pointer: coarse) { .shortcut-key-field { min-height: 44px; } }
+
 /* A dialog's row of picks, Survey's .paper-template-choice. */
 .dialog-choice {
   flex: 1; min-height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
