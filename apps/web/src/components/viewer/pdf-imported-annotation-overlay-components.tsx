@@ -15,6 +15,7 @@ import {
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
+import { dashCap } from "@/lib/line-dash";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -315,7 +316,7 @@ export function PdfImportedAnnotationItem({
             <g data-pdf-imported-annotation-styled pointerEvents="none">
               <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" />
               <path d={styled.outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth}
-                strokeLinecap="round" strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
+                strokeLinecap={dashCap(paint.lineStyle, true)} strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
             </g>
           ) : null}
           {styled && filled ? <path data-pdf-imported-annotation-hit-target d={styled.fill} fill="transparent" stroke="none" pointerEvents={interactive ? "fill" : "none"} /> : null}

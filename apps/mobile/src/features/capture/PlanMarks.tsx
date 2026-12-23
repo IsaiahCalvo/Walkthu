@@ -5,6 +5,7 @@ import { StyleSheet, Text as NativeText, View } from "react-native";
 import Svg, { Circle, G, Path, Text } from "react-native-svg";
 import { markLines } from "./markLines";
 import { fontFace } from "./fontFace";
+import { dashCap, isClosedShape } from "../../../../web/src/lib/line-dash";
 import { acceptMarkLines, calloutFrame, lineAnchor, lineDashes, markFill, markTextLayout, measureMarkLine, textDecorations, type MarkPoint, type MarkStroke } from "./marks";
 
 type Props = { paperSize?: PaperSize; strokes: MarkStroke[]; width: number; height: number; onMeasured?: (stroke: MarkStroke) => void };
@@ -48,7 +49,7 @@ export function PlanMarksLayer({ strokes: source, width, height, paperSize, refr
             stroke={border?.color ?? stroke.color} opacity={paint ? undefined : border?.opacity ?? stroke.opacity}
             strokeOpacity={paint ? stroke.opacity : undefined}
             strokeWidth={border?.width ?? stroke.widthPx} strokeDasharray={border?.dashArray ?? lineDashes(stroke.lineStyle, stroke.widthPx)}
-            strokeLinecap="round" strokeLinejoin="round" /> : null}
+            strokeLinecap={dashCap(stroke.lineStyle, isClosedShape(stroke.shape?.kind))} strokeLinejoin="round" /> : null}
           {heads.map(({ points, closed, filled, circle }, i) => (
             circle ? <Circle key={i} {...circle} stroke={stroke.color} opacity={stroke.opacity}
               strokeWidth={stroke.widthPx} fill="none" /> :
@@ -60,7 +61,7 @@ export function PlanMarksLayer({ strokes: source, width, height, paperSize, refr
             <Path d={pathData(layout?.frame ?? frame.ring) + " Z"} fill={frame.fill} fillOpacity={frame.fillOpacity}
               stroke={border?.color ?? "none"} strokeWidth={border?.width ?? 0}
               strokeOpacity={border?.opacity} strokeDasharray={border?.dashArray}
-              strokeLinecap="round" strokeLinejoin="round" />
+              strokeLinecap={border?.dashArray ? "butt" : "round"} strokeLinejoin="round" />
           ) : null}
           {measurement ? <Text x={labelX} y={labelY - 4} fill={stroke.color} fontSize={12} textAnchor="middle"
             transform={`rotate(${measurement.angle} ${labelX} ${labelY})`}>{measurement.text}</Text> : null}

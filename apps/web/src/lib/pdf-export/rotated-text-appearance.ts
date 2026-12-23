@@ -15,6 +15,7 @@ import {
 import { pdfNumberToken as n } from "./appearance-stream";
 import { unicodeTextImage } from "./unicode-text-appearance";
 import { layoutMultilineTextFast } from "./multiline-text-layout";
+import { dashCap, lineDash } from "@/lib/line-dash";
 import { textBoxFrame, textBoxPaddingPx, textFont } from "@/lib/text-format";
 import {
   cloudCommands,
@@ -234,14 +235,6 @@ function localCloudPath(commands: CloudCommand[], paint: string): string {
     .join("\n");
 }
 
-function rotatedBorderDash(lineStyle: string | undefined, w: number): string {
-  if (lineStyle === "dashed") return `[${n(w * 4)} ${n(w * 2.5)}] 0 d`;
-  if (lineStyle === "dotted") return `[${n(w)} ${n(w * 2.5)}] 0 d`;
-  if (lineStyle === "longDash") return `[${n(w * 6.5)} ${n(w * 3)}] 0 d`;
-  if (lineStyle === "dashDot") return `[${n(w * 5.5)} ${n(w * 2)} ${n(w)} ${n(w * 2)}] 0 d`;
-  return "[] 0 d";
-}
-
 export function rotatedTextAppearance(a: ExportText, ctx: AdapterContext) {
   const rawCorners = a.corners?.map((p) =>
     pctPointToPdfPoint(p, ctx.media, ctx.rotation),
@@ -316,10 +309,10 @@ export function rotatedTextAppearance(a: ExportText, ctx: AdapterContext) {
       "/Border gs",
       cssColorToRgbTriplet(frame.border.color).map(n).join(" ") + " RG",
       `${n(borderWidth)} w`,
-      "1 J 1 j",
+      dashCap(format?.lineStyle, true) === "butt" ? "0 J 1 j" : "1 J 1 j",
       cloudOutline
         ? `[] 0 d\n${localCloudPath(cloudOutline, "S")}`
-        : `${rotatedBorderDash(format?.lineStyle, borderWidth)}\n0 0 ${n(w)} ${n(h)} re S`,
+        : `[${lineDash(format?.lineStyle, borderWidth).map(n).join(" ")}] 0 d\n0 0 ${n(w)} ${n(h)} re S`,
     );
   }
   const { commands: textCommands, image } = layoutFreeTextCommands(

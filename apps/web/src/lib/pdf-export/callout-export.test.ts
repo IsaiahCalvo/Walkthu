@@ -220,13 +220,13 @@ describe("callouts in exported PDFs", () => {
       [ring, leader],
     );
     const dashedStream = appearanceContent(dashedCallout);
-    // A callout draws its line at 0.7 of the width: 1.05 pt.
-    expect(dashedStream).toContain("[4.2 2.625] 0 d");
+    // A callout draws its line at 0.7 of the width: 1.05 pt, so Survey's own 6 and 4 (KAL-995).
+    expect(dashedStream).toContain("[6 4] 0 d");
     const bsDashed = dashedCallout.lookup(PDFName.of("BS"), PDFDict);
     expect(bsDashed.lookup(PDFName.of("S"))?.toString()).toBe("/D");
     const dash = bsDashed.lookup(PDFName.of("D"), PDFArray).asArray().map((n) => Number(n.toString()));
-    expect(dash[0]).toBeCloseTo(4.2);
-    expect(dash[1]).toBeCloseTo(2.625);
+    expect(dash[0]).toBeCloseTo(6);
+    expect(dash[1]).toBeCloseTo(4);
 
     const dashDotBox = await bakeOne({
       kind: "text",
@@ -239,8 +239,9 @@ describe("callouts in exported PDFs", () => {
       } as FormatWithLineStyle,
     });
     const dashDotStream = appearanceContent(dashDotBox);
-    // borderWidth 1.5 pt → dashDot = [8.25 3 1.5 3] 0 d.
-    expect(dashDotStream).toContain("[8.25 3 1.5 3] 0 d");
+    // borderWidth 1.5 pt: Survey's dashDot as it is, with flat ends.
+    expect(dashDotStream).toContain("[11 4 2 4] 0 d");
+    expect(dashDotStream).toContain("0 J");
   });
 
   it("renders a cloud box border on callouts and text boxes while keeping the callout leader solid", async () => {

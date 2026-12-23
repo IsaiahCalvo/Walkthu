@@ -44,6 +44,8 @@ export type ExportInk = {
   hatch?: HatchPattern;
   /** A rectangle: its outline is closed and its corners are square, as on screen. */
   squareCorners?: true;
+  /** The outline of a rectangle, ellipse or polygon: its dashes have flat ends. */
+  closed?: true;
   /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for freehand highlighters). */
   blendMode?: "Multiply";
 };
