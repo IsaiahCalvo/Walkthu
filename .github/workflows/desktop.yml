@@ -46,7 +46,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Copy the live site into the installer
         run: node copy-site.mjs
-      - run: npm run pack
+      - name: Build the installers
+        env:
+          # On a pull request the packer skips the seal, and an unsealed Mac app
+          # reads "damaged". The seal is a local one ("-"): no key is used.
+          CSC_FOR_PULL_REQUEST: "true"
+        run: npm run pack
       # After packing, so it stays out of the installer.
       - name: Get what drives the app in the check below
         run: npm install --no-save --no-audit --no-fund playwright@1.62.1
