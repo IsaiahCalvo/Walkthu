@@ -29,6 +29,8 @@ export type ClickPathTool = PathToolId | MeasureToolId;
 export type PathDraft = {
   tool: ClickPathTool;
   points: StrokePoint[];
+  /** Ended by a click on its first corner. */
+  closed?: true;
 };
 
 export function isPathTool(tool: string): tool is PathToolId {
@@ -107,7 +109,7 @@ export function addPathClick(
     draft.points.length >= 3 &&
     distancePx(first, rawPoint, pageWidth, pageHeight) <= PATH_CLOSE_SNAP_PX
   ) {
-    return { type: "finish", draft };
+    return { type: "finish", draft: { ...draft, closed: true } };
   }
   if (distancePx(last, point, pageWidth, pageHeight) <= PATH_DUPLICATE_PX) {
     // An angle requires 3 distinct clicks and finishes automatically on the 3rd,
@@ -120,6 +122,9 @@ export function addPathClick(
   const points = [...draft.points, point];
   if (tool === "measure-angle" && points.length >= 3) {
     return { type: "finish", draft: { tool, points: points.slice(0, 3) } };
+  }
+  if (tool === "measure-length") {
+    return { type: "finish", draft: { tool, points } };
   }
   if (points.length >= PATH_MAX_POINTS) {
     return { type: "finish", draft: { tool, points } };

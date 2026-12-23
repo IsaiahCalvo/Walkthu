@@ -269,6 +269,7 @@ import {
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import {
+  DEFAULT_FILL_OPACITY,
   isShapeTool,
   restyledStroke,
   shapeDraftStroke,
@@ -341,7 +342,6 @@ import {
   sameMeasureScale,
   readPageSizePt,
   restampMeasurements,
-  type MeasurementLabel,
   type PageSizePt,
 } from "./measure-tool";
 import { MeasureScalePrompt } from "./measure-scale-prompt";
@@ -351,7 +351,7 @@ import {
   registerMarkupsLoader,
   setMarkupPageSize,
 } from "../markups/markups-store";
-import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
+import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS, CLOUD_SHAPE_KINDS } from "@/lib/annotation-mutation";
 import { PLACE_STAMP_EVENT, getPickedStamp, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { mergeMarkPaint } from "./mark-paint";
@@ -367,7 +367,16 @@ import {
 import { stampLayout } from "@/lib/stamp-layout";
 import { markupLinePlacement, squigglyPoints, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
-import { pageWordBoxes, placeMeasureLabel } from "./measure-label-place";
+import { pageWordBoxes } from "./measure-label-place";
+import {
+  DimensionMark,
+  DrawReadoutPill,
+  MeasureLabelText,
+  MeasureScaleBar,
+  SideCaptions,
+  dimensionPaths,
+} from "./measure-marks";
+import { isDimensionLine } from "@/lib/measure/measure-marks";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from "../ruler";
 import {
@@ -397,7 +406,7 @@ import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/lib/measure/draw-readout";
 import { compactLiveStroke, livePenSample, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 import { smoothInkPoints, smoothLiveStroke } from "./ink-smoothing";
-import { withDrawnOpacity } from "../suite-opacity";
+import { DRAWN_OPACITY_TOOLS, withDrawnOpacity } from "../suite-opacity";
 import { createEraserNodeTap, isEraserTap, nodeUnderPoint } from "./eraser-node-tap";
 import { registerBarePageProbe } from "@/lib/dismiss-rules";
 import { usePhoneLayout } from "@/lib/phone-layout";
@@ -2369,6 +2378,30 @@ function PageStrokeOverlay({
   // Cloud scallops are sized in PDF points, like Survey's.
   const cloudUnitScale =
     pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : 1;
+  const draftPreview = useMemo(
+    () => pathDraft
+      ? pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
+          pageWidth: pageRect.w,
+          pageHeight: pageRect.h,
+          constrain: pathHover?.constrain ?? false,
+        })
+      : [],
+    [pageRect.h, pageRect.w, pathDraft, pathHover],
+  );
+  // A Length is drawn as the dimension line it will be; a known length (the
+  // page's scale) stays a plain line.
+  const draftDimension =
+    pathDraft?.tool === "measure-length" && !calibrating && pageSizePt && pageRect.w > 0 && isDimensionLine("length", draftPreview)
+      ? dimensionPaths({
+          points: draftPreview,
+          size: pageSizePt,
+          pageRect,
+          widthPx: penStyle.widthPx,
+          scale: pageScale ?? undefined,
+        })
+      : null;
+  const draftRing = Boolean(pathDraft && closesRing(pathDraft.tool) && draftPreview.length >= 3);
+  const draftFill = draftRing && penStyle.fillColor && penStyle.fillColor !== "none" ? penStyle.fillColor : null;
   const hitTestFullEraser = useCallback(
     (from: StrokePoint, to: StrokePoint, hitIds: Set<string>) => {
       if (!canMutate || !fullEraserActive || !isNearViewport || marksHidden()) return;
@@ -3091,12 +3124,16 @@ function PageStrokeOverlay({
     (draft: PathDraft, scale?: MeasureScale) => {
       if (!isMeasureTool(draft.tool)) return;
       const stroke = measurementStroke({
-        kind: measureKindForTool(draft.tool),
+        // Survey: a Perimeter ended away from its first corner stays open.
+        kind: draft.tool === "measure-perimeter" && !draft.closed ? "length" : measureKindForTool(draft.tool),
         corners: draft.points,
         scale,
         color: penStyle.color,
         widthPx: penStyle.widthPx,
         lineStyle: penStyle.lineStyle === "cloud" ? "solid" : penStyle.lineStyle ?? "solid",
+        opacity: suiteMatch ? penStyle.opacity : 1,
+        fillColor: penStyle.fillColor,
+        fillOpacity: penStyle.fillOpacity,
       });
       if (!stroke) return;
       onTextCreate({
@@ -3115,8 +3152,12 @@ function PageStrokeOverlay({
       pageIndex,
       pageKey,
       penStyle.color,
+      penStyle.fillColor,
+      penStyle.fillOpacity,
       penStyle.lineStyle,
+      penStyle.opacity,
       penStyle.widthPx,
+      suiteMatch,
     ],
   );
 
@@ -6032,6 +6073,18 @@ function PageStrokeOverlay({
                       pageSizePt,
                     )
                   : null;
+              const measuredRun =
+                stroke.measure?.kind === "length" && geometry?.type === "centerline" ? geometry.segments[0] ?? [] : null;
+              const dimension =
+                measuredRun && pageSizePt && pageRect.w > 0 && isDimensionLine("length", measuredRun)
+                  ? dimensionPaths({
+                      points: measuredRun,
+                      size: pageSizePt,
+                      pageRect,
+                      widthPx: stroke.widthPx,
+                      scale: stroke.measure!.scale,
+                    })
+                  : null;
               const inkPath = (
                 <path
                   key={a.id}
@@ -6042,7 +6095,7 @@ function PageStrokeOverlay({
                     stroke.shape?.midpoint && geometry?.type === "centerline" ? geometry.segments[0]! : stroke.points,
                   )}
                   data-annotation-stroke-width={stroke.widthPx}
-                  d={path}
+                  d={dimension ? dimension.line : path}
                   stroke={filledOutline ? "none" : stroke.color}
                   strokeOpacity={stroke.opacity}
                   strokeWidth={stroke.widthPx}
@@ -6050,7 +6103,7 @@ function PageStrokeOverlay({
                   strokeDasharray={
                     stroke.shape ? svgStrokeDasharray(stroke.lineStyle, stroke.widthPx) : undefined
                   }
-                  strokeLinecap="round"
+                  strokeLinecap={dimension ? "butt" : "round"}
                   strokeLinejoin="round"
                   fill={filledOutline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
                   fillOpacity={filledOutline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}
@@ -6108,6 +6161,20 @@ function PageStrokeOverlay({
                     style={{ pointerEvents: "none" }}
                   />
                 ) : null;
+              if (dimension) {
+                return (
+                  <g key={a.id} data-picked-ink={picked}>
+                    <DimensionMark
+                      id={a.id}
+                      paths={dimension}
+                      color={stroke.color}
+                      opacity={stroke.opacity}
+                      widthPx={stroke.widthPx}
+                      line={inkPath}
+                    />
+                  </g>
+                );
+              }
               if ((!label || !pageSizePt) && !heads && !fillUnder && !hatch) return inkPath;
               return (
                 <g key={a.id} data-picked-ink={picked}>
@@ -6115,6 +6182,16 @@ function PageStrokeOverlay({
                   {inkPath}
                   {hatch}
                   {heads}
+                  {measuredRun && measuredRun.length > 2 && pageSizePt ? (
+                    <SideCaptions
+                      id={a.id}
+                      points={measuredRun}
+                      size={pageSizePt}
+                      pageRect={pageRect}
+                      scale={stroke.measure!.scale}
+                      color={stroke.color}
+                    />
+                  ) : null}
                   {label && pageSizePt ? <MeasureLabelText
                     label={label}
                     kind={stroke.measure!.kind}
@@ -6396,29 +6473,31 @@ function PageStrokeOverlay({
           />
         ) : null}
 
+        {canMutate && isMeasureTool(activeTool) && !calibrating && pageScale && pageSizePt && pageRect.w > 0 ? (
+          <MeasureScaleBar scale={pageScale} size={pageSizePt} pageRect={pageRect} unit={visualScreenToLocalScale} />
+        ) : null}
+
         {pathDraft && !cloudBox && pageRect.w > 0 && pageRect.h > 0 ? (
           <g data-path-draft={pathDraft.tool} pointerEvents="none">
             <path
-              d={pointsToSvgPath(
+              d={draftDimension ? draftDimension.line : pointsToSvgPath(
                 curvedPreview(
-                  pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
-                    pageWidth: pageRect.w,
-                    pageHeight: pageRect.h,
-                    constrain: pathHover?.constrain ?? false,
-                  }),
+                  draftPreview,
                   pathDraft.tool === "shape-polyline" && curveOn && penStyle.curved === true,
                   pageRect.w,
                   pageRect.h,
                 ),
                 pageRect.w,
                 pageRect.h,
-              ) + (closesRing(pathDraft.tool) && pathDraft.points.length + (pathHover ? 1 : 0) >= 3 ? " Z" : "")}
+              ) + (draftRing ? " Z" : "")}
               stroke={penStyle.color}
+              strokeOpacity={DRAWN_OPACITY_TOOLS.has(pathDraft.tool) ? penStyle.opacity : undefined}
               strokeWidth={penStyle.widthPx}
               strokeDasharray={svgStrokeDasharray(penStyle.lineStyle, penStyle.widthPx)}
-              strokeLinecap="round"
+              strokeLinecap={draftDimension ? "butt" : "round"}
               strokeLinejoin="round"
-              fill="none"
+              fill={draftFill ?? "none"}
+              fillOpacity={draftFill ? penStyle.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
             />
             <PathDraftCorners
               draft={pathDraft}
@@ -6429,11 +6508,7 @@ function PageStrokeOverlay({
             />
             {isMeasureTool(pathDraft.tool) && pageSizePt
               ? (() => {
-                  const preview = pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
-                    pageWidth: pageRect.w,
-                    pageHeight: pageRect.h,
-                    constrain: pathHover?.constrain ?? false,
-                  });
+                  const preview = draftPreview;
                   const kind = measureKindForTool(pathDraft.tool);
                   const label = measurementLabel(
                     kind,
@@ -6458,38 +6533,21 @@ function PageStrokeOverlay({
                           if (!pillPt) return null;
                           const sx = (pillPt.x / pageSizePt.width) * pageRect.w;
                           const sy = (pillPt.y / pageSizePt.height) * pageRect.h;
-                          const u = visualScreenToLocalScale;
-                          const pillW = (pillPt.text.length * 7 + 16) * u;
-                          const pillH = 22 * u;
-                          return (
-                            <g data-measure-draw-readout="" pointerEvents="none">
-                              <rect
-                                x={sx - pillW / 2}
-                                y={sy - pillH / 2}
-                                width={pillW}
-                                height={pillH}
-                                rx={6 * u}
-                                fill="rgba(18, 22, 28, 0.88)"
-                              />
-                              <text
-                                x={sx}
-                                y={sy}
-                                textAnchor="middle"
-                                dominantBaseline="central"
-                                fill="#ffffff"
-                                fontSize={12 * u}
-                                fontWeight={600}
-                                fontFamily="system-ui, -apple-system, sans-serif"
-                              >
-                                {pillPt.text}
-                              </text>
-                            </g>
-                          );
+                          return <DrawReadoutPill x={sx} y={sy} text={pillPt.text} unit={visualScreenToLocalScale} />;
                         })()
                       : null;
                   return (
                     <>
-                      {label ? (
+                      {draftDimension ? (
+                        <DimensionMark
+                          id="draft"
+                          paths={draftDimension}
+                          color={penStyle.color}
+                          opacity={1}
+                          widthPx={penStyle.widthPx}
+                          line={null}
+                        />
+                      ) : label ? (
                         <MeasureLabelText
                           label={label}
                           kind={kind}
@@ -7488,64 +7546,6 @@ function TextMarkupBand({
       fill={color}
       fillOpacity={opacity}
     />
-  );
-}
-
-/** Survey's measurement pill: one screen size at any zoom, clear of the line. */
-function MeasureLabelText({
-  label,
-  kind,
-  points,
-  pageRect,
-  screenToLocal,
-  words,
-  annotationId,
-}: {
-  label: MeasurementLabel;
-  kind: MeasureKind;
-  points: ReadonlyArray<StrokePoint>;
-  pageRect: { w: number; h: number };
-  screenToLocal: number;
-  words: ReturnType<typeof pageWordBoxes>;
-  annotationId?: string;
-}) {
-  const xs = points.map((point) => point.xPct * pageRect.w);
-  const ys = points.map((point) => point.yPct * pageRect.h);
-  const room =
-    kind === "length"
-      ? points.length === 2 ? Math.hypot(xs[1]! - xs[0]!, ys[1]! - ys[0]!) : 0
-      : Math.max(...ys) - Math.min(...ys);
-  const pill = placeMeasureLabel({ label, kind, unitsPerPx: screenToLocal, page: pageRect, room, words });
-  return (
-    <g
-      data-measure-label={annotationId ?? "draft"}
-      transform={pill.angle ? `rotate(${pill.angle} ${pill.cx} ${pill.cy})` : undefined}
-      pointerEvents="none"
-    >
-      <rect
-        x={pill.cx - pill.width / 2}
-        y={pill.cy - pill.height / 2}
-        width={pill.width}
-        height={pill.height}
-        rx={pill.height / 2}
-        fill="#ffffff"
-        fillOpacity={0.95}
-        stroke="#d1d5db"
-        strokeWidth={pill.fontSize / 12}
-      />
-      <text
-        x={pill.cx}
-        y={pill.cy}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontFamily="Helvetica, Arial, sans-serif"
-        fontSize={pill.fontSize}
-        fontWeight={600}
-        fill="#1f2937"
-      >
-        {label.text}
-      </text>
-    </g>
   );
 }
 

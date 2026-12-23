@@ -176,6 +176,18 @@ export type ExportMeasureLabel = {
   color: string;
 };
 
+/** A straight Length: the dimension line, its arrows and its words in one mark. */
+export type ExportDimension = {
+  type: "dimension";
+  id: string;
+  points: [PctPoint, PctPoint];
+  scale?: MeasureScale;
+  color: string;
+  opacity: number;
+  strokeWidthPx: number;
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
+};
+
 /** A stamp: boxed words, drawn as the viewer does (stamp-layout.ts). */
 export type ExportStamp = {
   type: "stamp";
@@ -207,6 +219,7 @@ export type ExportAnnotation =
   | ExportImage
   | ExportStamp
   | ExportMeasureLabel
+  | ExportDimension
   | ExportPolygon
   | ExportSquare
   | ExportCircle

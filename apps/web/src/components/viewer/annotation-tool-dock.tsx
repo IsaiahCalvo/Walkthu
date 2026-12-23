@@ -280,6 +280,8 @@ export const FILL_TOOLS: ReadonlySet<string> = new Set([
   "shape-ellipse",
   "shape-polygon",
   "shape-cloud",
+  "measure-area",
+  "measure-perimeter",
 ]);
 
 /** A small square drawing of a hatch pattern. */

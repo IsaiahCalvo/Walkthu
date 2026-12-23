@@ -490,7 +490,7 @@ export function ViewerToolbar({
     : Object.values(markups.annotationsByPage).flat().filter((mark) => markups.selectedIds.has(mark.id)),
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
-    !id.startsWith("optimistic-") && !stroke.locked && !stroke.measure && !stroke.text && !stroke.textMarkup && !stroke.image);
+    !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image);
   const multiOpacity = suiteMatch && pickedMarks.length > 1 && opacityMarks.length > 0;
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
@@ -1261,7 +1261,7 @@ function PhonePickedStrip({
   apply: (patch: WalkthroughStrokeStylePatch) => void;
 }) {
   const shapeTool = selectedStyle.shapeKind ? `shape-${selectedStyle.shapeKind}` : null;
-  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool) && !selectedStyle.measure);
+  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool));
   const colourTool =
     selectedStyle.kind === "highlighter"
       ? "highlighter"
@@ -1329,7 +1329,7 @@ function StrokeStyleFlyout({
     }
   };
   const shapeTool = selectedStyle.shapeKind ? `shape-${selectedStyle.shapeKind}` : null;
-  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool) && !selectedStyle.measure);
+  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool));
   const colourTool =
     selectedStyle.kind === "highlighter"
       ? "highlighter"
@@ -1424,7 +1424,7 @@ function StrokeStyleFlyout({
               onChange={(cloudIntensity) => applyInk({ cloudIntensity })}
             />
           ) : null}
-          {fillable && hatchOn ? (
+          {fillable && hatchOn && !selectedStyle.measure ? (
             <HatchControl
               value={selectedStyle.hatch ?? "none"}
               onChange={(hatch) => applyInk({ hatch })}
@@ -1436,7 +1436,8 @@ function StrokeStyleFlyout({
               onChange={(curved) => applyInk({ curved })}
             />
           ) : null}
-          {selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "arrow" || selectedStyle.shapeKind === "polyline" ? (
+          {!selectedStyle.measure &&
+          (selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "arrow" || selectedStyle.shapeKind === "polyline") ? (
             <EndsPill
               start={selectedStyle.startArrowhead ?? "none"}
               end={selectedStyle.endArrowhead ?? "none"}
