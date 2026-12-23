@@ -93,7 +93,8 @@ describe("Document access", () => {
     expect(rows[2]).toContain("Expires");
     expect(screen.getByText("People (2)")).toBeTruthy();
     // A pending person is not a member yet; ended links don't count.
-    expect(screen.getByText("2 members · 1 pending · 2 share links")).toBeTruthy();
+    // The links tell the header their count just after their rows show.
+    expect(await screen.findByText("2 members · 1 pending · 2 share links")).toBeTruthy();
   });
 
   it("sorts people by role or by name, the owner always first", async () => {
