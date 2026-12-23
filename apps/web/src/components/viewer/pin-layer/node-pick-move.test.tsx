@@ -107,12 +107,12 @@ describe("a Node dragged as part of a pick (KAL-987)", () => {
 
   it("offers its picked Nodes to a dragged mark", () => {
     show(["A", "B"]);
-    const held = holdPick("walk-1", "nodes", "floor-1:0")!;
+    const held = holdPick("walk-1", ["nodes"], "floor-1:0")!;
     expect(held.box.left).toBeCloseTo(0.189);
     expect(held.box.right).toBeCloseTo(0.411);
     held.mover.drop(0.1, 0, "step");
     expect(save).toHaveBeenCalledTimes(2);
     held.mover.cancel();
-    expect(holdPick("walk-2", "nodes", "floor-1:0")).toBeNull();
+    expect(holdPick("walk-2", ["nodes"], "floor-1:0")).toBeNull();
   });
 });

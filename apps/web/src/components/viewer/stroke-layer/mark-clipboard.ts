@@ -1,5 +1,6 @@
 import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import type { AnnotationPoint } from "@/lib/annotation-mutation";
+import { unionPickBox, type PickBox } from "../selection/pick-move";
 import { calloutTip } from "./callout-leader";
 import { canonicalGeometry, visibleGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
 
@@ -141,15 +142,25 @@ function duplicateShift(step: number, low: number, high: number) {
   return Math.max(-low, Math.min(step, 1 - high));
 }
 
+/** How far Duplicate moves the copies of what is in a box. */
+export function duplicateStep(bounds: PickBox, page: PagePoints = LETTER) {
+  return {
+    dx: duplicateShift(MARK_COPY_STEP_PT / page.width, bounds.left, bounds.right),
+    dy: duplicateShift(MARK_COPY_STEP_PT / page.height, bounds.top, bounds.bottom),
+  };
+}
+
 /** The copies Duplicate makes: one step right and down, kept whole on the page. */
-export function duplicatedMarks<T extends CopiedMark>(marks: readonly T[], page: PagePoints = LETTER): T[] {
-  const bounds = marksBounds(marks.map((mark) => mark.stroke));
+export function duplicatedMarks<T extends CopiedMark>(
+  marks: readonly T[],
+  page: PagePoints = LETTER,
+  /** Where the PDF's own marks in the same pick lie, so all the copies take one step. */
+  pdfBox: PickBox | null = null,
+): T[] {
+  const bounds = unionPickBox([marksBounds(marks.map((mark) => mark.stroke)), pdfBox]);
   if (!bounds) return [];
-  return shiftMarks(
-    marks,
-    duplicateShift(MARK_COPY_STEP_PT / page.width, bounds.left, bounds.right),
-    duplicateShift(MARK_COPY_STEP_PT / page.height, bounds.top, bounds.bottom),
-  );
+  const { dx, dy } = duplicateStep(bounds, page);
+  return shiftMarks(marks, dx, dy);
 }
 
 let lastPaste: { pageKey: string; at: AnnotationPoint; count: number } | null = null;

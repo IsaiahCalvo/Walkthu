@@ -6,6 +6,7 @@ import {
   clampPickMove,
   holdPick,
   registerPickMover,
+  usePublishCount,
   unionPickBox,
   type PickBox,
   type PickMover,
@@ -123,12 +124,16 @@ export function useNodePickMove({
     return registerPickMover(walkthroughId, "nodes", pageKey, mover);
   }, [mover, pageKey, readonly, walkthroughId]);
 
+  // How many are picked here, for the Delete key of the PDF's own marks.
+  const pickedHere = nodes.reduce((count, node) => count + (selectedPinIds.has(node.id) ? 1 : 0), 0);
+  usePublishCount(walkthroughId, "nodes", pageKey, pickedHere);
+
   // A Node of the pick is the one dragged: the marks come along.
   const dragRef = useRef<{ box: PickBox; marks: PickMover | null } | null>(null);
   const start = useCallback((pinId: string) => {
     if (!latest.current.selectedPinIds.has(pinId)) return false;
     const box = mover.begin();
-    const marks = holdPick(walkthroughId, "marks", pageKey);
+    const marks = holdPick(walkthroughId, ["marks", "imported"], pageKey);
     if (!box || (heldRef.current.length < 2 && !marks)) {
       mover.cancel();
       return false;

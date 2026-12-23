@@ -94,13 +94,19 @@ const allSame = <T>(values: readonly T[]) => values.every((value) => value === v
  * The bar for a pick of several marks. Undefined when one of them takes no
  * paint (a picture), as Survey: then the bar holds its actions alone.
  */
-export function quickBarPick(picked: readonly PickedMark[]): QuickBarMark | undefined {
+export function quickBarPick(
+  picked: readonly PickedMark[],
+  /** The PDF's own marks in the pick: how many, and what the bar shows for each. */
+  pdf?: { count: number; paint: readonly QuickBarMark[] },
+): QuickBarMark | undefined {
+  if (pdf && pdf.paint.length < pdf.count) return undefined;
   const marks: QuickBarMark[] = [];
   for (const mark of picked) {
     const bar = quickBarMark(mark);
     if (!bar) return undefined;
     marks.push(bar);
   }
+  marks.push(...(pdf?.paint ?? []));
   const first = marks[0];
   if (!first) return undefined;
   if (marks.length === 1) return first;

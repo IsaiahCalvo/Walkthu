@@ -1,4 +1,7 @@
 import { snapRotationDegrees } from "./selection/rotation";
+import { isRightAngle } from "./selection/group-transform";
+import type { PickBox } from "./selection/pick-move";
+import type { StrokeTransform } from "./selection/stroke-selection-model";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 
 export const MIN_IMPORTED_ANNOTATION_SIZE = 6;
@@ -320,4 +323,63 @@ export function resizedImportedAnnotation(
     else high = midpoint;
   }
   return cleanGeometry(candidate(low));
+}
+
+/** Marks that belong to the words under them: they pick and delete, and never move (Survey). */
+export function isImportedTextMarkup(subtype: string): boolean {
+  return /^(highlight|underline|strikeout|squiggly|redact)$/i.test(subtype);
+}
+
+/** Where a mark lies on its page, turned corners and all, in page fractions. */
+export function importedAnnotationPickBox(
+  annotation: PdfImportedAnnotation,
+  pageWidth: number,
+  pageHeight: number,
+): PickBox {
+  const corners = rotatedImportedAnnotationCorners(annotation);
+  const xs = corners.map(({ x }) => x / pageWidth);
+  const ys = corners.map(({ y }) => y / pageHeight);
+  return { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) };
+}
+
+/** One mark after its group's frame was resized or turned, in page px; null when it would leave the page. */
+export function framedImportedAnnotation(
+  annotation: PdfImportedAnnotation,
+  change: StrokeTransform,
+  pageWidth: number,
+  pageHeight: number,
+): PdfImportedAnnotation | null {
+  if (change.kind === "move") return null;
+  const center = {
+    x: annotation.left + annotation.width / 2,
+    y: annotation.top + annotation.height / 2,
+  };
+  let next: PdfImportedAnnotation;
+  if (change.kind === "resize") {
+    const { anchorX, anchorY, scaleX, scaleY } = change;
+    // A mark on its side grows in height when the frame grows in width.
+    const sideways = isRightAngle(annotation.rotation) && Math.round(annotation.rotation / 90) % 2 !== 0;
+    const width = Math.max(annotation.width * (sideways ? scaleY : scaleX), GEOMETRY_EPSILON);
+    const height = Math.max(annotation.height * (sideways ? scaleX : scaleY), GEOMETRY_EPSILON);
+    next = {
+      ...annotation,
+      left: anchorX + (center.x - anchorX) * scaleX - width / 2,
+      top: anchorY + (center.y - anchorY) * scaleY - height / 2,
+      width,
+      height,
+    };
+  } else {
+    const radians = (change.angleDeg * Math.PI) / 180;
+    const x = center.x - change.cx;
+    const y = center.y - change.cy;
+    next = {
+      ...annotation,
+      left: change.cx + x * Math.cos(radians) - y * Math.sin(radians) - annotation.width / 2,
+      top: change.cy + x * Math.sin(radians) + y * Math.cos(radians) - annotation.height / 2,
+      rotation: normalizedRotation(annotation.rotation + change.angleDeg),
+    };
+  }
+  const box = importedAnnotationPickBox(next, pageWidth, pageHeight);
+  const edge = GEOMETRY_EPSILON;
+  return box.left >= -edge && box.top >= -edge && box.right <= 1 + edge && box.bottom <= 1 + edge ? next : null;
 }
