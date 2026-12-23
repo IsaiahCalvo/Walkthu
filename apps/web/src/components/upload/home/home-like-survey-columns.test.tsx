@@ -235,7 +235,7 @@ describe("one page head, and a loading screen of the loaded shape (KAL-907)", ()
     // The same controls hold the head's room, unseen.
     const actions = screen.getByTestId("home-skeleton-actions");
     expect(actions.className).toContain("invisible");
-    expect(actions.querySelector("input[type=search]")).not.toBeNull();
+    expect(actions.querySelector("input[role=searchbox]")).not.toBeNull();
     expect(Array.from(actions.querySelectorAll("button")).map((button) => button.className.includes("h-7"))).toEqual([true, true]);
     // Column heads and rows on the list's own grid, with the Preview beside.
     const skeletonHead = screen.getByTestId("home-skeleton-head");

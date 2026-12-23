@@ -26,8 +26,8 @@ import { MOTION_MS } from "@/lib/motion";
  *
  *  - the page head's buttons and search field (`data-home-control`) slide
  *    to their new places when one comes or goes; one that comes fades in.
- *    Select mode's own buttons move by Survey's loadout transition
- *    (use-select-loadout.ts).
+ *    The count row is left out: Survey's loadout transition moves it
+ *    (use-select-loadout.ts), and two motions there would cross.
  *
  * Mark walkthroughs `data-home-card={id}`.
  * The snapshot is read while React renders the change, before it commits,
@@ -74,7 +74,7 @@ export function useHomeGlide({
     const main = mainRef.current;
     if (!before || before.key !== glideKey || !main) return;
 
-    const controls = Array.from(main.querySelectorAll<HTMLElement>("[data-home-control]"));
+    const controls = headControls(main);
     controls.forEach(stopGlide);
     const controlsNow = controls.map((control) => [control, boxOf(control)] as const);
     for (const [control, now] of controlsNow) {
@@ -114,6 +114,12 @@ export function useHomeGlide({
   }, [glideKey, resultsKind, mainRef, sectionRef, resultsRef]);
 }
 
+/** The head's controls, without the count row's. */
+function headControls(main: HTMLElement): HTMLElement[] {
+  return Array.from(main.querySelectorAll<HTMLElement>("[data-home-control]"))
+    .filter((control) => !control.closest("[data-home-count-buttons]"));
+}
+
 function snapshot(
   main: HTMLElement,
   section: HTMLElement | null,
@@ -127,7 +133,7 @@ function snapshot(
     cards.set(card.dataset.homeCard ?? "", boxOf(card));
   }
   const controls = new Map<string, DOMRect>();
-  for (const control of main.querySelectorAll<HTMLElement>("[data-home-control]")) {
+  for (const control of headControls(main)) {
     controls.set(control.dataset.homeControl ?? "", control.getBoundingClientRect());
   }
   return { key, results, section: section ? boxOf(section) : null, cards, controls };

@@ -44,6 +44,7 @@ import { deleteModeFor, useDocumentsBulk } from "./documents-bulk";
 import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage, type RowDrag } from "./document-drag";
 import type { RowMenuAt } from "./home-row-menu";
 import { SelectModeBar, SelectToggle } from "./select-mode-bar";
+import { FileDropVeil } from "./file-drop-veil";
 import { SelectionPane } from "./selection-pane";
 import { SwipeActionsRow } from "./swipe-actions-row";
 import {
@@ -759,11 +760,10 @@ export function HomeIndex({
       {userId && onWalkthroughAction ? (
         <LinkedDocumentActions key={userId} userId={userId} onAction={onWalkthroughAction} />
       ) : null}
-      {/* The list's card is also the drop target for a new plan: under a
-          dragged file it takes the selected fill and a 2px coral outline. */}
+      {/* The list's card is also the drop target for a new plan. */}
       <section
         ref={sectionRef}
-        className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL}`}
+        className={`home-card-glide relative mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL}`}
         data-preview={showPreview ? "open" : "closed"}
         data-home-card=""
         data-testid="dropzone"
@@ -777,7 +777,6 @@ export function HomeIndex({
           // --motion-panel, so the list widens and narrows in one glide and
           // the pane slides in and out from the right at its open width.
           ...(twoPane ? { gridTemplateColumns: showPreview ? "minmax(0, 2.2fr) minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 0fr)" } : {}),
-          ...(over ? { background: "var(--bg-elev-3)", outline: "2px solid var(--accent)", outlineOffset: -2 } : {}),
         }}
       >
         {/* The list scrolls under its sticky column heads, inside the
@@ -929,6 +928,7 @@ export function HomeIndex({
             {keptPane}
           </div>
         ) : paneNode}
+        {over ? <FileDropVeil label="Drop files to upload" hint="They’ll be added to Documents" /> : null}
       </section>
       {onWalkthroughAction ? (
         <WalkthroughCardMenu

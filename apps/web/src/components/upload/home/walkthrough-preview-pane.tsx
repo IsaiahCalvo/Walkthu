@@ -19,7 +19,8 @@ const ICON_BUTTON =
 const PANE_CONTROL = "relative h-7! min-h-7! text-[11px]! after:absolute after:-inset-y-2 after:inset-x-0";
 
 /** Survey's square icon button beside Open: 28px, a 16px glyph. */
-const SQUARE_BUTTON = `${buttonClass("ghost")} ${PANE_CONTROL} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:after:-inset-x-1`;
+/** Icon only: no plate under the mouse, the glyph moves (.home-icon-btn). */
+const SQUARE_BUTTON = `home-icon-btn ${buttonClass("ghost")} ${PANE_CONTROL} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:after:-inset-x-1`;
 
 /**
  * Survey's Preview pane (DocumentsLedger, KAL-907): the picked document's
@@ -132,6 +133,7 @@ export function WalkthroughPreviewPane({
             title="Share"
             data-testid="walkthrough-preview-share"
             onClick={onShare}
+            data-plain-states=""
             className={SQUARE_BUTTON}
           >
             {ACTION_ICONS.share}
@@ -146,6 +148,7 @@ export function WalkthroughPreviewPane({
             data-testid="walkthrough-preview-download"
             data-home-download=""
             onClick={onDownload}
+            data-plain-states=""
             className={SQUARE_BUTTON}
           >
             {ACTION_ICONS.download}
