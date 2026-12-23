@@ -70,7 +70,7 @@ function rail(live: NodeRecord[], onJump = vi.fn(), readonly = false) {
 }
 
 function openNodes() {
-  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Search( text)?$/ }));
   fireEvent.click(screen.getByRole("button", { name: "Nodes" }));
 }
 
@@ -85,7 +85,7 @@ afterEach(() => {
 
 it("looks up tag, category and location separately or together, keeping the PDF text query", () => {
   render(rail(nodes));
-  fireEvent.click(screen.getByRole("button", { name: "Search" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Search( text)?$/ }));
   fireEvent.change(screen.getByLabelText("PDF search"), { target: { value: "desk" } });
   fireEvent.click(screen.getByRole("button", { name: "Nodes" }));
   expect(names()).toEqual(["A2", "A10", "B4"]);
@@ -125,7 +125,7 @@ it("picks a moved node on another sheet and closes the phone's hub sheet, as Sur
   fireEvent.click(screen.getByTestId("phone-dock-hub"));
   // The sheet rises on its next frame.
   await act(async () => {});
-  fireEvent.click(within(screen.getByTestId("floor-rail-sheet")).getByRole("button", { name: "Search" }));
+  fireEvent.click(within(screen.getByTestId("floor-rail-sheet")).getByRole("button", { name: /^Search( text)?$/ }));
   fireEvent.click(screen.getByRole("button", { name: "Nodes" }));
   expect(screen.getByTestId("floor-rail").dataset.open).toBe("true");
   expect(screen.getByTestId("floor-rail-sheet").hidden).toBe(false);

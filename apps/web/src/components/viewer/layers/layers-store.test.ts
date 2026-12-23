@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { addLayer, setLayerVisible } from "@/lib/annotation-layers";
+import { setLayerVisible } from "@/lib/annotation-layers";
+import { addLayer } from "@/vendor/survey-viewer/src/utils/layers";
 import {
   loadAnnotationLayersAction,
   saveAnnotationLayersAction,

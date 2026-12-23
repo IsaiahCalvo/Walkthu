@@ -1,4 +1,4 @@
-// Survey's side rails (KAL-809): a 48px strip of 20px icons that always
+// Survey's side rails (KAL-809): a 48px strip of 18px icons that always
 // shows, and a 320px panel that opens beside it under a 36px head with a
 // 13px title and a 28px close button. The open tab's icon turns coral; no
 // fill. Like every chrome icon in Survey, hover paints no plate: the glyph

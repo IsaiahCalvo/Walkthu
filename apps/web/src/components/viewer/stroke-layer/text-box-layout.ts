@@ -309,7 +309,7 @@ export function newTextBoxSizePx(options: NewTextBox): { width: number; height: 
   return { width, height: Math.min(pageHeight * TEXT_BOX_MAX_HEIGHT_PCT, height) };
 }
 
-/** The box a text box keeps once typing ends: drawn in around its words, as Survey's. */
+/** The box a text box keeps once typing ends, as Survey's: one line is drawn in around, more keep the width they were typed at. */
 export function huggedTextBoxSizePx(options: NewTextBox): { width: number; height: number } {
   const typed = newTextBoxSizePx(options);
   if (options.kind === "callout") return typed;
@@ -321,11 +321,9 @@ export function huggedTextBoxSizePx(options: NewTextBox): { width: number; heigh
     measures.push((str) => measureBrowserTextWidthPx(str, fontSizePx, format) ?? 0);
   }
   const text = value.replace(/\r\n/g, "\n");
-  const widest = Math.max(
-    ...measures.flatMap((measure) =>
-      wrappedLinesWithMeasurer(text, inner, measure).map((line) => measure(line.trimEnd())),
-    ),
-  );
+  const lines = measures.map((measure) => wrappedLinesWithMeasurer(text, inner, measure));
+  if (lines.some((wrapped) => wrapped.length > 1)) return typed;
+  const widest = Math.max(...measures.map((measure, index) => measure((lines[index]![0] ?? "").trimEnd())));
   const width = Math.min(typed.width, Math.ceil(widest) + pad * 2 + 3);
   return {
     width,

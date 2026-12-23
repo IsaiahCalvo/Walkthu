@@ -105,11 +105,12 @@ the viewer shell, reducer-heavy pin state, or shared upload/settings shells.
 - Floor-rail search UI now lives in
   `apps/web/src/components/viewer/floor-rail-search-panel.tsx`, with shared
   rail SVGs in `apps/web/src/components/viewer/floor-rail-icons.tsx`.
-- Floor-rail bookmark tree, storage parsing, drop-position math, and reorder
-  helpers now live in `apps/web/src/components/viewer/floor-rail-model.ts`.
-- Floor-rail bookmark UI, localStorage persistence, create-folder modal, and
-  bookmark drag/drop orchestration now live in
-  `apps/web/src/components/viewer/floor-rail-bookmarks-panel.tsx`.
+- Floor-rail bookmark storage parsing lives in
+  `apps/web/src/components/viewer/floor-rail-model.ts`.
+- The Bookmarks and Layers panels are Survey's own
+  (`apps/web/src/vendor/survey-viewer/src/sidebar/`).
+  `floor-rail-bookmarks-panel.tsx` and `floor-rail-layers-panel.tsx` in
+  `apps/web/src/components/viewer/` join them to a walk's data.
 - Global workspace transcript/meeting-note helpers now live in
   `apps/web/src/components/viewer/pin-layer/global-workspace-model.ts`.
 - Global workspace rail chrome and tab switching now live in

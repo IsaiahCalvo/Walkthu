@@ -51,12 +51,12 @@ it.each([
     />
   );
   render(strict ? <StrictMode>{panel}</StrictMode> : panel);
-  const options = screen.getByRole("button", { name: "Page 2 options" });
+  const options = screen.getByRole("button", { name: "Page 2 actions" });
   options.focus();
   fireEvent.click(options);
   expect(screen.getByRole("menu")).not.toBeNull();
   expect(document.activeElement?.closest('[role="menu"]')).not.toBeNull();
   fireEvent.keyDown(document.activeElement!, { key: "Escape" });
   expect(screen.queryByRole("menu")).toBeNull();
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Page 2 options" }));
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Page 2 actions" }));
 });

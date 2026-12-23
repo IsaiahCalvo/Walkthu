@@ -122,6 +122,19 @@ describe("Eraser sweep and history", () => {
     expect(mutate.mock.calls[0]![0].operations[0]).toMatchObject({ type: "update", annotationId: id, stroke: { geometry: { type: "outline" } } });
   });
 
+  it("leaves the page alone while a partial drag is held, and cuts on release", async () => {
+    getStrokeStyleStore().setEraserSettings({ mode: "partial" });
+    const { svg } = await mount();
+    const before = ink()!.outerHTML;
+    fireEvent.pointerDown(svg, at(500, 150));
+    fireEvent.pointerMove(svg, at(500, 230));
+    fireEvent.pointerMove(svg, at(500, 250));
+    expect(document.querySelector("[data-eraser-trail]")).not.toBeNull();
+    expect(ink()!.outerHTML).toBe(before);
+    fireEvent.pointerUp(svg, at(500, 250));
+    await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+  });
+
   it("ignores a callout's blank side but catches its leader between move samples", async () => {
     const { svg } = await mount([note]);
     fireEvent.pointerDown(svg, at(710, 140));

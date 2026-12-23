@@ -11,6 +11,15 @@ import { startTransition, useCallback, useEffect, useMemo, useRef, useState, typ
 import type { PageOrderReference } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import type { SurveyEngineHandle } from "@/vendor/survey-viewer";
+import {
+  SEARCH_MAX_FIT_MULTIPLE,
+  SEARCH_READABLE_TEXT_PX,
+  SEARCH_READABLE_TEXT_PX_PHONE,
+  resolveReadableSearchScale,
+  resolveViewerOcclusionInsets,
+} from "@/vendor/survey-viewer/src/utils/searchMatchNavigation";
+import { VIEWER_OCCLUDER_SELECTOR } from "@/lib/keep-on-screen";
+import { isPhoneLayout } from "@/lib/phone-layout";
 import { deriveSheetEntries, type RailSearchResult } from "../floor-rail-model";
 import { spreadIndex, spreadStart, usePageScroll, usePageSpread } from "../page-spread";
 import { pinJumpCenter } from "../pin-layer/pin-coords";
@@ -22,15 +31,14 @@ import {
   updatePdfPageCounts,
   type PdfPageCounts,
 } from "../viewer-sheet-navigation";
-import { SEARCH_RESULT_MIN_SCALE } from "../viewer-dom-navigation";
 import { zoomGlideOn, zoomStepFactor } from "../use-viewer-zoom-controls";
 import type { ZoomMode } from "../zoom-controls-model";
-import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint, walkthruScaleToEngineScale } from "./coords";
+import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint } from "./coords";
 import type { SheetDocument } from "./sheet-document";
 import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
 
-/** A search hit or a picked mark reads at Walkthru's 150% at least (engine 200%). */
-export const ENGINE_FOCUS_MIN_SCALE = walkthruScaleToEngineScale(SEARCH_RESULT_MIN_SCALE);
+/** How Survey goes to a Survey Marker or a mark (PDFViewer SURVEY_LOCATE_*): a fifth of the view, at most 3x the page fit. */
+const LOCATE_FOCUS = { fill: 0.2, maxFitMultiple: 3 };
 
 type EngineRef = MutableRefObject<SurveyEngineHandle | null>;
 
@@ -290,28 +298,24 @@ export function useEngineNavigation({
   );
 
   /** Centre a point of a page (engine points) at a reading zoom. */
-  const focusPoint = useCallback(
-    (n: number, x: number, y: number) => {
+  // Survey's zoom to a mark (PDFViewer focusHistoryMark): the page, a zoom that
+  // gives the thing a set share of the view you can see, and it in the middle.
+  const focusRect = useCallback(
+    (n: number, rect: { x: number; y: number; width: number; height: number }, options = {}) => {
       const engine = engineRef.current;
       if (!engine) return false;
-      const current = engine.getZoomValue() / 100;
-      const ok = engine.focusPageRect(
-        n,
-        { x: x - 4, y: y - 4, width: 8, height: 8 },
-        { animate: zoomGlideOn(), scale: Math.max(current, ENGINE_FOCUS_MIN_SCALE) },
-      );
+      const ok = engine.focusPageRect(n, rect, { animate: zoomGlideOn(), ...options });
       if (ok !== false) setZoomMode("custom");
       return ok !== false;
     },
     [engineRef],
   );
 
-  const handleJumpToPagePoint = useCallback(
+  const handleJumpToMark = useCallback(
     async (
       floorId: string,
       pageIndex: number,
-      point: { xPct: number; yPct: number },
-      kind: "markup" | "node" = "markup",
+      mark: { xPct: number; yPct: number; wPct: number; hPct: number },
     ) => {
       const key = `${floorId}:${pageIndex}`;
       const n = pageNumberOf(floorId, pageIndex);
@@ -319,40 +323,109 @@ export function useEngineNavigation({
       if (!n || !box) return handleJump(floorId, pageIndex);
       const turn = sheetRef.current?.turnAt(n) ?? 0;
       setActivePageKey(key);
-      if (kind === "node") {
-        // Nodes keep page-rotation-aware fractions. pinJumpCenter measures
-        // the turned spot from the box's unturned corner, which sits
-        // offsetLeft / offsetTop into the turned frame (engine-viewer.tsx).
-        const center = pinJumpCenter(box, point);
-        return focusPoint(
-          n,
-          (box.offsetLeft + center.centerX) * ENGINE_PT_PER_CSS_PX,
-          (box.offsetTop + center.centerY) * ENGINE_PT_PER_CSS_PX,
-        );
-      }
-      const at = boxPointToEngine(box, point.xPct * box.offsetWidth, point.yPct * box.offsetHeight, turn);
-      return focusPoint(n, at.x, at.y);
+      const from = boxPointToEngine(box, mark.xPct * box.offsetWidth, mark.yPct * box.offsetHeight, turn);
+      const to = boxPointToEngine(
+        box,
+        (mark.xPct + mark.wPct) * box.offsetWidth,
+        (mark.yPct + mark.hPct) * box.offsetHeight,
+        turn,
+      );
+      return focusRect(n, {
+        x: Math.min(from.x, to.x),
+        y: Math.min(from.y, to.y),
+        width: Math.abs(to.x - from.x),
+        height: Math.abs(to.y - from.y),
+      }, LOCATE_FOCUS);
     },
-    [focusPoint, handleJump, pageNumberOf, sheetRef],
+    [focusRect, handleJump, pageNumberOf, sheetRef],
   );
 
+  const handleJumpToNode = useCallback(
+    async (floorId: string, pageIndex: number, point: { xPct: number; yPct: number }) => {
+      const key = `${floorId}:${pageIndex}`;
+      const n = pageNumberOf(floorId, pageIndex);
+      const box = boxOf(key);
+      if (!n || !box) return handleJump(floorId, pageIndex);
+      setActivePageKey(key);
+      // Nodes keep page-rotation-aware fractions. pinJumpCenter measures the
+      // turned spot from the box's unturned corner, which sits offsetLeft /
+      // offsetTop into the turned frame (engine-viewer.tsx).
+      const center = pinJumpCenter(box, point);
+      const x = (box.offsetLeft + center.centerX) * ENGINE_PT_PER_CSS_PX;
+      const y = (box.offsetTop + center.centerY) * ENGINE_PT_PER_CSS_PX;
+      return focusRect(n, { x: x - 4, y: y - 4, width: 8, height: 8 }, LOCATE_FOCUS);
+    },
+    [focusRect, handleJump, pageNumberOf],
+  );
+
+  /** The zoom before the first search jump: clearing the words gives it back. */
+  const zoomBeforeSearchRef = useRef<number | null>(null);
+
+  // Survey's PDFViewer navigateToMatch: the hit lands in the middle of the part
+  // of the plan you can see, zoomed in only as far as its words read well.
   const handleJumpToSearchResult = useCallback(
-    async (result: RailSearchResult) => {
+    async (result: RailSearchResult, sheetCloses = false) => {
+      const engine = engineRef.current;
       const n = pageNumberOf(result.floorId, result.pageIndex);
       const box = boxOf(result.sheetKey);
-      if (!result.bounds || !n || !box) {
-        const jumped = await handleJump(result.floorId, result.pageIndex);
-        if (jumped) setActiveSearchResultId(result.id);
+      setActiveSearchResultId(result.id);
+      if (!result.bounds || !n || !box || !engine) {
+        await handleJump(result.floorId, result.pageIndex);
         return;
       }
-      const turn = sheetRef.current?.turnAt(n) ?? 0;
-      const at = boxPointToEngine(box, result.bounds.centerX, result.bounds.centerY, turn);
-      setActiveSearchResultId(result.id);
       setActivePageKey(result.sheetKey);
-      focusPoint(n, at.x, at.y);
+      const turn = sheetRef.current?.turnAt(n) ?? 0;
+      const { x, y, width, height } = result.bounds;
+      const from = boxPointToEngine(box, x, y, turn);
+      const to = boxPointToEngine(box, x + width, y + height, turn);
+      const rect = {
+        x: Math.min(from.x, to.x),
+        y: Math.min(from.y, to.y),
+        width: Math.abs(to.x - from.x),
+        height: Math.abs(to.y - from.y),
+      };
+      const view = engine.getViewerContainer();
+      const insets = view
+        ? resolveViewerOcclusionInsets(
+            view.getBoundingClientRect(),
+            Array.from(document.querySelectorAll(VIEWER_OCCLUDER_SELECTOR))
+              // A sheet that closes on this pick covers nothing once it is gone.
+              .filter((node) => !(sheetCloses && node.matches(".phone-sheet")))
+              .map((node) => node.getBoundingClientRect()),
+          )
+        : { left: 0, right: 0, top: 0, bottom: 0 };
+      const current = Math.max(0.01, engine.getZoomValue() / 100);
+      const target = resolveReadableSearchScale({
+        currentScale: current,
+        lineHeight: result.lineHeight || Math.max(1, turn % 180 ? rect.width : rect.height),
+        matchWidth: rect.width,
+        visibleWidth: Math.max(80, (view?.clientWidth ?? 0) - insets.left - insets.right),
+        targetTextPx: isPhoneLayout() ? SEARCH_READABLE_TEXT_PX_PHONE : SEARCH_READABLE_TEXT_PX,
+        floorScale: zoomBeforeSearchRef.current ?? current,
+      });
+      const zooms = Math.abs(target / current - 1) > 0.02;
+      if (zooms) {
+        zoomBeforeSearchRef.current ??= current;
+        setZoomMode("custom");
+      }
+      engine.focusPageRect(n, rect, {
+        animate: zoomGlideOn(),
+        ...(zooms ? { scale: target, maxFitMultiple: SEARCH_MAX_FIT_MULTIPLE } : { keepZoom: true }),
+        leftInset: insets.left,
+        rightInset: insets.right,
+        topInset: insets.top,
+        bottomInset: insets.bottom,
+      });
     },
-    [focusPoint, handleJump, pageNumberOf, sheetRef],
+    [engineRef, handleJump, pageNumberOf, sheetRef],
   );
+  const handleClearSearch = useCallback(() => {
+    const before = zoomBeforeSearchRef.current;
+    zoomBeforeSearchRef.current = null;
+    if (before === null) return;
+    engineRef.current?.magnificationModule.zoomTo(before * 100);
+    setZoomMode("custom");
+  }, [engineRef]);
 
   const handlePageNumberChangeRaw = useCallback(
     (pageNumber: number) => {
@@ -457,7 +530,9 @@ export function useEngineNavigation({
     handleJump,
     handleGlideJump,
     handleJumpToSearchResult,
-    handleJumpToPagePoint,
+    handleClearSearch,
+    handleJumpToMark,
+    handleJumpToNode,
     handlePageNumberChange,
     stepPage,
     handlePagesLoaded,

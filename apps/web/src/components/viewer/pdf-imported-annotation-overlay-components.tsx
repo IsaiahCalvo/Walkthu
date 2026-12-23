@@ -11,11 +11,13 @@ import {
   HANDLE_RING,
   PICK_FRAME_FILL,
 } from "./selection/selection-handle-look";
+import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
+import type { ColourChangeMeta } from "./markup-style-controls";
 import { RotationHandle } from "./selection/rotation-handle";
 import type {
   CSSProperties,
@@ -225,6 +227,7 @@ export function PdfImportedAnnotationItem({
 
   return (
     <div
+      data-mark-layer={DEFAULT_LAYER_ID}
       style={{
         position: "absolute",
         left: annotationBox.left,
@@ -398,7 +401,7 @@ export function PdfImportedAnnotationSelectionBox({
   onDuplicate?: () => void;
   onMore?: (point: {x: number; y: number; touch: boolean}) => void;
   mark?: QuickBarMark<ImportedLineStyle>;
-  onStyle?: (patch:QuickBarStylePatch<ImportedLineStyle>)=>void;
+  onStyle?: (patch: QuickBarStylePatch<ImportedLineStyle>, meta?: ColourChangeMeta) => void;
   showQuickBar?: boolean;
   capturedHandle?: ImportedAnnotationDragMode;
   startDrag: StartDrag;

@@ -13,6 +13,7 @@ import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import {
   CloudBumpControl,
   ColourCluster,
+  type ColourChangeMeta,
   ENDING_NAMES,
   LineEndsSample,
   LineStylePill,
@@ -122,9 +123,11 @@ type TextToolSettingsProps = {
   opacity: number;
   fontSizePx: number;
   format: TextFormat | undefined;
-  onInk: (patch: { color?: string; opacity?: number }) => void;
+  onInk: (patch: { color?: string; opacity?: number }, meta?: ColourChangeMeta) => void;
   onFontSize: (fontSizePx: number) => void;
-  onFormat: (patch: TextFormatPatch) => void;
+  onFormat: (patch: TextFormatPatch, meta?: ColourChangeMeta) => void;
+  /** The box's own pills, for a pick of several boxes (which may differ). */
+  box?: ReactNode;
   /** A picked box: showing the words' settings also opens it for typing. */
   onEditText?: () => void;
 };
@@ -138,7 +141,7 @@ export function TextToolSettings(props: TextToolSettingsProps) {
   const shown = useTextFormattingShown();
   return (
     <>
-      {shown ? <WordSettings {...props} /> : <BoxSettings {...props} />}
+      {shown ? <WordSettings {...props} /> : props.box ?? <BoxSettings {...props} />}
       <Divider />
       <button
         type="button"
@@ -179,7 +182,7 @@ function BoxSettings({ kind, color, format, onFormat }: TextToolSettingsProps) {
         minOpacity={0}
         lineStyle={lineStyle}
         widthPx={format?.borderWidth ?? frame.linePx}
-        onChange={(change) => {
+        onChange={(change, meta) => {
           const patch: TextFormatPatch = {};
           if (change.color) patch.borderColor = change.color.toLowerCase();
           if (change.opacity !== undefined) patch.borderOpacity = change.opacity;
@@ -187,7 +190,7 @@ function BoxSettings({ kind, color, format, onFormat }: TextToolSettingsProps) {
             patch.fillColor = change.fillColor === "none" ? "transparent" : change.fillColor.toLowerCase();
           }
           if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
-          onFormat(patch);
+          onFormat(patch, meta);
         }}
       />
       <Divider />
@@ -257,11 +260,11 @@ function WordSettings({ kind, color, opacity, fontSizePx, format, onInk, onFontS
           color={color}
           opacity={opacity}
           firstPreset="none"
-          onChange={(change) =>
+          onChange={(change, meta) =>
             onInk({
               ...(change.color ? { color: change.color.toLowerCase() } : {}),
               ...(change.opacity !== undefined ? { opacity: change.opacity } : {}),
-            })
+            }, meta)
           }
         />
       </span>

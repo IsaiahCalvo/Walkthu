@@ -10,7 +10,7 @@ import { formatMeasurement, measuredValuePt, type PageSizePt } from "../stroke-l
  * The Markups list, after Survey's (src/utils/markupList.js): every mark in
  * the walkthrough in one list, grouped by kind, with a search, kind chips,
  * measurement totals and a CSV copy. Pure part: annotations in, rows out.
- * Walkthru has no authors or layers on a mark, so those filters are left out.
+ * Walkthru has no author on a mark, so that filter is left out.
  */
 export const MARKUP_KINDS = [
   ["cloud", "Cloud", "Clouds"],
@@ -69,6 +69,10 @@ export type MarkupRow = {
   measure: MarkupMeasure | null;
   /** Where the mark sits, as a fraction of the page, to centre on it. */
   center: { xPct: number; yPct: number } | null;
+  /** The mark's own box, as fractions of the page, to zoom to. */
+  box: { xPct: number; yPct: number; wPct: number; hPct: number } | null;
+  layerId: string;
+  layerName: string;
 };
 
 // A stroke saved by an older or a broken client can name a shape or kind this
@@ -121,7 +125,7 @@ function hasHead(style: string | undefined): boolean {
   return Boolean(style) && style !== "none";
 }
 
-function markupCenter(annotation: AnnotationRecord) {
+function markupPlace(annotation: AnnotationRecord) {
   const points = annotation.stroke.points.filter(
     (point) => Number.isFinite(point.xPct) && Number.isFinite(point.yPct),
   );
@@ -136,7 +140,10 @@ function markupCenter(annotation: AnnotationRecord) {
     maxX = Math.max(maxX, point.xPct);
     maxY = Math.max(maxY, point.yPct);
   }
-  return { xPct: (minX + maxX) / 2, yPct: (minY + maxY) / 2 };
+  return {
+    center: { xPct: (minX + maxX) / 2, yPct: (minY + maxY) / 2 },
+    box: { xPct: minX, yPct: minY, wPct: maxX - minX, hPct: maxY - minY },
+  };
 }
 
 export function markupMeasure(
@@ -170,11 +177,14 @@ export function buildMarkupRows(
   {
     sheetNumbers,
     pageSizes,
+    layerOf,
   }: {
     /** pageKey → sheet number as the rail counts it. Pages without one are skipped. */
     sheetNumbers: ReadonlyMap<string, number>;
     /** pageKey → paper size in PDF points, for measurement readings. */
     pageSizes?: ReadonlyMap<string, PageSizePt>;
+    /** The layer a mark sits on. */
+    layerOf?: (stroke: AnnotationRecord["stroke"]) => { id: string; name: string };
   },
 ): MarkupRow[] {
   const rows: MarkupRow[] = [];
@@ -185,6 +195,8 @@ export function buildMarkupRows(
     for (const annotation of annotations) {
       if (annotation.stroke.pageScale) continue;
       const kind = markupKind(annotation);
+      const place = markupPlace(annotation);
+      const layer = layerOf?.(annotation.stroke);
       rows.push({
         id: annotation.id,
         floorId: annotation.floor_id,
@@ -201,7 +213,10 @@ export function buildMarkupRows(
         color: kind === "image" ? null : annotation.stroke.color || null,
         updatedAt: annotation.updated_at,
         measure: markupMeasure(annotation, size),
-        center: markupCenter(annotation),
+        center: place?.center ?? null,
+        box: place?.box ?? null,
+        layerId: layer?.id ?? "",
+        layerName: layer?.name ?? "",
       });
     }
   }
@@ -214,11 +229,18 @@ export function buildMarkupRows(
  */
 export function filterMarkupRows(
   rows: ReadonlyArray<MarkupRow>,
-  { query = "", kinds }: { query?: string; kinds?: ReadonlySet<MarkupKind> },
+  {
+    query = "",
+    kinds,
+    layer = "",
+    measuresOnly = false,
+  }: { query?: string; kinds?: ReadonlySet<MarkupKind>; layer?: string; measuresOnly?: boolean },
 ): MarkupRow[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return rows.filter((row) => {
     if (kinds && kinds.size > 0 && !kinds.has(row.kind)) return false;
+    if (layer && row.layerId !== layer) return false;
+    if (measuresOnly && !row.measure) return false;
     if (words.length === 0) return true;
     const hay = [
       row.kindLabel,

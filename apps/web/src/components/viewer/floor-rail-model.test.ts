@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildBookmarkTree,
-  collectDescendantBookmarkIds,
   deriveSheetEntries,
-  getBookmarkDropPositionFromRect,
-  moveBookmarkInTree,
-  normalizeBookmarkSheetInput,
+  findBookmarkEntry,
   parseStoredBookmarks,
   safeReadBookmarks,
   storageKeyForWalkthrough,
   type RailBookmark,
+  type SheetEntry,
 } from "./floor-rail-model";
 
 describe("floor rail model", () => {
@@ -146,31 +143,10 @@ describe("floor rail model", () => {
     ]);
   });
 
-  it("keeps bookmark sheet inputs numeric and inside the sheet range", () => {
-    expect(normalizeBookmarkSheetInput("A12B", 20)).toBe("12");
-    expect(normalizeBookmarkSheetInput("999", 20)).toBe("20");
-    expect(normalizeBookmarkSheetInput("0", 20)).toBe("");
-  });
-
   it("keys bookmark storage per walkthrough", () => {
     expect(storageKeyForWalkthrough("walkthrough-1")).toBe(
       "walkthrough:leftRail:bookmarks:walkthrough-1",
     );
-  });
-
-  it("builds bookmark children sorted by order", () => {
-    const tree = buildBookmarkTree([
-      bookmark({ id: "root-b", name: "B", order: 2 }),
-      bookmark({ id: "child-b", name: "Child B", parentId: "root-a", order: 2 }),
-      bookmark({ id: "root-a", name: "A", type: "folder", order: 1 }),
-      bookmark({ id: "child-a", name: "Child A", parentId: "root-a", order: 1 }),
-    ]);
-
-    expect(tree.get(null)?.map((item) => item.id)).toEqual(["root-a", "root-b"]);
-    expect(tree.get("root-a")?.map((item) => item.id)).toEqual([
-      "child-a",
-      "child-b",
-    ]);
   });
 
   it("parses stored bookmarks defensively", () => {
@@ -229,73 +205,13 @@ describe("floor rail model", () => {
     ]);
   });
 
-  it("classifies bookmark drop positions from row geometry", () => {
-    const rect = { top: 100, height: 100 };
+  it("finds a bookmark's page by its own key before its number", () => {
+    const entry = (key: string, sheetNumber: number) => ({ key, sheetNumber }) as SheetEntry;
+    const entries = [entry("floor-2:0", 1), entry("floor-1:0", 2)];
+    const roof = bookmark({ id: "roof", sheetKey: "floor-1:0", sheetNumber: 1 });
 
-    expect(getBookmarkDropPositionFromRect(rect, 120, true)).toBe("before");
-    expect(getBookmarkDropPositionFromRect(rect, 180, true)).toBe("after");
-    expect(getBookmarkDropPositionFromRect(rect, 150, true)).toBe("inside");
-    expect(getBookmarkDropPositionFromRect(rect, 150, false)).toBe("after");
-  });
-
-  it("collects nested bookmark descendants", () => {
-    const descendants = collectDescendantBookmarkIds(
-      [
-        bookmark({ id: "folder", type: "folder" }),
-        bookmark({ id: "child", parentId: "folder" }),
-        bookmark({ id: "nested", parentId: "child" }),
-        bookmark({ id: "sibling" }),
-      ],
-      "folder",
-    );
-
-    expect([...descendants].sort()).toEqual(["child", "nested"]);
-  });
-
-  it("moves bookmarks before, after, and inside folders", () => {
-    const bookmarks = [
-      bookmark({ id: "a", name: "A", order: 0 }),
-      bookmark({ id: "b", name: "B", order: 1 }),
-      bookmark({ id: "folder", name: "Folder", type: "folder", order: 2 }),
-    ];
-
-    const after = moveBookmarkInTree(bookmarks, "a", "b", "after");
-    expect(after.map((item) => [item.id, item.parentId, item.order])).toEqual([
-      ["a", null, 1],
-      ["b", null, 0],
-      ["folder", null, 2],
-    ]);
-
-    const before = moveBookmarkInTree(bookmarks, "folder", "a", "before");
-    expect(before.map((item) => [item.id, item.parentId, item.order])).toEqual([
-      ["a", null, 1],
-      ["b", null, 2],
-      ["folder", null, 0],
-    ]);
-
-    const inside = moveBookmarkInTree(bookmarks, "b", "folder", "inside");
-    expect(inside.map((item) => [item.id, item.parentId, item.order])).toEqual([
-      ["a", null, 0],
-      ["b", "folder", 0],
-      ["folder", null, 2],
-    ]);
-  });
-
-  it("rejects invalid bookmark moves", () => {
-    const bookmarks = [
-      bookmark({ id: "folder", type: "folder", order: 0 }),
-      bookmark({ id: "child", parentId: "folder", order: 0 }),
-      bookmark({ id: "leaf", order: 1 }),
-    ];
-
-    expect(moveBookmarkInTree(bookmarks, "folder", "child", "inside")).toBe(
-      bookmarks,
-    );
-    expect(moveBookmarkInTree(bookmarks, "child", "leaf", "inside")).toBe(
-      bookmarks,
-    );
-    expect(moveBookmarkInTree(bookmarks, "missing", "leaf", "after")).toBe(
-      bookmarks,
-    );
+    expect(findBookmarkEntry(roof, entries)?.sheetNumber).toBe(2);
+    expect(findBookmarkEntry({ ...roof, sheetKey: "gone:0" }, entries)?.sheetNumber).toBe(1);
+    expect(findBookmarkEntry({ ...roof, sheetKey: "gone:0", sheetNumber: 9 }, entries)).toBeNull();
   });
 });

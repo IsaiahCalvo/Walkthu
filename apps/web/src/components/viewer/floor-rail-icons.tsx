@@ -18,6 +18,7 @@ export type RailIconName =
   | "rotateRight"
   | "rotateLeft"
   | "copy"
+  | "duplicate"
   | "cut"
   | "paste"
   | "bringFront"
@@ -61,8 +62,8 @@ export function RailIcon({
     case "search":
       return (
         <svg {...common}>
-          <circle cx="11" cy="11" r="7" stroke={color} strokeWidth="1.5" />
-          <path d="M16.5 16.5 21 21" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="11" cy="11" r="8" stroke={color} strokeWidth="1.5" />
+          <path d="M20 20 16 16" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
     case "bookmark":
@@ -154,14 +155,18 @@ export function RailIcon({
     case "comment":
       return (
         <svg {...common}>
-          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 4v-4h-.5A1.5 1.5 0 0 1 4 14.5v-9Z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.4a.5.5 0 0 1-.8-.4V16h0a1 1 0 0 1-1-1V5.5Z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M8 8.5h8M8 11.5h5" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
     case "layers":
       return (
         <svg {...common}>
-          <path d="m12 3 9 5-9 5-9-5 9-5Z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12.83 2.18C12.3 1.94 11.7 1.94 11.17 2.18L2.6 6.08C1.8 6.44 1.8 7.56 2.6 7.92L11.17 11.82C11.7 12.06 12.3 12.06 12.83 11.82L21.4 7.92C22.2 7.56 22.2 6.44 21.4 6.08L12.83 2.18Z" />
+            <path d="M22 12.65L12.83 16.81C12.3 17.05 11.7 17.05 11.17 16.81L2 12.65" />
+            <path d="M22 17.65L12.83 21.81C12.3 22.05 11.7 22.05 11.17 21.81L2 17.65" />
+          </g>
         </svg>
       );
     case "markups":
@@ -182,6 +187,14 @@ export function RailIcon({
       return (
         <svg {...common}>
           <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "duplicate":
+      return (
+        <svg {...common} stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15 12V18M12 15H18" />
+          <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
         </svg>
       );
     case "copy":

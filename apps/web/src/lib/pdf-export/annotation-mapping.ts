@@ -145,6 +145,7 @@ function mapShape(
         strokeWidthPx,
         opacity,
         ...(lineStyle ? { lineStyle } : {}),
+        ...(shapeKind === "rect" ? { squareCorners: true as const } : {}),
       }];
     }
   }
@@ -185,6 +186,7 @@ function mapShape(
     color,
     strokeWidthPx,
     opacity,
+    ...(shapeKind === "rect" ? { squareCorners: true as const } : {}),
     ...(lineStyle ? { lineStyle } : {}),
     ...(heads ? { arrowheads: heads } : {}),
     ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),

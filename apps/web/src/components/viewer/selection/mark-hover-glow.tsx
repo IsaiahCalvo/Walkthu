@@ -1,9 +1,10 @@
+import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { dimensionLine, isDimensionLine } from "@/lib/measure/measure-marks";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
 import { markBounds } from "../stroke-layer/mark-clipboard";
-import { cloudSvgPath } from "../stroke-layer/shape-decor";
+import { cloudSvgPath, hasArrowheads } from "../stroke-layer/shape-decor";
 
 /** Survey's hover glow: the selection blue at 40%, behind the mark. */
 export const HOVER_GLOW_COLOR = "#4a90e2";
@@ -11,6 +12,9 @@ export const HOVER_GLOW_OPACITY = 0.4;
 /** Survey: max(6, width + 4) in points; marks here are in page px (0.75 pt). */
 const GLOW_MIN_PX = 8;
 const GLOW_EXTRA_PX = 16 / 3;
+/** On an arrow's head, Survey: max(3, width + 2) in points. */
+const HEAD_GLOW_MIN_PX = 4;
+const HEAD_GLOW_EXTRA_PX = 8 / 3;
 const TEXT_MARKUP_HIT_PAD_PX = 3;
 
 const pointsAttr = (points: ReadonlyArray<{ xPct: number; yPct: number }>, w: number, h: number) =>
@@ -231,6 +235,15 @@ export function MarkHoverGlow({
       }
     }
     const closed = stroke.shape?.kind === "rect" || stroke.shape?.kind === "polygon";
+    const heads = measured && hasArrowheads(stroke)
+      ? pathArrowheads(
+          measured.map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight })),
+          stroke.shape?.startArrowheadStyle,
+          stroke.shape?.arrowheadStyle,
+          stroke.widthPx,
+        )
+      : [];
+    const headWidth = Math.max(HEAD_GLOW_MIN_PX, stroke.widthPx + HEAD_GLOW_EXTRA_PX);
     return (
       <g data-mark-hover-glow="" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
         {geometry.segments.map((segment, index) =>
@@ -250,6 +263,22 @@ export function MarkHoverGlow({
               fill="none"
               stroke={HOVER_GLOW_COLOR}
               strokeWidth={width}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ),
+        )}
+        {heads.map((part, index) =>
+          part.type === "circle" ? (
+            <circle key={`head-${index}`} cx={part.cx} cy={part.cy} r={part.r} fill="none" stroke={HOVER_GLOW_COLOR} strokeWidth={headWidth} />
+          ) : (
+            <path
+              key={`head-${index}`}
+              data-hover-glow="arrowhead"
+              d={`M${part.points.map(({ x, y }) => `${x} ${y}`).join("L")}${part.closed ? "Z" : ""}`}
+              fill="none"
+              stroke={HOVER_GLOW_COLOR}
+              strokeWidth={headWidth}
               strokeLinecap="round"
               strokeLinejoin="round"
             />

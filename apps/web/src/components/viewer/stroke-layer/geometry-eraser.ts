@@ -23,8 +23,8 @@ export const MAX_RING_VERTICES = 4_096;
 const CIRCLE_VERTICES = 16;
 const EPSILON = 1e-7;
 const MIN_AREA_PX2 = 1e-2;
-/** Corners closer to a straight line than this are left out of a cut edge. */
-const EDGE_TOLERANCE_PX = 0.15;
+/** A cut edge stays this close to the true one when needless corners are left out. */
+const EDGE_TOLERANCE_PX = 0.05;
 /**
  * The eraser's round edge is drawn a little coarser than that, so a cut edge
  * keeps every corner and the same spot erased again takes nothing more.
@@ -453,30 +453,44 @@ function normalizeOutput(
 }
 
 /**
- * Drops intermediate vertices along a closed ring that lie within `tolerancePx`
- * of the straight segment between their neighbors. Keeps partial-erase outline
- * payloads compact without visibly altering stroke edges.
+ * Leaves out the corners of a closed ring that the rest of it does not need:
+ * no point of the old edge ends up further than `tolerancePx` from the new one
+ * (Douglas-Peucker). Judging each corner by its two neighbours alone let the
+ * error add up along a gentle curve and cut its whole top off.
  */
 function simplifyClosedRing(ring: Ring, tolerancePx: number): Ring {
   if (ring.length <= 4) return ring;
-  let current = ring;
-  // Two passes catch consecutive collinear splits left by polygon boolean ops.
-  for (let pass = 0; pass < 2; pass += 1) {
-    const next: Ring = [];
-    const count = current.length;
-    for (let index = 0; index < count; index += 1) {
-      const prev = next.length > 0 ? next[next.length - 1]! : current[count - 1]!;
-      const point = current[index]!;
-      const after = current[(index + 1) % count]!;
-      if (pointToSegmentDistance(point, prev, after) <= tolerancePx) {
-        continue;
-      }
-      next.push(point);
+  // Two corners far apart always stay, so each half is an open line.
+  let far = 0;
+  let farthest = -1;
+  for (let index = 1; index < ring.length; index += 1) {
+    const distance = Math.hypot(ring[index]![0] - ring[0]![0], ring[index]![1] - ring[0]![1]);
+    if (distance > farthest) {
+      farthest = distance;
+      far = index;
     }
-    if (next.length < 3 || next.length === current.length) break;
-    current = next;
   }
-  return current.length >= 3 ? current : ring;
+  const closed = [...ring, ring[0]!];
+  const kept = new Uint8Array(closed.length);
+  kept[0] = kept[far] = 1;
+  const spans: Array<[number, number]> = [[0, far], [far, closed.length - 1]];
+  while (spans.length > 0) {
+    const [from, to] = spans.pop()!;
+    let split = -1;
+    let off = tolerancePx;
+    for (let index = from + 1; index < to; index += 1) {
+      const distance = pointToSegmentDistance(closed[index]!, closed[from]!, closed[to]!);
+      if (distance > off) {
+        off = distance;
+        split = index;
+      }
+    }
+    if (split < 0) continue;
+    kept[split] = 1;
+    spans.push([from, split], [split, to]);
+  }
+  const next = ring.filter((_, index) => kept[index]);
+  return next.length >= 3 ? next : ring;
 }
 
 function pointToSegmentDistance(
