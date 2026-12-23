@@ -2276,6 +2276,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 .home-tile.is-selected { background: var(--surface-3); border-color: var(--border-strong); }
 .home-tile__thumb { display: block; width: 100%; height: 150px; background: var(--surface-1); overflow: hidden; }
+.home-tile__thumb [data-thumbnail-frame="fill"] { padding: 0; }
 /* Survey's stand-in sheet (hub.css .pdf-thumb, KAL-907): a row with no plan
    picture draws a plain white page with a few faint lines of "text", never a
    drawing. The page keeps its own colours in light and dark, as paper does. */
