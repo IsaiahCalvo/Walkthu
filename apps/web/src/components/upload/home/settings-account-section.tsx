@@ -17,6 +17,9 @@ import {
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/utils/supabase/client";
 import type { UserPreferences } from "@/lib/user-preferences";
+import { DIALOG_EXIT_MS } from "@/components/dialog-look";
+import { useKeptWhileLeaving } from "./home-popover";
+import { DeleteAccountDialog } from "./delete-account-dialog";
 import { FIELD } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { Segment } from "./settings-controls";
@@ -93,7 +96,7 @@ export function AccountSection({
   const [profilePending, startProfileTransition] = useTransition();
 
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const deleteShown = useKeptWhileLeaving(deleteOpen || null, DIALOG_EXIT_MS);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletePending, startDeleteTransition] = useTransition();
   const router = useRouter();
@@ -141,13 +144,11 @@ export function AccountSection({
     });
   }
 
-  function handleDeleteAccount() {
+  function handleDeleteAccount(confirmation: string) {
     setDeleteError(null);
     startDeleteTransition(async () => {
       try {
-        const result = await deleteAccountAction({
-          confirmation: deleteConfirmation,
-        });
+        const result = await deleteAccountAction({ confirmation });
         if (!result.ok) {
           setDeleteError(result.reason);
           return;
@@ -159,11 +160,6 @@ export function AccountSection({
       }
     });
   }
-
-  const deletionConfirmed =
-    Boolean(verifiedDeletionEmail) &&
-    deleteConfirmation.trim().toLowerCase() ===
-      verifiedDeletionEmail.trim().toLowerCase();
 
   // Survey's General, section for section (KAL-907): Profile as read-only
   // rows with Edit profile in its heading line; Display with Appearance;
@@ -177,7 +173,7 @@ export function AccountSection({
           <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
             Profile
           </h3>
-          <div className="mb-3 grid grid-cols-2 gap-4 phone:grid-cols-1">
+          <div className="mb-6 grid grid-cols-2 gap-4 phone:grid-cols-1">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="settings-first-name" className={FORM_LABEL} style={{ color: "var(--text-3)" }}>First name</label>
               <input
@@ -353,14 +349,17 @@ export function AccountSection({
           <PrefRow title="Delete account" description="Permanently remove your account and its data." action rowKey="delete-account">
             <button
               type="button"
-              disabled={!verifiedDeletionEmail || deleteOpen}
-              aria-expanded={deleteOpen}
+              disabled={!verifiedDeletionEmail}
+              aria-haspopup="dialog"
               aria-describedby={
                 verifiedDeletionEmail
                   ? undefined
                   : "delete-account-verification-unavailable"
               }
-              onClick={() => setDeleteOpen(true)}
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteOpen(true);
+              }}
               data-plain-states
               className={SETTINGS_DANGER_SM}
             >
@@ -376,60 +375,15 @@ export function AccountSection({
               Verified email is temporarily unavailable. Refresh to retry.
             </p>
           ) : null}
-          {deleteOpen ? (
-            <div className="mt-3 max-w-[460px]" data-delete-confirm="">
-              <p className="mb-3 text-[12px] leading-[1.45]" style={{ color: "var(--text-3)" }}>
-                This can&rsquo;t be undone. It removes your account and personal
-                content. Shared Company content passes to another member when
-                there is one. A Company with no other member is removed. Files
-                already downloaded by recipients are not affected.
-              </p>
-              <label
-                htmlFor="delete-account-confirmation"
-                className={`mb-1.5 block ${FORM_LABEL}`}
-                style={{ color: "var(--text-3)" }}
-              >
-                Type {verifiedDeletionEmail} to confirm
-              </label>
-              <input
-                id="delete-account-confirmation"
-                type="email"
-                autoComplete="off"
-                value={deleteConfirmation}
-                disabled={deletePending}
-                onChange={(event) => setDeleteConfirmation(event.target.value)}
-                className={`mb-3 ${FORM_INPUT}`}
-                style={{ background: "var(--surface-2)", color: "var(--ink)" }}
-              />
-              {deleteError ? (
-                <p role="alert" className="mb-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
-                  {deleteError}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={!deletionConfirmed || deletePending}
-                  onClick={handleDeleteAccount}
-                  data-plain-states
-                  className={SETTINGS_DANGER_SM}
-                >
-                  {deletePending ? "Deleting account…" : "Permanently delete account"}
-                </button>
-                <button
-                  type="button"
-                  disabled={deletePending}
-                  onClick={() => {
-                    setDeleteOpen(false);
-                    setDeleteConfirmation("");
-                    setDeleteError(null);
-                  }}
-                  className={SETTINGS_BUTTON_SM}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
+          {deleteShown ? (
+            <DeleteAccountDialog
+              email={verifiedDeletionEmail}
+              pending={deletePending}
+              error={deleteError}
+              leaving={!deleteOpen}
+              onDelete={handleDeleteAccount}
+              onClose={() => setDeleteOpen(false)}
+            />
           ) : null}
         </div>
       </SettingsSection>
