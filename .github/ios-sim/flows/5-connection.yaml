@@ -4,7 +4,8 @@
 appId: host.exp.Exponent
 name: 5-connection
 ---
-- tapOn: "Open the walk"
+- runFlow: parts/home.yaml
+- runFlow: parts/open-walk.yaml
 - extendedWaitUntil:
     visible: "Kept: PDF, annotations, floor_assets, floors, .*nodes, notes, picture"
     timeout: 60000

@@ -3,11 +3,12 @@
 appId: host.exp.Exponent
 name: 3-links
 ---
+- runFlow: parts/home.yaml
 - tapOn: "Link Google"
 - tapOn: "Continue"
 - extendedWaitUntil:
     visible: "Link: .linked=google"
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: 3-google-linked
 - tapOn: "Link Google"
 - waitForAnimationToEnd:

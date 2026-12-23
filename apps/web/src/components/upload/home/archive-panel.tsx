@@ -1,7 +1,7 @@
 "use client";
 
 import { useBackLayer } from "@/lib/back-layer";
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
@@ -189,7 +189,8 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   // Archive is on screen and the key isn't meant for a field or a dialog.
   const mainRef = useRef<HTMLElement>(null);
   const visibleKeysRef = useRef(visibleKeys);
-  useEffect(() => {
+  // Before paint: a Cmd/Ctrl+A right as the rows show picks them.
+  useLayoutEffect(() => {
     visibleKeysRef.current = visibleKeys;
   }, [visibleKeys]);
   useEffect(() => {

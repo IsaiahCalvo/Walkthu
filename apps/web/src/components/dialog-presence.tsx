@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { DIALOG_SCRIM } from "@/components/dialog-look";
 import { useBackLayer } from "@/lib/back-layer";
 import { useModalTrap } from "@/lib/dialog-focus";
@@ -54,7 +54,8 @@ export function DialogScrim({
   const back = useRef(onBack ?? onClose);
   const close = useRef(onClose);
   const busyRef = useRef(busy);
-  useEffect(() => {
+  // Before paint: an Escape pressed the moment a busy dialog lets go must close it.
+  useLayoutEffect(() => {
     back.current = onBack ?? onClose;
     close.current = onClose;
     busyRef.current = busy;

@@ -2,25 +2,40 @@
 appId: host.exp.Exponent
 name: 2-files
 ---
-- tapOn: "Save the PDF"
+- runFlow: parts/home.yaml
+# A tap that a slow Mac holds too long does nothing: tap until the page reacts.
+- repeat:
+    times: 4
+    while:
+      visible: "File: none"
+    commands:
+      - tapOn: "Save the PDF"
+      - extendedWaitUntil:
+          notVisible: "File: none"
+          timeout: 5000
+          optional: true
 - extendedWaitUntil:
     visible: ".*(Save to Files|AirDrop|Copy|Print|Options).*"
-    timeout: 30000
+    timeout: 90000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 2-share-sheet
 - assertVisible: ".*Stand-in plan.*"
+# This sheet has no Close button: a press on the page above it puts it away.
 - tapOn:
-    text: "Close"
+    point: 50%,12%
+- extendedWaitUntil:
+    visible: "File: handed over"
+    timeout: 15000
     optional: true
 - runFlow:
     when:
-      notVisible: "Open the walk"
+      notVisible: "File: handed over"
     commands:
       - swipe:
-          start: 50%, 55%
-          end: 50%, 98%
-          duration: 250
+          start: 50%,61%
+          end: 50%,98%
+          duration: 300
 - extendedWaitUntil:
     visible: "File: handed over"
     timeout: 20000

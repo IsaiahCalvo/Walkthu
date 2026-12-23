@@ -5,6 +5,11 @@ appId: host.exp.Exponent
 name: 7-draw
 ---
 - tapOn: "Draw tools"
+- runFlow:
+    when:
+      notVisible: "Pen tool"
+    commands:
+      - tapOn: "Draw tools"
 - tapOn: "Pen tool"
 - swipe:
     start: 25%,45%
@@ -19,15 +24,36 @@ name: 7-draw
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 7-erased
-- tapOn: "Sign in"
+# The web's own sign-in page, in Safari: the phone app has its own.
+- openLink: http://127.0.0.1:4173/auth
+# Safari's own one-time tip covers the page.
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 60000
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
 - extendedWaitUntil:
     visible: "Email.*"
     timeout: 30000
 - takeScreenshot: 7-sign-in
-- tapOn: "Email.*"
-- waitForAnimationToEnd:
-    timeout: 4000
+- tapOn: "you@example.com"
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 7000
+    optional: true
 - takeScreenshot: 7-email
+- runScript:
+    file: switch.js
+    env:
+      SWITCH: field-clear
+- tapOn: "Password"
+- extendedWaitUntil:
+    visible: "never shown, a plain wait"
+    timeout: 7000
+    optional: true
+- takeScreenshot: 7-password
 - runScript:
     file: switch.js
     env:
