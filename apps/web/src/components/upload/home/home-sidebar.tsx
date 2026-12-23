@@ -9,6 +9,7 @@ import { PhoneSectionMenu, phoneSectionTitle } from "./phone-section-menu";
 import { useHomeTabsNav } from "./phone-home-tabs";
 import { HelpSupportDialog, HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from "./help-support-dialog";
 import { accountMenuFooter } from "./account-menu-footer";
+import { offersDesktopApp } from "@/lib/desktop/desktop-app";
 import { signOutAction } from "@/app/auth/actions";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_ON } from "./home-control-classes";
@@ -467,6 +468,12 @@ function ProfileMenu({ user, onChange, onStorage }: {
               {onStorage ? (
                 <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onStorage)}>
                   <HomeIcon name="cloud" /> Connected Storage
+                </button>
+              ) : null}
+              {offersDesktopApp() ? (
+                <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
+                  onClick={go(() => window.open("/desktop-app.html", "_blank", "noopener"))}>
+                  <HomeIcon name="monitorDown" /> Get the desktop app
                 </button>
               ) : null}
               {/* Desktop only, as Survey's: a phone has no keys to list. */}

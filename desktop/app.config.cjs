@@ -3,7 +3,7 @@
 module.exports = {
   name: "Walkthru",
   origin: "https://walkthru.kalvoe.com",
-  releases: "https://github.com/IsaiahCalvo/Walkthu/releases/latest",
+  releases: "https://walkthru.kalvoe.com/desktop-app.html",
   // Pages of the phone apps, and a lab only the dev server shows.
-  notKept: [/^mobile-plan-/, /^assets\/mobilePlan/, /^embedpdf\//, /^get-app\./, /^auth\.md$/],
+  notKept: [/^mobile-plan-/, /^assets\/mobilePlan/, /^embedpdf\//, /^get-app\./, /^desktop-app\./, /^auth\.md$/],
 };

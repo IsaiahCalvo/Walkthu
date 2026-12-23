@@ -10,6 +10,7 @@ import { EditorialSidebar } from "./home-sidebar";
 import type { HomeSection, Walkthrough } from "./home-types";
 import { splitFileNameMiddle } from "./file-name-display";
 import { HOME_SORTS, sortHomeWalkthroughs } from "./home-sort";
+import { offersDesktopApp } from "@/lib/desktop/desktop-app";
 import { phoneSectionTitle } from "./phone-section-menu";
 import { HomeIcon } from "./home-icons";
 import { accountMenuFooterLine } from "./account-menu-footer";
@@ -101,6 +102,37 @@ describe("account menu (decision 9)", () => {
     expect(accountMenuFooterLine()).toMatch(/^Walkthru.*, build .+$/);
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Sign out" }));
     expect(screen.getByText("Sign out of Walkthru?")).toBeTruthy();
+  });
+});
+
+describe("Get the desktop app (KAL-993)", () => {
+  const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
+  const offered = (userAgent: string, maxTouchPoints = 0) => {
+    vi.stubGlobal("navigator", { userAgent, maxTouchPoints });
+    return offersDesktopApp();
+  };
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete window.kalvoeDesktop;
+  });
+
+  it("is offered in a Mac or Windows browser, and nowhere else", () => {
+    expect(offered(MAC)).toBe(true);
+    expect(offered("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", 10)).toBe(true);
+    expect(offered(MAC, 5)).toBe(false);
+    expect(offered("Mozilla/5.0 (Linux; Android 16)", 5)).toBe(false);
+    window.kalvoeDesktop = { platform: "darwin" };
+    expect(offered(MAC)).toBe(false);
+  });
+
+  it("opens the download page from the account menu", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(MAC);
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<EditorialSidebar section="home" onChange={vi.fn()} onStorage={vi.fn()} templateCount={0} walkthroughCount={0} user={USER} />);
+    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Get the desktop app" }));
+    expect(open).toHaveBeenCalledWith("/desktop-app.html", "_blank", "noopener");
+    vi.restoreAllMocks();
   });
 });
 

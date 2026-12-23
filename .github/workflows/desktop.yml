@@ -1,0 +1,108 @@
+name: Desktop app
+
+# The Mac and Windows installers (KAL-993), on GitHub's free machines. The
+# window shows the live site, so the app inside updates with each deploy. A new
+# release is needed only when desktop/ changes: raise the version in
+# desktop/package.json, merge, then push the tag vX.Y.Z.
+# The same text in Walkthru and Plot.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: desktop
+
+jobs:
+  build:
+    name: Installer (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The tag must match the version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci --no-audit --no-fund
+      - name: Copy the live site into the installer
+        run: node copy-site.mjs
+      - run: npm run pack
+      # After packing, so it stays out of the installer.
+      - name: Get what drives the app in the check below
+        run: npm install --no-save --no-audit --no-fund playwright@1.62.1
+
+      # The Mac apps are sealed but carry no Apple developer signature. Without
+      # the seal an Apple-chip Mac calls the app "damaged" and offers no way in.
+      - name: Check the Mac apps, and start one with no internet
+        if: runner.os == 'macOS'
+        run: |
+          name="$(node -p "require('./app.config.cjs').name")"
+          for arch in arm64 x64; do
+            hdiutil attach "out/$name-mac-$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/app-$arch"
+            codesign --verify --deep --strict --verbose=2 "/tmp/app-$arch/$name.app"
+          done
+          cp -R "/tmp/app-arm64/$name.app" /tmp/
+          node smoke.mjs "/tmp/$name.app/Contents/MacOS/$name"
+
+      - name: Install the Windows app, and start it with no internet
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $name = node -p "require('./app.config.cjs').name"
+          Start-Process -Wait -FilePath "out/$name-windows.exe" -ArgumentList '/S'
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Depth 2 -Filter "$name.exe" | Select-Object -First 1
+          node smoke.mjs $app.FullName
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ runner.os }}
+          path: |
+            desktop/out/*.dmg
+            desktop/out/*.exe
+            desktop/out/*.blockmap
+            desktop/out/latest*.yml
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+      # The release shows only once every file is in it, because the download
+      # page links releases/latest/download/<name>.
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" installers/* --latest --verify-tag --title "Desktop app $GITHUB_REF_NAME" --notes "The app for Mac and Windows. It works with no internet."
