@@ -38,7 +38,7 @@ export function pageLocationFieldsFor(
 /**
  * The saved Node replaces its stand-in. When the save could not read back the
  * values the database copied from the page, the stand-in's page values stay,
- * so the pop-up never falls back to "No Building, Wing or Floor" (#362).
+ * so the pop-up never drops its Building, Wing and Floor line (#362).
  */
 export function keepStandInLocation(
   standIn: NodeRecord | undefined,
