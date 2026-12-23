@@ -13,7 +13,9 @@ export function strokeWithOpacity(
   channel: OpacityChannel,
   value: number,
 ): AnnotationRecord["stroke"] {
-  if (stroke.locked || stroke.image || stroke.text || stroke.textMarkup || stroke.measure) return stroke;
+  if (stroke.locked || stroke.image || stroke.text || stroke.textMarkup) return stroke;
+  // A measured line has no opacity pill; an area or a perimeter has, as in Survey.
+  if (stroke.measure && stroke.shape?.kind !== "polygon") return stroke;
   if (channel === "opacity") return stroke.opacity === value ? stroke : { ...stroke, opacity: value };
   if (!stroke.shape?.fillColor || !isVisiblePaint(stroke.shape.fillColor) || (stroke.shape.fillOpacity ?? 1) === value) return stroke;
   return { ...stroke, shape: { ...stroke.shape, fillOpacity: value } };
@@ -34,6 +36,8 @@ export const DRAWN_OPACITY_TOOLS: ReadonlySet<string> = new Set([
   "shape-ellipse",
   "shape-polygon",
   "shape-cloud",
+  "measure-area",
+  "measure-perimeter",
 ]);
 
 /** A picked plain line or arrow (not a polyline, not a measurement). */

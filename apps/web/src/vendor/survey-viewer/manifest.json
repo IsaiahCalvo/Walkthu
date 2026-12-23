@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "544f0eb5e451035e340041856f6dc6affb90e80c",
+  "surveyCommit": "4a6d6c4b53cb6f8c7568b337eadb5e133db3f2c6",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -34,6 +34,7 @@
     "src/utils/laserTrail.js",
     "src/utils/lineDragMath.js",
     "src/utils/lineGeometry.js",
+    "src/utils/measure/dimensionLine.js",
     "src/utils/moveModifier.js",
     "src/utils/nativeTextDragSelection.js",
     "src/utils/paperOverlays.js",
@@ -102,6 +103,7 @@
     "src/utils/loadoutTransition.js": "9dffff93c1031e63710a7bbf61fd0b9d1c073b63b7109b759a8e8580f7e306f2",
     "src/utils/markKind.js": "92deb6bb098adfc14ac18ab87781d6f4fc8100c05778ad7a1d7d0de5bbe80336",
     "src/utils/markToolGroup.js": "6f1b37b8611adf458fc91c1da02d9090915da8a4f5b8c0ece51d6d1b99d41efb",
+    "src/utils/measure/dimensionLine.js": "8e5f2d5d34ab3bef2a8f91846f56bed8f2163d88fc178b0148d3ffc164ec114c",
     "src/utils/mobilePinchGesture.js": "131d55969b5f34c2ddad57263bf053a2fceaa85663db0756256d53f9d8288920",
     "src/utils/motion.js": "df468cff5e76991748b3fb691f5502477e3b2430a87cfdc405a31a3a79adf05f",
     "src/utils/mountWindowStep.js": "522c72bb4243e2c949f1bb40fdaef320174076a5405b89044e3fee7624c986c5",
@@ -236,6 +238,7 @@
     "src/utils/laserTrail.d.ts",
     "src/utils/lineDragMath.d.ts",
     "src/utils/lineGeometry.d.ts",
+    "src/utils/measure/dimensionLine.d.ts",
     "src/utils/mobilePinchGesture.d.ts",
     "src/utils/moveModifier.d.ts",
     "src/utils/panAxisRules.d.ts",

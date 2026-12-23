@@ -1,6 +1,7 @@
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
+import { DIMENSION_EXTENSION_PT, dimensionLine, isDimensionLine } from "@/lib/measure/measure-marks";
 import { stampLayout } from "@/lib/stamp-layout";
 import { textBoxFrame } from "@/lib/text-format";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
@@ -161,6 +162,18 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
     const d = variableWidthPreviewD(project(first), stroke.penWidths.map((f) => Math.max(0.25, stroke.widthPx * f / 2)));
     if (d) {
       add(d, 0, "nonzero");
+      return paths;
+    }
+  }
+  if (first && isDimensionLine(stroke.measure?.kind, first)) {
+    // A Length's ink lies beside its two points, as a dimension line.
+    const line = dimensionLine(project(first).map((p) => ({ x: p.x / cloudScale, y: p.y / cloudScale })),
+      stroke.widthPx / cloudScale, stroke.measure!.scale);
+    const back = (points: readonly Point[]) => points.map((p) => ({ x: p.x * cloudScale, y: p.y * cloudScale }));
+    if (line) {
+      addChain(back([line.geo.a, line.geo.b]), stroke.widthPx);
+      for (const extension of line.geo.extensions) addChain(back(extension), DIMENSION_EXTENSION_PT * cloudScale);
+      if (!erase) addChain(project(first), stroke.widthPx);
       return paths;
     }
   }

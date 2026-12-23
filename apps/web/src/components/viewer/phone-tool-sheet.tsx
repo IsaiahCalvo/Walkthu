@@ -125,7 +125,7 @@ export type ToolSheetTab = "shape" | "text";
 /** The sheet's layout family for a tool. */
 export type ToolSheetKind = "eraser" | "text" | "text-highlight" | "stroke" | "line" | "polyline" | "shape";
 
-const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud"]);
+const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "measure-area", "measure-perimeter"]);
 const CLOUDABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "shape-polyline"]);
 const ENDS_TOOLS = new Set(["shape-line", "shape-arrow", "shape-polyline"]);
 const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
@@ -546,7 +546,7 @@ export function ToolSheetBody({
   }
 
   // Shape side of every other tool.
-  const hasFill = FILLABLE.has(values.tool) && !values.measure;
+  const hasFill = FILLABLE.has(values.tool);
   const onFill = hasFill && section === "fill";
   const filled = Boolean(values.fillColor && values.fillColor !== "none" && values.fillColor !== "transparent");
   const shownColor = onFill ? (filled ? values.fillColor! : null) : values.color;
@@ -678,7 +678,7 @@ export function ToolSheetBody({
               />
             </SheetRow>
           ) : null}
-          {hasFill && hatchOn ? (
+          {hasFill && hatchOn && !values.measure ? (
             <SheetRow label="Hatch">
               <SheetSegmented
                 ariaLabel="Hatch"
@@ -694,7 +694,7 @@ export function ToolSheetBody({
         </SheetSection>
       ) : null}
 
-      {ENDS_TOOLS.has(values.tool) ? (
+      {ENDS_TOOLS.has(values.tool) && !values.measure ? (
         <SheetSection>
           <EndRow label="Start" side="start" value={values.startArrowhead ?? "none"} onChange={(startArrowhead) => set({ startArrowhead })} />
           <EndRow label="End" side="end" value={values.endArrowhead ?? "none"} onChange={(endArrowhead) => set({ endArrowhead })} />
