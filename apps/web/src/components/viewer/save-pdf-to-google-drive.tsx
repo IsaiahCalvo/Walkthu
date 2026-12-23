@@ -122,7 +122,7 @@ export function SavePdfToGoogleDrive({
         disabled={busy}
         aria-busy={busy}
         onClick={() => void save()}
-        className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60"
+        className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60"
       >
         <GoogleDriveIcon className="h-4 w-4 shrink-0" />
         Save PDF to Google Drive
@@ -152,7 +152,7 @@ export function SavePdfToGoogleDrive({
 /** A plain drive triangle in the menu's ink, as the cloud is for OneDrive (no Google colours). */
 function GoogleDriveIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M8.5 3.5h7l6 10.5-3.5 6H6L2.5 14z" />
       <path d="M8.5 3.5 15 14.5H2.5M15.5 3.5 9 14.5M18 20l-3-5.5" />
     </svg>

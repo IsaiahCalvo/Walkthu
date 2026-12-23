@@ -26,7 +26,7 @@ export function DownloadRowIcon() {
 
 export function CloudRowIcon() {
   return (
-    <svg {...ICON} strokeWidth={1.8} data-icon="cloud">
+    <svg {...ICON} strokeWidth={1.5} data-icon="cloud">
       <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5H7Z" />
     </svg>
   );
@@ -35,7 +35,7 @@ export function CloudRowIcon() {
 /** Lucide folder-open: a row that asks where a file goes. */
 export function FolderRowIcon() {
   return (
-    <svg {...ICON} strokeWidth={1.8} data-icon="folder-open">
+    <svg {...ICON} strokeWidth={1.5} data-icon="folder-open">
       <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
     </svg>
   );
@@ -43,7 +43,7 @@ export function FolderRowIcon() {
 
 export function SendToSurveyIcon() {
   return (
-    <svg {...ICON} strokeWidth={1.95} data-icon="clipboard-check">
+    <svg {...ICON} strokeWidth={1.5} data-icon="clipboard-check">
       <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
       <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
       <path d="m9 14 2 2 4-4" />
@@ -53,7 +53,7 @@ export function SendToSurveyIcon() {
 
 export function SendToPlotIcon() {
   return (
-    <svg {...ICON} strokeWidth={1.95} data-icon="drafting-compass">
+    <svg {...ICON} strokeWidth={1.5} data-icon="drafting-compass">
       <path d="m12.99 6.74 1.93 3.44" />
       <path d="M19.136 12a10 10 0 0 1-14.271 0" />
       <path d="m21 21-2.16-3.84" />

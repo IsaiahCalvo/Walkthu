@@ -47,7 +47,6 @@ import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import {
-  MARK_PASTE_OFFSET_PCT,
   copyMarks,
   markBounds,
   markCanCopy,
@@ -58,7 +57,7 @@ import {
   readCopiedMarks,
   IMPORTED_PASTE_HINT,
   shiftMark,
-  shiftMarks,
+  duplicatedMarks,
   subscribeCopiedMarks,
   type CopiedMark,
   type MarkClipboardCommand,
@@ -1192,7 +1191,8 @@ export function StrokeLayer({
               kind: mark.kind,
               points: mark.stroke.points,
               pointerId: -1,
-              shapeStroke: mark.stroke as AnnotationStroke,
+              // A copy of a locked mark is free to move.
+              shapeStroke: { ...mark.stroke, locked: undefined } as AnnotationStroke,
             },
             { historyGroupId, onShown: (id) => shown.push(id) },
           ));
@@ -1211,7 +1211,7 @@ export function StrokeLayer({
           target?.pageKey ??
           (targets[0] ? annotationPageKey(targets[0]) : clip?.pageKey);
         if (!clip || !pageKey || !pageOf(pageKey)) return;
-        const marks = pastedMarks(pageKey, target?.at) ?? [];
+        const marks = pastedMarks(pageKey, target?.at, getMarkupPageSize(pageKey)) ?? [];
         void createAll(marks.map((mark) => ({ ...mark, pageKey })));
         return;
       }
@@ -1329,9 +1329,7 @@ export function StrokeLayer({
         const byPage = new Map<string, typeof marks>();
         for (const mark of marks) byPage.set(mark.pageKey, [...(byPage.get(mark.pageKey) ?? []), mark]);
         void createAll(
-          [...byPage.values()].flatMap((group) =>
-            shiftMarks(group, MARK_PASTE_OFFSET_PCT, MARK_PASTE_OFFSET_PCT),
-          ),
+          [...byPage].flatMap(([pageKey, group]) => duplicatedMarks(group, getMarkupPageSize(pageKey))),
         );
         return;
       }

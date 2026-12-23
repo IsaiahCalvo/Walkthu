@@ -35,7 +35,7 @@ import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import { SurveyToasts } from "./survey-toasts";
-import { takeRailToReopen } from "./viewer-session";
+import { readRailLayout, takeRailToReopen, writeRailLayout } from "./viewer-session";
 import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
 import { railHoldsOpenWidth } from "./use-rail-edge-glide";
 import { viewerScopeFor } from "./viewer-scope";
@@ -82,7 +82,6 @@ type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "com
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
-const RAIL_ACCENT = "var(--accent)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "sheets", label: "Pages", icon: "pages" },
@@ -107,10 +106,12 @@ const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as co
  * phone has no side panel: its panels rise in the hub sheet (KAL-946).
  */
 const PANEL_SLIDE = {
+  still: "[translate:0px_0px]",
   open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:-100%_0px]",
   shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:-100%_0px]",
 };
 const PANEL_CONTENTS_HOLD = {
+  still: "[translate:0px_0px]",
   open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:100%_0px]",
   shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:100%_0px]",
 };
@@ -149,8 +150,6 @@ export function FloorRail({
   // tab strip, not at this rail's foot. The rail only says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
   useSyncBadgeTarget(walkthroughId, syncStatusOn);
-  const [isCollapsed, setIsCollapsed] = useState(true);
-  const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [searchNodes, setSearchNodes] = useState(false);
   const showNodes = Boolean(searchNodes && !deviceFile && nodeTypes && onJumpToNode);
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
@@ -162,6 +161,22 @@ export function FloorRail({
   const railTabs = [...tabs, ...extraTabs].map((tab) =>
     isPhone && tab.id === "search" ? { ...tab, label: "Search" } : tab,
   );
+  // The desktop panel comes back as it was left in this walk. One that would
+  // cover the drawing (a phone, a narrow window) starts shut.
+  const [startLayout] = useState(() => {
+    const stored = isPhone || isPanelsOverlay() ? null : readRailLayout(walkthroughId);
+    const tab = railTabs.find((one) => one.id === stored?.tab)?.id ?? "sheets";
+    return { tab, open: stored?.open === true };
+  });
+  const [isCollapsed, setIsCollapsed] = useState(!startLayout.open);
+  const [activeTab, setActiveTab] = useState<RailTabId>(startLayout.tab);
+  // A panel that comes back with the walk is there from the start: only one
+  // opened by hand slides in.
+  const [asLoaded, setAsLoaded] = useState(startLayout.open);
+  if (asLoaded && isCollapsed) setAsLoaded(false);
+  useEffect(() => {
+    if (!isPhone) writeRailLayout(walkthroughId, { open: !isCollapsed, tab: activeTab });
+  }, [isPhone, walkthroughId, isCollapsed, activeTab]);
   // A phone, or a desktop window too narrow for the panel's room (Slide
   // Over, a window dragged narrow): the strip keeps its place and the open
   // panel covers the drawing instead of pushing it to nothing.
@@ -203,6 +218,7 @@ export function FloorRail({
   // The panel's contents stay drawn (and inert) while it closes, so the rail
   // folds shut over them instead of cutting to an empty frame.
   const [panelShown, panelLeaving] = useExitPresence(!isCollapsed, PANEL_EXIT_MS);
+  const panelMotion = panelLeaving ? "shut" : asLoaded ? "still" : "open";
   // Neither the slot nor the rail animates its width (SUITE-RULES Motion).
   // The slot takes its new width at once and the drawing column beside it
   // glides over from its old place (lib/panel-glide.ts); the panel's right
@@ -485,7 +501,7 @@ export function FloorRail({
                 data-tip-side="right"
                 className={SIDE_STRIP_BUTTON}
               >
-                <RailIcon name={tab.icon} size={18} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
+                <RailIcon name={tab.icon} size={18} />
               </button>
             );
           })}
@@ -515,13 +531,13 @@ export function FloorRail({
             data-panel-glide-sync=""
             inert={panelLeaving || undefined}
             className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${
-              panelLeaving ? PANEL_SLIDE.shut : PANEL_SLIDE.open
+              PANEL_SLIDE[panelMotion]
             }`}
           >
           <div
             data-panel-glide-sync=""
             className={`flex min-h-0 w-full flex-1 flex-col desk:w-[319px] desk:shrink-0 ${
-              panelLeaving ? PANEL_CONTENTS_HOLD.shut : PANEL_CONTENTS_HOLD.open
+              PANEL_CONTENTS_HOLD[panelMotion]
             }`}
           >
             <SidePanelHead

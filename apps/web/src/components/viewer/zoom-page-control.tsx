@@ -92,7 +92,7 @@ export function ZoomPageControl({
         <button
           type="button"
           onClick={beginPageEdit}
-          className={`${value} hover:bg-[var(--hover)] active:bg-[var(--pressed)]`}
+          className={`${value} hover:bg-[var(--hover)] active:bg-[var(--pressed)] active:transition-none`}
           aria-label="Edit page number"
           data-tip="Page: click to jump"
           data-tip-side="left"
