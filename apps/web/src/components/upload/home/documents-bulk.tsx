@@ -124,12 +124,15 @@ export function useDocumentsBulk({
    * Survey's order (SelectModeButtons, KAL-907 round 5): Duplicate, Move,
    * Copy, Share, Delete on the bar, then Download and Add labels… in its
    * More menu. */
-  const selectActions = useCallback((docs: Walkthrough[]): SelectAction[] => {
+  const selectActions = useCallback((docs: Walkthrough[], { onDuplicated }: {
+    /** Duplicate lets go of the picks, as Survey's does. */
+    onDuplicated?: () => void;
+  } = {}): SelectAction[] => {
     const deleteMode = deleteModeFor(docs, userId);
     return [
-      { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate(docs) },
-      { key: "move", label: "Move to project…", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
-      { key: "copy", label: "Copy to project…", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
+      { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => { duplicate(docs); onDuplicated?.(); } },
+      { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
+      { key: "copy", label: "Copy to project…", barLabel: "Copy", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
         label: "Share",

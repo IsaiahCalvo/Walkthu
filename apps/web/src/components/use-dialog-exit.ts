@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { handFocusToTopDialog } from "@/lib/dialog-focus";
 import { MOTION_MS, prefersReducedMotion } from "@/lib/motion";
 
 /**
@@ -61,6 +62,7 @@ export function useNativeDialogPresence(
 
 /** Only steps in when the browser left focus nowhere (the body) or in the closed dialog. */
 function giveFocusBack(dialog: HTMLElement, opener: HTMLElement | null, fallback: HTMLElement | null) {
+  if (handFocusToTopDialog(opener)) return;
   const active = document.activeElement;
   if (active && active !== document.body && !dialog.contains(active)) return;
   const target = opener?.isConnected ? opener : fallback?.isConnected ? fallback : null;

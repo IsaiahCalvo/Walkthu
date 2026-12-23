@@ -31,6 +31,7 @@ import {
 } from "@/lib/microsoft-drive";
 import { DriveViews, placeInView, type DriveView } from "./drive-views";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
+import { MicrosoftConnectStep } from "./microsoft-connect-step";
 
 /** A folder in OneDrive, SharePoint or Teams, and the name it shows. */
 export type DrivePlaceChoice = { folder: string; title: string };
@@ -244,6 +245,8 @@ export function OneDriveSaveDialog({
   const stuck = view.kind === "error" && !view.reconnect && view.failed === here.folder && here.folder !== "";
   const row = "flex min-h-9 w-full cursor-pointer pointer-coarse:min-h-11 items-center gap-2.5 border-b px-[18px] text-left text-[13px] [&_svg]:h-3.5 [&_svg]:w-3.5";
 
+  const asksToConnect = view.kind === "connect" || view.kind === "connecting";
+
   return createPortal(
     <DialogScrim
       // Escape and back close it as the topmost layer, never mid-save.
@@ -255,12 +258,13 @@ export function OneDriveSaveDialog({
         if (e.target === e.currentTarget && !(saveFile && view.kind === "saving")) onClose();
       }}
     >
-      {/* One height in every state, so nothing jumps between a folder and the next. */}
+      {/* One height while it shows folders, so nothing jumps between one and the
+          next. The connect step is a short question, as in Survey. */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={heading}
-        className={`${DIALOG_CARD} flex h-[min(80vh,640px)] max-w-[480px] flex-col`}
+        className={`${DIALOG_CARD} flex flex-col ${asksToConnect ? "max-w-[420px]" : "h-[min(80vh,640px)] max-w-[480px]"}`}
       >
         <div className={DIALOG_HEAD}>
           <div className="min-w-0">
@@ -292,37 +296,15 @@ export function OneDriveSaveDialog({
           </p>
         ) : null}
 
-        {view.kind === "connecting" ? (
-          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
-            <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
-              Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.
-            </p>
-            <button type="button" onClick={connect} className={`mt-4 ${buttonClass("ghost", "md")}`}>
-              Open the Microsoft page again
-            </button>
-            <MicrosoftCodeBox onDone={codeDone} />
-          </div>
-        ) : null}
-
-        {view.kind === "connect" ? (
-          <div className="my-auto min-h-0 overflow-y-auto px-[18px] py-8 text-center">
-            <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
-              Connect Microsoft once to your {SUITE_ACCOUNT_NAME}, and Walkthru can save to your files.
-            </p>
-            {view.error ? (
-              <p role="alert" className="mt-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
-                {view.error}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              onClick={connect}
-              className={`mt-4 ${buttonClass("primary", "md")}`}
-            >
-              Connect Microsoft
-            </button>
-            <MicrosoftCodeBox onDone={codeDone} />
-          </div>
+        {view.kind === "connecting" || view.kind === "connect" ? (
+          <MicrosoftConnectStep
+            why={`Connect Microsoft once to your ${SUITE_ACCOUNT_NAME}, and Walkthru can save to your files.`}
+            label={"Connect Microsoft"}
+            waiting={view.kind === "connecting"}
+            error={view.kind === "connect" ? view.error : undefined}
+            onConnect={() => void connect()}
+            onDone={codeDone}
+          />
         ) : null}
 
         {view.kind === "error" ? (

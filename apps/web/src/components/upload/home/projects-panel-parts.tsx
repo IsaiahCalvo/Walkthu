@@ -183,20 +183,18 @@ export function ProjectListPane({
                   aria-current={picked && !selectMode ? "true" : undefined}
                   aria-pressed={selectMode ? checked : undefined}
                   onClick={(event) => (onRowClick ? onRowClick(entry, event) : onPick(entry))}
-                  className={`${LIST_CARD_ROW} shrink-0 ${menu ? "pr-9 phone:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
+                  className={`${LIST_CARD_ROW} shrink-0 ${actions.length ? "pr-9 phone:pr-12" : ""} ${selectMode ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked ? PICK_ON : "cursor-pointer"}`}
                 >
-                  {selectMode && actions.length ? (
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <SelectCheckbox checked={checked} />
-                      <span className={LIST_CARD_NAME}>{entry.name}</span>
-                    </span>
-                  ) : (
-                    <span className={LIST_CARD_NAME}>{entry.name}</span>
-                  )}
+                  <span className={LIST_CARD_NAME} data-tip={entry.name} data-tip-side="right">{entry.name}</span>
                 </button>
                 {menu ? (
                   <span className="absolute right-1 top-1/2 -translate-y-1/2">
                     <RowMoreButton name={entry.name} onOpen={(at) => menu(entry, at)} />
+                  </span>
+                ) : selectMode && actions.length ? (
+                  // Where the ⋮ was, as Survey's, so the name never moves.
+                  <span className="pointer-events-none absolute right-[9px] top-1/2 grid -translate-y-1/2 place-items-center">
+                    <SelectCheckbox checked={checked} />
                   </span>
                 ) : null}
               </div>
@@ -244,7 +242,7 @@ export function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; 
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-project-title"
-        className={`${DIALOG_CARD} max-w-[420px]`}
+        className={`${DIALOG_CARD} max-w-[440px]`}
         onSubmit={(event) => {
           event.preventDefault();
           if (busy || !name.trim()) return;
@@ -263,16 +261,16 @@ export function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; 
         <div className={DIALOG_BODY}>
           <label className="block">
             <span className={DIALOG_LABEL}>Project name</span>
-            <input ref={field} className={`mt-1.5 ${DIALOG_INPUT}`} required maxLength={PROJECT_NAME_MAX}
+            <input ref={field} className={`mt-1.5 ${DIALOG_INPUT}`} disabled={busy} required maxLength={PROJECT_NAME_MAX}
               value={name} onChange={(event) => setName(event.target.value)} />
           </label>
-          {error ? <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+          {error ? <p role="alert" className="mt-3.5 text-[13px] leading-[1.45] text-[var(--danger-text)]">{error}</p> : null}
         </div>
         <div className={DIALOG_FOOT}>
-          <button type="button" className={buttonClass("ghost", "md")} disabled={busy} onClick={onClose}>Cancel</button>
-          <button type="submit" className={buttonClass("primary", "md")} disabled={busy || !name.trim()} aria-busy={busy || undefined}>
+          <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
+          <button type="submit" className={buttonClass("primary")} disabled={busy || !name.trim()} aria-busy={busy || undefined}>
             {busy ? <Spinner size={11} /> : null}
-            Create project
+            {busy ? "Creating project…" : "Create project"}
           </button>
         </div>
       </form>

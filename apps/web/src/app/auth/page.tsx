@@ -8,8 +8,8 @@ import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
 import { AuthTermsNote } from "@/components/auth/auth-terms-note";
-import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
+import { SignUpFields } from "@/components/auth/sign-up-fields";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import {
   AUTH_CARD,
@@ -84,11 +84,22 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
       {error}
     </p>
   ) : null;
+  // An invite or a shared page needs an account, so only plain sign-in offers it.
+  const goOnWithNoAccount =
+    next === "/" ? (
+      <Link
+        href="/try"
+        className="p-2 text-[12px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink-soft)]"
+      >
+        Continue without an account
+      </Link>
+    ) : null;
   const backToSignIn = (
     <div className={AUTH_FOOT}>
       <Link href={authHref()} className={AUTH_LINK}>
-        Back to sign in
+        ← Back to sign in
       </Link>
+      {goOnWithNoAccount}
     </div>
   );
 
@@ -109,8 +120,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             {nextField}
             <h1 className={AUTH_TITLE}>Reset password</h1>
             <p className={AUTH_SUB}>
-              Enter your email and we will send you a link to choose a new
-              password.
+              We&apos;ll send you a password reset link
             </p>
             {errorBox}
             <label className={AUTH_LABEL} htmlFor="forgot-email">
@@ -133,8 +143,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             {nextField}
             <h1 className={AUTH_TITLE}>Company sign-in</h1>
             <p className={AUTH_SUB}>
-              For companies that set up their own sign-in, such as Microsoft
-              Entra. You go to your company&apos;s page, then come back here.
+              Sign in with your company credentials
             </p>
             {errorBox}
             <label className={AUTH_LABEL} htmlFor="company-domain">
@@ -160,35 +169,10 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 {nextField}
                 <h1 className={AUTH_TITLE}>Create account</h1>
                 <p className={AUTH_SUB}>
-                  One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot.
+                  One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot
                 </p>
                 {errorBox}
-                <label className={AUTH_LABEL} htmlFor="signup-name">
-                  Name
-                </label>
-                <input
-                  id="signup-name"
-                  name="displayName"
-                  autoComplete="name"
-                  className={AUTH_INPUT}
-                />
-                <label className={AUTH_LABEL} htmlFor="signup-email">
-                  Email
-                </label>
-                <input
-                  id="signup-email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  className={AUTH_INPUT}
-                />
-                <NewPasswordFields
-                  idPrefix="signup"
-                  inputClassName={AUTH_INPUT}
-                  labelClassName={AUTH_LABEL}
-                />
+                <SignUpFields />
                 <button className={AUTH_PRIMARY}>Create account</button>
               </form>
             ) : (
@@ -204,7 +188,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             )}
 
             <div
-              className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
+              className="my-5 flex items-center gap-3.5 text-[12px] text-[var(--ink-muted)]"
               aria-hidden="true"
             >
               <span className="h-px flex-1 bg-[var(--rule)]" />
@@ -228,17 +212,19 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 ))}
               </form>
             ) : null}
-            <AuthTermsNote />
-            <p className="mt-3 text-center text-[12.5px]">
-              <Link href={authHref("company")} className={AUTH_LINK}>
-                Sign in with company SSO
-              </Link>
-            </p>
+            {oauthProviders.length ? <AuthTermsNote providers={oauthProviders} /> : null}
+            {isCreateView ? null : (
+              <p className="mt-3 text-center text-[12.5px]">
+                <Link href={authHref("company")} className={AUTH_LINK}>
+                  Sign in with company SSO
+                </Link>
+              </p>
+            )}
 
             <div className={AUTH_FOOT}>
               {isCreateView ? (
                 <p>
-                  Already have one from Survey or Plot?{" "}
+                  Already have an account?{" "}
                   <Link href={authHref()} className={AUTH_LINK}>
                     Sign in
                   </Link>
@@ -253,6 +239,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                   </p>
                 </>
               )}
+              {goOnWithNoAccount}
             </div>
           </div>
         )}

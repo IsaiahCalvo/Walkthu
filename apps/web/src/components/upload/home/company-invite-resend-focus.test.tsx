@@ -9,6 +9,7 @@ import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-sect
 
 const mocks = vi.hoisted(() => ({
   invite: vi.fn(),
+  remove: vi.fn(),
   refresh: vi.fn(),
 }));
 
@@ -18,7 +19,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/actions/account-actions", () => ({
   inviteOrganizationMemberAction: mocks.invite,
   cancelOrganizationInviteAction: vi.fn(),
-  removeOrganizationMemberAction: vi.fn(),
+  removeOrganizationMemberAction: mocks.remove,
   updateOrganizationMemberRoleAction: vi.fn(),
 }));
 
@@ -42,11 +43,25 @@ afterEach(() => {
   mocks.invite.mockReset();
 });
 
+describe("Company people", () => {
+  it("asks before it takes someone out, as Survey's does", async () => {
+    mocks.remove.mockResolvedValue({ ok: true });
+    const team = fullTeam();
+    team.members = [{ id: "m1", userId: "u1", email: "pat@company.test", role: "member" }] as OrganizationWorkspace["members"];
+    render(<EnterpriseWorkspaceSection workspace={team} />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Remove" })); });
+    expect(screen.getByText("Remove pat@company.test?")).toBeTruthy();
+    expect(mocks.remove).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.click(screen.getAllByRole("button", { name: "Remove", hidden: true }).at(-1)!); });
+    await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith({ organizationId: "org-1", memberId: "m1" }));
+  });
+});
+
 describe("Company invites on a full team", () => {
   it("Resend invite works for a live invite and keeps focus while it sends", async () => {
     let finish: (value: unknown) => void = () => undefined;
     mocks.invite.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
-    render(<EnterpriseWorkspaceSection workspace={fullTeam()} pending={false} onOpenBilling={() => undefined} />);
+    render(<EnterpriseWorkspaceSection workspace={fullTeam()} />);
 
     const [liveResend, endedResend] = screen.getAllByRole("button", { name: "Resend invite" });
     expect((liveResend as HTMLButtonElement).disabled).toBe(false);
@@ -82,7 +97,7 @@ describe("Company invites on a full team", () => {
   });
 
   it("typing a live pending address turns Invite on; an ended one doesn't", () => {
-    render(<EnterpriseWorkspaceSection workspace={fullTeam()} pending={false} onOpenBilling={() => undefined} />);
+    render(<EnterpriseWorkspaceSection workspace={fullTeam()} />);
     const field = screen.getByPlaceholderText("person@company.com");
     const invite = screen.getByRole("button", { name: "Invite" }) as HTMLButtonElement;
     fireEvent.change(field, { target: { value: "LIVE@company.test" } });

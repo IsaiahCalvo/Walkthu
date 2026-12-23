@@ -36,6 +36,7 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>, active 
       if (typeof HTMLDialogElement !== "undefined" && dialog instanceof HTMLDialogElement && dialog.open) {
         dialog.close?.();
       }
+      if (handFocusToTopDialog(before)) return;
       if (before && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
     };
   }, [dialogRef]);
@@ -71,7 +72,21 @@ export function useDialogFocus(dialogRef: RefObject<HTMLElement | null>, active 
 }
 
 /** Open modal dialogs, oldest first. Only the last one answers Tab (R5). */
-const openDialogs: object[] = [];
+const openDialogs: { moveIn: () => void; opener: HTMLElement | null }[] = [];
+
+/**
+ * A native modal dialog that closes while the next dialog is already up (New
+ * / Import hands over to New blank document): the page was inert until now,
+ * so the next one could not take focus. It takes it here, and gives it back
+ * to `opener` when it goes. False when no dialog is up.
+ */
+export function handFocusToTopDialog(opener: HTMLElement | null): boolean {
+  const top = openDialogs[openDialogs.length - 1];
+  if (!top) return false;
+  if (opener?.isConnected && opener !== document.body && !top.opener?.isConnected) top.opener = opener;
+  top.moveIn();
+  return true;
+}
 
 /** How many modal dialogs are open (tests). */
 export function openDialogCount(): number {
@@ -95,8 +110,6 @@ export function useModalTrap(containerRef: RefObject<HTMLElement | null>) {
     typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null),
   );
   useEffect(() => {
-    const token = {};
-    openDialogs.push(token);
     const node = containerRef.current;
     const moveIn = () => {
       const container = containerRef.current;
@@ -104,6 +117,9 @@ export function useModalTrap(containerRef: RefObject<HTMLElement | null>) {
       const target = container.querySelector<HTMLElement>("[data-autofocus]") ?? tabStops(container)[0];
       target?.focus({ preventScroll: true });
     };
+    // What a leaving dialog held is not where focus goes back to.
+    const token = { moveIn, opener: opener?.closest("dialog[data-leaving]") ? null : opener };
+    openDialogs.push(token);
     moveIn();
     // Content that arrives a tick late (a portal, a list still loading).
     const retry = setTimeout(moveIn, 0);
@@ -138,8 +154,9 @@ export function useModalTrap(containerRef: RefObject<HTMLElement | null>) {
       const container = node;
       const at = document.activeElement;
       const lost = !at || at === document.body || Boolean(container?.contains(at));
-      if (lost && opener && opener !== document.body && opener.isConnected && !container?.contains(opener)) {
-        opener.focus({ preventScroll: true });
+      const back = token.opener;
+      if (lost && back && back !== document.body && back.isConnected && !container?.contains(back)) {
+        back.focus({ preventScroll: true });
       }
     };
   }, [containerRef, opener]);

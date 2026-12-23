@@ -36,7 +36,7 @@ describe("the Share menu's groups", () => {
       el.getAttribute("role") === "separator" ? "|" : (el.textContent ?? "").trim(),
     );
     const at = (name: string) => order.indexOf(name);
-    expect(order[0]).toBe("Share walkthrough");
+    expect(order[0]).toBe("Share…");
     expect(order[1]).toBe("|");
     expect(order[at("Download PowerPoint (.pptx)") - 1]).toBe("|");
     expect(order[at("Download Excel (.xlsx)") - 1]).toBe("|");
@@ -56,7 +56,7 @@ describe("the Share menu's groups", () => {
     const rows = Array.from(
       screen.getByRole("menu").querySelectorAll('[role="menuitem"], [role="separator"]'),
     ).map((el) => (el.getAttribute("role") === "separator" ? "|" : (el.textContent ?? "").trim()));
-    expect(rows).toEqual(["Download PDF", "Print", "|", "Share walkthroughNeeds an account"]);
+    expect(rows).toEqual(["Download PDF", "Print", "|", "Share…Needs an account"]);
   });
 
   it("gives every row an icon, so the words line up", () => {

@@ -38,6 +38,8 @@ export type HomeIconName =
   | "pages"
   | "menu"
   | "users"
+  | "userRole"
+  | "mail"
   | "share"
   | "tag"
   | "trash"
@@ -171,6 +173,19 @@ const GLYPHS: Record<HomeIconName, ReactNode> = {
     <g {...STROKE}>
       <circle cx="9" cy="8" r="3.5" />
       <path d="M2 20A7 7 0 0 1 16 20M17 11A3 3 0 1 0 15 6M22 19A5 5 0 0 0 17 14" />
+    </g>
+  ),
+  // Survey's own two: a person with a slash (their role) and an envelope.
+  userRole: (
+    <g {...STROKE}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2 20A7 7 0 0 1 16 20M17 12H22M22 8L17 16" />
+    </g>
+  ),
+  mail: (
+    <g {...STROKE}>
+      <rect x="3" y="5" width="18" height="14" rx="1.56" />
+      <path d="M3 7L12 13L21 7" />
     </g>
   ),
   share: <g {...STROKE}>{ACTION_GLYPHS.share}</g>,

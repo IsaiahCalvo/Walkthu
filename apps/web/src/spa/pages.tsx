@@ -2,7 +2,7 @@
 
 import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "@/components/auth/turnstile-widget";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
@@ -21,6 +21,7 @@ import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { AuthSubmitButton } from "@/components/auth/auth-submit-button";
 import { AuthTermsNote } from "@/components/auth/auth-terms-note";
+import { SignUpFields } from "@/components/auth/sign-up-fields";
 import { SignInPasswordField } from "@/components/auth/sign-in-form";
 import { Spinner } from "@/components/spinner";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
@@ -401,6 +402,16 @@ export function AuthRoute({
     if (knownOAuthProviders) keepOAuthProviderCount(knownOAuthProviders.length);
   }, [knownOAuthProviders]);
   const [challengeAttempt, setChallengeAttempt] = useState(0);
+  const pageRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // As Survey: a card opens with the cursor in its first empty field. Not on
+    // a touch screen, where that throws the keyboard over half the page.
+    const page = pageRef.current;
+    if (!page || window.matchMedia?.("(pointer: coarse)").matches) return;
+    if (document.activeElement instanceof HTMLInputElement) return;
+    const fields = [...page.querySelectorAll<HTMLInputElement>("input:not([type=hidden], [type=checkbox])")];
+    (fields.find((field) => !field.value) ?? fields[0])?.focus();
+  }, [view, typedEmail]);
   const displayError = submitError ?? error;
   const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
@@ -411,11 +422,22 @@ export function AuthRoute({
       {notice}
     </p>
   ) : null;
+  // An invite or a shared page needs an account, so only plain sign-in offers it.
+  const goOnWithNoAccount =
+    next === "/" ? (
+      <Link
+        href="/try"
+        className="p-2 text-[12px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink-soft)]"
+      >
+        Continue without an account
+      </Link>
+    ) : null;
   const backToSignIn = (
     <div className={AUTH_FOOT}>
       <Link href={authHref()} className={AUTH_LINK}>
-        Back to sign in
+        ← Back to sign in
       </Link>
+      {goOnWithNoAccount}
     </div>
   );
 
@@ -456,7 +478,7 @@ export function AuthRoute({
     };
 
   return (
-    <main className={AUTH_PAGE}>
+    <main ref={pageRef} className={AUTH_PAGE}>
       <DeviceCacheReset />
       <div className={AUTH_COLUMN}>
         <Link
@@ -480,7 +502,7 @@ export function AuthRoute({
             {nextField}
             <h1 className={AUTH_TITLE}>Reset password</h1>
             <p className={AUTH_SUB}>
-              Enter your email and we will send you a link to choose a new password.
+              We&apos;ll send you a password reset link
             </p>
             {errorBox}
             <label className={AUTH_LABEL} htmlFor="forgot-email">
@@ -513,8 +535,7 @@ export function AuthRoute({
             {nextField}
             <h1 className={AUTH_TITLE}>Company sign-in</h1>
             <p className={AUTH_SUB}>
-              For companies that set up their own sign-in, such as Microsoft Entra. You go to
-              your company&apos;s page, then come back here.
+              Sign in with your company credentials
             </p>
             {errorBox}
             <label className={AUTH_LABEL} htmlFor="company-domain">
@@ -549,35 +570,10 @@ export function AuthRoute({
                 {nextField}
                 <h1 className={AUTH_TITLE}>Create account</h1>
                 <p className={AUTH_SUB}>
-                  One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot.
+                  One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot
                 </p>
                 {errorBox}
-                <label className={AUTH_LABEL} htmlFor="signup-name">
-                  Name
-                </label>
-                <input
-                  id="signup-name"
-                  name="displayName"
-                  autoComplete="name"
-                  className={AUTH_INPUT}
-                />
-                <label className={AUTH_LABEL} htmlFor="signup-email">
-                  Email
-                </label>
-                <input
-                  id="signup-email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  className={AUTH_INPUT}
-                />
-                <NewPasswordFields
-                  idPrefix="signup"
-                  inputClassName={AUTH_INPUT}
-                  labelClassName={AUTH_LABEL}
-                />
+                <SignUpFields />
                 <TurnstileWidget key={challengeAttempt} />
                 <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Creating account…">
                   Create account
@@ -626,7 +622,7 @@ export function AuthRoute({
                 (none set up, or the list not loaded yet) it stood alone. */}
             {oauthProviders.length ? (
               <div
-                className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
+                className="my-5 flex items-center gap-3.5 text-[12px] text-[var(--ink-muted)]"
                 aria-hidden="true"
               >
                 <span className="h-px flex-1 bg-[var(--rule)]" />
@@ -660,7 +656,7 @@ export function AuthRoute({
               </form>
             ) : reservedProviderSlots ? (
               <div data-testid="oauth-placeholder" aria-hidden="true" className="invisible">
-                <div className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]">
+                <div className="my-5 flex items-center gap-3.5 text-[12px] text-[var(--ink-muted)]">
                   <span className="h-px flex-1 bg-[var(--rule)]" />
                   or
                   <span className="h-px flex-1 bg-[var(--rule)]" />
@@ -670,17 +666,19 @@ export function AuthRoute({
                 ))}
               </div>
             ) : null}
-            <AuthTermsNote />
-            <p className="mt-3 text-center text-[12.5px]">
-              <Link href={authHref("company")} className={AUTH_LINK}>
-                Sign in with company SSO
-              </Link>
-            </p>
+            {oauthProviders.length ? <AuthTermsNote providers={oauthProviders} /> : null}
+            {isCreateView ? null : (
+              <p className="mt-3 text-center text-[12.5px]">
+                <Link href={authHref("company")} className={AUTH_LINK}>
+                  Sign in with company SSO
+                </Link>
+              </p>
+            )}
 
             <div className={AUTH_FOOT}>
               {isCreateView ? (
                 <p>
-                  Already have one from Survey or Plot?{" "}
+                  Already have an account?{" "}
                   <Link href={authHref()} className={AUTH_LINK}>
                     Sign in
                   </Link>
@@ -693,6 +691,7 @@ export function AuthRoute({
                   </Link>
                 </p>
               )}
+              {goOnWithNoAccount}
             </div>
           </div>
         )}

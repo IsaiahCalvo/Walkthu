@@ -62,8 +62,6 @@ export function ViewerShareMenu({
   // The menu slides back up and fades on the menu exit time when it closes.
   const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
-  // So does the Share dialog it opens there.
-  useBackLayer(rail && shareOpen, () => setShareOpen(false));
   const csvPending = useRef(false);
   const [pendingFormat, setPendingFormat] = useState<"xlsx" | "csv" | null>(null);
   const csvBusy = pendingFormat !== null;
@@ -171,7 +169,7 @@ export function ViewerShareMenu({
       className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
     >
       <ShareIcon className="h-4 w-4" />
-      Share walkthrough
+      Share…
       {deviceFile ? (
         <span className="ml-auto pl-3 text-[11px] text-[var(--ink-muted)]">Needs an account</span>
       ) : null}
@@ -322,6 +320,7 @@ export function ViewerShareMenu({
       {deviceFile ? null : (
         <ShareModal
           walkthroughId={walkthroughId}
+          name={title}
           open={shareOpen}
           onClose={() => setShareOpen(false)}
           returnFocusRef={triggerRef}

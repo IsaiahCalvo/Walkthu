@@ -148,7 +148,7 @@ export async function uploadAndCreateWalkthrough({
   onProgress,
 }: {
   file: File;
-  onProgress: (p: UploadProgress) => void;
+  onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   // Pre-upload validation (D-08 — fast-fail before any network).
   const converted = await convertVisioUpload(file);
@@ -245,7 +245,7 @@ export async function uploadAndCreateWalkthrough({
         body: file,
         onProgress: (e) => {
           if (e.lengthComputable) {
-            onProgress({
+            onProgress?.({
               percent: Math.round((e.loaded / e.total) * 100),
               bytesUploaded: e.loaded,
               bytesTotal: e.total,
@@ -315,7 +315,7 @@ export async function uploadFloorPlanToWalkthrough({
   floorName: string;
   levelIndex: number;
   file: File;
-  onProgress: (p: UploadProgress) => void;
+  onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   const converted = await convertVisioUpload(file);
   if ("error" in converted) return { ok: false, reason: converted.error, code: "unsupported_format" };
@@ -399,7 +399,7 @@ export async function uploadFloorPlanToWalkthrough({
         body: file,
         onProgress: (event) => {
           if (!event.lengthComputable) return;
-          onProgress({
+          onProgress?.({
             percent: Math.round((event.loaded / event.total) * 100),
             bytesUploaded: event.loaded,
             bytesTotal: event.total,

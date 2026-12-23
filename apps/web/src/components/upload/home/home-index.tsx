@@ -1,7 +1,7 @@
 "use client";
 
 import { useBackLayer } from "@/lib/back-layer";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -25,6 +25,7 @@ import { WalkthroughCard } from "./walkthrough-card";
 import { WalkthroughPreviewPane } from "./walkthrough-preview-pane";
 import { DocumentListControl } from "./document-list-control";
 import { HomeSearchField } from "./home-search-field";
+import { NewImportWords } from "./new-import-words";
 import { PhoneHeaderRow } from "./phone-header";
 import { CountWords } from "./count-words";
 import { opensOnTap, useHomePhone } from "./home-pointer";
@@ -43,6 +44,7 @@ import { deleteModeFor, useDocumentsBulk } from "./documents-bulk";
 import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage, type RowDrag } from "./document-drag";
 import type { RowMenuAt } from "./home-row-menu";
 import { SelectModeBar, SelectToggle } from "./select-mode-bar";
+import { FileDropVeil } from "./file-drop-veil";
 import { SelectionPane } from "./selection-pane";
 import { SwipeActionsRow } from "./swipe-actions-row";
 import {
@@ -65,7 +67,6 @@ import {
 import { filterHomeWalkthroughs } from "./walkthrough-status";
 import { nextHomeSort, sortHomeWalkthroughs, type HomeSort } from "./home-sort";
 import { LedgerHead } from "./home-ledger-head";
-import { HomeIcon } from "./home-icons";
 import { HomeEmptyState } from "./home-empty-state";
 import { PhoneDetailsSheet } from "./phone-details-sheet";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
@@ -94,8 +95,6 @@ export function HomeIndex({
   templates,
   selectMode,
   selectedIds,
-  deleteError,
-  actionNotice = null,
   query: controlledQuery,
   onQueryChange,
   onToggleSelect,
@@ -114,9 +113,7 @@ export function HomeIndex({
   onUpload,
   onUploadMany,
   onNewImport,
-  uploadDisabled,
-  uploadError,
-  onRetryUpload,
+  uploading = false,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
   /** The phone header's first row (the rail's), where the count and
@@ -141,9 +138,6 @@ export function HomeIndex({
   templates: TemplateRecord[];
   selectMode: boolean;
   selectedIds: Set<string>;
-  deleteError: string | null;
-  /** Progress or a failure from a walkthrough's menu action, such as Duplicate. */
-  actionNotice?: { kind: "busy" | "error"; text: string } | null;
   query?: string;
   onQueryChange?: (query: string) => void;
   onToggleSelect: (id: string) => void;
@@ -167,9 +161,8 @@ export function HomeIndex({
   /** Several files dropped at once: upload each in turn. */
   onUploadMany?: (files: File[]) => void;
   onNewImport?: () => void;
-  uploadDisabled: boolean;
-  uploadError: string | null;
-  onRetryUpload: () => void;
+  /** A file is going up: New / Import says so and waits. */
+  uploading?: boolean;
 }) {
   const [density, setDensity] = useHomeDensity();
   const [columns, setColumns] = useHomeColumns();
@@ -205,19 +198,19 @@ export function HomeIndex({
   const [driveOpen, setDriveOpen] = useState(false);
   const oneDriveOn = useWebFeatureOn("onedrive");
   const pickFile = (file: File | null | undefined) => {
-    if (!file || uploadDisabled) return;
+    if (!file || uploading) return;
     onUpload(file);
   };
   // Every dropped file, one after another (Survey's drop takes them all).
   const pickFiles = (files: File[]) => {
-    if (!files.length || uploadDisabled) return;
+    if (!files.length || uploading) return;
     if (files.length > 1 && onUploadMany) onUploadMany(files);
     else pickFile(files[0]);
   };
   const onDragOver = (event: DragEvent<HTMLElement>) => {
     if (!Array.from(event.dataTransfer.types).includes("Files")) return;
     event.preventDefault();
-    if (!uploadDisabled) setOver(true);
+    if (!uploading) setOver(true);
   };
   // Escape gives up a file drag: the drop outline goes with it (#1068).
   useEffect(() => {
@@ -230,8 +223,17 @@ export function HomeIndex({
   }, [over]);
   const openCardMenu = onWalkthroughAction
     ? (walkthroughId: string) =>
-        (at: RowMenuAt) =>
-          setCardMenu({ walkthroughId, ...at })
+        (at: RowMenuAt) => {
+          // A right-click (not a finger's hold) picks and previews its row
+          // first, unless it is one of several picks (Survey's list).
+          if (at.fromPointer && twoPane && !selectMode && !(selectedIds.has(walkthroughId) && selectedDocs.length > 1)) {
+            anchorRef.current = walkthroughId;
+            setSelection(new Set([walkthroughId]));
+            setPreviewId(walkthroughId);
+            setPreviewOpen(true);
+          }
+          setCardMenu({ walkthroughId, ...at });
+        }
     : null;
   // The server serializes one request-scoped clock value, so SSR and hydration
   // use the same relative-date thresholds. Refresh only after hydration.
@@ -313,7 +315,6 @@ export function HomeIndex({
   );
 
   const isEmpty = listedWalkthroughs.length === 0;
-  const selectedCount = selectedIds.size;
   const selectedDocs = useMemo(
     () => filtered.filter((item) => selectedIds.has(item.id)),
     [filtered, selectedIds],
@@ -350,7 +351,7 @@ export function HomeIndex({
     : viewEmpty
       ? ""
       : isFiltered
-        ? `${filteredSuffix} of ${totalSuffix} ${files(viewTotal)}`
+        ? `${filteredSuffix} ${files(filtered.length)}`
         : `${totalSuffix} ${files(viewTotal)}`;
 
   // While Select mode is on the count says how many are picked, "0 selected"
@@ -372,12 +373,16 @@ export function HomeIndex({
     filtered.find((item) => item.id === previewId) ?? filtered[0] ?? null;
   const showPreview = twoPane && previewOpen && previewWalkthrough !== null;
   // Two or more picked: the pane lists them and what can be done to all.
-  const showSelectionPane = showPreview && selectedDocs.length >= 2;
+  // In Select mode the bar over the list has the actions, and the pane keeps
+  // the preview it had, as Survey's does.
+  const bulkPicked = twoPane && !selectMode && selectedDocs.length >= 2;
+  const showSelectionPane = showPreview && bulkPicked;
   // The pane stays for the glide out, as Survey's useStaysForExit.
   const [paneShown, paneLeaving] = useExitPresence(showPreview, PANEL_EXIT_MS);
   const [lastPreview, setLastPreview] = useState<Walkthrough | null>(null);
   if (showPreview && previewWalkthrough && lastPreview !== previewWalkthrough) setLastPreview(previewWalkthrough);
-  const pickedId = showPreview && !showSelectionPane &&
+  // The row last clicked keeps its fill with the pane closed too.
+  const pickedId = twoPane && previewWalkthrough && !bulkPicked &&
     (selectedIds.size === 0 || selectedIds.has(previewWalkthrough.id)) ? previewWalkthrough.id : null;
   // Survey's list (KAL-932): a click picks the row and previews it,
   // Shift-click picks a range, Cmd/Ctrl-click adds or takes away one. In
@@ -401,6 +406,21 @@ export function HomeIndex({
     }
   };
 
+  // Two or more picked: each row's box adds or takes away its row, and a
+  // Shift-click on one picks the range, as Survey's boxes do.
+  const onCheck = (w: Walkthrough) => (event: MouseEvent<HTMLElement>) => {
+    const next = nextSelection({
+      order: visibleIds,
+      selected: selectedIds,
+      anchor: anchorRef.current,
+      id: w.id,
+      mode: event.shiftKey ? "range" : "toggle",
+    });
+    anchorRef.current = next.anchor;
+    setSelection(next.selected);
+    if (next.selected.has(w.id)) setPreviewId(w.id);
+  };
+
   // A row archived, moved out or searched away is no longer picked.
   useEffect(() => {
     if (isSearchingWalkthroughs) return;
@@ -412,11 +432,9 @@ export function HomeIndex({
   // Documents is the page on screen and the key isn't meant for a field.
   const selectAllRef = useRef<() => void>(() => {});
   const clearRef = useRef<() => void>(() => {});
-  const exitRef = useRef<() => void>(() => {});
   useEffect(() => {
     selectAllRef.current = () => setSelection(new Set(visibleIds));
     clearRef.current = () => setSelection(new Set());
-    exitRef.current = onExitSelectMode;
   });
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -427,19 +445,19 @@ export function HomeIndex({
         event.preventDefault();
         selectAllRef.current();
       } else if (event.key === "Escape") {
-        // Esc leaves Select mode, as Survey's does; out of it, it lets go.
-        if (selectMode) exitRef.current();
-        else clearRef.current();
+        // Escape lets go of the picks and stays in Select mode (Survey's).
+        clearRef.current();
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectMode]);
+  }, []);
   const everyPicked = allPicked(selectedIds, visibleIds);
-  const selectToggle = isEmpty || viewEmpty ? null : (
+  const selectToggle = viewEmpty ? null : (
     <SelectToggle
       look="count"
       active={selectMode}
+      disabled={filtered.length === 0}
       onChange={(on) => (on ? onEnterSelectMode() : onExitSelectMode())}
     />
   );
@@ -461,7 +479,7 @@ export function HomeIndex({
     }));
     return { viewCounts, labelRows };
   }, [sourceWalkthroughs, knownLabels, labels, userId]);
-  const filterButton = isEmpty ? null : (
+  const filterButton = viewEmpty ? null : (
     <HomeFilterButton
       view={view}
       onView={setView}
@@ -485,7 +503,7 @@ export function HomeIndex({
       total={visibleIds.length}
       allSelected={everyPicked}
       onToggleAll={onToggleAll}
-      actions={bulk.selectActions(selectedDocs).map((action) => ({
+      actions={bulk.selectActions(selectedDocs, { onDuplicated: () => setSelection(new Set()) }).map((action) => ({
         ...action,
         testId: action.key === "share" ? "share-selected-button" : action.key === "delete" ? "delete-selected-button" : undefined,
       }))}
@@ -524,10 +542,6 @@ export function HomeIndex({
   const glideKey = [
     resultsKind,
     filtered.map((w) => w.id).join(","),
-    deleteError ? "delete-error" : "",
-    actionNotice ? "action-notice" : "",
-    uploadError ? "upload-error" : "",
-    selectMode && selectedCount > 0 ? "bulk" : "",
     selectMode ? "select" : "",
     showListHeader ? "list-head" : "",
     hasMoreWalkthroughs || loadMoreWalkthroughsError ? "more" : "",
@@ -587,8 +601,8 @@ export function HomeIndex({
 
   const paneNode = showSelectionPane ? (
           <SelectionPane
-            names={selectedDocs.map((item) => item.name)}
-            actions={bulk.selectActions(selectedDocs)}
+            docs={selectedDocs}
+            actions={bulk.selectActions(selectedDocs, { onDuplicated: () => setSelection(new Set()) })}
             onClear={() => setSelection(new Set())}
             onExplain={bulk.explain}
             onLeaveFocus={() => {
@@ -674,11 +688,7 @@ export function HomeIndex({
                 {filterButton}
                 <span className="inline-flex items-center" data-home-select-row="">
                   {selectToggle}
-                  {selectMode && !phone ? (
-                    <span className="ml-2 inline-flex items-center" data-home-select-actions="">
-                      {selectBar}
-                    </span>
-                  ) : null}
+                  {selectMode && !phone ? selectBar : null}
                 </span>
               </span>
             ) : null}
@@ -691,7 +701,7 @@ export function HomeIndex({
             <HomeSearchField shortcut compact={phone} label="Search documents" value={query} onChange={setQuery} controlKey="search" />
           )}
           <div className={DOCUMENT_BUTTONS}>
-            {!selectMode && (
+            {!(phone && selectMode) && (
               <DocumentListControl phone={phone} rows={filtered} busy={isSearchingWalkthroughs}
                 partial={hasMoreWalkthroughs} sort={sort} onSort={setSort}
                 density={density} onDensity={setDensity}
@@ -711,7 +721,7 @@ export function HomeIndex({
                 type="button"
                 data-home-control="onedrive"
                 onClick={() => setDriveOpen(true)}
-                disabled={uploadDisabled}
+                disabled={uploading}
                 className={BUTTON}
               >
                 <OneDriveIcon />
@@ -724,11 +734,10 @@ export function HomeIndex({
               data-testid="home-upload-button"
               data-home-control="upload"
               onClick={onNewImport ?? (() => fileInputRef.current?.click())}
-              disabled={uploadDisabled}
+              disabled={uploading}
               className={DOCUMENT_NEW}
             >
-              <HomeIcon name="plus" />
-              New / Import
+              <NewImportWords uploading={uploading} />
             </button>
             <input
               ref={fileInputRef}
@@ -751,28 +760,10 @@ export function HomeIndex({
       {userId && onWalkthroughAction ? (
         <LinkedDocumentActions key={userId} userId={userId} onAction={onWalkthroughAction} />
       ) : null}
-      {deleteError ? (
-        <Notice kind="error" name="delete-error">Couldn&rsquo;t delete: {deleteError}</Notice>
-      ) : null}
-      {actionNotice ? (
-        <Notice kind={actionNotice.kind} name="action-notice" testId="home-action-notice">
-          {actionNotice.text}
-        </Notice>
-      ) : null}
-      {uploadError ? (
-        <Notice kind="error" name="upload-error">
-          <span className="min-w-0 flex-1">{uploadError}</span>
-          <button type="button" onClick={onRetryUpload} className={BUTTON}>
-            Retry
-          </button>
-        </Notice>
-      ) : null}
-
-      {/* The list's card is also the drop target for a new plan: under a
-          dragged file it takes the selected fill and a 2px coral outline. */}
+      {/* The list's card is also the drop target for a new plan. */}
       <section
         ref={sectionRef}
-        className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL}`}
+        className={`home-card-glide relative mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL}`}
         data-preview={showPreview ? "open" : "closed"}
         data-home-card=""
         data-testid="dropzone"
@@ -786,14 +777,13 @@ export function HomeIndex({
           // --motion-panel, so the list widens and narrows in one glide and
           // the pane slides in and out from the right at its open width.
           ...(twoPane ? { gridTemplateColumns: showPreview ? "minmax(0, 2.2fr) minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 0fr)" } : {}),
-          ...(over ? { background: "var(--bg-elev-3)", outline: "2px solid var(--accent)", outlineOffset: -2 } : {}),
         }}
       >
         {/* The list scrolls under its sticky column heads, inside the
             card, so a scrollbar narrows the heads and the rows alike. */}
         <div
           ref={resultsRef}
-          className="home-ledger-scroll min-h-0 min-w-0 overflow-y-auto"
+          className={`home-ledger-scroll min-h-0 min-w-0 overflow-y-auto ${paneShown ? "border-r border-r-[var(--rule)]" : ""}`}
           data-testid="home-results"
         >
           {showListHeader ? (
@@ -809,7 +799,7 @@ export function HomeIndex({
           {isEmpty ? (
             <FirstWalkthrough
               templateCount={templates.length}
-              uploadDisabled={uploadDisabled}
+              uploadDisabled={uploading}
               oneDriveOn={oneDriveOn && !onNewImport}
               onUpload={onNewImport ?? (() => fileInputRef.current?.click())}
               onOneDrive={() => setDriveOpen(true)}
@@ -896,6 +886,7 @@ export function HomeIndex({
                     selectMode={selectMode}
                     selected={selectedIds.has(w.id)}
                     picked={w.id === pickedId}
+                    onCheck={bulkPicked ? onCheck(w) : undefined}
                     onOpenMenu={openCardMenu?.(w.id)}
                     drag={rowDrag(w)}
                     onClick={onCardClick(w)}
@@ -937,6 +928,7 @@ export function HomeIndex({
             {keptPane}
           </div>
         ) : paneNode}
+        {over ? <FileDropVeil label="Drop files to upload" hint="They’ll be added to Documents" /> : null}
       </section>
       {onWalkthroughAction ? (
         <WalkthroughCardMenu
@@ -1035,38 +1027,6 @@ function SharedViewEmpty({ view, onShowAll }: { view: HomeView; onShowAll?: () =
         secondaryLabel={onShowAll ? "Show all files" : undefined}
         onSecondary={onShowAll}
       />
-    </div>
-  );
-}
-
-function Notice({
-  kind,
-  name,
-  testId,
-  children,
-}: {
-  kind: "busy" | "error";
-  /** Which notice this is, for the glide (use-home-glide.ts). */
-  name: string;
-  testId?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      role={kind === "error" ? "alert" : "status"}
-      data-home-notice={name}
-      data-testid={testId}
-      // Survey's note (DocumentsLedger deviceNotice): 8px round it, 8px
-      // corners, 8px 12px inside, 10px gaps, 12px words on a 1.4 line in
-      // full ink.
-      className="mx-2 mb-2 flex items-center gap-2.5 rounded-[8px] border px-3 py-2 text-[12px] leading-[1.4] phone:mx-3"
-      style={{
-        borderColor: kind === "error" ? "var(--destructive)" : "var(--rule)",
-        background: kind === "error" ? "var(--destructive-bg)" : "var(--paper)",
-        color: "var(--ink)",
-      }}
-    >
-      {children}
     </div>
   );
 }

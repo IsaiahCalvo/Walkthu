@@ -35,8 +35,8 @@ import { MoreButton } from "./template-item-menu";
 import { SwipeActionsRow, type SwipeAction } from "../home/swipe-actions-row";
 import { keepFieldInView } from "./keep-field-in-view";
 import { NAME_BLANK_HINT } from "./template-panel-model";
-import { GHOST, buttonClass } from "../home/home-control-classes";
-import { SelectCheckbox, SelectModeBar, SelectToggle } from "../home/select-mode-bar";
+import { GHOST } from "../home/home-control-classes";
+import { SECTION_ICON_BUTTON, SelectCheckbox, SelectModeBar, SelectToggle } from "../home/select-mode-bar";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
 
 export function TemplateCategoryGrid({
@@ -207,22 +207,12 @@ export function TemplateCategoryGrid({
       onCancel={onCancelCreate}
       onCreate={onCreate}
     />
-  ) : phone ? null : (
-    <button
-      type="button"
-      onClick={onStartCreate}
-      className={`flex h-[58px] items-center justify-center gap-2 rounded-[6px] border border-dashed px-3 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
-      style={{ borderColor: "var(--rule-strong)" }}
-    >
-      <span className="text-[16px] leading-none">+</span>
-      Add category
-    </button>
-  );
+  ) : null;
 
   return (
     <div className="min-w-0">
       {/* Survey's section head: the name and its count on the left; Select
-          (and on a phone, Add) on the right. In Select mode the actions take
+          and Add on the right. In Select mode the actions take
           Select's place in the same row, which wraps on a phone instead of
           scrolling sideways. */}
       <div className="mb-3 flex min-h-[28px] flex-wrap items-center gap-1">
@@ -235,7 +225,7 @@ export function TemplateCategoryGrid({
             {nodeTypes.length}
           </span>
         </p>
-        <div className={`flex items-center gap-1 ${phone ? "flex-wrap justify-end" : "overflow-x-auto whitespace-nowrap"}`}>
+        <div className={`flex items-center ${phone ? "flex-wrap justify-end gap-1" : "gap-0.5 overflow-x-auto whitespace-nowrap"}`}>
           {canSelect ? (
             selectMode ? (
               <>
@@ -243,6 +233,7 @@ export function TemplateCategoryGrid({
                     then Home's Select bar (select-mode-bar.tsx). */}
                 {doneToggle}
                 <SelectModeBar
+                  section
                   testId="category-select-bar"
                   label="Category actions"
                   phone={phone}
@@ -267,19 +258,20 @@ export function TemplateCategoryGrid({
                   ]}
                 />
               </>
-            ) : nodeTypes.length > 0 ? (
-              <SelectToggle look="icon" testId="category-select-toggle" active={false} onChange={() => onStartSelect?.()} />
-            ) : null
+            ) : (
+              <SelectToggle look="icon" testId="category-select-toggle" active={false} disabled={nodeTypes.length === 0} onChange={() => onStartSelect?.()} />
+            )
           ) : null}
-          {phone && canEdit && !selectMode ? (
+          {canEdit && !selectMode ? (
             <button
               type="button"
               aria-label="Add category"
               data-tip="Add category"
               data-tip-side="below"
-              disabled={creating}
+              data-section-action="add"
+              data-plain-states=""
               onClick={onStartCreate}
-              className={`${buttonClass("ghost", "xs")} [&_svg]:h-[14px] [&_svg]:w-[14px]`}
+              className={SECTION_ICON_BUTTON}
             >
               {ACTION_ICONS.add}
             </button>
@@ -293,14 +285,11 @@ export function TemplateCategoryGrid({
             ? "No categories match your search."
             : readOnly
             ? "No categories in this template."
-            : phone
-              ? "No categories yet. Add one to set how its Nodes look."
-              : "No categories yet."}
+            : "No categories yet. Add one to set how its Nodes look."}
         </p>
       ) : null}
 
-      {/* Create-category UI lives inside the "+ Add category" tile below; it
-          transforms in place when clicked instead of adding a separate form. */}
+      {/* Add puts a new tile at the end with its name open to type. */}
       <DndContext
         id="template-category-grid"
         sensors={sensors}
@@ -560,9 +549,6 @@ function TemplateCategoryTile({
           label={`More actions for ${nodeType.name}`}
           open={menuOpen}
           onOpen={onOpenMenu}
-          className={`focus-visible:opacity-100 ${
-            menuOpen || active || phone ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
-          } transition-[color,opacity]`}
         />
       ) : null}
     </div>
@@ -752,17 +738,16 @@ function CreateCategoryTile({
   onCreate: () => void;
 }) {
   const field = useRef<HTMLInputElement>(null);
+  // Enter or Escape has answered already: the blur that follows must not.
+  const answered = useRef(false);
   // On a phone the new field comes into view above the keyboard (KAL-933).
   useLayoutEffect(() => {
     if (phone) keepFieldInView(field.current);
   }, [phone]);
   return (
     <div
-      className={`flex min-h-[58px] flex-col justify-center gap-1 rounded-[6px] border px-3 ${phone ? "py-2" : "py-1 pointer-coarse:py-2"}`}
-      style={{
-        borderColor: "var(--ink)",
-        background: "var(--paper)",
-      }}
+      className={`flex min-h-[58px] flex-col justify-center gap-1 rounded-[6px] border bg-[var(--bg-elev-3)] px-3 ${phone ? "py-2" : ""}`}
+      style={{ borderColor: "var(--rule)" }}
     >
       <input
         ref={field}
@@ -773,39 +758,54 @@ function CreateCategoryTile({
         aria-label="New category name"
         placeholder="Category name"
         value={typeName}
-        onChange={(event) => onTypeNameChange(event.target.value)}
+        onChange={(event) => {
+          answered.current = false;
+          onTypeNameChange(event.target.value);
+        }}
         onKeyDown={(event) => {
           if (event.key === "Enter" && typeName.trim()) {
             event.preventDefault();
+            answered.current = true;
             onCreate();
           } else if (event.key === "Escape") {
+            answered.current = true;
             onCancel();
           }
         }}
+        // As a rename: leaving saves what was typed, and an empty name leaves
+        // nothing behind. A phone has Cancel and Add under the field instead.
+        onBlur={phone ? undefined : () => {
+          if (answered.current) return;
+          answered.current = true;
+          if (typeName.trim()) onCreate();
+          else onCancel();
+        }}
         // 16px on a phone, so iOS doesn't zoom into the field.
-        className={`w-full min-w-0 bg-transparent pb-[2px] leading-none placeholder:text-[var(--ink-quiet)] focus:outline-none ${phone ? "text-[16px]" : "text-[12px] pointer-coarse:text-[14px]"}`}
+        className={`w-full min-w-0 bg-transparent p-0 pb-[2px] placeholder:text-[var(--ink-quiet)] focus:outline-none ${phone ? "text-[16px] leading-none" : "text-[13px] font-medium leading-tight"}`}
         style={{
           color: "var(--ink)",
           borderBottom: "1px solid var(--accent)",
         }}
       />
-      <div className="flex items-center justify-end gap-1.5">
-        <button
-          type="button"
-          onClick={onCancel}
-          className={`inline-flex items-center justify-center rounded-[6px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] ${phone ? "min-h-[44px] px-3 text-[12px]" : "px-1 py-0.5 text-[12px] pointer-coarse:min-h-[44px] pointer-coarse:px-3"} ${GHOST}`}
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          disabled={pending || !typeName.trim()}
-          onClick={onCreate}
-          className={`inline-flex items-center justify-center rounded-[6px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed ${phone ? "min-h-[44px] px-3 text-[12px]" : "px-2 py-0.5 text-[12px] pointer-coarse:min-h-[44px] pointer-coarse:px-3"}`}
-        >
-          Add
-        </button>
-      </div>
+      {phone ? (
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={onCancel}
+            className={`inline-flex min-h-[44px] items-center justify-center rounded-[6px] px-3 text-[12px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={pending || !typeName.trim()}
+            onClick={onCreate}
+            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-[var(--accent)] px-3 text-[12px] font-medium leading-none text-[var(--on-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Add
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

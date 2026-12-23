@@ -5,7 +5,7 @@ import { useState } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeRowMenu, type RowMenuAt } from "./home-row-menu";
-import { HOME_TOAST_MS, toastsToClose, useHomeToast } from "./home-toast";
+import { HOME_UNDO_TOAST_MS, toastsToClose, useHomeToast } from "./home-toast";
 import { selectedCountLabel, SelectModeBar, splitBarActions, type SelectAction } from "./select-mode-bar";
 import { archiveRowMeta, deletesInLabel, ArchivePanel } from "./archive-panel";
 import { PROJECT_OWNER_ONLY, deleteProjectMessage, projectActionReason, readCounts } from "./use-project-list-actions";
@@ -96,10 +96,12 @@ describe("the row menu", () => {
     );
   }
 
-  it("starts on the first row that can run, and the arrows, Home and End move", () => {
+  it("opened with the mouse rests on the menu, and the arrows, Home and End move", () => {
     render(<Menu />);
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     const menu = screen.getByRole("menu", { name: "Row actions" });
+    expect(document.activeElement).toBe(menu);
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(document.activeElement?.textContent).toBe("Share…");
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(document.activeElement?.textContent).toBe("Move to project…");
@@ -170,7 +172,7 @@ describe("Home's toasts", () => {
     const shown = () => screen.queryAllByRole("status").map((card) => card.textContent);
     expect(shown()).toEqual(["Moved to ArchiveUndo", "Still working on the last change…"]);
     fireEvent.pointerEnter(screen.getAllByRole("status")[0]);
-    act(() => { vi.advanceTimersByTime(HOME_TOAST_MS + 9000); });
+    act(() => { vi.advanceTimersByTime(HOME_UNDO_TOAST_MS + 9000); });
     act(() => { vi.advanceTimersByTime(500); });
     expect(shown()).toEqual(["Moved to ArchiveUndo"]);
     fireEvent.click(within(screen.getByRole("status")).getByRole("button", { name: "Undo" }));
@@ -230,7 +232,8 @@ describe("Archive's dates and projects", () => {
     // Newest archived first, across both kinds.
     expect([...document.querySelectorAll("[data-archive-name]")].map((el) => el.textContent)).toEqual(["Old school", "Lobby walk"]);
     const row = document.querySelector("[data-archive-row='proj-1']")!.closest("li")!;
-    const forever = within(row).getByRole("button", { name: "Delete forever…" });
+    expect(row.textContent).toContain("Old school2 Survey documentsProjectDec 11, 2026");
+    const forever = within(row).getByRole("button", { name: "Delete forever" });
     expect(forever.getAttribute("data-tip")).toBe("Delete a project forever in Survey");
     // A desktop click picks the row, as Documents' does.
     fireEvent.click(document.querySelector("[data-archive-row='proj-1']")!);

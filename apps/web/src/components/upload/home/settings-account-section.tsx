@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   deleteAccountAction,
-  updateAccountSettingsAction,
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
 import { signOutAction } from "@/app/auth/actions";
@@ -18,11 +17,16 @@ import {
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/utils/supabase/client";
 import type { UserPreferences } from "@/lib/user-preferences";
-import { FIELD, buttonClass } from "./home-control-classes";
+import { DIALOG_EXIT_MS } from "@/components/dialog-look";
+import { useKeptWhileLeaving } from "./home-popover";
+import { DeleteAccountDialog } from "./delete-account-dialog";
+import { FIELD } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { Segment } from "./settings-controls";
 import { AppearanceBlock } from "./settings-appearance-section";
+import { useSavedPreferences } from "./use-saved-preferences";
 import {
+  PrefError,
   PrefRow,
   PrefSwitch,
   ProfileRow,
@@ -71,35 +75,40 @@ export async function runDownloadMyData(onProgress: (progress: ExportProgress) =
 export function AccountSection({
   user,
   children,
+  onPreferences,
   exportData = runDownloadMyData,
 }: {
   user: SettingsUser;
   children?: React.ReactNode;
+  onPreferences?: (preferences: UserPreferences) => void;
   /** Tests pass their own; the app uses Survey's export. */
   exportData?: typeof runDownloadMyData;
 }) {
   const [savedName, setSavedName] = useState(user.displayName ?? "");
-  const [initialPrefs, setInitialPrefs] = useState(user.preferences);
+  const { prefs, error: saveError, save } = useSavedPreferences(user, onPreferences);
   const email = user.email ?? "";
   const verifiedDeletionEmail = user.verifiedDeletionEmail ?? "";
 
   const [editing, setEditing] = useState(false);
+  // Edit profile and its form take each other's place, which left a keyboard
+  // user's focus nowhere: it goes on to the first field, and back to the button
+  // (as Survey's Settings does).
+  const editProfileRef = useRef<HTMLButtonElement>(null);
+  const firstNameRef = useRef<HTMLInputElement>(null);
+  const wasEditingRef = useRef(false);
+  useEffect(() => {
+    const swapped = wasEditingRef.current !== editing;
+    wasEditingRef.current = editing;
+    if (!swapped || document.documentElement.dataset.focusRing === "pointer") return;
+    (editing ? firstNameRef : editProfileRef).current?.focus({ preventScroll: true });
+  }, [editing]);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profilePending, startProfileTransition] = useTransition();
 
-  const [studio, setStudio] = useState(initialPrefs.studio);
-  const [shareExpiry, setShareExpiry] = useState(initialPrefs.shareExpiry);
-  const [watermark, setWatermark] = useState(initialPrefs.watermark);
-  const [download, setDownload] = useState(initialPrefs.download);
-
-  const dirty = studio !== initialPrefs.studio ||
-    shareExpiry !== initialPrefs.shareExpiry || watermark !== initialPrefs.watermark || download !== initialPrefs.download;
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [savePending, startSaveTransition] = useTransition();
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const deleteShown = useKeptWhileLeaving(deleteOpen || null, DIALOG_EXIT_MS);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletePending, startDeleteTransition] = useTransition();
   const router = useRouter();
@@ -147,46 +156,11 @@ export function AccountSection({
     });
   }
 
-  // Only what this page edits: the other settings stay as saved, even when
-  // another tab changed them after this page opened (#565).
-  function currentPrefs(): Partial<UserPreferences> {
-    return { shareExpiry, watermark, download, studio };
-  }
-
-  function handleSave() {
-    setSaveError(null);
-    const prefs = currentPrefs();
-    startSaveTransition(async () => {
-      // The name is saved from Edit profile, so it is left out here.
-      const result = await updateAccountSettingsAction({ preferences: prefs });
-      if (!result.ok) {
-        setSaveError(result.reason);
-        return;
-      }
-      setInitialPrefs(result.preferences);
-      setStudio(result.preferences.studio);
-      setShareExpiry(result.preferences.shareExpiry);
-      setWatermark(result.preferences.watermark);
-      setDownload(result.preferences.download);
-      router.refresh();
-    });
-  }
-
-  function handleDiscard() {
-    setStudio(initialPrefs.studio);
-    setShareExpiry(initialPrefs.shareExpiry);
-    setWatermark(initialPrefs.watermark);
-    setDownload(initialPrefs.download);
-    setSaveError(null);
-  }
-
-  function handleDeleteAccount() {
+  function handleDeleteAccount(confirmation: string) {
     setDeleteError(null);
     startDeleteTransition(async () => {
       try {
-        const result = await deleteAccountAction({
-          confirmation: deleteConfirmation,
-        });
+        const result = await deleteAccountAction({ confirmation });
         if (!result.ok) {
           setDeleteError(result.reason);
           return;
@@ -199,11 +173,6 @@ export function AccountSection({
     });
   }
 
-  const deletionConfirmed =
-    Boolean(verifiedDeletionEmail) &&
-    deleteConfirmation.trim().toLowerCase() ===
-      verifiedDeletionEmail.trim().toLowerCase();
-
   // Survey's General, section for section (KAL-907): Profile as read-only
   // rows with Edit profile in its heading line; Display with Appearance;
   // Walkthru's own Sharing defaults in the same row pattern; then Account,
@@ -213,13 +182,14 @@ export function AccountSection({
     return (
       <section className="mb-0" aria-labelledby="settings-profile-heading">
         <form onSubmit={handleSaveProfile} data-profile-form="">
-          <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold leading-[1.3] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
+          <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
             Profile
           </h3>
-          <div className="mb-3 grid grid-cols-2 gap-4 phone:grid-cols-1">
+          <div className="mb-6 grid grid-cols-2 gap-4 phone:grid-cols-1">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="settings-first-name" className={FORM_LABEL} style={{ color: "var(--text-3)" }}>First name</label>
               <input
+                ref={firstNameRef}
                 id="settings-first-name"
                 type="text"
                 value={firstName}
@@ -283,7 +253,7 @@ export function AccountSection({
         style={{ borderColor: "var(--rule)" }}
       >
         <SettingsSectionHead title="Profile" id="settings-profile-heading">
-          <button type="button" onClick={openProfileEdit} className={SETTINGS_BUTTON_SM}>
+          <button ref={editProfileRef} type="button" onClick={openProfileEdit} className={SETTINGS_BUTTON_SM}>
             Edit profile
           </button>
         </SettingsSectionHead>
@@ -305,8 +275,8 @@ export function AccountSection({
           <Segment
             size="sm"
             labelledBy="settings-pref-expiry"
-            value={shareExpiry}
-            onChange={setShareExpiry}
+            value={prefs.shareExpiry}
+            onChange={(shareExpiry) => save({ shareExpiry })}
             options={[
               { id: "24h", label: "24h" },
               { id: "3d", label: "3d" },
@@ -321,7 +291,7 @@ export function AccountSection({
           titleId="settings-pref-watermark"
           description="Show the recipient’s email and the document name on the shared plan."
         >
-          <PrefSwitch checked={watermark} onChange={setWatermark} labelledBy="settings-pref-watermark" />
+          <PrefSwitch checked={prefs.watermark} onChange={(watermark) => save({ watermark })} labelledBy="settings-pref-watermark" />
         </PrefRow>
         <PrefRow
           title="Download"
@@ -331,8 +301,8 @@ export function AccountSection({
           <Segment
             size="sm"
             labelledBy="settings-pref-download"
-            value={download}
-            onChange={setDownload}
+            value={prefs.download}
+            onChange={(download) => save({ download })}
             options={[
               { id: "off", label: "Off" },
               { id: "pdf", label: "PDF only" },
@@ -340,49 +310,7 @@ export function AccountSection({
             ]}
           />
         </PrefRow>
-        {saveError ? (
-          <div
-            role="alert"
-            className="mt-4 px-3 py-2 text-[12.5px]"
-            style={{
-              border: "1px solid var(--destructive)",
-              borderRadius: 8,
-              background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
-              color: "var(--ink)",
-            }}
-          >
-            Couldn&rsquo;t save: {saveError}
-          </div>
-        ) : null}
-        {dirty ? (
-          <div
-            className="mt-4 flex flex-wrap items-center gap-[5px] border-t pt-3"
-            style={{ borderColor: "var(--rule)" }}
-          >
-            <span
-              className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full"
-              style={{ color: "var(--ink-quiet)" }}
-            >
-              {savePending ? "Saving…" : "Unsaved changes"}
-            </span>
-            <button
-              type="button"
-              onClick={handleDiscard}
-              disabled={!dirty || savePending}
-              className={buttonClass("ghost", "md")}
-            >
-              Discard
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!dirty || savePending}
-              className={buttonClass("primary", "md")}
-            >
-              Save changes
-            </button>
-          </div>
-        ) : null}
+        {saveError ? <PrefError>{saveError}</PrefError> : null}
       </SettingsSection>
 
       {children}
@@ -434,14 +362,17 @@ export function AccountSection({
           <PrefRow title="Delete account" description="Permanently remove your account and its data." action rowKey="delete-account">
             <button
               type="button"
-              disabled={!verifiedDeletionEmail || deleteOpen}
-              aria-expanded={deleteOpen}
+              disabled={!verifiedDeletionEmail}
+              aria-haspopup="dialog"
               aria-describedby={
                 verifiedDeletionEmail
                   ? undefined
                   : "delete-account-verification-unavailable"
               }
-              onClick={() => setDeleteOpen(true)}
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteOpen(true);
+              }}
               data-plain-states
               className={SETTINGS_DANGER_SM}
             >
@@ -457,60 +388,15 @@ export function AccountSection({
               Verified email is temporarily unavailable. Refresh to retry.
             </p>
           ) : null}
-          {deleteOpen ? (
-            <div className="mt-3 max-w-[460px]" data-delete-confirm="">
-              <p className="mb-3 text-[12px] leading-[1.45]" style={{ color: "var(--text-3)" }}>
-                This can&rsquo;t be undone. It removes your account and personal
-                content. Shared Company content passes to another member when
-                there is one. A Company with no other member is removed. Files
-                already downloaded by recipients are not affected.
-              </p>
-              <label
-                htmlFor="delete-account-confirmation"
-                className={`mb-1.5 block ${FORM_LABEL}`}
-                style={{ color: "var(--text-3)" }}
-              >
-                Type {verifiedDeletionEmail} to confirm
-              </label>
-              <input
-                id="delete-account-confirmation"
-                type="email"
-                autoComplete="off"
-                value={deleteConfirmation}
-                disabled={deletePending}
-                onChange={(event) => setDeleteConfirmation(event.target.value)}
-                className={`mb-3 ${FORM_INPUT}`}
-                style={{ background: "var(--surface-2)", color: "var(--ink)" }}
-              />
-              {deleteError ? (
-                <p role="alert" className="mb-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
-                  {deleteError}
-                </p>
-              ) : null}
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={!deletionConfirmed || deletePending}
-                  onClick={handleDeleteAccount}
-                  data-plain-states
-                  className={SETTINGS_DANGER_SM}
-                >
-                  {deletePending ? "Deleting account…" : "Permanently delete account"}
-                </button>
-                <button
-                  type="button"
-                  disabled={deletePending}
-                  onClick={() => {
-                    setDeleteOpen(false);
-                    setDeleteConfirmation("");
-                    setDeleteError(null);
-                  }}
-                  className={SETTINGS_BUTTON_SM}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
+          {deleteShown ? (
+            <DeleteAccountDialog
+              email={verifiedDeletionEmail}
+              pending={deletePending}
+              error={deleteError}
+              leaving={!deleteOpen}
+              onDelete={handleDeleteAccount}
+              onClose={() => setDeleteOpen(false)}
+            />
           ) : null}
         </div>
       </SettingsSection>

@@ -123,7 +123,7 @@ export function LabelPopover({
           type="submit"
           aria-label="Add labels"
           disabled={!parseLabelInput(text).length}
-          className="inline-grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--text-3)] hover:text-[var(--text-1)] disabled:cursor-not-allowed disabled:text-[var(--text-disabled)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:h-11 pointer-coarse:w-11"
+          className="inline-grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--text-3)] hover:text-[var(--text-1)] disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:h-11 pointer-coarse:w-11"
         >
           {ACTION_ICONS.add}
         </button>

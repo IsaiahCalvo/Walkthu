@@ -20,6 +20,10 @@ export type WalkthroughInvite = {
   createdAt: string;
 };
 
+/** Who owns the walk, for the first row of Document access. Name and email are
+ * known only when it is you; a teammate's walk says "Owner". */
+export type WalkthroughOwner = { id: string; name: string | null; email: string | null; you: boolean };
+
 export type WalkthroughInviteRow = {
   id: string;
   invitee_email: string;

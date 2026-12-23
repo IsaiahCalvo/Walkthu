@@ -345,7 +345,6 @@ function renderIndex(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}) 
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -358,9 +357,6 @@ function renderIndex(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}) 
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
     ...overrides,
   };
   return render(<HomeIndex {...props} />);
