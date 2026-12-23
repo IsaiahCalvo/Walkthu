@@ -15,8 +15,10 @@ const session = (): Session | null => user ? { user: { id: user }, access_token:
 let user: string | null;
 let supportsSession: boolean;
 const authListeners = new Set<AuthListener>();
-const channels: ((event: { new: Record<string, unknown> }) => void)[] = [];
-const list = vi.fn(), send = vi.fn(), mention = vi.fn(), getUser = vi.fn(), beforeDispatch = vi.fn();
+type Note = { payload: { table: string; op: string; rows: { id: string }[] } };
+const channels: ((message: Note) => void)[] = [];
+const note = (id: string, op = "INSERT"): Note => ({ payload: { table: "annotation_comments", op, rows: [{ id }] } });
+const list = vi.fn(), changedRows = vi.fn(), send = vi.fn(), mention = vi.fn(), getUser = vi.fn(), beforeDispatch = vi.fn();
 vi.mock("@/app/actions/annotation-comment-actions", () => ({ notifyCommentMentionsAction: (...args: unknown[]) => mention(...args) }));
 vi.mock("@/lib/env", () => ({ getPublicSupabaseEnv: () => ({ dbSchema: "walkthru" }) }));
 vi.mock("@/utils/supabase/client", () => ({
@@ -32,6 +34,7 @@ vi.mock("@/utils/supabase/client", () => ({
     from: () => ({
       select() { return this; }, eq() { return this; }, order() { return this; },
       limit() { return list(user); },
+      in(_column: string, ids: string[]) { return changedRows(user, ids); },
     }),
     rpc(fn: string, args: Record<string, unknown>) {
       if (fn === "annotation_comment_people") return Promise.resolve({ data: [{ user_id: user }] });
@@ -51,7 +54,7 @@ vi.mock("@/utils/supabase/client", () => ({
       on(_event: string, _opts: object, callback: typeof channels[number]) { channels.push(callback); return this; },
       subscribe() { return this; },
     }),
-    removeChannel: vi.fn(),
+    removeChannel: async () => "ok",
   }),
 }));
 
@@ -74,6 +77,7 @@ beforeEach(() => {
   supportsSession = true;
   channels.length = 0;
   list.mockResolvedValue({ data: [], error: null });
+  changedRows.mockImplementation(async (_user: string, ids: string[]) => ({ data: ids.map(id => row(id)), error: null }));
   mention.mockResolvedValue({});
   getUser.mockImplementation(async () => ({ data: { user: session()?.user ?? null } }));
   send.mockImplementation(async (author: string, _fn: string, args: {p_body: string; p_id: string}) =>
@@ -134,10 +138,13 @@ it("clears on sign-out, rejects unknown authors and ignores old realtime events"
   expect(localStorage.getItem(key)).toBeNull();
   change("B");
   await flush();
-  obsolete({ new: row("A") });
+  expect(channels).toHaveLength(2);
+  obsolete(note("A"));
+  await new Promise(done => setTimeout(done, 90));
+  expect(changedRows).not.toHaveBeenCalled();
   expect(snapshot()).toMatchObject({ userId: "B", comments: [] });
-  channels.at(-1)!({ new: row("B") });
-  expect(snapshot().comments.map(c => c.authorId)).toEqual(["B"]);
+  channels.at(-1)!(note("B"));
+  await vi.waitFor(() => expect(snapshot().comments.map(c => c.authorId)).toEqual(["B"]));
   stopComments(walk);
   expect(authListeners.size).toBe(0);
 });
@@ -264,5 +271,32 @@ it("rejects a stale composer with a getUser-only client while keeping the immedi
   await flush();
   expect(send).not.toHaveBeenCalled();
   expect(localStorage.getItem(key)).toBeNull();
+  expect(snapshot()).toMatchObject({ userId: "B", comments: [] });
+});
+
+it("reads the comments that changed once, and again when that read fails", async () => {
+  await start();
+  const hear = channels.at(-1)!;
+  changedRows.mockResolvedValueOnce(failed);
+  hear(note("one"));
+  hear(note("two", "UPDATE"));
+  hear(note("gone", "DELETE"));
+  await vi.waitFor(() => expect(changedRows).toHaveBeenCalledTimes(1));
+  expect(changedRows).toHaveBeenLastCalledWith("A", ["one", "two"]);
+  expect(snapshot().comments).toEqual([]);
+  await vi.waitFor(() => expect(snapshot().comments.map(c => c.id).sort()).toEqual(["one", "two"]), { timeout: 4_000 });
+  expect(changedRows).toHaveBeenCalledTimes(2);
+});
+
+it("drops a live comment that arrives after the account changed", async () => {
+  await start();
+  const slow = paused<unknown>();
+  changedRows.mockReturnValueOnce(slow.result);
+  channels.at(-1)!(note("secret"));
+  await vi.waitFor(() => expect(changedRows).toHaveBeenCalledOnce());
+  change("B");
+  await flush();
+  slow.resolve({ data: [row("secret")], error: null });
+  await flush();
   expect(snapshot()).toMatchObject({ userId: "B", comments: [] });
 });

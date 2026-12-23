@@ -7,7 +7,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 import { retryWhileOnline } from "@/lib/retry-while-online";
 import { createClient } from "@/utils/supabase/client";
-import { getPublicSupabaseEnv } from "@/lib/env";
+import { listenToRowNotes } from "@/lib/row-notes";
 import { notifyCommentMentionsAction } from "@/app/actions/annotation-comment-actions";
 import {
   COMMENT_COLUMNS,
@@ -167,6 +167,16 @@ async function verifiedIdentity(onSession?: (id: string) => void): Promise<Ident
   return { id: data.user.id, token: current?.access_token };
 }
 
+// The signed-in account's own token, from the saved session: enough to read as
+// that account, with no trip to the sign-in server for each live comment.
+async function sessionIdentity(account: Account): Promise<Identity | null> {
+  const { auth } = getClient();
+  if (typeof auth.getSession !== "function") return { id: account.id };
+  const { data } = await auth.getSession();
+  if (data.session?.user?.id !== account.id || !data.session.access_token) return null;
+  return { id: account.id, token: data.session.access_token };
+}
+
 function asUser<T extends { setHeader(name: string, value: string): unknown }>(request: T, identity: Identity): T {
   if (identity.token && typeof request.setHeader === "function") request.setHeader("Authorization", `Bearer ${identity.token}`);
   return request;
@@ -284,43 +294,80 @@ async function load(walkthroughId: string, entry: Entry) {
 }
 
 const HIDDEN_PAUSE_GRACE_MS = 15_000;
+const READ_GATHER_MS = 60;
+const READ_CHUNK = 100;
+const READ_RETRY_MS = 1_500;
+const READ_RETRIES = 3;
 
 function subscribeLive(walkthroughId: string, account: Account): () => void {
   const supabase = getClient();
   if (typeof supabase.channel !== "function") return () => undefined;
-  const { dbSchema } = getPublicSupabaseEnv("Comments live updates");
-  let activeChannel: ReturnType<typeof supabase.channel> | null = null;
+  let stopNotes: (() => void) | null = null;
   let hideTimer: ReturnType<typeof setTimeout> | null = null;
   let paused = false;
   let disposed = false;
+  const live = () => !disposed && active(walkthroughId, account);
+  const reload = () => { if (live()) void load(walkthroughId, entryFor(walkthroughId)); };
+
+  // The database says which comments changed; read those rows, once for all
+  // the notes that arrive together.
+  const changed = new Set<string>();
+  let readTimer: ReturnType<typeof setTimeout> | null = null;
+  const readSoon = (failures = 0) => {
+    readTimer ??= setTimeout(() => {
+      readTimer = null;
+      void readChanged(failures);
+    }, failures ? READ_RETRY_MS * failures : READ_GATHER_MS);
+  };
+  const readChanged = async (failures: number) => {
+    const ids = [...changed].slice(0, READ_CHUNK);
+    if (!ids.length || !live()) return;
+    for (const id of ids) changed.delete(id);
+    try {
+      const identity = await sessionIdentity(account);
+      // Another account signed in: its own load follows.
+      if (!identity || !live()) return;
+      const { data, error } = await asUser(
+        supabase.from("annotation_comments").select(COMMENT_COLUMNS).eq("walkthrough_id", walkthroughId).in("id", ids),
+        identity,
+      );
+      if (!live()) return;
+      if (error) throw error;
+      for (const row of data as unknown as Array<Record<string, unknown>>) applyComment(walkthroughId, mapCommentRow(row));
+      if (changed.size) readSoon();
+    } catch {
+      // Still unread. A lost connection reloads everything when it is back.
+      if (!live() || failures >= READ_RETRIES) return;
+      for (const id of ids) changed.add(id);
+      readSoon(failures + 1);
+    }
+  };
 
   const detach = () => {
-    if (!activeChannel) return;
-    const ch = activeChannel;
-    activeChannel = null;
-    void supabase.removeChannel(ch);
+    stopNotes?.();
+    stopNotes = null;
   };
 
   const attach = () => {
-    if (disposed || activeChannel) return;
-    activeChannel = supabase
-      .channel(`annotation-comments:${walkthroughId}:${Math.random().toString(36).slice(2)}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: dbSchema, table: "annotation_comments", filter: `walkthrough_id=eq.${walkthroughId}` },
-        (payload: { new?: Record<string, unknown> }) => {
-          const row = payload.new;
-          if (disposed || !active(walkthroughId, account) || !row?.id || row.walkthrough_id !== walkthroughId) return;
-          applyComment(walkthroughId, mapCommentRow(row));
-        },
-      )
-      .subscribe();
+    if (disposed || stopNotes) return;
+    stopNotes = listenToRowNotes(supabase, {
+      scope: "walkthrough",
+      id: walkthroughId,
+      table: "annotation_comments",
+      onNote: ({ op, rows }) => {
+        // Comments are marked deleted, never removed, so a DELETE is the walk going.
+        if (op === "DELETE" || !live()) return;
+        for (const { id } of rows) if (id) changed.add(id);
+        if (changed.size) readSoon();
+      },
+      onRejoined: reload,
+    });
   };
 
   const onVisibilityChange = () => {
     if (disposed || typeof document === "undefined") return;
     if (document.visibilityState === "hidden") {
-      if (!activeChannel || hideTimer !== null) return;
+      if (!stopNotes || hideTimer !== null) return;
       hideTimer = setTimeout(() => {
         hideTimer = null;
         if (disposed || document.visibilityState !== "hidden") return;
@@ -333,11 +380,11 @@ function subscribeLive(walkthroughId: string, account: Account): () => void {
       clearTimeout(hideTimer);
       hideTimer = null;
     }
-    if (!activeChannel) {
+    if (!stopNotes) {
       const wasPaused = paused;
       paused = false;
       attach();
-      if (wasPaused && active(walkthroughId, account)) void load(walkthroughId, entryFor(walkthroughId));
+      if (wasPaused) reload();
     }
   };
 
@@ -353,6 +400,7 @@ function subscribeLive(walkthroughId: string, account: Account): () => void {
   return () => {
     disposed = true;
     if (hideTimer !== null) clearTimeout(hideTimer);
+    if (readTimer !== null) clearTimeout(readTimer);
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", onVisibilityChange);
     }
