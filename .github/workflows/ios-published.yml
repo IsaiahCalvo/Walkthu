@@ -77,10 +77,16 @@ jobs:
             -H "expo-channel-name: $CHANNEL" -H 'accept: multipart/mixed, application/expo+json' > "$RUNNER_TEMP/manifest.txt"
           grep -oE '"updateGroup":"[^"]+"|"createdAt":"[^"]+"' "$RUNNER_TEMP/manifest.txt" | tee "$OUT/update.txt"
           set +e
-          maestro --device "$UDID" test --test-output-dir "$OUT/flow" --debug-output "$OUT/flow/debug" --flatten-debug-output \
-            -e APP_LINK="exp://u.expo.dev/$project?runtime-version=$sdk&channel-name=$CHANNEL" \
-            .github/ios-published/open.yaml 2>&1 | tee "$OUT/out.txt"
-          rc=${PIPESTATUS[0]}
+          for try in 1 2; do
+            maestro --device "$UDID" test --test-output-dir "$OUT/flow" --debug-output "$OUT/flow/debug" --flatten-debug-output \
+              -e APP_LINK="exp://u.expo.dev/$project?runtime-version=$sdk&channel-name=$CHANNEL" \
+              .github/ios-published/open.yaml 2>&1 | tee "$OUT/out.txt"
+            rc=${PIPESTATUS[0]}
+            [ "$rc" -eq 0 ] && break
+            # Maestro losing its own driver is not a test result (the app was
+            # never opened): one more try, as in ios-sim.yml.
+            grep -qiE "IOSDriverTimeoutException|driver not ready" "$OUT/out.txt" || break
+          done
           xcrun simctl io "$UDID" screenshot "$OUT/end.png" > /dev/null 2>&1 || true
           exit "$rc"
 
