@@ -35,6 +35,8 @@ function makeDeps(
     status?: R2StatusRow[] | "error" | "hang";
     reserve?: boolean;
     claim?: boolean;
+    // A database from before r2_open_reads.
+    old?: boolean;
   } = {},
 ) {
   const calls: Call[] = [];
@@ -42,12 +44,19 @@ function makeDeps(
   const ledger = {
     rpc: (fn: string, args: Record<string, unknown>) => {
       calls.push({ fn, args });
-      if (fn === "r2_read_status") {
+      if (fn === "r2_open_reads" && options.old) {
+        return Promise.resolve({ data: null, error: { code: "PGRST202", message: "not found" } });
+      }
+      if (fn === "r2_open_reads" || fn === "r2_read_status") {
         if (options.status === "hang") return new Promise(() => {});
         if (options.status === "error") {
           return Promise.resolve({ data: null, error: { message: "boom" } });
         }
-        return Promise.resolve({ data: options.status ?? [], error: null });
+        const reserved = fn === "r2_open_reads" ? { reserved: options.reserve ?? true } : {};
+        return Promise.resolve({
+          data: (options.status ?? []).map((status) => ({ ...status, ...reserved })),
+          error: null,
+        });
       }
       if (fn === "r2_reserve") {
         return Promise.resolve({ data: options.reserve ?? true, error: null });
@@ -100,7 +109,7 @@ describe("resolveR2ReadUrls", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("signs a link for a current copy after reserving its reads", async () => {
+  it("signs a link for a current copy with one call that also counts its reads", async () => {
     const { deps, calls, background } = makeDeps({
       status: [row({ copy_ready: true, storage_size: 600_000 })],
     });
@@ -108,11 +117,24 @@ describe("resolveR2ReadUrls", () => {
     expect(links.get("w/1/a.m4a")).toMatch(
       /^https:\/\/acct\.r2\.cloudflarestorage\.com\/b\/walkthrough-assets\/w\/1\/a\.m4a\?.*X-Amz-Expires=900/,
     );
-    expect(calls.find((c) => c.fn === "r2_reserve")?.args).toEqual({
-      p_class_a: 0,
-      p_class_b: linkReadOps(600_000),
-    });
+    expect(calls).toEqual([
+      {
+        fn: "r2_open_reads",
+        args: { p_paths: ["w/1/a.m4a"], p_chunk_bytes: 256 * 1024, p_extra_ops: 4 },
+      },
+    ]);
     expect(background).toHaveLength(0);
+  });
+
+  it("asks a database without the joined call the older way", async () => {
+    const status = [row({ copy_ready: true, storage_size: 600_000 })];
+    const { deps, calls } = makeDeps({ status, old: true });
+    expect((await resolveR2ReadUrls(["w/1/a.m4a"], 900, deps)).size).toBe(1);
+    expect(calls.map((c) => c.fn)).toEqual(["r2_open_reads", "r2_read_status", "r2_reserve"]);
+    expect(calls[2].args).toEqual({ p_class_a: 0, p_class_b: linkReadOps(600_000) });
+
+    const full = makeDeps({ status, old: true, reserve: false });
+    expect((await resolveR2ReadUrls(["w/1/a.m4a"], 900, full.deps)).size).toBe(0);
   });
 
   it("falls back when the reads are over the cap", async () => {
@@ -156,13 +178,13 @@ describe("resolveR2ReadUrls", () => {
       status: [row({ storage_etag: null, storage_size: null })],
     });
     await resolveR2ReadUrls(["w/1/a.m4a", "../x", "/abs"], 900, deps);
-    expect(calls[0].args).toEqual({ p_paths: ["w/1/a.m4a"] });
+    expect(calls[0].args.p_paths).toEqual(["w/1/a.m4a"]);
     expect(background).toHaveLength(0);
   });
 });
 
 describe("createR2ReadResolver", () => {
-  it("batches one tick of lookups into one status call", async () => {
+  it("batches one tick of lookups into one call", async () => {
     const { deps, calls } = makeDeps({
       status: [row({ copy_ready: true }), row({ path: "w/1/b.pdf", copy_ready: true })],
     });
@@ -170,8 +192,7 @@ describe("createR2ReadResolver", () => {
     const [a, b] = await Promise.all([resolve("w/1/a.m4a"), resolve("w/1/b.pdf")]);
     expect(a).toContain("/walkthrough-assets/w/1/a.m4a?");
     expect(b).toContain("/walkthrough-assets/w/1/b.pdf?");
-    expect(calls.filter((c) => c.fn === "r2_read_status")).toHaveLength(1);
-    expect(calls.filter((c) => c.fn === "r2_reserve")).toHaveLength(1);
+    expect(calls.map((c) => c.fn)).toEqual(["r2_open_reads"]);
   });
 });
 
@@ -184,9 +205,9 @@ describe("resolveR2ProxyReadUrl", () => {
     expect(url).toMatch(
       /^https:\/\/acct\.r2\.cloudflarestorage\.com\/b\/walkthrough-assets\/w\/1\/a\.m4a\?.*X-Amz-Expires=300/,
     );
-    expect(calls.find((c) => c.fn === "r2_reserve")?.args).toEqual({
-      p_class_a: 0,
-      p_class_b: PROXY_FETCH_READ_OPS,
+    expect(calls[0].args).toMatchObject({
+      p_chunk_bytes: null,
+      p_extra_ops: PROXY_FETCH_READ_OPS,
     });
   });
 

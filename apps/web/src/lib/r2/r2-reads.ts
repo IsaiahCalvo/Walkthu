@@ -28,8 +28,9 @@ export const R2_STATUS_TIMEOUT_MS = 1500;
 // Reads one link can cause, at most: the file in range requests of this size,
 // plus a few probes.
 export const RANGE_CHUNK_BYTES = 256 * 1024;
+const LINK_PROBE_READ_OPS = 4;
 export const linkReadOps = (size: number) =>
-  Math.ceil(Math.max(size, 1) / RANGE_CHUNK_BYTES) + 4;
+  Math.ceil(Math.max(size, 1) / RANGE_CHUNK_BYTES) + LINK_PROBE_READ_OPS;
 // Server-side proxy routes (/file, /shared/.../asset) never hand the link to
 // the browser and make at most two R2 requests (HEAD + GET fallback, or 1 GET).
 export const PROXY_FETCH_READ_OPS = 2;
@@ -51,10 +52,18 @@ export type R2StatusRow = {
   copy_claimed: boolean;
 };
 
+// `reserved` is the same on every row: the ready files' reads fit the
+// allowance and were counted.
+export type R2OpenRow = R2StatusRow & { reserved: boolean };
+
 type RpcResult<T> = PromiseLike<{ data: T | null; error: unknown }>;
 
 export type R2LedgerClient = {
   rpc: {
+    (
+      fn: "r2_open_reads",
+      args: { p_paths: string[]; p_chunk_bytes: number | null; p_extra_ops: number },
+    ): RpcResult<R2OpenRow[]>;
     (fn: "r2_read_status", args: { p_paths: string[] }): RpcResult<R2StatusRow[]>;
     (fn: "r2_reserve", args: { p_class_a: number; p_class_b: number }): RpcResult<boolean>;
     (fn: "r2_claim_copy", args: { p_path: string; p_bytes: number; p_class_a: number }): RpcResult<boolean>;
@@ -76,7 +85,8 @@ export type R2ReadDeps = {
   fetchImpl: typeof fetch;
   now: () => Date;
   timeoutMs: number;
-  readOps?: (size: number) => number;
+  // Reads to count per file whatever its size; left out, `linkReadOps`.
+  flatReadOps?: number;
 };
 
 export function r2ReadsEnabled(
@@ -228,6 +238,33 @@ export function scheduleR2Copies(
 }
 
 /**
+ * Which files have a current copy, with their reads already counted, in one
+ * database call. A database without `r2_open_reads` yet (KAL-985) gets the
+ * two older calls.
+ */
+async function openReads(
+  ledger: R2LedgerClient,
+  paths: string[],
+  flatReadOps: number | undefined,
+): Promise<{ data: R2OpenRow[] | null; error: unknown }> {
+  const opened = await ledger.rpc("r2_open_reads", {
+    p_paths: paths,
+    p_chunk_bytes: flatReadOps === undefined ? RANGE_CHUNK_BYTES : null,
+    p_extra_ops: flatReadOps ?? LINK_PROBE_READ_OPS,
+  });
+  if ((opened.error as { code?: unknown } | null)?.code !== "PGRST202") return opened;
+
+  const status = await ledger.rpc("r2_read_status", { p_paths: paths });
+  if (status.error || !Array.isArray(status.data)) return { data: null, error: status.error };
+  const reads = status.data
+    .filter((row) => row.copy_ready)
+    .reduce((sum, row) => sum + (flatReadOps ?? linkReadOps(toSize(row.storage_size) ?? 0)), 0);
+  const reserved =
+    reads > 0 && (await ledger.rpc("r2_reserve", { p_class_a: 0, p_class_b: reads })).data === true;
+  return { data: status.data.map((row) => ({ ...row, reserved })), error: null };
+}
+
+/**
  * Like resolveR2ReadUrls, but hands the misses back instead of copying them,
  * so a caller that is about to download the bytes anyway can copy those.
  */
@@ -244,10 +281,7 @@ export async function lookupR2ReadUrls(
 
   try {
     const ledger = deps.ledger();
-    const answer = await withTimeout(
-      ledger.rpc("r2_read_status", { p_paths: wanted }),
-      deps.timeoutMs,
-    );
+    const answer = await withTimeout(openReads(ledger, wanted, deps.flatReadOps), deps.timeoutMs);
     if (!answer) {
       deps.log("status_timeout", { paths: wanted.length });
       return { links, missing };
@@ -270,17 +304,8 @@ export async function lookupR2ReadUrls(
     }
     if (ready.length === 0) return { links, missing };
 
-    const readOps = deps.readOps ?? linkReadOps;
-    const reads = ready.reduce((sum, item) => sum + readOps(item.size), 0);
-    const reserved = await withTimeout(
-      ledger.rpc("r2_reserve", { p_class_a: 0, p_class_b: reads }),
-      deps.timeoutMs,
-    );
-    if (!reserved || reserved.error || reserved.data !== true) {
-      deps.log("over_budget_or_failed", {
-        class_b: reads,
-        message: reserved ? messageOf(reserved.error) : "timeout",
-      });
+    if (!answer.data.every((row) => row.reserved)) {
+      deps.log("over_budget", { files: ready.length });
       return { links, missing };
     }
 
@@ -322,7 +347,7 @@ export async function resolveR2ProxyReadUrl(
 ) {
   return resolveR2ReadUrl(path, ttlSeconds, {
     ...deps,
-    readOps: deps.readOps ?? (() => PROXY_FETCH_READ_OPS),
+    flatReadOps: deps.flatReadOps ?? PROXY_FETCH_READ_OPS,
   });
 }
 
@@ -378,7 +403,7 @@ export async function downloadStorageBlobViaR2({
         readDeps = deps ?? defaultR2ReadDeps();
         const lookup = await lookupR2ReadUrls([storagePath], ttlSeconds, {
           ...readDeps,
-          readOps: readDeps.readOps ?? (() => PROXY_FETCH_READ_OPS),
+          flatReadOps: readDeps.flatReadOps ?? PROXY_FETCH_READ_OPS,
         });
         r2Url = lookup.links.get(storagePath) ?? null;
         missing = lookup.missing;
@@ -469,7 +494,7 @@ export function createStorageBlobReader({
       const readDeps = deps ?? defaultR2ReadDeps();
       const { links: r2 } = await lookupR2ReadUrls([...signed.keys()], ttlSeconds, {
         ...readDeps,
-        readOps: readDeps.readOps ?? (() => PROXY_FETCH_READ_OPS),
+        flatReadOps: readDeps.flatReadOps ?? PROXY_FETCH_READ_OPS,
       }).catch(() => ({ links: new Map<string, string>() }));
       return { signed, r2 };
     } catch {
