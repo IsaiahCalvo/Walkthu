@@ -29,6 +29,7 @@ import {
   useState,
   useSyncExternalStore,
   type FocusEvent as ReactFocusEvent,
+  type MouseEvent as ReactMouseEvent,
   type RefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -141,7 +142,20 @@ import {
   suiteSelectionFrame,
   unionSelectionBox,
 } from "../selection/suite-selection-frame";
-import { useMoveModifierHeld } from "../selection/move-modifier";
+import { isCopyDragEvent, useMoveModifierHeld } from "../selection/move-modifier";
+import { beginAreaSelectFromMark, cancelAreaSelect } from "../selection/area-select-press";
+import {
+  canGrabPick,
+  canPickMark,
+  doubleClickEditsText,
+  picksOwnGroup,
+  picksWhenDrawn,
+  toolPress,
+  toolSwitchDropsPick,
+} from "../selection/tool-press-rules";
+import { boxDragMoveKind } from "@/vendor/survey-viewer/src/utils/boxDragMove.js";
+import { useInputKind } from "@/lib/input-kind";
+import { changedStylePatch } from "./changed-style-patch";
 import {
   groupHandlesAllowed,
   groupNeedsUniformScale,
@@ -308,10 +322,10 @@ import {
   huggedTextBoxSizePx,
   newTextBoxSizePx,
   withHuggedTextBox,
-  textBoxAtPoint,
   textBoxRingFrame,
   withFittedTextBoxHeight,
 } from "./text-box-layout";
+import { textareaCaretAt } from "./textarea-caret";
 import { TextEditActions } from "./text-edit-actions";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { releaseKeyboardRoom, revealAboveKeyboard } from "@/lib/keyboard-reveal";
@@ -649,14 +663,18 @@ export function StrokeLayer({
 
   // Escape drops the pick, Nodes with it, as in Survey (and as a tap round
   // the pages does). An open menu, box or draft takes its own Escape first,
-  // and a drag in progress is left alone.
+  // and a drag in progress is left alone. Under a Shapes or Text tool it drops
+  // the pick and leaves the tool on: a second Escape puts the tool away.
   const pickedCount = selectedAnnotationIds.size;
   const pickedIdsRef = useRef(selectedAnnotationIds);
   useEffect(() => {
     pickedIdsRef.current = selectedAnnotationIds;
   }, [selectedAnnotationIds]);
   useEffect(() => {
-    if (!isFrontViewer || !walkthroughId || activeTool !== "select" || pickedCount === 0) return;
+    if (!isFrontViewer || !walkthroughId || pickedCount === 0) return;
+    // The viewer's own Escape would switch such a tool to Select, so be first.
+    const first = picksOwnGroup(activeTool);
+    if (activeTool !== "select" && !first) return;
     let pressed = false;
     const onPress = () => {
       pressed = true;
@@ -674,14 +692,24 @@ export function StrokeLayer({
     window.addEventListener("pointerdown", onPress, true);
     window.addEventListener("pointerup", onLift, true);
     window.addEventListener("pointercancel", onLift, true);
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, first);
     return () => {
       window.removeEventListener("pointerdown", onPress, true);
       window.removeEventListener("pointerup", onLift, true);
       window.removeEventListener("pointercancel", onLift, true);
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown, first);
     };
   }, [activeTool, isFrontViewer, pickedCount, walkthroughId]);
+
+  // Survey: a new tool starts with nothing picked, so its first press is its
+  // own. Pan and Select keep the pick.
+  const pickToolRef = useRef(activeTool);
+  useEffect(() => {
+    const from = pickToolRef.current;
+    pickToolRef.current = activeTool;
+    if (from === activeTool || !isFrontViewer || !walkthroughId) return;
+    if (toolSwitchDropsPick(from, activeTool)) replaceMarkSelection(walkthroughId, { nativeIds: [] });
+  }, [activeTool, isFrontViewer, walkthroughId]);
 
   // Layers (Nightly): marks on hidden layers are not drawn and can't be
   // picked; new marks go on the active layer; the page picture fades.
@@ -1039,6 +1067,36 @@ export function StrokeLayer({
     });
   }, [editingTextId, effectiveByPage, ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
 
+  // Survey: a shape comes up picked the moment it is drawn, grabbers and all,
+  // with its tool still on for the next one. Ink and text do not.
+  const pickNewMarksRef = useRef<typeof pickNewMarks | null>(null);
+  const justDrawnRef = useRef<{ tool: string; id: string } | null>(null);
+  const finishDrawnMark = useCallback(
+    (stroke: LiveStroke) => {
+      if (!picksWhenDrawn(activeTool)) return handleStrokeFinalized(stroke);
+      const shown: string[] = [];
+      const save = handleStrokeFinalized(stroke, { onShown: (id) => shown.push(id) });
+      if (shown[0]) justDrawnRef.current = { tool: activeTool, id: shown[0].replace(/^optimistic-/, "") };
+      void pickNewMarksRef.current?.(shown, [save]);
+      return save;
+    },
+    [activeTool, handleStrokeFinalized],
+  );
+  // While that shape is still the pick, a change to its tool's colour, width
+  // and the rest is a change to the shape too.
+  const toolStyle = styleForTool(strokeStyles, activeTool);
+  const toolStyleRef = useRef({ tool: activeTool, style: toolStyle });
+  useEffect(() => {
+    const before = toolStyleRef.current;
+    toolStyleRef.current = { tool: activeTool, style: toolStyle };
+    const drawn = justDrawnRef.current;
+    if (!drawn || drawn.tool !== activeTool || before.tool !== activeTool || before.style === toolStyle) return;
+    const picked = pickedIdsRef.current;
+    if (picked.size !== 1 || !picked.has(drawn.id)) return;
+    const patch = changedStylePatch(before.style, toolStyle);
+    if (patch) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId, patch });
+  }, [activeTool, toolStyle, walkthroughId]);
+
   const {
     liveStroke,
     liveStrokeRef,
@@ -1047,7 +1105,7 @@ export function StrokeLayer({
     handleStrokePoints,
     handleStrokeEnd,
     handleStrokeCancel,
-  } = useLiveStrokeState(handleStrokeFinalized);
+  } = useLiveStrokeState(finishDrawnMark);
 
   const { addedPages } = usePageOrderDisplay();
   const pages = useMemo(
@@ -1070,17 +1128,22 @@ export function StrokeLayer({
     async (shown: readonly string[], saves: ReadonlyArray<Promise<boolean>>) => {
       if (shown.length === 0 || !walkthroughId) return;
       replaceMarkSelection(walkthroughId, { nativeIds: [...shown] });
-      await Promise.all(saves);
+      const saved = await Promise.all(saves);
       // Saved, each has its real id. Name those to the rest of the viewer,
-      // unless something else was picked meanwhile.
+      // unless something else was picked meanwhile. A refused one is gone
+      // from the page, so it leaves the pick too.
       const real = shown.map((id) => id.replace(/^optimistic-/, ""));
+      const kept = saved.length === real.length ? real.filter((_, index) => saved[index]) : real;
       const picked = pickedIdsRef.current;
       if (picked.size === real.length && real.every((id) => picked.has(id) || picked.has(`optimistic-${id}`))) {
-        replaceMarkSelection(walkthroughId, { nativeIds: real });
+        replaceMarkSelection(walkthroughId, { nativeIds: kept });
       }
     },
     [walkthroughId],
   );
+  useLayoutEffect(() => {
+    pickNewMarksRef.current = pickNewMarks;
+  }, [pickNewMarks]);
   const runMarkCommand = useCallback(
     (
       command: MarkCommand,
@@ -1720,7 +1783,7 @@ export function StrokeLayer({
             onStrokePoints={handleStrokePoints}
             onStrokeEnd={handleStrokeEnd}
             onStrokeCancel={handleStrokeCancel}
-            onTextCreate={(stroke) => void handleStrokeFinalized(stroke)}
+            onTextCreate={(stroke) => void finishDrawnMark(stroke)}
             onEraseAnnotation={handleEraseAnnotation}
             onUpdateAnnotation={handleStrokeUpdated}
             onPartialErase={handlePartialErase}
@@ -2041,7 +2104,6 @@ function PageStrokeOverlay({
     value: string;
   } | null>(null);
   const textEditRef = useRef<{ annotationId: string; value: string } | null>(null);
-  const textEditCaretAtEndRef = useRef(false);
   const commitTextEditRef = useRef<() => void>(() => {});
   /** The press that closed an edited box: it does not open a new one as well. */
   const closingTextPressRef = useRef<Event | null>(null);
@@ -2073,8 +2135,10 @@ function PageStrokeOverlay({
       textarea.focus({ preventScroll: true });
     }
   }, [textEditAnnotationId]);
+  // Where the double-click or double-tap that opened the editor landed.
+  const textEditCaretRef = useRef<{ x: number; y: number } | null>(null);
   const beginTextEdit = useCallback(
-    (annotation: AnnotationRecord) => {
+    (annotation: AnnotationRecord, caretAt: { x: number; y: number } | null = null) => {
       const text = annotation.stroke.text;
       if (
         !canMutate ||
@@ -2086,6 +2150,7 @@ function PageStrokeOverlay({
         return;
       }
       onSelectAnnotation(annotation.id);
+      textEditCaretRef.current = caretAt;
       setTextEdit({ annotationId: annotation.id, value: text.value });
     },
     [canMutate, onSelectAnnotation, setTextEdit],
@@ -2201,15 +2266,43 @@ function PageStrokeOverlay({
     isTextHighlightActive;
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
+  // A Shapes or Text tool picks marks of its own group with a click, and may
+  // move and resize them (selection/tool-press-rules.ts, Survey's own table).
+  const picksOwn = canMutate && picksOwnGroup(activeTool);
+  const drafting = pathDraft !== null || textDraft !== null || textEdit !== null;
+  const grabsPick =
+    picksOwn &&
+    !drafting &&
+    selectedAnnotationIds.size > 0 &&
+    canGrabPick(activeTool, annotations.filter(({ id }) => selectedAnnotationIds.has(id)));
+  const isPanTool = activeTool === "pan";
+  // Pan picks with a click, and the pick can then be moved and resized as under
+  // Select (Survey useSelectionGrabHandoff.js). Its parts carry
+  // data-pan-interactive, so the page does not pan under them.
+  const panHoldsPick = isPanTool && canMutate && !drafting && selectedAnnotationIds.size > 0;
+  const showsPick = isSelectTool || grabsPick || panHoldsPick;
+  // What was picked before each of the last two presses, for a double-click:
+  // on text that was not picked before the first of them it only picks.
+  const pickedBeforePressRef = useRef<ReadonlySet<string>[]>([]);
+  const pickedNowRef = useRef(selectedAnnotationIds);
+  const pressedHitRef = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    pickedNowRef.current = selectedAnnotationIds;
+  }, [selectedAnnotationIds]);
   useEffect(() => {
-    if (!isSelectTool) return;
+    if (!isSelectTool && !isPanTool && !picksOwn) return;
     const onPress = (event: PointerEvent) => {
       pressTarget.current = event.target;
+      pressedHitRef.current =
+        (event.target as Element | null)?.closest?.("[data-stroke-hit-segment]")?.getAttribute("data-stroke-hit-segment")?.replace(/:\d+$/, "") ?? null;
+      pickedBeforePressRef.current = [...pickedBeforePressRef.current.slice(-1), pickedNowRef.current];
     };
     window.addEventListener("pointerdown", onPress, true);
-    return () => window.removeEventListener("pointerdown", onPress, true);
-  }, [isSelectTool]);
-  const isPanTool = activeTool === "pan";
+    return () => {
+      window.removeEventListener("pointerdown", onPress, true);
+      pickedBeforePressRef.current = [];
+    };
+  }, [isSelectTool, isPanTool, picksOwn]);
   // Nightly "suite-match": the selection frame and grabbers as Survey draws them.
   const suiteMatch = useWebFeatureOn("suite-match");
   const moveModifierHeld = useMoveModifierHeld(
@@ -2324,8 +2417,14 @@ function PageStrokeOverlay({
       pageRect.h, pageRect.w, textEdit?.annotationId, visualScreenToLocalScale],
   );
   const hitCandidates = useMemo(
-    () => annotations.filter(({ id }) => erasePreview.get(id) !== "deleted" && id !== textEdit?.annotationId),
-    [annotations, erasePreview, textEdit?.annotationId],
+    () =>
+      annotations.filter(
+        (mark) =>
+          erasePreview.get(mark.id) !== "deleted" &&
+          mark.id !== textEdit?.annotationId &&
+          (!picksOwn || canPickMark(activeTool, mark)),
+      ),
+    [activeTool, annotations, erasePreview, picksOwn, textEdit?.annotationId],
   );
   const pickMarkAtClientPoint = useCallback(
     (clientX: number, clientY: number, pointerType = "mouse"): string | null => {
@@ -2370,9 +2469,11 @@ function PageStrokeOverlay({
   }, [isPanTool, isSelectTool, shouldPaintAnnotations, canSelect, pickMarkAtClientPoint, pageKey]);
 
   // Pan and Text Select own their drags. Their quick taps can still pick a mark.
+  // The glow shows on what a click would pick.
+  const glowsOnHover = isPanTool || isSelectTool || (picksOwn && !drafting);
   useEffect(() => {
     if (
-      !(isPanTool || isSelectTool) ||
+      !glowsOnHover ||
       !shouldPaintAnnotations ||
       !canSelect ||
       pageRect.w <= 0 ||
@@ -2407,6 +2508,7 @@ function PageStrokeOverlay({
       "[data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-pin-id], [data-pdf-imported-annotation-id], button, input, textarea, select, a, [contenteditable='true'], [role='menu'], [role='dialog']";
     let downAt: { x: number; y: number; timeStamp: number; pointerType: string; pointerId: number } | null = null;
     const onPagePointerDown = (event: PointerEvent) => {
+      if (!page?.contains(event.target as Node)) return;
       clearHover();
       if (event.button !== 0) return;
       if ((event.target as Element | null)?.closest?.(INTERACTIVE_UI)) return;
@@ -2456,20 +2558,21 @@ function PageStrokeOverlay({
         downAt = null;
       }
     };
-    window.addEventListener("pointermove", trackClick, { passive: true });
-    window.addEventListener("pointercancel", cancelClick);
+    // On the way down: Survey's page engine keeps Pan's presses from bubbling.
+    window.addEventListener("pointermove", trackClick, { passive: true, capture: true });
+    window.addEventListener("pointercancel", cancelClick, true);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     if (isPanTool || isTextSelectMode) {
-      page?.addEventListener("pointerdown", onPagePointerDown);
-      window.addEventListener("pointerup", onWindowPointerUp);
+      window.addEventListener("pointerdown", onPagePointerDown, true);
+      window.addEventListener("pointerup", onWindowPointerUp, true);
     }
     window.addEventListener("blur", clearHover);
     return () => {
-      window.removeEventListener("pointermove", trackClick);
-      window.removeEventListener("pointercancel", cancelClick);
+      window.removeEventListener("pointermove", trackClick, true);
+      window.removeEventListener("pointercancel", cancelClick, true);
       window.removeEventListener("pointermove", onPointerMove);
-      page?.removeEventListener("pointerdown", onPagePointerDown);
-      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointerdown", onPagePointerDown, true);
+      window.removeEventListener("pointerup", onWindowPointerUp, true);
       window.removeEventListener("blur", clearHover);
       clearHover();
     };
@@ -2477,8 +2580,8 @@ function PageStrokeOverlay({
     annotations.length,
     canSelect,
     pickMarkAtClientPoint,
+    glowsOnHover,
     isPanTool,
-    isSelectTool,
     isTextSelectMode,
     onChangeSelection,
     onClearSelection,
@@ -2575,7 +2678,7 @@ function PageStrokeOverlay({
   // Keep selection handle scale synced with live zoom/resize without burning a
   // 60fps requestAnimationFrame loop while the user sits idle on a selected mark.
   useEffect(() => {
-    if (!isSelectTool || selectedAnnotationIds.size === 0) return;
+    if (!showsPick || selectedAnnotationIds.size === 0) return;
     let frame: number | null = null;
     const sample = () => {
       frame = null;
@@ -2623,7 +2726,7 @@ function PageStrokeOverlay({
       window.removeEventListener("resize", scheduleSample);
       observer?.disconnect();
     };
-  }, [isSelectTool, selectedAnnotationIds.size]);
+  }, [showsPick, selectedAnnotationIds.size]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -2771,7 +2874,7 @@ function PageStrokeOverlay({
 
   const beginTransform = useCallback(
     (
-      event: Pick<PointerEvent, "pointerId" | "clientX" | "clientY" | "pointerType" | "isPrimary" | "shiftKey" | "altKey" | "preventDefault" | "stopPropagation">,
+      event: Pick<PointerEvent, "pointerId" | "clientX" | "clientY" | "pointerType" | "isPrimary" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey" | "preventDefault" | "stopPropagation">,
       annotation: AnnotationRecord,
       mode: TransformSession["mode"],
       handle?: ResizeHandle,
@@ -2808,7 +2911,12 @@ function PageStrokeOverlay({
         // A locked mark can be picked (for its menu) but not moved or changed.
         event.preventDefault();
         event.stopPropagation();
-        if (!selectedAnnotationIds.has(annotation.id)) onSelectAnnotation(annotation.id);
+        if (event.shiftKey || event.altKey) {
+          onChangeSelection(annotation.id, event.altKey ? "remove" : "add");
+        } else if (!selectedAnnotationIds.has(annotation.id)) {
+          onSelectAnnotation(annotation.id);
+          beginAreaSelectFromMark(svgRef.current, event);
+        }
         return;
       }
       const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
@@ -2830,14 +2938,24 @@ function PageStrokeOverlay({
       if (!point || !bbox) return;
       event.preventDefault();
       event.stopPropagation();
-      if (annotation.stroke.textMarkup) {
-        // A text highlight belongs to its words: pick it, never move it.
-        onSelectAnnotation(annotation.id);
-        return;
-      }
       if (mode === "move" && (event.shiftKey || event.altKey)) {
         // Survey: Shift-click adds the mark to the pick, Alt-click takes it out.
         onChangeSelection(annotation.id, event.altKey ? "remove" : "add");
+        return;
+      }
+      // Survey: a press picks a mark, but a drag from a mark that was not
+      // picked is the selection box or the lasso. Only the pick itself moves.
+      // Ctrl / Cmd + drag still copies any mark, and a press on a group picks
+      // the group and stops there.
+      if (mode === "move" && !selectedAnnotationIds.has(annotation.id) && !isCopyDragEvent(event)) {
+        onSelectAnnotation(annotation.id);
+        const grouped = isWebFeatureOn("group-marks") && groupMates(annotation, annotations).length > 0;
+        if (!grouped) beginAreaSelectFromMark(svgRef.current, event);
+        return;
+      }
+      if (annotation.stroke.textMarkup) {
+        // A text highlight belongs to its words: pick it, never move it.
+        onSelectAnnotation(annotation.id);
         return;
       }
       try {
@@ -3214,6 +3332,35 @@ function PageStrokeOverlay({
     };
   }, [activeTool, isPathToolActive]);
 
+  // A drawing tool's press that may still turn out to be a click.
+  const drawPressRef = useRef<{ pointerId: number; click: string; id: string | null } | null>(null);
+  const applyDrawPress = useCallback(
+    (press: { click: string; id: string | null }) => {
+      if (press.click === "deselect") onClearSelection();
+      else if (press.id && press.click === "add") onChangeSelection(press.id, "add");
+      else if (press.id) onSelectAnnotation(press.id);
+    },
+    [onChangeSelection, onClearSelection, onSelectAnnotation],
+  );
+  // A measure starts on a mark's own end or corner instead of picking the mark.
+  // The reach is Survey's end snap (drawSnap.js): 8px, 14px for a finger or pen.
+  const isMarkEndNear = useCallback(
+    (e: ReactPointerEvent<SVGSVGElement>) => {
+      const at = svgRef.current && clientPointInSvg(svgRef.current, e.clientX, e.clientY);
+      if (!at || e.ctrlKey || e.metaKey) return false;
+      const reach = (e.pointerType === "mouse" ? 8 : 14) *
+        screenToLocalScale(svgRef.current);
+      return hitCandidates.some(({ stroke }) => {
+        const line = editableLine(stroke, pageRect.w, pageRect.h);
+        const ends = line
+          ? [line.start, line.end]
+          : editablePoly(stroke, pageRect.w, pageRect.h)?.points ?? [];
+        return ends.some((end) => Math.hypot(end.x - at.x, end.y - at.y) <= reach);
+      });
+    },
+    [hitCandidates, pageRect.h, pageRect.w],
+  );
+
   const handlePointerDown = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
       clearTouchTextTap();
@@ -3255,6 +3402,45 @@ function PageStrokeOverlay({
         setEraserTrail(points);
         setFullEraseHitIds(new Set(hitIds));
         return;
+      }
+      // What the press does to the pick, before it is the tool's (Survey's
+      // table): a click on a mark of the tool's own group picks it, a drag
+      // draws even from a mark, a click on bare page only drops the pick.
+      drawPressRef.current = null;
+      if (
+        (picksOwn || isDrawingToolActive) &&
+        e.button === 0 &&
+        !(e.pointerType === "touch" && e.isPrimary === false) &&
+        !pathDraftRef.current && !textDraftRef.current && !textEditRef.current && !scalePrompt
+      ) {
+        const hitId = picksOwn ? pickMarkAtClientPoint(e.clientX, e.clientY, e.pointerType) : null;
+        const mark = hitCandidates.find(({ id }) => id === hitId) ?? null;
+        const answer = toolPress(activeTool, mark, {
+          hasSelection: selectedAnnotationIds.size > 0,
+          shiftKey: e.shiftKey,
+          measuresFromEnd: activeTool.startsWith("measure-") && isMarkEndNear(e),
+        });
+        const picks = mark && (answer.click === "select" || answer.click === "add");
+        if (answer.clearsSelection) onClearSelection();
+        if (answer.drag === "none" && (picks || answer.click === "deselect")) {
+          e.preventDefault();
+          if (picks) applyDrawPress({ click: answer.click, id: mark.id });
+          if (picks && isEditableTextAnnotation(mark) && longPressMayArm(e.pointerType) && !e.shiftKey) {
+            // The first of a double-tap, which edits the words.
+            activeTouchTapRef.current = {
+              annotationId: mark.id,
+              pointerId: e.pointerId,
+              startX: e.clientX,
+              startY: e.clientY,
+              downAt: Date.now(),
+              moved: false,
+            };
+          }
+          return;
+        }
+        if (picks || answer.click === "deselect") {
+          drawPressRef.current = { pointerId: e.pointerId, click: answer.click, id: mark?.id ?? null };
+        }
       }
       if (isClickPathTool(activeTool)) {
         if (scalePrompt) return;
@@ -3343,24 +3529,7 @@ function PageStrokeOverlay({
         commitTextDraftRef.current();
         return;
       }
-      // A tap on a text box or callout with the Text or Callout tool edits
-      // that box, as in Survey, instead of opening a new box on top of it.
       if (activeTool === "text" || activeTool === "callout") {
-        const point = eventToPercent(e);
-        const tapped = point
-          ? textBoxAtPoint(
-              annotations as Array<AnnotationRecord & { stroke: CanonicalAnnotationStroke }>,
-              point,
-              pageRect.w,
-              pageRect.h,
-            )
-          : null;
-        if (tapped && canMutate && !tapped.stroke.locked) {
-          e.preventDefault();
-          textEditCaretAtEndRef.current = true;
-          beginTextEdit(tapped);
-          return;
-        }
         if (closingTextPressRef.current === e.nativeEvent) {
           e.preventDefault();
           return;
@@ -3455,9 +3624,16 @@ function PageStrokeOverlay({
     [
       activeTool,
       annotations,
+      applyDrawPress,
       canMutate,
+      hitCandidates,
+      isMarkEndNear,
+      onClearSelection,
+      pickMarkAtClientPoint,
+      picksOwn,
+      selectedAnnotationIds.size,
+      setTextDraft,
       stylusOnly,
-      beginTextEdit,
       calibrating,
       commitPathDraft,
       eventToPercent,
@@ -3688,7 +3864,7 @@ function PageStrokeOverlay({
         let transform = transformForSession(
           transformSession,
           current,
-          e.shiftKey, e.altKey,
+          e.shiftKey, e.altKey, e.altKey,
         );
         // Snapping (Survey): edges and centres pull to other marks' within
         // 6 screen px. Alt, or the switch being off, moves freely.
@@ -3872,6 +4048,8 @@ function PageStrokeOverlay({
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      const drawPress = drawPressRef.current?.pointerId === e.pointerId ? drawPressRef.current : null;
+      if (drawPress) drawPressRef.current = null;
       if (pathBeforePressRef.current?.pointerId === e.pointerId) pathBeforePressRef.current = null;
       const pathPress = pathPressRef.current;
       if (pathPress && pathPress.pointerId === e.pointerId) {
@@ -3919,6 +4097,15 @@ function PageStrokeOverlay({
         setCalloutPreview(null);
         if (pageRect.w <= 0 || pageRect.h <= 0) return;
         const end = eventToPercent(e) ?? calloutPress.tip;
+        const dragged =
+          Math.hypot(
+            (end.xPct - calloutPress.tip.xPct) * pageRect.w,
+            (end.yPct - calloutPress.tip.yPct) * pageRect.h,
+          ) > 10;
+        if (!dragged && drawPress) {
+          applyDrawPress(drawPress);
+          return;
+        }
         const { box, knee } = newCalloutPlace(calloutPress.tip, end, pageRect);
         setTextDraft({
           kind: "callout",
@@ -4045,7 +4232,7 @@ function PageStrokeOverlay({
             const target = annotations.find(
               (candidate) => candidate.id === activeTouchTap.annotationId,
             );
-            if (target) beginTextEdit(target);
+            if (target) beginTextEdit(target, { x: e.clientX, y: e.clientY });
             return;
           }
           lastTouchTapRef.current = {
@@ -4138,6 +4325,7 @@ function PageStrokeOverlay({
               pageHeight: pageRect.h,
             }) < 4
           ) {
+            if (drawPress) applyDrawPress(drawPress);
             return null;
           }
           const shapeStroke = shapeDraftStroke({
@@ -4237,6 +4425,7 @@ function PageStrokeOverlay({
       );
     },
     [
+      applyDrawPress,
       beginTextEdit,
       commitPathDraft,
       canMutate,
@@ -4284,6 +4473,7 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      drawPressRef.current = null;
       // A pinch or a scroll that began on a mark was never a pick.
       const pressPick = pressPickRef.current;
       pressPickRef.current = null;
@@ -4390,6 +4580,24 @@ function PageStrokeOverlay({
     : undefined;
   const [boxEdit, setBoxEdit] = useState<string | null>(null);
   const editingBox = Boolean(boxEdit && selectedAnnotation?.id === boxEdit && isSelectTool);
+  // A double-click types in a text box or callout, and puts a resize box round a line.
+  const openMarkByDoubleClick = (annotation: AnnotationRecord, event: ReactMouseEvent) => {
+    const pointerType = (event.nativeEvent as PointerEvent).pointerType || "mouse";
+    const { stroke } = annotation;
+    if (!showsPick || !canTransformMark(annotation.id)) return;
+    if (stroke.text) {
+      const before = pickedBeforePressRef.current;
+      const wasPicked = before.length < 2 || before[0]!.has(annotation.id);
+      if (doubleClickEditsText(activeTool, wasPicked, pointerType)) beginTextEdit(annotation, { x: event.clientX, y: event.clientY });
+    } else if (
+      isSelectTool &&
+      !stroke.locked &&
+      (editableLine(stroke, pageRect.w, pageRect.h) || editablePoly(stroke, pageRect.w, pageRect.h))
+    ) {
+      onSelectAnnotation(annotation.id);
+      setBoxEdit(annotation.id);
+    }
+  };
   useEffect(() => {
     if (!boxEdit) return;
     if (!editingBox) {
@@ -4758,6 +4966,7 @@ function PageStrokeOverlay({
       (press: LongPress) => {
         // The hold is a menu, not the start of a move.
         clearTouchTextTap();
+        cancelAreaSelect(svgRef.current);
         setTransformSession(null);
         setTransformPreview(null);
         openCanvasMenu({ x: press.x, y: press.y, touch: true }, pressedMarkRef.current);
@@ -4779,7 +4988,17 @@ function PageStrokeOverlay({
   // before a background/pan handler can claim it.
   useEffect(() => {
     const page = svgRef.current?.parentElement;
-    if (!page || !canSelect || !isSelectTool || isTextSelectMode || !shouldPaintAnnotations) return;
+    if (!page || !canSelect || !showsPick || isTextSelectMode || !shouldPaintAnnotations) return;
+    // A press handed on to the selection box is captured there, so its lift
+    // never reaches the drawing: a double-tap on text needs it.
+    let handedPressId: number | null = null;
+    const lifted = (event: PointerEvent) => {
+      if (event.pointerId !== handedPressId) return;
+      handedPressId = null;
+      if (!svgRef.current?.contains(event.target as Node)) {
+        handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>);
+      }
+    };
     const press = (event: PointerEvent) => {
       if ((event.pointerType !== "touch" && event.pointerType !== "pen") ||
           event.button !== 0 || event.isPrimary === false || typeof Path2D === "undefined") return;
@@ -4788,6 +5007,9 @@ function PageStrokeOverlay({
       const id = pickMarkAtClientPoint(event.clientX, event.clientY, event.pointerType);
       const annotation = hitCandidates.find((candidate) => candidate.id === id);
       if (!annotation) return;
+      // Under a drawing tool only the pick itself is grabbed.
+      if (!isSelectTool && !selectedAnnotationIds.has(annotation.id)) return;
+      handedPressId = event.pointerId;
       if (!canTransformMark(annotation.id)) {
         event.preventDefault();
         event.stopPropagation();
@@ -4804,12 +5026,15 @@ function PageStrokeOverlay({
       handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>);
     page.addEventListener("pointerdown", press, true);
     page.addEventListener("pointercancel", cancelled);
+    page.addEventListener("pointerup", lifted);
     return () => {
+      page.removeEventListener("pointerup", lifted);
       page.removeEventListener("pointerdown", press, true);
       page.removeEventListener("pointercancel", cancelled);
     };
-  }, [armMarkLongPress, handlePointerCancel, beginTransform, canTransformMark, canSelect, hitCandidates,
-    pickMarkAtClientPoint, isSelectTool, isTextSelectMode, onSelectAnnotation, shouldPaintAnnotations]);
+  }, [armMarkLongPress, handlePointerCancel, handlePointerUp, beginTransform, canTransformMark, canSelect,
+    hitCandidates, pickMarkAtClientPoint, isSelectTool, isTextSelectMode, onSelectAnnotation,
+    selectedAnnotationIds, shouldPaintAnnotations, showsPick]);
   useEffect(() => {
     const page = svgRef.current?.parentElement;
     if (!page || !canvasMenuEnabled) return;
@@ -5232,6 +5457,24 @@ function PageStrokeOverlay({
     : null;
   // Survey's rule 11: while the pick is moved, resized or turned its frame
   // and grabbers step out of sight, and come back on release.
+  // Escape while a pick is dragged, resized or turned puts it back and keeps it picked (Survey).
+  const heldPointerId = transformSession?.pointerId ?? null;
+  const cancelHeldRef = useRef(handlePointerCancel);
+  useLayoutEffect(() => {
+    cancelHeldRef.current = handlePointerCancel;
+  }, [handlePointerCancel]);
+  useEffect(() => {
+    if (heldPointerId === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      pressPickRef.current = null;
+      cancelHeldRef.current({ pointerId: heldPointerId } as ReactPointerEvent<SVGSVGElement>);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [heldPointerId]);
   const selectionGesture = transformSession !== null && transformDragging;
   // Survey w58: Cmd / Ctrl held hides the resize grabbers (rotate stays),
   // never pulling one out from under a resize already in progress.
@@ -5377,7 +5620,7 @@ function PageStrokeOverlay({
   // Cmd / Ctrl held the whole selection box is a move handle, on top of the
   // marks; the rotate grabber stays above it.
   const zoneMarks =
-    suiteMatch && isSelectTool && canMutate && !textEdit && !editingBox
+    suiteMatch && (isSelectTool || panHoldsPick) && canMutate && !textEdit && !editingBox
       ? annotations.filter(
           (annotation) =>
             selectedAnnotationIds.has(annotation.id) &&
@@ -5388,7 +5631,18 @@ function PageStrokeOverlay({
       : [];
   const zoneShown =
     zoneMarks.length > 0 && ((modifierMove && transformSession === null) || zonePointerId !== null);
-  const zoneBoxes = zoneShown
+  // Survey 'box-drag-move': with no key held the same box, under the marks and
+  // the Nodes, moves the pick, so an empty rectangle moves from its inside. A
+  // finger there still pans.
+  const inputKind = useInputKind();
+  const boxZoneShown =
+    zoneMarks.length > 0 &&
+    !zoneShown &&
+    !modifierMove &&
+    !isTextSelectMode &&
+    transformSession === null &&
+    boxDragMoveKind(inputKind) === "zone";
+  const zoneBoxes = zoneShown || boxZoneShown
     ? annotations.flatMap((annotation) => {
         if (!selectedAnnotationIds.has(annotation.id)) return [];
         const box = markTurnedBox(
@@ -5400,6 +5654,7 @@ function PageStrokeOverlay({
       })
     : [];
   const moveZone = zoneShown ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale) : null;
+  const boxZone = boxZoneShown ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale) : null;
   // A press on the rotate grabber where it lies over a picked mark itself
   // (a tiny mark zoomed out) moves the pick while the key is held.
   const rotatePressOnMark = (event: ReactPointerEvent<HTMLElement>) => {
@@ -5479,6 +5734,12 @@ function PageStrokeOverlay({
           if (press && press !== e.currentTarget) return;
           if (isSelectTool && e.target === e.currentTarget) onClearSelection();
         }}
+        onDoubleClick={(event) => {
+          // The first press hands this layer the pointer, so the double-click
+          // lands here and not on the mark that was pressed.
+          const pressed = annotations.find(({ id }) => id === pressedHitRef.current);
+          if (pressed) openMarkByDoubleClick(pressed, event);
+        }}
         // touch-action: none so the browser doesn't treat the pen-drag as
         // a scroll/pan gesture on touch devices.
         // (CSS touch-action; the inline style key uses kebab via a stringly
@@ -5500,7 +5761,7 @@ function PageStrokeOverlay({
             ))}
           </g>
         ) : null}
-        {shouldPaintAnnotations && (isSelectTool || isPanTool) && !selectionGesture
+        {shouldPaintAnnotations && (glowsOnHover || showsPick) && !selectionGesture
           ? annotations.flatMap((a) => {
               // Survey's glow: on the mark under the pointer, on any selected
               // text-markup, and on every member of a pick of more than one.
@@ -5508,7 +5769,7 @@ function PageStrokeOverlay({
               const isTextMarkup = Boolean(a.stroke.textMarkup);
               const glow =
                 a.id === hoveredMarkId
-                  ? isPanTool || isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
+                  ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
                   : (isTextMarkup && isPicked) ||
                     (selectedAnnotationIds.size > 1 && isPicked);
               if (!glow || erasePreview.get(a.id) === "deleted") return [];
@@ -5948,7 +6209,7 @@ function PageStrokeOverlay({
           <SnapGuidesLayer guides={snapGuides} screenToLocal={visualScreenToLocalScale} />
         ) : null}
 
-        {isSelectTool && canSelect && selectedAnnotation && selectedBBox && paddedSelectedBBox ? (
+        {showsPick && canSelect && selectedAnnotation && selectedBBox && paddedSelectedBBox ? (
           <g
             data-stroke-selection={selectedAnnotation.id}
             data-selection-locked={selectedLocked ? "" : undefined}
@@ -5990,7 +6251,7 @@ function PageStrokeOverlay({
             ) : null}
           </g>
         ) : null}
-        {isSelectTool && canSelect && groupBox ? (
+        {showsPick && canSelect && groupBox ? (
           <g
             data-stroke-group-selection=""
             pointerEvents="none"
@@ -6415,15 +6676,18 @@ function PageStrokeOverlay({
                   stylingTextRef.current = false;
                   return;
                 }
-                // A Text tool tap puts the caret after the words, to add to them;
-                // a double-click or Edit text selects them all, as before.
-                const field = event.currentTarget;
-                if (textEditCaretAtEndRef.current) {
-                  textEditCaretAtEndRef.current = false;
-                  field.setSelectionRange(field.value.length, field.value.length);
-                } else {
-                  field.select();
-                }
+                // Survey: opened by a double-click, the caret goes between the
+                // letters under it; opened from a menu, every word is picked.
+                const area = event.currentTarget;
+                const at = textEditCaretRef.current;
+                textEditCaretRef.current = null;
+                area.select();
+                if (!at) return;
+                requestAnimationFrame(() => {
+                  if (document.activeElement !== area) return;
+                  const caret = textareaCaretAt(area, at.x, at.y, editFrame ? editedAnnotation.stroke.rotationDeg : 0);
+                  if (caret !== null) area.setSelectionRange(caret, caret);
+                });
               }}
               onChange={(event) =>
                 setTextEdit((current) =>
@@ -6645,12 +6909,14 @@ function PageStrokeOverlay({
         : null}
 
       {shouldPaintAnnotations &&
-      ((canSelect && isSelectTool && !isTextSelectMode) || (canMutate && isEraserTool && eraserMode === "entire"))
+      ((canSelect && showsPick && !isTextSelectMode) || (canMutate && isEraserTool && eraserMode === "entire"))
         ? <svg aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none", zIndex: 56 }}>
           {annotations.flatMap((annotation) => {
             const canEditMark = canTransformMark(annotation.id);
             if (
               (!canEditMark && !isSelectTool) ||
+              // A Shapes or Text tool draws over a mark that is not picked, and Pan pans there.
+              ((grabsPick || panHoldsPick) && !selectedAnnotationIds.has(annotation.id)) ||
               erasePreview.get(annotation.id) === "deleted" ||
               // The editor sits where the box is; let it take the clicks.
               annotation.id === textEdit?.annotationId
@@ -6663,9 +6929,10 @@ function PageStrokeOverlay({
             return (
               <g
                 key={annotation.id}
-                style={{ cursor: isSelectTool && canEditMark ? (selectionGesture ? "grabbing" : "move") : "pointer" }}
+                data-pan-interactive={panHoldsPick ? "true" : undefined}
+                style={{ cursor: showsPick && canEditMark ? (selectionGesture ? "grabbing" : "move") : "pointer" }}
                 onPointerDown={
-                  isSelectTool
+                  showsPick
                     ? (event) => {
                         // A right-click opens the menu; it never moves the mark.
                         if (event.button === 2) {
@@ -6685,7 +6952,7 @@ function PageStrokeOverlay({
                     : undefined
                 }
                 onContextMenu={
-                  isSelectTool && canEditMark
+                  showsPick && canEditMark
                     ? (event) => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -6702,20 +6969,10 @@ function PageStrokeOverlay({
                       }
                     : undefined
                 }
-                onDoubleClick={
-                  isSelectTool && canEditMark && annotation.stroke.text
-                    ? (event) => {
-                        event.stopPropagation();
-                        beginTextEdit(annotation);
-                      }
-                    : isSelectTool && canEditMark && !annotation.stroke.locked && (editableLine(annotation.stroke, pageRect.w, pageRect.h) || editablePoly(annotation.stroke, pageRect.w, pageRect.h))
-                      ? (event) => {
-                          event.stopPropagation();
-                          onSelectAnnotation(annotation.id);
-                          setBoxEdit(annotation.id);
-                        }
-                      : undefined
-                }
+                onDoubleClick={(event) => {
+                  event.stopPropagation();
+                  openMarkByDoubleClick(annotation, event);
+                }}
                 onPointerMove={(event) =>
                   handlePointerMove(
                     event as unknown as ReactPointerEvent<SVGSVGElement>,
@@ -6760,7 +7017,7 @@ function PageStrokeOverlay({
         </svg>
         : null}
 
-      {isSelectTool &&
+      {showsPick &&
       canEditSelected &&
       selectedAnnotation &&
       selectedLine &&
@@ -6785,7 +7042,7 @@ function PageStrokeOverlay({
           onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
         />
       ) : null}
-      {isSelectTool &&
+      {showsPick &&
       canEditSelected &&
       selectedAnnotation &&
       selectedBBox &&
@@ -6892,6 +7149,7 @@ function PageStrokeOverlay({
             }}
             aria-label="Rotate stroke"
             data-selection-handle="rotate"
+            data-pan-interactive="true"
             data-tip=""
             data-suite-handle=""
             className="selection-handle-hit"
@@ -6935,7 +7193,7 @@ function PageStrokeOverlay({
           )}
         </>
       ) : null}
-      {isSelectTool && canSelect && paddedGroupBox && groupCenter && groupHandleSpec ? (
+      {showsPick && canSelect && paddedGroupBox && groupCenter && groupHandleSpec ? (
         <>
           {groupAllowed.resize ? (
             <StrokeResizeHandles
@@ -6980,6 +7238,7 @@ function PageStrokeOverlay({
               }}
               aria-label="Rotate selection"
               data-selection-handle="rotate"
+              data-pan-interactive="true"
               data-group-selection-handle=""
               data-tip=""
               data-suite-handle=""
@@ -7010,6 +7269,56 @@ function PageStrokeOverlay({
             </RotationHandle>
           ) : null}
         </>
+      ) : null}
+      {boxZone ? (
+        <div
+          data-box-move-zone=""
+          data-pan-interactive="true"
+          style={{
+            position: "absolute",
+            left: boxZone.left,
+            top: boxZone.top,
+            width: boxZone.width,
+            height: boxZone.height,
+            transform: boxZone.angle ? `rotate(${boxZone.angle}deg)` : undefined,
+            transformOrigin: "50% 50%",
+            cursor: "move",
+            pointerEvents: "auto",
+            // Over the bare page; the marks (56) and Nodes sit higher.
+            zIndex: 1,
+          }}
+          onPointerDown={(event) => {
+            const lead = zoneMarks[0];
+            if (event.button !== 0 || !lead) return;
+            if (event.pointerType === "touch" || event.shiftKey) {
+              // Not a move: hand the press to what lies under the zone.
+              const zone = event.currentTarget;
+              const below = document
+                .elementsFromPoint(event.clientX, event.clientY)
+                .find((element) => element !== zone);
+              event.stopPropagation();
+              below?.dispatchEvent(new PointerEvent("pointerdown", event.nativeEvent));
+              return;
+            }
+            beginTransform(
+              {
+                pointerId: event.pointerId,
+                pointerType: event.pointerType,
+                isPrimary: event.isPrimary,
+                clientX: event.clientX,
+                clientY: event.clientY,
+                ctrlKey: event.ctrlKey,
+                metaKey: event.metaKey,
+                shiftKey: false,
+                altKey: false,
+                preventDefault: () => event.preventDefault(),
+                stopPropagation: () => event.stopPropagation(),
+              },
+              lead,
+              "move",
+            );
+          }}
+        />
       ) : null}
       {moveZone ? (
         <div
@@ -7049,7 +7358,7 @@ function PageStrokeOverlay({
           onLostPointerCapture={() => setZonePointerId(null)}
         />
       ) : null}
-      {isSelectTool &&
+      {showsPick &&
       canEditSelected &&
       selectedAnnotation &&
       selectedStroke &&
@@ -7084,7 +7393,7 @@ function PageStrokeOverlay({
       ) : null}
       {/* Several picked marks get the same bar, as in Survey: how many, then
           what can be done to all of them. */}
-      {isSelectTool && canEditSelected && groupBox && groupMembers.length > 1 ? (
+      {showsPick && canEditSelected && groupBox && groupMembers.length > 1 ? (
         <SelectionQuickBar
           frameRef={groupFrameRef}
           visible={!selectionGesture && !textEdit}
@@ -7101,7 +7410,7 @@ function PageStrokeOverlay({
           onAdd={(position, size) => pageActions.onInsertBlankPage?.(pageKey, position, size)}
         />
       ) : null}
-      {canvasMenu && canvasMenuEnabled && (canvasMenuItems.length > 0 || (canvasMenuQuickActions?.length ?? 0) > 0) ? (
+      {canvasMenu && (canvasMenuEnabled || grabsPick || panHoldsPick) && (canvasMenuItems.length > 0 || (canvasMenuQuickActions?.length ?? 0) > 0) ? (
         <CanvasContextMenu
           x={canvasMenu.x}
           y={canvasMenu.y}
@@ -7323,6 +7632,7 @@ function PolyVertexHandles({
             type="button"
             aria-label={`Add point on side ${side + 1}`}
             data-add-vertex={side}
+            data-pan-interactive="true"
             data-suite-handle={suite ? "" : undefined}
             className="selection-handle-hit"
             style={{
@@ -7342,6 +7652,7 @@ function PolyVertexHandles({
           type="button"
           aria-label={`Move point ${index + 1}`}
           data-poly-vertex={index}
+          data-pan-interactive="true"
           data-focused={focusedIndex === index ? "true" : undefined}
           data-suite-handle={suite ? "" : undefined}
           className="selection-handle-hit"

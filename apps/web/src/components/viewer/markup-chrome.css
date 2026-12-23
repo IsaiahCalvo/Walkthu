@@ -1196,22 +1196,22 @@
 
 
 
-/* On the desktop the tool options row takes its own band above the plan,
-   and the plan glides down to make room (use-tool-row-room.ts, #947). The
-   row fades in where it sits (and fades out in place: useLeavingRow). On a
-   phone it still lies over the plan. On a phone it drops in from under the header and slides
+/* The tool options row lies over the top of the plan and moves nothing
+   (KAL-987, Survey's row 2): it comes down 8px from under the tool bar while
+   it fades in, clipped at its own top edge (Survey's chromeRowDropIn), and
+   fades out in place (useLeavingRow). On a phone it drops in from under the
+   header and slides
    back up when it goes (use-sub-row-exit-ghost.ts); the two floating corner
    buttons (pages, notes) glide down below it on the same frame and the same
    time, so they never cover an option and stay tappable (#518, #519, #520).
    They follow the live row only, so they start back up the moment it starts
-   to leave. Transform and opacity only, the panel time. */
+   to leave. Transform and opacity only. */
 [data-testid="viewer-tool-subrow"] {
-  animation: wt-subrow-in var(--motion-panel) var(--ease-out);
+  animation: wt-subrow-in var(--motion-state) var(--ease-out);
 }
 @keyframes wt-subrow-in {
-  from {
-    opacity: 0;
-  }
+  from { opacity: 0; translate: 0px -8px; clip-path: inset(8px 0px 0px 0px); }
+  to { opacity: 1; translate: 0px 0px; clip-path: inset(0px 0px 0px 0px); }
 }
 @keyframes wt-subrow-drop-in {
   from {
@@ -1225,7 +1225,7 @@
 }
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [data-testid="viewer-tool-subrow"] {
-    animation-name: wt-subrow-drop-in;
+    animation: wt-subrow-drop-in var(--motion-panel) var(--ease-out);
   }
 
   [data-subrow-ghost] {

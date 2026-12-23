@@ -7,3 +7,7 @@ export function isMoveModifierEvent(event: ModifierEvent | null | undefined, mac
 export function subscribeMoveModifier(callback: () => void): () => void;
 export function getMoveModifierHeld(): boolean;
 export function useMoveModifierHeld(enabled?: boolean): boolean;
+export function isCopyDragEvent(
+  event: (ModifierEvent & { pointerType?: string }) | null | undefined,
+  mac?: boolean,
+): boolean;

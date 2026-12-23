@@ -53,7 +53,6 @@ export function usePinLayerSmartDelete({
   // What the open dialog asks about: everything one Delete press would take.
   const [confirmDelete, setConfirmDelete] = useState<DeleteSet>(NOTHING_TO_DELETE);
   const {
-    activeTool,
     confirmedMedia,
     deletedMediaIds,
     deleteDialogPinId,
@@ -203,7 +202,6 @@ export function usePinLayerSmartDelete({
       const selectedPinIdList = Array.from(selectedPinIds);
       const selectedAnnotationIdList = Array.from(selectedAnnotationIds);
       if (selectedPinIdList.length === 0 && selectedAnnotationIdList.length === 0) return;
-      if (!["select", "pan", "place-node", "eraser"].includes(activeTool)) return;
       e.preventDefault();
       if (selectedPinIdList.length === 1 && selectedAnnotationIdList.length === 0) {
         handleSmartDelete(selectedPinIdList[0]);
@@ -215,7 +213,6 @@ export function usePinLayerSmartDelete({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
-    activeTool,
     dispatch,
     handleDeleteSelection,
     handleSmartDelete,

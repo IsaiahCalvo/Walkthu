@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { registerAreaSelect } from "../selection/area-select-press";
 import { StrokeLayer } from "./stroke-layer";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 
@@ -219,6 +220,54 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     fireEvent.pointerUp(page, { pointerId: 1, button: 0, clientX: 210, clientY: 80 });
     expect(svg.querySelector("[data-mark-hover-glow]")).toBeNull();
     expect(svg.querySelector("[data-stroke-selection]")).toBeNull();
+  });
+
+  it("picks with a click under Pan, then drags and puts back that pick (KAL-987)", async () => {
+    vi.stubGlobal("Path2D", class {});
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      isPointInPath: () => false,
+      isPointInStroke: () => true,
+    } as unknown as CanvasRenderingContext2D);
+    const { mutateSavedAnnotationsAction } = await import("@/app/actions/annotation-actions");
+    render(layer([penMark(A)], "pan"));
+    const svg = await waitFor(() => {
+      const found = document.querySelector("[data-stroke-layer-page]");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    click(svg.parentElement!, { clientX: 150, clientY: 80, pointerType: "mouse" });
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
+    // Its parts tell the page not to pan under them.
+    const held = hitOf(A);
+    expect(held.closest('[data-pan-interactive="true"]')).not.toBeNull();
+    expect(handle("tl")!.closest('[data-pan-interactive="true"]')).not.toBeNull();
+
+    fireEvent.pointerDown(held, { pointerId: 2, button: 0, clientX: 150, clientY: 80 });
+    fireEvent.pointerMove(svg, { pointerId: 2, clientX: 250, clientY: 80 });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.pointerUp(svg, { pointerId: 2, clientX: 250, clientY: 80 });
+    expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-stroke-selection]")).not.toBeNull();
+
+    fireEvent.pointerDown(hitOf(A), { pointerId: 3, button: 0, clientX: 150, clientY: 80 });
+    fireEvent.pointerMove(svg, { pointerId: 3, clientX: 250, clientY: 80 });
+    fireEvent.pointerUp(svg, { pointerId: 3, clientX: 250, clientY: 80 });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+  });
+
+  it("hands a drag from a mark that was not picked to the selection box (KAL-987)", async () => {
+    const { mutateSavedAnnotationsAction } = await import("@/app/actions/annotation-actions");
+    render(layer([penMark(A)]));
+    await waitFor(() => expect(hitOf(A)).not.toBeNull());
+    const begin = vi.fn(() => true);
+    const off = registerAreaSelect(document.body, { begin, cancel: vi.fn() });
+    const svg = document.querySelector("[data-stroke-layer-page]")!;
+    fireEvent.pointerDown(hitOf(A), { pointerId: 1, button: 0, clientX: 150, clientY: 80 });
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 250, clientY: 80 });
+    fireEvent.pointerUp(svg, { pointerId: 1, clientX: 250, clientY: 80 });
+    off();
+    expect(begin).toHaveBeenCalledTimes(1);
+    expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
   });
 
   it("puts one 0.6 frame round a group pick, with Survey's group grabbers on it", async () => {

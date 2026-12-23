@@ -48,6 +48,7 @@ export function usePinDrag(
     }
 
     let dragging = false;
+    let cancelled = false;
     let startX = 0;
     let startY = 0;
     let lastDx = 0;
@@ -68,6 +69,7 @@ export function usePinDrag(
       } catch (err) {
         console.warn("[pin:drag:down] setPointerCapture failed", { pinId, cycle, err });
       }
+      cancelled = false;
       dragging = false;          // not yet — wait for move beyond threshold
       startX = e.clientX;
       startY = e.clientY;
@@ -76,10 +78,23 @@ export function usePinDrag(
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
       window.addEventListener("pointercancel", onUp);
+      window.addEventListener("keydown", onKey, true);
+    }
+
+    // Escape puts the Node back and keeps the pick, as in Survey. The Node holds
+    // the pointer until it is let go, so that click can't drop the pick.
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape" || !(dragging || cancelled)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (cancelled) return;
+      dragging = false;
+      cancelled = true;
+      handlersRef.current.onDragCancel();
     }
 
     function onMove(e: PointerEvent) {
-      if (e.pointerId !== pointerId) return;
+      if (e.pointerId !== pointerId || cancelled) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       const dist2 = dx * dx + dy * dy;
@@ -96,9 +111,7 @@ export function usePinDrag(
 
     function onUp(e: PointerEvent) {
       if (e.pointerId !== pointerId) return;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      stopListening();
       try {
         if (pointerId !== null) el!.releasePointerCapture(pointerId);
       } catch (err) {
@@ -112,12 +125,17 @@ export function usePinDrag(
       dragging = false;
     }
 
-    el.addEventListener("pointerdown", onDown);
-    return () => {
-      el.removeEventListener("pointerdown", onDown);
+    function stopListening() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("keydown", onKey, true);
+    }
+
+    el.addEventListener("pointerdown", onDown);
+    return () => {
+      el.removeEventListener("pointerdown", onDown);
+      stopListening();
     };
   }, [pinRef, pinId, enabled]);
 }

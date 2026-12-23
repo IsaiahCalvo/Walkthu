@@ -611,13 +611,14 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
                 className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
               />
 
-              {/* A tool's options row takes its own band above the plan
-                  (use-tool-row-room.ts, #947): the plan sits below it. The
+              {/* A tool's options row has its own band above the plan (#947),
+                  kept free from the start so nothing moves when the row
+                  comes or goes (KAL-987). The
                   pinned bar at the foot takes its band from the viewport
                   (use-tool-dock-room.ts, #1098): the plan stops above it. */}
               <div
                 data-document-pill-host
-                className="relative min-h-0 flex-1 mt-[var(--tool-row-room,0px)]"
+                className="relative min-h-0 flex-1 mt-9 phone:mt-0"
               >
                 <div
                   ref={viewportRef}
