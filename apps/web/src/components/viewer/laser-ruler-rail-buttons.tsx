@@ -18,7 +18,7 @@ import { setLaserOn as setSharedLaserOn, useLaserOn } from "./laser-switch";
 // into a shared store (laser-switch.ts) so the tool bar can drive it.
 
 const BUTTON =
-  "mx-auto flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]";
+  "mx-auto flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)] active:transition-none hover:text-[var(--text-primary)]";
 
 export function LaserRulerRailButtons() {
   const { isActive } = useViewerActiveState();

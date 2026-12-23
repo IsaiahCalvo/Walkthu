@@ -223,8 +223,46 @@ describe("StrokeLayer picking keys (Survey's)", () => {
       expect(found.length).toBeGreaterThan(5);
       return found;
     });
-    expect(rows.map((row) => row.textContent)).toEqual(expect.arrayContaining(["Group", "Align", "Properties"]));
+    // Survey's rows, in its order; the first five are the icon row.
+    expect(rows.slice(0, 5).map((row) => row.getAttribute("aria-label"))).toEqual(["Duplicate", "Cut", "Copy", "Paste", "Delete"]);
+    expect(rows.slice(5).map((row) => row.textContent)).toEqual([
+      "Copy format", "Paste format", "Group", "Lock", "Align", "Arrange",
+    ]);
     expect(rows.filter((row) => !row.querySelector("svg")).map((row) => row.textContent)).toEqual([]);
+  });
+
+  it("pastes in place at the marks' own spots, picks every mark, and unlocks them, from the page menu", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), { ...rectMark(B, 0.5, 0.5, 0.7, 0.7), stroke: { ...rectMark(B, 0.5, 0.5, 0.7, 0.7).stroke, locked: true } }]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    const pageEl = document.querySelector('[data-page-key="floor-1:0"]')!;
+    const pageRow = async (name: string, group?: string) => {
+      // jsdom's pick frame covers the page: let go of the pick to reach it.
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set()));
+      fireEvent.contextMenu(pageEl, { clientX: 900, clientY: 450 });
+      const find = (label: string) => waitFor(() => {
+        const row = [...document.querySelectorAll('[role="menuitem"]')].find((item) => item.textContent === label);
+        expect(row).toBeTruthy();
+        return row!;
+      });
+      if (group) fireEvent.click(await find(group));
+      fireEvent.click(await find(name));
+    };
+    await pageRow("Marks on this page", "Select all");
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
+
+    await pageRow("Unlock all");
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const [unlocked] = mutateSavedAnnotationsAction.mock.calls[0]![0].operations;
+    expect(unlocked).toMatchObject({ annotationId: B });
+    expect(unlocked.stroke.locked).toBeUndefined();
+
+    click(hitOf(A));
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A])));
+    fireEvent.keyDown(window, { key: "c", code: "KeyC", ctrlKey: true });
+    await pageRow("Paste in place");
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(createAnnotationAction.mock.calls[0]![0].stroke.points[0]).toMatchObject({ xPct: 0.1, yPct: 0.1 });
   });
 
   it("opens the page menu under Pan by a right click and by a held finger, and the mark's menu on a mark", async () => {
@@ -329,8 +367,8 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     expect(operation.stroke.points[0].yPct).toBeCloseTo(0.1 + 1 / (24 * 72), 5);
   });
 
-  it("brings a picked mark forward one step with Ctrl+]", async () => {
-    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3, 1), rectMark(B, 0.5, 0.5, 0.7, 0.7, 2), rectMark("33333333-3333-4333-8333-333333333333", 0.4, 0.1, 0.45, 0.2, 3)]));
+  it("brings a picked mark over the next mark it overlaps with Ctrl+]", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3, 1), rectMark(B, 0.2, 0.2, 0.7, 0.7, 2), rectMark("33333333-3333-4333-8333-333333333333", 0.4, 0.1, 0.45, 0.2, 3)]));
     await waitFor(() => expect(hitOf(A)).not.toBeNull());
     click(hitOf(A));
     await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());

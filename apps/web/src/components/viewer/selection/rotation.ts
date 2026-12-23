@@ -13,7 +13,7 @@ export function turnPoint(
   return { x: center.x + x * cos - y * sin, y: center.y + x * sin + y * cos };
 }
 
-/** Survey's rotation feel: whole degrees, a right-angle magnet, 15 degree Shift steps, Alt free. */
+/** Survey's rotation feel: whole degrees, a right-angle magnet, Shift steps of the Settings snap angle, Alt free. */
 export function snapRotationDegrees(angle: number, shift = false, free = false, magnet = true) {
-  return surveySnapRotationDegrees(angle, { shift, free, magnet, step: 15 });
+  return surveySnapRotationDegrees(angle, { shift, free, magnet });
 }

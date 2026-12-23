@@ -10,7 +10,7 @@ export function homeReturnPath(search: string, projectId?: string) {
   const section = params.get("section");
   if (section === "settings") {
     const tab = params.get("tab");
-    return tab && ["connected", "nodes", "capture", "subscription"].includes(tab)
+    return tab && ["annotations", "connected", "nodes", "capture", "subscription"].includes(tab)
       ? `/?section=settings&tab=${tab}` : null;
   }
   if (section === "templates") {

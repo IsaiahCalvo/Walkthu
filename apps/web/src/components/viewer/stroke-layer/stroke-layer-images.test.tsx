@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
@@ -143,6 +143,29 @@ describe("StrokeLayer images", () => {
     expect(await screen.findByRole("button", { name: /^Delete/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Line" })).toBeNull();
     off();
+  });
+
+  it("keeps an aimed picture on the pointer until a press on the page, or Escape", async () => {
+    renderLayer();
+    await waitFor(() => expect(document.querySelector('svg[data-stroke-layer-page="floor-1:0"]')).not.toBeNull());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    const file = new Blob(["x"], { type: "image/png" });
+    const hold = async () => {
+      requestInsertImage({ walkthroughId: "walkthrough-1", file, aim: true });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+      fireEvent.pointerMove(document.body, { pointerType: "mouse", clientX: 500, clientY: 250 });
+      expect(document.querySelector("[data-held-mark] img")?.getAttribute("src")).toBe(PNG_SRC);
+    };
+    await hold();
+    expect(createAnnotationAction).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(document.querySelector("[data-held-mark]")).toBeNull();
+    await hold();
+    fireEvent.pointerDown(document.body, { button: 0, pointerType: "mouse", clientX: 500, clientY: 250 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    // One picture, one press.
+    expect(document.querySelector("[data-held-mark]")).toBeNull();
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
   });
 
   it("ignores pictures meant for another walkthrough", async () => {

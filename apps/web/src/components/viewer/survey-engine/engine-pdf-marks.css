@@ -1,0 +1,10 @@
+/* A highlight tints the words under it. The box that holds the marks is
+   scaled, so nothing inside it can mix with the page; this box does. */
+[data-pdf-highlights] {
+  mix-blend-mode: multiply;
+}
+
+html[data-dark-pages="on"] [data-pdf-highlights] {
+  mix-blend-mode: normal;
+  opacity: 0.4;
+}

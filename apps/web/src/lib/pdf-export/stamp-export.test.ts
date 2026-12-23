@@ -53,6 +53,29 @@ async function freeTexts(bytes: Uint8Array, pageIndex: number) {
 }
 
 describe("stamps in exported PDFs", () => {
+  it("prints a turned stamp with its words along its own top edge", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    const record = stamp(9, 0, "APPROVED", [0.1, 0.1, 0.4, 0.2]);
+    // A quarter turn about the top-left corner: it now runs down the page.
+    const points = [
+      { xPct: 0.5, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.4 },
+      { xPct: 0.4, yPct: 0.4 },
+      { xPct: 0.4, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.1 },
+    ];
+    record.stroke = { ...record.stroke, rotationDeg: 90, points, geometry: { type: "centerline", segments: [points] } };
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    const [turned] = await freeTexts(result.bytes, 0);
+    expect(turned!.rect.map((n) => Math.round(n))).toEqual([288, 432, 360, 648]);
+    expect(turned!.content).toMatch(/\n0 -1 1 0 [\d.]+ [\d.]+ Tm/);
+  });
+
   it("writes each stamp as a boxed, centred word that fills its box, upright on turned pages", async () => {
     const doc = await PDFDocument.create();
     doc.addPage([720, 720]);

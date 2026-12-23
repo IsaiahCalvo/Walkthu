@@ -12,9 +12,10 @@ import { turnPoint } from "./rotation";
  * How Survey frames one picked mark (SVGAnnotationLayer.jsx, the default
  * SVGSelectionOverlay call, and svgBoundingBox.js), for Nightly
  * "suite-match":
- * - a rectangle, a text box and a callout's box are "border flush": no dashed
+ * - a rectangle, a text box, a stamp and a callout's box are "border flush": no dashed
  *   frame, no padding, and the grabbers sit on the shape's own edge, not
  *   half a stroke outside it;
+ * - a picture has the dashed frame 2 page units clear;
  * - an ellipse's box is measured at its stroke's centre too, but it keeps
  *   the dashed frame 2 page units clear;
  * - everything else (a pen stroke, a cloud) measures its ink, half the
@@ -37,13 +38,13 @@ export type SuiteFrameRule = {
 };
 
 export function suiteSelectionFrame(
-  stroke: Pick<CanonicalAnnotationStroke, "shape" | "text" | "lineStyle" | "textMarkup">,
+  stroke: Pick<CanonicalAnnotationStroke, "shape" | "text" | "lineStyle" | "textMarkup"> & { image?: unknown },
 ): SuiteFrameRule {
-  if (stroke.textMarkup) return { edgeOnly: true, padPt: 2, frame: true };
+  if (stroke.textMarkup || stroke.image) return { edgeOnly: true, padPt: 2, frame: true };
   const cloud = stroke.lineStyle === "cloud";
   const kind = stroke.shape?.kind;
-  const text = stroke.text?.kind;
-  if (!cloud && (kind === "rect" || text === "text" || text === "callout")) {
+  const text = Boolean(stroke.text);
+  if (!cloud && (kind === "rect" || text)) {
     return { edgeOnly: true, padPt: 0, frame: false };
   }
   if (!cloud && kind === "ellipse") return { edgeOnly: true, padPt: 2, frame: true };

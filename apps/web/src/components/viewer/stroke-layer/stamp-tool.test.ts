@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { STAMP_FONT_PX, stampLayout, stampTextWidth } from "@/lib/stamp-layout";
@@ -8,7 +9,9 @@ import {
   STAMP_PRESETS,
   STAMP_COLOR,
   getPickedStamp,
+  closeStampPick,
   setPickedStamp,
+  useStampPageTool,
   stampStroke,
 } from "./stamp-tool";
 
@@ -117,6 +120,16 @@ describe("stampStroke", () => {
 });
 
 describe("the picked stamp", () => {
+  it("puts the page on Select once a tile is picked, until the card closes", () => {
+    const { result } = renderHook(() => useStampPageTool("stamp"));
+    expect(result.current).toBe("pan");
+    act(() => setPickedStamp("REMOVE"));
+    act(() => setPickedStamp(null));
+    expect(result.current).toBe("select");
+    act(() => closeStampPick());
+    expect(result.current).toBe("pan");
+  });
+
   it("starts with nothing picked and lets go again", () => {
     expect(getPickedStamp()).toBeNull();
     setPickedStamp("REMOVE");

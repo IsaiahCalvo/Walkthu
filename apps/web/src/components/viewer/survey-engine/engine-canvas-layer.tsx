@@ -149,7 +149,7 @@ export function EngineCanvasLayer({
         document={sheet}
         pages={pages}
         tabActive={isActive}
-        panTool={activeTool === "pan"}
+        activeTool={activeTool}
         textSelect={textSelect}
         selectionOwner={owner}
         engineRef={engineRef}

@@ -16,7 +16,7 @@ import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import { placeAnchoredMenu } from "@/vendor/survey-viewer/src/utils/floatingUiGeometry.js";
 import type { SheetEntry } from "./floor-rail-model";
-import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
+import { useTouchLongPress, type LongPress } from "./touch-long-press";
 import { useDragCursor, useReorderGlide } from "@/lib/drag-motion";
 import { reopenRailAfterReload } from "./viewer-session";
 import { PaperSweep } from "@/components/skeleton/skeleton";
@@ -166,6 +166,8 @@ export type SheetPageActions = {
   onRotatePage?: (key: string, direction: 1 | -1) => void;
   /** Adds a copy of a page, with its nodes and marks, right after it. */
   onCopyPage?: (key: string) => void;
+  /** Moves a page one place up (-1) or down (1). */
+  onStepPage?: (key: string, step: 1 | -1) => void;
   /** A page's Building, Wing and Floor (KAL-587); only with the `suite` flag. */
   pageLocationFor?: (key: string) => PageLocationValues | null;
   onSavePageLocation?: (
@@ -766,7 +768,7 @@ export function SheetsPanel({
                     // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
                     // the page's own corner and always shows: a 20px dot on a 32px button
                     // at a desk, a 28px dot on a 44px button on a phone (#684).
-                    className="group/more pointer-events-auto absolute bottom-0 right-0 z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11"
+                    className="group/more pointer-events-auto absolute bottom-0 right-0 z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:bg-transparent active:bg-transparent hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11"
                     data-open={menu?.key === entry.key}
                     onClick={(event) => {
                       const button = event.currentTarget;

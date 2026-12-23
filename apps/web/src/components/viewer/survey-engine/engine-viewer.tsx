@@ -35,7 +35,9 @@ import {
 import type { RailSearchResult } from "../floor-rail-model";
 import { SearchHighlightOverlay } from "../pdf-search-highlight-overlay";
 import { registerTextPage, type TextPage } from "../text-highlight/page-text-registry";
+import type { ToolId } from "../viewer-toolbar";
 import { ENGINE_PT_PER_CSS_PX } from "./coords";
+import { EnginePdfMarks } from "./engine-pdf-marks";
 import { installEditCancelOnPinch } from "./edit-cancel-on-pinch";
 import { readPageGeometry, type EnginePageGeometry, type SheetDocument, type SheetPageSpec } from "./sheet-document";
 
@@ -53,13 +55,23 @@ export type SheetPageInfo = {
 
 /** One Walkthru page box inside one engine page's overlay host. */
 const SheetPageHost = memo(function SheetPageHost({
+  sheet,
+  pageNumber,
   info,
   geometry,
+  activeTool,
+  pdfLinks,
   searchResults,
   activeSearchResultId,
   textSelect,
+  onOpenPage,
 }: {
+  sheet: SheetDocument;
+  pageNumber: number;
   info: SheetPageInfo;
+  activeTool: ToolId;
+  pdfLinks: boolean;
+  onOpenPage: (pageNumber: number) => void;
   textSelect: boolean;
   geometry: EnginePageGeometry;
   searchResults: RailSearchResult[] | undefined;
@@ -85,17 +97,29 @@ const SheetPageHost = memo(function SheetPageHost({
   const frameHeight = quarter ? width : height;
   const { spec } = info;
   const isImage = spec.kind === "image";
+  const frameStyle: CSSProperties = {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    width: frameWidth,
+    height: frameHeight,
+    transformOrigin: "0 0",
+    transform: `scale(calc(var(--survey-page-scale, 1) * ${ENGINE_PT_PER_CSS_PX}))`,
+  };
+  const boxStyle: CSSProperties = {
+    position: "absolute",
+    width,
+    height,
+    left: (frameWidth - width) / 2,
+    top: (frameHeight - height) / 2,
+    transform: geometry.turn ? `rotate(${geometry.turn}deg)` : undefined,
+    transformOrigin: "center",
+  };
   return (
     <div
       data-page-frame={spec.key}
       style={{
-        position: "absolute",
-        left: 0,
-        top: 0,
-        width: frameWidth,
-        height: frameHeight,
-        transformOrigin: "0 0",
-        transform: `scale(calc(var(--survey-page-scale, 1) * ${ENGINE_PT_PER_CSS_PX}))`,
+        ...frameStyle,
         "--page-box-scale": `calc(var(--survey-page-scale, 1) * ${ENGINE_PT_PER_CSS_PX})`,
         pointerEvents: "none",
       } as CSSProperties}
@@ -114,13 +138,7 @@ const SheetPageHost = memo(function SheetPageHost({
         data-pdf-page-inline-offset={isImage ? undefined : 0}
         data-survey-engine-page=""
         style={{
-          position: "absolute",
-          width,
-          height,
-          left: (frameWidth - width) / 2,
-          top: (frameHeight - height) / 2,
-          transform: geometry.turn ? `rotate(${geometry.turn}deg)` : undefined,
-          transformOrigin: "center",
+          ...boxStyle,
           // The engine's canvas is the page: this box only carries the layers.
           backgroundColor: "transparent",
           overflow: "visible",
@@ -128,6 +146,25 @@ const SheetPageHost = memo(function SheetPageHost({
           pointerEvents: textSelect ? "none" : "auto",
         }}
       >
+        {spec.kind === "pdf" ? (
+          <EnginePdfMarks
+            sheet={sheet}
+            pageNumber={pageNumber}
+            pageKey={spec.key}
+            floorId={spec.floorId}
+            pageIndex={info.pageIndex}
+            sourcePageIndex={spec.sourcePageIndex}
+            pageRotation={geometry.pageRotation}
+            width={width}
+            height={height}
+            frameStyle={frameStyle}
+            boxStyle={boxStyle}
+            activeTool={activeTool}
+            textSelect={textSelect}
+            links={pdfLinks}
+            onOpenPage={onOpenPage}
+          />
+        ) : null}
         {searchResults?.length ? (
           <SearchHighlightOverlay
             width={width}
@@ -167,7 +204,9 @@ export type EngineViewerProps = {
   document: SheetDocument | null;
   pages: ReadonlyMap<string, SheetPageInfo>;
   tabActive: boolean;
-  panTool: boolean;
+  activeTool: ToolId;
+  /** The PDF's own links open on a click (the phone's bundled plan has no way to open one). */
+  pdfLinks?: boolean;
   textSelect: boolean;
   /** Whose text selection the engine's text layers hold (selection-mode.tsx). */
   selectionOwner: string | null;
@@ -186,7 +225,8 @@ export function EngineViewer({
   document: sheet,
   pages,
   tabActive,
-  panTool,
+  activeTool,
+  pdfLinks = true,
   textSelect,
   selectionOwner,
   engineRef,
@@ -350,6 +390,13 @@ export function EngineViewer({
     [],
   );
 
+  const openPage = useCallback(
+    (pageNumber: number) => {
+      engineRef.current?.goToPage(pageNumber);
+    },
+    [engineRef],
+  );
+
   const portals = useMemo(() => {
     if (!sheet || geometry.doc !== sheet) return null;
     return Object.entries(overlayHosts).map(([key, overlay]) => {
@@ -360,6 +407,11 @@ export function EngineViewer({
       if (!info || !g) return null;
       return createPortal(
         <SheetPageHost
+          sheet={sheet}
+          pageNumber={n}
+          activeTool={activeTool}
+          pdfLinks={pdfLinks}
+          onOpenPage={openPage}
           info={info}
           geometry={g}
           searchResults={searchResultsByPage[pageKey!]}
@@ -370,7 +422,7 @@ export function EngineViewer({
         `${pageKey}@${n}`,
       );
     });
-  }, [activeSearchResultId, geometry, overlayHosts, pages, searchResultsByPage, sheet, textSelect]);
+  }, [activeSearchResultId, activeTool, geometry, openPage, overlayHosts, pages, pdfLinks, searchResultsByPage, sheet, textSelect]);
 
   // Survey's keys skip a viewer behind another tab (utils/tabBehind.js);
   // Walkthru's tab shell only hides it, so the host says so (data-tab-behind).
@@ -388,7 +440,7 @@ export function EngineViewer({
         }}
         id={viewerId}
         documentSource={sheet}
-        interactionMode={textSelect ? "TextSelection" : panTool ? "Pan" : "Annotation"}
+        interactionMode={textSelect ? "TextSelection" : activeTool === "pan" ? "Pan" : "Annotation"}
         textSelectionLayerActive={textSelect}
         textSelectionLayerInteractive={textSelect}
         tabActive={tabActive}

@@ -4,6 +4,7 @@ import {
   type DrawSnapTarget,
   type SnapPoint,
 } from "@/vendor/survey-viewer/src/utils/drawSnap.js";
+import { readSnapContent } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 import { isSnapFreeModifier } from "@/vendor/survey-viewer/src/utils/snapGuides.js";
 import type { PlanSnapIndex } from "@/lib/plan-snap";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
@@ -89,7 +90,7 @@ export function snapDrawnPoint({
     angleAssistDeg: enabled ? options.angleAssistDeg : 0,
     endpointSnap: pulls,
     candidates: pulls ? marks.map(toPage) : [],
-    contentSnap: pulls && plan ? (at, tolerance, query) => plan.query(at.x, at.y, tolerance, query) : null,
+    contentSnap: pulls && plan && readSnapContent() ? (at, tolerance, query) => plan.query(at.x, at.y, tolerance, query) : null,
   });
   const at = snapped.endpoint ? snapped.point : ontoPage(from, snapped.point, page.width, page.height);
   return { point: { xPct: at.x / page.width, yPct: at.y / page.height }, target: snapped.endpoint };

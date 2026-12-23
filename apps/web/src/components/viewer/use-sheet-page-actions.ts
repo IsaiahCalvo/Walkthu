@@ -98,15 +98,21 @@ export function useSheetPageActions({
     );
     if (pages.length !== layout.pages.length) return undefined;
     const turned = new Map<string, number>(Object.entries(layout.rotations));
+    const movePage = (key: string, targetKey: string, position: "before" | "after") => {
+      const next = movePageKeys(layout.visibleKeys, [key], targetKey, position);
+      const order = buildPageOrder(pages, next, layout.hiddenKeys, turned);
+      if (order) void save(order);
+    };
     return {
       pending,
       error,
       onDismissError: clearError,
       visibleCount: layout.visibleKeys.length,
-      onMovePage: (key, targetKey, position) => {
-        const next = movePageKeys(layout.visibleKeys, [key], targetKey, position);
-        const order = buildPageOrder(pages, next, layout.hiddenKeys, turned);
-        if (order) void save(order);
+      onMovePage: movePage,
+      onStepPage: (key, step) => {
+        const at = layout.visibleKeys.indexOf(key);
+        const neighbour = at < 0 ? undefined : layout.visibleKeys[at + step];
+        if (neighbour) movePage(key, neighbour, step < 0 ? "before" : "after");
       },
       onDeletePages: (keys) => {
         const hidden = new Set([...layout.hiddenKeys, ...keys]);

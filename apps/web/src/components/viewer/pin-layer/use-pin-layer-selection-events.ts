@@ -8,7 +8,7 @@ import {
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
 import { marksHidden, setMarksHidden, subscribeMarksHidden } from "../marks-hidden";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
-import { hasBlockingEscapeOverlay } from "../use-viewer-tool-state";
+import { hasBlockingEscapeOverlay, markEscapeDropsPick } from "../use-viewer-tool-state";
 import { useViewerActiveState } from "../viewer-active-state";
 import { isSelectAllHotkey, shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { annotationIdsForAvailableEvent } from "../stroke-layer/stroke-layer-model";
@@ -140,6 +140,7 @@ export function useNodesHideWithMarks(dispatch: Dispatch<PinLayerAction>, hasOpe
  * Escape with nothing left to close drops the pick of Nodes and marks, under
  * any tool, as in Survey and as the shortcut list says. The first Escape goes
  * to what is open (a Node's card), so that is looked at before it can close.
+ * The tool stays on for this Escape; the next one goes to Pan.
  */
 export function useEscapeDropsPick(hasPick: boolean) {
   const { walkthroughId, isActive } = useViewerActiveState();
@@ -149,7 +150,9 @@ export function useEscapeDropsPick(hasPick: boolean) {
       event.key === "Escape" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     let closesSomething = false;
     const look = (event: KeyboardEvent) => {
-      if (dropsPick(event)) closesSomething = event.defaultPrevented || hasBlockingEscapeOverlay();
+      if (!dropsPick(event)) return;
+      closesSomething = event.defaultPrevented || hasBlockingEscapeOverlay();
+      if (!closesSomething && !shouldIgnoreViewerHotkeyTarget(event.target)) markEscapeDropsPick(event);
     };
     const drop = (event: KeyboardEvent) => {
       if (!dropsPick(event) || closesSomething || shouldIgnoreViewerHotkeyTarget(event.target)) return;

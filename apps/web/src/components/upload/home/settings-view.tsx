@@ -6,6 +6,7 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import type { SettingsUser } from "./home-types";
 import { ConnectedServices } from "./connected-services";
 import { AccountSection } from "./settings-account-section";
+import { AnnotationsSection } from "./settings-annotations-section";
 import { AppearanceSection } from "./settings-appearance-section";
 import { CaptureAudioSection } from "./settings-capture-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
@@ -23,7 +24,7 @@ import { HomeIcon } from "./home-icons";
 // Appearance, then the account itself), the app's own tool settings next,
 // Subscription after them.
 // Connected services sits where Survey has it, before Subscription (KAL-917).
-export type SettingsSection = "general" | "nodes" | "capture" | "connected" | "subscription";
+export type SettingsSection = "general" | "annotations" | "nodes" | "capture" | "connected" | "subscription";
 
 export function SettingsView({
   user: openedUser,
@@ -56,6 +57,7 @@ export function SettingsView({
 
   const sections: Array<{ id: SettingsSection; label: string }> = [
     { id: "general", label: "General" },
+    { id: "annotations", label: "Annotations" },
     { id: "nodes", label: "Nodes" },
     { id: "capture", label: "Capture & Audio" },
     { id: "connected", label: "Connected services" },
@@ -184,6 +186,8 @@ export function SettingsView({
           <h2 className="sr-only">{currentLabel}</h2>
           {section === "general" ? (
             <AccountSection user={user} onPreferences={setSavedPreferences} />
+          ) : section === "annotations" ? (
+            <AnnotationsSection />
           ) : section === "connected" ? (
             <ConnectedServices email={user.email ?? ""} />
           ) : section === "nodes" ? (

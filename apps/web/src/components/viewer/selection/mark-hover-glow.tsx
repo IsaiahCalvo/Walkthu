@@ -10,8 +10,8 @@ import { cloudSvgPath, hasArrowheads } from "../stroke-layer/shape-decor";
 export const HOVER_GLOW_COLOR = "#4a90e2";
 export const HOVER_GLOW_OPACITY = 0.4;
 /** Survey: max(6, width + 4) in points; marks here are in page px (0.75 pt). */
-const GLOW_MIN_PX = 8;
-const GLOW_EXTRA_PX = 16 / 3;
+export const GLOW_MIN_PX = 8;
+export const GLOW_EXTRA_PX = 16 / 3;
 /** On an arrow's head, Survey: max(3, width + 2) in points. */
 const HEAD_GLOW_MIN_PX = 4;
 const HEAD_GLOW_EXTRA_PX = 8 / 3;

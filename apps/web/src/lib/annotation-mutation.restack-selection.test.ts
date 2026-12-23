@@ -37,6 +37,13 @@ describe("restackSelection (Survey's draw-order moves for a pick)", () => {
     expect(apply(flat, restackSelection(flat, new Set(["a"]), "forward"))).toEqual(["b", "a", "c"]);
   });
 
+  it("steps one mark past the next one it overlaps, and stays put when none is there", () => {
+    const over = (a: { id: string }, b: { id: string }) => a.id + b.id === "ad" || a.id + b.id === "da";
+    expect(apply(marks, restackSelection(marks, new Set(["a"]), "forward", over))).toEqual(["b", "c", "d", "a"]);
+    expect(apply(marks, restackSelection(marks, new Set(["d"]), "backward", over))).toEqual(["d", "a", "b", "c"]);
+    expect(restackSelection(marks, new Set(["b"]), "forward", over)).toEqual([]);
+  });
+
   it("changes nothing when the mark is already on top", () => {
     expect(restackSelection(marks, new Set(["d"]), "forward")).toEqual([]);
   });

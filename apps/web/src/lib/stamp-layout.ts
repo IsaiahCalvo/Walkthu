@@ -28,6 +28,8 @@ const STAMP_FONT_PT = 11;
 const STAMP_LINE_PT = 18;
 const STAMP_BORDER_PT = 2;
 const STAMP_PAD_PT = 6;
+/** The border a stamp is saved with, in page px (2 pt). */
+export const STAMP_BORDER_PX = (STAMP_BORDER_PT * 4) / 3;
 /** The font size a stamp is saved with, in page px (11 pt). */
 export const STAMP_FONT_PX = (STAMP_FONT_PT * 4) / 3;
 
@@ -55,6 +57,8 @@ export type StampLayout = {
   /** From one line's middle to the next. */
   lineStep: number;
   border: number;
+  /** From the box's edge in to the middle of the border line. 0 = on the edge. */
+  inset: number;
   bold: boolean;
   letterSpacing: number;
 };
@@ -69,7 +73,14 @@ function wrapWords(text: string, size: number, room: number): string[] {
   return lines;
 }
 
-export function stampLayout(value: string, width: number, height: number, savedFontPx: number): StampLayout {
+/** `borderPx` is the border the stamp is saved with; it grows with the box. */
+export function stampLayout(
+  value: string,
+  width: number,
+  height: number,
+  savedFontPx: number,
+  borderPx = STAMP_BORDER_PX,
+): StampLayout {
   const text = value.trim();
   if (Math.abs(savedFontPx - STAMP_FONT_PX) > 0.05) {
     const border = Math.max(0.5, height * 0.05);
@@ -78,7 +89,7 @@ export function stampLayout(value: string, width: number, height: number, savedF
     const atOne = stampTextWidth(text, 1, true);
     const byWidth = atOne > 0 ? room / atOne : byHeight;
     const fontSize = Math.max(1, Math.min(byHeight, byWidth));
-    return { lines: [text], fontSize, lineStep: fontSize, border, bold: true, letterSpacing: fontSize * BOLD_TRACKING_EM };
+    return { lines: [text], fontSize, lineStep: fontSize, border, inset: border / 2, bold: true, letterSpacing: fontSize * BOLD_TRACKING_EM };
   }
   const scale = Math.max(0.01, Math.min(width / STAMP_BOX_PT.width, height / STAMP_BOX_PT.height));
   const room = Math.max(1, width - 2 * STAMP_PAD_PT * scale);
@@ -98,7 +109,8 @@ export function stampLayout(value: string, width: number, height: number, savedF
     lines,
     fontSize,
     lineStep: fontSize * (STAMP_LINE_PT / STAMP_FONT_PT),
-    border: STAMP_BORDER_PT * scale,
+    border: STAMP_BORDER_PT * scale * (borderPx / STAMP_BORDER_PX),
+    inset: 0,
     bold: false,
     letterSpacing: 0,
   };

@@ -1,5 +1,6 @@
 import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import type { AnnotationPoint } from "@/lib/annotation-mutation";
+import { unionPickBox, type PickBox } from "../selection/pick-move";
 import { calloutTip } from "./callout-leader";
 import { canonicalGeometry, visibleGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
 
@@ -9,8 +10,11 @@ import { canonicalGeometry, visibleGeometry, type CanonicalAnnotationStroke } fr
  * too, and a mark pasted into another app would mean nothing there.
  */
 
-/** A copy lands this far down and right of its source (share of the page). */
-export const MARK_PASTE_OFFSET_PCT = 0.02;
+/** A copy lands this far down and right of its source, in points (Survey's familyClipboard.js). */
+export const MARK_COPY_STEP_PT = 16;
+
+export type PagePoints = { width: number; height: number };
+const LETTER: PagePoints = { width: 612, height: 792 };
 
 export type CopiedMark = {
   kind: "pen" | "highlighter";
@@ -21,6 +25,8 @@ export type CopiedMarks = {
   marks: CopiedMark[];
   /** Page they came from: a paste there steps off them instead of covering them. */
   pageKey: string;
+  /** The marks where they were copied: pastedMarks steps `marks` along. */
+  original?: CopiedMark[];
 };
 
 /** Text highlights belong to the words under them, so they never copy. */
@@ -129,23 +135,47 @@ export function shiftMarks<T extends CopiedMark>(marks: readonly T[], dx: number
   });
 }
 
-/** The marks moved so the middle of their box sits on a point. */
-export function marksCenteredAt<T extends CopiedMark>(marks: readonly T[], at: AnnotationPoint): T[] {
-  const bounds = marksBounds(marks.map((mark) => mark.stroke));
-  if (!bounds) return [];
-  return shiftMarks(
-    marks,
-    at.xPct - (bounds.left + bounds.right) / 2,
-    at.yPct - (bounds.top + bounds.bottom) / 2,
-  );
+/** One axis of a duplicate's step: the other way at the page's far edge, else as far as fits. */
+function duplicateShift(step: number, low: number, high: number) {
+  if (high + step <= 1 + 1e-9) return step;
+  if (low - step >= -1e-9) return -step;
+  return Math.max(-low, Math.min(step, 1 - high));
 }
 
-/** One mark moved so the middle of its box sits on a point. */
-export function markCenteredAt(
-  stroke: CanonicalAnnotationStroke,
-  at: AnnotationPoint,
-): CanonicalAnnotationStroke | null {
-  return marksCenteredAt([{ kind: "pen", stroke }], at)[0]?.stroke ?? null;
+/** How far Duplicate moves the copies of what is in a box. */
+export function duplicateStep(bounds: PickBox, page: PagePoints = LETTER) {
+  return {
+    dx: duplicateShift(MARK_COPY_STEP_PT / page.width, bounds.left, bounds.right),
+    dy: duplicateShift(MARK_COPY_STEP_PT / page.height, bounds.top, bounds.bottom),
+  };
+}
+
+/** The copies Duplicate makes: one step right and down, kept whole on the page. */
+export function duplicatedMarks<T extends CopiedMark>(
+  marks: readonly T[],
+  page: PagePoints = LETTER,
+  /** Where the PDF's own marks in the same pick lie, so all the copies take one step. */
+  pdfBox: PickBox | null = null,
+): T[] {
+  const bounds = unionPickBox([marksBounds(marks.map((mark) => mark.stroke)), pdfBox]);
+  if (!bounds) return [];
+  const { dx, dy } = duplicateStep(bounds, page);
+  return shiftMarks(marks, dx, dy);
+}
+
+let lastPaste: { pageKey: string; at: AnnotationPoint; count: number } | null = null;
+
+/**
+ * How far past the pressed point a paste lands: nothing the first time, one
+ * more step for each paste at the same spot, so copies never hide each other.
+ */
+export function pasteRepeatPt(pageKey: string, at: AnnotationPoint, page: PagePoints = LETTER) {
+  const same =
+    lastPaste?.pageKey === pageKey &&
+    Math.abs(lastPaste.at.xPct - at.xPct) * page.width <= 2 &&
+    Math.abs(lastPaste.at.yPct - at.yPct) * page.height <= 2;
+  lastPaste = { pageKey, at, count: same ? lastPaste!.count + 1 : 0 };
+  return lastPaste.count * MARK_COPY_STEP_PT;
 }
 
 let copied: CopiedMarks | null = null;
@@ -168,7 +198,7 @@ export function copyMarks(marks: readonly CopiedMark[], pageKey: string) {
   const copyable = marks.filter((mark) => markCanCopy(mark.stroke));
   if (copyable.length === 0) return false;
   imported = null;
-  copied = { marks: copyable, pageKey };
+  copied = { marks: copyable, pageKey, original: copyable };
   for (const listener of listeners) listener();
   return true;
 }
@@ -185,26 +215,41 @@ export function subscribeCopiedMarks(listener: () => void) {
 }
 
 /**
- * The marks a paste onto a page makes. At a point: centred there. With no
- * point: on the source page they step down and right of the last paste (so
+ * The marks a paste onto a page makes. At a point: the top left corner of
+ * their box lands there, as in Survey. With no point: on the source page they step down and right of the last paste (so
  * pasting again fans the copies out, like Survey); elsewhere they keep their
  * spots.
  */
-export function pastedMarks(pageKey: string, at?: AnnotationPoint | null): CopiedMark[] | null {
+export function pastedMarks(pageKey: string, at?: AnnotationPoint | null, page: PagePoints = LETTER): CopiedMark[] | null {
   const clip = copied;
   if (!clip) return null;
-  if (at) return marksCenteredAt(clip.marks, at);
+  if (at) {
+    const bounds = marksBounds(clip.marks.map((mark) => mark.stroke));
+    if (!bounds) return [];
+    const past = pasteRepeatPt(pageKey, at, page);
+    return shiftMarks(
+      clip.marks,
+      at.xPct + past / page.width - bounds.left,
+      at.yPct + past / page.height - bounds.top,
+    );
+  }
   if (clip.pageKey !== pageKey) return shiftMarks(clip.marks, 0, 0);
-  const marks = shiftMarks(clip.marks, MARK_PASTE_OFFSET_PCT, MARK_PASTE_OFFSET_PCT);
+  const marks = shiftMarks(clip.marks, MARK_COPY_STEP_PT / page.width, MARK_COPY_STEP_PT / page.height);
   // The next paste steps from this one.
   if (marks.length > 0) copied = { ...clip, marks };
   return marks;
+}
+
+/** The copied marks at the very spots they were copied from (Survey's Paste in place). */
+export function marksPastedInPlace(): CopiedMark[] | null {
+  return copied ? shiftMarks(copied.original ?? copied.marks, 0, 0) : null;
 }
 
 /** Test hook. */
 export function clearCopiedMarks() {
   imported = null;
   copied = null;
+  lastPaste = null;
   for (const listener of listeners) listener();
 }
 
@@ -229,8 +274,21 @@ export function markClipboardCommand(event: {
   return null;
 }
 
-/** "⌘" on Apple devices, "Ctrl+" elsewhere. */
+/** ⌘/Ctrl + Shift + V: paste in place (Survey: utils/pasteInPlaceKey.js). */
+export function isPasteInPlaceKey(event: {
+  key: string;
+  code?: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}): boolean {
+  if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey) return false;
+  return event.code === "KeyV" || event.key.toLowerCase() === "v";
+}
+
+/** "⌘+" on Apple devices, "Ctrl+" elsewhere, as Survey's menu prints it. */
 export function shortcutModifier() {
   if (typeof navigator === "undefined") return "Ctrl+";
-  return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl+";
+  return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "⌘+" : "Ctrl+";
 }

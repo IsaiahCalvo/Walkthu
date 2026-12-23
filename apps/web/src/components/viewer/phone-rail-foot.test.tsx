@@ -69,6 +69,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
   resetBackLayersForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

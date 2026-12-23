@@ -13,7 +13,7 @@ import { DownloadRowIcon, SendToPlotIcon, SendToSurveyIcon } from "./share-menu-
 
 export { fileNameFrom } from "./export-download";
 
-const ROW = "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress";
+const ROW = "menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress";
 type Target = "plot" | "survey";
 
 export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget }: {
