@@ -385,7 +385,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
       {phoneHead && phoneHeaderSlot ? (
         <PhoneHeaderRow slot={phoneHeaderSlot} count={headCount} countTestId="archive-count">{selectToggle}</PhoneHeaderRow>
       ) : null}
-      <header className={`${PAGE_HEAD} ${phoneHead ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
+      <header data-toast-chrome="" className={`${PAGE_HEAD} ${phoneHead ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
         {phoneHead ? null : (
           <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
             <h1 className={PAGE_TITLE}>Archive</h1>
@@ -400,15 +400,16 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
             </div>
           </div>
         )}
-        <div className={`${PAGE_HEAD_ACTIONS} ${phoneHead ? PHONE_HEAD_ACTIONS : "phone:w-full phone:flex-wrap"}`}>
+        {/* Nothing to search: a phone's head is the title's row alone (Survey). */}
+        <div className={`${PAGE_HEAD_ACTIONS} ${phoneHead && entries?.length === 0 ? "hidden" : ""} ${phoneHead ? PHONE_HEAD_ACTIONS : "phone:w-full phone:flex-wrap"}`}>
           {projectCount && !phone ? filterPicks : null}
           {/* On a phone the Select-mode actions take the search field's row. */}
           {phoneHead && selectMode ? selectBar : entries?.length === 0 ? null : <HomeSearchField shortcut label="Search archive" value={query} onChange={setQuery} />}
         </div>
       </header>
-      {projectCount && phone ? <div className="px-2 pt-2">{filterPicks}</div> : null}
+      {projectCount && phone ? <div className="px-2.5 pt-2">{filterPicks}</div> : null}
       <div
-        className="flex min-h-0 flex-1 flex-col px-2 pb-2 phone:pt-2"
+        className="flex min-h-0 flex-1 flex-col px-2 pb-2 phone:px-2.5 phone:pb-2.5 phone:pt-2"
         onPointerDownCapture={(event) => { lastPointerType.current = event.pointerType; }}
       >
         {/* One card down to the foot of the page, its rows scrolling inside. */}

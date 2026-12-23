@@ -33,7 +33,9 @@ import {
   updateDeviceWalkthrough,
 } from "@/lib/device-walkthrough/store";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { DevicePhoneHome } from "./device-phone-home";
 import { SignInLink } from "./sign-in-link";
+import { useHomePhone } from "@/components/upload/home/home-pointer";
 import { RenameWalkthroughDialog } from "@/components/upload/home/rename-walkthrough-dialog";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { TOAST, TOAST_SPOT } from "@/components/toast-look";
@@ -305,8 +307,17 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
         ? { ...current, details: { ...current.details, name } }
         : current,
     );
+    void refreshFiles();
     return null;
-  }, []);
+  }, [refreshFiles]);
+  const renameDialog = renaming ? (
+    <RenameWalkthroughDialog
+      initialName={renaming.name}
+      onSave={(name) => saveName(renaming.id, name)}
+      onClose={() => setRenaming(null)}
+    />
+  ) : null;
+  const phone = useHomePhone();
 
   if (open.status === "loading") {
     return (
@@ -353,15 +364,34 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             </div>
           </div>
         ) : null}
-        {renaming ? (
-          <RenameWalkthroughDialog
-            initialName={renaming.name}
-            onSave={(name) => saveName(renaming.id, name)}
-            onClose={() => setRenaming(null)}
-          />
-        ) : null}
+        {renameDialog}
       </div>
       </PhoneWalkFrameProvider>
+    );
+  }
+
+  // The phone app: Survey's phone Home for a visitor.
+  if (phone && !signedIn) {
+    return (
+      <>
+        <DevicePhoneHome
+          files={files}
+          busy={busy}
+          error={error}
+          missing={open.status === "missing"}
+          onOpen={(id) => {
+            showFileInAddress(id);
+            void openFile(id);
+          }}
+          onAddFile={addFile}
+          onRename={(id, name) => setRenaming({ id, name })}
+          onDelete={async (ids) => {
+            await Promise.all(ids.map((id) => removeDeviceWalkthrough(id)));
+            await refreshFiles();
+          }}
+        />
+        {renameDialog}
+      </>
     );
   }
 

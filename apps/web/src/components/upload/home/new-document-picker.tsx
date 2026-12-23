@@ -41,6 +41,10 @@ type Props = {
   initialSource?: ImportSource | null;
   /** False while it fades out (its parent keeps it for the exit). */
   open?: boolean;
+  /** No account (the phone app's Home without one): the account's files and
+   * cloud storage ask to sign in, and only a PDF can be opened (Survey's
+   * SuiteImportModal, signed out). */
+  onSignIn?: () => void;
 };
 
 async function accountDocuments(source: Source, project?: ProjectEntry | null): Promise<Entry[]> {
@@ -105,15 +109,16 @@ export async function downloadSurveyPdf(name: string, path: string): Promise<Fil
   return new File([data], `${name.replace(/\.pdf$/i, "")}.pdf`, { type: "application/pdf" });
 }
 
-export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onNewProject, storageOnly, initialSource, open = true }: Props) {
+export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onNewProject, storageOnly, initialSource, open = true, onSignIn }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const keepFocus = useDialogFocus(dialog);
   // Survey's box shows the first app's files at once; Walkthru's first is Survey.
+  const guest = Boolean(onSignIn);
   const [source, setSource] = useState<Source | null>(
-    initialSource === "survey" || initialSource === "plot" ? initialSource : initialSource ? null : "survey",
+    guest ? null : initialSource === "survey" || initialSource === "plot" ? initialSource : initialSource ? null : "survey",
   );
-  const showMicrosoft = !initialSource || initialSource === "microsoft";
-  const showDrive = !initialSource || initialSource === "drive";
+  const showMicrosoft = !guest && (!initialSource || initialSource === "microsoft");
+  const showDrive = !guest && (!initialSource || initialSource === "drive");
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -231,7 +236,17 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
             {onNewProject && <button type="button" className={BUTTON} disabled={busy} onClick={() => { onClose(); onNewProject(); }}>New project</button>}
           </div>
         </section> : null}
-        {!storageOnly && (!initialSource || source) ? <section aria-label="From your Kal Voe account">
+        {guest ? <>
+          <section aria-label="From your Kal Voe account">
+            <h3>From your Kal Voe account</h3>
+            <button type="button" className={BUTTON} onClick={() => { onClose(); onSignIn?.(); }}>Sign in to see your Kal Voe files</button>
+          </section>
+          <section aria-label="From Cloud Storage">
+            <h3>From Cloud Storage</h3>
+            <p className="text-[12px] leading-[1.4] text-[var(--ink-soft)]">Sign in to use OneDrive, SharePoint, or Google Drive.</p>
+          </section>
+        </> : null}
+        {!guest && !storageOnly && (!initialSource || source) ? <section aria-label="From your Kal Voe account">
           <h3>From your Kal Voe account</h3>
           <div className="suite-import-account">
             <div className="suite-import-account-nav">
@@ -300,7 +315,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
         </section>}
         {!storageOnly && (!initialSource || initialSource === "file") && <section aria-label="From this device">
           <h3>From this device</h3>
-          <input ref={fileInput} aria-label="Choose file" type="file" accept={DOCUMENT_FILE_ACCEPT} className="sr-only" tabIndex={-1} disabled={busy}
+          <input ref={fileInput} aria-label="Choose file" type="file" accept={guest ? "application/pdf,.pdf" : DOCUMENT_FILE_ACCEPT} className="sr-only" tabIndex={-1} disabled={busy}
             onChange={(event) => { const files = event.target.files; pickFiles(files); event.target.value = ""; }} />
           <button type="button" className="suite-import-drop" data-dragging={dragDepth > 0 ? "true" : "false"} disabled={busy}
             aria-describedby="new-document-file-formats"
@@ -312,7 +327,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
             <HomeIcon name="upload" size={19} />
             <span>
               <strong>Choose a file</strong><span className="suite-import-drop-hint"> or drop it here</span>
-              <small id="new-document-file-formats">PDF, Visio, Excel, Kal Voe job (.kvjob), or photo</small>
+              <small id="new-document-file-formats">{guest ? "PDF" : "PDF, Visio, Excel, Kal Voe job (.kvjob), or photo"}</small>
             </span>
           </button>
         </section>}

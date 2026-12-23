@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { useRef } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -52,9 +54,11 @@ describe("Home's tab bar in Walkthru's phone app (Survey's mobileNav=tabs)", () 
 
   it("reaches the screen's foot under the home indicator, its tabs above it", () => {
     render(<PhoneHomeTabs section="home" onChange={() => {}} />);
-    const bar = screen.getByTestId("phone-home-tabs");
-    expect(bar.style.marginBottom).toBe("calc(-1 * var(--app-safe-bottom, 0px))");
-    expect(bar.style.paddingBottom).toBe("calc(4px + var(--app-safe-bottom, 0px))");
+    expect(screen.getByTestId("phone-home-tabs").classList.contains("phone-home-tabs")).toBe(true);
+    const css = readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+    const rule = css.slice(css.indexOf("\n.phone-home-tabs {"), css.indexOf("}", css.indexOf("\n.phone-home-tabs {")));
+    expect(rule).toContain("margin-bottom: calc(-1 * var(--app-safe-bottom, 0px))");
+    expect(rule).toContain("calc(4px + var(--home-tabs-safe) - var(--lower))");
   });
 });
 

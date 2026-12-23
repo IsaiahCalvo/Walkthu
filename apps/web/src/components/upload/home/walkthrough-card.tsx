@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
-import { RowPictureHeight } from "../row-picture-height";
+import { PHONE_ROW_PICTURE, RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
+import { useHomePhone } from "./home-pointer";
 import { fmtEditedTime, fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { DOCUMENT_ROW_BUTTON, DOCUMENT_ROW_GRID, DOCUMENT_PICTURE, DOCUMENT_FILE } from "./home-control-classes";
@@ -82,6 +83,7 @@ export function WalkthroughCard({
   nameSiblings?: readonly string[];
 }) {
   const intentProps = useOpenIntent(onOpenIntent);
+  const phone = useHomePhone();
   const project = w.project?.name ?? "";
   const size = fmtSize(w.size_bytes);
   const editedTime = fmtEditedTime(w.updated_at);
@@ -313,8 +315,10 @@ export function WalkthroughCard({
         {selectMode ? <SelectCheckbox checked={isSelected} /> : null}
       </span>
       <span className={DOCUMENT_PICTURE} data-ledger-cell="picture">
-        <RowPictureHeight.Provider value={row.thumb}>
-          <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="row" />
+        <RowPictureHeight.Provider value={phone ? PHONE_ROW_PICTURE.height : row.thumb}>
+          <RowPictureMaxWidth.Provider value={phone ? PHONE_ROW_PICTURE.width : null}>
+            <WalkthroughThumbnail walkthroughId={w.id} thumbnail={w.thumbnail} variant="row" />
+          </RowPictureMaxWidth.Provider>
         </RowPictureHeight.Provider>
       </span>
       <span className={DOCUMENT_FILE} data-ledger-cell="file" style={{ paddingTop: row.pad, paddingBottom: row.pad }}>
@@ -416,7 +420,7 @@ function MoreButton({
           ? "relative"
           : placement === "grid"
             ? "absolute z-10 right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-[-7px]"
+            : "absolute z-10 right-[6px] top-1/2 -translate-y-1/2 phone:right-auto phone:left-1"
       }`}
     >
       <MoreDots />

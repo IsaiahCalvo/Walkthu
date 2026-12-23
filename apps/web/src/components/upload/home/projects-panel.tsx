@@ -64,7 +64,10 @@ function ProjectsPanelBody({
   userId = null,
   onChanged,
   phoneHeaderSlot = null,
+  onPhoneTitle,
 }: {
+  /** The open project's name for a phone's header, or null for the list. */
+  onPhoneTitle?: (name: string | null) => void;
   /** A phone's header row (the rail's), where the count goes beside the
    * title, as Documents puts its own (Survey's phone header). */
   phoneHeaderSlot?: HTMLElement | null;
@@ -357,6 +360,12 @@ function ProjectsPanelBody({
   // not in use; `phone:hidden` keeps the phone's first paint right too.
   const onePaneHidden = twoPane ? "phone:hidden" : "hidden";
   // Beside the name on a desktop; in the phone's second header row.
+  const phoneTitle = countInHeader && showDetailOnPhone ? project?.name ?? null : null;
+  useEffect(() => {
+    onPhoneTitle?.(phoneTitle);
+    return () => onPhoneTitle?.(null);
+  }, [onPhoneTitle, phoneTitle]);
+
   const backToProjects = countInHeader ? (
     <button type="button" className={`${BUTTON} ${PHONE_CONTROL}`} aria-label="All projects" onClick={showAllProjects}>
       <HomeIcon name="chevronLeft" />
@@ -399,7 +408,7 @@ function ProjectsPanelBody({
         </PhoneHeaderRow>
       ) : null}
       {/* Survey's page head: a 20px title and its count, search on the right. */}
-      <header className={`${PAGE_HEAD} ${countInHeader ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
+      <header data-toast-chrome="" className={`${PAGE_HEAD} ${countInHeader ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
         {countInHeader ? null : (
           <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
             <h1 className={PAGE_TITLE}>Projects</h1>
@@ -451,7 +460,7 @@ function ProjectsPanelBody({
         onClose={() => setMakingIn(null)}
         onCreate={(file, wanted) => onFile(file, makingIn, wanted)}
       /> : null}
-      <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:pt-2`}>
+      <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:px-2.5 phone:pb-2.5 phone:pt-2`}>
         <ProjectListPane
           projects={shownProjects}
           loading={!list && !listFailed}
@@ -502,7 +511,9 @@ function ProjectsPanelBody({
                     {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
                   </nav>
                 )}
-                <div className="flex min-w-[160px] flex-1 items-center gap-2.5">
+                {/* On a phone the name has its own line, as Survey's, so the
+                    buttons never cut it short. */}
+                <div className="flex min-w-[160px] flex-1 items-center gap-2.5 phone:basis-full">
                   <h2 className={DETAIL_TITLE} aria-label={project.name}>
                     {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
                   </h2>

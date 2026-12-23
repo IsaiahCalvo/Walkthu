@@ -332,7 +332,7 @@ export function ProjectFiles({
                           <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate leading-[16px]">{name}</span>
+                          <span className="block truncate leading-[16px] phone:text-[13px] phone:font-semibold">{name}</span>
                           <span className="hidden truncate leading-[1.4] text-[var(--ink-muted)] phone:block">
                             {fmtLongDate(doc?.updated_at)}
                           </span>
