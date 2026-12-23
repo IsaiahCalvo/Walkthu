@@ -23,6 +23,7 @@ import {
 } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
+import { usePickPresence } from "./selection/pick-presence";
 import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
@@ -300,6 +301,7 @@ export function PdfImportedAnnotationOverlay({
       new Set(selectedAnnotationId ? [selectedAnnotationId] : []),
     [selectedAnnotationId, selectedAnnotationIds],
   );
+  usePickPresence(effectiveSelectedAnnotationIds, ownsActiveViewer);
   const orderedAnnotations = useMemo(
     () => sortedImportedMarks(annotations),
     [annotations],

@@ -260,6 +260,8 @@ export function mapSourceAnnotation(
     if (stroke.text.kind === "stamp") {
       return [{
         type: "stamp",
+        borderPx: stroke.widthPx,
+        ...(stroke.rotationDeg ? { corners: toPctPoints(points.slice(0, 4)) } : {}),
         id: source.id,
         leftPct,
         topPct,

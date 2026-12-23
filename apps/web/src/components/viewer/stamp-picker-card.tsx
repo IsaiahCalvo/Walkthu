@@ -6,13 +6,15 @@ import { saveCustomStampsAction } from "@/app/actions/account-actions";
 import { CloseIcon } from "@/components/ui/action-icons";
 import { viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
-import { STAMP_BOX_PT, STAMP_FONT_PX, stampLayout } from "@/lib/stamp-layout";
 import { MAX_CUSTOM_STAMPS, MAX_STAMP_LENGTH, normalizeCustomStamps } from "@/lib/user-preferences";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { hasAnyPageSelection } from "@/vendor/survey-viewer/src/utils/pageSelectionPresence.js";
+import { watchStampDrag } from "./stroke-layer/held-mark";
+import { StampDrawing } from "./stroke-layer/stamp-drawing";
 import {
   REVIEW_STAMP_PRESETS,
-  STAMP_COLOR,
   STAMP_PRESETS,
+  closeStampPick,
   requestPlaceStamp,
   setCustomStamps,
   setPickedStamp,
@@ -25,39 +27,22 @@ import "./stamp-picker-card.css";
 // Walkthru's own words, less the two Survey's list already has.
 const SITE_STAMPS = STAMP_PRESETS.filter((text) => !(REVIEW_STAMP_PRESETS as readonly string[]).includes(text));
 
-/** A stamp drawn as it lands on the page. */
-function StampDrawing({ text }: { text: string }) {
-  const { width, height } = STAMP_BOX_PT;
-  const { lines, fontSize, lineStep, border } = stampLayout(text, width, height, STAMP_FONT_PX);
-  const first = height / 2 - ((lines.length - 1) * lineStep) / 2;
-  return (
-    <svg className="stamp-card__stamp" viewBox={`-2 -2 ${width + 4} ${height + 4}`} aria-hidden="true">
-      <rect width={width} height={height} fill="none" stroke={STAMP_COLOR} strokeWidth={border} />
-      {lines.map((line, index) => (
-        <text
-          key={line}
-          x={width / 2}
-          y={first + index * lineStep}
-          fill={STAMP_COLOR}
-          fontSize={fontSize}
-          fontFamily="Helvetica"
-          textAnchor="middle"
-          dominantBaseline="central"
-        >
-          {line}
-        </text>
-      ))}
-    </svg>
-  );
-}
-
 /**
  * Survey's Stamp card (StampPickerCard.jsx): it floats at the top right of the
  * page while the Stamp tool is on. With a mouse, a tile stays picked and each
  * click on the page drops that stamp. A finger only pans, so a tap on a tile
  * drops the stamp mid-page and closes the card.
  */
-export function StampPickerCard({ walkthroughId, onClose }: { walkthroughId: string | null; onClose: () => void }) {
+export function StampPickerCard({
+  walkthroughId,
+  belowRow = false,
+  onClose,
+}: {
+  walkthroughId: string | null;
+  /** The tool options row lies over the top of the page: stand clear of it. */
+  belowRow?: boolean;
+  onClose: () => void;
+}) {
   const picked = usePickedStamp();
   const custom = useCustomStamps();
   const deviceFile = useIsDeviceFile();
@@ -66,6 +51,7 @@ export function StampPickerCard({ walkthroughId, onClose }: { walkthroughId: str
   const [draft, setDraft] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
   const pointerType = useRef("mouse");
+  const press = useRef({ dragging: false });
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -90,16 +76,17 @@ export function StampPickerCard({ walkthroughId, onClose }: { walkthroughId: str
     };
   }, []);
 
-  useEffect(() => () => setPickedStamp(null), []);
+  useEffect(() => closeStampPick, []);
 
-  // Escape lets go of the picked stamp first, then closes the card.
+  // Escape first lets go of the picked stamp and the page's pick (their own
+  // handlers in the stroke layer), then closes the card.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (picked || hasAnyPageSelection()) return;
       event.preventDefault();
       event.stopPropagation();
-      if (picked) setPickedStamp(null);
-      else onCloseRef.current();
+      onCloseRef.current();
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
@@ -153,17 +140,20 @@ export function StampPickerCard({ walkthroughId, onClose }: { walkthroughId: str
       data-tip-side="below"
       onPointerDown={(event) => {
         pointerType.current = event.pointerType || "mouse";
+        press.current = watchStampDrag(event, text);
       }}
-      onClick={() => pick(text)}
+      onClick={() => {
+        if (!press.current.dragging) pick(text);
+      }}
     >
-      <StampDrawing text={text} />
+      <StampDrawing text={text} className="stamp-card__stamp" pad={2} />
     </button>
   );
   const full = custom.length >= MAX_CUSTOM_STAMPS;
 
   if (!frame || typeof document === "undefined") return null;
   return createPortal(
-    <section className="stamp-card" data-testid="stamp-picker-card" aria-label="Stamp" style={{ ...frame, "--stamp-card-top": `${frame.top}px` } as CSSProperties}>
+    <section className="stamp-card" data-testid="stamp-picker-card" aria-label="Stamp" data-below-row={belowRow || undefined} style={{ ...frame, "--stamp-card-top": `${frame.top}px` } as CSSProperties}>
       <header className="stamp-card__head">
         <div className="stamp-card__title">Stamp</div>
         <button type="button" className="stamp-card__close" aria-label="Close" data-tip="Close" data-tip-side="below" onClick={onClose}>

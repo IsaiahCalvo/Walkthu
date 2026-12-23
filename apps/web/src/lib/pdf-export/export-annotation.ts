@@ -196,6 +196,9 @@ export type ExportDimension = {
 export type ExportStamp = {
   type: "stamp";
   id: string;
+  borderPx: number;
+  /** A turned stamp's corners: top-left, top-right, bottom-right, bottom-left. */
+  corners?: PctPoint[];
   leftPct: number;
   topPct: number;
   widthPct: number;

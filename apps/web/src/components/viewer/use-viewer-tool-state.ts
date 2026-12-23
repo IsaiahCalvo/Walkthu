@@ -125,7 +125,9 @@ export function useViewerToolState({
         ) {
           return;
         }
-        if (hasBlockingEscapeOverlay() || pickDroppingEscapes.has(event)) return;
+        if (hasBlockingEscapeOverlay()) return;
+        // The Stamp card shuts with the pick, in one press, as Survey's.
+        if (pickDroppingEscapes.has(event) && activeToolRef.current !== "stamp") return;
         if (activeToolRef.current === "pan" && !spacePanRestoreToolRef.current) return;
         event.preventDefault();
         spacePanRestoreToolRef.current = null;

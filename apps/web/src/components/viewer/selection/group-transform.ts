@@ -75,8 +75,7 @@ export function groupNeedsUniformScale(
  * lock badge says why); a text highlight belongs to its words and never
  * moves, so a pick holding one keeps the frame move-only too (Walkthru's
  * group move leaves highlights where they are). A callout hides the rotate
- * grabber, as in Survey; so does a stamp, which Walkthru never turns on its
- * own either.
+ * grabber, as in Survey.
  */
 export function groupHandlesAllowed(strokes: ReadonlyArray<GroupStroke>): {
   resize: boolean;
@@ -85,10 +84,7 @@ export function groupHandlesAllowed(strokes: ReadonlyArray<GroupStroke>): {
   if (strokes.length < 2) return { resize: false, rotate: false };
   const movable = strokes.every((stroke) => !stroke.locked && !stroke.textMarkup);
   if (!movable) return { resize: false, rotate: false };
-  const unturnable = strokes.some(
-    (stroke) => stroke.text?.kind === "callout" || stroke.text?.kind === "stamp",
-  );
-  return { resize: true, rotate: !unturnable };
+  return { resize: true, rotate: !strokes.some((stroke) => stroke.text?.kind === "callout") };
 }
 
 type Point = { x: number; y: number };
