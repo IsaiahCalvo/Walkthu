@@ -52,7 +52,7 @@ function Hub({ startOpen = false }: { startOpen?: boolean }) {
 
 const sheet = () => screen.getByTestId("hub");
 
-it("stays in the page while shut: hidden, inert, no dialog, no dim, its panels still mounted", () => {
+it("stays in the page while shut: hidden, inert, no dialog, no dim, its panels still mounted", async () => {
   mounts.count = 0;
   mounts.unmounts = 0;
   render(<Hub />);
@@ -64,6 +64,11 @@ it("stays in the page while shut: hidden, inert, no dialog, no dim, its panels s
   // Nothing on the page finds a modal dialog while it is shut.
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(mounts.count).toBe(1);
+  // Nor does Survey's pinned bar step aside for it (PinnedToolsDock.css).
+  expect(document.querySelector(".mobile-pdf-sheet:not(.is-collapsed)")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+  await act(async () => {});
+  expect(document.querySelector(".mobile-pdf-sheet:not(.is-collapsed)")).toBe(sheet());
 });
 
 it("rises as the modal dialog, then slides out and stays mounted, ready to rise again from the bottom", async () => {

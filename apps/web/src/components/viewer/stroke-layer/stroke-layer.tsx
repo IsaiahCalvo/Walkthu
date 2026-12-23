@@ -5950,7 +5950,7 @@ function PageStrokeOverlay({
               ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
               : (isTextMarkup && isPicked) ||
                 (selectedAnnotationIds.size > 1 && isPicked);
-          if (!glow || erasePreview.get(a.id) === "deleted") return [];
+          if (!glow) return [];
           if ((a.stroke.lineStyle === "cloud") !== underInk) return [];
           return [
             <MarkHoverGlow
