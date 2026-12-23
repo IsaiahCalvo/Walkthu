@@ -17,8 +17,8 @@ import { toolIconMask } from "./survey-tool-icons";
  * sit": on a phone, Share sits at the foot of the left tool rail, above
  * More). Each menu opens beside the button that opened it.
  *
- * More holds the drawing choices that the desktop keeps under the pen's
- * Draw settings, as Survey's phone More does (owner 2026-12-08): Annotate
+ * More holds the drawing choices that the desktop keeps at the foot
+ * of its right rail, as Survey's phone More does (owner 2026-12-08): Annotate
  * with (Pencil or Touch, or Stylus only) and Hold to shape.
  */
 export function PhoneRailFoot({

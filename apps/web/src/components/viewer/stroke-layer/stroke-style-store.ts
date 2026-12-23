@@ -82,9 +82,24 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   highlighter: { ...annotationDefaults.highlighter, lineStyle: "solid" },
   // Survey starts all three lines in the same red.
   textLineColors: { underline: "#ff0000", strikeout: "#ff0000", squiggly: "#ff0000" },
-  // Survey's text starts at 16 pt.
-  text: { color: annotationDefaults.text.color, widthPx: annotationDefaults.text.fontSizePx, opacity: 1, lineStyle: "solid" },
-  callout: { color: annotationDefaults.text.color, widthPx: annotationDefaults.text.fontSizePx, opacity: 1, lineStyle: "solid" },
+  // Survey's text box: 16 pt words in a thin black box with no fill.
+  text: {
+    color: annotationDefaults.text.color,
+    widthPx: annotationDefaults.text.fontSizePx,
+    opacity: 1,
+    lineStyle: "solid",
+    textFormat: { borderColor: "#000000", borderWidth: 1.333 },
+  },
+  // Survey's callout: 14 pt slate words in the middle of a white box with a 2 pt red line.
+  callout: {
+    color: "#1e293b",
+    widthPx: 18.667,
+    opacity: 1,
+    lineStyle: "solid",
+    textFormat: {
+      borderColor: "#ff0000", borderWidth: 2.667, fillColor: "#ffffff", fillOpacity: 0.9, verticalAlign: "middle",
+    },
+  },
   // Survey starts every shape at 2 pt red.
   // The Arrow ends in Survey's open arrow.
   shapes: Object.fromEntries(
@@ -236,8 +251,8 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
     pen: sanitizeToolStyle(state.pen, DEFAULT_STROKE_STYLE_STATE.pen),
     highlighter: sanitizeToolStyle(state.highlighter, DEFAULT_STROKE_STYLE_STATE.highlighter),
     textLineColors: sanitizeTextLineColors(state.textLineColors),
-    text: sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text),
-    callout: sanitizeToolStyle(state.callout ?? state.text, DEFAULT_STROKE_STYLE_STATE.callout),
+    text: withBoxPaint(sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text), DEFAULT_STROKE_STYLE_STATE.text),
+    callout: savedCalloutStyle(state.callout),
     shapes: Object.fromEntries(
       SHAPE_STYLE_TOOLS.map((tool) => [
         tool,
@@ -248,6 +263,21 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
     ) as Record<ShapeStyleTool, StrokeToolStyle>,
     eraser: sanitizeEraserSettings(state.eraser),
   };
+}
+
+/** Styles saved before text boxes had a box of their own start with today's. */
+function withBoxPaint(style: StrokeToolStyle, fallback: StrokeToolStyle): StrokeToolStyle {
+  const { borderColor, borderOpacity, borderWidth, fillColor } = style.textFormat ?? {};
+  if ([borderColor, borderOpacity, borderWidth, fillColor].some((value) => value !== undefined)) return style;
+  return { ...style, textFormat: { ...fallback.textFormat, ...style.textFormat } };
+}
+
+function savedCalloutStyle(raw: Partial<StrokeToolStyle> | undefined): StrokeToolStyle {
+  const fallback = DEFAULT_STROKE_STYLE_STATE.callout;
+  const { color, fontSizePx } = annotationDefaults.text;
+  // The old starting callout, never touched.
+  if (!raw || (!raw.textFormat && raw.color === color && raw.widthPx === fontSizePx)) return fallback;
+  return withBoxPaint(sanitizeToolStyle(raw, fallback), fallback);
 }
 
 const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
@@ -334,6 +364,8 @@ function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {
           ? value.borderColor
           : undefined,
     borderWidth: typeof value.borderWidth === "number" ? value.borderWidth : undefined,
+    fillOpacity: typeof value.fillOpacity === "number" ? value.fillOpacity : undefined,
+    borderOpacity: typeof value.borderOpacity === "number" && value.borderOpacity > 0 ? value.borderOpacity : undefined,
     arrowheadStyle: typeof value.arrowheadStyle === "string" ? value.arrowheadStyle : undefined,
     lineStyle:
       value.lineStyle === "solid" ||

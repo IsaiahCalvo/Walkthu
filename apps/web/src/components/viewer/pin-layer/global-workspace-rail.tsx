@@ -241,7 +241,7 @@ export function GlobalWorkspaceRail({
           })}
         </div>
         {railControls ? (
-          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-2">
+          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] py-2">
             {/* Survey keeps the zoom and page controls in the strip, open or not. */}
             {cloneElement(railControls, { railOpen: false })}
           </div>

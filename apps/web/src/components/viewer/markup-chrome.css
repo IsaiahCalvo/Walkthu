@@ -18,7 +18,9 @@
   flex: 0 0 auto;
   box-sizing: border-box;
   color: var(--text-2);
-  background: var(--surface-3);
+  /* A field rests on raised, hovers to raised-2 and presses to pressed-2
+     (SUITE-RULES, "a control that already rests on raised"). */
+  background: var(--hover);
   border: 0;
   border-radius: var(--chrome-field-radius);
   font: 600 11px/1 var(--font-ui);
@@ -32,9 +34,9 @@
 }
 
 @media (hover: hover) {
-  .chrome-pill:hover {
+  .chrome-pill:not(:disabled):hover {
     color: var(--text-1);
-    background: var(--hover);
+    background: var(--surface-3);
   }
 }
 
@@ -116,8 +118,37 @@
   background: var(--pressed);
 }
 
+/* A pressed one sits on a plate, as Survey's (AppShell textToggleStyle). */
 .chrome-text-toggle[aria-pressed="true"] {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+/* "Aa" is a word, not a chip: only its ink says it is on. */
+.chrome-text-toggle.chrome-text-toggle--aa {
+  width: auto;
+  min-width: auto;
+  padding: 0 7px;
+  font: 800 12px/1 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+.chrome-text-toggle--aa[aria-pressed="true"] {
   color: var(--accent);
+  background: transparent;
+}
+
+/* The caption hangs off the row's start, so the row centres on its controls. */
+.chrome-text-caption {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.chrome-text-caption > .chrome-label {
+  position: absolute;
+  right: 100%;
+  margin-right: var(--chrome-gap);
 }
 
 /* The rule between groups in a bar: 16px tall, 8px clear each side. */
@@ -155,19 +186,21 @@
   animation: chrome-menu-in var(--motion-menu) var(--ease-out);
 }
 
+/* A menu of actions hung from a tool button (Image), as Survey's .hub-menu. */
+.chrome-action-menu {
+  min-width: 180px;
+  padding: 4px;
+}
+
 .chrome-menu[data-side="top"] {
   animation-name: chrome-menu-in-up;
 }
 
-/* A closing menu goes back the way it came, faster, on the ease-in curve
-   (SUITE-RULES Motion, menu exit), and takes no clicks while it goes. */
+/* A closing menu fades where it is, faster, on the ease-in curve, as Survey's
+   does (SUITE-RULES Motion, menu exit), and takes no clicks while it goes. */
 .chrome-menu[data-leaving] {
   animation: chrome-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
   pointer-events: none;
-}
-
-.chrome-menu[data-side="top"][data-leaving] {
-  animation-name: chrome-menu-out-up;
 }
 
 .chrome-menu__option {
@@ -421,11 +454,7 @@
 }
 
 @keyframes chrome-menu-out {
-  to { opacity: 0; transform: translateY(-8px); }
-}
-
-@keyframes chrome-menu-out-up {
-  to { opacity: 0; transform: translateY(8px); }
+  to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -762,31 +791,32 @@
   }
 }
 
-/* Match Survey's color picker preview card (#444): live preview on a white
-   paper strip seated directly above CompactColorPicker. */
+/* Survey's colour picker preview card (#444): what the tool draws, on grey
+   paper, as wide as the picker under it (Survey QuickStyleControls.css). */
 [data-annotation-color-picker]:has(> .tool-style-preview) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
 }
 .tool-style-preview {
+  /* The picker sets the width; the drawing never widens it. */
+  width: 0;
+  min-width: 100%;
   margin-bottom: 6px;
   padding: 8px;
   box-sizing: border-box;
-  background: var(--bg-elev-2);
-  border: 1px solid var(--border-2);
-  border-radius: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
 }
 .tool-style-preview__paper {
   height: 40px;
-  border-radius: 6px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   overflow: hidden;
+  background: #e4e6ea;
+  border-radius: var(--radius-md);
 }
 .tool-style-preview__paper > svg {
   width: 100%;
@@ -1008,12 +1038,13 @@
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: var(--bg-elev-2);
-  color: var(--accent);
+  /* Survey's sample ink on its slate, the same in both modes. */
+  background: #23272e;
+  color: #ff5a5f;
   box-shadow: 0 0 0 2px transparent;
 }
 .pen-types__tile.is-current .pen-types__disc {
-  box-shadow: 0 0 0 2px var(--text-primary), 0 0 0 3px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px rgba(0, 0, 0, 0.35);
 }
 .pen-types__name {
   font-weight: 600;
@@ -1031,29 +1062,33 @@
   line-height: 1.25;
   font-size: 11px;
 }
-/* suite-match: the pen menu fits its 280px card, so no tile is clipped,
-   and a long description wraps under its name instead of running off. */
+/* Survey's sizes (PenTypePicker.css .pen-types-popover--suite): 280px across
+   with the menu card's own 5px inset, tiles 6px in from that, so a tile's
+   words get 77px and "Dynamic width" stays on one line. */
 .pen-types-popover--suite {
+  width: 268px;
   min-width: 0;
-  width: 100%;
-  max-width: none;
+  max-width: 100%;
+  padding: 0;
   box-sizing: border-box;
 }
 .pen-types-popover--suite .pen-types {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px;
 }
 .pen-types-popover--suite .pen-types__tile {
   min-width: 0;
+  padding: 6px 2px;
 }
-.pen-types-popover--suite .pen-types__name,
-.pen-types-popover--suite .pen-types__sub {
-  max-width: 100%;
-  text-align: center;
-  overflow-wrap: anywhere;
+.pen-types-popover--suite .pen-types__name {
+  line-height: 16px;
+  white-space: nowrap;
 }
 .pen-types-popover--suite .pen-types__sub {
   white-space: normal;
-  line-height: 1.25;
+  line-height: 14px;
+  overflow-wrap: normal;
+  text-wrap: balance;
 }
 .pen-types__pill-sample {
   display: inline-flex;
@@ -1269,50 +1304,68 @@
   }
 }
 
+/* The opacity pill's card: a slider and its number, no heading (Survey
+   src/components/OpacityMenu.css). */
 .chrome-menu.chrome-opacity-dialog {
-  width: min(220px, calc(100vw - 16px));
-  padding: 10px 12px;
+  width: min(192px, calc(100vw - 16px));
+  padding: 4px 10px 4px 16px;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
 }
 
-.chrome-opacity-dialog__heading {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-primary);
+.chrome-opacity-dialog__value {
+  min-width: 38px;
+  font: var(--menu-font);
   font-variant-numeric: tabular-nums;
+  text-align: end;
 }
 
 .chrome-opacity-slider {
-  display: grid;
-  align-items: center;
+  position: relative;
+  flex: 1;
   height: 32px;
-  margin: 0 7px;
+  border-radius: var(--radius-xs);
   touch-action: none;
-  cursor: ew-resize;
+  cursor: grab;
+}
+
+.chrome-opacity-slider:active {
+  cursor: grabbing;
+}
+
+.chrome-opacity-slider__track,
+.chrome-opacity-slider__thumb {
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
 }
 
 .chrome-opacity-slider__track {
-  position: relative;
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(to right, transparent, var(--opacity-ink)), var(--bg-elev-3);
+  inset-inline: -5px;
+  height: 8px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-xs);
+  background:
+    linear-gradient(to right, transparent, var(--opacity-ink)),
+    repeating-conic-gradient(#fff 0% 25%, #cfcfcf 0% 50%) 0 0 / 8px 8px;
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
-.chrome-opacity-slider__track::after {
-  position: absolute;
-  top: 50%;
+.chrome-opacity-slider__thumb {
   left: var(--opacity-progress);
-  width: 14px;
+  width: 12px;
   height: 14px;
-  border: 2px solid var(--text-primary);
-  border-radius: 50%;
-  background: var(--bg-elev-1);
+  box-sizing: border-box;
   transform: translate(-50%, -50%);
-  content: "";
+  border: 1px solid var(--text-2);
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
 }
 
 .chrome-opacity-slider:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 
 /* Phone with the tools in the left rail (viewer-toolbar.tsx,

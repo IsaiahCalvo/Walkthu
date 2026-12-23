@@ -26,10 +26,10 @@ describe("viewer toolbar icon contract", () => {
       ["shape-polyline", "Polyline", "shape-polyline"],
       ["shape-line", "Line", "shape-line"],
       ["shape-arrow", "Arrow", "shape-arrow"],
-      ["measure-length", "Measure length", "measure-length"],
-      ["measure-area", "Measure area", "measure-area"],
-      ["measure-perimeter", "Measure perimeter", "measure-perimeter"],
-      ["measure-angle", "Measure angle", "measure-angle"],
+      ["measure-length", "Length", "measure-length"],
+      ["measure-area", "Area", "measure-area"],
+      ["measure-perimeter", "Perimeter", "measure-perimeter"],
+      ["measure-angle", "Angle", "measure-angle"],
       ["text", "Text", "survey-text"],
       ["callout", "Callout", "survey-callout"],
       ["stamp", "Stamp", "stamp"],
@@ -54,6 +54,7 @@ describe("viewer toolbar icon contract", () => {
 
   it("uses the requested viewer tool hotkeys", () => {
     expect(VIEWER_TOOL_HOTKEYS).toEqual({
+      m: "pan",
       v: "select",
       n: "place-node",
       p: "pen",
@@ -61,9 +62,12 @@ describe("viewer toolbar icon contract", () => {
       e: "eraser",
       r: "shape-rect",
       o: "shape-ellipse",
+      g: "shape-polygon",
+      k: "shape-polyline",
       l: "shape-line",
       a: "shape-arrow",
       t: "text",
+      q: "callout",
     });
     expect(getViewerToolHotkey("V")).toBe("select");
     expect(getViewerToolHotkey("n")).toBe("place-node");

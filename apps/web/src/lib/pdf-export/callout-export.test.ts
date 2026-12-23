@@ -220,13 +220,13 @@ describe("callouts in exported PDFs", () => {
       [ring, leader],
     );
     const dashedStream = appearanceContent(dashedCallout);
-    // borderWidth 2 px = 1.5 pt → dashed = [6 3.75] 0 d.
-    expect(dashedStream).toContain("[6 3.75] 0 d");
+    // A callout draws its line at 0.7 of the width: 1.05 pt.
+    expect(dashedStream).toContain("[4.2 2.625] 0 d");
     const bsDashed = dashedCallout.lookup(PDFName.of("BS"), PDFDict);
     expect(bsDashed.lookup(PDFName.of("S"))?.toString()).toBe("/D");
-    expect(
-      bsDashed.lookup(PDFName.of("D"), PDFArray).asArray().map((n) => Number(n.toString())),
-    ).toEqual([6, 3.75]);
+    const dash = bsDashed.lookup(PDFName.of("D"), PDFArray).asArray().map((n) => Number(n.toString()));
+    expect(dash[0]).toBeCloseTo(4.2);
+    expect(dash[1]).toBeCloseTo(2.625);
 
     const dashDotBox = await bakeOne({
       kind: "text",

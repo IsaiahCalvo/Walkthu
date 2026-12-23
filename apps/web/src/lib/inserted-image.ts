@@ -200,12 +200,20 @@ export function requestInsertImage(request: InsertImageRequest) {
   window.dispatchEvent(new CustomEvent<InsertImageRequest>(INSERT_IMAGE_EVENT, { detail: request }));
 }
 
-/** Opens the file picker; the chosen picture goes to the stroke layer. */
-/** `onPicked` runs once a file is chosen, not when the picker is cancelled. */
-export function pickImageToInsert(walkthroughId: string, onPicked?: () => void) {
+/**
+ * Opens the file picker, or with `camera` the device's own camera; the picture
+ * goes to the stroke layer. `onPicked` runs once there is a file, not when the
+ * picker is cancelled.
+ */
+export function pickImageToInsert(
+  walkthroughId: string,
+  onPicked?: () => void,
+  { camera = false }: { camera?: boolean } = {},
+) {
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = "image/png,image/jpeg,image/gif,image/webp";
+  input.accept = camera ? "image/*" : "image/png,image/jpeg,image/gif,image/webp";
+  if (camera) input.setAttribute("capture", "environment");
   input.style.display = "none";
   input.addEventListener(
     "change",

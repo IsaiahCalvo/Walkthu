@@ -47,12 +47,12 @@ describe("Tab follows the screen (#953)", () => {
   it("puts Zoom in first on the closed rail, where it stands on top", () => {
     render(<ZoomPercentControl percentValue={100} railOpen={false} onZoomIn={() => undefined} onZoomOut={() => undefined} onZoomPercentChange={() => undefined} />);
     const buttons = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
-    expect(buttons).toEqual(["Zoom in", "Zoom out"]);
+    expect(buttons).toEqual(["Zoom in", "Zoom 100%", "Zoom out"]);
   });
 
   it("puts Zoom out first in a row, where it stands on the left", () => {
     render(<ZoomPercentControl percentValue={100} railOpen onZoomIn={() => undefined} onZoomOut={() => undefined} onZoomPercentChange={() => undefined} />);
     const buttons = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
-    expect(buttons).toEqual(["Zoom out", "Zoom in"]);
+    expect(buttons).toEqual(["Zoom out", "Zoom 100%", "Zoom in"]);
   });
 });

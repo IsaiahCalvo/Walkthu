@@ -176,7 +176,7 @@ export type ExportMeasureLabel = {
   color: string;
 };
 
-/** A stamp: boxed bold words, drawn to fill its box as the viewer does. */
+/** A stamp: boxed words, drawn as the viewer does (stamp-layout.ts). */
 export type ExportStamp = {
   type: "stamp";
   id: string;
@@ -185,6 +185,7 @@ export type ExportStamp = {
   widthPct: number;
   heightPct: number;
   value: string;
+  fontSizePx: number;
   color: string;
   opacity: number;
 };

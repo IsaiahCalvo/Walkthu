@@ -2,7 +2,7 @@
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
-import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
+import { textBoxFrame, textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
 import {
   cloudCommands,
   cloudFillCommands,
@@ -1109,7 +1109,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   }
   const color = cssColorToRgbTriplet(annotation.color);
   const fontSize = cssPixelsToPdfPoints(annotation.fontSizePx, ctx.userUnit);
-  const textPadPt = cssPixelsToPdfPoints(annotation.callout ? 6 : 2, ctx.userUnit);
+  const textPadPt = cssPixelsToPdfPoints(textBoxPaddingPx(annotation.callout ? "callout" : "text", annotation.format), ctx.userUnit);
   const standardFont = getStandardTextFont(annotation, ctx);
   let fittedAnnotation = annotation;
   if (!annotation.corners) {
@@ -1140,7 +1140,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   const fillColor = frame.fill ? cssColorToRgbTriplet(frame.fill.color) : null;
   const borderColor = frame.border ? cssColorToRgbTriplet(frame.border.color) : null;
   const borderWidthPt = frame.border ? cssPixelsToPdfPoints(frame.border.widthPx, ctx.userUnit) : 0;
-  const leaderWidthPt = borderWidthPt > 0 ? borderWidthPt : cssPixelsToPdfPoints(1, ctx.userUnit);
+  const leaderWidthPt = cssPixelsToPdfPoints(borderWidthPt > 0 ? frame.linePx : 1, ctx.userUnit);
   const { isCloud, dashStyle, cloudIntensity } = parseTextBorderStyle(annotation.format);
   const arrowheadStyle = resolveCalloutArrowhead(annotation.format?.arrowheadStyle);
   // A callout's leader rides as the PDF's own callout line (/CL), so PDF
@@ -1501,7 +1501,7 @@ export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
   if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
   const widthPt = annotation.widthPct * display.widthPt;
   const heightPt = annotation.heightPct * display.heightPt;
-  const layout = stampLayout(value, widthPt, heightPt);
+  const layout = stampLayout(value, widthPt, heightPt, annotation.fontSizePx);
 
   // Shown-page points → PDF user space, through the percent mapping so the
   // Y-flip and /Rotate are handled once.
@@ -1524,9 +1524,9 @@ export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
     `${pdfNumberToken(point.x - rect.x1)} ${pdfNumberToken(point.y - rect.y1)}`;
   const half = layout.border / 2;
   const frame = [at(half, half), at(widthPt - half, half), at(widthPt - half, heightPt - half), at(half, heightPt - half)];
-  const textWidth = stampTextWidth(value, layout.fontSize);
-  // Cap height of Helvetica-Bold is about 0.72 em; centre the capitals.
-  const baseline = at((widthPt - textWidth) / 2, heightPt / 2 + layout.fontSize * 0.36);
+  // Helvetica's capitals are about 0.72 em tall; centre them on each line.
+  const firstBaseline = heightPt / 2 - ((layout.lines.length - 1) * layout.lineStep) / 2 + layout.fontSize * 0.36;
+  const font = layout.bold ? "HeBo" : "Helv";
   const color = cssColorToRgbTriplet(annotation.color).map(pdfNumberToken).join(" ");
   const commands = [
     `${color} RG`,
@@ -1539,11 +1539,16 @@ export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
     "h",
     "S",
     "BT",
-    `/HeBo ${pdfNumberToken(layout.fontSize)} Tf`,
+    `/${font} ${pdfNumberToken(layout.fontSize)} Tf`,
     `${pdfNumberToken(layout.letterSpacing)} Tc`,
     `${color} rg`,
-    `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(baseline)} Tm`,
-    `${winAnsiHex(value)} Tj`,
+    ...layout.lines.flatMap((line, index) => {
+      const left = (widthPt - stampTextWidth(line, layout.fontSize, layout.bold)) / 2;
+      return [
+        `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(at(left, firstBaseline + index * layout.lineStep))} Tm`,
+        `${winAnsiHex(line)} Tj`,
+      ];
+    }),
     "ET",
   ].join("\n");
   const appearance = pdfDoc.context.register(
@@ -1555,7 +1560,12 @@ export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
       Matrix: [1, 0, 0, 1, 0, 0],
       Resources: {
         Font: {
-          HeBo: { Type: "Font", Subtype: "Type1", BaseFont: "Helvetica-Bold", Encoding: "WinAnsiEncoding" },
+          [font]: {
+            Type: "Font",
+            Subtype: "Type1",
+            BaseFont: layout.bold ? "Helvetica-Bold" : "Helvetica",
+            Encoding: "WinAnsiEncoding",
+          },
         },
       },
     }),

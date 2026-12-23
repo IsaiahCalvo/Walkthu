@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import type { ToolId } from "./viewer-toolbar";
 
 // Tool keys the person picked, as in Survey's shortcut remapping: any
@@ -8,6 +9,7 @@ import type { ToolId } from "./viewer-toolbar";
 
 /** Tool keys out of the box. */
 export const DEFAULT_TOOL_KEYS = {
+  m: "pan",
   v: "select",
   n: "place-node",
   p: "pen",
@@ -15,9 +17,12 @@ export const DEFAULT_TOOL_KEYS = {
   e: "eraser",
   r: "shape-rect",
   o: "shape-ellipse",
+  g: "shape-polygon",
+  k: "shape-polyline",
   l: "shape-line",
   a: "shape-arrow",
   t: "text",
+  q: "callout",
 } as const satisfies Record<string, ToolId>;
 
 const STORAGE_KEY = "walkthrough.toolKeys";
@@ -88,6 +93,19 @@ export function toolKeyFor(tool: ToolId): string | null {
     if (keyTool === tool) return key;
   }
   return null;
+}
+
+/** A tool button's hint: its name, two spaces, its key now ("Pen  P"), as Survey's. */
+export function useToolHint(label: string, tool: ToolId): string {
+  const key = useSyncExternalStore(
+    (listener) => {
+      window.addEventListener(TOOL_KEYS_EVENT, listener);
+      return () => window.removeEventListener(TOOL_KEYS_EVENT, listener);
+    },
+    () => toolKeyFor(tool),
+    () => null,
+  );
+  return key ? `${label}  ${key.toUpperCase()}` : label;
 }
 
 export function isDefaultToolKey(tool: ToolId): boolean {

@@ -126,23 +126,26 @@ describe("text format", () => {
   });
 
   it("works out the box behind the words", () => {
-    expect(textBoxFrame("text", "#ff0000", undefined)).toEqual({ fill: null, border: null });
+    expect(textBoxFrame("text", "#ff0000", undefined)).toEqual({ fill: null, border: null, linePx: 1 });
     expect(textBoxFrame("callout", "#ff0000", undefined)).toEqual({
       fill: { color: "#ffffff", opacity: 0.92 },
       border: { color: "#ff0000", opacity: 1, widthPx: 1 },
+      linePx: 1,
     });
     expect(
       textBoxFrame("callout", "#ff0000", { fillColor: "transparent", borderOpacity: 0 }),
-    ).toEqual({ fill: null, border: null });
+    ).toEqual({ fill: null, border: null, linePx: 1 });
     expect(
       textBoxFrame("text", "#ff0000", { fillColor: "#ffff00", borderColor: "#0000ff", borderWidth: 2 }),
     ).toEqual({
       fill: { color: "#ffff00", opacity: 1 },
       border: { color: "#0000ff", opacity: 1, widthPx: 2 },
+      linePx: 2,
     });
-    // A width alone gives a plain box no border; a callout's border thickens.
+    // A width alone gives a plain box no border; a callout's border
+    // thickens, at 0.7 of its leader as Survey draws it.
     expect(textBoxFrame("text", "#ff0000", { borderWidth: 4 }).border).toBeNull();
-    expect(textBoxFrame("callout", "#ff0000", { borderWidth: 4 }).border?.widthPx).toBe(4);
+    expect(textBoxFrame("callout", "#ff0000", { borderWidth: 4 }).border?.widthPx).toBeCloseTo(2.8);
   });
 
   it("places the words top, middle or bottom", () => {
