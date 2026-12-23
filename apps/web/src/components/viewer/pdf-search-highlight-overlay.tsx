@@ -94,17 +94,11 @@ export const SearchHighlightOverlay = memo(function SearchHighlightOverlay({
                 top: Math.max(rect.y * userScale, 0),
                 width: Math.max(rect.width * userScale, 2),
                 height: Math.max(rect.height * userScale, 6),
-                background: isActive
-                  ? "rgba(255, 180, 0, 0.55)"
-                  : "rgba(255, 255, 0, 0.35)",
-                border: isActive
-                  ? "2px solid rgba(255, 140, 0, 0.9)"
-                  : "1px solid rgba(255, 255, 0, 0.5)",
-                borderRadius: 2,
-                boxShadow: isActive
-                  ? "0 0 6px 1px rgba(255, 180, 0, 0.55)"
-                  : "none",
-                boxSizing: "border-box",
+                // Survey's two looks (SearchHighlightLayer.jsx): a pale yellow
+                // wash, and orange with an edge (globals.css) for the one you are on.
+                background: isActive ? "rgba(255, 140, 0, 0.5)" : "rgba(255, 235, 59, 0.32)",
+                zIndex: isActive ? 1 : undefined,
+                borderRadius: 1.5,
               }}
             />
           );

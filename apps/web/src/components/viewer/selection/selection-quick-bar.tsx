@@ -28,7 +28,7 @@ import { Fragment, useLayoutEffect, useRef, useState, type ReactNode, type RefOb
 import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { createPortal } from "react-dom";
 import { watchLightPopover } from "@/vendor/survey-viewer/src/components/dismissRules";
-import { ColourCluster, EndingsCard, LineEndsSample, PillChevron, QuickColourDots, type ColourChange } from "../markup-style-controls";
+import { ColourCluster, EndingsCard, LineEndsSample, PillChevron, QuickColourDots, type ColourChange, type ColourChangeMeta } from "../markup-style-controls";
 import { MaskedToolIcon } from "../masked-tool-icon";
 import { usePropertiesPanelOpen } from "../properties-panel/properties-panel-store";
 import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
@@ -190,7 +190,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   mark?: QuickBarMark<S>;
   /** How many marks the bar acts on. */
   count?: number;
-  onStyle?: (patch: QuickBarStylePatch<S>) => void;
+  onStyle?: (patch: QuickBarStylePatch<S>, meta?: ColourChangeMeta) => void;
   onComment?: () => void;
   onDuplicate?: () => void;
   onRotate?: () => void;
@@ -487,13 +487,13 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             hasFill={look.fillable}
             swatch={look.fillable}
             lineStyle={look.lineStyle}
-            onChange={(change: ColourChange) => {
+            onChange={(change: ColourChange, meta) => {
               const patch: QuickBarStylePatch<S> = {};
               if (change.color) patch.color = change.color.toLowerCase();
               if (change.opacity !== undefined) patch.opacity = change.opacity;
               if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
               if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
-              write(patch);
+              write(patch, meta);
             }}
           />
         </div>

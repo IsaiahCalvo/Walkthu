@@ -21,6 +21,7 @@ import {
 } from "../touch-long-press";
 import {
   Fragment,
+  cloneElement,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -110,6 +111,7 @@ import {
   transformStroke,
 } from "../selection/stroke-selection-model";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
+import { EraserHalos } from "./eraser-halos";
 import { fullEraserSweep } from "./full-eraser";
 import { strokeHitPaths, strokeHitSlop } from "../selection/stroke-hit-paths";
 import { getAdaptiveSelectionHandleSpec } from "../selection/selection-handle-visibility";
@@ -126,6 +128,8 @@ import {
   type TransformSession,
 } from "../selection/stroke-transform-interaction";
 import { SelectionQuickBar, type QuickBarStylePatch } from "../selection/selection-quick-bar";
+import type { ColourChangeMeta } from "../markup-style-controls";
+import { groupPaintChange, takesStyle } from "../selection/group-style";
 import { quickBarMark, quickBarPick, restyledByBar, restyledMark } from "../selection/quick-bar-pick";
 import {
   AddVertexGlyph,
@@ -201,6 +205,7 @@ import {
 import {
   pointsToSvgPath,
   ellipseSvgPath,
+  rectSvgPath,
   segmentsToSvgPath,
   type StrokePoint,
 } from "./stroke-path";
@@ -235,6 +240,7 @@ import {
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
+  DEFAULT_LAYER_ID,
   hiddenLayerIds,
   isOnHiddenLayer,
   resolveLayerId,
@@ -411,15 +417,12 @@ import {
   pickTextBetween,
   textHighlightStroke,
 } from "../text-highlight/text-highlight-tool";
-import { useEraserRing } from "../use-eraser-ring";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
   type PartialEraserDrag,
 } from "./use-eraser-drag";
 import {
-  ERASER_HALO_COLOUR,
-  ERASER_HALO_OPACITY,
   ERASER_LOOK_CURSOR,
   ERASER_TRAIL_EDGE,
   ERASER_TRAIL_OPACITY,
@@ -658,6 +661,8 @@ export function StrokeLayer({
     effectiveByPage,
     scaleRecords,
     selectedAnnotationIds,
+    previewStrokes,
+    savedAnnotation,
     addOptimisticAnnotation,
     replaceOptimisticAnnotation,
     removeOptimisticAnnotation,
@@ -967,12 +972,37 @@ export function StrokeLayer({
     return addWalkthroughEventListener(
       "walkthrough.stroke.style.requested",
       ({ detail }) => {
-        const { walkthroughId: eventWalkthroughId, patch } = detail;
-        if (
-          eventWalkthroughId !== walkthroughId ||
-          selectedAnnotationIds.size !== 1
-        )
+        const { walkthroughId: eventWalkthroughId, patch, phase, several } = detail;
+        if (eventWalkthroughId !== walkthroughId) return;
+        if (phase === "cancel") {
+          previewStrokes(null);
           return;
+        }
+        if (several && selectedAnnotationIds.size > 1) {
+          const changes = Object.entries(effectiveByPage).flatMap(([pageKey, list]) =>
+            list
+              .filter(({ id, stroke }) =>
+                selectedAnnotationIds.has(id) && takesStyle(stroke) && (several === "box" || Boolean(stroke.text)))
+              .flatMap((candidate) => {
+                const annotation = savedAnnotation(candidate);
+                const restyle = several === "box" ? restyledByBar : restyledMark;
+                const stroke = restyle(annotation.stroke, patch, getMarkupPageSize(pageKey));
+                // A mark the change does nothing to is not saved again.
+                return JSON.stringify(stroke) === JSON.stringify(annotation.stroke) ? [] : [{ annotation, stroke }];
+              }));
+          if (phase === "preview") {
+            previewStrokes(new Map(changes.map(({ annotation, stroke }) => [annotation.id, stroke])));
+            return;
+          }
+          if (changes.length === 1 || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+            for (const { annotation, stroke } of changes) void handleStrokeUpdated(annotation, stroke);
+          } else if (changes.length > 1) {
+            void handlePartialErase(changes);
+          }
+          previewStrokes(null);
+          return;
+        }
+        if (selectedAnnotationIds.size !== 1) return;
         const annotationId = selectedAnnotationIds.values().next().value as
           string | undefined;
         if (!annotationId || annotationId.startsWith("optimistic-")) return;
@@ -980,14 +1010,23 @@ export function StrokeLayer({
           .flatMap(([pageKey, list]) => list.map((candidate) => ({ pageKey, candidate })))
           .find(({ candidate }) => candidate.id === annotationId);
         if (!found) return;
-        const annotation = found.candidate;
-        void handleStrokeUpdated(annotation, restyledMark(annotation.stroke, patch, getMarkupPageSize(found.pageKey)));
+        const annotation = savedAnnotation(found.candidate);
+        const restyled = restyledMark(annotation.stroke, patch, getMarkupPageSize(found.pageKey));
+        if (phase === "preview") {
+          previewStrokes(new Map([[annotation.id, restyled]]));
+          return;
+        }
+        void handleStrokeUpdated(annotation, restyled);
+        previewStrokes(null);
       },
     );
   }, [
     effectiveByPage,
+    handlePartialErase,
     handleStrokeUpdated,
     ownsActiveViewer,
+    previewStrokes,
+    savedAnnotation,
     selectedAnnotationIds,
     walkthroughId,
   ]);
@@ -1861,7 +1900,7 @@ export function StrokeLayer({
             canSelect={ownsActiveViewer}
             canMutate={ownsActiveViewer}
             eraserMode={strokeStyles.eraser.mode}
-            eraserRadiusPx={strokeStyles.eraser.radiusPx}
+            eraserRadiusPt={strokeStyles.eraser.radiusPx}
             penStyle={styleForTool(strokeStyles, activeTool)}
             highlighterStyle={highlighterStyle}
             textStyle={activeTool === "callout" ? strokeStyles.callout : strokeStyles.text}
@@ -1884,6 +1923,8 @@ export function StrokeLayer({
             onTextCreate={(stroke) => void finishDrawnMark(stroke)}
             onEraseAnnotation={handleEraseAnnotation}
             onUpdateAnnotation={handleStrokeUpdated}
+            onPreviewStrokes={previewStrokes}
+            savedAnnotation={savedAnnotation}
             onPartialErase={handlePartialErase}
             onEditingText={setEditingTextId}
             onPartialEraseRejected={reportPartialEraseRejected}
@@ -1937,7 +1978,7 @@ type PageStrokeOverlayProps = {
   canSelect: boolean;
   canMutate: boolean;
   eraserMode: "partial" | "entire";
-  eraserRadiusPx: number;
+  eraserRadiusPt: number;
   penStyle: Pick<
     StrokeToolStyle,
     | "color"
@@ -1977,6 +2018,10 @@ type PageStrokeOverlayProps = {
     annotation: ServerAnnotationRecord,
     stroke: AnnotationStroke,
   ) => void;
+  /** Shows marks restyled without saving them; null puts them back. */
+  onPreviewStrokes: (strokes: ReadonlyMap<string, AnnotationStroke> | null) => void;
+  /** A mark as saved, whatever a preview shows. */
+  savedAnnotation: (annotation: ServerAnnotationRecord) => ServerAnnotationRecord;
   /** Changes saved with the same step id undo together. */
   onPartialErase: (changes: SavedStrokeMutation[], stepId?: string | null) => void | Promise<void>;
   /** The saved text box whose words are open for typing, or null. */
@@ -2034,7 +2079,7 @@ function PageStrokeOverlay({
   canSelect,
   canMutate,
   eraserMode,
-  eraserRadiusPx,
+  eraserRadiusPt,
   penStyle,
   highlighterStyle,
   textStyle,
@@ -2051,6 +2096,8 @@ function PageStrokeOverlay({
   onTextCreate,
   onEraseAnnotation,
   onUpdateAnnotation,
+  onPreviewStrokes,
+  savedAnnotation,
   onPartialErase,
   onEditingText,
   onPartialEraseRejected,
@@ -2095,9 +2142,6 @@ function PageStrokeOverlay({
   });
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [visualScreenToLocalScale, setVisualScreenToLocalScale] = useState(1);
-  const [erasePreview, setErasePreview] = useState<
-    ReadonlyMap<string, StrokeGeometry | "deleted">
-  >(new Map());
   const erasePreviewRef = useRef<
     ReadonlyMap<string, StrokeGeometry | "deleted">
   >(new Map());
@@ -2471,8 +2515,6 @@ function PageStrokeOverlay({
       interruptSmartInk();
     };
   }, [activeTool, clearSmartInk]);
-  // Survey eraser-look uses the 42x42 cross+eraser cursor with no reach circle.
-  useEraserRing(svgRef, false, eraserRadiusPx);
   const interactive =
     canMutate &&
     (isDrawingToolActive ||
@@ -2488,6 +2530,8 @@ function PageStrokeOverlay({
   // Cloud scallops are sized in PDF points, like Survey's.
   const cloudUnitScale =
     pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : 1;
+  // The eraser is sized on the paper, like Survey's: it grows with the zoom.
+  const eraserRadius = eraserRadiusPt * cloudUnitScale;
   const draftPreview = useMemo(
     () => pathDraft
       ? pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
@@ -2515,26 +2559,23 @@ function PageStrokeOverlay({
   const hitTestFullEraser = useCallback(
     (from: StrokePoint, to: StrokePoint, hitIds: Set<string>) => {
       if (!canMutate || !fullEraserActive || !isNearViewport || marksHidden()) return;
-      const svg = svgRef.current;
-      const scale = (svg && screenToLocalScale(svg)) || visualScreenToLocalScale;
-      const hit = fullEraserSweep(from, to, pageRect.w, pageRect.h, eraserRadiusPx * scale, cloudUnitScale);
+      const hit = fullEraserSweep(from, to, pageRect.w, pageRect.h, eraserRadius, cloudUnitScale);
       for (const { id, stroke } of annotations) {
         if (hitIds.has(id) || id === textEdit?.annotationId) continue;
         if (hit(stroke)) hitIds.add(id);
       }
     },
-    [annotations, canMutate, cloudUnitScale, eraserRadiusPx, fullEraserActive, isNearViewport,
-      pageRect.h, pageRect.w, textEdit?.annotationId, visualScreenToLocalScale],
+    [annotations, canMutate, cloudUnitScale, eraserRadius, fullEraserActive, isNearViewport,
+      pageRect.h, pageRect.w, textEdit?.annotationId],
   );
   const hitCandidates = useMemo(
     () =>
       annotations.filter(
         (mark) =>
-          erasePreview.get(mark.id) !== "deleted" &&
           mark.id !== textEdit?.annotationId &&
           (!picksOwn || canPickMark(activeTool, mark)),
       ),
-    [activeTool, annotations, erasePreview, picksOwn, textEdit?.annotationId],
+    [activeTool, annotations, picksOwn, textEdit?.annotationId],
   );
   const pickMarkAtClientPoint = useCallback(
     (clientX: number, clientY: number, pointerType = "mouse"): string | null => {
@@ -2995,24 +3036,22 @@ function PageStrokeOverlay({
     [clientToPercent],
   );
 
-  const previewPartialErase = useCallback(
+  // Works out the cut as the drag goes. As in Survey, the page shows it on release.
+  const trackPartialErase = useCallback(
     (points: StrokePoint[]) => {
-      const svg = svgRef.current;
-      if (!svg || pageRect.w <= 0 || pageRect.h <= 0) return;
-      const screenToPageScale = screenToLocalScale(svg);
+      if (pageRect.w <= 0 || pageRect.h <= 0) return;
       const { preview, stuck } = advancePartialErase(partialEraseRef.current, {
         annotations,
         points,
         pageWidth: pageRect.w,
         pageHeight: pageRect.h,
-        eraserRadiusPx,
-        screenToPageScale,
+        eraserRadiusPx: eraserRadius,
+        screenToPageScale: 1,
       });
       partialEraseStuckRef.current = stuck;
       erasePreviewRef.current = preview;
-      setErasePreview(preview);
     },
-    [annotations, eraserRadiusPx, pageRect.h, pageRect.w],
+    [annotations, eraserRadius, pageRect.h, pageRect.w],
   );
 
   const canTransformMark = useCallback(
@@ -3559,7 +3598,7 @@ function PageStrokeOverlay({
           partialEraseRef.current = new Map();
           partialEraseStuckRef.current = false;
           setEraserTrail(drag.points);
-          previewPartialErase(drag.points);
+          trackPartialErase(drag.points);
           return;
         }
         const hitIds = new Set<string>();
@@ -3832,7 +3871,7 @@ function PageStrokeOverlay({
       pageIndex,
       pageKey,
       penStyle.penType,
-      previewPartialErase,
+      trackPartialErase,
       scalePrompt,
       setPathDraft,
       textDraft,
@@ -3903,7 +3942,7 @@ function PageStrokeOverlay({
         const nextDrag = advancePartialEraserDrag(eraseDrag, point);
         eraseDragRef.current = nextDrag;
         setEraserTrail(nextDrag.points);
-        previewPartialErase(nextDrag.points);
+        trackPartialErase(nextDrag.points);
         return;
       }
       if (transformSession && e.pointerId === transformSession.pointerId) {
@@ -4236,7 +4275,7 @@ function PageStrokeOverlay({
       pageRect.w,
       pathDraft,
       pageSizePt,
-      previewPartialErase,
+      trackPartialErase,
       holdToShape,
       clearSmartInk,
       transformSession,
@@ -4372,7 +4411,7 @@ function PageStrokeOverlay({
         const finalDrag = end && (end.xPct !== last.xPct || end.yPct !== last.yPct)
           ? advancePartialEraserDrag(eraseDrag, end) : eraseDrag;
         if (finalDrag !== eraseDrag) {
-          previewPartialErase(finalDrag.points);
+          trackPartialErase(finalDrag.points);
         }
         const preview = erasePreviewRef.current;
         const stuck = partialEraseStuckRef.current;
@@ -4381,7 +4420,6 @@ function PageStrokeOverlay({
         partialEraseRef.current = new Map();
         partialEraseStuckRef.current = false;
         setEraserTrail(null);
-        setErasePreview(new Map());
         if (!canMutate || !partialEraserActive || !isNearViewport || marksHidden()) return;
         const changes = erasedChanges(
           [...preview].map(([id, erased]) => [id, erased === "deleted" ? null : erased] as const),
@@ -4635,7 +4673,7 @@ function PageStrokeOverlay({
       hitTestFullEraser,
       isNearViewport,
       partialEraserActive,
-      previewPartialErase,
+      trackPartialErase,
       clearSmartInk,
       holdToShape,
       floorId,
@@ -4708,7 +4746,6 @@ function PageStrokeOverlay({
       erasePreviewRef.current = new Map();
       partialEraseRef.current = new Map();
       partialEraseStuckRef.current = false;
-      setErasePreview(new Map());
       clearSmartInk();
       if (groupTransformRef.current) {
         // A cancelled group resize / turn leaves every member where it was.
@@ -5551,6 +5588,8 @@ function PageStrokeOverlay({
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
   const groupFrameRef = useRef<SVGRectElement | null>(null);
+  // What a group looked like when a drag in the small bar's colour picker began.
+  const groupPaintStartRef = useRef<Parameters<typeof groupPaintChange>[1] | null>(null);
   // Local units per page point; null on a page with no PDF size (a photo).
   const pxPerPt =
     pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : null;
@@ -5596,16 +5635,31 @@ function PageStrokeOverlay({
     ? annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id))
     : [];
   /** A change from the small bar, on every picked mark that takes it: one Undo. */
-  const restylePick = (members: AnnotationRecord[], patch: QuickBarStylePatch) => {
+  const restylePick = (members: AnnotationRecord[], patch: QuickBarStylePatch, meta?: ColourChangeMeta) => {
     const pageSize = getMarkupPageSize(pageKey);
     const changes = members
       .filter((member) => !member.stroke.locked)
+      .map(savedAnnotation)
       .map((annotation) => ({ annotation, stroke: restyledByBar(annotation.stroke, patch, pageSize) }));
+    if (meta?.phase === "preview") {
+      onPreviewStrokes(new Map(changes.map(({ annotation, stroke }) => [annotation.id, stroke])));
+      return;
+    }
     if (changes.length === 1 || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
       for (const { annotation, stroke } of changes) onUpdateAnnotation(annotation, stroke);
     } else if (changes.length > 1) {
       void onPartialErase(changes);
     }
+    onPreviewStrokes(null);
+  };
+  const restyleGroup = (patch: QuickBarStylePatch, meta?: ColourChangeMeta) => {
+    const picker = (patch.color && patch.opacity !== undefined) || (patch.fillColor && patch.fillOpacity !== undefined);
+    if (!picker) return restylePick(groupMembers, patch, meta);
+    const shown = groupPaintStartRef.current ?? quickBarPick(groupMembers) ?? {};
+    groupPaintStartRef.current = meta?.phase === "preview" ? shown : null;
+    const change = groupPaintChange(patch, shown, meta?.phase);
+    if (change) restylePick(groupMembers, change, meta);
+    else onPreviewStrokes(null);
   };
   const groupAllowed =
     suiteGroup && canMutate && groupBox && !groupMembers.some((member) => member.id.startsWith("optimistic-"))
@@ -5873,7 +5927,7 @@ function PageStrokeOverlay({
               ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
               : (isTextMarkup && isPicked) ||
                 (selectedAnnotationIds.size > 1 && isPicked);
-          if (!glow || erasePreview.get(a.id) === "deleted") return [];
+          if (!glow) return [];
           if ((a.stroke.lineStyle === "cloud") !== underInk) return [];
           return [
             <MarkHoverGlow
@@ -5978,15 +6032,15 @@ function PageStrokeOverlay({
         {/* Saved and preview ink. The SVG hit paths are above the pin layer. */}
         {shouldPaintAnnotations
           ? [...copyOrigins, ...annotations].map((a) => {
-              const erased = erasePreview.get(a.id);
-              if (erased === "deleted") return null;
               const stroke = previewStroke(a);
-              const geometry = erased?.geometry ?? visibleGeometry(stroke);
+              const geometry = visibleGeometry(stroke);
               const picked = selectedAnnotationIds.has(a.id) ? "" : undefined;
+              const markLayer = stroke.layerId || DEFAULT_LAYER_ID;
               if (stroke.textMarkup) {
                 return (
                   <g
                     key={a.id}
+                    data-mark-layer={markLayer}
                     data-annotation-id={a.id}
                     data-picked-ink={picked}
                     data-text-highlight={a.id}
@@ -6072,6 +6126,7 @@ function PageStrokeOverlay({
                 return (
                   <g
                     key={a.id}
+                    data-mark-layer={markLayer}
                     data-annotation-id={a.id}
                     data-picked-ink={picked}
                     data-annotation-points={strokePointsDataAttribute(stroke.points)}
@@ -6195,7 +6250,7 @@ function PageStrokeOverlay({
               if (stroke.image && geometry?.type === "centerline") {
                 const matrix = imageMatrix(geometry.segments[0] ?? [], pageRect.w, pageRect.h);
                 return (
-                  <g key={a.id} data-picked-ink={picked}>
+                  <g key={a.id} data-mark-layer={markLayer} data-picked-ink={picked}>
                     {matrix ? (
                       <image
                         data-mark-image={a.id}
@@ -6242,6 +6297,7 @@ function PageStrokeOverlay({
                 ? null
                 : cloudSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale);
               const fillPaint = filledOutline ? null : shapeFill(stroke);
+              const square = !filledOutline && !cloud && stroke.shape?.kind === "rect";
               const path = outline
                 ? outlineGeometryToSvgPath(outline, pageRect.w, pageRect.h)
                 : variablePenPath
@@ -6251,6 +6307,8 @@ function PageStrokeOverlay({
                     : geometry?.type === "centerline"
                       ? (stroke.shape?.kind === "ellipse"
                           ? ellipseSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                          : square
+                          ? rectSvgPath(geometry.segments, pageRect.w, pageRect.h)
                           : shaftSvgPath(stroke, pageRect.w, pageRect.h)) ??
                         segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
                       : "";
@@ -6294,7 +6352,7 @@ function PageStrokeOverlay({
                     stroke.shape ? svgStrokeDasharray(stroke.lineStyle, stroke.widthPx) : undefined
                   }
                   strokeLinecap={dimension ? "butt" : "round"}
-                  strokeLinejoin="round"
+                  strokeLinejoin={square ? "miter" : "round"}
                   fill={filledOutline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
                   fillOpacity={filledOutline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}
                   fillRule={outline ? "evenodd" : variablePenPath ? "nonzero" : undefined}
@@ -6353,7 +6411,7 @@ function PageStrokeOverlay({
                 ) : null;
               if (dimension) {
                 return (
-                  <g key={a.id} data-picked-ink={picked}>
+                  <g key={a.id} data-mark-layer={markLayer} data-picked-ink={picked}>
                     <DimensionMark
                       id={a.id}
                       paths={dimension}
@@ -6365,9 +6423,11 @@ function PageStrokeOverlay({
                   </g>
                 );
               }
-              if ((!label || !pageSizePt) && !heads && !fillUnder && !hatch) return inkPath;
+              if ((!label || !pageSizePt) && !heads && !fillUnder && !hatch) {
+                return cloneElement<Record<string, unknown>>(inkPath, { "data-mark-layer": markLayer });
+              }
               return (
-                <g key={a.id} data-picked-ink={picked}>
+                <g key={a.id} data-mark-layer={markLayer} data-picked-ink={picked}>
                   {fillUnder}
                   {inkPath}
                   {hatch}
@@ -6542,6 +6602,8 @@ function PageStrokeOverlay({
                   : liveShapeStroke?.geometry?.type === "centerline"
                   ? (liveShapeStroke.shape?.kind === "ellipse"
                       ? ellipseSvgPath(liveShapeStroke.geometry.segments, pageRect.w, pageRect.h)
+                      : liveShapeStroke.shape?.kind === "rect"
+                      ? rectSvgPath(liveShapeStroke.geometry.segments, pageRect.w, pageRect.h)
                       : shaftSvgPath(liveShapeStroke, pageRect.w, pageRect.h)) ??
                     segmentsToSvgPath(
                       liveShapeStroke.geometry.segments,
@@ -6563,7 +6625,9 @@ function PageStrokeOverlay({
                 liveShapeStroke ? svgStrokeDasharray(liveShapeStroke.lineStyle, liveStyle.widthPx) : undefined
               }
               strokeLinecap="round"
-              strokeLinejoin="round"
+              strokeLinejoin={
+                liveShapeStroke?.shape?.kind === "rect" && liveShapeStroke.lineStyle !== "cloud" ? "miter" : "round"
+              }
               fill={liveShapeStroke ? (shapeFill(liveShapeStroke)?.fill ?? "none") : "none"}
               fillOpacity={liveShapeStroke ? shapeFill(liveShapeStroke)?.fillOpacity : undefined}
               pointerEvents="none"
@@ -6583,40 +6647,14 @@ function PageStrokeOverlay({
           />
         ) : null}
 
-        {/* Survey eraser-look: #E6563D 40% halo on marks queued by Full drag + capsule trail. */}
-        {fullEraseHitIds.size > 0 && pageRect.w > 0 && pageRect.h > 0 ? (
-          <g data-eraser-halos="" pointerEvents="none">
-            {annotations.map((annotation) => {
-              if (!fullEraseHitIds.has(annotation.id)) return null;
-              const bounds = markBounds(annotation.stroke);
-              if (!bounds) return null;
-              const pad = 2 * visualScreenToLocalScale;
-              return (
-                <rect
-                  key={`eraser-halo:${annotation.id}`}
-                  data-eraser-halo={annotation.id}
-                  x={bounds.left * pageRect.w - pad}
-                  y={bounds.top * pageRect.h - pad}
-                  width={Math.max(1, (bounds.right - bounds.left) * pageRect.w) + pad * 2}
-                  height={Math.max(1, (bounds.bottom - bounds.top) * pageRect.h) + pad * 2}
-                  rx={3}
-                  fill="none"
-                  stroke={ERASER_HALO_COLOUR}
-                  strokeOpacity={ERASER_HALO_OPACITY}
-                  strokeWidth={Math.max(4, annotation.stroke.widthPx + 3)}
-                />
-              );
-            })}
-          </g>
-        ) : null}
+        <EraserHalos ids={fullEraseHitIds} unit={cloudUnitScale} />
         {eraserTrail && eraserTrail.length > 0 && pageRect.w > 0 && pageRect.h > 0 ? (() => {
           const trailD = smoothTrailPath(
             eraserTrail.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h })),
           );
           if (!trailD) return null;
-          const pageRadius = eraserRadiusPx * visualScreenToLocalScale;
           const displayScale = visualScreenToLocalScale > 0 ? 1 / visualScreenToLocalScale : 1;
-          const { outer, inner } = trailWidths(pageRadius, displayScale);
+          const { outer, inner } = trailWidths(eraserRadius, displayScale);
           return (
             <g data-eraser-trail="" opacity={ERASER_TRAIL_OPACITY} pointerEvents="none">
               <path
@@ -7089,7 +7127,6 @@ function PageStrokeOverlay({
               (!canEditMark && !isSelectTool) ||
               // A Shapes or Text tool draws over a mark that is not picked, and Pan pans there.
               ((grabsPick || panHoldsPick) && !selectedAnnotationIds.has(annotation.id)) ||
-              erasePreview.get(annotation.id) === "deleted" ||
               // The editor sits where the box is; let it take the clicks.
               annotation.id === textEdit?.annotationId
             ) {
@@ -7569,7 +7606,7 @@ function PageStrokeOverlay({
           visible={!selectionGesture && !textEdit}
           mark={quickBarMark(selectedAnnotation)}
           onComment={openMarkComment(selectedAnnotation)}
-          onStyle={(patch) => restylePick([selectedAnnotation], patch)}
+          onStyle={(patch, meta) => restylePick([selectedAnnotation], patch, meta)}
           onDuplicate={() => onMarkCommand("duplicate", [selectedAnnotation])}
           onDelete={() => onMarkCommand("delete", [selectedAnnotation])}
           onProperties={
@@ -7588,7 +7625,7 @@ function PageStrokeOverlay({
           visible={!selectionGesture && !textEdit}
           count={groupMembers.length}
           mark={quickBarPick(groupMembers)}
-          onStyle={(patch) => restylePick(groupMembers, patch)}
+          onStyle={restyleGroup}
           onDuplicate={groupLocked ? undefined : () => onMarkCommand("duplicate", groupMembers)}
           onDelete={groupLocked ? undefined : () => onMarkCommand("delete", groupMembers)}
           onProperties={

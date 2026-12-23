@@ -312,6 +312,29 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --menu-item-h: 28px;
   --menu-item-pad-x: 10px;
   --menu-item-gap: 10px;
+  /* Rows, words and phone sheets of Survey's side panels (its tokens.css). */
+  --panel-bg: var(--surface-2);
+  --panel-well: var(--surface-1);
+  --accent-light: var(--accent-hover);
+  --accent-press: var(--accent-pressed);
+  --accent-text: var(--on-accent);
+  --on-danger: var(--on-destructive);
+  --font-size-xs: 10px;
+  --font-size-sm: 11px;
+  --font-size-base: 13px;
+  --font-size-lg: 14px;
+  --row-h: 32px;
+  --sheet-font: var(--font-ui);
+  --sheet-bg: var(--panel-bg);
+  --sheet-section: 600 12px/16px var(--sheet-font);
+  --sheet-row-h: 44px;
+  --sheet-menu-item-h: 44px;
+  --sheet-row-title: 500 14px/18px var(--sheet-font);
+  --sheet-row-title-strong: 600 14px/18px var(--sheet-font);
+  --sheet-row-text: 400 14px/18px var(--sheet-font);
+  --sheet-row-meta: 500 12px/14px var(--sheet-font);
+  --sheet-action: 600 13px/1 var(--sheet-font);
+  --sheet-empty: 500 13px/18px var(--sheet-font);
   --focus-ring: var(--focus);
   --pressed-2: #131315;
   /* Disabled words and icons: body ink at 36%, as Survey's --disabled-ink. */
@@ -442,6 +465,12 @@ html[data-theme="light"] {
 .viewer-surfaces {
   --bg-chrome: var(--bg-elev-1);
   --bg-canvas: var(--bg-canvas-deep);
+}
+
+/* The search hit you are on: Survey's 1.5px edge, the same width at any zoom. */
+[data-search-highlight-rect][data-active="true"] {
+  outline: calc(1.5px / var(--page-box-scale, 1)) solid rgba(214, 90, 0, 1);
+  outline-offset: calc(-0.75px / var(--page-box-scale, 1));
 }
 
 .viewer-editorial {
@@ -2386,6 +2415,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .hub-menu-row { min-height: 44px; }
+  .hub-menu-row > svg { width: 16px; height: 16px; }
 }
 
 /* The drop-down that picks one value (components/ui/value-select.tsx, Survey's
@@ -2550,6 +2580,9 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .suite-import-drop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; color: var(--text-1); background: var(--surface-1); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font: inherit; font-size: 13px; cursor: pointer; transition: background-color var(--motion-state) var(--ease-state); }
 .suite-import-drop svg { flex: none; }
 .suite-import-drop strong { font-weight: 600; }
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .suite-import-drop strong { font-size: 12px; font-weight: 700; }
+}
 .suite-import-drop:disabled { cursor: progress; color: var(--text-3); }
 @media (hover: hover) and (pointer: fine) {
   .suite-import-drop:not(:disabled):hover { background: var(--hover); }
@@ -2576,6 +2609,23 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 [data-dialog-leaving] > * {
   animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards !important;
+}
+
+/* The phone app's foot bar (Survey's hub.css .mobile-home-tabs): 56px and the
+   room under the home indicator, 10px where a phone has none. The app frame
+   stops above the indicator, so the bar reaches past it to the screen's edge.
+   Near round corners its tabs step in 8px and sit 3px lower. The height is on
+   the page's root, so the sort menu can stop above the bar. */
+:root {
+  --home-tabs-safe: max(var(--app-safe-bottom, 0px), 10px);
+  --home-tabs-h: calc(56px + var(--home-tabs-safe));
+}
+.phone-home-tabs {
+  --corner: min(8px, max(0px, var(--home-tabs-safe) - 10px));
+  --lower: min(3px, max(0px, var(--home-tabs-safe) - 10px));
+  box-sizing: border-box; height: var(--home-tabs-h); margin-bottom: calc(-1 * var(--app-safe-bottom, 0px));
+  padding: 4px max(0px, var(--corner) - var(--app-safe-right, 0px)) calc(4px + var(--home-tabs-safe) - var(--lower)) max(0px, var(--corner) - var(--app-safe-left, 0px));
+  background: var(--paper-deep); border-color: var(--rule);
 }
 
 /* The phone's section switcher (Survey's hub.css .mobile-rail-nav,
@@ -2622,7 +2672,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-control { display: flex; align-items: center; flex: 0 1 auto; max-width: 112px; height: 44px; margin-block: -8px; position: relative; }
 .home-sort-control__button {
   width: 100%; min-width: 84px; height: 44px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  color: var(--text-2); font-size: 12px; -webkit-tap-highlight-color: transparent;
+  color: var(--text-1); font-size: 11px; font-weight: 600; line-height: 1; -webkit-tap-highlight-color: transparent;
 }
 .home-sort-control__button > * { pointer-events: none; }
 .home-sort-control__button::before {
@@ -2635,13 +2685,13 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-control__button:is(:hover, :active, [aria-expanded="true"]) { background: transparent !important; }
 @media (hover: hover) and (pointer: fine) { .home-sort-control__button:hover::before { background: var(--hover); } }
 .home-sort-control__button[aria-expanded="true"]::before { background: var(--surface-3); }
-.home-sort-control__button.is-filtered { color: var(--text-1); }
 .home-sort-control__button.is-filtered::before { background: var(--surface-3); border-color: var(--surface-3); }
 .home-sort-control__button:active::before { background: var(--pressed); }
 .home-sort-menu {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 190; width: 176px; box-sizing: border-box; padding: 5px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-menu);
-  max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
+  /* It opens 97px down and stops 12px above the foot bar, as Survey's. */
+  max-height: calc(100dvh - var(--app-safe-top, 0px) - 109px - var(--home-tabs-h, var(--app-safe-bottom, 0px))); overflow-y: auto; overscroll-behavior: contain;
   animation: wt-menu-in var(--motion-menu, 100ms) ease-out;
 }
 .home-sort-menu > button {
@@ -2652,7 +2702,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-menu > button:active { background: var(--pressed); }
 .home-sort-menu > button[aria-disabled="true"] { color: var(--text-3); cursor: not-allowed; }
 .home-sort-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.home-sort-menu__heading { padding: 8px 9px 4px; font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
+.home-sort-menu__heading { padding: 8px 9px 4px; font-size: 11px; font-weight: 600; line-height: normal; color: var(--text-3); letter-spacing: .02em; }
 .home-sort-menu__separator { height: 1px; margin: 4px 0; background: var(--border); }
 .home-sort-menu__label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .home-sort-menu__count { flex: none; font-size: 11px; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }

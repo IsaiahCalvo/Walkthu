@@ -36,7 +36,7 @@ import type { MarkupRow } from "./markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
-import { FavoriteToolsDock } from "./favorite-tools-dock";
+import { PinnedToolsDock } from "./pinned-tools-dock";
 import { ViewerRailActions } from "./viewer-rail-actions";
 import { DocumentViewPill } from "./document-view-pill";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -272,7 +272,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
   // A row in the Markups list: go to the mark and pick it.
   const walkthroughId = initialData.id;
   const handleOpenMarkup = useCallback(
-    async (row: MarkupRow) => {
+    async (row: MarkupRow, pickedIds: string[]) => {
       if (!row.floorId) return;
       if (mode === "edit") setActiveTool("select");
       if (row.center) {
@@ -283,7 +283,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
       if (mode === "edit") {
         dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
           walkthroughId,
-          annotationIds: [row.id],
+          annotationIds: pickedIds,
         });
       }
     },
@@ -613,9 +613,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 
               {/* A tool's options row has its own band above the plan (#947),
                   kept free from the start so nothing moves when the row
-                  comes or goes (KAL-987). The
-                  pinned bar at the foot takes its band from the viewport
-                  (use-tool-dock-room.ts, #1098): the plan stops above it. */}
+                  comes or goes (KAL-987). */}
               <div
                 data-document-pill-host
                 className="relative min-h-0 flex-1 mt-9 phone:mt-0"
@@ -636,7 +634,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
                   data-panel-glide="clip"
                   data-panel-glide-over="left"
                   style={{ touchAction: "none" }}
-                  className={`absolute top-0 bottom-[var(--tool-dock-room,0px)] left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] ${
+                  className={`absolute top-0 bottom-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"
@@ -725,7 +723,10 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
                 ) : null}
 
                 {mode === "edit" && isActive ? (
-                  <FavoriteToolsDock
+                  <PinnedToolsDock
+                    walkthroughId={initialData.id}
+                    templates={initialData.templates}
+                    nodeTypes={initialData.nodeTypes}
                     activeTool={armedTool}
                     onToolChange={setActiveTool}
                     selectedNodeTypeId={selectedNodeTypeId}

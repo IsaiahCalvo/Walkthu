@@ -18,7 +18,7 @@ import {
 } from "@/lib/device-cache/live-thumbnail-cache";
 import { loadHomeThumb, storeHomeThumb } from "@/lib/device-cache/home-thumb-cache";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
-import { RowPictureHeight } from "./row-picture-height";
+import { RowPictureHeight, RowPictureMaxWidth } from "./row-picture-height";
 
 type ThumbnailRotation = 0 | 90 | 180 | 270;
 
@@ -385,11 +385,12 @@ function Frame({
 }) {
   const turnBox: CSSProperties = isQuarterTurn(rotation) ? { containerType: "size" } : {};
   const rowHeight = useContext(RowPictureHeight);
+  const rowMaxWidth = useContext(RowPictureMaxWidth);
   if (variant === "row") {
     // Survey's row picture: 30px tall at the page's shape, at most 46px wide
     // (the list size's height, and that plus 16px); a wide sheet shrinks to
     // keep its shape.
-    const width = Math.min(rowHeight + 16, rowHeight * aspect);
+    const width = Math.min(rowMaxWidth ?? rowHeight + 16, rowHeight * aspect);
     return (
       <div
         ref={hostRef}

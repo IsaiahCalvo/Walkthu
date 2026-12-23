@@ -22,7 +22,6 @@ import {
   type ImportedCommentTarget,
 } from "@/lib/annotation-comments";
 import { useConfirmDialog } from "@/components/confirm-dialog";
-import { FONT_FAMILY } from "./floor-rail-bookmark-styles";
 import { SIDE_HEAD_BUTTON, SidePanelActions } from "./side-panel-head";
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
@@ -412,7 +411,7 @@ export function CommentsPanel({
   };
 
   return (
-    <div data-testid="comments-panel" className="flex h-full flex-col bg-[var(--bg-chrome)]" style={{ fontFamily: FONT_FAMILY }}>
+    <div data-testid="comments-panel" className="flex h-full flex-col bg-[var(--bg-chrome)]" style={{ fontFamily: "var(--font-geist-sans), system-ui, sans-serif" }}>
       {canWrite && !draft && activeEntry ? (
         <SidePanelActions>
           <button

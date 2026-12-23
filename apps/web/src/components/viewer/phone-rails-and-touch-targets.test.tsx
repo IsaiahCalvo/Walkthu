@@ -10,8 +10,6 @@ import { SIDE_PANEL_CLOSE, SIDE_STRIP_BUTTON } from "./side-rail-look";
 import { RecordingToggleView } from "./recording-toggle-view";
 import { ZoomPercentControl } from "./zoom-percent-control";
 import { GlobalWorkspaceRail } from "./pin-layer/global-workspace-rail";
-import { FavoriteToolsDock } from "./favorite-tools-dock";
-import { createFavoriteToolsStore } from "./favorite-tools-store";
 import { ColourCluster, EndsPill, LineStylePill, WidthPill } from "./markup-style-controls";
 
 afterEach(() => {
@@ -60,29 +58,6 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(startBtn.className).toContain("phone:h-11");
     expect(screen.getByRole("button", { name: "Zoom in" }).className).toContain("phone:h-11");
     expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("phone:h-11");
-  });
-
-  it("gives the dock Move pinned tools handle >=44x44px phone/coarse sizing (#411)", () => {
-    const store = createFavoriteToolsStore({
-      visible: true,
-      placement: "bottom",
-      favorites: [{ id: "fav-pen", tool: "pen", label: "Pen" }],
-    });
-    render(
-      <FavoriteToolsDock
-        activeTool="pen"
-        onToolChange={() => {}}
-        selectedNodeTypeId={null}
-        onNodeTypeChange={() => {}}
-        store={store}
-      />,
-    );
-
-    const handle = screen.getByRole("button", { name: "Move pinned tools" });
-    expect(handle.className).toContain("phone:h-11");
-    expect(handle.className).toContain("phone:w-11");
-    expect(handle.className).toContain("pointer-coarse:h-11");
-    expect(handle.className).toContain("pointer-coarse:w-11");
   });
 
   it("gives the /try viewer top Files button and bar >=44px phone/coarse sizing (#411)", () => {

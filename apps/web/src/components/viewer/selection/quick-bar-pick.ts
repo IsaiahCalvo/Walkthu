@@ -161,6 +161,7 @@ function textPatch(stroke: AnnotationStroke, patch: QuickBarStylePatch): Walkthr
     if (fits) format.lineStyle = patch.lineStyle;
     if (patch.lineStyle === "cloud" && !text.format?.cloudIntensity) format.cloudIntensity = DEFAULT_CLOUD_INTENSITY;
   }
+  if (patch.cloudIntensity !== undefined) format.cloudIntensity = patch.cloudIntensity;
   return {
     ...(patch.textColor ? { color: patch.textColor } : {}),
     ...(patch.fontSizePx !== undefined ? { fontSizePx: patch.fontSizePx } : {}),

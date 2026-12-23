@@ -1,9 +1,11 @@
 import {
+  deleteDeviceCacheEntry,
   readDeviceCacheEntry,
   writeDeviceCacheEntry,
   type DeviceCacheEnv,
 } from "./device-cache-db";
 import { getDeviceCacheOwner } from "./device-cache-owner";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 
 /**
  * Home card pictures with nodes and markup, made by the open viewer
@@ -12,6 +14,9 @@ import { getDeviceCacheOwner } from "./device-cache-owner";
  */
 export const LIVE_THUMBNAIL_CACHE_BUDGET_BYTES = 30 * 1024 * 1024;
 export const LIVE_THUMBNAIL_CHANGED_EVENT = "walkthru:live-thumbnail-changed";
+/** Who the pictures of a no-account file belong to: this device. A sign-in
+ * drops them with everything else that is not the account's. */
+const DEVICE_OWNER = "device";
 const CHANNEL_NAME = "walkthru-live-thumbnails";
 
 export type LiveThumbnail = {
@@ -42,8 +47,9 @@ export async function loadLiveThumbnail(
   env?: DeviceCacheEnv,
 ): Promise<LiveThumbnail | null> {
   try {
-    const owner = await getDeviceCacheOwner(env);
-    if (!owner) return null;
+    // Only device files are ever stored without an account (below), so this
+    // finds nothing for a public share link.
+    const owner = (await getDeviceCacheOwner(env)) ?? DEVICE_OWNER;
     const stored = await readDeviceCacheEntry<LiveThumbnail>(
       "liveThumbnails",
       owner,
@@ -63,7 +69,9 @@ export async function storeLiveThumbnail(
 ): Promise<boolean> {
   try {
     if (!isLiveThumbnail(thumbnail)) return false;
-    const owner = await getDeviceCacheOwner(env);
+    const owner =
+      (await getDeviceCacheOwner(env)) ??
+      (isDeviceWalkthrough(walkthroughId) ? DEVICE_OWNER : null);
     if (!owner) return false;
     const stored = await writeDeviceCacheEntry(
       "liveThumbnails",
@@ -79,6 +87,14 @@ export async function storeLiveThumbnail(
   } catch {
     return false;
   }
+}
+
+/** Drops the picture of a file that was deleted from this device. */
+export async function removeLiveThumbnail(
+  walkthroughId: string,
+  env?: DeviceCacheEnv,
+): Promise<void> {
+  await deleteDeviceCacheEntry("liveThumbnails", walkthroughId, env).catch(() => {});
 }
 
 export async function copyLiveThumbnail(

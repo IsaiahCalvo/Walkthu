@@ -7,7 +7,6 @@ import { HomeIcon, type HomeIconName } from "./home-icons";
 const CONTENT_COLOUR: Partial<Record<HomeIconName, string>> = {
   document: "#7ab7e6",
   template: "#c293e6",
-  folder: "#d8a84e",
 };
 
 /**
@@ -16,7 +15,7 @@ const CONTENT_COLOUR: Partial<Record<HomeIconName, string>> = {
  * a 13px/600 headline over 12px quiet words, at most 320px wide), then the
  * main action as the coral button with its 12px glyph and a quiet word
  * button. `top` is the room above it, Survey's 96px for a page with nothing
- * yet and 48px for a list a search or filter emptied.
+ * yet and 48px for a list a search or filter emptied; a phone adds none.
  */
 export function HomeEmptyState({
   icon,
@@ -46,7 +45,7 @@ export function HomeEmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div style={{ paddingTop: top }} data-testid={testId} data-home-empty={icon}>
+    <div className="phone:pt-0!" style={{ paddingTop: top }} data-testid={testId} data-home-empty={icon}>
       <div className="flex flex-col items-center justify-center gap-2.5 px-4 py-10 text-center">
         <span
           aria-hidden="true"

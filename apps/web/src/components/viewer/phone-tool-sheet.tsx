@@ -100,6 +100,8 @@ export type ToolSheetValues = {
   showOpacity?: boolean;
   /** A measurement draws no cloud. */
   measure?: boolean;
+  /** Set on a pick of several: what the marks don't agree on (width says it with null). */
+  mixed?: { paint?: boolean; lineStyle?: boolean };
 };
 
 export type ToolSheetPatch = {
@@ -134,7 +136,7 @@ export type ToolSheetKind = "eraser" | "text" | "text-highlight" | "stroke" | "l
 const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "measure-area", "measure-perimeter"]);
 const CLOUDABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "shape-polyline"]);
 const ENDS_TOOLS = new Set(["shape-line", "shape-arrow", "shape-polyline"]);
-export const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
+export const ERASER_SIZES = [1, 4, 8, 12, 16, 24, 32, 48, 64, 80, 100] as const;
 const CLOUD_BUMP_STOPS = Array.from({ length: 20 }, (_, index) => index + 1);
 const FONT_SHORT_NAMES: Record<string, string> = { "Times New Roman": "Times", "Courier New": "Courier" };
 export function toolSheetKind(tool: string): ToolSheetKind {
@@ -660,16 +662,16 @@ export function ToolSheetBody({
             <SheetRow label="Style">
               <SheetSegmented
                 ariaLabel="Stroke style"
-                value={lineStyle === "cloud" && !styles.includes("cloud") ? "solid" : lineStyle}
+                value={values.mixed?.lineStyle ? null : lineStyle === "cloud" && !styles.includes("cloud") ? "solid" : lineStyle}
                 options={styles.map((style) => ({ value: style, ariaLabel: LINE_STYLE_LABELS[style], preview: <PillLineSample style={style} size={26} /> }))}
                 onChange={(next) => set({ lineStyle: next })}
               />
             </SheetRow>
           ) : null}
-          {showStyle && lineStyle === "cloud" && styles.includes("cloud") ? (
+          {showStyle && lineStyle === "cloud" && styles.includes("cloud") && !values.mixed?.lineStyle ? (
             <BumpRow value={values.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY} onChange={(cloudIntensity) => set({ cloudIntensity })} />
           ) : null}
-          {values.tool === "shape-polyline" && curveOn ? (
+          {values.tool === "shape-polyline" && curveOn && !values.mixed ? (
             <SheetRow label="Curve">
               <SheetSegmented
                 ariaLabel="Polyline curve"
@@ -682,7 +684,7 @@ export function ToolSheetBody({
               />
             </SheetRow>
           ) : null}
-          {hasFill && hatchOn && !values.measure ? (
+          {hasFill && hatchOn && !values.measure && !values.mixed ? (
             <SheetRow label="Hatch">
               <SheetSegmented
                 ariaLabel="Hatch"
@@ -698,7 +700,7 @@ export function ToolSheetBody({
         </SheetSection>
       ) : null}
 
-      {ENDS_TOOLS.has(values.tool) && !values.measure ? (
+      {ENDS_TOOLS.has(values.tool) && !values.measure && (!values.mixed || values.endArrowhead) ? (
         <EndingsSection
           start={values.startArrowhead ?? "none"}
           end={values.endArrowhead ?? "none"}
@@ -887,10 +889,10 @@ export function PhoneToolSheet({
             hasFill={boxPicker || shapePicker}
             startTab={picker === "fill" || picker === "text-fill" ? "fill" : "border"}
             minOpacity={boxPicker ? 0 : MIN_STROKE_OPACITY}
-            onChange={(change) => {
+            onChange={(change, meta) => {
               const { patch, text } = pickerChange(picker, change);
-              if (text) binding.setText(text);
-              if (patch) binding.set(patch);
+              if (text) binding.setText(text, meta);
+              if (patch) binding.set(patch, meta);
             }}
           />,
           document.body,
@@ -966,7 +968,7 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
       measure: tool.startsWith("measure-"),
     },
     set: (patch, meta) => {
-      if (meta?.phase === "preview") {
+      if (meta?.phase === "preview" && patch.color === undefined && patch.fillColor === undefined) {
         const preview: Pick<Partial<StrokeToolStyle>, "opacity" | "fillOpacity"> = {};
         if (patch.opacity !== undefined) preview.opacity = patch.opacity;
         if (patch.fillOpacity !== undefined) preview.fillOpacity = patch.fillOpacity;
@@ -985,12 +987,12 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
 
 /**
  * A picked mark's settings. Every change goes out as one style request (the
- * desktop bar's own event), so a slider's drag saves once, on release.
+ * desktop bar's own event); a drag shows as it goes and saves once, on release.
  */
 export function pickedToolSheetBinding(
   style: WalkthroughStrokeSelectionStyle,
   tool: string,
-  apply: (patch: WalkthroughStrokeStylePatch) => void,
+  apply: (patch: WalkthroughStrokeStylePatch, meta?: SliderMeta) => void,
   showOpacity: boolean,
 ): ToolSheetBinding {
   const isText = Boolean(style.textKind);
@@ -1014,7 +1016,6 @@ export function pickedToolSheetBinding(
       showOpacity,
     },
     set: (patch, meta) => {
-      if (meta?.phase === "preview") return;
       const { widthPx, textMarkupKind: _ignored, ...rest } = patch;
       void _ignored;
       const next: WalkthroughStrokeStylePatch = { ...rest };
@@ -1022,11 +1023,8 @@ export function pickedToolSheetBinding(
         if (isText) next.fontSizePx = widthPx;
         else next.widthPx = widthPx;
       }
-      apply(next);
+      apply(next, meta);
     },
-    setText: (patch, meta) => {
-      if (meta?.phase === "preview") return;
-      apply({ textFormat: patch });
-    },
+    setText: (patch, meta) => apply({ textFormat: patch }, meta),
   };
 }

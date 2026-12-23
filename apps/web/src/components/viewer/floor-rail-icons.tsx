@@ -68,8 +68,8 @@ export function RailIcon({
     case "search":
       return (
         <svg {...common}>
-          <circle cx="11" cy="11" r="7" stroke={color} strokeWidth="1.5" />
-          <path d="M16.5 16.5 21 21" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="11" cy="11" r="8" stroke={color} strokeWidth="1.5" />
+          <path d="M20 20 16 16" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
     case "bookmark":
@@ -166,10 +166,8 @@ export function RailIcon({
     case "comment":
       return (
         <svg {...common}>
-          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.4a.5.5 0 0 1-.8-.4V16h0a1 1 0 0 1-1-1V5.5Z" />
-            <path d="M8 8.5h8M8 11.5h5" />
-          </g>
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.4a.5.5 0 0 1-.8-.4V16h0a1 1 0 0 1-1-1V5.5Z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M8 8.5h8M8 11.5h5" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
     case "layers":
@@ -202,20 +200,18 @@ export function RailIcon({
           <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
+    case "duplicate":
+      return (
+        <svg {...common} stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M15 12V18M12 15H18" />
+          <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </svg>
+      );
     case "copy":
       return (
         <svg {...common}>
           <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-          </g>
-        </svg>
-      );
-    case "duplicate":
-      return (
-        <svg {...common}>
-          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 12V18M12 15H18" />
             <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
             <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
           </g>

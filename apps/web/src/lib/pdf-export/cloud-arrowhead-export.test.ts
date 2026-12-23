@@ -116,6 +116,30 @@ describe("clouds and line endings in exported PDFs", () => {
     expect(gs.CA).toBeCloseTo(1);
   });
 
+  it("gives a rectangle square corners, filled or not, and other shapes round ones", async () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.2 },
+    ];
+    const draw = async (shape: NonNullable<FloorExportAnnotationRecord["stroke"]["shape"]>) =>
+      (await exportOne({
+        points: ring,
+        geometry: { type: "centerline", segments: [ring] },
+        color: "#c42747",
+        opacity: 1,
+        widthPx: 8,
+        shape,
+      })).content;
+    const plain = await draw({ kind: "rect" });
+    expect(plain).toContain("\n0 j");
+    expect(plain).toMatch(/ l\ns(\n|$)/);
+    expect(await draw({ kind: "rect", fillColor: "#ffffff" })).toContain("\n0 j");
+    expect(await draw({ kind: "polygon" })).toContain("\n1 j");
+  });
+
   it("fills the inside of a cloud before drawing its crowns", async () => {
     const ring = [
       { xPct: 0.1, yPct: 0.2 },

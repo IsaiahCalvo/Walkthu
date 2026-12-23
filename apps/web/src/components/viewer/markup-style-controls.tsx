@@ -379,9 +379,12 @@ export function WidthPill({
   shape = "line",
   width,
   raw = false,
+  mixed = false,
 }: {
   value: number;
   onChange: (value: number) => void;
+  /** Several picked marks that differ. */
+  mixed?: boolean;
   label?: string;
   unit?: string;
   /** Show and set the value as given, with no page px to pt step. */
@@ -394,8 +397,8 @@ export function WidthPill({
 }) {
   const shown = raw ? value : pagePxToPt(value);
   return (
-    <PillMenu label={label} value={`${shown} ${unit}`} width={width} sizeCard testId="markup-width-pill">
-      {(close) => <SizeCard value={shown} onChange={(next) => onChange(raw ? next : ptToPagePx(next))} close={close} label={label} unit={unit} presets={presets} min={min} max={max} shape={shape} />}
+    <PillMenu label={label} value={mixed ? "Mixed" : `${shown} ${unit}`} width={width} sizeCard testId="markup-width-pill">
+      {(close) => <SizeCard value={shown} onChange={(next) => onChange(raw ? next : ptToPagePx(next))} close={close} label={label} unit={unit} presets={presets} min={min} max={max} shape={shape} mixed={mixed} />}
     </PillMenu>
   );
 }
@@ -410,8 +413,10 @@ function SizeCard({
   min,
   max,
   shape,
+  mixed,
 }: {
   value: number;
+  mixed: boolean;
   onChange: (value: number) => void;
   close: () => void;
   label: string;
@@ -422,11 +427,12 @@ function SizeCard({
   shape: "line" | "dot";
 }) {
   // The card mounts each time it opens, so it starts from the current value.
-  const [text, setText] = useState(String(value));
+  const [text, setText] = useState(mixed ? "" : String(value));
   const commit = (raw: string) => {
     const next = Number(raw);
+    // Left empty, marks that differ keep their own widths.
     if (!Number.isFinite(next) || raw.trim() === "") {
-      setText(String(value));
+      setText(mixed ? "" : String(value));
       return;
     }
     onChange(Math.min(max, Math.max(min, next)));
@@ -440,6 +446,7 @@ function SizeCard({
           min={min}
           max={max}
           value={text}
+          placeholder={mixed ? "Mixed" : undefined}
           aria-label={label}
           onChange={(event) => setText(event.target.value)}
           onBlur={(event) => commit(event.currentTarget.value)}
@@ -458,7 +465,7 @@ function SizeCard({
         min={Math.max(min, presets[0] ?? min)}
         max={Math.min(max, presets[presets.length - 1] ?? max)}
         decimals={shape === "dot" ? 0 : 1}
-        value={value}
+        value={mixed ? null : value}
         onSlide={(next) => setText(String(next))}
         onRelease={(next) => {
           setText(String(next));
@@ -467,7 +474,7 @@ function SizeCard({
       />
       <div className="size-card__chips" role="listbox" aria-label={`${label} presets`}>
         {presets.map((preset, index) => {
-          const active = value === preset;
+          const active = !mixed && value === preset;
           const rank = presets.length > 1 ? index / (presets.length - 1) : 0;
           const size = Math.round(2 + rank * 18);
           const lineWeight = Math.round((1 + rank * 7) * 2) / 2;
@@ -521,7 +528,8 @@ function SizeSlider({
   min: number;
   max: number;
   decimals: number;
-  value: number;
+  /** Null while the picked marks differ: no thumb. */
+  value: number | null;
   onSlide: (value: number) => void;
   onRelease: (value: number) => void;
 }) {
@@ -529,11 +537,11 @@ function SizeSlider({
   const drag = useRef<{ id: number | null; last: number | null }>({ id: null, last: null });
   const [local, setLocal] = useState<number | null>(null);
   const shown = local ?? value;
-  const fraction = sizeSliderFractionOf(shown, min, max);
+  const fraction = shown === null ? null : sizeSliderFractionOf(shown, min, max);
   const at = fraction === null ? "0%" : `calc(9px + (100% - 18px) * ${fraction})`;
   const valueAt = (clientX: number) => {
     const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return shown;
+    if (!rect) return shown ?? min;
     return sizeSliderValueAt((clientX - rect.left - 9) / Math.max(1, rect.width - 18), min, max, decimals);
   };
   const end = (event?: ReactPointerEvent<HTMLDivElement>) => {
@@ -544,7 +552,7 @@ function SizeSlider({
     if (last !== null) onRelease(last);
   };
   const stepBy = (direction: number) => {
-    const base = Number.isFinite(value) ? value : min;
+    const base = value !== null && Number.isFinite(value) ? value : min;
     const step = decimals > 0 && (direction > 0 ? base : base - 0.5) < 10 ? 0.5 : 1;
     const next = normalizeAnnotationSize(base + direction * step, min, max, decimals);
     onSlide(next);
@@ -559,8 +567,8 @@ function SizeSlider({
       aria-label={`${label} slider`}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuenow={shown}
-      aria-valuetext={`${shown}${unit ? ` ${unit}` : ""}`}
+      aria-valuenow={shown ?? min}
+      aria-valuetext={shown === null ? "Mixed" : `${shown}${unit ? ` ${unit}` : ""}`}
       data-size-slider="true"
       onKeyDown={(event) => {
         const direction = ({ ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 } as Record<string, number>)[event.key];
@@ -641,7 +649,7 @@ function MenuLineSample({ style }: { style: LineStyleOption }) {
   return (
     <svg width="28" height="14" viewBox="0 0 28 14" fill="none" aria-hidden="true">
       <path
-        d={style === "cloud" ? "M 1 7 A 6.5 4.667 0 0 1 14 7 A 6.5 4.667 0 0 1 27 7" : "M 1 7 L 27 7"}
+        d={style === "cloud" ? "M 1 7 A 4.333 4.667 0 0 1 9.667 7 A 4.333 4.667 0 0 1 18.333 7 A 4.333 4.667 0 0 1 27 7" : "M 1 7 L 27 7"}
         stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap={style === "dotted" || style === "cloud" ? "round" : "butt"}
@@ -667,12 +675,15 @@ export function LineStylePill({
   onChange,
   allowCloud = false,
   styles,
+  mixed = false,
 }: {
   value: LineStyleOption;
   onChange: (value: LineStyleOption) => void;
   allowCloud?: boolean;
   /** The styles to offer, when a mark takes fewer than the usual list. */
   styles?: readonly LineStyleOption[];
+  /** Several picked marks that differ: no row is ticked. */
+  mixed?: boolean;
 }) {
   // A cloud chosen on a rectangle draws a line or arrow solid.
   const shown = value === "cloud" && !allowCloud ? "solid" : value;
@@ -682,16 +693,17 @@ export function LineStylePill({
   return (
     <PillMenu
       label="Style"
-      value={LINE_STYLE_LABELS[shown]}
+      value={mixed ? "Mixed" : LINE_STYLE_LABELS[shown]}
       preview={<PillLineSample style={shown} />}
       width="var(--chrome-field-w-style)"
+      menuClassName="chrome-menu--lines"
       testId="markup-style-pill"
     >
       {(close) =>
         options.map((option) => (
           <MenuOption
             key={option}
-            active={shown === option}
+            active={!mixed && shown === option}
             sample={<MenuLineSample style={option} />}
             onPick={() => {
               onChange(option);
@@ -889,6 +901,8 @@ export function OpacityPill({
 }
 
 export type ColourChange = { color?: string; opacity?: number; fillColor?: string; fillOpacity?: number };
+/** Set while a slider in the picker is dragged: show a preview, save the commit. */
+export type ColourChangeMeta = { phase?: "preview" | "commit" };
 
 /** What a pick in the picker changes: the fill on the Fill tab (see-through
  * with no fill yet means none), else the border, never below its floor. */
@@ -930,7 +944,7 @@ export function SheetColourPicker({
   hasFill?: boolean;
   startTab?: "fill" | "border";
   minOpacity?: number;
-  onChange: (change: ColourChange) => void;
+  onChange: (change: ColourChange, meta?: ColourChangeMeta) => void;
 }) {
   const [tab, setTab] = useState<"fill" | "border">(startTab);
   const filled = Boolean(fillColor && fillColor !== "none");
@@ -955,7 +969,7 @@ export function SheetColourPicker({
             }
           : null
       }
-      onChange={(hex: string, alpha: number) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity))}
+      onChange={(hex, alpha, meta) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity), meta)}
     />
   );
 }
@@ -1040,7 +1054,7 @@ export function ColourCluster({
   widthPx?: number;
   /** Several picked marks that differ: no colour shows as the current one. */
   mixed?: boolean;
-  onChange: (change: ColourChange) => void;
+  onChange: (change: ColourChange, meta?: ColourChangeMeta) => void;
 }) {
   const [open, setOpen] = useState(false);
   // The picker slides in from its swatch and back on the menu times.
@@ -1054,7 +1068,6 @@ export function ColourCluster({
   const pickerColour = onFillTab ? (filled ? fillColor! : "#ffffff") : color;
   const pickerOpacity = onFillTab ? (filled ? fillOpacity ?? 1 : 0) : opacity;
 
-  const apply = (hex: string, alpha: number) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity));
   // A phone opens the picker as a bottom sheet, as Survey's strip does.
   const phone = usePhoneWidth();
 
@@ -1143,7 +1156,7 @@ export function ColourCluster({
                       }
                     : null
                 }
-                onChange={(hex: string, alpha: number) => apply(hex, alpha)}
+                onChange={(hex, alpha, meta) => onChange(pickedColourChange(onFillTab, filled, hex, alpha, minOpacity), meta)}
                 onClose={() => setOpen(false)}
               />
             </>
@@ -1238,16 +1251,19 @@ export function LineEndsSample({
 export function EndsPill({
   start,
   end,
+  mixed = false,
   onChange,
 }: {
   start: ArrowheadStyle;
   end: ArrowheadStyle;
+  /** Several picked lines that differ. */
+  mixed?: boolean;
   onChange: (side: "start" | "end", style: ArrowheadStyle) => void;
 }) {
   return (
     <PillMenu
       label="Endings"
-      value="Ends"
+      value={mixed ? "Mixed" : "Ends"}
       preview={<LineEndsSample start={start} end={end} width={22} height={14} strokeWidth={1} />}
       width="var(--chrome-field-w-arrowhead)"
       menuWidth="auto"

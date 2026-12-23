@@ -1,0 +1,165 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PinnedToolsDock } from "./pinned-tools-dock";
+import { createWalkthruPinnedToolsStore, readPinStyle, writePinStyle, type PinnedToolsStore } from "./pinned-tools";
+import {
+  DEFAULT_STROKE_STYLE_STATE,
+  createStrokeStyleStore,
+  getStrokeStyleStore,
+} from "./stroke-layer/stroke-style-store";
+import type { ToolId } from "./viewer-toolbar";
+
+const CAMERA = { id: "cam", name: "Camera", color: "#3b82f6" } as never;
+
+function Harness({ store }: { store: PinnedToolsStore }) {
+  const [tool, setTool] = useState<ToolId>("pan");
+  const [nodeType, setNodeType] = useState<string | null>(null);
+  return (
+    <>
+      <output>{`${tool} ${nodeType}`}</output>
+      <button type="button" onClick={() => setTool("highlighter")}>Other tool</button>
+      <PinnedToolsDock
+        nodeTypes={[CAMERA]}
+        activeTool={tool}
+        onToolChange={setTool}
+        selectedNodeTypeId={nodeType}
+        onNodeTypeChange={setNodeType}
+        store={store}
+      />
+    </>
+  );
+}
+const state = () => screen.getByRole("status").textContent;
+const pinButton = (name: RegExp) => screen.getByRole("button", { name });
+
+beforeEach(() => {
+  window.localStorage.clear();
+  getStrokeStyleStore().setToolStyle("shape-rect", DEFAULT_STROKE_STYLE_STATE.shapes["shape-rect"]);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("the pinned tools bar (Survey's, KAL-990)", () => {
+  it("starts empty on the right with Survey's picker and Walkthru's Node", () => {
+    render(<Harness store={createWalkthruPinnedToolsStore()} />);
+    expect(screen.getByRole("toolbar", { name: "Pinned tools" }).dataset.placement).toBe("right");
+    fireEvent.click(screen.getByRole("button", { name: "Pin a tool" }));
+    const kinds = [...document.querySelectorAll<HTMLElement>("[data-pin-kind]")].map((el) => el.dataset.pinKind);
+    expect(kinds).toEqual([
+      "pen", "highlighter", "eraser", "rect", "ellipse", "polygon", "cloud", "polyline", "line", "arrow",
+      "text", "callout", "image", "node",
+    ]);
+  });
+
+  it("lends the tool the pin's settings, and gives its own back after", () => {
+    const store = createWalkthruPinnedToolsStore();
+    store.addPin({ id: "r", kind: "rect", style: { strokeColor: "#0000ff", strokeWidth: 6, lineStyle: "dashed", fillColor: "#ffff00", fillOpacity: 40 } });
+    const own = getStrokeStyleStore().getState().shapes["shape-rect"];
+    render(<Harness store={store} />);
+    fireEvent.click(pinButton(/^Pinned Rectangle/));
+    expect(state()).toBe("shape-rect null");
+    expect(getStrokeStyleStore().getState().shapes["shape-rect"]).toMatchObject({
+      color: "#0000ff", widthPx: 8, lineStyle: "dashed", fillColor: "#ffff00", fillOpacity: 0.4,
+    });
+    expect(pinButton(/^Pinned Rectangle/).getAttribute("aria-pressed")).toBe("true");
+
+    act(() => getStrokeStyleStore().setToolStyle("shape-rect", { color: "#00ff00" }));
+    expect(store.getState().pins[0]!.style.strokeColor).toBe("#00ff00");
+
+    fireEvent.click(screen.getByRole("button", { name: "Other tool" }));
+    expect(getStrokeStyleStore().getState().shapes["shape-rect"]).toEqual(own);
+    expect(store.getState().pins[0]!.style).toMatchObject({ strokeColor: "#00ff00", strokeWidth: 6 });
+  });
+
+  it("a Node pin holds its Category, and is lit only while that one is picked", () => {
+    const store = createWalkthruPinnedToolsStore();
+    store.addPin({ id: "n", kind: "node", style: {}, ref: { nodeTypeId: "cam", name: "Old name", color: null } });
+    store.addPin({ id: "d", kind: "node", style: {}, ref: { nodeTypeId: null, name: null, color: null } });
+    render(<Harness store={store} />);
+    fireEvent.click(pinButton(/^Pinned Node, Camera$/));
+    expect(state()).toBe("place-node cam");
+    expect(pinButton(/^Pinned Node, Camera$/).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(pinButton(/^Pinned Node$/));
+    expect(state()).toBe("place-node null");
+    expect(pinButton(/^Pinned Node, Camera$/).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("on a phone it is a small bar at the foot that folds to a pin", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined,
+    }));
+    const store = createWalkthruPinnedToolsStore();
+    render(<Harness store={store} />);
+    const bar = screen.getByRole("toolbar", { name: "Pinned tools" });
+    expect(bar.dataset.placement).toBe("bottom");
+    expect(bar.hasAttribute("data-viewer-occluder")).toBe(true);
+    expect(screen.queryByRole("button", { name: "Move pinned tools" })).toBeNull();
+    cleanup();
+    store.setVisible(false);
+    render(<Harness store={store} />);
+    fireEvent.click(screen.getByRole("button", { name: "Show pinned tools" }));
+    expect(store.getState().visible).toBe(true);
+  });
+});
+
+describe("a pin's settings", () => {
+  it.each(["pen", "highlighter", "eraser", "shape-rect", "shape-line", "shape-cloud", "text", "callout"])(
+    "come back the same after a trip through %s",
+    (tool) => {
+      const store = createStrokeStyleStore();
+      const before = store.getState();
+      writePinStyle(store, tool, readPinStyle(before, tool));
+      expect(readPinStyle(store.getState(), tool)).toEqual(readPinStyle(before, tool));
+      const pin = { ...readPinStyle(before, tool), strokeWidth: 12 };
+      writePinStyle(store, tool, pin);
+      expect(readPinStyle(store.getState(), tool)).toEqual(pin);
+    },
+  );
+});
+
+describe("pins saved by the earlier bar", () => {
+  const save = (value: object) =>
+    window.localStorage.setItem("walkthrough.viewer.favoriteTools.v1", JSON.stringify(value));
+  const pen = { id: "default-pen", tool: "pen", label: "Pen", strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen };
+
+  it("come over with their colours, their place and their tool sets", () => {
+    save({
+      visible: false,
+      placement: "left",
+      activeToolSetId: "b",
+      toolSets: [
+        { id: "a", name: "Site", favorites: [{ id: "1", tool: "eraser", eraserSettings: { radiusPx: 12, mode: "partial" } }] },
+        { id: "b", name: "Red lines", favorites: [
+          { id: "2", tool: "shape-cloud", strokeStyle: { color: "#0000ff", widthPx: 4, opacity: 0.5 } },
+          { id: "3", tool: "place-node", nodeTypeId: "cam" },
+          { id: "4", tool: "stamp" },
+        ] },
+      ],
+    });
+    const state = createWalkthruPinnedToolsStore().getState();
+    expect(state).toMatchObject({ visible: false, placement: "left" });
+    expect(state.pins.map((pin) => pin.kind)).toEqual(["cloud", "node", "stamp"]);
+    expect(state.pins[0]!.style).toMatchObject({ strokeColor: "#0000ff", strokeWidth: 3, strokeOpacity: 50 });
+    expect(state.pins[1]!.ref?.nodeTypeId).toBe("cam");
+    expect(state.presetBars.map((bar) => [bar.name, bar.pins.length])).toEqual([["Site", 1], ["Red lines", 3]]);
+    expect(state.presetBars[0]!.pins[0]!.style.strokeWidth).toBe(24);
+  });
+
+  it("leaves out the Pen it put there itself, and never overwrites the new list", () => {
+    save({ visible: true, placement: "right", favorites: [pen] });
+    const store = createWalkthruPinnedToolsStore();
+    expect(store.getState().pins).toEqual([]);
+    store.addPin({ id: "x", kind: "line", style: {} });
+    expect(createWalkthruPinnedToolsStore().getState().pins.map((pin) => pin.kind)).toEqual(["line"]);
+  });
+
+  it("starts empty when the save can't be read", () => {
+    window.localStorage.setItem("walkthrough.viewer.favoriteTools.v1", "{oops");
+    expect(createWalkthruPinnedToolsStore().getState().pins).toEqual([]);
+  });
+});

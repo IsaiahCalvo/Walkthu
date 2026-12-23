@@ -80,7 +80,7 @@ describe("GlobalWorkspaceRail", () => {
     );
     await act(async () => {});
     expect(screen.queryByTestId("global-workspace-panel")).toBeNull();
-    expect(screen.getByTestId("global-workspace-sheet").className).toBe("phone-sheet");
+    expect(screen.getByTestId("global-workspace-sheet").classList.contains("phone-sheet")).toBe(true);
     expect(screen.getByText("Panel body")).toBeTruthy();
   });
 

@@ -113,16 +113,22 @@ export function EditorialSidebar({
   walkthroughCount,
   loading = false,
   user,
+  guest = null,
   onStorage,
   documentsNav,
   phoneHeaderSlotRef,
+  phoneTitle = null,
 }: {
   section: HomeSection;
   user?: SettingsUser;
+  /** With no account: Sign in, where the picture would be (Survey's). */
+  guest?: ReactNode;
   onStorage?: () => void;
   /** Where Documents puts its count and Select on a phone's first header
    * row, between the title and the avatar (Survey's header grid). */
   phoneHeaderSlotRef?: (node: HTMLElement | null) => void;
+  /** What stands for the section's name on a phone: an open project's. */
+  phoneTitle?: string | null;
   onChange: (section: HomeSection) => void;
   /** Kept for callers: Survey shows no count on Templates (KAL-907). */
   templateCount?: number;
@@ -204,8 +210,10 @@ export function EditorialSidebar({
           {tabsNav ? (
             // The phone app's sections are its tab bar (PhoneHomeTabs), so
             // the title is only a title, as in Survey's phone app.
-            <h1 className="m-0 min-w-0 truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)]" data-testid="home-section-title">
-              {phoneSectionTitle(section)}
+            // An open project puts its own name here (at most 60% of the row,
+            // so its count still shows).
+            <h1 className={`m-0 min-w-0 self-start truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)] ${phoneTitle ? "max-w-[60%] shrink-0" : ""}`} data-testid="home-section-title">
+              {phoneTitle ?? phoneSectionTitle(section)}
             </h1>
           ) : (
             <PhoneSectionMenu section={section} onChange={onChange} />
@@ -339,7 +347,7 @@ export function EditorialSidebar({
           </span>
           <span className="min-w-0 flex-1 truncate">Archive</span>
         </button>
-        {user && <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} />}
+        {user ? <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} /> : guest}
       </div>
     </nav>
   );
@@ -438,7 +446,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
             data-menu-motion={phone ? "" : "up"}
             {...leavingProps(leaving)}
             onKeyDown={menuKeys}
-            className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+6px)]"
+            className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+8px)]"
           >
             <div className="home-account-menu__head">
               <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"

@@ -233,6 +233,24 @@ async function deleteMetas(db: IDBDatabase, metas: MetaRecord[]) {
   await transactionDone(tx);
 }
 
+export async function deleteDeviceCacheEntry(
+  store: DeviceCacheStoreName,
+  entryKey: string,
+  env?: DeviceCacheEnv,
+): Promise<void> {
+  const db = await openDb(env);
+  if (!db) return;
+  await withTimeout(
+    (async () => {
+      const tx = db.transaction([META_STORE, store], "readwrite");
+      tx.objectStore(META_STORE).delete(metaKey(store, entryKey));
+      tx.objectStore(store).delete(entryKey);
+      await transactionDone(tx);
+    })(),
+    undefined,
+  );
+}
+
 /** Drops every entry that belongs to another account (or to none). */
 export async function retainOnlyDeviceCacheOwner(
   owner: string | null,

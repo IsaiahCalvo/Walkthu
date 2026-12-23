@@ -671,7 +671,7 @@ export function HomeIndex({
           {selectToggle}
         </PhoneHeaderRow>
       ) : null}
-      <header className={DOCUMENT_HEAD}>
+      <header data-toast-chrome="" className={DOCUMENT_HEAD}>
         {phone && phoneHeaderSlot ? null : (<div className={DOCUMENT_TITLE_ROW}>
           <h1 className={`${PAGE_TITLE} phone:text-[22px]`}>Documents</h1>
           {/* "N files", Filter, Select: one line, each centred on the

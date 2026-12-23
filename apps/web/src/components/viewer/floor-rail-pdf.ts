@@ -100,6 +100,30 @@ export const measureTextWidthWithCanvas: TextMeasurer = (font, text) => {
   }
 };
 
+// pdf.js's text layer sets the words in the browser's own font: the box a
+// selection (and Survey's search highlight) gets runs from `rise` above the
+// baseline to `drop` below it, in ems of the text's size.
+const fontBoxes = new Map<string, { rise: number; drop: number } | null>();
+function fontBoxOf(family: string) {
+  const known = fontBoxes.get(family);
+  if (known !== undefined) return known;
+  let box: { rise: number; drop: number } | null = null;
+  const context = getSearchTextMeasureContext();
+  if (context) {
+    context.font = `100px ${family}`;
+    const metrics = context.measureText("x");
+    const ascent = metrics.fontBoundingBoxAscent / 100;
+    const descent = metrics.fontBoundingBoxDescent / 100;
+    const height = ascent + descent;
+    if (height > 0.5 && height < 3) {
+      const rise = ascent / height + (height - 1) / 2;
+      box = { rise, drop: height - rise };
+    }
+  }
+  fontBoxes.set(family, box);
+  return box;
+}
+
 function getTextMeasurementCache(
   textItem: TextItemLike,
   measureTextWidth: TextMeasurer,
@@ -313,6 +337,18 @@ function transformPdfMatrices(m1: number[], m2: number[]): number[] {
   return pdfUtil.Util.transform(m1, m2);
 }
 
+/** The tallest run of text a match touches, in PDF points (Survey's resolveMatchLineHeight). */
+export function matchLineHeight(page: PageTextData, matchStart: number, matchLength: number): number | null {
+  let height = 0;
+  for (const range of page.ranges) {
+    if (range.end <= matchStart) continue;
+    if (range.start >= matchStart + matchLength) break;
+    const item = page.items[range.itemIndex];
+    height = Math.max(height, Math.abs(item?.height ?? 0) || Math.hypot(item?.transform?.[2] ?? 0, item?.transform?.[3] ?? 0));
+  }
+  return height > 0 ? height : null;
+}
+
 export function buildRectanglesForMatch(
   pageData: PageTextData,
   matchStart: number,
@@ -426,11 +462,13 @@ export function buildRectanglesForMatch(
       upLength > 0
         ? [transformed[2] / upLength, transformed[3] / upLength]
         : [0, -1];
-    const startOffset = segmentAdvance.start - leftPad;
+    // Measured, the box is the text layer's own; the pads are for a guess.
+    const fontBox = segmentAdvance.method === "canvas-ratio" ? fontBoxOf(fontFamily?.trim() || SEARCH_TEXT_FALLBACK_FONT_FAMILY) : null;
+    const startOffset = segmentAdvance.start - (fontBox ? 0 : leftPad);
     const endOffset =
-      segmentAdvance.start + Math.max(segmentAdvance.width, 2) + rightPad;
-    const ascent = fontHeight * TEXT_HIGHLIGHT_ASCENT_RATIO + topPad;
-    const descent = fontHeight * (1 - TEXT_HIGHLIGHT_ASCENT_RATIO) + bottomPad;
+      segmentAdvance.start + Math.max(segmentAdvance.width, 2) + (fontBox ? 0 : rightPad);
+    const ascent = fontBox ? fontHeight * fontBox.rise : fontHeight * TEXT_HIGHLIGHT_ASCENT_RATIO + topPad;
+    const descent = fontBox ? fontHeight * fontBox.drop : fontHeight * (1 - TEXT_HIGHLIGHT_ASCENT_RATIO) + bottomPad;
 
     let minX = Infinity;
     let minY = Infinity;
