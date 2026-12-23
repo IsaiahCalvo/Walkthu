@@ -21,7 +21,11 @@ function phoneBarCovers(doc: Document, x: number, y: number, radius: number) {
 /** Is this spot in sight and clear of the view's own bars? */
 export function grabberRoom(doc: Document, viewer: Element) {
   return (x: number, y: number, radius: number) =>
-    grabberSpotFree(doc, viewer, x, y, radius) && !phoneBarCovers(doc, x, y, radius);
+    grabberSpotFree(doc, viewer, x, y, radius) &&
+    // The settings strip lies over the view's top, where Survey's view starts
+    // below its strip: a circle half under it is not in sight either.
+    grabberSpotFree(doc, viewer, x, y - radius) &&
+    !phoneBarCovers(doc, x, y, radius);
 }
 
 /** Survey's side for the turn grabber: below the frame, or above it while something covers that spot. */
