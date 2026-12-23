@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ToolId } from "./viewer-toolbar";
+import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 import { useViewerToolState } from "./use-viewer-tool-state";
 
 function ToolHarness({
@@ -74,6 +75,16 @@ describe("useViewerToolState", () => {
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pen");
   });
 
+  it("makes Shift+E the partial eraser and E keep the mode, as Survey", () => {
+    getStrokeStyleStore().setEraserSettings({ mode: "entire" });
+    render(<ToolHarness />);
+    fireEvent.keyDown(window, { key: "e" });
+    expect(getStrokeStyleStore().getState().eraser.mode).toBe("entire");
+    fireEvent.keyDown(window, { key: "E", shiftKey: true });
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("eraser");
+    expect(getStrokeStyleStore().getState().eraser.mode).toBe("partial");
+  });
+
   it("ignores tool shortcuts from editable targets", () => {
     render(<ToolHarness />);
 
@@ -83,19 +94,19 @@ describe("useViewerToolState", () => {
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
   });
 
-  it("blocks readonly mutation tools but keeps select and temporary pan available", () => {
+  it("blocks readonly mutation tools and falls back to Pan", () => {
     render(<ToolHarness initialTool="pen" readonly />);
 
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyDown(window, { key: "p" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyDown(window, { key: " ", code: "Space" });
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyUp(window, { key: " ", code: "Space" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
   });
 
   it("gives tool and held-Space ownership to only the active viewer", () => {
@@ -134,18 +145,18 @@ describe("useViewerToolState", () => {
     expect(screen.getByTestId("viewer-b-active-tool").textContent).toBe("eraser");
   });
 
-  it("drops the Node tool and drawing tools back to Select on Escape (#409)", () => {
+  it("drops the Node tool and drawing tools back to Pan on Escape, as Survey (#409)", () => {
     render(<ToolHarness initialTool="place-node" />);
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("place-node");
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyDown(window, { key: "p" });
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pen");
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
   });
 
   it("does not drop the active tool when Escape is pressed in an input or already prevented", () => {
@@ -166,7 +177,7 @@ describe("useViewerToolState", () => {
     }
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
   });
 
   it("lets an open node card, dialog, menu, or laser pointer close on Escape first, then drops the Node tool on the next Escape", () => {
@@ -207,10 +218,10 @@ describe("useViewerToolState", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("place-node");
 
-    // Once overlays are closed, Escape drops the Node tool back to Select.
+    // Once overlays are closed, Escape drops the Node tool back to Pan.
     rerender(<ToolHarness initialTool="place-node" />);
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
   });
 
   it("cancels temporary Space-pan cleanly when Escape is pressed", () => {
@@ -220,10 +231,10 @@ describe("useViewerToolState", () => {
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
 
     fireEvent.keyUp(window, { key: " ", code: "Space" });
-    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
   });
 });
 

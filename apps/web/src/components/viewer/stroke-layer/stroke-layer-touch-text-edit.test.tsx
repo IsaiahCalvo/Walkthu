@@ -220,11 +220,13 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     press();
     await waitFor(() => expect(document.activeElement).toBe(editor));
     fireEvent.pointerDown(svg, { pointerId: 8, button: 0, clientX: 800, clientY: 400 });
+    fireEvent.pointerUp(svg, { pointerId: 8, button: 0, clientX: 800, clientY: 400 });
     await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
     expect(styles.at(-1)?.editing).toBeUndefined();
 
     // A new one.
     fireEvent.pointerDown(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
+    fireEvent.pointerUp(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
     const draft = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(draft, { target: { value: "Typed" } });
     press();
@@ -242,6 +244,7 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
       return el!;
     });
     fireEvent.pointerDown(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
+    fireEvent.pointerUp(svg, { pointerId: 9, button: 0, clientX: 800, clientY: 400 });
     const draft = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(draft, { target: { value: "Typed" } });
     draft.focus();
@@ -301,6 +304,7 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
       return el!;
     });
     fireEvent.pointerDown(svg, { pointerId: 8, pointerType: "touch", isPrimary: true, button: 0, clientX: 700, clientY: 400 });
+    fireEvent.pointerUp(svg, { pointerId: 8, pointerType: "touch", isPrimary: true, button: 0, clientX: 700, clientY: 400 });
     await waitFor(() => expect(document.querySelectorAll("textarea").length).toBe(1));
     expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
   });

@@ -134,7 +134,7 @@ describe("ViewerToolbar Survey layout", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
     const measureRow = screen.getByTestId("viewer-set-tools");
-    expect(within(measureRow).getByRole("button", { name: "Page scale…" })).toBeTruthy();
+    expect(within(measureRow).getByRole("button", { name: "Page scale" })).toBeTruthy();
     for (const label of [
       "Measure length tool",
       "Measure area tool",
@@ -155,7 +155,7 @@ describe("ViewerToolbar Survey layout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
     const penButton = screen.getByRole("button", { name: "Pen tool" });
     expect(penButton.textContent).toBe("");
-    expect(penButton.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen");
+    expect(penButton.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen  P");
     expect(penButton.hasAttribute("title")).toBe(false);
   });
 

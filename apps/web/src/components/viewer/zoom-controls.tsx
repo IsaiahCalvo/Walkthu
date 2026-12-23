@@ -5,6 +5,8 @@ import { ZoomFitMenu } from "./zoom-fit-menu";
 import { ZoomPageControl } from "./zoom-page-control";
 import { ZoomPercentControl } from "./zoom-percent-control";
 import type { ZoomMode } from "./zoom-controls-model";
+import { DrawingPreferences } from "./drawing-preferences";
+import { useViewerMode } from "./viewer-mode";
 import { useLiveScale, type LiveScale } from "./viewer-live-scale";
 
 export {
@@ -51,6 +53,7 @@ export function ZoomControls({
   showPageControl = true,
   showFitControl = true,
 }: Props) {
+  const { mode } = useViewerMode();
   const percentValue = Math.round(useLiveScale(liveScale, scale) * 100);
 
   return (
@@ -95,6 +98,14 @@ export function ZoomControls({
             onFitWidth={onFitWidth}
             onFitHeight={onFitHeight}
           />
+        </>
+      ) : null}
+
+      {/* A phone keeps these in its left rail's More (phone-rail-foot.tsx). */}
+      {placement === "rail" && mode === "edit" ? (
+        <>
+          <RailDivider railOpen={railOpen} />
+          <DrawingPreferences />
         </>
       ) : null}
     </div>

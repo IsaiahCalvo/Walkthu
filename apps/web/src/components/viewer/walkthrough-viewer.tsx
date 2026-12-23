@@ -51,6 +51,7 @@ import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import { MobileSheetHandoff } from "./mobile-sheet-handoff";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
+import { useStampPageTool } from "./stroke-layer/stamp-tool";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useKeyboardPan } from "./use-keyboard-pan";
@@ -140,15 +141,14 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
   const deviceFile = isDeviceWalkthrough(initialData.id);
   // KAL-684: notes and titles typed offline are sent once it is back online.
   useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
-  const { activeTool, setActiveTool } = useViewerToolState({
-    initialTool:
-      deviceFile && initialViewerSession?.activeTool === "place-node"
-        ? "select"
-        : (initialViewerSession?.activeTool ?? "select"),
+  const { activeTool: armedTool, setActiveTool } = useViewerToolState({
+    // Every open starts on Pan, as in Survey.
+    initialTool: "pan",
     readonly: mode === "readonly",
     isActive,
     refuseTool: deviceFile ? refuseNodeTool : undefined,
   });
+  const activeTool = useStampPageTool(armedTool);
   // Drawboard: the pen's eraser end erases whatever tool is picked, and its
   // tip puts that tool back (Survey's own hook, mirrored byte for byte).
   usePenEraserFlip({
@@ -488,7 +488,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
           style={viewerEditorialStyle}
         >
           <ViewerToolbar
-            activeTool={activeTool}
+            activeTool={armedTool}
             onToolChange={setActiveTool}
             actions={
               <>
@@ -726,7 +726,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 
                 {mode === "edit" && isActive ? (
                   <FavoriteToolsDock
-                    activeTool={activeTool}
+                    activeTool={armedTool}
                     onToolChange={setActiveTool}
                     selectedNodeTypeId={selectedNodeTypeId}
                     onNodeTypeChange={setSelectedNodeTypeId}

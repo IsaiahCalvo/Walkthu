@@ -11,6 +11,7 @@
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
+import { ToolStylePreview } from "./tool-style-preview";
 import { normalizeAnnotationSize, sizeSliderFractionOf, sizeSliderValueAt } from "@/vendor/survey-viewer/src/utils/annotationSize";
 import {
   useCallback,
@@ -190,7 +191,7 @@ export function AnchoredLayer({
 
 export function PillChevron() {
   return (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="m6 9 6 6 6-6" />
     </svg>
   );
@@ -587,27 +588,44 @@ function SizeSlider({
 
 export type LineStyleOption = "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
 
-function LineSample({ style, width = 16 }: { style: LineStyleOption; width?: number }) {
-  if (style === "cloud") {
-    return (
-      <svg width={width} height="8" viewBox="0 0 16 8" aria-hidden="true">
-        <path d="M1 6.5 Q3 1 5 6.5 Q7 1 9 6.5 Q11 1 13 6.5 Q14 4 15 6.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  const dash =
-    style === "dashed"
-      ? "4 2.5"
-      : style === "dotted"
-        ? "0.01 3"
-        : style === "longDash"
-          ? "7 3.2"
-          : style === "dashDot"
-            ? "6 2.2 1 2.2"
-            : undefined;
+/** The pill's own sample: Survey's lineSample* glyphs (Survey src/Icons.jsx) at 18px. */
+const PILL_SAMPLES: Record<LineStyleOption, { d: string; dash?: string }> = {
+  solid: { d: "M1 6H23" },
+  dashed: { d: "M1 6H6M9.5 6H14.5M18 6H23" },
+  dotted: { d: "M1 6H23", dash: "1 4" },
+  longDash: { d: "M1 6H9.5M14.5 6H23" },
+  dashDot: { d: "M1 6H7.5M11 6H11.5M15 6H21.5" },
+  cloud: { d: "M1 10a2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1 5.5 0" },
+};
+
+function PillLineSample({ style }: { style: LineStyleOption }) {
+  const { d, dash } = PILL_SAMPLES[style];
   return (
-    <svg width={width} height="4" viewBox={`0 0 ${width} 4`} aria-hidden="true">
-      <line x1="1" y1="2" x2={width - 1} y2="2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray={dash} />
+    <svg width="18" height="9" viewBox="0 0 24 12" fill="none" aria-hidden="true">
+      <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash} />
+    </svg>
+  );
+}
+
+/** A menu row's sample: Survey's StrokeSample at 28 by 14 (Survey src/components/StrokeStyleCards.jsx). */
+const MENU_DASHES: Partial<Record<LineStyleOption, string>> = {
+  dashed: "5.25 3.5",
+  dotted: "0 3.85",
+  longDash: "11.375 5.25",
+  dashDot: "9.625 3.5 1.75 3.5",
+};
+
+function MenuLineSample({ style }: { style: LineStyleOption }) {
+  return (
+    <svg width="28" height="14" viewBox="0 0 28 14" fill="none" aria-hidden="true">
+      <path
+        d={style === "cloud" ? "M 1 7 A 6.5 4.667 0 0 1 14 7 A 6.5 4.667 0 0 1 27 7" : "M 1 7 L 27 7"}
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap={style === "dotted" || style === "cloud" ? "round" : "butt"}
+        strokeLinejoin="round"
+        strokeDasharray={MENU_DASHES[style]}
+      />
     </svg>
   );
 }
@@ -626,21 +644,24 @@ export function LineStylePill({
   value,
   onChange,
   allowCloud = false,
+  styles,
 }: {
   value: LineStyleOption;
   onChange: (value: LineStyleOption) => void;
   allowCloud?: boolean;
+  /** The styles to offer, when a mark takes fewer than the usual list. */
+  styles?: readonly LineStyleOption[];
 }) {
   // A cloud chosen on a rectangle draws a line or arrow solid.
   const shown = value === "cloud" && !allowCloud ? "solid" : value;
-  const options: LineStyleOption[] = allowCloud
+  const options: readonly LineStyleOption[] = styles ?? (allowCloud
     ? ["solid", "dashed", "dotted", "longDash", "dashDot", "cloud"]
-    : ["solid", "dashed", "dotted", "longDash", "dashDot"];
+    : ["solid", "dashed", "dotted", "longDash", "dashDot"]);
   return (
     <PillMenu
       label="Style"
       value={LINE_STYLE_LABELS[shown]}
-      preview={<LineSample style={shown} />}
+      preview={<PillLineSample style={shown} />}
       width="var(--chrome-field-w-style)"
       testId="markup-style-pill"
     >
@@ -649,7 +670,7 @@ export function LineStylePill({
           <MenuOption
             key={option}
             active={shown === option}
-            sample={<LineSample style={option} width={22} />}
+            sample={<MenuLineSample style={option} />}
             onPick={() => {
               onChange(option);
               close();
@@ -681,11 +702,11 @@ function OpacityGlyph({ kind }: { kind: OpacityPillKind }) {
     <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" data-opacity-glyph={kind}>
       {kind === "opacity" ? (
         <>
-          <circle cx="6" cy="6" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="6" cy="6" r="4.75" fill="none" stroke="currentColor" strokeWidth="0.75" />
           <path d="M6 1.25 A4.75 4.75 0 0 0 6 10.75 Z" fill="currentColor" />
         </>
       ) : kind === "border" ? (
-        <rect x="1.75" y="1.75" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="1.75" y="1.75" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="0.75" />
       ) : (
         <rect x="1" y="1" width="10" height="10" rx="1.5" fill="currentColor" />
       )}
@@ -712,6 +733,8 @@ export function OpacityPill({
   const min = kind === "fill" ? 0 : percent(MIN_STROKE_OPACITY);
   const current = percent(value);
   const [open, setOpen] = useState(false);
+  // The card goes back the way it came on the menu exit time.
+  const [shownCard, leaving] = useExitPresence(open);
   const [draft, setDraft] = useState<number | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -764,15 +787,16 @@ export function OpacityPill({
         open={open}
         onToggle={() => open ? close() : setOpen(true)}
       />
-      {open ? (
+      {shownCard ? (
         <>
-          <DismissBarrier active insideRefs={[dialogRef, buttonRef]} onDismiss={(event) => {
+          {open ? <DismissBarrier active insideRefs={[dialogRef, buttonRef]} onDismiss={(event) => {
             close();
             if (event instanceof KeyboardEvent && event.key === "Escape") buttonRef.current?.focus();
-          }} />
+          }} /> : null}
           <AnchoredLayer anchorRef={buttonRef}>
             {(side) => (
-              <div ref={dialogRef} role="dialog" aria-label={label} className="chrome-menu chrome-opacity-dialog" data-side={side}
+              <div ref={dialogRef} role={leaving ? undefined : "dialog"} aria-label={leaving ? undefined : label} {...leavingProps(leaving)}
+                className="chrome-menu chrome-opacity-dialog" data-side={side}
                 onKeyDown={(event) => {
                   if (event.key !== "Escape") return;
                   event.preventDefault();
@@ -780,10 +804,6 @@ export function OpacityPill({
                   close();
                   buttonRef.current?.focus();
                 }}>
-                <div className="chrome-opacity-dialog__heading">
-                  <span>{label}</span>
-                  <span>{shown}%</span>
-                </div>
                 <div
                   ref={sliderRef}
                   className="chrome-opacity-slider"
@@ -834,7 +854,9 @@ export function OpacityPill({
                   }}
                 >
                   <span className="chrome-opacity-slider__track" />
+                  <span className="chrome-opacity-slider__thumb" />
                 </div>
+                <span className="chrome-opacity-dialog__value" aria-hidden="true">{shown}%</span>
               </div>
             )}
           </AnchoredLayer>
@@ -845,162 +867,6 @@ export function OpacityPill({
 }
 
 export type ColourChange = { color?: string; opacity?: number; fillColor?: string; fillOpacity?: number };
-
-/**
- * Survey's colour cluster. A one-colour tool (pen, highlighter, line, arrow)
- * shows three quick discs and the rainbow disc; a tool with a border and a
- * fill (shapes, text box, callout) shows one swatch. Either opens Survey's
- * picker under it.
- */
-function previewDashArray(lineStyle?: string): string | undefined {
-  if (lineStyle === "dashed") return "8 5";
-  if (lineStyle === "dotted") return "2 5";
-  if (lineStyle === "longDash") return "16 7";
-  if (lineStyle === "dashDot") return "13 5 2.5 5";
-  return undefined;
-}
-
-function ColourPreviewCard({
-  tool,
-  color,
-  opacity,
-  fillColor,
-  fillOpacity,
-  hasFill,
-  lineStyle,
-}: {
-  tool: string;
-  color: string;
-  opacity: number;
-  fillColor?: string;
-  fillOpacity?: number;
-  hasFill: boolean;
-  lineStyle?: string;
-}) {
-  const strokeOpacity = Math.min(1, Math.max(0, opacity));
-  const hasVisibleFill = Boolean(hasFill && fillColor && fillColor !== "none" && (fillOpacity ?? 1) > 0);
-  const fillVal = hasVisibleFill ? fillColor! : "none";
-  const fillAlpha = hasVisibleFill ? Math.min(1, Math.max(0, fillOpacity ?? 1)) : 0;
-  const dash = previewDashArray(lineStyle);
-  const normalized = tool.toLowerCase();
-  const isText = normalized === "text" || normalized === "callout";
-  const isLine = normalized === "line" || normalized === "arrow" || normalized === "measure-length";
-  const isPolyline = normalized === "polyline" || normalized === "measure-perimeter";
-  const isShape =
-    hasFill ||
-    normalized === "rect" ||
-    normalized === "rectangle" ||
-    normalized === "ellipse" ||
-    normalized === "circle" ||
-    normalized === "polygon" ||
-    normalized === "cloud" ||
-    normalized === "measure-area";
-
-  const previewKind = isText ? "text" : isShape ? "shape" : isLine ? "line" : isPolyline ? "polyline" : "stroke";
-
-  return (
-    <div className="tool-style-preview" data-tool-style-preview={previewKind} aria-hidden="true">
-      <div className="tool-style-preview__paper">
-        {isText ? (
-          <span
-            style={{
-              color,
-              opacity: strokeOpacity,
-              backgroundColor: hasVisibleFill ? fillColor : "transparent",
-              padding: "2px 8px",
-              borderRadius: 3,
-              fontSize: 13,
-              fontWeight: 600,
-              border: normalized === "callout" ? `1.5px solid ${color}` : undefined,
-            }}
-          >
-            Sample text
-          </span>
-        ) : (
-          <svg viewBox="0 0 320 48" preserveAspectRatio="xMidYMid meet">
-            {isShape ? (
-              normalized === "ellipse" || normalized === "circle" ? (
-                <ellipse
-                  cx="160"
-                  cy="24"
-                  rx="62"
-                  ry="15"
-                  fill={fillVal}
-                  fillOpacity={fillAlpha}
-                  stroke={color}
-                  strokeOpacity={strokeOpacity}
-                  strokeWidth="3"
-                  strokeDasharray={dash}
-                />
-              ) : normalized === "polygon" || normalized === "measure-area" ? (
-                <path
-                  d="M118 38 L106 18 L150 8 L210 14 L206 38 Z"
-                  fill={fillVal}
-                  fillOpacity={fillAlpha}
-                  stroke={color}
-                  strokeOpacity={strokeOpacity}
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                  strokeDasharray={dash}
-                />
-              ) : (
-                <rect
-                  x="98"
-                  y="9"
-                  width="124"
-                  height="30"
-                  rx="1"
-                  fill={fillVal}
-                  fillOpacity={fillAlpha}
-                  stroke={color}
-                  strokeOpacity={strokeOpacity}
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                  strokeDasharray={dash}
-                />
-              )
-            ) : isLine ? (
-              <>
-                <path
-                  d="M44 24 H272"
-                  fill="none"
-                  stroke={color}
-                  strokeOpacity={strokeOpacity}
-                  strokeWidth="3"
-                  strokeDasharray={dash}
-                />
-                {normalized === "arrow" ? (
-                  <path d="M279 24 L268 18 L268 30 Z" fill={color} fillOpacity={strokeOpacity} />
-                ) : null}
-              </>
-            ) : isPolyline ? (
-              <path
-                d="M44 34 L104 12 L164 34 L224 12 L276 30"
-                fill="none"
-                stroke={color}
-                strokeOpacity={strokeOpacity}
-                strokeWidth="3"
-                strokeLinejoin="round"
-                strokeDasharray={dash}
-              />
-            ) : (
-              <path
-                d="M40 30 C 86 4, 118 44, 160 24 S 238 6, 280 22"
-                fill="none"
-                stroke={color}
-                strokeOpacity={strokeOpacity}
-                strokeWidth={normalized === "highlighter" ? "10" : "3.5"}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={dash}
-              />
-            )}
-          </svg>
-        )}
-      </div>
-    </div>
-  );
-}
 
 /** What a pick in the picker changes: the fill on the Fill tab (see-through
  * with no fill yet means none), else the border, never below its floor. */
@@ -1106,6 +972,12 @@ export function ColourPickerSheet({
   );
 }
 
+/**
+ * Survey's colour cluster. A one-colour tool (pen, highlighter, line, arrow)
+ * shows three quick discs and the rainbow disc; a tool with a border and a
+ * fill (shapes, text box, callout) shows one swatch. Either opens Survey's
+ * picker under it.
+ */
 export function ColourCluster({
   tool,
   color,
@@ -1118,6 +990,7 @@ export function ColourCluster({
   minOpacity,
   firstPreset,
   lineStyle,
+  widthPx,
   onChange,
 }: {
   tool: string;
@@ -1133,6 +1006,8 @@ export function ColourCluster({
   minOpacity?: number;
   firstPreset?: "transparent" | "none";
   lineStyle?: string;
+  /** The line's width in page px, for the preview card. */
+  widthPx?: number;
   onChange: (change: ColourChange) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -1206,13 +1081,13 @@ export function ColourCluster({
         >
           {() => (
             <>
-              <ColourPreviewCard
+              <ToolStylePreview
                 tool={tool}
                 color={color}
                 opacity={opacity}
-                fillColor={fillColor}
+                fillColor={hasFill ? fillColor : undefined}
                 fillOpacity={fillOpacity}
-                hasFill={hasFill}
+                widthPx={widthPx}
                 lineStyle={lineStyle}
               />
               <CompactColorPicker
@@ -1438,51 +1313,44 @@ function EndingsCard({
   );
 }
 
-/** Single-end arrowhead picker for callout leaders using Survey's 10-ending grid. */
-export function CalloutHeadPill({
-  value = "solidTriangle",
+/** A cloud's bump size, on Survey's 1–20 scale. */
+export function CloudBumpControl({
+  value,
   onChange,
 }: {
-  value?: ArrowheadStyle;
-  onChange: (style: ArrowheadStyle) => void;
+  value: number;
+  onChange: (cloudIntensity: number) => void;
 }) {
-  const current = value ?? "solidTriangle";
+  // A blank draft lets Backspace replace the whole number without saving 1.
+  const [cleared, setCleared] = useState(false);
   return (
-    <PillMenu
-      label="Arrowhead"
-      value="Ends"
-      preview={<LineEndsSample end={current} width={22} height={14} strokeWidth={1.3} />}
-      width="var(--chrome-field-w-arrowhead)"
-      menuWidth="auto"
-      testId="callout-arrowhead-pill"
-    >
-      {(close) => (
-        <div className="endings" data-endings="true">
-          <div className="endings__head">
-            <span className="endings__title">Arrowhead</span>
-          </div>
-          <div className="endings__grid" role="group" aria-label="Callout arrowhead">
-            {ENDING_GRID.map((style) => (
-              <button
-                key={style}
-                type="button"
-                className={`endings__tile${style === current ? " is-current" : ""}`}
-                aria-label={ENDING_NAMES[style]}
-                aria-pressed={style === current}
-                data-tip={ENDING_NAMES[style]}
-                data-tip-side="below"
-                onClick={() => {
-                  onChange(style);
-                  close();
-                }}
-              >
-                <LineEndsSample end={style} />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </PillMenu>
+    <label className="chrome-label inline-flex items-center gap-1">
+      Bump
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        value={cleared ? "" : value}
+        onBlur={() => setCleared(false)}
+        aria-label="Cloud bump size"
+        data-tip="Cloud bump size"
+        data-tip-side="below"
+        onChange={(event) => {
+          const raw = event.target.value;
+          if (raw === "") {
+            setCleared(true);
+          } else if (/^\d+$/.test(raw)) {
+            setCleared(false);
+            onChange(Math.max(1, Math.min(20, Number.parseInt(raw, 10))));
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        }}
+        className="chrome-field"
+        style={{ width: 36 }}
+      />
+    </label>
   );
 }
 

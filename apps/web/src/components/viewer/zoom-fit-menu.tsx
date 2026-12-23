@@ -134,7 +134,7 @@ export function ZoomFitMenu({
   return (
     <div
       ref={menuRef}
-      className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center pointer-coarse:h-11"}`}
+      className={`relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-6 items-center pointer-coarse:h-11"}`}
     >
       <button
         ref={fitButtonRef}
@@ -151,7 +151,7 @@ export function ZoomFitMenu({
         aria-haspopup={viewCard ? "dialog" : undefined}
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
-        className={`${railOpen ? "h-8" : "h-6"} rounded-[5px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9 pointer-coarse:h-11 pointer-coarse:w-11"}`}
+        className={`${railOpen ? "h-8" : "h-6"} rounded-[6px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9 pointer-coarse:h-11 pointer-coarse:w-11"}`}
       >
         {railOpen ? (
           <>
@@ -165,13 +165,13 @@ export function ZoomFitMenu({
           className={
             railOpen
               ? "h-3 w-3"
-              : "absolute left-0.5 top-1/2 h-3 w-3 -translate-y-1/2"
+              : "absolute left-0.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2"
           }
           fill="none"
           stroke="currentColor"
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth="1.8"
+          strokeWidth={railOpen ? 1.5 : 0.75}
         >
           {!railOpen ? (
             <path d="M7.5 2.5 4 6l3.5 3.5" />

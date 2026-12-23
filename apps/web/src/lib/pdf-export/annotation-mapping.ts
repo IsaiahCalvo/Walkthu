@@ -263,6 +263,7 @@ export function mapSourceAnnotation(
         widthPct: Math.max(...xs) - leftPct,
         heightPct: Math.max(...ys) - topPct,
         value: stroke.text.value,
+        fontSizePx: stroke.text.fontSizePx,
         color: stroke.color,
         opacity: stroke.opacity,
       }];

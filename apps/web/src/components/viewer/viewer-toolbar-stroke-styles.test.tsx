@@ -166,12 +166,13 @@ describe("viewer saved-stroke style controls", () => {
         });
       });
 
+      if (textKind === "text") fireEvent.click(screen.getByRole("button", { name: "Edit text" }));
       const pill = screen.getByRole("button", { name: "Font size: 16 pt" });
       expect(pill).not.toBeNull();
       expect(screen.queryByRole("button", { name: /0\.8 pt/ })).toBeNull();
 
       fireEvent.click(pill);
-      fireEvent.click(screen.getByRole("option", { name: "24" }));
+      fireEvent.click(screen.getByRole("option", { name: "24 pt" }));
       expect(listener).toHaveBeenCalledWith({
         walkthroughId: "walk-a",
         patch: { fontSizePx: 32 },

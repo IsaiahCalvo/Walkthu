@@ -302,11 +302,12 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --chrome-colour-gap: 4px;
   --chrome-field-radius: 10px;
   --chrome-field-w: 72px;
-  /* Room for "Long dash", the longest style, and "Back diagonal lines". */
-  --chrome-field-w-style: 106px;
+  /* Survey's: room for "Dash-dot", its widest word. */
+  --chrome-field-w-style: 104px;
   --chrome-field-w-hatch: 156px;
   --chrome-field-w-arrowhead: 90px;
   --chrome-field-w-font: 104px;
+  --chrome-field-w-fontsize: 62px;
   /* suite-match: room for "Calligraphy" and "100%", same as Survey. */
   --chrome-field-w-pen: 118px;
   --chrome-field-w-opacity: 80px;

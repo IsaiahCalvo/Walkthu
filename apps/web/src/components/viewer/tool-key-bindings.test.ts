@@ -19,20 +19,22 @@ afterEach(() => window.localStorage.clear());
 describe("tool keys", () => {
   it("starts with the default keys", () => {
     expect(getViewerToolHotkey("P")).toBe("pen");
-    expect(toolKeyFor("shape-polyline")).toBeNull();
+    // Pan, Polygon, Polyline and Callout have Survey's keys.
+    expect([toolKeyFor("pan"), toolKeyFor("shape-polygon"), toolKeyFor("shape-polyline"), toolKeyFor("callout")]).toEqual(["m", "g", "k", "q"]);
+    expect(toolKeyFor("shape-cloud")).toBeNull();
   });
 
   it("gives a tool a new key and frees its old one", () => {
-    expect(assignToolKey("pen", "q")).toBeNull();
-    expect(getViewerToolHotkey("q")).toBe("pen");
+    expect(assignToolKey("pen", "j")).toBeNull();
+    expect(getViewerToolHotkey("j")).toBe("pen");
     expect(getViewerToolHotkey("p")).toBeNull();
     expect(isDefaultToolKey("pen")).toBe(false);
   });
 
   it("gives a keyless tool a key and remembers it after reload", () => {
-    expect(assignToolKey("shape-polyline", "y")).toBeNull();
+    expect(assignToolKey("shape-cloud", "y")).toBeNull();
     resetToolKeysForTest();
-    expect(getViewerToolHotkey("y")).toBe("shape-polyline");
+    expect(getViewerToolHotkey("y")).toBe("shape-cloud");
   });
 
   it("refuses a key another tool uses, naming that tool", () => {
@@ -44,14 +46,14 @@ describe("tool keys", () => {
   });
 
   it("lets a freed default key go to another tool, then blocks the reset", () => {
-    assignToolKey("pen", "q");
-    expect(assignToolKey("shape-polyline", "p")).toBeNull();
-    expect(getViewerToolHotkey("p")).toBe("shape-polyline");
+    assignToolKey("pen", "j");
+    expect(assignToolKey("shape-cloud", "p")).toBeNull();
+    expect(getViewerToolHotkey("p")).toBe("shape-cloud");
     expect(resetToolKey("pen")).toMatch(/^P is now/);
-    clearToolKey("shape-polyline");
+    clearToolKey("shape-cloud");
     expect(resetToolKey("pen")).toBeNull();
     expect(getViewerToolHotkey("p")).toBe("pen");
-    expect(getViewerToolHotkey("q")).toBeNull();
+    expect(getViewerToolHotkey("j")).toBeNull();
   });
 
   it("removes a default key and keeps it removed", () => {
