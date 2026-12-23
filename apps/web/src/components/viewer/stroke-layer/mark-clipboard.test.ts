@@ -5,6 +5,7 @@ import {
   copyMarks,
   markCenteredAt,
   markClipboardCommand,
+  movingBounds,
   pastedMarks,
   readCopiedMarks,
   shiftMark,
@@ -32,6 +33,13 @@ const callout: CanonicalAnnotationStroke = {
 };
 
 beforeEach(() => clearCopiedMarks());
+
+describe("movingBounds", () => {
+  it("is a callout's box without its arrow, and the whole of any other mark", () => {
+    expect(movingBounds(callout)).toEqual({ left: 0.2, top: 0.2, right: 0.4, bottom: 0.3 });
+    expect(movingBounds({ ...callout, text: undefined })).toEqual({ left: 0.1, top: 0.2, right: 0.4, bottom: 0.5 });
+  });
+});
 
 describe("shiftMark", () => {
   it("moves every point, the callout arrow too, and keeps the rest", () => {

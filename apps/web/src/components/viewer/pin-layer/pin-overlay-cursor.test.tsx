@@ -16,6 +16,7 @@ import {
   type PinOverlayProps,
 } from "./pin-overlay";
 import type { NodeRecord } from "@/lib/walkthroughs";
+import { registerPageMarkHits } from "../blank-page-double-tap";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 
 function render(
@@ -335,6 +336,38 @@ describe("PinOverlay cursor", () => {
       pinIds: [],
       annotationIds: [],
     });
+  });
+
+  it("under Pan drops the pick only for a tap on bare page (KAL-987)", () => {
+    const dispatch = vi.fn();
+    render(
+      <div data-page-key="p1" data-testid="page">
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "pan" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    // A mark sits left of x 50.
+    const stop = registerPageMarkHits(screen.getByTestId("page"), (x) => (x < 50 ? "mark-1" : null));
+    const press = (from: number, to: number) => {
+      const at = { button: 0, pointerId: 3, pointerType: "touch", isPrimary: true, clientY: 40 };
+      fireEvent.pointerDown(overlay, { ...at, clientX: from });
+      fireEvent.pointerUp(overlay, { ...at, clientX: to });
+    };
+    press(20, 20);
+    press(80, 140);
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+    press(80, 80);
+    expect(dispatch).toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+    stop();
   });
 
   it("draws Survey's two boxes, and Space turns one into the other (KAL-987)", () => {
