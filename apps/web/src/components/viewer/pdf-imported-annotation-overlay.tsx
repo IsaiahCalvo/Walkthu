@@ -51,7 +51,7 @@ import { useIsReadonly } from "./viewer-mode";
 import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
 
 import { sortedImportedMarks, movedImportedOrder, zOrderDirectionForKey, type ImportedShapeMove } from "@/lib/imported-shape-order";
-import { markClipboardCommand, copyImportedMark, readCopiedImportedMark, subscribeCopiedMarks } from "./stroke-layer/mark-clipboard";
+import { MARK_COPY_STEP_PT, markClipboardCommand, pasteRepeatPt, copyImportedMark, readCopiedImportedMark, subscribeCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
 import { ImportedShapeColourSheet } from "./selection/imported-shape-colour-sheet";
 import type { QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -412,15 +412,19 @@ export function PdfImportedAnnotationOverlay({
     }
     if (command === "duplicate" || command === "paste") {
       const cross = command === "paste" && clip?.scope !== keyboardEditOwnershipKey ? clip : null;
-      const offset = 16 * (source.metadata.viewportScale ?? 1);
+      const scale = source.metadata.viewportScale ?? 1;
+      const offset = MARK_COPY_STEP_PT * scale;
+      const past = command === "paste" && at
+        ? pasteRepeatPt(pageKey, at, { width: pageWidth / scale, height: pageHeight / scale }) * scale
+        : 0;
       const lastRank = orderedAnnotations.at(-1)?.rank ?? 0;
       const next = clampImportedAnnotationToPage({
         ...source,
         id: `copy:${crypto.randomUUID()}`,
         copySourceId: source.copySourceId ?? source.id,
         ...(cross ? { copyOrigin: cross.origin } : {}),
-        left: at ? at.xPct * pageWidth - source.width / 2 : source.left + offset,
-        top: at ? at.yPct * pageHeight - source.height / 2 : source.top + offset,
+        left: at ? at.xPct * pageWidth + past : source.left + offset,
+        top: at ? at.yPct * pageHeight + past : source.top + offset,
         hidden: false, editRevision: 0,
         style: { ...source.style, ...cross?.paint, locked: false, order: lastRank + 1024 },
       }, pageWidth, pageHeight);

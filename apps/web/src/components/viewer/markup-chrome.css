@@ -114,6 +114,20 @@
   }
 }
 
+/* The paint swatch's square lights up behind the disc, as Survey's row does. */
+[data-markup-colour] .quick-style__swatch {
+  border-radius: 6px;
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+@media (hover: hover) {
+  [data-markup-colour] .quick-style__swatch:hover {
+    background: var(--hover);
+  }
+}
+[data-markup-colour] .quick-style__swatch:active {
+  background: var(--pressed);
+  transition: none;
+}
 .chrome-text-toggle:active {
   background: var(--pressed);
 }

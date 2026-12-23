@@ -24,7 +24,7 @@ export function PinnedToolsRailButton({
         aria-label="Show pinned tools"
         title="Show pinned tools"
         onClick={() => store.setVisible(true)}
-        className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+        className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)] active:transition-none hover:text-[var(--text-primary)]"
       >
         <PinIcon className="h-5 w-5" />
       </button>

@@ -166,9 +166,9 @@ export function ViewerShareMenu({
         if (deviceFile) askForAccount("sharing");
         else setShareOpen(true);
       }}
-      className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+      className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)]"
     >
-      <ShareIcon className="h-4 w-4" />
+      <ShareIcon className="h-4 w-4 shrink-0" />
       Share…
       {deviceFile ? (
         <span className="ml-auto pl-3 text-[11px] text-[var(--ink-muted)]">Needs an account</span>
@@ -198,7 +198,7 @@ export function ViewerShareMenu({
             style={rail ? { left: RAIL_MENU_LEFT, bottom: railBottom ?? 8, maxHeight: railMaxHeight ?? undefined } : undefined}
             className={`${rail
               ? "fixed max-w-[calc(100vw-60px)]"
-              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))]"
+              : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg]:h-3.5 [&_.menu-row>svg]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)]"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
             {canShare && !deviceFile ? shareRow : null}
@@ -256,7 +256,7 @@ export function ViewerShareMenu({
                   aria-disabled={csvBusy}
                   aria-busy={pendingFormat === "xlsx"}
                   onClick={downloadNodeList}
-                  className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+                  className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)]"
                 >
                   {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <DownloadRowIcon />}
                   Download Excel (.xlsx)
@@ -269,9 +269,9 @@ export function ViewerShareMenu({
                   aria-disabled={csvBusy}
                   aria-busy={pendingFormat === "csv"}
                   onClick={downloadNodeList}
-                  className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] aria-disabled:cursor-progress"
+                  className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] aria-disabled:cursor-progress"
                 >
-                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListIcon className="h-4 w-4" />}
+                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListIcon className="h-4 w-4 shrink-0" />}
                   Download node list
                 </a>
                 {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}
@@ -348,7 +348,7 @@ function ListIcon({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

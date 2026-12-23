@@ -15,6 +15,7 @@ import { deriveWalkthroughName } from "@walkthrough/shared";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { ShareModal } from "@/components/viewer/share-modal";
 import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { newWalkFailureReason } from "@/lib/desktop/desktop-app";
 import { driveSourceOf } from "@/lib/drive-source";
 import {
   applyWalkthroughStatDeltas,
@@ -613,7 +614,7 @@ function HomeTab({
 
     const result = await uploadAndCreateWalkthrough({ file: plan }).catch(() => ({
       ok: false as const,
-      reason: "Couldn\u2019t upload this plan. Check your connection and try again.",
+      reason: newWalkFailureReason("Couldn\u2019t upload this plan. Check your connection and try again."),
       code: "network" as const,
     }));
 

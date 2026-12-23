@@ -29,6 +29,7 @@ import {
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { noteMarksShown } from "@/lib/desktop/marks-shown";
 import { retryWhileOnline } from "@/lib/retry-while-online";
 import { beginSaveInFlight, endSaveInFlight } from "@/lib/saves-in-flight";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
@@ -875,6 +876,7 @@ export function useStrokeAnnotationActions({
   }, [commitSavedStrokeMutation]);
   useEffect(() => {
     if (!ownsActiveViewer || isDeviceWalkthrough(walkthroughId)) return;
+    noteMarksShown(walkthroughId);
     for (const mark of listPendingMarks(walkthroughId)) {
       addOptimisticAnnotation(mark.record);
       if (mark.editedStroke) pendingEditsRef.current.set(mark.tempId, mark.editedStroke);

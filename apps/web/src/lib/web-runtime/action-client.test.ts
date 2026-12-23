@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { desktopHooks } from "@/lib/desktop/desktop-app";
 import { invokeServerAction, ServerActionError } from "./action-client";
 
 afterEach(() => {
@@ -68,5 +69,24 @@ describe("invokeServerAction", () => {
     await expect(
       invokeServerAction("app/actions/account-actions", "acceptOrganizationInviteAction", ["tok"]),
     ).resolves.toEqual({ saved: true });
+  });
+
+  it("goes straight to the server on the web, and through the desktop app's own way there", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () => Response.json({ ok: true, result: 1 }));
+    await invokeServerAction("app/x", "saveAction", [{ a: 1 }]);
+    expect(fetch.mock.calls[0][1]).not.toHaveProperty("signal");
+    const { signal } = new AbortController();
+    const names: string[] = [];
+    desktopHooks.action = (name, _args, call) => {
+      names.push(name);
+      return call(signal);
+    };
+    try {
+      expect(await invokeServerAction("app/x", "saveAction", [{ a: 1 }])).toBe(1);
+    } finally {
+      delete desktopHooks.action;
+    }
+    expect(names).toEqual(["saveAction"]);
+    expect(fetch.mock.calls[1][1]?.signal).toBe(signal);
   });
 });

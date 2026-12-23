@@ -18,7 +18,7 @@ describe("a phone's browser and Walkthru", () => {
 
   it("carries Survey's scripts unchanged", () => {
     expect(sum("public/phone-gate.js")).toBe("c152dece64187a0585b5156676bfd9d22b94aa810a09dd72d4ffe3b80baa4f7c");
-    expect(sum("public/get-app.js")).toBe("9816b91a32aacb5ae572128a1f60493bde1f48546f189f702ad886bfc61956e6");
+    expect(sum("public/get-app.js")).toBe("1efa8f0fdf6d1cc5a01200d589891b8410bb3938a95c3b21cabb0c813810ec17");
   });
 
   it("names Walkthru on the page a phone gets, with no inline script (the page rules block it)", () => {

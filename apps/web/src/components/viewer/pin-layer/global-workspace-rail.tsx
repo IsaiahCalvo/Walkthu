@@ -236,7 +236,7 @@ export function GlobalWorkspaceRail({
                 data-tip={tab.label}
                 data-tip-side="left"
               >
-                <WorkspaceIcon name={tab.icon} size={18} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
+                <WorkspaceIcon name={tab.icon} size={18} />
               </button>
             );
           })}
