@@ -335,7 +335,7 @@ export function WalkthroughThumbnail({
           data-live-thumbnail="true"
           data-thumbnail-rotation={usableLive.rotation || undefined}
           src={usableLive.src}
-          alt="Walkthrough preview"
+          alt=""
           className={IMAGE_CLASS[variant]}
           draggable={false}
         />
@@ -493,7 +493,6 @@ function ServerThumbnail({
       <ImageThumbnail
         walkthroughId={walkthroughId}
         url={url}
-        alt={thumbnail?.originalFilename ?? "Walkthrough preview"}
         knownAspect={known}
         rotation={rotation}
         variant={variant}
@@ -602,7 +601,7 @@ function PdfThumbnail({
         // Made on this device from the plan's first page.
         <img
           src={picture.src}
-          alt="Walkthrough preview"
+          alt=""
           data-thumbnail-rotation={rotation || undefined}
           className={isQuarterTurn(rotation) ? "object-contain" : IMAGE_CLASS[variant]}
           style={rotatedImageStyle(rotation)}
@@ -616,7 +615,6 @@ function PdfThumbnail({
 function ImageThumbnail({
   walkthroughId,
   url,
-  alt,
   knownAspect,
   rotation,
   variant,
@@ -624,7 +622,6 @@ function ImageThumbnail({
 }: {
   walkthroughId: string;
   url: string;
-  alt: string;
   knownAspect: number | null;
   rotation: ThumbnailRotation;
   variant: ThumbnailVariant;
@@ -645,7 +642,7 @@ function ImageThumbnail({
         // fetch 47 of Home's 50 at once, since it counts far past the screen
         // (KAL-982), so the address waits until the row is near.
         src={near ? url : undefined}
-        alt={near ? alt : ""}
+        alt=""
         data-thumbnail-rotation={rotation || undefined}
         // Home lists 50 walks; only the cards on screen should fetch at
         // first, and not ahead of the app's own code (#853).

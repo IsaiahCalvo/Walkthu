@@ -130,7 +130,11 @@
     const pixels = small.getImageData(0, 0, 64, 64).data;
     let ink = 0;
     for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 128 && pixels[i] < 200) ink += 1;
-    const now = { file: new URLSearchParams(location.search).get("file"), top: Math.round(canvas.getBoundingClientRect().top), ink };
+    // Bare space between the plan's own area and the bottom bar.
+    const room = document.querySelector("[data-phone-dock-room]");
+    const bar = document.querySelector(".phone-viewer-dock");
+    const gap = room && bar ? round(bar.getBoundingClientRect().top - (room.getBoundingClientRect().bottom - parseFloat(getComputedStyle(room).paddingBottom))) : 0;
+    const now = { gap, file: new URLSearchParams(location.search).get("file"), top: Math.round(canvas.getBoundingClientRect().top), ink };
     if (JSON.stringify(now) !== seen) report("page", now);
     seen = JSON.stringify(now);
   }, 1000);
