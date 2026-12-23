@@ -13,6 +13,16 @@ export function isDesktopApp(): boolean {
   return typeof window !== "undefined" && Boolean(window.kalvoeDesktop);
 }
 
+/**
+ * Whether to offer the desktop app: on a Mac or a Windows computer in a
+ * browser. An iPad says it is a Mac, so touch tells them apart. The same rule
+ * is in Survey and Plot.
+ */
+export function offersDesktopApp(): boolean {
+  if (typeof navigator === "undefined" || isDesktopApp()) return false;
+  return /Windows NT/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1));
+}
+
 export type DesktopActionCall<T> = (signal?: AbortSignal) => Promise<T>;
 
 /**

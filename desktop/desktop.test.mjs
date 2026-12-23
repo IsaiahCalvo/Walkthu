@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { afterAll, describe, expect, it } from "vitest";
+import { copySite } from "./copy-site.mjs";
 import { makeWorker, siteFiles } from "./make-worker.mjs";
 import policy from "./policy.cjs";
 
@@ -160,5 +161,36 @@ describe("the worker that keeps the site on this computer", () => {
     const { state, start } = computer();
     state.serve = { "/": "page 1", "/favicon.svg": "icon" };
     await expect(start(build(SITE).text).install()).rejects.toThrow("/assets/a-1.js: 404");
+  });
+});
+
+describe("the copy of the site inside the installer", () => {
+  const answering = (dir, broken = {}) => async (url) => {
+    const name = new URL(url).pathname;
+    if (name in broken) return broken[name]();
+    const type = name === "/" || name.endsWith(".html") ? "text/html" : "text/plain";
+    return new Response(readFileSync(path.join(dir, name === "/" ? "index.html" : name)), { headers: { "content-type": type } });
+  };
+  const target = () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "desktop-copy-"));
+    made.push(dir);
+    return path.join(dir, "site");
+  };
+  it("holds every file of the live build, and its worker", async () => {
+    const { dir, text } = build(SITE);
+    const copy = target();
+    expect(await copySite(APP, copy, answering(dir))).toBe(3);
+    expect(readFileSync(path.join(copy, "index.html"), "utf8")).toBe("page 1");
+    expect(readFileSync(path.join(copy, "assets/a-1.js"), "utf8")).toBe("a1");
+    expect(readFileSync(path.join(copy, "desktop-sw.js"), "utf8")).toBe(text);
+  });
+  it("stops when a file is missing, is a page, or the site changes under it", async () => {
+    const { dir, text } = build(SITE);
+    const page = () => new Response("page", { headers: { "content-type": "text/html" } });
+    await expect(copySite(APP, target(), answering(dir, { "/assets/a-1.js": page }))).rejects.toThrow("with a page");
+    await expect(copySite(APP, target(), answering(dir, { "/favicon.svg": () => new Response("", { status: 404 }) }))).rejects.toThrow("404");
+    let asked = 0;
+    const moving = () => new Response(asked++ ? `${text}// next build` : text);
+    await expect(copySite(APP, target(), answering(dir, { "/desktop-sw.js": moving }))).rejects.toThrow("changed");
   });
 });
