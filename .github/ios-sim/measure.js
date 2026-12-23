@@ -36,6 +36,8 @@
 
   const open = async () => {
     for (let i = 0; i < 100; i += 1) {
+      // On a phone the file field is in the New / Import card.
+      if (i % 10 === 5) document.querySelector("[data-testid=home-upload-button]")?.click();
       const input = document.querySelector("input[type=file]");
       if (input) {
         const files = new DataTransfer();
@@ -50,6 +52,8 @@
   };
   // The stand-in sign-in is only good for the phone app's own calls: given to
   // the real web app, the page would find it empty and sign the phone out.
+  // With no account there is none to give: Home stays as it opens (flow 1).
+  if (window.__walkthruNativeShell?.signIn) return;
   delete window.__walkthruNativeShell;
   window.ReactNativeWebView?.postMessage(JSON.stringify({ v: 1, type: "ready" }));
   if (location.pathname === "/try") addEventListener("load", open);

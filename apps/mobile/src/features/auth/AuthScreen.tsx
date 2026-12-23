@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Animated,
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Linking,
@@ -28,6 +29,7 @@ import { haptics } from "@/lib/haptics";
 import {
   companyDomainFrom, companySignInErrorMessage, companySignInRequiredFor, companySignInRequiredMessage,
 } from "../../../../web/src/lib/company-sign-in";
+import { HomeIcon } from "@/components/homeIcons";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
@@ -35,9 +37,15 @@ import { MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } f
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
 const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
 
+/** True for a link that brings back a sign-in's answer: this screen takes it. */
+export function isSignInAnswer(url: string | null): boolean {
+  return parseAuthCallback(url, AUTH_CALLBACK) !== null;
+}
+
 WebBrowser.maybeCompleteAuthSession();
 
-export function AuthScreen() {
+/** onClose: Home with no account is under this screen, so it can close. */
+export function AuthScreen({ onClose }: { onClose?: () => void }) {
   const { colors, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -67,6 +75,16 @@ export function AuthScreen() {
     animation.start();
     return () => animation.stop();
   }, [enter, reduceMotion]);
+
+  // Android's Back closes it, before the page under it goes back.
+  useEffect(() => {
+    if (!onClose) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      onClose();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onClose]);
 
   const [company, setCompany] = useState(false);
   const [email, setEmail] = useState("");
@@ -242,6 +260,23 @@ export function AuthScreen() {
     }
   }
 
+  // Survey AuthModal's x: 24px, 14px in from the corner, a 44px reach.
+  const closeButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Close"
+      hitSlop={10}
+      onPress={onClose}
+      style={({ pressed }) => [
+        styles.close,
+        wide ? { top: 14, right: 14 } : { top: insets.top + 14, right: insets.right + 14 },
+        pressed && styles.pressed,
+      ]}
+    >
+      <HomeIcon name="close" size={13} color={colors.inkMuted} />
+    </Pressable>
+  );
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -260,6 +295,7 @@ export function AuthScreen() {
         <Animated.View style={[styles.column, wide && styles.dialog, {
           opacity: enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1] }) }],
         }]}>
+          {onClose && wide ? closeButton : null}
           <Text accessibilityRole="header" style={styles.title}>{company ? "Company sign-in" : "Welcome back"}</Text>
           <Text style={styles.lead}>{company ? "Sign in with your company credentials" : `Sign in to your ${SUITE_ACCOUNT_NAME}`}</Text>
           {errorText ? (
@@ -364,6 +400,7 @@ export function AuthScreen() {
           </View>}
         </Animated.View>
       </ScrollView>
+      {onClose && !wide ? closeButton : null}
     </KeyboardAvoidingView>
   );
 }
@@ -397,6 +434,7 @@ const useStyles = makeStyles((colors) => ({
   scroll: { flexGrow: 1 },
   column: { width: "100%" as const, alignSelf: "center" },
   dialog: { maxWidth: 440, padding: 28, marginVertical: "auto", borderRadius: 10, borderWidth: 1, borderColor: colors.rule, backgroundColor: colors.paper },
+  close: { position: "absolute" as const, zIndex: 1, width: 24, height: 24, borderRadius: 6, alignItems: "center" as const, justifyContent: "center" as const },
   title: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 20.4, color: colors.ink, marginBottom: 6 },
   lead: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18.75, color: colors.inkMuted, marginBottom: 16 },
   form: { gap: 14 },
