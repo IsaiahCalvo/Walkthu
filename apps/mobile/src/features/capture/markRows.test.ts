@@ -5,7 +5,7 @@ vi.mock("@/components/ui", () => ({}));
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({}) }));
 
 const { makeStroke, markPoint } = await import("./marks");
-const { buildMarkRows, filterMarkRows, groupMarkRows, markSummary } = await import("./markList");
+const { buildMarkRows, filterMarkRows, groupMarkRows, markSummary } = await import("./markRows");
 
 const at = [markPoint(0.1, 0.1), markPoint(0.4, 0.5)];
 const mark = (id: string, stroke: ReturnType<typeof makeStroke>, page_index = 0, extra = {}) =>
