@@ -1,0 +1,91 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { listenToRowNotes } from "./row-notes";
+
+type Fake = {
+  topic: string; options: unknown; closed: boolean;
+  hear: (message: unknown) => void; status: (status: string, error?: Error) => void;
+};
+let channels: Fake[];
+let close: Array<() => void>;
+const client = () => ({
+  channel(topic: string, options: unknown) {
+    const fake = { topic, options, closed: false } as Fake;
+    channels.push(fake);
+    const self = {
+      fake,
+      on(kind: string, filter: { event: string }, hear: Fake["hear"]) {
+        expect([kind, filter.event]).toEqual(["broadcast", "rows"]);
+        fake.hear = hear;
+        return self;
+      },
+      subscribe(status: Fake["status"]) { fake.status = status; return self; },
+    };
+    return self;
+  },
+  removeChannel: (channel: { fake: Fake }) => new Promise(done => close.push(() => { channel.fake.closed = true; done("ok"); })),
+}) as unknown as Parameters<typeof listenToRowNotes>[0];
+const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+const refused = new Error("Unauthorized: You do not have permissions to read from this Channel topic");
+const spec = { scope: "walkthrough" as const, id: "w1", table: "annotation_comments" };
+
+beforeEach(() => { channels = []; close = []; vi.useFakeTimers(); });
+afterEach(() => vi.useRealTimers());
+
+it("joins the walk's private topic and passes on only its own table's notes", () => {
+  const onNote = vi.fn();
+  listenToRowNotes(client(), { ...spec, onNote });
+  expect(channels[0]).toMatchObject({ topic: "rows:walkthrough:w1", options: { config: { private: true } } });
+  const note = { table: "annotation_comments", op: "INSERT", rows: [{ id: "c1" }] };
+  channels[0]!.hear({ payload: note });
+  channels[0]!.hear({ payload: { ...note, table: "nodes" } });
+  channels[0]!.hear({ payload: { table: "annotation_comments" } });
+  channels[0]!.hear({});
+  expect(onNote.mock.calls).toEqual([[note]]);
+});
+
+it("says when it is back after a break, not on the first join", () => {
+  const onRejoined = vi.fn();
+  listenToRowNotes(client(), { ...spec, onNote: vi.fn(), onRejoined });
+  channels[0]!.status("SUBSCRIBED");
+  expect(onRejoined).not.toHaveBeenCalled();
+  channels[0]!.status("CHANNEL_ERROR", new Error("socket closed"));
+  expect(close).toHaveLength(0);
+  channels[0]!.status("SUBSCRIBED");
+  expect(onRejoined).toHaveBeenCalledOnce();
+});
+
+it("asks a refused join again, ever more slowly", async () => {
+  listenToRowNotes(client(), { ...spec, onNote: vi.fn() });
+  for (const wait of [2_000, 8_000, 32_000]) {
+    const before = channels.length;
+    channels.at(-1)!.status("CHANNEL_ERROR", refused);
+    await flush();
+    close.at(-1)!();
+    await vi.advanceTimersByTimeAsync(wait - 1);
+    expect(channels).toHaveLength(before);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(channels).toHaveLength(before + 1);
+  }
+});
+
+it("waits for the old channel to close before it joins the same topic again", async () => {
+  const same = client();
+  const old = vi.fn();
+  const stop = listenToRowNotes(same, { ...spec, onNote: old });
+  stop();
+  const stopSecond = listenToRowNotes(same, { ...spec, onNote: vi.fn() });
+  await flush();
+  expect(channels).toHaveLength(1);
+  channels[0]!.hear({ payload: { table: "annotation_comments", op: "INSERT", rows: [{ id: "late" }] } });
+  expect(old).not.toHaveBeenCalled();
+  close[0]!();
+  await flush();
+  expect(channels).toHaveLength(2);
+  // One that stops while it waits never joins.
+  stopSecond();
+  listenToRowNotes(same, { ...spec, onNote: vi.fn() })();
+  await flush();
+  close[1]!();
+  await flush();
+  expect(channels).toHaveLength(2);
+});
