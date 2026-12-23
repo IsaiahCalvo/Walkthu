@@ -18,6 +18,12 @@ function phoneBarCovers(doc: Document, x: number, y: number, radius: number) {
   return x + radius > box.left && x - radius < box.right && y + radius > box.top && y - radius < box.bottom;
 }
 
+/** Is this spot in sight and clear of the view's own bars? */
+export function grabberRoom(doc: Document, viewer: Element) {
+  return (x: number, y: number, radius: number) =>
+    grabberSpotFree(doc, viewer, x, y, radius) && !phoneBarCovers(doc, x, y, radius);
+}
+
 /** Survey's side for the turn grabber: below the frame, or above it while something covers that spot. */
 export function rotateGoesAbove(handle: HTMLElement, centre: Point, isAbove: boolean) {
   const doc = handle.ownerDocument;
@@ -29,7 +35,6 @@ export function rotateGoesAbove(handle: HTMLElement, centre: Point, isAbove: boo
     current: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
     centre,
     radius: box.height / 2,
-    spotFree: (x: number, y: number, radius: number) =>
-      grabberSpotFree(doc, viewer, x, y, radius) && !phoneBarCovers(doc, x, y, radius),
+    spotFree: grabberRoom(doc, viewer),
   });
 }

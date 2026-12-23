@@ -52,6 +52,7 @@ import {
   markCanCopy,
   markClipboardCommand,
   marksBounds,
+  movingBounds,
   pastedMarks,
   readCopiedMarks,
   IMPORTED_PASTE_HINT,
@@ -144,6 +145,7 @@ import {
   unionSelectionBox,
 } from "../selection/suite-selection-frame";
 import { isCopyDragEvent, useMoveModifierHeld } from "../selection/move-modifier";
+import { MoveGrip } from "../selection/move-grip";
 import {
   holdPick,
   holdPickOnEveryPage,
@@ -2507,7 +2509,8 @@ function PageStrokeOverlay({
       }
       setHoveredMarkId((current) => (hitId ? (current === hitId ? current : hitId) : null));
     };
-    const QUICK_CLICK_PX = 4;
+    // A finger wobbles more than a mouse (Survey moveCommit.js).
+    const quickClickPx = (pointerType: string) => (pointerType === "touch" ? 8 : 4);
     const INTERACTIVE_UI =
       "[data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-pin-id], [data-pdf-imported-annotation-id], button, input, textarea, select, a, [contenteditable='true'], [role='menu'], [role='dialog']";
     let downAt: { x: number; y: number; timeStamp: number; pointerType: string; pointerId: number } | null = null;
@@ -2528,7 +2531,7 @@ function PageStrokeOverlay({
       const start = downAt;
       downAt = null;
       if (!start || event.pointerId !== start.pointerId) return;
-      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > QUICK_CLICK_PX) {
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > quickClickPx(start.pointerType)) {
         return;
       }
       if (event.detail > 1) return;
@@ -2558,7 +2561,7 @@ function PageStrokeOverlay({
     const cancelClick = () => { downAt = null; clearHover(); };
     const trackClick = (event: PointerEvent) => {
       if (downAt?.pointerId === event.pointerId &&
-          Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > QUICK_CLICK_PX) {
+          Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > quickClickPx(downAt.pointerType)) {
         downAt = null;
       }
     };
@@ -4017,13 +4020,16 @@ function PageStrokeOverlay({
           guides = snapped.guides;
         }
         const group = groupMoveRef.current;
-        if (group && transform.kind === "move") {
-          const { bounds } = group;
+        const bounds = group ? group.bounds : movingBounds(transformSession.initialStroke);
+        if (bounds && transform.kind === "move") {
+          // The pick stops at the page's edge, as in Survey.
           transform = {
             kind: "move",
             dx: Math.max(-bounds.left * pageRect.w, Math.min((1 - bounds.right) * pageRect.w, transform.dx)),
             dy: Math.max(-bounds.top * pageRect.h, Math.min((1 - bounds.bottom) * pageRect.h, transform.dy)),
           };
+        }
+        if (group && transform.kind === "move") {
           const moved = new Map<string, AnnotationStroke>();
           for (const member of group.members) {
             const fittedMember = withFittedTextBoxHeight(
@@ -4059,9 +4065,8 @@ function PageStrokeOverlay({
             annotationId: transformSession.annotationId,
             stroke,
           });
-        } else {
-          setTransformPreview(null);
         }
+        // A step that would push the mark off the page keeps the last one.
         return;
       }
       if (pathDraft) {
@@ -5795,7 +5800,8 @@ function PageStrokeOverlay({
     !isTextSelectMode &&
     transformSession === null &&
     boxDragMoveKind(inputKind) === "zone";
-  const zoneBoxes = zoneShown || boxZoneShown
+  const gripShown = zoneMarks.length > 0 && !isTextSelectMode && boxDragMoveKind(inputKind) === "grip";
+  const zoneBoxes = zoneShown || boxZoneShown || gripShown
     ? annotations.flatMap((annotation) => {
         if (!selectedAnnotationIds.has(annotation.id)) return [];
         const box = markTurnedBox(
@@ -5808,6 +5814,9 @@ function PageStrokeOverlay({
     : [];
   const moveZone = zoneShown ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale) : null;
   const boxZone = boxZoneShown ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale) : null;
+  const gripBounds = gripShown
+    ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale, { minScreenPx: 0, padScreenPx: 0 })
+    : null;
   // A press on the rotate grabber where it lies over a picked mark itself
   // (a tiny mark zoomed out) moves the pick while the key is held.
   const rotatePressOnMark = (event: ReactPointerEvent<HTMLElement>) => {
@@ -7464,6 +7473,25 @@ function PageStrokeOverlay({
               "move",
             );
           }}
+        />
+      ) : null}
+      {gripBounds ? (
+        <MoveGrip
+          bounds={gripBounds}
+          scale={visualScreenToLocalScale}
+          handleScale={handleScale}
+          phone={phoneLook}
+          hidden={selectionGesture}
+          onPointerDown={(event) => {
+            const lead = zoneMarks[0];
+            if (event.button !== 0 || !lead) return;
+            beginTransform(event, lead, "move");
+            // The grip only moves: two taps on it never open a text box.
+            clearTouchTextTap();
+          }}
+          onPointerMove={(event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          onPointerUp={(event) => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          onPointerCancel={(event) => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
         />
       ) : null}
       {moveZone ? (
