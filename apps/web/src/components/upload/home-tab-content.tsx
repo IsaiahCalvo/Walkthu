@@ -64,11 +64,13 @@ import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { homeViewCounts, type HomeView } from "./home/home-views";
 import { labelCounts, useHomeLabels } from "./home/home-labels";
 import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
-import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
+import { linkProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
 import { importSource, type ImportSource } from "./home/import-source";
+import { NewDocumentDialog } from "./home/new-document-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
+import { NewProjectDialog } from "./home/projects-panel-parts";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
@@ -175,6 +177,8 @@ function HomeTab({
 }: HomeTabContentProps) {
   const [sendTarget, setSendTarget] = useState<{ document: Walkthrough; app: "survey" | "plot" } | null>(null);
   const searchParams = useSearchParams();
+  /** The dialog New / Import handed over to. */
+  const [making, setMaking] = useState<"document" | "project" | null>(null);
   const [picker, setPicker] = useState<"new" | "storage" | ImportSource | null>(() =>
     routeProjectId || searchParams?.has("project") || searchParams?.has("section")
       ? null : importSource(searchParams?.get("importSource")));
@@ -571,18 +575,19 @@ function HomeTab({
 
   // The upload runs behind Home, as Survey's does: New / Import says
   // "Uploading…" while it does, and the document opens when it is ready.
-  async function handleUpload(file: File, projectId?: string) {
+  async function handleUpload(file: File, projectId?: string, wanted?: () => boolean) {
     console.log("[home] upload:start", { name: file.name, size: file.size });
     setUploading(true);
     try {
-      await runUpload(file, projectId);
+      await runUpload(file, projectId, wanted);
     } finally {
       setUploading(false);
     }
   }
 
-  async function runUpload(file: File, projectId?: string) {
-    const retry = () => { void handleUpload(file, projectId); };
+  /** `wanted` false once the upload is done: it stays in the list, and says so, instead of opening. */
+  async function runUpload(file: File, projectId?: string, wanted?: () => boolean) {
+    const retry = () => { void handleUpload(file, projectId, wanted); };
 
     if (/\.kvjob$/i.test(file.name)) {
       try {
@@ -646,11 +651,14 @@ function HomeTab({
     // Home's list and count come from the server: read them again when Home
     // is shown next, not now, so the refresh can't race the new walk's tab
     // opening (Walkthu #359).
+    const name = deriveWalkthroughName({ fileName: file.name });
+    if (wanted && !wanted()) {
+      showToast({ text: `“${name}” was made. It is in your documents.` });
+      router.refresh();
+      return;
+    }
     homeStaleRef.current = true;
-    openWalkthroughTab(
-      result.walkthroughId,
-      deriveWalkthroughName({ fileName: file.name }),
-    );
+    openWalkthroughTab(result.walkthroughId, name);
   }
 
   function toggleSelected(id: string) {
@@ -983,7 +991,7 @@ function HomeTab({
         editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
         documents={visibleWalkthroughs}
         userId={user.id}
-        onFile={(file, projectId) => { void handleUpload(file, projectId); }}
+        onFile={handleUpload}
         uploading={uploading}
         onChanged={() => router.refresh()}
         phoneHeaderSlot={phoneHeaderSlot}
@@ -1002,13 +1010,21 @@ function HomeTab({
           if (!importSource(picker)) selectHomeSection("home");
           void handleUpload(file, projectId);
         }}
-        onNewDocument={async () => {
-          const { id } = await newProjectWalk();
-          homeStaleRef.current = true;
-          openWalkthroughTab(id, "Untitled document");
-        }}
-        onProjectCreated={(project) => router.push(`/survey-projects/${project.id}`)}
+        onNewDocument={() => setMaking("document")}
+        onNewProject={() => setMaking("project")}
       />}
+      {making === "document" ? <NewDocumentDialog
+        existingNames={visibleWalkthroughs.map(({ name }) => name)}
+        onClose={() => setMaking(null)}
+        onCreate={(file, wanted) => handleUpload(file, undefined, wanted)}
+      /> : null}
+      {making === "project" ? <NewProjectDialog
+        onClose={() => setMaking(null)}
+        onCreated={(project) => {
+          setMaking(null);
+          router.push(`/survey-projects/${project.id}`);
+        }}
+      /> : null}
 
       {hasOpenedTemplates ? (
         <div

@@ -155,7 +155,7 @@ export function CategoryDestinationDialog({
   );
   const buttons = (
     <>
-      <button type="button" disabled={pending} onClick={onCancel} className={buttonClass("ghost", "md")}>
+      <button type="button" disabled={pending} onClick={onCancel} className={buttonClass("ghost")}>
         Cancel
       </button>
       <button
@@ -163,7 +163,7 @@ export function CategoryDestinationDialog({
         disabled={pending || !effectiveTemplateId}
         aria-busy={pending || undefined}
         onClick={() => onConfirm(effectiveTemplateId, accept ? undefined : mode)}
-        className={buttonClass("primary", "md")}
+        className={buttonClass("primary")}
       >
         {pending ? `${verb === "Copy" ? "Copying" : verb === "Move" ? "Moving" : "Accepting"}…` : verb}
       </button>

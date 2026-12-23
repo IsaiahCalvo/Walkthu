@@ -1172,14 +1172,14 @@ function ShareLibraryDialog({
           />
         </label>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
+          <button type="button" onClick={onCancel} className={buttonClass("ghost")}>
             Cancel
           </button>
           <button
             type="button"
             disabled={pending || !email.trim()}
             onClick={onConfirm}
-            className={buttonClass("primary", "md")}
+            className={buttonClass("primary")}
           >
             Share
           </button>

@@ -98,7 +98,7 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
     expect(await within(detail).findByRole("heading", { name: "School fit-out" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "School fit-out" }).getAttribute("aria-current")).toBe("true");
     expect(screen.getByTestId("projects-count").textContent).toBe("2 projects");
-    expect(within(detail).getByRole("button", { name: "New document in project" })).toBeTruthy();
+    expect(within(detail).getByRole("button", { name: "New / Import in project" })).toBeTruthy();
     expect(await within(detail).findByRole("button", { name: "Level one walk" })).toBeTruthy();
     for (const title of ["Documents", "Survey documents", "Plot drawings"]) {
       expect(within(detail).getByRole("region", { name: title })).toBeTruthy();

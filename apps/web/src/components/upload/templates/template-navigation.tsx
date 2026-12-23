@@ -266,7 +266,7 @@ export function CreateTemplateForm({
           ) : null}
         </div>
         <div className={DIALOG_FOOT}>
-          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
+          <button type="button" onClick={onCancel} className={buttonClass("ghost")}>
             Cancel
           </button>
           <button
@@ -275,7 +275,7 @@ export function CreateTemplateForm({
             aria-busy={pending || undefined}
             onClick={onCreate}
             // Busy keeps the button's size: the spinner takes the icon's place.
-            className={buttonClass("primary", "md")}
+            className={buttonClass("primary")}
           >
             {pending ? <BusySpinner /> : null}
             {pending ? "Creating\u2026" : "Create"}

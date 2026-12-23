@@ -64,7 +64,7 @@ export function NodeLookSheet({
   const close = useCallback(() => leave(onClose), [leave, onClose]);
 
   const footer = readOnly ? (
-    <button type="button" onClick={close} className={buttonClass("ghost", "md")}>
+    <button type="button" onClick={close} className={buttonClass("ghost")}>
       Close
     </button>
   ) : (
@@ -78,7 +78,7 @@ export function NodeLookSheet({
         type="button"
         onClick={() => leave(onCancel)}
         disabled={pending}
-        className={buttonClass("ghost", "md")}
+        className={buttonClass("ghost")}
       >
         Cancel
       </button>
@@ -98,7 +98,7 @@ export function NodeLookSheet({
         disabled={pending}
         data-tip={!dirty && !pending ? NOTHING_TO_SAVE_REASON : undefined}
         data-tip-side="above"
-        className={`${buttonClass("primary", "md")} ${!dirty ? "cursor-not-allowed" : ""}`}
+        className={`${buttonClass("primary")} ${!dirty ? "cursor-not-allowed" : ""}`}
         // The disabled look, inline so it beats the coral fill.
         style={
           !dirty

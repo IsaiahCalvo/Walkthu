@@ -35,7 +35,7 @@ it("offers direct Plot import, prefers an existing transfer and labels the local
       { id: "local", name: "Local drawing", hasCloudFile: false },
     ],
   })));
-  render(<NewDocumentPicker project={project} onClose={vi.fn()} onFile={vi.fn()} onProjectCreated={vi.fn()} />);
+  render(<NewDocumentPicker project={project} onClose={vi.fn()} onFile={vi.fn()} />);
   // jsdom does not implement showModal or close.
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
@@ -61,7 +61,7 @@ it("lists current Survey documents at once, Survey's way (no search), marks unav
     { id: "b", name: "Roof plan", file_path: null },
   ] });
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ projects: [], nextOffset: null })));
-  render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} onProjectCreated={vi.fn()} />);
+  render(<NewDocumentPicker onClose={vi.fn()} onFile={vi.fn()} />);
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.open = true;
   dialog.close = () => { dialog.open = false; };

@@ -32,7 +32,7 @@ export const DIALOG_BODY = "px-[18px] pb-4";
 export const DIALOG_FOOT =
   "flex flex-wrap items-center justify-end gap-2 border-t border-[var(--rule)] bg-[var(--paper-deep)] px-4 py-3";
 
-export const DIALOG_LABEL = "text-[12px] leading-[1.5] text-[var(--ink-soft)]";
+export const DIALOG_LABEL = "text-[11px] leading-[1.5] text-[var(--ink-muted)]";
 
 /** A section head inside a dialog, such as "Active links". */
 export const DIALOG_SECTION = "text-[13px] font-semibold text-[var(--ink)]";

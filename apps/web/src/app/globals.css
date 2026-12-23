@@ -2379,6 +2379,63 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .hub-menu-row { min-height: 44px; }
 }
 
+/* The drop-down that picks one value (components/ui/value-select.tsx, Survey's
+   ValueSelect): a borderless grey field that rests on raised, hovers and stays
+   open on raised-2; its list is a menu card with 26px rows. */
+.value-select {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 32px; box-sizing: border-box;
+  padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: var(--hover); color: var(--text-2);
+  font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: -0.01em; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
+}
+.value-select.is-small { height: 30px; font-size: 12px; }
+.value-select > svg { flex: none; color: var(--text-3); transition: rotate var(--motion-menu) var(--ease-out); }
+.value-select[aria-expanded="true"] { background: var(--surface-3); color: var(--text-1); }
+.value-select[aria-expanded="true"] > svg { rotate: 180deg; }
+@media (hover: hover) {
+  .value-select:not(:disabled):hover { background: var(--surface-3); color: var(--text-1); }
+}
+.value-select:not(:disabled):active { background: var(--pressed-2); transition: none; }
+.value-select:disabled { color: var(--text-disabled); cursor: not-allowed; }
+@media (pointer: coarse) { .value-select { min-height: 44px; } }
+.value-select-menu {
+  position: fixed; z-index: 10000; display: flex; flex-direction: column; width: max-content; box-sizing: border-box;
+  max-width: min(280px, calc(100vw - 24px)); max-height: min(320px, calc(100dvh - 16px)); padding: 5px;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-popover);
+}
+.value-select-menu > button {
+  display: flex; flex: none; align-items: center; width: 100%; min-height: 26px; box-sizing: border-box; padding: 4px 6px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--text-2);
+  font-size: 13px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; text-align: left; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
+}
+.value-select-menu > button > span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
+}
+.value-select-menu > button[aria-selected="true"] { background: var(--surface-3); color: var(--text-1); }
+@media (hover: hover) {
+  .value-select-menu > button:hover { color: var(--text-1); }
+}
+.value-select-menu > button:active { background: var(--pressed); transition: none; }
+.value-select-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (pointer: coarse) { .value-select-menu > button { min-height: 44px; } }
+
+/* A dialog's row of picks, Survey's .paper-template-choice. */
+.dialog-choice {
+  flex: 1; min-height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-2); font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
+}
+.dialog-choice[aria-checked="true"] { background: var(--surface-3); color: var(--text-1); font-weight: 600; cursor: default; }
+@media (hover: hover) {
+  .dialog-choice:not([aria-checked="true"]):not(:disabled):hover { background: var(--hover); color: var(--text-1); }
+}
+.dialog-choice:not(:disabled):active { background: var(--pressed); transition: none; }
+.dialog-choice[aria-checked="true"]:not(:disabled):active { background: var(--pressed-2); }
+.dialog-choice:disabled { cursor: not-allowed; }
+@media (pointer: coarse) { .dialog-choice { min-height: 44px; } }
+
 /* Sign out's confirm inside the menu (Survey's .profile-signout-confirm). */
 .home-signout-confirm {
   display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding: 9px 10px;
@@ -2476,8 +2533,11 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 .suite-import-drop:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
 .suite-import-drop[data-dragging="true"] { background: var(--hover); border-color: var(--accent); outline: 2px solid var(--accent); }
-.suite-import :is(button, input, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.suite-import :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .suite-import-error { color: var(--danger-text); overflow-wrap: anywhere; }
+.suite-import-feedback { display: grid; gap: 6px; border-top: 1px solid var(--border); background: var(--surface-0); padding: 12px 16px; font-size: 13px; line-height: 1.4; }
+.suite-import-feedback p { margin: 0; }
+.suite-import-progress { display: flex; align-items: center; gap: 8px; }
 @media (pointer: coarse), screen and (max-device-width: 599px) {
   .suite-import :is(button, a)[class*="rounded-[6px]"], .suite-import-link input { min-height: 44px; }
   .suite-import-drop-hint { display: none; }

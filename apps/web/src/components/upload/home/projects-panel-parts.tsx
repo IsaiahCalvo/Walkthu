@@ -242,7 +242,7 @@ export function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; 
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-project-title"
-        className={`${DIALOG_CARD} max-w-[420px]`}
+        className={`${DIALOG_CARD} max-w-[440px]`}
         onSubmit={(event) => {
           event.preventDefault();
           if (busy || !name.trim()) return;
@@ -261,16 +261,16 @@ export function NewProjectDialog({ onClose, onCreated }: { onClose: () => void; 
         <div className={DIALOG_BODY}>
           <label className="block">
             <span className={DIALOG_LABEL}>Project name</span>
-            <input ref={field} className={`mt-1.5 ${DIALOG_INPUT}`} required maxLength={PROJECT_NAME_MAX}
+            <input ref={field} className={`mt-1.5 ${DIALOG_INPUT}`} disabled={busy} required maxLength={PROJECT_NAME_MAX}
               value={name} onChange={(event) => setName(event.target.value)} />
           </label>
-          {error ? <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+          {error ? <p role="alert" className="mt-3.5 text-[13px] leading-[1.45] text-[var(--danger-text)]">{error}</p> : null}
         </div>
         <div className={DIALOG_FOOT}>
-          <button type="button" className={buttonClass("ghost", "md")} disabled={busy} onClick={onClose}>Cancel</button>
-          <button type="submit" className={buttonClass("primary", "md")} disabled={busy || !name.trim()} aria-busy={busy || undefined}>
+          <button type="button" className={buttonClass("ghost")} disabled={busy} onClick={onClose}>Cancel</button>
+          <button type="submit" className={buttonClass("primary")} disabled={busy || !name.trim()} aria-busy={busy || undefined}>
             {busy ? <Spinner size={11} /> : null}
-            Create project
+            {busy ? "Creating project…" : "Create project"}
           </button>
         </div>
       </form>

@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { useBackLayer } from "@/lib/back-layer";
-import { newProjectWalk } from "@/lib/suite/project-client";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
@@ -14,11 +14,13 @@ import { HomeSearchField } from "./home-search-field";
 import { NewImportWords } from "./new-import-words";
 import { useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { HomeToastProvider, useHomeToast } from "./home-toast";
+import { useKeptWhileLeaving } from "./home-popover";
 import { HomeRowMenu, useRowMenu } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { projectActionReason, useProjectListActions } from "./use-project-list-actions";
+import { NewDocumentDialog } from "./new-document-dialog";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
 import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, NewProjectDialog, ProjectListPane } from "./projects-panel-parts";
 import { HomeIcon } from "./home-icons";
@@ -78,7 +80,7 @@ function ProjectsPanelBody({
   initialProjectId?: string | null;
   /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
-  onFile?: (file: File, projectId?: string) => void;
+  onFile?: (file: File, projectId?: string, wanted?: () => boolean) => Promise<void> | void;
   /** A file is going up: New / Import says so and waits. */
   uploading?: boolean;
 }) {
@@ -100,11 +102,11 @@ function ProjectsPanelBody({
   const [listResult, setListResult] = useState<Loaded<ProjectList> | null>(null);
   const [detailResult, setDetailResult] = useState<Loaded<ProjectAssets> | null>(null);
   const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers } | null>(null);
-  const [creating, setCreating] = useState(false);
-  // Says at once that one is being made; `creating` waits for a render (#1067).
-  const makingWalk = useRef(false);
   const [namingProject, setNamingProject] = useState(false);
   const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
+  const shownPicker = useKeptWhileLeaving(picker, DIALOG_EXIT_MS);
+  /** The project New blank document is open for. */
+  const [makingIn, setMakingIn] = useState<string | null>(null);
   const [sharedProjectId, setSharedProjectId] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const toast = useHomeToast();
@@ -204,21 +206,6 @@ function ProjectsPanelBody({
     <HomeEmptyState top={48} icon="search" line="No projects match your search" />
   ) : null;
   const emptyText = noMatch ? "No projects match your search." : null;
-
-  async function createWalk(projectId: string) {
-    if (makingWalk.current) return;
-    makingWalk.current = true;
-    setCreating(true);
-    try {
-      const { id } = await newProjectWalk(projectId);
-      router.push(`/walkthroughs/${id}`);
-    } catch (failure) {
-      toast.show({ kind: "error", text: failure instanceof Error ? failure.message : "Could not create the document." });
-    } finally {
-      makingWalk.current = false;
-      setCreating(false);
-    }
-  }
 
   function pick(entry: ProjectEntry) {
     setPicked(entry);
@@ -381,16 +368,12 @@ function ProjectsPanelBody({
   const documentSearch = (
     <HomeSearchField label="Search documents" compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
   );
-  const newInProject = project && !loose && project.role !== "viewer" ? (onFile ? (
+  const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
     <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label={uploading ? "Uploading…" : "New / Import in project"}
       disabled={uploading} onClick={() => setPicker({ project })}>
       <NewImportWords uploading={uploading} />
     </button>
-  ) : (
-    <button type="button" className={`${BUTTON} ${countInHeader ? PHONE_CONTROL : ""}`} disabled={creating} onClick={() => void createWalk(project.id)}>
-      {creating ? "Creating…" : "New document in project"}
-    </button>
-  )) : null;
+  ) : null;
   const teamOpen = project !== null && !loose && sharedProjectId === project.id;
   const canRename = project !== null && !loose && projectActionReason(project, "rename") === null;
   const nameDraft = useProjectNameDraft(canRename ? project : null, projectActions.renameTo);
@@ -456,12 +439,18 @@ function ProjectsPanelBody({
           }}
         />
       ) : null}
-      {picker && onFile && <NewDocumentPicker project={picker.project} onFile={onFile} onClose={() => setPicker(null)}
-        onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
-        onNewDocument={async () => {
-          const { id } = await newProjectWalk(picker.project?.id);
-          router.push(`/walkthroughs/${id}`);
-        }} />}
+      {shownPicker && onFile ? <NewDocumentPicker
+        open={picker !== null}
+        project={shownPicker.project}
+        onFile={(file, projectId) => { void onFile(file, projectId); }}
+        onClose={() => setPicker(null)}
+        onNewDocument={() => setMakingIn(shownPicker.project?.id ?? null)}
+      /> : null}
+      {makingIn && onFile ? <NewDocumentDialog
+        existingNames={(documents ?? []).map(({ name }) => name)}
+        onClose={() => setMakingIn(null)}
+        onCreate={(file, wanted) => onFile(file, makingIn, wanted)}
+      /> : null}
       <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:pt-2`}>
         <ProjectListPane
           projects={shownProjects}
