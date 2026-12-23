@@ -9,13 +9,16 @@
  * and what was typed for a custom scale. Every measurement stores the scale it
  * was drawn with; the page scale is read back from the newest measurement on
  * the page.
+ *
+ * The phone app imports this file too, and its bundler doesn't know the web's
+ * `@/` paths, so what it loads is named by relative path.
  */
 import {
   formatMeasureArea as surveyMeasureArea,
   formatMeasureLength as surveyMeasureLength,
   polygonAreaPt as surveyPolygonArea,
-} from "@/vendor/survey-viewer/src/utils/measure/measureScale";
-import { parseRealLength as surveyRealLength } from "@/vendor/survey-viewer/src/utils/measure/realLength";
+} from "../../vendor/survey-viewer/src/utils/measure/measureScale";
+import { parseRealLength as surveyRealLength } from "../../vendor/survey-viewer/src/utils/measure/realLength";
 
 export const MEASURE_UNITS = {
   in: { inches: 1, label: "in", area: "sq in" },
