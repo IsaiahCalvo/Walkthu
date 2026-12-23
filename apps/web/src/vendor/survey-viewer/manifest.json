@@ -1,10 +1,11 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "5db0a7971114ee9aa4fcc472dc2ca6d3ec9f0517",
+  "surveyCommit": "cf5c3b9af400f51695ba19723a581d926116ad6d",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
     "src/components/DismissBarrier.jsx",
+    "src/components/PdfjsLinkLayer.jsx",
     "src/components/PinnedToolsDock.jsx",
     "src/components/QuickStyleControls.jsx",
     "src/components/dismissRules.js",
@@ -75,6 +76,7 @@
     "src/components/MenuGlide.jsx": "f9c53a233aba327af7caa3842cab91cbe200d9595641a3e7b3a0483ab923a7bc",
     "src/components/MenuRows.jsx": "ac743f8723d54c1a119415a56436a80921314f1702addbffee704e6807cf750c",
     "src/components/PageGridSettings.css": "53f17d61d592199e809c681b4aeabd433ed87624e14c12613a8ede1451ce282b",
+    "src/components/PdfjsLinkLayer.jsx": "34999a3807fc286b2d69ff8c12f4cfbee74f979ef630aaae595089a119928f75",
     "src/components/PdfjsTextLayer.jsx": "cb2df0a6f2c9b076745e5a1ad1a401752436cebd167c7b4b6a4692d987149363",
     "src/components/PdfjsViewerContainer.jsx": "e6fa6554c8524299df5291b345ecaac41c3a154685880d4c8cf0bcbf49f7746e",
     "src/components/PinnedToolsDock.css": "ee97b98e2c125715fa56e4e9cb60cabd634155929c224d07a6a6f06608758d2f",

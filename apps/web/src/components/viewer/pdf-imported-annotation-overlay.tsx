@@ -60,7 +60,7 @@ import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { longPressMayArm, useTouchLongPress, type LongPress } from "./touch-long-press";
 import { requestImportedShapeComments } from "./comments/comments-store";
-import { TOAST, TOAST_ACTION, TOAST_ERROR } from "../toast-look";
+import { TOAST_ACTION, TOAST_ERROR } from "../toast-look";
 import { StackedToast } from "../toast-stack";
 
 function mergeImportedAnnotationSelection(
@@ -736,6 +736,7 @@ export function PdfImportedAnnotationOverlay({
       ref={layerRef}
       data-pdf-imported-annotation-layer
       data-imported-paste-page={canPasteHere ? pageKey : undefined}
+      data-pdf-imported-annotation-save-status={editScope ? editActions.status : undefined}
       data-pdf-imported-annotation-count={visibleAnnotations.length}
       style={{
         position: "absolute",
@@ -878,20 +879,11 @@ export function PdfImportedAnnotationOverlay({
       ) : null}
       {/* Survey's one toast at the bottom centre, a row of the viewer's toast
           stack on the body, so the zoomed page's transform does not carry it
-          and it never covers another toast. It fades out instead of cutting. */}
-      <StackedToast show={Boolean(editScope) && editActions.status !== "idle"}>
-        <div
-          role="status"
-          data-pdf-imported-annotation-save-status={editActions.status}
-          className={editActions.status === "error" ? TOAST_ERROR : TOAST}
-        >
-          <span className="min-w-0">
-            {editActions.status === "saving"
-              ? "Saving imported PDF edit…"
-              : editActions.status === "saved"
-                ? "Imported PDF edit saved"
-                : editActions.message}
-          </span>
+          and it never covers another toast. It fades out instead of cutting.
+          A save that works says nothing, as in Survey. */}
+      <StackedToast show={Boolean(editScope) && editActions.status === "error"}>
+        <div role="status" className={TOAST_ERROR}>
+          <span className="min-w-0">{editActions.message}</span>
           {editActions.canRetry ? (
             <button type="button" onClick={() => void editActions.retry()} className={TOAST_ACTION}>
               Retry
