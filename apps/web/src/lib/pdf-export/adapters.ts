@@ -1,6 +1,7 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
+import { dashCap, lineDash } from "@/lib/line-dash";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { textBoxFrame, textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
 import {
@@ -142,16 +143,19 @@ function strokeAndFillCommands({
   fill,
   path,
   squareCorners,
+  lineStyle,
 }: {
   strokeWidth: number;
   stroke: [number, number, number];
   fill: [number, number, number] | null;
   path: string;
   squareCorners?: boolean;
+  lineStyle?: string;
 }): string {
   return [
+    lineStyle ? lineDashCommand(lineStyle, strokeWidth) : null,
     `${pdfNumberToken(strokeWidth)} w`,
-    "1 J",
+    lineCapCommand(lineStyle, true),
     squareCorners ? "0 j" : "1 j",
     `${stroke.map(pdfNumberToken).join(" ")} RG`,
     fill ? `${fill.map(pdfNumberToken).join(" ")} rg` : null,
@@ -163,24 +167,16 @@ function strokeAndFillCommands({
     .join("\n");
 }
 
-function lineDashNumbers(
-  lineStyle: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | undefined,
-  strokeWidth: number,
-): number[] {
-  if (lineStyle === "dashed") return [strokeWidth * 4, strokeWidth * 2.5];
-  if (lineStyle === "dotted") return [strokeWidth, strokeWidth * 2.5];
-  if (lineStyle === "longDash") return [strokeWidth * 6.5, strokeWidth * 3];
-  if (lineStyle === "dashDot") {
-    return [strokeWidth * 5.5, strokeWidth * 2, strokeWidth, strokeWidth * 2];
-  }
-  return [];
+/** The PDF line cap: 0 is flat, 1 is round. */
+function lineCapCommand(lineStyle: string | undefined, closed: boolean): string {
+  return dashCap(lineStyle, closed) === "butt" ? "0 J" : "1 J";
 }
 
 function lineDashCommand(
-  lineStyle: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | undefined,
+  lineStyle: string | undefined,
   strokeWidth: number,
 ): string {
-  const dash = lineDashNumbers(lineStyle, strokeWidth);
+  const dash = lineDash(lineStyle, strokeWidth);
   return dash.length > 0 ? `[${dash.map(pdfNumberToken).join(" ")}] 0 d` : "[] 0 d";
 }
 
@@ -417,7 +413,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
     ...(annotation.blendMode === "Multiply" ? { blendMode: "Multiply" as const } : {}),
     commands: [
       `${pdfNumberToken(strokeWidth)} w`,
-      "1 J",
+      lineCapCommand(annotation.lineStyle, annotation.closed === true),
       annotation.squareCorners ? "0 j" : "1 j",
       lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
@@ -486,11 +482,12 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
       ? {}
       : { fillOpacity: clampOpacity(annotation.fillOpacity) }),
     ...(annotation.blendMode === "Multiply" ? { blendMode: "Multiply" as const } : {}),
-    commands: (annotation.lineStyle ? `${lineDashCommand(annotation.lineStyle, strokeWidth)}\n` : "") + strokeAndFillCommands({
+    commands: strokeAndFillCommands({
       strokeWidth,
       stroke,
       fill,
       squareCorners: annotation.squareCorners,
+      lineStyle: annotation.lineStyle,
       path: [
         `${appearancePoint(bboxPoints[0]!, rect)} m`,
         ...bboxPoints.slice(1).map((point) => `${appearancePoint(point, rect)} l`),
@@ -1267,7 +1264,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       commands.push(
         "/Border gs",
         `${pdfNumberToken(borderWidthPt)} w`,
-        "1 J",
+        lineCapCommand(dashStyle, true),
         "1 j",
         `${borderColor.map(pdfNumberToken).join(" ")} RG`,
         boxCloud
@@ -1339,7 +1336,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     rect.x2 - box.x2,
     box.y1 - rect.y1,
   ];
-  const borderDash = dashStyle && frame.border ? lineDashNumbers(dashStyle, borderWidthPt) : [];
+  const borderDash = dashStyle && frame.border ? lineDash(dashStyle, borderWidthPt) : [];
 
   return registerAnnotationDict(ctx.pdfDoc, {
     Type: "Annot",

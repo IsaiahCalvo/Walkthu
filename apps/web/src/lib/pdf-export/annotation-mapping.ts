@@ -1,3 +1,4 @@
+import { isClosedShape } from "@/lib/line-dash";
 import { isDimensionLine } from "@/lib/measure/measure-marks";
 // Map Walkthrough's stored annotation shapes into the normalized
 // ExportAnnotation model the adapters consume. This is the ONLY module that
@@ -188,6 +189,7 @@ function mapShape(
     opacity,
     ...(shapeKind === "rect" ? { squareCorners: true as const } : {}),
     ...(lineStyle ? { lineStyle } : {}),
+    ...(lineStyle && isClosedShape(shapeKind) ? { closed: true as const } : {}),
     ...(heads ? { arrowheads: heads } : {}),
     ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),
   }];

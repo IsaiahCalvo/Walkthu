@@ -183,6 +183,7 @@ import {
 } from "../selection/tool-press-rules";
 import { boxDragMoveKind } from "@/vendor/survey-viewer/src/utils/boxDragMove.js";
 import { useInputKind } from "@/lib/input-kind";
+import { dashCap, isClosedShape, lineDashPx } from "@/lib/line-dash";
 import { changedStylePatch } from "./changed-style-patch";
 import {
   groupHandlesAllowed,
@@ -6283,8 +6284,6 @@ function PageStrokeOverlay({
                         strokeOpacity={frame.border?.opacity}
                         strokeWidth={boxBorderWidth}
                         strokeDasharray={boxBorderDash}
-                        // Dotted is zero-length dashes: only round ends draw them.
-                        strokeLinecap={boxLineStyle === "dotted" ? "round" : undefined}
                       />
                     ) : stamp ? (
                       <rect
@@ -6454,7 +6453,7 @@ function PageStrokeOverlay({
                   strokeDasharray={
                     stroke.shape ? svgStrokeDasharray(stroke.lineStyle, stroke.widthPx) : undefined
                   }
-                  strokeLinecap={dimension ? "butt" : "round"}
+                  strokeLinecap={dimension ? "butt" : dashCap(stroke.lineStyle, isClosedShape(stroke.shape?.kind))}
                   strokeLinejoin={square ? "miter" : "round"}
                   fill={filledOutline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
                   fillOpacity={filledOutline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}
@@ -6727,7 +6726,7 @@ function PageStrokeOverlay({
               strokeDasharray={
                 liveShapeStroke ? svgStrokeDasharray(liveShapeStroke.lineStyle, liveStyle.widthPx) : undefined
               }
-              strokeLinecap="round"
+              strokeLinecap={dashCap(liveShapeStroke?.lineStyle, isClosedShape(liveShapeStroke?.shape?.kind))}
               strokeLinejoin={
                 liveShapeStroke?.shape?.kind === "rect" && liveShapeStroke.lineStyle !== "cloud" ? "miter" : "round"
               }
@@ -6816,7 +6815,7 @@ function PageStrokeOverlay({
               strokeOpacity={DRAWN_OPACITY_TOOLS.has(pathDraft.tool) ? penStyle.opacity : undefined}
               strokeWidth={penStyle.widthPx}
               strokeDasharray={svgStrokeDasharray(penStyle.lineStyle, penStyle.widthPx)}
-              strokeLinecap={draftDimension ? "butt" : "round"}
+              strokeLinecap={draftDimension ? "butt" : dashCap(penStyle.lineStyle, pathDraft.tool === "shape-polygon")}
               strokeLinejoin="round"
               fill={draftFill ?? "none"}
               fillOpacity={draftFill ? penStyle.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
@@ -8035,16 +8034,9 @@ function PolyVertexHandles({
   );
 }
 
-/** SVG strokeDasharray for Survey's five line styles (scaled to stroke width). */
-function svgStrokeDasharray(
-  lineStyle: AnnotationStroke["lineStyle"],
-  widthPx: number,
-): string | undefined {
-  if (lineStyle === "dashed") return `${widthPx * 4} ${widthPx * 2.5}`;
-  if (lineStyle === "dotted") return `0 ${widthPx * 2.2}`;
-  if (lineStyle === "longDash") return `${widthPx * 6.5} ${widthPx * 3}`;
-  if (lineStyle === "dashDot") return `${widthPx * 5.5} ${widthPx * 2} ${widthPx * 0.6} ${widthPx * 2}`;
-  return undefined;
+/** The SVG strokeDasharray for a line style, or none for a solid or cloud line. */
+function svgStrokeDasharray(lineStyle: AnnotationStroke["lineStyle"], widthPx: number): string | undefined {
+  return lineDashPx(lineStyle, widthPx).join(" ") || undefined;
 }
 
 function openMarkComment(annotation: AnnotationRecord): (() => void) | undefined {
