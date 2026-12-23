@@ -2,7 +2,6 @@
 
 import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-viewer/src/hooks/useLoadoutTransition.js";
 import { useSelectionMode } from "./selection/selection-mode";
-import { cycleLassoMode } from "@/vendor/survey-selection/lassoGeometry";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
 import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
@@ -47,9 +46,10 @@ import {
   StyleControl,
 } from "./annotation-tool-dock";
 import { TextToolSettings } from "./text-tool-settings";
+import { MoreDots, PhoneSelectStrip, PhoneToolStrip } from "./phone-tool-strip";
+import { useTextTyping } from "./text-typing-store";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { TEXT_FONT_SIZE_PRESETS } from "@/lib/text-format";
 import { CloudBumpControl, ColourCluster, EndsPill, OpacityPill, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
@@ -498,6 +498,7 @@ export function ViewerToolbar({
   // A saved text box open for typing takes the row's style even with the Text
   // tool on: that box is what the user sees Bold on.
   const editingText = Boolean(selectedStrokeStyle?.editing);
+  const textTyping = useTextTyping();
   const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || multiOpacity)) || editingText;
   const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
@@ -511,7 +512,8 @@ export function ViewerToolbar({
       : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
     : importedShapeTool;
-  const contextTool = VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id ?? activeTool;
+  // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
+  const contextTool = (railColumn ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
   const activeGroup = isMeasureTool(contextTool)
     ? "measure"
     : INSERT_TOOLS.some((tool) => tool.id === contextTool) || (insertRowOpen && contextTool === "pan")
@@ -526,7 +528,7 @@ export function ViewerToolbar({
               ? "node"
               : null;
 
-  // A pick opens its own tools' row, but only the tool in hand lights up, as in Survey.
+  // Only the tool in hand lights up, as in Survey.
   const groupLit = contextTool === activeTool;
 
   // The laser catches every press on the plan, so picking a tool, by any way
@@ -674,8 +676,9 @@ export function ViewerToolbar({
   // when they have no room between the two sides (use-phone-header-fit.ts).
   const [headerGrid, setHeaderGrid] = useState<HTMLDivElement | null>(null);
   usePhoneHeaderFit(headerGrid, toolsInRail);
-  const touchLasso = isPhone && selectOptionsOn && selection.mode === "lasso";
-  const hasSubRow = touchLasso ||
+  // Select's Box / Lasso / Text stand in the phone's strip, not the rail.
+  const phoneSelectOn = isPhone && selectOptionsOn && !nodePicked;
+  const hasSubRow = phoneSelectOn ||
     (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
   const motionEnabled = activeViewer.isActive && !isPhone;
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
@@ -730,6 +733,8 @@ export function ViewerToolbar({
     setMoreFor(sheetTool);
   };
   const sheetIsText = sheetTool === "text" || sheetTool === "callout";
+  // A box open for typing, a new one still being placed included.
+  const typingBox = editingText || (textTyping && sheetIsText);
   const moreSheet = phoneMoreOn && typeof document !== "undefined"
     ? createPortal(
         <PhoneToolSheet
@@ -804,7 +809,7 @@ export function ViewerToolbar({
                 handleClick(toolId);
               }}
             />
-            {isReadonly && selectOptionsOn ? selectionButtons : null}
+            {isReadonly && selectOptionsOn && !isPhone ? selectionButtons : null}
             {!isReadonly ? (
               <>
                 <ToolbarToolButton
@@ -874,7 +879,7 @@ export function ViewerToolbar({
                 </ToolButtonTooltip>
                 <div className="relative flex shrink-0 items-center">
                   <div ref={setToolSlot} className="flex items-center gap-1.5">
-                    {selectOptionsOn ? (
+                    {selectOptionsOn && !isPhone ? (
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
                         {selectionButtons}
@@ -1003,30 +1008,17 @@ export function ViewerToolbar({
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
-        {touchLasso ? (
-          <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
-            {(["add", "subtract"] as const).map((operation) => (
-              <button key={operation} type="button" aria-pressed={selection.operation === operation}
-                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
-                onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
-                {operation}
-              </button>
-            ))}
-            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
-              onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
-              {selection.lassoMode}
-            </button>
-          </div>
-        ) : null}
+        {phoneSelectOn ? <PhoneSelectStrip selection={selection} /> : null}
         {activeGroup === "node" ? nodeDock : null}
         {nodePicked ? <div ref={setToolbarSlot} /> : null}
-        {annotationToolOn ? (
-          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part={isPhone ? "quick" : "all"} />
+        {phoneMoreOn ? (
+          <PhoneToolStrip key={sheetTool} binding={sheetBinding} picked={phonePickedOn} editing={typingBox} />
+        ) : annotationToolOn ? (
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" />
         ) : null}
-        {phonePickedOn && selectedStrokeStyle ? (
-          <PhonePickedStrip selectedStyle={selectedStrokeStyle} apply={applyPickedInk} />
-        ) : null}
-        {phoneMoreOn && sheetIsText ? (
+        {/* A box open for typing has its words' controls on the strip, and no
+            "Aa" or "…", as Survey's. */}
+        {phoneMoreOn && sheetIsText && !typingBox ? (
           <>
             <span className="chrome-divider" aria-hidden="true" />
             <ToolButtonTooltip label="Text formatting">
@@ -1043,13 +1035,13 @@ export function ViewerToolbar({
                   else openSheet("text");
                 }}
               >
-                <span aria-hidden="true" className="text-[13px] font-semibold leading-none">Aa</span>
+                <span aria-hidden="true" className="phone-strip__aa">Aa</span>
               </button>
             </ToolButtonTooltip>
           </>
         ) : null}
         {phoneMoreOn && !sheetIsText ? <span className="chrome-divider" aria-hidden="true" /> : null}
-        {phoneMoreOn ? (
+        {phoneMoreOn && !typingBox ? (
           <ToolButtonTooltip label={moreLabel}>
             <button
               type="button"
@@ -1064,11 +1056,7 @@ export function ViewerToolbar({
                 else openSheet("shape");
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
-                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
-              </svg>
+              <MoreDots />
             </button>
           </ToolButtonTooltip>
         ) : null}
@@ -1245,62 +1233,6 @@ function SelectionOpacityPill({
         });
       }}
     />
-  );
-}
-
-/**
- * A picked mark on a phone: Survey's strip keeps its colour and width, and
- * "…" opens the tool sheet bound to the mark (SelectionQuickBar.jsx: "the
- * phone has its own selection strip for colour and line").
- */
-function PhonePickedStrip({
-  selectedStyle,
-  apply,
-}: {
-  selectedStyle: WalkthroughStrokeSelectionStyle;
-  apply: (patch: WalkthroughStrokeStylePatch) => void;
-}) {
-  const shapeTool = selectedStyle.shapeKind ? `shape-${selectedStyle.shapeKind}` : null;
-  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool));
-  const colourTool =
-    selectedStyle.kind === "highlighter"
-      ? "highlighter"
-      : fillable && shapeTool
-        ? shapeTool
-        : selectedStyle.textKind ?? shapeTool ?? "pen";
-  const text = Boolean(selectedStyle.textKind);
-  return (
-    <div data-testid="stroke-style-panel" data-panel-tool="select" data-part="quick" className="flex items-center gap-1.5">
-      <ColourCluster
-        tool={colourTool}
-        color={selectedStyle.color}
-        opacity={selectedStyle.opacity ?? 1}
-        fillColor={fillable ? selectedStyle.fillColor : undefined}
-        fillOpacity={fillable ? selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
-        hasFill={fillable}
-        swatch={fillable}
-        firstPreset={text ? "none" : undefined}
-        lineStyle={selectedStyle.lineStyle}
-        widthPx={selectedStyle.widthPx}
-        onChange={(change) => {
-          const patch: WalkthroughStrokeStylePatch = {};
-          if (change.color) patch.color = change.color.toLowerCase();
-          if (change.opacity !== undefined) patch.opacity = change.opacity;
-          if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
-          if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
-          apply(patch);
-        }}
-      />
-      <span className="chrome-divider" aria-hidden="true" />
-      <WidthPill
-        value={text ? (selectedStyle.fontSizePx ?? selectedStyle.widthPx) : selectedStyle.widthPx}
-        onChange={(value) => apply(text ? { fontSizePx: value } : { widthPx: value })}
-        label={text ? "Font size" : "Width"}
-        presets={text ? TEXT_FONT_SIZE_PRESETS : undefined}
-        min={text ? 6 : undefined}
-        max={text ? 144 : undefined}
-      />
-    </div>
   );
 }
 

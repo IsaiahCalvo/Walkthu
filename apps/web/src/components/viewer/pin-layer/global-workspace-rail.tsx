@@ -303,7 +303,7 @@ function WorkspaceTabRow({
             onClick={() => onPick(tab.id)}
             className={PHONE_HUB_TAB_BUTTON}
           >
-            <WorkspaceIcon name={tab.icon} size={22} color={active ? RAIL_ACCENT : "var(--text-muted)"} />
+            <WorkspaceIcon name={tab.icon} size={22} color={active ? RAIL_ACCENT : "var(--text-secondary)"} />
           </button>
         );
       })}

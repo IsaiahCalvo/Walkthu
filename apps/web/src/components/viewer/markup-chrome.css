@@ -1371,14 +1371,14 @@
 /* Phone with the tools in the left rail (viewer-toolbar.tsx,
    data-tools-in-rail): the header is Survey's one phone row
    (MobilePdfViewerChrome.jsx MobilePdfViewerHeader): the document's own
-   actions on the left (Walkthru's recording, where Survey has Back), the
+   actions on the left (Back, as Survey's), the
    pages in the middle, Undo and Redo on the right. The doubled attribute
    outranks the two-row rules above. */
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-grid {
-    height: 48px;
+    height: 44px;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-rows: 48px;
+    grid-template-rows: 44px;
   }
 
   .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] .viewer-toolbar-actions {
@@ -1390,6 +1390,20 @@
     grid-row: 1;
     justify-self: start;
     justify-content: flex-start;
+  }
+
+  /* Beside Back there is room for the lock of a view-only walk, not for its
+     words; a screen reader still reads them. */
+  [data-testid="phone-back"] ~ [data-testid="viewer-readonly-banner"] {
+    padding-inline: 8px;
+  }
+  [data-testid="phone-back"] ~ [data-testid="viewer-readonly-banner"] [data-readonly-word] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .viewer-toolbar-bar[data-tools-in-rail][data-tools-in-rail] [data-testid="phone-header-pages"] {

@@ -54,6 +54,8 @@ const CompactColorPicker = CompactColorPickerJs as unknown as ComponentType<{
   platform?: "desktop" | "phone";
   showOpacity?: boolean;
   minOpacity?: number;
+  /** false: no boxed card of its own; its host is the card. */
+  chrome?: boolean;
   firstPreset?: "transparent" | "none";
   dismissInsideSelector?: string;
   tabs?: {
@@ -102,7 +104,7 @@ export function AnchoredLayer({
 }: {
   anchorRef: RefObject<HTMLElement | null>;
   children: (side: Side) => ReactNode;
-  align?: "start" | "center";
+  align?: "start" | "center" | "end";
   gap?: number;
   className?: string;
   style?: CSSProperties;
@@ -131,7 +133,7 @@ export function AnchoredLayer({
         height,
         preferred: "below",
         bounds: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
-        align: align === "center" ? "centre" : "start",
+        align: align === "center" ? "centre" : align,
         gap,
       });
       const side: Side = next.side === "below" ? "bottom" : "top";
@@ -254,6 +256,7 @@ export function PillMenu({
   width,
   menuWidth,
   sizeCard = false,
+  strip = false,
   disabled,
   testId,
   children,
@@ -264,6 +267,8 @@ export function PillMenu({
   width?: string;
   menuWidth?: string;
   sizeCard?: boolean;
+  /** Hangs off the phone strip: 26px rows in a list that scrolls (phone-rail.css). */
+  strip?: boolean;
   disabled?: boolean;
   testId?: string;
   children: (close: () => void) => ReactNode;
@@ -300,6 +305,7 @@ export function PillMenu({
                 className="chrome-menu"
                 data-side={side}
                 data-size-card={sizeCard ? "true" : undefined}
+                data-strip-menu={strip ? "" : undefined}
                 style={{ "--chrome-menu-field-w": menuWidth ?? width ?? "var(--chrome-field-w)" } as CSSProperties}
               >
                 {children(close)}
@@ -600,10 +606,11 @@ const PILL_SAMPLES: Record<LineStyleOption, { d: string; dash?: string }> = {
   cloud: { d: "M1 10a2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1 5.5 0 2.75 2.75 0 0 1 5.5 0" },
 };
 
-function PillLineSample({ style }: { style: LineStyleOption }) {
+/** One line style, `size` px wide and half as tall. */
+export function PillLineSample({ style, size = 18 }: { style: LineStyleOption; size?: number }) {
   const { d, dash } = PILL_SAMPLES[style];
   return (
-    <svg width="18" height="9" viewBox="0 0 24 12" fill="none" aria-hidden="true">
+    <svg width={size} height={size / 2} viewBox="0 0 24 12" fill="none" aria-hidden="true">
       <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dash} />
     </svg>
   );
@@ -632,7 +639,7 @@ function MenuLineSample({ style }: { style: LineStyleOption }) {
   );
 }
 
-const LINE_STYLE_LABELS: Record<LineStyleOption, string> = {
+export const LINE_STYLE_LABELS: Record<LineStyleOption, string> = {
   solid: "Solid",
   dashed: "Dashed",
   dotted: "Dotted",
@@ -889,7 +896,8 @@ export function pickedColourChange(
 /**
  * The colour picker laid in a phone sheet rather than over a swatch, as
  * Survey's phone colour sheet (boards 17/18): it fills the sheet's width,
- * shows Fill and Border tabs for a shape that can be filled, and has no
+ * shows Fill and Border tabs for a shape that can be filled, starting on the
+ * border (the paint you can see) unless the Fill side asked for it, and has no
  * tap-outside barrier of its own (the sheet closes itself).
  */
 export function SheetColourPicker({
@@ -898,6 +906,7 @@ export function SheetColourPicker({
   fillColor,
   fillOpacity,
   hasFill = false,
+  startTab = "border",
   minOpacity,
   onChange,
 }: {
@@ -906,15 +915,17 @@ export function SheetColourPicker({
   fillColor?: string;
   fillOpacity?: number;
   hasFill?: boolean;
+  startTab?: "fill" | "border";
   minOpacity?: number;
   onChange: (change: ColourChange) => void;
 }) {
-  const [tab, setTab] = useState<"fill" | "border">(() => (hasFill ? "fill" : "border"));
+  const [tab, setTab] = useState<"fill" | "border">(startTab);
   const filled = Boolean(fillColor && fillColor !== "none");
   const onFillTab = hasFill && tab === "fill";
   return (
     <CompactColorPicker
       platform="phone"
+      chrome={false}
       color={onFillTab ? (filled ? fillColor! : "#ffffff") : color}
       opacity={onFillTab ? (filled ? fillOpacity ?? 1 : 0) : opacity}
       minOpacity={onFillTab ? 0 : minOpacity ?? MIN_STROKE_OPACITY}
@@ -973,6 +984,9 @@ export function ColourPickerSheet({
     </PhoneSheet>
   );
 }
+
+const swatchPaint = (color: string, opacity: number) =>
+  opacity <= 0 ? "transparent" : opacity >= 1 ? color : `color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, transparent)`;
 
 /**
  * Survey's colour cluster. A one-colour tool (pen, highlighter, line, arrow)
@@ -1035,8 +1049,9 @@ export function ColourCluster({
     <span ref={anchorRef} className="inline-flex items-center" data-survey-part="" data-markup-colour="">
       {swatch ? (
         <QuickPaintSwatch
-          ring={color}
-          center={hasFill ? (filled ? fillColor : "transparent") : color}
+          // A phone strip's swatch shows how see-through each paint is, as Survey's.
+          ring={phone ? swatchPaint(color, opacity) : color}
+          center={hasFill ? (filled ? (phone ? swatchPaint(fillColor!, fillOpacity ?? 1) : fillColor) : "transparent") : color}
           label={hasFill ? "Border and fill colors" : "Color"}
           mixed={mixed}
           onOpen={() => {
@@ -1062,7 +1077,6 @@ export function ColourCluster({
             <ColourPickerSheet
               open={open}
               onClose={() => setOpen(false)}
-              title={hasFill ? "Fill and border" : "Color"}
               testId="colour-picker-sheet"
               color={color}
               opacity={opacity}
@@ -1154,7 +1168,7 @@ export const ENDING_GRID: readonly ArrowheadStyle[] = [
   "diamond",
   "horizontalLine",
 ];
-const ENDING_QUICK_FIXED = ENDING_GRID.slice(0, 4);
+export const ENDING_QUICK_FIXED = ENDING_GRID.slice(0, 4);
 
 /**
  * A short line with its two heads, as Survey's Ends pill and tiles draw it:

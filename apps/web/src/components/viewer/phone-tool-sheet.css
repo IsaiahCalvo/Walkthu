@@ -5,11 +5,17 @@
    one right-hand column. Survey's tokens map to Walkthru's: --panel-well is
    --bg-well, --sheet-bg is --bg-elev-1, --surface-3 is raised-2. */
 
-.phone-tool-sheet {
+/* The head (title, Shape / Text tabs) sits outside the body, so both carry
+   the sizes. */
+.phone-tool-sheet,
+.phone-tool-sheet__top {
   --tool-sheet-label-w: 72px;
   --tool-sheet-value-w: 60px;
   --tool-sheet-control-h: 32px;
   --tool-sheet-row-h: 44px;
+}
+
+.phone-tool-sheet {
   display: flex;
   flex-direction: column;
   color: var(--text-1);
@@ -64,8 +70,14 @@
   flex-direction: column;
 }
 
+/* The preview starts right under the head, as Survey's; the tabs bring
+   their own 12px. */
+.phone-sheet__body:has(> .phone-tool-sheet) {
+  padding-top: 0;
+}
+
 .phone-tool-sheet__tabs-row {
-  padding: 0 16px;
+  padding: 0 16px 12px;
 }
 
 /* What the tool will draw, on a strip of paper. Muted rather than white so a
@@ -440,13 +452,71 @@
   flex: 0 0 auto;
 }
 
+/* A line's ends, as Survey's Endings (LineEndingsPicker.css on its phone
+   sheet): five 44px heads and a chevron, then all ten, five to a row. */
+.phone-tool-sheet__ends {
+  padding: 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.phone-tool-sheet__ends.is-all {
+  max-width: 236px;
+}
+
+.phone-tool-sheet__ends > button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--motion-state) var(--ease-state), background-color var(--motion-state) var(--ease-state);
+}
+
+.phone-tool-sheet__ends > button.is-active {
+  color: var(--accent);
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.phone-tool-sheet__ends > button:active {
+  background: var(--pressed);
+  transition-duration: 0s;
+}
+
+.phone-tool-sheet__ends > button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.phone-tool-sheet__ends-more svg {
+  transition: transform var(--motion-state) var(--ease-state);
+}
+
+.phone-tool-sheet__ends-more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 /* The pen types sit in their own section, at the sheet's width. */
 .phone-tool-sheet__pens .pen-types {
   width: 100%;
 }
 
+/* Survey's phone sheet sets the names at the sheet's own 16px. */
+.phone-tool-sheet__pens .pen-types__name {
+  font-size: 16px;
+  line-height: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .phone-tool-sheet__seg > button {
+  .phone-tool-sheet__seg > button,
+  .phone-tool-sheet__ends > button,
+  .phone-tool-sheet__ends-more svg {
     transition: none;
   }
 }

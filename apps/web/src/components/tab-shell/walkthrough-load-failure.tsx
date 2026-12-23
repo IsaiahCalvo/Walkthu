@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useRouterLocation } from "@/lib/web-runtime/navigation";
 import { walkthroughReturnPath } from "@/lib/walkthrough-return-path";
 import { signOutAction } from "@/app/auth/actions";
+import { PhoneBackBar } from "@/components/viewer/phone-walk-frame";
 
 /**
  * Anchor the compact notice to the plan below the main toolbar.
@@ -40,6 +41,16 @@ function InViewerArea({ children }: { children: ReactNode }) {
       <span ref={anchor} hidden />
       {area ? createPortal(children, area) : children}
     </>
+  );
+}
+
+/** A phone has no tabs to leave by: Back stands over the message. */
+function WithPhoneBack({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <PhoneBackBar />
+      <div className="min-h-0 flex-1">{children}</div>
+    </div>
   );
 }
 
@@ -91,7 +102,7 @@ export function WalkthroughLoadFailure({
       </div>
     </div>
   );
-  return compact ? <InViewerArea>{box}</InViewerArea> : box;
+  return compact ? <InViewerArea>{box}</InViewerArea> : <WithPhoneBack>{box}</WithPhoneBack>;
 }
 
 /**
@@ -108,6 +119,7 @@ export function WalkthroughWrongAccount({
 }) {
   const { pathname, search } = useRouterLocation();
   return (
+    <WithPhoneBack>
     <div className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-6">
       <div role="alert" className="max-w-md text-center" data-wrong-account>
         <h1 className="text-lg font-semibold text-[var(--text-primary)]">
@@ -140,5 +152,6 @@ export function WalkthroughWrongAccount({
         </div>
       </div>
     </div>
+    </WithPhoneBack>
   );
 }

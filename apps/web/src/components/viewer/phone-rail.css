@@ -31,6 +31,40 @@
   font: 500 12px/16px var(--font-ui);
 }
 
+.phone-rail-menu__rule {
+  height: 1px;
+  margin: 6px;
+  background: var(--border);
+}
+
+/* A file kept on this device has no picture on the rail to carry the save
+   dot, so its save status leads the menu (Survey
+   .mobile-pdf-tools__popover-status). */
+.phone-rail-menu__status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 6px 4px;
+  padding: 8px 0 10px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font: 400 13px/18px var(--font-ui);
+}
+.phone-rail-menu__status > span:first-child {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.phone-rail-menu__status strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* The phone rail's tool column (viewer-toolbar.tsx draws the tools into
    floor-rail.tsx's box), as Survey's (mobilePdfViewer.css
    .mobile-pdf-tools__main): Pan and Select, a rule, the groups, a short
@@ -77,6 +111,18 @@
   width: 20px;
 }
 
+/* The open group's tools stand in one bordered card, as Survey's
+   (.mobile-pdf-tools__subtools): 34px wide, 4px between them. */
+.viewer-tool-row-scroller--rail [data-testid="viewer-set-tools"] {
+  gap: 4px;
+  width: 34px;
+  box-sizing: border-box;
+  padding: 3px 0;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
 /* Survey's rail menus (More, Share): one 272px width beside the rail with a
    6px inset, so both menus are the same size whatever their words. */
 .phone-rail-menu {
@@ -108,7 +154,7 @@
   }
 
   [data-phone-strip] [data-testid="viewer-tool-subrow"] > div,
-  [data-phone-strip] [data-testid="annotation-tool-dock"] {
+  .phone-strip {
     gap: 4px;
   }
 
@@ -162,9 +208,21 @@
     position: relative;
     height: 20px;
     min-height: 20px;
-    padding: 0 6px 0 8px;
+    padding: 0 6px;
+    gap: 4px;
+    color: var(--text-1);
+    background: var(--surface-3);
     border-radius: 10px;
     font-size: 11px;
+  }
+
+  /* It rests on raised-2 already, so its press takes the step past it. */
+  [data-phone-strip] .chrome-pill:not(:disabled):active {
+    background: var(--pressed-2);
+  }
+
+  [data-phone-strip] .chrome-pill__label {
+    text-overflow: ellipsis;
   }
 
   [data-phone-strip] :is(.chrome-toggle, .chrome-text-toggle, .chrome-field, .chrome-segmented) {
@@ -173,12 +231,34 @@
     min-height: 20px;
   }
 
-  /* The touch area sits on each half. On the pair it lay over both and took
+  /* Survey's strip toggle: a dark well, the chosen half one step up. The
+     touch area sits on each half. On the pair it lay over both and took
      every tap, so the Eraser could not go back to Full. */
+  [data-phone-strip] .chrome-segmented {
+    background: var(--bg-well);
+    border-radius: 10px;
+  }
+
   [data-phone-strip] .chrome-segmented > button {
     position: relative;
+    flex: 1;
     min-width: 0;
+    padding: 0;
+    border-radius: 8px;
     font-size: 11px;
+  }
+
+  /* Select's Box / Lasso / Text stands alone in its band. */
+  [data-phone-strip] .chrome-segmented[data-size="large"] {
+    height: 28px;
+    gap: 2px;
+  }
+
+  [data-phone-strip] .chrome-segmented[data-size="large"] > button {
+    flex: 0 0 auto;
+    gap: 5px;
+    padding: 0 10px;
+    font-size: 13px;
   }
 
   [data-phone-strip] [data-testid="viewer-tool-subrow"] span[data-tip] > button {
@@ -188,9 +268,159 @@
     height: 20px;
   }
 
+  [data-phone-strip] [data-testid="viewer-tool-subrow"] span[data-tip] > button:has(.phone-strip__aa) {
+    width: auto;
+    padding: 0 7px;
+  }
+
   [data-phone-strip] :is(.chrome-pill, .chrome-toggle, .chrome-text-toggle, .chrome-field, .chrome-segmented > button, [data-testid="viewer-tool-subrow"] span[data-tip] > button)::after {
     content: "";
     position: absolute;
     inset: -8px -2px;
   }
+}
+
+/* The strip's own parts (phone-tool-strip.tsx), Survey's sizes. */
+.phone-strip {
+  display: flex;
+  min-width: max-content;
+  align-items: center;
+}
+
+.phone-strip__aa {
+  font: 800 12px/1 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+.phone-strip :is(.phone-strip__more, .phone-strip__ink, .phone-strip__align, .phone-strip__format > button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--text-2);
+  border-radius: 6px;
+}
+
+.phone-strip :is(.phone-strip__more, .phone-strip__ink, .phone-strip__align, .phone-strip__format > button)::after {
+  content: "";
+  position: absolute;
+  inset: -8px -2px;
+}
+
+.phone-strip .phone-strip__more {
+  width: 22px;
+}
+
+.phone-strip :is(.phone-strip__more[data-active="true"], .phone-strip__align[aria-expanded="true"]) {
+  color: var(--accent);
+}
+
+.phone-strip__ink > span {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--text-1);
+  border-radius: 50%;
+}
+
+/* B I U S stand shoulder to shoulder, so their touch areas never overlap. */
+.phone-strip__format {
+  display: flex;
+}
+
+.phone-strip .phone-strip__format > button {
+  border-radius: 0;
+}
+
+.phone-strip .phone-strip__format > button::after {
+  inset-inline: 0;
+}
+
+.phone-strip .phone-strip__format > button:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.phone-strip .phone-strip__format > button:last-child {
+  border-radius: 0 5px 5px 0;
+}
+
+.phone-strip .phone-strip__format > button[aria-pressed="true"] {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+/* A strip pill's list: Survey's 26px rows, scrolling past 244px. The doubled
+   attribute beats the phone's 44px menu rows. */
+.chrome-menu[data-strip-menu][data-strip-menu] {
+  box-sizing: content-box;
+  max-height: 244px;
+  padding: 5px;
+  gap: 2px;
+  overflow-y: auto;
+  background: var(--surface-3);
+  scrollbar-width: none;
+}
+
+.chrome-menu[data-strip-menu]::-webkit-scrollbar {
+  display: none;
+}
+
+.chrome-menu[data-strip-menu] .chrome-menu__option {
+  flex: 0 0 26px;
+  min-height: 26px;
+  padding: 0 8px;
+  gap: 8px;
+  color: var(--text-1);
+}
+
+/* The lasso's Add / Subtract / Window, side by side. */
+.phone-strip__lasso.chrome-menu {
+  flex-direction: row;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.phone-strip__lasso > button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font: 650 12px/1 var(--font-ui);
+  text-transform: capitalize;
+}
+
+.phone-strip__lasso > button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.phone-strip__lasso > button:active {
+  background: var(--pressed);
+}
+
+/* Your picture at the rail's foot (Survey .mobile-pdf-tools__avatar): a 24px
+   disc with the save dot on its edge at 4:30, ringed in the rail's fill. */
+.phone-rail-chip > .phone-rail-face {
+  position: relative;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 600;
+}
+.phone-rail-face__dot {
+  position: absolute;
+  top: calc(85.36% - 6px);
+  left: calc(85.36% - 6px);
+  box-sizing: content-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--bg-chrome);
+  border-radius: 50%;
+  transition: background-color var(--motion-state) var(--ease-state);
 }

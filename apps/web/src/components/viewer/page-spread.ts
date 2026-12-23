@@ -211,10 +211,12 @@ export function spreadStart(spread: PageSpread, group: number): number {
   if (spread === "cover") return Math.max(0, group * 2 - 1);
   return group;
 }
+/** What the canvas does now. A phone scrolls down, one page to a row: its
+ * View card has no Scroll row, as Survey's. */
 export function usePageScroll(): PageScroll {
   return useSyncExternalStore(
     subscribe,
-    () => effectivePageScroll(isPhone() ? "single" : getPageSpread(), getPageScroll()),
+    () => (isPhone() ? "down" : effectivePageScroll(getPageSpread(), getPageScroll())),
     () => "down",
   );
 }

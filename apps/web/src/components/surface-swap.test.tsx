@@ -167,7 +167,7 @@ describe("tab switches fade the new tab in over the old one (KAL-865)", () => {
 
   it("is what the tab shell's layers use", () => {
     const shell = source("./tab-shell/tab-shell.tsx");
-    expect(shell).toContain("useLayerFadeOver(activeLayerKey, layersRef, ROUTE_LAYER)");
+    expect(shell).toMatch(/useLayerFadeOver\(\s*activeLayerKey,\s*layersRef,\s*ROUTE_LAYER,/);
     expect(shell).toContain("data-tab-layer={id}");
     expect(shell).toContain("data-tab-layer={ROUTE_LAYER}");
   });

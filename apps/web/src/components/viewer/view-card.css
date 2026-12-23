@@ -232,3 +232,49 @@
 .view-card-calm__tools[data-phone] > * {
   flex-basis: calc((100% - 8px) / 3);
 }
+
+/* The phone's card: Survey's 12px inset, its rows 12px apart, and its zoom
+   row, two 28px steppers round the reading (ViewStripMenu.css and
+   mobilePdfViewer.css). Each stepper still takes a finger at 36px. */
+.view-card-calm[data-phone] {
+  padding: 12px;
+}
+
+.view-card-calm[data-phone] .view-card-calm__head {
+  padding: 1px 0;
+}
+
+.view-card-calm[data-phone] .view-card-calm__rows {
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.view-card-calm[data-phone] .phone-header-pages__steppers {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0 2px;
+  padding: 4px 0;
+}
+
+.view-card-calm[data-phone] .phone-header-pages__steppers button {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.view-card-calm[data-phone] .phone-header-pages__steppers button::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.view-card-calm[data-phone] .phone-header-pages__steppers button:disabled {
+  color: var(--text-disabled);
+  opacity: 1;
+}
+
+.view-card-calm[data-phone] .phone-header-pages__percent {
+  flex: 1;
+  font: 400 14px/18px var(--font-ui);
+}

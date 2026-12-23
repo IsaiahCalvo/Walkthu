@@ -144,7 +144,11 @@ export function useEngineNavigation({
     [liveScale],
   );
   // A pinch, a wheel zoom or a zoom button is a zoom of your own.
-  const onEngineZoomPhase = useCallback((phase: "gesture-start" | "settle") => {
+  // A zoom the app asked for itself (a fit) starts with the same signal, and
+  // when it changes nothing no zoom event follows to say it was a fit: only a
+  // pinch or a wheel is yours, as in Survey's PDFViewer (handlePdfjsZoomPhase).
+  const onEngineZoomPhase = useCallback((phase: "gesture-start" | "settle", source?: string) => {
+    if (source === "imperative") return;
     // In a transition, as above: the viewer's re-render must not hold up
     // the pinch's first frames.
     if (phase === "gesture-start") startTransition(() => setZoomMode("custom"));
