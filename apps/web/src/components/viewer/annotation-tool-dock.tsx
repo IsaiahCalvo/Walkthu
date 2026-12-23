@@ -47,7 +47,6 @@ import {
   LineStylePill,
   MenuOption,
   OpacityPill,
-  PillChevron,
   PillMenu,
   WidthPill,
 } from "./markup-style-controls";

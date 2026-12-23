@@ -276,7 +276,6 @@ function CameraDialog({
               onLoadedMetadata={(event) => noteReady(event.currentTarget)}
               onResize={(event) => noteReady(event.currentTarget)}
             />
-            {/* eslint-disable-next-line @next/next/no-img-element -- a blob made in this tab */}
             {photo ? <img src={photo.url} alt="Photo taken" className="h-full w-full object-contain" /> : null}
             {state === "starting" ? <span className="absolute text-[12px] text-[var(--text-3)]">Starting the camera…</span> : null}
             {error ? <span role="alert" className="px-6 text-center text-[13px] text-[var(--text-2)]">{error}</span> : null}

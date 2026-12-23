@@ -502,8 +502,14 @@
   background: var(--pressed);
 }
 
-.chrome-toggle[aria-pressed="true"] {
+.chrome-toggle[aria-pressed="true"],
+.chrome-toggle[aria-checked="true"] {
   color: var(--accent);
+}
+
+/* The icon sits 4px from the edge, the word 6px, as Survey's. */
+.chrome-toggle--curve {
+  padding: 0 6px 0 4px;
 }
 
 .chrome-toggle:disabled {
@@ -618,7 +624,7 @@
   display: inline-flex;
   padding: 2px;
   border-radius: 8px;
-  background: var(--surface-3);
+  background: var(--surface-1);
 }
 .endings__side {
   min-width: 48px;
@@ -627,15 +633,14 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-2);
+  color: var(--text-3);
   font: inherit;
   cursor: pointer;
   transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
 }
 .endings__side.is-current {
   color: var(--text-1);
-  background: var(--accent-bg);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--surface-3);
 }
 .endings__row,
 .endings__grid {
@@ -655,7 +660,7 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: 6px;
-  background: var(--surface-3);
+  background: rgba(127, 127, 127, 0.1);
   color: var(--text-1);
   cursor: pointer;
   transition: background-color var(--motion-state) var(--ease-state);
@@ -667,11 +672,9 @@
 }
 .endings__more.is-open svg { transform: rotate(180deg); }
 @media (hover: hover) {
-  /* Tiles rest on raised-2 inside a raised card, so hover steps on to the
-     firmer grey, never back down. */
-  .endings__tile:not(.is-current):hover,
-  .endings__more:hover,
-  .endings__side:not(.is-current):hover { background: var(--border-2); color: var(--text-1); }
+  .endings__tile:hover,
+  .endings__more:hover { background: rgba(127, 127, 127, 0.2); }
+  .endings__side:hover { color: var(--text-1); }
 }
 .endings__tile:active,
 .endings__more:active,
@@ -679,10 +682,7 @@
   background: var(--pressed);
   transition-duration: 0ms;
 }
-.endings__tile.is-current {
-  background: var(--accent-bg);
-  border-color: var(--accent);
-}
+.endings__tile.is-current { color: var(--accent); }
 @media (pointer: fine) {
   .endings { gap: 4px; min-width: 0; padding: 2px; }
   .endings__switch { padding: 1px; }
