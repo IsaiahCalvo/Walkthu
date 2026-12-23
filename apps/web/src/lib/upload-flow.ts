@@ -1,5 +1,6 @@
 "use client";
 
+import { newWalkFailureReason } from "@/lib/desktop/desktop-app";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   cancelExistingFloorAssetUploadAction,
@@ -225,7 +226,7 @@ export async function uploadAndCreateWalkthrough({
           height: pdfPreview.height,
         }
       : undefined,
-  }).catch(() => ({ ok: false as const, reason: UNREACHABLE_REASON }));
+  }).catch(() => ({ ok: false as const, reason: newWalkFailureReason(UNREACHABLE_REASON) }));
   if (!prep.ok) {
     return { ok: false, reason: shownReason(prep.reason), code: "server" };
   }

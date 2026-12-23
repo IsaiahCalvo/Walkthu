@@ -59,6 +59,12 @@ export function createBuildOutputConfig() {
         dest: "/api/router",
       },
       {
+        // The desktop app's worker: a new build must be seen at once.
+        src: "^/desktop-sw\\.js$",
+        headers: { "Cache-Control": "no-cache" },
+        continue: true,
+      },
+      {
         handle: "filesystem",
       },
       {

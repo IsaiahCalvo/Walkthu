@@ -22,6 +22,7 @@ import { closeTabAndActivateFallback } from "./tab-shell-close";
 import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
+import { loadFailureWords } from "@/lib/desktop/desktop-app";
 
 type Props = {
   user: {
@@ -35,6 +36,8 @@ type Props = {
   isNightly?: boolean;
   children: React.ReactNode;
 };
+
+const LOAD_FAILED = { title: "Couldn’t load walkthrough", message: "The request failed. Try it again." };
 
 /** The route's own layer (Home, a loading or failed walkthrough). */
 const ROUTE_LAYER = "__route__";
@@ -209,8 +212,7 @@ export function TabShell({ user, isNightly, children }: Props) {
           ) : activeWalkthroughId &&
             activeWalkthroughLoadError?.stage === "initial" ? (
             <WalkthroughLoadFailure
-              title="Couldn’t load walkthrough"
-              message="The request failed. Try it again."
+              {...loadFailureWords(activeWalkthroughLoadError.noAnswer, LOAD_FAILED)}
               onRetry={() => void retryWalkthrough(activeWalkthroughId)}
             />
           ) : (
@@ -251,8 +253,7 @@ export function TabShell({ user, isNightly, children }: Props) {
                 <WalkthroughLoading name={details.name} />
               ) : failedEmptyRefresh ? (
                 <WalkthroughLoadFailure
-                  title="Couldn’t load walkthrough"
-                  message="The request failed. Try it again."
+                  {...loadFailureWords(loadError?.noAnswer, LOAD_FAILED)}
                   onRetry={() => void retryWalkthrough(id)}
                 />
               ) : (

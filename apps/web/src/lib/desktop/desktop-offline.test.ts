@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./send-waiting", () => ({ countUnsent: vi.fn(), sendWaiting: vi.fn() }));
+vi.mock("@/app/actions/audio-actions", () => ({ getSignedReadUrlForRecordingAction: vi.fn() }));
+
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { DESKTOP_SAVED_EVENT, desktopHooks } from "./desktop-app";
+import { REFRESH_AFTER_MS, REFRESH_EVERY_MS, startDesktopOffline } from "./desktop-offline";
+import type { KeptWalks } from "./kept-walks";
+
+const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+const save = (walkthroughId: string | null, parts = ["details"]) =>
+  window.dispatchEvent(new CustomEvent(DESKTOP_SAVED_EVENT, { detail: { walkthroughId, parts } }));
+
+let stop = () => {};
+function setUp() {
+  const walks: Record<string, { openedAt: number; files: object; behind?: boolean }> = {};
+  const unsent: Record<string, number> = {};
+  const state = { answers: true };
+  const kept = {
+    list: async () => ({ owner: "me", walks }),
+    opened: vi.fn(async (id: string) => void (walks[id] ??= { openedAt: 1, files: {}, behind: true })),
+    behind: vi.fn(async (id: string) => void (walks[id].behind = true)),
+    upToDate: vi.fn(async (id: string) => void delete walks[id].behind),
+    refresh: vi.fn(async () => state.answers),
+    keep: vi.fn(async () => state.answers),
+    has: async () => false,
+    isGone: vi.fn(async () => true),
+    drop: vi.fn(async (id: string) => void delete walks[id]),
+  };
+  const env = {
+    kept: kept as unknown as KeptWalks,
+    answers: vi.fn(async () => state.answers),
+    count: async (id: string) => unsent[id] ?? 0,
+    send: vi.fn(async (id: string) => (unsent[id] = 0)),
+    isOpen: () => true,
+  };
+  const offline = startDesktopOffline("me", env);
+  stop = offline.stop;
+  return { offline, walks, unsent, state, kept, env };
+}
+
+const worker = new EventTarget();
+beforeEach(() => {
+  vi.useFakeTimers();
+  Object.defineProperty(window.navigator, "serviceWorker", { configurable: true, value: worker });
+});
+afterEach(() => {
+  stop();
+  expect(desktopHooks.action).toBeUndefined();
+  vi.useRealTimers();
+});
+
+describe("the desktop app's offline side", () => {
+  it("keeps the walk on screen, quietly after it opened", async () => {
+    const { offline, kept, walks } = setUp();
+    offline.show("w1");
+    await wait(0);
+    expect(kept.opened).toHaveBeenCalledWith("w1");
+    expect(kept.keep).not.toHaveBeenCalled();
+    await wait(2_000);
+    expect(kept.keep).toHaveBeenCalledOnce();
+    expect(walks.w1.behind).toBeUndefined();
+  });
+
+  it("asks the server for nothing while nothing waits", async () => {
+    const { offline, env, kept } = setUp();
+    offline.show("w1");
+    await wait(10 * 60_000);
+    expect(env.answers).not.toHaveBeenCalled();
+    expect(env.send).not.toHaveBeenCalled();
+    expect(kept.refresh).not.toHaveBeenCalled();
+    expect(kept.keep).toHaveBeenCalledOnce();
+  });
+
+  it("reads a walk again a few seconds after the last save, at most every 30 seconds", async () => {
+    const { walks, kept } = setUp();
+    walks.w1 = { openedAt: 1, files: {} };
+    save("w1");
+    await wait(1_000);
+    save("w1", ["marks"]);
+    await wait(REFRESH_AFTER_MS - 100);
+    expect(kept.refresh).not.toHaveBeenCalled();
+    await wait(200);
+    expect(kept.refresh.mock.calls).toEqual([["w1", ["details", "marks"]]]);
+    // A minute of a save every second.
+    for (let second = 0; second < 60; second += 1) {
+      save("w1");
+      await wait(1_000);
+    }
+    expect(kept.refresh.mock.calls.length).toBeLessThanOrEqual(1 + 60_000 / REFRESH_EVERY_MS);
+    save("never opened here");
+    await wait(60_000);
+    expect(kept.refresh.mock.calls.flat()).not.toContain("never opened here");
+  });
+
+  it("sends what waits in every walk once the server answers, not before", async () => {
+    const { walks, unsent, state, env } = setUp();
+    walks.w1 = walks.w2 = { openedAt: 1, files: {} };
+    unsent.w1 = 2;
+    state.answers = false;
+    await wait(60_000);
+    expect(env.answers).toHaveBeenCalled();
+    expect(env.send).not.toHaveBeenCalled();
+    state.answers = true;
+    window.dispatchEvent(new Event("online"));
+    await wait(0);
+    expect(env.send.mock.calls).toEqual([["w1"]]);
+    await wait(60_000);
+    expect(env.send).toHaveBeenCalledOnce();
+  });
+
+  it("tries work that keeps failing less and less often", async () => {
+    const { walks, unsent, env } = setUp();
+    walks.w1 = { openedAt: 1, files: {} };
+    unsent.w1 = 1;
+    env.send.mockImplementation(async () => 1);
+    await wait(30 * 60_000);
+    expect(env.send.mock.calls.length).toBeLessThan(12);
+    expect(env.send.mock.calls.length).toBeGreaterThan(4);
+  });
+
+  it("draws a walk again that was shown from this computer, once its work is sent", async () => {
+    const { walks, unsent, env, offline } = setUp();
+    const drawn: string[] = [];
+    const remove = addWalkthroughEventListener("walkthrough.content.reload", (event) => void drawn.push(event.detail.walkthroughId));
+    walks.w1 = { openedAt: 1, files: {} };
+    unsent.w1 = 1;
+    env.send.mockImplementationOnce(async () => 1);
+    worker.dispatchEvent(new MessageEvent("message", { data: { type: "walkthru:kept-shown", walkthroughId: "w1" } }));
+    await offline.look(true);
+    expect(drawn).toEqual([]);
+    await offline.look(true);
+    expect(drawn).toEqual(["w1"]);
+    remove();
+  });
+
+  it("drops a walk only when the server says twice that it is gone", async () => {
+    const { walks, kept } = setUp();
+    walks.w1 = { openedAt: 1, files: {} };
+    kept.isGone.mockResolvedValueOnce(false);
+    const gone = () => worker.dispatchEvent(new MessageEvent("message", { data: { type: "walkthru:gone", walkthroughId: "w1" } }));
+    gone();
+    await wait(21_000);
+    expect(kept.drop).not.toHaveBeenCalled();
+    gone();
+    await wait(21_000);
+    expect(kept.drop).toHaveBeenCalledWith("w1");
+  });
+});

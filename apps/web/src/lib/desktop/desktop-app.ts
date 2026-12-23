@@ -1,0 +1,52 @@
+// Walkthru's desktop app (KAL-993, desktop/) keeps a person's walks on their
+// computer, so it works with no internet. None of it runs on the web: every
+// caller asks isDesktopApp() first.
+
+declare global {
+  interface Window {
+    /** Set by the desktop app's preload script, and by nothing else. */
+    kalvoeDesktop?: { platform: string };
+  }
+}
+
+export function isDesktopApp(): boolean {
+  return typeof window !== "undefined" && Boolean(window.kalvoeDesktop);
+}
+
+export type DesktopActionCall<T> = (signal?: AbortSignal) => Promise<T>;
+
+/**
+ * Filled in by desktop-offline.ts, which only the desktop app loads, so the
+ * code every page runs carries none of it.
+ */
+export const desktopHooks: {
+  action?: <T>(name: string, args: unknown[], call: DesktopActionCall<T>) => Promise<T>;
+} = {};
+
+/** Sent on window after a save reached the server, so the kept walk is read again. */
+export const DESKTOP_SAVED_EVENT = "walkthru:desktop-saved";
+
+export type LoadFailureWords = { title: string; message: string };
+
+/**
+ * What to say when a walk didn't load. `noAnswer`: the server couldn't be
+ * reached. In the desktop app that means the walk was never opened there,
+ * or it would have come from this computer.
+ */
+export function loadFailureWords(noAnswer: boolean | undefined, words: LoadFailureWords): LoadFailureWords {
+  if (!noAnswer || !isDesktopApp()) return words;
+  return {
+    title: "This walk isn’t on this computer yet",
+    message: "Open it once with a connection and it’s kept here.",
+  };
+}
+
+/** Walks open with no internet in the desktop app, but a new one is made on the server. */
+export function newWalkFailureReason(reason: string): string {
+  return isDesktopApp() ? "A new walk needs a connection. Connect, then add this plan again." : reason;
+}
+
+/** fetch rejects with a TypeError when there was no answer at all. */
+export function gotNoAnswer(error: unknown): boolean {
+  return error instanceof TypeError;
+}

@@ -1,5 +1,6 @@
 import { useEffect, type Dispatch } from "react";
 import { createNodeAction } from "@/app/actions/node-actions";
+import { isDesktopApp } from "@/lib/desktop/desktop-app";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { resendDrafts, resendStuckNotes } from "./draft-resend";
@@ -113,6 +114,8 @@ export function usePendingNodes({
         .catch(() => undefined);
     };
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      // Kept on this computer: the desktop app sends it after the next start.
+      if (isDesktopApp()) return;
       if (
         listPendingNodes(walkthroughId).length === 0 &&
         listPendingNodeChanges(walkthroughId).length === 0
