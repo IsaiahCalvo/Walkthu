@@ -184,12 +184,21 @@ export type MeasureLabelPt = {
   y: number;
   /** Degrees in a Y-down space, kept upright (between -90 and 90). */
   angle: number;
+  /**
+   * A run's total stays level and sits beside its last side: that side's
+   * angle, and the room its own words take (points).
+   */
+  above?: { angle: number; extra: number };
 };
+
+/** Half of a side's own 9 pt words (Survey's segmentCaptions.js). */
+const SIDE_CAPTION_ROOM_PT = 4.5;
 
 /**
  * What to write for a measurement and where, from its points in PDF points
- * (Y-down, as the page is shown): a length sits halfway along the run,
- * turned with the segment there; an area sits at its corners' centre.
+ * (Y-down, as the page is shown): a length sits halfway along its line,
+ * turned with it; a run's total sits level beside its last side; an area
+ * sits at its corners' centre.
  * Shared by the viewer and the PDF export so both read the same.
  */
 export function measureLabelPt(
@@ -217,6 +226,22 @@ export function measureLabelPt(
       ? formatMeasureArea(polygonAreaPt(ring), scale)
       : formatMeasureLength(polygonPerimeterPt(ring), scale);
     return { text, x, y, angle: 0 };
+  }
+  if (pts.length > 2) {
+    let i = pts.length - 1;
+    while (i > 1 && pts[i]!.x === pts[i - 1]!.x && pts[i]!.y === pts[i - 1]!.y) i -= 1;
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    let along = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+    if (along >= 90) along -= 180;
+    else if (along < -90) along += 180;
+    return {
+      text: formatMeasureLength(polylineLengthPt(pts), scale),
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      angle: 0,
+      above: { angle: along, extra: SIDE_CAPTION_ROOM_PT },
+    };
   }
   const mid = polylineMidpoint(pts);
   if (!mid) return null;
@@ -373,4 +398,20 @@ export function isValidAnnotationMeasure(
     ((value.kind === "area" || value.kind === "perimeter") && shapeKind === "polygon") ||
     (value.kind === "angle" && shapeKind === "polyline");
   return fits && (value.scale === undefined || isValidMeasureScale(value.scale));
+}
+
+/**
+ * A scale bar for the page: a round real length (1, 2 or 5 times a power of
+ * ten) that lands near `targetPx` screen pixels. `unitsPerPx` is page points
+ * in one screen pixel.
+ */
+export function measureScaleBar(scale: MeasureScale, unitsPerPx = 1, targetPx = 120) {
+  if (!isValidMeasureScale(scale)) return null;
+  const target = (targetPx * (unitsPerPx > 0 ? unitsPerPx : 1)) / scale.ptPerUnit;
+  const power = 10 ** Math.floor(Math.log10(target));
+  let step = power;
+  for (const times of [1, 2, 5, 10]) if (times * power <= target) step = times * power;
+  const real = Number(step.toPrecision(6));
+  const text = scale.unit === "ft" && real >= 1 ? `${real}'` : `${real} ${MEASURE_UNITS[scale.unit].label}`;
+  return { real, lengthPt: real * scale.ptPerUnit, text };
 }

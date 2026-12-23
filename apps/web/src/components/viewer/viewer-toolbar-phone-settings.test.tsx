@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerToolbar } from "./viewer-toolbar";
-import { toolHasMoreSettings } from "./annotation-tool-dock";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
@@ -89,10 +88,7 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(screen.getByRole("button", { name: "More settings for Highlighter" }).getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("puts the stamp on the strip whole; the eraser's … opens its own card", async () => {
-    expect(toolHasMoreSettings("eraser")).toBe(true);
-    expect(toolHasMoreSettings("stamp")).toBe(false);
-    expect(toolHasMoreSettings("text")).toBe(true);
+  it("opens the eraser's own card from its …", async () => {
     renderToolbar("eraser");
     expect(screen.getByRole("button", { name: "Partial Eraser" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "More settings for Eraser" }));

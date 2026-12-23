@@ -45,6 +45,7 @@ import { useNodeDockSelection } from "../use-node-dock-selection";
 import { useViewerAudioSession } from "../use-viewer-audio-session";
 import { MobileSheetHandoff } from "../mobile-sheet-handoff";
 import { useLiveThumbnailCapture } from "../use-live-thumbnail-capture";
+import { useStampPageTool } from "../stroke-layer/stamp-tool";
 import { useViewerToolState } from "../use-viewer-tool-state";
 import { PhoneHeaderPages } from "../phone-header-pages";
 import { MarksHiddenChip } from "../marks-hidden-chip";
@@ -67,6 +68,7 @@ import { useInitialEngineSession, usePersistEngineSession } from "./engine-sessi
 import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
 import type { SheetDocument } from "./sheet-document";
+import { useViewerTopOverlayRef } from "@/vendor/survey-viewer/src/utils/viewerTopOverlay.js";
 
 type Props = {
   initialData: WalkthroughDetails;
@@ -105,15 +107,14 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const name = initialData.name;
   const deviceFile = isDeviceWalkthrough(initialData.id);
   useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
-  const { activeTool, setActiveTool } = useViewerToolState({
-    initialTool:
-      deviceFile && initialViewerSession?.activeTool === "place-node"
-        ? "select"
-        : (initialViewerSession?.activeTool ?? "select"),
+  const { activeTool: armedTool, setActiveTool } = useViewerToolState({
+    // Every open starts on Pan, as in Survey.
+    initialTool: "pan",
     readonly: mode === "readonly",
     isActive,
     refuseTool: deviceFile ? refuseNodeTool : undefined,
   });
+  const activeTool = useStampPageTool(armedTool);
   const { selectedTemplateId, selectedNodeTypeId, setSelectedTemplateId, setSelectedNodeTypeId } =
     useNodeDockSelection({
       walkthroughId: initialData.id,
@@ -141,6 +142,16 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const notesRailRootId = `viewer-notes-rail-root-${initialData.id}`;
   const pinSidebarRootId = `viewer-pin-sidebar-root-${initialData.id}`;
   const [subRowPortalTarget, setSubRowPortalTarget] = useState<HTMLDivElement | null>(null);
+  // The tool's options row lies over the top of the page and never moves it,
+  // as in Survey (AppShell.jsx chrome-sub-toolbar-host, KAL-987): the engine
+  // keeps a row's height of room above page 1 from the start, so the row
+  // drops into bare ground and the page can be scrolled out from under it.
+  const subRowOverlayRef = useViewerTopOverlayRef();
+  const subRowReserveRef = useViewerTopOverlayRef();
+  const subRowSlotRef = useCallback((node: HTMLDivElement | null) => {
+    setSubRowPortalTarget(node);
+    subRowOverlayRef(node);
+  }, [subRowOverlayRef]);
   const [phoneToolRail, setPhoneToolRail] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
@@ -319,7 +330,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
           style={viewerEditorialStyle}
         >
           <ViewerToolbar
-            activeTool={activeTool}
+            activeTool={armedTool}
             onToolChange={setActiveTool}
             actions={
               <>
@@ -374,7 +385,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 the strip's band free above its first tool (phone-rail.css). */}
             {isPhone ? (
               <div
-                ref={setSubRowPortalTarget}
+                ref={subRowSlotRef}
                 data-testid="viewer-tool-subrow-slot"
                 data-phone-strip=""
                 className="absolute inset-x-0 top-0 z-[70] empty:hidden"
@@ -427,15 +438,22 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             />
 
             <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+              <div
+                ref={subRowReserveRef}
+                aria-hidden="true"
+                data-testid="viewer-tool-subrow-reserve"
+                data-viewer-top-reserve="true"
+                className="pointer-events-none invisible absolute inset-x-0 top-0 h-[37px] phone:h-11"
+              />
               {isPhone ? null : (
                 <div
-                  ref={setSubRowPortalTarget}
+                  ref={subRowSlotRef}
                   data-testid="viewer-tool-subrow-slot"
                   data-panel-glide="move"
                   className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
                 />
               )}
-              <div data-document-pill-host className="relative min-h-0 flex-1 mt-[var(--tool-row-room,0px)]">
+              <div data-document-pill-host className="relative min-h-0 flex-1">
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
@@ -534,7 +552,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
 
                 {mode === "edit" && isActive ? (
                   <FavoriteToolsDock
-                    activeTool={activeTool}
+                    activeTool={armedTool}
                     onToolChange={setActiveTool}
                     selectedNodeTypeId={selectedNodeTypeId}
                     onNodeTypeChange={setSelectedNodeTypeId}

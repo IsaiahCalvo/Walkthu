@@ -68,14 +68,14 @@ describe("keyboard shortcuts", () => {
     expect(penKey.textContent).toBe("Press a key…");
     fireEvent.keyDown(penKey, { key: "h" });
     expect(screen.getByRole("alert").textContent).toBe("H is already Highlighter.");
-    fireEvent.keyDown(penKey, { key: "q" });
+    fireEvent.keyDown(penKey, { key: "j" });
     window.removeEventListener("keydown", onWindowKey);
     expect(toolKeysSeenByWindow).toBe(0);
-    expect(penKey.textContent).toBe("Q");
-    expect(getViewerToolHotkey("q")).toBe("pen");
+    expect(penKey.textContent).toBe("J");
+    expect(getViewerToolHotkey("j")).toBe("pen");
     expect(screen.getByTestId("keyboard-shortcuts-sheet")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Reset the key for Pen" }));
     expect(screen.getByRole("button", { name: "Key for Pen" }).textContent).toBe("P");
-    expect(screen.getByRole("button", { name: "Key for Polyline" }).textContent).toBe("Add key");
+    expect(screen.getByRole("button", { name: "Key for Cloud" }).textContent).toBe("Add key");
   });
 });

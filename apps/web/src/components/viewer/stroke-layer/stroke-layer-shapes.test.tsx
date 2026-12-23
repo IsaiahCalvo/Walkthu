@@ -3,6 +3,8 @@
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { STAMP_FONT_PX } from "@/lib/stamp-layout";
+import { STAMP_COLOR, setPickedStamp } from "./stamp-tool";
 import { StrokeLayer } from "./stroke-layer";
 import { HOLD_TO_SHAPE_MS } from "./hold-to-shape";
 import { registerTextPage, resetTextPages } from "../text-highlight/page-text-registry";
@@ -376,13 +378,23 @@ describe("StrokeLayer shapes", () => {
       document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
     );
     fireEvent.pointerDown(svg!, { pointerId: 9, clientX: 180, clientY: 120 });
+    fireEvent.pointerUp(svg!, { pointerId: 9, clientX: 180, clientY: 120 });
     const input = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(input, { target: { value: "Room 201" } });
     fireEvent.blur(input);
 
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
-    expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 21.333 });
+    // Survey's new text box: 16 pt words in a thin black box, drawn in around them.
+    expect(payload.text).toEqual({
+      kind: "text",
+      value: "Room 201",
+      fontSizePx: 21.333,
+      format: { borderColor: "#000000", borderWidth: 1.333 },
+    });
+    const [left, , right] = payload.points as Array<{ xPct: number; yPct: number }>;
+    expect((right!.xPct - left!.xPct) * 1000).toBeLessThan(160);
+    expect((right!.yPct - left!.yPct) * 800).toBeLessThan(90);
     expect(payload.geometry.segments[0]).toHaveLength(5);
   });
 
@@ -418,6 +430,7 @@ describe("StrokeLayer shapes", () => {
         updatedAt: "2026-11-13T00:00:00.000Z",
       },
     }));
+    act(() => setPickedStamp("EXISTING"));
     fireEvent.pointerDown(svg!, { pointerId: 9, button: 0, clientX: 500, clientY: 250 });
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.querySelector("[data-stamp-frame]")).not.toBeNull());
@@ -426,8 +439,9 @@ describe("StrokeLayer shapes", () => {
     await waitFor(() => expect(document.querySelectorAll("[data-stamp-frame]")).toHaveLength(2));
     expect(screen.getAllByText("EXISTING")).toHaveLength(2);
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
-    expect(payload.text).toEqual({ kind: "stamp", value: "EXISTING", fontSizePx: 15 });
-    expect(payload.color).toBe("#e5484d");
+    expect(payload.text).toEqual({ kind: "stamp", value: "EXISTING", fontSizePx: STAMP_FONT_PX });
+    expect(payload.color).toBe(STAMP_COLOR);
+    act(() => setPickedStamp(null));
     const box = payload.geometry.segments[0] as Array<{ xPct: number; yPct: number }>;
     expect(box).toHaveLength(5);
     const xs = box.map((point) => point.xPct);
@@ -608,14 +622,17 @@ describe("StrokeLayer shapes", () => {
 
     // 1. Click away on the blank sheet commits typed text without Ctrl+Enter.
     fireEvent.pointerDown(svg!, { pointerId: 1, button: 0, clientX: 180, clientY: 120 });
+    fireEvent.pointerUp(svg!, { pointerId: 1, button: 0, clientX: 180, clientY: 120 });
     const firstInput = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(firstInput, { target: { value: "Click away on page" } });
     fireEvent.pointerDown(svg!, { pointerId: 2, button: 0, clientX: 600, clientY: 320 });
+    fireEvent.pointerUp(svg!, { pointerId: 2, button: 0, clientX: 600, clientY: 320 });
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     expect(createAnnotationAction.mock.calls[0]![0].stroke.text?.value).toBe("Click away on page");
 
     // 2. Click away outside the page (on gray viewport) commits typed text.
     fireEvent.pointerDown(svg!, { pointerId: 3, button: 0, clientX: 200, clientY: 160 });
+    fireEvent.pointerUp(svg!, { pointerId: 3, button: 0, clientX: 200, clientY: 160 });
     const secondInput = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(secondInput, { target: { value: "Click away on viewport" } });
     fireEvent.pointerDown(screen.getByTestId("gray-canvas"), { pointerId: 4, button: 0, clientX: 10, clientY: 10 });
@@ -624,6 +641,7 @@ describe("StrokeLayer shapes", () => {
 
     // 3. Switching active tool commits typed text.
     fireEvent.pointerDown(svg!, { pointerId: 5, button: 0, clientX: 220, clientY: 180 });
+    fireEvent.pointerUp(svg!, { pointerId: 5, button: 0, clientX: 220, clientY: 180 });
     const thirdInput = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(thirdInput, { target: { value: "Committed on tool switch" } });
     rerender(renderLayer("select"));
@@ -633,6 +651,7 @@ describe("StrokeLayer shapes", () => {
     // 4. Escape closes the box and keeps the words, as Survey.
     rerender(renderLayer("text"));
     fireEvent.pointerDown(svg!, { pointerId: 6, button: 0, clientX: 240, clientY: 200 });
+    fireEvent.pointerUp(svg!, { pointerId: 6, button: 0, clientX: 240, clientY: 200 });
     const fourthInput = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(fourthInput, { target: { value: "Kept on Escape" } });
     fireEvent.keyDown(fourthInput, { key: "Escape" });
@@ -642,6 +661,7 @@ describe("StrokeLayer shapes", () => {
 
     // 5. Escape on an empty box leaves nothing behind.
     fireEvent.pointerDown(svg!, { pointerId: 7, button: 0, clientX: 700, clientY: 400 });
+    fireEvent.pointerUp(svg!, { pointerId: 7, button: 0, clientX: 700, clientY: 400 });
     fireEvent.keyDown(await screen.findByRole("textbox", { name: "Text annotation" }), { key: "Escape" });
     expect(screen.queryByRole("textbox", { name: "Text annotation" })).toBeNull();
     expect(createAnnotationAction).toHaveBeenCalledTimes(4);
@@ -669,6 +689,7 @@ describe("StrokeLayer shapes", () => {
         document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
       );
       fireEvent.pointerDown(svg!, { pointerId: 11, button: 0, clientX: 160, clientY: 140 });
+      fireEvent.pointerUp(svg!, { pointerId: 11, button: 0, clientX: 160, clientY: 140 });
       const input = (await screen.findByRole("textbox", { name: "Text annotation" })) as HTMLTextAreaElement;
       // Rendered in an isolated HTML overlay, not inside <svg><foreignObject>.
       expect(input.closest("foreignObject")).toBeNull();
@@ -687,6 +708,7 @@ describe("StrokeLayer shapes", () => {
       expect(windowKeyDown).not.toHaveBeenCalled();
 
       fireEvent.pointerDown(svg!, { pointerId: 12, button: 0, clientX: 600, clientY: 340 });
+      fireEvent.pointerUp(svg!, { pointerId: 12, button: 0, clientX: 600, clientY: 340 });
       await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
       expect(createAnnotationAction.mock.calls[0]![0].stroke.text?.value).toBe(text);
     } finally {
@@ -848,13 +870,20 @@ describe("StrokeLayer shapes", () => {
       });
 
       // Toolbar Font size pill must show 16 pt, NOT 0.8 pt.
+      // The words' settings are behind Aa, as Survey's, and stay open for the next pick.
+      const words = await waitFor(() => {
+        const found = document.querySelector<HTMLButtonElement>(".chrome-text-toggle--aa");
+        expect(found).not.toBeNull();
+        return found!;
+      });
+      if (words.getAttribute("aria-pressed") !== "true") fireEvent.click(words);
       const fontPill = await screen.findByRole("button", { name: "Font size: 16 pt" });
       expect(fontPill).not.toBeNull();
       expect(screen.queryByRole("button", { name: /0\.8 pt/ })).toBeNull();
 
       // Change size from 16 pt to 24 pt via the toolbar dropdown.
       fireEvent.click(fontPill);
-      fireEvent.click(screen.getByRole("option", { name: "24" }));
+      fireEvent.click(screen.getByRole("option", { name: "24 pt" }));
 
       await waitFor(() => expect(mutateMock).toHaveBeenCalledTimes(1));
       const updateInput = mutateMock.mock.calls[0]![0] as {
@@ -917,10 +946,12 @@ describe("StrokeLayer shapes", () => {
     );
     // Click to open draft text box, type a 3-line phrase without hard newlines, then click away to commit.
     fireEvent.pointerDown(svg!, { pointerId: 21, button: 0, clientX: 200, clientY: 160 });
+    fireEvent.pointerUp(svg!, { pointerId: 21, button: 0, clientX: 200, clientY: 160 });
     const input = (await screen.findByRole("textbox", { name: "Text annotation" })) as HTMLTextAreaElement;
     const phrase = "Pass342 made up phrase hello pencil eraser";
     fireEvent.change(input, { target: { value: phrase } });
     fireEvent.pointerDown(svg!, { pointerId: 22, button: 0, clientX: 700, clientY: 500 });
+    fireEvent.pointerUp(svg!, { pointerId: 22, button: 0, clientX: 700, clientY: 500 });
 
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const committed = createAnnotationAction.mock.calls[0]![0].stroke;

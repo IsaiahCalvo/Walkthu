@@ -1,0 +1,67 @@
+/* Survey's pencilModeControl.css, desktop rows. */
+.drawing-preferences {
+  position: fixed;
+  z-index: 200;
+  min-width: 220px;
+  padding: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-popover);
+  animation: wt-view-in var(--motion-menu) var(--ease-out);
+}
+
+.drawing-preferences[data-leaving] {
+  animation: wt-view-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+
+.drawing-preferences button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 9px 4px 6px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font: 400 11px/16px var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .drawing-preferences button:hover {
+    background: var(--hover);
+  }
+}
+
+.drawing-preferences button:active {
+  background: var(--pressed);
+}
+
+.drawing-preferences button[role="menuitemradio"][aria-checked="true"] {
+  color: var(--text-1);
+}
+
+.drawing-preferences__tick {
+  width: 16px;
+  display: inline-flex;
+  justify-content: center;
+  flex: none;
+}
+
+.drawing-preferences__label {
+  flex: 1 1 auto;
+}
+
+.drawing-preferences__glyph {
+  flex: none;
+  opacity: 0.85;
+}
+
+@media (pointer: coarse) {
+  .drawing-preferences button {
+    min-height: 44px;
+  }
+}

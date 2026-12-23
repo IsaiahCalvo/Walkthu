@@ -26,6 +26,9 @@ import { useScrollEdges } from "./scroll-more-hint";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { ToolId } from "./viewer-toolbar";
 
+/** The card takes focus, not its Close button, so no ring shows on open. */
+const focusCard = (card: HTMLDivElement | null) => card?.focus({ preventScroll: true });
+
 /** A key the app owns: plain words in the key's slot (Survey's .shortcut-key-fixed). */
 function Keys({ keys, apple }: { keys: string[]; apple: boolean }) {
   return (
@@ -44,12 +47,7 @@ function Row({ row, apple }: { row: ShortcutRow; apple: boolean }) {
       <span className="select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>
       <span className="flex flex-wrap items-center justify-end gap-1 text-[12px] text-[var(--text-muted)]">
         <Keys keys={row.keys} apple={apple} />
-        {row.orKeys ? (
-          <>
-            or
-            <Keys keys={row.orKeys} apple={apple} />
-          </>
-        ) : null}
+        {row.orKeys ? <Keys keys={row.orKeys} apple={apple} /> : null}
       </span>
     </li>
   );
@@ -193,11 +191,13 @@ export function KeyboardShortcutsSheet({
       onWheel={(event) => event.stopPropagation()}
     >
       <div
+        ref={focusCard}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="keyboard-shortcuts-title"
         data-testid="keyboard-shortcuts-sheet"
-        className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[620px] flex-col`}
+        className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[620px] flex-col outline-none`}
       >
         <div className="flex items-center justify-between px-[clamp(14px,4vw,24px)] pb-6 pt-[clamp(14px,4vw,24px)]">
           <h2 id="keyboard-shortcuts-title" className="select-none text-[18px] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--ink)]">

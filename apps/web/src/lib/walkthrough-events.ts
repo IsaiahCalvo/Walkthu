@@ -210,6 +210,10 @@ export type WalkthroughBrowserEventPayloads = {
     walkthroughId: string;
     patch: WalkthroughStrokeStylePatch;
   };
+  /** Opens the picked text box or callout for typing. */
+  "walkthrough.stroke.text.edit.requested": {
+    walkthroughId: string;
+  };
   "walkthrough.stroke.selectionStyle.changed": {
     walkthroughId: string;
     selection: WalkthroughStrokeSelectionStyle | null;
