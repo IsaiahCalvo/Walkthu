@@ -29,7 +29,7 @@ import { createPortal } from "react-dom";
 import { placeSelectionMenu, toolbarSelection } from "./selection/clear-menu-placement";
 import { placeHangingPopover } from "@/lib/keep-on-screen";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
-import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
+import { pathArrowheads, shaftBetweenHeads } from "@/lib/markup-geometry/arrowheads";
 import CompactColorPickerJs from "@/vendor/survey-viewer/src/components/CompactColorPicker";
 import DismissBarrierJs from "@/vendor/survey-viewer/src/components/DismissBarrier";
 import {
@@ -1156,16 +1156,6 @@ export const ENDING_GRID: readonly ArrowheadStyle[] = [
 ];
 const ENDING_QUICK_FIXED = ENDING_GRID.slice(0, 4);
 
-/** How far a head reaches past its tip and back over its line, in head sizes. */
-const HEAD_REACH: Partial<Record<ArrowheadStyle, [forward: number, back: number]>> = {
-  square: [0.5, 0.5],
-  openCircle: [0.5, 0.5],
-  diamond: [0.5, 0.5],
-  solidTriangle: [2 / 3, 1 / 3],
-  openTriangle: [2 / 3, 1 / 3],
-  rClosedArrow: [0, 0.6],
-};
-
 /**
  * A short line with its two heads, as Survey's Ends pill and tiles draw it:
  * each head sits inside the box and the line stops at a closed head's back.
@@ -1184,40 +1174,31 @@ export function LineEndsSample({
   strokeWidth?: number;
 }) {
   const y = height / 2;
-  const pad = 2;
-  // arrowheadParts sizes heads for the page; draw them at half the box.
-  const scale = (height * 0.5) / Math.max(8, strokeWidth * 3);
-  const size = height * 0.5;
-  const place = (style: ArrowheadStyle, edge: number, inward: 1 | -1) => {
-    const [forward, back] = HEAD_REACH[style] ?? [0, 0];
-    const tip = edge + inward * forward * size;
-    return { tip, lineEnd: style === "none" ? edge : tip + inward * back * size };
-  };
-  const left = place(start, pad, 1);
-  const right = place(end, width - pad, -1);
-  const head = (style: ArrowheadStyle, tipX: number, fromX: number, key: string) => {
-    const tip = { x: tipX, y };
-    return arrowheadParts(style, tip, { x: fromX, y }, strokeWidth).map((part, index) =>
-      part.type === "circle" ? (
-        <circle key={`${key}${index}`} cx={tip.x} cy={tip.y} r={part.r * scale} fill="none" stroke="currentColor" strokeWidth={strokeWidth} />
-      ) : (
-        <path
-          key={`${key}${index}`}
-          d={`M ${part.points.map((p) => `${tip.x + (p.x - tip.x) * scale} ${tip.y + (p.y - tip.y) * scale}`).join(" L ")}${part.closed ? " Z" : ""}`}
-          fill={part.filled ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          strokeLinejoin="miter"
-          strokeLinecap="butt"
-        />
-      ),
-    );
-  };
+  // A slash crosses the end by 3.59 line widths and its cap.
+  const inset = (style: ArrowheadStyle) => (style === "slash" ? Math.ceil(4.1 * strokeWidth) : 3);
+  const left = { x: inset(start), y };
+  const right = { x: width - inset(end), y };
+  const [from, to] = shaftBetweenHeads([left, right], start, end, strokeWidth);
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
-      <line x1={left.lineEnd} y1={y} x2={right.lineEnd} y2={y} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="butt" />
-      {head(start, left.tip, width, "s")}
-      {head(end, right.tip, 0, "e")}
+      {from && to ? (
+        <line x1={from.x} y1={y} x2={to.x} y2={y} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
+      ) : null}
+      {pathArrowheads([left, right], start, end, strokeWidth).map((part, index) =>
+        part.type === "circle" ? (
+          <circle key={index} cx={part.cx} cy={part.cy} r={part.r} fill="none" stroke="currentColor" strokeWidth={strokeWidth} />
+        ) : (
+          <path
+            key={index}
+            d={`M ${part.points.map((point) => `${point.x} ${point.y}`).join(" L ")}${part.closed ? " Z" : ""}`}
+            fill={part.filled ? "currentColor" : "none"}
+            stroke={part.filled ? "none" : "currentColor"}
+            strokeWidth={strokeWidth}
+            strokeLinejoin="miter"
+            strokeLinecap="butt"
+          />
+        ),
+      )}
     </svg>
   );
 }

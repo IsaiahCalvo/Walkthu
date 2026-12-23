@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
-import { StrokeLayer } from "./stroke-layer";
+import { StrokeLayer, type StrokeLayerProps } from "./stroke-layer";
 import { RULER_WIDTH, setRulerOn, setRulerPlace } from "../ruler";
 
 const createAnnotationAction = vi.fn();
@@ -79,7 +79,8 @@ describe("StrokeLayer polyline and polygon", () => {
     vi.unstubAllGlobals();
   });
 
-  function layer(activeTool: "shape-polyline" | "shape-polygon" | "shape-cloud" | "pen") {
+  type LayerTool = "shape-polyline" | "shape-polygon" | "shape-cloud" | "pen";
+  function layer(activeTool: LayerTool, annotationsByPage: StrokeLayerProps["annotationsByPage"] = {}) {
     return (
       <ViewerActiveStateProvider
         value={{ walkthroughId: "walkthrough-1", isActive: true }}
@@ -99,15 +100,15 @@ describe("StrokeLayer polyline and polygon", () => {
             ]}
             pageCount={{ "floor-1": 1 }}
             activeTool={activeTool}
-            annotationsByPage={{}}
+            annotationsByPage={annotationsByPage}
           />
         </div>
       </ViewerActiveStateProvider>
     );
   }
 
-  function renderLayer(activeTool: "shape-polyline" | "shape-polygon" | "shape-cloud" | "pen") {
-    const view = render(layer(activeTool));
+  function renderLayer(activeTool: LayerTool, annotationsByPage?: StrokeLayerProps["annotationsByPage"]) {
+    const view = render(layer(activeTool, annotationsByPage));
     return waitFor(() => {
       const element = document.querySelector<SVGSVGElement>(
         '[data-stroke-layer-page="floor-1:0"]',
@@ -166,7 +167,7 @@ describe("StrokeLayer polyline and polygon", () => {
     const svg = await renderLayer("shape-cloud");
     fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 100, clientY: 100 });
     fireEvent.pointerMove(svg, { pointerId: 1, clientX: 300, clientY: 200 });
-    expect(document.querySelector("[data-cloud-box]")).not.toBeNull();
+    expect(document.querySelector('[data-live-shape="shape-cloud"]')).not.toBeNull();
     fireEvent.pointerUp(svg, { pointerId: 1, button: 0, clientX: 500, clientY: 300 });
 
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
@@ -176,18 +177,43 @@ describe("StrokeLayer polyline and polygon", () => {
       { xPct: 0.1, yPct: 0.2 }, { xPct: 0.5, yPct: 0.2 }, { xPct: 0.5, yPct: 0.6 },
       { xPct: 0.1, yPct: 0.6 }, { xPct: 0.1, yPct: 0.2 },
     ]);
-    expect(document.querySelector("[data-cloud-box], [data-path-draft]")).toBeNull();
+    expect(stroke.shape.kind).toBe("rect");
+    expect(document.querySelector("[data-live-shape], [data-path-draft]")).toBeNull();
   });
 
-  it("clicking with the Cloud tool still adds corners", async () => {
+  it("a click with the Cloud tool draws nothing, as in Survey", async () => {
     const svg = await renderLayer("shape-cloud");
     click(svg, 100, 100);
     click(svg, 500, 100);
-    click(svg, 500, 400);
+    expect(document.querySelector("[data-path-corner], [data-live-shape]")).toBeNull();
     expect(createAnnotationAction).not.toHaveBeenCalled();
-    expect(document.querySelectorAll("[data-path-corner]")).toHaveLength(3);
-    click(svg, 104, 102);
+  });
+
+  it("lands a corner on the end of a line already on the page", async () => {
+    const line = [{ xPct: 0.1, yPct: 0.2 }, { xPct: 0.4, yPct: 0.2 }];
+    const svg = await renderLayer("shape-polyline", {
+      "floor-1:0": [{
+        id: "line-1",
+        walkthrough_id: "walkthrough-1",
+        floor_id: "floor-1",
+        pageIndex: 0,
+        updated_at: "2026-07-14T00:00:00.000Z",
+        kind: "pen",
+        stroke: {
+          points: line,
+          color: "#000000",
+          opacity: 1,
+          widthPx: 2,
+          shape: { kind: "line" },
+          geometry: { type: "centerline", segments: [line] },
+        },
+      }],
+    });
+    click(svg, 404, 103);
+    click(svg, 700, 300);
+    click(svg, 700, 300);
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(createAnnotationAction.mock.calls[0]![0].stroke.points[0]).toEqual({ xPct: 0.4, yPct: 0.2 });
   });
 
   it("Escape drops the path, Backspace takes back a corner, Enter saves", async () => {

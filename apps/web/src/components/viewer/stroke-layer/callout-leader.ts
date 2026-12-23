@@ -9,6 +9,9 @@ import type { CanonicalAnnotationStroke } from "./geometry-eraser";
  * or resize while the tip stays where it points, and the tip can be dragged
  * on its own.
  */
+/** Page drawing px in one PDF point. */
+export const PX_PER_PT = 4 / 3;
+
 type Pct = { xPct: number; yPct: number };
 type Px = { x: number; y: number };
 

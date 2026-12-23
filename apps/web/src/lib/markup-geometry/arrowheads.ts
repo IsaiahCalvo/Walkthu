@@ -1,21 +1,19 @@
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import {
+  LINE_ENDING_SET_DRAWBOARD,
+  buildArrowheadRenderSpec,
+  lineEndingBodyInset,
+} from "@/vendor/survey-viewer/src/utils/lineRenderHelpers.js";
 
-/**
- * Line endings, sized and shaped like Survey's classic set: the head is
- * max(8, 3 × line width) across, in the same units as the points.
- */
 export type HeadPoint = { x: number; y: number };
 export type ArrowheadPart =
   | { type: "poly"; points: HeadPoint[]; closed: boolean; filled: boolean }
   | { type: "circle"; cx: number; cy: number; r: number };
 
-export function arrowheadSize(strokeWidth: number) {
-  return Math.max(8, strokeWidth * 3);
-}
-
 /**
- * Parts for the head at `tip`, pointing away from `from` (the next point in
- * along the line). Empty for "none" or a zero-length end.
+ * One end of a line, from Survey's own heads: every size is a number of line
+ * widths, with the head's tip on the line's end. `from` is the next point in
+ * along the line. Empty for "none" or a zero-length end.
  */
 export function arrowheadParts(
   style: ArrowheadStyle | undefined,
@@ -26,11 +24,39 @@ export function arrowheadParts(
   if (!style || style === "none") return [];
   const dx = tip.x - from.x;
   const dy = tip.y - from.y;
+  if (!(Math.hypot(dx, dy) > 0)) return [];
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const spec = buildArrowheadRenderSpec(style, tip.x, tip.y, angle, "#000", strokeWidth, {
+    geometry: LINE_ENDING_SET_DRAWBOARD,
+  });
+  return (spec.shapes ?? []).map((shape) =>
+    shape.type === "circle"
+      ? { type: "circle", cx: shape.cx, cy: shape.cy, r: shape.r }
+      : { type: "poly", points: shape.points, closed: shape.closed, filled: shape.fill !== "none" },
+  );
+}
+
+/** A callout's head is max(8, 3 x line width) points across, as Survey's. */
+export function calloutHeadSize(strokeWidth: number, unitsPerPt = 1) {
+  return Math.max(8 * unitsPerPt, strokeWidth * 3);
+}
+
+/** The head at a callout's tip. `unitsPerPt` is the drawing units in one point. */
+export function calloutHeadParts(
+  style: ArrowheadStyle | undefined,
+  tip: HeadPoint,
+  from: HeadPoint,
+  strokeWidth: number,
+  unitsPerPt = 1,
+): ArrowheadPart[] {
+  if (!style || style === "none") return [];
+  const dx = tip.x - from.x;
+  const dy = tip.y - from.y;
   const length = Math.hypot(dx, dy);
   if (!(length > 0)) return [];
   const cos = dx / length;
   const sin = dy / length;
-  const size = arrowheadSize(strokeWidth);
+  const size = calloutHeadSize(strokeWidth, unitsPerPt);
   const half = size / 2;
   // Local frame: +x runs out of the line through the tip.
   const at = (lx: number, ly: number): HeadPoint => ({
@@ -109,4 +135,52 @@ export function pathArrowheads(
     ...arrowheadParts(start, points[0]!, points[1]!, strokeWidth),
     ...arrowheadParts(end, points.at(-1)!, points.at(-2)!, strokeWidth),
   ];
+}
+
+/**
+ * The line between its two heads: it stops at the back of a filled or hollow
+ * head, so no line shows inside a circle or past a sharp tip.
+ */
+export function shaftBetweenHeads(
+  points: HeadPoint[],
+  start: ArrowheadStyle | undefined,
+  end: ArrowheadStyle | undefined,
+  strokeWidth: number,
+): HeadPoint[] {
+  const inset = (style: ArrowheadStyle | undefined) =>
+    style && style !== "none" ? lineEndingBodyInset(style, strokeWidth, LINE_ENDING_SET_DRAWBOARD) : 0;
+  return trimPath(points, inset(start), inset(end));
+}
+
+/** A callout's leader, tip first, stopped at the back of a triangle head. */
+export function calloutLeaderBody(
+  points: HeadPoint[],
+  style: ArrowheadStyle | undefined,
+  strokeWidth: number,
+  unitsPerPt = 1,
+): HeadPoint[] {
+  const tucked = style === "solidTriangle" || style === "openTriangle";
+  return tucked ? trimPath(points, calloutHeadSize(strokeWidth, unitsPerPt) / 3, 0) : points;
+}
+
+/** Takes a length off each end of an open path, never past its other end. */
+function trimPath(points: HeadPoint[], startInset: number, endInset: number): HeadPoint[] {
+  const cut = (path: HeadPoint[], inset: number) => {
+    let left = inset;
+    for (let i = 1; i < path.length; i += 1) {
+      const a = path[i - 1]!;
+      const b = path[i]!;
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      if (length > left) {
+        const t = left / length;
+        return [{ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, ...path.slice(i)];
+      }
+      left -= length;
+    }
+    return path.slice(-1);
+  };
+  let path = points;
+  if (startInset > 0) path = cut(path, startInset);
+  if (endInset > 0) path = cut([...path].reverse(), endInset).reverse();
+  return path;
 }
