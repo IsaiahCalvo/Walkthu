@@ -130,6 +130,8 @@ export type PinLayerAction =
       pinIds: string[];
       annotationIds?: string[];
       selectionMode?: MarqueeSelectionMode;
+      /** The ids on the page an "add" was made on: picks on other pages go. */
+      onPage?: ReadonlySet<string> | null;
     }
   /** keepPick: the Node is dragged as one of several, which all stay picked. */
   | { type: "DRAG_STARTED"; pinId: string; keepPick?: true }
@@ -274,15 +276,19 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "MARQUEE_SELECTION_REPLACED": {
       const selectionMode = action.selectionMode ?? "replace";
       if (selectionMode === "add") {
-        const selectedPinIds = new Set(state.selectedPinIds);
+        const added = action.pinIds.length + (action.annotationIds?.length ?? 0) > 0;
+        const stays = (id: string) => !added || !action.onPage || action.onPage.has(id);
+        const selectedPinIds = new Set([...state.selectedPinIds].filter(stays));
         for (const id of action.pinIds) selectedPinIds.add(id);
-        const selectedAnnotationIds = new Set(state.selectedAnnotationIds);
+        const selectedAnnotationIds = new Set([...state.selectedAnnotationIds].filter(stays));
         for (const id of action.annotationIds ?? []) {
           selectedAnnotationIds.add(id);
         }
         return {
           ...state,
-          selectedPinId: state.selectedPinId ?? firstSetValue(selectedPinIds),
+          selectedPinId: state.selectedPinId && selectedPinIds.has(state.selectedPinId)
+            ? state.selectedPinId
+            : firstSetValue(selectedPinIds),
           selectedPinIds,
           selectedAnnotationIds,
           openPopupIds: new Set<string>(),

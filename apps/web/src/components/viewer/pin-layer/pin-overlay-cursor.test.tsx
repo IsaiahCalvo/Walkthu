@@ -222,6 +222,36 @@ describe("PinOverlay cursor", () => {
     });
   });
 
+  it("keeps the pick when a press on the bar over it lets go on bare page", () => {
+    const dispatch = vi.fn();
+    render(
+      <>
+        <div data-testid="bar" />
+        <div data-page-key="floor-1:0">
+          <PinOverlay
+            walkthroughId="walkthrough-1"
+            floorId="floor-1"
+            pageIndex={0}
+            nodes={[]}
+            overlayState={baseOverlayState}
+            dispatch={dispatch}
+            onPinMount={vi.fn()}
+          />
+        </div>
+      </>,
+    );
+    const overlay = screen.getByTestId("pin-overlay");
+    const lift = { button: 0, pointerId: 1, isPrimary: true, clientX: 100, clientY: 100 };
+
+    fireEvent.pointerDown(screen.getByTestId("bar"), lift);
+    fireEvent.pointerUp(overlay, lift);
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+
+    fireEvent.pointerDown(overlay, lift);
+    fireEvent.pointerUp(overlay, lift);
+    expect(dispatch).toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+  });
+
   it("re-renders the overlay when its page's location changes", () => {
     const props = makeProps();
     expect(arePinOverlayPropsEqual(props, { ...props })).toBe(true);
