@@ -1,3 +1,4 @@
+import { dimensionLine, isDimensionLine } from "@/lib/measure/measure-marks";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
@@ -186,7 +187,7 @@ export function MarkHoverGlow({
   }
   const fittedStroke = withFittedTextBoxHeight(stroke, pageWidth, pageHeight);
   const geometry = visibleGeometry(fittedStroke);
-  const boxed = Boolean(fittedStroke.text || fittedStroke.image || fittedStroke.measure);
+  const boxed = Boolean(fittedStroke.text || fittedStroke.image);
   if (!boxed && geometry?.type === "centerline") {
     const width = Math.max(GLOW_MIN_PX, stroke.widthPx + GLOW_EXTRA_PX);
     const cloud = cloudSvgPath(stroke, pageWidth, pageHeight, cloudUnitScale);
@@ -203,6 +204,31 @@ export function MarkHoverGlow({
           />
         </g>
       );
+    }
+    const measured = geometry.segments[0];
+    if (measured && isDimensionLine(stroke.measure?.kind, measured)) {
+      // A Length glows along its dimension line, not between its two points.
+      const line = dimensionLine(
+        measured.map((point) => ({ x: (point.xPct * pageWidth) / cloudUnitScale, y: (point.yPct * pageHeight) / cloudUnitScale })),
+        stroke.widthPx / cloudUnitScale,
+        stroke.measure!.scale,
+      );
+      if (line) {
+        const { a, b, extensions } = line.geo;
+        return (
+          <g data-mark-hover-glow="" data-hover-glow="dimension" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
+            <path
+              d={[[a, b], ...extensions]
+                .map(([p, q]) => `M ${p!.x * cloudUnitScale} ${p!.y * cloudUnitScale} L ${q!.x * cloudUnitScale} ${q!.y * cloudUnitScale}`)
+                .join(" ")}
+              fill="none"
+              stroke={HOVER_GLOW_COLOR}
+              strokeWidth={width}
+              strokeLinecap="round"
+            />
+          </g>
+        );
+      }
     }
     const closed = stroke.shape?.kind === "rect" || stroke.shape?.kind === "polygon";
     return (

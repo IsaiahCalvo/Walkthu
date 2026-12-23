@@ -22,7 +22,7 @@ function record(identity: number, pageIndex: number, stroke: FloorExportAnnotati
   };
 }
 
-async function freeTexts(bytes: Uint8Array, pageIndex: number) {
+async function annotationsOf(bytes: Uint8Array, pageIndex: number, subtype: "FreeText" | "Line" = "FreeText") {
   const doc = await PDFDocument.load(bytes);
   const annots = doc.getPage(pageIndex).node.lookup(PDFName.of("Annots"));
   if (!(annots instanceof PDFArray)) return [];
@@ -30,7 +30,7 @@ async function freeTexts(bytes: Uint8Array, pageIndex: number) {
     .asArray()
     .map((ref) => doc.context.lookup(ref))
     .filter((dict): dict is PDFDict => dict instanceof PDFDict)
-    .filter((dict) => dict.lookup(PDFName.of("Subtype"))?.toString() === "/FreeText")
+    .filter((dict) => dict.lookup(PDFName.of("Subtype"))?.toString() === `/${subtype}`)
     .map((dict) => {
       const rect = (dict.lookup(PDFName.of("Rect")) as PDFArray).asArray().map((n) => Number(n.toString()));
       const ap = (dict.lookup(PDFName.of("AP")) as PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
@@ -82,18 +82,24 @@ describe("measurement readings in exported PDFs", () => {
     ];
     const annotations = assembleFloorExportAnnotations(records, floorId);
     const result = (await bakeAnnotationsIntoPdf(await doc.save(), annotations, { returnAudit: true })) as BakeResult;
-    expect(result.audit.written).toBe(6);
+    // A straight Length is one mark: its words sit on its own line.
+    expect(result.audit.written).toBe(5);
 
-    const [length] = await freeTexts(result.bytes, 0);
+    expect(await annotationsOf(result.bytes, 0)).toHaveLength(0);
+    const [length] = await annotationsOf(result.bytes, 0, "Line");
     expect(length!.contents).toBe(`16' 0"`);
-    expect(length!.content).toContain("/Helv 9 Tf");
     expect(length!.content).toContain("<313627203022> Tj");
-    // Centred on the line's midpoint.
-    const mid = pctPointToPdfPoint(p(0.3, 0.1), { widthPt: 720, heightPt: 720 }, 0);
-    expect((length!.rect[0]! + length!.rect[2]!) / 2).toBeCloseTo(mid.x, 3);
-    expect((length!.rect[1]! + length!.rect[3]!) / 2).toBeCloseTo(mid.y, 3);
+    // The words are in the line's own colour, with no white box behind them.
+    expect(length!.content).not.toContain("1 1 1 rg");
+    // Two extension lines, the line in two parts round its words, two arrows.
+    expect(length!.content.match(/^S$/gm)).toHaveLength(6);
+    // The measured run is at 0.1 of the page; the dimension line sits off it.
+    const from = pctPointToPdfPoint(p(0.1, 0.1), { widthPt: 720, heightPt: 720 }, 0);
+    const to = pctPointToPdfPoint(p(0.5, 0.1), { widthPt: 720, heightPt: 720 }, 0);
+    expect(length!.rect[0]!).toBeLessThanOrEqual(from.x);
+    expect(length!.rect[2]!).toBeGreaterThanOrEqual(to.x);
 
-    const [area, perimeter] = await freeTexts(result.bytes, 1);
+    const [area, perimeter] = await annotationsOf(result.bytes, 1);
     expect(perimeter!.contents).toBe(`40' 0"`);
     expect(area!.contents).toBe("100.00 sq ft");
     const centre = pctPointToPdfPoint(p(0.5, 0.375), { widthPt: 720, heightPt: 360 }, 90);
@@ -101,5 +107,29 @@ describe("measurement readings in exported PDFs", () => {
     expect((area!.rect[1]! + area!.rect[3]!) / 2).toBeCloseTo(centre.y, 3);
     // On a page turned 90°, the text runs up the paper so it reads level on screen.
     expect(area!.content).toMatch(/^q\n1 1 1 rg[\s\S]*\n0 1 -1 0 [\d.]+ [\d.]+ Tm/);
+  });
+
+  it("writes a run's side lengths with its total", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    const run = [p(0.1, 0.1), p(0.5, 0.1), p(0.5, 0.3)];
+    const annotations = assembleFloorExportAnnotations([
+      record(1, 0, {
+        points: run,
+        geometry: { type: "centerline", segments: [run] },
+        color: "#e11d48",
+        opacity: 1,
+        widthPx: 2,
+        shape: { kind: "polyline" },
+        measure: { kind: "length", scale: quarter },
+      }),
+    ], floorId);
+    const result = (await bakeAnnotationsIntoPdf(await doc.save(), annotations, { returnAudit: true })) as BakeResult;
+    const [total] = await annotationsOf(result.bytes, 0);
+    expect(total!.contents).toBe(`24' 0"`);
+    // 24' 0", then 16' 0" and 8' 0" on their own sides.
+    expect(total!.content.match(/ Tj$/gm)).toEqual([" Tj", " Tj", " Tj"]);
+    expect(total!.content).toContain("<313627203022> Tj");
+    expect(total!.content).toContain("<3827203022> Tj");
   });
 });

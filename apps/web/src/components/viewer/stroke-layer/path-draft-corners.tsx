@@ -13,6 +13,8 @@ export function PathDraftCorners({ draft, pageWidth, pageHeight, screenToLocal, 
   const closed = closesRing(draft.tool);
   const ready = draft.tool !== "measure-angle" && draft.points.length >= minPathCorners(draft.tool);
   const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  // Survey draws a Length live, with no corner dots.
+  if (draft.tool === "measure-length") return null;
   return draft.points.map((point, index) => {
     const last = index === draft.points.length - 1;
     const finish = ready && (last || (closed && index === 0));
@@ -29,7 +31,7 @@ export function PathDraftCorners({ draft, pageWidth, pageHeight, screenToLocal, 
               if (event.button !== 0) return;
               event.stopPropagation();
               event.preventDefault();
-              onFinish(draft);
+              onFinish(last ? draft : { ...draft, closed: true });
             }}
           >
             <circle r={coarse ? 24 : 20} fill="transparent" />

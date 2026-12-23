@@ -548,6 +548,7 @@ export function restyledStroke<T extends AnnotationStroke>(
   }
   if (
     (patch.startArrowhead !== undefined || patch.endArrowhead !== undefined) &&
+    !stroke.measure &&
     (shape.kind === "line" || shape.kind === "polyline" || shape.kind === "arrow")
   ) {
     const { arrowheadStyle, startArrowheadStyle, ...rest } = shape;
