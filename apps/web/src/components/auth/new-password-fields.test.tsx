@@ -6,7 +6,7 @@ import { NewPasswordFields } from "./new-password-fields";
 function renderInForm() {
   render(
     <form>
-      <input name="displayName" aria-label="Name" defaultValue="" />
+      <input name="firstName" aria-label="Name" defaultValue="" />
       <input name="email" aria-label="Email" defaultValue="" />
       <NewPasswordFields idPrefix="t" inputClassName="" labelClassName="" />
     </form>,

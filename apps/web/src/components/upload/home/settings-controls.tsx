@@ -1,118 +1,11 @@
 "use client";
 
-import type { UserPreferences } from "@/lib/user-preferences";
-import { PICK_OFF, PICK_ON, buttonClass } from "./home-control-classes";
-import {
-  settingsActionStatusLabel,
-  transcriptionModeOptions,
-} from "./settings-controls-model";
 export {
   FieldDesc,
   FieldRow,
   Segment,
-  SelectInput,
   SessionRow,
   SettingsBlock,
   TextInput,
   Toggle,
 } from "./settings-controls-primitives";
-
-export function SettingsActions({
-  dirty,
-  pending,
-  savedAt,
-  error,
-  onSave,
-  onDiscard,
-}: {
-  dirty: boolean;
-  pending: boolean;
-  savedAt: Date | null;
-  error: string | null;
-  onSave: () => void;
-  onDiscard: () => void;
-}) {
-  return (
-    <>
-      {error ? (
-        <p role="alert" className="mt-4 text-[12px]" style={{ color: "var(--danger-text)" }}>
-          {error}
-        </p>
-      ) : null}
-      {dirty ? (
-        <div className="mt-4 flex flex-wrap items-center gap-[5px] border-t pt-4" style={{ borderColor: "var(--rule)" }}>
-          <span className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full" style={{ color: "var(--ink-quiet)" }}>
-            {settingsActionStatusLabel({ dirty, pending, savedAt })}
-          </span>
-          <button
-            type="button"
-            onClick={onDiscard}
-            disabled={!dirty || pending}
-            className={buttonClass("ghost", "md")}
-          >
-            Discard
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={!dirty || pending}
-            aria-busy={pending || undefined}
-            className={buttonClass("primary", "md")}
-          >
-            Save changes
-          </button>
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-export function TranscriptionModePicker({
-  value,
-  onChange,
-  cloudAllowed,
-}: {
-  value: UserPreferences["transcriptionMode"];
-  onChange: (v: UserPreferences["transcriptionMode"]) => void;
-  cloudAllowed: boolean;
-}) {
-  const options = transcriptionModeOptions(cloudAllowed);
-
-  // Same look as Segment: the chosen mode takes the selected fill.
-  return (
-    <div
-      className="inline-flex w-fit max-w-full self-start overflow-hidden rounded-[6px] phone:flex phone:w-full"
-      style={{
-        background: "var(--paper-deep)",
-        border: "1px solid var(--rule-strong)",
-      }}
-    >
-      {options.map((o, i) => {
-        const active = o.id === value;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => {
-              if (!o.disabled) onChange(o.id);
-            }}
-            disabled={o.disabled}
-            aria-label={
-              o.disabled ? `${o.label} (not available on this account)` : undefined
-            }
-            className={`h-7 px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] phone:h-auto phone:min-h-[44px] phone:min-w-0 phone:flex-1 phone:whitespace-normal phone:break-words phone:px-2 phone:py-1.5 phone:text-center disabled:cursor-not-allowed disabled:text-[var(--text-off)] ${
-              active ? `${PICK_ON} font-semibold` : PICK_OFF
-            }`}
-            style={{
-              borderRight:
-                i < options.length - 1 ? "1px solid var(--rule-strong)" : "0",
-            }}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}

@@ -26,6 +26,7 @@ import {
   companySignInRequiredMessage,
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
+import { termsAcceptance } from "@/lib/legal-info";
 import { passwordMeetsRules } from "@/lib/password-rules";
 import {
   SIGN_IN_EMAIL_COOKIE,
@@ -212,13 +213,15 @@ export async function signUpAction(formData: FormData) {
   ).trim();
   const password = String(formData.get("password") ?? "");
   const confirm = formData.get("confirmPassword");
-  const displayName = String(formData.get("displayName") ?? "").trim();
+  const firstName = String(formData.get("firstName") ?? "").trim();
+  const lastName = String(formData.get("lastName") ?? "").trim();
+  const name = `${firstName} ${lastName}`.trim();
   const next = nextFrom(formData);
 
   if (!EMAIL_PATTERN.test(email)) {
     redirect(authPage(INVALID_EMAIL_MESSAGE, next, "create"));
   }
-  if (!passwordMeetsRules(password, { email, name: displayName })) {
+  if (!passwordMeetsRules(password, { email, name })) {
     redirect(authPage(PASSWORD_RULES_MESSAGE, next, "create"));
   }
   if (confirm !== null && String(confirm) !== password) {
@@ -239,7 +242,9 @@ export async function signUpAction(formData: FormData) {
           next === "/" ? undefined : next,
         ),
         data: {
-          display_name: displayName || email.split("@")[0],
+          display_name: name || email.split("@")[0],
+          ...(name ? { first_name: firstName, last_name: lastName, full_name: name } : {}),
+          ...(formData.get("agreedToTerms") ? { terms_accepted: termsAcceptance() } : {}),
         },
       },
     });

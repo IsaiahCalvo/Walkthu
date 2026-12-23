@@ -1,18 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { PhoneSheet } from "@/components/phone-sheet";
 import {
-  DIALOG_BODY,
   DIALOG_CARD,
   DIALOG_FOOT,
-  DIALOG_HEAD,
   DIALOG_INPUT,
-  DIALOG_LABEL,
   DIALOG_SCRIM,
-  DIALOG_SUB,
-  DIALOG_TITLE,
   buttonClass,
   dialogLeavingProps,
 } from "@/components/dialog-look";
@@ -22,6 +17,9 @@ import { isLooseSurveyDocuments, type ProjectEntry, type ProjectList } from "@/l
 import { useHomePhone } from "./home-pointer";
 import { Segment } from "./settings-controls-primitives";
 import { matchesSearch } from "@/lib/search-match";
+
+/** Survey's MoveCopyModal: 11px words round the 13px rows. */
+const SMALL = "text-[11px] leading-[1.4] text-[var(--ink-muted)]";
 
 export type ProjectChangeMode = "move" | "copy";
 
@@ -103,8 +101,11 @@ export function MoveToProjectDialog({
 }) {
   const phone = useHomePhone();
   const [mode, setMode] = useState<ProjectChangeMode>(initialMode);
-  const [projects, setProjects] = useState<ProjectEntry[] | null>(null);
-  const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
+  // The last list read shows at once and is read again behind it, so the
+  // dialog opens at its full height instead of growing a moment later.
+  const [list, setList] = useState<ProjectList | null>(() => (loadProjects === loadAllProjects ? lastProjects : null));
+  const projects = useMemo(() => (list ? destinationProjects(list) : null), [list]);
+  const names = useMemo(() => new Map((list?.projects ?? []).map((entry) => [entry.id, entry.name])), [list]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
@@ -135,10 +136,9 @@ export function MoveToProjectDialog({
   useEffect(() => {
     let live = true;
     loadProjects().then(
-      (list) => {
+      (read) => {
         if (!live) return;
-        setProjects(destinationProjects(list));
-        setNames(new Map((list?.projects ?? []).map((entry) => [entry.id, entry.name])));
+        setList(read);
         setLoadFailed(false);
       },
       () => { if (live) setLoadFailed(true); },
@@ -170,19 +170,24 @@ export function MoveToProjectDialog({
   }
 
   const body = (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-[14px]">
       <Segment<ProjectChangeMode>
+        label="Move or copy"
+        fill
+        disabled={busy}
         value={mode}
         onChange={setMode}
         options={[{ id: "move", label: "Move" }, { id: "copy", label: "Copy" }]}
       />
       <div data-testid="move-to-project-line">
-        <p className={`${DIALOG_SUB} mt-0`}>{line}</p>
-        {also ? <p className={`${DIALOG_SUB} mt-1 [overflow-wrap:anywhere]`} data-testid="move-to-project-also">{also}</p> : null}
+        <p className={SMALL}>{line}</p>
+        {also ? <p className={`${SMALL} mt-1 [overflow-wrap:anywhere]`} data-testid="move-to-project-also">{also}</p> : null}
       </div>
       <input
         ref={searchRef}
-        type="search"
+        type="text"
+        role="searchbox"
+        enterKeyHint="search"
         aria-label="Search projects"
         placeholder="Search projects"
         value={query}
@@ -190,48 +195,51 @@ export function MoveToProjectDialog({
         // 16px on a phone, so iOS never zooms the page (KAL-931 P10).
         className={`${DIALOG_INPUT} phone:text-[16px]`}
       />
-      <div
-        role="listbox"
-        aria-label="Destination project"
-        className="max-h-[220px] overflow-y-auto rounded-[6px] border border-[var(--rule)] phone:max-h-none phone:overflow-visible"
-      >
-        {loadFailed ? (
-          <div role="alert" className="flex items-center gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
-            Could not load projects.
-            <button type="button" className={buttonClass("ghost", "xs")} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-          </div>
-        ) : projects === null ? (
-          <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
-        ) : shown.length === 0 ? (
-          <p className="p-3 text-[12px] text-[var(--ink-muted)]">
-            {projects.length === 0 ? "No projects you can add documents to." : "No projects match."}
-          </p>
-        ) : (
-          shown.map((entry, index) => {
-            const isHere = here(entry.id);
-            const picked = entry.id === destId;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                role="option"
-                aria-selected={picked}
-                aria-disabled={isHere || undefined}
-                data-tip={isHere ? "The documents are in this project now" : undefined}
-                onClick={() => { if (!isHere) setDestId(entry.id); }}
-                className={`block min-h-9 w-full truncate border-l-2 px-3 py-2 text-left text-[13px] pointer-coarse:min-h-11 phone:min-h-11 phone:text-[14px] ${
-                  index ? "border-t border-t-[var(--rule)]" : ""
-                } ${picked ? "border-l-[var(--accent)] bg-[var(--bg-elev-3)]" : "border-l-transparent"} ${
-                  isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"
-                }`}
-              >
-                {entry.name}{isHere ? " (in it now)" : ""}
-              </button>
-            );
-          })
-        )}
-      </div>
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
+      <div>
+        <p id="move-to-project-list" className="mb-2 text-[11px] font-semibold leading-[normal] text-[var(--ink-muted)]">Destination project</p>
+        <div
+          role="listbox"
+          aria-labelledby="move-to-project-list"
+          className="max-h-[200px] overflow-y-auto rounded-[6px] border border-[var(--rule)] phone:max-h-none phone:overflow-visible"
+        >
+          {loadFailed ? (
+            <div role="alert" className="flex items-center gap-2 p-3 text-[12px] text-[var(--ink-muted)]">
+              Could not load projects.
+              <button type="button" className={buttonClass("ghost", "xs")} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+            </div>
+          ) : projects === null ? (
+            <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
+          ) : shown.length === 0 ? (
+            <p className="p-3 text-[12px] text-[var(--ink-muted)]">
+              {projects.length === 0 ? "No projects you can add documents to." : "No projects match."}
+            </p>
+          ) : (
+            shown.map((entry, index) => {
+              const isHere = here(entry.id);
+              const picked = entry.id === destId;
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  role="option"
+                  aria-selected={picked}
+                  aria-disabled={isHere || undefined}
+                  data-tip={isHere ? "The documents are in this project now" : undefined}
+                  onClick={() => { if (!isHere) setDestId(entry.id); }}
+                  className={`block w-full truncate border-l-2 px-3 py-[9px] text-left text-[13px] leading-[normal] pointer-coarse:min-h-11 phone:min-h-11 phone:text-[14px] ${
+                    index ? "border-t border-t-[var(--rule)]" : ""
+                  } ${picked ? "border-l-[var(--accent)] bg-[var(--bg-elev-3)]" : "border-l-transparent"} ${
+                    isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"
+                  }`}
+                >
+                  {entry.name}{isHere ? " (in it now)" : ""}
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
     </div>
   );
 
@@ -293,19 +301,22 @@ export function MoveToProjectDialog({
         }}
         className={`${DIALOG_CARD} max-w-[420px]`}
       >
-        <div className={DIALOG_HEAD}>
-          <div className="min-w-0">
-            <p className={DIALOG_LABEL}>Move or copy to a project</p>
-            <h2 id="move-to-project-title" className={`${DIALOG_TITLE} mt-1 [overflow-wrap:anywhere]`}>{title}</h2>
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--rule)] px-[18px] pb-[14px] pt-4">
+          <div className="min-w-0 leading-[normal]">
+            <p className="text-[11px] font-semibold text-[var(--ink-muted)]">Move or copy</p>
+            <h2 id="move-to-project-title" className="mt-1 text-[17px] font-bold tracking-[-0.015em] [overflow-wrap:anywhere]">{title}</h2>
           </div>
           <DialogCloseButton onClick={onClose} disabled={busy} />
         </div>
-        <div className={DIALOG_BODY}>{body}</div>
+        <div className="px-[18px] py-4">{body}</div>
         <div className={DIALOG_FOOT}>{buttons}</div>
       </div>
     </div>
   );
 }
+
+/** The list the dialog read last, shown while it reads again. */
+let lastProjects: ProjectList | null = null;
 
 /** The most pages read for one list: 40 pages of 50 projects. */
 const MAX_PAGES = 40;
@@ -325,9 +336,10 @@ export async function loadAllProjects(): Promise<ProjectList> {
     offset = typeof list.nextOffset === "number" && list.nextOffset > offset ? list.nextOffset : null;
   }
   const seen = new Set<string>();
-  return {
+  lastProjects = {
     projects: projects.filter(({ id }) => (seen.has(id) ? false : (seen.add(id), true))),
     previousOffset: null,
     nextOffset: null,
   };
+  return lastProjects;
 }

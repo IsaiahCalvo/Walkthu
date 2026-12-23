@@ -106,7 +106,7 @@ describe("deleting from Home", () => {
     expect(screen.getByRole("status").textContent).toBe("Deleting “test-plan-a101”…");
     await act(async () => finish({ ok: true, deleted: 1 }));
     expect(names()).toEqual([]);
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getAllByRole("status").at(-1)!.textContent).toBe("Deleted");
   });
 
   it("says so when the request itself fails, instead of closing on nothing", async () => {

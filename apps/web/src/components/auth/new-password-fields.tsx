@@ -34,7 +34,7 @@ export function NewPasswordFields({
   const [confirm, setConfirm] = useState("");
   const [personal, setPersonal] = useState({ email: email ?? "", name: "" });
 
-  // On Create account the email and name sit in the same form, above.
+  // On Create account the email and names sit in the same form, above.
   useEffect(() => {
     const form = passwordRef.current?.form;
     if (!form || email !== undefined) return;
@@ -46,7 +46,7 @@ export function NewPasswordFields({
       const data = new FormData(form);
       setPersonal({
         email: String(data.get("email") ?? ""),
-        name: String(data.get("displayName") ?? ""),
+        name: `${data.get("firstName") ?? ""} ${data.get("lastName") ?? ""}`.trim(),
       });
     };
     read();

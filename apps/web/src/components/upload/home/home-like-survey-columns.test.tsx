@@ -84,10 +84,9 @@ describe("Documents list columns, as Survey's (KAL-907)", () => {
       expect(cell("project").textContent).toBe("Hospital wing");
       expect(Array.from(cell("edited").children).map((line) => line.textContent)).toEqual(["4:41 PM", "Dec 12, 2026"]);
       expect(cell("size").textContent).toBe("3.1 KB");
-      // A document in no project shows a dash, the list's empty cell
-      // (KAL-907 Home parity), and an unknown size shows one too.
+      // A document in no project leaves its cell blank, as Survey's.
       const first = document.querySelector<HTMLElement>("[data-walkthrough-card='w1'] [data-ledger-cell='project']")!;
-      expect(first.textContent).toBe("—");
+      expect(first.textContent).toBe("");
       expect(first.hasAttribute("data-empty")).toBe(true);
       expect(cell("project").hasAttribute("data-empty")).toBe(false);
     } finally {
@@ -236,7 +235,7 @@ describe("one page head, and a loading screen of the loaded shape (KAL-907)", ()
     // The same controls hold the head's room, unseen.
     const actions = screen.getByTestId("home-skeleton-actions");
     expect(actions.className).toContain("invisible");
-    expect(actions.querySelector("input[type=search]")).not.toBeNull();
+    expect(actions.querySelector("input[role=searchbox]")).not.toBeNull();
     expect(Array.from(actions.querySelectorAll("button")).map((button) => button.className.includes("h-7"))).toEqual([true, true]);
     // Column heads and rows on the list's own grid, with the Preview beside.
     const skeletonHead = screen.getByTestId("home-skeleton-head");
@@ -312,7 +311,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -325,9 +323,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
     ...overrides,
   };
 }

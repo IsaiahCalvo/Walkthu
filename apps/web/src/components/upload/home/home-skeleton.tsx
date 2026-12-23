@@ -131,21 +131,20 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
         </header>
         <section
           aria-hidden="true"
-          className={`home-card-glide mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL} ${
+          className={`home-card-glide relative mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL} ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
           data-home-card=""
           data-testid="home-skeleton-card"
         >
-          <div ref={listRef} className="home-ledger-scroll min-h-0 min-w-0 overflow-hidden">
+          <div ref={listRef} className={`home-ledger-scroll min-h-0 min-w-0 overflow-hidden ${preview ? "border-r border-r-[var(--rule)] phone:border-r-0" : ""}`}>
             <Skeleton label="Loading documents…" style={wait}>
               {density === "tiles" ? <SkeletonTiles /> : <SkeletonList columns={columns} density={rowDensity} />}
             </Skeleton>
           </div>
           {preview ? (
             <aside
-              className="box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
-              style={{ borderColor: "var(--rule)" }}
+              className="box-border flex h-full min-h-0 flex-col overflow-hidden p-[18px] phone:hidden"
               data-home-pane=""
               data-testid="home-skeleton-preview"
             >

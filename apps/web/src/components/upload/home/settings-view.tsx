@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { OrganizationWorkspace } from "@/lib/organizations";
+import type { UserPreferences } from "@/lib/user-preferences";
 import type { SettingsUser } from "./home-types";
 import { ConnectedServices } from "./connected-services";
 import { AccountSection } from "./settings-account-section";
@@ -25,7 +26,7 @@ import { HomeIcon } from "./home-icons";
 export type SettingsSection = "general" | "nodes" | "capture" | "connected" | "subscription";
 
 export function SettingsView({
-  user,
+  user: openedUser,
   workspace,
   section: controlledSection,
   onSectionChange,
@@ -43,6 +44,9 @@ export function SettingsView({
   /** Closes the dialog (×, Escape or a click on the scrim). */
   onClose?: () => void;
 }) {
+  // What was picked since Settings opened, so a section you come back to shows it.
+  const [savedPreferences, setSavedPreferences] = useState<UserPreferences | null>(null);
+  const user = savedPreferences ? { ...openedUser, preferences: savedPreferences } : openedUser;
   const [internalSection, setInternalSection] = useState<SettingsSection>("general");
   const section = controlledSection ?? internalSection;
   const setSection = (next: SettingsSection) => {
@@ -120,10 +124,10 @@ export function SettingsView({
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
         onKeyDown={keepFocus}
-        className={`flex h-[min(760px,90vh)] max-h-[90vh] w-[95%] max-w-[900px] flex-col overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-1)] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)] phone:h-[100dvh] phone:max-h-[100dvh] phone:w-full phone:rounded-none phone:border-0 ${leaving ? "[animation:wt-dialog-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]!" : ""}`}
+        className={`flex h-[min(760px,90vh)] max-h-[90vh] w-[95%] max-w-[900px] flex-col overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-1)] [line-height:normal] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)] phone:h-[100dvh] phone:max-h-[100dvh] phone:w-full phone:rounded-none phone:border-0 ${leaving ? "[animation:wt-dialog-out_var(--motion-dialog-exit)_var(--ease-in)_forwards]!" : ""}`}
       >
         <header className="flex shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface-2)] px-[18px] py-[14px]">
-          <h1 id="settings-dialog-title" className="text-[18px] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--ink)]">Settings</h1>
+          <h1 id="settings-dialog-title" className="text-[18px] font-bold tracking-[-0.03em] text-[var(--ink)]">Settings</h1>
           {onClose ? (
             // Survey's .account-settings-close: 24px, a 13px glyph in --text-3
             // that brightens on hover and shrinks to 88% on a press; no box.
@@ -157,7 +161,7 @@ export function SettingsView({
                   }}
                   // Survey's .account-sidebar-btn: 8px 10px, 12.5px/500 in
                   // --text-3; hover --hover and full ink; picked --surface-3.
-                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium leading-[1.2] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] compact:shrink-0 phone:min-h-[44px] ${
+                  className={`flex items-center truncate whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-[12.5px] font-medium [line-height:normal] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] compact:shrink-0 phone:min-h-[44px] ${
                     active
                       ? "cursor-default bg-[var(--surface-3)] text-[var(--ink)]"
                       : "cursor-pointer text-[var(--text-3)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] active:bg-[var(--pressed-ground)] active:duration-0"
@@ -179,11 +183,11 @@ export function SettingsView({
         >
           <h2 className="sr-only">{currentLabel}</h2>
           {section === "general" ? (
-            <AccountSection user={user} />
+            <AccountSection user={user} onPreferences={setSavedPreferences} />
           ) : section === "connected" ? (
             <ConnectedServices email={user.email ?? ""} />
           ) : section === "nodes" ? (
-            <AppearanceSection user={user} />
+            <AppearanceSection user={user} onPreferences={setSavedPreferences} />
           ) : section === "subscription" ? (
             <ManageAccountSection
               user={user}
@@ -191,7 +195,7 @@ export function SettingsView({
               onWorkspaceChanged={onWorkspaceChanged}
             />
           ) : (
-            <CaptureAudioSection user={user} />
+            <CaptureAudioSection user={user} onPreferences={setSavedPreferences} />
           )}
         </main>
       </div>

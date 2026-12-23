@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { isClickOutsideDialog } from "./share-modal-behavior";
-import { SHARE_MODAL_CLASS } from "./share-modal-styles";
 import { VIEWER_TOOLS } from "./viewer-toolbar";
 import { FIT_OPTIONS, normalizePageNumberInput } from "./zoom-controls";
 import {
@@ -89,15 +88,7 @@ describe("viewer toolbar icon contract", () => {
     ).toBe(false);
   });
 
-  it("centers the share modal over the blurred viewer", () => {
-    expect(SHARE_MODAL_CLASS).toContain("fixed");
-    expect(SHARE_MODAL_CLASS).toContain("left-1/2");
-    expect(SHARE_MODAL_CLASS).toContain("top-1/2");
-    expect(SHARE_MODAL_CLASS).toContain("-translate-x-1/2");
-    expect(SHARE_MODAL_CLASS).toContain("-translate-y-1/2");
-  });
-
-  it("only treats clicks outside the share modal box as backdrop clicks", () => {
+  it("only treats clicks outside the dialog box as backdrop clicks", () => {
     const bounds = { left: 100, right: 500, top: 100, bottom: 400 };
 
     expect(isClickOutsideDialog(bounds, { clientX: 120, clientY: 120 })).toBe(false);

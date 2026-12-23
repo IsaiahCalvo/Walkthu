@@ -90,13 +90,13 @@ export function ConfirmDialog({
   onConfirm: () => void;
 }) {
   const card = useRef<HTMLDivElement>(null);
-  const confirmButton = useRef<HTMLButtonElement>(null);
   // Tab stays inside the box, and focus goes back to what opened it (#967).
   const keepFocus = useDialogFocus(card, !leaving);
   const pressedGround = useRef(false);
-  // Focus the answer only after useDialogFocus has noted the opener:
+  // The close button takes the focus, as in Survey's ConfirmModal, so a stray
+  // Enter never deletes. Only after useDialogFocus has noted the opener:
   // autoFocus would run first and leave nothing to give focus back to.
-  useLayoutEffect(() => confirmButton.current?.focus({ preventScroll: true }), []);
+  useLayoutEffect(() => card.current?.querySelector("button")?.focus({ preventScroll: true }), []);
   return (
     <DialogScrim
       onBack={leaving ? undefined : onCancel}
@@ -164,7 +164,6 @@ export function ConfirmDialog({
             Cancel
           </button>
           <button
-            ref={confirmButton}
             type="button"
             onClick={onConfirm}
             className={buttonClass(options.danger ? "danger" : "primary")}

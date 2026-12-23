@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PRO_CLOUD_TIERS, type BillingPlanId } from "@/lib/account-plan";
+import { PRO_CLOUD_TIERS } from "@/lib/account-plan";
 import {
-  billingPlanDisplayLabel,
-  CURRENT_PLAN_TRANSCRIPTION_COPY,
   PLAN_ORDER,
   planPickerSubtitle,
   planPickerTitle,
@@ -101,33 +99,6 @@ describe("settings plan picker model", () => {
       "Pro",
       "Pro",
     ]);
-    expect(
-      (
-        [
-          "free",
-          "pro_50",
-          "pro_75",
-          "pro_100",
-          "pro_150",
-          "enterprise",
-          "developer",
-        ] satisfies BillingPlanId[]
-      ).map(billingPlanDisplayLabel),
-    ).toEqual([
-      "Free",
-      "Pro",
-      "Pro",
-      "Pro",
-      "Pro",
-      "Enterprise",
-      "Developer",
-    ]);
-  });
-
-  it("keeps current-plan copy neutral across account types", () => {
-    expect(CURRENT_PLAN_TRANSCRIPTION_COPY).toBe(
-      "Cloud transcription and its limits depend on your account.",
-    );
   });
 
   it("does not expose retired transcription entitlements", () => {
@@ -136,7 +107,6 @@ describe("settings plan picker model", () => {
       ...PRO_CLOUD_TIERS.flatMap(proTierFeatures),
       ...PRO_CLOUD_TIERS.map(proTierDisplayName),
       planPickerSubtitle("pro"),
-      CURRENT_PLAN_TRANSCRIPTION_COPY,
     ].join("\n");
 
     expect(visibleCopy).not.toMatch(

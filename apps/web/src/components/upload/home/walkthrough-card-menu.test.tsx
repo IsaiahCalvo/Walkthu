@@ -23,7 +23,6 @@ function renderHome(props: Partial<Parameters<typeof HomeIndex>[0]> = {}) {
       templates={[]}
       selectMode={false}
       selectedIds={new Set()}
-      deleteError={null}
       onToggleSelect={vi.fn()}
       onOpenWalkthrough={vi.fn()}
       onEnterSelectMode={vi.fn()}
@@ -36,9 +35,6 @@ function renderHome(props: Partial<Parameters<typeof HomeIndex>[0]> = {}) {
       onLoadMoreWalkthroughs={vi.fn()}
       onJumpToTemplates={vi.fn()}
       onUpload={vi.fn()}
-      uploadDisabled={false}
-      uploadError={null}
-      onRetryUpload={vi.fn()}
       {...props}
     />,
   );
@@ -68,13 +64,6 @@ describe("walkthrough card menu", () => {
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Paste" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("duplicate", card);
-
-    cleanup();
-    renderHome({ actionNotice: { kind: "busy", text: "Duplicating “Lobby walk”…" } });
-    expect(screen.getByRole("status").textContent).toBe("Duplicating “Lobby walk”…");
-    cleanup();
-    renderHome({ actionNotice: { kind: "error", text: "Couldn’t duplicate: try again." } });
-    expect(screen.getByRole("alert").textContent).toBe("Couldn’t duplicate: try again.");
   });
 
   it("opens on right-click and closes on Escape", () => {
@@ -86,10 +75,14 @@ describe("walkthrough card menu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("shows no ⋯ button in select mode or without a handler", () => {
+  it("keeps the ⋯ button in Select mode, with no right-click menu there", () => {
     renderHome({ onWalkthroughAction: vi.fn(), selectMode: true });
-    expect(screen.queryByTestId("walkthrough-card-more")).toBeNull();
-    cleanup();
+    expect(screen.getByTestId("walkthrough-card-more")).toBeTruthy();
+    fireEvent.contextMenu(document.querySelector("[data-walkthrough-card='w-1']")!, { clientX: 40, clientY: 50 });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("shows no ⋯ button without a handler", () => {
     renderHome();
     expect(screen.queryByTestId("walkthrough-card-more")).toBeNull();
   });
@@ -136,13 +129,6 @@ describe("a walkthrough this person can't delete", () => {
     cleanup();
     renderHome({ selectMode: true, selectedIds: new Set(["w-1"]) });
     expect(screen.getByTestId("delete-selected-button").hasAttribute("aria-disabled")).toBe(false);
-  });
-
-  it("shows a refused delete as a plain notice", () => {
-    renderHome({ deleteError: "Only the walkthrough\u2019s owner or a company admin can delete it." });
-    expect(screen.getByRole("alert").textContent).toBe(
-      "Couldn\u2019t delete: Only the walkthrough\u2019s owner or a company admin can delete it.",
-    );
   });
 });
 

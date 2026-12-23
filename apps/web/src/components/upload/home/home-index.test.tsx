@@ -20,7 +20,6 @@ describe("HomeIndex", () => {
         templates={[]}
         selectMode={false}
         selectedIds={new Set()}
-        deleteError={null}
         onToggleSelect={vi.fn()}
         onOpenWalkthrough={vi.fn()}
         onEnterSelectMode={vi.fn()}
@@ -33,9 +32,6 @@ describe("HomeIndex", () => {
         onLoadMoreWalkthroughs={onLoadMoreWalkthroughs}
         onJumpToTemplates={vi.fn()}
         onUpload={vi.fn()}
-        uploadDisabled={false}
-        uploadError={null}
-        onRetryUpload={vi.fn()}
       />,
     );
 
@@ -54,7 +50,6 @@ describe("HomeIndex", () => {
         templates={[]}
         selectMode={false}
         selectedIds={new Set()}
-        deleteError={null}
         onToggleSelect={vi.fn()}
         onOpenWalkthrough={vi.fn()}
         onEnterSelectMode={vi.fn()}
@@ -67,9 +62,6 @@ describe("HomeIndex", () => {
         onLoadMoreWalkthroughs={vi.fn()}
         onJumpToTemplates={vi.fn()}
         onUpload={vi.fn()}
-        uploadDisabled={false}
-        uploadError={null}
-        onRetryUpload={vi.fn()}
       />,
     );
 
@@ -130,7 +122,7 @@ describe("HomeIndex", () => {
 
   it("takes no file while an upload is running", () => {
     const onUpload = vi.fn();
-    render(<HomeIndex {...baseProps()} onUpload={onUpload} uploadDisabled />);
+    render(<HomeIndex {...baseProps()} onUpload={onUpload} uploading />);
     expect((screen.getByTestId("home-upload-button") as HTMLButtonElement).disabled).toBe(true);
     const file = new File(["%PDF"], "Level 3.pdf", { type: "application/pdf" });
     fireEvent.drop(screen.getByTestId("dropzone"), { dataTransfer: { types: ["Files"], files: [file] } });
@@ -142,7 +134,7 @@ describe("HomeIndex", () => {
     render(<HomeIndex {...baseProps()} walkthroughs={[]} onJumpToTemplates={onJumpToTemplates} />);
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 files");
     expect(screen.getByTestId("home-first-walkthrough")).toBeTruthy();
-    expect(screen.queryByTestId("select-mode-toggle")).toBeNull();
+    expect(screen.getByTestId("select-mode-toggle").getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Set up a template" }));
     expect(onJumpToTemplates).toHaveBeenCalledTimes(1);
   });
@@ -161,10 +153,10 @@ describe("HomeIndex", () => {
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "Pass28" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 files");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "zzz" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 files");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 files");
     expect(screen.getByText("No documents match your search")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
@@ -176,7 +168,7 @@ describe("HomeIndex", () => {
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: " Pass28 " } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 files");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 files");
 
     fireEvent.change(screen.getByPlaceholderText("Search documents"), { target: { value: "" } });
     expect(screen.queryByRole("button", { name: "Draft" })).toBeNull();
@@ -211,7 +203,6 @@ function baseProps(): ComponentProps<typeof HomeIndex> {
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -224,8 +215,5 @@ function baseProps(): ComponentProps<typeof HomeIndex> {
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
   };
 }

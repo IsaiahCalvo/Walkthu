@@ -86,7 +86,6 @@ function Home(overrides: Partial<Props> = {}) {
       templates={[]}
       selectMode={selectMode}
       selectedIds={selectedIds}
-      deleteError={null}
       onToggleSelect={(id) => setSelectedIds((prev) => {
         const next = new Set(prev);
         if (next.has(id)) next.delete(id);
@@ -103,9 +102,6 @@ function Home(overrides: Partial<Props> = {}) {
       onLoadMoreWalkthroughs={vi.fn()}
       onJumpToTemplates={vi.fn()}
       onUpload={vi.fn()}
-      uploadDisabled={false}
-      uploadError={null}
-      onRetryUpload={vi.fn()}
       {...overrides}
     />
   );
@@ -189,7 +185,7 @@ describe("Filter", () => {
     const pop = screen.getByRole("dialog", { name: "Filter documents" });
     fireEvent.click(within(pop).getByRole("checkbox", { name: "Tower" }));
     expect(listed()).toEqual(["a"]);
-    expect(count()).toBe("1 of 3 files");
+    expect(count()).toBe("1 file");
     expect(screen.getByTestId("home-filter-count").textContent).toBe("1");
     expect(screen.getByTestId("home-filter-button").getAttribute("data-active")).toBe("true");
 
@@ -372,7 +368,7 @@ describe("labels, as Survey's", () => {
 });
 
 describe("Select mode", () => {
-  it("adds the check column, picks all from the head, ranges with Shift, and leaves on Escape", () => {
+  it("adds the check column, picks all from the head, ranges with Shift, and Escape only lets go of the picks", () => {
     render(<Home />);
     fireEvent.click(screen.getByTestId("select-mode-toggle"));
     expect(screen.getByTestId("select-all-box")).toBeTruthy();
@@ -395,7 +391,9 @@ describe("Select mode", () => {
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Download", "Add labels…"]);
     fireEvent.keyDown(screen.getByRole("menu", { name: "More actions" }), { key: "Escape" });
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByTestId("select-mode-bar")).toBeNull();
+    expect(screen.getByTestId("select-mode-bar")).toBeTruthy();
+    expect(count()).toBe("0 selected");
+    fireEvent.click(screen.getByTestId("select-mode-toggle"));
     expect(count()).toBe("3 files");
   });
 

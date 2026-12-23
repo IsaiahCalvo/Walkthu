@@ -10,5 +10,5 @@ export function accountMenuFooter(): [string, string] {
 /** The same, on one line, for Help & support's foot. */
 export function accountMenuFooterLine(): string {
   const [version, build] = accountMenuFooter();
-  return `${version} · ${build}`;
+  return `${version}, ${build.replace("Build", "build")}`;
 }
