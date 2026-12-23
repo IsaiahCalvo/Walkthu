@@ -180,6 +180,29 @@ export function takeRailToReopen(walkthroughId: string): string | null {
   }
 }
 
+const RAIL_LAYOUT_PREFIX = "walkthrough.railLayout.v1:";
+
+export type RailLayout = { open: boolean; tab: string };
+
+/** The left panel of a walk, as it was left on this device (Survey's panelLayoutStore.js). */
+export function readRailLayout(walkthroughId: string): RailLayout | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(`${RAIL_LAYOUT_PREFIX}${walkthroughId}`) ?? "null");
+    return isRecord(value) && typeof value.tab === "string" ? { open: value.open === true, tab: value.tab } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeRailLayout(walkthroughId: string, layout: RailLayout) {
+  try {
+    window.localStorage.setItem(`${RAIL_LAYOUT_PREFIX}${walkthroughId}`, JSON.stringify(layout));
+  } catch {
+    // Blocked or full storage: the panel starts shut next time.
+  }
+}
+
 // The Node dock's Template and Category stay picked across a reload of the
 // same walk in this tab (Walkthu #358: adding a plan file reset the Template).
 const DOCK_CHOICE_PREFIX = "walkthrough.dockChoice.v1:";

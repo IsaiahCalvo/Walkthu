@@ -38,6 +38,11 @@ describe("quickBarPick", () => {
   it("shows Fill only when every picked mark can be filled", () => {
     expect(quickBarPick([rect(), rect()])).toMatchObject({ fillEach: true });
     expect(quickBarPick([rect(), line])).toMatchObject({ fillEach: false });
+    // The PDF's own shapes count too, and one that takes no paint hides it for all.
+    const pdf = { ...quickBarMark(rect())!, color: "#0000ff" };
+    expect(quickBarPick([rect()], { count: 1, paint: [pdf] })).toMatchObject({ fillEach: true, mixed: { color: true } });
+    expect(quickBarPick([], { count: 1, paint: [pdf] })).toMatchObject({ color: "#0000ff" });
+    expect(quickBarPick([rect()], { count: 2, paint: [pdf] })).toBeUndefined();
   });
 
   it("says which settings differ", () => {

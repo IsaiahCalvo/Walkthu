@@ -40,7 +40,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
   const small =
     "shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
   const item =
-    "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60";
+    "menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60";
 
   return (
     <div className="text-xs">
@@ -109,7 +109,7 @@ export function SyncNodeListWithExcel({ sheet, title }: { sheet: NodeSheetSync; 
 
 function SheetIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon="sheet">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon="sheet">
       <rect x="4" y="4" width="16" height="16" rx="2" />
       <path d="M4 10h16M4 15h16M10 4v16" />
     </svg>

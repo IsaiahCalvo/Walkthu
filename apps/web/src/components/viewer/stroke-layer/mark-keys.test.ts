@@ -75,18 +75,16 @@ describe("Arrange ▸ for drawn marks (Drawboard's four rows)", () => {
   it("lists front, forward, backward and back with their keys", async () => {
     const { arrangeStackItems } = await import("./mark-keys");
     const ran: string[] = [];
-    const items = arrangeStackItems({ atTop: false, atBottom: false, run: (command) => ran.push(command) });
+    const items = arrangeStackItems({ can: () => true, run: (command) => ran.push(command) });
     const rows = items;
     expect(rows.map((item) => item.label)).toEqual(["Bring to front", "Bring forward", "Send backward", "Send to back"]);
-    expect(rows.map((item) => item.shortcut?.replace(/^(⌘|Ctrl\+)/, ""))).toEqual(["Shift+]", "]", "[", "Shift+["]);
+    expect(rows.map((item) => item.shortcut?.replace(/^(⌘|Ctrl)\+/, ""))).toEqual(["Shift+]", "]", "[", "Shift+["]);
     rows.forEach((item) => item.onSelect?.());
     expect(ran).toEqual(["front", "forward", "backward", "back"]);
   });
-  it("greys the rows that can't move: on top, the two raising rows; at the bottom, the two lowering", async () => {
+  it("greys the rows that can't move", async () => {
     const { arrangeStackItems } = await import("./mark-keys");
-    const top = arrangeStackItems({ atTop: true, atBottom: false, run: () => {} });
-    expect(top.map((item) => item.disabled)).toEqual([true, true, false, false]);
-    const bottom = arrangeStackItems({ atTop: false, atBottom: true, run: () => {} });
-    expect(bottom.map((item) => item.disabled)).toEqual([false, false, true, true]);
+    const rows = arrangeStackItems({ can: (move) => move === "front", run: () => {} });
+    expect(rows.map((item) => item.disabled)).toEqual([false, true, true, true]);
   });
 });

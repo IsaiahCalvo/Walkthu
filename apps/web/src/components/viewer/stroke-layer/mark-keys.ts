@@ -141,17 +141,24 @@ export function marksByPage<T>(marks: readonly T[], pageKeyOf: (mark: T) => stri
 export const marksBox = (marks: readonly { stroke: AnnotationStroke }[]) =>
   marksBounds(marks.map((mark) => mark.stroke as CanonicalAnnotationStroke));
 
+/** True when the boxes of two marks touch: "forward" and "backward" step past such a mark (Survey). */
+export function marksOverlap(a: { stroke: AnnotationStroke }, b: { stroke: AnnotationStroke }): boolean {
+  const one = marksBox([a]);
+  const two = marksBox([b]);
+  if (!one || !two) return false;
+  return one.left <= two.right && two.left <= one.right && one.top <= two.bottom && two.top <= one.bottom;
+}
+
 /** Arrange ▸ for drawn marks: Drawboard's four rows and keys, as on imported shapes. */
-export function arrangeStackItems({ atTop, atBottom, run }: {
-  atTop: boolean;
-  atBottom: boolean;
-  run: (command: "front" | "forward" | "backward" | "back") => void;
+export function arrangeStackItems({ can, run }: {
+  can: (move: RestackMove) => boolean;
+  run: (command: RestackMove) => void;
 }): CanvasMenuAction[] {
   const mod = shortcutModifier();
   return [
-    { label: "Bring to front", icon: "bringFront", shortcut: mod + "Shift+]", disabled: atTop, onSelect: () => run("front") },
-    { label: "Bring forward", shortcut: mod + "]", disabled: atTop, onSelect: () => run("forward") },
-    { label: "Send backward", shortcut: mod + "[", disabled: atBottom, onSelect: () => run("backward") },
-    { label: "Send to back", icon: "sendBack", shortcut: mod + "Shift+[", disabled: atBottom, onSelect: () => run("back") },
+    { label: "Bring to front", shortcut: mod + "Shift+]", disabled: !can("front"), onSelect: () => run("front") },
+    { label: "Bring forward", shortcut: mod + "]", disabled: !can("forward"), onSelect: () => run("forward") },
+    { label: "Send backward", shortcut: mod + "[", disabled: !can("backward"), onSelect: () => run("backward") },
+    { label: "Send to back", shortcut: mod + "Shift+[", disabled: !can("back"), onSelect: () => run("back") },
   ];
 }

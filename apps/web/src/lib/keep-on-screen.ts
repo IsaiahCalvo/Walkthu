@@ -118,7 +118,7 @@ export function placeSubmenu({
   else if (leftSide >= edge) left = leftSide;
   else left = viewport.width - row.right > row.left ? right : leftSide;
   left = Math.max(edge, Math.min(left, viewport.width - edge - width));
-  const top = Math.max(edge, Math.min(row.top - 4, viewport.height - edge - h));
+  const top = Math.max(edge, Math.min(row.top - 5, viewport.height - edge - h));
   return { left, top, maxHeight };
 }
 

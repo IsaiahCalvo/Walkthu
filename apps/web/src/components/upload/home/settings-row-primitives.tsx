@@ -132,7 +132,7 @@ export function PrefSwitch({ checked, onChange, labelledBy }: { checked: boolean
       aria-labelledby={labelledBy}
       data-plain-states=""
       onClick={() => onChange(!checked)}
-      className="switch-row group inline-flex w-11 shrink-0 items-center justify-center pointer-coarse:min-h-[44px] phone:min-h-[44px]"
+      className="switch-row group inline-flex w-11 shrink-0 items-center justify-end pointer-coarse:min-h-[44px] phone:min-h-[44px]"
     >
       <span aria-hidden="true" className="switch-track" />
     </button>

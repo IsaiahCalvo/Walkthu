@@ -11,7 +11,7 @@ import { usePdfExport } from "./use-pdf-export";
 import { CloudRowIcon, DownloadRowIcon } from "./share-menu-icons";
 
 const SaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), { ssr: false });
-const item = "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]";
+const item = "menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)]";
 
 /** Each Node's photos as slide pictures. Photos are a bonus: a failure leaves them out. */
 async function loadSlidePhotos<T>(

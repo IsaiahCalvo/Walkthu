@@ -127,6 +127,7 @@ function parseHomeSection(
 function parseSettingsSection(value: string | null | undefined): SettingsSection | null {
   if (
     value === "general" ||
+    value === "annotations" ||
     value === "nodes" ||
     value === "capture" ||
     value === "connected" ||

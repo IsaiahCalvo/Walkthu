@@ -1,4 +1,5 @@
 import { CanvasContextMenu, type CanvasMenuItem } from "../canvas-context-menu";
+import { quickEditActions } from "../quick-edit-actions";
 import { IMPORTED_PASTE_HINT, shortcutModifier } from "../stroke-layer/mark-clipboard";
 import { movedImportedOrder, type ImportedShapeMove } from "@/lib/imported-shape-order";
 
@@ -20,19 +21,19 @@ export function ImportedShapeMenu({x, y, touch, locked, canPaste, stack, index, 
     const rank = movedImportedOrder(stack, index, action);
     return {label, shortcut, disabled: locked || rank === null, onSelect: () => { if (rank !== null) onArrange(action); }};
   };
-  return <CanvasContextMenu x={x} y={y} touch={touch} label="Annotation actions" groupLabel={IMPORTED_PASTE_HINT} selectionTarget={selectionTarget} onClose={onClose} items={[
-    { label: "Duplicate", icon: "copy", shortcut: mod + "D", onSelect: () => onCommand("duplicate") },
-    { label: "Cut", icon: "cut", shortcut: mod + "X", disabled: locked, onSelect: () => onCommand("cut") },
-    { label: "Copy", icon: "copy", shortcut: mod + "C", onSelect: () => onCommand("copy") },
-    { label: "Paste", icon: "paste", shortcut: mod + "V", disabled: !canPaste, onSelect: () => onCommand("paste") },
-    { label: "Delete", icon: "trash", shortcut: "Del", destructive: true, disabled: locked, onSelect: () => onCommand("delete") },
-    "separator",
+  return <CanvasContextMenu x={x} y={y} touch={touch} label="Annotation actions" groupLabel={IMPORTED_PASTE_HINT} selectionTarget={selectionTarget} onClose={onClose} quickActions={quickEditActions({
+    duplicate: { run: () => onCommand("duplicate") },
+    cut: { disabled: locked, run: () => onCommand("cut") },
+    copy: { run: () => onCommand("copy") },
+    paste: { disabled: !canPaste, run: () => onCommand("paste") },
+    remove: { disabled: locked, run: () => onCommand("delete") },
+  })} items={[
     ...(onColour ? [{ label: "Color…", disabled: locked, onSelect: onColour }] : []),
-    { label: locked ? "Unlock" : "Lock", icon: locked ? "unlock" : "lock", onSelect: () => onCommand("lock") },
-    { label: "Arrange", icon: "bringFront", submenu: [
+    ...(onComment ? [{ label: "Comment", icon: "comment" as const, onSelect: onComment }] : []),
+    { label: locked ? "Unlock" : "Lock", icon: "lock", onSelect: () => onCommand("lock") },
+    { label: "Arrange", icon: "layers", submenu: [
       move("Bring to front", "front", mod + "Shift+]"), move("Bring forward", "forward", mod + "]"),
       move("Send backward", "backward", mod + "["), move("Send to back", "back", mod + "Shift+["),
     ] },
-    ...(onComment ? ["separator" as const, { label: "Comment", icon: "comment" as const, onSelect: onComment }] : []),
   ]} />;
 }

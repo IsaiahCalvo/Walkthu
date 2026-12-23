@@ -407,7 +407,7 @@ describe("StrokeLayer shapes", () => {
             walkthroughId="walkthrough-1"
             floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
             pageCount={{ "floor-1": 1 }}
-            activeTool="stamp"
+            activeTool="select"
             annotationsByPage={{}}
           />
         </div>
@@ -431,17 +431,21 @@ describe("StrokeLayer shapes", () => {
       },
     }));
     act(() => setPickedStamp("EXISTING"));
+    // A see-through copy follows the pointer at the size it will land (Survey).
+    fireEvent.pointerMove(svg!, { pointerType: "mouse", clientX: 500, clientY: 250 });
+    expect(document.querySelector<HTMLElement>("[data-held-mark]")?.style.left).toBe("420px");
     fireEvent.pointerDown(svg!, { pointerId: 9, button: 0, clientX: 500, clientY: 250 });
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.querySelector("[data-stamp-frame]")).not.toBeNull());
     fireEvent.pointerDown(svg!, { pointerId: 10, button: 0, clientX: 200, clientY: 100 });
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(document.querySelectorAll("[data-stamp-frame]")).toHaveLength(2));
+    act(() => setPickedStamp(null));
+    expect(document.querySelector("[data-held-mark]")).toBeNull();
     expect(screen.getAllByText("EXISTING")).toHaveLength(2);
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
     expect(payload.text).toEqual({ kind: "stamp", value: "EXISTING", fontSizePx: STAMP_FONT_PX });
     expect(payload.color).toBe(STAMP_COLOR);
-    act(() => setPickedStamp(null));
     const box = payload.geometry.segments[0] as Array<{ xPct: number; yPct: number }>;
     expect(box).toHaveLength(5);
     const xs = box.map((point) => point.xPct);

@@ -62,7 +62,8 @@ export function cameraProblem(error: unknown): string {
 /**
  * The Image button, as Survey's (ImageInsertMenu.jsx): it opens a small menu,
  * Upload image or Take photo. `onPicked` runs once there is a picture to
- * place, so the caller can put its tool down first.
+ * place, so the caller can put its tool down first; `aim` says the picture waits
+ * on the pointer for a press on the page.
  */
 export function ImageInsertButton({
   walkthroughId,
@@ -73,7 +74,7 @@ export function ImageInsertButton({
   walkthroughId: string;
   className: string;
   onOpen?: () => void;
-  onPicked: () => void;
+  onPicked: (aim: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [camera, setCamera] = useState(false);
@@ -142,7 +143,7 @@ export function ImageInsertButton({
           onClose={() => setCamera(false)}
           onPhoto={(file) => {
             setCamera(false);
-            onPicked();
+            onPicked(false);
             requestInsertImage({ walkthroughId, file });
           }}
           onChooseFile={() => {

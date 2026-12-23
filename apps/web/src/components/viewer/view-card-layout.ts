@@ -45,3 +45,6 @@ export function viewCardWidth(calm = false): number {
 }
 
 export const VIEW_CARD_VIEWPORT_INSET = 72;
+
+/** Survey's View card: how far it stands off the rail and the foot (ViewStripMenu.jsx). */
+export const VIEW_CARD_GAP = 8;

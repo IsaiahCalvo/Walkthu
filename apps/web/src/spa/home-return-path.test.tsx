@@ -13,7 +13,7 @@ afterEach(() => {
 
 it.each([
   ...["survey", "plot", "drive", "microsoft", "file"].map((source) => `/?importSource=${source}`),
-  ...["connected", "nodes", "capture", "subscription"].map((tab) => `/?section=settings&tab=${tab}`),
+  ...["annotations", "connected", "nodes", "capture", "subscription"].map((tab) => `/?section=settings&tab=${tab}`),
   "/?section=templates", `/?section=templates&template=${id}`, `/?documentActions=${id}`,
 ])("preserves %s through Home and the sign-in form", (destination) => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({})));
