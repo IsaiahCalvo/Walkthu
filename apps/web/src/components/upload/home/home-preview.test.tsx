@@ -231,10 +231,9 @@ describe("Survey-style Documents controls", () => {
   });
 
   it("asks before exporting an incomplete document list", () => {
-    const confirm = vi.fn(() => false);
-    vi.stubGlobal("confirm", confirm);
     render(<HomeIndex {...props({ hasMoreWalkthroughs: true })} />);
     fireEvent.click(screen.getByRole("button", { name: "Export list" }));
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Only 2 documents"));
+    const box = screen.getByRole("alertdialog", { name: "Export 2 documents?" });
+    expect(box.textContent).toContain("Only 2 documents are loaded.");
   });
 });
