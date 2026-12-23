@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-26, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -66,7 +66,8 @@ jobs:
             hdiutil attach "out/$name-mac-$arch.dmg" -nobrowse -readonly -mountpoint "/tmp/app-$arch"
             codesign --verify --deep --strict --verbose=2 "/tmp/app-$arch/$name.app"
           done
-          cp -R "/tmp/app-arm64/$name.app" /tmp/
+          mine="$([ "$(uname -m)" = arm64 ] && echo arm64 || echo x64)"
+          cp -R "/tmp/app-$mine/$name.app" /tmp/
           node smoke.mjs "/tmp/$name.app/Contents/MacOS/$name"
 
       - name: Install the Windows app, and start it with no internet
