@@ -283,7 +283,7 @@ export function RowMoreButton({
       aria-label={label ?? `More actions for ${name}`}
       aria-haspopup="menu"
       aria-expanded={open}
-      data-tip="More actions"
+      data-tip="More"
       data-tip-side="below"
       data-plain-states=""
       onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {

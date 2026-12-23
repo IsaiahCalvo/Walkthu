@@ -133,7 +133,7 @@ export function TabPill(props: Props) {
       onClick={props.onActivate}
       aria-label="Home tab"
       aria-current={props.isActive ? "page" : undefined}
-      data-tip="Home"
+      data-tip={props.compactHome ? "Home" : ""}
       data-tip-side="below"
       // Pinned at the strip's left edge, so a phone that scrolls the strip to
       // a later walk still shows the way back to Home (#714). Its fill is

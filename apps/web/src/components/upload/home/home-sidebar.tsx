@@ -251,6 +251,7 @@ export function EditorialSidebar({
           aria-expanded={docsNavOpen}
           aria-controls={docsNavId}
           aria-label={docsNavOpen ? "Hide document filters" : "Show document filters"}
+          data-tip=""
           onClick={toggleDocsNav}
           className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] phone:hidden"
         >
@@ -402,7 +403,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
     // Survey's .who: a line over it, 10px above and below that line, and a
     // button with 4px 6px padding, its 24px picture 7px from the words.
     <div className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
-      <button ref={trigger} type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}
+      <button ref={trigger} type="button" aria-label="Account menu" data-tip={user.email} aria-haspopup="menu" aria-expanded={open}
         data-account-open={open ? "true" : undefined}
         className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
         onClick={() => (open ? closeMenu() : setOpen(true))}>
