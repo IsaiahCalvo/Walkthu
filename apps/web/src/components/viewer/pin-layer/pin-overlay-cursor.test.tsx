@@ -337,6 +337,40 @@ describe("PinOverlay cursor", () => {
     });
   });
 
+  it("draws Survey's two boxes, and Space turns one into the other (KAL-987)", () => {
+    render(
+      <PinOverlay
+        walkthroughId="walkthrough-1"
+        floorId="floor-1"
+        pageIndex={0}
+        nodes={[]}
+        overlayState={{ ...baseOverlayState, activeTool: "select" }}
+        dispatch={vi.fn()}
+        onPinMount={vi.fn()}
+      />,
+    );
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const box = () => screen.getByTestId("marquee-selection").querySelector("rect")!;
+    const drag = (from: number, to: number) => {
+      fireEvent.pointerDown(overlay, { button: 0, pointerId: 1, clientX: from, clientY: 20 });
+      fireEvent.pointerMove(overlay, { pointerId: 1, clientX: to, clientY: 80 });
+    };
+    // Left to right: blue and solid, whole marks only.
+    drag(20, 90);
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 100, 255, 0.8)");
+    expect(box().getAttribute("stroke-dasharray")).toBeNull();
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 200, 100, 0.8)");
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 100, 255, 0.8)");
+    fireEvent.pointerUp(overlay, { button: 0, pointerId: 1, clientX: 90, clientY: 80 });
+    // Right to left: green and dashed, anything touched.
+    drag(90, 20);
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 200, 100, 0.8)");
+    expect(box().getAttribute("stroke-dasharray")).toBe("5,5");
+  });
+
   it("supports mouse-drag marquee selection for browser automation and mouse-only event streams", () => {
     const dispatch = vi.fn();
     render(
