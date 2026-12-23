@@ -19,20 +19,11 @@ afterEach(() => {
 });
 
 describe("AvatarMenu", () => {
-  it("offers Survey's Nightly when the suite flag is on in Nightly", () => {
-    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
-    window.localStorage.setItem("walkthrough.flag.suite", "1");
+  it.each(["stable", "nightly"])("holds no switch to another app on %s (owner 2026-12-08)", (channel) => {
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", channel);
     render(<AvatarMenu user={user} />);
     fireEvent.click(screen.getByRole("button", { name: "User menu" }));
-    const link = screen.getByRole("menuitem", { name: /Open Survey/ });
-    expect(link.getAttribute("href")).toBe("https://survey-nightly.kalvoe.com");
-  });
-
-  it("hides the Survey link while the suite flag is off", () => {
-    window.localStorage.setItem("walkthrough.flag.suite", "0");
-    render(<AvatarMenu user={user} />);
-    fireEvent.click(screen.getByRole("button", { name: "User menu" }));
-    expect(screen.queryByRole("menuitem", { name: /Open Survey/ })).toBeNull();
+    expect(screen.getAllByRole("menuitem").map((row) => row.textContent)).toEqual(["Settings", "Sign out"]);
   });
 
   it("gives the User menu button a 44px touch target on phone and coarse-pointer devices (#405)", () => {

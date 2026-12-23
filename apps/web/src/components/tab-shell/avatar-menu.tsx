@@ -4,9 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useRouter } from "next/navigation";
 import { signOutAction } from "@/app/auth/actions";
-import { isWebFeatureOn, webReleaseChannel } from "@/lib/release-channel";
 import { accountFace } from "@/lib/account-face";
-import { surveyAppUrl } from "@/lib/suite-apps";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { SyncStatusAvatarBadge } from "@/components/viewer/sync-status-rail";
 
@@ -25,7 +23,6 @@ const ROW_BASE =
 // A thumb needs 44px (#620): on a touch screen or a phone every row is at
 // least that tall; a mouse keeps the compact 28px rows.
 const ROW = `${ROW_BASE} flex h-7 items-center leading-4 pointer-coarse:h-11 max-md:h-11`;
-const ROW_TWO_LINES = `${ROW_BASE} block py-1.5 leading-4 pointer-coarse:min-h-11 max-md:min-h-11`;
 
 export function AvatarMenu({ user, onOpenSettings, walkthroughId = null }: Props) {
   const [open, setOpen] = useState(false);
@@ -37,9 +34,6 @@ export function AvatarMenu({ user, onOpenSettings, walkthroughId = null }: Props
   const closeMenu = useCallback(() => setOpen(false), []);
   const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef, onClose: closeMenu });
   const router = useRouter();
-  // The panel only renders after a click, never on the server, so reading the
-  // per-browser flag override here cannot cause a hydration mismatch.
-  const [suiteOn] = useState(() => isWebFeatureOn("suite"));
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
@@ -128,21 +122,6 @@ export function AvatarMenu({ user, onOpenSettings, walkthroughId = null }: Props
           >
             Settings
           </button>
-          {suiteOn ? (
-            <a
-              href={surveyAppUrl(webReleaseChannel())}
-              target="_blank"
-              rel="noopener"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className={ROW_TWO_LINES}
-            >
-              Open Survey
-              <span className="block text-[11px] text-[var(--ink-muted)]">
-                Same account as Walkthru
-              </span>
-            </a>
-          ) : null}
           <form action={signOutAction}>
             <button
               type="submit"

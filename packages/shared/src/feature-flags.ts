@@ -31,7 +31,8 @@ export const FEATURE_FLAGS = Object.freeze({
   suite: Object.freeze({
     label:
       "Suite: Building, Wing, Floor and Location on pages and nodes, for the hand-off to Plot and Survey",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "dark-pages": Object.freeze({
     label: "Dark pages: show drawings light on dark, easier on the eyes at night",
