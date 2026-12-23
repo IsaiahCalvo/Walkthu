@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "6ef3b060e8bff334d1aae2ef89dadd1a57a696a0",
+  "surveyCommit": "e8b11e4bda81474aebc74cbefab3afd25d3ff14f",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -65,7 +65,7 @@
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
     "src/hooks/useCoarsePointer.js": "00c6352c3d0ce79b66782e4c474e4d6bf39495f6fc8185e956e6106afaa158a4",
     "src/hooks/useLoadoutTransition.js": "56d28a0f48a3a4c6b8709f7328ab1de0cd71ae6f9fa0acdf16e33cc54049d7f1",
-    "src/hooks/useMenuFocus.js": "4004c71e1a7720f8ce61c9090fcab7d7a9331bd8921f057e6951d85a3d17b7db",
+    "src/hooks/useMenuFocus.js": "758919818b28ee50fd5a2c8a2ad5f0817c244a806013ee8195cb04ae18673cc2",
     "src/hooks/usePenEraserFlip.js": "e8b9c96dd8b055201a3aebff5c2fac3c3362359d4a3775890b61b9c59e63298f",
     "src/hooks/usePhoneLayout.js": "8ff390bd5c78103c5b00dde22502e5866c800fb4df6dc16e5192592cc948edd9",
     "src/hooks/useSelectionGrabHandoff.js": "7c28ce3b6eb3d0b8779b8ac546bc76556b1770b9f03d1b6cbd4e6e418ee9e6a6",
@@ -156,7 +156,7 @@
     "src/utils/quickStylePresets.js": "b582b1bbbc7b3c6648bf467c9434c5ba230243e102242c74476e9f27599af770",
     "src/utils/recentColors.js": "66c6d6ac0c6445d32bf6c908f35c220361cdad7727d5df013eb0f02fadf456d0",
     "src/utils/rotateGrabberRoom.js": "931d9af774deac307cebb4a360d53ce42421fa7a6c68f8030158353ce87c5bd2",
-    "src/utils/rotationInputHelpers.js": "7b9d886e0a5de4966f9fac751026bed849011923893acf299a0252a0b19857e9",
+    "src/utils/rotationInputHelpers.js": "8e2e19ed20ff641b599d752cff16024f638583f8bc42b5ee146017f76e05d199",
     "src/utils/ruler.js": "e08e7e4d24076e386eefa61754cc053200909694fd00477c6d7dd81c3e4f0dac",
     "src/utils/searchMatchOptions.js": "ea3009774ae07ba1827af52a8d2b5d9e3aed5b6bc0fe60f6e535ed687e1a0ceb",
     "src/utils/selectModes.js": "d0f96fec6d66a75d73d4c268376556e5263cfaf9e3ed0eb6706b99733c585300",

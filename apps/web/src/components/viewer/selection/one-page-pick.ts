@@ -17,7 +17,9 @@ export function idsOnPageOf(element: Element | null | undefined): ReadonlySet<st
 
 /** Is a mark or a Node picked on a page other than the one this mark is on? */
 export function pickIsOnAnotherPage(annotationId: string, picked: Iterable<string>): boolean {
-  const mark = document.querySelector(`[data-annotation-id="${CSS.escape(annotationId)}"]`);
+  const mark = Array.from(document.querySelectorAll("[data-annotation-id]")).find(
+    (item) => item.getAttribute("data-annotation-id") === annotationId,
+  );
   const here = idsOnPageOf(mark);
   if (!here) return false;
   for (const id of picked) if (!here.has(id)) return true;

@@ -787,12 +787,13 @@ function PinOverlayComponent({
     const pinIds = hits(buildNodeSelectables(overlay));
     const annotationIds = hits(buildAnnotationSelectables(overlay));
     const importedPdfAnnotationIds = Array.from(new Set(hits(buildImportedPdfAnnotationSelectables(overlay))));
+    const onPage = drag.selectionMode === "add" ? idsOnPageOf(overlay) : null;
     dispatch({
       type: "MARQUEE_SELECTION_REPLACED",
       pinIds,
       annotationIds,
       ...selectionModeDetail(drag.selectionMode),
-      onPage: idsOnPageOf(overlay),
+      ...(onPage ? { onPage } : {}),
     });
     dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
       walkthroughId,
