@@ -100,6 +100,8 @@ export type ToolSheetValues = {
   showOpacity?: boolean;
   /** A measurement draws no cloud. */
   measure?: boolean;
+  /** Set on a pick of several: what the marks don't agree on (width says it with null). */
+  mixed?: { paint?: boolean; lineStyle?: boolean };
 };
 
 export type ToolSheetPatch = {
@@ -660,16 +662,16 @@ export function ToolSheetBody({
             <SheetRow label="Style">
               <SheetSegmented
                 ariaLabel="Stroke style"
-                value={lineStyle === "cloud" && !styles.includes("cloud") ? "solid" : lineStyle}
+                value={values.mixed?.lineStyle ? null : lineStyle === "cloud" && !styles.includes("cloud") ? "solid" : lineStyle}
                 options={styles.map((style) => ({ value: style, ariaLabel: LINE_STYLE_LABELS[style], preview: <PillLineSample style={style} size={26} /> }))}
                 onChange={(next) => set({ lineStyle: next })}
               />
             </SheetRow>
           ) : null}
-          {showStyle && lineStyle === "cloud" && styles.includes("cloud") ? (
+          {showStyle && lineStyle === "cloud" && styles.includes("cloud") && !values.mixed?.lineStyle ? (
             <BumpRow value={values.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY} onChange={(cloudIntensity) => set({ cloudIntensity })} />
           ) : null}
-          {values.tool === "shape-polyline" && curveOn ? (
+          {values.tool === "shape-polyline" && curveOn && !values.mixed ? (
             <SheetRow label="Curve">
               <SheetSegmented
                 ariaLabel="Polyline curve"
@@ -682,7 +684,7 @@ export function ToolSheetBody({
               />
             </SheetRow>
           ) : null}
-          {hasFill && hatchOn && !values.measure ? (
+          {hasFill && hatchOn && !values.measure && !values.mixed ? (
             <SheetRow label="Hatch">
               <SheetSegmented
                 ariaLabel="Hatch"
@@ -698,7 +700,7 @@ export function ToolSheetBody({
         </SheetSection>
       ) : null}
 
-      {ENDS_TOOLS.has(values.tool) && !values.measure ? (
+      {ENDS_TOOLS.has(values.tool) && !values.measure && (!values.mixed || values.endArrowhead) ? (
         <EndingsSection
           start={values.startArrowhead ?? "none"}
           end={values.endArrowhead ?? "none"}

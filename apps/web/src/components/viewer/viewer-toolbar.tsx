@@ -59,7 +59,7 @@ import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { groupStyle } from "./selection/group-style";
-import { GroupStyleRow } from "./group-style-row";
+import { GroupStyleRow, useGroupSheetBinding } from "./group-style-row";
 import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
@@ -710,9 +710,14 @@ export function ViewerToolbar({
   // as its title, a preview, then colour, opacity, width and the rest as
   // 44px rows. A picked mark opens the same sheet, bound to the mark.
   const dockTool = activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"];
-  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle) && !annotationToolOn;
+  const requestGroupStyle: Parameters<typeof GroupStyleRow>[0]["onStyle"] = (patch, meta) => {
+    if (!activeViewer.walkthroughId) return;
+    dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeViewer.walkthroughId, patch, ...meta });
+  };
+  const groupSheet = useGroupSheetBinding(isPhone && strokePicked && !selectedStrokeStyle ? several : null, requestGroupStyle);
+  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !annotationToolOn;
   const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn);
-  const sheetTool = phonePickedOn ? (pickedTool ?? "pen") : activeTool;
+  const sheetTool = phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
   const [moreFor, setMoreFor] = useState<string | null>(null);
   const [sheetTab, setSheetTab] = useState<ToolSheetTab>("shape");
   const moreOpen = phoneMoreOn && moreFor === sheetTool;
@@ -730,7 +735,7 @@ export function ViewerToolbar({
   };
   const sheetBinding = phonePickedOn && selectedStrokeStyle
     ? pickedToolSheetBinding(selectedStrokeStyle, sheetTool, applyPickedInk, opacityMarks.length > 0)
-    : armedSheet;
+    : phonePickedOn && groupSheet ? groupSheet : armedSheet;
   const openSheet = (tab: ToolSheetTab) => {
     setSheetTab(tab);
     setMoreFor(sheetTool);
@@ -1071,16 +1076,11 @@ export function ViewerToolbar({
             selectedStyle={selectedStrokeStyle}
             opacityMarks={opacityMarks}
           />
-        ) : strokePicked && several && activeViewer.walkthroughId ? (
+        ) : strokePicked && several && activeViewer.walkthroughId && !phonePickedOn ? (
           <GroupStyleRow
             key={pickedMarks.map((mark) => mark.id).join(",")}
             group={several}
-            onStyle={(patch, meta) => {
-              if (!activeViewer.walkthroughId) return;
-              dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
-                walkthroughId: activeViewer.walkthroughId, patch, ...meta,
-              });
-            }}
+            onStyle={requestGroupStyle}
           />
         ) : null}
       </div>

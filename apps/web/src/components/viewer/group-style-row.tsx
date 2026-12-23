@@ -13,32 +13,81 @@ import {
   type ColourChangeMeta,
 } from "./markup-style-controls";
 import { PenTypeMenu } from "./pen-type-picker";
+import { pickedToolSheetBinding, type ToolSheetBinding } from "./phone-tool-sheet";
 import { groupPaintChange, type GroupStyle } from "./selection/group-style";
 import type { QuickBarMark } from "./selection/selection-quick-bar";
 import { TextToolSettings } from "./text-tool-settings";
 
 type StyleMeta = Pick<WalkthroughBrowserEventPayloads["walkthrough.stroke.style.requested"], "phase" | "several">;
 
-/** The settings row for several picked marks, as Survey's: one change goes to every mark that takes it. */
-export function GroupStyleRow({
-  group,
-  onStyle,
-}: {
-  group: GroupStyle;
-  onStyle: (patch: WalkthroughStrokeStylePatch, meta: StyleMeta) => void;
-}) {
-  const { look, words } = group;
-  const { mixed } = look;
+type OnStyle = (patch: WalkthroughStrokeStylePatch, meta: StyleMeta) => void;
+
+const paintsDiffer = ({ look: { mixed, fillable }, fillOpacity }: GroupStyle) =>
+  Boolean(mixed?.color || (fillable && (mixed?.opacity || mixed?.fill || fillOpacity?.mixed)));
+
+/** Colour and opacity writes that leave alone what the user did not change (groupPaintChange). */
+function useGroupPaint(look: QuickBarMark | undefined, onStyle: OnStyle) {
   // The marks show a drag as it goes, so what they looked like when it began is kept here.
   const before = useRef<QuickBarMark | null>(null);
-  const box = (patch: WalkthroughStrokeStylePatch, phase?: StyleMeta["phase"]) => onStyle(patch, { phase, several: "box" });
-  const paint = (change: ColourChange, meta?: ColourChangeMeta) => {
+  return (change: ColourChange, meta?: ColourChangeMeta) => {
     const start = before.current ?? look;
+    if (!start) return;
     before.current = meta?.phase === "preview" ? start : null;
     const next = groupPaintChange(change, start, meta?.phase);
-    if (next) box(next, meta?.phase);
-    else if (meta?.phase) box({}, "cancel");
+    if (next) onStyle(next, { phase: meta?.phase, several: "box" });
+    else if (meta?.phase) onStyle({}, { phase: "cancel", several: "box" });
   };
+}
+
+/**
+ * Several picked marks on the phone, as Survey's: its strip and its "…" sheet
+ * go by the first mark, and one change goes to every mark that takes it.
+ */
+export function useGroupSheetBinding(group: GroupStyle | null, onStyle: OnStyle): ToolSheetBinding | null {
+  const paint = useGroupPaint(group?.look, onStyle);
+  if (!group) return null;
+  const { look, words, ends } = group;
+  if (words) {
+    return pickedToolSheetBinding(
+      { kind: "pen", color: words.color, opacity: words.opacity, widthPx: words.fontSizePx, fontSizePx: words.fontSizePx, textKind: words.kind, textFormat: words.format },
+      words.kind,
+      (patch, meta) => onStyle(patch, { phase: meta?.phase, several: "words" }),
+      true,
+    );
+  }
+  return {
+    values: {
+      // Marks that are not all text have no words to set: a box, then.
+      tool: look.text ? "shape-rect" : look.tool,
+      color: look.color,
+      opacity: look.opacity,
+      fillColor: look.fillColor,
+      fillOpacity: look.fillOpacity,
+      widthPx: look.mixed?.width ? null : look.widthPx,
+      lineStyle: look.lineStyle,
+      cloudIntensity: group.cloudIntensity ?? undefined,
+      startArrowhead: ends?.start,
+      endArrowhead: ends?.end,
+      penType: group.penType ? group.penType.value : undefined,
+      showOpacity: group.opacity !== null,
+      measure: !group.cloud && !ends,
+      mixed: { paint: paintsDiffer(group), lineStyle: look.mixed?.lineStyle },
+    },
+    set: ({ color, opacity, fillColor, fillOpacity, textMarkupKind: _kind, ...rest }, meta) => {
+      void _kind;
+      if (Object.keys(rest).length > 0) onStyle(rest, { phase: meta?.phase, several: "box" });
+      else paint({ color, opacity, fillColor, fillOpacity }, meta);
+    },
+    setText: () => {},
+  };
+}
+
+/** The settings row for several picked marks, as Survey's: one change goes to every mark that takes it. */
+export function GroupStyleRow({ group, onStyle }: { group: GroupStyle; onStyle: OnStyle }) {
+  const { look, words } = group;
+  const { mixed } = look;
+  const box = (patch: WalkthroughStrokeStylePatch, phase?: StyleMeta["phase"]) => onStyle(patch, { phase, several: "box" });
+  const paint = useGroupPaint(look, onStyle);
   const slide = (channel: "opacity" | "fillOpacity") => (value: number | null) =>
     value === null ? box({}, "cancel") : box({ [channel]: value }, "preview");
 
@@ -49,7 +98,7 @@ export function GroupStyleRow({
         color={look.color}
         opacity={look.opacity}
         minOpacity={look.minOpacity}
-        mixed={Boolean(mixed?.color || (look.fillable && (mixed?.opacity || mixed?.fill || group.fillOpacity?.mixed)))}
+        mixed={paintsDiffer(group)}
         fillColor={look.fillable ? look.fillColor : undefined}
         fillOpacity={look.fillable ? look.fillOpacity : undefined}
         hasFill={look.fillable}
