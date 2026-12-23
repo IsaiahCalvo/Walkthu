@@ -149,6 +149,34 @@ if (process.env.TLS_KEY) {
     .listen(SECURE_PORT, "127.0.0.1");
 }
 
+// NetInfo asks clients3.google.com whether the internet is there. This Mac
+// sends that address here (/etc/hosts), so "offline" cuts it off at once: the
+// real one keeps a connection open that a hosts entry can't cut.
+const REACHABLE_HOST = "clients3.google.com";
+const sudo = (...args) => execFileSync("sudo", args);
+let internet = null;
+function internetUp() {
+  if (internet || !process.env.TLS_KEY) return;
+  internet = https
+    .createServer({ key: readFileSync(process.env.TLS_KEY), cert: readFileSync(process.env.TLS_CERT) }, (req, res) => {
+      log(`INTERNET ${req.method} ${req.headers.host}${req.url}`);
+      res.writeHead(204).end();
+    })
+    // Every address: macOS lets a plain user open port 443 only that way.
+    .listen(443, "0.0.0.0")
+    .on("error", (error) => log(`INTERNET failed: ${error.message}`));
+}
+function internetDown() {
+  internet?.close();
+  internet?.closeAllConnections();
+  internet = null;
+}
+if (process.env.TLS_KEY) {
+  sudo("sh", "-c", `echo '127.0.0.1 ${REACHABLE_HOST}' >> /etc/hosts`);
+  sudo("killall", "-HUP", "mDNSResponder");
+  internetUp();
+}
+
 let pages = null;
 function up() {
   if (pages) return;
@@ -160,9 +188,6 @@ function down() {
   pages = null;
 }
 
-// NetInfo asks this address whether the internet is there.
-const REACHABLE_HOST = "clients3.google.com";
-const sudo = (...args) => execFileSync("sudo", args);
 const measured = (kind) =>
   existsSync(MEASURE_LOG)
     ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((line) => line.kind === kind)
@@ -245,13 +270,11 @@ const switches = {
   "pages-up": up,
   offline() {
     down();
-    sudo("sh", "-c", `echo '127.0.0.1 ${REACHABLE_HOST}' >> /etc/hosts; echo '::1 ${REACHABLE_HOST}' >> /etc/hosts`);
-    sudo("killall", "-HUP", "mDNSResponder");
+    internetDown();
   },
   online() {
     up();
-    sudo("sed", "-i", "", `/${REACHABLE_HOST}/d`, "/etc/hosts");
-    sudo("killall", "-HUP", "mDNSResponder");
+    internetUp();
   },
 };
 

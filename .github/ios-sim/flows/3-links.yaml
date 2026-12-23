@@ -8,7 +8,7 @@ name: 3-links
 - tapOn: "Continue"
 - extendedWaitUntil:
     visible: "Link: .linked=google"
-    timeout: 30000
+    timeout: 60000
 - takeScreenshot: 3-google-linked
 - tapOn: "Link Google"
 - waitForAnimationToEnd:

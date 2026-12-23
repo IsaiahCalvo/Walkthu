@@ -3,7 +3,17 @@ appId: host.exp.Exponent
 name: 2-files
 ---
 - runFlow: parts/home.yaml
-- tapOn: "Save the PDF"
+# A tap that a slow Mac holds too long does nothing: tap until the page reacts.
+- repeat:
+    times: 4
+    while:
+      visible: "File: none"
+    commands:
+      - tapOn: "Save the PDF"
+      - extendedWaitUntil:
+          notVisible: "File: none"
+          timeout: 5000
+          optional: true
 - extendedWaitUntil:
     visible: ".*(Save to Files|AirDrop|Copy|Print|Options).*"
     timeout: 90000

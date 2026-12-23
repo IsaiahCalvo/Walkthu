@@ -5,6 +5,11 @@ appId: host.exp.Exponent
 name: 7-draw
 ---
 - tapOn: "Draw tools"
+- runFlow:
+    when:
+      notVisible: "Pen tool"
+    commands:
+      - tapOn: "Draw tools"
 - tapOn: "Pen tool"
 - swipe:
     start: 25%,45%

@@ -57,7 +57,8 @@ jobs:
     runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-    timeout-minutes: 60
+      SHORT: ${{ contains(github.event.pull_request.labels.*.name, 'ios-sim-short') }}
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v6
 
@@ -113,7 +114,7 @@ jobs:
         run: |
           (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
           printf '%s\n' '[req]' 'prompt=no' 'distinguished_name=dn' 'x509_extensions=ext' '[dn]' 'CN=127.0.0.1' '[ext]' \
-            'basicConstraints=critical,CA:TRUE' 'subjectAltName=IP:127.0.0.1' 'extendedKeyUsage=serverAuth' > "$RUNNER_TEMP/tls.cnf"
+            'basicConstraints=critical,CA:TRUE' 'subjectAltName=IP:127.0.0.1,DNS:clients3.google.com' 'extendedKeyUsage=serverAuth' > "$RUNNER_TEMP/tls.cnf"
           openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -config "$RUNNER_TEMP/tls.cnf" \
             -keyout "$RUNNER_TEMP/tls.key" -out "$RUNNER_TEMP/tls.pem"
           TLS_KEY="$RUNNER_TEMP/tls.key" TLS_CERT="$RUNNER_TEMP/tls.pem" WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
@@ -154,6 +155,8 @@ jobs:
             name=$(basename "$flow" .yaml)
             # Flows 2 to 5b start from the signed-in app; 6 and 7 can run in Safari.
             [[ "$failed" == *1-sign-in* && "$name" != [67]-* ]] && continue
+            # The label ios-sim-short keeps to the files and the no-signal walk.
+            [[ "$SHORT" == true && "$name" != [125]-* ]] && continue
             d="$OUT/$name"; mkdir -p "$d"
             for try in 1 2; do
               rc=0
