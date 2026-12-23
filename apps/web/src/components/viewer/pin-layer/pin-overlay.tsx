@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useSelectionMode } from "../selection/selection-mode";
 import { registerAreaSelect } from "../selection/area-select-press";
+import { idsOnPageOf } from "../selection/one-page-pick";
 import { GROUND_TAP_SLOP_PX } from "../selection/use-ground-tap-clears";
 import { pageMarkAt } from "../blank-page-double-tap";
 import { usePhoneLayout } from "@/lib/phone-layout";
@@ -786,11 +787,13 @@ function PinOverlayComponent({
     const pinIds = hits(buildNodeSelectables(overlay));
     const annotationIds = hits(buildAnnotationSelectables(overlay));
     const importedPdfAnnotationIds = Array.from(new Set(hits(buildImportedPdfAnnotationSelectables(overlay))));
+    const onPage = drag.selectionMode === "add" ? idsOnPageOf(overlay) : null;
     dispatch({
       type: "MARQUEE_SELECTION_REPLACED",
       pinIds,
       annotationIds,
       ...selectionModeDetail(drag.selectionMode),
+      ...(onPage ? { onPage } : {}),
     });
     dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
       walkthroughId,
@@ -932,6 +935,18 @@ function PinOverlayComponent({
     if (overlay.hasPointerCapture?.(pointerId)) overlay.releasePointerCapture(pointerId);
   }
 
+  const pressedElsewhere = useRef(false);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    const onPress = (event: PointerEvent) => {
+      // Asked now: a button that opens a card may be drawn anew before the lift.
+      const page = overlayRef.current?.closest("[data-page-key]");
+      pressedElsewhere.current = !!page && event.target instanceof Node && !page.contains(event.target);
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    return () => window.removeEventListener("pointerdown", onPress, true);
+  }, [ownsActiveViewer]);
+
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     const tap = pdfTap.current;
     pdfTap.current = null;
@@ -962,6 +977,12 @@ function PinOverlayComponent({
       if (finished && (finished.keepOnClick || finished.selectionMode !== "replace")) {
         return;
       }
+    }
+    // A press that began on something else (the bar over a pick, a card) and let
+    // go here is no click on the page: the pick stays, as in Survey.
+    if (pressedElsewhere.current) {
+      pressedElsewhere.current = false;
+      return;
     }
     if (overlayState.dragPinId !== null) return;      // dragging a pin — drag handler owns the up event
 

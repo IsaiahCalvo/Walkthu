@@ -1,9 +1,10 @@
 "use client";
 
 import { strokeWithOpacity, type OpacityChannel } from "../suite-opacity";
+import { pickIsOnAnotherPage } from "../selection/one-page-pick";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
@@ -312,10 +313,19 @@ export function useStrokeAnnotationState(
     [ownsActiveViewer, walkthroughId, withGroups],
   );
 
+  const selectedRef = useRef(selectedAnnotationIds);
+  useLayoutEffect(() => {
+    selectedRef.current = selectedAnnotationIds;
+  }, [selectedAnnotationIds]);
+
   // Survey: Shift-click adds a mark (and its group) to the pick, Alt-click
   // takes it out.
   const changeSelection = useCallback(
     (annotationId: string, change: "add" | "remove") => {
+      if (change === "add" && pickIsOnAnotherPage(annotationId, selectedRef.current)) {
+        selectAnnotation(annotationId);
+        return;
+      }
       setSelectedAnnotationIds((previous) => {
         const ids = withGroups([annotationId]);
         const next = new Set(previous);
@@ -334,7 +344,7 @@ export function useStrokeAnnotationState(
         return next;
       });
     },
-    [ownsActiveViewer, walkthroughId, withGroups],
+    [ownsActiveViewer, selectAnnotation, walkthroughId, withGroups],
   );
 
   const clearSelection = useCallback(() => {

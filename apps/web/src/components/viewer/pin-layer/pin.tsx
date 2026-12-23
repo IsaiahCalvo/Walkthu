@@ -37,6 +37,7 @@ import { useIsReadonly } from "../viewer-mode";
 import { useTrackNodeStep } from "./use-node-history";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PageRotation } from "@walkthrough/shared";
+import { idsOnPageOf } from "../selection/one-page-pick";
 
 // YIQ luminance → black or white. Mirrors the helper in templates-panel
 // so a transparent-fill node renders a glyph that contrasts against the
@@ -351,7 +352,7 @@ export function Pin({
     dispatch({ type: "POPUP_OPENED", pinId });
   }
 
-  function togglePinSelection({
+  function togglePinSelection(pin: Element, {
     shiftKey,
     altKey,
   }: {
@@ -365,6 +366,7 @@ export function Pin({
       pinIds: [pinId],
       annotationIds: [],
       selectionMode,
+      onPage: idsOnPageOf(pin),
     });
   }
 
@@ -373,7 +375,7 @@ export function Pin({
     // Pointer capture can send a click to the node after it has been dragged.
     if (draggedRef.current || e.detail > 1) return;
     if (activeTool !== "eraser" && (e.shiftKey || e.altKey)) {
-      togglePinSelection({ shiftKey: e.shiftKey, altKey: e.altKey });
+      togglePinSelection(e.currentTarget, { shiftKey: e.shiftKey, altKey: e.altKey });
       return;
     }
     activatePin();
@@ -480,7 +482,7 @@ export function Pin({
         e.preventDefault();
         e.stopPropagation();
         if (activeTool !== "eraser" && (e.shiftKey || e.altKey)) {
-          togglePinSelection({ shiftKey: e.shiftKey, altKey: e.altKey });
+          togglePinSelection(e.currentTarget, { shiftKey: e.shiftKey, altKey: e.altKey });
           return;
         }
         activatePin();

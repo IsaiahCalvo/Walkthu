@@ -447,12 +447,18 @@ export function rotateHandleStyle(
 }
 
 /** Survey's rotate glyph (src/assets/rotate-icon.svg). */
-export function RotateGlyph() {
+/** The turn arrows; they turn with the frame, as in Survey. */
+export function RotateGlyph({ angle = 0 }: { angle?: number }) {
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      style={{ width: "var(--rotate-glyph)", height: "var(--rotate-glyph)", pointerEvents: "none" }}
+      style={{
+        width: "var(--rotate-glyph)",
+        height: "var(--rotate-glyph)",
+        pointerEvents: "none",
+        transform: angle ? `rotate(${angle}deg)` : undefined,
+      }}
       fill="none"
       stroke="currentColor"
       strokeWidth={2}
