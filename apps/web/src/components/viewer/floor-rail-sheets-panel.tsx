@@ -32,12 +32,46 @@ export type SheetThumbnailRecord = {
   height: number;
 };
 
+/** Height over width of a page as it is drawn, turned pages included. */
+function sheetRatio(
+  entry: SheetEntry,
+  thumbnail: SheetThumbnailRecord | undefined,
+  shapes: ReturnType<typeof useRailPageShapes>,
+) {
+  const rotation = entry.rotation ?? 0;
+  const quarterTurn = rotation === 90 || rotation === 270;
+  // A blank page of a picked size has its own shape.
+  const picked =
+    entry.blank && entry.widthPt && entry.heightPt
+      ? { width: entry.widthPt, height: entry.heightPt }
+      : null;
+  // Walkthru #977: the page's own shape from the viewer's PDF geometry comes
+  // before its picture, so the box never changes shape when the picture lands.
+  const fileShape =
+    entry.assetFormat === "pdf"
+      ? railPageShape(shapes, entry.floorId, entry.sourcePageIndex ?? entry.pageIndex)
+      : undefined;
+  const shape = picked ?? fileShape ?? thumbnail;
+  if (!shape?.width || !shape.height) return quarterTurn ? 1 / 1.29 : 1.29;
+  return quarterTurn ? shape.width / shape.height : shape.height / shape.width;
+}
+
+/** Survey's thumbnail box (sidebar/pageThumbnailBox.js): every page fits one
+ * square, at most 200px, so a page turned on its side is no taller than a
+ * letter page. */
+function pictureWidth(ratio: number) {
+  return `calc(min(100%, 200px) * ${Number(Math.min(1, 1 / ratio).toFixed(5))})`;
+}
+
 function SheetThumbnail({
   entry,
   thumbnail,
+  ratio,
   onVisible,
 }: {
   entry: SheetEntry;
+  /** Height over width. */
+  ratio: number;
   thumbnail: SheetThumbnailRecord | undefined;
   onVisible: (entry: SheetEntry) => void;
 }) {
@@ -66,27 +100,6 @@ function SheetThumbnail({
   // A turned page shows its thumbnail turned the same way.
   const rotation = entry.rotation ?? 0;
   const quarterTurn = rotation === 90 || rotation === 270;
-  // A blank page of a picked size has its own shape.
-  const picked =
-    entry.blank && entry.widthPt && entry.heightPt
-      ? { width: entry.widthPt, height: entry.heightPt }
-      : null;
-  // Walkthru #977: the page's own shape from the viewer's PDF geometry comes
-  // before its picture, so the box never changes shape when the picture lands.
-  const shapes = useRailPageShapes();
-  const fileShape =
-    entry.assetFormat === "pdf"
-      ? railPageShape(shapes, entry.floorId, entry.sourcePageIndex ?? entry.pageIndex)
-      : undefined;
-  const shape = picked ?? fileShape ?? thumbnail;
-  const ratio =
-    shape?.width && shape.height
-      ? ((quarterTurn ? shape.width : shape.height) /
-          (quarterTurn ? shape.height : shape.width)) *
-        100
-      : quarterTurn
-        ? 10000 / 129
-        : 129;
   const imageSrc = entry.blank
     ? undefined
     : entry.assetFormat === "pdf"
@@ -97,7 +110,7 @@ function SheetThumbnail({
     <div
       ref={ref}
       className="relative w-full overflow-hidden rounded-[2px] bg-white"
-      style={{ paddingBottom: `${ratio}%` }}
+      style={{ paddingBottom: `${ratio * 100}%` }}
     >
       {imageSrc ? (
         <img
@@ -520,6 +533,7 @@ export function SheetsPanel({
   const [preview, setPreview] = useState<{ keys: string[]; base: string } | null>(null);
   const [heldAfterDrop, setHeldAfterDrop] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const shapes = useRailPageShapes();
   // A preview belongs to the order and error it was made from. Once the
   // saved order arrives, or the save fails, it no longer applies.
   const previewBase = `${entries.map((entry) => entry.key).join(" ")}|${pageActions?.error ?? ""}`;
@@ -700,6 +714,12 @@ export function SheetsPanel({
       >
         {shownEntries.map((entry) => {
           const isSelected = entry.key === activePageKey;
+          const thumbnail =
+            thumbnails[entry.key] ??
+            (entry.sourcePageIndex !== undefined
+              ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
+              : undefined);
+          const ratio = sheetRatio(entry, thumbnail, shapes);
           const card = (
             <button
               key={pageActions ? undefined : entry.key}
@@ -773,8 +793,9 @@ export function SheetsPanel({
             >
               <span
                 data-page-picture=""
-                className="relative block w-[200px] max-w-full rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
+                className="relative block shrink-0 rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
                 style={{
+                  width: pictureWidth(ratio),
                   boxShadow: isSelected ? `0 0 0 2px ${RAIL_ACCENT}` : "0 0 0 1px var(--border-1)",
                 }}
               >
@@ -783,12 +804,8 @@ export function SheetsPanel({
               </span>
               <SheetThumbnail
                 entry={entry}
-                thumbnail={
-                  thumbnails[entry.key] ??
-                  (entry.sourcePageIndex !== undefined
-                    ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
-                    : undefined)
-                }
+                thumbnail={thumbnail}
+                ratio={ratio}
                 onVisible={onThumbnailVisible}
               />
               </span>
@@ -819,33 +836,39 @@ export function SheetsPanel({
               }}
             >
               {card}
-              <button
-                type="button"
-                aria-label={`Page ${entry.sheetNumber} options`}
-                aria-haspopup="menu"
-                data-page-more=""
-                // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
-                // the page's own corner and always shows: a 20px dot on a 32px button
-                // at a desk, a 28px dot on a 44px button on a phone (#684).
-                className="group/more absolute bottom-[6px] right-[max(6px,calc(50%-94px))] z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:bottom-0 phone:right-[max(0px,calc(50%-100px))] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:bottom-0 pointer-coarse:right-[max(0px,calc(50%-100px))] pointer-coarse:h-11 pointer-coarse:w-11"
-                data-open={menu?.key === entry.key}
-                onClick={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  setMenu((current) =>
-                    current?.key === entry.key
-                      ? null
-                      : { key: entry.key, x: rect.left, y: rect.bottom + 4 },
-                  );
-                }}
-              >
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--bg-canvas-deep)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
-                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill="currentColor">
-                    <circle cx="3.5" cy="8" r="1.4" />
-                    <circle cx="8" cy="8" r="1.4" />
-                    <circle cx="12.5" cy="8" r="1.4" />
-                  </svg>
-                </span>
-              </button>
+              {/* The page picture's own box again, over the card, so the button
+                  keeps to the picture's corner whatever the page's shape. */}
+              <div data-page-more-box="" className="pointer-events-none absolute inset-1 z-[2] flex items-center justify-center">
+                <div className="relative shrink-0" style={{ width: pictureWidth(ratio), aspectRatio: `${1 / ratio}` }}>
+                  <button
+                    type="button"
+                    aria-label={`Page ${entry.sheetNumber} options`}
+                    aria-haspopup="menu"
+                    data-page-more=""
+                    // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
+                    // the page's own corner and always shows: a 20px dot on a 32px button
+                    // at a desk, a 28px dot on a 44px button on a phone (#684).
+                    className="group/more pointer-events-auto absolute bottom-[2px] right-[6px] z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:bottom-0 phone:right-0 phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:bottom-0 pointer-coarse:right-0 pointer-coarse:h-11 pointer-coarse:w-11"
+                    data-open={menu?.key === entry.key}
+                    onClick={(event) => {
+                      const rect = event.currentTarget.getBoundingClientRect();
+                      setMenu((current) =>
+                        current?.key === entry.key
+                          ? null
+                          : { key: entry.key, x: rect.left, y: rect.bottom + 4 },
+                      );
+                    }}
+                  >
+                    <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--bg-canvas-deep)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
+                      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill="currentColor">
+                        <circle cx="3.5" cy="8" r="1.4" />
+                        <circle cx="8" cy="8" r="1.4" />
+                        <circle cx="12.5" cy="8" r="1.4" />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
             </div>
           );
         })}

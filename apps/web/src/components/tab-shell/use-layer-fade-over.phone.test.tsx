@@ -11,10 +11,10 @@ vi.mock("@/lib/phone-layout", () => ({ isPhoneLayout: () => phone.on }));
 
 import { layerPresence, slideBetween, useLayerFadeOver } from "./use-layer-fade-over";
 
-function Layers() {
+function Layers({ homeDrawn }: { homeDrawn?: boolean }) {
   const [active, setActive] = useState("home");
   const host = useRef<HTMLDivElement>(null);
-  const leaving = useLayerFadeOver(active, host, "home");
+  const leaving = useLayerFadeOver(active, host, "home", homeDrawn);
   return (
     <>
       {["home", "w1", "w2"].map((key) => (
@@ -122,5 +122,17 @@ describe("on a phone, Home and a walkthrough slide like two screens (KAL-963)", 
     fireEvent.click(screen.getByText("go-w1"));
     const [deskFade] = fake.on(screen.getByTestId("layer-w1"));
     expect(deskFade.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+  });
+
+  it("fades a walkthrough opened straight from a link, where Home was never on screen", () => {
+    render(<Layers homeDrawn={false} />);
+    fireEvent.click(screen.getByText("go-w1"));
+    const [fade] = fake.on(screen.getByTestId("layer-w1"));
+    expect(fade.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    act(() => {
+      vi.advanceTimersByTime(MOTION_MS.screen);
+    });
+    fireEvent.click(screen.getByText("go-home"));
+    expect(fake.on(screen.getByTestId("layer-w1")).at(-1)!.keyframes[1]).toMatchObject({ transform: "translateX(100%)" });
   });
 });

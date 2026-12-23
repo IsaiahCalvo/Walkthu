@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { ENDING_NAMES } from "./markup-style-controls";
+import { useMarkTextTyping } from "./text-typing-store";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -33,13 +35,16 @@ afterEach(() => {
 });
 
 describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
-  it("keeps colour and width on the strip and the rest behind …", () => {
+  it("keeps colour, width and line style on the strip and the rest behind …", () => {
     renderToolbar("shape-rect");
     const row = screen.getByTestId("viewer-tool-subrow");
     const strip = within(row).getByTestId("annotation-tool-dock");
     expect(strip.dataset.part).toBe("quick");
-    // Line style, opacity and the like are not on the strip.
-    expect(within(row).queryByRole("button", { name: /line style/i })).toBeNull();
+    // One swatch for the border and the fill; opacity and the like are in the sheet.
+    expect(within(row).getByRole("button", { name: "Border and fill colors" })).toBeTruthy();
+    expect(within(row).getByTestId("markup-width-pill")).toBeTruthy();
+    expect(within(row).getByTestId("markup-style-pill")).toBeTruthy();
+    expect(within(row).queryByRole("slider")).toBeNull();
     expect(within(row).getByRole("button", { name: "More settings for Rectangle" })).toBeTruthy();
   });
 
@@ -57,9 +62,9 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(sheet).queryByTestId("annotation-tool-dock")).toBeNull();
     expect(within(sheet).getByTestId("tool-sheet-preview").dataset.previewKind).toBe("shape");
     expect(within(sheet).getByRole("tablist", { name: "Shape color section" })).toBeTruthy();
+    // It opens on the border, the paint you can see; the fill has its own side.
+    fireEvent.click(within(sheet).getByRole("tab", { name: "Fill color" }));
     expect(within(sheet).getByRole("group", { name: "Fill color" })).toBeTruthy();
-    // No fill yet: no fill opacity. The border has its own.
-    expect(within(sheet).queryByRole("slider", { name: "Opacity" })).toBeNull();
     fireEvent.click(within(sheet).getByRole("tab", { name: "Border color" }));
     expect(within(sheet).getByRole("group", { name: "Border color" })).toBeTruthy();
     expect(within(sheet).getByRole("slider", { name: "Opacity" })).toBeTruthy();
@@ -116,7 +121,7 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(sheet).getByRole("radiogroup", { name: "Font" })).toBeTruthy();
     expect(within(sheet).getByRole("button", { name: "Bold" })).toBeTruthy();
     fireEvent.click(within(tabs).getByRole("tab", { name: "Shape settings" }));
-    expect(within(sheet).getByRole("radiogroup", { name: "Border width" })).toBeTruthy();
+    expect(within(sheet).getByRole("slider", { name: "Border width" })).toBeTruthy();
   });
 
   it("opens the strip's custom colour as a bottom sheet with a Done, not a floating card", async () => {
@@ -139,6 +144,34 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(sheet).getByRole("button", { name: "Set color #22c55e" }).getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("picks a width and a line style from the strip's own lists", () => {
+    renderToolbar("shape-line");
+    const row = screen.getByTestId("viewer-tool-subrow");
+    fireEvent.click(within(row).getByTestId("markup-width-pill"));
+    fireEvent.click(screen.getByRole("option", { name: "6 pt" }));
+    fireEvent.click(within(row).getByTestId("markup-style-pill"));
+    fireEvent.click(screen.getByRole("option", { name: "Dashed" }));
+    expect(within(row).getByTestId("markup-width-pill").textContent).toContain("6 pt");
+    expect(within(row).getByTestId("markup-style-pill").textContent).toContain("Dashed");
+  });
+
+  it("shows only the words' look while a text box is open for typing, and keeps its focus", () => {
+    const Pair = () => (useMarkTextTyping(), null);
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}>
+        <ViewerToolbar activeTool="text" onToolChange={() => {}} />
+        <Pair />
+      </ViewerActiveStateProvider>,
+    );
+    const row = screen.getByTestId("viewer-tool-subrow");
+    expect(within(row).getByRole("group", { name: "Text style" })).toBeTruthy();
+    expect(within(row).getByRole("button", { name: "Font color" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Text formatting" })).toBeNull();
+    expect(screen.queryByTestId("tool-settings-more")).toBeNull();
+    // A press on the strip must not take the caret out of the box.
+    expect(fireEvent.mouseDown(within(row).getByRole("button", { name: "Bold" }))).toBe(false);
+  });
+
   it("shows a picked mark's colour and width on the strip, and … opens the same sheet for the mark", async () => {
     const requests: unknown[] = [];
     const stop = addWalkthroughEventListener("walkthrough.stroke.style.requested", ({ detail }) => requests.push(detail.patch));
@@ -152,12 +185,14 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     const row = screen.getByTestId("viewer-tool-subrow");
     const strip = within(row).getByTestId("stroke-style-panel");
     expect(strip.dataset.part).toBe("quick");
-    expect(within(row).queryByTestId("markup-style-pill")).toBeNull();
+    expect(within(row).getByTestId("markup-style-pill")).toBeTruthy();
     fireEvent.click(within(row).getByRole("button", { name: "More settings for Line" }));
     const sheet = await screen.findByRole("dialog", { name: "Line settings" });
     fireEvent.click(within(sheet).getByRole("radio", { name: "Dashed" }));
     expect(requests).toContainEqual({ lineStyle: "dashed" });
-    fireEvent.click(within(sheet).getByRole("radio", { name: "End: Closed arrow" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "All endings" }));
+    const ends = within(sheet).getByRole("group", { name: "All endings" });
+    fireEvent.click(within(ends).getByRole("button", { name: ENDING_NAMES.solidTriangle }));
     expect(requests).toContainEqual({ endArrowhead: "solidTriangle" });
     stop();
   });

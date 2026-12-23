@@ -184,7 +184,22 @@
 }
 
 @media (pointer: coarse), screen and (max-device-width: 599px) {
-  .stamp-card__close,
+  /* It stops above the phone's bottom bar. */
+  .stamp-card {
+    max-height: calc(100dvh - var(--stamp-card-top, 0px) - var(--phone-dock-bar, 0px) - 8px);
+  }
+
+  /* The cross keeps its 28px face, as Survey's; a finger gets 44px. */
+  .stamp-card__close {
+    position: relative;
+  }
+
+  .stamp-card__close::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
   .stamp-card__form input,
   .stamp-card__form button {
     min-width: 44px;

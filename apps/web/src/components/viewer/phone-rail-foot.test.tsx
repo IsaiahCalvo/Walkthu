@@ -165,7 +165,7 @@ describe("More at the rail's foot (Survey's phone More)", () => {
     setPhone(true);
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 700, 44, 44));
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
-    render(<PhoneMoreMenu />);
+    render(<PhoneMoreMenu walkthroughId="w" title="Lobby" />);
     const more = screen.getByRole("button", { name: "More document options" });
     fireEvent.click(more);
     const menu = screen.getByRole("menu", { name: "More document options" });
@@ -190,7 +190,7 @@ describe("More at the rail's foot (Survey's phone More)", () => {
 
   it("closes on Escape with focus back on More, and on the back gesture", async () => {
     setPhone(true);
-    render(<PhoneMoreMenu />);
+    render(<PhoneMoreMenu walkthroughId="w" title="Lobby" />);
     const more = screen.getByRole("button", { name: "More document options" });
     fireEvent.click(more);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
@@ -216,7 +216,7 @@ describe("More at the rail's foot (Survey's phone More)", () => {
     document.body.appendChild(surface);
     const drew = vi.fn();
     paper.addEventListener("pointerdown", drew);
-    render(<PhoneMoreMenu />);
+    render(<PhoneMoreMenu walkthroughId="w" title="Lobby" />);
     const more = screen.getByRole("button", { name: "More document options" });
     fireEvent.click(more);
     expect(more.getAttribute("aria-expanded")).toBe("true");

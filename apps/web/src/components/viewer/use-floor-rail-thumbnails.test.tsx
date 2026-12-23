@@ -216,4 +216,35 @@ describe("useFloorRailThumbnails", () => {
       "data:image/jpeg;base64,thumb",
     );
   });
+
+  it("shows a small copy of a page the viewer has drawn until the real thumbnail is ready", async () => {
+    const page = document.createElement("div");
+    page.className = "survey-pdfjs-page-div";
+    page.innerHTML = '<canvas width="800" height="400"></canvas><div data-survey-engine-page="" data-page-key="floor-1:0"></div>';
+    document.body.append(page);
+    const canvas = page.querySelector("canvas")!;
+    canvas.getClientRects = () => [{}] as unknown as DOMRectList;
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: vi.fn() } as never);
+    const toDataURL = vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:drawn");
+    let finish = (_: { src: string; width: number; height: number }) => {};
+    const store = vi.fn(async () => true);
+    try {
+      render(
+        <ThumbnailHarness
+          entry={sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 })}
+          renderThumbnail={() => new Promise((resolve) => { finish = resolve; })}
+          previewCache={{ load: async () => null, store }}
+        />,
+      );
+      fireEvent.click(screen.getByTestId("thumbnail"));
+      await waitFor(() => expect(screen.getByTestId("thumbnail").dataset.src).toBe("data:drawn"));
+      expect(store).not.toHaveBeenCalled();
+      finish({ src: "data:real", width: 200, height: 100 });
+      await waitFor(() => expect(screen.getByTestId("thumbnail").dataset.src).toBe("data:real"));
+    } finally {
+      getContext.mockRestore();
+      toDataURL.mockRestore();
+      page.remove();
+    }
+  });
 });

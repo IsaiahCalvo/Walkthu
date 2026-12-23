@@ -6,7 +6,7 @@ import { RailIcon, type RailIconName } from "./floor-rail-icons";
  * The phone hub's tab row (Survey PDFSidebar.jsx `.mobile-pdf-hub-tabs`,
  * mobilePdfViewer.css): one 40px row under the sheet's handle, the panels'
  * icons centred 14px apart in 34x32 buttons with a 44px touch box, the open
- * one in the accent and the rest in the quiet grey, no plate and no word
+ * one in the accent and the rest in the body ink, no plate and no word
  * (each button carries its name for screen readers). A press tightens the
  * glyph to 92% and lets it go on the state time. No title and no close
  * cross: the sheet closes by a tap outside, a swipe down or Back.
@@ -47,7 +47,7 @@ export function PhoneHubTabs<Id extends string>({
             onClick={() => onPick(tab.id)}
             className={PHONE_HUB_TAB_BUTTON}
           >
-            <RailIcon name={tab.icon} size={22} color={active ? "var(--accent)" : "var(--text-muted)"} />
+            <RailIcon name={tab.icon} size={22} color={active ? "var(--accent)" : "var(--text-secondary)"} />
           </button>
         );
       })}

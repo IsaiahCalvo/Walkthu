@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTabState } from "./tab-state";
 import { TabStrip } from "./tab-strip";
@@ -21,6 +21,7 @@ import { SharedWalkAccess } from "./shared-walk-access";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
 import { usePhoneLayout } from "@/lib/phone-layout";
+import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 
 type Props = {
   user: {
@@ -120,14 +121,13 @@ export function TabShell({ user, isNightly, children }: Props) {
         ? OPENING_LAYER
         : ROUTE_LAYER;
   const layersRef = useRef<HTMLDivElement>(null);
-  const leavingLayerKey = useLayerFadeOver(activeLayerKey, layersRef, ROUTE_LAYER);
+  const leavingLayerKey = useLayerFadeOver(
+    activeLayerKey,
+    layersRef,
+    ROUTE_LAYER,
+    cachedHomeChildren !== null,
+  );
   const routeLayer = layerPresence(ROUTE_LAYER, activeLayerKey, leavingLayerKey);
-  // The phone's strip comes in with the first walkthrough (tab-strip.tsx).
-  // Home, sliding away under it, stays where it was instead of dropping 44px.
-  const homeOnly = tab.tabs.every(({ kind }) => kind === "home");
-  const leftBareHome = useRef(homeOnly);
-  if (activeLayerKey === ROUTE_LAYER) leftBareHome.current = homeOnly;
-  const routeLift = phone && activeLayerKey !== ROUTE_LAYER && leftBareHome.current ? { top: -44 } : null;
   const openingLayer = layerPresence(OPENING_LAYER, activeLayerKey, leavingLayerKey);
   const openingName = activeTab?.kind === "walkthrough" ? activeTab.name : "Walkthrough";
 
@@ -143,7 +143,28 @@ export function TabShell({ user, isNightly, children }: Props) {
     });
   };
 
+  // A phone has no tab strip: the walk itself holds Back, your picture and
+  // Rename, as Survey's.
+  const [renameAsked, setRenameAsked] = useState<{ walkthroughId: string; name: string } | null>(null);
+  const goHomeRef = useRef(() => {});
+  useEffect(() => {
+    goHomeRef.current = () => {
+      tab.setActive(0);
+      activateHome();
+    };
+  });
+  const { id: userId, email, displayName } = user;
+  const phoneFrame = useMemo(
+    () => ({
+      user: { id: userId, email, displayName },
+      onBack: () => goHomeRef.current(),
+      onRename: (walkthroughId: string, name: string) => setRenameAsked({ walkthroughId, name }),
+    }),
+    [userId, email, displayName],
+  );
+
   return (
+    <PhoneWalkFrameProvider value={phoneFrame}>
     <div
       data-testid="tab-shell"
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--bg-canvas)]"
@@ -157,6 +178,7 @@ export function TabShell({ user, isNightly, children }: Props) {
           reorderTabs: tab.reorderTabs,
         }}
         user={user}
+        renameAsked={renameAsked}
         isNightly={isNightly}
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}
@@ -170,7 +192,7 @@ export function TabShell({ user, isNightly, children }: Props) {
         <div
           data-tab-layer={ROUTE_LAYER}
           className="absolute inset-0 min-h-0 flex flex-col"
-          style={{ ...routeLayer.style, ...routeLift }}
+          style={routeLayer.style}
           aria-hidden={routeLayer.ariaHidden}
           inert={routeLayer.inert}
         >
@@ -263,5 +285,6 @@ export function TabShell({ user, isNightly, children }: Props) {
         })}
       </div>
     </div>
+    </PhoneWalkFrameProvider>
   );
 }

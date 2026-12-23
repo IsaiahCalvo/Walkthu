@@ -357,7 +357,7 @@ function CalmViewCardBody({
   const scrollNow = PAGE_SCROLLS.find((option) => option.id === scroll)?.label ?? "Down";
   const columnsNow = gridOn ? (columns === "auto" ? "Auto" : `${columns} ${rows ? "down" : "across"}`) : "Grid only";
   return (
-    <div data-testid="view-card" data-calm="true" className="view-card-calm">
+    <div data-testid="view-card" data-calm="true" data-phone={phone || undefined} className="view-card-calm">
       <div className="view-card-calm__head">View</div>
       {zoom}
       <div className="view-card-calm__rows">
@@ -404,7 +404,7 @@ function CalmViewCardBody({
             </CalmRow>
           </>
         ) : null}
-        {spreadsEnabled ? (
+        {spreadsEnabled && !phone ? (
             <CalmRow label="Scroll" value={scrollNow} cells={PAGE_SCROLLS.length}>
               {PAGE_SCROLLS.map((option) => {
                 const off = option.id === "paged" && gridOn;

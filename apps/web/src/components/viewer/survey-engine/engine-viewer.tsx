@@ -176,7 +176,7 @@ export type EngineViewerProps = {
   onDocumentLoaded?: () => void;
   onPageChanged?: (pageNumber: number) => void;
   onZoomChanged?: (scale: number, fitMode: SurveyEngineZoomChange["fitMode"]) => void;
-  onZoomPhase?: (phase: "gesture-start" | "settle") => void;
+  onZoomPhase?: (phase: "gesture-start" | "settle", source?: string) => void;
   onPageRendered?: (pageNumber: number) => void;
 };
 
@@ -338,10 +338,10 @@ export function EngineViewer({
   const handleZoomChanged = useCallback((event: SurveyEngineZoomChange) => {
     callbacks.current.onZoomChanged?.(event.raw.scale, event.fitMode);
   }, []);
-  const handleZoomPhase = useCallback((phase: "gesture-start" | "settle") => {
+  const handleZoomPhase = useCallback((phase: "gesture-start" | "settle", detail?: unknown) => {
     // A pinch or wheel zoom takes the plan away from a half-drawn edit.
     if (phase === "gesture-start") editCancelRef.current?.cancelAll();
-    callbacks.current.onZoomPhase?.(phase);
+    callbacks.current.onZoomPhase?.(phase, (detail as { source?: string } | undefined)?.source);
   }, []);
   const handleLoaded = useCallback(() => callbacks.current.onDocumentLoaded?.(), []);
   const handleRendered = useCallback(

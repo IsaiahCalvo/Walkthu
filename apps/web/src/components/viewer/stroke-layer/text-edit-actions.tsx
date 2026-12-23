@@ -7,6 +7,7 @@ import {
   placeBesideMark,
   visibleAreaInHost,
 } from "@/vendor/survey-viewer/src/utils/pageAnchoredControls.js";
+import { useMarkTextTyping } from "../text-typing-store";
 
 /** Survey's sizes: a 20px disc in a 44px target, 8px apart. */
 const TARGET = 44;
@@ -36,6 +37,7 @@ export function TextEditActions({
   onCancel: () => void;
   onKeep: () => void;
 }) {
+  useMarkTextTyping();
   const pairRef = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<{ left: number; top: number; side: string } | null>(null);
   const leaderKey = leader.map((point) => `${point.x},${point.y}`).join(" ");

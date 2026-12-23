@@ -201,6 +201,16 @@ export function DarkPagesButton({
   );
 }
 
+/** Survey's eye: closed (struck through) while the marks are hidden. */
+export function MarksEye({ hidden, size, className }: { hidden: boolean; size?: number; className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      {hidden ? <line x1="3" y1="3" x2="21" y2="21" /> : <circle cx="12" cy="12" r="3" />}
+    </svg>
+  );
+}
+
 /** Nightly "suite-match": Survey's Hide marks switch (marks-hidden.ts), an
  * eye that closes while the marks are hidden. */
 export function HideMarksButton({
@@ -212,12 +222,7 @@ export function HideMarksButton({
   onToggle: () => void;
   calm?: boolean;
 }) {
-  const glyph = (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={calm ? undefined : "h-[18px] w-[18px]"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-      {hidden ? <line x1="3" y1="3" x2="21" y2="21" /> : <circle cx="12" cy="12" r="3" />}
-    </svg>
-  );
+  const glyph = <MarksEye hidden={hidden} className={calm ? undefined : "h-[18px] w-[18px]"} />;
   const tip = hidden ? "Show all marks" : "Hide all marks";
   if (calm) {
     return (
