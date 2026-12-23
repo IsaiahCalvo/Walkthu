@@ -35,7 +35,14 @@ name: 6-try
 - takeScreenshot: 6-open
 # Away and back: the page must show again, at the same height.
 - tapOn: "Back to documents"
-- tapOn: "Stand-in plan.*"
+# The row's own name: the walk sliding away still shows "Stand-in plan" in its
+# header, and a tap by that name alone lands there.
+- extendedWaitUntil:
+    visible: "Stand-in plan On this device.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Stand-in plan On this device.*"
 - extendedWaitUntil:
     visible: "Pan tool"
     timeout: 30000
