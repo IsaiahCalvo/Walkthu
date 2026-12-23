@@ -45,6 +45,7 @@ import { useNodeDockSelection } from "../use-node-dock-selection";
 import { useViewerAudioSession } from "../use-viewer-audio-session";
 import { MobileSheetHandoff } from "../mobile-sheet-handoff";
 import { useLiveThumbnailCapture } from "../use-live-thumbnail-capture";
+import { useStampPageTool } from "../stroke-layer/stamp-tool";
 import { useViewerToolState } from "../use-viewer-tool-state";
 import { PhoneHeaderPages } from "../phone-header-pages";
 import { MarksHiddenChip } from "../marks-hidden-chip";
@@ -105,15 +106,14 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const name = initialData.name;
   const deviceFile = isDeviceWalkthrough(initialData.id);
   useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
-  const { activeTool, setActiveTool } = useViewerToolState({
-    initialTool:
-      deviceFile && initialViewerSession?.activeTool === "place-node"
-        ? "select"
-        : (initialViewerSession?.activeTool ?? "select"),
+  const { activeTool: armedTool, setActiveTool } = useViewerToolState({
+    // Every open starts on Pan, as in Survey.
+    initialTool: "pan",
     readonly: mode === "readonly",
     isActive,
     refuseTool: deviceFile ? refuseNodeTool : undefined,
   });
+  const activeTool = useStampPageTool(armedTool);
   const { selectedTemplateId, selectedNodeTypeId, setSelectedTemplateId, setSelectedNodeTypeId } =
     useNodeDockSelection({
       walkthroughId: initialData.id,
@@ -319,7 +319,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
           style={viewerEditorialStyle}
         >
           <ViewerToolbar
-            activeTool={activeTool}
+            activeTool={armedTool}
             onToolChange={setActiveTool}
             actions={
               <>
@@ -534,7 +534,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
 
                 {mode === "edit" && isActive ? (
                   <FavoriteToolsDock
-                    activeTool={activeTool}
+                    activeTool={armedTool}
                     onToolChange={setActiveTool}
                     selectedNodeTypeId={selectedNodeTypeId}
                     onNodeTypeChange={setSelectedNodeTypeId}

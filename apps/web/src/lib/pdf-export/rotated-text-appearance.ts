@@ -15,7 +15,7 @@ import {
 import { pdfNumberToken as n } from "./appearance-stream";
 import { unicodeTextImage } from "./unicode-text-appearance";
 import { layoutMultilineTextFast } from "./multiline-text-layout";
-import { textBoxFrame, textFont } from "@/lib/text-format";
+import { textBoxFrame, textBoxPaddingPx, textFont } from "@/lib/text-format";
 import {
   cloudCommands,
   cloudFillCommands,
@@ -253,7 +253,7 @@ export function rotatedTextAppearance(a: ExportText, ctx: AdapterContext) {
   if (w <= 0 || rawH <= 0) return null;
   const font = getStandardTextFont(a, ctx),
     fontSize = cssPixelsToPdfPoints(a.fontSizePx, ctx.userUnit),
-    pad = cssPixelsToPdfPoints(a.callout ? 6 : 2, ctx.userUnit);
+    pad = cssPixelsToPdfPoints(textBoxPaddingPx(a.callout ? "callout" : "text", a.format), ctx.userUnit);
   const requiredH = measureFreeTextRequiredHeightPt(a, font, w, fontSize, pad);
   const extraH = Math.max(0, requiredH - rawH);
   const downUx = (blRaw!.x - tl!.x) / rawH;

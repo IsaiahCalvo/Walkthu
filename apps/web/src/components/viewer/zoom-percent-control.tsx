@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import {
   clampZoomPercent,
+  MAX_ZOOM_PERCENT,
   MIN_ZOOM_PERCENT,
   normalizeZoomPercentInput,
 } from "./zoom-controls-model";
+import { FooterSlot, RAIL_BUTTON, RAIL_VALUE, RailGlyph } from "./zoom-control-primitives";
 
 export function ZoomPercentControl({
   percentValue,
@@ -45,67 +47,63 @@ export function ZoomPercentControl({
   }
 
   const zoomOut = (
-    <button
-      type="button"
-      onClick={onZoomOut}
-      aria-label="Zoom out"
-      className="flex h-6 w-6 items-center justify-center rounded text-[13px] phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
-    >
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 12h14" /></svg>
+    <button type="button" onClick={onZoomOut} aria-label="Zoom out" data-tip-side="left" className={RAIL_BUTTON}>
+      <RailGlyph name="minus" />
     </button>
   );
   const zoomIn = (
-    <button
-      type="button"
-      onClick={onZoomIn}
-      aria-label="Zoom in"
-      className="flex h-6 w-6 items-center justify-center rounded text-[13px] phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
-    >
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+    <button type="button" onClick={onZoomIn} aria-label="Zoom in" data-tip-side="left" className={RAIL_BUTTON}>
+      <RailGlyph name="plus" />
     </button>
   );
 
   return (
-    <div
-      className={`flex ${railOpen ? "h-8 min-w-[92px] items-center justify-center gap-0.5 px-1" : "flex-col items-center gap-0.5"}`}
-    >
+    <div className={`flex items-center ${railOpen ? "h-8 min-w-[92px] justify-center gap-0.5 px-1" : "flex-col gap-1"}`}>
       {/* Tab follows the screen (#953): on the closed rail the buttons
           stand in a column, Zoom in on top; in a row, Zoom out leads. */}
       {railOpen ? zoomOut : zoomIn}
       {isEditingPercent ? (
-        <span className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
-          <input
-            ref={inputRef}
-            value={percentInput}
-            onChange={(event) => {
-              const nextValue = normalizeZoomPercentInput(event.target.value);
-              setPercentInput(nextValue ? `${nextValue}%` : "");
-            }}
-            onBlur={() => commitPercentEdit(percentInput)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.currentTarget.blur();
-              }
-              if (event.key === "Escape") {
-                setIsEditingPercent(false);
-              }
-              if (event.key.length === 1 && !/\d/.test(event.key)) {
-                event.preventDefault();
-              }
-            }}
-            aria-label="Zoom percentage"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            className="h-4 w-[6ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
-          />
+        <span className={`${RAIL_VALUE} text-[10px] font-medium text-[var(--text-2)]`}>
+          <FooterSlot widest={`${MAX_ZOOM_PERCENT}%`}>
+            <input
+              ref={inputRef}
+              value={percentInput}
+              onChange={(event) => {
+                const nextValue = normalizeZoomPercentInput(event.target.value);
+                setPercentInput(nextValue ? `${nextValue}%` : "");
+              }}
+              onBlur={() => commitPercentEdit(percentInput)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.currentTarget.blur();
+                }
+                if (event.key === "Escape") {
+                  setIsEditingPercent(false);
+                }
+                if (event.key.length === 1 && !/\d/.test(event.key)) {
+                  event.preventDefault();
+                }
+              }}
+              aria-label="Zoom percentage"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              className="absolute inset-0 w-full bg-transparent p-0 text-center tabular-nums outline-none"
+            />
+          </FooterSlot>
         </span>
       ) : (
-        <span
-          onDoubleClick={beginPercentEdit}
-          className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
+        <button
+          type="button"
+          onClick={beginPercentEdit}
+          aria-label={`Zoom ${percentLabel}`}
+          data-tip="Zoom level: click to type a percentage"
+          data-tip-side="left"
+          className={`${RAIL_VALUE} text-[10px] font-medium text-[var(--text-2)] hover:bg-[var(--hover)] active:bg-[var(--pressed)]`}
         >
-          {percentLabel}
-        </span>
+          <FooterSlot widest={`${MAX_ZOOM_PERCENT}%`}>
+            <span className="justify-self-center [grid-area:1/1]">{percentLabel}</span>
+          </FooterSlot>
+        </button>
       )}
       {railOpen ? zoomIn : zoomOut}
     </div>

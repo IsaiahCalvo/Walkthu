@@ -1,0 +1,197 @@
+/* Survey's Stamp card: SelectionPropertiesPanel.css (.props-panel) and
+   StampPickerCard.css. */
+.stamp-card {
+  position: fixed;
+  z-index: 96;
+  display: flex;
+  width: 260px;
+  max-height: calc(100vh - 140px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-1);
+  font-size: 13px;
+  line-height: normal;
+}
+
+.stamp-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stamp-card__title {
+  min-width: 0;
+  flex: 1;
+  font-weight: 600;
+}
+
+.stamp-card__close {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+
+@media (hover: hover) {
+  .stamp-card__close:hover {
+    background: var(--hover);
+  }
+}
+
+.stamp-card__close:active {
+  background: var(--pressed);
+  transition-duration: 0s;
+}
+
+.stamp-card__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0 12px;
+}
+
+.stamp-card__group {
+  padding: 10px 12px 6px;
+  font-weight: 600;
+}
+
+.stamp-card__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+/* The tile is paper the theme never paints, so hover shows as a ring. */
+.stamp-card__tile {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color var(--motion-state) var(--ease-state);
+}
+
+@media (hover: hover) {
+  .stamp-card__tile:hover {
+    border-color: var(--edge);
+  }
+}
+
+.stamp-card__tile[aria-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.stamp-card__stamp {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stamp-card__own {
+  position: relative;
+}
+
+.stamp-card__remove {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-state);
+}
+
+.stamp-card__own:hover .stamp-card__remove,
+.stamp-card__remove:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .stamp-card__remove {
+    opacity: 1;
+  }
+}
+
+.stamp-card__form {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.stamp-card__form input {
+  height: 28px;
+  min-width: 0;
+  flex: 1;
+  padding: 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 13px;
+}
+
+.stamp-card__form input::placeholder {
+  color: var(--text-3);
+}
+
+.stamp-card__form button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--hover);
+  font-weight: 500;
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+
+@media (hover: hover) {
+  .stamp-card__form button:not(:disabled):hover {
+    background: var(--surface-3);
+  }
+}
+
+.stamp-card__form button:disabled {
+  color: var(--disabled-ink);
+  cursor: not-allowed;
+}
+
+.stamp-card__error {
+  padding: 8px 12px 0;
+  color: var(--danger-text);
+  font-size: 12px;
+}
+
+@media (pointer: coarse), screen and (max-device-width: 599px) {
+  .stamp-card__close,
+  .stamp-card__form input,
+  .stamp-card__form button {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .stamp-card__form input {
+    font-size: 16px;
+  }
+}

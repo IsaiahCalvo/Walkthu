@@ -2,6 +2,7 @@
 
 import { isSnapToggleKey } from "./selection/mark-snapping";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 import type { ToolId } from "./viewer-toolbar";
 import {
   getViewerToolHotkey,
@@ -31,7 +32,7 @@ function spacePressesFocusedControl(target: EventTarget | null): boolean {
 }
 
 function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
-  return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
+  return readonly && !READONLY_TOOL_IDS.has(tool) ? "pan" : tool;
 }
 
 /** Something is open that Escape closes first (a Node's card, a menu, a dialog). */
@@ -86,8 +87,8 @@ export function useViewerToolState({
   useEffect(() => {
     if (!readonly || READONLY_TOOL_IDS.has(activeToolRef.current)) return;
     spacePanRestoreToolRef.current = null;
-    activeToolRef.current = "select";
-    setActiveToolState("select");
+    activeToolRef.current = "pan";
+    setActiveToolState("pan");
   }, [readonly]);
 
   const restoreSpacePanTool = useCallback(() => {
@@ -118,11 +119,11 @@ export function useViewerToolState({
           return;
         }
         if (hasBlockingEscapeOverlay()) return;
-        if (activeToolRef.current === "select") return;
+        if (activeToolRef.current === "pan" && !spacePanRestoreToolRef.current) return;
         event.preventDefault();
         spacePanRestoreToolRef.current = null;
-        activeToolRef.current = "select";
-        setActiveToolState("select");
+        activeToolRef.current = "pan";
+        setActiveToolState("pan");
         return;
       }
 
@@ -146,9 +147,13 @@ export function useViewerToolState({
 
       const nextTool = modifiedTool ?? getViewerToolHotkey(event.key);
       if (!nextTool) return;
+      // Shift gives a key a second job on Select and Eraser only, as in Survey.
+      if (!modifiedTool && event.shiftKey && nextTool !== "select" && nextTool !== "eraser") return;
       if (readonly && !READONLY_TOOL_IDS.has(nextTool)) return;
       if (refuseTool?.(nextTool)) return;
       event.preventDefault();
+      // Shift with the Eraser's key is the partial eraser, as in Survey.
+      if (nextTool === "eraser" && event.shiftKey) getStrokeStyleStore().setEraserSettings({ mode: "partial" });
       spacePanRestoreToolRef.current = null;
       activeToolRef.current = nextTool;
       setActiveToolState(nextTool);

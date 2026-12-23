@@ -20,6 +20,8 @@ export type FeatureFlag = {
   env?: string;
   /** Rollout flag default when no override/env is set. */
   defaultOn?: boolean;
+  /** Off in every build until it comes back, as Survey's `hidden`. */
+  hidden?: boolean;
 };
 
 export const FEATURE_FLAGS = Object.freeze({
@@ -44,11 +46,13 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: "rollout",
     defaultOn: true,
   }),
+  // Hidden (owner 2026-12-08: "I want to hide the tape tool and the laser
+  // tool"), as Survey has it.
   "laser-pointer": Object.freeze({
     label:
       "Laser pointer: a glowing line that follows the pen, mouse or finger and fades away; never saved",
-    stage: "rollout",
-    defaultOn: true,
+    stage: "beta",
+    hidden: true,
   }),
   "align-marks": Object.freeze({
     label: "Align and space picked marks (mark menu)",
@@ -187,6 +191,7 @@ export type FeatureContext = {
 export function isFeatureOn(key: FeatureFlagKey, ctx: FeatureContext): boolean {
   const flag: FeatureFlag | undefined = FEATURE_FLAGS[key];
   if (!flag) return false;
+  if (flag.hidden && !ctx.testBuild) return false;
   if (flag.stage === "beta" && ctx.channel === "stable" && !ctx.testBuild) {
     return false;
   }
