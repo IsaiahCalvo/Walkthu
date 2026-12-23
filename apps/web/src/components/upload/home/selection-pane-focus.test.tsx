@@ -12,7 +12,7 @@ function Harness({ onLeaveFocus }: { onLeaveFocus: () => void }) {
   const [shown, setShown] = useState(true);
   return shown ? (
     <SelectionPane
-      names={["Level 1", "Level 2"]}
+      docs={[{ id: "1", name: "Level 1" }, { id: "2", name: "Level 2" }] as never}
       actions={[{ key: "delete", verb: "Delete", label: "Delete", icon: null, can: true, run: () => setShown(false) }] as never}
       onClear={() => setShown(false)}
       onLeaveFocus={onLeaveFocus}

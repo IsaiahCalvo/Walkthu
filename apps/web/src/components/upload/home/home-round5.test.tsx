@@ -54,7 +54,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -67,9 +66,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
     ...overrides,
   };
 }

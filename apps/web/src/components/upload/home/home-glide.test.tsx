@@ -55,7 +55,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -68,9 +67,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
     ...overrides,
   };
 }
@@ -111,29 +107,6 @@ describe("Home's list glides instead of jumping (KAL-865)", () => {
     expect(fake.on(card("c"))[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
   });
 
-  it("a notice fades in and the list card glides down from where it was; its rows ride along", () => {
-    const view = render(<HomeIndex {...props()} />);
-    view.rerender(<HomeIndex {...props({ deleteError: "Offline" })} />);
-    const notice = document.querySelector<HTMLElement>('[data-home-notice="delete-error"]')!;
-    expect(fake.on(notice)[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
-    expect(translateOf(fake.on(screen.getByTestId("dropzone"))[0])).toBe("0px -40px");
-    expect(fake.on(card("a"))).toHaveLength(0);
-  });
-
-  it("a notice that goes stays drawn, lifeless, while it fades, and the card rises into its place", () => {
-    const view = render(<HomeIndex {...props({ deleteError: "Offline" })} />);
-    view.rerender(<HomeIndex {...props({ deleteError: null })} />);
-    expect(screen.queryByRole("alert")).toBeNull();
-    const ghost = document.querySelector<HTMLElement>("main > [data-exit-ghost]")!;
-    expect(ghost).not.toBeNull();
-    expect(ghost.getAttribute("aria-hidden")).toBe("true");
-    expect(ghost.textContent).toContain("Couldn");
-    expect(ghost.style.position).toBe("absolute");
-    expect(translateOf(fake.on(screen.getByTestId("dropzone"))[0])).toBe("0px 40px");
-    fake.on(ghost)[0].finish();
-    expect(ghost.isConnected).toBe(false);
-  });
-
   it("the bulk actions wrapping the phone header slide the list down instead of shoving it", () => {
     const view = render(<HomeIndex {...props({ selectMode: false })} />);
     view.rerender(<HomeIndex {...props({ selectMode: true })} />);
@@ -153,7 +126,7 @@ describe("Home's list glides instead of jumping (KAL-865)", () => {
 
   it("changes at once under Reduce motion", () => {
     setReducedMotion(true);
-    const view = render(<HomeIndex {...props({ deleteError: "Offline" })} />);
+    const view = render(<HomeIndex {...props()} />);
     view.rerender(<HomeIndex {...props({ walkthroughs: [B, C] })} />);
     expect(fake.calls).toHaveLength(0);
     expect(document.querySelector("[data-exit-ghost]")).toBeNull();

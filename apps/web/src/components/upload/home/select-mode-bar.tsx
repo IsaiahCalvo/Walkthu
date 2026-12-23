@@ -6,6 +6,7 @@ import { selectAllCheckState, selectAllState, selectModeActionState } from "./do
 import { HomeRowMenu, menuAtButton, type RowMenuAt } from "./home-row-menu";
 import { ACTION_ICONS, MoreDots } from "@/components/ui/action-icons";
 import { HomeIcon } from "./home-icons";
+import { useSelectLoadout } from "./use-select-loadout";
 
 /**
  * Home's Select mode, one control set for Documents, Projects and Archive,
@@ -22,6 +23,9 @@ import { HomeIcon } from "./home-icons";
 export type SelectAction = {
   key: string;
   label: string;
+  /** The bar's own shorter name, where the menus say more ("Move" on the
+   * bar, "Move to project…" in the pane), as Survey's. */
+  barLabel?: string;
   /** The verb in "Select something to …". */
   verb: string;
   icon: ReactNode;
@@ -43,6 +47,10 @@ const PHONE_ICON_BUTTON = "h-11 w-11 [&_svg]:!h-[18px] [&_svg]:!w-[18px]";
  * glyph and a see-through pad to 44px. */
 const ROW_BAR_BUTTON =
   "home-count-btn relative inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 after:absolute after:-inset-2 after:content-[''] aria-disabled:cursor-not-allowed";
+
+/** The desktop ⋯ is Survey's .hub-icon-btn: a quiet 24px box, a 14px glyph. */
+const MORE_BUTTON =
+  "home-icon-btn inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] pointer-coarse:h-11 pointer-coarse:w-11 [&_svg]:h-[14px] [&_svg]:w-[14px]";
 
 /** On a phone this many actions show; the rest fold into More, so the bar
  * never scrolls sideways (Survey's "⋯ More actions"). */
@@ -108,7 +116,7 @@ export function SelectModeBar({
       // Survey's .documents-select-actions: 4px between the word and glyphs.
       className={rowBar
         ? "-my-2 flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-x-auto overflow-y-hidden px-0.5 [scrollbar-width:none]"
-        : `flex min-w-0 items-center gap-1 ${phone ? "flex-wrap" : ""}`}
+        : `flex min-w-0 items-center gap-1 ${phone ? "flex-wrap" : "ml-2"}`}
     >
       {/* How many are picked: shown on a phone, read out everywhere. */}
       <span
@@ -122,7 +130,7 @@ export function SelectModeBar({
         <button
           type="button"
           data-testid="select-all-toggle"
-          data-home-control="all"
+          data-section-action="all"
           aria-label={allSelected ? "Select none" : "Select all"}
           aria-disabled={all.enabled ? undefined : true}
           data-tip={all.tooltip}
@@ -131,17 +139,18 @@ export function SelectModeBar({
           data-plain-states=""
           // Survey's select-mode word (SectionIconButton word): 13px/500 in a
           // 28px box, 0 4px, the same 108% / 92% as the glyphs.
-          className={`home-count-btn inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] px-1 text-[13px] font-medium leading-none text-[var(--ink-soft)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] ${phone && !rowBar ? "min-h-11 px-3" : ""} ${rowBar ? "relative after:absolute after:-inset-y-2 after:-inset-x-1 after:content-['']" : ""}`}
+          className={`home-count-btn inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] px-1 text-[13px] font-medium leading-none text-[var(--ink-soft)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] ${phone && !rowBar ? "min-h-11 px-3" : ""} ${rowBar ? "relative after:absolute after:-inset-y-2 after:-inset-x-1 after:content-['']" : ""}`}
         >
           <span className="home-count-btn__word">{allSelected ? "None" : "All"}</span>
         </button>
       ) : null}
       {inline.map((action) => {
-        const state = selectModeActionState(action.verb, action.label, { count, can: action.can });
+        const name = action.barLabel ?? action.label;
+        const state = selectModeActionState(action.verb, name, { count, can: action.can });
         const ink = !state.enabled
           ? "text-[var(--disabled-ink)]"
           : action.danger
-            ? "text-[var(--danger-text)]"
+            ? "text-[var(--destructive)]"
             : "text-[var(--ink-soft)] hover:text-[var(--ink)]";
         return (
           <button
@@ -149,8 +158,8 @@ export function SelectModeBar({
             type="button"
             data-testid={action.testId ?? `select-action-${action.key}`}
             data-select-action={action.key}
-            data-home-control={action.key}
-            aria-label={action.label}
+            data-section-action={action.key}
+            aria-label={name}
             aria-disabled={state.enabled ? undefined : true}
             data-tip={state.tooltip}
             data-tip-side="below"
@@ -166,25 +175,28 @@ export function SelectModeBar({
           </button>
         );
       })}
-      {more.length ? (
+      {/* Survey's ⋯: it comes with the first pick, never before. */}
+      {more.length && (count > 0 || moreAt || phone) ? (
         <>
           <button
             ref={moreRef}
             type="button"
             data-testid="select-action-more"
-            data-home-control="more"
+            data-section-action="more"
             data-plain-states=""
             aria-label="More actions"
+            aria-disabled={count > 0 ? undefined : true}
             aria-haspopup="menu"
             aria-expanded={moreAt !== null}
             data-tip="More actions"
             data-tip-side="below"
             onPointerDown={(event) => { touch.current = event.pointerType === "touch"; }}
             onClick={(event) => {
+              if (!(count > 0)) return;
               const button = event.currentTarget;
               setMoreAt((open) => (open ? null : menuAtButton(button, touch.current || phone)));
             }}
-            className={`${iconButton} text-[var(--ink-soft)] hover:text-[var(--ink)]`}
+            className={`${phone ? iconButton : MORE_BUTTON} ${count > 0 ? "hover:text-[var(--ink)]" : "text-[var(--disabled-ink)]"} ${phone && count > 0 ? "text-[var(--ink-soft)]" : ""}`}
           >
             <MoreDots />
           </button>
@@ -242,13 +254,17 @@ export function SelectToggle({
   look?: "word" | "icon" | "document" | "count";
 }) {
   const off = disabled && !active;
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  useSelectLoadout(toggleRef);
   if (look !== "word") {
     const word = active ? "Done" : "Select";
     return (
       <button
         type="button"
         data-testid={testId}
-        data-home-control="select"
+        ref={toggleRef}
+        data-section-action="select"
+        data-morph-icon={active ? "editListDone" : "listChecks"}
         aria-label={word}
         aria-pressed={active}
         aria-disabled={off || undefined}
@@ -267,7 +283,6 @@ export function SelectToggle({
     <button
       type="button"
       data-testid={testId}
-      data-home-control="select"
       aria-pressed={active}
       aria-disabled={off || undefined}
       data-tip={off ? "Nothing to select" : undefined}

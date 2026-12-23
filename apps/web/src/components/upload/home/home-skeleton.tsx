@@ -137,15 +137,14 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           data-home-card=""
           data-testid="home-skeleton-card"
         >
-          <div ref={listRef} className="home-ledger-scroll min-h-0 min-w-0 overflow-hidden">
+          <div ref={listRef} className={`home-ledger-scroll min-h-0 min-w-0 overflow-hidden ${preview ? "border-r border-r-[var(--rule)] phone:border-r-0" : ""}`}>
             <Skeleton label="Loading documents…" style={wait}>
               {density === "tiles" ? <SkeletonTiles /> : <SkeletonList columns={columns} density={rowDensity} />}
             </Skeleton>
           </div>
           {preview ? (
             <aside
-              className="box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
-              style={{ borderColor: "var(--rule)" }}
+              className="box-border flex h-full min-h-0 flex-col overflow-hidden p-[18px] phone:hidden"
               data-home-pane=""
               data-testid="home-skeleton-preview"
             >

@@ -165,10 +165,11 @@ export function useProjectListActions({
           ? `${archivedMessage(done.length, "project")}. ${failed} couldn’t move.`
           : `Couldn’t delete: ${firstError || "Try again."}`,
         undo,
+        many: done.length > 1,
       });
       return;
     }
-    showToast({ text: archivedMessage(done.length, "project"), undo });
+    showToast({ text: archivedMessage(done.length, "project"), undo, many: done.length > 1 });
   }, [confirm, hide, onChanged, restore, showToast, userId]);
 
   // The same renamed entry each render, so an effect keyed on the picked

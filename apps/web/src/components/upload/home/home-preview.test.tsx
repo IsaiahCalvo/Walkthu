@@ -60,7 +60,8 @@ describe("Documents preview, built as Survey's (KAL-907)", () => {
     render(<HomeIndex {...props()} />);
     fireEvent.click(screen.getByRole("button", { name: "Close preview" }));
     expect(screen.queryByTestId("walkthrough-preview")).toBeNull();
-    expect(card("w1").getAttribute("data-picked")).toBeNull();
+    // The row keeps its fill with the pane shut, as Survey's.
+    expect(card("w1").getAttribute("data-picked")).toBe("true");
     fireEvent.click(card("w2"));
     expect(within(screen.getByTestId("walkthrough-preview")).getByRole("heading", { name: "Level 2" })).toBeTruthy();
   });
@@ -174,7 +175,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -187,9 +187,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
     ...overrides,
   };
 }

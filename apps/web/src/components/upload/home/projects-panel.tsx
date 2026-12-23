@@ -13,6 +13,7 @@ import { createClient } from "@/utils/supabase/client";
 import { BUTTON, BUTTON_PRIMARY, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE, PHONE_CONTROL, PHONE_HEAD, PHONE_HEAD_ACTIONS } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
 import { HomeSearchField } from "./home-search-field";
+import { NewImportWords } from "./new-import-words";
 import { useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { HomeToastProvider, useHomeToast } from "./home-toast";
 import { HomeRowMenu, useRowMenu } from "./home-row-menu";
@@ -57,8 +58,7 @@ function ProjectsPanelBody({
   initialProjectId = null,
   initialDocumentId = null,
   onFile,
-  uploadError,
-  onRetry,
+  uploading = false,
   userId = null,
   onChanged,
   phoneHeaderSlot = null,
@@ -79,8 +79,8 @@ function ProjectsPanelBody({
   /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
   onFile?: (file: File, projectId?: string) => void;
-  uploadError?: string | null;
-  onRetry?: () => void;
+  /** A file is going up: New / Import says so and waits. */
+  uploading?: boolean;
 }) {
   const router = useRouter();
   const documentsById = useMemo(
@@ -390,10 +390,9 @@ function ProjectsPanelBody({
     <HomeSearchField label="Search documents" compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
   );
   const newInProject = project && !loose && project.role !== "viewer" ? (onFile ? (
-    <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label="New / Import in project"
-      onClick={() => setPicker({ project })}>
-      <HomeIcon name="plus" />
-      New / Import
+    <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label={uploading ? "Uploading…" : "New / Import in project"}
+      disabled={uploading} onClick={() => setPicker({ project })}>
+      <NewImportWords uploading={uploading} />
     </button>
   ) : (
     <button type="button" className={`${BUTTON} ${countInHeader ? PHONE_CONTROL : ""}`} disabled={creating} onClick={() => void createWalk(project.id)}>
@@ -463,9 +462,6 @@ function ProjectsPanelBody({
           }}
         />
       ) : null}
-      {uploadError && <div role="alert" className="flex items-center gap-2 px-[18px] pb-3 text-sm text-[var(--danger-text)]">
-        {uploadError}{onRetry && <button type="button" className={BUTTON} onClick={onRetry}>Retry</button>}
-      </div>}
       {picker && onFile && <NewDocumentPicker project={picker.project} onFile={onFile} onClose={() => setPicker(null)}
         onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
         onNewDocument={async () => {

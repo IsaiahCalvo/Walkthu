@@ -24,6 +24,7 @@ export function WalkthroughCard({
   selectMode,
   selected,
   picked = false,
+  onCheck,
   onClick,
   onOpen,
   onOpenIntent,
@@ -49,6 +50,9 @@ export function WalkthroughCard({
   picked?: boolean;
   /** Kept for callers: the columns now come from `columns`. */
   compact?: boolean;
+  /** Several rows are picked: this row shows its box, and a click on it
+   * adds or takes away the row. */
+  onCheck?: (event: MouseEvent<HTMLElement>) => void;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Double-click or Enter: open it, whatever a single click does. */
   onOpen?: () => void;
@@ -98,7 +102,9 @@ export function WalkthroughCard({
         },
       }
     : {};
-  const showMenu = Boolean(onOpenMenu) && !selectMode;
+  // Select mode keeps each row's ⋯; a right-click or a hold is for picking.
+  const showMenu = Boolean(onOpenMenu);
+  const pressMenu = showMenu && !selectMode;
   // KAL-963 (Drawboard phone audit): press and hold a walk with a finger or
   // a pen to open its menu where the finger is, as Drawboard's Dashboard
   // (and Survey's phone list, rowLongPress.js) does. The click that ends the
@@ -106,14 +112,14 @@ export function WalkthroughCard({
   const holdTargetRef = useRef<HTMLButtonElement | null>(null);
   const heldAtRef = useRef(0);
   const hold = useTouchLongPress((press) => {
-    if (!showMenu) return;
+    if (!pressMenu) return;
     heldAtRef.current = Date.now();
     try { navigator.vibrate?.(10); } catch { /* no haptics */ }
     onOpenMenu?.({ x: press.x, y: press.y, touch: true, trigger: holdTargetRef.current });
   });
   const onPressDown = (event: PointerEvent<HTMLButtonElement>) => {
     intentProps.onPointerDown();
-    if (!showMenu) return;
+    if (!pressMenu) return;
     holdTargetRef.current = event.currentTarget;
     hold.onPointerDown(event);
   };
@@ -124,14 +130,22 @@ export function WalkthroughCard({
     }
     onClick(event);
   };
-  const onContextMenu = showMenu
+  const onContextMenu = pressMenu
     ? (event: MouseEvent<HTMLButtonElement>) => {
         event.preventDefault();
         // Android sends its own contextmenu for a held finger after ours
         // has already opened the menu: keep that one.
         if (Date.now() - heldAtRef.current < 1500) return;
         hold.cancelForNativeMenu();
-        onOpenMenu?.({ x: event.clientX, y: event.clientY, touch: false, trigger: event.currentTarget });
+        const row = event.currentTarget;
+        // The keyboard's menu key comes with no pointer place.
+        const byKey = event.button !== 2 && event.clientX === 0 && event.clientY === 0;
+        const box = row.getBoundingClientRect();
+        // 2px off the pointer, so letting go never lands on the first row.
+        const point = byKey
+          ? { x: box.left + 280, y: box.top + box.height / 2 }
+          : { x: event.clientX + 2, y: event.clientY + 2 };
+        onOpenMenu?.({ ...point, touch: false, trigger: row, fromPointer: true });
       }
     : undefined;
   // A desktop row drags onto a project in the side menu (Survey's list). The
@@ -149,6 +163,7 @@ export function WalkthroughCard({
     <MoreButton
       name={w.name}
       placement={layout}
+      hideOnPhone={selectMode}
       onOpen={(at) => onOpenMenu?.(at)}
     />
   ) : null;
@@ -220,9 +235,9 @@ export function WalkthroughCard({
   const cell = (key: LedgerColumns["keys"][number]) => {
     if (key === "project") {
       return (
-        // No project: Survey's empty cell, a dash in the cell's own words.
+        // No project: an empty cell, as Survey's.
         <span key={key} className="min-w-0 truncate pr-3 text-[12px] phone:hidden" style={{ color: "var(--ink-muted)" }} data-ledger-cell="project" data-empty={project ? undefined : ""}>
-          {project || "—"}
+          {project}
         </span>
       );
     }
@@ -331,6 +346,22 @@ export function WalkthroughCard({
       {columns.keys.map(cell)}
       <span aria-hidden="true" className="phone:hidden" />
     </button>
+    {onCheck && !selectMode ? (
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={isSelected}
+        aria-label={`Select ${w.name}`}
+        data-plain-states=""
+        data-testid="walkthrough-card-check"
+        // Shift-click picks a range; it must not paint a text selection.
+        onMouseDown={(event) => { if (event.shiftKey) event.preventDefault(); }}
+        onClick={onCheck}
+        className="group relative z-[1] col-start-1 row-start-1 flex h-7 w-7 cursor-pointer items-center justify-center self-center justify-self-center rounded-[6px] phone:hidden"
+      >
+        <SelectCheckbox checked={isSelected} />
+      </button>
+    ) : null}
     {labelsColumn >= 0 && onLabels ? (
       <span
         className="relative z-[1] row-start-1 flex min-w-0 items-center self-center pr-2 phone:hidden"
@@ -356,9 +387,12 @@ const DEFAULT_LEDGER: LedgerColumns = homeLedgerColumns({ shown: DEFAULT_HOME_CO
 function MoreButton({
   name,
   placement,
+  hideOnPhone = false,
   onOpen,
 }: {
   name: string;
+  /** Select mode on a phone puts the check in its place. */
+  hideOnPhone?: boolean;
   placement: "list" | "grid" | "tile";
   onOpen: (at: RowMenuAt) => void;
 }) {
@@ -377,7 +411,7 @@ function MoreButton({
       data-tip="More actions"
       data-tip-side="below"
       // Home's one ⋯ (home-row-menu.tsx), placed on the card.
-      className={`${ROW_MORE_BUTTON} pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] ${
+      className={`${ROW_MORE_BUTTON} pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] phone:min-h-[44px] phone:min-w-[44px] ${hideOnPhone ? "phone:hidden" : ""} ${
         placement === "tile"
           ? "relative"
           : placement === "grid"

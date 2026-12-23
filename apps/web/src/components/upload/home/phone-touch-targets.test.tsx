@@ -199,7 +199,6 @@ describe("Phone 44px touch targets (#411)", () => {
           templates={[SAMPLE_TEMPLATE]}
           selectMode={false}
           selectedIds={new Set()}
-          deleteError={null}
           onToggleSelect={vi.fn()}
           onOpenWalkthrough={vi.fn()}
           onEnterSelectMode={vi.fn()}
@@ -213,9 +212,6 @@ describe("Phone 44px touch targets (#411)", () => {
           onLoadMoreWalkthroughs={vi.fn()}
           onJumpToTemplates={vi.fn()}
           onUpload={vi.fn()}
-          uploadDisabled={false}
-          uploadError={null}
-          onRetryUpload={vi.fn()}
         />
         <Segment
           value="std"

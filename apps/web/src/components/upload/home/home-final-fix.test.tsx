@@ -67,7 +67,6 @@ function Home(overrides: Partial<Props> & { startSelectMode?: boolean }) {
       templates={[]}
       selectMode={selectMode}
       selectedIds={selectedIds}
-      deleteError={null}
       onToggleSelect={(id) => setSelectedIds((prev) => {
         const next = new Set(prev);
         if (next.has(id)) next.delete(id);
@@ -84,9 +83,6 @@ function Home(overrides: Partial<Props> & { startSelectMode?: boolean }) {
       onLoadMoreWalkthroughs={vi.fn()}
       onJumpToTemplates={vi.fn()}
       onUpload={vi.fn()}
-      uploadDisabled={false}
-      uploadError={null}
-      onRetryUpload={vi.fn()}
       {...overrides}
     />
   );
@@ -207,7 +203,7 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
     fireEvent.click(card("a"));
     const bar = screen.getByRole("toolbar", { name: "Selection actions" });
     await act(async () => {
-      fireEvent.click(within(bar).getByRole("button", { name: "Move to project…" }));
+      fireEvent.click(within(bar).getByRole("button", { name: "Move" }));
     });
     const dialog = screen.getByTestId("move-to-project-dialog");
     expect(document.activeElement).toBe(within(dialog).getByRole("searchbox", { name: "Search projects" }));

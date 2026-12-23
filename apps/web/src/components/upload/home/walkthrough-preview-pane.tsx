@@ -64,8 +64,7 @@ export function WalkthroughPreviewPane({
       aria-label={leaving ? undefined : "Preview"}
       data-testid={leaving ? undefined : "walkthrough-preview"}
       data-home-pane=""
-      className="relative box-border flex h-full min-h-0 flex-col overflow-hidden border-l p-[18px] phone:hidden"
-      style={{ borderColor: "var(--rule)" }}
+      className="relative box-border flex h-full min-h-0 flex-col overflow-hidden p-[18px] phone:hidden"
     >
       <div className="flex flex-none items-center justify-between">
         <span className={LABEL}>Preview</span>

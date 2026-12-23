@@ -410,7 +410,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
           style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
         <span className="min-w-0 phone:hidden">
           <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
-          <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
+          <span className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
         </span>
       </button>
       {shown ? (

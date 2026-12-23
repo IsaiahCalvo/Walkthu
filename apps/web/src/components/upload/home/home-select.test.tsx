@@ -56,7 +56,6 @@ function Home(overrides: Partial<Props> & { startSelectMode?: boolean }) {
       templates={[]}
       selectMode={selectMode}
       selectedIds={selectedIds}
-      deleteError={null}
       onToggleSelect={(id) => setSelectedIds((prev) => {
         const next = new Set(prev);
         if (next.has(id)) next.delete(id);
@@ -73,9 +72,6 @@ function Home(overrides: Partial<Props> & { startSelectMode?: boolean }) {
       onLoadMoreWalkthroughs={vi.fn()}
       onJumpToTemplates={vi.fn()}
       onUpload={vi.fn()}
-      uploadDisabled={false}
-      uploadError={null}
-      onRetryUpload={vi.fn()}
       {...overrides}
     />
   );
@@ -137,7 +133,7 @@ describe("picking documents on a desktop", () => {
     expect(within(pane).getByRole("heading", { name: "2 documents selected" })).toBeTruthy();
     expect(within(pane).getByText("Alpha")).toBeTruthy();
     const actions = [...pane.querySelectorAll("[data-pane-action]")].map((el) => el.getAttribute("data-pane-action"));
-    expect(actions).toEqual(["duplicate", "move", "copy", "share", "delete", "download", "labels"]);
+    expect(actions).toEqual(["download", "move", "copy", "duplicate", "labels", "share", "delete"]);
     // Share works on one document; with two it says so instead.
     expect(pane.querySelector("[data-pane-action='share']")!.getAttribute("data-tip")).toBe("Share one document at a time");
     fireEvent.click(within(pane).getByRole("button", { name: "Clear selection" }));
@@ -152,7 +148,7 @@ describe("Select mode", () => {
     expect(screen.getByTestId("select-mode-toggle").textContent).toBe("Done");
     const bar = screen.getByRole("toolbar", { name: "Selection actions" });
     // Nothing picked: every action is off and says what is missing.
-    expect(within(bar).getByRole("button", { name: "Move to project…" }).getAttribute("data-tip")).toBe("Select something to move");
+    expect(within(bar).getByRole("button", { name: "Move" }).getAttribute("data-tip")).toBe("Select something to move");
     fireEvent.click(within(bar).getByRole("button", { name: "Select all" }));
     expect(picked()).toEqual(["a", "b", "c", "d"]);
     expect(within(bar).getByRole("button", { name: "Select none" }).textContent).toBe("None");

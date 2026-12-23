@@ -41,6 +41,8 @@ export type RowMenuAt = {
   /** A button's menu: its right edge sits here, under the button's right
    * edge, whatever width its words give it (Survey's menuAtButton). */
   endX?: number;
+  /** A right-click on a row (or the menu key), not its ⋯ button. */
+  fromPointer?: boolean;
 };
 
 /** Survey's row menu (.hub-menu): at least 168px, wider when its words are. */
@@ -54,10 +56,11 @@ type View = { at: RowMenuAt | null; label: string; items: RowMenuItem[] };
  * icon, a line above the red row, finger-sized rows when opened by touch.
  *
  * It opens on `at` and closes on null, sliding 8px and fading as the
- * viewer's menus do (SUITE-RULES Motion, menu). From the keyboard (as
- * lib/menu-keyboard.ts): focus starts on the first row that can run, the
- * arrows, Home and End move between rows, and Escape or Tab close it and
- * put focus back on what opened it. An off row stays, dimmed; its reason is
+ * viewer's menus do (SUITE-RULES Motion, menu). Opened from the keyboard,
+ * focus starts on the first row that can run; opened with the mouse it rests
+ * on the menu, no row lit, and the arrow down goes to the first (Survey's
+ * hub menu). The arrows, Home and End move between rows, and Escape or Tab
+ * close it and put focus back on what opened it. An off row stays, dimmed; its reason is
  * its tooltip and its description, and a tap on it shows the reason through
  * `onExplain`, since a finger never sees a tooltip.
  */
@@ -97,7 +100,9 @@ export function HomeRowMenu({
     if (!at) return;
     triggerRef.current = at.trigger ?? (document.activeElement as HTMLElement | null);
     openerRef.current = at.trigger ?? null;
-  }, [at]);
+    const byKeyboard = triggerRef.current?.matches(":focus-visible") ?? false;
+    if (!byKeyboard) menuRef.current?.focus({ preventScroll: true });
+  }, [at, shown]);
 
   const close = useCallback((refocus: boolean) => {
     onClose();
@@ -165,13 +170,14 @@ export function HomeRowMenu({
     <div
       ref={menuRef}
       role={leaving ? undefined : "menu"}
+      tabIndex={-1}
       aria-label={view.label}
       data-testid={leaving ? undefined : testId}
       data-menu-motion={up ? "up" : ""}
       {...leavingProps(leaving)}
       // Survey's .hub-menu: 4px in, --surface-2, a 1px line, 8px corners,
       // the popover shadow; at least `width` wide, wider for longer words.
-      className="fixed z-[200] w-max max-w-[calc(100vw-16px)] rounded-[8px] border p-1 shadow-[var(--shadow-popover)]"
+      className="fixed z-[200] w-max max-w-[calc(100vw-16px)] rounded-[8px] border p-1 shadow-[var(--shadow-popover)] outline-none"
       style={{ left, top: view.at.y, minWidth: width, background: "var(--surface-2)", borderColor: "var(--border)" }}
       onKeyDown={onKeyDown}
       onContextMenu={(event) => event.preventDefault()}

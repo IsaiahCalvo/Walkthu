@@ -252,9 +252,9 @@ describe("Project and Size cells", () => {
     return (name: string) => card.querySelector<HTMLElement>(`[data-ledger-cell="${name}"]`)!;
   }
 
-  it("shows a dash for no project and for an unknown size, in the empty cell's quiet ink", () => {
+  it("leaves no project blank and shows a dash for an unknown size, in quiet ink", () => {
     const cell = row(walk());
-    expect(cell("project").textContent).toBe("—");
+    expect(cell("project").textContent).toBe("");
     expect(cell("project").hasAttribute("data-empty")).toBe(true);
     expect(cell("size").textContent).toBe("—");
     expect(cell("size").style.color).toBe("var(--ink-muted)");
