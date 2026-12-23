@@ -121,6 +121,14 @@ describe("Settings > General, as Survey's", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("keeps keyboard focus as Edit profile and its form swap places", () => {
+    render(<AccountSection user={user} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("First name"));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit profile" }));
+  });
+
   it("cancels an edit without saving", () => {
     render(<AccountSection user={user} />);
     fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));

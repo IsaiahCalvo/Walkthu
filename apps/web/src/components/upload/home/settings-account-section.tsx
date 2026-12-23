@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   deleteAccountAction,
@@ -90,6 +90,18 @@ export function AccountSection({
   const verifiedDeletionEmail = user.verifiedDeletionEmail ?? "";
 
   const [editing, setEditing] = useState(false);
+  // Edit profile and its form take each other's place, which left a keyboard
+  // user's focus nowhere: it goes on to the first field, and back to the button
+  // (as Survey's Settings does).
+  const editProfileRef = useRef<HTMLButtonElement>(null);
+  const firstNameRef = useRef<HTMLInputElement>(null);
+  const wasEditingRef = useRef(false);
+  useEffect(() => {
+    const swapped = wasEditingRef.current !== editing;
+    wasEditingRef.current = editing;
+    if (!swapped || document.documentElement.dataset.focusRing === "pointer") return;
+    (editing ? firstNameRef : editProfileRef).current?.focus({ preventScroll: true });
+  }, [editing]);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -177,6 +189,7 @@ export function AccountSection({
             <div className="flex flex-col gap-1.5">
               <label htmlFor="settings-first-name" className={FORM_LABEL} style={{ color: "var(--text-3)" }}>First name</label>
               <input
+                ref={firstNameRef}
                 id="settings-first-name"
                 type="text"
                 value={firstName}
@@ -240,7 +253,7 @@ export function AccountSection({
         style={{ borderColor: "var(--rule)" }}
       >
         <SettingsSectionHead title="Profile" id="settings-profile-heading">
-          <button type="button" onClick={openProfileEdit} className={SETTINGS_BUTTON_SM}>
+          <button ref={editProfileRef} type="button" onClick={openProfileEdit} className={SETTINGS_BUTTON_SM}>
             Edit profile
           </button>
         </SettingsSectionHead>
