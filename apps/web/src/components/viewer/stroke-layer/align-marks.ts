@@ -25,7 +25,7 @@ export type DistributeMode = (typeof DISTRIBUTE_MODES)[number];
 /** The mark menu's rows, in Survey's words and order. */
 export const ALIGN_MENU: ReadonlyArray<{ mode: AlignMode; label: string }> = [
   { mode: "left", label: "Align left" },
-  { mode: "center", label: "Align centres" },
+  { mode: "center", label: "Align centers" },
   { mode: "right", label: "Align right" },
   { mode: "top", label: "Align top" },
   { mode: "middle", label: "Align middles" },

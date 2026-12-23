@@ -4,6 +4,7 @@ import {
   groupChanges,
   groupMates,
   groupMenuPlan,
+  isOneGroup,
   regroupedCopies,
 } from "./mark-groups";
 
@@ -30,6 +31,8 @@ describe("mark groups", () => {
     expect(groupMenuPlan([{ groupId: G }, { groupId: G }])).toEqual({ canGroup: false, canUngroup: true });
     expect(groupMenuPlan([{ groupId: G }, {}])).toEqual({ canGroup: true, canUngroup: true });
     expect(groupMenuPlan([{ locked: true }, {}])).toEqual({ canGroup: false, canUngroup: false });
+    expect(isOneGroup([{ groupId: G, locked: true }, { groupId: G }])).toBe(true);
+    expect(isOneGroup([{ groupId: G }, {}])).toBe(false);
   });
 
   it("gives each page's picked marks one new id, and Ungroup clears it", () => {
