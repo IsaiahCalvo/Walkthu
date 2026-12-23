@@ -94,7 +94,7 @@ export function ZoomPercentControl({
           aria-label={`Zoom ${percentLabel}`}
           data-tip="Zoom level: click to type a percentage"
           data-tip-side="left"
-          className={`${RAIL_VALUE} text-[10px] font-medium text-[var(--text-2)] hover:bg-[var(--hover)] active:bg-[var(--pressed)]`}
+          className={`${RAIL_VALUE} text-[10px] font-medium text-[var(--text-2)] hover:bg-[var(--hover)] active:bg-[var(--pressed)] active:transition-none`}
         >
           <FooterSlot widest={`${MAX_ZOOM_PERCENT}%`}>
             <span className="justify-self-center [grid-area:1/1]">{percentLabel}</span>

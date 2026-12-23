@@ -16,7 +16,8 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerMode } from "./viewer-mode";
 import { ViewCardBody } from "./view-card";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
-import { VIEW_CARD_VIEWPORT_INSET, viewCardWidth } from "./view-card-layout";
+import { SIDE_STRIP_WIDTH } from "./side-rail-look";
+import { VIEW_CARD_GAP, VIEW_CARD_VIEWPORT_INSET, viewCardWidth } from "./view-card-layout";
 import { PAGE_SPREADS, setPageSpread, usePageSpreadSetting } from "./page-spread";
 import {
   FIT_MENU_BASE_HEIGHT,
@@ -105,6 +106,11 @@ export function ZoomFitMenu({
           : FIT_MENU_BASE_HEIGHT;
     const viewportHeight = window.innerHeight;
     const style = getRailFitMenuStyle({ buttonRect, railOpen, menuHeight, viewportHeight });
+    // At a desk Survey's View card stands off the rail and the window's foot by the same gap.
+    const strip = viewCard && !railOpen
+      ? fitButtonRef.current?.closest('[data-testid="global-workspace-panel"]')?.getBoundingClientRect()
+      : undefined;
+    if (strip) style.top = Math.max(96, strip.bottom - VIEW_CARD_GAP - menuHeight);
     const availableHeight = viewportHeight - Number(style.top) - 8;
     if (availableHeight < menuHeight) {
       style.maxHeight = availableHeight;
@@ -113,7 +119,7 @@ export function ZoomFitMenu({
     if (viewCard) {
       const width = Math.min(cardWidth, Math.max(1, window.innerWidth - VIEW_CARD_VIEWPORT_INSET));
       style.width = width;
-      style.left = Math.max(8, Math.min(window.innerWidth - width - 8, railOpen ? buttonRect.left : buttonRect.left - width - 6));
+      style.left = Math.max(8, Math.min(window.innerWidth - width - 8, railOpen ? buttonRect.left : strip ? strip.right - SIDE_STRIP_WIDTH - VIEW_CARD_GAP - width : buttonRect.left - width - 6));
     }
     setMenuStyle(style);
   }, [railOpen, spreadsEnabled, viewCard, cardWidth]);
@@ -151,7 +157,7 @@ export function ZoomFitMenu({
         aria-haspopup={viewCard ? "dialog" : undefined}
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
-        className={`${railOpen ? "h-8" : "h-6"} rounded-[6px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9 pointer-coarse:h-11 pointer-coarse:w-11"}`}
+        className={`${railOpen ? "h-8" : "h-6"} rounded-[6px] text-[11px] text-[var(--text-2)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] active:bg-[var(--pressed)] active:transition-none ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9 pointer-coarse:h-11 pointer-coarse:w-11"}`}
       >
         {railOpen ? (
           <>
@@ -230,7 +236,7 @@ export function ZoomFitMenu({
                 setFitOpen(false);
               }}
               data-active={zoomMode === option.id}
-              className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
+              className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-2)] hover:bg-[var(--bg-elev-2)]"
             >
               <FitIcon mode={option.id} />
               <span>{option.label}</span>
@@ -248,7 +254,7 @@ export function ZoomFitMenu({
                     setPageSpread(option.id);
                     setFitOpen(false);
                   }}
-                  className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
+                  className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-2)] hover:bg-[var(--bg-elev-2)]"
                 >
                   <SpreadIcon spread={option.id} />
                   <span>{option.label}</span>
