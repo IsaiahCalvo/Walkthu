@@ -4,7 +4,6 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   deleteAccountAction,
-  updateAccountSettingsAction,
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
 import { signOutAction } from "@/app/auth/actions";
@@ -18,11 +17,13 @@ import {
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/utils/supabase/client";
 import type { UserPreferences } from "@/lib/user-preferences";
-import { FIELD, buttonClass } from "./home-control-classes";
+import { FIELD } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { Segment } from "./settings-controls";
 import { AppearanceBlock } from "./settings-appearance-section";
+import { useSavedPreferences } from "./use-saved-preferences";
 import {
+  PrefError,
   PrefRow,
   PrefSwitch,
   ProfileRow,
@@ -71,15 +72,17 @@ export async function runDownloadMyData(onProgress: (progress: ExportProgress) =
 export function AccountSection({
   user,
   children,
+  onPreferences,
   exportData = runDownloadMyData,
 }: {
   user: SettingsUser;
   children?: React.ReactNode;
+  onPreferences?: (preferences: UserPreferences) => void;
   /** Tests pass their own; the app uses Survey's export. */
   exportData?: typeof runDownloadMyData;
 }) {
   const [savedName, setSavedName] = useState(user.displayName ?? "");
-  const [initialPrefs, setInitialPrefs] = useState(user.preferences);
+  const { prefs, error: saveError, save } = useSavedPreferences(user, onPreferences);
   const email = user.email ?? "";
   const verifiedDeletionEmail = user.verifiedDeletionEmail ?? "";
 
@@ -89,15 +92,6 @@ export function AccountSection({
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profilePending, startProfileTransition] = useTransition();
 
-  const [studio, setStudio] = useState(initialPrefs.studio);
-  const [shareExpiry, setShareExpiry] = useState(initialPrefs.shareExpiry);
-  const [watermark, setWatermark] = useState(initialPrefs.watermark);
-  const [download, setDownload] = useState(initialPrefs.download);
-
-  const dirty = studio !== initialPrefs.studio ||
-    shareExpiry !== initialPrefs.shareExpiry || watermark !== initialPrefs.watermark || download !== initialPrefs.download;
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [savePending, startSaveTransition] = useTransition();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -147,39 +141,6 @@ export function AccountSection({
     });
   }
 
-  // Only what this page edits: the other settings stay as saved, even when
-  // another tab changed them after this page opened (#565).
-  function currentPrefs(): Partial<UserPreferences> {
-    return { shareExpiry, watermark, download, studio };
-  }
-
-  function handleSave() {
-    setSaveError(null);
-    const prefs = currentPrefs();
-    startSaveTransition(async () => {
-      // The name is saved from Edit profile, so it is left out here.
-      const result = await updateAccountSettingsAction({ preferences: prefs });
-      if (!result.ok) {
-        setSaveError(result.reason);
-        return;
-      }
-      setInitialPrefs(result.preferences);
-      setStudio(result.preferences.studio);
-      setShareExpiry(result.preferences.shareExpiry);
-      setWatermark(result.preferences.watermark);
-      setDownload(result.preferences.download);
-      router.refresh();
-    });
-  }
-
-  function handleDiscard() {
-    setStudio(initialPrefs.studio);
-    setShareExpiry(initialPrefs.shareExpiry);
-    setWatermark(initialPrefs.watermark);
-    setDownload(initialPrefs.download);
-    setSaveError(null);
-  }
-
   function handleDeleteAccount() {
     setDeleteError(null);
     startDeleteTransition(async () => {
@@ -213,7 +174,7 @@ export function AccountSection({
     return (
       <section className="mb-0" aria-labelledby="settings-profile-heading">
         <form onSubmit={handleSaveProfile} data-profile-form="">
-          <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold leading-[1.3] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
+          <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
             Profile
           </h3>
           <div className="mb-3 grid grid-cols-2 gap-4 phone:grid-cols-1">
@@ -305,8 +266,8 @@ export function AccountSection({
           <Segment
             size="sm"
             labelledBy="settings-pref-expiry"
-            value={shareExpiry}
-            onChange={setShareExpiry}
+            value={prefs.shareExpiry}
+            onChange={(shareExpiry) => save({ shareExpiry })}
             options={[
               { id: "24h", label: "24h" },
               { id: "3d", label: "3d" },
@@ -321,7 +282,7 @@ export function AccountSection({
           titleId="settings-pref-watermark"
           description="Show the recipient’s email and the document name on the shared plan."
         >
-          <PrefSwitch checked={watermark} onChange={setWatermark} labelledBy="settings-pref-watermark" />
+          <PrefSwitch checked={prefs.watermark} onChange={(watermark) => save({ watermark })} labelledBy="settings-pref-watermark" />
         </PrefRow>
         <PrefRow
           title="Download"
@@ -331,8 +292,8 @@ export function AccountSection({
           <Segment
             size="sm"
             labelledBy="settings-pref-download"
-            value={download}
-            onChange={setDownload}
+            value={prefs.download}
+            onChange={(download) => save({ download })}
             options={[
               { id: "off", label: "Off" },
               { id: "pdf", label: "PDF only" },
@@ -340,49 +301,7 @@ export function AccountSection({
             ]}
           />
         </PrefRow>
-        {saveError ? (
-          <div
-            role="alert"
-            className="mt-4 px-3 py-2 text-[12.5px]"
-            style={{
-              border: "1px solid var(--destructive)",
-              borderRadius: 8,
-              background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
-              color: "var(--ink)",
-            }}
-          >
-            Couldn&rsquo;t save: {saveError}
-          </div>
-        ) : null}
-        {dirty ? (
-          <div
-            className="mt-4 flex flex-wrap items-center gap-[5px] border-t pt-3"
-            style={{ borderColor: "var(--rule)" }}
-          >
-            <span
-              className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full"
-              style={{ color: "var(--ink-quiet)" }}
-            >
-              {savePending ? "Saving…" : "Unsaved changes"}
-            </span>
-            <button
-              type="button"
-              onClick={handleDiscard}
-              disabled={!dirty || savePending}
-              className={buttonClass("ghost", "md")}
-            >
-              Discard
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={!dirty || savePending}
-              className={buttonClass("primary", "md")}
-            >
-              Save changes
-            </button>
-          </div>
-        ) : null}
+        {saveError ? <PrefError>{saveError}</PrefError> : null}
       </SettingsSection>
 
       {children}

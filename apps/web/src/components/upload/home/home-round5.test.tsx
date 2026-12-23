@@ -98,7 +98,7 @@ describe("account menu (decision 9)", () => {
     const rows = within(menu).getAllByRole("menuitem").map((row) => row.textContent?.trim());
     expect(rows).toEqual(expect.arrayContaining(["Settings / Account", "Connected Storage", "Keyboard shortcuts", "Help & support", "Sign out"]));
     expect(menu.textContent).toContain("ada@example.com");
-    expect(accountMenuFooterLine()).toMatch(/^Walkthru.* · Build .+$/);
+    expect(accountMenuFooterLine()).toMatch(/^Walkthru.*, build .+$/);
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Sign out" }));
     expect(screen.getByText("Sign out of Walkthru?")).toBeTruthy();
   });

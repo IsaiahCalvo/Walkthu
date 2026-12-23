@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 export function SettingsSectionHead({ title, id, children }: { title: string; id?: string; children?: ReactNode }) {
   return (
     <div className="mb-2 flex items-center justify-between gap-3" data-settings-section-head="">
-      <h3 id={id} className="m-0 text-[15px] font-bold leading-[1.3] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
+      <h3 id={id} className="m-0 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
         {title}
       </h3>
       {children}
@@ -27,7 +27,7 @@ export function SettingsSection({ title, labelId, children }: { title: string; l
       className="mb-[14px] border-b pb-[14px] last:mb-0 last:border-b-0 last:pb-0"
       style={{ borderColor: "var(--rule)" }}
     >
-      <h3 id={labelId} className="mb-4 text-[15px] font-bold leading-[1.3] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
+      <h3 id={labelId} className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
         {title}
       </h3>
       {children}
@@ -136,5 +136,14 @@ export function PrefSwitch({ checked, onChange, labelledBy }: { checked: boolean
     >
       <span aria-hidden="true" className="switch-track" />
     </button>
+  );
+}
+
+/** A setting that didn't save, in words under its rows. */
+export function PrefError({ children }: { children: string }) {
+  return (
+    <p role="alert" className="mt-3 text-[12px] leading-[1.45]" style={{ color: "var(--danger-text)" }}>
+      Couldn’t save: {children}
+    </p>
   );
 }

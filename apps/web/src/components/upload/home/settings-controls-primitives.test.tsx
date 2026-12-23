@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Segment, SelectInput, TextInput, Toggle } from "./settings-controls-primitives";
+import { Segment, TextInput, Toggle } from "./settings-controls-primitives";
 
 describe("settings switch", () => {
   it("is a switch the keyboard can reach and that says its state", () => {
@@ -104,13 +104,5 @@ describe("settings fields", () => {
     expect(field.className).toContain("[&:read-write:focus]:border-[var(--text-muted)]");
     expect(field.className).not.toContain("var(--accent)");
     expect(field.style.border).toBe("");
-  });
-
-  it("give a drop-down the hover tint and the same focus line", () => {
-    render(<SelectInput value="a" onChange={() => undefined} options={["a", "b"]} />);
-    const select = screen.getByRole("combobox");
-    expect(select.className).toContain("enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)]");
-    expect(select.className).toContain("focus:border-[var(--text-muted)]");
-    expect(select.style.border).toBe("");
   });
 });

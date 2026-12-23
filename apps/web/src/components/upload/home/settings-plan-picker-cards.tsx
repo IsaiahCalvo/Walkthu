@@ -1,4 +1,6 @@
-import { FIELD, buttonClass } from "./home-control-classes";
+import { HomeIcon } from "./home-icons";
+import { FIELD } from "./home-control-classes";
+import { SETTINGS_BUTTON, SETTINGS_BUTTON_PRIMARY } from "./settings-row-primitives";
 import {
   PLAN_CONFIGS,
   PRO_CLOUD_TIERS,
@@ -10,6 +12,7 @@ import {
   PLAN_ORDER,
   planTierCardState,
   planTierFeatures,
+  planTierPrice,
   proTierDisplayName,
   proTierFeatures,
   type PlanPickerView,
@@ -29,9 +32,10 @@ export function PlanTierCards({
 }) {
   return (
     <div
-      // Side by side where there is room; one under the other on a phone or
-      // a tablet, as Survey's plan grid does.
-      className="grid w-full grid-cols-3 gap-4 [@media(max-width:860px)]:grid-cols-1 phone:grid-cols-1"
+      // Survey's .account-subscription-grid: the three cards share their rows,
+      // so prices, dividers and buttons line up whichever card is longest; one
+      // under the other where there is no room.
+      className="grid w-full grid-cols-3 grid-rows-[auto_1fr_auto] gap-x-3 [@media(max-width:860px)]:grid-cols-1 [@media(max-width:860px)]:grid-rows-none [@media(max-width:860px)]:gap-3 phone:grid-cols-1"
     >
       {PLAN_ORDER.map((plan) => (
         <PlanTierCard
@@ -66,106 +70,46 @@ export function PlanTierCard({
   isDeveloper: boolean;
   onChoosePlan: (view: Extract<PlanPickerView, "pro" | "enterprise">) => void;
 }) {
-  const config = PLAN_CONFIGS[plan];
+  const name = PLAN_CONFIGS[plan].name;
+  const { amount, period, note } = planTierPrice(plan);
+  const opens = canUpgrade && !isDeveloper;
 
   return (
-    <div
-      className="flex min-h-[440px] [@media(max-width:860px)]:min-h-0 phone:min-h-0 min-w-0 flex-col gap-4 rounded-[8px] p-4"
-      style={{
-        border: current ? "1px solid var(--accent)" : "1px solid var(--rule)",
-        background: "var(--paper-deep)",
-        opacity: dimmed ? 0.72 : 1,
-      }}
-    >
-      <div className="min-h-[118px] [@media(max-width:860px)]:min-h-0 phone:min-h-0">
-        <div className="flex min-h-[28px] items-center justify-between gap-3">
-          <h3 className="whitespace-nowrap text-[15px] font-semibold">
-            {config.name}
-          </h3>
-          {current ? (
-            <span
-              className="rounded-[6px] px-2 py-1 text-[11px] font-semibold"
-              style={{
-                border: "1px solid var(--accent)",
-                color: "var(--ink-soft)",
-              }}
-            >
-              Current
-            </span>
-          ) : null}
+    <div data-plan-card={plan} data-current={current || undefined} className={PLAN_CARD} style={planCardStyle(current, dimmed)}>
+      <div className="mb-4 border-b border-[var(--border)] pb-4">
+        <div className="mb-1 flex items-baseline gap-1.5">
+          <h3 className="whitespace-nowrap text-[14px] font-bold">{name}</h3>
           {recommended ? (
-            <span
-              className="rounded-[6px] px-2 py-1 text-[11px] font-semibold"
-              style={{
-                border: "1px solid var(--rule)",
-                color: "var(--ink-muted)",
-              }}
-            >
+            <span className="rounded-full bg-[var(--accent-bg)] px-1.5 text-[11px] font-semibold leading-4 text-[var(--accent)]">
               Recommended
             </span>
           ) : null}
         </div>
-        {config.audience ? (
-          <p
-            className="mt-1 text-[13px] leading-[1.45]"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            {config.audience}
-          </p>
-        ) : null}
-        <p className="mt-4 whitespace-nowrap text-[18px] font-semibold leading-none">
-          {config.priceLabel}
-        </p>
+        <PlanPrice amount={amount} period={period} />
+        {note ? <p className="mt-1 text-[12px] text-[var(--text-3)]">{note}</p> : null}
       </div>
-      <FeatureList
-        features={planTierFeatures(plan)}
-        itemClassName="flex min-w-0 gap-2"
-        textClassName="min-w-0"
-      />
-      {isDeveloper ? (
-        <button
-          type="button"
-          disabled
-          className={buttonClass("ghost", "md")}
-        >
-          Developer Account
-        </button>
-      ) : current && plan === "free" ? (
-        <button
-          type="button"
-          disabled
-          className={buttonClass("ghost", "md")}
-        >
-          Current Plan
-        </button>
-      ) : canUpgrade ? (
-        <button
-          type="button"
-          onClick={() =>
-            onChoosePlan(plan === "enterprise" ? "enterprise" : "pro")
-          }
-          disabled={pending}
-          className={buttonClass("primary", "md")}
-        >
-          {pending
-            ? "Opening..."
-            : plan === "enterprise"
-              ? current
-                ? "Manage Enterprise"
-                : "Start Enterprise"
-              : current
-                ? "Adjust Pro"
-                : "Upgrade to Pro"}
-        </button>
-      ) : (
-        <button
-          type="button"
-          disabled
-          className={buttonClass("ghost", "md")}
-        >
-          Included
-        </button>
-      )}
+      <FeatureList features={planTierFeatures(plan)} />
+      <div className="flex flex-col gap-2">
+        {current && !isDeveloper ? <CurrentPlanMark /> : null}
+        {opens ? (
+          <button
+            type="button"
+            onClick={() => onChoosePlan(plan === "enterprise" ? "enterprise" : "pro")}
+            disabled={pending}
+            className={plan === "pro" && !current ? PLAN_PRIMARY : PLAN_SECONDARY}
+          >
+            {pending
+              ? "Opening…"
+              : plan === "enterprise"
+                ? current ? "Manage Enterprise" : "Start Enterprise"
+                : current ? "Adjust Pro" : "Upgrade to Pro"}
+          </button>
+        ) : current && !isDeveloper ? null : (
+          <button type="button" disabled className={PLAN_SECONDARY}>
+            {isDeveloper ? "Developer account" : "Included in your plan"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -182,7 +126,7 @@ export function ProTierCards({
   onSelectTier: (billingPlanId: ProCloudTier["id"]) => void;
 }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
       {PRO_CLOUD_TIERS.map((tier) => (
         <ProTierCard
           key={tier.id}
@@ -210,72 +154,70 @@ export function ProTierCard({
   isDeveloper: boolean;
   onSelectTier: (billingPlanId: ProCloudTier["id"]) => void;
 }) {
+  const [amount, period] = tier.priceLabel.split("/");
   return (
-    <div
-      className="flex min-h-[260px] flex-col gap-4 rounded-[8px] p-4"
-      style={{
-        border: current ? "1px solid var(--accent)" : "1px solid var(--rule)",
-        background: "var(--paper-deep)",
-      }}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-[15px] font-semibold">
-            {proTierDisplayName(tier)}
-          </h3>
-          <p
-            className="mt-2 text-[18px] font-semibold leading-none"
-            style={{ color: "var(--ink)" }}
-          >
-            {tier.priceLabel}
-          </p>
-        </div>
-        {current ? (
-          <span
-            className="rounded-[6px] px-2 py-1 text-[11px] font-semibold"
-            style={{
-              border: "1px solid var(--accent)",
-              color: "var(--ink-soft)",
-            }}
-          >
-            Current
-          </span>
-        ) : null}
+    <div className={PLAN_CARD} data-current={current || undefined} style={planCardStyle(current, false)}>
+      <div className="mb-4 border-b border-[var(--border)] pb-4">
+        <h3 className="mb-1 text-[14px] font-bold">{proTierDisplayName(tier)}</h3>
+        <PlanPrice amount={amount} period={`/${period}`} />
       </div>
-      <FeatureList
-        features={proTierFeatures(tier)}
-        itemClassName="flex gap-2"
-      />
-      <button
-        type="button"
-        onClick={() => onSelectTier(tier.id)}
-        disabled={pending || isDeveloper || current}
-        className={buttonClass(current ? "ghost" : "primary", "md")}
-      >
-        {current ? "Current Plan" : pending ? "Opening..." : "Select"}
-      </button>
+      <FeatureList features={proTierFeatures(tier)} />
+      {current ? <CurrentPlanMark /> : (
+        <button
+          type="button"
+          onClick={() => onSelectTier(tier.id)}
+          disabled={pending || isDeveloper}
+          className={PLAN_PRIMARY}
+        >
+          {pending ? "Opening…" : "Select"}
+        </button>
+      )}
     </div>
   );
 }
 
-function FeatureList({
-  features,
-  itemClassName,
-  textClassName,
-}: {
-  features: string[];
-  itemClassName: string;
-  textClassName?: string;
-}) {
+// Survey's .account-subscription-card: the current plan wears a 1px ring
+// outside its own line, so its words stay on the other cards' lines.
+const PLAN_CARD =
+  "row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 rounded-[10px] border bg-[var(--surface-2)] p-4 text-[var(--ink)] [@media(max-width:860px)]:grid-rows-none";
+
+function planCardStyle(current: boolean, dimmed: boolean) {
+  return {
+    borderColor: current ? "var(--border-strong)" : "var(--border)",
+    boxShadow: current ? "0 0 0 1px var(--border-strong)" : undefined,
+    opacity: dimmed ? 0.7 : 1,
+  };
+}
+
+const PLAN_PRIMARY = `${SETTINGS_BUTTON_PRIMARY} min-h-[34px] w-full`;
+const PLAN_SECONDARY = `${SETTINGS_BUTTON} min-h-[34px] w-full`;
+
+function PlanPrice({ amount, period }: { amount: string; period: string }) {
   return (
-    <ul
-      className="flex-1 space-y-2 text-[12px] leading-[1.45]"
-      style={{ color: "var(--ink-soft)" }}
-    >
+    <p className="flex flex-wrap items-baseline gap-1">
+      <span className="text-[24px] font-extrabold tracking-[-0.03em]">{amount}</span>
+      <span className="text-[12px] text-[var(--text-3)]">{period}</span>
+    </p>
+  );
+}
+
+/** A mark, not a control: quiet words with a tick on a plain edge. */
+function CurrentPlanMark() {
+  return (
+    <div className="flex min-h-[34px] select-none items-center justify-center gap-1.5 rounded-[6px] border border-[var(--border)] p-2 text-[12px] font-medium text-[var(--text-2)]">
+      <HomeIcon name="check" size={14} style={{ width: 14, height: 14 }} />
+      Current plan
+    </div>
+  );
+}
+
+function FeatureList({ features }: { features: string[] }) {
+  return (
+    <ul className="mb-5 text-[12px] leading-[1.4] text-[var(--text-3)]">
       {features.map((feature) => (
-        <li key={feature} className={itemClassName}>
-          <span style={{ color: "var(--ink-quiet)" }}>-</span>
-          <span className={textClassName}>{feature}</span>
+        <li key={feature} className="mb-2 flex min-w-0 items-start gap-2">
+          <span aria-hidden="true" className="text-[var(--accent)]">•</span>
+          <span className="min-w-0">{feature}</span>
         </li>
       ))}
     </ul>
@@ -298,23 +240,14 @@ export function EnterpriseCheckoutPanel({
   onStartEnterprise: () => void;
 }) {
   return (
-    <div
-      className="p-5"
-      style={{
-        border: "1px solid var(--rule)",
-        borderRadius: 8,
-        background: "var(--paper-deep)",
-      }}
-    >
+    <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] p-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-[15px] font-semibold">Enterprise</h3>
-          <p className="mt-2 text-[18px] font-semibold leading-none">
-            $20/user/month
-          </p>
+          <h3 className="mb-1 text-[14px] font-bold">Enterprise</h3>
+          <PlanPrice amount={planTierPrice("enterprise").amount} period={planTierPrice("enterprise").period} />
           <p
-            className="mt-3 max-w-[56ch] text-[13px] leading-[1.5]"
-            style={{ color: "var(--ink-muted)" }}
+            className="mt-3 max-w-[56ch] text-[12px] leading-[1.45]"
+            style={{ color: "var(--text-3)" }}
           >
             Starts at 3 seats. Stripe handles the seat quantity at checkout;
             Claude/OpenAI overages are metered separately for Enterprise only.
@@ -330,7 +263,7 @@ export function EnterpriseCheckoutPanel({
               <input
                 value={companyName}
                 onChange={(event) => onCompanyNameChange(event.target.value)}
-                className={`w-full max-w-[360px] px-3 py-2 text-[14px] ${FIELD}`}
+                className={`w-full max-w-[360px] px-3 py-2 text-[13px] ${FIELD}`}
                 style={{
                   background: "var(--paper)",
                   color: "var(--ink)",
@@ -346,9 +279,9 @@ export function EnterpriseCheckoutPanel({
           disabled={
             pending || isDeveloper || (!hasWorkspace && !companyName.trim())
           }
-          className={buttonClass("primary", "md")}
+          className={SETTINGS_BUTTON_PRIMARY}
         >
-          {pending ? "Opening..." : "Start Enterprise"}
+          {pending ? "Opening…" : "Start Enterprise"}
         </button>
       </div>
     </div>

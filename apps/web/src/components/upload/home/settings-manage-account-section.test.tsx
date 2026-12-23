@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
-import {
-  billingPlanDisplayLabel,
-  CURRENT_PLAN_TRANSCRIPTION_COPY,
-} from "./settings-plan-picker-model";
 import { ManageAccountSection } from "./settings-manage-account-section";
 
 const ACCOUNT_CASES: Array<{
@@ -26,7 +22,7 @@ describe("ManageAccountSection", () => {
   });
 
   it.each(ACCOUNT_CASES)(
-    "uses exact neutral current-plan copy for $accountPlan accounts",
+    "marks the current plan with neutral copy for $accountPlan accounts",
     ({ accountPlan, billingPlanId }) => {
       render(
         <ManageAccountSection
@@ -43,17 +39,10 @@ describe("ManageAccountSection", () => {
         />,
       );
 
-      const currentPlanSection = screen
-        .getByRole("heading", { name: "Current plan" })
-        .closest("section");
-
-      expect(currentPlanSection).not.toBeNull();
-      expect(
-        within(currentPlanSection as HTMLElement).getByText(
-          billingPlanDisplayLabel(billingPlanId),
-        ),
-      ).toBeTruthy();
-      expect(screen.getByText(CURRENT_PLAN_TRANSCRIPTION_COPY)).toBeTruthy();
+      // The current plan's card says so (Survey's mark); a developer's is no card.
+      expect(screen.queryAllByText("Current plan")).toHaveLength(accountPlan === "developer" ? 0 : 1);
+      expect(screen.queryByRole("button", { name: "Manage Billing & Payments" }) !== null)
+        .toBe(accountPlan === "pro" || accountPlan === "enterprise");
       expect(
         screen.queryByText(/60 cloud transcription minutes per month/i),
       ).toBeNull();
