@@ -402,7 +402,9 @@ html[data-phone-dock] {
 }
 
 /* The viewer stops above the bar: the plan, the rails and the pinned bar
-   all end at its top edge, as Survey's page area does. */
+   all end at its top edge, as Survey's page area does. The app's own frame
+   (.app-viewport) already keeps clear of the home bar, so that part comes
+   off; counted twice it left a black band above the bar on an iPhone. */
 html[data-phone-dock] [data-phone-dock-room] {
-  padding-bottom: var(--phone-dock-bar);
+  padding-bottom: calc(var(--phone-dock-bar) - var(--app-safe-bottom, 0px));
 }

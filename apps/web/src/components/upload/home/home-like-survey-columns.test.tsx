@@ -162,7 +162,8 @@ describe("Documents list columns, as Survey's (KAL-907)", () => {
 
   it("draws the row pictures without a hover, by document id, and the Preview reuses them", async () => {
     render(<HomeIndex {...props()} />);
-    const pictures = () => document.querySelectorAll('img[alt="Walkthrough preview"]');
+    // The row's name says what it is, so the picture has no words, as Survey's.
+    const pictures = () => document.querySelectorAll('img[alt=""][src^="data:image/jpeg"]');
     await waitFor(() => expect(pictures()).toHaveLength(3));
     // Two documents, one render each: the Preview's picture is the row's.
     expect(pdfMocks.getDocument).toHaveBeenCalledTimes(2);

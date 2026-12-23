@@ -3,7 +3,7 @@
 import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "@/components/auth/turnstile-widget";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import { PHONE_WEB_SHELL_GUEST_PATH, SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/lib/web-runtime/navigation";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { SuiteAuthTrustFooter as AuthTrustFooter } from "@/components/auth/auth-trust-footer";
+import { askShellToSignIn, inGuestShell } from "@/lib/native-shell-session";
 import { walkthroughReturnPath } from "@/lib/walkthrough-return-path";
 import { homeReturnPath } from "./home-return-path";
 import { ImportTransfer } from "@/app/import/import-transfer";
@@ -119,6 +120,11 @@ export function keepHome(userId: string, data: any) {
   }
 }
 
+function ShellGuestHome() {
+  useEffect(() => navigateTo(PHONE_WEB_SHELL_GUEST_PATH, { replace: true }), []);
+  return <LoadingScreen />;
+}
+
 export function HomeRoute({
   user,
   bootstrapped = true,
@@ -176,6 +182,9 @@ export function HomeRoute({
 
   // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
+
+  // The phone app has no welcome page: with no account Home is /try.
+  if (state.kind === "signed-out" && inGuestShell()) return <ShellGuestHome />;
 
   if (state.kind === "signed-out") {
     const destination = homeReturnPath(search, projectId);
@@ -306,7 +315,25 @@ function keepOAuthProviderCount(count: number) {
   }
 }
 
-export function AuthRoute({
+/**
+ * /auth in the phone app with no account: native shows its own sign-in over
+ * Home, and the page the person was sent from is behind it.
+ */
+function ShellSignIn() {
+  const nextParam = useSearchParams().get("next") ?? undefined;
+  const next = safeNextPath(nextParam);
+  useEffect(() => {
+    askShellToSignIn(next === "/" ? null : next);
+    navigateTo(PHONE_WEB_SHELL_GUEST_PATH, { replace: true });
+  }, [next]);
+  return <LoadingScreen />;
+}
+
+export function AuthRoute(props: { oauthProviders?: OAuthProvider[] } = {}) {
+  return inGuestShell() ? <ShellSignIn /> : <AuthPageRoute {...props} />;
+}
+
+function AuthPageRoute({
   oauthProviders: bootstrapOAuthProviders,
 }: {
   oauthProviders?: OAuthProvider[];

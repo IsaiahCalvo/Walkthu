@@ -354,7 +354,7 @@ describe("the look (phone-viewer-dock.css, phone-sheet.css)", () => {
   });
 
   it("stops the viewer above the dock and keeps Reduce motion", () => {
-    expect(rule(dockCss, "html[data-phone-dock] [data-phone-dock-room]")).toMatch(/padding-bottom: var\(--phone-dock-bar\);/);
+    expect(rule(dockCss, "html[data-phone-dock] [data-phone-dock-room]")).toMatch(/padding-bottom: calc\(var\(--phone-dock-bar\) - var\(--app-safe-bottom, 0px\)\);/);
     expect(dockCss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
   });
 });

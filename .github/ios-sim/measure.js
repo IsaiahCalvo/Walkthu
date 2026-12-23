@@ -36,6 +36,8 @@
 
   const open = async () => {
     for (let i = 0; i < 100; i += 1) {
+      // On a phone the file field is in the New / Import card.
+      if (i % 10 === 5) document.querySelector("[data-testid=home-upload-button]")?.click();
       const input = document.querySelector("input[type=file]");
       if (input) {
         const files = new DataTransfer();
@@ -50,6 +52,8 @@
   };
   // The stand-in sign-in is only good for the phone app's own calls: given to
   // the real web app, the page would find it empty and sign the phone out.
+  // With no account there is none to give: Home stays as it opens (flow 1).
+  if (window.__walkthruNativeShell?.signIn) return;
   delete window.__walkthruNativeShell;
   window.ReactNativeWebView?.postMessage(JSON.stringify({ v: 1, type: "ready" }));
   if (location.pathname === "/try") addEventListener("load", open);
@@ -126,7 +130,11 @@
     const pixels = small.getImageData(0, 0, 64, 64).data;
     let ink = 0;
     for (let i = 0; i < pixels.length; i += 4) if (pixels[i + 3] > 128 && pixels[i] < 200) ink += 1;
-    const now = { file: new URLSearchParams(location.search).get("file"), top: Math.round(canvas.getBoundingClientRect().top), ink };
+    // Bare space between the plan's own area and the bottom bar.
+    const room = document.querySelector("[data-phone-dock-room]");
+    const bar = document.querySelector(".phone-viewer-dock");
+    const gap = room && bar ? round(bar.getBoundingClientRect().top - (room.getBoundingClientRect().bottom - parseFloat(getComputedStyle(room).paddingBottom))) : 0;
+    const now = { gap, file: new URLSearchParams(location.search).get("file"), top: Math.round(canvas.getBoundingClientRect().top), ink };
     if (JSON.stringify(now) !== seen) report("page", now);
     seen = JSON.stringify(now);
   }, 1000);

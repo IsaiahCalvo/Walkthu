@@ -54,7 +54,8 @@ describe("KAL-982 Home fetches a floor picture when its row is near the screen",
 
     report(observers[0]!, true);
     expect(img.getAttribute("src")).toBe(thumbnail.signedUrl);
-    expect(img.getAttribute("alt")).toBe("floor.png");
+    // The row's name says what it is: the picture itself has no words.
+    expect(img.getAttribute("alt")).toBe("");
     expect(observers[0]!.stopped).toBe(true);
   });
 

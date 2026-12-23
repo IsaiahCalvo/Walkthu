@@ -1,15 +1,23 @@
 "use client";
 
+import { askShellToSignIn } from "@/lib/native-shell-session";
+
+function hereAddress(): string {
+  return `${window.location.pathname}${window.location.search}`;
+}
+
 /** The sign-in page's address, with the way back to the page open now. */
 export function signInHref(view?: "create"): string {
   const query = new URLSearchParams();
   if (view) query.set("view", view);
-  query.set("next", `${window.location.pathname}${window.location.search}`);
+  query.set("next", hereAddress());
   return `/auth?${query.toString()}`;
 }
 
 /** Go and sign in, from a menu row or a toast. */
 export function goSignIn() {
+  // The phone app has its own sign-in screen.
+  if (askShellToSignIn(hereAddress())) return;
   window.location.assign(signInHref());
 }
 
@@ -33,6 +41,10 @@ export function SignInLink({
       href={base}
       className={className}
       onClick={(event) => {
+        if (askShellToSignIn(hereAddress())) {
+          event.preventDefault();
+          return;
+        }
         event.currentTarget.href = signInHref(view);
       }}
     >

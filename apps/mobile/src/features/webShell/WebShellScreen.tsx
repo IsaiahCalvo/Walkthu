@@ -11,6 +11,7 @@ import * as ExpoLinking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import type { Session } from "@supabase/supabase-js";
 import {
+  PHONE_WEB_SHELL_GUEST_PATH,
   parseWebToShell,
   phoneWebShellBootScript,
   phoneWebShellEventScript,
@@ -56,11 +57,21 @@ let openedLink: string | null = null;
 
 export function WebShellScreen({
   session,
+  startPath,
   onOffline,
+  onSignIn,
 }: {
-  session: Session;
-  /** The page can't open because the phone is offline: show the phone's own screens. */
-  onOffline: () => void;
+  /** Null with nobody signed in: Home over the files kept on this phone. */
+  session: Session | null;
+  /** The page to open first; Home without it. */
+  startPath?: string | null;
+  /**
+   * The page can't open because the phone is offline: show the phone's own
+   * screens. Without it (they need an account) this screen says so itself.
+   */
+  onOffline?: () => void;
+  /** The page asks for the phone's sign-in; `next` is the page to open after. */
+  onSignIn?: (next: string | null) => void;
 }) {
   const styles = useStyles();
   const webRef = useRef<WebView<object>>(null);
@@ -71,7 +82,8 @@ export function WebShellScreen({
 
   // The page the person is on, to come back to when the web view starts again.
   const currentUrl = useRef("");
-  const path = useRef("/");
+  const homePath = session ? "/" : PHONE_WEB_SHELL_GUEST_PATH;
+  const path = useRef(startPath ?? homePath);
 
   // Each start of the web view hands over the session native holds then;
   // later sessions come from the page, so a new token must not reload it.
@@ -84,10 +96,12 @@ export function WebShellScreen({
     const s = latestSession.current;
     return phoneWebShellBootScript({
       v: 1,
-      session: { accessToken: s.access_token, refreshToken: s.refresh_token, userId: s.user.id },
-      recording: true,
+      session: s && { accessToken: s.access_token, refreshToken: s.refresh_token, userId: s.user.id },
+      // A take belongs to an account.
+      recording: s !== null,
       files: true,
       authReturnTo: AUTH_RETURN_TO,
+      signIn: s === null,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
@@ -106,7 +120,7 @@ export function WebShellScreen({
     if (stall.current) clearTimeout(stall.current);
     stall.current = null;
     void NetInfo.fetch()
-      .then((net) => (phoneIsOffline(net) ? onOffline() : setFailure("connection")))
+      .then((net) => (onOffline && phoneIsOffline(net) ? onOffline() : setFailure("connection")))
       .catch(() => setFailure("connection"));
   }, [onOffline]);
   // Once the page has started it owns the screen: one slow picture must not
@@ -188,44 +202,46 @@ export function WebShellScreen({
 
   // The page refreshes the tokens; native refreshing the same token too
   // would make Supabase revoke the pair.
+  const userId = firstSession.current?.user.id ?? null;
   useEffect(() => {
+    if (!userId) return;
     void supabase.auth.stopAutoRefresh();
     return () => {
       void supabase.auth.startAutoRefresh();
     };
-  }, []);
+  }, [userId]);
 
   // The page's Start and Stop record with the phone's own recorder, so a
   // take keeps going with the screen off (KAL-966 phase B).
   const recording = useMemo(
     () =>
-      createWebShellRecordingBridge({
+      userId === null ? null : createWebShellRecordingBridge({
         capture: activeAudioCapture,
-        startInput: (walkthroughId) => recordingStartInput(firstSession.current.user.id, walkthroughId),
+        startInput: (walkthroughId) => recordingStartInput(userId, walkthroughId),
         afterKeep: (take) => {
           void syncOutbox(take.ownerId, { afterWrite: true }).catch(() => undefined);
         },
         persistFailureText: (error) => masterAudioCaptureFailureCopy(error).alert,
         send: (message) => webRef.current?.injectJavaScript(phoneWebShellEventScript(message)),
       }),
-    [],
+    [userId],
   );
-  useEffect(() => () => recording.dispose(), [recording]);
+  useEffect(() => () => recording?.dispose(), [recording]);
 
   // The walks the page opens are saved on the phone too, for when the web
   // screens can't open.
   const keeper = useMemo(() => {
-    const userId = firstSession.current.user.id;
+    if (userId === null) return null;
     // The page renews the session shortly before it runs out. Native asking
     // for data then would renew it too and end the pair, so it holds off.
-    const mayRun = () => (latestSession.current.expires_at ?? 0) * 1000 - Date.now() > SESSION_NEARLY_OVER_MS;
+    const mayRun = () => (latestSession.current?.expires_at ?? 0) * 1000 - Date.now() > SESSION_NEARLY_OVER_MS;
     return createOfflineKeeper({
       mayRun,
       saveList: () => cacheRemoteWalkthroughs({ userId }),
       saveWalk: async (walkthroughId) => (await keepWalkOffline({ userId, walkthroughId }, mayRun)).length === 0,
     });
-  }, []);
-  useEffect(() => () => keeper.dispose(), [keeper]);
+  }, [userId]);
+  useEffect(() => () => keeper?.dispose(), [keeper]);
 
   const saver = useMemo(
     () =>
@@ -236,8 +252,8 @@ export function WebShellScreen({
   );
   useEffect(() => {
     const sub = AppState.addEventListener("change", (next) => {
-      void recording.appStateChanged(next);
-      keeper.appStateChanged(next);
+      void recording?.appStateChanged(next);
+      keeper?.appStateChanged(next);
     });
     return () => sub.remove();
   }, [keeper, recording]);
@@ -254,21 +270,25 @@ export function WebShellScreen({
   const onMessage = useCallback((event: WebViewMessageEvent) => {
     const message = parseWebToShell(event.nativeEvent.data);
     if (!message) return;
-    if (recording.handle(message)) return;
+    if (recording?.handle(message)) return;
     if (message.type === "ready") {
       pageReady.current = true;
       loadDone();
-      keeper.pageReady();
+      keeper?.pageReady();
       return;
     }
     if (message.type === "session") {
-      if (message.session.userId !== firstSession.current.user.id) return;
+      // With nobody signed in here, a session the page still holds signs the
+      // phone in (the page checked it with the server first).
+      if (userId !== null && message.session.userId !== userId) return;
       void supabase.auth.setSession({
         access_token: message.session.accessToken,
         refresh_token: message.session.refreshToken,
       });
     } else if (message.type === "signed-out") {
-      void signOutNow();
+      if (userId !== null) void signOutNow();
+    } else if (message.type === "sign-in") {
+      onSignIn?.(message.next);
     } else if (message.type === "open-external") {
       void openOutside(message.url, appUrl);
     } else if (message.type === "file-chunk") {
@@ -280,7 +300,7 @@ export function WebShellScreen({
         .then((result) => answer(result.type === "success" ? result.url : null))
         .catch(() => answer(null));
     }
-  }, [appUrl, keeper, loadDone, recording, saver]);
+  }, [appUrl, keeper, loadDone, onSignIn, recording, saver, userId]);
 
   if (failure) {
     return (
@@ -297,7 +317,7 @@ export function WebShellScreen({
           onPress={() => {
             crashGuard.reset();
             // After crashes, Home is the lighter place to start.
-            if (failure === "crash") path.current = "/";
+            if (failure === "crash") path.current = homePath;
             start();
           }}
         >
@@ -338,7 +358,7 @@ export function WebShellScreen({
         canGoBack.current = nav.canGoBack;
         currentUrl.current = nav.url;
         path.current = shellPathOf(nav.url, appUrl) ?? path.current;
-        keeper.pathChanged(path.current);
+        keeper?.pathChanged(path.current);
       }}
       onError={loadFailed}
       onHttpError={(event) => {
