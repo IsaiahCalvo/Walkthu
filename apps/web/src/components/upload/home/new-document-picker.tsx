@@ -114,6 +114,9 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // `busy` turns the button off only after a render. Three clicks in one go
+  // beat that and made three documents (#1067), so this says it at once.
+  const making = useRef(false);
   const [openMicrosoft, setOpenMicrosoft] = useState(false);
   const [signInTab, setSignInTab] = useState<Window | null | undefined>(undefined);
   const [microsoftConnected, setMicrosoftConnected] = useState<boolean | null>(null);
@@ -220,9 +223,11 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
         {!storageOnly && !initialSource && (onNewDocument || !project) ? <section aria-label="Create in Walkthru">
           <div className="suite-import-actions">
             {onNewDocument && <button type="button" className={BUTTON} disabled={busy} onClick={() => {
+              if (making.current) return;
+              making.current = true;
               setBusy(true);
               setError("");
-              void onNewDocument().then(onClose, (failure) => { setBusy(false); setError(failure.message); });
+              void onNewDocument().then(onClose, (failure) => { making.current = false; setBusy(false); setError(failure.message); });
             }}>New document</button>}
             {!project && <button type="button" className={BUTTON} aria-expanded={newProject} disabled={busy} onClick={() => setNewProject(!newProject)}>New project</button>}
           </div>
