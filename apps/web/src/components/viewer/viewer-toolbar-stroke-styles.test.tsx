@@ -89,7 +89,9 @@ describe("viewer saved-stroke style controls", () => {
       </ViewerActiveStateProvider>,
     );
     expect(screen.getByTestId("stroke-style-panel")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Highlighter tool" }).getAttribute("aria-pressed")).toBe("true");
+    // Only the tool in hand lights up, not the picked mark's own (Survey).
+    expect(screen.getByRole("button", { name: "Highlighter tool" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: "Pan tool" }).getAttribute("aria-pressed")).toBe("true");
 
     rerender(
       <ViewerActiveStateProvider

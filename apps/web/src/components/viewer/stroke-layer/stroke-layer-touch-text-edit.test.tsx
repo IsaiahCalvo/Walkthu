@@ -101,6 +101,16 @@ function renderLayer(annotations: AnnotationRecord[], activeTool: "select" | "te
   );
 }
 
+/** jsdom draws no canvas, so say that a point in a mark's bounds is on it. */
+function stubHitCanvas() {
+  vi.stubGlobal("Path2D", class {});
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    isPointInPath: () => true,
+    isPointInStroke: () => true,
+    measureText: (words: string) => ({ width: words.length * 8 }),
+  } as unknown as CanvasRenderingContext2D);
+}
+
 function touchTap(
   target: Element,
   { pointerId = 1, clientX = 220, clientY = 120 }: { pointerId?: number; clientX?: number; clientY?: number } = {},
@@ -179,6 +189,7 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
   });
 
   it("a style button keeps the box open for typing, and the row works on the box being edited (#711)", async () => {
+    stubHitCanvas();
     const styles: Array<{ editing?: boolean } | null> = [];
     const off = addWalkthroughEventListener("walkthrough.stroke.selectionStyle.changed", ({ detail }) => {
       styles.push(detail.selection);
@@ -202,7 +213,8 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     });
 
     // A saved box.
-    fireEvent.pointerDown(svg, { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 220, clientY: 120 });
+    touchTap(svg, { pointerId: 6 });
+    touchTap(document.querySelector(`[data-stroke-hit-segment="${TEXT_ID}:0"]`)!, { pointerId: 7 });
     const editor = await screen.findByRole("textbox", { name: "Edit text" });
     expect(styles.at(-1)?.editing).toBe(true);
     press();
@@ -259,20 +271,25 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     dim.remove();
   });
 
-  it("a Text tool tap on a text box edits it instead of opening a new box (KAL-959)", async () => {
+  it("a Text tool tap on a text box picks it and opens no new box, as in Survey (KAL-987)", async () => {
+    stubHitCanvas();
     renderLayer([savedTextAnnotation(TEXT_ID, "Original text")], "text");
     const svg = await waitFor(() => {
       const el = document.querySelector<SVGSVGElement>("svg[data-page-key]") ?? document.querySelector("svg");
       expect(el).not.toBeNull();
       return el!;
     });
-    fireEvent.pointerDown(svg, { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 220, clientY: 120 });
-    const editor = await screen.findByRole("textbox", { name: "Edit text" });
-    expect((editor as HTMLTextAreaElement).value).toBe("Original text");
-    // Typing adds to the words rather than replacing them all.
-    const area = editor as HTMLTextAreaElement;
+    touchTap(svg, { pointerId: 7 });
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")?.getAttribute("data-stroke-selection")).toBe(TEXT_ID));
+    expect(document.querySelectorAll("textarea")).toHaveLength(0);
+
+    // A quick second tap opens it. (jsdom lays out no letters, so the caret
+    // rule falls back to every word picked, as from a menu.)
+    touchTap(document.querySelector(`[data-stroke-hit-segment="${TEXT_ID}:0"]`)!, { pointerId: 8 });
+    const area = (await screen.findByRole("textbox", { name: "Edit text" })) as HTMLTextAreaElement;
+    expect(area.value).toBe("Original text");
     await waitFor(() => expect(document.activeElement).toBe(area));
-    expect(area.selectionStart).toBe("Original text".length);
+    expect(area.selectionStart).toBe(0);
     expect(area.selectionEnd).toBe("Original text".length);
   });
 

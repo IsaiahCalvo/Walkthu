@@ -3,9 +3,10 @@
 /**
  * Survey's quick bar under a picked mark (Survey src/components/
  * SelectionQuickBar.jsx and .css): the colour discs, Line (width, see-through
- * and style), Duplicate, Delete, Properties and More. It sits 18px under the
- * mark, turns above it when there is no room, and is gone while the mark is
- * being dragged.
+ * and style), Duplicate, Delete, Properties and More. Survey's own rule
+ * (selectionQuickBar.js) puts it just over the mark, on the side away from the
+ * rotate grabber, else under it, else beside it. It is gone while the mark is
+ * being dragged and while Shift is held to pick more marks.
  *
  * On a phone (the screen's short side under 600 px) the bar holds Duplicate,
  * Delete, Properties and More, sized for a finger, as Survey's phone bar
@@ -31,13 +32,14 @@ import { occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/k
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
+import { computeSelectionQuickBarPosition, selectionKeepOut } from "@/vendor/survey-viewer/src/utils/selectionQuickBar.js";
+import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
 
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
 const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
-const GAP_PX = 18;
 const MARGIN_PX = 10;
 type NativeLineStyle = NonNullable<WalkthroughStrokeStylePatch["lineStyle"]>;
 export type QuickBarStylePatch<S extends ImportedLineStyle> = Omit<WalkthroughStrokeStylePatch, "lineStyle"> & { lineStyle?: S };
@@ -122,6 +124,17 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
+/** The rotate grabbers of a pick and the point each turns about. */
+function turnGrabbers(frame: Element, parts: Element[]) {
+  const box = frame.getBoundingClientRect();
+  const centre = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+  return {
+    handles: parts
+      .filter((part) => part.matches('[data-selection-handle="rotate"], [data-pdf-imported-annotation-rotation-handle]'))
+      .map((part) => ({ rect: part.getBoundingClientRect(), centre, pill: true })),
+  };
+}
+
 export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>({
   frameRef,
   visible,
@@ -185,6 +198,31 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     maxHeight: null,
   });
 
+  // Shift picks more marks, so the bar steps aside and never covers the next
+  // one (Survey #1655). Not while its own card or a field has the keyboard.
+  const shiftHeldRef = useRef(false);
+  const lineOpenRef = useRef(lineOpen);
+  useLayoutEffect(() => { lineOpenRef.current = lineOpen; }, [lineOpen]);
+  useLayoutEffect(() => {
+    if (!visible) return;
+    const onDown = (event: KeyboardEvent) => {
+      const focused = document.activeElement;
+      if (event.key !== "Shift" || lineOpenRef.current || barRef.current?.contains(focused) || shouldIgnoreViewerHotkeyTarget(focused)) return;
+      shiftHeldRef.current = true;
+    };
+    const release = () => { shiftHeldRef.current = false; };
+    const onUp = (event: KeyboardEvent) => { if (event.key === "Shift") release(); };
+    window.addEventListener("keydown", onDown, true);
+    window.addEventListener("keyup", onUp, true);
+    window.addEventListener("blur", release);
+    return () => {
+      release();
+      window.removeEventListener("keydown", onDown, true);
+      window.removeEventListener("keyup", onUp, true);
+      window.removeEventListener("blur", release);
+    };
+  }, [visible]);
+
   // The frame moves with zoom and scroll, which fire no event the bar could
   // hear, so it follows the frame each frame while it shows.
   useLayoutEffect(() => {
@@ -221,23 +259,28 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
           setPlace(null);
         } else {
-          // Survey centres the bar on the part of the selection still on the canvas.
-          const anchor = rect ?? target.getBoundingClientRect();
-          const centre = (anchor.left + anchor.right) / 2;
-          const left = Math.round(Math.max(bounds.left + MARGIN_PX, Math.min(centre - width / 2, bounds.right - width - MARGIN_PX)));
-          const below = anchor.bottom + GAP_PX;
           const docked = phoneRef.current;
-          const side = docked ? "above" : below + height <= bounds.bottom - MARGIN_PX ? "below" : "above";
-          const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, anchor.top - GAP_PX - height));
-          // KAL-962: on a phone the bar is fixed at the foot of the page area,
-          // centred, as Drawboard's and Survey's phone bars are; it stands on
-          // native's pinned tools bar when that floats there.
-          const clear = docked
-            ? {
-                left: Math.round(Math.max(bounds.left, (bounds.left + bounds.right - width) / 2)),
-                top: Math.round(Math.max(bounds.top + MARGIN_PX, bounds.bottom - phoneFootInset() - MARGIN_PX - height)),
-              }
-            : placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
+          let clear: { left: number; top: number } | null;
+          let side: "above" | "below" = "above";
+          if (docked) {
+            // KAL-962: on a phone the bar is fixed at the foot of the page area,
+            // centred, as Drawboard's and Survey's phone bars are; it stands on
+            // native's pinned tools bar when that floats there.
+            clear = {
+              left: Math.round(Math.max(bounds.left, (bounds.left + bounds.right - width) / 2)),
+              top: Math.round(Math.max(bounds.top + MARGIN_PX, bounds.bottom - phoneFootInset() - MARGIN_PX - height)),
+            };
+          } else {
+            const spot = shiftHeldRef.current ? null : computeSelectionQuickBarPosition({
+              selectionRect: rect ?? target.getBoundingClientRect(),
+              ...selectionKeepOut(turnGrabbers(target, parts)),
+              bounds,
+              barWidth: width,
+              barHeight: height,
+            });
+            clear = spot;
+            if (spot && spot.side !== "above") side = "below";
+          }
           // The camera writes its transform directly. Move the bar before paint too.
           const shown = clear && hasAnyRef.current ? "true" : "false";
           if (bar.dataset.visible !== shown) bar.dataset.visible = shown;

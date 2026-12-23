@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 /*
  * Which input the user is USING right now: "mouse", "pen" or "touch", kept on
  * <html data-input-kind>. Survey reads the same thing (hooks/useInputModality.js)
@@ -42,3 +44,16 @@ export function installInputKindTracker(
     target.removeEventListener("pointermove", onPointer, options);
   };
 }
+
+function readInputKind(): InputKind {
+  return inputKindFromPointerType(document.documentElement.getAttribute(INPUT_KIND_ATTRIBUTE) ?? "") ?? "mouse";
+}
+
+function subscribeInputKind(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: [INPUT_KIND_ATTRIBUTE] });
+  return () => observer.disconnect();
+}
+
+/** The input in use, for a control that differs by finger and mouse. */
+export const useInputKind = (): InputKind => useSyncExternalStore(subscribeInputKind, readInputKind, () => "mouse");
