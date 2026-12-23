@@ -337,7 +337,7 @@ import {
   registerMarkupsLoader,
   setMarkupPageSize,
 } from "../markups/markups-store";
-import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
+import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS, CLOUD_SHAPE_KINDS } from "@/lib/annotation-mutation";
 import { PLACE_STAMP_EVENT, getPickedStamp, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { mergeMarkPaint } from "./mark-paint";
