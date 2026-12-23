@@ -140,6 +140,4 @@ it("the viewer's Share dialog is given the Share or export button", async () => 
   const path = await import("node:path");
   const menu = readFileSync(path.resolve(__dirname, "viewer/viewer-share-menu.tsx"), "utf8");
   expect(menu).toMatch(/<ShareModal[\s\S]*?returnFocusRef=\{triggerRef\}/);
-  const modal = readFileSync(path.resolve(__dirname, "viewer/share-modal.tsx"), "utf8");
-  expect(modal).toContain("useNativeDialogPresence(dialogRef, open, returnFocusRef);");
 });

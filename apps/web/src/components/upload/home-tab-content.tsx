@@ -201,11 +201,7 @@ function HomeTab({
   const [selectMode, setSelectMode] = useState(false);
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [shareTargetId, setShareTargetId] = useState<string | null>(null);
-  // The share dialog stays mounted for its fade out after it closes; this
-  // keeps the walkthrough it was for while it goes.
-  const [shareDialogId, setShareDialogId] = useState<string | null>(null);
-  if (shareTargetId && shareTargetId !== shareDialogId) setShareDialogId(shareTargetId);
+  const [shareTarget, setShareTarget] = useState<{ id: string; name: string } | null>(null);
   const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
   const { show: showToast } = useHomeToast();
   const duplicatingRef = useRef(false);
@@ -737,7 +733,7 @@ function HomeTab({
     if (action === "open") {
       openWalkthroughTab(walkthrough.id, walkthrough.name);
     } else if (action === "share") {
-      setShareTargetId(walkthrough.id);
+      setShareTarget(walkthrough);
     } else if (action === "rename") {
       setRenameTarget(walkthrough);
     } else if (action === "duplicate") {
@@ -846,7 +842,8 @@ function HomeTab({
 
   function handleShareSelected() {
     if (selectedIds.size !== 1) return;
-    setShareTargetId([...selectedIds][0] ?? null);
+    const [id] = selectedIds;
+    setShareTarget(labelSource.find((walkthrough) => walkthrough.id === id) ?? null);
   }
 
   async function handleLoadMoreWalkthroughs() {
@@ -1152,12 +1149,13 @@ function HomeTab({
         </DialogExitHost>
       ) : null}
 
-      {shareDialogId ? (
+      {shareTarget ? (
         <ShareModal
-          walkthroughId={shareDialogId}
-          open={shareTargetId !== null}
+          walkthroughId={shareTarget.id}
+          name={shareTarget.name}
+          open
           onClose={() => {
-            setShareTargetId(null);
+            setShareTarget(null);
             // A share made or turned off changes Shared by me (KAL-907).
             router.refresh();
           }}

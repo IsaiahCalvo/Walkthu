@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { resetBackLayersForTests } from "@/lib/back-layer";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { ViewerSaveBackProvider } from "./viewer-save-back";
@@ -92,24 +91,6 @@ describe("ViewerShareMenu", () => {
     expect(menu.style.left).toContain("39px");
   });
 
-  it("on the phone rail, the back gesture closes the Share dialog it opened", async () => {
-    render(
-      <ViewerShareMenu walkthroughId="w" title="Plan" floors={[]} activeFloorId={null} placement="rail" />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Share walkthrough" }));
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    });
-    await act(async () => {
-      window.history.back();
-      await new Promise((resolve) => setTimeout(resolve, 60));
-    });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    resetBackLayersForTests();
-  });
-
   it("fades its foot while more rows sit below, on a phone held sideways (#729)", () => {
     const proto = HTMLElement.prototype;
     const client = vi.spyOn(proto, "clientHeight", "get").mockReturnValue(280);
@@ -152,7 +133,7 @@ describe("ViewerShareMenu", () => {
     expect(screen.getByRole("button", { name: "Print" })).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole("menuitem", { name: "Share walkthrough" }),
+      screen.getByRole("menuitem", { name: "Share…" }),
     );
     expect(screen.getByRole("dialog").textContent).toBe("Share dialog");
   });

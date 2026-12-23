@@ -21,6 +21,7 @@ import {
   type WalkthroughInvite,
   type WalkthroughInviteRole,
   type WalkthroughInviteRow,
+  type WalkthroughOwner,
 } from "@/lib/walkthrough-invites";
 import { createClient } from "@/utils/supabase/server";
 import { publicAppUrl } from "@/lib/public-app-url";
@@ -29,7 +30,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 type Fail = { ok: false; reason: string };
 
 export type ListWalkthroughInvitesResult =
-  { ok: true; invites: WalkthroughInvite[] } | Fail;
+  { ok: true; invites: WalkthroughInvite[]; owner: WalkthroughOwner } | Fail;
 
 export type InviteToWalkthroughResult =
   | { ok: true; invite: WalkthroughInvite; emailSent: boolean; emailNote: string | null }
@@ -77,6 +78,9 @@ export async function listWalkthroughInvitesAction(input: {
   return {
     ok: true,
     invites: ((data as WalkthroughInviteRow[] | null) ?? []).map((row) => inviteFromRow(row)),
+    owner: access.ownerId === user.id
+      ? { id: user.id, name: user.displayName, email: user.email, you: true }
+      : { id: access.ownerId, name: null, email: null, you: false },
   };
 }
 
@@ -163,6 +167,8 @@ export async function inviteToWalkthroughAction(input: {
 
 export async function resendWalkthroughInviteAction(input: {
   inviteId: string;
+  /** The note typed with an invite whose first email didn't send. */
+  message?: string;
 }): Promise<ResendWalkthroughInviteResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -176,7 +182,9 @@ export async function resendWalkthroughInviteAction(input: {
       reason: `Sent a moment ago. You can resend in ${Math.ceil(wait / 1000)} seconds.`,
     };
   }
-  const sent = await emailInvite(supabase, user, loaded.walkthroughId, loaded.row);
+  const sent = await emailInvite(
+    supabase, user, loaded.walkthroughId, loaded.row, cleanInviteMessage(input.message),
+  );
   if (!sent.sent) return { ok: false, reason: sent.reason };
   return { ok: true, invite: inviteFromRow(sent.row) };
 }
