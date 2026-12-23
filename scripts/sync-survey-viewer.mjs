@@ -29,6 +29,7 @@ export const CONFIG = Object.freeze({
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
     "src/components/DismissBarrier.jsx",
+    "src/components/PdfjsLinkLayer.jsx",
     "src/components/PinnedToolsDock.jsx",
     "src/components/QuickStyleControls.jsx",
     "src/components/dismissRules.js",

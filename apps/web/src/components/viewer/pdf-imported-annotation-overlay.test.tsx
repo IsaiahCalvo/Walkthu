@@ -408,7 +408,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain("saved"),
+      expect(document.querySelector("[data-pdf-imported-annotation-save-status='saved']")).not.toBeNull(),
     );
     expect(mocks.commit).toHaveBeenCalledWith(
       expect.objectContaining({

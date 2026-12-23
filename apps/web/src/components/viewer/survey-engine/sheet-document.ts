@@ -75,6 +75,8 @@ export type SheetDocument = PdfDocLike & {
   pageNumberOf: (pageKey: string) => number;
   /** The view turn of page n (1-based). */
   turnAt: (pageNumber: number) => QuarterTurn;
+  /** The file page n (1-based) comes from; null for a blank page or a photo. */
+  sourceDocAt: (pageNumber: number) => PdfDocLike | null;
   specs: readonly SheetPageSpec[];
   getOutline: () => Promise<null>;
   getDestination: () => Promise<null>;
@@ -301,6 +303,10 @@ export function createSheetDocument({
     pageKeyAt: (pageNumber) => specs[pageNumber - 1]?.key ?? null,
     pageNumberOf: (pageKey) => byKey.get(pageKey) ?? 0,
     turnAt: (pageNumber) => normalizeQuarterTurn(specs[pageNumber - 1]?.turn ?? 0),
+    sourceDocAt: (pageNumber) => {
+      const spec = specs[pageNumber - 1];
+      return spec?.kind === "pdf" ? (floorDocs.get(spec.floorId) ?? null) : null;
+    },
     // No bookmarks: Walkthru's floors have their own rail.
     getOutline: async () => null,
     getDestination: async () => null,

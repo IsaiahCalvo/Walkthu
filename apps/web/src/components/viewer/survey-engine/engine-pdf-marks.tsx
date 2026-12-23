@@ -1,0 +1,290 @@
+"use client";
+
+// What came with the PDF, on one of the engine's pages. Survey's engine draws
+// the page without its annotations (AnnotationMode.DISABLE), because each app
+// draws them itself: here the marks you can pick (rectangles, ink, text
+// highlights...), what can't be edited (filled form fields, notes), and links.
+
+import "./engine-pdf-marks.css";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import PdfjsLinkLayer from "@/vendor/survey-viewer/src/components/PdfjsLinkLayer.jsx";
+import { PdfImportedAnnotationOverlay } from "../pdf-imported-annotation-overlay";
+import {
+  isControlledImportedPdfAnnotation,
+  renderImportedPdfAnnotationAppearances,
+  type PdfImportedAnnotationAppearance,
+} from "../pdf-imported-annotation-rendering";
+import { useImportedPdfAnnotationEditPageScope } from "../pdf-imported-annotation-overlay-edit-context";
+import { mapPdfAnnotation, type PdfImportedAnnotation } from "../pdf-imported-annotations";
+import { PdfRasterCanvasHost } from "../pdf-raster-canvas";
+import { usePdfImportedAnnotations } from "../use-pdf-imported-annotations";
+import type { ToolId } from "../viewer-toolbar";
+import { ENGINE_PT_PER_CSS_PX } from "./coords";
+import type { PdfDocLike, SheetDocument } from "./sheet-document";
+import { uprightPdfPage, type UprightPdfPage } from "./upright-pdf-page";
+
+const CSS_PX_PER_PT = 1 / ENGINE_PT_PER_CSS_PX;
+/** Pages this far outside the view keep their marks drawn. */
+const KEEP_NEAR_PX = 1600;
+
+function scrollParent(node: HTMLElement): HTMLElement | null {
+  for (let at = node.parentElement; at; at = at.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(at).overflowY)) return at;
+  }
+  return null;
+}
+
+export function EnginePdfMarks({
+  sheet,
+  pageNumber,
+  pageKey,
+  floorId,
+  pageIndex,
+  sourcePageIndex,
+  pageRotation,
+  width,
+  height,
+  frameStyle,
+  boxStyle,
+  activeTool,
+  textSelect,
+  links,
+  onOpenPage,
+}: {
+  sheet: SheetDocument;
+  /** The page's place in the sheet, from 1. */
+  pageNumber: number;
+  pageKey: string;
+  floorId: string;
+  pageIndex: number;
+  /** The file page it shows: its own, or the one it is a copy of. */
+  sourcePageIndex: number;
+  /** The file's own turn; the user's turn is the box's. */
+  pageRotation: number;
+  width: number;
+  height: number;
+  /** How the page's marks lie on the page: the zoomed frame, and the turned box in it. */
+  frameStyle: CSSProperties;
+  boxStyle: CSSProperties;
+  activeTool: ToolId;
+  textSelect: boolean;
+  links: boolean;
+  onOpenPage: (pageNumber: number) => void;
+}) {
+  const probeRef = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  const [page, setPage] = useState<UprightPdfPage | null>(null);
+
+  useEffect(() => {
+    const probe = probeRef.current;
+    if (!probe) return;
+    setHost(probe.closest<HTMLElement>(".survey-pdfjs-page-div"));
+    const observer = new IntersectionObserver(([entry]) => setNear(Boolean(entry?.isIntersecting)), {
+      root: scrollParent(probe),
+      rootMargin: `${KEEP_NEAR_PX}px`,
+    });
+    observer.observe(probe);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!near || page) return;
+    let cancelled = false;
+    sheet.getPage(pageNumber).then(
+      (loaded) => {
+        if (!cancelled) setPage(uprightPdfPage(loaded, pageRotation));
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [near, page, pageNumber, pageRotation, sheet]);
+
+  const marks = usePdfImportedAnnotations({
+    floorId,
+    pageIndex,
+    pageKey,
+    viewportScale: CSS_PX_PER_PT,
+    retainAnnotationAppearances: near,
+  });
+  const { loadAnnotationAppearances } = marks;
+  // The phone's bundled plan can't save a change to these, so there they only show.
+  const canPick = useImportedPdfAnnotationEditPageScope(pageKey) !== null && !textSelect;
+  useEffect(() => {
+    if (near && page) void loadAnnotationAppearances(page);
+  }, [loadAnnotationAppearances, near, page]);
+
+  // Survey's link layer reads one page and, for a link inside the file, the
+  // file's own list of places.
+  const linkSource = useMemo(() => {
+    const file: PdfDocLike | null = links ? sheet.sourceDocAt(pageNumber) : null;
+    if (!page || !file) return null;
+    const asked = file as PdfDocLike & {
+      getDestination?: (name: string) => Promise<unknown>;
+      getPageIndex?: (ref: unknown) => Promise<number>;
+    };
+    return {
+      numPages: file.numPages,
+      getPage: async () => page,
+      getDestination: async (name: string) => (await asked.getDestination?.(name)) ?? null,
+      getPageIndex: async (ref: unknown) => (await asked.getPageIndex?.(ref)) ?? 0,
+    };
+  }, [links, page, pageNumber, sheet]);
+  const openFilePage = useCallback(
+    (filePage: number) => {
+      const target = sheet.pageNumberOf(`${floorId}:${filePage - 1}`);
+      if (target) onOpenPage(target);
+    },
+    [floorId, onOpenPage, sheet],
+  );
+
+  const [highlights, otherAppearances] = useMemo(() => {
+    const highlightIds = new Set(marks.annotations.filter(isHighlight).map((mark) => mark.id));
+    return [
+      marks.annotations.filter((mark) => highlightIds.has(mark.id) && !mark.hidden),
+      new Map([...marks.annotationAppearances].filter(([id]) => !highlightIds.has(id))),
+    ];
+  }, [marks.annotationAppearances, marks.annotations]);
+
+  return (
+    <>
+      <div ref={probeRef} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
+      {near && page ? (
+        <>
+          <PdfHighlights
+            host={host}
+            frameStyle={frameStyle}
+            boxStyle={boxStyle}
+            highlights={highlights}
+            appearances={marks.annotationAppearances}
+          />
+          <FixedPdfMarks page={page} pageKey={pageKey} />
+          <PdfjsLinkLayer
+            pdf={linkSource}
+            pageNumber={sourcePageIndex + 1}
+            interactive={!textSelect && (activeTool === "pan" || activeTool === "select")}
+            onInternalNavigate={openFilePage}
+          />
+          <PdfImportedAnnotationOverlay
+            sourcePageIndex={sourcePageIndex}
+            width={width}
+            height={height}
+            // The box zooms as a whole, in the engine's CSS.
+            userScale={1}
+            pageKey={pageKey}
+            // Text select owns its drags: the page's words lie under the marks.
+            activeTool={canPick ? activeTool : "pan"}
+            annotations={marks.annotations}
+            annotationAppearances={otherAppearances}
+            unsupportedAppearanceIds={marks.unsupportedAppearanceIds}
+            selectedAnnotationId={marks.selectedAnnotationId}
+            selectedAnnotationIds={marks.selectedAnnotationIds}
+            onSelectionChange={marks.setSelectedAnnotationIds}
+            onAnnotationsChange={marks.setAnnotations}
+          />
+        </>
+      ) : null}
+    </>
+  );
+}
+
+const isHighlight = (mark: PdfImportedAnnotation) => mark.subtype.toLowerCase() === "highlight";
+
+/**
+ * The pictures of the PDF's highlights, in a second box laid over the page the
+ * same way as the first, so they tint the words instead of covering them.
+ * Picking them is still the overlay's work.
+ */
+function PdfHighlights({
+  host,
+  frameStyle,
+  boxStyle,
+  highlights,
+  appearances,
+}: {
+  host: HTMLElement | null;
+  frameStyle: CSSProperties;
+  boxStyle: CSSProperties;
+  highlights: PdfImportedAnnotation[];
+  appearances: ReadonlyMap<string, PdfImportedAnnotationAppearance>;
+}) {
+  if (!host || !highlights.length) return null;
+  return createPortal(
+    <div data-pdf-highlights aria-hidden style={{ ...frameStyle, zIndex: 1, pointerEvents: "none" }}>
+      <div style={boxStyle}>
+        {highlights.map((mark) => {
+          const appearance = appearances.get(mark.copySourceId ?? mark.id);
+          return appearance ? (
+            <PdfRasterCanvasHost
+              key={mark.id}
+              copy={Boolean(mark.copySourceId)}
+              canvas={appearance.canvas}
+              data-pdf-highlight={mark.id}
+              style={{
+                position: "absolute",
+                left: mark.left,
+                top: mark.top,
+                width: mark.width,
+                height: mark.height,
+                transform: `rotate(${mark.rotation}deg)`,
+              }}
+            />
+          ) : null;
+        })}
+      </div>
+    </div>,
+    host,
+  );
+}
+
+/** Filled form fields, notes and other marks Walkthru shows but can't edit. */
+function FixedPdfMarks({ page, pageKey }: { page: UprightPdfPage; pageKey: string }) {
+  const [drawn, setDrawn] = useState<
+    Array<{ mark: PdfImportedAnnotation; appearance: PdfImportedAnnotationAppearance }>
+  >([]);
+  useEffect(() => {
+    const abort = new AbortController();
+    const canvases: HTMLCanvasElement[] = [];
+    void (async () => {
+      const marks = (await page.getAnnotations({ intent: "display" }))
+        .filter((raw) => !isControlledImportedPdfAnnotation(raw.subtype) && raw.subtype !== "Popup")
+        .map((raw, index) => mapPdfAnnotation(raw, index, page, pageKey, CSS_PX_PER_PT))
+        .filter((mark): mark is PdfImportedAnnotation => mark !== null);
+      if (!marks.length || abort.signal.aborted) return;
+      const { appearances } = await renderImportedPdfAnnotationAppearances({
+        page,
+        annotations: marks,
+        signal: abort.signal,
+      });
+      for (const { canvas } of appearances.values()) canvases.push(canvas);
+      setDrawn(
+        marks.flatMap((mark) => {
+          const appearance = appearances.get(mark.id);
+          return appearance ? [{ mark, appearance }] : [];
+        }),
+      );
+    })().catch((err: unknown) => {
+      if (!abort.signal.aborted) console.warn("[pdf:fixed-marks:load-failed]", { pageKey, err });
+    });
+    return () => {
+      abort.abort();
+      for (const canvas of canvases) canvas.width = canvas.height = 0;
+    };
+  }, [page, pageKey]);
+  if (!drawn.length) return null;
+  return (
+    <div data-pdf-fixed-marks aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 5 }}>
+      {drawn.map(({ mark, appearance }) => (
+        <PdfRasterCanvasHost
+          key={mark.id}
+          canvas={appearance.canvas}
+          data-pdf-fixed-mark={mark.subtype}
+          style={{ position: "absolute", left: mark.left, top: mark.top, width: mark.width, height: mark.height }}
+        />
+      ))}
+    </div>
+  );
+}

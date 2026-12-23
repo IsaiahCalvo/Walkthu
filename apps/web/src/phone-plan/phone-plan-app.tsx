@@ -676,7 +676,8 @@ export function PhonePlanApp({
                     document={sheet}
                     pages={pageInfos}
                     tabActive
-                    panTool={activeTool === "pan"}
+                    activeTool={activeTool}
+                    pdfLinks={false}
                     textSelect={false}
                     selectionOwner={null}
                     engineRef={engineRef}
