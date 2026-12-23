@@ -115,7 +115,6 @@ import { marksHidden, subscribeMarksHidden } from "../marks-hidden";
 import {
   clientPointInSvg,
   findHitAnnotationIdAtPoint,
-  svgPointToClient,
   screenToLocalScale,
   cornerKeepsProportions,
   transformForSession,
@@ -358,14 +357,18 @@ import {
   restampMeasurements,
   type PageSizePt,
 } from "./measure-tool";
-import { MeasureScalePrompt } from "./measure-scale-prompt";
+import { MeasureScaleDialog, type ApplyScaleOptions } from "./measure-scale-dialog";
 import {
   getMarkupPageSize,
   publishMarkups,
   registerMarkupsLoader,
   setMarkupPageSize,
 } from "../markups/markups-store";
-import type { MeasureScale } from "@/lib/measure/measure-scale";
+import { isValidMeasureScale, type MeasureScale } from "@/lib/measure/measure-scale";
+import {
+  readDefaultMeasureScale,
+  saveDefaultMeasureScale,
+} from "@/vendor/survey-viewer/src/utils/measure/measureFormat";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { PLACE_STAMP_EVENT, getPickedStamp, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { mergeMarkPaint } from "./mark-paint";
@@ -1083,7 +1086,7 @@ export function StrokeLayer({
     handleStrokeCancel,
   } = useLiveStrokeState(finishDrawnMark);
 
-  const { addedPages } = usePageOrderDisplay();
+  const { addedPages, positions: pagePositions } = usePageOrderDisplay();
   const pages = useMemo(
     () => enumerateStrokeLayerPages(floors, pageCount, addedPages),
     [addedPages, floors, pageCount],
@@ -1673,6 +1676,80 @@ export function StrokeLayer({
     return () => window.removeEventListener(ADD_MARK_EVENT, onAdd);
   }, [handleStrokeFinalized, ownsActiveViewer, pages, walkthroughId]);
 
+  // Set page scale, on one page or all of them: every measurement there reads
+  // in the new scale, a page with none keeps it in its own record, and a
+  // calibration line stays as a Length. One Undo takes all of it back.
+  const [defaultScale, setDefaultScale] = useState<MeasureScale | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => {
+      const saved = readDefaultMeasureScale();
+      if (isValidMeasureScale(saved)) setDefaultScale(saved);
+    });
+  }, []);
+  const [scaleStep, setScaleStep] = useState<{
+    scale: MeasureScale;
+    pageKeys: ReadonlySet<string>;
+    line: LiveStroke | null;
+  } | null>(null);
+  const appliedScaleStepRef = useRef<typeof scaleStep>(null);
+  const handleApplyScale = useCallback(
+    async (pageKey: string, scale: MeasureScale, { allPages, setDefault }: ApplyScaleOptions, line: LiveStroke | null) => {
+      if (setDefault) {
+        saveDefaultMeasureScale(scale);
+        setDefaultScale(scale);
+      }
+      let everyPage = allPages;
+      if (allPages) {
+        try {
+          await loadAllAnnotations();
+        } catch {
+          everyPage = false;
+          setHistoryError({
+            message: "Couldn’t reach the other pages. The scale is set on this page only.",
+            retryable: false,
+          });
+        }
+      }
+      // A step of its own, so it reads the marks that just loaded.
+      setScaleStep({ scale, pageKeys: new Set(everyPage ? pages.map((page) => page.pageKey) : [pageKey]), line });
+    },
+    [loadAllAnnotations, pages, setHistoryError],
+  );
+  useEffect(() => {
+    if (!scaleStep || appliedScaleStepRef.current === scaleStep) return;
+    appliedScaleStepRef.current = scaleStep;
+    const { scale, pageKeys, line } = scaleStep;
+    const groupId = crypto.randomUUID();
+    const changes: SavedStrokeMutation[] = [];
+    const bare: typeof pages = [];
+    for (const page of pages) {
+      if (!pageKeys.has(page.pageKey)) continue;
+      const marks = effectiveByPage[page.pageKey] ?? [];
+      const record = scaleRecords[page.pageKey];
+      changes.push(...restampMeasurements(marks, scale));
+      if (record && !sameMeasureScale(record.stroke.pageScale, scale)) {
+        changes.push({ annotation: record, stroke: { ...record.stroke, pageScale: scale } as AnnotationStroke });
+      }
+      const measured = line?.pageKey === page.pageKey || marks.some((mark) => mark.stroke.measure && !mark.stroke.locked);
+      if (!record && !measured) bare.push(page);
+    }
+    void (async () => {
+      if (line) void handleStrokeFinalized(line, { historyGroupId: groupId });
+      if (changes.length > 0) await handlePartialErase(changes, groupId);
+      for (let at = 0; at < bare.length; at += 4) {
+        await Promise.all(
+          bare.slice(at, at + 4).map(({ pageKey, floorId, pageIndex }) => {
+            const stroke = pageScaleStroke(scale);
+            return handleStrokeFinalized(
+              { pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke },
+              { historyGroupId: groupId },
+            );
+          }),
+        );
+      }
+    })();
+  }, [effectiveByPage, handlePartialErase, handleStrokeFinalized, pages, scaleRecords, scaleStep]);
+
   const visibleMutationError = mutationError ?? historyError;
 
   // Properties panel (Nightly): typed X / Y / W / H / Turn come back here and
@@ -1754,7 +1831,7 @@ export function StrokeLayer({
           </button>
         </div>
       </StackedToast>
-      {pages.map(({ floorId, pageIndex, pageKey }) => (
+      {pages.map(({ floorId, pageIndex, pageKey }, index) => (
         <PortalToPageWrapper
           key={pageKey}
           floorId={floorId}
@@ -1775,6 +1852,10 @@ export function StrokeLayer({
             textStyle={activeTool === "callout" ? strokeStyles.callout : strokeStyles.text}
             annotations={shownByPage[pageKey] ?? []}
             scaleRecord={scaleRecords[pageKey]}
+            defaultScale={defaultScale}
+            pageNumber={(pagePositions?.get(pageKey) ?? index) + 1}
+            pagesShown={pagePositions?.size ?? pages.length}
+            onApplyScale={handleApplyScale}
             selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
               liveStroke && liveStroke.pageKey === pageKey ? liveStroke : null
@@ -1894,6 +1975,12 @@ type PageStrokeOverlayProps = {
   /** The saved text box whose words are open for typing, or null. */
   onEditingText: (annotationId: string | null) => void;
   onPartialEraseRejected: () => void;
+  onApplyScale: (pageKey: string, scale: MeasureScale, options: ApplyScaleOptions, line: LiveStroke | null) => void;
+  /** "Set as default" from Set page scale: what a page with no scale reads in. */
+  defaultScale: MeasureScale | null;
+  /** The page's place in the drawing, from 1, and how many there are. */
+  pageNumber: number;
+  pagesShown: number;
   onSelectAnnotation: (annotationId: string) => void;
   /** Shift-click adds a mark to the pick, Alt-click takes it out (Survey). */
   onChangeSelection: (annotationId: string, change: "add" | "remove") => void;
@@ -1958,6 +2045,10 @@ function PageStrokeOverlay({
   onPartialErase,
   onEditingText,
   onPartialEraseRejected,
+  onApplyScale,
+  defaultScale,
+  pageNumber,
+  pagesShown,
   onSelectAnnotation,
   onChangeSelection,
   onCopyDrop,
@@ -2251,11 +2342,11 @@ function PageStrokeOverlay({
   const [scalePrompt, setScalePrompt] = useState<{
     draft: PathDraft | null;
     armLength?: () => void;
-    /** Screen position (CSS px) beside the last corner, kept in the window. */
-    left: number;
-    top: number;
   } | null>(null);
-  const pageScale = useMemo(() => scaleRecord?.stroke.pageScale ?? pageMeasureScale(annotations), [annotations, scaleRecord]);
+  const pageScale = useMemo(
+    () => scaleRecord?.stroke.pageScale ?? pageMeasureScale(annotations) ?? defaultScale,
+    [annotations, defaultScale, scaleRecord],
+  );
   const isStampToolActive = activeTool === "stamp";
   const isTextHighlightActive = activeTool === "text-highlight";
   const pageTextRef = useRef<PageTextData | null>(null);
@@ -3230,9 +3321,9 @@ function PageStrokeOverlay({
     [annotations, canMutate, eventToPercent, pageRect.h, pageRect.w, selectedAnnotationIds, suiteMatch],
   );
 
-  const saveMeasurement = useCallback(
-    (draft: PathDraft, scale?: MeasureScale) => {
-      if (!isMeasureTool(draft.tool)) return;
+  const measuredMark = useCallback(
+    (draft: PathDraft, scale?: MeasureScale): LiveStroke | null => {
+      if (!isMeasureTool(draft.tool)) return null;
       const stroke = measurementStroke({
         // Survey: a Perimeter ended away from its first corner stays open.
         kind: draft.tool === "measure-perimeter" && !draft.closed ? "length" : measureKindForTool(draft.tool),
@@ -3245,20 +3336,10 @@ function PageStrokeOverlay({
         fillColor: penStyle.fillColor,
         fillOpacity: penStyle.fillOpacity,
       });
-      if (!stroke) return;
-      onTextCreate({
-        pageKey,
-        floorId,
-        pageIndex,
-        kind: "pen",
-        points: stroke.points,
-        pointerId: -1,
-        shapeStroke: stroke,
-      });
+      return stroke && { pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke };
     },
     [
       floorId,
-      onTextCreate,
       pageIndex,
       pageKey,
       penStyle.color,
@@ -3271,27 +3352,14 @@ function PageStrokeOverlay({
     ],
   );
 
-  const applyScaleFromPrompt = useCallback(
-    async (scale: MeasureScale) => {
+  const applyScale = useCallback(
+    (scale: MeasureScale, options: ApplyScaleOptions) => {
       const draft = scalePrompt?.draft ?? null;
       setScalePrompt(null);
       setCalibrating(false);
-      const changes = restampMeasurements(annotations, scale);
-      if (scaleRecord && !sameMeasureScale(scaleRecord.stroke.pageScale, scale)) {
-        changes.push({ annotation: scaleRecord, stroke: { ...scaleRecord.stroke, pageScale: scale } });
-      }
-      for (let i = 0; i < changes.length; i += ANNOTATION_MUTATION_LIMITS.maxOperations) {
-        await onPartialErase(changes.slice(i, i + ANNOTATION_MUTATION_LIMITS.maxOperations));
-      }
-      if (draft) {
-        saveMeasurement(draft, scale);
-      } else if (!scaleRecord && !annotations.some((mark) => mark.stroke.measure && !mark.stroke.locked)) {
-        // A blank sheet has no measurement to carry its scale yet.
-        const stroke = pageScaleStroke(scale);
-        onTextCreate({ pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke });
-      }
+      onApplyScale(pageKey, scale, options, draft && measuredMark(draft, scale));
     },
-    [annotations, onPartialErase, saveMeasurement, scalePrompt, scaleRecord, onTextCreate, pageKey, floorId, pageIndex],
+    [measuredMark, onApplyScale, pageKey, scalePrompt],
   );
 
   const strokeForPathDraft = useCallback(
@@ -3325,26 +3393,13 @@ function PageStrokeOverlay({
       if (isMeasureTool(draft.tool)) {
         if (!calibrating) {
           // An unscaled sheet reads in paper inches until its scale is set.
-          saveMeasurement(draft, pageScale ?? undefined);
+          const mark = measuredMark(draft, pageScale ?? undefined);
+          if (mark) onTextCreate(mark);
         } else if (
           new Set(draft.points.map((point) => `${point.xPct}:${point.yPct}`)).size >=
           minCorners
         ) {
-          const last = draft.points[draft.points.length - 1]!;
-          const anchor = svgRef.current
-            ? svgPointToClient(svgRef.current, last.xPct * pageRect.w, last.yPct * pageRect.h)
-            : null;
-          const promptWidth = 260;
-          const promptHeight = 240;
-          const viewportWidth = typeof window === "undefined" ? 1024 : window.innerWidth;
-          const viewportHeight = typeof window === "undefined" ? 768 : window.innerHeight;
-          const anchorX = anchor?.x ?? 0;
-          const anchorY = anchor?.y ?? 0;
-          setScalePrompt({
-            draft,
-            left: Math.max(8, Math.min(anchorX + 12, viewportWidth - promptWidth - 8)),
-            top: Math.max(8, Math.min(anchorY + 12, viewportHeight - promptHeight - 8)),
-          });
+          setScalePrompt({ draft });
         }
         return;
       }
@@ -3369,12 +3424,10 @@ function PageStrokeOverlay({
       pageIndex,
       pageKey,
       calibrating,
-      pageRect.h,
-      pageRect.w,
       pageScale,
       penStyle.opacity,
       suiteMatch,
-      saveMeasurement,
+      measuredMark,
       setPathDraft,
       strokeForPathDraft,
     ],
@@ -3420,11 +3473,7 @@ function PageStrokeOverlay({
       const activePage = viewport?.dataset.activePageKey ?? viewport?.querySelector<HTMLElement>("[data-page-key]")?.dataset.pageKey;
       if (activePage !== pageKey) return;
       const armLength = (event as CustomEvent<{ armLength?: () => void }>).detail?.armLength;
-      setScalePrompt({
-        draft: null, armLength,
-        left: Math.max(8, (window.innerWidth - 248) / 2),
-        top: Math.max(8, (window.innerHeight - 240) / 2),
-      });
+      setScalePrompt({ draft: null, armLength });
     };
     window.addEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
     return () => window.removeEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
@@ -6998,70 +7047,60 @@ function PageStrokeOverlay({
             <div
               data-measure-scale-chip={pageKey}
               role="status"
-              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] phone:bottom-[calc(var(--phone-dock-bar,46px)+57px)] phone:z-[90] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[13px] leading-5 text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
+              className="pointer-events-auto fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+72px)] z-[130] phone:bottom-[calc(var(--phone-dock-bar,46px)+57px)] phone:z-[90] inline-flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-1.5 pl-3 pr-1.5 text-[11px] leading-[13px] text-[var(--text-primary)] shadow-[0_6px_20px_rgba(0,0,0,0.28)]"
             >
-              <span>{calibrating ? "Draw along a length you know." : "No scale set. Lengths read 1:1."}</span>
-              <button
-                type="button"
-                data-measure-set-scale-button={calibrating ? undefined : ""}
-                onClick={() => {
-                  if (calibrating) {
+              <span>{calibrating ? "Trace a known distance to set the scale." : "No scale set. Lengths read 1:1."}</span>
+              {calibrating ? (
+                <button
+                  type="button"
+                  aria-label="Stop calibrating"
+                  data-plain-states
+                  onClick={() => {
                     setCalibrating(false);
                     setPathDraft(null);
                     setPathHover(null);
-                    return;
-                  }
-                  setScalePrompt({
-                    draft: null,
-                    left: Math.max(8, (window.innerWidth - 248) / 2),
-                    top: Math.max(8, (window.innerHeight - 240) / 2),
-                  });
-                }}
-                className="flex-none rounded-full bg-[var(--accent)] px-3 py-1 font-medium text-[var(--on-accent)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:duration-0"
-              >
-                {calibrating ? "Cancel" : "Set scale"}
-              </button>
+                  }}
+                  className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] pointer-coarse:h-9 pointer-coarse:w-9"
+                >
+                  <CloseIcon size={12} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-measure-set-scale-button=""
+                  onClick={() => setScalePrompt({ draft: null })}
+                  className="flex-none rounded-full bg-[var(--accent)] px-3 py-1 font-medium text-[var(--on-accent)] transition-colors duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:duration-0"
+                >
+                  Set scale
+                </button>
+              )}
             </div>,
             document.body,
           )
         : null}
 
-      {scalePrompt && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              className="fixed inset-0 z-[1000] bg-black/25"
-              onPointerDown={(event) => {
-                if (event.currentTarget !== event.target) return;
-                setScalePrompt(null);
-                setCalibrating(false);
-              }}
-            >
-              <div style={{ position: "absolute", left: scalePrompt.left, top: scalePrompt.top }}>
-              <MeasureScalePrompt
-                calibrationLengthPt={
-                  scalePrompt.draft?.tool === "measure-length" &&
-                  scalePrompt.draft.points.length === 2 &&
-                  pageSizePt
-                    ? measuredValuePt("length", scalePrompt.draft.points, pageSizePt)
-                    : null
-                }
-                current={pageScale}
-                onDrawCalibration={!scalePrompt.draft ? () => {
-                  scalePrompt.armLength?.();
-                  setCalibrating(true);
-                  setScalePrompt(null);
-                } : undefined}
-                onApply={(scale) => void applyScaleFromPrompt(scale)}
-                onCancel={() => {
-                  setScalePrompt(null);
-                  setCalibrating(false);
-                }}
-              />
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      {scalePrompt ? (
+        <MeasureScaleDialog
+          pageNumber={pageNumber}
+          pageCount={pagesShown}
+          lengthPt={
+            scalePrompt.draft?.tool === "measure-length" && scalePrompt.draft.points.length === 2 && pageSizePt
+              ? measuredValuePt("length", scalePrompt.draft.points, pageSizePt)
+              : null
+          }
+          currentScale={pageScale}
+          onApply={applyScale}
+          onCalibrate={() => {
+            scalePrompt.armLength?.();
+            setCalibrating(true);
+            setScalePrompt(null);
+          }}
+          onCancel={() => {
+            setScalePrompt(null);
+            setCalibrating(false);
+          }}
+        />
+      ) : null}
 
       {shouldPaintAnnotations &&
       ((canSelect && showsPick && !isTextSelectMode) || (canMutate && isEraserTool && eraserMode === "entire"))
