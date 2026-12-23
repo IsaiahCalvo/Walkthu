@@ -5779,8 +5779,11 @@ function PageStrokeOverlay({
   // Survey w58 (moveModifier.js, SVGAnnotationLayer.jsx:10966-10985): with
   // Cmd / Ctrl held the whole selection box is a move handle, on top of the
   // marks; the rotate grabber stays above it.
+  const inputKind = useInputKind();
+  const gripKind = boxDragMoveKind(inputKind) === "grip";
+  // A finger's grip shows under a drawing tool too, while that tool may grab the pick.
   const zoneMarks =
-    suiteMatch && (isSelectTool || panHoldsPick) && canMutate && !textEdit && !editingBox
+    suiteMatch && (isSelectTool || panHoldsPick || (gripKind && grabsPick)) && canMutate && !textEdit && !editingBox
       ? annotations.filter(
           (annotation) =>
             selectedAnnotationIds.has(annotation.id) &&
@@ -5794,15 +5797,14 @@ function PageStrokeOverlay({
   // Survey 'box-drag-move': with no key held the same box, under the marks and
   // the Nodes, moves the pick, so an empty rectangle moves from its inside. A
   // finger there still pans.
-  const inputKind = useInputKind();
   const boxZoneShown =
     zoneMarks.length > 0 &&
     !zoneShown &&
     !modifierMove &&
     !isTextSelectMode &&
     transformSession === null &&
-    boxDragMoveKind(inputKind) === "zone";
-  const gripShown = zoneMarks.length > 0 && !isTextSelectMode && boxDragMoveKind(inputKind) === "grip";
+    !gripKind;
+  const gripShown = zoneMarks.length > 0 && !isTextSelectMode && gripKind;
   const zoneBoxes = zoneShown || boxZoneShown || gripShown
     ? annotations.flatMap((annotation) => {
         if (!selectedAnnotationIds.has(annotation.id)) return [];
@@ -5840,6 +5842,35 @@ function PageStrokeOverlay({
           return { suite: true, spacingPx: span > 0 ? span / 2 / handleScale : undefined };
         })()
       : undefined;
+
+  // Survey's glow: on the mark under the pointer, on any selected text-markup,
+  // and on every member of a pick of more than one. It lies over the ink; a
+  // cloud's lies under it, so only its rim shows.
+  const hoverGlow = (underInk: boolean) =>
+    shouldPaintAnnotations && (glowsOnHover || showsPick) && !selectionGesture
+      ? annotations.flatMap((a) => {
+          const isPicked = selectedAnnotationIds.has(a.id);
+          const isTextMarkup = Boolean(a.stroke.textMarkup);
+          const glow =
+            a.id === hoveredMarkId
+              ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
+              : (isTextMarkup && isPicked) ||
+                (selectedAnnotationIds.size > 1 && isPicked);
+          if (!glow || erasePreview.get(a.id) === "deleted") return [];
+          if ((a.stroke.lineStyle === "cloud") !== underInk) return [];
+          return [
+            <MarkHoverGlow
+              key={`glow:${a.id}`}
+              stroke={previewStroke(a) as CanonicalAnnotationStroke}
+              pageWidth={pageRect.w}
+              pageHeight={pageRect.h}
+              screenToLocal={visualScreenToLocalScale}
+              cloudUnitScale={cloudUnitScale}
+              selected={isPicked}
+            />,
+          ];
+        })
+      : null;
 
   return (
     <>
@@ -5926,31 +5957,7 @@ function PageStrokeOverlay({
             ))}
           </g>
         ) : null}
-        {shouldPaintAnnotations && (glowsOnHover || showsPick) && !selectionGesture
-          ? annotations.flatMap((a) => {
-              // Survey's glow: on the mark under the pointer, on any selected
-              // text-markup, and on every member of a pick of more than one.
-              const isPicked = selectedAnnotationIds.has(a.id);
-              const isTextMarkup = Boolean(a.stroke.textMarkup);
-              const glow =
-                a.id === hoveredMarkId
-                  ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
-                  : (isTextMarkup && isPicked) ||
-                    (selectedAnnotationIds.size > 1 && isPicked);
-              if (!glow || erasePreview.get(a.id) === "deleted") return [];
-              return [
-                <MarkHoverGlow
-                  key={`glow:${a.id}`}
-                  stroke={previewStroke(a) as CanonicalAnnotationStroke}
-                  pageWidth={pageRect.w}
-                  pageHeight={pageRect.h}
-                  screenToLocal={visualScreenToLocalScale}
-                  cloudUnitScale={cloudUnitScale}
-                  selected={isPicked}
-                />,
-              ];
-            })
-          : null}
+        {hoverGlow(true)}
         {/* Saved and preview ink. The SVG hit paths are above the pin layer. */}
         {shouldPaintAnnotations
           ? [...copyOrigins, ...annotations].map((a) => {
@@ -6371,6 +6378,7 @@ function PageStrokeOverlay({
               );
             })
           : null}
+        {hoverGlow(false)}
         {drawSnap ? (
           <DrawSnapMark
             target={drawSnap}
@@ -7087,7 +7095,15 @@ function PageStrokeOverlay({
               <g
                 key={annotation.id}
                 data-pan-interactive={panHoldsPick ? "true" : undefined}
-                style={{ cursor: showsPick && canEditMark ? (selectionGesture ? "grabbing" : "move") : "pointer" }}
+                style={{
+                  // Survey: a pointer on a mark that can be picked, a move cross on the pick.
+                  cursor:
+                    showsPick && canEditMark && selectionGesture
+                      ? "grabbing"
+                      : showsPick && canEditMark && selectedAnnotationIds.has(annotation.id)
+                        ? "move"
+                        : "pointer",
+                }}
                 onPointerDown={
                   showsPick
                     ? (event) => {
@@ -7345,7 +7361,7 @@ function PageStrokeOverlay({
               )
             }
           >
-            <RotateGlyph />
+            <RotateGlyph angle={frameAngle} />
           </RotationHandle>
           )}
         </>
