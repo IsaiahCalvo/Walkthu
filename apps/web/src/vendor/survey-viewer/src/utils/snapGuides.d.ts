@@ -10,6 +10,8 @@ export const SNAP_GUIDE_OVERHANG_PX: number;
 export const SNAP_GUIDE_STROKE_PX: number;
 export const SNAP_GUIDE_DASH_PX: number;
 export const SNAP_MARK_HALF_PX: number;
+export const SNAP_CONTENT_COLOR: string;
+export function isSnapFreeModifier(event: { altKey?: boolean } | null): boolean;
 export function boxEdges(box: SnapBox | null | undefined): SnapEdges | null;
 export function shiftBox(box: SnapBox, dx: number, dy: number): SnapBox;
 export function unionBox(boxes: ReadonlyArray<SnapBox | null>): SnapBox | null;

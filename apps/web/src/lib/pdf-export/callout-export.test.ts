@@ -171,7 +171,7 @@ describe("callouts in exported PDFs", () => {
   it("honors callout arrowheadStyle including none, openTriangle, and rOpenArrow", async () => {
     const solid = await bakeOne({ kind: "callout", value: "Solid", fontSizePx: 14 }, [ring, leader]);
     expect(solid.lookup(PDFName.of("LE"))?.toString()).toBe("/ClosedArrow");
-    expect(appearanceContent(solid)).toContain("\nh\nb\n");
+    expect(appearanceContent(solid)).toContain("\nh\nf\n");
 
     const none = await bakeOne(
       { kind: "callout", value: "No head", fontSizePx: 14, format: { arrowheadStyle: "none" } },
@@ -179,7 +179,7 @@ describe("callouts in exported PDFs", () => {
     );
     expect(none.lookup(PDFName.of("LE"))?.toString()).toBe("/None");
     const noneStream = appearanceContent(none);
-    expect(noneStream).not.toContain("\nh\nb\n");
+    expect(noneStream).not.toContain("\nh\nf\n");
     // Only the leader line stroke (no extra arrowhead stroke before /Fill gs).
     const beforeFill = noneStream.slice(0, noneStream.indexOf("/Fill gs"));
     expect(beforeFill.match(/\nS\n/g)).toHaveLength(1);
@@ -190,7 +190,7 @@ describe("callouts in exported PDFs", () => {
     );
     expect(openTri.lookup(PDFName.of("LE"))?.toString()).toBe("/ClosedArrow");
     const openTriStream = appearanceContent(openTri);
-    expect(openTriStream).not.toContain("\nh\nb\n");
+    expect(openTriStream).not.toContain("\nh\nf\n");
     expect(openTriStream).toContain("\nh\nS\n");
 
     const rOpen = await bakeOne(
@@ -199,7 +199,7 @@ describe("callouts in exported PDFs", () => {
     );
     expect(rOpen.lookup(PDFName.of("LE"))?.toString()).toBe("/ROpenArrow");
     const rOpenStream = appearanceContent(rOpen);
-    expect(rOpenStream).not.toContain("\nh\nb\n");
+    expect(rOpenStream).not.toContain("\nh\nf\n");
     const rOpenBeforeFill = rOpenStream.slice(0, rOpenStream.indexOf("/Fill gs"));
     // Leader stroke + reverse open arrow stroke.
     expect(rOpenBeforeFill.match(/\nS\n/g)).toHaveLength(2);

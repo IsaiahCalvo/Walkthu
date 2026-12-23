@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARROWHEAD_STYLES, normalizeAnnotationStroke } from "@/lib/annotation-mutation";
-import { arrowheadParts, arrowheadSize, pathArrowheads } from "./arrowheads";
+import { arrowheadParts, calloutHeadParts, calloutHeadSize, pathArrowheads, shaftBetweenHeads } from "./arrowheads";
 import { cloudCommands, cloudPathData, isCloudStroke, sampleCloudCommands } from "./cloud";
 
 const square = [
@@ -59,18 +59,35 @@ describe("arrowheads", () => {
     const [solid] = arrowheadParts("solidTriangle", { x: 100, y: 0 }, { x: 0, y: 0 }, 2);
     expect(solid).toMatchObject({ type: "poly", closed: true, filled: true });
     if (solid?.type !== "poly") throw new Error("expected a polygon");
-    // The point sits past the tip on the line's own axis.
-    expect(Math.max(...solid.points.map((point) => point.x))).toBeGreaterThan(100);
-    expect(solid.points.every((point) => Math.abs(point.y) <= arrowheadSize(2) / 2 + 1e-9)).toBe(true);
+    // The tip is the line's end; the back is 6.2 line widths in, 7.2 across.
+    expect(Math.max(...solid.points.map((point) => point.x))).toBeCloseTo(100);
+    expect(Math.min(...solid.points.map((point) => point.x))).toBeCloseTo(100 - 6.2 * 2);
+    expect(Math.max(...solid.points.map((point) => point.y))).toBeCloseTo(3.6 * 2);
   });
 
-  it("sizes heads at max(8, 3 × width) and puts the start head on point 0", () => {
-    expect(arrowheadSize(1)).toBe(8);
-    expect(arrowheadSize(5)).toBe(15);
+  it("stops the line at the back of a closed head and runs it to the tip of an open one", () => {
+    const line = [{ x: 0, y: 0 }, { x: 95, y: 0 }, { x: 100, y: 0 }];
+    expect(shaftBetweenHeads(line, "none", "vShape", 2)).toEqual(line);
+    const [from, to, ...rest] = shaftBetweenHeads(line, "openCircle", "solidTriangle", 2);
+    expect(rest).toHaveLength(0);
+    expect(from!.x).toBeCloseTo(4.9 * 2);
+    expect(to!.x).toBeCloseTo(100 - 6.2 * 2);
+  });
+
+  it("puts the start head on point 0", () => {
     const parts = pathArrowheads([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }], "openCircle", "vShape", 2);
     expect(parts).toHaveLength(2);
-    expect(parts[0]).toMatchObject({ type: "circle", cx: 0, cy: 0 });
+    expect(parts[0]).toMatchObject({ type: "circle", cx: 4.4, r: 4.4 });
     expect(parts[1]).toMatchObject({ type: "poly", closed: false });
+  });
+
+  it("sizes a callout's head at max(8 pt, 3 x width), its middle on the tip", () => {
+    expect(calloutHeadSize(1)).toBe(8);
+    expect(calloutHeadSize(5)).toBe(15);
+    expect(calloutHeadSize(2, 4 / 3)).toBeCloseTo(32 / 3);
+    const [solid] = calloutHeadParts("solidTriangle", { x: 100, y: 0 }, { x: 0, y: 0 }, 1);
+    if (solid?.type !== "poly") throw new Error("expected a polygon");
+    expect(Math.max(...solid.points.map((point) => point.x))).toBeCloseTo(100 + 16 / 3);
   });
 });
 

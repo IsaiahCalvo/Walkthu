@@ -73,7 +73,7 @@ describe("clouds and line endings in exported PDFs", () => {
     });
     expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Ink");
     expect(dict.lookup(PDFName.of("InkList"), PDFArray).size()).toBe(3);
-    expect(content).toContain("h\nb");
+    expect(content).toContain("h\nf");
   });
 
   it("keeps a plain line as a PDF line", async () => {

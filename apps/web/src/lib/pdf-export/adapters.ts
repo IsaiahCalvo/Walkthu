@@ -11,7 +11,10 @@ import {
 } from "@/lib/markup-geometry/cloud";
 import {
   circlePolyline,
+  calloutHeadParts,
+  calloutLeaderBody,
   pathArrowheads,
+  shaftBetweenHeads,
   type ArrowheadPart,
 } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
@@ -209,10 +212,15 @@ function arrowheadCommands(
         .map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`)
         .join("\n");
       if (part.type === "circle") return `${body}\nh\nS`;
-      return `${body}\n${part.filled ? "h\nb" : part.closed ? "h\nS" : "S"}`;
+      return `${body}\n${part.filled ? "h\nf" : part.closed ? "h\nS" : "S"}`;
     })
     .join("\n");
 }
+
+/** Heads are worked out with y pointing down; a PDF page's y points up. */
+const flipped = (point: { x: number; y: number }) => ({ x: point.x, y: -point.y });
+const flippedHead = (part: ArrowheadPart): ArrowheadPart =>
+  part.type === "circle" ? { ...part, cy: -part.cy } : { ...part, points: part.points.map(flipped) };
 
 const ARROWHEAD_TO_PDF_LINE_ENDING: Record<ArrowheadStyle, string> = {
   none: "None",
@@ -296,7 +304,12 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       : null;
   const heads =
     annotation.arrowheads && pdfPaths[0]
-      ? pathArrowheads(pdfPaths[0], annotation.arrowheads.start, annotation.arrowheads.end, strokeWidth)
+      ? pathArrowheads(
+          pdfPaths[0].map(flipped),
+          annotation.arrowheads.start,
+          annotation.arrowheads.end,
+          strokeWidth,
+        ).map(flippedHead)
       : [];
   const cloudFill =
     annotation.cloud?.fill && pdfPaths[0]
@@ -308,7 +321,14 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
           1,
         )
       : null;
-  const linePaths = cloud ? [...sampleCloudCommands(cloud), ...pdfPaths.slice(1)] : pdfPaths;
+  const shaftPaths =
+    annotation.arrowheads && pdfPaths[0]
+      ? [
+          shaftBetweenHeads(pdfPaths[0], annotation.arrowheads.start, annotation.arrowheads.end, strokeWidth),
+          ...pdfPaths.slice(1),
+        ]
+      : pdfPaths;
+  const linePaths = cloud ? [...sampleCloudCommands(cloud), ...pdfPaths.slice(1)] : shaftPaths;
   const headPaths = heads.map((part) =>
     part.type === "circle" ? circlePolyline(part) : part.closed ? [...part.points, part.points[0]!] : part.points,
   );
@@ -357,7 +377,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       ? `${fillColor.map(pdfNumberToken).join(" ")} rg\n${cloudPathCommands(cloudFill, at, "f")}\n${color.map(pdfNumberToken).join(" ")} rg`
       : null;
   const headCommands = arrowheadCommands(heads, at);
-  const plainPaths = cloud ? pdfPaths.slice(1) : pdfPaths;
+  const plainPaths = cloud ? pdfPaths.slice(1) : shaftPaths;
   const variablePenCommands = variablePenOutline
     ? variablePenOutline
         .flatMap((poly) =>
@@ -403,7 +423,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       pathCommands,
       cloudCommandsText,
       // Endings are drawn solid even on a dashed line.
-      headCommands ? `[] 0 d\n${headCommands}` : null,
+      headCommands ? `[] 0 d\n0 J\n0 j\n${headCommands}` : null,
     ]
       .filter((value): value is string => Boolean(value))
       .join("\n"),
@@ -1206,8 +1226,10 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       const leaderColor = borderColor ?? color;
       // Cloud only clouds the box border; the callout leader stays solid (Survey textCloudBorder.js).
       const leaderDash = isCloud ? "[] 0 d" : lineDashCommand(dashStyle, leaderWidthPt);
-      const heads = pathArrowheads(leader, arrowheadStyle, undefined, leaderWidthPt);
+      const heads = calloutHeadParts(arrowheadStyle, flipped(leader[0]!), flipped(leader[1]!), leaderWidthPt)
+        .map(flippedHead);
       const headCmds = arrowheadCommands(heads, at);
+      const body = calloutLeaderBody([...leader], arrowheadStyle, leaderWidthPt);
       commands.push(
         "/Text gs",
         `${pdfNumberToken(leaderWidthPt)} w`,
@@ -1216,13 +1238,11 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
         leaderDash,
         `${leaderColor.map(pdfNumberToken).join(" ")} RG`,
         `${leaderColor.map(pdfNumberToken).join(" ")} rg`,
-        `${at(leader[0]!.x, leader[0]!.y)} m`,
-        `${at(leader[1]!.x, leader[1]!.y)} l`,
-        `${at(leader[2]!.x, leader[2]!.y)} l`,
+        ...body.map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`),
         "S",
       );
       if (headCmds) {
-        commands.push("[] 0 d", headCmds);
+        commands.push("[] 0 d", `${pdfNumberToken(Math.max(2, leaderWidthPt))} w`, headCmds);
       }
     }
 

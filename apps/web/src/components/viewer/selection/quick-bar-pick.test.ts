@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import { quickBarMark, quickBarPick, restyledByBar } from "./quick-bar-pick";
+
+const base = {
+  points: [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.4, yPct: 0.4 }],
+  color: "#ff0000",
+  opacity: 1,
+  widthPx: 2,
+};
+const stroke = (extra: Record<string, unknown> = {}) => ({ ...base, ...extra }) as unknown as AnnotationStroke;
+const pen = (extra: Record<string, unknown> = {}) => ({ kind: "pen" as const, stroke: stroke(extra) });
+const rect = (extra: Record<string, unknown> = {}) => pen({ shape: { kind: "rect", ...extra } });
+const line = pen({ shape: { kind: "line" } });
+const text = (format?: Record<string, unknown>) =>
+  pen({ color: "#000000", text: { kind: "text", value: "Hi", fontSizePx: 16, ...(format ? { format } : {}) } });
+const size = { width: 600, height: 400 };
+
+describe("quickBarMark", () => {
+  it("shows Fill for a closed shape, ends for an open line, neither for a pen mark", () => {
+    expect(quickBarMark(rect())).toMatchObject({ fillable: true, ends: undefined });
+    expect(quickBarMark(line)).toMatchObject({ fillable: false, ends: { start: "none", end: "none" } });
+    expect(quickBarMark(pen())).toMatchObject({ fillable: false, ends: undefined, lineStyles: [] });
+  });
+
+  it("shows a text box's frame as its line and fill, and its words apart", () => {
+    const mark = quickBarMark(text({ borderColor: "#0000ff", borderWidth: 3, fillColor: "#ffff00", bold: true }))!;
+    expect(mark).toMatchObject({ color: "#0000ff", widthPx: 3, fillColor: "#ffff00", fillable: true });
+    expect(mark.text).toMatchObject({ color: "#000000", bold: true, align: "left" });
+  });
+
+  it("has no paint for a picture", () => {
+    expect(quickBarMark(pen({ image: { path: "a.png" } }))).toBeUndefined();
+  });
+});
+
+describe("quickBarPick", () => {
+  it("shows Fill only when every picked mark can be filled", () => {
+    expect(quickBarPick([rect(), rect()])).toMatchObject({ fillEach: true });
+    expect(quickBarPick([rect(), line])).toMatchObject({ fillEach: false });
+  });
+
+  it("says which settings differ", () => {
+    const pick = quickBarPick([rect({ fillColor: "#00ff00" }), pen({ shape: { kind: "rect" }, color: "#0000ff", widthPx: 9 })])!;
+    expect(pick.mixed).toEqual({ color: true, opacity: false, width: true, lineStyle: false, fill: true });
+  });
+
+  it("offers line styles only when every mark takes one, and no ends", () => {
+    expect(quickBarPick([line, pen()])!.lineStyles).toEqual([]);
+    expect(quickBarPick([line, line])!.lineStyles).toContain("dashed");
+    expect(quickBarPick([line, line])!.ends).toBeUndefined();
+  });
+
+  it("holds its actions alone when one of them is a picture", () => {
+    expect(quickBarPick([rect(), pen({ image: { path: "a.png" } })])).toBeUndefined();
+  });
+});
+
+describe("restyledByBar", () => {
+  it("paints a text box's frame and leaves its words' colour", () => {
+    const next = restyledByBar(text().stroke, { color: "#ff0000", widthPx: 4 }, size);
+    expect(next.color).toBe("#000000");
+    expect(next.text!.format).toMatchObject({ borderColor: "#ff0000", borderWidth: 4 });
+  });
+
+  it("paints the words from Text color and leaves the frame", () => {
+    const next = restyledByBar(text({ borderColor: "#0000ff" }).stroke, { textColor: "#ff0000" }, size);
+    expect(next.color).toBe("#ff0000");
+    expect(next.text!.format).toMatchObject({ borderColor: "#0000ff" });
+  });
+
+  it("leaves the words' settings out of a mark with no words", () => {
+    const from = rect().stroke;
+    expect(restyledByBar(from, { textColor: "#0000ff", fontSizePx: 30, widthPx: 6 }, size)).toMatchObject({ color: "#ff0000", widthPx: 6 });
+  });
+});
