@@ -111,6 +111,7 @@ export function keyboardShortcutSections({
         { keys: ["Mod", "C"], label: "Copy" },
         { keys: ["Mod", "X"], label: "Cut" },
         { keys: ["Mod", "V"], label: "Paste at the pointer" },
+        { keys: ["Mod", "Shift", "V"], label: "Paste in place" },
         { keys: ["Mod", "D"], label: "Duplicate" },
         { keys: ["Mod", "Drag"], label: "Drag a copy" },
         { keys: ["Delete"], orKeys: ["Backspace"], label: "Delete" },

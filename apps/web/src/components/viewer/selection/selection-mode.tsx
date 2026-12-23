@@ -28,12 +28,14 @@ type Settings = {
   setLassoMode: (mode: LassoMode) => void;
   operation: Operation;
   setOperation: (operation: Operation) => void;
+  /** Takes up a tool, as pressing its button does. */
+  armTool: (tool: ToolId) => void;
 };
 const noop = () => {};
 const SelectionModeContext = createContext<Settings>({
   importedShapeTool: null, showImportedShape: noop,
   owner: null, textSelect: false, mode: "rectangle", choose: noop, chooseForNow: noop, lassoMode: "window", setLassoMode: noop,
-  operation: "replace", setOperation: noop,
+  operation: "replace", setOperation: noop, armTool: noop,
 });
 const defaultMode = (): SelectMode => "rectangle";
 const subscribeToNothing = () => noop;
@@ -41,7 +43,8 @@ const subscribeToNothing = () => noop;
 export function SelectionModeProvider({ activeTool, isActive, onSelectTool, children }: {
   activeTool: ToolId;
   isActive: boolean;
-  onSelectTool: () => void;
+  /** Takes up Select, or the tool given. */
+  onSelectTool: (tool?: ToolId) => void;
   children: ReactNode;
 }) {
   const { walkthroughId } = useViewerActiveState();
@@ -76,6 +79,7 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
     saveSelectMode(next);
     select.current();
   }, []);
+  const armTool = useCallback((tool: ToolId) => select.current(tool), []);
   const chooseForNow = useCallback((next: SelectMode | null) => setForNow(next), []);
 
   useEffect(() => {
@@ -157,8 +161,8 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
   const textSelect = isActive && activeTool === "select" && activeMode === "text";
   const settings = useMemo(() => ({
     importedShapeTool, showImportedShape,
-    owner: walkthroughId, textSelect, mode: activeMode, choose, chooseForNow, lassoMode, setLassoMode, operation, setOperation,
-  }), [walkthroughId, textSelect, activeMode, choose, chooseForNow, lassoMode, operation, importedShapeTool, showImportedShape]);
+    owner: walkthroughId, textSelect, mode: activeMode, choose, chooseForNow, lassoMode, setLassoMode, operation, setOperation, armTool,
+  }), [walkthroughId, textSelect, activeMode, choose, chooseForNow, armTool, lassoMode, operation, importedShapeTool, showImportedShape]);
   return <SelectionModeContext.Provider value={settings}>{children}</SelectionModeContext.Provider>;
 }
 

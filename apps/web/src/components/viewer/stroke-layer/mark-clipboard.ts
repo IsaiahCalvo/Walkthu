@@ -24,6 +24,8 @@ export type CopiedMarks = {
   marks: CopiedMark[];
   /** Page they came from: a paste there steps off them instead of covering them. */
   pageKey: string;
+  /** The marks where they were copied: pastedMarks steps `marks` along. */
+  original?: CopiedMark[];
 };
 
 /** Text highlights belong to the words under them, so they never copy. */
@@ -185,7 +187,7 @@ export function copyMarks(marks: readonly CopiedMark[], pageKey: string) {
   const copyable = marks.filter((mark) => markCanCopy(mark.stroke));
   if (copyable.length === 0) return false;
   imported = null;
-  copied = { marks: copyable, pageKey };
+  copied = { marks: copyable, pageKey, original: copyable };
   for (const listener of listeners) listener();
   return true;
 }
@@ -227,6 +229,11 @@ export function pastedMarks(pageKey: string, at?: AnnotationPoint | null, page: 
   return marks;
 }
 
+/** The copied marks at the very spots they were copied from (Survey's Paste in place). */
+export function marksPastedInPlace(): CopiedMark[] | null {
+  return copied ? shiftMarks(copied.original ?? copied.marks, 0, 0) : null;
+}
+
 /** Test hook. */
 export function clearCopiedMarks() {
   imported = null;
@@ -256,8 +263,21 @@ export function markClipboardCommand(event: {
   return null;
 }
 
-/** "⌘" on Apple devices, "Ctrl+" elsewhere. */
+/** ⌘/Ctrl + Shift + V: paste in place (Survey: utils/pasteInPlaceKey.js). */
+export function isPasteInPlaceKey(event: {
+  key: string;
+  code?: string;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}): boolean {
+  if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey) return false;
+  return event.code === "KeyV" || event.key.toLowerCase() === "v";
+}
+
+/** "⌘+" on Apple devices, "Ctrl+" elsewhere, as Survey's menu prints it. */
 export function shortcutModifier() {
   if (typeof navigator === "undefined") return "Ctrl+";
-  return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl+";
+  return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "⌘+" : "Ctrl+";
 }

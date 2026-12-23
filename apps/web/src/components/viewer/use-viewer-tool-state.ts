@@ -47,6 +47,13 @@ export function hasBlockingEscapeOverlay(): boolean {
   return false;
 }
 
+/** An Escape that lets go of a pick. The tool stays on until the next one, as in Survey. */
+const pickDroppingEscapes = new WeakSet<KeyboardEvent>();
+
+export function markEscapeDropsPick(event: KeyboardEvent) {
+  pickDroppingEscapes.add(event);
+}
+
 export function useViewerToolState({
   initialTool,
   readonly,
@@ -118,7 +125,7 @@ export function useViewerToolState({
         ) {
           return;
         }
-        if (hasBlockingEscapeOverlay()) return;
+        if (hasBlockingEscapeOverlay() || pickDroppingEscapes.has(event)) return;
         if (activeToolRef.current === "pan" && !spacePanRestoreToolRef.current) return;
         event.preventDefault();
         spacePanRestoreToolRef.current = null;

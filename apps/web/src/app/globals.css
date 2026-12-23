@@ -108,6 +108,11 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+/* A PDF's own words are clear glyphs laid over the drawn page: only the wash
+   shows on a pick, or every word reads twice. */
+.pdfjsTextLayer ::selection {
+  color: transparent;
+}
 
 /* Hover affordance for inline-rename targets (template H2 + category
    identity-row name in templates-panel.tsx): a line under the words, the
@@ -476,7 +481,9 @@ html[data-theme="light"] {
   letter-spacing: 0;
 }
 
-.viewer-editorial *,
+/* Not the clear words over a PDF page: they take the PDF's own kind of font, or
+   a pick is wider than the words under it. */
+.viewer-editorial :not(:where(.pdfjsTextLayer *)),
 .viewer-editorial button,
 .viewer-editorial input,
 .viewer-editorial textarea,
