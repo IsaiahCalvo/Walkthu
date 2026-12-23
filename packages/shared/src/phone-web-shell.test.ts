@@ -37,6 +37,7 @@ describe("phone web shell bridge", () => {
       recording: false,
       files: false,
       authReturnTo: null,
+      signIn: false,
     });
     expect(readPhoneWebShellCaps({ v: 1, session: { accessToken: "" }, recording: true })).toEqual({
       v: 1,
@@ -44,6 +45,7 @@ describe("phone web shell bridge", () => {
       recording: true,
       files: false,
       authReturnTo: null,
+      signIn: false,
     });
     expect(readPhoneWebShellCaps({ v: 1, session: null, files: true, authReturnTo: "walkthrough://drive" })).toMatchObject({
       files: true,
@@ -51,6 +53,15 @@ describe("phone web shell bridge", () => {
     });
     expect(readPhoneWebShellCaps(undefined)).toBeNull();
     expect(readPhoneWebShellCaps({ v: 9 })).toBeNull();
+  });
+
+  it("reads the page's ask to sign in, and only a page of our own to come back to (KAL-992)", () => {
+    const ask = (next: unknown) => parseWebToShell({ v: 1, type: "sign-in", next });
+    expect(ask("/try?file=1")).toEqual({ v: 1, type: "sign-in", next: "/try?file=1" });
+    for (const next of ["//evil.example", "/\\evil.example", "https://evil.example", "try", 5, undefined]) {
+      expect(ask(next)).toEqual({ v: 1, type: "sign-in", next: null });
+    }
+    expect(readPhoneWebShellCaps({ v: 1, session: null, signIn: true })?.signIn).toBe(true);
   });
 
   it("marks the page's address as the shell", () => {

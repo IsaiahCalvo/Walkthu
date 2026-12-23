@@ -1,5 +1,6 @@
-# The phone app opens in Expo Go, signs in on its own screen, and hands that
-# session to the web screens.
+# The phone app opens in Expo Go with no account: Home over the files on the
+# phone. Its Sign in opens the phone's own screen over it, which closes again,
+# and once signed in the web screens get that session.
 appId: host.exp.Exponent
 name: 1-sign-in
 ---
@@ -10,18 +11,18 @@ name: 1-sign-in
     commands:
       - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "Welcome back|Continue"
+    visible: "New / Import|Continue"
     timeout: 90000
     optional: true
 # Expo Go can sit on the app's start screen on a slow machine: open it once more.
 - runFlow:
     when:
-      notVisible: "Welcome back|Continue"
+      notVisible: "New / Import|Continue"
     commands:
       - stopApp
       - openLink: exp://127.0.0.1:8081
       - extendedWaitUntil:
-          visible: "Welcome back|Continue"
+          visible: "New / Import|Continue"
           timeout: 120000
 - tapOn:
     text: "Continue"
@@ -30,8 +31,24 @@ name: 1-sign-in
     text: "Close"
     optional: true
 - extendedWaitUntil:
-    visible: "Welcome back"
+    visible: "New / Import"
     timeout: 60000
+- takeScreenshot: 1-no-account
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "New / Import"
+    timeout: 15000
+- assertNotVisible: "Welcome back"
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 30000
 - takeScreenshot: 1-welcome
 # The field by its grey hint: the word "Email" alone is the label above it.
 # A slow Mac can drop the first tap or the typing: go on until the address is in.
@@ -53,13 +70,17 @@ name: 1-sign-in
 - pressKey: Enter
 # iOS asks to keep the password, over the web screens.
 - extendedWaitUntil:
-    visible: "Load [0-9]+|Not Now"
+    visible: "Pan tool|Not Now"
     timeout: 60000
+    optional: true
 - tapOn:
     text: "Not Now"
     optional: true
 - extendedWaitUntil:
-    visible: "Load [0-9]+"
+    notVisible: "Welcome back"
     timeout: 60000
+- takeScreenshot: 1-signed-in
+# Opened again, the app is still signed in and starts at Home.
+- runFlow: parts/home.yaml
 - assertVisible: "Shell: signed in true, files true, recording true"
 - takeScreenshot: 1-web-screens

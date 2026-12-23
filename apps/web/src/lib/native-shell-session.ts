@@ -21,6 +21,8 @@ type AuthSession = {
 
 type AuthLike = {
   getSession(): Promise<{ data: { session: AuthSession | null } }>;
+  getUser(): Promise<{ data: { user: { id: string } | null }; error: unknown }>;
+  signOut(options: { scope: "local" }): Promise<unknown>;
   setSession(tokens: { access_token: string; refresh_token: string }): Promise<{
     error: unknown;
   }>;
@@ -55,6 +57,23 @@ export function inNativeShell(win: Window | undefined = globalThis.window): bool
   );
 }
 
+/** True in the phone app with nobody signed in. */
+export function inGuestShell(win: Window | undefined = globalThis.window): boolean {
+  return inNativeShell(win) && readPhoneWebShellCaps((win as ShellWindow)[PHONE_WEB_SHELL_GLOBAL])?.signIn === true;
+}
+
+/**
+ * With no account in the phone app, native shows its own sign-in (Apple,
+ * Google and Microsoft refuse a web view). True when native was asked: it
+ * opens this app again, signed in, at `next`.
+ */
+export function askShellToSignIn(next: string | null, win: Window = window): boolean {
+  const shell = win as ShellWindow;
+  if (!inGuestShell(shell)) return false;
+  post(shell, { v: 1, type: "sign-in", next });
+  return true;
+}
+
 /**
  * Takes native's session when the page has none or another account's,
  * then reports every new session (and a sign-out) to native. Resolves
@@ -78,6 +97,20 @@ export async function adoptNativeShellSession(
         refresh_token: handed.refreshToken,
       });
       if (error) post(shell, { v: 1, type: "signed-out" });
+    }
+  }
+
+  if (!handed && caps?.signIn) {
+    // Native holds no account, the page may still hold one. A sign-out ended
+    // it on the server, so it goes. One the server still knows is the person's
+    // own, lost only by native: native gets it back and opens signed in.
+    const { data } = await auth.getSession();
+    if (data.session) {
+      const { data: known, error } = await auth.getUser();
+      const status = (error as { status?: number } | null)?.status ?? 0;
+      if (known.user) post(shell, { v: 1, type: "session", session: tokensOf(data.session) });
+      // Only the server's "no" ends it: a lost connection says nothing.
+      else if (status >= 400 && status < 500) await auth.signOut({ scope: "local" });
     }
   }
 

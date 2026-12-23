@@ -4,7 +4,7 @@ import { SurveyIcon } from "@/components/SurveyIcon";
 import { makeStyles, useTheme } from "@/appearance";
 import { fonts } from "@/theme";
 import type { PlanMark } from "./marks";
-import { buildMarkRows, filterMarkRows, groupMarkRows, markSummary, type MarkKind } from "./markList";
+import { buildMarkRows, filterMarkRows, groupMarkRows, markSummary, type MarkKind } from "./markRows";
 
 /**
  * The hub's Annotations tab (Survey's MarkupsPanel on the phone): every mark

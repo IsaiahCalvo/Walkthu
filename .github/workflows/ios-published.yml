@@ -1,0 +1,101 @@
+name: Published phone app check
+
+# Opens the phone app as Expo serves it to people's phones, in Expo Go on an
+# iPhone simulator: the published files themselves, not a build of this branch
+# (that is ios-sim.yml). It passes when the app starts and the live sign-in
+# server answers it. It signs nobody in and uses no token.
+#
+# To run it after a publish: Actions > Published phone app check > Run workflow
+# and pick the channel, or add the label `phone-nightly` or `phone-production`
+# to a pull request. Nothing runs without one of these.
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [nightly, production]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EXPO_GO_VERSION: "58.0.9"
+  CHANNEL: ${{ inputs.channel || (github.event.label.name == 'phone-production' && 'production' || 'nightly') }}
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+  MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+
+jobs:
+  open:
+    name: Open the published app on an iPhone
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'phone-nightly' ||
+      github.event.label.name == 'phone-production'
+    # macos-26, not macos-15 as ios-sim.yml: its longer runs keep that queue busy,
+    # and GitHub cancels a job that waits about 15 minutes for a Mac.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Boot an iPhone with Expo Go
+        run: |
+          OUT="$RUNNER_TEMP/published"; mkdir -p "$OUT"; echo "OUT=$OUT" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          runtime=$(xcrun simctl list -j runtimes | jq -r '[.runtimes[] | select(.isAvailable and (.identifier | test("iOS")))] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          UDID=$(xcrun simctl create published "iPhone 16" "$runtime")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "iPhone 16 on $runtime" | tee "$OUT/device.txt"
+          xcrun simctl boot "$UDID"
+          curl -fsSL https://get.maestro.mobile.dev | bash > "$OUT/maestro-install.log" 2>&1
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          xcrun simctl bootstatus "$UDID" -b
+          mkdir "$RUNNER_TEMP/ExpoGo.app"
+          curl -fsSL "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.tar.gz" | tar -xz -C "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/ExpoGo.app"
+          xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuIsOnboardingFinished -bool true || true
+          xcrun simctl spawn "$UDID" defaults write host.exp.Exponent EXDevMenuShowFloatingActionButton -bool false || true
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Open the app
+        run: |
+          project=$(jq -r .expo.extra.eas.projectId apps/mobile/app.json)
+          sdk="exposdk:${EXPO_GO_VERSION%%.*}.0.0"
+          # The answer holds signed file links, so it stays out of the results.
+          curl -fsS --compressed "https://u.expo.dev/$project" \
+            -H 'expo-protocol-version: 1' -H 'expo-platform: ios' -H "expo-runtime-version: $sdk" \
+            -H "expo-channel-name: $CHANNEL" -H 'accept: multipart/mixed, application/expo+json' > "$RUNNER_TEMP/manifest.txt"
+          grep -oE '"updateGroup":"[^"]+"|"createdAt":"[^"]+"' "$RUNNER_TEMP/manifest.txt" | tee "$OUT/update.txt"
+          set +e
+          for try in 1 2; do
+            maestro --device "$UDID" test --test-output-dir "$OUT/flow" --debug-output "$OUT/flow/debug" --flatten-debug-output \
+              -e APP_LINK="exp://u.expo.dev/$project?runtime-version=$sdk&channel-name=$CHANNEL" \
+              .github/ios-published/open.yaml 2>&1 | tee "$OUT/out.txt"
+            rc=${PIPESTATUS[0]}
+            [ "$rc" -eq 0 ] && break
+            # Maestro losing its own driver is not a test result (the app was
+            # never opened): one more try, as in ios-sim.yml.
+            grep -qiE "IOSDriverTimeoutException|driver not ready" "$OUT/out.txt" || break
+          done
+          xcrun simctl io "$UDID" screenshot "$OUT/end.png" > /dev/null 2>&1 || true
+          exit "$rc"
+
+      - name: Keep the results
+        if: always() && env.OUT != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: published-${{ env.CHANNEL }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}
+          retention-days: 7

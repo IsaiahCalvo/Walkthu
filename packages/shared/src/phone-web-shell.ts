@@ -31,6 +31,12 @@
 // closes on the authReturnTo address and native hands that address, with its
 // answer, back to the page ("auth-result").
 //
+// No account (KAL-992): with nobody signed in, native opens the page anyway,
+// session null, at PHONE_WEB_SHELL_GUEST_PATH: Home over the files kept on
+// this phone, as Survey's phone app opens. caps.signIn says native shows its
+// own sign-in when the page asks ("sign-in"), then opens the page again,
+// signed in, at the address the page named.
+//
 // Messages are one JSON string each: { v: 1, type: "...", ... }. Each side
 // drops a type it doesn't know.
 
@@ -50,6 +56,9 @@ export type ShellSessionTokens = {
   userId: string;
 };
 
+/** The page the shell opens at with no account. */
+export const PHONE_WEB_SHELL_GUEST_PATH = "/try";
+
 /** The window event native fires on the page, its detail one shell message. */
 export const PHONE_WEB_SHELL_EVENT = "walkthru-native-shell";
 
@@ -63,6 +72,8 @@ export type PhoneWebShellCaps = {
   files?: boolean;
   /** The address that closes native's sign-in sheet; absent on older phone builds. */
   authReturnTo?: string | null;
+  /** Nobody is signed in, and native shows its sign-in when the page asks. */
+  signIn?: boolean;
 };
 
 export type WebToShellMessage =
@@ -72,7 +83,9 @@ export type WebToShellMessage =
   | { v: 1; type: "open-external"; url: string }
   | { v: 1; type: "record"; action: RecordAction; walkthroughId: string }
   | ShellFileChunk
-  | { v: 1; type: "open-auth"; id: string; url: string };
+  | { v: 1; type: "open-auth"; id: string; url: string }
+  /** next is the page to open once signed in; null for Home. */
+  | { v: 1; type: "sign-in"; next: string | null };
 
 /** One piece of a file for native to save. Pieces come in order, from index 0. */
 export type ShellFileChunk = {
@@ -136,6 +149,11 @@ function isTokens(value: unknown): value is ShellSessionTokens {
   );
 }
 
+/** A page of the app's own: "//host" and "/\\host" would leave it. */
+function isOwnPath(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 2000 && /^\/(?![/\\])/.test(value);
+}
+
 function isId(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= 100;
 }
@@ -190,6 +208,8 @@ export function parseWebToShell(raw: unknown): WebToShellMessage | null {
       return isId(m.id) && typeof m.url === "string" && /^https:\/\//.test(m.url)
         ? { v: 1, type: "open-auth", id: m.id, url: m.url }
         : null;
+    case "sign-in":
+      return { v: 1, type: "sign-in", next: isOwnPath(m.next) ? m.next : null };
     default:
       return null;
   }
@@ -252,6 +272,7 @@ export function readPhoneWebShellCaps(value: unknown): PhoneWebShellCaps | null 
     recording: caps.recording === true,
     files: caps.files === true,
     authReturnTo: typeof caps.authReturnTo === "string" && caps.authReturnTo ? caps.authReturnTo : null,
+    signIn: caps.signIn === true,
   };
 }
 

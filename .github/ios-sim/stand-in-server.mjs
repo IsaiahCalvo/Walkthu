@@ -251,6 +251,7 @@ const switches = {
     must(first, "page 1 never showed");
     must(last.ink > 0, `the page is blank: ${JSON.stringify(last)}`);
     must(last.top === first.top, `the page moved: ${JSON.stringify([first, last])}`);
+    must(Math.abs(last.gap) <= 1, `a bare band above the bottom bar: ${JSON.stringify(last)}`);
   },
   // A flick runs on after the finger lifts, and comes to rest.
   "flick-ran-on"() {

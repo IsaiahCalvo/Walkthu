@@ -34,7 +34,7 @@ describe("phone plan lines on a wide sheet", () => {
     stroke.widthPx = 10;
     stroke.lineStyle = "dashDot";
     const [shaft, circle, solid] = drawing(stroke);
-    expect(shaft.props.strokeDasharray).toEqual([55, 20, 6, 20]);
+    expect(shaft.props.strokeDasharray).toEqual([55, 20, 10, 20]);
     expect(circle.props).toMatchObject({ cx: 200, cy: 250, r: 15, fill: "none" });
     expect(solid.props).toMatchObject({ fill: stroke.color, stroke: stroke.color });
     expect(solid.props.strokeDasharray).toBeUndefined();
@@ -106,7 +106,7 @@ describe("phone plan lines on a wide sheet", () => {
   });
 
   it.each([
-    ["longDash", [26, 12]], ["dashed", [16, 10]], ["dotted", [0, 8.8]], ["dashDot", [22, 8, 2.4, 8]],
+    ["longDash", [26, 12]], ["dashed", [12, 8]], ["dotted", [4, 8]], ["dashDot", [22, 8, 4, 8]],
   ] as const)("paints a stored %s line without changing its tone or width", (lineStyle, pattern) => {
     const stroke = { ...line(), lineStyle, color: "#a10c55", widthPx: 4, opacity: 0.65 };
     const [shaft] = drawing(stroke);

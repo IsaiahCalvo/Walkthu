@@ -11,6 +11,7 @@ vi.mock("react", async () => {
   return createRequire(require.resolve("react-dom/package.json"))("react");
 });
 const fake = vi.hoisted(() => ({
+  back: [] as (() => boolean)[],
   password: vi.fn(), sso: vi.fn(), lookup: vi.fn(), open: vi.fn(), authSession: vi.fn(),
 }));
 vi.mock("@/lib/supabase", () => ({ supabase: {
@@ -30,15 +31,17 @@ vi.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ t
 vi.mock("@/appearance", () => ({ makeStyles: () => () => ({}), useTheme: () => ({ colors: {} }) }));
 vi.mock("@/lib/motion", () => ({ useReduceMotion: () => true, useLayoutGlide: () => undefined }));
 vi.mock("@/theme", () => ({}));
+vi.mock("@/components/homeIcons", () => ({ HomeIcon: () => null }));
 function box({ children }: { children: ReactNode }) { return h("div", {}, children); }
 vi.mock("react-native", () => ({
   Animated: { View: box, Value: class { interpolate() { return 1; } setValue() {} } },
   Alert: { alert: vi.fn() }, Keyboard: { dismiss: vi.fn() }, Platform: { OS: "android" },
+  BackHandler: { addEventListener: (_: string, run: () => boolean) => { fake.back.push(run); return { remove: vi.fn() }; } },
   Linking: { getInitialURL: async () => null, addEventListener: () => ({ remove: vi.fn() }) },
   useWindowDimensions: () => ({ width: 390 }), Text: box, View: box, ScrollView: box, KeyboardAvoidingView: box,
   ActivityIndicator: () => null,
-  Pressable: ({ children, disabled, onPress }: { children: ReactNode; disabled: boolean; onPress: () => void }) =>
-    h("button", { disabled, onClick: onPress }, children),
+  Pressable: ({ children, disabled, onPress, accessibilityLabel }: { children: ReactNode; disabled: boolean; onPress: () => void; accessibilityLabel?: string }) =>
+    h("button", { disabled, onClick: onPress, "aria-label": accessibilityLabel === "Close" ? "Close" : undefined }, children),
   TextInput: ({ accessibilityLabel, value, onChangeText, secureTextEntry }: {
     accessibilityLabel: string; value: string; onChangeText: (text: string) => void; secureTextEntry?: boolean;
   }) => h("input", { "aria-label": accessibilityLabel, value, type: secureTextEntry ? "password" : "text",
@@ -111,4 +114,15 @@ it("says what it is doing while it signs in, and shows a failure in the card (SH
   finish({ error: { message: "Invalid login credentials" } });
   expect(await screen.findByText("Invalid login credentials")).toBeTruthy();
   expect(screen.getByText("Sign in")).toBeTruthy();
+});
+
+it("closes onto Home with no account, by its x or Android's Back, and has no x where nothing is under it (KAL-992)", () => {
+  expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+  expect(fake.back).toHaveLength(0);
+  cleanup();
+  const onClose = vi.fn();
+  render(h(AuthScreen, { onClose }));
+  tap("Close");
+  expect(fake.back[0]!()).toBe(true);
+  expect(onClose).toHaveBeenCalledTimes(2);
 });
