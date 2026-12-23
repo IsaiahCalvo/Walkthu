@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { PhoneSheet } from "@/components/phone-sheet";
 import {
@@ -16,7 +16,8 @@ import { DialogScrim } from "@/components/dialog-presence";
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import type { TemplateRecord } from "@/lib/walkthroughs";
-import { PICK_OFF, PICK_ON, SELECT_FIELD } from "../home/home-control-classes";
+import { ValueSelect } from "@/components/ui/value-select";
+import { Segment } from "../home/settings-controls-primitives";
 
 export type CategoryMoveMode = "move" | "copy";
 
@@ -51,7 +52,7 @@ export function CategoryDestinationDialog({
   templates: TemplateRecord[];
   selectedTemplateId: string;
   pending: boolean;
-  /** The phone layout: a 16px pick list, so iOS doesn't zoom into it. */
+  /** The phone layout: the bottom sheet. */
   phone?: boolean;
   onTemplateChange: (templateId: string) => void;
   onCancel: () => void;
@@ -71,11 +72,12 @@ export function CategoryDestinationDialog({
   const [mode, setMode] = useState<CategoryMoveMode>(initialMode === "copy" ? "copy" : "move");
   const card = useRef<HTMLDivElement>(null);
   const keepFocus = useDialogFocus(card);
-  const firstFocus = useRef<HTMLButtonElement | HTMLSelectElement | null>(null);
-  // A phone sheet puts the focus on its first button itself: never on the
-  // pick list, which would throw up the picker.
+  // The chosen pick of the switch, or Close when there is none. A phone sheet
+  // puts the focus on its first button itself.
   useLayoutEffect(() => {
-    if (!phone) firstFocus.current?.focus({ preventScroll: true });
+    if (phone) return;
+    const first = card.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ?? card.current?.querySelector("button");
+    first?.focus({ preventScroll: true });
   }, [phone]);
 
   const fallbackTemplateId = templates[0]?.id ?? "";
@@ -84,44 +86,18 @@ export function CategoryDestinationDialog({
   const verb = accept ? "Accept" : mode === "move" ? "Move" : "Copy";
   const titleId = "category-destination-title";
 
-  const onSwitchKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
-    event.preventDefault();
-    const next: CategoryMoveMode = mode === "move" ? "copy" : "move";
-    setMode(next);
-    // The switch's own group: the desktop card or the phone sheet alike.
-    event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-mode="${next}"]`)?.focus();
-  };
-
   const body = (
     <div className="grid gap-3.5">
       {accept ? null : (
         <>
-          <div
-            role="radiogroup"
-            aria-label="Move or copy"
-            className="flex overflow-hidden rounded-[6px] border border-[var(--rule-strong)] bg-[var(--paper-deep)]"
-          >
-            {(["move", "copy"] as const).map((value) => (
-              <button
-                key={value}
-                ref={value === mode ? (node) => { firstFocus.current = node; } : undefined}
-                type="button"
-                role="radio"
-                aria-checked={mode === value}
-                tabIndex={mode === value ? 0 : -1}
-                data-mode={value}
-                disabled={pending}
-                onClick={() => setMode(value)}
-                onKeyDown={onSwitchKey}
-                className={`flex-1 px-2.5 text-[12px] disabled:cursor-not-allowed [&+&]:border-l [&+&]:border-[var(--rule-strong)] ${
-                  phone ? "min-h-11" : "h-7"
-                } ${mode === value ? `${PICK_ON} font-semibold` : PICK_OFF}`}
-              >
-                {value === "move" ? "Move" : "Copy"}
-              </button>
-            ))}
-          </div>
+          <Segment<CategoryMoveMode>
+            label="Move or copy"
+            fill
+            disabled={pending}
+            value={mode}
+            onChange={setMode}
+            options={[{ id: "move", label: "Move" }, { id: "copy", label: "Copy" }]}
+          />
           <p className="text-[12px] leading-[1.4] text-[var(--ink-muted)]">
             {mode === "move"
               ? "Moves the categories into the chosen template; they leave this one."
@@ -129,28 +105,17 @@ export function CategoryDestinationDialog({
           </p>
         </>
       )}
-      <label className="block">
-        <span className={DIALOG_LABEL}>Destination template</span>
-        <select
-          ref={accept ? (node) => { firstFocus.current = node; } : undefined}
+      <div>
+        <span className={`${DIALOG_LABEL} mb-1.5 block`}>Destination template</span>
+        <ValueSelect
+          label="Destination template"
           value={effectiveTemplateId}
           disabled={pending || templates.length === 0}
-          onChange={(event) => onTemplateChange(event.target.value)}
-          className={`mt-1.5 w-full rounded-[6px] bg-[var(--paper)] px-2 text-[var(--ink)] ${SELECT_FIELD} ${
-            phone ? "min-h-11 text-[16px]" : "h-8 text-[13px]"
-          }`}
-        >
-          {templates.length === 0 ? (
-            <option value="">No other templates</option>
-          ) : (
-            templates.map((template) => (
-              <option key={template.id} value={template.id}>
-                {template.name}
-              </option>
-            ))
-          )}
-        </select>
-      </label>
+          placeholder="No other templates"
+          onChange={onTemplateChange}
+          options={templates.map((template) => ({ value: template.id, label: template.name }))}
+        />
+      </div>
     </div>
   );
   const buttons = (

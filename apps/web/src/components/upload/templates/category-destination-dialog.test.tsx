@@ -50,16 +50,18 @@ describe("CategoryDestinationDialog on a phone (KAL-931 P1)", () => {
     expect(foot).toBeTruthy();
     expect(within(foot).getByRole("button", { name: "Move" })).toBeTruthy();
     expect(within(foot).getByRole("button", { name: "Cancel" })).toBeTruthy();
-    // The pick list is 16px, so iOS never zooms into it.
-    expect(within(sheet).getByRole("combobox").className).toContain("text-[16px]");
+    // The app's own list, not a browser <select>.
+    expect(within(sheet).getByRole("button", { name: "Destination template" }).textContent).toBe("Lighting");
   });
 
   it("moves or copies from the sheet, as the desktop card does", () => {
     const { onConfirm } = renderDialog({ phone: true });
     const copy = screen.getByRole("radio", { name: "Copy" });
-    fireEvent.keyDown(screen.getByRole("radio", { name: "Move" }), { key: "ArrowRight" });
-    expect(copy.getAttribute("aria-checked")).toBe("true");
+    screen.getByRole("radio", { name: "Move" }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
     expect(document.activeElement).toBe(copy);
+    fireEvent.click(copy);
+    expect(copy.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
     expect(onConfirm).toHaveBeenCalledWith("t2", "copy");
   });
@@ -94,5 +96,14 @@ describe("CategoryDestinationDialog on a desktop", () => {
     expect(backLayerCount()).toBe(1);
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts on Close when there is no switch, and picks from the app's own list", async () => {
+    const onTemplateChange = vi.fn();
+    renderDialog({ mode: "accept", count: 1, itemName: "Camera", onTemplateChange });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" })));
+    fireEvent.click(screen.getByRole("button", { name: "Destination template" }));
+    fireEvent.click(screen.getByRole("option", { name: "Doors" }));
+    expect(onTemplateChange).toHaveBeenCalledWith("t3");
   });
 });

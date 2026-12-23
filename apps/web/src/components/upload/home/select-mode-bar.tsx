@@ -82,6 +82,7 @@ export function SelectModeBar({
   label = "Selection actions",
   testId = "select-mode-bar",
   rowBar = false,
+  section = false,
 }: {
   count: number;
   total: number;
@@ -99,6 +100,9 @@ export function SelectModeBar({
    * sideways, every action shown (28px boxes 10px apart, a 44px pad each),
    * the count up in the first row. */
   rowBar?: boolean;
+  /** In a card's own head, beside its icon toggle (Survey's
+   * .hub-section-actions): every button 2px apart. */
+  section?: boolean;
 }) {
   const all = selectAllState(total, allSelected);
   const { inline, more } = rowBar ? splitBarActions(actions, false) : splitBarActions(actions, phone);
@@ -116,7 +120,7 @@ export function SelectModeBar({
       // Survey's .documents-select-actions: 4px between the word and glyphs.
       className={rowBar
         ? "-my-2 flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-x-auto overflow-y-hidden px-0.5 [scrollbar-width:none]"
-        : `flex min-w-0 items-center gap-1 ${phone ? "flex-wrap" : "ml-2"}`}
+        : `flex min-w-0 items-center ${phone ? "flex-wrap gap-1" : section ? "gap-0.5" : "ml-2 gap-1"}`}
     >
       {/* How many are picked: shown on a phone, read out everywhere. */}
       <span
@@ -223,10 +227,11 @@ export function SelectModeBar({
   );
 }
 
-/** A section head's icon toggle (Survey's SectionIconButton): 28px, 44px
- * for a finger, a 16px glyph (18px on a phone), its word as its name. */
-const SECTION_ICON_BUTTON =
-  "inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:min-h-[44px] pointer-coarse:w-11 phone:h-11 phone:min-h-[44px] phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
+/** A section head's icon button (Survey's SectionIconButton): 28px, 44px
+ * for a finger, a 16px glyph (18px on a phone) that grows under the mouse with
+ * no plate behind it. Goes with data-plain-states. */
+export const SECTION_ICON_BUTTON =
+  "home-count-btn inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-soft)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4 pointer-coarse:h-11 pointer-coarse:min-h-[44px] pointer-coarse:w-11 phone:h-11 phone:min-h-[44px] phone:w-11 phone:[&_svg]:h-[18px] phone:[&_svg]:w-[18px] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)]";
 
 /** The count row's Select (Survey's .mobile-header-select-button on the
  * count row, hub.css): a 24px box centred on the count's line with Survey's
@@ -271,7 +276,7 @@ export function SelectToggle({
         data-tip={off ? "Nothing to select" : word}
         data-tip-side="below"
         onClick={() => { if (!off) onChange(!active); }}
-        data-plain-states={look === "count" ? "" : undefined}
+        data-plain-states=""
         className={look === "count" ? COUNT_SELECT_BUTTON : SECTION_ICON_BUTTON}
       >
         {(look === "document" || look === "count") && <span className="sr-only">{word}</span>}

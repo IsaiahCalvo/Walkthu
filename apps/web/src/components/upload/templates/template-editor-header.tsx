@@ -148,7 +148,7 @@ export function TemplateEditorHeader({
       </div>
       {phone ? null : (
         <div
-          className="shrink-0 pt-1 text-right text-[12px] font-semibold"
+          className="shrink-0 pt-1 text-right text-[11px] font-medium tabular-nums"
           style={{ color: "var(--ink-soft)" }}
         >
           <div>{categoryCountLabel(template.nodeTypes.length)}</div>

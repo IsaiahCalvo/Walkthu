@@ -274,13 +274,17 @@ export function TemplatesPanel({
   useEffect(() => {
     if (iconOnlyNotice) showToast({ text: "Node set to icon only" });
   }, [iconOnlyNotice, showToast]);
-  // A refused action is an error toast, as Home's are; the plan limit keeps
-  // its line in the page, which carries Upgrade to Pro.
+  // A refused action is an error toast, as Home's are; the plan limit's
+  // carries Upgrade to Pro. Nothing opens in the page and pushes it down.
   useEffect(() => {
-    if (!error || isTemplateLimitError(error)) return;
-    showToast({ text: error, kind: "error" });
+    if (!error) return;
+    showToast({
+      text: error,
+      kind: "error",
+      action: isTemplateLimitError(error) ? { label: "Upgrade to Pro", onClick: handleUpgradeClick } : undefined,
+    });
     setError(null);
-  }, [error, setError, showToast]);
+  });
 
   const readOnly = templateIsReadOnly(selectedTemplate, userId);
   const isReadOnly = (template: TemplateRecord) => templateIsReadOnly(template, userId);
@@ -769,29 +773,6 @@ export function TemplatesPanel({
         searchLabel={phoneDetail ? "Search template" : "Search templates"}
         onQueryChange={phoneDetail ? setCategoryQuery : setTemplateQuery}
       />
-
-      {error && isTemplateLimitError(error) ? (
-        <div
-          role="alert"
-          className={`mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-[12px] ${phone ? "mx-3" : "mx-2"}`}
-          style={{
-            borderColor: "var(--destructive)",
-            background: "var(--destructive-bg)",
-            color: "var(--ink)",
-          }}
-        >
-          <span>{error}</span>
-          {isTemplateLimitError(error) ? (
-            <button
-              type="button"
-              onClick={handleUpgradeClick}
-              className={buttonClass("ghost", "sm")}
-            >
-              Upgrade to Pro
-            </button>
-          ) : null}
-        </div>
-      ) : null}
 
       {toast.node}
 
