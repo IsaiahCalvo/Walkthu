@@ -1,0 +1,56 @@
+# The published phone app opens in Expo Go from Expo's own servers and reaches
+# the live sign-in server. The account does not exist, so nobody is signed in.
+appId: host.exp.Exponent
+name: published-app
+---
+- openLink: ${APP_LINK}
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- extendedWaitUntil:
+    visible: "Welcome back|New / Import|Continue"
+    timeout: 120000
+    optional: true
+# Expo Go can sit on the app's start screen on a slow machine: open it once more.
+- runFlow:
+    when:
+      notVisible: "Welcome back|New / Import|Continue"
+    commands:
+      - stopApp
+      - openLink: ${APP_LINK}
+      - extendedWaitUntil:
+          visible: "Welcome back|New / Import|Continue"
+          timeout: 120000
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
+# With no account the app opens on Home, the live web screens (KAL-992). A
+# version from before that opens on the sign-in screen.
+- extendedWaitUntil:
+    visible: "Welcome back|New / Import"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "New / Import"
+    commands:
+      - takeScreenshot: 0-home-no-account
+      - tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 60000
+- takeScreenshot: 1-welcome
+- tapOn: "you@example.com"
+- inputText: "nobody@example.com"
+- pressKey: Enter
+- inputText: "not-a-password"
+- takeScreenshot: 2-typed
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Invalid login credentials"
+    timeout: 60000
+- takeScreenshot: 3-live-server-answered
