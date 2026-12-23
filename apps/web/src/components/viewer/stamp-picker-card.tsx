@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { saveCustomStampsAction } from "@/app/actions/account-actions";
 import { CloseIcon } from "@/components/ui/action-icons";
@@ -163,7 +163,7 @@ export function StampPickerCard({ walkthroughId, onClose }: { walkthroughId: str
 
   if (!frame || typeof document === "undefined") return null;
   return createPortal(
-    <section className="stamp-card" data-testid="stamp-picker-card" aria-label="Stamp" style={frame}>
+    <section className="stamp-card" data-testid="stamp-picker-card" aria-label="Stamp" style={{ ...frame, "--stamp-card-top": `${frame.top}px` } as CSSProperties}>
       <header className="stamp-card__head">
         <div className="stamp-card__title">Stamp</div>
         <button type="button" className="stamp-card__close" aria-label="Close" data-tip="Close" data-tip-side="below" onClick={onClose}>

@@ -10,6 +10,7 @@ import type { AudioRecordingRecord, FloorRecord } from "@/lib/walkthroughs";
 import { PinnedToolsToggle } from "./pinned-tools-toggle";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { usePhoneWidth } from "./use-phone-width";
+import { PhoneBackButton } from "./phone-walk-frame";
 
 type Props = {
   walkthroughId: string;
@@ -45,6 +46,7 @@ export function ViewerTopBar({
       data-testid="viewer-top-bar"
       className="flex min-w-max items-center justify-end gap-2 phone:gap-1"
     >
+      <PhoneBackButton />
       <span className="sr-only">{title}</span>
 
       {isReadonly ? (

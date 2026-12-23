@@ -9,8 +9,8 @@
 //   Shape side  The Pen's three pen tiles first; Color (Fill / Border tabs
 //               on a shape that can be filled), the colour circles and the
 //               custom cell, Opacity; Width with its typed value, Style,
-//               Bump, Curve, Hatch; the line's Start and End.
-//   Text side   Color, Font, Style (B / I / U / S), Size, Align, Vertical.
+//               Bump, Curve, Hatch; the line's Endings (Start / End).
+//   Text side   Color with its Opacity, Font, Style (B / I / U / S), Size, Align, Vertical.
 //   Eraser      Mode, Size.
 // Nothing opens a list outside the sheet. Each row writes through the same
 // store or event the desktop bar does, so what is saved does not change.
@@ -23,10 +23,10 @@ import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import {
-  TEXT_BORDER_WIDTHS,
   TEXT_FONTS,
   TEXT_FONT_SIZE_PRESETS,
   patchTextFormat,
+  textBoxFrame,
   textFont,
   type TextFormat,
   type TextFormatPatch,
@@ -35,14 +35,19 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   ENDING_GRID,
   ENDING_NAMES,
+  ENDING_QUICK_FIXED,
+  LINE_STYLE_LABELS,
   LineEndsSample,
   ColourPickerSheet,
   MARKUP_WIDTHS,
+  PillChevron,
+  PillLineSample,
   pagePxToPt,
   ptToPagePx,
   type ColourChange,
   type LineStyleOption,
 } from "./markup-style-controls";
+import { MaskedToolIcon } from "./masked-tool-icon";
 import { PenTypeTiles } from "./pen-type-picker";
 import {
   SHEET_COLORS,
@@ -69,6 +74,7 @@ import {
 import type { WalkthroughStrokeSelectionStyle, WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
+import { ALIGNS, AlignGlyph, CALLOUT_LINE_STYLES, FLAGS, VERTICAL_ALIGNS } from "./text-tool-settings";
 
 /** What the sheet shows for a tool or a picked mark. */
 export type ToolSheetValues = {
@@ -116,7 +122,7 @@ export type ToolSheetBinding = {
   values: ToolSheetValues;
   /** One change. A slider's drag sends `preview` per move and `commit` once. */
   set: (patch: ToolSheetPatch, meta?: SliderMeta) => void;
-  setText: (patch: TextFormatPatch) => void;
+  setText: (patch: TextFormatPatch, meta?: SliderMeta) => void;
   setEraser?: (patch: Partial<EraserSettings>) => void;
 };
 
@@ -128,18 +134,9 @@ export type ToolSheetKind = "eraser" | "text" | "text-highlight" | "stroke" | "l
 const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "measure-area", "measure-perimeter"]);
 const CLOUDABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "shape-polyline"]);
 const ENDS_TOOLS = new Set(["shape-line", "shape-arrow", "shape-polyline"]);
-const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
+export const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
 const CLOUD_BUMP_STOPS = Array.from({ length: 20 }, (_, index) => index + 1);
 const FONT_SHORT_NAMES: Record<string, string> = { "Times New Roman": "Times", "Courier New": "Courier" };
-const LINE_STYLE_LABELS: Record<LineStyleOption, string> = {
-  solid: "Solid",
-  dashed: "Dashed",
-  dotted: "Dotted",
-  longDash: "Long dash",
-  dashDot: "Dash-dot",
-  cloud: "Cloud",
-};
-
 export function toolSheetKind(tool: string): ToolSheetKind {
   if (tool === "eraser") return "eraser";
   if (tool === "text" || tool === "callout") return "text";
@@ -157,8 +154,9 @@ export function toolSheetHasFill(tool: string): boolean {
 
 /** The line styles the Style row offers a tool. */
 export function toolSheetLineStyles(tool: string, measure = false): LineStyleOption[] {
+  if (tool === "callout") return [...CALLOUT_LINE_STYLES];
   const base: LineStyleOption[] = ["solid", "dashed", "dotted", "longDash", "dashDot"];
-  const cloud = !measure && (CLOUDABLE.has(tool) || tool === "text" || tool === "callout");
+  const cloud = !measure && (CLOUDABLE.has(tool) || tool === "text");
   return cloud ? [...base, "cloud"] : base;
 }
 
@@ -172,6 +170,7 @@ export function sheetPreviewFor(values: ToolSheetValues, tab: ToolSheetTab): She
     if (tab === "text") {
       const text: CSSProperties = {
         color: values.color,
+        opacity: values.opacity,
         fontFamily: textFont(format).css,
         fontSize: Math.min(28, Math.max(10, widthPt)),
         fontWeight: format?.bold ? 700 : 400,
@@ -180,9 +179,17 @@ export function sheetPreviewFor(values: ToolSheetValues, tab: ToolSheetTab): She
       };
       return { kind: "text", text };
     }
-    const fill = format?.fillColor && format.fillColor !== "transparent" ? format.fillColor : "none";
-    const stroke = format?.borderColor && format.borderColor !== "none" ? format.borderColor : values.color;
-    return { kind: "shape", shape: "rect", stroke, fill, width: format?.borderWidth ?? 1, lineStyle: format?.lineStyle };
+    const frame = textBoxFrame(boxKind(values.tool), values.color, format);
+    return {
+      kind: "shape",
+      shape: "rect",
+      stroke: frame.border?.color ?? values.color,
+      opacity: frame.border?.opacity ?? 0,
+      fill: frame.fill?.color ?? "none",
+      fillOpacity: frame.fill?.opacity ?? 0,
+      width: pagePxToPt(frame.linePx),
+      lineStyle: format?.lineStyle,
+    };
   }
   if (kind === "text-highlight") {
     return { kind: "stroke", stroke: values.color, opacity: values.opacity, width: 14 };
@@ -209,22 +216,6 @@ export function sheetPreviewFor(values: ToolSheetValues, tab: ToolSheetTab): She
     lineStyle: values.lineStyle,
     arrowhead: kind === "line" && (values.tool === "shape-arrow" || (values.endArrowhead ?? "none") !== "none"),
   };
-}
-
-function LineStyleSample({ style }: { style: LineStyleOption }) {
-  if (style === "cloud") {
-    return (
-      <svg width="26" height="10" viewBox="0 0 16 8" aria-hidden="true">
-        <path d="M1 6.5 Q3 1 5 6.5 Q7 1 9 6.5 Q11 1 13 6.5 Q14 4 15 6.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  const dash = style === "dashed" ? "4 2.5" : style === "dotted" ? "0.01 3" : style === "longDash" ? "7 3.2" : style === "dashDot" ? "6 2.2 1 2.2" : undefined;
-  return (
-    <svg width="26" height="4" viewBox="0 0 26 4" aria-hidden="true">
-      <line x1="1" y1="2" x2="25" y2="2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray={dash} />
-    </svg>
-  );
 }
 
 function HatchSample({ pattern }: { pattern: HatchPattern | "none" }) {
@@ -258,48 +249,57 @@ function HatchSample({ pattern }: { pattern: HatchPattern | "none" }) {
   );
 }
 
-const ALIGN_LINES = {
-  left: [[2, 12], [2, 9], [2, 12], [2, 7]],
-  center: [[2, 12], [4, 8], [2, 12], [5, 6]],
-  right: [[2, 12], [5, 9], [2, 12], [7, 7]],
-} as const;
-
-function AlignSample({ align }: { align: keyof typeof ALIGN_LINES }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
-      {ALIGN_LINES[align].map(([x, w], index) => (
-        <line key={index} x1={x} x2={x + w} y1={2.5 + index * 3} y2={2.5 + index * 3} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      ))}
-    </svg>
-  );
-}
-
-function VerticalSample({ y }: { y: number }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" strokeOpacity="0.45" />
-      <line x1="4" x2="10" y1={y} y2={y} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function FormatGlyph({ flag }: { flag: "bold" | "italic" | "underline" | "strike" }) {
-  const style: CSSProperties =
-    flag === "bold"
-      ? { fontWeight: 800 }
-      : flag === "italic"
-        ? { fontStyle: "italic", fontFamily: "Georgia, serif" }
-        : flag === "underline"
-          ? { textDecoration: "underline" }
-          : { textDecoration: "line-through" };
-  return (
-    <span aria-hidden="true" style={{ ...style, fontSize: 14, lineHeight: 1 }}>
-      {flag === "bold" ? "B" : flag === "italic" ? "I" : flag === "underline" ? "U" : "S"}
-    </span>
-  );
-}
-
+/** Which paint the colour picker is on: the ink (or a shape's border), a shape's fill, or a text box's own. */
 type ColourTarget = "color" | "fill" | "text-fill" | "text-border";
+
+export const boxKind = (tool: string) => (tool === "callout" ? "callout" : "text");
+
+/** A width on a box with no border asks for one, as on the desktop bar. */
+export function boxBorderWidthPatch(values: ToolSheetValues, pt: number): TextFormatPatch {
+  const format = values.textFormat;
+  const { border } = textBoxFrame(boxKind(values.tool), values.color, format);
+  return {
+    borderWidth: ptToPagePx(pt),
+    ...(border ? {} : { borderColor: format?.borderColor ?? values.color, borderOpacity: 1 }),
+  };
+}
+
+/** The Align and Vertical rows, on the Text side and the typing strip's sheet. */
+export function TextAlignRows({ binding }: { binding: ToolSheetBinding }) {
+  const { values, setText } = binding;
+  const format = values.textFormat;
+  return (
+    <>
+      <SheetRow label="Align">
+        <SheetSegmented
+          ariaLabel="Text alignment"
+          value={(format?.textAlign === "center" || format?.textAlign === "right" ? format.textAlign : "left") as "left" | "center" | "right"}
+          options={ALIGNS.map((option) => ({
+            value: option.value,
+            ariaLabel: option.label,
+            preview: <AlignGlyph d={option.d} size={22} />,
+          }))}
+          onChange={(textAlign) => setText({ textAlign })}
+        />
+      </SheetRow>
+      {/* A callout's words always sit in the middle of its box. */}
+      {values.tool === "text" ? (
+        <SheetRow label="Vertical">
+          <SheetSegmented
+            ariaLabel="Vertical text alignment"
+            value={format?.verticalAlign ?? "top"}
+            options={VERTICAL_ALIGNS.map((option) => ({
+              value: option.value,
+              ariaLabel: option.label,
+              preview: <AlignGlyph d={option.d} size={22} />,
+            }))}
+            onChange={(verticalAlign) => setText({ verticalAlign })}
+          />
+        </SheetRow>
+      ) : null}
+    </>
+  );
+}
 
 /** The sheet's body: the tabs (text tools), the preview and the sections. */
 export function ToolSheetBody({
@@ -377,6 +377,12 @@ export function ToolSheetBody({
             onPick={(color) => set({ color: color.toLowerCase() })}
             onCustom={() => onOpenColour("color")}
           />
+          <SheetOpacitySlider
+            color={values.color}
+            value={Math.round(values.opacity * 100)}
+            min={MIN_STROKE_OPACITY}
+            onChange={(percent, meta) => set({ opacity: percent / 100 }, meta)}
+          />
         </SheetSection>
         <SheetSection>
           <SheetRow label="Font" className="is-tall">
@@ -398,12 +404,11 @@ export function ToolSheetBody({
               kind="toggle"
               ariaLabel="Text formatting"
               value={flags}
-              options={[
-                { value: "bold", ariaLabel: "Bold", preview: <FormatGlyph flag="bold" /> },
-                { value: "italic", ariaLabel: "Italic", preview: <FormatGlyph flag="italic" /> },
-                { value: "underline", ariaLabel: "Underline", preview: <FormatGlyph flag="underline" /> },
-                { value: "strike", ariaLabel: "Strikethrough", preview: <FormatGlyph flag="strike" /> },
-              ]}
+              options={FLAGS.map((flag) => ({
+                value: flag.key,
+                ariaLabel: flag.label,
+                preview: <MaskedToolIcon src={`/survey-icons/tools/${flag.icon}.svg`} className="h-4 w-4" />,
+              }))}
               onChange={(flag) => setText({ [flag]: !format?.[flag] })}
             />
           </SheetRow>
@@ -427,30 +432,7 @@ export function ToolSheetBody({
           </SheetRow>
         </SheetSection>
         <SheetSection>
-          <SheetRow label="Align">
-            <SheetSegmented
-              ariaLabel="Text alignment"
-              value={(format?.textAlign === "center" || format?.textAlign === "right" ? format.textAlign : "left") as "left" | "center" | "right"}
-              options={(["left", "center", "right"] as const).map((align) => ({
-                value: align,
-                ariaLabel: `Align ${align}`,
-                preview: <AlignSample align={align} />,
-              }))}
-              onChange={(textAlign) => setText({ textAlign })}
-            />
-          </SheetRow>
-          <SheetRow label="Vertical">
-            <SheetSegmented
-              ariaLabel="Vertical text alignment"
-              value={format?.verticalAlign ?? "top"}
-              options={[
-                { value: "top", ariaLabel: "Words at top", preview: <VerticalSample y={3} /> },
-                { value: "middle", ariaLabel: "Words in middle", preview: <VerticalSample y={6.5} /> },
-                { value: "bottom", ariaLabel: "Words at bottom", preview: <VerticalSample y={10} /> },
-              ]}
-              onChange={(verticalAlign) => setText({ verticalAlign })}
-            />
-          </SheetRow>
+          <TextAlignRows binding={binding} />
         </SheetSection>
       </>
     );
@@ -460,9 +442,11 @@ export function ToolSheetBody({
     // The text box's or callout's Shape side: the box behind the words.
     const format = values.textFormat;
     const onFill = section === "fill";
-    const boxValue = onFill
-      ? format?.fillColor && format.fillColor !== "transparent" ? format.fillColor : null
-      : format?.borderOpacity === 0 || format?.borderColor === "none" ? null : format?.borderColor ?? values.color;
+    const frame = textBoxFrame(boxKind(values.tool), values.color, format);
+    const paint = onFill ? frame.fill : frame.border;
+    const word = onFill ? "Fill" : "Border";
+    const widthPt = pagePxToPt(format?.borderWidth ?? 1);
+    const setWidth = (next: number) => setText(boxBorderWidthPatch(values, next));
     const styles = toolSheetLineStyles(values.tool);
     const lineStyle = format?.lineStyle ?? "solid";
     return (
@@ -486,32 +470,45 @@ export function ToolSheetBody({
         >
           <SheetSwatchRow
             colors={SHEET_COLORS}
-            value={boxValue}
-            ariaLabel={onFill ? "Fill color" : "Border color"}
-            swatchLabel={(color) => `Set ${onFill ? "Fill" : "Border"} color ${color}`}
-            customLabel={`Open ${onFill ? "Fill" : "Border"} color picker`}
-            onPick={(color) => setText(onFill ? { fillColor: color.toLowerCase() } : { borderColor: color.toLowerCase() })}
+            value={paint?.opacity ? paint.color : null}
+            ariaLabel={`${word} color`}
+            swatchLabel={(color) => `Set ${word} color ${color}`}
+            customLabel={`Open ${word} color picker`}
+            // A paint at 0% shows nothing, so picking its colour brings it back.
+            onPick={(color) =>
+              setText(onFill
+                ? { fillColor: color.toLowerCase(), ...(paint?.opacity ? {} : { fillOpacity: 1 }) }
+                : { borderColor: color.toLowerCase(), ...(paint?.opacity ? {} : { borderOpacity: 1 }) })
+            }
             onCustom={() => onOpenColour(onFill ? "text-fill" : "text-border")}
+          />
+          <SheetOpacitySlider
+            color={paint?.color ?? (onFill ? "#ffffff" : values.color)}
+            value={Math.round((paint?.opacity ?? 0) * 100)}
+            onChange={(percent, meta) =>
+              setText(onFill
+                ? { fillColor: paint?.color ?? "#ffffff", fillOpacity: percent / 100 }
+                : { borderColor: paint?.color ?? format?.borderColor ?? values.color, borderOpacity: percent / 100 }, meta)
+            }
           />
         </SheetSection>
         <SheetSection>
           <SheetRow label="Width">
-            <SheetSegmented
+            <SheetScaleSlider
               ariaLabel="Border width"
-              value={String(format?.borderWidth ?? 1)}
-              options={TEXT_BORDER_WIDTHS.map((width) => ({
-                value: String(width),
-                ariaLabel: `Border width ${width}`,
-                preview: <span aria-hidden="true" style={{ width: 22, height: width, borderRadius: 99, background: "currentColor" }} />,
-              }))}
-              onChange={(width) => setText({ borderWidth: Number(width) })}
+              stops={MARKUP_WIDTHS}
+              value={widthPt}
+              unit="pt"
+              continuous={{ decimals: 1 }}
+              onRelease={setWidth}
             />
+            <SheetSizeField label="Border width" value={widthPt} min={1} max={150} decimals={1} unit="pt" onCommit={setWidth} />
           </SheetRow>
           <SheetRow label="Style">
             <SheetSegmented
               ariaLabel="Border style"
               value={lineStyle}
-              options={styles.map((style) => ({ value: style, ariaLabel: LINE_STYLE_LABELS[style], preview: <LineStyleSample style={style} /> }))}
+              options={styles.map((style) => ({ value: style, ariaLabel: LINE_STYLE_LABELS[style], preview: <PillLineSample style={style} size={26} /> }))}
               onChange={(next) =>
                 setText({
                   lineStyle: next,
@@ -549,7 +546,10 @@ export function ToolSheetBody({
   const hasFill = FILLABLE.has(values.tool);
   const onFill = hasFill && section === "fill";
   const filled = Boolean(values.fillColor && values.fillColor !== "none" && values.fillColor !== "transparent");
-  const shownColor = onFill ? (filled ? values.fillColor! : null) : values.color;
+  // No fill is a fill at 0%, as in Survey: its slider stays, and a colour
+  // picked on it brings it to full.
+  const fillOpacity = filled ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : 0;
+  const shownColor = onFill ? (fillOpacity > 0 ? values.fillColor! : null) : values.color;
   const word = hasFill ? (onFill ? "Fill" : "Border") : "";
   const showOpacity = values.showOpacity !== false && kind !== "text-highlight";
   const showWidth = kind !== "text-highlight";
@@ -594,17 +594,21 @@ export function ToolSheetBody({
           customLabel={`Open ${word ? `${word} color` : "color"} picker`}
           onPick={(color) =>
             onFill
-              ? set({ fillColor: color.toLowerCase(), fillOpacity: filled ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : DEFAULT_FILL_OPACITY })
+              ? set({ fillColor: color.toLowerCase(), fillOpacity: fillOpacity || 1 })
               : set({ color: color.toLowerCase(), opacity: Math.max(values.opacity, MIN_STROKE_OPACITY) })
           }
           onCustom={() => onOpenColour(onFill ? "fill" : "color")}
         />
-        {showOpacity && (!onFill || filled) ? (
+        {showOpacity ? (
           <SheetOpacitySlider
-            color={onFill ? values.fillColor! : values.color}
-            value={Math.round((onFill ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : values.opacity) * 100)}
+            color={onFill ? (filled ? values.fillColor! : "#ffffff") : values.color}
+            value={Math.round((onFill ? fillOpacity : values.opacity) * 100)}
             min={onFill ? 0 : MIN_STROKE_OPACITY}
-            onChange={(percent, meta) => set(onFill ? { fillOpacity: percent / 100 } : { opacity: percent / 100 }, meta)}
+            onChange={(percent, meta) =>
+              set(onFill
+                ? { ...(filled ? {} : { fillColor: "#ffffff" }), fillOpacity: percent / 100 }
+                : { opacity: percent / 100 }, meta)
+            }
           />
         ) : null}
       </SheetSection>
@@ -657,7 +661,7 @@ export function ToolSheetBody({
               <SheetSegmented
                 ariaLabel="Stroke style"
                 value={lineStyle === "cloud" && !styles.includes("cloud") ? "solid" : lineStyle}
-                options={styles.map((style) => ({ value: style, ariaLabel: LINE_STYLE_LABELS[style], preview: <LineStyleSample style={style} /> }))}
+                options={styles.map((style) => ({ value: style, ariaLabel: LINE_STYLE_LABELS[style], preview: <PillLineSample style={style} size={26} /> }))}
                 onChange={(next) => set({ lineStyle: next })}
               />
             </SheetRow>
@@ -695,10 +699,11 @@ export function ToolSheetBody({
       ) : null}
 
       {ENDS_TOOLS.has(values.tool) && !values.measure ? (
-        <SheetSection>
-          <EndRow label="Start" side="start" value={values.startArrowhead ?? "none"} onChange={(startArrowhead) => set({ startArrowhead })} />
-          <EndRow label="End" side="end" value={values.endArrowhead ?? "none"} onChange={(endArrowhead) => set({ endArrowhead })} />
-        </SheetSection>
+        <EndingsSection
+          start={values.startArrowhead ?? "none"}
+          end={values.endArrowhead ?? "none"}
+          onChange={(side, style) => set(side === "start" ? { startArrowhead: style } : { endArrowhead: style })}
+        />
       ) : null}
     </>
   );
@@ -713,46 +718,87 @@ function BumpRow({ value, onChange }: { value: number; onChange: (value: number)
   );
 }
 
-function EndRow({
-  label,
-  side,
-  value,
+/**
+ * The line's two ends, as Survey's Endings: a Start / End switch on the label
+ * line, five heads and a chevron for all ten.
+ */
+function EndingsSection({
+  start,
+  end,
   onChange,
 }: {
-  label: string;
-  side: "start" | "end";
-  value: ArrowheadStyle;
-  onChange: (value: ArrowheadStyle) => void;
+  start: ArrowheadStyle;
+  end: ArrowheadStyle;
+  onChange: (side: "start" | "end", style: ArrowheadStyle) => void;
 }) {
-  return (
-    <SheetRow label={label} className="is-tall">
-      <SheetSegmented
-        className="is-grid-5"
-        ariaLabel={`${label} ending`}
-        value={value}
-        options={ENDING_GRID.map((style) => ({
-          value: style,
-          ariaLabel: `${label}: ${ENDING_NAMES[style]}`,
-          preview: side === "start"
-            ? <LineEndsSample start={style} width={30} height={16} strokeWidth={1.3} />
-            : <LineEndsSample end={style} width={30} height={16} strokeWidth={1.3} />,
-        }))}
-        onChange={onChange}
-      />
-    </SheetRow>
+  const [side, setSide] = useState<"start" | "end">("end");
+  const [expanded, setExpanded] = useState(false);
+  const current = side === "start" ? start : end;
+  // The fifth is the head in use when it isn't one of the four fixed ones.
+  const fifth = ENDING_QUICK_FIXED.includes(current) ? ENDING_GRID[4]! : current;
+  const tile = (style: ArrowheadStyle) => (
+    <button
+      key={style}
+      type="button"
+      className={style === current ? "is-active" : ""}
+      aria-label={ENDING_NAMES[style]}
+      aria-pressed={style === current}
+      onClick={() => onChange(side, style)}
+    >
+      <LineEndsSample {...(side === "start" ? { start: style } : { end: style })} />
+    </button>
   );
+  return (
+    <SheetSection
+      label="Endings"
+      aside={
+        <SheetSegmented
+          kind="tab"
+          className="is-compact"
+          ariaLabel="Which end"
+          value={side}
+          options={[
+            { value: "start", label: "Start" },
+            { value: "end", label: "End" },
+          ]}
+          onChange={setSide}
+        />
+      }
+    >
+      <div className="phone-tool-sheet__ends" role="group" aria-label={side === "start" ? "Start ending" : "End ending"}>
+        {[...ENDING_QUICK_FIXED, fifth].map(tile)}
+        <button
+          type="button"
+          className="phone-tool-sheet__ends-more"
+          aria-label={expanded ? "Fewer endings" : "All endings"}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((shown) => !shown)}
+        >
+          <PillChevron />
+        </button>
+      </div>
+      {expanded ? (
+        <div className="phone-tool-sheet__ends is-all" role="group" aria-label="All endings">
+          {ENDING_GRID.map(tile)}
+        </div>
+      ) : null}
+    </SheetSection>
+  );
+}
+
+/** A picked colour on a text box's or callout's own box. */
+export function boxColourPatch(change: ColourChange): TextFormatPatch {
+  const text: TextFormatPatch = {};
+  if (change.color) text.borderColor = change.color.toLowerCase();
+  if (change.opacity !== undefined) text.borderOpacity = change.opacity;
+  if (change.fillColor !== undefined) text.fillColor = change.fillColor === "none" ? "transparent" : change.fillColor.toLowerCase();
+  if (change.fillOpacity !== undefined) text.fillOpacity = change.fillOpacity;
+  return text;
 }
 
 /** A picked colour from the shared picker, as the sheet's change. */
 export function pickerChange(target: ColourTarget, change: ColourChange): { patch?: ToolSheetPatch; text?: TextFormatPatch } {
-  if (target === "text-fill") {
-    if (change.fillColor !== undefined) return { text: { fillColor: change.fillColor === "none" ? "transparent" : change.fillColor.toLowerCase() } };
-    return {};
-  }
-  if (target === "text-border") {
-    if (change.color !== undefined) return { text: { borderColor: change.color.toLowerCase() } };
-    return {};
-  }
+  if (target === "text-fill" || target === "text-border") return { text: boxColourPatch(change) };
   const patch: ToolSheetPatch = {};
   if (change.color) patch.color = change.color.toLowerCase();
   if (change.opacity !== undefined) patch.opacity = change.opacity;
@@ -784,8 +830,20 @@ export function PhoneToolSheet({
   testId?: string;
 }) {
   const kind = toolSheetKind(binding.values.tool);
-  const [section, setSection] = useState<"fill" | "border">("fill");
-  const [picker, setPicker] = useState<ColourTarget | null>(null);
+  // It opens on the border, the paint the strip's swatch and width act on.
+  const [section, setSection] = useState<"fill" | "border">("border");
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setSection("border");
+  }
+  // The picker keeps its target while it slides away, so its tabs stay put.
+  const [picker, setPicker] = useState<ColourTarget>("color");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const openPicker = (target: ColourTarget) => {
+    setPicker(target);
+    setPickerOpen(true);
+  };
   const isText = kind === "text";
   const head: ReactNode = (
     <div className="phone-tool-sheet__top">
@@ -810,45 +868,31 @@ export function PhoneToolSheet({
     </div>
   );
   const values = binding.values;
-  const pickerTitle =
-    picker === "text-fill" ? "Fill color" : picker === "text-border" ? "Border color" : picker === "fill" ? "Fill and border" : isText ? "Text color" : "Color";
+  const boxPicker = picker === "text-fill" || picker === "text-border";
+  const shapePicker = !boxPicker && FILLABLE.has(values.tool);
+  const frame = boxPicker ? textBoxFrame(boxKind(values.tool), values.color, values.textFormat) : null;
+  const filled = Boolean(values.fillColor && values.fillColor !== "none" && values.fillColor !== "transparent");
   const pickerSheet =
     typeof document !== "undefined"
       ? createPortal(
-          picker === "text-fill" || picker === "text-border" ? (
-            <ColourPickerSheet
-              open={open}
-              onClose={() => setPicker(null)}
-              title={pickerTitle}
-              testId={`${testId}-color`}
-              color={values.textFormat?.borderColor && values.textFormat.borderColor !== "none" ? values.textFormat.borderColor : values.color}
-              opacity={1}
-              fillColor={values.textFormat?.fillColor && values.textFormat.fillColor !== "transparent" ? values.textFormat.fillColor : "none"}
-              fillOpacity={1}
-              hasFill={picker === "text-fill"}
-              onChange={(change) => {
-                const { text } = pickerChange(picker, change);
-                if (text) binding.setText(text);
-              }}
-            />
-          ) : (
-            <ColourPickerSheet
-              open={open && picker !== null}
-              onClose={() => setPicker(null)}
-              title={pickerTitle}
-              testId={`${testId}-color`}
-              color={values.color}
-              opacity={values.opacity}
-              fillColor={picker === "fill" ? values.fillColor ?? "none" : undefined}
-              fillOpacity={picker === "fill" ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
-              hasFill={picker === "fill"}
-              minOpacity={MIN_STROKE_OPACITY}
-              onChange={(change) => {
-                const { patch } = pickerChange(picker ?? "color", change);
-                if (patch) binding.set(patch);
-              }}
-            />
-          ),
+          <ColourPickerSheet
+            open={open && pickerOpen}
+            onClose={() => setPickerOpen(false)}
+            title={isText && !boxPicker ? "Text color" : "Color"}
+            testId={`${testId}-color`}
+            color={frame ? frame.border?.color ?? values.textFormat?.borderColor ?? values.color : values.color}
+            opacity={frame ? frame.border?.opacity ?? 0 : values.opacity}
+            fillColor={frame ? frame.fill?.color ?? "none" : shapePicker && filled ? values.fillColor : "none"}
+            fillOpacity={frame ? frame.fill?.opacity ?? 0 : values.fillOpacity ?? DEFAULT_FILL_OPACITY}
+            hasFill={boxPicker || shapePicker}
+            startTab={picker === "fill" || picker === "text-fill" ? "fill" : "border"}
+            minOpacity={boxPicker ? 0 : MIN_STROKE_OPACITY}
+            onChange={(change) => {
+              const { patch, text } = pickerChange(picker, change);
+              if (text) binding.setText(text);
+              if (patch) binding.set(patch);
+            }}
+          />,
           document.body,
         )
       : null;
@@ -857,7 +901,7 @@ export function PhoneToolSheet({
       <PhoneSheet
         open={open}
         onClose={() => {
-          setPicker(null);
+          setPickerOpen(false);
           onClose();
         }}
         label={`${title} settings`}
@@ -869,7 +913,7 @@ export function PhoneToolSheet({
           <ToolSheetBody
             binding={binding}
             tab={isText ? tab : "shape"}
-            onOpenColour={setPicker}
+            onOpenColour={openPicker}
             section={FILLABLE.has(values.tool) || isText ? section : "border"}
             onSection={setSection}
           />
@@ -932,7 +976,10 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
       if (meta?.phase === "commit") store.previewToolOpacity(tool, null);
       store.setToolStyle(tool, savedPatch(patch));
     },
-    setText: (patch) => store.setToolStyle(tool, { textFormat: patchTextFormat(style.textFormat, patch) }),
+    setText: (patch, meta) => {
+      if (meta?.phase === "preview") return;
+      store.setToolStyle(tool, { textFormat: patchTextFormat(style.textFormat, patch) });
+    },
   };
 }
 
@@ -977,6 +1024,9 @@ export function pickedToolSheetBinding(
       }
       apply(next);
     },
-    setText: (patch) => apply({ textFormat: patch }),
+    setText: (patch, meta) => {
+      if (meta?.phase === "preview") return;
+      apply({ textFormat: patch });
+    },
   };
 }

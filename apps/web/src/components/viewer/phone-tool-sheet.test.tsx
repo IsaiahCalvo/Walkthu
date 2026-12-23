@@ -150,7 +150,7 @@ describe("which rows a tool gets", () => {
 describe("the shared picker's change", () => {
   it("writes a text box's fill and border into its format", () => {
     expect(pickerChange("text-fill", { fillColor: "none" })).toEqual({ text: { fillColor: "transparent" } });
-    expect(pickerChange("text-border", { color: "#ABCDEF", opacity: 1 })).toEqual({ text: { borderColor: "#abcdef" } });
+    expect(pickerChange("text-border", { color: "#ABCDEF", opacity: 1 })).toEqual({ text: { borderColor: "#abcdef", borderOpacity: 1 } });
   });
   it("writes a mark's colour as the desk picker does", () => {
     expect(pickerChange("fill", { fillColor: "#00FF00", fillOpacity: 0.5 })).toEqual({ patch: { fillColor: "#00ff00", fillOpacity: 0.5 } });

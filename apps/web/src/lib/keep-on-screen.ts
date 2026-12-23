@@ -29,7 +29,7 @@ export function placeHangingPopover({
   height: number;
   preferred: "above" | "below";
   bounds: { left: number; top: number; right: number; bottom: number };
-  align?: "centre" | "start";
+  align?: "centre" | "start" | "end";
   edge?: number;
   gap?: number;
 }): { side: "above" | "below"; top: number; left: number; maxHeight: number | null } {
@@ -42,7 +42,12 @@ export function placeHangingPopover({
   const room = Math.max(0, Math.floor(roomOf(side)));
   const maxHeight = height > room ? Math.max(Math.min(120, height), room) : null;
   const shown = maxHeight ?? height;
-  const wanted = align === "start" ? barRect.left : barRect.left + barRect.width / 2 - width / 2;
+  const wanted =
+    align === "start"
+      ? barRect.left
+      : align === "end"
+        ? barRect.left + barRect.width - width
+        : barRect.left + barRect.width / 2 - width / 2;
   const minLeft = bounds.left + edge;
   const maxLeft = Math.max(minLeft, bounds.right - edge - width);
   return {

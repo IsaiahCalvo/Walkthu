@@ -8,7 +8,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
@@ -30,9 +30,12 @@ import {
   readDeviceWalkthrough,
   readDeviceWalkthroughBytes,
   removeDeviceWalkthrough,
+  updateDeviceWalkthrough,
 } from "@/lib/device-walkthrough/store";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { SignInLink } from "./sign-in-link";
+import { RenameWalkthroughDialog } from "@/components/upload/home/rename-walkthrough-dialog";
+import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { TOAST, TOAST_SPOT } from "@/components/toast-look";
 import {
   PAGE_CARD,
@@ -283,12 +286,41 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
     [confirm, refreshFiles],
   );
 
-  if (open.status === "loading") return <WalkthroughLoading />;
+  // A phone has no bar over the viewer: Back stands in its header and Rename
+  // in its More menu, as Survey's (phone-walk-frame.tsx).
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const phoneFrame = useMemo(
+    () => ({
+      user: null,
+      onBack: closeFile,
+      onRename: (id: string, name: string) => setRenaming({ id, name }),
+    }),
+    [closeFile],
+  );
+  const saveName = useCallback(async (id: string, name: string) => {
+    const saved = await updateDeviceWalkthrough(id, (file) => ({ file: { ...file, name }, result: true }));
+    if (!saved) return "Couldn’t save the name. Try again.";
+    setOpen((current) =>
+      current.status === "ready" && current.id === id
+        ? { ...current, details: { ...current.details, name } }
+        : current,
+    );
+    return null;
+  }, []);
+
+  if (open.status === "loading") {
+    return (
+      <PhoneWalkFrameProvider value={phoneFrame}>
+        <WalkthroughLoading />
+      </PhoneWalkFrameProvider>
+    );
+  }
 
   if (open.status === "ready") {
     return (
+      <PhoneWalkFrameProvider value={phoneFrame}>
       <div className="viewer-editorial viewer-surfaces flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]" data-testid="device-viewer">
-        <div className="flex h-10 shrink-0 items-center gap-3 border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 text-[13px] text-[var(--text-secondary)] max-sm:h-12 max-sm:gap-2 max-sm:px-2 pointer-coarse:h-12">
+        <div className="flex phone:hidden h-10 shrink-0 items-center gap-3 border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 text-[13px] text-[var(--text-secondary)] max-sm:h-12 max-sm:gap-2 max-sm:px-2 pointer-coarse:h-12">
           <button
             type="button"
             onClick={closeFile}
@@ -321,7 +353,15 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             </div>
           </div>
         ) : null}
+        {renaming ? (
+          <RenameWalkthroughDialog
+            initialName={renaming.name}
+            onSave={(name) => saveName(renaming.id, name)}
+            onClose={() => setRenaming(null)}
+          />
+        ) : null}
       </div>
+      </PhoneWalkFrameProvider>
     );
   }
 

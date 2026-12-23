@@ -27,20 +27,20 @@ import { MaskedToolIcon } from "./masked-tool-icon";
 
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72] as const;
 
-const FLAGS = [
+export const FLAGS = [
   { key: "bold", label: "Bold", icon: "format-bold" },
   { key: "italic", label: "Italic", icon: "format-italic" },
   { key: "underline", label: "Underline", icon: "format-underline" },
   { key: "strike", label: "Strikethrough", icon: "format-strikethrough" },
 ] as const;
 
-const ALIGNS = [
+export const ALIGNS = [
   { value: "left", label: "Align left", d: "M4 6H20M4 12H14M4 18H18" },
   { value: "center", label: "Align center", d: "M4 6H20M7 12H17M5 18H19" },
   { value: "right", label: "Align right", d: "M4 6H20M10 12H20M6 18H20" },
 ] as const;
 
-const VERTICAL_ALIGNS = [
+export const VERTICAL_ALIGNS = [
   { value: "top", label: "Align to the top", d: "M4 5H20M7 10H17M7 15H17" },
   { value: "middle", label: "Align to the middle", d: "M4 12H20M7 7H17M7 17H17" },
   { value: "bottom", label: "Align to the bottom", d: "M4 19H20M7 14H17M7 9H17" },
@@ -56,7 +56,7 @@ const CALLOUT_HEADS: ReadonlyArray<{ value: ArrowheadStyle; label: string }> = [
   { value: "horizontalLine", label: "Bar" },
 ];
 
-const CALLOUT_LINE_STYLES: readonly LineStyleOption[] = ["solid", "dashed", "dotted", "cloud"];
+export const CALLOUT_LINE_STYLES: readonly LineStyleOption[] = ["solid", "dashed", "dotted", "cloud"];
 
 // Whether the row shows the words' settings. One switch for the whole app, as
 // Survey's: it stays put from tool to tool and starts off on each load.
@@ -107,9 +107,9 @@ function FormatToggle({
   );
 }
 
-function AlignGlyph({ d }: { d: string }) {
+export function AlignGlyph({ d, size = 14 }: { d: string; size?: number }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

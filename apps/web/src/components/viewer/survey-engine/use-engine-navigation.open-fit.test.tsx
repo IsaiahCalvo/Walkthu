@@ -59,6 +59,15 @@ describe("engine opening fit", () => {
     expect(magnificationModule.fitToPage).not.toHaveBeenCalled();
   });
 
+  it("keeps the fit when the app itself starts a zoom, and drops it for a pinch", () => {
+    vi.useFakeTimers();
+    const { hook } = setup("fit-page");
+    act(() => hook.result.current.onEngineZoomPhase("gesture-start", "imperative"));
+    expect(hook.result.current.zoomMode).toBe("fit-page");
+    act(() => hook.result.current.onEngineZoomPhase("gesture-start", "pinch"));
+    expect(hook.result.current.zoomMode).toBe("custom");
+  });
+
   it("keeps a remembered custom zoom", () => {
     vi.useFakeTimers();
     const { hook, magnificationModule } = setup("custom");

@@ -34,19 +34,19 @@ export function ViewToolButtons({ calm = false, phone = false }: { calm?: boolea
         {pageGridEnabled ? (
           <PageGridButton size={pageGridSize} onChoose={choosePageGrid} placement="strip" calm />
         ) : null}
-        {darkPagesEnabled ? (
-          <DarkPagesButton on={darkPagesOn} onToggle={toggleDarkPages} placement="strip" calm />
-        ) : null}
         {phone ? (
           <div className="view-card-calm__cell-wrap">
           <button type="button" role="switch" aria-label="Snapping" aria-checked={snapping}
             className="view-card-calm__tool" data-on={snapping} data-tip="Snapping" onClick={() => writeMarkSnapping(!snapping)}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d="M3 3v5a5 5 0 0 0 10 0V3h-3v5a2 2 0 0 1-4 0V3zM3 6h3m4 0h3" />
             </svg>
             <span className="view-card-calm__word">Snap</span>
           </button>
           </div>
+        ) : null}
+        {darkPagesEnabled ? (
+          <DarkPagesButton on={darkPagesOn} onToggle={toggleDarkPages} placement="strip" calm />
         ) : null}
         {suiteMatch ? (
           <HideMarksButton hidden={allMarksHidden} onToggle={toggleMarks} calm />

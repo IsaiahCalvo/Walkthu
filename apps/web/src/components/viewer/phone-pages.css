@@ -49,21 +49,18 @@
 }
 
 [data-phone-pages] [data-page-card] {
+  height: 100%;
   padding: 8px;
-  display: block;
+  align-items: center;
   background: var(--bg-canvas);
   border: 1px solid var(--border-1);
   border-radius: 8px;
 }
 
-[data-phone-pages] [data-page-picture] {
-  width: 100%;
-}
-
-/* The page's round "..." sits in its own corner, as Survey's card. */
-[data-phone-pages] [data-page-more] {
-  right: 8px;
-  bottom: 8px;
+/* The page's round "..." sits in the picture's own corner, as Survey's card:
+   its box starts where the card's padding and hairline end. */
+[data-phone-pages] [data-page-more-box] {
+  inset: 9px;
 }
 
 .phone-pages-actions {
