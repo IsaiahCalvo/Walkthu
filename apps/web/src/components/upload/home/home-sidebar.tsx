@@ -604,7 +604,7 @@ function ProjectDropList() {
       aria-label="Move to project"
       data-testid="project-drop-list"
       data-menu-motion=""
-      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto phone:hidden"
+      className="mb-1 ml-3.5 grid grid-cols-1 max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto phone:hidden"
     >
       {failed ? (
         <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">Could not load projects</li>

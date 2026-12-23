@@ -27,8 +27,8 @@ describe("links drawn as buttons take the button steps (#945)", () => {
   });
 
   it("a text link (Try it with no account) has a press step apart from its hover", () => {
-    expect(AUTH_LINK).toContain("hover:text-[var(--accent)]");
-    expect(AUTH_LINK).toContain("active:text-[var(--accent-pressed)]");
+    expect(AUTH_LINK).toContain("hover:text-[var(--ink)]");
+    expect(AUTH_LINK).toContain("active:text-[var(--ink-muted)]");
     expect(AUTH_LINK).toContain("duration-[var(--motion-state)]");
   });
 
