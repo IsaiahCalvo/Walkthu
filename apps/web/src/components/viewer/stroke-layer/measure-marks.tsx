@@ -55,7 +55,8 @@ function InkCaption({
   fontSize,
   text,
   color,
-}: { x: number; y: number; angle: number; fontSize: number; text: string; color: string }) {
+  halo = false,
+}: { x: number; y: number; angle: number; fontSize: number; text: string; color: string; halo?: boolean }) {
   return (
     <text
       x={x}
@@ -66,6 +67,7 @@ function InkCaption({
       fontFamily={FONT}
       fontSize={fontSize}
       fill={color}
+      {...(halo ? { stroke: "white", strokeWidth: fontSize * 0.4, strokeLinejoin: "round", paintOrder: "stroke" } : {})}
       style={{ userSelect: "none" }}
     >
       {text}
@@ -139,6 +141,7 @@ export function SideCaptions({
           fontSize={side.fontPt * k}
           text={side.text}
           color={color}
+          halo
         />
       ))}
     </g>

@@ -127,8 +127,8 @@ describe("measurement readings in exported PDFs", () => {
     const result = (await bakeAnnotationsIntoPdf(await doc.save(), annotations, { returnAudit: true })) as BakeResult;
     const [total] = await annotationsOf(result.bytes, 0);
     expect(total!.contents).toBe(`24' 0"`);
-    // 24' 0", then 16' 0" and 8' 0" on their own sides.
-    expect(total!.content.match(/ Tj$/gm)).toEqual([" Tj", " Tj", " Tj"]);
+    // The total once, then each side twice: white round the letters, then the ink.
+    expect(total!.content.match(/ Tj$/gm)).toHaveLength(5);
     expect(total!.content).toContain("<313627203022> Tj");
     expect(total!.content).toContain("<3827203022> Tj");
   });

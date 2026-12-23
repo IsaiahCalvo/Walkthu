@@ -1,5 +1,9 @@
 import { closesRing, minPathCorners, type PathDraft } from "./path-tool";
 
+/** Survey's blues. On the plan the accent is for ink, never for handles. */
+const FINISH_BLUE = "#2f6fed";
+const CORNER_BLUE = "#4a90e2";
+
 type Props = {
   draft: PathDraft;
   pageWidth: number;
@@ -35,10 +39,10 @@ export function PathDraftCorners({ draft, pageWidth, pageHeight, screenToLocal, 
             }}
           >
             <circle r={coarse ? 24 : 20} fill="transparent" />
-            <circle r={9.5} fill="var(--accent)" stroke="white" strokeWidth={2} />
+            <circle r={9.5} fill={FINISH_BLUE} stroke="white" strokeWidth={2} />
             <path d="M-4.6 0.23 -1.2 3.31 4.83 -3.91" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
           </g>
-        ) : <circle r={3} fill="white" stroke="var(--accent)" strokeWidth={1.5} />}
+        ) : <circle r={3} fill="white" stroke={CORNER_BLUE} strokeWidth={1.5} />}
       </g>
     );
   });

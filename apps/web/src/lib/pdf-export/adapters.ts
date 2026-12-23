@@ -1437,14 +1437,19 @@ function centredWords(
   };
   return {
     corners: [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)],
-    commands: (rect: { x1: number; y1: number }, color: readonly number[]) => [
-      "BT",
-      `/Helv ${pdfNumberToken(size)} Tf`,
-      `${color.map(pdfNumberToken).join(" ")} rg`,
-      `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${appearancePoint(origin, rect)} Tm`,
-      `${winAnsiHex(text)} Tj`,
-      "ET",
-    ],
+    commands: (rect: { x1: number; y1: number }, color: readonly number[], halo = false) => {
+      const matrix = `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${appearancePoint(origin, rect)} Tm`;
+      return [
+        "BT",
+        `/Helv ${pdfNumberToken(size)} Tf`,
+        // White round the letters, so the line under them breaks.
+        ...(halo ? ["1 1 1 RG", `${pdfNumberToken(size * 0.4)} w`, "1 j", "1 Tr", matrix, `${winAnsiHex(text)} Tj`, "0 Tr"] : []),
+        `${color.map(pdfNumberToken).join(" ")} rg`,
+        matrix,
+        `${winAnsiHex(text)} Tj`,
+        "ET",
+      ];
+    },
   };
 }
 
@@ -1490,7 +1495,7 @@ export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) 
     "h",
     "f",
     ...words.commands(rect, color),
-    ...sides.flatMap((side) => side.commands(rect, color)),
+    ...sides.flatMap((side) => side.commands(rect, color, true)),
   ].join("\n");
   const appearance = pdfDoc.context.register(
     pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
