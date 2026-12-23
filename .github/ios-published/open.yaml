@@ -10,18 +10,18 @@ name: published-app
     commands:
       - tapOn: "Open"
 - extendedWaitUntil:
-    visible: "Welcome back|Continue"
+    visible: "Welcome back|New / Import|Continue"
     timeout: 120000
     optional: true
 # Expo Go can sit on the app's start screen on a slow machine: open it once more.
 - runFlow:
     when:
-      notVisible: "Welcome back|Continue"
+      notVisible: "Welcome back|New / Import|Continue"
     commands:
       - stopApp
       - openLink: ${APP_LINK}
       - extendedWaitUntil:
-          visible: "Welcome back|Continue"
+          visible: "Welcome back|New / Import|Continue"
           timeout: 120000
 - tapOn:
     text: "Continue"
@@ -29,6 +29,17 @@ name: published-app
 - tapOn:
     text: "Close"
     optional: true
+# With no account the app opens on Home, the live web screens (KAL-992). A
+# version from before that opens on the sign-in screen.
+- extendedWaitUntil:
+    visible: "Welcome back|New / Import"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "New / Import"
+    commands:
+      - takeScreenshot: 0-home-no-account
+      - tapOn: "Sign in"
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 60000
