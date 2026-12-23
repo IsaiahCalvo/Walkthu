@@ -265,6 +265,7 @@ import {
   nudgeDeltaForKey,
   nudgeShift,
   nudgedStrokes,
+  ownsArrowKeys,
   arrangeStackItems,
   restackKeyMove,
   turnScaleKeyStep,
@@ -1811,16 +1812,6 @@ export function StrokeLayer({
 
 // Shift held for 10 pt steps must not save the nudge it is part of.
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
-
-/** Focused controls that move with the arrow keys keep them from the nudge. */
-function ownsArrowKeys(target: EventTarget | null) {
-  const element = target as HTMLElement | null;
-  return Boolean(
-    element?.closest?.(
-      '[role="menu"],[role="menuitem"],[role="listbox"],[role="option"],[role="slider"],[role="tablist"],[role="tab"],[role="radiogroup"],[role="radio"],[role="toolbar"],[role="dialog"],[role="tree"],[role="grid"]',
-    ),
-  );
-}
 
 type ArrangeCommand = `align-${AlignMode}` | `space-${DistributeMode}`;
 type MarkCommand =

@@ -935,11 +935,13 @@ function PinOverlayComponent({
     if (overlay.hasPointerCapture?.(pointerId)) overlay.releasePointerCapture(pointerId);
   }
 
-  const pressedElement = useRef<Element | null>(null);
+  const pressedElsewhere = useRef(false);
   useEffect(() => {
     if (!ownsActiveViewer) return;
     const onPress = (event: PointerEvent) => {
-      pressedElement.current = event.target instanceof Element ? event.target : null;
+      // Asked now: a button that opens a card may be drawn anew before the lift.
+      const page = overlayRef.current?.closest("[data-page-key]");
+      pressedElsewhere.current = !!page && event.target instanceof Node && !page.contains(event.target);
     };
     window.addEventListener("pointerdown", onPress, true);
     return () => window.removeEventListener("pointerdown", onPress, true);
@@ -978,10 +980,10 @@ function PinOverlayComponent({
     }
     // A press that began on something else (the bar over a pick, a card) and let
     // go here is no click on the page: the pick stays, as in Survey.
-    const pressed = pressedElement.current;
-    pressedElement.current = null;
-    const page = e.currentTarget.closest("[data-page-key]");
-    if (page && pressed?.isConnected && !page.contains(pressed)) return;
+    if (pressedElsewhere.current) {
+      pressedElsewhere.current = false;
+      return;
+    }
     if (overlayState.dragPinId !== null) return;      // dragging a pin — drag handler owns the up event
 
     // D-07: if landing on existing pin while place-node is active, open that pin's popup.
