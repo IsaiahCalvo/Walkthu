@@ -71,10 +71,11 @@ jobs:
         run: |
           project=$(jq -r .expo.extra.eas.projectId apps/mobile/app.json)
           sdk="exposdk:${EXPO_GO_VERSION%%.*}.0.0"
+          # The answer holds signed file links, so it stays out of the results.
           curl -fsS --compressed "https://u.expo.dev/$project" \
             -H 'expo-protocol-version: 1' -H 'expo-platform: ios' -H "expo-runtime-version: $sdk" \
-            -H "expo-channel-name: $CHANNEL" -H 'accept: multipart/mixed, application/expo+json' > "$OUT/manifest.txt"
-          grep -oE '"updateGroup":"[^"]+"|"createdAt":"[^"]+"' "$OUT/manifest.txt" | tee "$OUT/update.txt"
+            -H "expo-channel-name: $CHANNEL" -H 'accept: multipart/mixed, application/expo+json' > "$RUNNER_TEMP/manifest.txt"
+          grep -oE '"updateGroup":"[^"]+"|"createdAt":"[^"]+"' "$RUNNER_TEMP/manifest.txt" | tee "$OUT/update.txt"
           set +e
           maestro --device "$UDID" test --test-output-dir "$OUT/flow" --debug-output "$OUT/flow/debug" --flatten-debug-output \
             -e APP_LINK="exp://u.expo.dev/$project?runtime-version=$sdk&channel-name=$CHANNEL" \
