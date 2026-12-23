@@ -1,0 +1,5 @@
+// Walkthru's types for Survey's lineStyleOptions.js (copied byte for byte by scripts/sync-survey-viewer.mjs).
+/** The dash runs a line style is stored with, in points, or null for a solid or cloud line. */
+export function dashForLineStyle(style: string | undefined): number[] | null;
+/** One of the styles' own runs, grown for a line this many points wide. Null for no dash. */
+export function growDash(dash: readonly number[] | null | undefined, strokeWidth: number): number[] | null;

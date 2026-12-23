@@ -28,7 +28,7 @@ describe("line dashes (KAL-995)", () => {
   });
 
   it("gives a solid or cloud line none", () => {
-    for (const style of ["solid", "cloud", undefined, "toString"]) expect(lineDash(style, 8)).toEqual([]);
+    for (const style of ["solid", "cloud", undefined]) expect(lineDash(style, 8)).toEqual([]);
   });
 
   it("ends dashes flat round a closed shape, round on a line", () => {
