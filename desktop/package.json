@@ -1,0 +1,80 @@
+{
+  "name": "walkthru-desktop",
+  "productName": "Walkthru",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Walkthru, installed on a computer. Works with no internet.",
+  "author": "Kal Voe LLC",
+  "license": "UNLICENSED",
+  "main": "main.cjs",
+  "scripts": {
+    "pack": "electron-builder --publish never",
+    "release": "electron-builder --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.1.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.kalvoe.walkthru",
+    "productName": "Walkthru",
+    "directories": {
+      "output": "out",
+      "buildResources": "icons"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "policy.cjs",
+      "app.config.cjs",
+      "package.json",
+      "site/**/*"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "icons/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Walkthru-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Walkthru uses the camera to take photos and videos on your walks.",
+        "NSMicrophoneUsageDescription": "Walkthru uses the microphone to record audio on your walks."
+      }
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icons/icon.png",
+      "artifactName": "Walkthru-windows.${ext}"
+    },
+    "linux": {
+      "target": "dir",
+      "icon": "icons/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "IsaiahCalvo",
+        "repo": "Walkthu",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
