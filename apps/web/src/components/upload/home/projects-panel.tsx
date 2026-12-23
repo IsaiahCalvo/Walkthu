@@ -101,6 +101,8 @@ function ProjectsPanelBody({
   const [detailResult, setDetailResult] = useState<Loaded<ProjectAssets> | null>(null);
   const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers } | null>(null);
   const [creating, setCreating] = useState(false);
+  // Says at once that one is being made; `creating` waits for a render (#1067).
+  const makingWalk = useRef(false);
   const [createError, setCreateError] = useState("");
   const [namingProject, setNamingProject] = useState(false);
   const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
@@ -207,6 +209,8 @@ function ProjectsPanelBody({
   const emptyText = noMatch ? "No projects match your search." : null;
 
   async function createWalk(projectId: string) {
+    if (makingWalk.current) return;
+    makingWalk.current = true;
     setCreating(true);
     setCreateError("");
     try {
@@ -215,6 +219,7 @@ function ProjectsPanelBody({
     } catch (failure) {
       setCreateError(failure instanceof Error ? failure.message : "Could not create the document.");
     } finally {
+      makingWalk.current = false;
       setCreating(false);
     }
   }

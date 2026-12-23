@@ -20,7 +20,7 @@ export type NodeSuiteRowProps = {
 };
 
 /**
- * Suite fields for one node (KAL-587, behind the `suite` flag): the node's
+ * Suite fields for one node (KAL-587, the `suite` flag): the node's
  * Location, plus the Building, Wing and Floor it takes from its page.
  */
 export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
@@ -90,9 +90,8 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
         disabled={pending || unsaved || readonly}
         className={INPUT_CLASS}
       />
-      <span data-testid="node-page-location">
-        {fromPage ? fromPage : "No Building, Wing or Floor on this page"}
-      </span>
+      {/* Blank until the page has a place, as the phone app does. */}
+      {fromPage ? <span data-testid="node-page-location">{fromPage}</span> : null}
       {error ? (
         <span role="alert" className="text-[var(--destructive)]">
           {error}

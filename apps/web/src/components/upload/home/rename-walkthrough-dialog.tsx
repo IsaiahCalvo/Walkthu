@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import {
   DIALOG_BODY,
@@ -12,6 +12,7 @@ import {
   DIALOG_SCRIM,
   DIALOG_TITLE,
   buttonClass, dialogLeavingProps } from "@/components/dialog-look";
+import { useModalTrap } from "@/lib/dialog-focus";
 
 /** Rename a walkthrough from Home. `onSave` returns an error to show, or null. */
 export function RenameWalkthroughDialog({
@@ -33,6 +34,9 @@ export function RenameWalkthroughDialog({
   onSave: (name: string) => Promise<string | null>;
   onClose: () => void;
 }) {
+  const dialog = useRef<HTMLFormElement>(null);
+  // Tab stays in the dialog, and focus goes back after it (#702).
+  useModalTrap(dialog);
   const [name, setName] = useState(initialName);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +72,7 @@ export function RenameWalkthroughDialog({
       }}
     >
       <form
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-labelledby="rename-walkthrough-title"

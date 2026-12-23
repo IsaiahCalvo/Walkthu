@@ -74,3 +74,11 @@ describe("phone-plan-engine (KAL-953 step 2)", () => {
     expect(isFeatureOn("phone-plan-engine", { channel: "nightly", override: false })).toBe(false);
   });
 });
+
+describe("suite (KAL-587, on for everyone since KAL-978)", () => {
+  it("is on in Nightly and Stable, and one device can still turn it off", () => {
+    expect(isFeatureOn("suite", { channel: "nightly" })).toBe(true);
+    expect(isFeatureOn("suite", { channel: "stable" })).toBe(true);
+    expect(isFeatureOn("suite", { channel: "stable", override: false })).toBe(false);
+  });
+});

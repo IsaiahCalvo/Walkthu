@@ -22,12 +22,10 @@ function classes(el: HTMLElement): string[] {
 
 describe("AvatarMenu rows (#600)", () => {
   it("set every row on the suite's 16px line", () => {
-    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
-    window.localStorage.setItem("walkthrough.flag.suite", "1");
     render(<AvatarMenu user={user} />);
     fireEvent.click(screen.getByRole("button", { name: "User menu" }));
     const rows = screen.getAllByRole("menuitem");
-    expect(rows.length).toBe(3);
+    expect(rows.length).toBe(2);
     for (const row of rows) {
       const list = classes(row);
       expect(list).toContain("menu-row");

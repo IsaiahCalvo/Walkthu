@@ -385,7 +385,8 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
                 : `${fileCount} ${fileCount === 1 ? "file" : "files"} · no account needed. Files stay in this browser.`}
             </p>
           </div>
-          {openButton}
+          {/* With no files yet the card below holds the one button (#733). */}
+          {files && files.length === 0 ? null : openButton}
           <input
             ref={inputRef}
             type="file"
