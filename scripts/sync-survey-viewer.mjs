@@ -59,6 +59,7 @@ export const CONFIG = Object.freeze({
     "src/utils/lineDragMath.js",
     "src/utils/lineGeometry.js",
     "src/utils/measure/dimensionLine.js",
+    "src/utils/moveGripRoom.js",
     "src/utils/moveModifier.js",
     "src/utils/nativeTextDragSelection.js",
     "src/utils/paperOverlays.js",
