@@ -104,7 +104,7 @@ export function PageLocationDialog({
           <div className="min-w-0">
             <div className={DIALOG_TITLE}>Building, Wing and Floor</div>
             <div className={DIALOG_SUB}>
-              {pageLabel}. Every node on this page carries these.
+              {pageLabel}. Every Node on this page carries these.
             </div>
           </div>
           <DialogCloseButton onClick={onClose} />
