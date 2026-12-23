@@ -1,8 +1,11 @@
+import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
+import type { StrokeTransform } from "./stroke-selection-model";
+
 /**
- * Nodes and drawn marks live in two layers, but a pick can hold both. As in
- * Survey, a drag or an arrow key on one moves everything picked on the page.
- * Each layer offers here what it has picked on a page, and the layer that is
- * dragged asks the other one to come along.
+ * Nodes, drawn marks and the PDF's own marks live in three layers, but a pick
+ * can hold all of them. As in Survey, a drag or an arrow key on one moves
+ * everything picked on the page. Each layer offers here what it has picked on
+ * a page, and the layer that is dragged asks the others to come along.
  */
 
 /** Page fractions, 0 to 1. */
@@ -17,9 +20,15 @@ export type PickMover = {
   drop(dx: number, dy: number, groupId: string): void;
   /** Lets go and puts everything back. Does nothing after a drop. */
   cancel(): void;
+  /** The PDF's own marks only: the group frame's resize or turn. False when a mark would leave the page. */
+  previewFrame?(change: StrokeTransform, page: { w: number; h: number }): boolean;
+  dropFrame?(change: StrokeTransform, page: { w: number; h: number }, groupId: string): void;
+  /** The PDF's own marks only: deletes what is picked. */
+  remove?(groupId: string): void;
 };
 
-export type PickMoverKind = "marks" | "nodes";
+/** "imported" is the PDF's own marks. */
+export type PickMoverKind = "marks" | "nodes" | "imported";
 
 const movers = new Map<string, { walkthroughId: string; kind: PickMoverKind; pageKey: string; mover: PickMover }>();
 
@@ -40,24 +49,45 @@ export function registerPickMover(
   };
 }
 
-/** Takes hold of the other layer's pick on this page, or null when it has none. */
+type HeldPick = { mover: PickMover; box: PickBox };
+
+/** Several layers' picks as one: they show, save and let go together. */
+function joinHeld(held: readonly HeldPick[]): HeldPick | null {
+  if (held.length < 2) return held[0] ?? null;
+  const movers = held.map(({ mover }) => mover);
+  return {
+    box: unionPickBox(held.map(({ box }) => box))!,
+    mover: {
+      begin: () => unionPickBox(movers.map((mover) => mover.begin())),
+      preview: (dx, dy) => movers.forEach((mover) => mover.preview(dx, dy)),
+      drop: (dx, dy, groupId) => movers.forEach((mover) => mover.drop(dx, dy, groupId)),
+      cancel: () => movers.forEach((mover) => mover.cancel()),
+    },
+  };
+}
+
+/** Takes hold of the other layers' picks on this page, or null when they have none. */
 export function holdPick(
   walkthroughId: string,
-  kind: PickMoverKind,
+  kinds: readonly PickMoverKind[],
   pageKey: string,
-): { mover: PickMover; box: PickBox } | null {
-  const mover = movers.get(keyOf(walkthroughId, kind, pageKey))?.mover;
-  const box = mover?.begin() ?? null;
-  return mover && box ? { mover, box } : null;
+): HeldPick | null {
+  return joinHeld(kinds.flatMap((kind) => {
+    const mover = movers.get(keyOf(walkthroughId, kind, pageKey))?.mover;
+    const box = mover?.begin() ?? null;
+    return mover && box ? [{ mover, box }] : [];
+  }));
 }
 
 /** The same for every page of a walk, for the arrow keys. */
-export function holdPickOnEveryPage(walkthroughId: string, kind: PickMoverKind) {
-  const held = new Map<string, { mover: PickMover; box: PickBox }>();
-  for (const entry of movers.values()) {
-    if (entry.walkthroughId !== walkthroughId || entry.kind !== kind) continue;
-    const box = entry.mover.begin();
-    if (box) held.set(entry.pageKey, { mover: entry.mover, box });
+export function holdPickOnEveryPage(walkthroughId: string, kinds: readonly PickMoverKind[]) {
+  const pages = new Set(
+    [...movers.values()].filter((entry) => entry.walkthroughId === walkthroughId).map((entry) => entry.pageKey),
+  );
+  const held = new Map<string, HeldPick>();
+  for (const pageKey of pages) {
+    const pick = holdPick(walkthroughId, kinds, pageKey);
+    if (pick) held.set(pageKey, pick);
   }
   return held;
 }
@@ -79,4 +109,70 @@ export function clampPickMove(box: PickBox, dx: number, dy: number) {
     dx: Math.max(Math.min(0, -box.left), Math.min(Math.max(0, 1 - box.right), dx)),
     dy: Math.max(Math.min(0, -box.top), Math.min(Math.max(0, 1 - box.bottom), dy)),
   };
+}
+
+/** Deletes the PDF's own marks that are picked, in the same Undo step as the rest. */
+export function removePickedPdfMarks(walkthroughId: string, groupId: string): void {
+  for (const entry of [...movers.values()]) {
+    if (entry.walkthroughId === walkthroughId && entry.kind === "imported") entry.mover.remove?.(groupId);
+  }
+}
+
+/** What one layer has picked on a page, for the one frame and bar round a mixed pick. */
+export type PickSummary = {
+  count: number;
+  box: PickBox | null;
+  locked: boolean;
+  /** The group frame may resize and turn all of them. */
+  transformable: boolean;
+  /** Turned by something other than a quarter turn: the frame keeps its proportions. */
+  slanted: boolean;
+  /** A drag that began in that layer is moving the pick. */
+  dragging: boolean;
+};
+
+const NOTHING_PICKED: PickSummary = {
+  count: 0,
+  box: null,
+  locked: false,
+  transformable: false,
+  slanted: false,
+  dragging: false,
+};
+const summaries = new Map<string, PickSummary>();
+const summaryListeners = new Set<() => void>();
+
+export function publishPick(
+  walkthroughId: string,
+  kind: PickMoverKind,
+  pageKey: string,
+  summary: PickSummary | null,
+): void {
+  const key = keyOf(walkthroughId, kind, pageKey);
+  if (JSON.stringify(summaries.get(key) ?? null) === JSON.stringify(summary)) return;
+  if (summary) summaries.set(key, summary);
+  else summaries.delete(key);
+  for (const listener of [...summaryListeners]) listener();
+}
+
+export const pickedOn = (walkthroughId: string, kind: PickMoverKind, pageKey: string): PickSummary =>
+  summaries.get(keyOf(walkthroughId, kind, pageKey)) ?? NOTHING_PICKED;
+
+const subscribeToPicks = (listener: () => void) => {
+  summaryListeners.add(listener);
+  return () => void summaryListeners.delete(listener);
+};
+
+export function usePickedOn(walkthroughId: string, kind: PickMoverKind, pageKey: string): PickSummary {
+  const read = useCallback(() => pickedOn(walkthroughId, kind, pageKey), [kind, pageKey, walkthroughId]);
+  return useSyncExternalStore(subscribeToPicks, read, () => NOTHING_PICKED);
+}
+
+/** Says how many a layer has picked on a page, for a layer whose box the others work out themselves. */
+export function usePublishCount(walkthroughId: string, kind: PickMoverKind, pageKey: string, count: number): void {
+  useLayoutEffect(() => {
+    if (count === 0) return;
+    publishPick(walkthroughId, kind, pageKey, { ...NOTHING_PICKED, count });
+    return () => publishPick(walkthroughId, kind, pageKey, null);
+  }, [count, kind, pageKey, walkthroughId]);
 }

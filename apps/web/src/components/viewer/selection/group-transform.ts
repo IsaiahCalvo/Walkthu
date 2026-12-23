@@ -78,12 +78,16 @@ export function groupNeedsUniformScale(
  * grabber, as in Survey; so does a stamp, which Walkthru never turns on its
  * own either.
  */
-export function groupHandlesAllowed(strokes: ReadonlyArray<GroupStroke>): {
+export function groupHandlesAllowed(
+  strokes: ReadonlyArray<GroupStroke>,
+  /** The PDF's own marks picked with them. */
+  pdfPick: { count: number; transformable: boolean } = { count: 0, transformable: true },
+): {
   resize: boolean;
   rotate: boolean;
 } {
-  if (strokes.length < 2) return { resize: false, rotate: false };
-  const movable = strokes.every((stroke) => !stroke.locked && !stroke.textMarkup);
+  if (strokes.length + pdfPick.count < 2) return { resize: false, rotate: false };
+  const movable = (pdfPick.count === 0 || pdfPick.transformable) && strokes.every((stroke) => !stroke.locked && !stroke.textMarkup);
   if (!movable) return { resize: false, rotate: false };
   const unturnable = strokes.some(
     (stroke) => stroke.text?.kind === "callout" || stroke.text?.kind === "stamp",
