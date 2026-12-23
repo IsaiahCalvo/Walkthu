@@ -1,0 +1,35 @@
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+
+type PickedMark = { kind: "pen" | "highlighter"; stroke: AnnotationStroke };
+
+/** The tool that makes a mark, or null for a picture, stamp or text highlight. */
+function toolOfMark({ kind, stroke }: PickedMark): string | null {
+  if (stroke.image || stroke.textMarkup || stroke.text?.kind === "stamp") return null;
+  if (stroke.text) return stroke.text.kind;
+  const shape = stroke.shape?.kind;
+  if (stroke.measure) {
+    return shape === "polygon" ? "measure-area" : shape === "polyline" ? "measure-perimeter" : "measure-length";
+  }
+  return shape ? `shape-${shape}` : kind;
+}
+
+/** Survey counts a polygon with rectangles, a polyline with lines and highlighter ink with the pen. */
+const SAME_KIND: Record<string, string> = {
+  "shape-polygon": "shape-rect",
+  "shape-polyline": "shape-line",
+  highlighter: "pen",
+  "measure-area": "measure",
+  "measure-perimeter": "measure",
+  "measure-length": "measure",
+};
+
+/**
+ * The tool whose row the top bar shows for several picked marks (Survey's
+ * summarizeSelectionRestyle, mixedKinds): their own when they are all of one
+ * kind, or null, and then the bar keeps Select's Box, Lasso and Text.
+ */
+export function sharedPickTool(marks: readonly PickedMark[]): string | null {
+  const tools = marks.filter(({ stroke }) => !stroke.locked).flatMap((mark) => toolOfMark(mark) ?? []);
+  const kinds = new Set(tools.map((tool) => SAME_KIND[tool] ?? tool));
+  return kinds.size === 1 ? tools[0]! : null;
+}

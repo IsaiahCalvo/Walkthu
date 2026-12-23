@@ -2,6 +2,7 @@
 
 import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-viewer/src/hooks/useLoadoutTransition.js";
 import { useSelectionMode } from "./selection/selection-mode";
+import { sharedPickTool } from "./selection/picked-tool";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
 import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
@@ -513,7 +514,7 @@ export function ViewerToolbar({
           : "measure-length"
       : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
-    : importedShapeTool;
+    : (selecting && !railColumn && pickedMarks.length > 1 ? sharedPickTool(pickedMarks) : null) ?? importedShapeTool;
   // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
   const contextTool = (railColumn ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
   const activeGroup = isMeasureTool(contextTool)
@@ -618,7 +619,9 @@ export function ViewerToolbar({
     isShapeGroupTool(activeTool) ||
     isMeasureTool(activeTool)
   );
-  const selectOptionsOn = activeTool === "select" && !strokePicked && !importedShapeTool;
+  // Marks of more than one kind borrow no group's tools: Select's own stay (Survey).
+  const mixedPick = !railColumn && pickedMarks.length > 1 && !pickedTool && !editingText;
+  const selectOptionsOn = activeTool === "select" && ((!strokePicked && !pickedTool) || mixedPick);
   const selectionButtons = (
     <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
       {SELECT_MODE_OPTIONS.map((option) => (
