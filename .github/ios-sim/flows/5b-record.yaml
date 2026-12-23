@@ -3,6 +3,7 @@
 appId: host.exp.Exponent
 name: 5b-record
 ---
+- runFlow: parts/home.yaml
 - tapOn: "Record"
 - tapOn:
     text: "Allow|OK"

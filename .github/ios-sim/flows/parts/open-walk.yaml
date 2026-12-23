@@ -1,0 +1,15 @@
+# On a slow Mac a tap can take seconds. The page takes that for a long press
+# and does nothing, so tap until the walk's address shows.
+appId: host.exp.Exponent
+---
+- repeat:
+    times: 4
+    while:
+      notVisible: "Page: /walkthroughs/.*"
+    commands:
+      - tapOn: "Open the walk"
+      - extendedWaitUntil:
+          visible: "Page: /walkthroughs/.*"
+          timeout: 5000
+          optional: true
+- assertVisible: "Page: /walkthroughs/.*"

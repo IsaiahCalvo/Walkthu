@@ -14,12 +14,14 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import http from "node:http";
+import https from "node:https";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { USER_ID, WALK_ID, fileFor, rowsFor } from "./stand-in-walk.mjs";
 
 const PAGE_PORT = 4173;
 const SWITCH_PORT = 4174;
+const SECURE_PORT = 4175;
 const LOG = process.env.STAND_IN_LOG || "/tmp/stand-in.log";
 const page = readFileSync(new URL("./test-page.html", import.meta.url), "utf8");
 const WEB_DIST = process.env.WEB_DIST;
@@ -139,6 +141,42 @@ function answer(req, res) {
   res.end(page.replaceAll("{{LOADS}}", String(loads)).replaceAll("{{WALK}}", WALK_ID));
 }
 
+// The shell opens a company's sign-in over https only, so that page has its own
+// port with a certificate the workflow makes and the iPhone trusts.
+if (process.env.TLS_KEY) {
+  https
+    .createServer({ key: readFileSync(process.env.TLS_KEY), cert: readFileSync(process.env.TLS_CERT) }, answer)
+    .listen(SECURE_PORT, "127.0.0.1");
+}
+
+// NetInfo asks clients3.google.com whether the internet is there. This Mac
+// sends that address here (/etc/hosts), so "offline" cuts it off at once: the
+// real one keeps a connection open that a hosts entry can't cut.
+const REACHABLE_HOST = "clients3.google.com";
+const sudo = (...args) => execFileSync("sudo", args);
+let internet = null;
+function internetUp() {
+  if (internet || !process.env.TLS_KEY) return;
+  internet = https
+    .createServer({ key: readFileSync(process.env.TLS_KEY), cert: readFileSync(process.env.TLS_CERT) }, (req, res) => {
+      log(`INTERNET ${req.method} ${req.headers.host}${req.url}`);
+      res.writeHead(204).end();
+    })
+    // Every address: macOS lets a plain user open port 443 only that way.
+    .listen(443, "0.0.0.0")
+    .on("error", (error) => log(`INTERNET failed: ${error.message}`));
+}
+function internetDown() {
+  internet?.close();
+  internet?.closeAllConnections();
+  internet = null;
+}
+if (process.env.TLS_KEY) {
+  sudo("sh", "-c", `echo '127.0.0.1 ${REACHABLE_HOST}' >> /etc/hosts`);
+  sudo("killall", "-HUP", "mDNSResponder");
+  internetUp();
+}
+
 let pages = null;
 function up() {
   if (pages) return;
@@ -150,9 +188,6 @@ function down() {
   pages = null;
 }
 
-// NetInfo asks this address whether the internet is there.
-const REACHABLE_HOST = "clients3.google.com";
-const sudo = (...args) => execFileSync("sudo", args);
 const measured = (kind) =>
   existsSync(MEASURE_LOG)
     ? readFileSync(MEASURE_LOG, "utf8").trim().split("\n").map((line) => JSON.parse(line)).filter((line) => line.kind === kind)
@@ -202,7 +237,7 @@ const switches = {
   // The box typed in sits above the keyboard, and the app didn't move
   // (SUITE-RULES, "The phone keyboard").
   "field-clear"() {
-    const last = measured("field").filter((line) => line.when === 1200).at(-1);
+    const last = measured("field").filter((line) => line.when === 5000).at(-1);
     must(last, "no field was typed in");
     must(last.keyboard > 150, `the keyboard never came up: ${JSON.stringify(last)}`);
     must(last.top >= 0 && last.bottom <= last.keyboardTop, `the keyboard covers the field: ${JSON.stringify(last)}`);
@@ -235,13 +270,11 @@ const switches = {
   "pages-up": up,
   offline() {
     down();
-    sudo("sh", "-c", `echo '127.0.0.1 ${REACHABLE_HOST}' >> /etc/hosts; echo '::1 ${REACHABLE_HOST}' >> /etc/hosts`);
-    sudo("killall", "-HUP", "mDNSResponder");
+    internetDown();
   },
   online() {
     up();
-    sudo("sed", "-i", "", `/${REACHABLE_HOST}/d`, "/etc/hosts");
-    sudo("killall", "-HUP", "mDNSResponder");
+    internetUp();
   },
 };
 

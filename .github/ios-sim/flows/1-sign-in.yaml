@@ -34,17 +34,32 @@ name: 1-sign-in
     timeout: 60000
 - takeScreenshot: 1-welcome
 # The field by its grey hint: the word "Email" alone is the label above it.
-- tapOn: "you@example.com"
-- inputText: "ios-sim@example.com"
+# A slow Mac can drop the first tap or the typing: go on until the address is in.
+- repeat:
+    times: 5
+    while:
+      notVisible: "ios-sim@example.com"
+    commands:
+      - tapOn:
+          text: "you@example.com"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - eraseText
+      - inputText: "ios-sim@example.com"
 - assertVisible: "ios-sim@example.com"
 - pressKey: Enter
 - inputText: "stand-in"
 - pressKey: Enter
+# iOS asks to keep the password, over the web screens.
 - extendedWaitUntil:
-    visible: "Load [0-9]+"
+    visible: "Load [0-9]+|Not Now"
     timeout: 60000
 - tapOn:
     text: "Not Now"
     optional: true
+- extendedWaitUntil:
+    visible: "Load [0-9]+"
+    timeout: 60000
 - assertVisible: "Shell: signed in true, files true, recording true"
 - takeScreenshot: 1-web-screens

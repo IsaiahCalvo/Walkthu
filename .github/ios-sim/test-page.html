@@ -79,7 +79,7 @@
         send({
           type: "open-auth",
           id: "auth-" + Date.now(),
-          url: location.origin + "/stand-in-google?back=" + encodeURIComponent(caps.authReturnTo),
+          url: "https://127.0.0.1:4175/stand-in-google?back=" + encodeURIComponent(caps.authReturnTo),
         });
       $("outside").onclick = () => send({ type: "open-external", url: "https://example.com/" });
       // What native has saved of the walk behind this page.

@@ -1,0 +1,20 @@
+# Each walk starts on the test page, whatever the one before it left behind.
+appId: host.exp.Exponent
+---
+- runScript:
+    file: ../switch.js
+    env:
+      SWITCH: pages-up
+- runScript:
+    file: ../switch.js
+    env:
+      SWITCH: online
+- runFlow:
+    when:
+      notVisible: "Open the walk"
+    commands:
+      - stopApp
+      - openLink: exp://127.0.0.1:8081
+      - extendedWaitUntil:
+          visible: "Open the walk"
+          timeout: 120000

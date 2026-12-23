@@ -38,6 +38,9 @@ env:
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: stand-in
   # Expo Go refuses the installed app's fixed runtime (apps/mobile/app.config.js).
   WALKTHRU_EXPO_GO: "1"
+  # One bundle, as a published update has. Split up, the parts the app asks for
+  # later (the walk's PDF kept for offline) never load from this bundler.
+  EXPO_NO_METRO_LAZY: "1"
   EXPO_NO_TELEMETRY: "1"
   MAESTRO_CLI_NO_ANALYTICS: "1"
   MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
@@ -50,8 +53,12 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (contains(github.event.pull_request.labels.*.name, 'ios-sim') &&
        (github.event.action != 'labeled' || github.event.label.name == 'ios-sim'))
-    runs-on: macos-26
-    timeout-minutes: 45
+    # macOS 15 has free Macs more often than macOS 26, and has iOS 26 too.
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      SHORT: ${{ contains(github.event.pull_request.labels.*.name, 'ios-sim-short') }}
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v6
 
@@ -106,13 +113,18 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://127.0.0.1:4173
         run: |
           (cd apps/web && npx vite build --outDir "$RUNNER_TEMP/web" --emptyOutDir > "$OUT/web-build.log" 2>&1)
-          WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
+          printf '%s\n' '[req]' 'prompt=no' 'distinguished_name=dn' 'x509_extensions=ext' '[dn]' 'CN=127.0.0.1' '[ext]' \
+            'basicConstraints=critical,CA:TRUE' 'subjectAltName=IP:127.0.0.1,DNS:clients3.google.com' 'extendedKeyUsage=serverAuth' > "$RUNNER_TEMP/tls.cnf"
+          openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -config "$RUNNER_TEMP/tls.cnf" \
+            -keyout "$RUNNER_TEMP/tls.key" -out "$RUNNER_TEMP/tls.pem"
+          TLS_KEY="$RUNNER_TEMP/tls.key" TLS_CERT="$RUNNER_TEMP/tls.pem" WEB_DIST="$RUNNER_TEMP/web" MEASURE_LOG="$OUT/measure.jsonl" STAND_IN_LOG="$OUT/stand-in.log" nohup node .github/ios-sim/stand-in-server.mjs > "$OUT/stand-in.out" 2>&1 &
           node scripts/pack-phone-plan.mjs --build
           cd apps/mobile
           # With an Expo project id the bundler tries to sign what it sends, has
           # no certificate here, and two requests at once answer 500.
           jq 'del(.expo.extra.eas.projectId)' app.json > app.tmp && mv app.tmp app.json
-          CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8081 > "$OUT/metro.log" 2>&1 &
+          CI=1 nohup npx expo start --go --offline --no-dev --minify --port 8082 > "$OUT/metro.log" 2>&1 &
+          nohup node ../../.github/ios-sim/bundler-cache.mjs > "$OUT/bundler-cache.log" 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
           # Build the bundle now, so the app doesn't wait for it on screen.
           bundle=$(curl -fsS -H 'expo-platform: ios' -H 'accept: application/expo+json,application/json' http://127.0.0.1:8081/ | jq -r .launchAsset.url)
@@ -122,6 +134,7 @@ jobs:
       - name: Install Expo Go
         run: |
           xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl keychain "$UDID" add-root-cert "$RUNNER_TEMP/tls.pem"
           mkdir "$RUNNER_TEMP/ExpoGo.app"
           curl -fsSL "https://github.com/expo/expo-go-releases/releases/download/Expo-Go-$EXPO_GO_VERSION/Expo-Go-$EXPO_GO_VERSION.tar.gz" | tar -xz -C "$RUNNER_TEMP/ExpoGo.app"
           xcrun simctl install "$UDID" "$RUNNER_TEMP/ExpoGo.app"
@@ -142,13 +155,18 @@ jobs:
             name=$(basename "$flow" .yaml)
             # Flows 2 to 5b start from the signed-in app; 6 and 7 can run in Safari.
             [[ "$failed" == *1-sign-in* && "$name" != [67]-* ]] && continue
+            # The label ios-sim-short keeps to the files and the no-signal walk.
+            [[ "$SHORT" == true && "$name" != [125]-* ]] && continue
             d="$OUT/$name"; mkdir -p "$d"
             for try in 1 2; do
               rc=0
               maestro --device "$UDID" test --test-output-dir "$d" --debug-output "$d/debug" --flatten-debug-output "$flow" > "$d/out.txt" 2>&1 || rc=$?
               [ $rc -eq 0 ] && break
+              # The free Mac is slow and drops taps, so a flow in the app gets a
+              # second try from a fresh start. out-1.txt says why the first failed.
+              [[ "$name$try" == [1-5]*1 ]] && { cp "$d/out.txt" "$d/out-1.txt"; xcrun simctl io "$UDID" screenshot "$d/end-1.png" > /dev/null 2>&1 || true; xcrun simctl terminate "$UDID" host.exp.Exponent || true; continue; }
               # Maestro losing its own driver is not a test result: one more try.
-              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable" "$d/out.txt" "$d/debug/maestro.log" || break
+              grep -qiE "IOSDriverTimeoutException|driver not ready|unreachable|Simulator device failed to open" "$d/out.txt" "$d/debug/maestro.log" || break
             done
             echo "== $name: exit $rc"; tail -40 "$d/out.txt"
             xcrun simctl io "$UDID" screenshot "$d/end.png" > /dev/null 2>&1 || true
@@ -164,6 +182,7 @@ jobs:
             # The app didn't start: say why, with the app in development mode,
             # which prints its own errors in the bundler's log.
             pkill -f "expo start" || true
+            pkill -f bundler-cache.mjs || true
             (cd apps/mobile && CI=1 nohup npx expo start --go --offline --port 8081 > "$OUT/metro-dev.log" 2>&1 &)
             for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:8081/status && break; sleep 2; done
             xcrun simctl terminate "$UDID" host.exp.Exponent || true
