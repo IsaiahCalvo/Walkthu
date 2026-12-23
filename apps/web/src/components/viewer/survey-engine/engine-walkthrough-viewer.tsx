@@ -34,7 +34,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "../node-dock";
 import { ViewerToolbar } from "../viewer-toolbar";
 import { usePhoneWidth } from "../use-phone-width";
-import { FavoriteToolsDock } from "../favorite-tools-dock";
+import { PinnedToolsDock } from "../pinned-tools-dock";
 import { ViewerRailActions } from "../viewer-rail-actions";
 import { DocumentViewPill } from "../document-view-pill";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -201,7 +201,9 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     handleJump,
     handleGlideJump,
     handleJumpToSearchResult,
-    handleJumpToPagePoint,
+    handleClearSearch,
+    handleJumpToMark,
+    handleJumpToNode,
     handlePageNumberChange,
     handlePagesLoaded,
     scale: engineScale,
@@ -234,22 +236,22 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
 
   const walkthroughId = initialData.id;
   const handleOpenMarkup = useCallback(
-    async (row: MarkupRow) => {
+    async (row: MarkupRow, pickedIds: string[]) => {
       if (!row.floorId) return;
       if (mode === "edit") setActiveTool("select");
-      if (row.center) {
-        await handleJumpToPagePoint(row.floorId, row.pageIndex, row.center);
+      if (row.box) {
+        await handleJumpToMark(row.floorId, row.pageIndex, row.box);
       } else {
         await handleJump(row.floorId, row.pageIndex);
       }
       if (mode === "edit") {
         dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
           walkthroughId,
-          annotationIds: [row.id],
+          annotationIds: pickedIds,
         });
       }
     },
-    [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],
+    [handleJump, handleJumpToMark, mode, setActiveTool, walkthroughId],
   );
 
   const handleOpenImportedComment = useCallback(
@@ -413,7 +415,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               nodes={initialData.nodes}
               nodeTypes={initialData.nodeTypes}
               onJumpToNode={(node) => {
-                void handleJumpToPagePoint(node.floor_id, node.pageIndex, node, "node");
+                void handleJumpToNode(node.floor_id, node.pageIndex, node);
               }}
               pdfPageCounts={pdfPageCounts}
               activePageKey={activePageKey}
@@ -423,6 +425,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               onActiveSearchResultChange={setActiveSearchResultId}
               onJump={handleGlideJump}
               onJumpToSearchResult={handleJumpToSearchResult}
+              onClearSearch={handleClearSearch}
               onOpenMarkup={handleOpenMarkup}
               onOpenImportedComment={handleOpenImportedComment}
               footerAction={mode === "edit" ? <ViewerRailActions /> : null}
@@ -471,7 +474,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                   data-panel-glide="clip"
                   data-panel-glide-over="left"
                   style={{ touchAction: "none" }}
-                  className="absolute top-0 bottom-[var(--tool-dock-room,0px)] left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] cursor-default"
+                  className="absolute top-0 bottom-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] cursor-default"
                 >
                   {isActive && !deviceFile ? (
                     <MobileSheetHandoff
@@ -555,7 +558,10 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 ) : null}
 
                 {mode === "edit" && isActive ? (
-                  <FavoriteToolsDock
+                  <PinnedToolsDock
+                    walkthroughId={initialData.id}
+                    templates={initialData.templates}
+                    nodeTypes={initialData.nodeTypes}
                     activeTool={armedTool}
                     onToolChange={setActiveTool}
                     selectedNodeTypeId={selectedNodeTypeId}

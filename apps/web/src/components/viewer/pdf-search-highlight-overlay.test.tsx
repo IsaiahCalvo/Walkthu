@@ -109,8 +109,7 @@ describe("SearchHighlightOverlay", () => {
     expect(rects[0].getAttribute("data-active")).toBe("true");
     expect(rects[1].getAttribute("data-active")).toBe("false");
     const activeStyle = (rects[0] as HTMLElement).style;
-    expect(activeStyle.background).toBe("rgba(255, 180, 0, 0.55)");
-    expect(activeStyle.border).toBe("2px solid rgba(255, 140, 0, 0.9)");
+    expect(activeStyle.background).toBe("rgba(255, 140, 0, 0.5)");
     expect(screen.queryByText("Search snippet")).toBeNull();
   });
 

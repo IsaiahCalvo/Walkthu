@@ -96,8 +96,9 @@ const SheetPageHost = memo(function SheetPageHost({
         height: frameHeight,
         transformOrigin: "0 0",
         transform: `scale(calc(var(--survey-page-scale, 1) * ${ENGINE_PT_PER_CSS_PX}))`,
+        "--page-box-scale": `calc(var(--survey-page-scale, 1) * ${ENGINE_PT_PER_CSS_PX})`,
         pointerEvents: "none",
-      }}
+      } as CSSProperties}
     >
       <div
         ref={boxRef}

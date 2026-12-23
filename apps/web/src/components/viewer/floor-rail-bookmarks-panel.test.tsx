@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
+import { SurveyToasts } from "./survey-toasts";
 import {
   storageKeyForWalkthrough,
   type RailBookmark,
@@ -84,334 +85,163 @@ function renderPanel(onJump = vi.fn()) {
   return onJump;
 }
 
+const openCreate = () => fireEvent.click(screen.getByRole("button", { name: "Add bookmark" }));
+const openNewFolder = () => {
+  openCreate();
+  fireEvent.click(screen.getByText("New folder"));
+  return screen.getByRole("dialog", { name: "New folder" });
+};
+const lastToast = (spy: ReturnType<typeof vi.fn>) => (spy.mock.lastCall?.[0] as CustomEvent | undefined)?.detail?.message;
+
 describe("BookmarksPanel", () => {
+  const onToast = vi.fn();
   beforeEach(() => {
     window.localStorage.clear();
+    window.addEventListener("app-toast", onToast);
   });
 
   afterEach(() => {
+    window.removeEventListener("app-toast", onToast);
+    onToast.mockClear();
     cleanup();
     vi.restoreAllMocks();
   });
 
-  it("creates a group from existing and new bookmarks without losing records", () => {
-    seedBookmarks([
-      bookmark({
-        id: "loose",
-        name: "Loose bookmark",
-        sheetNumber: 1,
-        sheetKey: "floor-1:0",
-        floorId: "floor-1",
-        pageIndex: 0,
+  it("makes a bookmark on the open page", () => {
+    renderPanel();
+    openCreate();
+    fireEvent.change(screen.getByLabelText("Bookmark name"), { target: { value: "Lobby" } });
+    fireEvent.click(screen.getByRole("button", { name: "Current page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    expect(storedBookmarks()).toEqual([
+      expect.objectContaining({
+        name: "Lobby", type: "bookmark", sheetNumber: 2, sheetKey: "floor-1:1", floorId: "floor-1", pageIndex: 1,
       }),
+    ]);
+  });
+
+  it("makes a folder from bookmarks it has and new ones, and loses none", () => {
+    seedBookmarks([
+      bookmark({ id: "loose", name: "Loose bookmark", sheetNumber: 1, sheetKey: "floor-1:0", floorId: "floor-1", pageIndex: 0 }),
       bookmark({ id: "untouched", name: "Untouched", order: 1 }),
     ]);
     renderPanel();
-
-    fireEvent.click(screen.getByRole("button", { name: "Add Bookmark" }));
-    fireEvent.click(screen.getByRole("button", { name: "New Bookmark Group" }));
-    const dialog = screen.getByRole("dialog", { name: "Create bookmark group" });
-    fireEvent.change(within(dialog).getByLabelText("Group name"), {
-      target: { value: "Mechanical" },
-    });
-    fireEvent.click(
-      within(dialog).getByRole("button", { name: "Add Loose bookmark to group" }),
-    );
-    fireEvent.click(within(dialog).getByRole("button", { name: "New Bookmark" }));
-    fireEvent.change(within(dialog).getByLabelText("Bookmark 2 name"), {
-      target: { value: "AHU-1" },
-    });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Create Group" }));
+    const dialog = openNewFolder();
+    fireEvent.change(within(dialog).getByLabelText("Folder name"), { target: { value: "Mechanical" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Loose bookmark/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "New bookmark" }));
+    fireEvent.change(within(dialog).getByLabelText("Bookmark name"), { target: { value: "AHU-1" } });
+    fireEvent.change(within(dialog).getByLabelText("Page number"), { target: { value: "2" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
 
     const stored = storedBookmarks();
     const folder = stored.find((item) => item.type === "folder");
     expect(stored).toHaveLength(4);
     expect(folder).toMatchObject({ name: "Mechanical", parentId: null });
     expect(stored.find((item) => item.id === "loose")?.parentId).toBe(folder?.id);
-    expect(stored).toContainEqual(
-      expect.objectContaining({
-        name: "AHU-1",
-        parentId: folder?.id,
-        sheetNumber: 2,
-      }),
-    );
-    expect(stored.find((item) => item.id === "untouched")).toBeTruthy();
+    expect(stored).toContainEqual(expect.objectContaining({ name: "AHU-1", parentId: folder?.id, sheetNumber: 2 }));
+    expect(stored.find((item) => item.id === "untouched")?.parentId).toBeNull();
   });
 
-  it("shows group name and sheet validation errors in the dialog", () => {
+  it("keeps Create off with no name and refuses a page the walk doesn't have", () => {
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Add Bookmark" }));
-    fireEvent.click(screen.getByRole("button", { name: "New Bookmark Group" }));
-    const dialog = screen.getByRole("dialog", { name: "Create bookmark group" });
-
-    fireEvent.click(within(dialog).getByRole("button", { name: "Create Group" }));
-    expect(within(dialog).getByRole("alert").textContent).toContain(
-      "Enter a group name",
-    );
-
-    fireEvent.change(within(dialog).getByLabelText("Group name"), {
-      target: { value: "Mechanical" },
-    });
-    fireEvent.click(within(dialog).getByRole("button", { name: "New Bookmark" }));
-    fireEvent.change(within(dialog).getByLabelText("Bookmark 1 name"), {
-      target: { value: "AHU-1" },
-    });
-    fireEvent.change(within(dialog).getByLabelText("Bookmark 1 page"), {
-      target: { value: "" },
-    });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Create Group" }));
-    expect(within(dialog).getByRole("alert").textContent).toContain(
-      "valid page number",
-    );
+    const dialog = openNewFolder();
+    expect((within(dialog).getByRole("button", { name: "Create" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText("Folder name"), { target: { value: "Mechanical" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "New bookmark" }));
+    fireEvent.change(within(dialog).getByLabelText("Bookmark name"), { target: { value: "AHU-1" } });
+    fireEvent.change(within(dialog).getByLabelText("Page number"), { target: { value: "99" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+    expect(lastToast(onToast)).toContain("valid page number");
     expect(storedBookmarks()).toEqual([]);
   });
 
-  it("adds existing and new bookmarks to an existing group", () => {
+  it("adds a bookmark for the open page to a folder with its plus", () => {
     seedBookmarks([
       bookmark({ id: "folder", name: "Group A", type: "folder" }),
-      bookmark({
-        id: "loose",
-        name: "Loose bookmark",
-        order: 1,
-        sheetNumber: 1,
-        sheetKey: "floor-1:0",
-        floorId: "floor-1",
-        pageIndex: 0,
-      }),
+      bookmark({ id: "taken", name: "New bookmark", order: 1 }),
     ]);
     renderPanel();
-
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.click(screen.getByRole("button", { name: "Add bookmarks to Group A" }));
-    const dialog = screen.getByRole("dialog", { name: "Add bookmarks to Group A" });
-    fireEvent.click(
-      within(dialog).getByRole("button", { name: "Add Loose bookmark to group" }),
-    );
-    fireEvent.click(within(dialog).getByRole("button", { name: "New Bookmark" }));
-    fireEvent.change(within(dialog).getByLabelText("Bookmark 2 name"), {
-      target: { value: "Fresh child" },
-    });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Add bookmarks" }));
-
-    expect(storedBookmarks().find((item) => item.id === "loose")).toMatchObject({
-      parentId: "folder",
-      order: 0,
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Add bookmark to folder" }));
     expect(storedBookmarks()).toContainEqual(
-      expect.objectContaining({
-        name: "Fresh child",
-        parentId: "folder",
-        order: 1,
-        sheetNumber: 2,
-      }),
+      expect.objectContaining({ name: "New bookmark 2", parentId: "folder", order: 0, sheetNumber: 2 }),
     );
   });
 
-  it("moves a bookmark from another group into the selected group", () => {
-    seedBookmarks([
-      bookmark({ id: "folder-a", name: "Group A", type: "folder", order: 0 }),
-      bookmark({
-        id: "nested",
-        name: "Nested bookmark",
-        parentId: "folder-a",
-        sheetNumber: 1,
-        sheetKey: "floor-1:0",
-        floorId: "floor-1",
-        pageIndex: 0,
-      }),
-      bookmark({ id: "folder-b", name: "Group B", type: "folder", order: 1 }),
-    ]);
+  it("puts the cursor in the folder's name", async () => {
     renderPanel();
-
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.click(screen.getByRole("button", { name: "Add bookmarks to Group B" }));
-    const dialog = screen.getByRole("dialog", { name: "Add bookmarks to Group B" });
-    fireEvent.click(
-      within(dialog).getByRole("button", {
-        name: "Add Nested bookmark to group",
-      }),
-    );
-    fireEvent.click(within(dialog).getByRole("button", { name: "Add bookmarks" }));
-
-    expect(storedBookmarks().find((item) => item.id === "nested")).toMatchObject({
-      parentId: "folder-b",
-      order: 0,
-    });
+    const dialog = openNewFolder();
+    await waitFor(() => expect(document.activeElement).toBe(within(dialog).getByLabelText("Folder name")));
   });
 
-  it("contains modal focus and restores it to the logical trigger", () => {
-    renderPanel();
-    const addBookmark = screen.getByRole("button", { name: "Add Bookmark" });
-    addBookmark.focus();
-    fireEvent.click(addBookmark);
-    const newGroup = screen.getByRole("button", { name: "New Bookmark Group" });
-    newGroup.focus();
-    fireEvent.click(newGroup);
-
-    const dialog = screen.getByRole("dialog", { name: "Create bookmark group" });
-    expect(dialog.contains(document.activeElement)).toBe(true);
-
-    const close = within(dialog).getByRole("button", { name: "Close dialog" });
-    const create = within(dialog).getByRole("button", { name: "Create Group" });
-    create.focus();
-    fireEvent.keyDown(document, { key: "Tab" });
-    expect(document.activeElement).toBe(close);
-
-    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
-    expect(document.activeElement).toBe(create);
-
-    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    expect(document.activeElement).toBe(addBookmark);
-  });
-
-  it("focuses and restores the add-to-group dialog", () => {
+  it("renames in place and refuses an empty name or one already used", () => {
     seedBookmarks([
       bookmark({ id: "folder", name: "Group A", type: "folder" }),
+      bookmark({ id: "other", name: "Group B", type: "folder", order: 1 }),
     ]);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    const trigger = screen.getByRole("button", {
-      name: "Add bookmarks to Group A",
-    });
-    trigger.focus();
-    fireEvent.click(trigger);
-
-    const dialog = screen.getByRole("dialog", { name: "Add bookmarks to Group A" });
-    expect(document.activeElement).toBe(
-      within(dialog).getByRole("button", { name: "New Bookmark" }),
-    );
-    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  it("validates inline group names and persists accepted edits", () => {
-    seedBookmarks([
-      bookmark({ id: "folder", name: "Group A", type: "folder" }),
-    ]);
-    renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    const nameInput = screen.getByLabelText("Name for Group A") as HTMLInputElement;
-
-    fireEvent.change(nameInput, { target: { value: "   " } });
-    fireEvent.blur(nameInput);
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
+    const name = () => screen.getAllByLabelText("Folder name")[0] as HTMLInputElement;
+    const rename = (value: string) => {
+      fireEvent.focus(name());
+      fireEvent.change(name(), { target: { value } });
+      fireEvent.blur(name());
+    };
+    rename("   ");
     expect(storedBookmarks()[0].name).toBe("Group A");
-
-    fireEvent.change(nameInput, { target: { value: "Mechanical" } });
-    fireEvent.keyDown(nameInput, { key: "Enter" });
+    rename("Group B");
+    expect(storedBookmarks()[0].name).toBe("Group A");
+    expect(lastToast(onToast)).toContain("already exists");
+    rename("Mechanical");
     expect(storedBookmarks()[0].name).toBe("Mechanical");
   });
 
-  it("supports keyboard sibling, indent, and outdent moves from the reorder handle", () => {
+  it("deletes a folder with what is in it, and Undo brings both back", async () => {
     seedBookmarks([
-      bookmark({ id: "first", name: "First", order: 0 }),
-      bookmark({ id: "folder", name: "Group A", type: "folder", order: 1 }),
-      bookmark({ id: "last", name: "Last", order: 2 }),
+      bookmark({ id: "folder", name: "Group A", type: "folder" }),
+      bookmark({ id: "nested", name: "Nested", parentId: "folder" }),
+      bookmark({ id: "last", name: "Last", order: 1 }),
     ]);
+    render(<SurveyToasts />);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-
-    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Last" }), {
-      key: "ArrowRight",
-    });
-    expect(storedBookmarks().find((item) => item.id === "last")?.parentId).toBe(
-      "folder",
-    );
-
-    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Last" }), {
-      key: "ArrowLeft",
-    });
-    expect(storedBookmarks().find((item) => item.id === "last")).toMatchObject({
-      parentId: null,
-      order: 2,
-    });
-
-    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Last" }), {
-      key: "ArrowUp",
-    });
-    expect(
-      storedBookmarks()
-        .filter((item) => item.parentId === null)
-        .sort((a, b) => a.order - b.order)
-        .map((item) => item.id),
-    ).toEqual(["first", "last", "folder"]);
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]);
+    expect(storedBookmarks().map((item) => item.id)).toEqual(["last"]);
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(storedBookmarks().map((item) => item.id).sort()).toEqual(["folder", "last", "nested"]);
+    expect(storedBookmarks().find((item) => item.id === "nested")?.parentId).toBe("folder");
   });
 
-  it("does not announce rejected keyboard moves", () => {
-    seedBookmarks([
-      bookmark({ id: "first", name: "First", order: 0 }),
-      bookmark({ id: "folder", name: "Group A", type: "folder", order: 1 }),
-    ]);
+  it("opens a row's menu on a right press on its name, but not while the name is being typed in", () => {
+    seedBookmarks([bookmark({ id: "folder", name: "Group A", type: "folder" })]);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    const handle = screen.getByRole("button", { name: "Reorder First" });
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
+    const name = screen.getByLabelText("Folder name");
+    const rightPress = () => {
+      fireEvent.mouseDown(name, { button: 2 });
+      name.focus();
+      fireEvent.contextMenu(name);
+    };
+    rightPress();
+    expect(screen.getByRole("menu")).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    cleanup();
 
-    fireEvent.keyDown(handle, { key: "ArrowUp" });
-    fireEvent.keyDown(handle, { key: "ArrowLeft" });
-    fireEvent.keyDown(handle, { key: "ArrowRight" });
-
-    expect(storedBookmarks().find((item) => item.id === "first")).toMatchObject({
-      parentId: null,
-      order: 0,
-    });
-    expect(
-      document.querySelector("[data-bookmark-reorder-status]")?.textContent,
-    ).toBe("");
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
+    const typing = screen.getByLabelText("Folder name");
+    typing.focus();
+    fireEvent.mouseDown(typing, { button: 2 });
+    fireEvent.contextMenu(typing);
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("renders the sortable tree state needed for pointer nesting", () => {
+  it("keeps each walk's own bookmarks and goes to a bookmark's page", () => {
     seedBookmarks([
-      bookmark({ id: "folder", name: "Group A", type: "folder", order: 0 }),
-      bookmark({ id: "loose", name: "Loose", order: 1 }),
-    ]);
-    renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-
-    const folderRow = document.querySelector('[data-bookmark-row-id="folder"]');
-    const looseHandle = screen.getByRole("button", { name: "Reorder Loose" });
-    expect(folderRow?.getAttribute("data-bookmark-type")).toBe("folder");
-    expect(looseHandle.getAttribute("aria-roledescription")).toBe("sortable");
-  });
-
-  it("does not announce a pointer drop that would create a cycle", () => {
-    seedBookmarks([
-      bookmark({ id: "parent", name: "Parent", type: "folder", order: 0 }),
-      bookmark({
-        id: "child",
-        name: "Child",
-        type: "folder",
-        parentId: "parent",
-      }),
-    ]);
-    renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Expand Parent" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-
-    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Parent" }), {
-      key: "ArrowRight",
-    });
-
-    expect(storedBookmarks().find((item) => item.id === "parent")?.parentId).toBeNull();
-    expect(storedBookmarks().find((item) => item.id === "child")?.parentId).toBe(
-      "parent",
-    );
-    expect(
-      document.querySelector("[data-bookmark-reorder-status]")?.textContent,
-    ).toBe("");
-  });
-
-  it("keeps per-walkthrough persistence and bookmark navigation", () => {
-    seedBookmarks([
-      bookmark({
-        id: "sheet-3",
-        name: "Roof",
-        sheetNumber: 3,
-        sheetKey: "floor-2:0",
-        floorId: "floor-2",
-        pageIndex: 0,
-      }),
+      bookmark({ id: "sheet-3", name: "Roof", sheetNumber: 3, sheetKey: "floor-2:0", floorId: "floor-2", pageIndex: 0 }),
     ]);
     const onJump = renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Open Roof" }));
+    fireEvent.click(document.querySelector('[data-bookmark-drag-row="sheet-3"]')!);
     expect(onJump).toHaveBeenCalledWith("floor-2", 0);
     expect(window.localStorage.getItem(storageKeyForWalkthrough("other"))).toBeNull();
   });

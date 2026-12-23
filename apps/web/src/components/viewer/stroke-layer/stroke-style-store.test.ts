@@ -80,7 +80,7 @@ describe("stroke style store", () => {
       text: DEFAULT_STROKE_STYLE_STATE.text,
       callout: DEFAULT_STROKE_STYLE_STATE.callout,
       shapes: DEFAULT_STROKE_STYLE_STATE.shapes,
-      eraser: { radiusPx: 64, mode: "partial" },
+      eraser: { radiusPx: 50, mode: "partial" },
     });
   });
 });

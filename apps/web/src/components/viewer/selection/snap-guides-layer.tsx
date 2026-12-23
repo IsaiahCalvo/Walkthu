@@ -11,8 +11,8 @@ const fmt = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
  * Survey's snap guides: a dashed line in the selection blue running 24 px
- * past the marks that lined up, with a small X on each lined-up corner or
- * centre. Drawn in page units; only the line, dashes and marks are sized in
+ * past the marks that lined up, with a small X, on a white edge, on each
+ * lined-up corner or centre. Drawn in page units; only the line, dashes and marks are sized in
  * screen px.
  */
 export function SnapGuidesLayer({ guides, screenToLocal }: { guides: SnapGuides; screenToLocal: number }) {
@@ -42,7 +42,10 @@ export function SnapGuidesLayer({ guides, screenToLocal }: { guides: SnapGuides;
         />
       ))}
       {marks ? (
-        <path d={marks} stroke={SNAP_GUIDE_COLOR} strokeWidth={SNAP_GUIDE_STROKE_PX * k} fill="none" />
+        <>
+          <path d={marks} stroke="#ffffff" strokeWidth={2.6 * k} strokeLinecap="round" fill="none" />
+          <path data-snap-guide-points="" d={marks} stroke={SNAP_GUIDE_COLOR} strokeWidth={1.3 * k} strokeLinecap="round" fill="none" />
+        </>
       ) : null}
     </g>
   );

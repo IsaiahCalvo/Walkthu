@@ -34,14 +34,13 @@ export function ZoomPercentControl({
   }, [isEditingPercent]);
 
   function beginPercentEdit() {
-    setPercentInput(percentLabel);
+    setPercentInput(String(percentValue));
     setIsEditingPercent(true);
   }
 
   function commitPercentEdit(value: string) {
     const digits = value.replace(/\D/g, "");
     const nextPercent = clampZoomPercent(Number(digits || MIN_ZOOM_PERCENT));
-    setPercentInput(`${nextPercent}%`);
     setIsEditingPercent(false);
     onZoomPercentChange(nextPercent);
   }
@@ -68,10 +67,7 @@ export function ZoomPercentControl({
             <input
               ref={inputRef}
               value={percentInput}
-              onChange={(event) => {
-                const nextValue = normalizeZoomPercentInput(event.target.value);
-                setPercentInput(nextValue ? `${nextValue}%` : "");
-              }}
+              onChange={(event) => setPercentInput(normalizeZoomPercentInput(event.target.value))}
               onBlur={() => commitPercentEdit(percentInput)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {

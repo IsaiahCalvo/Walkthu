@@ -1,0 +1,563 @@
+/* The pinned tools dock (PinnedToolsDock.jsx; beta 'pinned-tools').
+   The dock is a floating bar on the page area, like Drawboard PDF's favourites
+   bar: the shared panel surface, hairline border and popover shadow, 28px
+   tool buttons (the tool bar's own .chrome-subcontrol), 4px of air around
+   them. Left / right: a column centred on the page area's height. Bottom: a
+   row centred along its width. A long list scrolls inside the dock. */
+
+.pinned-dock-shell {
+  position: absolute;
+  z-index: 5200;
+  display: flex;
+  pointer-events: none;
+}
+.pinned-dock-shell.is-left,
+.pinned-dock-shell.is-right {
+  /* Clear of the settings row that lies over the top of the page area. */
+  top: calc(var(--chrome-bar-h) + 12px);
+  bottom: 12px;
+  align-items: center;
+}
+.pinned-dock-shell.is-left {
+  left: 10px;
+  transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
+}
+/* The same for a dock docked left and an open left panel (PDFSidebar). */
+#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-left:not(.is-phone) {
+  transform: translateX(320px);
+}
+.pinned-dock-shell.is-right {
+  right: 14px;
+  transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
+}
+/* The open Survey panel (320px, SurveySpacesRail) lies over the page area's
+   right edge, and hid a dock docked right in Survey mode, where the survey
+   pins live (owner 2026-11-23). The dock moves clear of it, in the panel's
+   own time. */
+#root:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-right:not(.is-phone) {
+  transform: translateX(-320px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinned-dock-shell.is-left,
+  .pinned-dock-shell.is-right { transition: none; }
+}
+.pinned-dock-shell.is-bottom {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  justify-content: center;
+  transition: transform var(--motion-panel, 200ms) var(--ease-out, ease-out);
+}
+/* Along the bottom it centres on the page beside the panel (KAL-971). */
+#root:has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
+  left: 172px;
+  right: 172px;
+  transform: translateX(-160px);
+}
+#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-dock-shell.is-bottom:not(.is-phone) {
+  left: 172px;
+  right: 172px;
+  transform: translateX(160px);
+}
+#root:has(.left-rail[data-viewer-occluder="side"]):has(#survey-rail-panel:not(.is-collapsed)) .pinned-dock-shell.is-bottom:not(.is-phone) {
+  left: 332px;
+  right: 332px;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinned-dock-shell.is-bottom { transition: none; }
+}
+
+.pinned-dock {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  max-width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-popover);
+  user-select: none;
+  -webkit-user-select: none;
+  /* A finger holds a pin to drag it: no iOS callout on that hold. */
+  -webkit-touch-callout: none;
+  will-change: transform;
+}
+.pinned-dock-menu--pins { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pinned-dock.is-vertical { flex-direction: column; }
+.pinned-dock.is-horizontal { flex-direction: row; }
+.pinned-dock.is-dragging { pointer-events: none; overflow: hidden; }
+/* Carried over the bottom zone, the row it turns into sits at the foot of
+   the box (walkthu: items-end), so the box closes down onto it. */
+.pinned-dock.is-dragging.is-horizontal { align-items: flex-end; }
+/* Hiding: it shrinks away (PinnedToolsDock `leaving`) and takes no clicks. */
+.pinned-dock.is-leaving { pointer-events: none; }
+
+.pinned-dock__pins {
+  display: flex;
+  /* Grows into any room the dock's box has beyond its pins (a box easing to
+     a new length, a carried box): the room opens after the last pin and the
+     dock's own buttons stay at its far end. Docked at rest the box is its
+     content, so there is no room and nothing changes. */
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.pinned-dock__pins::-webkit-scrollbar { display: none; }
+.pinned-dock.is-vertical .pinned-dock__pins { flex-direction: column; }
+.pinned-dock.is-horizontal .pinned-dock__pins { flex-direction: row; }
+
+.pinned-dock__slot {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+.pinned-dock__slot.is-dragged { z-index: 1; }
+.pinned-dock__slot.is-dragged .pinned-dock__pin {
+  box-shadow: var(--shadow-popover);
+  background: var(--surface-3);
+}
+/* The other pins slide aside to open the dragged pin's slot. */
+.pinned-dock.is-reordering .pinned-dock__slot:not(.is-dragged) {
+  transition: transform 180ms cubic-bezier(0.25, 0.55, 0.35, 1);
+}
+
+/* A pin is a little larger than a tool-bar button so its width figure has
+   its own corner: the glyph sits a touch down-left of centre. */
+.pinned-dock__pin.chrome-subcontrol {
+  position: relative;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+/* The armed pin: a short gold line under it (owner 2026-11-12: no gold fill
+   or ring), since the glyph keeps the pin's own colour. A pseudo-element, so
+   no button plate rule hides it. */
+.pinned-dock__pin[aria-pressed='true']::after,
+.pinned-dock__pin[aria-current='true']::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.pinned-dock__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pinned-dock__pin .pinned-dock__glyph { transform: translate(-2px, 2px); }
+/* The pin's width, top-right in small bold figures (Drawboard's bar). */
+.pinned-dock__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 8px;
+  font: 700 8px/9px var(--font-ui);
+  color: var(--text-3);
+  text-align: right;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  z-index: 1;
+}
+.pinned-dock__pin[aria-pressed='true'] .pinned-dock__badge,
+.pinned-dock__pin[aria-current='true'] .pinned-dock__badge { color: var(--text-1); }
+
+.pinned-dock__remove {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-3);
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.pinned-dock__rule { flex: none; background: var(--border); }
+.pinned-dock.is-vertical .pinned-dock__rule { width: 16px; height: 1px; margin: 2px 0; }
+.pinned-dock.is-horizontal .pinned-dock__rule { width: 1px; height: 16px; margin: 0 2px; }
+
+.pinned-dock__grip {
+  cursor: grab;
+  touch-action: none;
+  color: var(--text-3);
+}
+.pinned-dock__grip:active { cursor: grabbing; }
+
+/* Drop zones while the dock is dragged (walkthu: a dim veil, dashed slots,
+   the one it will land in lit). */
+.pinned-dock-zones {
+  position: absolute;
+  inset: 0;
+  z-index: 5150;
+  pointer-events: none;
+  background: var(--overlay-scrim);
+  animation: pinned-dock-zones-in 200ms ease-out;
+}
+/* A keyframe, not a transition: switching from the fade-in animation to a
+   transition in the same frame dropped the veil at once (seen frame by frame,
+   2026-11-09). */
+.pinned-dock-zones.is-leaving {
+  animation: pinned-dock-zones-out 240ms ease-in-out forwards;
+}
+@keyframes pinned-dock-zones-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pinned-dock-zones-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* The stand-in box the dock morphs through when it changes shape
+   (PinnedToolsDock morphInto): the dock's own surface, its old and new tools
+   crossfading at its centre. */
+.pinned-dock-morph {
+  position: absolute;
+  z-index: 5200;
+  pointer-events: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-popover);
+}
+.pinned-dock.pinned-dock-morph__layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.pinned-dock-zone {
+  position: absolute;
+  border: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: var(--radius-md, 8px);
+  opacity: 0.7;
+  transition: background-color var(--state-time, 200ms) var(--state-ease, ease-out), opacity 200ms ease-out, border-color var(--state-time, 200ms) var(--state-ease, ease-out);
+}
+.pinned-dock-zone.is-target {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  opacity: 1;
+}
+.pinned-dock-zone.is-left,
+.pinned-dock-zone.is-right {
+  /* The middle of the docked column, which keeps clear of the settings row. */
+  top: calc(50% + var(--chrome-bar-h) / 2);
+  width: 42px;
+  height: min(288px, 60%);
+  transform: translateY(-50%);
+}
+.pinned-dock-zone.is-left { left: 10px; }
+.pinned-dock-zone.is-right { right: 14px; }
+.pinned-dock-zone.is-bottom {
+  left: 50%;
+  bottom: 12px;
+  height: 42px;
+  width: min(360px, 70%);
+  transform: translateX(-50%);
+}
+
+/* Menus: the shared popover surface (as the Pencil-only menu). */
+.pinned-dock-menu {
+  position: fixed;
+  z-index: 6000;
+  box-sizing: border-box;
+  padding: 4px;
+  overflow: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-ui);
+}
+.pinned-dock-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 8px 4px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-2);
+  font: 400 12px/16px var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pinned-dock-menu button:disabled { color: var(--text-disabled); cursor: default; }
+@media (hover: hover) {
+  .pinned-dock-menu button:not(:disabled):hover { background: var(--hover); color: var(--text-1); }
+}
+.pinned-dock-menu button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.pinned-dock-menu button[aria-checked='true'] { color: var(--text-1); }
+.pinned-dock-menu button.is-danger { color: var(--danger-text); }
+.pinned-dock-menu__check { width: 14px; display: inline-flex; justify-content: center; flex: none; }
+.pinned-dock-menu__heading {
+  padding: 6px 8px 2px;
+  font: 600 10px/14px var(--font-ui);
+  color: var(--text-3);
+}
+/* "Find a tool" in the Pin a tool picker. */
+.pinned-dock-menu__search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 2px 4px;
+  padding: 0 8px;
+  min-height: 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--chrome-radius, 6px);
+  background: var(--surface-1);
+  color: var(--text-3);
+}
+.pinned-dock-menu__search:focus-within { border-color: var(--focus); }
+.pinned-dock-menu__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-1);
+  font: 400 12px/16px var(--font-ui);
+}
+.pinned-dock-menu__search input::placeholder { color: var(--text-3); }
+/* By finger: a taller field, and 16px text so iOS does not zoom on focus. */
+@media (pointer: coarse) {
+  .pinned-dock-menu__search { min-height: 40px; }
+  .pinned-dock-menu__search input { font-size: 16px; }
+  /* Every row a finger's height, as the other phone menus. */
+  .pinned-dock-menu button { min-height: 44px; }
+}
+.pinned-dock-menu__note { margin: 0; padding: 6px 8px 4px; font: 400 11px/15px var(--font-ui); color: var(--text-3); }
+.pinned-dock-menu__rule { height: 1px; margin: 4px 2px; background: var(--border); }
+.pinned-dock-menu__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+.pinned-dock-menu__grid button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 6px 2px;
+  text-align: center;
+  font-size: 11px;
+  white-space: normal;
+}
+.pinned-dock-menu__current { min-height: 40px; }
+.pinned-dock-menu__face {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--chrome-radius, 6px);
+  background: var(--surface-3);
+}
+.pinned-dock-menu__text { display: flex; flex-direction: column; min-width: 0; }
+.pinned-dock-menu__sub {
+  color: var(--text-3);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinned-dock-zones { animation: none; }
+  .pinned-dock-zones.is-leaving { animation: none; opacity: 0; }
+  .pinned-dock-zone { transition: none; }
+  .pinned-dock.is-reordering .pinned-dock__slot:not(.is-dragged) { transition: none; }
+}
+
+/* Phone: one row standing on the phone's bottom bar (the page area runs
+   under that bar; mobilePdfViewer.css --mobile-dock-bar-height), finger-sized
+   pins, no grip. Under the phone sheets, so an open sheet covers it: a sheet's
+   own 6500 counts only inside its host, and the hosts are a 5600 stacking
+   context (mobilePdfViewer.css), so the row sits below 5600. */
+.pinned-dock-shell.is-phone {
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--mobile-dock-bar-height, 46px) + 8px);
+  z-index: 5500;
+  /* Owner 2026-12-08 ("when the card comes up over and then goes back away,
+     that looks wrong"): the row used to fade back in the moment a sheet
+     started to slide away, so it showed through under the sheet still on
+     its way down. It now waits until the sheet has nearly left (the close is
+     220ms on a fast-out curve, so by 140ms its top edge is below the row),
+     then rises its 8px back into place as it fades in. */
+  translate: 0 0;
+  transition:
+    opacity var(--motion-dialog) var(--ease-out) 140ms,
+    translate var(--motion-dialog) var(--ease-out) 140ms,
+    visibility 0s linear 140ms;
+}
+/* PR 2441 iPhone check: closing the Survey sheet with no template picked
+   leaves Survey once the sheet has gone (SurveySpacesRail), so the row came
+   back wearing Survey's pins and then swapped to the markup ones. While the
+   Survey set shows, the row waits out the whole close (220ms) and the mode's
+   exit before it returns, so the swap happens while it is still hidden. */
+.pinned-dock-shell.is-phone.is-survey-set {
+  transition:
+    opacity var(--motion-dialog) var(--ease-out) 300ms,
+    translate var(--motion-dialog) var(--ease-out) 300ms,
+    visibility 0s linear 300ms;
+}
+/* The phone sheets render inside #chrome-left/right-host, each a 5600
+   stacking context, so the dock (a body child at 5700) painted over an open
+   sheet, hiding Pages' "Paste"/"Select" and rows in History, Layers, Spaces
+   and Survey. While any phone sheet, tool sheet or colour picker is open the
+   dock steps aside; a closed Pages/Survey sheet stays mounted as .is-collapsed.
+   KAL-863: it fades out as the sheet starts to rise and back in as soon as
+   the sheet starts to slide away (a closing sheet is aria-hidden), instead of
+   blinking off on the first frame and back on after the sheet has gone. */
+/* The rising sheet covers the row within a frame or two, so it fades out
+   fast and front-loaded (80ms ease-out): most of the fade shows before the
+   sheet reaches it, rather than a slow ease-in the sheet cuts short.
+   It waits while the sheet is still parked below the screen
+   (data-sheet-parked, useMobileSheetMotion): on an iPhone the sheet's first
+   layout can hold the page 100-180ms, and a fade started then had run out
+   before the next frame, so the row blinked off before the sheet showed
+   (PR 2441 recheck). Now it starts with the slide. */
+body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([data-sheet-parked]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .pinned-dock-shell.is-phone {
+  opacity: 0;
+  translate: 0 8px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-menu-exit) var(--ease-out),
+    translate var(--motion-menu-exit) var(--ease-out),
+    visibility 0s linear var(--motion-menu-exit);
+}
+.pinned-dock-shell.is-phone .pinned-dock__pin.chrome-subcontrol {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+.pinned-dock-shell.is-phone .pinned-dock__pins { touch-action: pan-x; }
+@media (prefers-reduced-motion: reduce) {
+  .pinned-dock-shell.is-phone,
+  .pinned-dock-shell.is-phone.is-survey-set,
+  body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([data-sheet-parked]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .pinned-dock-shell.is-phone,
+  html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([data-sheet-parked])) .pinned-dock-shell.is-phone {
+    translate: none;
+    transition: none;
+  }
+}
+/* The z-index above loses to the sheets in practice: they sit in another
+   stacking context, so the dock stood on top of the Pages sheet's Add / Paste
+   / Select row and the Survey sheet's Export data / Report row. While any
+   phone sheet is up the dock steps away, as the undo toast lifts away. */
+html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([data-sheet-parked])) .pinned-dock-shell.is-phone {
+  opacity: 0;
+  translate: 0 8px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-menu-exit) var(--ease-out),
+    translate var(--motion-menu-exit) var(--ease-out),
+    visibility 0s linear var(--motion-menu-exit);
+}
+.pinned-dock__folded.chrome-subcontrol {
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  justify-content: center;
+}
+.pinned-dock-shell.is-phone .pinned-dock__folded.chrome-subcontrol {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+
+/* The "+N" slot (more pins than fit) and its grid of the rest. */
+.pinned-dock__count {
+  font: 600 var(--font-size-sm)/1 var(--font-ui);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.pinned-dock-menu.pinned-dock-menu--pins {
+  display: grid;
+  gap: 2px;
+}
+.pinned-dock-menu.pinned-dock-menu--pins .pinned-dock__pin {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.pinned-dock-menu.pinned-dock-menu--pins .pinned-dock__remove {
+  width: 14px;
+  min-height: 14px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Survey pins (Nightly 'survey-mode-tools', owner 2026-11-23). They carry no
+   width figure, so the glyph sits in the middle of the pin. A category wears
+   its survey-bar ring of initials, an entity its colour disc. */
+.pinned-dock__pin.is-survey .pinned-dock__glyph { transform: none; }
+.pinned-dock__glyph.is-survey.survey-subrow__glyph { color: inherit; }
+.pinned-dock__disc {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+/* A pin whose entity, module or category is not in the template in use. */
+.pinned-dock__pin.is-unavailable { color: var(--text-disabled); cursor: not-allowed; }
+.pinned-dock__pin.is-unavailable .pinned-dock__glyph { opacity: 0.45; }
+/* The picker's entity, module and category rows: face, name, module. */
+.pinned-dock-menu__list { display: flex; flex-direction: column; gap: 1px; }
+.pinned-dock-menu__face.is-small { width: 24px; height: 24px; background: transparent; }
+.pinned-dock .pinned-dock__pin.is-unavailable.btn-ghost:hover,
+.pinned-dock .pinned-dock__pin.is-unavailable.btn-ghost:active { background: transparent; }
+
+.pinned-dock-presets {
+  display: grid;
+  gap: 4px;
+  max-height: min(45vh, 330px);
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.pinned-dock-presets input:not([hidden]) {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 7px;
+  color: var(--text-1);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+}

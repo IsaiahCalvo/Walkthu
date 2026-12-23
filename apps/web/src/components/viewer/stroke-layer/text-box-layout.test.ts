@@ -310,12 +310,12 @@ describe("new text boxes, as Survey's", () => {
   const page = { pageWidth: 1000, pageHeight: 800, fontSizePx: 21.333, kind: "text" as const };
   const format = { borderColor: "#000000", borderWidth: 1.333 };
 
-  it("draws in around one line, and keeps a wrapped box as wide as its words", () => {
+  it("draws in around one line, and keeps a wrapped box as wide as it was typed", () => {
     const one = huggedTextBoxSizePx({ ...page, format, value: "Hi" });
     expect(one.width).toBeLessThan(60);
     expect(one.height).toBeLessThan(60);
     const wrapped = huggedTextBoxSizePx({ ...page, format, value: "a long line of words that wraps in the box" });
-    expect(wrapped.width).toBeLessThanOrEqual(newTextBoxSizePx({ ...page, format, value: "" }).width);
+    expect(wrapped.width).toBe(newTextBoxSizePx({ ...page, format, value: "" }).width);
     expect(wrapped.height).toBeGreaterThan(one.height * 1.5);
   });
 

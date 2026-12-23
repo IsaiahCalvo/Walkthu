@@ -236,8 +236,8 @@ describe("SheetsPanel", () => {
     it("moves and deletes pages from the page menu", () => {
       const actions = renderWithActions();
       // Survey's page button: 44px on a phone (#684).
-      expect(screen.getByRole("button", { name: "Page 2 options" }).className).toContain("phone:h-11");
-      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      expect(screen.getByRole("button", { name: "Page 2 actions" }).className).toContain("phone:h-11");
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Move up" }));
       expect(actions.onMovePage).toHaveBeenCalledWith("f:1", "f:0", "before");
 
@@ -246,9 +246,9 @@ describe("SheetsPanel", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
       expect(actions.onMovePage).toHaveBeenCalledWith("f:0", "f:1", "after");
 
-      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 actions" }));
       expect(screen.getByRole("menuitem", { name: "Move down" })).toHaveProperty("disabled", true);
-      fireEvent.click(screen.getByRole("menuitem", { name: "Delete page" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
       expect(actions.onDeletePages).toHaveBeenCalledWith(["g:0"]);
       expect(screen.queryByRole("menu")).toBeNull();
     });
@@ -256,10 +256,10 @@ describe("SheetsPanel", () => {
     it("turns a PDF page from the page menu", () => {
       const onRotatePage = vi.fn();
       renderWithActions({ onRotatePage });
-      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Rotate right" }));
       expect(onRotatePage).toHaveBeenCalledWith("f:1", 1);
-      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 actions" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Rotate left" }));
       expect(onRotatePage).toHaveBeenCalledWith("f:0", -1);
     });
@@ -267,10 +267,10 @@ describe("SheetsPanel", () => {
     it("adds a blank page above or below from the page menu", () => {
       const onInsertBlankPage = vi.fn();
       renderWithActions({ onInsertBlankPage });
-      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Blank page above" }));
       expect(onInsertBlankPage).toHaveBeenCalledWith("f:1", "before");
-      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 actions" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Blank page below" }));
       expect(onInsertBlankPage).toHaveBeenCalledWith("g:0", "after");
     });
@@ -278,8 +278,8 @@ describe("SheetsPanel", () => {
     it("duplicates a PDF page from the page menu", () => {
       const onCopyPage = vi.fn();
       renderWithActions({ onCopyPage });
-      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate page" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
       expect(onCopyPage).toHaveBeenCalledWith("f:1");
       expect(screen.queryByRole("menu")).toBeNull();
     });
@@ -287,7 +287,7 @@ describe("SheetsPanel", () => {
     it("shows a drawing's versions and uploads a new one from the page menu", async () => {
       const onRevised = vi.fn();
       renderWithActions({ drawingVersions: { walkthroughId: "w", onRevised } });
-      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 actions" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Drawing versions…" }));
       expect(versionMocks.list).toHaveBeenCalledWith({ walkthroughId: "w", floorId: "g" });
       expect(await screen.findByText("Rev B.pdf")).toBeTruthy();
@@ -295,7 +295,7 @@ describe("SheetsPanel", () => {
       fireEvent.click(screen.getByRole("button", { name: "Close" }));
       expect(screen.queryByRole("dialog")).toBeNull();
 
-      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
       const input = document.querySelector<HTMLInputElement>("[data-drawing-version-input]")!;
       const pick = vi.spyOn(input, "click");
       fireEvent.click(screen.getByRole("menuitem", { name: "Upload new version…" }));
@@ -311,7 +311,7 @@ describe("SheetsPanel", () => {
     it("adds another plan file as new pages from the page menu (Walkthu #345)", async () => {
       const onRevised = vi.fn();
       renderWithActions({ drawingVersions: { walkthroughId: "w", onRevised } });
-      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 actions" }));
       const input = document.querySelector<HTMLInputElement>("[data-add-plan-file-input]")!;
       const pick = vi.spyOn(input, "click");
       fireEvent.click(screen.getByRole("menuitem", { name: "Add plan file…" }));
@@ -326,7 +326,7 @@ describe("SheetsPanel", () => {
 
     it("leaves drawing versions out of the menu when they are off", () => {
       renderWithActions();
-      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 actions" }));
       expect(screen.queryByRole("menuitem", { name: "Upload new version…" })).toBeNull();
       expect(screen.queryByRole("menuitem", { name: "Drawing versions…" })).toBeNull();
       expect(screen.queryByRole("menuitem", { name: "Add plan file…" })).toBeNull();
@@ -457,8 +457,8 @@ describe("SheetsPanel", () => {
       expect(screen.getByRole("alert").textContent).toContain("Could not save the page order");
       fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
       expect(onDismissError).toHaveBeenCalled();
-      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
-      expect(screen.getByRole("menuitem", { name: "Delete page" })).toHaveProperty("disabled", true);
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 actions" }));
+      expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveProperty("disabled", true);
     });
   });
 });

@@ -4,7 +4,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useDarkPages } from "./dark-pages";
 import { usePageGrid } from "./page-grid";
 import { useThinLines } from "./thin-lines";
-import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
+import { PinnedToolsRailButton } from "./pinned-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 import { DarkPagesButton, PageGridButton } from "./view-tool-buttons";
 
@@ -23,7 +23,7 @@ export function ViewerRailActions() {
 
   return (
     <>
-      <FavoriteToolsRailButton />
+      <PinnedToolsRailButton />
       <LaserRulerRailButtons />
       {pageGridEnabled && !viewStripOn ? (
         <PageGridButton size={pageGridSize} onChoose={choosePageGrid} placement="rail" />

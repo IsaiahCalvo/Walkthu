@@ -93,6 +93,30 @@ describe("useStrokeAnnotationState", () => {
     expect(values()).toEqual([1, 1, 1]);
   });
 
+  it("shows a restyle without touching the saved mark, until it is dropped or another mark is picked", () => {
+    const saved = annotationRecord();
+    const { result } = renderHook(
+      () => useStrokeAnnotationState({ [PAGE.pageKey]: [saved, annotationRecord({ id: "server-2" })] }, { walkthroughId: "walkthrough-1" }),
+      {
+        wrapper: ({ children }) => (
+          <ViewerActiveStateProvider value={{ isActive: true, walkthroughId: "walkthrough-1" }}>{children}</ViewerActiveStateProvider>
+        ),
+      },
+    );
+    const colours = () => result.current.effectiveByPage[PAGE.pageKey]?.map((mark) => mark.stroke.color);
+    const before = colours()!;
+    const show = () => act(() => result.current.previewStrokes(new Map([[saved.id, { ...saved.stroke, color: "#123456" }]])));
+    act(() => result.current.selectAnnotation(saved.id));
+    show();
+    expect(colours()).toEqual(["#123456", before[1]]);
+    expect(result.current.savedAnnotation(result.current.effectiveByPage[PAGE.pageKey]![0]!).stroke.color).toBe(before[0]);
+    act(() => result.current.previewStrokes(null));
+    expect(colours()).toEqual(before);
+    show();
+    act(() => result.current.selectAnnotation("server-2"));
+    expect(colours()).toEqual(before);
+  });
+
   it("caches page annotation requests", async () => {
     const fetchMock = vi.fn(async () =>
       new Response(

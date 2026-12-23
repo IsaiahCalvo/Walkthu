@@ -24,16 +24,11 @@ describe("phone touch sizes (#684)", () => {
 
   it("Layers buttons are 44px on a phone and 36px on a touch screen", () => {
     render(<LayersPanel walkthroughId="w-684" />);
-    const add = screen.getByRole("button", { name: /Add layer/ });
-    expect(add.className).toContain("phone:h-11");
-    expect(add.className).toContain("desk:pointer-coarse:h-9");
-    const rowButtons = [...document.querySelectorAll<HTMLElement>("[data-layer-id] button:not([role='radio'])")];
-    expect(rowButtons.length).toBeGreaterThan(0);
-    for (const button of rowButtons) {
-      expect(button.className).toContain("phone:h-11");
-      expect(button.className).toContain("phone:w-11");
-      expect(button.className).toContain("desk:pointer-coarse:w-9");
-    }
+    expect(screen.getByRole("button", { name: /Add/ }).className).toContain("layers-panel__text-btn");
+    const css = readFileSync(join(root, "vendor/survey-viewer/src/sidebar/LayersPanel.css"), "utf8");
+    expect(css).toMatch(/@media \(pointer: coarse\) \{[^@]*\.layers-panel__text-btn \{ height: 36px; \}/);
+    expect(css).toContain(".mobile-pdf-sheet .layers-panel__text-btn { height: 44px;");
+    expect(css).toContain(".mobile-pdf-sheet .layers-row__btn { width: 44px; height: 44px; }");
   });
 
   it("the tool pills' menu rows are 44px on a touch screen or a phone", () => {

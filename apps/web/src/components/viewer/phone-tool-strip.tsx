@@ -134,14 +134,15 @@ function StripLineStyle({
   styles,
   onChange,
 }: {
-  value: LineStyleOption;
+  /** Null = mixed. */
+  value: LineStyleOption | null;
   styles: readonly LineStyleOption[];
   onChange: (value: LineStyleOption) => void;
 }) {
   return (
     <StripSelect
       label="Style"
-      value={styles.includes(value) ? value : "solid"}
+      value={value === null || styles.includes(value) ? value : "solid"}
       width={92}
       testId="markup-style-pill"
       options={styles.map((style) => ({
@@ -275,11 +276,14 @@ function TypingStrip({ binding }: { binding: ToolSheetBinding }) {
                 color={values.color}
                 opacity={values.opacity}
                 minOpacity={MIN_STROKE_OPACITY}
-                onChange={(change) =>
-                  set({
-                    ...(change.color ? { color: change.color.toLowerCase() } : {}),
-                    ...(change.opacity !== undefined ? { opacity: change.opacity } : {}),
-                  })
+                onChange={(change, meta) =>
+                  set(
+                    {
+                      ...(change.color ? { color: change.color.toLowerCase() } : {}),
+                      ...(change.opacity !== undefined ? { opacity: change.opacity } : {}),
+                    },
+                    meta,
+                  )
                 }
               />
               <PhoneSheet
@@ -379,13 +383,14 @@ export function PhoneToolStrip({
           fillOpacity={hasFill ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
           hasFill={hasFill}
           swatch={hasFill}
-          onChange={(change) =>
+          mixed={values.mixed?.paint}
+          onChange={(change, meta) =>
             set({
               ...(change.color ? { color: change.color.toLowerCase() } : {}),
               ...(change.opacity !== undefined ? { opacity: change.opacity } : {}),
               ...(change.fillColor !== undefined ? { fillColor: change.fillColor } : {}),
               ...(change.fillOpacity !== undefined ? { fillOpacity: change.fillOpacity } : {}),
-            })
+            }, meta)
           }
         />
         {kind === "text-highlight" ? null : (
@@ -398,7 +403,7 @@ export function PhoneToolStrip({
           </>
         )}
         {(kind === "line" || kind === "polyline" || kind === "shape") && values.tool !== "shape-cloud" ? (
-          <StripLineStyle value={values.lineStyle ?? "solid"} styles={styles} onChange={(lineStyle) => set({ lineStyle })} />
+          <StripLineStyle value={values.mixed?.lineStyle ? null : values.lineStyle ?? "solid"} styles={styles} onChange={(lineStyle) => set({ lineStyle })} />
         ) : null}
       </>
     );

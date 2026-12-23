@@ -38,6 +38,7 @@ export type StrokeToolStyle = {
 export const TEXT_LINE_KINDS = ["underline", "strikeout", "squiggly"] as const;
 export type TextLineKind = (typeof TEXT_LINE_KINDS)[number];
 export type EraserMode = "partial" | "entire";
+/** `radiusPx` is half of Survey's Size: points on the paper, whatever the zoom. */
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
 /** The Shapes group's tools. Each keeps its own style, as Survey's do. */
 export const SHAPE_STYLE_TOOLS = [
@@ -73,8 +74,8 @@ export const PEN_COLOR_PRESETS = ["#000000", "#ef4444", "#3b82f6", "#22c55e", "#
 export const PEN_WIDTH_PRESETS = [2, 4, 8] as const;
 export const HIGHLIGHTER_COLOR_PRESETS = ["#fde047", "#86efac", "#93c5fd", "#f9a8d4", "#fdba74"] as const;
 export const HIGHLIGHTER_WIDTH_PRESETS = [8, 12, 20] as const;
-export const ERASER_MIN_RADIUS_PX = 4;
-export const ERASER_MAX_RADIUS_PX = 64;
+export const ERASER_MIN_RADIUS_PX = 0.5;
+export const ERASER_MAX_RADIUS_PX = 50;
 
 export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   // Survey's first quick colours and widths, so a new pen draws the same in both apps.

@@ -42,6 +42,8 @@ export type ExportInk = {
    * the pattern's lines inside it, 0.75 pt wide, laid out in page points.
    */
   hatch?: HatchPattern;
+  /** A rectangle: its outline is closed and its corners are square, as on screen. */
+  squareCorners?: true;
   /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for freehand highlighters). */
   blendMode?: "Multiply";
 };
@@ -60,6 +62,8 @@ export type ExportPolygon = {
   fillOpacity?: number;
   /** Set for a filled shape's border; erased outlines have none. */
   stroke?: boolean;
+  /** A rectangle's border has square corners, as on screen. */
+  squareCorners?: true;
   lineStyle?: ExportLineStyle;
   /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for erased highlighters). */
   blendMode?: "Multiply";

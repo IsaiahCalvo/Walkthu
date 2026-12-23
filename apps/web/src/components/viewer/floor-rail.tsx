@@ -34,6 +34,7 @@ import { phoneKeepsSheetOpen } from "./floor-rail-model";
 import { useViewerMode } from "./viewer-mode";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
+import { SurveyToasts } from "./survey-toasts";
 import { takeRailToReopen } from "./viewer-session";
 import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
 import { railHoldsOpenWidth } from "./use-rail-edge-glide";
@@ -59,8 +60,10 @@ type Props = {
   onSearchResultsChange: (results: RailSearchResult[]) => void;
   onActiveSearchResultChange: (id: string | null) => void;
   onJump: (floorId: string, pageIndex: number) => void;
-  onJumpToSearchResult: (result: RailSearchResult) => void;
-  onOpenMarkup?: (row: MarkupRow) => void;
+  /** `panelCloses`: the pick shuts the phone's sheet, so it no longer covers the plan. */
+  onJumpToSearchResult: (result: RailSearchResult, panelCloses: boolean) => void;
+  onClearSearch?: () => void;
+  onOpenMarkup?: (row: MarkupRow, pickedIds: string[]) => void;
   onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
   /** The phone rail's foot: Share above More (phone-rail-foot.tsx). */
@@ -83,10 +86,10 @@ const RAIL_ACCENT = "var(--accent)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "sheets", label: "Pages", icon: "pages" },
-  { id: "search", label: "Search", icon: "search" },
+  { id: "search", label: "Search text", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
-  { id: "markups", label: "Annotations", icon: "markups" },
 ];
+const markupsTab = { id: "markups" as const, label: "Annotations", icon: "markups" as const };
 const commentsTab = { id: "comments" as const, label: "Comments", icon: "comment" as const };
 const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as const };
 
@@ -125,6 +128,7 @@ export function FloorRail({
   onActiveSearchResultChange,
   onJump,
   onJumpToSearchResult,
+  onClearSearch,
   onOpenMarkup,
   onOpenImportedComment,
   footerAction,
@@ -145,13 +149,19 @@ export function FloorRail({
   // tab strip, not at this rail's foot. The rail only says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
   useSyncBadgeTarget(walkthroughId, syncStatusOn);
-  const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [searchNodes, setSearchNodes] = useState(false);
   const showNodes = Boolean(searchNodes && !deviceFile && nodeTypes && onJumpToNode);
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
+  // The desk's strip runs in Survey's order. The phone's sheet has its own.
+  const extraTabs = isPhone
+    ? [markupsTab, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])]
+    : [...(layersOn ? [layersTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
+  const railTabs = [...tabs, ...extraTabs].map((tab) =>
+    isPhone && tab.id === "search" ? { ...tab, label: "Search" } : tab,
+  );
   // A phone, or a desktop window too narrow for the panel's room (Slide
   // Over, a window dragged narrow): the strip keeps its place and the open
   // panel covers the drawing instead of pushing it to nothing.
@@ -182,9 +192,10 @@ export function FloorRail({
     onJump(floorId, pageIndex);
     closeOnPhone();
   };
-  const jumpToSearchResult = (result: RailSearchResult) => {
-    onJumpToSearchResult(result);
-    closeOnPick("search");
+  const jumpToSearchResult = (result: RailSearchResult, picked: boolean) => {
+    onJumpToSearchResult(result, picked && isPhone);
+    // Stepping with Enter or the arrows keeps the list up; picking a row shows the place.
+    if (picked) closeOnPick("search");
   };
   const { caches, thumbnails, handleThumbnailVisible } = useFloorRailThumbnails({
     floors,
@@ -328,6 +339,7 @@ export function FloorRail({
             onSearchResultsChange={onSearchResultsChange}
             onActiveSearchResultChange={onActiveSearchResultChange}
             onJumpToSearchResult={jumpToSearchResult}
+            onClearSearch={onClearSearch}
             pdfCache={caches.pdf}
             pageTextCache={caches.pageText}
           />
@@ -349,8 +361,8 @@ export function FloorRail({
           walkthroughId={walkthroughId}
           entries={entries}
           isActive={activeTab === "markups"}
-          onOpenMarkup={(row) => {
-            if (onOpenMarkup) onOpenMarkup(row);
+          onOpenMarkup={(row, pickedIds) => {
+            if (onOpenMarkup) onOpenMarkup(row, pickedIds);
             else if (row.floorId) onJump(row.floorId, row.pageIndex);
             closeOnPhone();
           }}
@@ -366,7 +378,7 @@ export function FloorRail({
             canWrite={Boolean(pageActions)}
             isActive={!isCollapsed && activeTab === "comments"}
             onOpenMarkup={(row) => {
-              if (onOpenMarkup) onOpenMarkup(row);
+              if (onOpenMarkup) onOpenMarkup(row, [row.id]);
               else if (row.floorId) onJump(row.floorId, row.pageIndex);
               closeOnPhone();
             }}
@@ -383,7 +395,9 @@ export function FloorRail({
       ) : null}
       {layersOn ? (
         <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-          <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />
+          <SidePanelActionsProvider value={actionsFor("layers")}>
+            <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} shown={onScreen} />
+          </SidePanelActionsProvider>
         </div>
       ) : null}
     </>
@@ -406,6 +420,7 @@ export function FloorRail({
       }`}
       style={overlay && !isPhone && panelShown ? { zIndex: 91 } : undefined}
     >
+    {onScreen ? <SurveyToasts /> : null}
     <aside
       ref={railRef}
       data-testid="floor-rail"
@@ -470,7 +485,7 @@ export function FloorRail({
                 data-tip-side="right"
                 className={SIDE_STRIP_BUTTON}
               >
-                <RailIcon name={tab.icon} size={20} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
+                <RailIcon name={tab.icon} size={18} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
               </button>
             );
           })}
@@ -505,7 +520,7 @@ export function FloorRail({
           >
           <div
             data-panel-glide-sync=""
-            className={`flex min-h-0 w-full flex-1 flex-col desk:w-[320px] desk:shrink-0 ${
+            className={`flex min-h-0 w-full flex-1 flex-col desk:w-[319px] desk:shrink-0 ${
               panelLeaving ? PANEL_CONTENTS_HOLD.shut : PANEL_CONTENTS_HOLD.open
             }`}
           >
