@@ -84,7 +84,7 @@ describe("the words on the sign-in card", () => {
     mocks.searchParams = new URLSearchParams("view=create");
     const { container } = render(<AuthRoute oauthProviders={[]} />);
     expect(container.textContent).toContain(
-      "By continuing you agree to the Terms of Service and Privacy Policy.",
+      "I agree to the Terms of Service and Privacy Policy.",
     );
     for (const [name, page] of [["Terms of Service", "terms"], ["Privacy Policy", "privacy"]]) {
       for (const link of screen.getAllByRole("link", { name })) {

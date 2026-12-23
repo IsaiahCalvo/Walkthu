@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { documentListCsv } from "@walkthrough/shared";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import { saveBlob } from "@/components/viewer/export-download";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useBackLayer } from "@/lib/back-layer";
@@ -8,6 +9,7 @@ import { HOME_SORTS, firstSortDir, type HomeSort } from "./home-sort";
 import { LIST_DENSITIES, type HomeDensity } from "./home-columns";
 import type { Walkthrough } from "./home-types";
 import { HomeIcon } from "./home-icons";
+import { useHomeToast } from "./home-toast";
 import { HOME_VIEW_LABEL, HOME_VIEWS, type HomeView } from "./home-views";
 import { EDITED_CHOICES, NO_PROJECT, type HomeFilter } from "./home-filter-model";
 
@@ -39,21 +41,35 @@ export function DocumentListControl({ phone, rows, busy, partial, sort, onSort, 
   show?: PhoneShowFilters;
 }) {
   const disabled = !rows.length || busy;
-  const exportList = () => {
+  const { confirm, dialog } = useConfirmDialog();
+  const { show: showToast } = useHomeToast();
+  const exportList = async () => {
     if (disabled) return;
-    if (partial && !window.confirm(`Only ${rows.length} documents are loaded. Export just these rows? To include more, cancel and load more documents first.`)) return;
+    const count = `${rows.length} document${rows.length === 1 ? "" : "s"}`;
+    if (partial && !await confirm({
+      title: `Export ${count}?`,
+      message: `Only ${count} ${rows.length === 1 ? "is" : "are"} loaded. To include more, cancel and load more documents first.`,
+      confirmLabel: "Export list",
+    })) return;
     saveBlob(new Blob([documentListCsv(rows)], { type: "text/csv;charset=utf-8" }), "Walkthru documents.csv");
+    showToast({ text: `Exported ${count}` });
   };
   if (!phone) return (
+    <>
     <button type="button" className={DOCUMENT_EXPORT} data-home-control="export" aria-label="Export list"
-      data-tip="Export the displayed documents as a CSV" disabled={disabled} onClick={exportList}>
+      data-tip="Export the displayed documents as a CSV" disabled={disabled} onClick={() => void exportList()}>
       <HomeIcon name="download" />
       <span className="[@media(max-width:1099px)]:hidden">Export list</span>
     </button>
+    {dialog}
+    </>
   );
   return (
+    <>
     <PhoneShowSortMenu sort={sort} onSort={onSort} density={density} onDensity={onDensity}
-      show={show} exportDisabled={disabled} onExport={exportList} />
+      show={show} exportDisabled={disabled} onExport={() => void exportList()} />
+    {dialog}
+    </>
   );
 }
 

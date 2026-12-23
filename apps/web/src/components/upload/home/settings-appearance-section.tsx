@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import { useEffect, useState } from "react";
 import {
   APPEARANCE_OPTIONS,
   loadAppearance,
@@ -10,87 +8,31 @@ import {
   watchAppearance,
   type Appearance,
 } from "@/lib/appearance";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import type { UserPreferences } from "@/lib/user-preferences";
 import type { SettingsUser } from "./home-types";
-import { FieldDesc, FieldRow, Segment, SettingsActions, SettingsBlock } from "./settings-controls";
-import { PrefRow, SettingsSection } from "./settings-row-primitives";
+import { Segment } from "./settings-controls-primitives";
+import { PrefError, PrefRow, SettingsSection } from "./settings-row-primitives";
+import { useSavedPreferences } from "./use-saved-preferences";
 
-export function AppearanceSection({ user }: { user: SettingsUser }) {
-  const initialPrefs = user.preferences;
-  const [visibleCount, setVisibleCount] = useState(initialPrefs.nodeToolbarVisibleCount);
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
-  const [dirty, setDirty] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [savePending, startSaveTransition] = useTransition();
-  const router = useRouter();
-
-  function handleSave() {
-    setSaveError(null);
-    startSaveTransition(async () => {
-      // Only this page's setting; the name and the rest stay as saved (#565).
-      const result = await updateAccountSettingsAction({
-        preferences: { nodeToolbarVisibleCount: visibleCount },
-      });
-      if (!result.ok) {
-        setSaveError(result.reason);
-        return;
-      }
-      setVisibleCount(result.preferences.nodeToolbarVisibleCount);
-      dispatchWalkthroughEvent("walkthrough.preferences.updated", {
-        preferences: result.preferences,
-      });
-      setSavedAt(new Date());
-      setDirty(false);
-      router.refresh();
-    });
-  }
-
+export function AppearanceSection({ user, onPreferences }: { user: SettingsUser; onPreferences?: (preferences: UserPreferences) => void }) {
+  const { prefs, error, save } = useSavedPreferences(user, onPreferences);
   return (
-    <>
-      <p
-        className="mb-4 max-w-[60ch] text-[12px] leading-[1.5]"
-        style={{ color: "var(--ink-muted)" }}
+    <SettingsSection title="Node toolbar" labelId="settings-node-toolbar-heading">
+      <PrefRow
+        title="Visible categories"
+        titleId="settings-pref-visible-categories"
+        description="How many Categories the Node tool shows. The rest are under +."
       >
-        Control how much of the viewer interface is shown by default.
-      </p>
-
-      <SettingsBlock
-        title="Node toolbar"
-        sub="Choose how many node categories stay visible before the rest move into + more."
-      >
-        <FieldRow label="Visible categories" hint="Node tool">
-          <Segment
-            value={String(visibleCount)}
-            onChange={(value) => {
-              setVisibleCount(Number(value));
-              setDirty(true);
-            }}
-            options={[
-              { id: "5", label: "5" },
-              { id: "6", label: "6" },
-              { id: "8", label: "8" },
-              { id: "10", label: "10" },
-            ]}
-          />
-          <FieldDesc>
-            Anything after this number appears in the plus section.
-          </FieldDesc>
-        </FieldRow>
-      </SettingsBlock>
-
-      <SettingsActions
-        dirty={dirty}
-        pending={savePending}
-        savedAt={savedAt}
-        error={saveError}
-        onSave={handleSave}
-        onDiscard={() => {
-          setVisibleCount(initialPrefs.nodeToolbarVisibleCount);
-          setSaveError(null);
-          setDirty(false);
-        }}
-      />
-    </>
+        <Segment
+          size="sm"
+          labelledBy="settings-pref-visible-categories"
+          value={String(prefs.nodeToolbarVisibleCount)}
+          onChange={(value) => save({ nodeToolbarVisibleCount: Number(value) })}
+          options={["5", "6", "8", "10"].map((id) => ({ id, label: id }))}
+        />
+      </PrefRow>
+      {error ? <PrefError>{error}</PrefError> : null}
+    </SettingsSection>
   );
 }
 

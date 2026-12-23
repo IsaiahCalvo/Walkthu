@@ -107,6 +107,7 @@ describe("toast words", () => {
     expect(archivedMessage(1)).toBe("Moved to Archive");
     expect(archivedMessage(3)).toBe("Moved 3 documents to Archive");
     expect(archivedMessage(2, "project")).toBe("Moved 2 projects to Archive");
+    expect(archivedMessage(1, "project")).toBe("Project moved to Archive");
     expect(projectChangeMessage("move", 1, "Roof")).toBe("Moved 1 document to Roof");
     expect(projectChangeMessage("copy", 2, " ")).toBe("Copied 2 documents to the project");
     expect(batchResultMessage(3, 0, { past: "restored", verb: "restore" })).toBe("3 documents restored");

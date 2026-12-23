@@ -129,27 +129,35 @@ describe("TemplateCategoryGrid", () => {
     expect(props.onStartCreate).toHaveBeenCalledTimes(1);
   });
 
-  it("handles create tile keyboard and disabled state", () => {
+  it("names a new Category in its tile: Escape leaves nothing behind", () => {
     const props = renderGrid({ creating: true, typeName: "" });
 
-    const addButton = screen.getByRole("button", { name: "Add" });
-    expect((addButton as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "Switch" },
-    });
+    const field = screen.getByRole("textbox", { name: "New category name" });
+    fireEvent.change(field, { target: { value: "Switch" } });
     expect(props.onTypeNameChange).toHaveBeenCalledWith("Switch");
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
+    fireEvent.keyDown(field, { key: "Escape" });
+    fireEvent.blur(field);
     expect(props.onCancelCreate).toHaveBeenCalledTimes(1);
+    expect(props.onCreate).not.toHaveBeenCalled();
   });
 
-  it("creates from Enter or Add when a name is present", () => {
+  it("creates once from Enter, and from leaving the field", () => {
     const props = renderGrid({ creating: true, typeName: "Switch" });
+    const field = screen.getByRole("textbox", { name: "New category name" });
+    fireEvent.keyDown(field, { key: "Enter" });
+    fireEvent.blur(field);
+    expect(props.onCreate).toHaveBeenCalledTimes(1);
 
-    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    cleanup();
+    const left = renderGrid({ creating: true, typeName: "Switch" });
+    fireEvent.blur(screen.getByRole("textbox", { name: "New category name" }));
+    expect(left.onCreate).toHaveBeenCalledTimes(1);
 
-    expect(props.onCreate).toHaveBeenCalledTimes(2);
-    expect((screen.getByRole("button", { name: "Add" }) as HTMLButtonElement).disabled).toBe(false);
+    cleanup();
+    const empty = renderGrid({ creating: true, typeName: " " });
+    fireEvent.blur(screen.getByRole("textbox", { name: "New category name" }));
+    expect(empty.onCancelCreate).toHaveBeenCalledTimes(1);
+    expect(empty.onCreate).not.toHaveBeenCalled();
   });
 
   it("supports category select mode and bulk actions", () => {

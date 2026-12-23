@@ -13,7 +13,6 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
-import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { ShareModal } from "@/components/viewer/share-modal";
 import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import { driveSourceOf } from "@/lib/drive-source";
@@ -54,7 +53,7 @@ import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
-import { useHomeToast } from "./home/home-toast";
+import { HomeToastProvider, useHomeToast } from "./home/home-toast";
 import { EditorialSidebar } from "./home/home-sidebar";
 import { PhoneHomeTabs, useHomeTabsNav } from "./home/phone-home-tabs";
 import { PullToRefresh } from "./home/use-pull-to-refresh";
@@ -65,11 +64,13 @@ import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { homeViewCounts, type HomeView } from "./home/home-views";
 import { labelCounts, useHomeLabels } from "./home/home-labels";
 import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
-import { linkProjectWalk, newProjectWalk } from "@/lib/suite/project-client";
+import { linkProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { DocumentSendDialog } from "./home/document-send-dialog";
 import { importSource, type ImportSource } from "./home/import-source";
+import { NewDocumentDialog } from "./home/new-document-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
+import { NewProjectDialog } from "./home/projects-panel-parts";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
@@ -83,6 +84,11 @@ import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 // later from a cache (the router's or the tab shell's) can still name one;
 // it stays off the list (Muse, 2026-11-25).
 const deletedThisSession = new Set<string>();
+
+/** The server's words at the plan's limit; that toast links to the plans and
+ * stays 10s, as Survey's does. */
+const PLAN_LIMIT_REASON = /^Free accounts are limited to|^Your plan allows/;
+const PLAN_LIMIT_TOAST_MS = 10_000;
 
 function withoutDeleted<T extends { id: string }>(list: T[]): T[] {
   return deletedThisSession.size === 0
@@ -140,15 +146,7 @@ function deferStateSync(callback: () => void) {
   };
 }
 
-export function HomeTabContent({
-  initialUpdatedAtReferenceTimeMs,
-  user,
-  walkthroughs,
-  initialWalkthroughPageInfo,
-  templates,
-  initialWorkspace,
-  routeProjectId,
-}: {
+type HomeTabContentProps = {
   initialUpdatedAtReferenceTimeMs: number;
   user: SettingsUser;
   walkthroughs: Walkthrough[];
@@ -156,19 +154,35 @@ export function HomeTabContent({
   templates: TemplateRecord[];
   initialWorkspace: OrganizationWorkspace | null;
   routeProjectId?: string;
-}) {
+};
+
+/** Every note on Home is a toast in one stack, as Survey's are, so a message
+ * never pushes the list down. */
+export function HomeTabContent(props: HomeTabContentProps) {
+  return (
+    <HomeToastProvider>
+      <HomeTab {...props} />
+    </HomeToastProvider>
+  );
+}
+
+function HomeTab({
+  initialUpdatedAtReferenceTimeMs,
+  user,
+  walkthroughs,
+  initialWalkthroughPageInfo,
+  templates,
+  initialWorkspace,
+  routeProjectId,
+}: HomeTabContentProps) {
   const [sendTarget, setSendTarget] = useState<{ document: Walkthrough; app: "survey" | "plot" } | null>(null);
   const searchParams = useSearchParams();
+  /** The dialog New / Import handed over to. */
+  const [making, setMaking] = useState<"document" | "project" | null>(null);
   const [picker, setPicker] = useState<"new" | "storage" | ImportSource | null>(() =>
     routeProjectId || searchParams?.has("project") || searchParams?.has("section")
       ? null : importSource(searchParams?.get("importSource")));
-  const [uploadProjectId, setUploadProjectId] = useState<string>();
-  const [selected, setSelected] = useState<File | null>(null);
-  const [phase, setPhase] = useState<
-    "idle" | "in-flight" | "opening" | "error"
-  >("idle");
-  const [percent, setPercent] = useState(0);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [, startTransition] = useTransition();
   const [visibleWalkthroughs, setVisibleWalkthroughs] = useState(() =>
     shownOnHome(walkthroughs),
@@ -187,17 +201,9 @@ export function HomeTabContent({
   const [selectMode, setSelectMode] = useState(false);
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [shareTargetId, setShareTargetId] = useState<string | null>(null);
-  // The share dialog stays mounted for its fade out after it closes; this
-  // keeps the walkthrough it was for while it goes.
-  const [shareDialogId, setShareDialogId] = useState<string | null>(null);
-  if (shareTargetId && shareTargetId !== shareDialogId) setShareDialogId(shareTargetId);
+  const [shareTarget, setShareTarget] = useState<{ id: string; name: string } | null>(null);
   const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [actionNotice, setActionNotice] = useState<
-    { kind: "busy" | "error"; text: string } | null
-  >(null);
-  const { show: showImportToast, node: importToast } = useHomeToast();
+  const { show: showToast } = useHomeToast();
   const duplicatingRef = useRef(false);
   const router = useRouter();
   // A plan bought on kalvoe.com, or through Walkthru's checkout (which sends
@@ -508,11 +514,11 @@ export function HomeTabContent({
     // A rename kept offline that the server turned down once it went up.
     const onRefused = (event: Event) => {
       const reason = (event as CustomEvent<WalkthroughRenameRefusal>).detail?.reason;
-      if (reason) setActionNotice({ kind: "error", text: reason });
+      if (reason) showToast({ kind: "error", text: reason });
     };
     window.addEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, onRefused);
     return () => window.removeEventListener(WALKTHROUGH_RENAME_REFUSED_EVENT, onRefused);
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     // Fetch and evaluate the viewer's code while Home sits idle, so the first
@@ -554,30 +560,41 @@ export function HomeTabContent({
     dispatchQueuedWalkthroughOpen({ walkthroughId: id, name });
   }
 
-  async function handleUpload(file: File, projectId?: string) {
-    setUploadProjectId(projectId);
+  /** Why an upload failed, with Retry; at the plan's limit, the plans (Survey's toast). */
+  function reportUploadFailure(text: string, retry?: () => void) {
+    if (PLAN_LIMIT_REASON.test(text)) {
+      showToast({ text, duration: PLAN_LIMIT_TOAST_MS, action: { label: "See plans", onClick: openUpgradeSettings } });
+      return;
+    }
+    showToast({ text, kind: "error", action: retry ? { label: "Retry", onClick: retry } : undefined });
+  }
+
+  // The upload runs behind Home, as Survey's does: New / Import says
+  // "Uploading…" while it does, and the document opens when it is ready.
+  async function handleUpload(file: File, projectId?: string, wanted?: () => boolean) {
     console.log("[home] upload:start", { name: file.name, size: file.size });
-    setSelected(file);
-    setPhase("in-flight");
-    setPercent(0);
-    setErrorMessage(null);
+    setUploading(true);
+    try {
+      await runUpload(file, projectId, wanted);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  /** `wanted` false once the upload is done: it stays in the list, and says so, instead of opening. */
+  async function runUpload(file: File, projectId?: string, wanted?: () => boolean) {
+    const retry = () => { void handleUpload(file, projectId, wanted); };
 
     if (/\.kvjob$/i.test(file.name)) {
-      setActionNotice(null);
       try {
         const { importLocalWalkthrough } = await import("@/lib/suite/import-walkthrough");
         const id = await importLocalWalkthrough(file, user.id, projectId, (text) => {
-          // The new document covers Home, so say it over that, and keep it on Home.
-          showImportToast({ text, kind: "error" });
-          setActionNotice({ kind: "error", text });
+          showToast({ text, kind: "error" });
         });
         homeStaleRef.current = true;
         openWalkthroughTab(id, deriveWalkthroughName({ fileName: file.name }));
-        setPhase("idle");
-        setSelected(null);
       } catch (error) {
-        setPhase("error");
-        setErrorMessage(error instanceof Error ? error.message : "Could not import the job package.");
+        reportUploadFailure(error instanceof Error ? error.message : "Could not import the job package.", retry);
       }
       return;
     }
@@ -588,16 +605,12 @@ export function HomeTabContent({
         const { excelReferencePdf } = await import("@/lib/excel-reference-pdf");
         plan = await excelReferencePdf(file);
       } catch (error) {
-        setPhase("error");
-        setErrorMessage(error instanceof Error ? error.message : "Could not open the Excel workbook.");
+        reportUploadFailure(error instanceof Error ? error.message : "Could not open the Excel workbook.", retry);
         return;
       }
     }
 
-    const result = await uploadAndCreateWalkthrough({
-      file: plan,
-      onProgress: (p) => setPercent(p.percent),
-    }).catch(() => ({
+    const result = await uploadAndCreateWalkthrough({ file: plan }).catch(() => ({
       ok: false as const,
       reason: "Couldn\u2019t upload this plan. Check your connection and try again.",
       code: "network" as const,
@@ -608,8 +621,9 @@ export function HomeTabContent({
         reason: result.reason,
         code: result.code,
       });
-      setPhase("error");
-      setErrorMessage(shownReason(result.reason));
+      // A file Walkthru can't read stays unreadable: no Retry for it.
+      const hopeless = result.code === "unsupported_format" || result.code === "empty" || result.code === "too_large";
+      reportUploadFailure(shownReason(result.reason), hopeless ? undefined : retry);
       return;
     }
 
@@ -617,7 +631,7 @@ export function HomeTabContent({
       try {
         await linkProjectWalk(projectId, result.walkthroughId);
       } catch {
-        setActionNotice({ kind: "error", text: "The document was uploaded to Home. Could not link it to this project." });
+        showToast({ kind: "error", text: "The document was uploaded to Home. Could not link it to this project." });
       }
     }
 
@@ -633,16 +647,14 @@ export function HomeTabContent({
     // Home's list and count come from the server: read them again when Home
     // is shown next, not now, so the refresh can't race the new walk's tab
     // opening (Walkthu #359).
+    const name = deriveWalkthroughName({ fileName: file.name });
+    if (wanted && !wanted()) {
+      showToast({ text: `“${name}” was made. It is in your documents.` });
+      router.refresh();
+      return;
+    }
     homeStaleRef.current = true;
-    setPhase("opening");
-    setTimeout(() => {
-      openWalkthroughTab(
-        result.walkthroughId,
-        deriveWalkthroughName({ fileName: file.name }),
-      );
-      setPhase("idle");
-      setSelected(null);
-    }, 600);
+    openWalkthroughTab(result.walkthroughId, name);
   }
 
   function toggleSelected(id: string) {
@@ -657,24 +669,7 @@ export function HomeTabContent({
   function exitSelectMode() {
     setSelectMode(false);
     setSelectedIds(new Set());
-    setDeleteError(null);
   }
-
-  // Escape leaves Select mode, as it closes every other mode in the app. A
-  // key meant for an open dialog or a field is left alone.
-  useEffect(() => {
-    if (!selectMode) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable], [role='dialog'], [role='menu']")) return;
-      setSelectMode(false);
-      setSelectedIds(new Set());
-      setDeleteError(null);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectMode]);
 
   /**
    * Deletes documents forever after a confirm: Select mode's picks, or the
@@ -708,10 +703,8 @@ export function HomeTabContent({
    * ones that went leave the list even when a later chunk fails.
    */
   async function runDelete(ids: string[], busyText: string): Promise<boolean> {
-    setDeleteError(null);
-    setActionNotice({ kind: "busy", text: busyText });
+    showToast({ text: busyText });
     const { deleted, failed, reason } = await deleteWalkthroughsInChunks(ids);
-    setActionNotice(null);
     for (const id of deleted) {
       deletedThisSession.add(id);
       dispatchWalkthroughEvent("walkthrough.close", { walkthroughId: id });
@@ -724,11 +717,15 @@ export function HomeTabContent({
       router.refresh();
     }
     if (failed.length) {
-      setDeleteError(deleted.length
-        ? `${deleted.length} deleted, ${failed.length} not: ${reason ?? "Try again."}`
-        : reason ?? "Try again.");
+      showToast({
+        kind: "error",
+        text: `Couldn\u2019t delete: ${deleted.length
+          ? `${deleted.length} deleted, ${failed.length} not: ${reason ?? "Try again."}`
+          : reason ?? "Try again."}`,
+      });
       return false;
     }
+    showToast({ text: deleted.length === 1 ? "Deleted" : `Deleted ${deleted.length} documents` });
     return true;
   }
 
@@ -736,7 +733,7 @@ export function HomeTabContent({
     if (action === "open") {
       openWalkthroughTab(walkthrough.id, walkthrough.name);
     } else if (action === "share") {
-      setShareTargetId(walkthrough.id);
+      setShareTarget(walkthrough);
     } else if (action === "rename") {
       setRenameTarget(walkthrough);
     } else if (action === "duplicate") {
@@ -759,18 +756,19 @@ export function HomeTabContent({
   async function handleDuplicate(walkthrough: Walkthrough) {
     if (duplicatingRef.current) return;
     duplicatingRef.current = true;
-    setActionNotice({ kind: "busy", text: `Duplicating “${walkthrough.name}”…` });
+    showToast({ text: `Duplicating “${walkthrough.name}”…` });
     try {
       const result = await duplicateWalkthrough(walkthrough.id);
       if (!result.ok) {
-        setActionNotice({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
+        if (PLAN_LIMIT_REASON.test(result.reason)) reportUploadFailure(result.reason);
+        else showToast({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
         return;
       }
       await copyLiveThumbnail(walkthrough.id, result.walkthroughId).catch(() => {});
-      setActionNotice(null);
+      showToast({ text: "Duplicated" });
       router.refresh();
     } catch {
-      setActionNotice({
+      showToast({
         kind: "error",
         text: "Couldn’t duplicate: check your connection and try again.",
       });
@@ -844,7 +842,8 @@ export function HomeTabContent({
 
   function handleShareSelected() {
     if (selectedIds.size !== 1) return;
-    setShareTargetId([...selectedIds][0] ?? null);
+    const [id] = selectedIds;
+    setShareTarget(labelSource.find((walkthrough) => walkthrough.id === id) ?? null);
   }
 
   async function handleLoadMoreWalkthroughs() {
@@ -920,7 +919,7 @@ export function HomeTabContent({
     () => (displayedSearchResults ? [...visibleWalkthroughs, ...displayedSearchResults] : visibleWalkthroughs),
     [displayedSearchResults, visibleWalkthroughs],
   );
-  const homeLabels = useHomeLabels(labelSource, (text) => setActionNotice({ kind: "error", text }));
+  const homeLabels = useHomeLabels(labelSource, (text) => showToast({ kind: "error", text }));
   const labelRows = useMemo(
     () => labelCounts(homeLabels.byDoc, visibleWalkthroughs.map(({ id }) => id)),
     [homeLabels, visibleWalkthroughs],
@@ -955,9 +954,8 @@ export function HomeTabContent({
       ref={homeRootRef}
       data-testid="home-tab-content"
       style={homeSurface}
-      className="relative flex h-full min-h-0 phone:flex-col"
+      className="relative flex h-full min-h-0 text-[13px] leading-[1.4] phone:flex-col"
     >
-      {importToast}
       <EditorialSidebar
         section={shownSection}
         onChange={selectHomeSection}
@@ -990,9 +988,8 @@ export function HomeTabContent({
         editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
         documents={visibleWalkthroughs}
         userId={user.id}
-        onFile={(file, projectId) => { void handleUpload(file, projectId); }}
-        uploadError={errorMessage}
-        onRetry={() => { if (selected) void handleUpload(selected, uploadProjectId); }}
+        onFile={handleUpload}
+        uploading={uploading}
         onChanged={() => router.refresh()}
         phoneHeaderSlot={phoneHeaderSlot}
       /> : null}
@@ -1010,13 +1007,21 @@ export function HomeTabContent({
           if (!importSource(picker)) selectHomeSection("home");
           void handleUpload(file, projectId);
         }}
-        onNewDocument={async () => {
-          const { id } = await newProjectWalk();
-          homeStaleRef.current = true;
-          openWalkthroughTab(id, "Untitled document");
-        }}
-        onProjectCreated={(project) => router.push(`/survey-projects/${project.id}`)}
+        onNewDocument={() => setMaking("document")}
+        onNewProject={() => setMaking("project")}
       />}
+      {making === "document" ? <NewDocumentDialog
+        existingNames={visibleWalkthroughs.map(({ name }) => name)}
+        onClose={() => setMaking(null)}
+        onCreate={(file, wanted) => handleUpload(file, undefined, wanted)}
+      /> : null}
+      {making === "project" ? <NewProjectDialog
+        onClose={() => setMaking(null)}
+        onCreated={(project) => {
+          setMaking(null);
+          router.push(`/survey-projects/${project.id}`);
+        }}
+      /> : null}
 
       {hasOpenedTemplates ? (
         <div
@@ -1085,8 +1090,6 @@ export function HomeTabContent({
           templates={templates}
           selectMode={selectMode}
           selectedIds={selectedIds}
-          deleteError={deleteError}
-          actionNotice={actionNotice}
           query={searchQuery}
           onQueryChange={handleSearchQueryChange}
           onToggleSelect={toggleSelected}
@@ -1125,28 +1128,10 @@ export function HomeTabContent({
               })();
             });
           }}
-          uploadDisabled={phase === "in-flight" || phase === "opening"}
-          uploadError={errorMessage}
-          onRetryUpload={() => {
-            setErrorMessage(null);
-            setPhase("idle");
-            if (selected) {
-              startTransition(() => {
-                void handleUpload(selected, uploadProjectId);
-              });
-            }
-          }}
+          uploading={uploading}
         />
       </div>
       {tabsNav ? <PhoneHomeTabs section={shownSection} onChange={selectHomeSection} /> : null}
-
-      {(phase === "in-flight" || phase === "opening") && selected ? (
-        <UploadProgressOverlay
-          derivedName={deriveWalkthroughName({ fileName: selected.name })}
-          percent={percent}
-          phase={phase === "opening" ? "opening" : "uploading"}
-        />
-      ) : null}
 
       {sendTarget && <DocumentSendDialog document={sendTarget.document} app={sendTarget.app} onClose={() => setSendTarget(null)} />}
       {confirmDialog}
@@ -1164,12 +1149,13 @@ export function HomeTabContent({
         </DialogExitHost>
       ) : null}
 
-      {shareDialogId ? (
+      {shareTarget ? (
         <ShareModal
-          walkthroughId={shareDialogId}
-          open={shareTargetId !== null}
+          walkthroughId={shareTarget.id}
+          name={shareTarget.name}
+          open
           onClose={() => {
-            setShareTargetId(null);
+            setShareTarget(null);
             // A share made or turned off changes Shared by me (KAL-907).
             router.refresh();
           }}

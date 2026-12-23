@@ -12,8 +12,11 @@ import type { OrganizationWorkspace } from "@/lib/organizations";
 import { companyInviteIsLive } from "@/lib/company-invite-state";
 import { shortDate } from "@/lib/walkthrough-invites";
 import { Spinner } from "@/components/spinner";
-import { FIELD, SELECT_FIELD, buttonClass } from "./home-control-classes";
-import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
+import { useConfirmDialog } from "@/components/confirm-dialog";
+import { ValueSelect } from "@/components/ui/value-select";
+import { FIELD } from "./home-control-classes";
+import { SettingsBlock } from "./settings-controls";
+import { SETTINGS_BUTTON_PRIMARY, SETTINGS_BUTTON_SM } from "./settings-row-primitives";
 
 type OrganizationRole = "admin" | "member";
 
@@ -41,13 +44,9 @@ function roleLabel(role: string): string {
 
 export function EnterpriseWorkspaceSection({
   workspace,
-  pending,
-  onOpenBilling,
   onWorkspaceChanged,
 }: {
   workspace: OrganizationWorkspace;
-  pending: boolean;
-  onOpenBilling: () => void;
   onWorkspaceChanged?: () => Promise<void> | void;
 }) {
   const [inviteEmail, setInviteEmail] = useState("");
@@ -59,7 +58,7 @@ export function EnterpriseWorkspaceSection({
   const [sendingKey, setSendingKey] = useState<string | null>(null);
   const router = useRouter();
   const canManageTeam = workspace.role === "owner" || workspace.role === "admin";
-  const canManageWorkspaceBilling = workspace.role === "owner";
+  const { confirm, dialog } = useConfirmDialog();
   const openSeats = Math.max(
     0,
     workspace.seatCount - workspace.activeMembers - workspace.pendingInvites,
@@ -150,7 +149,13 @@ export function EnterpriseWorkspaceSection({
     });
   }
 
-  function removeMember(memberId: string) {
+  async function removeMember(memberId: string, email: string) {
+    if (!(await confirm({
+      title: `Remove ${email}?`,
+      message: `They lose access to ${workspace.name}. They keep their own account and projects.`,
+      confirmLabel: "Remove",
+      danger: true,
+    }))) return;
     startTeamTransition(async () => {
       const result = await removeOrganizationMemberAction({
         organizationId: workspace.id,
@@ -164,210 +169,146 @@ export function EnterpriseWorkspaceSection({
     });
   }
 
+  const waiting = workspace.pendingInvites;
   return (
     <SettingsBlock
-      title="Workspace"
-      sub="Enterprise team, seats, invites, and billing."
+      title={workspace.name}
+      sub={`${workspace.activeMembers} ${workspace.activeMembers === 1 ? "person" : "people"}${waiting ? `, ${waiting} invited` : ""}. Seats left: ${openSeats} of ${workspace.seatCount}.`}
     >
-      <FieldRow label="Company" hint="Workspace">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[14px] font-medium">{workspace.name}</span>
-          <span
-            className="px-2 py-1 text-[11px] font-semibold"
-            style={{
-              border: "1px solid var(--rule)",
-              borderRadius: 8,
-              color: "var(--ink-muted)",
-            }}
-          >
-            {workspace.role}
-          </span>
-        </div>
-      </FieldRow>
-      <FieldRow label="Seats" hint="Billing">
-        <div className="flex flex-wrap items-center gap-3 text-[13px]">
-          <span>{workspace.activeMembers} active</span>
-          <span>{workspace.pendingInvites} pending</span>
-          <span>{workspace.seatCount} paid</span>
-          <span>{openSeats} open</span>
-        </div>
-      </FieldRow>
-      <FieldRow label="Billing" hint={workspace.billingStatus}>
-        {canManageWorkspaceBilling ? (
+      {canManageTeam ? (
+        <form
+          className="mb-3 flex flex-wrap items-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (inviteEmail.trim() && canInvite) inviteMember();
+          }}
+        >
+          <label className="min-w-0 flex-[1_1_220px]">
+            <span className="mb-1 block text-[11px] font-medium text-[var(--text-3)]">Invite by email</span>
+            <input
+              ref={emailFieldRef}
+              value={inviteEmail}
+              onChange={(event) => setInviteEmail(event.target.value)}
+              className={`h-[34px] w-full rounded-[6px] bg-[var(--surface-2)] px-2.5 text-[13px] text-[var(--ink)] pointer-coarse:h-11 phone:h-11 ${FIELD}`}
+              placeholder="person@company.com"
+            />
+          </label>
+          <ValueSelect
+            label="Role for new people"
+            className="!w-[110px]"
+            value={inviteRole}
+            options={ROLE_OPTIONS}
+            onChange={setInviteRole}
+            disabled={teamPending}
+          />
           <button
-            type="button"
-            onClick={onOpenBilling}
-            disabled={pending}
-            className={buttonClass("ghost", "md")}
+            type="submit"
+            disabled={!inviteEmail.trim() || !canInvite}
+            aria-disabled={teamPending || undefined}
+            aria-busy={sendingKey === "typed" || undefined}
+            className={`${SETTINGS_BUTTON_PRIMARY} h-[34px] ${BUSY_BUTTON}`}
           >
-            {pending ? "Opening..." : "Manage billing"}
+            <BusyWords busy={sendingKey === "typed"}>Invite</BusyWords>
           </button>
-        ) : (
-          <FieldDesc>Only the workspace owner can manage billing.</FieldDesc>
-        )}
-      </FieldRow>
-      <FieldRow label="Members" hint="Team">
-        <div className="flex w-full max-w-[620px] flex-col gap-2">
-          {workspace.members.map((member) => (
-            <div
-              key={member.id}
-              className="grid items-center gap-3 px-3 py-2"
-              style={{
-                gridTemplateColumns: "1fr auto auto",
-                border: "1px solid var(--rule)",
-                borderRadius: 8,
-                background: "var(--paper-deep)",
-              }}
-            >
-              <div className="min-w-0">
-                <div className="truncate text-[13px]">
-                  {member.email ?? member.userId}
-                </div>
-                {/* Shown as Survey's Company panel shows it (Member, Admin);
-                    capitalize leaves the stored word in the text. */}
-                <div
-                  className="text-[11px] font-semibold capitalize"
-                  style={{ color: "var(--ink-quiet)" }}
-                >
-                  {member.role}
-                </div>
-              </div>
-              {canManageTeam && member.role !== "owner" ? (
-                <select
-                  value={member.role}
-                  onChange={(event) =>
-                    updateRole(member.id, event.target.value as OrganizationRole)
-                  }
-                  disabled={teamPending}
-                  className={`px-2 py-1 text-[12px] ${SELECT_FIELD}`}
-                  style={{
-                    backgroundColor: "var(--paper)",
-                    color: "var(--ink)",
-                  }}
-                >
-                  <option value="admin">Admin</option>
-                  <option value="member">Member</option>
-                </select>
+        </form>
+      ) : (
+        <p className={NOTE}>Only owners and admins can invite people.</p>
+      )}
+      {canManageTeam && openSeats <= 0 ? (
+        <p className={NOTE}>All seats are taken. Remove someone, or add seats from Manage billing.</p>
+      ) : null}
+      {message ? <p role="status" className={NOTE}>{message}</p> : null}
+      {inviteLink ? (
+        <input
+          readOnly
+          value={inviteLink}
+          aria-label="Invite link"
+          onFocus={(event) => event.currentTarget.select()}
+          className={`mb-3 h-[34px] w-full rounded-[6px] bg-[var(--surface-2)] px-2.5 text-[12px] text-[var(--text-3)] ${FIELD}`}
+        />
+      ) : null}
+
+      <ul className="flex flex-col gap-1.5" aria-label="People in the company">
+        {workspace.members.map((member) => {
+          const email = member.email ?? member.userId;
+          const canEdit = canManageTeam && member.role !== "owner";
+          return (
+            <li key={member.id} className={PERSON_ROW}>
+              <Face letter={email.slice(0, 1).toUpperCase()} />
+              <span className="min-w-0 flex-1 text-[13px] font-semibold text-[var(--text-1)] [overflow-wrap:anywhere]">{email}</span>
+              {canEdit ? (
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <ValueSelect
+                    label={`Role for ${email}`}
+                    size="sm"
+                    className="!w-[110px]"
+                    value={member.role === "admin" ? "admin" : "member"}
+                    options={ROLE_OPTIONS}
+                    onChange={(role) => updateRole(member.id, role)}
+                    disabled={teamPending}
+                  />
+                  <button type="button" onClick={() => void removeMember(member.id, email)} disabled={teamPending} className={SETTINGS_BUTTON_SM}>
+                    Remove
+                  </button>
+                </span>
               ) : (
-                <span />
+                <span className="px-1.5 text-[12px] text-[var(--text-2)]">{roleLabel(member.role)}</span>
               )}
-              {canManageTeam && member.role !== "owner" ? (
+            </li>
+          );
+        })}
+        {workspace.invites.map((invite) => (
+          <li key={invite.id} data-testid="company-invite-pending" className={`${PERSON_ROW} border-dashed`}>
+            <Face letter="@" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold text-[var(--text-1)] [overflow-wrap:anywhere]">
+                {invite.email}
+                <span className="ml-2 inline-block rounded-full bg-[var(--surface-3)] px-[7px] py-px text-[11px] text-[var(--text-2)]">Invited</span>
+              </span>
+              <span className="mt-0.5 block text-[12px] text-[var(--text-3)]">
+                {roleLabel(invite.role)}
+                {companyInviteEndWords(invite.expiresAt)}
+              </span>
+            </span>
+            {canManageTeam ? (
+              <span className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => removeMember(member.id)}
-                  disabled={teamPending}
-                  className={buttonClass("ghost", "md")}
+                  onClick={() => inviteMember({ email: invite.email, role: invite.role, id: invite.id })}
+                  // An ended invite needs an open seat for its new link.
+                  disabled={!companyInviteIsLive(invite) && openSeats <= 0}
+                  aria-disabled={teamPending || undefined}
+                  aria-busy={sendingKey === invite.id || undefined}
+                  className={`${SETTINGS_BUTTON_SM} ${BUSY_BUTTON}`}
                 >
-                  Remove
+                  <BusyWords busy={sendingKey === invite.id}>Resend invite</BusyWords>
                 </button>
-              ) : (
-                <span />
-              )}
-            </div>
-          ))}
-        </div>
-      </FieldRow>
-      <FieldRow label="Invite" hint="Email">
-        {canManageTeam ? (
-          <div className="flex w-full max-w-[620px] flex-col gap-2">
-            <div className="flex flex-wrap gap-2">
-              <input
-                ref={emailFieldRef}
-                value={inviteEmail}
-                onChange={(event) => setInviteEmail(event.target.value)}
-                className={`min-w-[240px] flex-1 px-3 py-2 text-[14px] ${FIELD}`}
-                style={{
-                  background: "var(--paper-deep)",
-                  color: "var(--ink)",
-                }}
-                placeholder="person@company.com"
-              />
-              <select
-                value={inviteRole}
-                onChange={(event) =>
-                  setInviteRole(
-                    event.target.value === "admin" ? "admin" : "member",
-                  )
-                }
-                className={`px-3 py-2 text-[13px] ${SELECT_FIELD}`}
-                style={{
-                  backgroundColor: "var(--paper-deep)",
-                  color: "var(--ink)",
-                }}
-              >
-                <option value="member">Member</option>
-                <option value="admin">Admin</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => inviteMember()}
-                disabled={!inviteEmail.trim() || !canInvite}
-                aria-disabled={teamPending || undefined}
-                aria-busy={sendingKey === "typed" || undefined}
-                data-tone="accent"
-                className={`${buttonClass("primary", "md")} ${BUSY_BUTTON}`}
-              >
-                <BusyWords busy={sendingKey === "typed"}>Invite</BusyWords>
-              </button>
-            </div>
-            {workspace.invites.length > 0 ? (
-              <div className="flex flex-col gap-1">
-                {workspace.invites.map((invite) => (
-                  <div
-                    key={invite.id}
-                    data-testid="company-invite-pending"
-                    className="flex items-center gap-2 text-[12px]"
-                    style={{ color: "var(--ink-muted)" }}
-                  >
-                    <span className="min-w-0 flex-1 truncate">
-                      Pending: {invite.email} · {roleLabel(invite.role)}
-                      {companyInviteEndWords(invite.expiresAt)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        inviteMember({ email: invite.email, role: invite.role, id: invite.id })
-                      }
-                      // An ended invite needs an open seat for its new link.
-                      disabled={!companyInviteIsLive(invite) && openSeats <= 0}
-                      aria-disabled={teamPending || undefined}
-                      aria-busy={sendingKey === invite.id || undefined}
-                      className={`${buttonClass("ghost", "md")} ${BUSY_BUTTON}`}
-                    >
-                      <BusyWords busy={sendingKey === invite.id}>Resend invite</BusyWords>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => cancelInvite(invite.id, invite.email)}
-                      disabled={teamPending}
-                      className={buttonClass("ghost", "md")}
-                    >
-                      Cancel invite
-                    </button>
-                  </div>
-                ))}
-              </div>
+                <button type="button" onClick={() => cancelInvite(invite.id, invite.email)} disabled={teamPending} className={SETTINGS_BUTTON_SM}>
+                  Cancel invite
+                </button>
+              </span>
             ) : null}
-            {message ? <FieldDesc>{message}</FieldDesc> : null}
-            {inviteLink ? (
-              <input
-                readOnly
-                value={inviteLink}
-                aria-label="Invite link"
-                onFocus={(event) => event.currentTarget.select()}
-                className={`w-full px-3 py-2 text-[12px] ${FIELD}`}
-                style={{
-                  background: "var(--paper)",
-                  color: "var(--ink-muted)",
-                }}
-              />
-            ) : null}
-          </div>
-        ) : (
-          <FieldDesc>Only owners and admins can invite users.</FieldDesc>
-        )}
-      </FieldRow>
+          </li>
+        ))}
+      </ul>
+      {dialog}
     </SettingsBlock>
+  );
+}
+
+const ROLE_OPTIONS: ReadonlyArray<{ value: OrganizationRole; label: string }> = [
+  { value: "member", label: "Member" },
+  { value: "admin", label: "Admin" },
+];
+/** Survey's .company-note and .company-row (Settings > Company). */
+const NOTE = "mb-3 text-[12.5px] leading-[1.5] text-[var(--text-3)]";
+const PERSON_ROW = "flex items-center gap-2.5 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-[9px]";
+
+function Face({ letter }: { letter: string }) {
+  return (
+    <span aria-hidden="true" className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--surface-3)] text-[12px] font-bold text-[var(--text-2)]">
+      {letter}
+    </span>
   );
 }
 

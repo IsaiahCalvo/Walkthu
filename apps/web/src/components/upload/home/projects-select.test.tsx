@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // KAL-932: Projects pick, rename, share, delete, move and remove as Survey's.
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectsPanel } from "./projects-panel";
 import type { Walkthrough } from "./home-types";
@@ -92,7 +92,7 @@ describe("the project list", () => {
     expect(posts).toEqual([{ op: "archive-project", projectId: own.id }]);
     expect(screen.queryByRole("button", { name: "School fit-out" })).toBeNull();
     const toast = await screen.findByTestId("home-toast");
-    expect(toast.textContent).toContain("Moved to Archive");
+    expect(toast.textContent).toContain("Project moved to Archive");
     await act(async () => {
       fireEvent.click(within(toast).getByRole("button", { name: "Undo" }));
     });
@@ -105,12 +105,42 @@ describe("the project list", () => {
     fireEvent.contextMenu(await screen.findByRole("button", { name: "School fit-out" }), { clientX: 5, clientY: 5 });
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     expect(screen.getByRole("heading", { name: "Rename project" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "School fit-out B" } });
+    fireEvent.change(within(screen.getByRole("dialog")).getByLabelText("Project name"), { target: { value: "School fit-out B" } });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
     });
     expect(posts).toEqual([{ op: "rename-project", projectId: own.id, name: "School fit-out B" }]);
     expect(projectRow("School fit-out B")).toBeTruthy();
+  });
+
+  it("renames the open project where its name stands, with Enter, Escape or Save", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    const detail = within(await screen.findByTestId("project-detail"));
+    const field = await detail.findByLabelText("Project name") as HTMLInputElement;
+    expect(field.value).toBe("School fit-out");
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    fireEvent.change(field, { target: { value: "Typo" } });
+    expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(field.value).toBe("School fit-out");
+    expect(posts).toEqual([]);
+    fireEvent.change(field, { target: { value: "School fit-out C" } });
+    await act(async () => { fireEvent.keyDown(field, { key: "Enter" }); });
+    expect(posts).toEqual([{ op: "rename-project", projectId: own.id, name: "School fit-out C" }]);
+    expect(projectRow("School fit-out C")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  });
+
+  it("opens Manage team over the page and leaves the list where it is", async () => {
+    render(<ProjectsPanel userId="user-1" documents={documents} />);
+    const detail = await screen.findByTestId("project-detail");
+    const before = detail.children.length;
+    fireEvent.click(await within(detail).findByRole("button", { name: "Manage team" }));
+    const dialog = screen.getByTestId("manage-team-dialog");
+    expect(detail.contains(dialog)).toBe(false);
+    expect(detail.children.length).toBe(before);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByTestId("manage-team-dialog")).toBeNull());
   });
 
   it("picks projects in Select mode and shares one at a time", async () => {
@@ -124,7 +154,7 @@ describe("the project list", () => {
     expect(within(bar).getByRole("button", { name: "Delete…" }).getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
     fireEvent.click(projectRow("Hospital wing"));
     fireEvent.click(within(bar).getByRole("button", { name: "Share" }));
-    expect(screen.getByRole("region", { name: "Share project" })).toBeTruthy();
+    expect(screen.getByTestId("manage-team-dialog")).toBeTruthy();
     expect(screen.queryByRole("toolbar", { name: "Project actions" })).toBeNull();
   });
 });

@@ -95,6 +95,17 @@ export function fmtLongDate(iso: string | null | undefined): string {
   return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
 }
 
+/** Survey's Edited cell in a project's files (shortWhen): "Today", "1d ago",
+ * then the date past a month. */
+export function fmtShortWhen(iso: string | null | undefined, now = Date.now()): string {
+  const d = validDate(iso);
+  if (!d) return "—";
+  const days = Math.floor((now - d.getTime()) / 86_400_000);
+  if (days <= 0) return "Today";
+  if (days < 30) return `${days}d ago`;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 /** Survey's relative time (homeLibrary.js relativeTime), for Last opened and
  * Created: "Just now", "3 mins ago", "2 hours ago", "Yesterday", "4 days
  * ago", "3 weeks ago", "1 month ago", then the date past a year. Empty

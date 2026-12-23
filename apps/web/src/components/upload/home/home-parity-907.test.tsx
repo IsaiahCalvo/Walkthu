@@ -121,6 +121,14 @@ describe("Settings > General, as Survey's", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("keeps keyboard focus as Edit profile and its form swap places", () => {
+    render(<AccountSection user={user} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("First name"));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit profile" }));
+  });
+
   it("cancels an edit without saving", () => {
     render(<AccountSection user={user} />);
     fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
@@ -143,12 +151,12 @@ describe("Settings > General, as Survey's", () => {
     expect(row.className).toContain("justify-between");
     expect(within(row).getByText("Appearance").className).toContain("font-semibold");
     expect(within(row).getByText("Light, dark, or the same as this device. Saved on this device.")).toBeTruthy();
-    const group = within(row).getByRole("group", { name: "Appearance" });
+    const group = within(row).getByRole("radiogroup", { name: "Appearance" });
     expect(group.getAttribute("data-segment-size")).toBe("sm");
     // Survey's ButtonGroup size="sm": 26px picks of 11px words, 10px in.
-    expect(within(group).getByRole("button", { name: "Light" }).className).toContain("min-h-[26px]");
-    expect(within(group).getByRole("button", { name: "Light" }).className).toContain("text-[11px]");
-    expect(within(group).getByRole("button", { name: "Light" }).className).toContain("px-2.5");
+    expect(within(group).getByRole("radio", { name: "Light" }).className).toContain("min-h-[26px]");
+    expect(within(group).getByRole("radio", { name: "Light" }).className).toContain("text-[11px]");
+    expect(within(group).getByRole("radio", { name: "Light" }).className).toContain("px-2.5");
   });
 
   it("lays the Account actions out as Survey's rows, Your data first, Delete last and red", () => {
@@ -174,7 +182,7 @@ describe("Settings > General, as Survey's", () => {
     const titles = Array.from(sharing.querySelectorAll<HTMLElement>("[data-pref-row]")).map((row) => row.getAttribute("data-pref-row"));
     expect(titles).toEqual(["Default expiry", "Watermark", "Download"]);
     expect(within(sharing).getByRole("switch", { name: "Watermark" })).toBeTruthy();
-    expect(within(sharing).getByRole("group", { name: "Default expiry" }).getAttribute("data-segment-size")).toBe("sm");
+    expect(within(sharing).getByRole("radiogroup", { name: "Default expiry" }).getAttribute("data-segment-size")).toBe("sm");
   });
 
   it("uses Survey's heading and section values", () => {
@@ -252,9 +260,9 @@ describe("Project and Size cells", () => {
     return (name: string) => card.querySelector<HTMLElement>(`[data-ledger-cell="${name}"]`)!;
   }
 
-  it("shows a dash for no project and for an unknown size, in the empty cell's quiet ink", () => {
+  it("leaves no project blank and shows a dash for an unknown size, in quiet ink", () => {
     const cell = row(walk());
-    expect(cell("project").textContent).toBe("—");
+    expect(cell("project").textContent).toBe("");
     expect(cell("project").hasAttribute("data-empty")).toBe(true);
     expect(cell("size").textContent).toBe("—");
     expect(cell("size").style.color).toBe("var(--ink-muted)");

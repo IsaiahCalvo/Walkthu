@@ -443,9 +443,25 @@ describe("auth actions", () => {
       expect(error.url).toContain("meets%20every%20rule");
     }
     const named = credentials("new@example.com", "Jordan-Ladder-42!");
-    named.set("displayName", "Jordan Reyes");
+    named.set("firstName", "Jordan");
+    named.set("lastName", "Reyes");
     expect((await captureRedirect(signUpAction(named))).url).toContain("meets%20every%20rule");
     expect(createClientMock).not.toHaveBeenCalled();
+  });
+
+  it("saves the names and the terms tick the way Survey does", async () => {
+    const form = credentials("person@example.com", STRONG);
+    form.set("firstName", "Mary Ann");
+    form.set("lastName", "Reyes");
+    form.set("agreedToTerms", "yes");
+    await captureRedirect(signUpAction(form));
+    expect(signUpMock.mock.calls.at(-1)?.[0].options.data).toMatchObject({
+      display_name: "Mary Ann Reyes",
+      first_name: "Mary Ann",
+      last_name: "Reyes",
+      full_name: "Mary Ann Reyes",
+      terms_accepted: { terms: "2026-11-02", privacy: "2026-11-02" },
+    });
   });
 
   it("rejects a sign-up whose two passwords don't match", async () => {

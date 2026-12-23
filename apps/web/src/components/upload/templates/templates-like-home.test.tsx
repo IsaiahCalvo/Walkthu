@@ -201,7 +201,10 @@ describe("Templates' row menu is Home's", () => {
     more.focus();
     fireEvent.click(more);
     const menu = screen.getByRole("menu", { name: "Actions for Electrical" });
-    // Focus starts on the first row that can run; the off one is skipped.
+    // Opened with the mouse, no row is lit; the arrow goes to the first that
+    // can run, and skips the off one.
+    expect(document.activeElement).toBe(menu);
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(document.activeElement?.textContent).toContain("Rename");
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(document.activeElement?.textContent).toContain("Share");

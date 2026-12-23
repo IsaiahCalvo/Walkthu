@@ -96,12 +96,12 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
 
     // Search matching 2 rows
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(heading()).toBe("2 of 3 files");
+    expect(heading()).toBe("2 files");
     expect(sidebarCount()).toBe("3");
 
     // Search matching 0 rows
     fireEvent.change(searchInput, { target: { value: "Zorvelxyz" } });
-    expect(heading()).toBe("0 of 3 files");
+    expect(heading()).toBe("0 files");
     expect(sidebarCount()).toBe("3");
 
     // Clear via "Clear search"
@@ -132,7 +132,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
 
     const searchInput = screen.getByPlaceholderText("Search documents");
     fireEvent.change(searchInput, { target: { value: "Pass28" } });
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 files");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 file");
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
     // Navigating away to Settings resets the sidebar badge back to total

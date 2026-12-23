@@ -8,8 +8,9 @@ import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/docume
 import { listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
 import {
   BUTTON,
-  BUTTON_DANGER,
+  BUTTON_PRIMARY,
   LEDGER_HEAD,
+  LEDGER_ROW,
   SORT_HEAD,
   PAGE_CARD,
   PAGE_HEAD,
@@ -19,10 +20,12 @@ import {
   PAGE_TITLE,
   PHONE_HEAD,
   PHONE_HEAD_ACTIONS,
+  buttonClass,
 } from "./home-control-classes";
 import { fmtLongDate } from "./home-formatters";
 import { HomeSearchField } from "./home-search-field";
 import { HomeEmptyState } from "./home-empty-state";
+import { HomeIcon } from "./home-icons";
 import { CountWords } from "./count-words";
 import { PhoneHeaderRow } from "./phone-header";
 import { opensOnTap, useHomePhone } from "./home-pointer";
@@ -88,6 +91,18 @@ export function deletesInLabel(expiresAt: string | null | undefined, now = Date.
   return `Deletes in ${countLabel(days, "day")}`;
 }
 
+/** The Days remaining column: "12 days", red in the last three. A Walkthru
+ * document has no last day, so it shows a dash. */
+function DaysLeft({ expiresAt }: { expiresAt: string | null | undefined }) {
+  const at = time(expiresAt);
+  const days = at ? Math.max(0, Math.ceil((at - Date.now()) / 86_400_000)) : null;
+  return (
+    <span className="text-[11px] tabular-nums" style={{ color: days !== null && days <= 3 ? "var(--danger-text)" : undefined }}>
+      {days === null ? "\u2014" : countLabel(days, "day")}
+    </span>
+  );
+}
+
 /** The line under a row's name: kind, date archived, and the countdown. */
 export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
   const kind = entry.kind === "project"
@@ -97,7 +112,13 @@ export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
   return [kind, archived ? `Archived ${archived}` : "", deletesInLabel(entry.expiresAt, now)].filter(Boolean).join(" · ");
 }
 
-const ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-1 text-[13px] pointer-coarse:min-h-[52px]";
+/** Survey's grey-edged button with red words (.hub-btn.is-danger). */
+const DELETE_FOREVER = `${BUTTON} text-[var(--danger-text)]!`;
+const PHONE_ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-1 text-[13px] pointer-coarse:min-h-[52px]";
+/** Survey's Archive columns: tick, picture, Name, Type, Archived, Days
+ * remaining, then the row's own two buttons. The tick has its place whether
+ * or not Select is on, so starting it moves nothing. */
+const GRID = "grid grid-cols-[32px_54px_minmax(150px,1fr)_110px_124px_110px_198px] items-center";
 
 /**
  * Home's Archive, built as Survey's (ArchiveScreen, KAL-932): your own
@@ -137,7 +158,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   useEffect(() => {
     let active = true;
     listArchivedDocuments().then((rows) => { if (active) setDocuments(rows); },
-      () => { if (active) setError("Could not load Archive."); });
+      () => { if (active) setError("Couldn\u2019t load your archive. Check your connection and try again."); });
     // Projects live in Survey's Archive; a server without it has none.
     Promise.resolve().then(listArchivedSuiteProjects).then((rows) => {
       if (!active) return;
@@ -296,8 +317,8 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   const foreverCan = busy ? "Working…" : picked.some(({ kind }) => kind === "project") ? PROJECT_FOREVER_IN_SURVEY : true;
   // Survey's Archive keeps Select on the count's line, as Documents does
   // (KAL-907 round 4): the same 24px box; a phone keeps its own row.
-  const selectToggle = entries?.length ? (
-    <SelectToggle look="count" active={selectMode} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
+  const selectToggle = entries ? (
+    <SelectToggle look="count" active={selectMode} disabled={!visible.length} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
   ) : null;
   const docCount = documents?.length ?? 0;
   const projectCount = projects.length;
@@ -309,7 +330,25 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     ].filter(Boolean).join(", ");
   const headCount = selectMode ? `${picked.length} selected` : countText;
   const phoneHead = phone && phoneHeaderSlot !== null;
-  const selectBar = holding ? (
+  const selectBar = holding && !phone ? (
+    // Survey's Archive says its two actions in words.
+    <div role="toolbar" aria-label="Selection actions" data-testid="select-mode-bar" className="ml-2 inline-flex items-center gap-1">
+      <button type="button" aria-label={everyPicked ? "Select none" : "Select all"} data-testid="select-all-toggle" onClick={onToggleAll} className={buttonClass("word")}>
+        {everyPicked ? "None" : "All"}
+      </button>
+      <button type="button" disabled={busy || !picked.length} onClick={() => void change(picked, false)} className={BUTTON}>Restore</button>
+      <button
+        type="button"
+        disabled={busy || !picked.length}
+        aria-disabled={foreverCan !== true || undefined}
+        data-tip={foreverCan === true ? undefined : foreverCan}
+        onClick={() => void change(picked, true)}
+        className={DELETE_FOREVER}
+      >
+        Delete forever
+      </button>
+    </div>
+  ) : holding ? (
     <SelectModeBar
       phone={phone}
       rowBar={phoneHead}
@@ -320,10 +359,24 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
       onExplain={(reason) => toast.show({ text: reason })}
       actions={[
         { key: "restore", label: "Restore", verb: "restore", icon: SELECT_ICONS.restore, can, run: () => void change(picked, false) },
-        { key: "delete", label: "Delete forever…", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: foreverCan, run: () => void change(picked, true) },
+        { key: "delete", label: "Delete forever", verb: "delete", icon: SELECT_ICONS.delete, danger: true, can: foreverCan, run: () => void change(picked, true) },
       ]}
     />
   ) : null;
+
+  // Survey's Archive filter: everything, or one kind. In the page's head, so
+  // the list never moves when the projects come in.
+  const filterPicks = (
+    <div data-testid="archive-filter">
+      <Segment<ArchiveFilter>
+        label="Show"
+        size={phone ? "md" : "sm"}
+        value={filter}
+        onChange={setFilter}
+        options={[{ id: "all", label: "All" }, { id: "document", label: "Documents" }, { id: "project", label: "Projects" }]}
+      />
+    </div>
+  );
 
   return (
     <main ref={mainRef} className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
@@ -342,26 +395,18 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
               <span className="leading-[1.4]" data-testid="archive-count"><CountWords label={headCount} /></span>
               <span className="inline-flex items-center">
                 {selectToggle}
-                {selectBar ? <span className="ml-2 inline-flex items-center">{selectBar}</span> : null}
+                {selectBar}
               </span>
             </div>
           </div>
         )}
         <div className={`${PAGE_HEAD_ACTIONS} ${phoneHead ? PHONE_HEAD_ACTIONS : "phone:w-full phone:flex-wrap"}`}>
+          {projectCount && !phone ? filterPicks : null}
           {/* On a phone the Select-mode actions take the search field's row. */}
           {phoneHead && selectMode ? selectBar : entries?.length === 0 ? null : <HomeSearchField shortcut label="Search archive" value={query} onChange={setQuery} />}
         </div>
       </header>
-      {projectCount ? (
-        // Survey's Archive filter: everything, or one kind.
-        <div className="px-[18px] pb-2 phone:px-2 phone:pb-0 phone:pt-2" data-testid="archive-filter">
-          <Segment<ArchiveFilter>
-            value={filter}
-            onChange={setFilter}
-            options={[{ id: "all", label: "All" }, { id: "document", label: "Documents" }, { id: "project", label: "Projects" }]}
-          />
-        </div>
-      ) : null}
+      {projectCount && phone ? <div className="px-2 pt-2">{filterPicks}</div> : null}
       <div
         className="flex min-h-0 flex-1 flex-col px-2 pb-2 phone:pt-2"
         onPointerDownCapture={(event) => { lastPointerType.current = event.pointerType; }}
@@ -372,7 +417,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
             error ? (
               <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
                 <p className="text-[13px] text-[var(--ink-soft)]">{error}</p>
-                <button type="button" className={BUTTON} onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Try again</button>
+                <button type="button" className={BUTTON_PRIMARY} onClick={() => { setError(""); setAttempt((value) => value + 1); }}>Try again</button>
               </div>
             ) : (
               <ListRowsSkeleton rows={5} secondLine={false} label="Loading Archive…" className="[&_.sk-list-row]:px-3!" />
@@ -394,53 +439,77 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
               <HomeEmptyState
                 top={48}
                 icon={search ? "search" : "filter"}
-                line={search ? "No archived items match your search" : "Nothing of this kind in Archive"}
-                secondaryLabel={search ? "Clear search" : "Show everything"}
-                onSecondary={() => { setQuery(""); setFilter("all"); }}
+                line={search ? "No archived items match your search" : "No archived items of this type"}
+                secondaryLabel={search ? "Clear search" : "Show all types"}
+                onSecondary={() => (search ? setQuery("") : setFilter("all"))}
               />
             </div>
           ) : (
             <>
-              <div role="presentation" className={`${LEDGER_HEAD} flex items-center gap-2.5 rounded-t-[10px] px-3`}>
+              <div role="presentation" className={`${LEDGER_HEAD} rounded-t-[10px] ${phone ? "flex items-center gap-2.5 px-3" : GRID}`}>
                 {selectMode ? (
-                  <span className="-mx-[7px] -my-[7px] flex pointer-coarse:-mx-[15px]">
+                  <span className={phone ? "-mx-[15px] -my-[7px] flex" : "-my-[7px] flex justify-center"}>
                     <SelectAllBox count={picked.length} total={visibleKeys.length} onToggleAll={onToggleAll} />
                   </span>
-                ) : null}
-                <SortHead label="Name" active={sort.key === "name"} dir={sort.dir}
-                  onClick={() => setSort((now) => ({ key: "name", dir: now.key === "name" && now.dir === "asc" ? "desc" : "asc" }))} />
-                <span className="ml-auto">
+                ) : phone ? null : <span />}
+                {phone ? null : <span />}
+                <span className={phone ? "" : "px-[14px]"}>
+                  <SortHead label="Name" active={sort.key === "name"} dir={sort.dir}
+                    onClick={() => setSort((now) => ({ key: "name", dir: now.key === "name" && now.dir === "asc" ? "desc" : "asc" }))} />
+                </span>
+                {phone ? null : <span>Type</span>}
+                <span className={phone ? "ml-auto" : ""}>
                   <SortHead label="Archived" active={sort.key === "archived"} dir={sort.dir}
                     onClick={() => setSort((now) => ({ key: "archived", dir: now.key === "archived" && now.dir === "desc" ? "asc" : "desc" }))} />
                 </span>
+                {phone ? null : <span>Days remaining</span>}
               </div>
-              <ul className="divide-y divide-[var(--rule)]" aria-label="Archived documents and projects">
+              <ul className={phone ? "divide-y divide-[var(--rule)]" : ""} aria-label="Archived documents and projects">
                 {visible.map((entry) => {
                   const isPicked = selected.has(entry.key);
                   const project = entry.kind === "project";
+                  const pick = {
+                    type: "button" as const,
+                    "data-archive-row": entry.id,
+                    "data-archive-kind": entry.kind,
+                    "aria-pressed": isPicked,
+                    onClick: onRowClick(entry),
+                    onMouseDown: (event: MouseEvent) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); },
+                  };
+                  if (phone) {
+                    return (
+                      <li key={entry.key} className={PHONE_ROW} style={{ background: isPicked ? "var(--bg-elev-3)" : undefined }}>
+                        <button {...pick} className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1 text-left">
+                          {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className="break-words font-medium text-[var(--ink)]" data-archive-name="">{entry.name}</span>
+                            <span className="text-[12px] leading-[1.4] text-[var(--ink-muted)]" data-archive-meta="">{archiveRowMeta(entry)}</span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  }
                   return (
-                    <li key={entry.key} className={ROW} style={{ background: isPicked ? "var(--bg-elev-3)" : undefined }}>
-                      <button
-                        type="button"
-                        data-archive-row={entry.id}
-                        data-archive-kind={entry.kind}
-                        aria-pressed={isPicked}
-                        onClick={onRowClick(entry)}
-                        onMouseDown={(event) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); }}
-                        className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 py-1 text-left"
-                      >
-                        {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="break-words font-medium text-[var(--ink)]" data-archive-name="">{entry.name}</span>
-                          <span className="text-[12px] leading-[1.4] text-[var(--ink-muted)]" data-archive-meta="">{archiveRowMeta(entry)}</span>
-                        </span>
-                      </button>
-                      {selectMode || phone ? null : (
-                        <>
+                    <li key={entry.key} className={`${LEDGER_ROW} ${GRID} group relative h-[51px] ${isPicked ? "bg-[var(--bg-elev-3)]" : ""}`}>
+                      {/* The whole row picks; its two buttons sit above it. */}
+                      <button {...pick} aria-label={entry.name} className="absolute inset-0 cursor-pointer" />
+                      <span className="pointer-events-none relative flex justify-center">{selectMode ? <SelectCheckbox checked={isPicked} /> : null}</span>
+                      <span className="pointer-events-none relative flex justify-center text-[var(--ink-muted)] [&_svg]:h-6 [&_svg]:w-6">
+                        <HomeIcon name={project ? "folder" : "document"} />
+                      </span>
+                      <span className="pointer-events-none relative flex min-w-0 items-center px-[14px]">
+                        <span className="truncate text-[13px] font-semibold text-[var(--ink)]" data-archive-name="">{entry.name}</span>
+                        {entry.documentCount ? <span className="ml-2 shrink-0 text-[11px] text-[var(--ink-muted)]">{countLabel(entry.documentCount, "Survey document")}</span> : null}
+                      </span>
+                      <span className="pointer-events-none relative text-[12px] text-[var(--ink-muted)]">{project ? "Project" : "Document"}</span>
+                      <span className="pointer-events-none relative text-[11px] tabular-nums text-[var(--ink)]">{fmtLongDate(entry.archivedAt) || "\u2014"}</span>
+                      <span className="pointer-events-none relative text-[var(--ink)]"><DaysLeft expiresAt={entry.expiresAt} /></span>
+                      {selectMode ? null : (
+                        <span className="pointer-events-none relative flex justify-end gap-1.5 pr-3 [&>button]:pointer-events-auto">
                           <button type="button" className={BUTTON} disabled={busy} onClick={() => void change([entry], false)}>Restore</button>
                           <button
                             type="button"
-                            className={project ? `${BUTTON} border-[var(--border-1)]! text-[var(--disabled-ink)]! cursor-not-allowed!` : BUTTON_DANGER}
+                            className={project ? `${BUTTON} border-[var(--border-1)]! text-[var(--disabled-ink)]! cursor-not-allowed!` : DELETE_FOREVER}
                             disabled={busy && !project}
                             aria-disabled={project || undefined}
                             data-tip={project ? PROJECT_FOREVER_IN_SURVEY : undefined}
@@ -449,9 +518,9 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                               else void change([entry], true);
                             }}
                           >
-                            Delete forever…
+                            Delete forever
                           </button>
-                        </>
+                        </span>
                       )}
                     </li>
                   );

@@ -25,3 +25,14 @@ const appUrl = walkthruOrigin(process.env.NEXT_PUBLIC_APP_URL);
 export const WALKTHRU_APP_DOMAIN = appUrl.host;
 export const WALKTHRU_APP_URL = appUrl.origin;
 export const KAL_VOE_SUITE_URL = "https://kalvoe.com";
+
+// The dates of the Terms and Privacy Policy a new account agrees to, saved
+// with it as Survey saves them (its src/legal/legalVersions.js): one account
+// serves all three apps, so the two must match.
+export const TERMS_VERSION = "2026-11-02";
+export const PRIVACY_VERSION = "2026-11-02";
+export const termsAcceptance = (now = new Date()) => ({
+  terms: TERMS_VERSION,
+  privacy: PRIVACY_VERSION,
+  at: now.toISOString(),
+});

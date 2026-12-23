@@ -83,7 +83,8 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ?
 
 /** Undo toast words after documents went to Archive. */
 export function archivedMessage(count: number, noun = "document"): string {
-  return count === 1 ? "Moved to Archive" : `Moved ${plural(count, noun)} to Archive`;
+  if (count === 1) return noun === "document" ? "Moved to Archive" : `${noun[0].toUpperCase()}${noun.slice(1)} moved to Archive`;
+  return `Moved ${plural(count, noun)} to Archive`;
 }
 
 /** Toast words after a Move or Copy to a project. */
