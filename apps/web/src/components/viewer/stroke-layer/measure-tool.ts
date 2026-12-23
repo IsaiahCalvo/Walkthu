@@ -197,7 +197,10 @@ export function pageMeasureScale(annotations: ReadonlyArray<AnnotationRecord>): 
 }
 
 export function sameMeasureScale(a: MeasureScale | undefined, b: MeasureScale) {
-  return Boolean(a && a.ptPerUnit === b.ptPerUnit && a.unit === b.unit && a.label === b.label);
+  return Boolean(
+    a && a.ptPerUnit === b.ptPerUnit && a.unit === b.unit && a.label === b.label &&
+    a.display === b.display && a.precision === b.precision,
+  );
 }
 
 /** Every measurement on the page that needs the new scale, re-stamped. */

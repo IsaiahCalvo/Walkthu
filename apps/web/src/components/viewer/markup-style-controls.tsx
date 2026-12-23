@@ -255,6 +255,8 @@ export function PillMenu({
   preview,
   width,
   menuWidth,
+  menuClassName,
+  menuAsWide = false,
   sizeCard = false,
   strip = false,
   disabled,
@@ -266,6 +268,9 @@ export function PillMenu({
   preview?: ReactNode;
   width?: string;
   menuWidth?: string;
+  menuClassName?: string;
+  /** The menu is at least as wide as its pill, for a pill sized by its form. */
+  menuAsWide?: boolean;
   sizeCard?: boolean;
   /** Hangs off the phone strip: 26px rows in a list that scrolls (phone-rail.css). */
   strip?: boolean;
@@ -274,6 +279,7 @@ export function PillMenu({
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [pillWidth, setPillWidth] = useState(0);
   // The menu goes back the way it came on the menu exit time.
   const [shown, leaving] = useExitPresence(open);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -290,7 +296,10 @@ export function PillMenu({
         width={width}
         disabled={disabled}
         testId={testId}
-        onToggle={() => setOpen((next) => !next)}
+        onToggle={() => {
+          setPillWidth(buttonRef.current?.offsetWidth ?? 0);
+          setOpen((next) => !next);
+        }}
       />
       {shown ? (
         <>
@@ -302,11 +311,15 @@ export function PillMenu({
                 role={leaving ? undefined : "listbox"}
                 aria-label={leaving ? undefined : label}
                 {...leavingProps(leaving)}
-                className="chrome-menu"
+                className={menuClassName ? `chrome-menu ${menuClassName}` : "chrome-menu"}
                 data-side={side}
                 data-size-card={sizeCard ? "true" : undefined}
                 data-strip-menu={strip ? "" : undefined}
-                style={{ "--chrome-menu-field-w": menuWidth ?? width ?? "var(--chrome-field-w)" } as CSSProperties}
+                style={{
+                  "--chrome-menu-field-w": menuAsWide
+                    ? `${pillWidth}px`
+                    : menuWidth ?? width ?? "var(--chrome-field-w)",
+                } as CSSProperties}
               >
                 {children(close)}
               </div>
