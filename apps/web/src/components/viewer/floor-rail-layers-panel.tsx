@@ -1,249 +1,67 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  DEFAULT_LAYER_ID,
-  addLayer,
-  deleteLayer,
-  renameLayer,
-  setLayerVisible,
-  setPdfOpacity,
-  type AnnotationLayer,
-  type AnnotationLayerState,
-} from "@/lib/annotation-layers";
-import { FONT_FAMILY } from "./floor-rail-bookmark-styles";
-import { RailIcon } from "./floor-rail-icons";
+import { useEffect, type ComponentType } from "react";
+import type { AnnotationLayerState } from "@/lib/annotation-layers";
+import SurveyLayersPanel from "@/vendor/survey-viewer/src/sidebar/LayersPanel";
+import { applyLayerFocusCss, layerFocusCss, useLayerFocus } from "@/vendor/survey-viewer/src/utils/layerFocus";
 import { changeLayers, setActiveLayer, useLayers } from "./layers/layers-store";
+import { useSidePanelActionsHost } from "./side-panel-head";
+import { usePhoneWidth } from "./use-phone-width";
+import "./survey-panels.css";
 
-// Layers tab (Nightly, flag "layers"), after Survey's LayersPanel: the page
-// picture's strength in five steps, then the annotation layers. Pick a layer
-// and new marks go on it; hide, rename, delete (with Undo) or add a layer.
+const Panel = SurveyLayersPanel as unknown as ComponentType<{
+  layerState: AnnotationLayerState;
+  activeLayerId: string;
+  onLayersChange: (next: AnnotationLayerState) => void;
+  onActiveLayerChange: (id: string) => void;
+  readOnly: boolean;
+  headActionsHost: HTMLElement | null;
+}>;
 
-const PDF_OPACITY_STEPS: Array<[number, string]> = [
-  [100, "100%"],
-  [75, "75%"],
-  [50, "50%"],
-  [25, "25%"],
-  [0, "Off"],
-];
-const UNDO_MS = 6000;
-
-function EyeIcon({ open }: { open: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-      {open ? <circle cx="12" cy="12" r="3" /> : <line x1="3" y1="3" x2="21" y2="21" />}
-    </svg>
-  );
+/**
+ * Survey's focus rule for Walkthru's marks. Survey's own attribute for a mark
+ * can't be used here: the shared hit tests read it as one of Survey's.
+ */
+function walkFocusCss(css: string) {
+  return css
+    .replaceAll("[data-svg-annotation-layer]", ":is([data-stroke-layer-page], [data-pdf-imported-annotation-layer])")
+    .replaceAll("[data-annotation-index]", "[data-mark-layer]");
 }
 
-export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId: string; readOnly?: boolean }) {
-  const { layers: state, activeLayerId, pending } = useLayers(walkthroughId, true);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [draftName, setDraftName] = useState("");
-  const [undo, setUndo] = useState<{ name: string; before: AnnotationLayerState; layerId: string; wasActive: boolean } | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (undoTimer.current) clearTimeout(undoTimer.current);
-  }, []);
+/** Survey's own Layers panel (KAL-990) over this walk's layers. */
+export function LayersPanel({
+  walkthroughId,
+  readOnly = false,
+  shown = true,
+}: {
+  walkthroughId: string;
+  readOnly?: boolean;
+  /** Whether this walk is the one on screen: focus fades that one's marks. */
+  shown?: boolean;
+}) {
+  const { layers, activeLayerId } = useLayers(walkthroughId, true);
+  const focus = useLayerFocus();
+  const css = shown ? walkFocusCss(layerFocusCss(focus, activeLayerId, layers)) : null;
+  useEffect(() => {
+    if (css === null) return;
+    applyLayerFocusCss(css);
+    return () => applyLayerFocusCss("");
+  }, [css]);
 
-  const commit = (change: (layers: AnnotationLayerState) => AnnotationLayerState) => {
-    if (!readOnly) changeLayers(walkthroughId, change);
-  };
-  const startRename = (layer: AnnotationLayer) => {
-    if (readOnly) return;
-    setEditingId(layer.id);
-    setDraftName(layer.name);
-  };
-  const finishRename = () => {
-    const id = editingId;
-    if (id) commit((current) => renameLayer(current, id, draftName));
-    setEditingId(null);
-  };
-  const handleAdd = () => {
-    const added = addLayer(state);
-    if (!added) return;
-    commit(() => added.state);
-    setActiveLayer(walkthroughId, added.layer.id);
-    setEditingId(added.layer.id);
-    setDraftName(added.layer.name);
-  };
-  // Act first, Undo after. The layer's marks keep their layer id, so putting
-  // the old list back puts them back on it.
-  const handleDelete = (layer: AnnotationLayer) => {
-    const wasActive = activeLayerId === layer.id;
-    setUndo({ name: layer.name, before: state, layerId: layer.id, wasActive });
-    commit((current) => deleteLayer(current, layer.id));
-    if (wasActive) setActiveLayer(walkthroughId, DEFAULT_LAYER_ID);
-    if (undoTimer.current) clearTimeout(undoTimer.current);
-    undoTimer.current = setTimeout(() => setUndo(null), UNDO_MS);
-  };
-  const handleUndo = () => {
-    if (!undo) return;
-    const { before, layerId, wasActive } = undo;
-    commit(() => before);
-    if (wasActive) setActiveLayer(walkthroughId, layerId);
-    setUndo(null);
-  };
-
-  const opacityPercent = Math.round(state.pdfOpacity * 100);
-
+  const phone = usePhoneWidth();
+  const headActionsHost = useSidePanelActionsHost();
   return (
-    <div data-testid="layers-panel" className="flex h-full flex-col overflow-y-auto bg-[var(--bg-chrome)] app-scrollbar" style={{ fontFamily: FONT_FAMILY }}>
-      <section className="border-b border-[var(--border-1)] p-3" aria-labelledby="layers-pdf-head">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 id="layers-pdf-head" className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">PDF page</h3>
-          {!PDF_OPACITY_STEPS.some(([percent]) => percent === opacityPercent) ? (
-            <span className="text-[12px] text-[var(--text-muted)]">{opacityPercent}%</span>
-          ) : null}
-        </div>
-        <div role="group" aria-label="PDF content opacity" className="flex overflow-hidden rounded-md border border-[var(--border-1)]">
-          {PDF_OPACITY_STEPS.map(([percent, word]) => {
-            const on = percent === opacityPercent;
-            return (
-              <button
-                key={percent}
-                type="button"
-                aria-pressed={on}
-                aria-label={percent === 0 ? "Hide PDF content" : `PDF content ${percent}%`}
-                disabled={readOnly}
-                onClick={() => commit((current) => setPdfOpacity(current, percent / 100))}
-                className="flex-1 px-1 py-[6px] text-[12px] transition-colors pointer-coarse:py-2"
-                style={{
-                  background: on ? "var(--accent)" : "transparent",
-                  color: on ? "var(--on-accent)" : "var(--text-muted)",
-                }}
-              >
-                {word}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="flex-1 p-3" aria-labelledby="layers-markup-head">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 id="layers-markup-head" className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">Annotation layers</h3>
-          {/* Survey's LayersPanel.css sizes (#684): a touch screen gets 36px
-              buttons, a phone 44px buttons and rows, and a 16px rename box so
-              iOS doesn't zoom in on it. */}
-          {!readOnly ? (
-            <button
-              type="button"
-              data-layer-add
-              onClick={handleAdd}
-              className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)] desk:pointer-coarse:h-9 phone:-mr-1.5 phone:h-11 phone:text-[14px]"
-            >
-              <RailIcon name="plus" size={12} color="var(--text-muted)" />
-              Add layer
-            </button>
-          ) : null}
-        </div>
-
-        <div role="radiogroup" aria-label="Active layer" className="flex flex-col gap-[2px]">
-          {state.layers.map((layer) => {
-            const active = layer.id === activeLayerId;
-            const editing = editingId === layer.id;
-            return (
-              <div
-                key={layer.id}
-                data-layer-id={layer.id}
-                // The app's one selected fill, as in the annotation list. Hover
-                // never repaints the selected row; a press still shows.
-                className={`group flex min-h-9 items-center gap-1 rounded-md px-1 text-[13px] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 phone:min-h-11 ${
-                  active
-                    ? "bg-[var(--bg-elev-3)]"
-                    : "hover:bg-[var(--state-hover)]"
-                }`}
-                style={{ color: layer.visible ? "var(--text-primary)" : "var(--text-muted)" }}
-              >
-                <button
-                  type="button"
-                  aria-label={layer.visible ? `Hide ${layer.name}` : `Show ${layer.name}`}
-                  aria-pressed={!layer.visible}
-                  title={layer.visible ? "Hide" : "Show"}
-                  disabled={readOnly}
-                  onClick={() => {
-                    commit((current) => setLayerVisible(current, layer.id, !layer.visible));
-                  }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] desk:pointer-coarse:h-9 desk:pointer-coarse:w-9 phone:h-11 phone:w-11"
-                >
-                  <EyeIcon open={layer.visible} />
-                </button>
-                {editing ? (
-                  <input
-                    autoFocus
-                    aria-label="Layer name"
-                    value={draftName}
-                    maxLength={80}
-                    onFocus={(event) => event.target.select()}
-                    onChange={(event) => setDraftName(event.target.value)}
-                    onBlur={finishRename}
-                    onKeyDown={(event) => {
-                      event.stopPropagation();
-                      if (event.key === "Enter") finishRename();
-                      if (event.key === "Escape") setEditingId(null);
-                    }}
-                    className="min-w-0 flex-1 rounded border border-[var(--accent)] bg-[var(--bg-elev-1)] px-1 py-[2px] text-[13px] text-[var(--text-primary)] outline-none phone:h-8 phone:text-base"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    data-plain-states=""
-                    onClick={() => setActiveLayer(walkthroughId, layer.id)}
-                    onDoubleClick={() => startRename(layer)}
-                    className={`min-w-0 flex-1 truncate rounded py-1 text-left ${
-                      active ? "cursor-default" : "cursor-pointer"
-                    }`}
-                  >
-                    {layer.name}
-                  </button>
-                )}
-                {!readOnly && !editing ? (
-                  <span className="flex shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100">
-                    <button
-                      type="button"
-                      aria-label={`Rename ${layer.name}`}
-                      title="Rename"
-                      onClick={() => startRename(layer)}
-                      className="flex h-7 w-7 items-center justify-center rounded desk:pointer-coarse:h-9 desk:pointer-coarse:w-9 phone:h-11 phone:w-11"
-                    >
-                      <RailIcon name="edit" size={14} color="var(--text-muted)" />
-                    </button>
-                    {layer.id !== DEFAULT_LAYER_ID ? (
-                      <button
-                        type="button"
-                        aria-label={`Delete ${layer.name}`}
-                        title="Delete"
-                        onClick={() => handleDelete(layer)}
-                        className="flex h-7 w-7 items-center justify-center rounded desk:pointer-coarse:h-9 desk:pointer-coarse:w-9 phone:h-11 phone:w-11"
-                      >
-                        <RailIcon name="trash" size={14} color="var(--text-muted)" />
-                      </button>
-                    ) : null}
-                  </span>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-
-        {undo ? (
-          <div role="status" className="mt-2 flex items-center justify-between rounded-md bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)]">
-            <span className="truncate">Deleted {undo.name}</span>
-            <button type="button" onClick={handleUndo} className="ml-2 font-semibold text-[var(--accent)]">
-              Undo
-            </button>
-          </div>
-        ) : null}
-
-        <p className="mt-3 text-[12px] leading-snug text-[var(--text-muted)]">
-          New annotations go on the selected layer. Hidden layers are left out of exports.
-          {pending ? " Saving…" : ""}
-        </p>
-      </section>
+    <div className="survey-panel flex min-h-0 flex-1 flex-col">
+      <Panel
+        layerState={layers}
+        activeLayerId={activeLayerId}
+        onLayersChange={(next) => {
+          if (!readOnly) changeLayers(walkthroughId, () => next);
+        }}
+        onActiveLayerChange={(id) => setActiveLayer(walkthroughId, id)}
+        readOnly={readOnly}
+        headActionsHost={phone ? null : headActionsHost}
+      />
     </div>
   );
 }

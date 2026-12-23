@@ -9,9 +9,8 @@ vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => true }));
 import { isLaserOn, setLaserOn } from "./laser-switch";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
-import { FavoriteToolsDock } from "./favorite-tools-dock";
-import { createFavoriteToolsStore } from "./favorite-tools-store";
-import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
+import { PinnedToolsDock } from "./pinned-tools-dock";
+import { createWalkthruPinnedToolsStore } from "./pinned-tools";
 
 let pickTool: (tool: ToolId) => void = () => {};
 function ToolbarHarness() {
@@ -28,6 +27,7 @@ const lit = (name: string) => button(name).getAttribute("aria-pressed") === "tru
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
   setLaserOn(false);
 });
 
@@ -55,15 +55,10 @@ describe("ViewerToolbar laser pointer", () => {
   });
 
   it("leaves the pinned Pen unlit while on, and a tap on it puts the laser down", () => {
-    const store = createFavoriteToolsStore({
-      visible: true,
-      placement: "right",
-      favorites: [
-        { id: "pin", tool: "pen", label: "Pen", strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen },
-      ],
-    });
+    const store = createWalkthruPinnedToolsStore();
+    store.addPin({ id: "pin", kind: "pen", style: { strokeColor: "#ff0000", strokeWidth: 3 } });
     render(
-      <FavoriteToolsDock
+      <PinnedToolsDock
         activeTool="pen"
         onToolChange={() => undefined}
         selectedNodeTypeId={null}
@@ -71,7 +66,8 @@ describe("ViewerToolbar laser pointer", () => {
         store={store}
       />,
     );
-    const pin = screen.getByRole("button", { name: /pinned Pen/ });
+    const pin = screen.getByRole("button", { name: /^Pinned Pen/ });
+    fireEvent.click(pin);
     expect(pin.getAttribute("aria-pressed")).toBe("true");
     act(() => setLaserOn(true));
     expect(pin.getAttribute("aria-pressed")).toBe("false");

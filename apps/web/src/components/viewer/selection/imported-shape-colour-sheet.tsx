@@ -1,6 +1,6 @@
 "use client";
 
-import { ColourPickerSheet, type ColourChange } from "../markup-style-controls";
+import { ColourPickerSheet, type ColourChange, type ColourChangeMeta } from "../markup-style-controls";
 import type { QuickBarMark, QuickBarStylePatch } from "./selection-quick-bar";
 import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
 
@@ -29,7 +29,7 @@ export function ImportedShapeColourSheet<S extends ImportedLineStyle>({
 }: {
   open: boolean;
   mark: QuickBarMark<S> | null | undefined;
-  onStyle: (patch: QuickBarStylePatch<S>) => void;
+  onStyle: (patch: QuickBarStylePatch<S>, meta?: ColourChangeMeta) => void;
   onClose: () => void;
 }) {
   return (
@@ -43,7 +43,7 @@ export function ImportedShapeColourSheet<S extends ImportedLineStyle>({
       fillColor={mark?.fillable ? mark.fillColor : undefined}
       fillOpacity={mark?.fillable ? mark.fillOpacity : undefined}
       hasFill={Boolean(mark?.fillable)}
-      onChange={(change) => onStyle(colourPatch<S>(change))}
+      onChange={(change, meta) => onStyle(colourPatch<S>(change), meta)}
     />
   );
 }

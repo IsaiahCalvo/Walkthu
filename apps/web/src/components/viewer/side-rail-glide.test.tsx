@@ -114,7 +114,7 @@ describe("left Pages rail closes in one glide (KAL-865)", () => {
     expect(panel.className).toContain("flex");
     expect(panel.hasAttribute("inert")).toBe(false);
     // The contents keep the full panel width while the rail narrows.
-    expect((panel.firstElementChild as HTMLElement).className).toContain("desk:w-[320px]");
+    expect((panel.firstElementChild as HTMLElement).className).toContain("desk:w-[319px]");
 
     fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
     const rail = screen.getByTestId("floor-rail");

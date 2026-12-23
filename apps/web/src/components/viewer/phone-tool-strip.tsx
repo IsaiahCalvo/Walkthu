@@ -275,11 +275,14 @@ function TypingStrip({ binding }: { binding: ToolSheetBinding }) {
                 color={values.color}
                 opacity={values.opacity}
                 minOpacity={MIN_STROKE_OPACITY}
-                onChange={(change) =>
-                  set({
-                    ...(change.color ? { color: change.color.toLowerCase() } : {}),
-                    ...(change.opacity !== undefined ? { opacity: change.opacity } : {}),
-                  })
+                onChange={(change, meta) =>
+                  set(
+                    {
+                      ...(change.color ? { color: change.color.toLowerCase() } : {}),
+                      ...(change.opacity !== undefined ? { opacity: change.opacity } : {}),
+                    },
+                    meta,
+                  )
                 }
               />
               <PhoneSheet

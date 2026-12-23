@@ -1,0 +1,92 @@
+/* Walkthru's frame for Survey's pinned tools bar (vendor PinnedToolsDock.css).
+   The area is the page's own: it ends where the right rail and an open side
+   panel begin, so a bar docked right stands beside them. */
+.pinned-tools-area {
+  position: absolute;
+  inset: 0;
+  right: calc(var(--notes-rail-width, 48px) + var(--pin-sidebar-width, 0px) + var(--properties-dock-width, 0px));
+  z-index: 75;
+  pointer-events: none;
+  font-family: var(--font-ui);
+}
+
+.pinned-tools-area,
+.pinned-dock-menu {
+  --overlay-scrim: var(--scrim);
+  --chrome-radius: 6px;
+  --font-size-sm: 11px;
+  --mobile-dock-bar-height: 0px;
+}
+
+/* Survey's .btn and .chrome-subcontrol (its src/styles.css), for this bar. */
+:where(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--chrome-radius);
+  background: transparent;
+  color: var(--text-2);
+  font: 500 13px/normal var(--font-ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition:
+    color var(--state-time) var(--state-ease),
+    background-color var(--state-time) var(--state-ease),
+    border-color var(--state-time) var(--state-ease),
+    opacity var(--state-time) var(--state-ease);
+}
+.pinned-dock .chrome-subcontrol.pinned-dock__grip {
+  color: var(--text-3);
+  cursor: grab;
+}
+.pinned-dock .chrome-subcontrol.pinned-dock__grip:active {
+  cursor: grabbing;
+}
+:is(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol.btn-active {
+  color: var(--accent);
+}
+@media (hover: hover) {
+  :is(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol.btn-ghost:hover {
+    background: var(--hover);
+    border-color: var(--border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+}
+:is(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol:active {
+  background: var(--pressed);
+  transition-duration: 0s;
+}
+:is(.pinned-dock, .pinned-dock-menu) .chrome-subcontrol:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.pinned-dock-menu button:disabled {
+  cursor: not-allowed;
+}
+
+/* Survey's ValueSelect in a form (its src/components/ValueSelect.css). */
+.pinned-dock-presets .chrome-pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--hover);
+  font: 500 13px/normal var(--font-ui);
+}
+
+/* Its saved-bars list opens over the bar's own menu. */
+.chrome-menu.pinned-dock-presets__menu {
+  position: relative;
+  z-index: 6001;
+}

@@ -282,7 +282,7 @@ describe("no viewer panel animates a layout property (#907)", () => {
     for (const file of [
       "floor-rail.tsx",
       "pin-layer/global-workspace-rail.tsx",
-      "favorite-tools-dock.tsx",
+      "pinned-tools-dock.tsx",
       "zoom-controls.tsx",
     ]) {
       expect(source(file), file).not.toMatch(LAYOUT_TRANSITION);

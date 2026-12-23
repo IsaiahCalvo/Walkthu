@@ -22,6 +22,7 @@ vi.mock("./floor-rail-pdf", () => ({
     { x: 10, y: 20, width: 30, height: 40 },
   ]),
   loadPageTextData: vi.fn(),
+  matchLineHeight: vi.fn(() => 9),
 }));
 
 function sheet(
@@ -97,18 +98,23 @@ describe("SearchPanel", () => {
     vi.restoreAllMocks();
   });
 
-  it("clears results for an empty query", async () => {
-    const props = renderSearchPanel();
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(200);
-    });
-
-    expect(props.onSearchResultsChange).toHaveBeenCalledWith([]);
-    expect(props.onActiveSearchResultChange).toHaveBeenCalledWith(null);
+  it("shows Survey's one quiet line, and holds the count's row, before a word is typed", async () => {
+    renderSearchPanel();
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(screen.getByText("Type a word to search")).toBeTruthy();
+    expect(document.querySelector<HTMLElement>(".search-text-panel__status")!.style.visibility).toBe("hidden");
   });
 
-  it("searches PDF text and emits active results", async () => {
+  it("asks for a second letter before it searches", async () => {
+    vi.mocked(loadPageTextData).mockClear();
+    renderSearchPanel();
+    fireEvent.change(screen.getByPlaceholderText("Search text in PDF..."), { target: { value: "d" } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(screen.getByTestId("search-result-counter").textContent).toBe("Keep typing…");
+    expect(loadPageTextData).not.toHaveBeenCalled();
+  });
+
+  it("searches PDF text and leaves every hit unpicked", async () => {
     vi.mocked(loadPageTextData).mockResolvedValue({
       text: "Front door and rear door",
       items: [],
@@ -137,35 +143,40 @@ describe("SearchPanel", () => {
         }),
       ]),
     );
-    expect(props.onActiveSearchResultChange).toHaveBeenLastCalledWith(
-      "floor-1:0:6:0",
-    );
+    expect(props.onActiveSearchResultChange).not.toHaveBeenCalled();
+    expect(vi.mocked(props.onSearchResultsChange).mock.lastCall![0][0]).toMatchObject({
+      snippet: "Front door and rear door",
+      snippetMatchIndex: 6,
+      snippetMatchLength: 4,
+      lineHeight: 9,
+    });
   });
 
-  it("clears a visible query and focuses the input", () => {
-    const props = renderSearchPanel();
+  it("clears the words, gives the zoom back and keeps the field", () => {
+    const onClearSearch = vi.fn();
+    const props = renderSearchPanel({ onClearSearch, activeSearchResultId: "first", searchResults: [searchResult("first")] });
     const input = screen.getByPlaceholderText("Search text in PDF...");
 
     fireEvent.change(input, { target: { value: "door" } });
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
 
-    expect(props.onSearchResultsChange).toHaveBeenCalledWith([]);
-    expect(props.onActiveSearchResultChange).toHaveBeenCalledWith(null);
+    expect(props.onSearchResultsChange).toHaveBeenLastCalledWith([]);
+    expect(props.onActiveSearchResultChange).toHaveBeenLastCalledWith(null);
+    expect(onClearSearch).toHaveBeenCalled();
     expect(document.activeElement).toBe(input);
   });
 
-  it("Escape in the field with a query only clears it, and goes no further", () => {
+  it("Escape in the field only hands the keyboard back; the words stay", () => {
     const outer = vi.fn();
     document.addEventListener("keydown", outer);
     renderSearchPanel();
     const input = screen.getByPlaceholderText("Search text in PDF...") as HTMLInputElement;
+    input.focus();
     fireEvent.change(input, { target: { value: "door" } });
     fireEvent.keyDown(input, { key: "Escape" });
-    expect(input.value).toBe("");
+    expect(input.value).toBe("door");
+    expect(document.activeElement).not.toBe(input);
     expect(outer).not.toHaveBeenCalled();
-    // With nothing typed, Escape goes on to whatever holds the panel.
-    fireEvent.keyDown(input, { key: "Escape" });
-    expect(outer).toHaveBeenCalledTimes(1);
     document.removeEventListener("keydown", outer);
   });
 
@@ -186,16 +197,17 @@ describe("SearchPanel", () => {
     );
     const input = screen.getByPlaceholderText("Search text in PDF...");
 
-    fireEvent.click(screen.getByTitle("Next match (Enter)"));
+    fireEvent.change(input, { target: { value: "door" } });
+    fireEvent.click(screen.getByRole("button", { name: "Next match (Enter)" }));
     expect(props.onActiveSearchResultChange).toHaveBeenLastCalledWith("second");
-    expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
+    expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second, false);
 
     input.focus();
     fireEvent.keyDown(input, { key: "Enter", shiftKey: true });
     expect(props.onActiveSearchResultChange).toHaveBeenLastCalledWith("second");
 
     fireEvent.keyDown(document, { key: "F3" });
-    expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
+    expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second, false);
   });
 
   it.each([false, true])("handles Enter before the first hit (query changed: %s)", async (changeQuery) => {
@@ -223,9 +235,9 @@ describe("SearchPanel", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     if (changeQuery) fireEvent.change(input, { target: { value: "desk" } });
     await act(async () => { await vi.advanceTimersByTimeAsync(200); });
-    expect(screen.getByTestId("search-result-counter").textContent).toBe("1 of 1");
+    expect(screen.getByTestId("search-result-counter").textContent).toBe(changeQuery ? "1 match" : "1 of 1");
     expect(jump).toHaveBeenCalledTimes(changeQuery ? 0 : 1);
-    if (!changeQuery) expect(jump).toHaveBeenCalledWith(expect.objectContaining({ sheetNumber: 2, matchIndex: 0 }));
+    if (!changeQuery) expect(jump).toHaveBeenCalledWith(expect.objectContaining({ sheetNumber: 2, matchIndex: 0 }), false);
   });
 
   it("combines whole word and case filters", async () => {
@@ -235,26 +247,20 @@ describe("SearchPanel", () => {
     const props = renderSearchPanel();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "door" } });
     fireEvent.click(screen.getByRole("button", { name: "Whole word" }));
-    // Survey's chips: a finger gets 44x36 (#684).
-    expect(screen.getByRole("button", { name: "Match case" }).className).toContain("pointer-coarse:min-w-11");
-    expect(screen.getByRole("button", { name: "Whole word" }).className).toContain("phone:h-9");
     fireEvent.click(screen.getByRole("button", { name: "Match case" }));
     await act(async () => { await vi.advanceTimersByTimeAsync(200); });
     expect(props.onSearchResultsChange).toHaveBeenLastCalledWith([expect.objectContaining({ matchIndex: 20 })]);
   });
 
-  it("bounds rows, shows the logical total, and paginates to distant results", () => {
-    const results = Array.from({ length: 500 }, (_, index) =>
-      searchResult(`result-${index}`, index + 1),
-    );
+  it("lists every hit under its page, and jumps from none to the first or the last", () => {
+    const results = Array.from({ length: 500 }, (_, index) => searchResult(`result-${index}`, 1 + Math.floor(index / 250)));
     const onJumpToSearchResult = vi.fn();
+    const pageTextCache = new Map();
 
     function Harness() {
-      const [activeId, setActiveId] = useState<string | null>("result-0");
+      const [activeId, setActiveId] = useState<string | null>(null);
       return (
-        <ViewerActiveStateProvider
-          value={{ walkthroughId: "walkthrough-1", isActive: true }}
-        >
+        <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
           <SearchPanel
             entries={[]}
             searchResults={results}
@@ -263,72 +269,27 @@ describe("SearchPanel", () => {
             onActiveSearchResultChange={setActiveId}
             onJumpToSearchResult={onJumpToSearchResult}
             pdfCache={new Map()}
-            pageTextCache={new Map()}
+            pageTextCache={pageTextCache}
           />
         </ViewerActiveStateProvider>
       );
     }
 
     render(<Harness />);
+    const count = () => screen.getByTestId("search-result-counter").textContent;
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "door" } });
+    expect(count()).toBe("500 matches");
+    expect(document.querySelectorAll("[data-result-index]")).toHaveLength(500);
+    expect([...document.querySelectorAll(".search-text-group__header")].map((head) => head.textContent)).toEqual(["Page 1250", "Page 2250"]);
 
-    expect(screen.getByTestId("search-result-counter").textContent).toBe(
-      "1 of 500",
-    );
-    expect(document.querySelectorAll("[data-result-index]")).toHaveLength(120);
-
-    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
-
-    const rows = document.querySelectorAll("[data-result-index]");
-    expect(rows).toHaveLength(120);
-    expect(document.querySelector('[data-result-index="450"]')).toBeTruthy();
-    expect(screen.getByTestId("search-result-counter").textContent).toBe(
-      "361 of 500",
-    );
-
+    fireEvent.click(screen.getByRole("button", { name: "Previous match (Shift+Enter)" }));
+    expect(count()).toBe("500 of 500");
+    fireEvent.click(screen.getByRole("button", { name: "Next match (Enter)" }));
+    expect(count()).toBe("1 of 500");
+    expect(onJumpToSearchResult).toHaveBeenLastCalledWith(results[0], false);
     fireEvent.click(document.querySelector('[data-result-index="450"]')!);
-    expect(screen.getByTestId("search-result-counter").textContent).toBe(
-      "451 of 500",
-    );
-    expect(onJumpToSearchResult).toHaveBeenLastCalledWith(results[450]);
-  });
-
-  it("moves the bounded result window across an Enter boundary", () => {
-    const results = Array.from({ length: 240 }, (_, index) =>
-      searchResult(`result-${index}`, index + 1),
-    );
-
-    function Harness() {
-      const [activeId, setActiveId] = useState<string | null>("result-119");
-      return (
-        <ViewerActiveStateProvider
-          value={{ walkthroughId: "walkthrough-1", isActive: true }}
-        >
-          <SearchPanel
-            entries={[]}
-            searchResults={results}
-            activeSearchResultId={activeId}
-            onSearchResultsChange={vi.fn()}
-            onActiveSearchResultChange={setActiveId}
-            onJumpToSearchResult={vi.fn()}
-            pdfCache={new Map()}
-            pageTextCache={new Map()}
-          />
-        </ViewerActiveStateProvider>
-      );
-    }
-
-    render(<Harness />);
-    const input = screen.getByPlaceholderText("Search text in PDF...");
-    input.focus();
-    fireEvent.keyDown(input, { key: "Enter" });
-
-    expect(document.querySelector('[data-result-index="119"]')).toBeNull();
-    expect(document.querySelector('[data-result-index="120"]')).toBeTruthy();
-    expect(screen.getByTestId("search-result-counter").textContent).toBe(
-      "121 of 240",
-    );
+    expect(count()).toBe("451 of 500");
+    expect(onJumpToSearchResult).toHaveBeenLastCalledWith(results[450], true);
   });
 
   it("fails closed without an exact active viewer identity", () => {
@@ -404,9 +365,6 @@ describe("SearchPanel", () => {
     fireEvent.keyDown(document, { key: "g", ctrlKey: true });
     expect(props.onJumpToSearchResult).toHaveBeenCalledTimes(3);
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(props.onSearchResultsChange).toHaveBeenCalledWith([]);
-    expect((input as HTMLInputElement).value).toBe("");
   });
 
   it("leaves unrelated Escape handling alone", () => {

@@ -248,6 +248,11 @@
   background: var(--surface-3);
 }
 
+/* The line styles draw longer samples (Survey's stroke-list-popover). */
+.chrome-menu--lines {
+  --chrome-menu-sample-w: 32px;
+}
+
 .chrome-menu__sample {
   width: var(--chrome-menu-sample-w);
   min-width: var(--chrome-menu-sample-w);
@@ -839,7 +844,7 @@
      glide from panel-glide.ts; the pinned tools bar lifts it on translate. */
   transition: translate var(--motion-panel) var(--ease-out);
 }
-[data-document-pill-host]:has([data-favorite-dock-shell="bottom"]) .document-view-pill-wrap {
+[data-document-pill-host]:has([data-pinned-dock-shell="bottom"]) .document-view-pill-wrap {
   translate: 0 -48px;
 }
 /* suite-match: on desktop the right rail carries page and fit, as in Survey. */

@@ -141,16 +141,18 @@ function strokeAndFillCommands({
   stroke,
   fill,
   path,
+  squareCorners,
 }: {
   strokeWidth: number;
   stroke: [number, number, number];
   fill: [number, number, number] | null;
   path: string;
+  squareCorners?: boolean;
 }): string {
   return [
     `${pdfNumberToken(strokeWidth)} w`,
     "1 J",
-    "1 j",
+    squareCorners ? "0 j" : "1 j",
     `${stroke.map(pdfNumberToken).join(" ")} RG`,
     fill ? `${fill.map(pdfNumberToken).join(" ")} rg` : null,
     path,
@@ -363,7 +365,8 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints(bboxPoints);
   const rect = strokePaddedPdfRect(
     { x1: minX, y1: minY, x2: maxX, y2: maxY },
-    strokeWidth * maxPenFactor,
+    // A turned rectangle's square corner reaches further out than its line.
+    strokeWidth * (annotation.squareCorners ? Math.SQRT2 : maxPenFactor),
     media,
   );
   const color = cssColorToRgbTriplet(annotation.color);
@@ -400,7 +403,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
         .map((path) =>
           [
             ...path.map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`),
-            "S",
+            annotation.squareCorners ? "s" : "S",
           ].join("\n"),
         )
         .join("\n");
@@ -415,7 +418,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
     commands: [
       `${pdfNumberToken(strokeWidth)} w`,
       "1 J",
-      "1 j",
+      annotation.squareCorners ? "0 j" : "1 j",
       lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
       `${color.map(pdfNumberToken).join(" ")} rg`,
@@ -467,7 +470,7 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
   const rect = strokePaddedPdfRect(
     { x1: minX, y1: minY, x2: maxX, y2: maxY },
     // Half a point round a bare fill, so a sliver still has a box to draw in.
-    strokeWidth || 1,
+    (strokeWidth || 1) * (annotation.squareCorners ? Math.SQRT2 : 1),
     media,
   );
   const stroke = cssColorToRgbTriplet(annotation.color);
@@ -487,6 +490,7 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
       strokeWidth,
       stroke,
       fill,
+      squareCorners: annotation.squareCorners,
       path: [
         `${appearancePoint(bboxPoints[0]!, rect)} m`,
         ...bboxPoints.slice(1).map((point) => `${appearancePoint(point, rect)} l`),

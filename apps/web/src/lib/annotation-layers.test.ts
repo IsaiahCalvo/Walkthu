@@ -1,16 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_LAYER_ID,
-  addLayer,
-  deleteLayer,
   hiddenLayerIds,
   isOnHiddenLayer,
   normalizeLayerState,
-  renameLayer,
   resolveActiveLayerId,
   resolveLayerId,
   setLayerVisible,
-  setPdfOpacity,
 } from "./annotation-layers";
 
 describe("annotation layers", () => {
@@ -25,26 +21,14 @@ describe("annotation layers", () => {
     expect(normalizeLayerState(null).layers).toHaveLength(1);
   });
 
-  it("adds layers with distinct names", () => {
-    const one = addLayer(normalizeLayerState(null), { id: "l1" })!;
-    expect(one.layer.name).toBe("Layer 1");
-    const two = addLayer(one.state, { id: "l2", name: "Layer 1" })!;
-    expect(two.layer.name).toBe("Layer 1 2");
-    const renamed = renameLayer(two.state, "l2", "Layer 1");
-    expect(renamed.layers.find((l) => l.id === "l2")!.name).toBe("Layer 1 2");
-  });
-
-  it("keeps the default layer when deleting, and moves orphans to it", () => {
-    const state = addLayer(normalizeLayerState(null), { id: "l1" })!.state;
-    expect(deleteLayer(state, DEFAULT_LAYER_ID).layers).toHaveLength(2);
-    const after = deleteLayer(state, "l1");
-    expect(after.layers).toHaveLength(1);
-    expect(resolveLayerId({ layerId: "l1" }, after)).toBe(DEFAULT_LAYER_ID);
-    expect(resolveActiveLayerId(after, "l1")).toBe(DEFAULT_LAYER_ID);
+  it("moves the marks of a deleted layer to the default one", () => {
+    const state = normalizeLayerState(null);
+    expect(resolveLayerId({ layerId: "l1" }, state)).toBe(DEFAULT_LAYER_ID);
+    expect(resolveActiveLayerId(state, "l1")).toBe(DEFAULT_LAYER_ID);
   });
 
   it("hides marks on hidden layers only", () => {
-    let state = addLayer(normalizeLayerState(null), { id: "l1" })!.state;
+    let state = normalizeLayerState({ layers: [{ id: "l1", name: "Layer 1" }] });
     expect(hiddenLayerIds(state)).toBeNull();
     state = setLayerVisible(state, "l1", false);
     expect(isOnHiddenLayer({ layerId: "l1" }, state)).toBe(true);
@@ -53,7 +37,7 @@ describe("annotation layers", () => {
   });
 
   it("clamps page opacity", () => {
-    expect(setPdfOpacity(normalizeLayerState(null), -1).pdfOpacity).toBe(0);
-    expect(setPdfOpacity(normalizeLayerState(null), 0.5).pdfOpacity).toBe(0.5);
+    expect(normalizeLayerState({ pdfOpacity: -1 }).pdfOpacity).toBe(0);
+    expect(normalizeLayerState({ pdfOpacity: 0.5 }).pdfOpacity).toBe(0.5);
   });
 });

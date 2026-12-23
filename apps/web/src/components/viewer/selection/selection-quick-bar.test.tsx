@@ -300,7 +300,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Border and fill colors" }));
     fireEvent.keyDown(screen.getByRole("slider", { name: "Opacity" }), { key: "Home" });
-    expect(onStyle).toHaveBeenLastCalledWith({ fillColor: "#00ff00", fillOpacity: 0 });
+    expect(onStyle).toHaveBeenLastCalledWith({ fillColor: "#00ff00", fillOpacity: 0 }, undefined);
   });
 
   it("clamps .selection-quick-bar width with touch scrolling and preserves 44px phone targets in CSS", () => {

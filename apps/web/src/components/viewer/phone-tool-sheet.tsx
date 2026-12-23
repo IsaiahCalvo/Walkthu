@@ -134,7 +134,7 @@ export type ToolSheetKind = "eraser" | "text" | "text-highlight" | "stroke" | "l
 const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "measure-area", "measure-perimeter"]);
 const CLOUDABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "shape-polyline"]);
 const ENDS_TOOLS = new Set(["shape-line", "shape-arrow", "shape-polyline"]);
-export const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
+export const ERASER_SIZES = [1, 4, 8, 12, 16, 24, 32, 48, 64, 80, 100] as const;
 const CLOUD_BUMP_STOPS = Array.from({ length: 20 }, (_, index) => index + 1);
 const FONT_SHORT_NAMES: Record<string, string> = { "Times New Roman": "Times", "Courier New": "Courier" };
 export function toolSheetKind(tool: string): ToolSheetKind {
@@ -887,10 +887,10 @@ export function PhoneToolSheet({
             hasFill={boxPicker || shapePicker}
             startTab={picker === "fill" || picker === "text-fill" ? "fill" : "border"}
             minOpacity={boxPicker ? 0 : MIN_STROKE_OPACITY}
-            onChange={(change) => {
+            onChange={(change, meta) => {
               const { patch, text } = pickerChange(picker, change);
-              if (text) binding.setText(text);
-              if (patch) binding.set(patch);
+              if (text) binding.setText(text, meta);
+              if (patch) binding.set(patch, meta);
             }}
           />,
           document.body,
@@ -966,7 +966,7 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
       measure: tool.startsWith("measure-"),
     },
     set: (patch, meta) => {
-      if (meta?.phase === "preview") {
+      if (meta?.phase === "preview" && patch.color === undefined && patch.fillColor === undefined) {
         const preview: Pick<Partial<StrokeToolStyle>, "opacity" | "fillOpacity"> = {};
         if (patch.opacity !== undefined) preview.opacity = patch.opacity;
         if (patch.fillOpacity !== undefined) preview.fillOpacity = patch.fillOpacity;
@@ -985,12 +985,12 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
 
 /**
  * A picked mark's settings. Every change goes out as one style request (the
- * desktop bar's own event), so a slider's drag saves once, on release.
+ * desktop bar's own event); a drag shows as it goes and saves once, on release.
  */
 export function pickedToolSheetBinding(
   style: WalkthroughStrokeSelectionStyle,
   tool: string,
-  apply: (patch: WalkthroughStrokeStylePatch) => void,
+  apply: (patch: WalkthroughStrokeStylePatch, meta?: SliderMeta) => void,
   showOpacity: boolean,
 ): ToolSheetBinding {
   const isText = Boolean(style.textKind);
@@ -1014,7 +1014,6 @@ export function pickedToolSheetBinding(
       showOpacity,
     },
     set: (patch, meta) => {
-      if (meta?.phase === "preview") return;
       const { widthPx, textMarkupKind: _ignored, ...rest } = patch;
       void _ignored;
       const next: WalkthroughStrokeStylePatch = { ...rest };
@@ -1022,11 +1021,8 @@ export function pickedToolSheetBinding(
         if (isText) next.fontSizePx = widthPx;
         else next.widthPx = widthPx;
       }
-      apply(next);
+      apply(next, meta);
     },
-    setText: (patch, meta) => {
-      if (meta?.phase === "preview") return;
-      apply({ textFormat: patch });
-    },
+    setText: (patch, meta) => apply({ textFormat: patch }, meta),
   };
 }

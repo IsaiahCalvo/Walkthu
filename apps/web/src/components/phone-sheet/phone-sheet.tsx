@@ -692,7 +692,10 @@ export function PhoneSheet({
         aria-label={label}
         tabIndex={-1}
         hidden={!mounted || undefined}
-        className="phone-sheet"
+        // Survey's own names (mobilePdfViewer.css): its shared panels take their
+        // phone sizes from the first, and its pinned bar steps aside for a
+        // sheet that has the first without the second.
+        className={`phone-sheet mobile-pdf-sheet${phase === "closing" || !mounted ? " is-collapsed" : ""}`}
         data-phase={phase}
         // Leaving, it takes no keys and no presses: nothing on it can be
         // pressed (Enter) or closed again (Escape) while it slides out.
