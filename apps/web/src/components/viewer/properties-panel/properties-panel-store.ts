@@ -3,11 +3,13 @@
 import { useSyncExternalStore } from "react";
 import { PHONE_LAYOUT_MEDIA } from "@/lib/phone-layout";
 
-// Desktop shows the inspector on selection. The phone sheet opens on request
-// so tapping a mark never covers the canvas by itself. Phone is the suite's
-// one rule (lib/phone-layout.ts), not the window width.
+// As Survey's (src/utils/propertiesPanelStore.js): shut until Expand menu, then
+// open from pick to pick until Collapse, and kept on this device. The phone
+// sheet opens on request each time. Phone is the suite's one rule
+// (lib/phone-layout.ts), not the window width.
 const PHONE_QUERY = PHONE_LAYOUT_MEDIA;
-let desktopOpen = true;
+const OPEN_KEY = "walkthru.propertiesPanelOpen";
+let desktopOpen: boolean | null = null;
 let phoneOpen = false;
 const listeners = new Set<() => void>();
 
@@ -21,13 +23,40 @@ export function propertiesPanelFits(): boolean {
   return !mediaQuery(PHONE_QUERY)?.matches;
 }
 
+function isDesktopOpen(): boolean {
+  // Pinned means open, from the first read too.
+  desktopOpen ??= readKept(OPEN_KEY) || isPropertiesPanelPinned();
+  return desktopOpen;
+}
+
+function setDesktopOpen(next: boolean) {
+  desktopOpen = next;
+  keep(OPEN_KEY, next);
+}
+
+function readKept(key: string): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage?.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function keep(key: string, next: boolean) {
+  try {
+    window.localStorage?.setItem(key, next ? "1" : "0");
+  } catch {
+    // A private window may refuse; the choice holds for this visit.
+  }
+}
+
 export function isPropertiesPanelOpen(): boolean {
-  return propertiesPanelFits() ? desktopOpen : phoneOpen;
+  return propertiesPanelFits() ? isDesktopOpen() : phoneOpen;
 }
 
 export function setPropertiesPanelOpen(next: boolean) {
   if (isPropertiesPanelOpen() === next) return;
-  if (propertiesPanelFits()) desktopOpen = next;
+  if (propertiesPanelFits()) setDesktopOpen(next);
   else phoneOpen = next;
   for (const listener of listeners) listener();
 }
@@ -55,26 +84,16 @@ const PINNED_KEY = "walkthru.propertiesPanelPinned";
 let pinned: boolean | null = null;
 
 export function isPropertiesPanelPinned(): boolean {
-  if (pinned === null) {
-    try {
-      pinned = typeof window !== "undefined" && window.localStorage?.getItem(PINNED_KEY) === "1";
-    } catch {
-      pinned = false;
-    }
-  }
+  pinned ??= readKept(PINNED_KEY);
   return pinned;
 }
 
 export function setPropertiesPanelPinned(next: boolean) {
   if (isPropertiesPanelPinned() === next) return;
   pinned = next;
-  try {
-    window.localStorage?.setItem(PINNED_KEY, next ? "1" : "0");
-  } catch {
-    // A private window may refuse; the choice holds for this visit.
-  }
+  keep(PINNED_KEY, next);
   // A pin opens it; an unpin leaves it open as the floating card.
-  if (next && propertiesPanelFits()) desktopOpen = true;
+  if (next && propertiesPanelFits()) setDesktopOpen(true);
   for (const listener of listeners) listener();
 }
 
@@ -84,7 +103,7 @@ export function usePropertiesPanelPinned(): boolean {
 
 /** For tests. */
 export function resetPropertiesPanelForTests() {
-  desktopOpen = true;
+  desktopOpen = null;
   phoneOpen = false;
   pinned = null;
 }

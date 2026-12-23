@@ -68,8 +68,9 @@ const DismissBarrier = DismissBarrierJs as unknown as ComponentType<{
   insideRefs?: RefObject<HTMLElement | null>[];
   menu?: boolean;
 }>;
-const QuickColourDots = QuickColourDotsJs as unknown as ComponentType<{
-  value: string;
+export const QuickColourDots = QuickColourDotsJs as unknown as ComponentType<{
+  value: string | null;
+  customActive?: boolean;
   onPick: (hex: string) => void;
   onOpenPicker?: () => void;
   colours?: readonly string[];
@@ -79,6 +80,7 @@ const QuickPaintSwatch = QuickPaintSwatchJs as unknown as ComponentType<{
   ring: string;
   center?: string;
   label?: string;
+  mixed?: boolean;
   onOpen: () => void;
 }>;
 
@@ -189,9 +191,9 @@ export function AnchoredLayer({
   );
 }
 
-export function PillChevron() {
+export function PillChevron({ size = 9 }: { size?: number }) {
   return (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="m6 9 6 6 6-6" />
     </svg>
   );
@@ -991,6 +993,7 @@ export function ColourCluster({
   firstPreset,
   lineStyle,
   widthPx,
+  mixed = false,
   onChange,
 }: {
   tool: string;
@@ -1008,6 +1011,8 @@ export function ColourCluster({
   lineStyle?: string;
   /** The line's width in page px, for the preview card. */
   widthPx?: number;
+  /** Several picked marks that differ: no colour shows as the current one. */
+  mixed?: boolean;
   onChange: (change: ColourChange) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -1033,6 +1038,7 @@ export function ColourCluster({
           ring={color}
           center={hasFill ? (filled ? fillColor : "transparent") : color}
           label={hasFill ? "Border and fill colors" : "Color"}
+          mixed={mixed}
           onOpen={() => {
             setTab(hasFill ? "fill" : "border");
             setOpen((next) => !next);
@@ -1040,7 +1046,8 @@ export function ColourCluster({
         />
       ) : (
         <QuickColourDots
-          value={color}
+          value={mixed ? null : color}
+          customActive={mixed ? false : undefined}
           colours={colours}
           names={names}
           onPick={(hex: string) => onChange({ color: hex, opacity: Math.max(opacity, minOpacity ?? MIN_STROKE_OPACITY) })}
@@ -1243,7 +1250,7 @@ export function EndsPill({
   );
 }
 
-function EndingsCard({
+export function EndingsCard({
   start,
   end,
   onChange,

@@ -823,9 +823,9 @@ export function useStrokeAnnotationActions({
   );
 
   const handlePartialErase = useCallback(
-    async (changes: SavedStrokeMutation[]) => {
+    async (changes: SavedStrokeMutation[], stepGroupId: string | null = null) => {
       const batches = saveBatches(changes);
-      const historyGroupId = batches.length > 1 ? cryptoRandomUuid() : null;
+      const historyGroupId = stepGroupId ?? (batches.length > 1 ? cryptoRandomUuid() : null);
       await Promise.all(batches.map((batch) => commitSavedStrokeMutation(batch, cryptoRandomUuid(), historyGroupId)));
     },
     [commitSavedStrokeMutation],
@@ -1057,7 +1057,7 @@ function isOfflineNetworkError(error: unknown): boolean {
   );
 }
 
-function cryptoRandomUuid(): string {
+export function cryptoRandomUuid(): string {
   if (
     typeof crypto !== "undefined" &&
     typeof crypto.randomUUID === "function"

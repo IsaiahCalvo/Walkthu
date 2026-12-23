@@ -121,7 +121,8 @@ import {
   type ResizeHandle,
   type TransformSession,
 } from "../selection/stroke-transform-interaction";
-import { SelectionQuickBar, type QuickBarMark } from "../selection/selection-quick-bar";
+import { SelectionQuickBar, type QuickBarStylePatch } from "../selection/selection-quick-bar";
+import { quickBarMark, quickBarPick, restyledByBar, restyledMark } from "../selection/quick-bar-pick";
 import {
   AddVertexGlyph,
   addVertexHandleStyle,
@@ -143,6 +144,14 @@ import {
   unionSelectionBox,
 } from "../selection/suite-selection-frame";
 import { isCopyDragEvent, useMoveModifierHeld } from "../selection/move-modifier";
+import {
+  holdPick,
+  holdPickOnEveryPage,
+  registerPickMover,
+  unionPickBox,
+  type PickBox,
+  type PickMover,
+} from "../selection/pick-move";
 import { beginAreaSelectFromMark, cancelAreaSelect } from "../selection/area-select-press";
 import {
   canGrabPick,
@@ -213,6 +222,7 @@ import { erasedChanges } from "./erase-session";
 import { advancePartialErase, type PartialErase } from "./partial-erase";
 import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import {
+  cryptoRandomUuid,
   useStrokeAnnotationActions,
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
@@ -247,7 +257,10 @@ import {
   NUDGE_HELD_GRACE_MS,
   NUDGE_IDLE_COMMIT_MS,
   isArrowKey,
+  marksBox,
+  marksByPage,
   nudgeDeltaForKey,
+  nudgeShift,
   nudgedStrokes,
   arrangeStackItems,
   restackKeyMove,
@@ -303,7 +316,6 @@ import { groupChanges, groupMates, groupMenuPlan, regroupedCopies } from "./mark
 import { HATCH_LINE_WIDTH_PT } from "@/lib/markup-geometry/hatch";
 import {
   markFontVars,
-  patchTextFormat,
   textBoxFrame,
   textBoxPaddingPx,
   type TextBoxFrame,
@@ -352,7 +364,7 @@ import {
   setMarkupPageSize,
 } from "../markups/markups-store";
 import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
-import { ANNOTATION_MUTATION_LIMITS, CLOUD_SHAPE_KINDS } from "@/lib/annotation-mutation";
+import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { PLACE_STAMP_EVENT, getPickedStamp, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { mergeMarkPaint } from "./mark-paint";
 import { ADD_MARK_EVENT, type AddMarkRequest } from "./add-mark-request";
@@ -944,50 +956,7 @@ export function StrokeLayer({
           .find(({ candidate }) => candidate.id === annotationId);
         if (!found) return;
         const annotation = found.candidate;
-        const color =
-          typeof patch.color === "string" &&
-          /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(
-            patch.color,
-          )
-            ? patch.color
-            : annotation.stroke.color;
-        const widthPx =
-          Number.isFinite(patch.widthPx) &&
-          Number(patch.widthPx) > 0 &&
-          Number(patch.widthPx) <= 200
-            ? Number(patch.widthPx)
-            : annotation.stroke.widthPx;
-        const opacity =
-          Number.isFinite(patch.opacity) &&
-          Number(patch.opacity) >= 0.05 &&
-          Number(patch.opacity) <= 1
-            ? Number(patch.opacity)
-            : annotation.stroke.opacity;
-        const restyled = restyledStroke(
-          { ...annotation.stroke, color, widthPx, opacity },
-          patch,
-          getMarkupPageSize(found.pageKey),
-        );
-        const text = restyled.text;
-        if (text && text.kind !== "stamp") {
-          let nextText = text;
-          if (
-            Number.isFinite(patch.fontSizePx) &&
-            Number(patch.fontSizePx) >= 6 &&
-            Number(patch.fontSizePx) <= 200
-          ) {
-            nextText = { ...nextText, fontSizePx: Number(patch.fontSizePx) };
-          }
-          if (patch.textFormat) {
-            const { format, ...rest } = nextText;
-            const nextFormat = patchTextFormat(format, patch.textFormat);
-            nextText = { ...rest, ...(nextFormat ? { format: nextFormat } : {}) };
-          }
-          if (nextText !== text) {
-            restyled.text = nextText;
-          }
-        }
-        void handleStrokeUpdated(annotation, restyled);
+        void handleStrokeUpdated(annotation, restyledMark(annotation.stroke, patch, getMarkupPageSize(found.pageKey)));
       },
     );
   }, [
@@ -1407,9 +1376,22 @@ export function StrokeLayer({
   useEffect(() => {
     nudgeTargetsRef.current = nudgeTargets;
   }, [nudgeTargets]);
+  // The Nodes picked with the marks, held from the first arrow key.
+  const nudgeNodesRef = useRef<ReturnType<typeof holdPickOnEveryPage>>(new Map());
+  const [nudgeNodeBoxes, setNudgeNodeBoxes] = useState<ReadonlyMap<string, PickBox> | undefined>();
   const nudgePreview = useMemo(
-    () => (nudge ? nudgedStrokes(nudgeTargets, nudge, annotationPageKey) : null),
-    [nudge, nudgeTargets],
+    () => (nudge ? nudgedStrokes(nudgeTargets, nudge, annotationPageKey, nudgeNodeBoxes) : null),
+    [nudge, nudgeNodeBoxes, nudgeTargets],
+  );
+  const shiftNudgedNodes = useCallback(
+    (by: { dxPt: number; dyPt: number }, act: (mover: PickMover, dx: number, dy: number) => void) => {
+      const marks = marksByPage(nudgeTargetsRef.current, annotationPageKey);
+      for (const [page, { mover, box }] of nudgeNodesRef.current) {
+        const shift = nudgeShift(page, unionPickBox([box, marksBox(marks.get(page) ?? [])]), by);
+        act(mover, shift?.dx ?? 0, shift?.dy ?? 0);
+      }
+    },
+    [],
   );
   const commitNudge = useCallback(() => {
     if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
@@ -1417,14 +1399,18 @@ export function StrokeLayer({
     const pending = nudgeRef.current;
     nudgeRef.current = null;
     if (!pending) return;
-    const moved = nudgedStrokes(nudgeTargetsRef.current, pending, annotationPageKey);
+    const nodeBoxes = new Map([...nudgeNodesRef.current].map(([page, held]) => [page, held.box]));
+    const moved = nudgedStrokes(nudgeTargetsRef.current, pending, annotationPageKey, nodeBoxes);
     const changes = nudgeTargetsRef.current.flatMap((annotation) => {
       const stroke = moved.get(annotation.id);
       return stroke ? [{ annotation, stroke }] : [];
     });
-    if (changes.length > 0) void handlePartialErase(changes);
+    const stepId = nodeBoxes.size > 0 ? cryptoRandomUuid() : null;
+    if (stepId) shiftNudgedNodes(pending, (mover, dx, dy) => mover.drop(dx, dy, stepId));
+    nudgeNodesRef.current = new Map();
+    if (changes.length > 0) void handlePartialErase(changes, stepId);
     setNudge(null);
-  }, [handlePartialErase]);
+  }, [handlePartialErase, shiftNudgedNodes]);
   const commitNudgeRef = useRef(commitNudge);
   useEffect(() => {
     commitNudgeRef.current = commitNudge;
@@ -1444,12 +1430,17 @@ export function StrokeLayer({
       const delta = nudgeDeltaForKey(event);
       if (!delta || event.defaultPrevented) return;
       if (shouldIgnoreViewerHotkeyTarget(event.target) || ownsArrowKeys(event.target)) return;
-      if (nudgeTargetsRef.current.length === 0) return;
+      if (!nudgeRef.current) {
+        nudgeNodesRef.current = holdPickOnEveryPage(walkthroughId, "nodes");
+        setNudgeNodeBoxes(new Map([...nudgeNodesRef.current].map(([page, held]) => [page, held.box])));
+      }
+      if (nudgeTargetsRef.current.length === 0 && nudgeNodesRef.current.size === 0) return;
       event.preventDefault();
       const current = nudgeRef.current ?? { dxPt: 0, dyPt: 0 };
       const next = { dxPt: current.dxPt + delta.dx, dyPt: current.dyPt + delta.dy };
       nudgeRef.current = next;
       setNudge(next);
+      shiftNudgedNodes(next, (mover, dx, dy) => mover.preview(dx, dy));
       if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
       // Saved after a key-up; this longer wait covers a key-up never seen.
       nudgeTimerRef.current = window.setTimeout(() => commitNudgeRef.current(), NUDGE_HELD_GRACE_MS);
@@ -1459,15 +1450,19 @@ export function StrokeLayer({
       if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
       nudgeTimerRef.current = window.setTimeout(() => commitNudgeRef.current(), NUDGE_IDLE_COMMIT_MS);
     };
+    // A press starts something new: what the arrows moved is saved first.
+    const onPress = () => commitNudgeRef.current();
+    window.addEventListener("pointerdown", onPress, true);
     window.addEventListener("keydown", onKeyDownCapture, true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     return () => {
+      window.removeEventListener("pointerdown", onPress, true);
       window.removeEventListener("keydown", onKeyDownCapture, true);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [ownsActiveViewer]);
+  }, [ownsActiveViewer, shiftNudgedNodes, walkthroughId]);
 
   // Survey's draw-order keys, and Shift+S for the snapping switch.
   const [snapNotice, setSnapNotice] = useState<string | null>(null);
@@ -1878,7 +1873,8 @@ type PageStrokeOverlayProps = {
     annotation: ServerAnnotationRecord,
     stroke: AnnotationStroke,
   ) => void;
-  onPartialErase: (changes: SavedStrokeMutation[]) => void | Promise<void>;
+  /** Changes saved with the same step id undo together. */
+  onPartialErase: (changes: SavedStrokeMutation[], stepId?: string | null) => void | Promise<void>;
   /** The saved text box whose words are open for typing, or null. */
   onEditingText: (annotationId: string | null) => void;
   onPartialEraseRejected: () => void;
@@ -2003,9 +1999,13 @@ function PageStrokeOverlay({
   // along here, and the group stops whole at the page edge.
   const groupMoveRef = useRef<{
     members: AnnotationRecord[];
-    bounds: { left: number; top: number; right: number; bottom: number };
+    bounds: PickBox;
+    /** The Nodes picked with the marks; they come along (Survey). */
+    nodes: PickMover | null;
   } | null>(null);
   const [groupPreview, setGroupPreview] = useState<ReadonlyMap<string, AnnotationStroke> | null>(null);
+  /** How far the group has moved, in page fractions, for the Nodes in it. */
+  const droppedShiftRef = useRef({ dx: 0, dy: 0 });
   // Nightly "suite-match": resizing or turning several picked marks with the
   // group frame's grabbers (Survey's group-resize / group-rotate). The
   // session's annotationId is the lead member; every member is listed here.
@@ -2947,19 +2947,26 @@ function PageStrokeOverlay({
                 !candidate.stroke.locked,
             )
           : [];
+      const nodes =
+        mode === "move" && selectedAnnotationIds.has(annotation.id)
+          ? holdPick(walkthroughId, "nodes", pageKey)
+          : null;
       const bounds =
-        members.length > 0
-          ? marksBounds(
-              [annotation, ...members].map((member) =>
-                withFittedTextBoxHeight(
-                  member.stroke as CanonicalAnnotationStroke,
-                  pageRect.w,
-                  pageRect.h,
+        members.length > 0 || nodes
+          ? unionPickBox([
+              marksBounds(
+                [annotation, ...members].map((member) =>
+                  withFittedTextBoxHeight(
+                    member.stroke as CanonicalAnnotationStroke,
+                    pageRect.w,
+                    pageRect.h,
+                  ),
                 ),
               ),
-            )
+              nodes?.box,
+            ])
           : null;
-      groupMoveRef.current = bounds ? { members, bounds } : null;
+      groupMoveRef.current = bounds ? { members, bounds, nodes: nodes?.mover ?? null } : null;
       setGroupPreview(null);
       const movingIds = new Set([annotation.id, ...members.map((member) => member.id)]);
       const snapTargets = annotations.flatMap((candidate) => {
@@ -2979,7 +2986,7 @@ function PageStrokeOverlay({
           }
         : null;
       setSnapGuides(null);
-      if (!groupMoveRef.current || !multi) onSelectAnnotation(annotation.id);
+      if (!groupMoveRef.current || !(multi || nodes)) onSelectAnnotation(annotation.id);
       setTransformDragging(false);
       transformAnnotationRef.current = annotation;
       setTransformSession({
@@ -3005,13 +3012,68 @@ function PageStrokeOverlay({
       eventToPercent,
       onChangeSelection,
       onSelectAnnotation,
+      pageKey,
       pageRect.h,
       pageRect.w,
       selectedAnnotationIds,
       suiteMatch,
       visualScreenToLocalScale,
+      walkthroughId,
     ],
   );
+
+  // Nodes held for a move are let go when it ends or is called off.
+  useEffect(() => {
+    if (!transformSession) return;
+    const nodes = groupMoveRef.current?.nodes;
+    return () => nodes?.cancel();
+  }, [transformSession]);
+
+  // The marks picked on this page, for a drag that starts on a picked Node.
+  const [movedWithNodes, setMovedWithNodes] = useState(false);
+  const pickedToMoveRef = useRef<{ annotation: AnnotationRecord; stroke: AnnotationStroke }[]>([]);
+  const pickMoverSourceRef = useRef({ annotations, onPartialErase, selectedAnnotationIds });
+  useLayoutEffect(() => {
+    pickMoverSourceRef.current = { annotations, onPartialErase, selectedAnnotationIds };
+  });
+  useEffect(() => {
+    if (!canMutate) return;
+    const movedBy = (dx: number, dy: number) =>
+      pickedToMoveRef.current.flatMap(({ annotation, stroke }) => {
+        const next = shiftMark(stroke as CanonicalAnnotationStroke, dx, dy);
+        return next ? [{ annotation, stroke: next as AnnotationStroke }] : [];
+      });
+    const letGo = () => {
+      pickedToMoveRef.current = [];
+      setGroupPreview(null);
+      setMovedWithNodes(false);
+    };
+    return registerPickMover(walkthroughId, "marks", pageKey, {
+      begin() {
+        const source = pickMoverSourceRef.current;
+        pickedToMoveRef.current = source.annotations
+          .filter(
+            (annotation) =>
+              source.selectedAnnotationIds.has(annotation.id) &&
+              !annotation.id.startsWith("optimistic-") &&
+              !annotation.stroke.textMarkup &&
+              !annotation.stroke.locked,
+          )
+          .map((annotation) => ({ annotation, stroke: annotation.stroke }));
+        return marksBox(pickedToMoveRef.current);
+      },
+      preview(dx, dy) {
+        setMovedWithNodes(true);
+        setGroupPreview(new Map(movedBy(dx, dy).map(({ annotation, stroke }) => [annotation.id, stroke])));
+      },
+      drop(dx, dy, groupId) {
+        const changes = dx === 0 && dy === 0 ? [] : movedBy(dx, dy);
+        letGo();
+        if (changes.length > 0) void pickMoverSourceRef.current.onPartialErase(changes, groupId);
+      },
+      cancel: letGo,
+    });
+  }, [canMutate, pageKey, walkthroughId]);
 
   // Nightly "suite-match": a press on the group frame's resize or rotate
   // grabber starts a transform of every picked mark (Survey's group-resize /
@@ -3875,6 +3937,13 @@ function PageStrokeOverlay({
             if (next) moved.set(member.id, next as AnnotationStroke);
           }
           setGroupPreview(moved);
+          // A copy leaves the Nodes where they are.
+          const copying = e.ctrlKey || e.metaKey;
+          group.nodes?.preview(
+            copying ? 0 : transform.dx / pageRect.w,
+            copying ? 0 : transform.dy / pageRect.h,
+          );
+          droppedShiftRef.current = { dx: transform.dx / pageRect.w, dy: transform.dy / pageRect.h };
         }
         if (snapping && transform.kind === "move") {
           guides = moveGuides(snap.box!, transform.dx, transform.dy, snap.targets);
@@ -4236,13 +4305,15 @@ function PageStrokeOverlay({
             ]);
           } else if (annotation && group && groupPreview) {
             // One save and one undo step for the whole group.
+            const stepId = group.nodes ? cryptoRandomUuid() : null;
+            if (stepId) group.nodes?.drop(droppedShiftRef.current.dx, droppedShiftRef.current.dy, stepId);
             void onPartialErase([
               { annotation, stroke: transformPreview.stroke },
               ...group.members.flatMap((member) => {
                 const stroke = groupPreview.get(member.id);
                 return stroke ? [{ annotation: member, stroke }] : [];
               }),
-            ]);
+            ], stepId);
           } else if (annotation) {
             onUpdateAnnotation(annotation, transformPreview.stroke);
           }
@@ -5389,6 +5460,18 @@ function PageStrokeOverlay({
   const groupMembers = suiteGroup
     ? annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id))
     : [];
+  /** A change from the small bar, on every picked mark that takes it: one Undo. */
+  const restylePick = (members: AnnotationRecord[], patch: QuickBarStylePatch) => {
+    const pageSize = getMarkupPageSize(pageKey);
+    const changes = members
+      .filter((member) => !member.stroke.locked)
+      .map((annotation) => ({ annotation, stroke: restyledByBar(annotation.stroke, patch, pageSize) }));
+    if (changes.length === 1 || changes.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+      for (const { annotation, stroke } of changes) onUpdateAnnotation(annotation, stroke);
+    } else if (changes.length > 1) {
+      void onPartialErase(changes);
+    }
+  };
   const groupAllowed =
     suiteGroup && canMutate && groupBox && !groupMembers.some((member) => member.id.startsWith("optimistic-"))
       ? groupHandlesAllowed(groupMembers.map((member) => member.stroke as CanonicalAnnotationStroke))
@@ -5434,7 +5517,7 @@ function PageStrokeOverlay({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [heldPointerId]);
-  const selectionGesture = transformSession !== null && transformDragging;
+  const selectionGesture = (transformSession !== null && transformDragging) || movedWithNodes;
   // Survey w58: Cmd / Ctrl held hides the resize grabbers (rotate stays),
   // never pulling one out from under a resize already in progress.
   const modifierMove =
@@ -7310,19 +7393,9 @@ function PageStrokeOverlay({
         <SelectionQuickBar
           frameRef={selectionFrameRef}
           visible={!selectionGesture && !textEdit}
-          mark={selectedStroke.image ? undefined : quickBarMark(selectedAnnotation.kind, selectedStroke)}
-          onEditText={
-            isEditableTextAnnotation(selectedAnnotation)
-              ? () => beginTextEdit(selectedAnnotation)
-              : undefined
-          }
+          mark={quickBarMark(selectedAnnotation)}
           onComment={openMarkComment(selectedAnnotation)}
-          onStyle={(patch) =>
-            dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
-              walkthroughId,
-              patch,
-            })
-          }
+          onStyle={(patch) => restylePick([selectedAnnotation], patch)}
           onDuplicate={() => onMarkCommand("duplicate", [selectedAnnotation])}
           onDelete={() => onMarkCommand("delete", [selectedAnnotation])}
           onProperties={
@@ -7340,8 +7413,15 @@ function PageStrokeOverlay({
           frameRef={groupFrameRef}
           visible={!selectionGesture && !textEdit}
           count={groupMembers.length}
+          mark={quickBarPick(groupMembers)}
+          onStyle={(patch) => restylePick(groupMembers, patch)}
           onDuplicate={groupLocked ? undefined : () => onMarkCommand("duplicate", groupMembers)}
           onDelete={groupLocked ? undefined : () => onMarkCommand("delete", groupMembers)}
+          onProperties={
+            isWebFeatureOn("properties-panel")
+              ? () => setPropertiesPanelOpen(true)
+              : undefined
+          }
           onMore={(point) => openCanvasMenu(point, groupMembers[0].id)}
         />
       ) : null}
@@ -7753,34 +7833,6 @@ function arrangeMenuItems(
       ],
     },
   ];
-}
-
-/** What the picked mark's quick bar shows, read from the mark itself. */
-function quickBarMark(kind: AnnotationRecord["kind"], stroke: AnnotationStroke): QuickBarMark {
-  const shapeKind = stroke.shape?.kind;
-  const shapeTool = shapeKind ? `shape-${shapeKind}` : null;
-  const fillable = Boolean(
-    shapeKind && ["rect", "ellipse", "polygon"].includes(shapeKind) && !stroke.measure,
-  );
-  const cloudable = Boolean(
-    shapeKind && (CLOUD_SHAPE_KINDS as readonly string[]).includes(shapeKind) && !stroke.measure,
-  );
-  return {
-    tool: kind === "highlighter" ? "highlighter" : shapeTool ?? "pen",
-    color: stroke.color,
-    opacity: stroke.opacity,
-    widthPx: stroke.widthPx,
-    lineStyle: stroke.lineStyle ?? "solid",
-    fillable,
-    fillColor: stroke.shape?.fillColor ?? "none",
-    fillOpacity: stroke.shape?.fillOpacity,
-    lineStyles: shapeKind
-      ? cloudable
-        ? ["solid", "dashed", "dotted", "longDash", "dashDot", "cloud"]
-        : ["solid", "dashed", "dotted", "longDash", "dashDot"]
-      : [],
-    locked: Boolean(stroke.locked),
-  };
 }
 
 /**
