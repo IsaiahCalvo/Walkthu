@@ -101,12 +101,8 @@ jobs:
       - name: Pinch and flick
         timeout-minutes: 20
         run: |
-          xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$OUT/video.mov" > /dev/null 2>&1 &
-          video=$!
-          rc=0
-          node survey/.github/ios-sim/fingers/run.mjs http://127.0.0.1:4173/try || rc=$?
-          kill -INT $video; wait $video || true
-          exit $rc
+          # No film: filming slows this Mac, and the frames are the score.
+          node survey/.github/ios-sim/fingers/run.mjs http://127.0.0.1:4173/try
 
       - name: Keep the results
         if: always() && env.OUT != ''
