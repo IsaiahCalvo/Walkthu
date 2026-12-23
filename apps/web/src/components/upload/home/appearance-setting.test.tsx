@@ -100,10 +100,10 @@ describe("Appearance (KAL-907)", () => {
     render(<AccountSection user={user} />);
     // Survey's Display section: one Appearance row, the choices at its right.
     const block = screen.getByRole("heading", { name: "Display" }).closest("section") as HTMLElement;
-    const group = within(block).getByRole("group", { name: "Appearance" });
-    const choices = within(group).getAllByRole("button");
+    const group = within(block).getByRole("radiogroup", { name: "Appearance" });
+    const choices = within(group).getAllByRole("radio");
     expect(choices.map((b) => b.textContent)).toEqual(["Light", "Dark", "Match system"]);
-    expect(within(block).getByRole("button", { name: "Dark" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(block).getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
     expect(within(block).getByText("Light, dark, or the same as this device. Saved on this device.")).toBeTruthy();
     // Right under Profile, as Survey's and Plot's General.
     const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
@@ -112,14 +112,14 @@ describe("Appearance (KAL-907)", () => {
 
   it("saves the choice on the device under kalvoe.appearance and paints it at once", () => {
     render(<AppearanceBlock />);
-    fireEvent.click(screen.getByRole("button", { name: "Light" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Light" }));
     expect(window.localStorage.getItem("kalvoe.appearance")).toBe("light");
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(screen.getByRole("button", { name: "Light" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Light" }).getAttribute("aria-checked")).toBe("true");
     // Taking hold at once: no Save changes bar.
     expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Dark" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(window.localStorage.getItem("kalvoe.appearance")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
@@ -127,7 +127,7 @@ describe("Appearance (KAL-907)", () => {
   it("opens on the saved choice", () => {
     window.localStorage.setItem("kalvoe.appearance", "system");
     render(<AppearanceBlock />);
-    expect(screen.getByRole("button", { name: "Match system" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Match system" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("sets the mode before the first paint, from the same key", () => {
@@ -184,7 +184,7 @@ describe("Appearance (KAL-907)", () => {
       window.dispatchEvent(new StorageEvent("storage", { key: "kalvoe.appearance", newValue: "light" }));
     });
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(screen.getByRole("button", { name: "Light" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Light" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("has a light value for every grey, text, accent and shadow Home paints with", () => {

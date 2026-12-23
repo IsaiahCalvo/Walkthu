@@ -247,7 +247,7 @@ describe("Phone 44px touch targets (#411)", () => {
     expect(view.closest('[data-testid="home-ledger-head"]')?.className).toContain("phone:hidden");
 
     for (const label of ["Low (32 kbps)", "High (128 kbps)", "Auto", "Offline"]) {
-      const btn = screen.getByRole("button", { name: label });
+      const btn = screen.getByRole(label.includes("kbps") ? "radio" : "button", { name: label });
       expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
       expect(btn.className).toContain("phone:min-h-[44px]");
     }

@@ -143,12 +143,12 @@ describe("Settings > General, as Survey's", () => {
     expect(row.className).toContain("justify-between");
     expect(within(row).getByText("Appearance").className).toContain("font-semibold");
     expect(within(row).getByText("Light, dark, or the same as this device. Saved on this device.")).toBeTruthy();
-    const group = within(row).getByRole("group", { name: "Appearance" });
+    const group = within(row).getByRole("radiogroup", { name: "Appearance" });
     expect(group.getAttribute("data-segment-size")).toBe("sm");
     // Survey's ButtonGroup size="sm": 26px picks of 11px words, 10px in.
-    expect(within(group).getByRole("button", { name: "Light" }).className).toContain("min-h-[26px]");
-    expect(within(group).getByRole("button", { name: "Light" }).className).toContain("text-[11px]");
-    expect(within(group).getByRole("button", { name: "Light" }).className).toContain("px-2.5");
+    expect(within(group).getByRole("radio", { name: "Light" }).className).toContain("min-h-[26px]");
+    expect(within(group).getByRole("radio", { name: "Light" }).className).toContain("text-[11px]");
+    expect(within(group).getByRole("radio", { name: "Light" }).className).toContain("px-2.5");
   });
 
   it("lays the Account actions out as Survey's rows, Your data first, Delete last and red", () => {
@@ -174,7 +174,7 @@ describe("Settings > General, as Survey's", () => {
     const titles = Array.from(sharing.querySelectorAll<HTMLElement>("[data-pref-row]")).map((row) => row.getAttribute("data-pref-row"));
     expect(titles).toEqual(["Default expiry", "Watermark", "Download"]);
     expect(within(sharing).getByRole("switch", { name: "Watermark" })).toBeTruthy();
-    expect(within(sharing).getByRole("group", { name: "Default expiry" }).getAttribute("data-segment-size")).toBe("sm");
+    expect(within(sharing).getByRole("radiogroup", { name: "Default expiry" }).getAttribute("data-segment-size")).toBe("sm");
   });
 
   it("uses Survey's heading and section values", () => {

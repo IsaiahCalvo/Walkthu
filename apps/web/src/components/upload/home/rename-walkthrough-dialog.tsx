@@ -8,7 +8,6 @@ import {
   DIALOG_FOOT,
   DIALOG_HEAD,
   DIALOG_INPUT,
-  DIALOG_LABEL,
   DIALOG_SCRIM,
   DIALOG_TITLE,
   buttonClass, dialogLeavingProps } from "@/components/dialog-look";
@@ -89,7 +88,7 @@ export function RenameWalkthroughDialog({
           <DialogCloseButton onClick={onClose} disabled={saving} />
         </div>
         <label className={`${DIALOG_BODY} block`}>
-          <span className={`${DIALOG_LABEL} mb-1.5 block`}>Name</span>
+          <span className={"mb-1.5 block text-[11px] leading-[1.5] text-[var(--ink-muted)]"}>Name</span>
           <input
             autoFocus
             onFocus={(event) => event.currentTarget.select()}

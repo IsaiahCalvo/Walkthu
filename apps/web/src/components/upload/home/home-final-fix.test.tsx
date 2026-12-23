@@ -222,7 +222,7 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
       .toBe("Moves it into the project you pick.Also leaves: Lobby, Roof and Annex");
     fireEvent.click(screen.getByRole("option", { name: "Roof" }));
     expect(screen.getByTestId("move-to-project-also").textContent).toBe("Also leaves: Lobby and Annex");
-    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Copy" }));
     expect(screen.queryByTestId("move-to-project-also")).toBeNull();
   });
 
