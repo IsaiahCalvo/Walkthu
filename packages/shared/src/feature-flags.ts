@@ -146,19 +146,22 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   // KAL-953 step 2: the phone app's plan screen on Survey's page engine, in a
   // WebView running the app-bundled phone-plan page (apps/web/phone-plan.html).
+  // On for everyone since KAL-966 (2026-12-22).
   "phone-plan-engine": Object.freeze({
     label:
       "Phone plan on Survey's page engine: the phone's plan pages, pinch, pan, zoom, Nodes and marks run Survey's own engine",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   // KAL-966: the phone app shows Walkthru's web screens in a WebView, the
   // way Survey's phone app shows survey.kalvoe.com, so one code base serves
-  // web and phone. Native keeps sign-in (and later recording, camera, the
-  // offline store). packages/shared phone-web-shell.ts.
+  // web and phone. Native keeps sign-in, recording and the offline store.
+  // On for everyone since 2026-12-22. packages/shared phone-web-shell.ts.
   "phone-web-shell": Object.freeze({
     label:
       "Phone app on Walkthru's web screens: Home, walks, plans and tools are the web app's own, as in Survey's phone app",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
 } satisfies Record<string, FeatureFlag>);
 
