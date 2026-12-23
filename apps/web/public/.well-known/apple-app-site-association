@@ -1,0 +1,23 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["T3KR4X5869.com.kalvoe.walkthrough"],
+        "components": [
+          { "/": "/auth", "?": { "error": "?*" }, "exclude": true, "comment": "A sign-in coming back to the browser it started in" },
+          { "/": "/auth", "?": { "code": "?*" }, "exclude": true },
+          { "/": "/" },
+          { "/": "/try" },
+          { "/": "/guest" },
+          { "/": "/settings" },
+          { "/": "/import" },
+          { "/": "/walkthroughs/*" },
+          { "/": "/shared/*" },
+          { "/": "/invites/*" },
+          { "/": "/survey-projects/*" },
+          { "/": "/auth" }
+        ]
+      }
+    ]
+  }
+}

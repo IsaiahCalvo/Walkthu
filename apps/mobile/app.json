@@ -108,6 +108,25 @@
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
       "package": "com.kalvoe.walkthrough",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "path": "/" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "path": "/try" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "path": "/guest" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "path": "/settings" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "path": "/import" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "path": "/auth" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "pathPrefix": "/walkthroughs/" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "pathPrefix": "/shared/" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "pathPrefix": "/invites/" },
+            { "scheme": "https", "host": "walkthru.kalvoe.com", "pathPrefix": "/survey-projects/" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-icon-foreground.png",
         "monochromeImage": "./assets/app-icon-monochrome.png",
