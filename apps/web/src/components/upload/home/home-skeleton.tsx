@@ -28,6 +28,7 @@ import {
 } from "./home-control-classes";
 import { HomeSearchField } from "./home-search-field";
 import { EditorialSidebar } from "./home-sidebar";
+import { PHONE_ROW_PICTURE } from "../row-picture-height";
 import { useHomePhone } from "./home-pointer";
 import { DENSITY_ROW, homeLedgerColumns, useContentWidth, useHomeColumns, useHomeDensity, type LedgerColumns } from "./home-columns";
 
@@ -198,6 +199,7 @@ const HEAD_WIDTH: Record<LedgerColumns["keys"][number], number> = {
  * the same padding for the list size, a block where each cell's words go. */
 function SkeletonList({ columns, density }: { columns: LedgerColumns; density: keyof typeof DENSITY_ROW }) {
   const row = DENSITY_ROW[density];
+  const pictureHeight = useHomePhone() ? PHONE_ROW_PICTURE.height : row.thumb;
   return (
     <>
       <div className={`${LEDGER_HEAD} grid items-center phone:hidden`} style={{ gridTemplateColumns: columns.template }} data-testid="home-skeleton-head">
@@ -212,7 +214,7 @@ function SkeletonList({ columns, density }: { columns: LedgerColumns; density: k
           <div className={`col-span-full row-start-1 grid grid-cols-subgrid items-center ${DOCUMENT_ROW_BUTTON}`} style={{ minHeight: density === "large" ? row.height : undefined }}>
             <span className="px-2 empty:px-0 phone:px-0" />
             <span className={DOCUMENT_PICTURE}>
-              <SkeletonBlock w={Math.round(row.thumb * 0.77)} h={row.thumb} paper />
+              <SkeletonBlock w={Math.round(pictureHeight * 0.77)} h={pictureHeight} paper />
             </span>
             <span className={DOCUMENT_FILE} style={{ paddingTop: row.pad, paddingBottom: row.pad }}>
               <Line className="text-[13px] font-semibold leading-[1.2]" w={skeletonWidth(i)} h={11} />

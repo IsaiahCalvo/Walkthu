@@ -36,14 +36,15 @@ export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:shadow-[inset_0_0_0_100
 // action; the red one deletes. globals.css gives each its hover and press.
 // Disabled, as Survey: the words fade to --disabled-ink, and a filled
 // button drops its fill for the panel's (KAL-810).
+// A phone keeps the 11px words and 8px sides in a 44px box, as Survey's.
 // Each size is one class list, so no two heights or paddings ever fight.
 type ButtonKind = "ghost" | "word" | "primary" | "danger" | "danger-outline" | "accent-outline";
 type ButtonSize = "xs" | "sm" | "md";
 const BUTTON_SHAPE =
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[11px] [&_svg]:w-[11px]";
 const BUTTON_SIZE: Record<ButtonSize, string> = {
-  xs: "h-6 min-w-6 px-1.5 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-2.5 pointer-coarse:text-[12px] phone:h-auto phone:min-h-[44px] phone:min-w-[44px] phone:px-2.5 phone:text-[12px]",
-  sm: "h-7 px-2 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[13px] phone:h-auto phone:min-h-[44px] phone:px-3 phone:text-[13px]",
+  xs: "h-6 min-w-6 px-1.5 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-2.5 pointer-coarse:text-[12px] phone:h-auto phone:min-h-[44px] phone:min-w-[44px] phone:px-2 phone:text-[11px]",
+  sm: "h-7 px-2 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[13px] phone:h-auto phone:min-h-[44px] phone:px-2 phone:text-[11px]",
   md: "h-8 px-3 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[13px] phone:h-auto phone:min-h-[44px] phone:text-[13px]",
 };
 const BUTTON_KIND: Record<ButtonKind, string> = {
@@ -108,8 +109,9 @@ export const PHONE_HEAD_ACTIONS = "phone:ml-0 phone:gap-2";
 export const PHONE_CONTROL =
   "relative phone:h-7! phone:min-h-7! phone:px-2.5! phone:text-[11px]! phone:after:absolute phone:after:-inset-y-2 phone:after:inset-x-0";
 /** A phone's list is one panel down to the foot of the screen with a line
- * between its rows, 8px in from each side (Survey's "one panel per list"). */
-export const PHONE_PANEL = "phone:mx-2 phone:my-2";
+ * between its rows, 10px in from each side and off the foot bar, 8px under
+ * the head (Survey's "one panel per list"). */
+export const PHONE_PANEL = "phone:mx-2.5 phone:mt-2 phone:mb-2.5";
 export const DOCUMENT_HEAD = `${PAGE_HEAD} ${PHONE_HEAD}`;
 export const DOCUMENT_TITLE_ROW = `${PAGE_HEAD_TITLE} shrink-0 phone:flex phone:items-center phone:gap-2`;
 export const DOCUMENT_COUNT = `${PAGE_HEAD_COUNT} gap-2.5 phone:mt-0 phone:h-7 phone:flex-1`;
@@ -179,9 +181,9 @@ export const LIST_CARD_NAME = "block min-w-0 truncate text-[13px] font-semibold 
  * Survey's rename field's height (35px), so a name alone keeps that height.
  */
 export const DETAIL_HEAD =
-  "flex min-h-16 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-2.5 border-b border-[var(--rule)] px-[18px] py-3.5";
+  "flex min-h-16 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-2.5 border-b border-[var(--rule)] px-[18px] py-3.5 phone:px-2.5 phone:py-3";
 export const DETAIL_TITLE =
-  "min-w-0 truncate text-[22px] font-bold leading-[35px] tracking-[-0.015em] text-[var(--ink)]";
+  "min-w-0 truncate text-[22px] font-bold leading-[35px] tracking-[-0.015em] text-[var(--ink)] phone:text-[16px] phone:leading-[24px] phone:tracking-normal";
 /** Survey's 24px square icon button (.hub-icon-btn) with its 14px glyph. */
 export const ICON_BUTTON =
   "inline-grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11";

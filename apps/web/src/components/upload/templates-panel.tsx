@@ -739,11 +739,13 @@ export function TemplatesPanel({
         phone={phone}
         phoneHeaderSlot={phoneHeaderSlot}
         phoneCount={!phoneDetail && templateSelectMode ? `${visibleSelectedTemplateIds.length} selected` : undefined}
-        phoneSelect={!phoneDetail && (templateSelectMode || listedTemplates.length > 0) ? (
+        phoneSelect={!phoneDetail ? (
           <SelectToggle
             look="count"
             testId="template-select-toggle"
             active={templateSelectMode}
+            // Nothing to pick: Select stays, dimmed, and says so (Survey).
+            disabled={!templateSelectMode && listedTemplates.length === 0}
             onChange={(on) => (on ? startTemplateSelectMode() : exitTemplateSelectMode())}
           />
         ) : null}
@@ -820,7 +822,7 @@ export function TemplatesPanel({
         // through here; the phone alone loses the page's side gutters.
         className={`grid flex-1 items-stretch gap-2 ${
           phone
-            ? "grid-cols-1 p-2"
+            ? "grid-cols-1 px-2.5 pb-2.5 pt-2"
             : onePane
               ? "grid-cols-1 px-2 pb-2"
               : `grid-cols-[240px_minmax(0,1fr)] px-2 pb-2 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`
@@ -871,7 +873,7 @@ export function TemplatesPanel({
             ref={editorSectionRef}
             data-testid="template-editor-section"
             aria-label={selectedTemplate ? selectedTemplate.name : "Template"}
-            className={`min-w-0 overflow-hidden ${PAGE_CARD} ${phone ? "rounded-none border-x-0" : ""}`}
+            className={`min-w-0 overflow-hidden ${PAGE_CARD}`}
           >
             {!selectedTemplate ? (
               templates.length > 0 ? (

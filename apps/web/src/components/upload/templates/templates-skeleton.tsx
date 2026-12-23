@@ -50,7 +50,7 @@ export function TemplatesSkeleton() {
       </header>
       {/* The loaded page's own columns (templates-panel.tsx): the list and
           the editor side by side on a desk, the list alone on a phone. */}
-      <div className="grid flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-2 px-2 pb-2 lg:grid-cols-[260px_minmax(0,1fr)] phone:grid-cols-1 phone:pt-2">
+      <div className="grid flex-1 grid-cols-[240px_minmax(0,1fr)] items-stretch gap-2 px-2 pb-2 lg:grid-cols-[260px_minmax(0,1fr)] phone:grid-cols-1 phone:px-2.5 phone:pb-2.5 phone:pt-2">
         <aside aria-hidden="true" className={`flex min-h-0 flex-col overflow-hidden p-2 ${PAGE_CARD} phone:p-0`}>
           <div className={`${LIST_CARD_HEAD} phone:hidden`} data-testid="templates-skeleton-head">
             <button type="button" tabIndex={-1} className={`${BUTTON_PRIMARY} invisible`}>

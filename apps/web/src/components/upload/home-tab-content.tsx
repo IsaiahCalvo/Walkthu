@@ -943,6 +943,8 @@ function HomeTab({
   const phoneHome = useHomePhone();
   const homeRootRef = useRef<HTMLDivElement>(null);
   const [projectsReload, setProjectsReload] = useState(0);
+  // A phone's header names the project that is open (Survey's phone).
+  const [openProjectName, setOpenProjectName] = useState<string | null>(null);
   const pullRefresh = useCallback(() => {
     setSearchRefresh((n) => n + 1);
     setProjectsReload((n) => n + 1);
@@ -962,6 +964,7 @@ function HomeTab({
         user={user}
         onStorage={() => setPicker("storage")}
         phoneHeaderSlotRef={setPhoneHeaderSlot}
+        phoneTitle={shownSection === "projects" ? openProjectName : null}
         templateCount={templates.length}
         walkthroughCount={sidebarWalkthroughCount}
         documentsNav={{
@@ -992,6 +995,7 @@ function HomeTab({
         uploading={uploading}
         onChanged={() => router.refresh()}
         phoneHeaderSlot={phoneHeaderSlot}
+        onPhoneTitle={setOpenProjectName}
       /> : null}
 
       {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} onOpenDocuments={() => selectHomeSection("home")} />}

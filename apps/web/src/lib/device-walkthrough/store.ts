@@ -3,6 +3,7 @@
 // Every change reads the newest record first, inside one transaction, so two
 // tabs on the same file never wipe each other's work.
 
+import { removeLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import type { DeviceWalkthrough } from "./model";
 
 export const DEVICE_WALKTHROUGH_DB_NAME = "walkthru-device-files";
@@ -170,7 +171,10 @@ export async function removeDeviceWalkthrough(id: string, env?: DeviceStoreEnv):
     const transaction = db.transaction([FILES, BYTES], "readwrite");
     transaction.objectStore(FILES).delete(id);
     transaction.objectStore(BYTES).delete(id);
-    return await done(transaction);
+    const gone = await done(transaction);
+    // Its Home picture goes with it.
+    if (gone) void removeLiveThumbnail(id, env);
+    return gone;
   } catch {
     return false;
   }

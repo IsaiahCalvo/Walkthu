@@ -43,10 +43,10 @@ export type SelectAction = {
 const ICON_BUTTON =
   "home-count-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 relative pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2 pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:content-['']";
 const PHONE_ICON_BUTTON = "h-11 w-11 [&_svg]:!h-[18px] [&_svg]:!w-[18px]";
-/** The phone Documents bar's buttons: Survey's 28px boxes with a 16px
- * glyph and a see-through pad to 44px. */
+/** The phone bar's buttons: Survey's 36px boxes with an 18px glyph and a
+ * see-through pad to 44px (hub.css .section-icon-btn.is-phone). */
 const ROW_BAR_BUTTON =
-  "home-count-btn relative inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] [&_svg]:h-4 [&_svg]:w-4 after:absolute after:-inset-2 after:content-[''] aria-disabled:cursor-not-allowed";
+  "home-count-btn relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[6px] [&_svg]:h-[18px] [&_svg]:w-[18px] after:absolute after:-inset-1 after:content-[''] aria-disabled:cursor-not-allowed";
 
 /** The desktop ⋯ is Survey's .hub-icon-btn: a quiet 24px box, a 14px glyph. */
 const MORE_BUTTON =
@@ -97,7 +97,7 @@ export function SelectModeBar({
   testId?: string;
   /** Survey's phone Documents bar (hub.css .documents-select-actions,
    * KAL-907 round 5): it takes the header's second row whole and scrolls
-   * sideways, every action shown (28px boxes 10px apart, a 44px pad each),
+   * sideways, every action shown (36px boxes 10px apart, a 44px pad each),
    * the count up in the first row. */
   rowBar?: boolean;
   /** In a card's own head, beside its icon toggle (Survey's
@@ -119,7 +119,7 @@ export function SelectModeBar({
       // stays put when Select mode starts.
       // Survey's .documents-select-actions: 4px between the word and glyphs.
       className={rowBar
-        ? "-my-2 flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-x-auto overflow-y-hidden px-0.5 [scrollbar-width:none]"
+        ? "-my-2 flex h-11 min-w-0 flex-1 items-center gap-2.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
         : `flex min-w-0 items-center ${phone ? "flex-wrap gap-1" : section ? "gap-0.5" : "ml-2 gap-1"}`}
     >
       {/* How many are picked: shown on a phone, read out everywhere. */}
@@ -143,7 +143,10 @@ export function SelectModeBar({
           data-plain-states=""
           // Survey's select-mode word (SectionIconButton word): 13px/500 in a
           // 28px box, 0 4px, the same 108% / 92% as the glyphs.
-          className={`home-count-btn inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-[6px] px-1 text-[13px] font-medium leading-none text-[var(--ink-soft)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] ${phone && !rowBar ? "min-h-11 px-3" : ""} ${rowBar ? "relative after:absolute after:-inset-y-2 after:-inset-x-1 after:content-['']" : ""}`}
+          className={`home-count-btn inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[6px] font-medium leading-none text-[var(--ink-soft)] hover:text-[var(--ink)] aria-disabled:cursor-not-allowed aria-disabled:text-[var(--disabled-ink)] ${rowBar
+            // On a phone, 15px in a 36px box, 0 6px, with a pad to 44px.
+            ? "relative h-9 min-w-9 px-1.5 text-[15px] after:absolute after:-inset-1 after:content-['']"
+            : `h-7 min-w-7 text-[13px] ${phone ? "min-h-11 px-3" : "px-1"}`}`}
         >
           <span className="home-count-btn__word">{allSelected ? "None" : "All"}</span>
         </button>
@@ -180,7 +183,7 @@ export function SelectModeBar({
         );
       })}
       {/* Survey's ⋯: it comes with the first pick, never before. */}
-      {more.length && (count > 0 || moreAt || phone) ? (
+      {more.length && (count > 0 || moreAt || (phone && !rowBar)) ? (
         <>
           <button
             ref={moreRef}
@@ -303,7 +306,7 @@ export function SelectToggle({
  * a 1.4px edge in --border-strong with no fill, which turns --text-2 under
  * the mouse (its row or button is a `group`); picked, the box fills with the
  * accent and shows Survey's 10px check; a header box with some picked shows
- * the 8px dash. */
+ * the 8px dash. A phone's box is 18px, its check 11px, as Survey's. */
 export function SelectCheckbox({ checked, mixed = false }: { checked: boolean; mixed?: boolean }) {
   const on = checked || mixed;
   return (
@@ -311,7 +314,7 @@ export function SelectCheckbox({ checked, mixed = false }: { checked: boolean; m
       data-testid="walkthrough-card-checkbox"
       data-checked={checked ? "true" : mixed ? "mixed" : "false"}
       aria-hidden="true"
-      className={`inline-grid h-[14px] w-[14px] shrink-0 place-items-center rounded-[var(--radius-check,3px)] border-[1.4px] transition-[background-color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${
+      className={`inline-grid h-[14px] w-[14px] shrink-0 place-items-center phone:h-[18px] phone:w-[18px] phone:[&>svg]:h-[11px]! phone:[&>svg]:w-[11px]! rounded-[var(--radius-check,3px)] border-[1.4px] transition-[background-color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${
         on
           ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
           : "border-[var(--border-strong)] bg-transparent [@media(hover:hover)_and_(pointer:fine)]:group-hover:border-[var(--text-2)]"
