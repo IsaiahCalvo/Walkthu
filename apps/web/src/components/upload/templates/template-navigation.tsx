@@ -509,10 +509,10 @@ export function TemplateListSidebar({
               {doneToggle}
               {selectBar}
             </>
-          ) : templates.length > 0 ? (
-            // Nothing to pick: no Select at all, as Home's lists.
-            <SelectToggle look="icon" testId="template-select-toggle" active={false} onChange={() => onStartSelect()} />
-          ) : null
+          ) : (
+            // Nothing to pick: Select stays, dimmed, and says so (Survey).
+            <SelectToggle look="icon" testId="template-select-toggle" active={false} disabled={templates.length === 0} onChange={() => onStartSelect()} />
+          )
         ) : null}
       </div>}
       {/* Survey's side list: a line on top, full-width 50px rows each with a

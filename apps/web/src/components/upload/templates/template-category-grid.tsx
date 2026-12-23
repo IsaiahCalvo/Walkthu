@@ -258,9 +258,9 @@ export function TemplateCategoryGrid({
                   ]}
                 />
               </>
-            ) : nodeTypes.length > 0 ? (
-              <SelectToggle look="icon" testId="category-select-toggle" active={false} onChange={() => onStartSelect?.()} />
-            ) : null
+            ) : (
+              <SelectToggle look="icon" testId="category-select-toggle" active={false} disabled={nodeTypes.length === 0} onChange={() => onStartSelect?.()} />
+            )
           ) : null}
           {canEdit && !selectMode ? (
             <button
