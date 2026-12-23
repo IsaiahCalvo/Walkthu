@@ -252,6 +252,7 @@
     "src/survey/snapContentIndex.d.ts",
     "src/tabs/tabStripGlide.d.ts",
     "src/utils/alignMarks.d.ts",
+    "src/utils/annotationPreferences.d.ts",
     "src/utils/annotationSize.d.ts",
     "src/utils/autoSelectAfterCommit.d.ts",
     "src/utils/boxDragMove.d.ts",

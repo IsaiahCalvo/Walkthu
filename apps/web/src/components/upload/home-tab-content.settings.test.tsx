@@ -73,7 +73,7 @@ describe("HomeTabContent settings layout", () => {
     expect(screen.getByText("Project p12, document pdf-2")).toBeTruthy();
   });
 
-  it.each(["connected", "nodes", "capture", "subscription"])("opens %s from the mobile Settings menu", (tab) => {
+  it.each(["annotations", "connected", "nodes", "capture", "subscription"])("opens %s from the mobile Settings menu", (tab) => {
     navMocks.search = new URLSearchParams({ section: "settings", tab });
     render(
       <HomeTabContent
