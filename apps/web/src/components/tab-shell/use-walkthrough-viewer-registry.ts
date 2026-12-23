@@ -15,6 +15,7 @@ import {
   replaceWalkthroughContent,
 } from "./tab-shell-payload";
 import type { TabId } from "./tab-state";
+import { gotNoAnswer } from "@/lib/desktop/desktop-app";
 import {
   applyRefreshedAssetUrlsToRegistry,
   collectExpiringAssetStoragePaths,
@@ -38,6 +39,8 @@ const MIN_ASSET_URL_REFRESH_COOLDOWN_MS = MIN_ASSET_URL_REFRESH_TIMER_MS;
 export type WalkthroughViewerLoadError = {
   stage: "initial" | "full";
   message: string;
+  /** The server couldn't be reached at all. */
+  noAnswer?: boolean;
 };
 
 type LoadStage = WalkthroughViewerLoadError["stage"];
@@ -123,7 +126,7 @@ export function useWalkthroughViewerRegistry({
   );
 
   const recordLoadFailure = useCallback(
-    (walkthroughId: string, stage: LoadStage) => {
+    (walkthroughId: string, stage: LoadStage, noAnswer: boolean) => {
       setViewerLoadErrors((previous) => {
         const nextError: WalkthroughViewerLoadError = {
           stage,
@@ -131,11 +134,13 @@ export function useWalkthroughViewerRegistry({
             stage === "initial"
               ? "Couldn’t load this walkthrough."
               : "Some notes and attachments couldn’t load.",
+          noAnswer,
         };
         const current = previous.get(walkthroughId);
         if (
           current?.stage === nextError.stage &&
-          current.message === nextError.message
+          current.message === nextError.message &&
+          current.noAnswer === noAnswer
         ) {
           return previous;
         }
@@ -225,7 +230,7 @@ export function useWalkthroughViewerRegistry({
           walkthroughId,
           error,
         });
-        recordLoadFailure(walkthroughId, "full");
+        recordLoadFailure(walkthroughId, "full", gotNoAnswer(error));
         scheduleLoadRetry(walkthroughId, "full");
       }
     } finally {
@@ -331,7 +336,7 @@ export function useWalkthroughViewerRegistry({
       } catch (error) {
         if (!isAbortError(error)) {
           console.warn("[tab-shell:warm-failed]", { walkthroughId, error });
-          recordLoadFailure(walkthroughId, "initial");
+          recordLoadFailure(walkthroughId, "initial", gotNoAnswer(error));
           scheduleLoadRetry(walkthroughId, "initial");
         }
       } finally {

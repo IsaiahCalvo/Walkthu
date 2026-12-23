@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { gotNoAnswer, loadFailureWords } from "@/lib/desktop/desktop-app";
 import { markWalkthroughOpened } from "@/lib/walkthrough-opened";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { readWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
@@ -32,7 +33,7 @@ type LoadState =
   | { status: "ready"; walkthroughId: string; details: WalkthroughDetails }
   | { status: "not-found"; walkthroughId: string }
   | { status: "wrong-account"; walkthroughId: string }
-  | { status: "error"; walkthroughId: string };
+  | { status: "error"; walkthroughId: string; noAnswer: boolean };
 
 type PreviewState =
   | { status: "loading"; walkthroughId: string }
@@ -128,7 +129,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error("[walkthrough] bootstrap:failed", error);
-        setLoadState({ status: "error", walkthroughId });
+        setLoadState({ status: "error", walkthroughId, noAnswer: gotNoAnswer(error) });
       }
     }
 
@@ -211,8 +212,10 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
   if (currentLoadState.status === "error") {
     return (
       <WalkthroughLoadFailure
-        title="Couldn’t load walkthrough"
-        message="Try the request again."
+        {...loadFailureWords(currentLoadState.noAnswer, {
+          title: "Couldn’t load walkthrough",
+          message: "Try the request again.",
+        })}
         onRetry={() => {
           setLoadState({ status: "loading", walkthroughId });
           setAttempt((value) => value + 1);

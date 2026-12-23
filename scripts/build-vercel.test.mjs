@@ -154,3 +154,11 @@ test("only Teams routes can be embedded", () => {
       : /frame-ancestors 'none'/);
   }
 });
+
+test("a new build of the desktop app's worker is seen at once", () => {
+  const routes = createBuildOutputConfig().routes;
+  const at = routes.findIndex((route) => new RegExp(route.src ?? "^$").test("/desktop-sw.js") && route.headers?.["Cache-Control"]);
+  assert.equal(routes[at].headers["Cache-Control"], "no-cache");
+  assert.equal(routes[at].continue, true);
+  assert.ok(at < routes.findIndex((route) => route.handle === "filesystem"));
+});
