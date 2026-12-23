@@ -1,5 +1,6 @@
 import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import type { AnnotationPoint } from "@/lib/annotation-mutation";
+import { calloutTip } from "./callout-leader";
 import { canonicalGeometry, visibleGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
 
 /**
@@ -45,6 +46,15 @@ export function markBounds(stroke: CanonicalAnnotationStroke) {
     right: Math.max(...xs),
     bottom: Math.max(...ys),
   };
+}
+
+/** What moves when a mark does: all of it, or only a callout's box (its arrow keeps its spot). */
+export function movingBounds(stroke: CanonicalAnnotationStroke) {
+  const geometry = canonicalGeometry(stroke);
+  const box = geometry?.type === "centerline" ? geometry.segments[0] : undefined;
+  return box && calloutTip(stroke)
+    ? markBounds({ ...stroke, points: box, geometry: { type: "centerline", segments: [box] } })
+    : markBounds(stroke);
 }
 
 /** The box around several marks. */

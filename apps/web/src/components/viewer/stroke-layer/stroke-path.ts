@@ -62,6 +62,16 @@ export function segmentsToSvgPath(
     .join(" ");
 }
 
+/** A rectangle's outline, joined up at its first corner so that all four are square. */
+export function rectSvgPath(
+  segments: ReadonlyArray<ReadonlyArray<StrokePoint>>,
+  pageWidth: number,
+  pageHeight: number,
+): string {
+  const path = segmentsToSvgPath(segments, pageWidth, pageHeight);
+  return path && `${path} Z`;
+}
+
 const QUARTER_CURVE = (4 / 3) * (Math.SQRT2 - 1);
 
 /**

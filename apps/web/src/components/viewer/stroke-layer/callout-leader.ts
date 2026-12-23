@@ -9,6 +9,9 @@ import type { CanonicalAnnotationStroke } from "./geometry-eraser";
  * or resize while the tip stays where it points, and the tip can be dragged
  * on its own.
  */
+/** Page drawing px in one PDF point. */
+export const PX_PER_PT = 4 / 3;
+
 type Pct = { xPct: number; yPct: number };
 type Px = { x: number; y: number };
 
@@ -92,6 +95,41 @@ export function withCalloutLeader<T extends CanonicalAnnotationStroke>(
     ...stroke,
     points: ring,
     geometry: { type: "centerline", segments: [ring, leader] },
+  };
+}
+
+/** How far a new callout's bend sits from its tip: 40 pt, as Survey's. */
+const NEW_KNEE_PX = 40 / 0.75;
+
+/** A new callout's bend, on the line from its tip to the middle of its box. */
+export function newCalloutKnee(tip: Px, box: { x: number; y: number; w: number; h: number }): Px {
+  const dx = box.x + box.w / 2 - tip.x;
+  const dy = box.y + box.h / 2 - tip.y;
+  const reach = NEW_KNEE_PX / (Math.hypot(dx, dy) || 1);
+  return { x: tip.x + dx * reach, y: tip.y + dy * reach };
+}
+
+/** Where a new callout's box goes when dragged out to `end`: its corner at the
+ * pointer, never over the tip and never off the page. */
+export function draggedCalloutOrigin(
+  tip: Px, end: Px, box: { w: number; h: number }, page: { w: number; h: number },
+): Px {
+  const clear = 10 / 0.75;
+  const left = tip.x - box.w - clear;
+  const right = tip.x + clear;
+  const top = tip.y - box.h - clear;
+  const bottom = tip.y + clear;
+  let { x, y } = end;
+  if (x > left && x < right && y > top && y < bottom) {
+    const least = Math.min(x - left, right - x, y - top, bottom - y);
+    if (least === x - left) x = left;
+    else if (least === right - x) x = right;
+    else if (least === y - top) y = top;
+    else y = bottom;
+  }
+  return {
+    x: Math.max(0, Math.min(page.w - box.w, x)),
+    y: Math.max(0, Math.min(page.h - box.h, y)),
   };
 }
 

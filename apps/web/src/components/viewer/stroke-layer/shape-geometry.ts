@@ -26,6 +26,8 @@ export const SHAPE_TOOL_IDS = [
   "shape-ellipse",
   "shape-line",
   "shape-arrow",
+  // As in Survey: a rectangle drawn with the cloud line.
+  "shape-cloud",
 ] as const;
 
 export type ShapeToolId = (typeof SHAPE_TOOL_IDS)[number];
@@ -41,7 +43,7 @@ export function isShapeTool(tool: string): tool is ShapeToolId {
 }
 
 export function shapeKindForTool(tool: ShapeToolId): ShapeKind {
-  return tool.slice("shape-".length) as ShapeKind;
+  return tool === "shape-cloud" ? "rect" : (tool.slice("shape-".length) as ShapeKind);
 }
 
 export type ShapeLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
@@ -548,6 +550,7 @@ export function restyledStroke<T extends AnnotationStroke>(
   }
   if (
     (patch.startArrowhead !== undefined || patch.endArrowhead !== undefined) &&
+    !stroke.measure &&
     (shape.kind === "line" || shape.kind === "polyline" || shape.kind === "arrow")
   ) {
     const { arrowheadStyle, startArrowheadStyle, ...rest } = shape;

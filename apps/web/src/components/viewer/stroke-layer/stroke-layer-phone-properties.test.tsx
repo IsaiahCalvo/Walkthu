@@ -38,7 +38,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("opens the phone sheet from both Properties controls, with the selected mark's fields (#650)", async () => {
+it("opens the phone sheet from the mark menu's Properties, with the selected mark's fields (#650)", async () => {
   vi.stubGlobal("innerWidth", 390);
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ annotations: [mark] })));
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -76,9 +76,15 @@ it("opens the phone sheet from both Properties controls, with the selected mark'
   const press = { pointerId: 1, button: 0, clientX: 60, clientY: 60 };
   fireEvent.pointerDown(hit, press);
   fireEvent.pointerUp(hit, press);
-  const properties = await screen.findByRole("button", { name: "Expand menu" });
+  // The phone bar keeps More and has no Expand menu, as Survey's
+  // ('phone-mark-more'); a long press (the mark's context menu) opens the same
+  // full mark menu.
+  expect(await screen.findByRole("button", { name: "More" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Expand menu" })).toBeNull();
   expect(screen.queryByTestId("properties-panel")).toBeNull();
-  fireEvent.click(properties);
+  fireEvent.contextMenu(document.querySelector(`[data-stroke-hit-segment^="${MARK}"]`)!, { clientX: 60, clientY: 60 });
+  const menu = await screen.findByRole("menu", { name: "Annotation" });
+  fireEvent.click(within(menu).getByRole("menuitem", { name: "Properties" }));
   // The phone's bottom sheet (components/phone-sheet), modal, over a backdrop.
   const panel = await screen.findByRole("dialog", { name: "Properties" });
   expect(panel.className).toContain("phone-sheet");
@@ -97,11 +103,4 @@ it("opens the phone sheet from both Properties controls, with the selected mark'
   } finally {
     vi.useRealTimers();
   }
-  // The phone bar keeps More, as Survey's ('phone-mark-more'); a long press
-  // (the mark's context menu) opens the same full mark menu.
-  expect(screen.getByRole("button", { name: "More" })).toBeTruthy();
-  fireEvent.contextMenu(document.querySelector(`[data-stroke-hit-segment^="${MARK}"]`)!, { clientX: 60, clientY: 60 });
-  const menu = await screen.findByRole("menu", { name: "Annotation" });
-  fireEvent.click(within(menu).getByRole("menuitem", { name: "Properties" }));
-  expect(await screen.findByRole("dialog", { name: "Properties" })).toBeTruthy();
 });

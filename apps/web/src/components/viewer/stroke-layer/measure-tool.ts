@@ -15,13 +15,16 @@ import {
   type PtPoint,
 } from "@/lib/measure/measure-scale";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
+import { fillFields } from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 
 /**
- * Length, Area, Perimeter, and Angle measure tools. They draw like Polyline and
- * Polygon (click corners; Angle finishes on its 3rd click; double-click or Enter
- * to finish Length/Area/Perimeter) and save a line, polyline or polygon carrying
- * { measure: { kind, scale } }, as Survey does.
+ * Length, Area, Perimeter, and Angle measure tools, drawn as Survey's: a Length
+ * is one line (drag, or two clicks) and an Angle ends on its 3rd click. Area and
+ * Perimeter click corners; double-click or Enter ends them. An Area always
+ * closes. A Perimeter closes only on its first corner: ended anywhere else it
+ * stays open and is saved as a length with several sides. Each saves a line,
+ * polyline or polygon carrying { measure: { kind, scale } }.
  */
 export const MEASURE_TOOL_IDS = [
   "measure-length",
@@ -73,6 +76,9 @@ export function measurementStroke({
   color,
   widthPx,
   lineStyle = "solid",
+  opacity = 1,
+  fillColor,
+  fillOpacity,
 }: {
   kind: MeasureKind;
   corners: StrokePoint[];
@@ -80,6 +86,10 @@ export function measurementStroke({
   color: string;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
+  /** An area's or a perimeter's border opacity and fill, as Survey's have. */
+  opacity?: number;
+  fillColor?: string;
+  fillOpacity?: number;
 }): AnnotationStroke | null {
   if (scale !== undefined && !isValidMeasureScale(scale)) return null;
   const distinct = distinctCount(corners);
@@ -102,10 +112,10 @@ export function measurementStroke({
     points,
     geometry: { type: "centerline", segments: [points] },
     color,
-    opacity: 1,
+    opacity: shapeKind === "polygon" ? opacity : 1,
     widthPx,
     lineStyle,
-    shape: { kind: shapeKind },
+    shape: { kind: shapeKind, ...fillFields(shapeKind, fillColor, fillOpacity) },
     measure: scale ? { kind, scale: { ...scale } } : { kind },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
@@ -140,11 +150,13 @@ export type MeasurementLabel = {
   yPct: number;
   /** Degrees, kept upright (between -90 and 90). */
   angle: number;
+  /** A run's total sits beside its last side (measure-scale.ts). `extraPct` is of the page's width. */
+  above?: { angle: number; extraPct: number };
 };
 
 /**
- * Where and what to write for a measurement: lengths sit halfway along the
- * run, turned with its middle segment; areas sit at the corners' centre.
+ * Where and what to write for a measurement: a length sits halfway along its
+ * line; a run's total beside its last side; areas at the corners' centre.
  */
 export function measurementLabel(
   kind: MeasureKind,
@@ -159,6 +171,7 @@ export function measurementLabel(
     xPct: label.x / size.width,
     yPct: label.y / size.height,
     angle: label.angle,
+    ...(label.above ? { above: { angle: label.above.angle, extraPct: label.above.extra / size.width } } : {}),
   };
 }
 
@@ -184,7 +197,10 @@ export function pageMeasureScale(annotations: ReadonlyArray<AnnotationRecord>): 
 }
 
 export function sameMeasureScale(a: MeasureScale | undefined, b: MeasureScale) {
-  return Boolean(a && a.ptPerUnit === b.ptPerUnit && a.unit === b.unit && a.label === b.label);
+  return Boolean(
+    a && a.ptPerUnit === b.ptPerUnit && a.unit === b.unit && a.label === b.label &&
+    a.display === b.display && a.precision === b.precision,
+  );
 }
 
 /** Every measurement on the page that needs the new scale, re-stamped. */

@@ -9,7 +9,7 @@ import { claimMicrosoftCode } from "@/lib/microsoft-drive";
 /**
  * Sits under every Connect Microsoft button. A sign-in finished in another
  * browser or on another device ends on a page that shows a code; this is the
- * one place that code is typed. Colours come from the text around it.
+ * one place that code is typed.
  */
 export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
   const [open, setOpen] = useState(false);
@@ -36,9 +36,9 @@ export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
 
   if (!open) {
     return (
-      <p className="mt-3 text-[12px] opacity-70" data-claim-code="closed">
+      <p className="mt-3 text-[12px] text-[var(--ink-muted)]" data-claim-code="closed">
         Signed in to Microsoft in another browser or on another device?{" "}
-        <button type="button" className="cursor-pointer underline underline-offset-2" onClick={() => setOpen(true)}>
+        <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-[var(--ink)]" onClick={() => setOpen(true)}>
           Enter its code
         </button>
       </p>
@@ -46,7 +46,7 @@ export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
   }
   return (
     <form onSubmit={send} className="mt-3 text-left text-[12px]" data-claim-code="open">
-      <label htmlFor="microsoft-claim-code" className="block opacity-70">
+      <label htmlFor="microsoft-claim-code" className="block text-[var(--ink-muted)]">
         Type the code from the last page of the Microsoft sign-in.
       </label>
       <div className="mt-1.5 flex gap-2">
@@ -64,7 +64,7 @@ export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
         <button
           type="submit"
           disabled={!ready || sending}
-          className={buttonClass("ghost", "md")}
+          className={buttonClass("primary", "md")}
         >
           {sending ? "Checking…" : "Finish"}
         </button>

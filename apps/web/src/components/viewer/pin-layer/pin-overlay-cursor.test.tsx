@@ -16,6 +16,7 @@ import {
   type PinOverlayProps,
 } from "./pin-overlay";
 import type { NodeRecord } from "@/lib/walkthroughs";
+import { registerPageMarkHits } from "../blank-page-double-tap";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 
 function render(
@@ -221,6 +222,36 @@ describe("PinOverlay cursor", () => {
     });
   });
 
+  it("keeps the pick when a press on the bar over it lets go on bare page", () => {
+    const dispatch = vi.fn();
+    render(
+      <>
+        <div data-testid="bar" />
+        <div data-page-key="floor-1:0">
+          <PinOverlay
+            walkthroughId="walkthrough-1"
+            floorId="floor-1"
+            pageIndex={0}
+            nodes={[]}
+            overlayState={baseOverlayState}
+            dispatch={dispatch}
+            onPinMount={vi.fn()}
+          />
+        </div>
+      </>,
+    );
+    const overlay = screen.getByTestId("pin-overlay");
+    const lift = { button: 0, pointerId: 1, isPrimary: true, clientX: 100, clientY: 100 };
+
+    fireEvent.pointerDown(screen.getByTestId("bar"), lift);
+    fireEvent.pointerUp(overlay, lift);
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+
+    fireEvent.pointerDown(overlay, lift);
+    fireEvent.pointerUp(overlay, lift);
+    expect(dispatch).toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+  });
+
   it("re-renders the overlay when its page's location changes", () => {
     const props = makeProps();
     expect(arePinOverlayPropsEqual(props, { ...props })).toBe(true);
@@ -335,6 +366,72 @@ describe("PinOverlay cursor", () => {
       pinIds: [],
       annotationIds: [],
     });
+  });
+
+  it("under Pan drops the pick only for a tap on bare page (KAL-987)", () => {
+    const dispatch = vi.fn();
+    render(
+      <div data-page-key="p1" data-testid="page">
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "pan" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+        />
+      </div>,
+    );
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    // A mark sits left of x 50.
+    const stop = registerPageMarkHits(screen.getByTestId("page"), (x) => (x < 50 ? "mark-1" : null));
+    const press = (from: number, to: number) => {
+      const at = { button: 0, pointerId: 3, pointerType: "touch", isPrimary: true, clientY: 40 };
+      fireEvent.pointerDown(overlay, { ...at, clientX: from });
+      fireEvent.pointerUp(overlay, { ...at, clientX: to });
+    };
+    press(20, 20);
+    press(80, 140);
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+    press(80, 80);
+    expect(dispatch).toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+    stop();
+  });
+
+  it("draws Survey's two boxes, and Space turns one into the other (KAL-987)", () => {
+    render(
+      <PinOverlay
+        walkthroughId="walkthrough-1"
+        floorId="floor-1"
+        pageIndex={0}
+        nodes={[]}
+        overlayState={{ ...baseOverlayState, activeTool: "select" }}
+        dispatch={vi.fn()}
+        onPinMount={vi.fn()}
+      />,
+    );
+    const overlay = screen.getByTestId("pin-overlay");
+    sizeOverlay(overlay);
+    const box = () => screen.getByTestId("marquee-selection").querySelector("rect")!;
+    const drag = (from: number, to: number) => {
+      fireEvent.pointerDown(overlay, { button: 0, pointerId: 1, clientX: from, clientY: 20 });
+      fireEvent.pointerMove(overlay, { pointerId: 1, clientX: to, clientY: 80 });
+    };
+    // Left to right: blue and solid, whole marks only.
+    drag(20, 90);
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 100, 255, 0.8)");
+    expect(box().getAttribute("stroke-dasharray")).toBeNull();
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 200, 100, 0.8)");
+    fireEvent.keyDown(window, { key: " ", code: "Space" });
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 100, 255, 0.8)");
+    fireEvent.pointerUp(overlay, { button: 0, pointerId: 1, clientX: 90, clientY: 80 });
+    // Right to left: green and dashed, anything touched.
+    drag(90, 20);
+    expect(box().getAttribute("stroke")).toBe("rgba(0, 200, 100, 0.8)");
+    expect(box().getAttribute("stroke-dasharray")).toBe("5,5");
   });
 
   it("supports mouse-drag marquee selection for browser automation and mouse-only event streams", () => {

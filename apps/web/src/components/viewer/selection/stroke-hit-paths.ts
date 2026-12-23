@@ -1,9 +1,11 @@
-import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
+import { calloutHeadParts, pathArrowheads, type ArrowheadPart } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
+import { DIMENSION_EXTENSION_PT, dimensionLine, isDimensionLine } from "@/lib/measure/measure-marks";
 import { stampLayout } from "@/lib/stamp-layout";
 import { textBoxFrame } from "@/lib/text-format";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
+import { PX_PER_PT } from "../stroke-layer/callout-leader";
 import { outlineGeometryToSvgPath, visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { cloudFillSvgPath, cloudSvgPath, hasArrowheads, shapeFill, textBoxCloudSvgPath } from "../stroke-layer/shape-decor";
 import { segmentsToSvgPath, type StrokePoint } from "../stroke-layer/stroke-path";
@@ -72,8 +74,8 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
   };
   const project = (points: readonly StrokePoint[]) =>
     points.map((p) => ({ x: p.xPct * w, y: p.yPct * h }));
-  const addEndings = (points: Point[], start: ArrowheadStyle | undefined, end: ArrowheadStyle | undefined, width: number) => {
-    for (const part of pathArrowheads(points, start, end, width)) {
+  const addEndings = (parts: readonly ArrowheadPart[], width: number) => {
+    for (const part of parts) {
       if (part.type === "circle") {
         const { cx, cy, r } = part;
         add(`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy} A ${r} ${r} 0 0 1 ${cx-r} ${cy} Z`, width, undefined,
@@ -125,7 +127,7 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
       // separately. The foreignObject turns around its top-left corner.
       const rotate = (p: Point) => stroke.rotationDeg ? turnPoint(p, box, stroke.rotationDeg) : p;
       const border = stroke.text.kind === "stamp"
-        ? stampLayout(stroke.text.value, box.w, box.h).border
+        ? stampLayout(stroke.text.value, box.w, box.h, stroke.text.fontSizePx).border
         : frame?.border?.widthPx;
       if (border && format?.lineStyle !== "cloud") {
         addChain(rectangle(box.x, box.y, box.w, box.h).map(rotate), border, true);
@@ -153,7 +155,8 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
       const points = project(leader);
       const width = Math.max(1.25, (erase && frame?.border?.widthPx) || stroke.widthPx);
       addChain(points, width);
-      addEndings(points.reverse(), "none", (format?.arrowheadStyle || "solidTriangle") as ArrowheadStyle, width);
+      const head = (format?.arrowheadStyle || "solidTriangle") as ArrowheadStyle;
+      if (points.length > 1) addEndings(calloutHeadParts(head, points[0]!, points[1]!, width, PX_PER_PT), width);
     }
     return paths;
   }
@@ -161,6 +164,18 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
     const d = variableWidthPreviewD(project(first), stroke.penWidths.map((f) => Math.max(0.25, stroke.widthPx * f / 2)));
     if (d) {
       add(d, 0, "nonzero");
+      return paths;
+    }
+  }
+  if (first && isDimensionLine(stroke.measure?.kind, first)) {
+    // A Length's ink lies beside its two points, as a dimension line.
+    const line = dimensionLine(project(first).map((p) => ({ x: p.x / cloudScale, y: p.y / cloudScale })),
+      stroke.widthPx / cloudScale, stroke.measure!.scale);
+    const back = (points: readonly Point[]) => points.map((p) => ({ x: p.x * cloudScale, y: p.y * cloudScale }));
+    if (line) {
+      addChain(back([line.geo.a, line.geo.b]), stroke.widthPx);
+      for (const extension of line.geo.extensions) addChain(back(extension), DIMENSION_EXTENSION_PT * cloudScale);
+      if (!erase) addChain(project(first), stroke.widthPx);
       return paths;
     }
   }
@@ -174,7 +189,10 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
       fill ? "nonzero" : undefined, undefined, erase ? geometry.segments.map(project) : undefined);
   }
   if (first && hasArrowheads(stroke)) {
-    addEndings(project(first), stroke.shape?.startArrowheadStyle, stroke.shape?.arrowheadStyle, stroke.widthPx);
+    addEndings(
+      pathArrowheads(project(first), stroke.shape?.startArrowheadStyle, stroke.shape?.arrowheadStyle, stroke.widthPx),
+      stroke.widthPx,
+    );
   }
   return paths;
 }

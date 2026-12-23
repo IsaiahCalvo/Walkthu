@@ -10,7 +10,7 @@
 
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import "../viewer-room.css";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { pdfjsAssetOptions, type SurveyEngineHandle } from "@/vendor/survey-viewer";
 import type { PinLayerAction } from "../pin-layer/pin-state";
@@ -34,7 +34,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "../node-dock";
 import { ViewerToolbar } from "../viewer-toolbar";
 import { usePhoneWidth } from "../use-phone-width";
-import { FavoriteToolsDock } from "../favorite-tools-dock";
+import { PinnedToolsDock } from "../pinned-tools-dock";
 import { ViewerRailActions } from "../viewer-rail-actions";
 import { DocumentViewPill } from "../document-view-pill";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -45,6 +45,7 @@ import { useNodeDockSelection } from "../use-node-dock-selection";
 import { useViewerAudioSession } from "../use-viewer-audio-session";
 import { MobileSheetHandoff } from "../mobile-sheet-handoff";
 import { useLiveThumbnailCapture } from "../use-live-thumbnail-capture";
+import { useStampPageTool } from "../stroke-layer/stamp-tool";
 import { useViewerToolState } from "../use-viewer-tool-state";
 import { PhoneHeaderPages } from "../phone-header-pages";
 import { MarksHiddenChip } from "../marks-hidden-chip";
@@ -67,6 +68,9 @@ import { useInitialEngineSession, usePersistEngineSession } from "./engine-sessi
 import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
 import type { SheetDocument } from "./sheet-document";
+import { useViewerTopOverlayRef } from "@/vendor/survey-viewer/src/utils/viewerTopOverlay.js";
+import { registerPlanSnap } from "@/lib/plan-snap";
+import { sheetSnapLookup } from "./sheet-snap-index";
 
 type Props = {
   initialData: WalkthroughDetails;
@@ -105,15 +109,14 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const name = initialData.name;
   const deviceFile = isDeviceWalkthrough(initialData.id);
   useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
-  const { activeTool, setActiveTool } = useViewerToolState({
-    initialTool:
-      deviceFile && initialViewerSession?.activeTool === "place-node"
-        ? "select"
-        : (initialViewerSession?.activeTool ?? "select"),
+  const { activeTool: armedTool, setActiveTool } = useViewerToolState({
+    // Every open starts on Pan, as in Survey.
+    initialTool: "pan",
     readonly: mode === "readonly",
     isActive,
     refuseTool: deviceFile ? refuseNodeTool : undefined,
   });
+  const activeTool = useStampPageTool(armedTool);
   const { selectedTemplateId, selectedNodeTypeId, setSelectedTemplateId, setSelectedNodeTypeId } =
     useNodeDockSelection({
       walkthroughId: initialData.id,
@@ -141,6 +144,16 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const notesRailRootId = `viewer-notes-rail-root-${initialData.id}`;
   const pinSidebarRootId = `viewer-pin-sidebar-root-${initialData.id}`;
   const [subRowPortalTarget, setSubRowPortalTarget] = useState<HTMLDivElement | null>(null);
+  // The tool's options row lies over the top of the page and never moves it,
+  // as in Survey (AppShell.jsx chrome-sub-toolbar-host, KAL-987): the engine
+  // keeps a row's height of room above page 1 from the start, so the row
+  // drops into bare ground and the page can be scrolled out from under it.
+  const subRowOverlayRef = useViewerTopOverlayRef();
+  const subRowReserveRef = useViewerTopOverlayRef();
+  const subRowSlotRef = useCallback((node: HTMLDivElement | null) => {
+    setSubRowPortalTarget(node);
+    subRowOverlayRef(node);
+  }, [subRowOverlayRef]);
   const [phoneToolRail, setPhoneToolRail] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
@@ -188,7 +201,9 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     handleJump,
     handleGlideJump,
     handleJumpToSearchResult,
-    handleJumpToPagePoint,
+    handleClearSearch,
+    handleJumpToMark,
+    handleJumpToNode,
     handlePageNumberChange,
     handlePagesLoaded,
     scale: engineScale,
@@ -215,26 +230,28 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     sheetRef.current = sheet;
   }, [keepView, sheet]);
 
+  useEffect(() => (sheet ? registerPlanSnap(sheetSnapLookup(sheet)) : undefined), [sheet]);
+
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
 
   const walkthroughId = initialData.id;
   const handleOpenMarkup = useCallback(
-    async (row: MarkupRow) => {
+    async (row: MarkupRow, pickedIds: string[]) => {
       if (!row.floorId) return;
       if (mode === "edit") setActiveTool("select");
-      if (row.center) {
-        await handleJumpToPagePoint(row.floorId, row.pageIndex, row.center);
+      if (row.box) {
+        await handleJumpToMark(row.floorId, row.pageIndex, row.box);
       } else {
         await handleJump(row.floorId, row.pageIndex);
       }
       if (mode === "edit") {
         dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
           walkthroughId,
-          annotationIds: [row.id],
+          annotationIds: pickedIds,
         });
       }
     },
-    [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],
+    [handleJump, handleJumpToMark, mode, setActiveTool, walkthroughId],
   );
 
   const handleOpenImportedComment = useCallback(
@@ -319,7 +336,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
           style={viewerEditorialStyle}
         >
           <ViewerToolbar
-            activeTool={activeTool}
+            activeTool={armedTool}
             onToolChange={setActiveTool}
             actions={
               <>
@@ -374,7 +391,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 the strip's band free above its first tool (phone-rail.css). */}
             {isPhone ? (
               <div
-                ref={setSubRowPortalTarget}
+                ref={subRowSlotRef}
                 data-testid="viewer-tool-subrow-slot"
                 data-phone-strip=""
                 className="absolute inset-x-0 top-0 z-[70] empty:hidden"
@@ -398,7 +415,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               nodes={initialData.nodes}
               nodeTypes={initialData.nodeTypes}
               onJumpToNode={(node) => {
-                void handleJumpToPagePoint(node.floor_id, node.pageIndex, node, "node");
+                void handleJumpToNode(node.floor_id, node.pageIndex, node);
               }}
               pdfPageCounts={pdfPageCounts}
               activePageKey={activePageKey}
@@ -408,6 +425,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               onActiveSearchResultChange={setActiveSearchResultId}
               onJump={handleGlideJump}
               onJumpToSearchResult={handleJumpToSearchResult}
+              onClearSearch={handleClearSearch}
               onOpenMarkup={handleOpenMarkup}
               onOpenImportedComment={handleOpenImportedComment}
               footerAction={mode === "edit" ? <ViewerRailActions /> : null}
@@ -427,15 +445,22 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             />
 
             <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+              <div
+                ref={subRowReserveRef}
+                aria-hidden="true"
+                data-testid="viewer-tool-subrow-reserve"
+                data-viewer-top-reserve="true"
+                className="pointer-events-none invisible absolute inset-x-0 top-0 h-[37px] phone:h-11"
+              />
               {isPhone ? null : (
                 <div
-                  ref={setSubRowPortalTarget}
+                  ref={subRowSlotRef}
                   data-testid="viewer-tool-subrow-slot"
                   data-panel-glide="move"
                   className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
                 />
               )}
-              <div data-document-pill-host className="relative min-h-0 flex-1 mt-[var(--tool-row-room,0px)]">
+              <div data-document-pill-host className="relative min-h-0 flex-1">
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
@@ -449,7 +474,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                   data-panel-glide="clip"
                   data-panel-glide-over="left"
                   style={{ touchAction: "none" }}
-                  className="absolute top-0 bottom-[var(--tool-dock-room,0px)] left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] cursor-default"
+                  className="absolute top-0 bottom-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] cursor-default"
                 >
                   {isActive && !deviceFile ? (
                     <MobileSheetHandoff
@@ -533,8 +558,11 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 ) : null}
 
                 {mode === "edit" && isActive ? (
-                  <FavoriteToolsDock
-                    activeTool={activeTool}
+                  <PinnedToolsDock
+                    walkthroughId={initialData.id}
+                    templates={initialData.templates}
+                    nodeTypes={initialData.nodeTypes}
+                    activeTool={armedTool}
                     onToolChange={setActiveTool}
                     selectedNodeTypeId={selectedNodeTypeId}
                     onNodeTypeChange={setSelectedNodeTypeId}

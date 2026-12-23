@@ -204,6 +204,29 @@ Survey: `src/mobile/keyboardViewport.js` does all of it. Walkthru:
 `components/viewer/use-keyboard-pan.ts`; it does not yet take over iPhone
 taps on fields for step 5 the way Survey does. Plot has no phone typing.
 
+### No phone browser version
+
+Owner, 2026-12-23 (KAL-991): there is no phone web version. A phone installs
+the app; a computer uses the web or the desktop app. A tablet keeps the web.
+
+- `phone-gate.js`, the first script in each app's page, sends a phone's
+  browser (the phone rule: the screen's short side under 600px) to
+  `get-app.html`. Survey holds the source of `phone-gate.js` and
+  `get-app.js`; Walkthru and Plot carry them byte for byte.
+- **It is off** until the owner says so. The switch is `data-on` on the tag:
+  Survey `index.html`, Walkthru `apps/web/index.html`, Plot `site.html`. The
+  store pages go on the `<html>` tag of each `get-app.html`. Open any page
+  with `?phoneGate=1` on a phone to see it while it is off.
+- The Survey and Walkthru phone apps show the web screens, so the phone
+  layouts stay and are still checked. Test them as the app: add
+  `?nativeShell=expo` to the address.
+- Still open in a phone's browser: sign-in returns, password reset, email
+  confirmation, `/sign/`, the agent pages, Teams, and the legal and account
+  deletion pages. A new page that must open there goes in the list in
+  `phone-gate.js`.
+- A new store in the browser that holds work before it syncs goes in the list
+  in `get-app.js`, so nobody loses work on a phone.
+
 ### Drag and drop
 
 1. **Can be dragged:** the cursor is `grab` on the item or on its handle.
@@ -450,7 +473,7 @@ first, in all three repos.
 | --- | --- | --- | --- | --- |
 | Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built: one Share button, sharing first, then every export (Plot audit, 2026-12-07). At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
-| Pin a tool (Survey), Pin the tool in use (Walkthru) | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: "Pin the tool in use" pins the armed tool, with no picker. The two differ on purpose: each button's words say what it does. | No pinned tools |
+| Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
 | Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the tab strip across the top, after Issue (KAL-908). |
 | Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected Storage, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
 | Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |

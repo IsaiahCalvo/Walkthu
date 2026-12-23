@@ -2,6 +2,7 @@
 import {
   memo,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -10,13 +11,17 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useSelectionMode } from "../selection/selection-mode";
+import { registerAreaSelect } from "../selection/area-select-press";
+import { idsOnPageOf } from "../selection/one-page-pick";
+import { GROUND_TAP_SLOP_PX } from "../selection/use-ground-tap-clears";
+import { pageMarkAt } from "../blank-page-double-tap";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { PDF_FORM_NOTICE } from "../pdf-imported-annotations";
 import { StackedToast } from "@/components/toast-stack";
 import { TOAST } from "@/components/toast-look";
 import { resolveLassoPolygon, resolveLassoSelection } from "./lasso-selection";
 import {
-  cycleLassoMode, getLassoModeFromTrail, getLassoGestureIntent, getLassoPointerSamples,
+  getLassoModeFromTrail, getLassoGestureIntent, getLassoPointerSamples,
   normalizeLassoTrail, shouldSampleLassoPoint, simplifyLassoPoints,
   type LassoMode, type LassoPoint,
 } from "@/vendor/survey-selection/lassoGeometry";
@@ -49,6 +54,7 @@ import {
 import { createNodeAction } from "@/app/actions/node-actions";
 import { nodeCreateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
+import { useNodePickMove } from "./use-node-pick-move";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type {
   MarqueeSelectionMode,
@@ -120,7 +126,24 @@ type MarqueeDragState = {
   input: "pointer" | "mouse";
   active: boolean;
   selectionMode: MarqueeSelectionMode;
+  /** Space turned the box over: this wins over the way it was drawn. */
+  directionOverride?: MarqueeDirection;
+  keepOnClick?: boolean;
 };
+
+/**
+ * Survey's colours (SVGAnnotationLayer.jsx), for the box and the lasso alike:
+ * blue and solid takes whole marks, green and dashed takes any mark touched.
+ */
+const AREA_SELECT_LOOK: Record<LassoMode, { fill: string; stroke: string; dash?: string }> = {
+  window: { fill: "rgba(0, 100, 255, 0.15)", stroke: "rgba(0, 100, 255, 0.8)" },
+  crossing: { fill: "rgba(0, 200, 100, 0.15)", stroke: "rgba(0, 200, 100, 0.8)", dash: "5,5" },
+  fence: { fill: "none", stroke: "rgba(245, 174, 38, 1)", dash: "3,4" },
+};
+
+function marqueeDragDirection(drag: MarqueeDragState): MarqueeDirection {
+  return drag.directionOverride ?? getMarqueeDirection({ startX: drag.screenStartX, endX: drag.screenEndX });
+}
 
 type MarqueeGeometry = NonNullable<MarqueeSelectable["geometry"]>;
 
@@ -291,12 +314,25 @@ function PinOverlayComponent({
     lasso?: { points: LassoPoint[]; mode: LassoMode };
   } | null>(null);
   const marqueeDragRef = useRef<MarqueeDragState | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const { shown: movedNodes, pickDrag } = useNodePickMove({
+    walkthroughId,
+    floorId,
+    pageIndex,
+    nodes,
+    selectedPinIds: overlayState.selectedPinIds,
+    optimisticPositions: overlayState.optimisticPositions,
+    overlayRef,
+    dispatch,
+  });
   const isPlaceMode = overlayState.activeTool === "place-node";
   const isEraserMode = overlayState.activeTool === "eraser";
   const dragEnabled = PIN_TOOLS.has(overlayState.activeTool);  // D-08
   const isMarqueeActive = ownsActiveViewer && marquee !== null;
   const isPanMode = overlayState.activeTool === "pan";
   const suppressNextOverlayClickRef = useRef(false);
+  // Where a press under Pan began: only a tap on bare page drops the pick.
+  const panPress = useRef<{ x: number; y: number; pointer: number } | null>(null);
   const pdfTap = useRef<{ target: Element; x: number; y: number; pointer: number } | null>(null);
   // The PDF form notice stays the shared toast time (3s, paused under the
   // mouse; toast-stack.tsx).
@@ -338,14 +374,22 @@ function PinOverlayComponent({
         event.preventDefault();
         event.stopImmediatePropagation();
         cancel();
-      } else if ((event.code === "Space" || event.key === " ") && drag.lasso) {
+      } else if (event.code === "Space" || event.key === " ") {
+        // Survey: Space turns the box or the lasso from "whole marks" to
+        // "anything touched" and back, whichever way it was drawn.
         event.preventDefault();
         event.stopImmediatePropagation();
         if (event.repeat) return;
-        const mode = cycleLassoMode(drag.lasso.mode ?? "window");
-        drag.lasso.mode = mode;
-        const points = drag.lasso.points;
-        setMarquee(previous => previous ? { ...previous, lasso: { points, mode } } : null);
+        if (drag.lasso) {
+          const mode = drag.lasso.mode === "crossing" ? "window" : "crossing";
+          drag.lasso.mode = mode;
+          const points = drag.lasso.points;
+          setMarquee(previous => previous ? { ...previous, lasso: { points, mode } } : null);
+        } else {
+          const direction = marqueeDragDirection(drag) === "window" ? "crossing" : "window";
+          drag.directionOverride = direction;
+          setMarquee(previous => previous ? { ...previous, direction } : null);
+        }
       }
     };
     window.addEventListener("keydown", key, true);
@@ -728,7 +772,7 @@ function PinOverlayComponent({
 
   function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
     const marqueeRect = getMarqueeRect(drag);
-    const direction = getMarqueeDirection({ startX: drag.screenStartX, endX: drag.screenEndX });
+    const direction = marqueeDragDirection(drag);
     const mode = drag.lasso?.mode ?? "window";
     const trail = drag.lasso && simplifyLassoPoints(
       [...drag.lasso.points, { x: drag.endX, y: drag.endY }], 1.5 * drag.inverseScale,
@@ -743,11 +787,13 @@ function PinOverlayComponent({
     const pinIds = hits(buildNodeSelectables(overlay));
     const annotationIds = hits(buildAnnotationSelectables(overlay));
     const importedPdfAnnotationIds = Array.from(new Set(hits(buildImportedPdfAnnotationSelectables(overlay))));
+    const onPage = drag.selectionMode === "add" ? idsOnPageOf(overlay) : null;
     dispatch({
       type: "MARQUEE_SELECTION_REPLACED",
       pinIds,
       annotationIds,
       ...selectionModeDetail(drag.selectionMode),
+      ...(onPage ? { onPage } : {}),
     });
     dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
       walkthroughId,
@@ -775,6 +821,7 @@ function PinOverlayComponent({
     selectionMode,
     pointerType = "mouse",
     ctrlLasso = false,
+    keepOnClick = false,
   }: {
     overlay: HTMLElement;
     clientX: number;
@@ -785,6 +832,8 @@ function PinOverlayComponent({
     selectionMode: MarqueeSelectionMode;
     /** Survey's ctrl-lasso (Drawboard): Cmd/Ctrl + drag draws a lasso this once. */
     ctrlLasso?: boolean;
+    /** The press picked a mark: a release without a drag keeps that pick. */
+    keepOnClick?: boolean;
   }) {
     const overlayRect = overlayScreenRect(overlay);
     const { width: localWidth, height: localHeight } = overlayLocalSize(overlay, overlayRect);
@@ -814,6 +863,7 @@ function PinOverlayComponent({
       pointerId,
       pointerType,
       input,
+      keepOnClick,
       active: false,
       selectionMode: lassoDrag ? (intent.altHeld ? "subtract" : intent.shiftHeld ? "add" : "replace") : selectionMode,
     };
@@ -859,7 +909,7 @@ function PinOverlayComponent({
     if (next.active) {
       setMarquee({
         rect: getMarqueeRect(next),
-        direction: getMarqueeDirection({ startX: drag.screenStartX, endX: clientX }),
+        direction: marqueeDragDirection(next),
         lasso: next.lasso ? { points: next.lasso.points, mode: next.lasso.mode ?? "window" } : undefined,
       });
     }
@@ -885,9 +935,23 @@ function PinOverlayComponent({
     if (overlay.hasPointerCapture?.(pointerId)) overlay.releasePointerCapture(pointerId);
   }
 
+  const pressedElsewhere = useRef(false);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    const onPress = (event: PointerEvent) => {
+      // Asked now: a button that opens a card may be drawn anew before the lift.
+      const page = overlayRef.current?.closest("[data-page-key]");
+      pressedElsewhere.current = !!page && event.target instanceof Node && !page.contains(event.target);
+    };
+    window.addEventListener("pointerdown", onPress, true);
+    return () => window.removeEventListener("pointerdown", onPress, true);
+  }, [ownsActiveViewer]);
+
   function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     const tap = pdfTap.current;
     pdfTap.current = null;
+    const pan = panPress.current;
+    panPress.current = null;
     if (!ownsActiveViewer) return;
     if (e.button !== 0 || (e.pointerType === "touch" && !e.isPrimary)) return;
     if (suppressNextOverlayClickRef.current) {
@@ -910,9 +974,15 @@ function PinOverlayComponent({
       if (finished?.active) {
         return;
       }
-      if (finished && finished.selectionMode !== "replace") {
+      if (finished && (finished.keepOnClick || finished.selectionMode !== "replace")) {
         return;
       }
+    }
+    // A press that began on something else (the bar over a pick, a card) and let
+    // go here is no click on the page: the pick stays, as in Survey.
+    if (pressedElsewhere.current) {
+      pressedElsewhere.current = false;
+      return;
     }
     if (overlayState.dragPinId !== null) return;      // dragging a pin — drag handler owns the up event
 
@@ -935,6 +1005,13 @@ function PinOverlayComponent({
       return;
     }
 
+    // Under Pan the mark layer picks on the lift, before this runs. A drag that
+    // moved the page keeps the pick, as in Survey, and so does a tap on a mark.
+    if (isPanMode) {
+      if (pan?.pointer !== e.pointerId || Math.hypot(e.clientX - pan.x, e.clientY - pan.y) >= GROUND_TAP_SLOP_PX) return;
+      if (pageMarkAt(e.currentTarget.closest<HTMLElement>("[data-page-key]"), e.clientX, e.clientY, e.pointerType)) return;
+    }
+
     // D-23 partial: empty-canvas click clears any selection and closes all popups.
     if (!isPlaceMode) {
       dispatch({ type: "PIN_DESELECTED" });
@@ -955,8 +1032,51 @@ function PinOverlayComponent({
     ownsActiveViewer && overlayState.activeTool === "select" && !isPlaceMode &&
     (selection.mode === "lasso" || (phoneLayout && selection.mode === "rectangle"));
 
+  // The mark layer hands over a press on a mark that was not picked
+  // (selection/area-select-press.ts): the drag from there is a box or a lasso.
+  const areaSelectRef = useRef<Parameters<typeof registerAreaSelect>[1] | null>(null);
+  useLayoutEffect(() => {
+    areaSelectRef.current = {
+      begin: (press) => {
+        const overlay = overlayRef.current;
+        if (!overlay || !ownsActiveViewer || !shouldStartMarquee(null)) return false;
+        if (press.pointerType === "touch" && !selectByFinger) return false;
+        suppressNextOverlayClickRef.current = false;
+        startMarqueeDrag({
+          overlay,
+          clientX: press.clientX,
+          clientY: press.clientY,
+          pointerId: press.pointerId,
+          input: "pointer",
+          pointerType: press.pointerType,
+          selectionMode: "replace",
+          keepOnClick: true,
+        });
+        try {
+          overlay.setPointerCapture(press.pointerId);
+        } catch {
+          // Pointer capture is optional in older browser/test environments.
+        }
+        return true;
+      },
+      cancel: () => {
+        const drag = marqueeDragRef.current;
+        if (overlayRef.current && drag?.pointerId != null) cancelMarqueePointer(overlayRef.current, drag.pointerId);
+      },
+    };
+  });
+  useEffect(() => {
+    const page = overlayRef.current?.parentElement;
+    if (!page) return;
+    return registerAreaSelect(page, {
+      begin: (press) => areaSelectRef.current?.begin(press) ?? false,
+      cancel: () => areaSelectRef.current?.cancel(),
+    });
+  }, []);
+
   return (
     <div
+      ref={overlayRef}
       data-testid="pin-overlay"
       // A finger drawing a box or a lasso must not also pan the page under it,
       // or the loop shrinks to a line and picks nothing. Two fingers still zoom.
@@ -979,6 +1099,7 @@ function PinOverlayComponent({
         pdfTap.current = null;
         if (!ownsActiveViewer) return;
         if (e.button !== 0) return;
+        if (isPanMode && e.isPrimary) panPress.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
         if (selectByFinger && e.pointerType === "touch" && !e.isPrimary) {
           const drag = marqueeDragRef.current;
           if (drag?.pointerType === "touch" && drag.pointerId !== null) {
@@ -1097,7 +1218,7 @@ function PinOverlayComponent({
         // Plan 03-09: prefer optimistic drag-end position over the stale prop coords.
         // updateNodeAction no longer revalidates the route, so initialData.nodes only
         // refreshes on full reload; until then this map keeps the new coords visible.
-        const optimistic = overlayState.optimisticPositions.get(n.id);
+        const optimistic = movedNodes?.get(n.id) ?? overlayState.optimisticPositions.get(n.id);
         return (
           <Pin
             key={n.id}
@@ -1120,6 +1241,7 @@ function PinOverlayComponent({
             onEraserClick={onEraserClick}
             cursorOverride={isMarqueeActive ? "crosshair" : isPanMode ? "grab" : undefined}
             zoom={zoom}
+            pickDrag={pickDrag}
           />
         );
       })}
@@ -1128,9 +1250,11 @@ function PinOverlayComponent({
           className="pointer-events-none absolute inset-0 z-[9999] h-full w-full">
           <path
             d={marquee.lasso.points.map(({ x, y }, index) => `${index ? "L" : "M"}${x} ${y}`).join(" ") + (marquee.lasso.mode === "fence" ? "" : " Z")}
-            fill={marquee.lasso.mode === "fence" ? "none" : "var(--accent-bg)"}
-            stroke="var(--accent)" strokeWidth="1" vectorEffect="non-scaling-stroke"
-            strokeDasharray={marquee.lasso.mode === "window" ? undefined : "5 4"}
+            fill={AREA_SELECT_LOOK[marquee.lasso.mode].fill}
+            fillRule="evenodd"
+            stroke={AREA_SELECT_LOOK[marquee.lasso.mode].stroke}
+            strokeDasharray={AREA_SELECT_LOOK[marquee.lasso.mode].dash}
+            strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
           />
         </svg>
       ) : marquee ? (
@@ -1142,10 +1266,7 @@ function PinOverlayComponent({
             top: marquee.rect.top,
             width: marquee.rect.width,
             height: marquee.rect.height,
-            background:
-              marquee.direction === "window"
-                ? "rgba(59, 130, 246, 0.14)"
-                : "rgba(0, 200, 100, 0.14)",
+            background: AREA_SELECT_LOOK[marquee.direction].fill,
           }}
         >
           <svg
@@ -1158,16 +1279,10 @@ function PinOverlayComponent({
               width="100%"
               height="100%"
               fill="none"
-              stroke={
-                marquee.direction === "window"
-                  ? "#3b82f6"
-                  : "rgba(0, 200, 100, 0.85)"
-              }
+              stroke={AREA_SELECT_LOOK[marquee.direction].stroke}
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
-              strokeDasharray={
-                marquee.direction === "window" ? undefined : "5 4"
-              }
+              strokeDasharray={AREA_SELECT_LOOK[marquee.direction].dash}
             />
           </svg>
         </div>

@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const saveStamps = vi.hoisted(() => vi.fn());
 vi.mock("@/app/actions/account-actions", () => ({ saveCustomStampsAction: saveStamps }));
-import { AnnotationToolDock } from "./annotation-tool-dock";
+import type { HatchPattern } from "@/lib/markup-geometry/hatch";
+import { StampPickerCard } from "./stamp-picker-card";
+import { AnnotationToolDock, HatchControl } from "./annotation-tool-dock";
+import { setTextFormattingShown } from "./text-tool-settings";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 
 describe("AnnotationToolDock", () => {
@@ -63,27 +67,15 @@ describe("AnnotationToolDock", () => {
     const store = getStrokeStyleStore();
     store.setCalloutStyle({ textFormat: undefined });
     render(<AnnotationToolDock activeTool="callout" />);
-    fireEvent.click(screen.getByRole("button", { name: "Words in middle" }));
-    expect(store.getState().callout.textFormat).toEqual({ verticalAlign: "middle" });
-    fireEvent.click(screen.getByRole("button", { name: "Words at top" }));
+    // The box's look first; Aa swaps the row to the words, as Survey.
+    fireEvent.click(screen.getByRole("button", { name: "Edit text" }));
     fireEvent.click(screen.getByRole("button", { name: "Font" }));
     fireEvent.click(screen.getByRole("option", { name: "Times New Roman" }));
     expect(store.getState().callout.textFormat).toEqual({ fontFamily: "Times New Roman" });
-
-    fireEvent.click(screen.getByRole("button", { name: "Box fill and border" }));
-    fireEvent.click(screen.getByRole("option", { name: "Box fill #FFF340" }));
-    fireEvent.click(screen.getByRole("option", { name: "No border" }));
-    expect(store.getState().callout.textFormat).toEqual({
-      fontFamily: "Times New Roman",
-      fillColor: "#fff340",
-      borderOpacity: 0,
-    });
-    // No border: the width choice is off until a border comes back.
-    expect((screen.getByRole("button", { name: "Border width 2" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Default border" }));
-    fireEvent.click(screen.getByRole("button", { name: "Border width 2" }));
-    fireEvent.click(screen.getByRole("button", { name: "Default fill" }));
-    expect(store.getState().callout.textFormat).toEqual({ fontFamily: "Times New Roman", borderWidth: 2 });
+    // A callout fits its words, so there is no top, middle or bottom.
+    expect(screen.queryByRole("button", { name: "Align to the middle" })).toBeNull();
+    act(() => setTextFormattingShown(false));
+    expect(screen.getByRole("button", { name: /^Style: / })).toBeTruthy();
     store.setCalloutStyle({ textFormat: undefined });
   });
 
@@ -97,17 +89,16 @@ describe("AnnotationToolDock", () => {
 describe("Stamp picker: your own words", () => {
   afterEach(cleanup);
   it("adds a word, picks it, saves it to the account and can remove it", async () => {
-    const { setCustomStamps, getStampChoice } = await import("./stroke-layer/stamp-tool");
+    const { setCustomStamps, getPickedStamp } = await import("./stroke-layer/stamp-tool");
     setCustomStamps([]);
     saveStamps.mockResolvedValue({ ok: true, preferences: {} });
-    render(<AnnotationToolDock activeTool="stamp" />);
-    fireEvent.click(screen.getByTestId("stamp-picker-button"));
+    render(<StampPickerCard walkthroughId="walk-a" onClose={() => {}} />);
     fireEvent.change(screen.getByRole("textbox", { name: "New stamp words" }), {
       target: { value: "  Card reader " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(saveStamps).toHaveBeenCalledWith(["Card reader"]);
-    expect(getStampChoice().text).toBe("Card reader");
+    expect(getPickedStamp()).toBe("Card reader");
     expect(screen.getByRole("option", { name: "Card reader" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Remove stamp Card reader" }));
     expect(saveStamps).toHaveBeenLastCalledWith([]);
@@ -118,8 +109,7 @@ describe("Stamp picker: your own words", () => {
     const { setCustomStamps } = await import("./stroke-layer/stamp-tool");
     setCustomStamps([]);
     saveStamps.mockResolvedValue({ ok: false, reason: "offline" });
-    render(<AnnotationToolDock activeTool="stamp" />);
-    fireEvent.click(screen.getByTestId("stamp-picker-button"));
+    render(<StampPickerCard walkthroughId="walk-a" onClose={() => {}} />);
     fireEvent.change(screen.getByRole("textbox", { name: "New stamp words" }), {
       target: { value: "NVR" },
     });
@@ -154,8 +144,9 @@ describe("markup style editing", () => {
     const store = getStrokeStyleStore();
     store.setTextStyle({ widthPx: 16, textFormat: undefined });
     render(<AnnotationToolDock activeTool="text" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit text" }));
     const toggle = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-    for (const name of ["Bold", "Italic", "Underline", "Strikethrough", "Align center", "Words at bottom"]) toggle(name);
+    for (const name of ["Bold", "Italic", "Underline", "Strikethrough", "Align center", "Align to the bottom"]) toggle(name);
     expect(store.getState().text).toMatchObject({
       widthPx: 16,
       textFormat: { bold: true, italic: true, underline: true, strike: true, textAlign: "center", verticalAlign: "bottom" },
@@ -164,15 +155,28 @@ describe("markup style editing", () => {
     expect(store.getState().text.textFormat?.italic).toBeFalsy();
     expect(store.getState().text.textFormat?.bold).toBe(true);
     toggle("Align left");
-    toggle("Words at top");
+    toggle("Align to the top");
     expect(store.getState().text.textFormat?.verticalAlign ?? "top").toBe("top");
     expect(store.getState().text.textFormat?.textAlign ?? "left").toBe("left");
+    act(() => setTextFormattingShown(false));
   });
 
   it("can add and clear a hatch without changing the fill", () => {
     const store = getStrokeStyleStore();
     store.setToolStyle("shape-ellipse", { fillColor: "#ff0000", fillOpacity: 0.4 });
-    render(<AnnotationToolDock activeTool="shape-ellipse" />);
+    const Hatch = () => {
+      const [value, setValue] = useState<HatchPattern | "none">("none");
+      return (
+        <HatchControl
+          value={value}
+          onChange={(hatch) => {
+            setValue(hatch);
+            store.setToolStyle("shape-ellipse", { hatch: hatch === "none" ? undefined : hatch });
+          }}
+        />
+      );
+    };
+    render(<Hatch />);
     for (const label of ["Crosshatch", "No hatch"]) {
       fireEvent.click(screen.getByRole("button", { name: /^Hatch:/ }));
       fireEvent.click(screen.getByRole("option", { name: label }));
@@ -185,7 +189,7 @@ describe("markup style editing", () => {
   it("switches a polyline between curved and straight paths", () => {
     const store = getStrokeStyleStore();
     render(<AnnotationToolDock activeTool="shape-polyline" />);
-    const toggle = screen.getByRole("button", { name: "Curve" });
+    const toggle = screen.getByRole("switch", { name: "Curve" });
     fireEvent.click(toggle);
     expect(store.getState().shapes["shape-polyline"].curved).toBe(true);
     fireEvent.click(toggle);

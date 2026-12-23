@@ -39,11 +39,14 @@ import {
 } from "./tab-strip-flip";
 import { NightlyTabBadge } from "@/components/nightly/nightly-brand";
 import { webReleaseChannel } from "@/lib/release-channel";
+import { usePhoneLayout } from "@/lib/phone-layout";
 
 type Props = {
   state: TabState;
   actions: TabActions;
   user: { id: string; email: string | null; displayName: string | null };
+  /** A walk the phone's More menu asks to rename; the strip owns the dialog. */
+  renameAsked?: { walkthroughId: string; name: string } | null;
   isNightly?: boolean;
   onActivateHome: () => void;
   onActivateWalkthrough: (walkthroughId: string, index: number) => void;
@@ -68,6 +71,7 @@ export function TabStrip({
   state,
   actions,
   user,
+  renameAsked = null,
   isNightly,
   onActivateHome,
   onActivateWalkthrough,
@@ -78,6 +82,12 @@ export function TabStrip({
   const [renaming, setRenaming] = useState<{ walkthroughId: string; name: string } | null>(
     null,
   );
+  const [lastAsked, setLastAsked] = useState(renameAsked);
+  if (renameAsked !== lastAsked) {
+    setLastAsked(renameAsked);
+    setRenaming(renameAsked);
+  }
+  const phone = usePhoneLayout();
   async function saveRename(
     walkthroughId: string,
     name: string,
@@ -183,12 +193,12 @@ export function TabStrip({
   }
 
   return (
+    <>
     <div
       data-testid="tab-strip"
-      data-home-only={drawings.length === 0 ? "" : undefined}
-      // On a phone Home alone needs no tab over it (Survey's and Plot's phone
-      // show none): the strip comes in with the first open walkthrough.
-      className="viewer-editorial phone:data-home-only:hidden relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
+      // A phone shows no tabs, as Survey's and Plot's: an open walk has Back in
+      // its own header (phone-walk-frame.tsx).
+      className="viewer-editorial phone:hidden relative flex h-[33px] shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 pointer-coarse:h-11 pointer-coarse:pr-1 max-md:h-11 max-md:pr-1"
     >
       <div
         ref={scroller}
@@ -239,13 +249,14 @@ export function TabStrip({
         </DndContext>
       </div>
       {showNightlyBadge ? <NightlyTabBadge /> : null}
-      {state.activeIndex !== 0 && <AvatarMenu
+      {state.activeIndex !== 0 && !phone && <AvatarMenu
         user={user}
         walkthroughId={activeWalkthroughId}
         onOpenSettings={() => {
           actions.setActive(0);
         }}
       />}
+    </div>
       {renaming ? (
         <RenameWalkthroughDialog
           initialName={renaming.name}
@@ -253,6 +264,6 @@ export function TabStrip({
           onClose={() => setRenaming(null)}
         />
       ) : null}
-    </div>
+    </>
   );
 }

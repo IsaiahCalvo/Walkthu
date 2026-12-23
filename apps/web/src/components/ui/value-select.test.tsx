@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { ValueSelect } from "./value-select";
+
+afterEach(cleanup);
+
+const options = [{ value: "a", label: "Letter" }, { value: "b", label: "Legal" }, { value: "c", label: "Tabloid" }] as const;
+
+it("opens on the picked row, moves with the arrows and picks", async () => {
+  const onChange = vi.fn();
+  render(<ValueSelect label="Page size" value="b" options={options} onChange={onChange} />);
+  const field = screen.getByRole("button", { name: "Page size" });
+  expect(field.textContent).toBe("Legal");
+  fireEvent.keyDown(field, { key: "ArrowDown" });
+  const picked = screen.getByRole("option", { name: "Legal" });
+  expect(document.activeElement).toBe(picked);
+  fireEvent.keyDown(picked, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(screen.getByRole("option", { name: "Tabloid" }));
+  fireEvent.click(document.activeElement!);
+  expect(onChange).toHaveBeenCalledWith("c");
+  expect(document.activeElement).toBe(field);
+  await waitFor(() => expect(screen.queryByText("Letter")).toBeNull());
+});
+
+it("closes on Escape and on a press outside, and never picks the same value twice", () => {
+  const onChange = vi.fn();
+  render(<ValueSelect label="Page size" value="a" options={options} onChange={onChange} />);
+  const field = screen.getByRole("button", { name: "Page size" });
+  fireEvent.click(field);
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(field.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(field);
+  fireEvent.click(field);
+  fireEvent.pointerDown(document.body);
+  expect(field.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(field);
+  fireEvent.click(screen.getByRole("option", { name: "Letter" }));
+  expect(onChange).not.toHaveBeenCalled();
+});

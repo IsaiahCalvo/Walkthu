@@ -72,9 +72,9 @@ describe("MarkupsPanel", () => {
     expect(screen.getByTestId("markups-summary").textContent).toBe(
       "No annotations yet. Marks you draw show up here.",
     );
-    // Centred 13px, like Search, Bookmarks and Comments (#685).
-    expect(screen.getByTestId("markups-summary").parentElement!.className).toContain("text-center");
-    expect(screen.getByTestId("markups-summary").parentElement!.className).toContain("text-[13px]");
+    // Only the centred line over an empty list, as Survey: no search field.
+    expect(screen.getByTestId("markups-summary").parentElement!.className).toContain("is-empty");
+    expect(screen.queryByLabelText("Search annotations")).toBeNull();
 
     act(() => {
       setMarkupPageSize("floor-1:0", { width: 720, height: 720 });
@@ -96,12 +96,21 @@ describe("MarkupsPanel", () => {
     const lengthRow = document.querySelector('[data-markup-row="len-1"]') as HTMLElement;
     expect(lengthRow.textContent).toContain(`16' 0"`);
     expect(lengthRow.textContent).toContain("p. 1");
-    expect(document.querySelector('[data-markup-row="note-1"]')?.getAttribute("data-selected")).toBe("true");
 
     fireEvent.click(lengthRow);
     expect(onOpenMarkup).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "len-1", floorId: "floor-1", pageIndex: 0, center: { xPct: 0.3, yPct: 0.1 } }),
+      expect.objectContaining({ id: "len-1", floorId: "floor-1", pageIndex: 0, box: { xPct: 0.1, yPct: 0.1, wPct: 0.4, hPct: 0 } }),
+      ["len-1"],
     );
+    // Shift adds to the pick on the same page; Ctrl takes a picked mark out.
+    fireEvent.click(lengthRow, { shiftKey: true });
+    expect(onOpenMarkup.mock.lastCall![1].sort()).toEqual(["len-1", "note-1"]);
+    fireEvent.click(document.querySelector('[data-markup-row="note-1"]')!, { ctrlKey: true });
+    expect(onOpenMarkup.mock.lastCall![1]).toEqual([]);
+
+    fireEvent.click(screen.getByText("Measurements only"));
+    expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");
+    fireEvent.click(screen.getByText("Clear"));
 
     fireEvent.click(within(screen.getByRole("group", { name: "Show kinds" })).getByText("Pen strokes"));
     expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");

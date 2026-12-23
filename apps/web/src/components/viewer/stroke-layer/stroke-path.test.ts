@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ellipseSvgPath, pointsToSvgPath, segmentsToSvgPath } from "./stroke-path";
+import { ellipseSvgPath, pointsToSvgPath, rectSvgPath, segmentsToSvgPath } from "./stroke-path";
 
 describe("pointsToSvgPath", () => {
   it("returns empty string for empty points array", () => {
@@ -135,5 +135,23 @@ describe("ellipseSvgPath", () => {
     expect(ellipseSvgPath([ring().slice(0, 9), ring().slice(12)], 1000, 500)).toBeNull();
     expect(ellipseSvgPath([[]], 1000, 500)).toBeNull();
     expect(ellipseSvgPath([ring()], 0, 500)).toBeNull();
+  });
+});
+
+describe("rectSvgPath", () => {
+  const ring = [
+    { xPct: 0.1, yPct: 0.1 },
+    { xPct: 0.5, yPct: 0.1 },
+    { xPct: 0.5, yPct: 0.4 },
+    { xPct: 0.1, yPct: 0.4 },
+    { xPct: 0.1, yPct: 0.1 },
+  ];
+
+  it("joins the outline up at its first corner", () => {
+    expect(rectSvgPath([ring], 100, 100)).toBe("M 10 10 L 50 10 L 50 40 L 10 40 L 10 10 Z");
+  });
+
+  it("draws nothing on a page with no size", () => {
+    expect(rectSvgPath([ring], 0, 100)).toBe("");
   });
 });

@@ -17,6 +17,7 @@ import {
   computeInputPosition,
   normalizeTypedDegrees,
 } from "@/vendor/survey-viewer/src/utils/rotationInputHelpers";
+import { readSnapAngle } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 
 /** The picked frame, whose middle is the turning centre. */
 function pickedFrame(handle: HTMLElement) {
@@ -73,7 +74,45 @@ export function RotationHandle({
     setMode("edit");
   }
   useImperativeHandle(openEditorRef, () => edit);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const stopFollowing = useRef<(() => void) | undefined>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      stopFollowing.current?.();
+    },
+    [],
+  );
+  // The drawing under it takes the pointer once a turn starts, so the button
+  // gets no move or lift of its own: they are followed on the window.
+  function follow(press: { pointerId: number; pointerType: string; clientX: number; clientY: number }) {
+    stopFollowing.current?.();
+    const at = { x: press.clientX, y: press.clientY, dragged: false };
+    down.current = at;
+    const slop = press.pointerType === "touch" ? 10 : 6;
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== press.pointerId || at.dragged) return;
+      if (Math.hypot(e.clientX - at.x, e.clientY - at.y) <= slop) return;
+      at.dragged = true;
+      setMode("drag");
+    };
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== press.pointerId) return;
+      stop();
+      if (e.type === "pointerup" && !at.dragged) edit();
+      else setMode("hidden");
+    };
+    const stop = () => {
+      down.current = null;
+      stopFollowing.current = undefined;
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", end, true);
+      window.removeEventListener("pointercancel", end, true);
+    };
+    stopFollowing.current = stop;
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", end, true);
+    window.addEventListener("pointercancel", end, true);
+  }
   const [above, setAbove] = useState(false);
   const flips = useRef<{ key: string | null; flips: number }>({ key: null, flips: 0 });
   // Survey's SVGSelectionOverlay: judge the side now, on the next frame and
@@ -195,36 +234,17 @@ export function RotationHandle({
         }}
         onPointerDown={(e) => {
           clearTimeout(timer.current);
-          down.current = { x: e.clientX, y: e.clientY, dragged: false };
+          if (e.button === 0) follow(e);
           onPointerDown?.(e);
         }}
-        onPointerMove={(e) => {
-          if (
-            down.current &&
-            !down.current.dragged &&
-            Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y) >
-              (e.pointerType === "touch" ? 10 : 6)
-          ) {
-            down.current.dragged = true;
-            setMode("drag");
-          }
-          onPointerMove?.(e);
-        }}
-        onPointerUp={(e) => {
-          if (down.current?.dragged) setMode("hidden");
-          onPointerUp?.(e);
-        }}
-        onPointerCancel={(e) => {
-          down.current = null;
-          setMode("hidden");
-          onPointerCancel?.(e);
-        }}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
         onClick={(e) => {
           e.stopPropagation();
           onClick?.(e);
-          const dragged = down.current?.dragged;
-          down.current = null;
-          if (!dragged) edit();
+          // A real press was handled at its lift; this is Enter or Space.
+          if (e.detail === 0) edit();
         }}
       />
       {mode !== "hidden" &&
@@ -240,12 +260,14 @@ export function RotationHandle({
               justifyContent: "center",
               width: 60,
               height: 28,
-              border: "1px solid var(--border-1)",
-              borderRadius: 7,
-              color: "var(--text-primary)",
-              background: "var(--bg-chrome)",
-              boxShadow: "0 2px 8px #0003",
-              fontSize: 13,
+              gap: 4,
+              padding: "0 8px",
+              boxSizing: "border-box",
+              border: `1px solid ${mode === "edit" ? "var(--accent)" : "var(--border-1)"}`,
+              borderRadius: 6,
+              color: "var(--text-secondary)",
+              background: "var(--surface-2)",
+              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
             }}
             onPointerEnter={() => clearTimeout(timer.current)}
             onPointerLeave={leave}
@@ -258,8 +280,13 @@ export function RotationHandle({
               inputMode="numeric"
               value={mode === "edit" ? draft : degrees}
               style={{
-                width: 33,
-                textAlign: "right",
+                width: 32,
+                height: 20,
+                padding: 0,
+                fontSize: 13,
+                fontWeight: 500,
+                letterSpacing: "-0.2px",
+                textAlign: "center",
                 background: "transparent",
                 border: 0,
                 outline: "none",
@@ -280,7 +307,7 @@ export function RotationHandle({
                 } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                   e.preventDefault();
                   const step =
-                    (e.shiftKey ? 15 : 1) * (e.key === "ArrowUp" ? 1 : -1);
+                    (e.shiftKey ? readSnapAngle() : 1) * (e.key === "ArrowUp" ? 1 : -1);
                   const value = normalizeTypedDegrees(
                     (normalizeTypedDegrees(draft) ?? degrees) + step,
                   )!;
@@ -289,7 +316,7 @@ export function RotationHandle({
                 }
               }}
             />
-            °
+            <span style={{ fontSize: 12, color: "var(--text-muted)", pointerEvents: "none", userSelect: "none" }}>°</span>
           </span>,
           document.body,
         )}

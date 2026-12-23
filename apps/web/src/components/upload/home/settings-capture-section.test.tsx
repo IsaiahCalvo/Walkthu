@@ -29,7 +29,7 @@ describe("CaptureAudioSection", () => {
     }} />);
     expect(screen.getByText("Checking usage…")).toBeTruthy();
     expect(await screen.findByText("119 of 180 minutes left")).toBeTruthy();
-    expect(screen.getByText("Last 24 hours")).toBeTruthy();
+    expect(screen.getByText("Cloud transcription, last 24 hours")).toBeTruthy();
   });
 
   const free = {
@@ -54,7 +54,7 @@ describe("CaptureAudioSection", () => {
           <CaptureAudioSection user={{ ...free, preferences: { ...DEFAULT_USER_PREFERENCES, transcriptionMode: mode } }} />
         </TranscriptionReadyProvider>,
       );
-      return screen.queryByRole("button", { name: "Offline" }) !== null;
+      return screen.queryByRole("radio", { name: "Offline" }) !== null;
     };
     expect(at(true, "auto")).toBe(true);
     expect(at(false, "auto")).toBe(false);

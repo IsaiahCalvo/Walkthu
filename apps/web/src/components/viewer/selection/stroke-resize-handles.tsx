@@ -84,6 +84,7 @@ export function StrokeResizeHandles({
         type="button"
         aria-label={edge ? edgeLabels[edge] : `Resize stroke ${handle}`}
         data-selection-handle={handle}
+        data-pan-interactive="true"
         data-edge-handle-shape={edge && edgeAsDot ? "dot" : undefined}
         data-tip=""
         data-suite-handle={look?.suite ? "" : undefined}
@@ -143,6 +144,7 @@ export function StrokePointHandles({
         key={index}
         type="button"
         data-selection-handle={handleId}
+        data-pan-interactive="true"
         aria-label={pointHandles[kind][index]![1]}
         className="selection-handle-hit"
         style={{

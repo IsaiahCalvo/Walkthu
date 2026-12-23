@@ -246,3 +246,26 @@ describe("Walkthru text-markup hover glow & Text Selection hit-testing", () => {
     ).toBe("sq-1");
   });
 });
+
+describe("the glow over an arrow", () => {
+  it("covers its head as well as its line, as in Survey", () => {
+    const { container } = render(
+      <svg>
+        <MarkHoverGlow
+          stroke={{
+            points: [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.5, yPct: 0.1 }],
+            color: "#ff0000",
+            opacity: 1,
+            widthPx: 2,
+            shape: { kind: "arrow", arrowheadStyle: "vShape" },
+          } as CanonicalAnnotationStroke}
+          pageWidth={1000}
+          pageHeight={1000}
+          screenToLocal={1}
+        />
+      </svg>,
+    );
+    expect(container.querySelectorAll('[data-mark-hover-glow] polyline')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-hover-glow="arrowhead"]').length).toBeGreaterThan(0);
+  });
+});

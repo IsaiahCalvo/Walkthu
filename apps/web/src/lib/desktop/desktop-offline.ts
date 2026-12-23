@@ -1,0 +1,240 @@
+import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { DESKTOP_SAVED_EVENT, desktopHooks } from "./desktop-app";
+import { callOffActions, desktopAction, type SavedDetail } from "./kept-actions";
+import { tellWorker } from "./kept-store";
+import { createKeptWalks, type KeptWalks, type WalkPart } from "./kept-walks";
+import { isViewerOpen } from "./marks-shown";
+import { countUnsent, sendWaiting } from "./send-waiting";
+import { serverAnswers } from "./server-answers";
+
+// Runs the desktop app's offline side for the signed-in account: keeps each
+// opened walk on this computer, reads it again after saves, and once the
+// server answers again sends what waits and brings the open walks up to date.
+// While nothing is kept back it asks the server for nothing.
+
+/** Lets the walk draw first; its own requests come before these. */
+const KEEP_AFTER_MS = 2_000;
+/** The last save's own follow-ups land first. */
+export const REFRESH_AFTER_MS = 4_000;
+/** The shared database is easily overloaded: at most one read of a walk in this time. */
+export const REFRESH_EVERY_MS = 30_000;
+/** Open tabs load their viewers first, which send their own work. */
+const FIRST_LOOK_MS = 10_000;
+const LOOK_EVERY_MS = 20_000;
+const WAIT_MAX_MS = 5 * 60_000;
+const BOTH: WalkPart[] = ["details", "marks"];
+
+export type DesktopOfflineEnv = {
+  kept: KeptWalks;
+  answers: () => Promise<boolean>;
+  count: (walkthroughId: string) => Promise<number>;
+  send: (walkthroughId: string) => Promise<number>;
+  isOpen: (walkthroughId: string) => boolean;
+};
+
+async function recordingLink(recordingId: string): Promise<string | null> {
+  const answer = await getSignedReadUrlForRecordingAction({ recordingId });
+  return answer?.ok ? answer.signedReadUrl : null;
+}
+
+type Refresh = { parts: Set<WalkPart>; firstAt: number; timer: number };
+
+export function startDesktopOffline(userId: string, given: Partial<DesktopOfflineEnv> = {}) {
+  const env: DesktopOfflineEnv = {
+    kept: given.kept ?? createKeptWalks(userId, { recordingLink, hasUnsent: async (id) => (await countUnsent(id)) > 0 }),
+    answers: serverAnswers,
+    count: countUnsent,
+    send: sendWaiting,
+    isOpen: isViewerOpen,
+    ...given,
+  };
+  const { kept } = env;
+  desktopHooks.action = desktopAction;
+  let stopped = false;
+  let shown: string | null = null;
+  let showTimer = 0;
+  const refreshes = new Map<string, Refresh>();
+  const readAt = new Map<string, number>();
+  /** Open walks that were drawn from this computer because nothing answered. */
+  const old = new Set<string>();
+  // A send or a read that keeps failing is tried less and less often.
+  const waits = new Map<string, { until: number; ms: number }>();
+  const waited = (what: string) => (waits.get(what)?.until ?? 0) <= Date.now();
+  const tried = (what: string, done: boolean) => {
+    if (done) return void waits.delete(what);
+    const ms = Math.min((waits.get(what)?.ms ?? LOOK_EVERY_MS / 2) * 2, WAIT_MAX_MS);
+    waits.set(what, { until: Date.now() + ms, ms });
+  };
+
+  const isKept = async (id: string) => id in (await kept.list()).walks;
+
+  /** Keeps the walk on screen, once its viewer has it. */
+  function show(id: string | null) {
+    if (id === shown) return;
+    shown = id;
+    window.clearTimeout(showTimer);
+    if (!id) return;
+    const since = Date.now();
+    const look = () => {
+      if (stopped || shown !== id) return;
+      if (!env.isOpen(id)) {
+        showTimer = window.setTimeout(look, KEEP_AFTER_MS);
+        return;
+      }
+      void keepWhole(id, since);
+    };
+    // Noted at once, so the rest of its answers are kept as they pass.
+    const first = () => {
+      if (stopped || shown !== id) return;
+      if (!env.isOpen(id)) {
+        showTimer = window.setTimeout(first, 250);
+        return;
+      }
+      void kept.opened(id).catch(() => {});
+      showTimer = window.setTimeout(look, KEEP_AFTER_MS);
+    };
+    first();
+  }
+
+  async function keepWhole(id: string, since: number) {
+    try {
+      const known = await kept.has(id);
+      // Kept before: its second half passes by a few seconds after opening,
+      // so it isn't asked for twice.
+      if (known) await new Promise((resolve) => window.setTimeout(resolve, 2 * KEEP_AFTER_MS));
+      if (stopped) return;
+      readAt.set(id, Date.now());
+      const whole = await kept.keep(id, since, () => stopped);
+      if (whole && !refreshes.has(id)) await kept.upToDate(id);
+    } catch (error) {
+      console.warn("[desktop] couldn’t keep a walk", id, error);
+    }
+  }
+
+  function readAgainSoon(id: string, parts: readonly WalkPart[]) {
+    const now = Date.now();
+    const waiting = refreshes.get(id) ?? { parts: new Set<WalkPart>(), firstAt: now, timer: 0 };
+    parts.forEach((part) => waiting.parts.add(part));
+    window.clearTimeout(waiting.timer);
+    const afterLast = Math.min(now + REFRESH_AFTER_MS, waiting.firstAt + REFRESH_EVERY_MS);
+    const due = Math.max(afterLast, (readAt.get(id) ?? 0) + REFRESH_EVERY_MS);
+    waiting.timer = window.setTimeout(() => void readAgain(id), due - now);
+    refreshes.set(id, waiting);
+  }
+
+  /** True when the kept walk is whole and new again. */
+  async function readAgain(id: string, parts?: readonly WalkPart[]): Promise<boolean> {
+    const waiting = refreshes.get(id);
+    refreshes.delete(id);
+    window.clearTimeout(waiting?.timer);
+    readAt.set(id, Date.now());
+    const since = Date.now();
+    try {
+      const wanted = parts ?? [...(waiting?.parts ?? BOTH)];
+      if (!(await kept.refresh(id, wanted)) || stopped) return false;
+      const whole = await kept.keep(id, wanted.length === BOTH.length ? since : 0, () => stopped);
+      if (whole && !refreshes.has(id)) await kept.upToDate(id);
+      return whole;
+    } catch (error) {
+      console.warn("[desktop] couldn’t read a walk again", id, error);
+      return false;
+    }
+  }
+
+  const onSaved = (event: Event) => {
+    const { walkthroughId, parts } = (event as CustomEvent<SavedDetail>).detail;
+    const id = walkthroughId ?? shown;
+    if (!id) return;
+    void isKept(id).then(async (is) => {
+      if (!is || stopped) return;
+      readAgainSoon(id, parts);
+      await kept.behind(id);
+    }, () => {});
+  };
+
+  const onWorker = (event: MessageEvent) => {
+    const { type, walkthroughId: id } = (event.data ?? {}) as { type?: string; walkthroughId?: string };
+    if (!id) return;
+    if (type === "walkthru:kept-shown") old.add(id);
+    if (type === "walkthru:gone") {
+      window.setTimeout(() => {
+        if (stopped) return;
+        void kept.isGone(id).then((gone) => (gone ? kept.drop(id) : undefined)).catch(() => {});
+      }, LOOK_EVERY_MS);
+    }
+  };
+
+  let looking = false;
+  /** Is there anything to do that needs the server? Then is it there? */
+  async function look(now: boolean) {
+    if (looking || stopped) return;
+    looking = true;
+    try {
+      const { walks } = await kept.list();
+      const waiting: string[] = [];
+      for (const id of Object.keys(walks)) {
+        if ((now || waited(`send ${id}`)) && (await env.count(id)) > 0) waiting.push(id);
+      }
+      const behind = Object.keys(walks).filter(
+        (id) =>
+          walks[id].behind &&
+          !refreshes.has(id) &&
+          (now || waited(`read ${id}`)) &&
+          (readAt.get(id) ?? 0) + REFRESH_EVERY_MS < Date.now(),
+      );
+      if (waiting.length + behind.length + old.size === 0 || !(await env.answers())) return;
+      tellWorker("walkthru:server-back");
+      for (const id of waiting) {
+        if (stopped) return;
+        tried(`send ${id}`, (await env.send(id).catch(() => 1)) === 0);
+      }
+      for (const id of [...old]) {
+        if (!env.isOpen(id)) old.delete(id);
+        else if ((await env.count(id)) === 0) {
+          old.delete(id);
+          dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId: id });
+        }
+      }
+      for (const id of behind) {
+        if (stopped) return;
+        tried(`read ${id}`, await readAgain(id, BOTH));
+      }
+    } catch (error) {
+      console.warn("[desktop] couldn’t look for waiting work", error);
+    } finally {
+      looking = false;
+    }
+  }
+
+  const onOnline = () => void look(true);
+  const firstLook = window.setTimeout(() => void look(true), FIRST_LOOK_MS);
+  const everyLook = window.setInterval(() => void look(false), LOOK_EVERY_MS);
+  window.addEventListener(DESKTOP_SAVED_EVENT, onSaved);
+  window.addEventListener("online", onOnline);
+  window.addEventListener("pagehide", callOffActions);
+  const worker = window.navigator.serviceWorker as ServiceWorkerContainer | undefined;
+  worker?.addEventListener("message", onWorker);
+  worker?.startMessages?.();
+  // Without it the browser may clear everything when the disk runs low.
+  void window.navigator.storage?.persist?.().catch(() => false);
+
+  return {
+    show,
+    look,
+    stop() {
+      stopped = true;
+      delete desktopHooks.action;
+      window.clearTimeout(showTimer);
+      window.clearTimeout(firstLook);
+      window.clearInterval(everyLook);
+      for (const { timer } of refreshes.values()) window.clearTimeout(timer);
+      window.removeEventListener(DESKTOP_SAVED_EVENT, onSaved);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("pagehide", callOffActions);
+      worker?.removeEventListener("message", onWorker);
+    },
+  };
+}
+
+export type DesktopOffline = ReturnType<typeof startDesktopOffline>;

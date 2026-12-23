@@ -6,12 +6,16 @@ import { calloutTip, withCalloutLeader } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import {
   TEXT_BOX_LINE_HEIGHT,
+  boxRing,
   countWrappedLines,
   defaultTextBoxWidthPct,
+  huggedTextBoxSizePx,
   measureTextBoxHeightPx,
+  newTextBoxSizePx,
   textBoxRingFrame,
   textBoxSizeForContent,
   withFittedTextBoxHeight,
+  withHuggedTextBox,
 } from "./text-box-layout";
 
 describe("text-box-layout (#507)", () => {
@@ -299,5 +303,32 @@ describe("withFittedTextBoxHeight (#511)", () => {
       text: { kind: "stamp", value: "APPROVED BY FIELD TEAM", fontSizePx: 15 },
     };
     expect(withFittedTextBoxHeight(stamp, pageWidth, pageHeight)).toBe(stamp);
+  });
+});
+
+describe("new text boxes, as Survey's", () => {
+  const page = { pageWidth: 1000, pageHeight: 800, fontSizePx: 21.333, kind: "text" as const };
+  const format = { borderColor: "#000000", borderWidth: 1.333 };
+
+  it("draws in around one line, and keeps a wrapped box as wide as it was typed", () => {
+    const one = huggedTextBoxSizePx({ ...page, format, value: "Hi" });
+    expect(one.width).toBeLessThan(60);
+    expect(one.height).toBeLessThan(60);
+    const wrapped = huggedTextBoxSizePx({ ...page, format, value: "a long line of words that wraps in the box" });
+    expect(wrapped.width).toBe(newTextBoxSizePx({ ...page, format, value: "" }).width);
+    expect(wrapped.height).toBeGreaterThan(one.height * 1.5);
+  });
+
+  it("follows an edit only while the box still hugs its words", () => {
+    const text = { kind: "text" as const, value: "Hi", fontSizePx: 21.333, format };
+    const { width, height } = huggedTextBoxSizePx({ ...page, format, value: "Hi" });
+    const points = boxRing(100, 100, width, height, 1000, 800);
+    const stroke = { points, geometry: { type: "centerline" as const, segments: [points] }, color: "#000000", opacity: 1, widthPx: 1, text };
+    const grown = withHuggedTextBox(stroke, "Hello there", 1000, 800)!;
+    expect(grown.points[1]!.xPct).toBeGreaterThan(points[1]!.xPct);
+    expect(grown.points[0]).toEqual(points[0]);
+
+    const pulled = boxRing(100, 100, width + 80, height, 1000, 800);
+    expect(withHuggedTextBox({ ...stroke, points: pulled, geometry: { type: "centerline", segments: [pulled] } }, "Hello", 1000, 800)).toBeNull();
   });
 });

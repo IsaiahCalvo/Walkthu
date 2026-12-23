@@ -71,8 +71,15 @@ export function HomeSearchField({
       />
       <input
         ref={input}
-        type="search"
+        // Plain text, as Survey's: no browser "x" beside the hint, and Escape
+        // ends the typing and keeps the words (a search field would empty).
+        type="text"
+        role="searchbox"
+        enterKeyHint="search"
         value={value}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.blur();
+        }}
         onChange={(e) => onChange(e.target.value)}
         aria-label={placeholder && placeholder !== label ? label : undefined}
         placeholder={compact ? "Search" : placeholder ?? label}

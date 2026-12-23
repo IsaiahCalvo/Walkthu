@@ -48,18 +48,19 @@ type Props = {
 };
 
 function Chevron({ direction }: { direction: "back" | "forward" | "down" }) {
+  // Survey's chevronLeft, chevronRight and chevronDown (src/Icons.jsx).
   const path =
-    direction === "back" ? "M10 3.5 5.5 8 10 12.5" : direction === "forward" ? "M6 3.5 10.5 8 6 12.5" : "M3 4.5 6 7.5 9 4.5";
-  const box = direction === "down" ? 12 : 16;
+    direction === "back" ? "M15 18L9 12L15 6" : direction === "forward" ? "M9 18L15 12L9 6" : "M6 9L12 15L18 9";
+  const size = direction === "down" ? 11 : 17;
   return (
     <svg
       aria-hidden="true"
-      viewBox={`0 0 ${box} ${box}`}
-      width={direction === "down" ? 11 : 17}
-      height={direction === "down" ? 11 : 17}
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.6}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -185,14 +186,14 @@ function PhoneHeaderPagesBody({
   const zoomSteps = (
     <div role="group" aria-label="Zoom level" className="phone-header-pages__steppers">
       <button type="button" aria-label="Zoom out" disabled={percent <= MIN_ZOOM_PERCENT} onClick={onZoomOut}>
-        <svg aria-hidden="true" viewBox="0 0 16 16" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
-          <path d="M3.5 8h9" />
+        <svg aria-hidden="true" viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round">
+          <path d="M5 12H19" />
         </svg>
       </button>
       <span className="phone-header-pages__percent" aria-live="polite">{`${percent}%`}</span>
       <button type="button" aria-label="Zoom in" disabled={percent >= MAX_ZOOM_PERCENT} onClick={onZoomIn}>
-        <svg aria-hidden="true" viewBox="0 0 16 16" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
-          <path d="M3.5 8h9M8 3.5v9" />
+        <svg aria-hidden="true" viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round">
+          <path d="M12 5V19M5 12H19" />
         </svg>
       </button>
     </div>

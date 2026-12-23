@@ -25,7 +25,7 @@ export function PhoneHeaderRow({
       <span
         data-testid={countTestId}
         aria-live="polite"
-        className="min-w-0 flex-1 truncate text-[12px] leading-7 text-[var(--ink-muted)]"
+        className="min-w-0 mt-2 flex-1 self-start truncate text-[11px] leading-[14.85px] text-[var(--ink-muted)]"
         data-home-phone-count=""
       >
         <CountWords label={count} />

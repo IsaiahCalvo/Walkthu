@@ -18,6 +18,7 @@ export function DialogCloseButton({
       type="button"
       onClick={onClick}
       aria-label={label}
+      data-tip={label}
       disabled={disabled}
       data-plain-states
       className={`${DIALOG_CLOSE}${touchTarget ? " relative phone:after:absolute phone:after:-inset-2.5 phone:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']" : ""}`}

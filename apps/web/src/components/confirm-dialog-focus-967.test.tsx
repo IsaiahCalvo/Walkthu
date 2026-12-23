@@ -29,15 +29,15 @@ function open() {
   return opener;
 }
 
-it("starts on the answer and wraps Tab both ways inside the box", () => {
+it("starts on Close, as Survey's, so a stray Enter never deletes, and wraps Tab both ways inside the box", () => {
   open();
   const close = screen.getByRole("button", { name: "Close" });
   const del = screen.getByRole("button", { name: "Delete" });
-  expect(document.activeElement).toBe(del);
-  fireEvent.keyDown(del, { key: "Tab" });
   expect(document.activeElement).toBe(close);
   fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
   expect(document.activeElement).toBe(del);
+  fireEvent.keyDown(del, { key: "Tab" });
+  expect(document.activeElement).toBe(close);
 });
 
 it("leaves a Tab in the middle to the browser", () => {

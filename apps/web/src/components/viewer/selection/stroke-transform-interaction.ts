@@ -152,6 +152,8 @@ export function transformForSession(
   current: { x: number; y: number },
   snapRotation: boolean,
   freeRotation = false,
+  /** Alt: the mark grows from its centre, both sides at once (Survey, Drawboard). */
+  fromCentre = false,
 ): StrokeTransform {
   if (session.mode === "move") {
     return {
@@ -182,7 +184,7 @@ export function transformForSession(
     const edges = resizeEdgePoints(session.bbox);
     const opposite: Record<ResizeEdge, ResizeEdge> = { mt: "mb", mb: "mt", ml: "mr", mr: "ml" };
     const start = edges[handle];
-    const anchor = edges[opposite[handle]];
+    const anchor = fromCentre ? center : edges[opposite[handle]];
     const vertical = handle === "mt" || handle === "mb";
     const scale = vertical
       ? Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y))
@@ -204,7 +206,7 @@ export function transformForSession(
     br: "tl",
   };
   const start = corners[handle];
-  const anchor = corners[anchorKey[handle]];
+  const anchor = fromCentre ? center : corners[anchorKey[handle]];
   const scaleX = Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
   const scaleY = Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
   // Survey: a corner stretches freely; Shift keeps the proportions by

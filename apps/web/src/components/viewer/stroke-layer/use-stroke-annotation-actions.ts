@@ -29,6 +29,7 @@ import {
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { noteMarksShown } from "@/lib/desktop/marks-shown";
 import { retryWhileOnline } from "@/lib/retry-while-online";
 import { beginSaveInFlight, endSaveInFlight } from "@/lib/saves-in-flight";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
@@ -823,9 +824,9 @@ export function useStrokeAnnotationActions({
   );
 
   const handlePartialErase = useCallback(
-    async (changes: SavedStrokeMutation[]) => {
+    async (changes: SavedStrokeMutation[], stepGroupId: string | null = null) => {
       const batches = saveBatches(changes);
-      const historyGroupId = batches.length > 1 ? cryptoRandomUuid() : null;
+      const historyGroupId = stepGroupId ?? (batches.length > 1 ? cryptoRandomUuid() : null);
       await Promise.all(batches.map((batch) => commitSavedStrokeMutation(batch, cryptoRandomUuid(), historyGroupId)));
     },
     [commitSavedStrokeMutation],
@@ -875,6 +876,7 @@ export function useStrokeAnnotationActions({
   }, [commitSavedStrokeMutation]);
   useEffect(() => {
     if (!ownsActiveViewer || isDeviceWalkthrough(walkthroughId)) return;
+    noteMarksShown(walkthroughId);
     for (const mark of listPendingMarks(walkthroughId)) {
       addOptimisticAnnotation(mark.record);
       if (mark.editedStroke) pendingEditsRef.current.set(mark.tempId, mark.editedStroke);
@@ -1057,7 +1059,7 @@ function isOfflineNetworkError(error: unknown): boolean {
   );
 }
 
-function cryptoRandomUuid(): string {
+export function cryptoRandomUuid(): string {
   if (
     typeof crypto !== "undefined" &&
     typeof crypto.randomUUID === "function"

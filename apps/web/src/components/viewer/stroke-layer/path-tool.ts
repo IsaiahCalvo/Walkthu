@@ -13,8 +13,7 @@ import { isMeasureTool, type MeasureToolId } from "./measure-tool";
  * accepted since 20261024190000_survey_shape_measure_validation (a polygon
  * must close on its first corner and enclose some area).
  */
-// Cloud is Survey's own tool: a polygon drawn with the cloud line.
-export const PATH_TOOL_IDS = ["shape-polyline", "shape-polygon", "shape-cloud"] as const;
+export const PATH_TOOL_IDS = ["shape-polyline", "shape-polygon"] as const;
 export type PathToolId = (typeof PATH_TOOL_IDS)[number];
 
 /** A click this close to the first corner closes a polygon. */
@@ -29,6 +28,8 @@ export type ClickPathTool = PathToolId | MeasureToolId;
 export type PathDraft = {
   tool: ClickPathTool;
   points: StrokePoint[];
+  /** Ended by a click on its first corner. */
+  closed?: true;
 };
 
 export function isPathTool(tool: string): tool is PathToolId {
@@ -41,7 +42,7 @@ export function isClickPathTool(tool: string): tool is ClickPathTool {
 
 /** Closed shapes and closed measurements finish when clicked on their first corner. */
 export function closesRing(tool: ClickPathTool) {
-  return tool === "shape-polygon" || tool === "shape-cloud" || tool === "measure-area" || tool === "measure-perimeter";
+  return tool === "shape-polygon" || tool === "measure-area" || tool === "measure-perimeter";
 }
 
 /** Minimum distinct corners required before a path or measurement can finish. */
@@ -92,7 +93,14 @@ export function addPathClick(
     pageWidth,
     pageHeight,
     constrain = false,
-  }: { pageWidth: number; pageHeight: number; constrain?: boolean },
+    pressed = rawPoint,
+  }: {
+    pageWidth: number;
+    pageHeight: number;
+    constrain?: boolean;
+    /** Where the press really was, when the point snapped to something. */
+    pressed?: StrokePoint;
+  },
 ): PathClickResult {
   if (!draft || draft.tool !== tool || draft.points.length === 0) {
     return { type: "continue", draft: { tool, points: [rawPoint] } };
@@ -105,9 +113,9 @@ export function addPathClick(
   if (
     closesRing(tool) &&
     draft.points.length >= 3 &&
-    distancePx(first, rawPoint, pageWidth, pageHeight) <= PATH_CLOSE_SNAP_PX
+    distancePx(first, pressed, pageWidth, pageHeight) <= PATH_CLOSE_SNAP_PX
   ) {
-    return { type: "finish", draft };
+    return { type: "finish", draft: { ...draft, closed: true } };
   }
   if (distancePx(last, point, pageWidth, pageHeight) <= PATH_DUPLICATE_PX) {
     // An angle requires 3 distinct clicks and finishes automatically on the 3rd,
@@ -121,35 +129,13 @@ export function addPathClick(
   if (tool === "measure-angle" && points.length >= 3) {
     return { type: "finish", draft: { tool, points: points.slice(0, 3) } };
   }
+  if (tool === "measure-length") {
+    return { type: "finish", draft: { tool, points } };
+  }
   if (points.length >= PATH_MAX_POINTS) {
     return { type: "finish", draft: { tool, points } };
   }
   return { type: "continue", draft: { tool, points } };
-}
-
-/**
- * The Cloud tool dragged like the Rectangle: the box from corner to corner,
- * a square with Shift. As in Survey, where Cloud is a dragged box.
- */
-export function cloudBoxDraft(
-  from: StrokePoint,
-  to: StrokePoint,
-  { pageWidth, pageHeight, square = false }: { pageWidth: number; pageHeight: number; square?: boolean },
-): PathDraft {
-  let end = to;
-  if (square) {
-    const dx = (to.xPct - from.xPct) * pageWidth;
-    const dy = (to.yPct - from.yPct) * pageHeight;
-    const side = Math.max(Math.abs(dx), Math.abs(dy));
-    end = {
-      xPct: clampUnit(from.xPct + (Math.sign(dx) * side) / pageWidth),
-      yPct: clampUnit(from.yPct + (Math.sign(dy) * side) / pageHeight),
-    };
-  }
-  return {
-    tool: "shape-cloud",
-    points: [from, { xPct: end.xPct, yPct: from.yPct }, end, { xPct: from.xPct, yPct: end.yPct }],
-  };
 }
 
 /** The corners plus the rubber-band edge to the pointer, for the preview. */

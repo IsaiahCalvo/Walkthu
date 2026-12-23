@@ -1,4 +1,5 @@
 import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
+import { desktopHooks } from "@/lib/desktop/desktop-app";
 import { navigateTo, triggerRouterRefresh } from "./navigation";
 
 /** The module id the actions plugin gives `src/app/auth/actions.ts`. */
@@ -69,6 +70,16 @@ export async function invokeServerAction<T = unknown>(
   exportName: string,
   args: unknown[],
 ): Promise<T> {
+  const call = (signal?: AbortSignal) => callServerAction<T>(moduleId, exportName, args, signal);
+  return desktopHooks.action ? desktopHooks.action(exportName, args, call) : call();
+}
+
+async function callServerAction<T>(
+  moduleId: string,
+  exportName: string,
+  args: unknown[],
+  signal?: AbortSignal,
+): Promise<T> {
   const url = `/api/_actions/${encodeURIComponent(moduleId)}/${encodeURIComponent(exportName)}`;
   const isSingleFormData =
     args.length === 1 && typeof FormData !== "undefined" && args[0] instanceof FormData;
@@ -80,6 +91,7 @@ export async function invokeServerAction<T = unknown>(
       credentials: "same-origin",
       headers: isSingleFormData ? undefined : { "content-type": "application/json" },
       body: isSingleFormData ? (args[0] as FormData) : JSON.stringify({ args }),
+      ...(signal ? { signal } : {}),
     });
   } catch (error) {
     throw new ServerActionError(`Action ${exportName} network error.`, {

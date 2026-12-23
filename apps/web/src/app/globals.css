@@ -32,8 +32,26 @@
   }
 }
 
+/* The suite's one font, bundled as Survey bundles it (the same files), so it
+   works offline and the words never load in another font and then change.
+   Licence: fonts/Geist-OFL.txt. */
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* One font for the chrome, as in every suite app: Geist for words, Geist Mono
-   for numbers that line up. next/font loads both in layout.tsx. Words drawn
+   for numbers that line up. Words drawn
    on a page keep their own font (see [data-mark-font] below). */
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
@@ -289,6 +307,29 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --menu-item-h: 28px;
   --menu-item-pad-x: 10px;
   --menu-item-gap: 10px;
+  /* Rows, words and phone sheets of Survey's side panels (its tokens.css). */
+  --panel-bg: var(--surface-2);
+  --panel-well: var(--surface-1);
+  --accent-light: var(--accent-hover);
+  --accent-press: var(--accent-pressed);
+  --accent-text: var(--on-accent);
+  --on-danger: var(--on-destructive);
+  --font-size-xs: 10px;
+  --font-size-sm: 11px;
+  --font-size-base: 13px;
+  --font-size-lg: 14px;
+  --row-h: 32px;
+  --sheet-font: var(--font-ui);
+  --sheet-bg: var(--panel-bg);
+  --sheet-section: 600 12px/16px var(--sheet-font);
+  --sheet-row-h: 44px;
+  --sheet-menu-item-h: 44px;
+  --sheet-row-title: 500 14px/18px var(--sheet-font);
+  --sheet-row-title-strong: 600 14px/18px var(--sheet-font);
+  --sheet-row-text: 400 14px/18px var(--sheet-font);
+  --sheet-row-meta: 500 12px/14px var(--sheet-font);
+  --sheet-action: 600 13px/1 var(--sheet-font);
+  --sheet-empty: 500 13px/18px var(--sheet-font);
   --focus-ring: var(--focus);
   --pressed-2: #131315;
   /* Disabled words and icons: body ink at 36%, as Survey's --disabled-ink. */
@@ -302,11 +343,12 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --chrome-colour-gap: 4px;
   --chrome-field-radius: 10px;
   --chrome-field-w: 72px;
-  /* Room for "Long dash", the longest style, and "Back diagonal lines". */
-  --chrome-field-w-style: 106px;
+  /* Survey's: room for "Dash-dot", its widest word. */
+  --chrome-field-w-style: 104px;
   --chrome-field-w-hatch: 156px;
   --chrome-field-w-arrowhead: 90px;
   --chrome-field-w-font: 104px;
+  --chrome-field-w-fontsize: 62px;
   /* suite-match: room for "Calligraphy" and "100%", same as Survey. */
   --chrome-field-w-pen: 118px;
   --chrome-field-w-opacity: 80px;
@@ -418,6 +460,12 @@ html[data-theme="light"] {
 .viewer-surfaces {
   --bg-chrome: var(--bg-elev-1);
   --bg-canvas: var(--bg-canvas-deep);
+}
+
+/* The search hit you are on: Survey's 1.5px edge, the same width at any zoom. */
+[data-search-highlight-rect][data-active="true"] {
+  outline: calc(1.5px / var(--page-box-scale, 1)) solid rgba(214, 90, 0, 1);
+  outline-offset: calc(-0.75px / var(--page-box-scale, 1));
 }
 
 .viewer-editorial {
@@ -2115,14 +2163,70 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 
 .home-tag-cell:active { background: var(--pressed); transition-duration: 0s; }
 
+/* A project's files part with a line inset to the row's rounded fill, none
+   under the last (Survey's .projects-file-rows). */
+.home-file-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: auto 10px 0;
+  height: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
+/* Files held over a list card (Survey's .file-drop-overlay__outline tint). */
+.home-file-drop {
+  background: color-mix(in srgb, var(--surface-3) 45%, transparent);
+  animation: wt-scrim-in var(--motion-state) var(--ease-out);
+}
+
+/* A name renamed where it stands: Survey's .hub-autowidth and .hub-rename.
+   The ::after twin holds the same words in the same cell, so the field is as
+   wide as its text; a 1px dotted line shows on hover and while typing. */
+.home-rename-field {
+  display: inline-grid;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+.home-rename-field::after {
+  content: attr(data-value) " ";
+  grid-area: 1 / 1;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+  padding-inline: 2px;
+}
+.home-rename-field > input {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 3ch;
+  padding: 0 2px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  background: transparent;
+  border: 0;
+  border-block: 1px dotted transparent;
+  border-radius: 0;
+  outline: none;
+  cursor: text;
+}
+@media (hover: hover) {
+  .home-rename-field > input:hover { border-bottom-color: var(--edge); }
+}
+.home-rename-field > input:focus { border-bottom-color: var(--text-muted); }
+
 /* A popover under a Home control (Add label, Filter), portalled to <body>. */
 .home-popover {
   position: fixed; z-index: 210; width: 300px; max-width: calc(100vw - 16px);
   padding: 12px; box-sizing: border-box;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md);
-  box-shadow: var(--shadow-popover); color: var(--text-1); font-family: var(--font-ui);
+  box-shadow: var(--shadow-popover); color: var(--text-1); font-family: var(--font-ui); line-height: normal;
 }
-.home-tag-popover__title { font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-tag-popover__title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-tag-popover__field {
   display: flex; align-items: center; gap: 4px; margin-top: 10px;
   height: 32px; padding: 0 2px 0 9px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-1);
@@ -2151,6 +2255,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-filter > .home-filter__section:last-of-type { padding-bottom: 0; border-bottom: 0; }
 .home-filter__heading { margin: 0; font: 600 11px/1.35 var(--font-ui); color: var(--text-1); letter-spacing: 0; }
 .home-filter__explainer { margin: 2px 0 0; font: 400 11px/1.35 var(--font-ui); color: var(--text-3); }
+.home-filter__empty { margin: 8px 0 0; font: 400 12px/1.35 var(--font-ui); color: var(--text-3); }
 .home-filter__options { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; min-width: 0; }
 .home-filter__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .home-filter__option {
@@ -2201,6 +2306,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 .home-tile.is-selected { background: var(--surface-3); border-color: var(--border-strong); }
 .home-tile__thumb { display: block; width: 100%; height: 150px; background: var(--surface-1); overflow: hidden; }
+.home-tile__thumb [data-thumbnail-frame="fill"] { padding: 0; }
 /* Survey's stand-in sheet (hub.css .pdf-thumb, KAL-907): a row with no plan
    picture draws a plain white page with a few faint lines of "text", never a
    drawing. The page keeps its own colours in light and dark, as paper does. */
@@ -2236,7 +2342,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 /* Survey's lone-glyph button (hub.css .hub-icon-btn): no plate ever; the
    glyph brightens and grows to 112% under a mouse, shrinks to 88% on a
    press, over 100ms. Row More, the Preview's x, the List view button. */
-.home-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+.home-icon-btn > svg { transition: transform 120ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .home-icon-btn:not(:disabled):not([aria-disabled="true"]):hover:not(:active) > svg { transform: scale(1.12); }
 }
@@ -2295,13 +2401,86 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .hub-menu-row.is-danger:not(:disabled):hover { background: var(--danger-soft); }
 }
 .hub-menu-row:not(:disabled):not([aria-disabled="true"]):active { background: var(--pressed); transition-duration: 0s; }
+.hub-menu-row:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
 .hub-menu-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (pointer: coarse) {
   .hub-menu-row { min-height: 44px; }
 }
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .hub-menu-row { min-height: 44px; }
+  .hub-menu-row > svg { width: 16px; height: 16px; }
 }
+
+/* The drop-down that picks one value (components/ui/value-select.tsx, Survey's
+   ValueSelect): a borderless grey field that rests on raised, hovers and stays
+   open on raised-2; its list is a menu card with 26px rows. */
+.value-select {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 32px; box-sizing: border-box;
+  padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: var(--hover); color: var(--text-2);
+  font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: -0.01em; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
+}
+.value-select.is-small { height: 30px; font-size: 12px; }
+.value-select > svg { flex: none; color: var(--text-3); transition: rotate var(--motion-menu) var(--ease-out); }
+.value-select[aria-expanded="true"] { background: var(--surface-3); color: var(--text-1); }
+.value-select[aria-expanded="true"] > svg { rotate: 180deg; }
+@media (hover: hover) {
+  .value-select:not(:disabled):hover { background: var(--surface-3); color: var(--text-1); }
+}
+.value-select:not(:disabled):active { background: var(--pressed-2); transition: none; }
+.value-select:disabled { color: var(--text-disabled); cursor: not-allowed; }
+@media (pointer: coarse) { .value-select { min-height: 44px; } }
+.value-select-menu {
+  position: fixed; z-index: 10000; display: flex; flex-direction: column; width: max-content; box-sizing: border-box;
+  max-width: min(280px, calc(100vw - 24px)); max-height: min(320px, calc(100dvh - 16px)); padding: 5px;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-popover);
+}
+.value-select-menu > button {
+  display: flex; flex: none; align-items: center; width: 100%; min-height: 26px; box-sizing: border-box; padding: 4px 6px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--text-2);
+  font-size: 13px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; text-align: left; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
+}
+.value-select-menu > button > span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere;
+}
+.value-select-menu > button[aria-selected="true"] { background: var(--surface-3); color: var(--text-1); }
+@media (hover: hover) {
+  .value-select-menu > button:hover { color: var(--text-1); }
+}
+.value-select-menu > button:active { background: var(--pressed); transition: none; }
+.value-select-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (pointer: coarse) { .value-select-menu > button { min-height: 44px; } }
+
+/* A tool's key in the shortcuts list (Survey's .shortcut-key-field): as wide
+   as its key, resting on raised; while it listens, a 2px accent edge. */
+.shortcut-key-field {
+  box-sizing: border-box; min-width: 44px; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--hover); color: var(--text-1); font-size: 12px; line-height: 24px; text-align: center; white-space: nowrap;
+  cursor: pointer; outline: none;
+  transition: background-color var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state);
+}
+@media (hover: hover) { .shortcut-key-field:hover:not([aria-pressed="true"]) { background: var(--surface-3); } }
+.shortcut-key-field:active { background: var(--pressed-2); transition: none; }
+.shortcut-key-field:is([aria-pressed="true"], :focus-visible):not(:active) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.shortcut-key-field[aria-pressed="true"]:not(:active) { background: var(--surface-2); color: var(--text-2); }
+@media (pointer: coarse) { .shortcut-key-field { min-height: 44px; } }
+
+/* A dialog's row of picks, Survey's .paper-template-choice. */
+.dialog-choice {
+  flex: 1; min-height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-2); font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-state), color var(--motion-state) var(--ease-state);
+}
+.dialog-choice[aria-checked="true"] { background: var(--surface-3); color: var(--text-1); font-weight: 600; cursor: default; }
+@media (hover: hover) {
+  .dialog-choice:not([aria-checked="true"]):not(:disabled):hover { background: var(--hover); color: var(--text-1); }
+}
+.dialog-choice:not(:disabled):active { background: var(--pressed); transition: none; }
+.dialog-choice[aria-checked="true"]:not(:disabled):active { background: var(--pressed-2); }
+.dialog-choice:disabled { cursor: not-allowed; }
+@media (pointer: coarse) { .dialog-choice { min-height: 44px; } }
 
 /* Sign out's confirm inside the menu (Survey's .profile-signout-confirm). */
 .home-signout-confirm {
@@ -2394,14 +2573,20 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .suite-import-drop { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; color: var(--text-1); background: var(--surface-1); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font: inherit; font-size: 13px; cursor: pointer; transition: background-color var(--motion-state) var(--ease-state); }
 .suite-import-drop svg { flex: none; }
 .suite-import-drop strong { font-weight: 600; }
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .suite-import-drop strong { font-size: 12px; font-weight: 700; }
+}
 .suite-import-drop:disabled { cursor: progress; color: var(--text-3); }
 @media (hover: hover) and (pointer: fine) {
   .suite-import-drop:not(:disabled):hover { background: var(--hover); }
 }
 .suite-import-drop:not(:disabled):active { background: var(--pressed); transition-duration: 0s; }
 .suite-import-drop[data-dragging="true"] { background: var(--hover); border-color: var(--accent); outline: 2px solid var(--accent); }
-.suite-import :is(button, input, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.suite-import :is(button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .suite-import-error { color: var(--danger-text); overflow-wrap: anywhere; }
+.suite-import-feedback { display: grid; gap: 6px; border-top: 1px solid var(--border); background: var(--surface-0); padding: 12px 16px; font-size: 13px; line-height: 1.4; }
+.suite-import-feedback p { margin: 0; }
+.suite-import-progress { display: flex; align-items: center; gap: 8px; }
 @media (pointer: coarse), screen and (max-device-width: 599px) {
   .suite-import :is(button, a)[class*="rounded-[6px]"], .suite-import-link input { min-height: 44px; }
   .suite-import-drop-hint { display: none; }
@@ -2417,6 +2602,23 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 [data-dialog-leaving] > * {
   animation: wt-dialog-out var(--motion-dialog-exit) var(--ease-in) forwards !important;
+}
+
+/* The phone app's foot bar (Survey's hub.css .mobile-home-tabs): 56px and the
+   room under the home indicator, 10px where a phone has none. The app frame
+   stops above the indicator, so the bar reaches past it to the screen's edge.
+   Near round corners its tabs step in 8px and sit 3px lower. The height is on
+   the page's root, so the sort menu can stop above the bar. */
+:root {
+  --home-tabs-safe: max(var(--app-safe-bottom, 0px), 10px);
+  --home-tabs-h: calc(56px + var(--home-tabs-safe));
+}
+.phone-home-tabs {
+  --corner: min(8px, max(0px, var(--home-tabs-safe) - 10px));
+  --lower: min(3px, max(0px, var(--home-tabs-safe) - 10px));
+  box-sizing: border-box; height: var(--home-tabs-h); margin-bottom: calc(-1 * var(--app-safe-bottom, 0px));
+  padding: 4px max(0px, var(--corner) - var(--app-safe-right, 0px)) calc(4px + var(--home-tabs-safe) - var(--lower)) max(0px, var(--corner) - var(--app-safe-left, 0px));
+  background: var(--paper-deep); border-color: var(--rule);
 }
 
 /* The phone's section switcher (Survey's hub.css .mobile-rail-nav,
@@ -2463,7 +2665,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-control { display: flex; align-items: center; flex: 0 1 auto; max-width: 112px; height: 44px; margin-block: -8px; position: relative; }
 .home-sort-control__button {
   width: 100%; min-width: 84px; height: 44px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  color: var(--text-2); font-size: 12px; -webkit-tap-highlight-color: transparent;
+  color: var(--text-1); font-size: 11px; font-weight: 600; line-height: 1; -webkit-tap-highlight-color: transparent;
 }
 .home-sort-control__button > * { pointer-events: none; }
 .home-sort-control__button::before {
@@ -2476,13 +2678,13 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-control__button:is(:hover, :active, [aria-expanded="true"]) { background: transparent !important; }
 @media (hover: hover) and (pointer: fine) { .home-sort-control__button:hover::before { background: var(--hover); } }
 .home-sort-control__button[aria-expanded="true"]::before { background: var(--surface-3); }
-.home-sort-control__button.is-filtered { color: var(--text-1); }
 .home-sort-control__button.is-filtered::before { background: var(--surface-3); border-color: var(--surface-3); }
 .home-sort-control__button:active::before { background: var(--pressed); }
 .home-sort-menu {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 190; width: 176px; box-sizing: border-box; padding: 5px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-menu);
-  max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain;
+  /* It opens 97px down and stops 12px above the foot bar, as Survey's. */
+  max-height: calc(100dvh - var(--app-safe-top, 0px) - 109px - var(--home-tabs-h, var(--app-safe-bottom, 0px))); overflow-y: auto; overscroll-behavior: contain;
   animation: wt-menu-in var(--motion-menu, 100ms) ease-out;
 }
 .home-sort-menu > button {
@@ -2493,7 +2695,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-sort-menu > button:active { background: var(--pressed); }
 .home-sort-menu > button[aria-disabled="true"] { color: var(--text-3); cursor: not-allowed; }
 .home-sort-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.home-sort-menu__heading { padding: 8px 9px 4px; font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
+.home-sort-menu__heading { padding: 8px 9px 4px; font-size: 11px; font-weight: 600; line-height: normal; color: var(--text-3); letter-spacing: .02em; }
 .home-sort-menu__separator { height: 1px; margin: 4px 0; background: var(--border); }
 .home-sort-menu__label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .home-sort-menu__count { flex: none; font-size: 11px; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }

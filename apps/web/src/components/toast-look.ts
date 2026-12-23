@@ -23,5 +23,9 @@ export const TOAST = `${TOAST_SHAPE} border-[var(--rule)] bg-[var(--bg-elev-1)]`
 // Survey's --alert-danger-border: the red at 45%, not the solid red (KAL-851).
 export const TOAST_ERROR = `${TOAST_SHAPE} border-[var(--danger-border)] bg-[var(--destructive-bg)]`;
 
+// Survey's --alert-warning-*: the caution at 14% over the panel and 45% round
+// it. It leads with an icon, never colour alone.
+export const TOAST_WARN = `${TOAST_SHAPE} border-[color-mix(in_srgb,var(--warn)_45%,transparent)] bg-[color-mix(in_srgb,var(--warn)_14%,var(--bg-elev-1))]`;
+
 export const TOAST_ACTION =
   "shrink-0 cursor-pointer font-normal text-[var(--ink-soft)] underline underline-offset-2 hover:text-[var(--ink)]";

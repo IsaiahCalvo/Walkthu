@@ -1,3 +1,4 @@
+import { runTotalOffset } from "@/lib/measure/measure-marks";
 import type { MeasureKind } from "@/lib/measure/measure-scale";
 import { buildRectanglesForMatch, multiplyPdfMatrices, type PageTextData } from "../floor-rail-pdf";
 import type { MeasurementLabel } from "./measure-tool";
@@ -63,7 +64,19 @@ export function placeMeasureLabel({
   });
 
   const spots: Array<{ cx: number; cy: number }> = [];
-  if (kind === "length") {
+  if (label.above) {
+    const { dx, dy } = runTotalOffset(
+      { angle: label.above.angle, extra: label.above.extraPct * page.w },
+      { width, height },
+      GAP_PX * u,
+    );
+    for (const side of [1, -1]) {
+      spots.push({
+        cx: inside(label.xPct * page.w + dx * side, halfW, page.w),
+        cy: inside(label.yPct * page.h + dy * side, halfH, page.h),
+      });
+    }
+  } else if (kind === "length") {
     const off = height / 2 + GAP_PX * u;
     const slide = room / 2 - width / 2;
     for (const along of slide >= width / 2 ? [0, slide / 2, -slide / 2, slide, -slide] : [0]) {

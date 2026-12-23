@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // On a phone the menu grew taller than the space under the header, which is
-// drawn over it, so "Share walkthrough" and "Download PDF" were out of reach.
+// drawn over it, so "Share…" and "Download PDF" were out of reach.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";

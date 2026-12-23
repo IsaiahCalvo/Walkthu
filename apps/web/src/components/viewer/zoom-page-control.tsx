@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { normalizePageNumberInput } from "./zoom-controls-model";
-import { PageChevron } from "./zoom-control-primitives";
+import { FooterSlot, RAIL_BUTTON, RAIL_VALUE, RailGlyph } from "./zoom-control-primitives";
 
 import { usePageScroll, usePageSpread, spreadIndex } from "./page-spread";
 
@@ -46,74 +46,71 @@ export function ZoomPageControl({
     onPageNumberChange(nextPage);
   }
 
+  const atFirst = paged ? group === 0 : activePageNumber <= 1;
+  const atLast = paged ? group >= spreadIndex(spread, pageCount - 1) : activePageNumber >= pageCount;
+  const widest = "0".repeat(String(Math.max(1, pageCount)).length);
+  const value = `${RAIL_VALUE} text-[11px] font-semibold text-[var(--text-1)]`;
+
   return (
     <div
-      className={`flex ${railOpen ? "h-8 min-w-[104px] items-center justify-center gap-0.5 px-1" : "flex-col items-center gap-0.5"}`}
+      className={`flex items-center ${railOpen ? "h-8 min-w-[104px] justify-center gap-0.5 px-1" : "flex-col gap-1"}`}
     >
-      <button
-        type="button"
-        onClick={() => step(-1)}
-        disabled={paged ? group === 0 : activePageNumber <= 1}
-        aria-label="Previous page"
-        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
-      >
-        <PageChevron direction="back" vertical={!railOpen} />
-      </button>
-      <div className={`flex ${railOpen ? "items-center gap-0.5" : "flex-col items-center gap-0"}`}>
-        {isEditingPage ? (
-          <input
-            ref={pageInputRef}
-            value={pageInput}
-            onChange={(event) =>
-              setPageInput(normalizePageNumberInput(event.target.value, pageCount))
-            }
-            onBlur={() => commitPageEdit(pageInput)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.currentTarget.blur();
+      <span className="inline-flex" data-tip={atFirst ? "Already on the first page" : "Previous page"} data-tip-side="left">
+        <button type="button" onClick={() => step(-1)} disabled={atFirst} aria-label="Previous page" className={RAIL_BUTTON}>
+          <RailGlyph name={railOpen ? "left" : "up"} />
+        </button>
+      </span>
+      {isEditingPage ? (
+        <span className={value}>
+          <FooterSlot widest={widest}>
+            <input
+              ref={pageInputRef}
+              value={pageInput}
+              onChange={(event) =>
+                setPageInput(normalizePageNumberInput(event.target.value, pageCount))
               }
-              if (event.key === "Escape") {
-                setIsEditingPage(false);
-              }
-              if (event.key.length === 1 && !/\d/.test(event.key)) {
-                event.preventDefault();
-              }
-            }}
-            aria-label="Page number"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            className={`${railOpen ? "h-4" : "h-[15px]"} w-[3ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--accent)] outline-none`}
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={beginPageEdit}
-            className={`${railOpen ? "h-4" : "h-[15px]"} rounded px-0.5 text-[10px] leading-[15px] phone:h-11 phone:min-w-11 pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:text-[12px] pointer-coarse:leading-11 tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]`}
-            aria-label="Edit page number"
-          >
-            {activePageNumber}
-          </button>
-        )}
-        <span
-          className={`${railOpen ? "h-4" : "h-3"} flex items-center justify-center text-[10px] leading-none tabular-nums text-[var(--text-muted)]`}
-        >
-          /
+              onBlur={() => commitPageEdit(pageInput)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.currentTarget.blur();
+                }
+                if (event.key === "Escape") {
+                  setIsEditingPage(false);
+                }
+                if (event.key.length === 1 && !/\d/.test(event.key)) {
+                  event.preventDefault();
+                }
+              }}
+              aria-label="Page number"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              className="absolute inset-0 w-full bg-transparent p-0 text-center tabular-nums outline-none"
+            />
+          </FooterSlot>
         </span>
-        <span
-          className={`${railOpen ? "h-4" : "h-[15px]"} text-[10px] leading-[15px] tabular-nums text-[var(--text-muted)]`}
+      ) : (
+        <button
+          type="button"
+          onClick={beginPageEdit}
+          className={`${value} hover:bg-[var(--hover)] active:bg-[var(--pressed)]`}
+          aria-label="Edit page number"
+          data-tip="Page: click to jump"
+          data-tip-side="left"
         >
-          {pageCount}
-        </span>
-      </div>
-      <button
-        type="button"
-        onClick={() => step(1)}
-        disabled={paged ? group >= spreadIndex(spread, pageCount - 1) : activePageNumber >= pageCount}
-        aria-label="Next page"
-        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
-      >
-        <PageChevron direction="forward" vertical={!railOpen} />
-      </button>
+          <FooterSlot widest={widest}>
+            <span className="justify-self-center [grid-area:1/1]">{activePageNumber}</span>
+          </FooterSlot>
+        </button>
+      )}
+      <span aria-hidden="true" className="block h-0.5 w-0.5 rounded-full bg-[var(--text-3)]" />
+      <span className="flex h-5 items-center justify-center text-[10px] leading-none tabular-nums text-[var(--text-3)]">
+        {pageCount}
+      </span>
+      <span className="inline-flex" data-tip={atLast ? "Already on the last page" : "Next page"} data-tip-side="left">
+        <button type="button" onClick={() => step(1)} disabled={atLast} aria-label="Next page" className={RAIL_BUTTON}>
+          <RailGlyph name={railOpen ? "right" : "down"} />
+        </button>
+      </span>
     </div>
   );
 }

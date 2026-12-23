@@ -136,7 +136,7 @@ export function SyncStatusControl({
 }
 
 /** Sign in, then back to this very page. */
-function signInHref() {
+export function syncSignInHref() {
   return `/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`;
 }
 
@@ -181,7 +181,7 @@ function DetailsCard({
         <span className="block text-[var(--text-2)]">{status.message}</span>
       </span>
       {status.signIn ? (
-        <a href={signInHref()} className={BUTTON_PRIMARY} data-state-control>
+        <a href={syncSignInHref()} className={BUTTON_PRIMARY} data-state-control>
           Sign in
         </a>
       ) : onRetry ? (
@@ -232,7 +232,7 @@ function StatusMark({ status }: { status: SyncStatusView }) {
 }
 
 /** Survey's retry glyph (its Icons.jsx "retry"), 17px. */
-function RetryIcon() {
+export function RetryIcon() {
   return (
     <svg width={17} height={17} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M20 11a8 8 0 1 0-2.34 5.66" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

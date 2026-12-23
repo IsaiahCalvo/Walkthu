@@ -11,6 +11,7 @@ import {
   type PdfDocumentLike,
 } from "./floor-rail-pdf";
 import type { SheetThumbnailRecord } from "./floor-rail-sheets-panel";
+import { snapshotViewerPage } from "./viewer-page-snapshot";
 
 type ThumbnailRenderer = (
   entry: SheetEntry,
@@ -131,6 +132,11 @@ export function useFloorRailThumbnails({
         if (deviceKey) {
           const cached = await previewCache.load(deviceKey, entry.pageIndex);
           if (cached) return cached;
+        }
+        const drawn = shown.sourcePageIndex === undefined ? snapshotViewerPage(entry) : null;
+        // Shown at once, never kept: the render below takes its place.
+        if (drawn) {
+          setThumbnails((current) => (current[entry.key] ? current : { ...current, [entry.key]: drawn }));
         }
         const rendered = await renderThumbnail(entry, caches.pdf);
         if (rendered && deviceKey) {

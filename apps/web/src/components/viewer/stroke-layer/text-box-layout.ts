@@ -1,19 +1,22 @@
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
-import { textFont, type TextFormat } from "@/lib/text-format";
+import { textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
 import { calloutTip, withCalloutLeader } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import type { StrokePoint } from "./stroke-path";
 
 export const TEXT_BOX_LINE_HEIGHT = 1.25;
+/** Survey gives each line of a text box 1.16 x 1.13 of its size; the box is that tall. */
+const TEXT_BOX_LINE_ROOM = 1.16 * 1.13;
 export const TEXT_BOX_MIN_WIDTH_PX = 120;
 export const TEXT_BOX_DEFAULT_WIDTH_PCT = 0.22;
 export const TEXT_BOX_MAX_WIDTH_PCT = 0.42;
 export const TEXT_BOX_MIN_HEIGHT_PCT = 0.07;
 export const TEXT_BOX_MAX_HEIGHT_PCT = 0.95;
 
-export function textBoxPaddingPx(kind: "text" | "callout"): number {
-  return kind === "callout" ? 6 : 2;
-}
+/** A new text box opens 160 pt wide and a callout 120 by 32 pt, as Survey's. */
+const NEW_TEXT_WIDTH_PX = 160 / 0.75;
+export const NEW_CALLOUT_WIDTH_PX = 120 / 0.75;
+export const NEW_CALLOUT_HEIGHT_PX = 32 / 0.75;
 
 export function defaultTextBoxWidthPct(pageWidth: number): number {
   if (!(pageWidth > 0)) return TEXT_BOX_DEFAULT_WIDTH_PCT;
@@ -162,11 +165,14 @@ export function textWordRects(
 ): TextRingFrame[] {
   const { kind, value, format, fontSizePx } = text;
   if (kind === "stamp") {
-    const { fontSize } = stampLayout(value, box.w, box.h);
-    const w = stampTextWidth(value, fontSize);
-    return [{ x: box.x + (box.w - w) / 2, y: box.y + (box.h - fontSize) / 2, w, h: fontSize }];
+    const { lines, fontSize, lineStep, bold } = stampLayout(value, box.w, box.h, fontSizePx);
+    const first = box.y + (box.h - (lines.length - 1) * lineStep - fontSize) / 2;
+    return lines.map((line, index) => {
+      const w = stampTextWidth(line, fontSize, bold);
+      return { x: box.x + (box.w - w) / 2, y: first + index * lineStep, w, h: fontSize };
+    });
   }
-  const pad = textBoxPaddingPx(kind);
+  const pad = textBoxPaddingPx(kind, format);
   const width = Math.max(1, box.w - pad * 2);
   const measure = (str: string) => measureBrowserTextWidthPx(str, fontSizePx, format)
     ?? estimateTextWidthPx(str, fontSizePx, format);
@@ -237,10 +243,11 @@ export function measureTextBoxHeightPx(options: {
   format?: TextFormat;
 }): number {
   const { value, boxWidthPx, fontSizePx, kind, format } = options;
-  const pad = textBoxPaddingPx(kind);
+  const pad = textBoxPaddingPx(kind, format);
   // Reserve 2px horizontally for subpixel rounding / kerning variance between textarea and SVG div.
   const innerWidthPx = Math.max(1, boxWidthPx - pad * 2 - 2);
   const lines = countWrappedLines(value, innerWidthPx, fontSizePx, format);
+  if (kind === "text") return lines * fontSizePx * TEXT_BOX_LINE_ROOM + pad * 2;
   const bottomSafetyPx = Math.max(6, Math.ceil(fontSizePx * 0.35));
   return Math.ceil(lines * fontSizePx * TEXT_BOX_LINE_HEIGHT + pad * 2 + bottomSafetyPx);
 }
@@ -275,6 +282,93 @@ export function textBoxSizeForContent(options: {
       ? Math.min(TEXT_BOX_MAX_HEIGHT_PCT, Math.max(contentHeightPx, minHeightPx) / pageHeight)
       : TEXT_BOX_MIN_HEIGHT_PCT;
   return { widthPct, heightPct };
+}
+
+type NewTextBox = {
+  pageWidth: number;
+  pageHeight: number;
+  fontSizePx: number;
+  value: string;
+  kind: "text" | "callout";
+  format?: TextFormat;
+  /** The width the box was dragged to, if it was. */
+  widthPx?: number;
+};
+
+/** The box a new text box or callout is typed in: a set width, as tall as its words. */
+export function newTextBoxSizePx(options: NewTextBox): { width: number; height: number } {
+  const { pageWidth, pageHeight, kind } = options;
+  const width = Math.min(
+    pageWidth * 0.95,
+    kind === "callout" ? NEW_CALLOUT_WIDTH_PX : Math.max(24, options.widthPx ?? NEW_TEXT_WIDTH_PX),
+  );
+  const height = Math.max(
+    kind === "callout" ? NEW_CALLOUT_HEIGHT_PX : 0,
+    measureTextBoxHeightPx({ ...options, boxWidthPx: width }),
+  );
+  return { width, height: Math.min(pageHeight * TEXT_BOX_MAX_HEIGHT_PCT, height) };
+}
+
+/** The box a text box keeps once typing ends, as Survey's: one line is drawn in around, more keep the width they were typed at. */
+export function huggedTextBoxSizePx(options: NewTextBox): { width: number; height: number } {
+  const typed = newTextBoxSizePx(options);
+  if (options.kind === "callout") return typed;
+  const { value, fontSizePx, kind, format } = options;
+  const pad = textBoxPaddingPx(kind, format);
+  const inner = Math.max(1, typed.width - pad * 2 - 2);
+  const measures = [(str: string) => estimateTextWidthPx(str, fontSizePx, format)];
+  if ((measureBrowserTextWidthPx("M", fontSizePx, format) ?? 0) > 0) {
+    measures.push((str) => measureBrowserTextWidthPx(str, fontSizePx, format) ?? 0);
+  }
+  const text = value.replace(/\r\n/g, "\n");
+  const lines = measures.map((measure) => wrappedLinesWithMeasurer(text, inner, measure));
+  if (lines.some((wrapped) => wrapped.length > 1)) return typed;
+  const widest = Math.max(...measures.map((measure, index) => measure((lines[index]![0] ?? "").trimEnd())));
+  const width = Math.min(typed.width, Math.ceil(widest) + pad * 2 + 3);
+  return {
+    width,
+    height: Math.min(options.pageHeight * TEXT_BOX_MAX_HEIGHT_PCT, measureTextBoxHeightPx({ ...options, boxWidthPx: width })),
+  };
+}
+
+/**
+ * A text box still drawn in around its words is drawn in around the new words
+ * too. Null for a callout, a turned box, or one somebody has resized.
+ */
+export function withHuggedTextBox<T extends CanonicalAnnotationStroke>(
+  stroke: T,
+  value: string,
+  pageWidth: number,
+  pageHeight: number,
+): T | null {
+  const text = stroke.text;
+  const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
+  if (text?.kind !== "text" || !ring || ring.length !== 5 || stroke.rotationDeg) return null;
+  const frame = textBoxRingFrame(ring, pageWidth, pageHeight);
+  if (!frame) return null;
+  const options = { pageWidth, pageHeight, fontSizePx: text.fontSizePx, kind: "text" as const, format: text.format };
+  const before = huggedTextBoxSizePx({ ...options, value: text.value, widthPx: Math.max(frame.w, NEW_TEXT_WIDTH_PX) });
+  if (Math.abs(before.width - frame.w) > 1.5 || Math.abs(before.height - frame.h) > 1.5) return null;
+  const next = huggedTextBoxSizePx({ ...options, value, widthPx: Math.max(frame.w, NEW_TEXT_WIDTH_PX) });
+  const points = boxRing(frame.x, frame.y, next.width, next.height, pageWidth, pageHeight);
+  return { ...stroke, points, geometry: { type: "centerline", segments: [points] } };
+}
+
+/** A box's five-point ring in page fractions, kept on the page. */
+export function boxRing(
+  x: number, y: number, width: number, height: number, pageWidth: number, pageHeight: number,
+): StrokePoint[] {
+  const left = Math.max(0, Math.min(x, pageWidth - width)) / pageWidth;
+  const top = Math.max(0, Math.min(y, pageHeight - height)) / pageHeight;
+  const right = Math.min(1, left + width / pageWidth);
+  const bottom = Math.min(1, top + height / pageHeight);
+  return [
+    { xPct: left, yPct: top },
+    { xPct: right, yPct: top },
+    { xPct: right, yPct: bottom },
+    { xPct: left, yPct: bottom },
+    { xPct: left, yPct: top },
+  ];
 }
 
 export type TextRingFrame = {
@@ -502,44 +596,4 @@ export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
     },
   };
   return tip ? withCalloutLeader(next, tip, pageWidth, pageHeight) : next;
-}
-
-/**
- * The topmost text box or callout box under a page point, as drawn (its
- * height fitted to its words). The Text and Callout tools edit a box tapped
- * this way instead of opening a new one on top of it, as Survey's do.
- * Stamps are left out: they have no words to edit.
- */
-export function textBoxAtPoint<T extends { id: string; stroke: CanonicalAnnotationStroke }>(
-  marks: readonly T[],
-  point: StrokePoint,
-  pageWidth: number,
-  pageHeight: number,
-): T | null {
-  if (!(pageWidth > 0) || !(pageHeight > 0)) return null;
-  const px = point.xPct * pageWidth;
-  const py = point.yPct * pageHeight;
-  for (let index = marks.length - 1; index >= 0; index -= 1) {
-    const mark = marks[index];
-    const text = mark.stroke.text;
-    if (!text || text.kind === "stamp" || mark.stroke.geometry?.type !== "centerline") continue;
-    const fitted = withFittedTextBoxHeight(mark.stroke, pageWidth, pageHeight);
-    const ring =
-      fitted.geometry?.type === "centerline" ? fitted.geometry.segments[0] : mark.stroke.geometry.segments[0];
-    if (!ring || ring.length < 4) continue;
-    const corners = ring.slice(0, 4).map((corner) => ({
-      x: corner.xPct * pageWidth,
-      y: corner.yPct * pageHeight,
-    }));
-    let inside = false;
-    for (let i = 0, j = corners.length - 1; i < corners.length; j = i, i += 1) {
-      const a = corners[i];
-      const b = corners[j];
-      if (a.y > py !== b.y > py && px < ((b.x - a.x) * (py - a.y)) / (b.y - a.y) + a.x) {
-        inside = !inside;
-      }
-    }
-    if (inside) return mark;
-  }
-  return null;
 }

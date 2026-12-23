@@ -3,8 +3,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { useRef, type ReactNode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetPropertiesPanelForTests, setPropertiesPanelOpen } from "../properties-panel/properties-panel-store";
 import { SelectionQuickBar, type QuickBarMark } from "./selection-quick-bar";
 
 const quickBarCss = readFileSync(join(__dirname, "selection-quick-bar.css"), "utf8");
@@ -31,12 +32,16 @@ function Harness({
   onMore = vi.fn(),
   onProperties,
   noMore = false,
+  noComment = false,
+  count,
   children,
 }: {
   mark: QuickBarMark;
   onStyle?: (patch: Record<string, unknown>) => void;
   onMore?: (point: { x: number; y: number; touch: boolean }) => void;
   noMore?: boolean;
+  noComment?: boolean;
+  count?: number;
   onProperties?: () => void;
   children?: ReactNode;
 }) {
@@ -53,8 +58,8 @@ function Harness({
         onStyle={onStyle}
         onDuplicate={vi.fn()}
         onDelete={vi.fn()}
-        onComment={vi.fn()}
-        onEditText={vi.fn()}
+        count={count}
+        onComment={noComment ? undefined : vi.fn()}
         onProperties={onProperties}
         onMore={noMore ? undefined : onMore}
       />
@@ -164,7 +169,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(document.activeElement).toBe(lineButton);
   });
 
-  it("on a phone holds Duplicate, Delete, Properties and More, as Survey's phone bar", async () => {
+  it("on a phone holds Comment, Duplicate, Delete and More, as Survey's phone bar", async () => {
     mockMatchMedia(true);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
@@ -173,18 +178,15 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
       if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 200, 160, 120);
       return new DOMRect(0, 0, 0, 0);
     });
-    const onProperties = vi.fn();
-    render(<Harness mark={penMark} onProperties={onProperties} />);
+    render(<Harness mark={penMark} onProperties={vi.fn()} />);
     const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
     await waitFor(() => expect(bar.dataset.visible).toBe("true"));
     expect(bar.dataset.phone).toBe("true");
     const names = Array.from(bar.querySelectorAll("button")).map((button) => button.getAttribute("aria-label"));
-    expect(names).toEqual(["Duplicate", "Delete", "Expand menu", "More"]);
-    fireEvent.click(screen.getByRole("button", { name: "Expand menu" }));
-    expect(onProperties).toHaveBeenCalledTimes(1);
+    expect(names).toEqual(["Comment", "Duplicate", "Delete", "More"]);
   });
 
-  it("on a phone More opens the mark menu, so colour, Comment and Edit text stay reachable", async () => {
+  it("on a phone More opens the mark menu, so Properties and Edit text stay reachable", async () => {
     mockMatchMedia(true);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
@@ -201,7 +203,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(onMore).toHaveBeenCalledTimes(1);
   });
 
-  it("never draws an empty pill: a locked mark with no Properties and no More shows no bar", async () => {
+  it("never draws an empty pill: a locked mark with no Comment and no More shows no bar", async () => {
     mockMatchMedia(true);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
@@ -210,7 +212,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
       if (this.getAttribute("data-testid") === "mark-frame") return new DOMRect(100, 200, 160, 120);
       return new DOMRect(0, 0, 0, 0);
     });
-    render(<Harness mark={{ ...penMark, locked: true }} noMore />);
+    render(<Harness mark={{ ...penMark, locked: true }} noMore noComment />);
     const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(bar.dataset.visible).toBe("false");
@@ -298,7 +300,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Border and fill colors" }));
     fireEvent.keyDown(screen.getByRole("slider", { name: "Opacity" }), { key: "Home" });
-    expect(onStyle).toHaveBeenLastCalledWith({ fillColor: "#00ff00", fillOpacity: 0 });
+    expect(onStyle).toHaveBeenLastCalledWith({ fillColor: "#00ff00", fillOpacity: 0 }, undefined);
   });
 
   it("clamps .selection-quick-bar width with touch scrolling and preserves 44px phone targets in CSS", () => {
@@ -333,5 +335,82 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
       bar.remove();
       sheet.remove();
     }
+  });
+});
+
+describe("SelectionQuickBar by the kind of mark, as Survey's bar", () => {
+  beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    mockMatchMedia(false);
+    resetPropertiesPanelForTests();
+    window.localStorage.clear();
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+  const names = () =>
+    Array.from(document.querySelectorAll("[data-selection-quick-bar] button")).map((button) => button.getAttribute("aria-label"));
+
+  // jsdom lays nothing out, so an open card stays hidden: read it by its mark.
+  const openCard = (name: string) => document.querySelector<HTMLElement>(`[data-card="${name}"]`)!;
+
+  it("a line has Start and end, and picking an ending writes that end only", () => {
+    const onStyle = vi.fn();
+    render(
+      <Harness
+        mark={{ ...penMark, tool: "shape-line", ends: { start: "none", end: "none" } }}
+        onStyle={onStyle}
+        onProperties={vi.fn()}
+      />,
+    );
+    expect(names()).toEqual([
+      "Red", "Blue", "Black", "Custom color", "Line", "Start and end",
+      "Comment", "Duplicate", "Delete", "Expand menu", "More",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Start and end" }));
+    const card = openCard("Start and end");
+    const endings = Array.from(card.querySelectorAll("button")).filter((b) => /arrow/i.test(b.getAttribute("aria-label") ?? ""));
+    fireEvent.click(endings[0]!);
+    expect(Object.keys(onStyle.mock.calls[0]![0])).toEqual(["endArrowhead"]);
+  });
+
+  it("a text box has its words' controls, and they write words, not the frame", () => {
+    const onStyle = vi.fn();
+    render(
+      <Harness
+        mark={{
+          ...penMark,
+          tool: "text",
+          fillable: true,
+          fillColor: "none",
+          text: { color: "#000000", sizePt: 16, fontFamily: "Helvetica", bold: false, align: "left" },
+        }}
+        onStyle={onStyle}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Bold" }));
+    expect(onStyle).toHaveBeenLastCalledWith({ textFormat: { bold: true } });
+    fireEvent.click(screen.getByRole("button", { name: "Align left" }));
+    expect(onStyle).toHaveBeenLastCalledWith({ textFormat: { textAlign: "center" } });
+    fireEvent.click(screen.getByRole("button", { name: "Larger text" }));
+    expect(onStyle.mock.lastCall![0].fontSizePx).toBeGreaterThan(16);
+    fireEvent.click(screen.getByRole("button", { name: "Text color" }));
+    const card = openCard("Text color");
+    fireEvent.click(card.querySelector('button[aria-label*="Red" i]')!);
+    expect(Object.keys(onStyle.mock.lastCall![0])).toEqual(["textColor"]);
+  });
+
+  it("leads with the count for several marks", () => {
+    render(<Harness mark={penMark} count={2} />);
+    expect(screen.getByRole("status", { name: "2 marks picked" }).textContent).toBe("2");
+  });
+
+  it("the style buttons and Expand menu step aside while the Properties panel is open", () => {
+    render(<Harness mark={penMark} onProperties={vi.fn()} />);
+    act(() => setPropertiesPanelOpen(true));
+    expect(names()).toEqual(["Comment", "Duplicate", "Delete", "More"]);
+    act(() => setPropertiesPanelOpen(false));
+    expect(names()).toContain("Expand menu");
   });
 });

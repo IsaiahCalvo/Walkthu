@@ -4,6 +4,7 @@ import type {
   ProCloudTier,
 } from "@/lib/account-plan";
 import { SettingsBlock } from "./settings-controls";
+import { SETTINGS_BUTTON_SM } from "./settings-row-primitives";
 import {
   EnterpriseCheckoutPanel,
   PlanTierCards,
@@ -68,13 +69,7 @@ export function PlanPickerSection({
         <button
           type="button"
           onClick={() => onViewChange("tiers")}
-          className="mb-5 px-3 py-1.5 text-[13px] pointer-coarse:min-h-[44px] phone:min-h-[44px]"
-          style={{
-            border: "1px solid var(--rule)",
-            borderRadius: 8,
-            background: "var(--paper-deep)",
-            color: "var(--ink)",
-          }}
+          className={`mb-4 ${SETTINGS_BUTTON_SM}`}
         >
           Back to plans
         </button>

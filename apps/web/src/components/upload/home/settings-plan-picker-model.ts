@@ -1,7 +1,7 @@
 import {
-  labelForBillingPlan,
+  PLAN_CONFIGS,
+  PRO_CLOUD_TIERS,
   type AccountPlan,
-  type BillingPlanId,
   type ProCloudTier,
 } from "@/lib/account-plan";
 
@@ -9,9 +9,6 @@ export type PlanPickerView = "tiers" | "pro" | "enterprise";
 export type VisiblePlan = Extract<AccountPlan, "free" | "pro" | "enterprise">;
 
 export const PLAN_ORDER: VisiblePlan[] = ["free", "pro", "enterprise"];
-
-export const CURRENT_PLAN_TRANSCRIPTION_COPY =
-  "Cloud transcription and its limits depend on your account.";
 
 export type PlanTierCardDetails = {
   featureLimit: string;
@@ -81,6 +78,14 @@ export function planTierCardDetails(plan: VisiblePlan): PlanTierCardDetails {
   return PLAN_TIER_DETAILS[plan];
 }
 
+/** The price as Survey's cards set it: the amount large, the rest small. Pro
+ * has more than one size, so its card names the first one. */
+export function planTierPrice(plan: VisiblePlan): { amount: string; period: string; note?: string } {
+  if (plan === "pro") return { amount: PRO_CLOUD_TIERS[0].priceLabel.split("/")[0], period: "/month and up" };
+  if (plan === "enterprise") return { amount: "$20", period: "/user/mo", note: PLAN_CONFIGS.enterprise.audience };
+  return { amount: "$0", period: "/month" };
+}
+
 export function planTierFeatures(plan: VisiblePlan): string[] {
   const details = planTierCardDetails(plan);
 
@@ -125,8 +130,4 @@ export function proTierDisplayName(tier: ProCloudTier): string {
   // Preserve the billing-tier input while interim copy remains entitlement-neutral.
   void tier;
   return "Pro";
-}
-
-export function billingPlanDisplayLabel(id: BillingPlanId): string {
-  return id.startsWith("pro_") ? "Pro" : labelForBillingPlan(id);
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_HEAD, DIALOG_TITLE } from "../dialog-look";
+import { createPortal } from "react-dom";
+import { DIALOG_CARD, buttonClass } from "../dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
-import { CloseIcon } from "@/components/ui/action-icons";
+import { DialogCloseButton } from "@/components/dialog-close-button";
 import {
   OPEN_KEYBOARD_SHORTCUTS_EVENT,
   isAppleKeyboard,
@@ -25,33 +26,28 @@ import { useScrollEdges } from "./scroll-more-hint";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { ToolId } from "./viewer-toolbar";
 
+/** The card takes focus, not its Close button, so no ring shows on open. */
+const focusCard = (card: HTMLDivElement | null) => card?.focus({ preventScroll: true });
+
+/** A key the app owns: plain words in the key's slot (Survey's .shortcut-key-fixed). */
 function Keys({ keys, apple }: { keys: string[]; apple: boolean }) {
   return (
-    <span className="flex items-center gap-1">
-      {keys.map((key) => (
-        <kbd
-          key={key}
-          className="min-w-6 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--bg-elev-2)] px-1.5 py-0.5 text-center font-sans text-[11px] text-[var(--text-primary)]"
-        >
-          {keycapText(key, apple)}
-        </kbd>
-      ))}
-    </span>
+    <kbd className="inline-block h-[26px] min-w-[44px] px-2 text-center font-sans text-[12px] leading-6 text-[var(--text-muted)]">
+      {keys.map((key) => keycapText(key, apple)).join(" + ")}
+    </kbd>
   );
 }
 
+/** Survey's row: 40px, 13px words, the keys at the right. */
+const ROW = "flex min-h-10 items-center justify-between gap-3 px-0.5 py-1";
+
 function Row({ row, apple }: { row: ShortcutRow; apple: boolean }) {
   return (
-    <li className="flex items-center justify-between gap-4 py-1.5">
-      <span className="text-[13px] text-[var(--text-secondary)]">{row.label}</span>
-      <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+    <li className={ROW}>
+      <span className="select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>
+      <span className="flex flex-wrap items-center justify-end gap-1 text-[12px] text-[var(--text-muted)]">
         <Keys keys={row.keys} apple={apple} />
-        {row.orKeys ? (
-          <>
-            or
-            <Keys keys={row.orKeys} apple={apple} />
-          </>
-        ) : null}
+        {row.orKeys ? <Keys keys={row.orKeys} apple={apple} /> : null}
       </span>
     </li>
   );
@@ -73,15 +69,15 @@ function ToolRow({
 }) {
   const key = row.keys[0] ?? null;
   return (
-    <li className="flex items-center justify-between gap-4 py-1">
-      <span className="text-[13px] text-[var(--text-secondary)]">{row.label}</span>
-      <span className="flex shrink-0 items-center gap-1.5">
+    <li className={ROW}>
+      <span className="select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>
+      <span className="flex shrink-0 items-center gap-1">
         {!isDefaultToolKey(tool) ? (
           <button
             type="button"
             aria-label={`Reset the key for ${row.label}`}
             onClick={() => onError(resetToolKey(tool, toolLabel) ?? "")}
-            className="rounded px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+            className={buttonClass("word")}
           >
             Reset
           </button>
@@ -92,7 +88,6 @@ function ToolRow({
           aria-pressed={listening}
           // While it listens, Escape only stops listening (not the list).
           data-own-escape={listening ? "" : undefined}
-          title="Click, then press a letter or number. Backspace removes the key."
           onClick={() => {
             onError("");
             onListen(listening ? null : tool);
@@ -123,13 +118,9 @@ function ToolRow({
             onError(error ?? "");
             if (!error) onListen(null);
           }}
-          className={`min-w-14 rounded border px-1.5 py-0.5 text-center text-[11px] ${
-            listening
-              ? "border-[var(--accent)] text-[var(--text-primary)]"
-              : "border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-primary)] hover:border-[var(--text-muted)]"
-          }`}
+          className="shortcut-key-field"
         >
-          {listening ? "Press a key" : key ?? <span className="text-[var(--text-muted)]">Add key</span>}
+          {listening ? "Press a key…" : key ?? <span className="text-[var(--text-muted)]">Add key</span>}
         </button>
       </span>
     </li>
@@ -161,12 +152,10 @@ export function KeyboardShortcutsSheet({
   // Nightly "suite-match": list Survey's fit keys, which work then.
   const suiteMatch = useWebFeatureOn("suite-match");
   const openRef = useRef(open);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const edges = useScrollEdges(listRef, open);
   useEffect(() => {
     openRef.current = open;
-    if (open) closeRef.current?.focus();
   }, [open]);
 
   useEffect(() => {
@@ -191,7 +180,7 @@ export function KeyboardShortcutsSheet({
 
   if (!open) return null;
   const apple = isAppleKeyboard();
-  return (
+  return createPortal(
     <DialogScrim
       // Escape closes it as the topmost layer (DialogScrim, R5).
       onClose={() => setOpen(false)}
@@ -202,25 +191,19 @@ export function KeyboardShortcutsSheet({
       onWheel={(event) => event.stopPropagation()}
     >
       <div
+        ref={focusCard}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="keyboard-shortcuts-title"
         data-testid="keyboard-shortcuts-sheet"
-        className={`${DIALOG_CARD} flex max-h-[min(640px,90vh)] max-w-[560px] flex-col`}
+        className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[620px] flex-col outline-none`}
       >
-        <div className={`${DIALOG_HEAD} items-center border-b border-[var(--rule)]`}>
-          <h2 id="keyboard-shortcuts-title" className={DIALOG_TITLE}>
+        <div className="flex items-center justify-between px-[clamp(14px,4vw,24px)] pb-6 pt-[clamp(14px,4vw,24px)]">
+          <h2 id="keyboard-shortcuts-title" className="select-none text-[18px] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--ink)]">
             Keyboard shortcuts
           </h2>
-          <button
-            ref={closeRef}
-            type="button"
-            aria-label="Close"
-            onClick={() => setOpen(false)}
-            className={DIALOG_CLOSE}
-          >
-            <CloseIcon size={14} />
-          </button>
+          <DialogCloseButton onClick={() => setOpen(false)} touchTarget />
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
         <div
@@ -229,17 +212,17 @@ export function KeyboardShortcutsSheet({
           data-shown={edges.above ? "true" : "false"}
           className={`pointer-events-none absolute inset-x-0 top-0 z-[1] h-6 bg-gradient-to-b from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.above ? "opacity-100" : "opacity-0"}`}
         />
-        <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-[18px] py-2">
+        <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-[clamp(14px,4vw,24px)] pb-[clamp(14px,4vw,24px)]">
+          <p className="mb-4 select-none text-[13px] leading-[1.2] text-[var(--text-muted)]">
+            To change a tool’s key, click it, then press the new one. Backspace removes it.
+          </p>
+          {keyError ? <p role="alert" className="mb-4 text-[13px] text-[var(--danger-text)]">{keyError}</p> : null}
+          <div className="flex flex-col gap-5">
           {keyboardShortcutSections({ fitKeys: suiteMatch }).map((section) => (
-            <section key={section.title} className="py-2">
-              <h3 className="pb-1 text-[13px] font-semibold text-[var(--ink)]">
+            <section key={section.title}>
+              <h3 className="mb-2.5 select-none text-[11px] font-semibold leading-[1.2] text-[var(--text-secondary)]">
                 {section.title}
               </h3>
-              {section.title === "Tools" ? (
-                <p className="pb-1 text-[12px] text-[var(--text-muted)]">
-                  Click a key to change it.
-                </p>
-              ) : null}
               <ul className="divide-y divide-[var(--rule)]">
                 {section.rows.map((row) =>
                   row.tool ? (
@@ -256,13 +239,9 @@ export function KeyboardShortcutsSheet({
                   ),
                 )}
               </ul>
-              {section.title === "Tools" && keyError ? (
-                <p role="alert" className="pt-1 text-[12px] text-[var(--danger-text)]">
-                  {keyError}
-                </p>
-              ) : null}
             </section>
           ))}
+          </div>
         </div>
         <div
           aria-hidden="true"
@@ -272,6 +251,7 @@ export function KeyboardShortcutsSheet({
         />
         </div>
       </div>
-    </DialogScrim>
+    </DialogScrim>,
+    document.body,
   );
 }

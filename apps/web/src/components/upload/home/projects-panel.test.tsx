@@ -36,19 +36,21 @@ it.each(["stable", "nightly"] as const)("opens project documents from the %s cha
   render(<ProjectsPanel onFile={vi.fn()} />);
 
   fireEvent.click(await screen.findByRole("button", { name: "School fit-out" }));
-  // A row picks on a click and opens on a double-click, as Documents' do.
+  // A click opens a project's document, as Survey's; Ctrl or Cmd picks it.
   const walk = await screen.findByRole("button", { name: "Level one site walk" });
   const detail = within(screen.getByTestId("project-detail"));
   expect(detail.getByRole("link", { name: "Project details" }).getAttribute("href"))
     .toBe(`/survey-projects/${projectId}`);
   expect(detail.getByRole("button", { name: "New / Import in project" })).toBeTruthy();
-  expect(detail.getByRole("button", { name: "Share / Members" })).toBeTruthy();
+  expect(detail.getByRole("button", { name: "Manage team" })).toBeTruthy();
   const plotRow = within(screen.getByText("Plot plan").closest("li")!);
   const plot = plotRow.getByRole("link", { name: "Open in Plot" });
-  fireEvent.click(walk);
+  fireEvent.click(walk, { ctrlKey: true });
   expect(walk.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(walk, { ctrlKey: true });
+  expect(walk.getAttribute("aria-pressed")).toBe("false");
   const before = window.location.href;
-  fireEvent.doubleClick(walk);
+  fireEvent.click(walk);
   expect(window.location.pathname).toBe(`/survey-projects/${projectId}/walks/${walkId}`);
   window.history.replaceState(null, "", before);
   expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?nightly=${nightly ? "1" : "0"}&project=${projectId}&job=${walkId}`);
@@ -91,12 +93,12 @@ function routeFetch(overrides: { list?: () => Promise<Response> } = {}) {
 describe("Projects in two panes, as Survey's (KAL-907)", () => {
   it("lists the projects on the left and opens the first one on the right", async () => {
     vi.stubGlobal("fetch", routeFetch());
-    render(<ProjectsPanel />);
+    render(<ProjectsPanel onFile={vi.fn()} />);
     const detail = screen.getByTestId("project-detail");
     expect(await within(detail).findByRole("heading", { name: "School fit-out" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "School fit-out" }).getAttribute("aria-current")).toBe("true");
     expect(screen.getByTestId("projects-count").textContent).toBe("2 projects");
-    expect(within(detail).getByRole("button", { name: "New document in project" })).toBeTruthy();
+    expect(within(detail).getByRole("button", { name: "New / Import in project" })).toBeTruthy();
     expect(await within(detail).findByRole("button", { name: "Level one walk" })).toBeTruthy();
     for (const title of ["Documents", "Survey documents", "Plot drawings"]) {
       expect(within(detail).getByRole("region", { name: title })).toBeTruthy();
@@ -227,7 +229,7 @@ it("leads with your Survey documents in no project, opened by their own link", a
   expect(detail.getByRole("button", { name: "Import PDF into Walkthru" })).toBeTruthy();
   expect(detail.queryByRole("region", { name: "Documents" })).toBeNull();
   expect(detail.queryByRole("region", { name: "Plot drawings" })).toBeNull();
-  expect(detail.queryByRole("button", { name: "Share / Members" })).toBeNull();
+  expect(detail.queryByRole("button", { name: "Manage team" })).toBeNull();
   expect(detail.queryByRole("button", { name: "New / Import in project" })).toBeNull();
   expect(detail.queryByRole("link", { name: "Project details" })).toBeNull();
 });

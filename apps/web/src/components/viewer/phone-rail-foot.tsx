@@ -9,6 +9,11 @@ import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } 
 import { setDrawInputSetting, useDrawInputSettings } from "./stroke-layer/draw-input-settings";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { ViewerShareMenu } from "./viewer-share-menu";
+import { ACTION_ICONS } from "@/components/ui/action-icons";
+import { setMarksHidden, useMarksHidden } from "./marks-hidden";
+import { PhoneRailAccount, usePhoneWalkFrame } from "./phone-walk-frame";
+import { MarksEye } from "./view-tool-buttons";
+import { useViewerMode } from "./viewer-mode";
 import "./phone-rail.css";
 import { toolIconMask } from "./survey-tool-icons";
 
@@ -17,9 +22,12 @@ import { toolIconMask } from "./survey-tool-icons";
  * sit": on a phone, Share sits at the foot of the left tool rail, above
  * More). Each menu opens beside the button that opened it.
  *
- * More holds the drawing choices that the desktop keeps under the pen's
- * Draw settings, as Survey's phone More does (owner 2026-12-08): Annotate
- * with (Pencil or Touch, or Stylus only) and Hold to shape.
+ * More holds the drawing choices that the desktop keeps at the foot
+ * of its right rail, as Survey's phone More does (owner 2026-12-08): Annotate
+ * with (Pencil or Touch, or Stylus only) and Hold to shape. Under them, as
+ * Survey's: Hide marks, and Rename (a phone has no tab to rename). A file kept
+ * on this device says so first; an open walk's save status is the dot on your
+ * picture, under More.
  */
 export function PhoneRailFoot({
   walkthroughId,
@@ -50,7 +58,8 @@ export function PhoneRailFoot({
           placement="rail"
         />
       ) : null}
-      {canDraw ? <PhoneMoreMenu /> : null}
+      {canDraw ? <PhoneMoreMenu walkthroughId={walkthroughId} title={title} /> : null}
+      <PhoneRailAccount walkthroughId={walkthroughId} />
     </div>
   );
 }
@@ -94,7 +103,10 @@ function Tick() {
 // 2px focus ring all come from globals.css, so no row paints its own.
 const ROW = "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]";
 
-export function PhoneMoreMenu() {
+export function PhoneMoreMenu({ walkthroughId, title }: { walkthroughId: string; title: string }) {
+  const frame = usePhoneWalkFrame();
+  const { deviceFile } = useViewerMode();
+  const marksAreHidden = useMarksHidden();
   const settings = useDrawInputSettings();
   const [open, setOpen] = useState(false);
   const [shown, leaving] = useExitPresence(open);
@@ -133,6 +145,15 @@ export function PhoneMoreMenu() {
           style={{ left: RAIL_MENU_LEFT, bottom: bottom ?? 8, maxHeight: maxHeight ?? undefined }}
           className="phone-rail-menu fixed z-[90] w-max min-w-56 max-w-[calc(100vw-60px)] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-64px)] overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
         >
+          {deviceFile ? (
+            <p className="phone-rail-menu__status">
+              <span aria-hidden="true" />
+              <span>
+                <strong>Only on this device</strong>
+                Only on this device: sign in and save it to your account to keep it safe.
+              </span>
+            </p>
+          ) : null}
           <div role="group" aria-labelledby={headingId}>
           <p id={headingId} className="phone-rail-menu__heading">Annotate with</p>
           {ANNOTATE_WITH.map((option) => {
@@ -183,6 +204,33 @@ export function PhoneMoreMenu() {
             <span>Hold to shape</span>
             {settings.holdToShape ? <Tick /> : null}
           </button>
+          <div role="separator" className="phone-rail-menu__rule" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMarksHidden(!marksAreHidden);
+              setOpen(false);
+            }}
+            className={ROW}
+          >
+            <MarksEye hidden={marksAreHidden} size={16} />
+            <span>{marksAreHidden ? "Show marks" : "Hide marks"}</span>
+          </button>
+          {frame ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                frame.onRename(walkthroughId, title);
+              }}
+              className={ROW}
+            >
+              <span className="flex shrink-0 [&>svg]:h-4 [&>svg]:w-4">{ACTION_ICONS.rename}</span>
+              <span>Rename document…</span>
+            </button>
+          ) : null}
         </div>
       ) : null}
       <span className="inline-flex" data-tip="More document options" data-tip-side="right">

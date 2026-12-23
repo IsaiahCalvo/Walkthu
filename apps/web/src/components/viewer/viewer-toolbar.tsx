@@ -2,14 +2,15 @@
 
 import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-viewer/src/hooks/useLoadoutTransition.js";
 import { useSelectionMode } from "./selection/selection-mode";
-import { cycleLassoMode } from "@/vendor/survey-selection/lassoGeometry";
+import { sharedPickTool } from "./selection/picked-tool";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
 import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
-import { useToolRowRoom } from "./use-tool-row-room";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
-import { pickImageToInsert } from "@/lib/inserted-image";
+import { ImageInsertButton } from "./image-insert-menu";
+import { StampPickerCard } from "./stamp-picker-card";
+import { useToolHint } from "./tool-key-bindings";
 import { PenTypeMenu } from "./pen-type-picker";
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -39,21 +40,18 @@ import {
 } from "./phone-tool-sheet";
 import {
   AnnotationToolDock,
-  toolHasMoreSettings,
   CLOUD_TOOLS,
   FILL_TOOLS,
   CurveControl,
   HatchControl,
-  CloudBumpControl,
   StyleControl,
-  FontPill,
-  TextFormatControl,
 } from "./annotation-tool-dock";
+import { TextToolSettings } from "./text-tool-settings";
+import { MoreDots, PhoneSelectStrip, PhoneToolStrip } from "./phone-tool-strip";
+import { useTextTyping } from "./text-typing-store";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { TEXT_FONT_SIZE_PRESETS } from "@/lib/text-format";
-import type { ArrowheadStyle } from "@/lib/annotation-mutation";
-import { CalloutHeadPill, ColourCluster, EndsPill, OpacityPill, WidthPill } from "./markup-style-controls";
+import { CloudBumpControl, ColourCluster, type ColourChangeMeta, EndsPill, OpacityPill, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
@@ -61,10 +59,12 @@ import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./st
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "./markups/markups-store";
+import { groupStyle } from "./selection/group-style";
+import { GroupStyleRow, useGroupSheetBinding } from "./group-style-row";
 import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
-import { toolIconMask } from "./survey-tool-icons";
+import { MaskedToolIcon } from "./masked-tool-icon";
 
 export type ToolId =
   | "select"
@@ -171,17 +171,17 @@ export const VIEWER_TOOLS: Array<{
   {
     id: "measure-length",
     icon: "measure-length",
-    label: "Measure length",
+    label: "Length",
     ariaLabel: "Measure length tool",
   },
   {
     id: "measure-area",
     icon: "measure-area",
-    label: "Measure area",
+    label: "Area",
     ariaLabel: "Measure area tool",
   },
-  { id: "measure-perimeter", icon: "measure-perimeter", label: "Measure perimeter", ariaLabel: "Measure perimeter tool" },
-  { id: "measure-angle", icon: "measure-angle", label: "Measure angle", ariaLabel: "Measure angle tool" },
+  { id: "measure-perimeter", icon: "measure-perimeter", label: "Perimeter", ariaLabel: "Measure perimeter tool" },
+  { id: "measure-angle", icon: "measure-angle", label: "Angle", ariaLabel: "Measure angle tool" },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -223,26 +223,6 @@ function lineAttrs() {
     strokeLinejoin: "round" as const,
     strokeWidth: 1.5,
   };
-}
-
-function MaskedToolIcon({
-  src,
-  className = "h-5 w-5",
-}: {
-  src: string;
-  className?: string;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`block bg-current ${className}`}
-      style={{
-        mask: toolIconMask(src),
-        maskMode: "alpha",
-        WebkitMask: toolIconMask(src),
-      }}
-    />
-  );
 }
 
 /** Survey's own tool glyphs (public/survey-icons/tools), at Survey's 16px. */
@@ -300,8 +280,7 @@ export function ViewerToolIcon({
     case "measure-angle":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-          <path d="M4 19H20M4 19L16 5" {...lineAttrs()} />
-          <path d="M12.5 19A8.5 8.5 0 0 0 9.6 12.6" {...lineAttrs()} />
+          <path d="M3 3v16a2 2 0 0 0 2 2h16M3 11a10 10 0 0 1 10 10" {...lineAttrs()} />
         </svg>
       );
     default:
@@ -325,6 +304,8 @@ const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["text", "callout", "text-highlight"] as ToolId[]).includes(tool.id),
 );
+/** Survey's Measure row, in its order. */
+const MEASURE_ROW: readonly ToolId[] = ["measure-length", "measure-perimeter", "measure-area", "measure-angle"];
 const MEASURE_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureTool(tool.id));
 const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["stamp"] as ToolId[]).includes(tool.id),
@@ -350,13 +331,13 @@ const TEXT_MARKUP_BUTTONS: Array<{
   },
   {
     kind: "squiggly",
-    label: "Squiggly text",
+    label: "Squiggle text",
     ariaLabel: "Squiggly text tool",
     icon: "text-squiggly",
   },
   {
     kind: "strikeout",
-    label: "Strikethrough text",
+    label: "Strike through text",
     ariaLabel: "Strikethrough text tool",
     icon: "text-strikeout",
   },
@@ -408,8 +389,10 @@ function ToolbarToolButton({
   onClick: (toolId: ToolId) => void;
 }) {
   const isActive = tool.id === activeTool;
+  const hint = useToolHint(tool.label, tool.id);
   return (
-    <ToolButtonTooltip label={tool.label}>
+    // Select's label already names its kind and key.
+    <ToolButtonTooltip label={tool.id === "select" ? tool.label : hint}>
       <button
         type="button"
         onClick={() => onClick(tool.id)}
@@ -494,7 +477,9 @@ export function ViewerToolbar({
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
-  const [lastInsertTool, setLastInsertTool] = useState<ToolId>("stamp");
+  // Insert's row stays open on Pan until another tool is picked.
+  const [insertRowOpen, setInsertRowOpen] = useState(false);
+  if (insertRowOpen && activeTool !== "pan" && activeTool !== "stamp") setInsertRowOpen(false);
   // Phone with the rail's column: the tools scroll up and down there.
   const railColumn = usePhoneWidth() && Boolean(phoneToolRail);
   const { ref: toolRowRef, style: toolRowStyle } = useScrollEdgeFade(railColumn ? "y" : "x");
@@ -508,15 +493,16 @@ export function ViewerToolbar({
     : Object.values(markups.annotationsByPage).flat().filter((mark) => markups.selectedIds.has(mark.id)),
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
-    !id.startsWith("optimistic-") && !stroke.locked && !stroke.measure && !stroke.text && !stroke.textMarkup && !stroke.image);
-  const multiOpacity = suiteMatch && pickedMarks.length > 1 && opacityMarks.length > 0;
+    !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image);
+  const several = useMemo(() => (pickedMarks.length > 1 ? groupStyle(pickedMarks) : null), [pickedMarks]);
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
   const selecting = activeTool === "select" || activeTool === "pan";
   // A saved text box open for typing takes the row's style even with the Text
   // tool on: that box is what the user sees Bold on.
   const editingText = Boolean(selectedStrokeStyle?.editing);
-  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || multiOpacity)) || editingText;
+  const textTyping = useTextTyping();
+  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || several !== null)) || editingText;
   const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
@@ -528,11 +514,12 @@ export function ViewerToolbar({
           : "measure-length"
       : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
-    : importedShapeTool;
-  const contextTool = VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id ?? activeTool;
+    : (selecting && !railColumn && pickedMarks.length > 1 ? sharedPickTool(pickedMarks) : null) ?? importedShapeTool;
+  // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
+  const contextTool = (railColumn ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
   const activeGroup = isMeasureTool(contextTool)
     ? "measure"
-    : INSERT_TOOLS.some((tool) => tool.id === contextTool)
+    : INSERT_TOOLS.some((tool) => tool.id === contextTool) || (insertRowOpen && contextTool === "pan")
       ? "insert"
       : isShapeGroupTool(contextTool)
         ? "shapes"
@@ -543,6 +530,9 @@ export function ViewerToolbar({
             : activeTool === "place-node"
               ? "node"
               : null;
+
+  // Only the tool in hand lights up, as in Survey.
+  const groupLit = contextTool === activeTool;
 
   // The laser catches every press on the plan, so picking a tool, by any way
   // or the same one again (handleClick), puts it down, as Survey's.
@@ -565,8 +555,21 @@ export function ViewerToolbar({
     if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
     if (isMeasureTool(toolId)) setLastMeasureTool(toolId);
-    if (INSERT_TOOLS.some((tool) => tool.id === toolId)) setLastInsertTool(toolId);
+    // The Stamp card closes on a second press of its button, back to its row.
+    if (toolId === "stamp" && activeTool === "stamp") {
+      openInsertRow();
+      return;
+    }
+    setInsertRowOpen(toolId === "stamp");
     onToolChange(toolId);
+  }
+
+  /** The Insert row with nothing armed, as Survey's: the page pans. */
+  function openInsertRow() {
+    if (isReadonly) return;
+    setLaserOn(false);
+    setInsertRowOpen(true);
+    onToolChange("pan");
   }
 
   function handleTextMarkupPick(kind: "highlight" | "underline" | "squiggly" | "strikeout") {
@@ -592,8 +595,6 @@ export function ViewerToolbar({
     VIEWER_TOOLS.find((tool) => tool.id === lastTextTool) ?? TEXT_TOOLS[0];
   const measureTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastMeasureTool) ?? MEASURE_TOOLS[0];
-  const insertTool =
-    VIEWER_TOOLS.find((tool) => tool.id === lastInsertTool) ?? INSERT_TOOLS[0];
 
   const setTools =
     activeGroup === "draw"
@@ -614,12 +615,13 @@ export function ViewerToolbar({
     activeTool === "eraser" ||
     activeTool === "text" ||
     activeTool === "callout" ||
-    activeTool === "stamp" ||
     activeTool === "text-highlight" ||
     isShapeGroupTool(activeTool) ||
     isMeasureTool(activeTool)
   );
-  const selectOptionsOn = activeTool === "select" && !strokePicked && !importedShapeTool;
+  // Marks of more than one kind borrow no group's tools: Select's own stay (Survey).
+  const mixedPick = !railColumn && pickedMarks.length > 1 && !pickedTool && !editingText;
+  const selectOptionsOn = activeTool === "select" && ((!strokePicked && !pickedTool) || mixedPick);
   const selectionButtons = (
     <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
       {SELECT_MODE_OPTIONS.map((option) => (
@@ -642,10 +644,10 @@ export function ViewerToolbar({
     </div>
   );
   const pageScaleButton = (
-    <ToolButtonTooltip label="Page scale…">
+    <ToolButtonTooltip label="Page scale">
       <button
         type="button"
-        aria-label="Page scale…"
+        aria-label="Page scale"
         data-tool="measure-scale"
         onClick={() => {
           window.dispatchEvent(
@@ -667,7 +669,7 @@ export function ViewerToolbar({
       ) : entry.kind === "scale" ? (
         <Fragment key={entry.id}>{pageScaleButton}</Fragment>
       ) : (
-        <ToolbarToolButton key={entry.id} tool={entry.tool} activeTool={laserOn ? null : contextTool} onClick={handleClick} />
+        <ToolbarToolButton key={entry.id} tool={entry.tool} activeTool={laserOn ? null : activeTool} onClick={handleClick} />
       ),
     );
   // Survey's second bar: the settings of the armed tool or the picked mark.
@@ -679,11 +681,11 @@ export function ViewerToolbar({
   // when they have no room between the two sides (use-phone-header-fit.ts).
   const [headerGrid, setHeaderGrid] = useState<HTMLDivElement | null>(null);
   usePhoneHeaderFit(headerGrid, toolsInRail);
-  const touchLasso = isPhone && selectOptionsOn && selection.mode === "lasso";
-  const hasSubRow = touchLasso ||
+  // Select's Box / Lasso / Text stand in the phone's strip, not the rail.
+  const phoneSelectOn = isPhone && selectOptionsOn && !nodePicked;
+  const hasSubRow = phoneSelectOn ||
     (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
   const motionEnabled = activeViewer.isActive && !isPhone;
-  useToolRowRoom(subRowPortalTarget ?? null, hasSubRow && !isPhone);
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
   const [toolLayer, setToolLayer] = useState<HTMLDivElement | null>(null);
   const [settingsRow, setSettingsRow] = useState<HTMLDivElement | null>(null);
@@ -711,31 +713,39 @@ export function ViewerToolbar({
   // as its title, a preview, then colour, opacity, width and the rest as
   // 44px rows. A picked mark opens the same sheet, bound to the mark.
   const dockTool = activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"];
-  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle) && !annotationToolOn;
-  const phoneMoreOn = isPhone && ((annotationToolOn && toolHasMoreSettings(dockTool)) || phonePickedOn);
-  const sheetTool = phonePickedOn ? (pickedTool ?? "pen") : activeTool;
+  const requestGroupStyle: Parameters<typeof GroupStyleRow>[0]["onStyle"] = (patch, meta) => {
+    if (!activeViewer.walkthroughId) return;
+    dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeViewer.walkthroughId, patch, ...meta });
+  };
+  const groupSheet = useGroupSheetBinding(isPhone && strokePicked && !selectedStrokeStyle ? several : null, requestGroupStyle);
+  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !annotationToolOn;
+  const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn);
+  const sheetTool = phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
   const [moreFor, setMoreFor] = useState<string | null>(null);
   const [sheetTab, setSheetTab] = useState<ToolSheetTab>("shape");
   const moreOpen = phoneMoreOn && moreFor === sheetTool;
   const toolName = VIEWER_TOOLS.find((tool) => tool.id === sheetTool)?.label ?? "this tool";
   const moreLabel = `More settings for ${toolName}`;
   const armedSheet = useArmedToolSheetBinding(activeTool);
-  const applyPickedInk = (patch: WalkthroughStrokeStylePatch) => {
+  const applyPickedInk = (patch: WalkthroughStrokeStylePatch, meta?: ColourChangeMeta) => {
     if (activeViewer.isActive && activeViewer.walkthroughId) {
       dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
         walkthroughId: activeViewer.walkthroughId,
         patch,
+        phase: meta?.phase,
       });
     }
   };
   const sheetBinding = phonePickedOn && selectedStrokeStyle
     ? pickedToolSheetBinding(selectedStrokeStyle, sheetTool, applyPickedInk, opacityMarks.length > 0)
-    : armedSheet;
+    : phonePickedOn && groupSheet ? groupSheet : armedSheet;
   const openSheet = (tab: ToolSheetTab) => {
     setSheetTab(tab);
     setMoreFor(sheetTool);
   };
   const sheetIsText = sheetTool === "text" || sheetTool === "callout";
+  // A box open for typing, a new one still being placed included.
+  const typingBox = editingText || (textTyping && sheetIsText);
   const moreSheet = phoneMoreOn && typeof document !== "undefined"
     ? createPortal(
         <PhoneToolSheet
@@ -762,6 +772,10 @@ export function ViewerToolbar({
 
   function openGroup(tool: ToolId, button: HTMLButtonElement, keyboard: boolean) {
     handleClick(tool);
+    revealGroup(button, keyboard);
+  }
+
+  function revealGroup(button: HTMLButtonElement, keyboard: boolean) {
     if (!isPhone || !toolSlot) return;
     // The new buttons follow all five group icons, often past the phone's
     // right edge. Only reveal them on a deliberate group pick, never when
@@ -806,7 +820,7 @@ export function ViewerToolbar({
                 handleClick(toolId);
               }}
             />
-            {isReadonly && selectOptionsOn ? selectionButtons : null}
+            {isReadonly && selectOptionsOn && !isPhone ? selectionButtons : null}
             {!isReadonly ? (
               <>
                 <ToolbarToolButton
@@ -819,7 +833,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Draw tools"
-                    aria-pressed={activeGroup === "draw"}
+                    aria-pressed={groupLit && activeGroup === "draw"}
                     onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -830,7 +844,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Shape tools"
-                    aria-pressed={activeGroup === "shapes"}
+                    aria-pressed={groupLit && activeGroup === "shapes"}
                     onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -841,7 +855,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Text tools"
-                    aria-pressed={activeGroup === "text"}
+                    aria-pressed={groupLit && activeGroup === "text"}
                     onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -852,7 +866,7 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Measure tools"
-                    aria-pressed={activeGroup === "measure"}
+                    aria-pressed={groupLit && activeGroup === "measure"}
                     onClick={(event) => openGroup(measureTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
@@ -863,8 +877,12 @@ export function ViewerToolbar({
                   <button
                     type="button"
                     aria-label="Insert tools"
-                    aria-pressed={activeGroup === "insert"}
-                    onClick={(event) => openGroup(insertTool.id, event.currentTarget, event.detail === 0)}
+                    aria-pressed={groupLit && activeGroup === "insert"}
+                    onClick={(event) => {
+                      if (activeGroup === "insert") return;
+                      openInsertRow();
+                      revealGroup(event.currentTarget, event.detail === 0);
+                    }}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="insert-group" />
@@ -872,7 +890,7 @@ export function ViewerToolbar({
                 </ToolButtonTooltip>
                 <div className="relative flex shrink-0 items-center">
                   <div ref={setToolSlot} className="flex items-center gap-1.5">
-                    {selectOptionsOn ? (
+                    {selectOptionsOn && !isPhone ? (
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
                         {selectionButtons}
@@ -898,22 +916,14 @@ export function ViewerToolbar({
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
                           {/* Survey's Insert row puts Image before Stamp (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
                           {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
-                            <ToolButtonTooltip label="Image">
-                              <button
-                                type="button"
-                                aria-label="Add an image"
-                                onClick={() => {
-                                  // A chosen picture leaves Stamp (or any tool) for Select, so
-                                  // the next click picks the picture, never stamps (#801).
-                                  if (activeViewer.walkthroughId) {
-                                    pickImageToInsert(activeViewer.walkthroughId, () => handleClick("select"));
-                                  }
-                                }}
-                                className={TOOL_BUTTON}
-                              >
-                                <MaskedToolIcon src="/survey-icons/tools/image.svg" className="h-4 w-4" />
-                              </button>
-                            </ToolButtonTooltip>
+                            <ImageInsertButton
+                              walkthroughId={activeViewer.walkthroughId}
+                              className={TOOL_BUTTON}
+                              // Survey shuts the Stamp card first, so the next click
+                              // picks the picture and never stamps (#801).
+                              onOpen={openInsertRow}
+                              onPicked={openInsertRow}
+                            />
                           ) : null}
                           {activeGroup === "text" ? (
                             <>
@@ -923,13 +933,13 @@ export function ViewerToolbar({
                                   <ToolbarToolButton
                                     key={tool.id}
                                     tool={tool}
-                                    activeTool={contextTool}
+                                    activeTool={activeTool}
                                     onClick={handleClick}
                                   />
                                 ))}
                               {TEXT_MARKUP_BUTTONS.map((button) => {
                                 const isActive =
-                                  contextTool === "text-highlight" &&
+                                  activeTool === "text-highlight" &&
                                   activeTextMarkupKind === button.kind;
                                 return (
                                   <ToolButtonTooltip key={button.kind} label={button.label}>
@@ -956,7 +966,7 @@ export function ViewerToolbar({
                               <ToolbarToolButton
                                 key={tool.id}
                                 tool={tool}
-                                activeTool={contextTool}
+                                activeTool={activeTool}
                                 onClick={handleClick}
                               />
                             ))
@@ -976,8 +986,9 @@ export function ViewerToolbar({
                             ? suiteSetRow(
                                 placeRuler<SetRowEntry>(
                                   [
-                                    ...setTools.map((tool) => ({ id: tool.id, kind: "tool" as const, tool })),
                                     { id: "measure-scale", kind: "scale" },
+                                    ...MEASURE_ROW.map((id) => VIEWER_TOOLS.find((tool) => tool.id === id)!)
+                                      .map((tool) => ({ id: tool.id, kind: "tool" as const, tool })),
                                   ],
                                   rulerFlagOn ? { id: "ruler", kind: "switch" } : null,
                                 ),
@@ -1008,30 +1019,17 @@ export function ViewerToolbar({
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
-        {touchLasso ? (
-          <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
-            {(["add", "subtract"] as const).map((operation) => (
-              <button key={operation} type="button" aria-pressed={selection.operation === operation}
-                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
-                onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
-                {operation}
-              </button>
-            ))}
-            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
-              onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
-              {selection.lassoMode}
-            </button>
-          </div>
-        ) : null}
+        {phoneSelectOn ? <PhoneSelectStrip selection={selection} /> : null}
         {activeGroup === "node" ? nodeDock : null}
         {nodePicked ? <div ref={setToolbarSlot} /> : null}
-        {annotationToolOn ? (
-          <AnnotationToolDock activeTool={dockTool} placement="command-bar" part={isPhone ? "quick" : "all"} />
+        {phoneMoreOn ? (
+          <PhoneToolStrip key={sheetTool} binding={sheetBinding} picked={phonePickedOn} editing={typingBox} />
+        ) : annotationToolOn ? (
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" />
         ) : null}
-        {phonePickedOn && selectedStrokeStyle ? (
-          <PhonePickedStrip selectedStyle={selectedStrokeStyle} apply={applyPickedInk} />
-        ) : null}
-        {phoneMoreOn && sheetIsText ? (
+        {/* A box open for typing has its words' controls on the strip, and no
+            "Aa" or "…", as Survey's. */}
+        {phoneMoreOn && sheetIsText && !typingBox ? (
           <>
             <span className="chrome-divider" aria-hidden="true" />
             <ToolButtonTooltip label="Text formatting">
@@ -1048,13 +1046,13 @@ export function ViewerToolbar({
                   else openSheet("text");
                 }}
               >
-                <span aria-hidden="true" className="text-[13px] font-semibold leading-none">Aa</span>
+                <span aria-hidden="true" className="phone-strip__aa">Aa</span>
               </button>
             </ToolButtonTooltip>
           </>
         ) : null}
         {phoneMoreOn && !sheetIsText ? <span className="chrome-divider" aria-hidden="true" /> : null}
-        {phoneMoreOn ? (
+        {phoneMoreOn && !typingBox ? (
           <ToolButtonTooltip label={moreLabel}>
             <button
               type="button"
@@ -1069,11 +1067,7 @@ export function ViewerToolbar({
                 else openSheet("shape");
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="5" cy="12" r="1.6" fill="currentColor" />
-                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-                <circle cx="19" cy="12" r="1.6" fill="currentColor" />
-              </svg>
+              <MoreDots />
             </button>
           </ToolButtonTooltip>
         ) : null}
@@ -1085,13 +1079,12 @@ export function ViewerToolbar({
             selectedStyle={selectedStrokeStyle}
             opacityMarks={opacityMarks}
           />
-        ) : strokePicked && multiOpacity && activeViewer.walkthroughId ? (
-          <Fragment key={opacityMarks.map((mark) => mark.id).join(",")}>
-            <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="opacity" />
-            {opacityMarks.every(({ stroke }) => showsFillOpacity(stroke.shape?.fillColor, stroke.shape?.fillOpacity ?? 1)) ? (
-              <SelectionOpacityPill walkthroughId={activeViewer.walkthroughId} marks={opacityMarks} kind="fill" />
-            ) : null}
-          </Fragment>
+        ) : strokePicked && several && activeViewer.walkthroughId && !phonePickedOn ? (
+          <GroupStyleRow
+            key={pickedMarks.map((mark) => mark.id).join(",")}
+            group={several}
+            onStyle={requestGroupStyle}
+          />
         ) : null}
       </div>
       <div ref={setSettingsLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center overflow-clip px-3" />
@@ -1130,6 +1123,9 @@ export function ViewerToolbar({
           ? createPortal(subRow, subRowPortalTarget)
           : null}
       {moreSheet}
+      {activeTool === "stamp" && activeViewer.isActive ? (
+        <StampPickerCard walkthroughId={activeViewer.walkthroughId} onClose={openInsertRow} />
+      ) : null}
       {toolsInRail && phoneToolRail
         ? createPortal(<ToolTipSide.Provider value="right">{toolRow}</ToolTipSide.Provider>, phoneToolRail)
         : null}
@@ -1170,8 +1166,9 @@ function UndoRedoControls({
           availability.busy ||
           !available;
         const label = direction === "undo" ? "Undo" : "Redo";
+        const hint = disabled ? `Nothing to ${direction}` : label;
         return (
-          <ToolButtonTooltip key={direction} label={label}>
+          <ToolButtonTooltip key={direction} label={hint}>
             <button
               type="button"
               aria-label={label}
@@ -1182,7 +1179,7 @@ function UndoRedoControls({
                   requestAnnotationHistory(walkthroughId, direction);
                 }
               }}
-              className={`${TOOL_BUTTON} text-[var(--text-1)] disabled:opacity-40`}
+              className={`${TOOL_BUTTON} text-[var(--text-1)]`}
             >
 {/* Survey's undo and redo glyphs, drawn the way Survey turns them. */}
               <svg
@@ -1249,61 +1246,6 @@ function SelectionOpacityPill({
   );
 }
 
-/**
- * A picked mark on a phone: Survey's strip keeps its colour and width, and
- * "…" opens the tool sheet bound to the mark (SelectionQuickBar.jsx: "the
- * phone has its own selection strip for colour and line").
- */
-function PhonePickedStrip({
-  selectedStyle,
-  apply,
-}: {
-  selectedStyle: WalkthroughStrokeSelectionStyle;
-  apply: (patch: WalkthroughStrokeStylePatch) => void;
-}) {
-  const shapeTool = selectedStyle.shapeKind ? `shape-${selectedStyle.shapeKind}` : null;
-  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool) && !selectedStyle.measure);
-  const colourTool =
-    selectedStyle.kind === "highlighter"
-      ? "highlighter"
-      : fillable && shapeTool
-        ? shapeTool
-        : selectedStyle.textKind ?? shapeTool ?? "pen";
-  const text = Boolean(selectedStyle.textKind);
-  return (
-    <div data-testid="stroke-style-panel" data-panel-tool="select" data-part="quick" className="flex items-center gap-1.5">
-      <ColourCluster
-        tool={colourTool}
-        color={selectedStyle.color}
-        opacity={selectedStyle.opacity ?? 1}
-        fillColor={fillable ? selectedStyle.fillColor : undefined}
-        fillOpacity={fillable ? selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
-        hasFill={fillable}
-        swatch={fillable}
-        firstPreset={text ? "none" : undefined}
-        lineStyle={selectedStyle.lineStyle}
-        onChange={(change) => {
-          const patch: WalkthroughStrokeStylePatch = {};
-          if (change.color) patch.color = change.color.toLowerCase();
-          if (change.opacity !== undefined) patch.opacity = change.opacity;
-          if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
-          if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
-          apply(patch);
-        }}
-      />
-      <span className="chrome-divider" aria-hidden="true" />
-      <WidthPill
-        value={text ? (selectedStyle.fontSizePx ?? selectedStyle.widthPx) : selectedStyle.widthPx}
-        onChange={(value) => apply(text ? { fontSizePx: value } : { widthPx: value })}
-        label={text ? "Font size" : "Width"}
-        presets={text ? TEXT_FONT_SIZE_PRESETS : undefined}
-        min={text ? 6 : undefined}
-        max={text ? 144 : undefined}
-      />
-    </div>
-  );
-}
-
 /** The picked mark's settings, in the same pills the tool bar uses. */
 function StrokeStyleFlyout({
   activeWalkthroughId,
@@ -1320,22 +1262,45 @@ function StrokeStyleFlyout({
   const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
   const suiteMatch = useWebFeatureOn("suite-match");
-  const applyInk = (patch: WalkthroughStrokeStylePatch) => {
+  const applyInk = (patch: WalkthroughStrokeStylePatch, meta?: ColourChangeMeta) => {
     if (ownsActiveViewer && activeWalkthroughId) {
       dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
         walkthroughId: activeWalkthroughId,
         patch,
+        phase: meta?.phase,
       });
     }
   };
   const shapeTool = selectedStyle.shapeKind ? `shape-${selectedStyle.shapeKind}` : null;
-  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool) && !selectedStyle.measure);
+  const fillable = Boolean(shapeTool && FILL_TOOLS.has(shapeTool));
   const colourTool =
     selectedStyle.kind === "highlighter"
       ? "highlighter"
       : fillable && shapeTool
         ? shapeTool
-        : selectedStyle.textKind ?? shapeTool ?? "pen";
+        : shapeTool ?? "pen";
+
+  if (selectedStyle.textKind) {
+    return (
+      <div data-testid="stroke-style-panel" data-panel-tool="select" className="flex items-center gap-1.5">
+        <TextToolSettings
+          kind={selectedStyle.textKind}
+          color={selectedStyle.color}
+          opacity={selectedStyle.opacity ?? 1}
+          fontSizePx={selectedStyle.fontSizePx ?? selectedStyle.widthPx}
+          format={selectedStyle.textFormat}
+          onInk={applyInk}
+          onFontSize={(fontSizePx) => applyInk({ fontSizePx })}
+          onFormat={(textFormat, meta) => applyInk({ textFormat }, meta)}
+          onEditText={() => {
+            if (ownsActiveViewer && activeWalkthroughId) {
+              dispatchWalkthroughEvent("walkthrough.stroke.text.edit.requested", { walkthroughId: activeWalkthroughId });
+            }
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -1351,50 +1316,30 @@ function StrokeStyleFlyout({
         fillOpacity={fillable ? selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
         hasFill={fillable}
         swatch={fillable}
-        firstPreset={selectedStyle.textKind ? "none" : undefined}
         lineStyle={selectedStyle.lineStyle}
-        onChange={(change) => {
+        widthPx={selectedStyle.widthPx}
+        onChange={(change, meta) => {
           const patch: WalkthroughStrokeStylePatch = {};
           if (change.color) patch.color = change.color.toLowerCase();
           if (change.opacity !== undefined) patch.opacity = change.opacity;
           if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
           if (change.fillOpacity !== undefined) patch.fillOpacity = change.fillOpacity;
-          applyInk(patch);
+          applyInk(patch, meta);
         }}
       />
       <span className="chrome-divider" aria-hidden="true" />
       {selectedStyle.kind === "pen" &&
       !selectedStyle.shapeKind &&
-      !selectedStyle.textKind &&
       selectedStyle.penType !== undefined ? (
         <PenTypeMenu
           value={selectedStyle.penType}
           onPick={(penType) => applyInk({ penType })}
         />
       ) : null}
-      {selectedStyle.textKind ? (
-        <FontPill
-          format={selectedStyle.textFormat}
-          onChange={(textFormat) => applyInk({ textFormat })}
-        />
-      ) : null}
-      <WidthPill
-        value={
-          selectedStyle.textKind
-            ? (selectedStyle.fontSizePx ?? selectedStyle.widthPx)
-            : selectedStyle.widthPx
-        }
-        onChange={(value) =>
-          applyInk(selectedStyle.textKind ? { fontSizePx: value } : { widthPx: value })
-        }
-        label={selectedStyle.textKind ? "Font size" : "Width"}
-        presets={selectedStyle.textKind ? TEXT_FONT_SIZE_PRESETS : undefined}
-        min={selectedStyle.textKind ? 6 : undefined}
-        max={selectedStyle.textKind ? 144 : undefined}
-      />
+      <WidthPill value={selectedStyle.widthPx} onChange={(widthPx) => applyInk({ widthPx })} />
       {suiteMatch && activeWalkthroughId && opacityMarks.length > 0 ? (
         <>
-          {fillable || (selectedStyle.kind === "pen" && !selectedStyle.shapeKind && !selectedStyle.textKind)
+          {fillable || (selectedStyle.kind === "pen" && !selectedStyle.shapeKind)
             || selectedStyle.kind === "highlighter" || isPickedLine(selectedStyle) ? (
               <SelectionOpacityPill
                 key={opacityMarks[0]?.id}
@@ -1422,7 +1367,7 @@ function StrokeStyleFlyout({
               onChange={(cloudIntensity) => applyInk({ cloudIntensity })}
             />
           ) : null}
-          {fillable && hatchOn ? (
+          {fillable && hatchOn && !selectedStyle.measure ? (
             <HatchControl
               value={selectedStyle.hatch ?? "none"}
               onChange={(hatch) => applyInk({ hatch })}
@@ -1434,51 +1379,14 @@ function StrokeStyleFlyout({
               onChange={(curved) => applyInk({ curved })}
             />
           ) : null}
-          {selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "arrow" || selectedStyle.shapeKind === "polyline" ? (
+          {!selectedStyle.measure &&
+          (selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "arrow" || selectedStyle.shapeKind === "polyline") ? (
             <EndsPill
               start={selectedStyle.startArrowhead ?? "none"}
               end={selectedStyle.endArrowhead ?? "none"}
               onChange={(side, head) => applyInk(side === "start" ? { startArrowhead: head } : { endArrowhead: head })}
             />
           ) : null}
-        </>
-      ) : null}
-      {selectedStyle.textKind ? (
-        <>
-          <StyleControl
-            value={selectedStyle.textFormat?.lineStyle ?? "solid"}
-            onChange={(lineStyle) =>
-              applyInk({
-                textFormat: {
-                  lineStyle,
-                  ...(lineStyle === "cloud" && !selectedStyle.textFormat?.cloudIntensity
-                    ? { cloudIntensity: DEFAULT_CLOUD_INTENSITY }
-                    : {}),
-                },
-              })
-            }
-            placement="command-bar"
-            allowCloud
-          />
-          {selectedStyle.textFormat?.lineStyle === "cloud" ? (
-            <CloudBumpControl
-              value={selectedStyle.textFormat.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
-              onChange={(cloudIntensity) => applyInk({ textFormat: { cloudIntensity } })}
-            />
-          ) : null}
-          {selectedStyle.textKind === "callout" ? (
-            <CalloutHeadPill
-              value={(selectedStyle.textFormat?.arrowheadStyle as ArrowheadStyle | undefined) ?? "solidTriangle"}
-              onChange={(arrowheadStyle) => applyInk({ textFormat: { arrowheadStyle } })}
-            />
-          ) : null}
-          <TextFormatControl
-            format={selectedStyle.textFormat}
-            onChange={(textFormat) => applyInk({ textFormat })}
-            boxKind={selectedStyle.textKind}
-            markColor={selectedStyle.color}
-            placement="command-bar"
-          />
         </>
       ) : null}
     </div>

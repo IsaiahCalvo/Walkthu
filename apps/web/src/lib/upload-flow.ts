@@ -1,5 +1,6 @@
 "use client";
 
+import { newWalkFailureReason } from "@/lib/desktop/desktop-app";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import {
   cancelExistingFloorAssetUploadAction,
@@ -148,7 +149,7 @@ export async function uploadAndCreateWalkthrough({
   onProgress,
 }: {
   file: File;
-  onProgress: (p: UploadProgress) => void;
+  onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   // Pre-upload validation (D-08 — fast-fail before any network).
   const converted = await convertVisioUpload(file);
@@ -225,7 +226,7 @@ export async function uploadAndCreateWalkthrough({
           height: pdfPreview.height,
         }
       : undefined,
-  }).catch(() => ({ ok: false as const, reason: UNREACHABLE_REASON }));
+  }).catch(() => ({ ok: false as const, reason: newWalkFailureReason(UNREACHABLE_REASON) }));
   if (!prep.ok) {
     return { ok: false, reason: shownReason(prep.reason), code: "server" };
   }
@@ -245,7 +246,7 @@ export async function uploadAndCreateWalkthrough({
         body: file,
         onProgress: (e) => {
           if (e.lengthComputable) {
-            onProgress({
+            onProgress?.({
               percent: Math.round((e.loaded / e.total) * 100),
               bytesUploaded: e.loaded,
               bytesTotal: e.total,
@@ -315,7 +316,7 @@ export async function uploadFloorPlanToWalkthrough({
   floorName: string;
   levelIndex: number;
   file: File;
-  onProgress: (p: UploadProgress) => void;
+  onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
   const converted = await convertVisioUpload(file);
   if ("error" in converted) return { ok: false, reason: converted.error, code: "unsupported_format" };
@@ -399,7 +400,7 @@ export async function uploadFloorPlanToWalkthrough({
         body: file,
         onProgress: (event) => {
           if (!event.lengthComputable) return;
-          onProgress({
+          onProgress?.({
             percent: Math.round((event.loaded / event.total) * 100),
             bytesUploaded: event.loaded,
             bytesTotal: event.total,

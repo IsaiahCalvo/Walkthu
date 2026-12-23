@@ -3,21 +3,22 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { DIALOG_HEAD, DIALOG_INPUT, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
+import { DIALOG_HEAD, DIALOG_NATIVE, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
 import { useNativeDialogPresence } from "@/components/use-dialog-exit";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { createClient } from "@/utils/supabase/client";
 import { isDriveError, microsoftStatus } from "@/lib/microsoft-drive";
+import { usePhoneLayout } from "@/lib/phone-layout";
 import { openSignInTab } from "@/lib/sign-in-tab";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { plotAppUrl, surveyAppUrl } from "@/lib/suite-apps";
 import { importHref } from "@/lib/suite/import-link";
 import { LOCAL_PLOT_JOB } from "@/lib/suite/plot-job";
-import { createSuiteProject } from "@/lib/suite/project-client";
-import { PROJECT_NAME_MAX, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
+import type { ProjectAssets, ProjectEntry, ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers, SUITE_UUID } from "@/lib/suite/suite-transfer";
-import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
+import { Spinner } from "@/components/spinner";
+import { BUTTON, PAGE_COUNT } from "./home-control-classes";
 import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
 import { HomeIcon } from "./home-icons";
@@ -32,12 +33,18 @@ type Props = {
   project?: ProjectEntry | null;
   onClose: () => void;
   onFile: (file: File, projectId?: string) => void;
-  onNewDocument?: () => Promise<void>;
-  onProjectCreated: (project: ProjectEntry) => void;
+  /** Opens New blank document in this box's place. */
+  onNewDocument?: () => void;
+  /** Opens Create project in this box's place. */
+  onNewProject?: () => void;
   storageOnly?: boolean;
   initialSource?: ImportSource | null;
   /** False while it fades out (its parent keeps it for the exit). */
   open?: boolean;
+  /** No account (the phone app's Home without one): the account's files and
+   * cloud storage ask to sign in, and only a PDF can be opened (Survey's
+   * SuiteImportModal, signed out). */
+  onSignIn?: () => void;
 };
 
 async function accountDocuments(source: Source, project?: ProjectEntry | null): Promise<Entry[]> {
@@ -102,36 +109,39 @@ export async function downloadSurveyPdf(name: string, path: string): Promise<Fil
   return new File([data], `${name.replace(/\.pdf$/i, "")}.pdf`, { type: "application/pdf" });
 }
 
-export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onProjectCreated, storageOnly, initialSource, open = true }: Props) {
+export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onNewProject, storageOnly, initialSource, open = true, onSignIn }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const keepFocus = useDialogFocus(dialog);
   // Survey's box shows the first app's files at once; Walkthru's first is Survey.
+  const guest = Boolean(onSignIn);
   const [source, setSource] = useState<Source | null>(
-    initialSource === "survey" || initialSource === "plot" ? initialSource : initialSource ? null : "survey",
+    guest ? null : initialSource === "survey" || initialSource === "plot" ? initialSource : initialSource ? null : "survey",
   );
-  const showMicrosoft = !initialSource || initialSource === "microsoft";
-  const showDrive = !initialSource || initialSource === "drive";
+  const showMicrosoft = !guest && (!initialSource || initialSource === "microsoft");
+  const showDrive = !guest && (!initialSource || initialSource === "drive");
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  // `busy` turns the button off only after a render. Three clicks in one go
-  // beat that and made three documents (#1067), so this says it at once.
-  const making = useRef(false);
   const [openMicrosoft, setOpenMicrosoft] = useState(false);
   const [signInTab, setSignInTab] = useState<Window | null | undefined>(undefined);
   const [microsoftConnected, setMicrosoftConnected] = useState<boolean | null>(null);
-  const [newProject, setNewProject] = useState(false);
-  const [name, setName] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [link, setLink] = useState("");
   const [dragDepth, setDragDepth] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
+  const linkField = useRef<HTMLInputElement>(null);
+  const phone = usePhoneLayout();
   const pressedBackdrop = useRef(false);
   // Survey's list has no search of its own: every file, a to z.
   const results = entries;
 
   // Opens as a modal and fades out on the dialog exit time (KAL-907 round 5).
   useNativeDialogPresence(dialog, open && !openMicrosoft);
+  // The first text field takes focus, as in Survey's box; not on a phone,
+  // where it would bring up the keyboard.
+  useEffect(() => {
+    if (open && !phone) linkField.current?.focus({ preventScroll: true });
+  }, [open, phone]);
 
   useEffect(() => {
     let active = true;
@@ -220,30 +230,23 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
         <DialogCloseButton onClick={onClose} disabled={busy} touchTarget />
       </header>
       <div className="suite-import px-[18px] pb-[18px]">
-        {!storageOnly && !initialSource && (onNewDocument || !project) ? <section aria-label="Create in Walkthru">
+        {!storageOnly && !initialSource && (onNewDocument || onNewProject) ? <section aria-label="Create in Walkthru">
           <div className="suite-import-actions">
-            {onNewDocument && <button type="button" className={BUTTON} disabled={busy} onClick={() => {
-              if (making.current) return;
-              making.current = true;
-              setBusy(true);
-              setError("");
-              void onNewDocument().then(onClose, (failure) => { making.current = false; setBusy(false); setError(failure.message); });
-            }}>New document</button>}
-            {!project && <button type="button" className={BUTTON} aria-expanded={newProject} disabled={busy} onClick={() => setNewProject(!newProject)}>New project</button>}
+            {onNewDocument && <button type="button" className={BUTTON} disabled={busy} onClick={() => { onClose(); onNewDocument(); }}>New document</button>}
+            {onNewProject && <button type="button" className={BUTTON} disabled={busy} onClick={() => { onClose(); onNewProject(); }}>New project</button>}
           </div>
-          {newProject && <form className="mt-2.5 flex gap-1.5" onSubmit={(event) => {
-            event.preventDefault();
-            if (busy || !name.trim()) return;
-            setBusy(true);
-            setError("");
-            void createSuiteProject(name.trim()).then((entry) => { onProjectCreated(entry); onClose(); },
-              (failure) => { setBusy(false); setError(failure.message); });
-          }}>
-            <input className={`${DIALOG_INPUT} min-w-0 flex-1`} aria-label="Project name" placeholder="Project name" required maxLength={PROJECT_NAME_MAX} value={name} onChange={(event) => setName(event.target.value)} />
-            <button className={BUTTON_PRIMARY} disabled={busy || !name.trim()}>Create project</button>
-          </form>}
         </section> : null}
-        {!storageOnly && (!initialSource || source) ? <section aria-label="From your Kal Voe account">
+        {guest ? <>
+          <section aria-label="From your Kal Voe account">
+            <h3>From your Kal Voe account</h3>
+            <button type="button" className={BUTTON} onClick={() => { onClose(); onSignIn?.(); }}>Sign in to see your Kal Voe files</button>
+          </section>
+          <section aria-label="From Cloud Storage">
+            <h3>From Cloud Storage</h3>
+            <p className="text-[12px] leading-[1.4] text-[var(--ink-soft)]">Sign in to use OneDrive, SharePoint, or Google Drive.</p>
+          </section>
+        </> : null}
+        {!guest && !storageOnly && (!initialSource || source) ? <section aria-label="From your Kal Voe account">
           <h3>From your Kal Voe account</h3>
           <div className="suite-import-account">
             <div className="suite-import-account-nav">
@@ -294,7 +297,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
             window.location.assign(importHref(target.project, { transfer: target.transfer }));
           }}>
             <label htmlFor="new-document-transfer-link" className="text-[12px] text-[var(--ink-soft)]">Kal Voe transfer link</label>
-            <input id="new-document-transfer-link" type="url" value={link} disabled={busy} onChange={(event) => setLink(event.target.value)} className="text-[13px] phone:text-[16px] outline-none focus:border-[var(--text-muted)]" />
+            <input ref={linkField} id="new-document-transfer-link" type="url" value={link} disabled={busy} onChange={(event) => setLink(event.target.value)} className="text-[13px] phone:text-[16px] outline-none focus:border-[var(--text-muted)]" />
             <button type="submit" className={BUTTON} disabled={busy || !link.trim()}>Import link</button>
           </form>}
         </section> : null}
@@ -312,7 +315,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
         </section>}
         {!storageOnly && (!initialSource || initialSource === "file") && <section aria-label="From this device">
           <h3>From this device</h3>
-          <input ref={fileInput} aria-label="Choose file" type="file" accept={DOCUMENT_FILE_ACCEPT} className="sr-only" tabIndex={-1} disabled={busy}
+          <input ref={fileInput} aria-label="Choose file" type="file" accept={guest ? "application/pdf,.pdf" : DOCUMENT_FILE_ACCEPT} className="sr-only" tabIndex={-1} disabled={busy}
             onChange={(event) => { const files = event.target.files; pickFiles(files); event.target.value = ""; }} />
           <button type="button" className="suite-import-drop" data-dragging={dragDepth > 0 ? "true" : "false"} disabled={busy}
             aria-describedby="new-document-file-formats"
@@ -324,12 +327,15 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onP
             <HomeIcon name="upload" size={19} />
             <span>
               <strong>Choose a file</strong><span className="suite-import-drop-hint"> or drop it here</span>
-              <small id="new-document-file-formats">PDF, Visio, Excel, Kal Voe job (.kvjob), or photo</small>
+              <small id="new-document-file-formats">{guest ? "PDF" : "PDF, Visio, Excel, Kal Voe job (.kvjob), or photo"}</small>
             </span>
           </button>
         </section>}
-        {error && <p role="alert" className="suite-import-error text-[13px]">{error}</p>}
       </div>
+      {busy || error ? <footer className="suite-import-feedback">
+        {busy ? <p role="status" className="suite-import-progress"><Spinner size={14} />Importing into Walkthru…</p> : null}
+        {error ? <p role="alert" className="suite-import-error">{error}</p> : null}
+      </footer> : null}
     </dialog>
   );
 }

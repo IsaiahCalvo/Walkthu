@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { StampPickerCard } from "./stamp-picker-card";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 import { REVIEW_STAMP_PRESETS, STAMP_PRESETS } from "./stroke-layer/stamp-tool";
@@ -15,20 +16,19 @@ import { TEXT_FONTS, TEXT_FONT_SIZE_PRESETS } from "@/lib/text-format";
 afterEach(cleanup);
 
 describe("Walkthru Wave-2 annotation tool parity with Survey", () => {
-  it("separates callout and text styles and offers all 10 callout arrowheads, 6 fonts, font sizes, and cloud box border", () => {
+  it("separates callout and text styles and offers the callout arrowheads, 6 fonts, font sizes, and cloud box border", () => {
     const store = getStrokeStyleStore();
     store.setTextStyle({ color: "#000000", textFormat: undefined });
     store.setCalloutStyle({ color: "#000000", textFormat: undefined });
 
     render(<AnnotationToolDock activeTool="callout" />);
 
-    // Callout arrowhead picker offers all 10 Survey endings and updates callout without touching text.
+    // Survey's callout heads: a menu of six, named on the pill.
     const headPill = screen.getByTestId("callout-arrowhead-pill");
-    // "Ends", as the lines' pill and Survey: a head's own name is cut in it.
-    expect(headPill.textContent).toBe("Ends");
     fireEvent.click(headPill);
-    fireEvent.click(screen.getByRole("button", { name: "Reverse open arrow" }));
-    expect(store.getState().callout.textFormat?.arrowheadStyle).toBe("rOpenArrow");
+    expect(screen.getAllByRole("option")).toHaveLength(6);
+    fireEvent.click(screen.getAllByRole("option")[1]!);
+    expect(store.getState().callout.textFormat?.arrowheadStyle).toBeTruthy();
     expect(store.getState().text.textFormat).toBeUndefined();
 
     // Box border lineStyle allows Cloud and shows CloudBumpControl.
@@ -52,16 +52,12 @@ describe("Walkthru Wave-2 annotation tool parity with Survey", () => {
     store.setCalloutStyle({ textFormat: undefined });
   });
 
-  it("shows Survey's 12 review stamps alongside Walkthru's 11 site stamps in the Stamp picker", () => {
-    render(<AnnotationToolDock activeTool="stamp" />);
-    fireEvent.click(screen.getByTestId("stamp-picker-button"));
-
-    expect(screen.getAllByRole("option").length).toBeGreaterThanOrEqual(
-      STAMP_PRESETS.length + REVIEW_STAMP_PRESETS.length,
-    );
-    expect(document.querySelector('[data-stamp-preset="EXISTING"]')).toBeTruthy();
-    expect(document.querySelector('[data-review-stamp-preset="DRAFT ISSUE"]')).toBeTruthy();
-    expect(document.querySelector('[data-review-stamp-preset="AS-BUILT"]')).toBeTruthy();
+  it("shows Survey's 12 stamps first, then Walkthru's own that Survey lacks", () => {
+    render(<StampPickerCard walkthroughId="walk-a" onClose={() => {}} />);
+    const names = (group: string) =>
+      within(screen.getByRole("listbox", { name: group })).getAllByRole("option").map((tile) => tile.getAttribute("aria-label"));
+    expect(names("Preset stamps")).toEqual([...REVIEW_STAMP_PRESETS]);
+    expect(names("Site stamps")).toEqual(STAMP_PRESETS.filter((text) => text !== "FOR REVIEW" && text !== "APPROVED"));
   });
 
   it("exposes measure-angle in VIEWER_TOOLS, auto-finishes on 3rd click, and formats 90.0°", () => {

@@ -86,6 +86,7 @@ describe("StrokeLayer measure tools", () => {
   function layer(
     activeTool: "measure-length" | "measure-area" | "measure-perimeter" | "measure-angle",
     annotations: AnnotationRecord[] = [],
+    pages = 1,
   ) {
     return (
       <ViewerActiveStateProvider
@@ -104,7 +105,7 @@ describe("StrokeLayer measure tools", () => {
                 floor_assets: [],
               },
             ]}
-            pageCount={{ "floor-1": 1 }}
+            pageCount={{ "floor-1": pages }}
             activeTool={activeTool}
             annotationsByPage={{ "floor-1:0": annotations }}
           />
@@ -153,19 +154,19 @@ describe("StrokeLayer measure tools", () => {
   it("opens Page scale immediately and calibrates from a drawn line", async () => {
     const svg = await renderLayer("measure-length");
     fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
-    fireEvent.click(screen.getByRole("button", { name: "Calibrate with a line" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Calibrate instead/ }));
     // 250 px to 750 px of a 1000 px-wide 36" sheet: 18 paper inches.
     click(svg, 250, 250);
     fireEvent.pointerMove(svg, { pointerId: 1, clientX: 750, clientY: 250 });
     expect(document.querySelector('[data-measure-label="draft"]')?.textContent).toBe("18 in (no scale)");
     click(svg, 750, 250);
-    expect(screen.getByTestId("measure-scale-prompt")).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Set page scale" })).toBeTruthy();
     // The line stays in view while its length is asked.
     expect(document.querySelector("[data-calibration-line]")).not.toBeNull();
     expect(createAnnotationAction).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText("Real length of the line"), { target: { value: `36'` } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.change(screen.getByLabelText(/^Real length of the line/), { target: { value: `36'` } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
@@ -174,31 +175,31 @@ describe("StrokeLayer measure tools", () => {
     expect(stroke.measure.scale.unit).toBe("ft");
     // 18 paper inches = 36 ft, so 1 ft = 36 pt.
     expect(stroke.measure.scale.ptPerUnit).toBeCloseTo(36, 9);
-    expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Set page scale" })).toBeNull();
   });
 
   it("says what to do while calibrating, from any measure tool, until the line is drawn (#780)", async () => {
     const svg = await renderLayer("measure-area");
     fireEvent.click(screen.getByRole("button", { name: "Set scale" }));
-    fireEvent.click(screen.getByRole("button", { name: "Calibrate with a line" }));
-    expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
-    expect(screen.getByText("Draw along a length you know.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Calibrate instead/ }));
+    expect(screen.queryByRole("dialog", { name: "Set page scale" })).toBeNull();
+    expect(screen.getByText("Trace a known distance to set the scale.")).toBeTruthy();
 
     // One mouse drag draws the line and brings the box back.
     const mouse = { pointerId: 3, pointerType: "mouse", isPrimary: true, button: 0 };
     fireEvent.pointerDown(svg, { ...mouse, clientX: 250, clientY: 250 });
     fireEvent.pointerMove(svg, { ...mouse, clientX: 500, clientY: 250 });
     fireEvent.pointerUp(svg, { ...mouse, clientX: 750, clientY: 250 });
-    expect(screen.getByLabelText("Real length of the line")).toBeTruthy();
-    expect(screen.queryByText("Draw along a length you know.")).toBeNull();
+    expect(screen.getByLabelText(/^Real length of the line/)).toBeTruthy();
+    expect(screen.queryByText("Trace a known distance to set the scale.")).toBeNull();
     expect(createAnnotationAction).not.toHaveBeenCalled();
   });
 
-  it("Cancel stops calibrating (#780)", async () => {
+  it("the x stops calibrating (#780)", async () => {
     await renderLayer("measure-length");
     fireEvent.click(screen.getByRole("button", { name: "Set scale" }));
-    fireEvent.click(screen.getByRole("button", { name: "Calibrate with a line" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Calibrate instead/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Stop calibrating" }));
     expect(screen.getByText("No scale set. Lengths read 1:1.")).toBeTruthy();
   });
 
@@ -237,7 +238,7 @@ describe("StrokeLayer measure tools", () => {
     const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
     expect(stroke.shape).toEqual({ kind: "polygon" });
     expect(stroke.measure).toEqual({ kind: "area", scale: quarter });
-    expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Set page scale" })).toBeNull();
   });
 
   it("keeps an unfinished perimeter, previews its closing edge, and commits it at the first tick", async () => {
@@ -260,11 +261,48 @@ describe("StrokeLayer measure tools", () => {
   it("persists a scale chosen on a blank sheet without adding a visible mark", async () => {
     await renderLayer("measure-perimeter");
     fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     expect(createAnnotationAction.mock.calls[0]![0].stroke).toMatchObject({
-      pageScale: quarter, opacity: 0, locked: true,
+      pageScale: { ...quarter, display: "ftin", precision: 4 }, opacity: 0, locked: true,
     });
+  });
+
+  it.each([
+    { reached: true, saved: [0, 1, 2] },
+    { reached: false, saved: [0] },
+  ])("sets the scale on every page it can reach (other pages answer: $reached)", async ({ reached, saved }) => {
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      reached ? new Response(JSON.stringify({ annotationsByPage: {} })) : new Response("", { status: 503 }),
+    ));
+    createAnnotationAction.mockImplementation(async (input) => ({
+      ok: true,
+      annotation: {
+        id: input.annotationId, walkthroughId: "walkthrough-1", floorId: "floor-1", pageIndex: input.pageIndex,
+        kind: "pen", stroke: input.stroke, revision: 1, updatedAt: "2026-12-23T00:00:00.000Z",
+      },
+    }));
+    await renderLayer("measure-length", [], 3);
+    fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
+    fireEvent.click(screen.getByRole("radio", { name: "All 3 pages" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(saved.length));
+    const inputs = createAnnotationAction.mock.calls.map(([input]) => input);
+    expect(inputs.map((input) => input.pageIndex)).toEqual(saved);
+    expect(inputs.every((input) => input.stroke.pageScale.ptPerUnit === quarter.ptPerUnit)).toBe(true);
+    const note = screen.queryByText(/The scale is set on this page only/);
+    if (reached) expect(note).toBeNull();
+    else expect(note).toBeTruthy();
+  });
+
+  it("a saved default stands in on a page with no scale", async () => {
+    localStorage.setItem("survey.measure.defaultScale", JSON.stringify(quarter));
+    try {
+      await renderLayer("measure-length");
+      await waitFor(() => expect(screen.queryByText("No scale set. Lengths read 1:1.")).toBeNull());
+    } finally {
+      localStorage.clear();
+    }
   });
 
   it("Set scale asks again and re-stamps the sheet's measurements", async () => {
@@ -275,14 +313,14 @@ describe("StrokeLayer measure tools", () => {
     const existing = savedMeasurement("11111111-1111-4111-8111-111111111111");
     await renderLayer("measure-length", [existing]);
     fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
-    expect(screen.queryByLabelText("Real length of the line")).toBeNull();
-    fireEvent.change(screen.getByLabelText("Drawing scale"), { target: { value: "1/8" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.queryByLabelText(/^Real length of the line/)).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: scaleFromPreset("1/8")!.label }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
     await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
     const operation = mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
     expect(operation.type).toBe("update");
-    expect(operation.stroke.measure.scale).toEqual(scaleFromPreset("1/8"));
+    expect(operation.stroke.measure.scale).toEqual({ ...scaleFromPreset("1/8"), display: "ftin", precision: 4 });
     expect(createAnnotationAction).not.toHaveBeenCalled();
   });
 

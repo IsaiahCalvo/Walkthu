@@ -23,6 +23,7 @@ import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import { HomeIcon } from "../home/home-icons";
 import { CountWords } from "../home/count-words";
+import { HomeEmptyState } from "../home/home-empty-state";
 import { PhoneHeaderRow } from "../home/phone-header";
 import {
   BUTTON_PRIMARY,
@@ -98,7 +99,7 @@ export function TemplatesPanelHeader({
         <PhoneHeaderRow slot={phoneHeaderSlot} count={phoneCount ?? count} countTestId="templates-count">
           {phoneSelect}
         </PhoneHeaderRow>
-        <header className={`${PAGE_HEAD} ${PHONE_HEAD}`}>
+        <header data-toast-chrome="" className={`${PAGE_HEAD} ${PHONE_HEAD}`}>
           <div className={`${PAGE_HEAD_ACTIONS} ${PHONE_HEAD_ACTIONS}`}>
             {back ? (
               <button
@@ -124,7 +125,7 @@ export function TemplatesPanelHeader({
     );
   }
   return (
-    <header className={`${PAGE_HEAD} ${phone ? "flex-wrap gap-3 px-3" : ""}`}>
+    <header data-toast-chrome="" className={`${PAGE_HEAD} ${phone ? "flex-wrap gap-3 px-3" : ""}`}>
       <div className={`${PAGE_HEAD_TITLE} shrink`}>
         {back ? (
           <button
@@ -266,7 +267,7 @@ export function CreateTemplateForm({
           ) : null}
         </div>
         <div className={DIALOG_FOOT}>
-          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
+          <button type="button" onClick={onCancel} className={buttonClass("ghost")}>
             Cancel
           </button>
           <button
@@ -275,7 +276,7 @@ export function CreateTemplateForm({
             aria-busy={pending || undefined}
             onClick={onCreate}
             // Busy keeps the button's size: the spinner takes the icon's place.
-            className={buttonClass("primary", "md")}
+            className={buttonClass("primary")}
           >
             {pending ? <BusySpinner /> : null}
             {pending ? "Creating\u2026" : "Create"}
@@ -384,6 +385,7 @@ export function TemplateSelectBar({
 }) {
   return (
     <SelectModeBar
+      section
       testId="template-select-bar"
       label="Template actions"
       phone={phone}
@@ -493,7 +495,7 @@ export function TemplateListSidebar({
           Select bar wraps to a second line instead of scrolling sideways,
           so every action stays in reach; on a desk it stays one line. */}
       {headless ? null : <div
-        className={`${LIST_CARD_HEAD} gap-1 ${phone ? "flex-wrap" : "overflow-x-auto whitespace-nowrap"}`}
+        className={`${LIST_CARD_HEAD} ${phone ? "flex-wrap gap-1" : "gap-0.5 overflow-x-auto whitespace-nowrap"}`}
         data-testid="template-list-head"
       >
         {/* Upgrade to Pro is too long to sit beside the Select actions. */}
@@ -508,10 +510,10 @@ export function TemplateListSidebar({
               {doneToggle}
               {selectBar}
             </>
-          ) : templates.length > 0 ? (
-            // Nothing to pick: no Select at all, as Home's lists.
-            <SelectToggle look="icon" testId="template-select-toggle" active={false} onChange={() => onStartSelect()} />
-          ) : null
+          ) : (
+            // Nothing to pick: Select stays, dimmed, and says so (Survey).
+            <SelectToggle look="icon" testId="template-select-toggle" active={false} disabled={templates.length === 0} onChange={() => onStartSelect()} />
+          )
         ) : null}
       </div>}
       {/* Survey's side list: a line on top, full-width 50px rows each with a
@@ -571,13 +573,12 @@ export function TemplateListSidebar({
   );
 }
 
-/** Survey's EmptyState (KAL-851): an icon plate, a line, a sentence, one button. */
+/** The Templates page's empty state: Home's one, with Survey's purple
+ * template glyph. */
 export function TemplatesEmptyState({
-  line,
-  description,
-  actionLabel,
-  actionDisabled = false,
   onAction,
+  actionLabel,
+  ...words
 }: {
   line: string;
   description?: string;
@@ -585,35 +586,7 @@ export function TemplatesEmptyState({
   actionDisabled?: boolean;
   onAction?: () => void;
 }) {
-  return (
-    <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
-      <span
-        aria-hidden="true"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
-        style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
-      >
-        <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
-          <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
-          <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
-          <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
-          <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
-        </svg>
-      </span>
-      <p className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
-        {line}
-      </p>
-      {description ? (
-        <p className="max-w-[280px] text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
-          {description}
-        </p>
-      ) : null}
-      {actionLabel && onAction ? (
-        <button type="button" disabled={actionDisabled} onClick={onAction} className={BUTTON_PRIMARY}>
-          {actionLabel}
-        </button>
-      ) : null}
-    </div>
-  );
+  return <HomeEmptyState icon="template" {...words} actionLabel={onAction ? actionLabel : undefined} onAction={onAction} />;
 }
 
 /** Why a shared template can't be ticked in Select. */
@@ -702,26 +675,19 @@ function TemplateListItem({
         // Survey's template row (KAL-907): a full-width row, 50px or as tall as its three lines, with a line
         // under it, the picked one filled edge to edge; the 13px/600 name on
         // top and the 14px swatches 3px under it, each line cut with "…".
-        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${showMenu ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
+        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${showMenu || selectMode ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
       >
-        <div className="flex min-w-0 items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            {selectMode ? (
-              <span className={`flex ${shared ? "opacity-40" : ""}`}>
-                <SelectCheckbox checked={selected} />
-              </span>
-            ) : null}
-            <span className={LIST_CARD_NAME}>
-              {template.name}
-            </span>
-            {shared ? <SharedBadge /> : null}
-          </div>
-          <span
-            className="shrink-0 text-[11px] leading-[1.2] tabular-nums"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            {template.nodeTypes.length}
+        {selectMode ? (
+          // Where the ⋯ was, so ticking on moves nothing (Survey).
+          <span className={`absolute top-1/2 flex -translate-y-1/2 ${phone ? "right-[15px]" : "right-[11px] pointer-coarse:right-[15px]"} ${shared ? "opacity-40" : ""}`}>
+            <SelectCheckbox checked={selected} />
           </span>
+        ) : null}
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={LIST_CARD_NAME}>
+            {template.name}
+          </span>
+          {shared ? <SharedBadge /> : null}
         </div>
         {template.description ? (
           <p
@@ -755,20 +721,19 @@ function TemplateListItem({
               +{template.nodeTypes.length - 5}
             </span>
           ) : null}
+          <span className="ml-[3px] text-[11px] leading-none tabular-nums" style={{ color: "var(--ink-muted)" }}>
+            {template.nodeTypes.length}
+          </span>
         </div>
       </button>
       {showMenu ? (
-        // On a mouse the ⋯ shows on the row under it, the open row and the
-        // one with focus; a finger always sees it. It sits in the middle of
-        // the 50px row.
+        // Always there, as Survey's; in the middle of the 50px row.
         <MoreButton
           menuId={template.id}
           label={`More actions for ${template.name}`}
           open={menuOpen}
           onOpen={(event) => onOpenMenu?.(event)}
-          className={`absolute right-1 top-1/2 -translate-y-1/2 focus-visible:opacity-100 ${
-            menuOpen || active || phone ? "" : "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
-          } transition-[color,opacity]`}
+          className="absolute right-1 top-1/2 -translate-y-1/2"
         />
       ) : null}
     </div>

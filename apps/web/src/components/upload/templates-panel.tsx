@@ -274,13 +274,17 @@ export function TemplatesPanel({
   useEffect(() => {
     if (iconOnlyNotice) showToast({ text: "Node set to icon only" });
   }, [iconOnlyNotice, showToast]);
-  // A refused action is an error toast, as Home's are; the plan limit keeps
-  // its line in the page, which carries Upgrade to Pro.
+  // A refused action is an error toast, as Home's are; the plan limit's
+  // carries Upgrade to Pro. Nothing opens in the page and pushes it down.
   useEffect(() => {
-    if (!error || isTemplateLimitError(error)) return;
-    showToast({ text: error, kind: "error" });
+    if (!error) return;
+    showToast({
+      text: error,
+      kind: "error",
+      action: isTemplateLimitError(error) ? { label: "Upgrade to Pro", onClick: handleUpgradeClick } : undefined,
+    });
     setError(null);
-  }, [error, setError, showToast]);
+  });
 
   const readOnly = templateIsReadOnly(selectedTemplate, userId);
   const isReadOnly = (template: TemplateRecord) => templateIsReadOnly(template, userId);
@@ -735,11 +739,13 @@ export function TemplatesPanel({
         phone={phone}
         phoneHeaderSlot={phoneHeaderSlot}
         phoneCount={!phoneDetail && templateSelectMode ? `${visibleSelectedTemplateIds.length} selected` : undefined}
-        phoneSelect={!phoneDetail && (templateSelectMode || listedTemplates.length > 0) ? (
+        phoneSelect={!phoneDetail ? (
           <SelectToggle
             look="count"
             testId="template-select-toggle"
             active={templateSelectMode}
+            // Nothing to pick: Select stays, dimmed, and says so (Survey).
+            disabled={!templateSelectMode && listedTemplates.length === 0}
             onChange={(on) => (on ? startTemplateSelectMode() : exitTemplateSelectMode())}
           />
         ) : null}
@@ -769,29 +775,6 @@ export function TemplatesPanel({
         searchLabel={phoneDetail ? "Search template" : "Search templates"}
         onQueryChange={phoneDetail ? setCategoryQuery : setTemplateQuery}
       />
-
-      {error && isTemplateLimitError(error) ? (
-        <div
-          role="alert"
-          className={`mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-[12px] ${phone ? "mx-3" : "mx-2"}`}
-          style={{
-            borderColor: "var(--destructive)",
-            background: "var(--destructive-bg)",
-            color: "var(--ink)",
-          }}
-        >
-          <span>{error}</span>
-          {isTemplateLimitError(error) ? (
-            <button
-              type="button"
-              onClick={handleUpgradeClick}
-              className={buttonClass("ghost", "sm")}
-            >
-              Upgrade to Pro
-            </button>
-          ) : null}
-        </div>
-      ) : null}
 
       {toast.node}
 
@@ -839,7 +822,7 @@ export function TemplatesPanel({
         // through here; the phone alone loses the page's side gutters.
         className={`grid flex-1 items-stretch gap-2 ${
           phone
-            ? "grid-cols-1 p-2"
+            ? "grid-cols-1 px-2.5 pb-2.5 pt-2"
             : onePane
               ? "grid-cols-1 px-2 pb-2"
               : `grid-cols-[240px_minmax(0,1fr)] px-2 pb-2 ${selectedTemplate ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`
@@ -890,7 +873,7 @@ export function TemplatesPanel({
             ref={editorSectionRef}
             data-testid="template-editor-section"
             aria-label={selectedTemplate ? selectedTemplate.name : "Template"}
-            className={`min-w-0 overflow-hidden ${PAGE_CARD} ${phone ? "rounded-none border-x-0" : ""}`}
+            className={`min-w-0 overflow-hidden ${PAGE_CARD}`}
           >
             {!selectedTemplate ? (
               templates.length > 0 ? (
@@ -1172,14 +1155,14 @@ function ShareLibraryDialog({
           />
         </label>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
+          <button type="button" onClick={onCancel} className={buttonClass("ghost")}>
             Cancel
           </button>
           <button
             type="button"
             disabled={pending || !email.trim()}
             onClick={onConfirm}
-            className={buttonClass("primary", "md")}
+            className={buttonClass("primary")}
           >
             Share
           </button>

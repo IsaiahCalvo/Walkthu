@@ -201,7 +201,7 @@ export function GlobalWorkspaceRail({
         // Survey's right rail: the strip of icons stays on the right edge and
         // the open panel sits to its left. On a phone (lib/phone-layout.ts) the closed strip
         // hides behind the floating toggle so the plan gets full width (#372).
-        className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] ${
+        className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] ${
           open || leaving ? "" : "phone:hidden"
         }`}
         // A screen as narrow as the open rail keeps the left tool strip in
@@ -211,11 +211,12 @@ export function GlobalWorkspaceRail({
           maxWidth: RAIL_MAX_WIDTH_DESK,
         }}
       >
-      {/* A small phone (360x572) or one held sideways (about 340px tall) has
+      {/* The strip's line is drawn over it, so its icons centre in the whole
+          48px as Survey's do. A small phone (360x572) or one held sideways (about 340px tall) has
           less height than the strip's icons and zoom controls: there the
           strip scrolls. */}
       <div
-        className={`flex h-full w-12 shrink-0 flex-col border-l border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
+        className={`relative flex h-full w-12 shrink-0 flex-col bg-[var(--bg-chrome)] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-px before:bg-[var(--rule)] ${SIDE_STRIP_SHORT_SCREEN}`}
       >
         <div className={`${SIDE_STRIP_TABS} shrink-0`}>
           {TABS.map((tab) => {
@@ -235,13 +236,13 @@ export function GlobalWorkspaceRail({
                 data-tip={tab.label}
                 data-tip-side="left"
               >
-                <WorkspaceIcon name={tab.icon} size={20} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
+                <WorkspaceIcon name={tab.icon} size={18} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
               </button>
             );
           })}
         </div>
         {railControls ? (
-          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-2">
+          <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] py-2">
             {/* Survey keeps the zoom and page controls in the strip, open or not. */}
             {cloneElement(railControls, { railOpen: false })}
           </div>
@@ -303,7 +304,7 @@ function WorkspaceTabRow({
             onClick={() => onPick(tab.id)}
             className={PHONE_HUB_TAB_BUTTON}
           >
-            <WorkspaceIcon name={tab.icon} size={22} color={active ? RAIL_ACCENT : "var(--text-muted)"} />
+            <WorkspaceIcon name={tab.icon} size={22} color={active ? RAIL_ACCENT : "var(--text-secondary)"} />
           </button>
         );
       })}

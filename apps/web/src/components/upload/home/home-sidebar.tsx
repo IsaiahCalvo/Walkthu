@@ -113,16 +113,22 @@ export function EditorialSidebar({
   walkthroughCount,
   loading = false,
   user,
+  guest = null,
   onStorage,
   documentsNav,
   phoneHeaderSlotRef,
+  phoneTitle = null,
 }: {
   section: HomeSection;
   user?: SettingsUser;
+  /** With no account: Sign in, where the picture would be (Survey's). */
+  guest?: ReactNode;
   onStorage?: () => void;
   /** Where Documents puts its count and Select on a phone's first header
    * row, between the title and the avatar (Survey's header grid). */
   phoneHeaderSlotRef?: (node: HTMLElement | null) => void;
+  /** What stands for the section's name on a phone: an open project's. */
+  phoneTitle?: string | null;
   onChange: (section: HomeSection) => void;
   /** Kept for callers: Survey shows no count on Templates (KAL-907). */
   templateCount?: number;
@@ -204,8 +210,10 @@ export function EditorialSidebar({
           {tabsNav ? (
             // The phone app's sections are its tab bar (PhoneHomeTabs), so
             // the title is only a title, as in Survey's phone app.
-            <h1 className="m-0 min-w-0 truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)]" data-testid="home-section-title">
-              {phoneSectionTitle(section)}
+            // An open project puts its own name here (at most 60% of the row,
+            // so its count still shows).
+            <h1 className={`m-0 min-w-0 self-start truncate text-[22px] font-bold leading-[1.05] text-[var(--ink)] ${phoneTitle ? "max-w-[60%] shrink-0" : ""}`} data-testid="home-section-title">
+              {phoneTitle ?? phoneSectionTitle(section)}
             </h1>
           ) : (
             <PhoneSectionMenu section={section} onChange={onChange} />
@@ -251,6 +259,7 @@ export function EditorialSidebar({
           aria-expanded={docsNavOpen}
           aria-controls={docsNavId}
           aria-label={docsNavOpen ? "Hide document filters" : "Show document filters"}
+          data-tip=""
           onClick={toggleDocsNav}
           className="absolute right-[3px] top-1/2 -mt-3 grid size-6 cursor-pointer place-items-center rounded-[4px] text-[var(--ink-muted)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] phone:hidden"
         >
@@ -338,7 +347,7 @@ export function EditorialSidebar({
           </span>
           <span className="min-w-0 flex-1 truncate">Archive</span>
         </button>
-        {user && <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} />}
+        {user ? <ProfileMenu user={user} onChange={onChange} onStorage={onStorage} /> : guest}
       </div>
     </nav>
   );
@@ -402,7 +411,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
     // Survey's .who: a line over it, 10px above and below that line, and a
     // button with 4px 6px padding, its 24px picture 7px from the words.
     <div className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
-      <button ref={trigger} type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}
+      <button ref={trigger} type="button" aria-label="Account menu" data-tip={user.email} aria-haspopup="menu" aria-expanded={open}
         data-account-open={open ? "true" : undefined}
         className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
         onClick={() => (open ? closeMenu() : setOpen(true))}>
@@ -410,7 +419,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
           style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
         <span className="min-w-0 phone:hidden">
           <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
-          <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
+          <span className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
         </span>
       </button>
       {shown ? (
@@ -437,7 +446,7 @@ function ProfileMenu({ user, onChange, onStorage }: {
             data-menu-motion={phone ? "" : "up"}
             {...leavingProps(leaving)}
             onKeyDown={menuKeys}
-            className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+6px)]"
+            className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+8px)]"
           >
             <div className="home-account-menu__head">
               <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
@@ -603,7 +612,7 @@ function ProjectDropList() {
       aria-label="Move to project"
       data-testid="project-drop-list"
       data-menu-motion=""
-      className="mb-1 ml-3.5 grid max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto phone:hidden"
+      className="mb-1 ml-3.5 grid grid-cols-1 max-h-[min(50vh,360px)] gap-0.5 overflow-y-auto phone:hidden"
     >
       {failed ? (
         <li className="px-2 py-1 text-[11px] text-[var(--ink-muted)]">Could not load projects</li>

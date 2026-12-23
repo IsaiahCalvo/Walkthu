@@ -10,7 +10,7 @@ import {
   AUTH_NOTE,
   AUTH_INPUT,
   AUTH_LABEL,
-  AUTH_LINK,
+  AUTH_QUIET_LINK,
   AUTH_SUB,
   AUTH_TITLE,
 } from "./auth-look";
@@ -72,7 +72,7 @@ export function SignInPasswordField({ forgotHref }: { forgotHref?: string }) {
         <Link
           href={forgotHref}
           data-forgot-password=""
-          className={`${AUTH_LINK} relative -my-1 col-start-2 row-start-1 justify-self-end text-[12px] font-normal no-underline hover:underline pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-['']`}
+          className={`${AUTH_QUIET_LINK} relative col-start-2 row-start-1 justify-self-end text-[12px] font-medium pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-['']`}
         >
           Forgot password?
         </Link>

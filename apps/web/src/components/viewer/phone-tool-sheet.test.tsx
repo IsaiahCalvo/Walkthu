@@ -150,7 +150,7 @@ describe("which rows a tool gets", () => {
 describe("the shared picker's change", () => {
   it("writes a text box's fill and border into its format", () => {
     expect(pickerChange("text-fill", { fillColor: "none" })).toEqual({ text: { fillColor: "transparent" } });
-    expect(pickerChange("text-border", { color: "#ABCDEF", opacity: 1 })).toEqual({ text: { borderColor: "#abcdef" } });
+    expect(pickerChange("text-border", { color: "#ABCDEF", opacity: 1 })).toEqual({ text: { borderColor: "#abcdef", borderOpacity: 1 } });
   });
   it("writes a mark's colour as the desk picker does", () => {
     expect(pickerChange("fill", { fillColor: "#00FF00", fillOpacity: 0.5 })).toEqual({ patch: { fillColor: "#00ff00", fillOpacity: 0.5 } });
@@ -159,16 +159,16 @@ describe("the shared picker's change", () => {
 });
 
 describe("a picked mark's sheet", () => {
-  it("sends one style request per change and none while a slider is still moving", () => {
+  it("marks a moving slider as a preview, and sends one request per change", () => {
     const apply = vi.fn();
     const binding = pickedToolSheetBinding({ kind: "pen", color: "#000000", widthPx: 4, textKind: "text", fontSizePx: 16 }, "text", apply, true);
     expect(binding.values.widthPx).toBe(16);
     binding.set({ opacity: 0.5 }, { phase: "preview" });
-    expect(apply).not.toHaveBeenCalled();
+    expect(apply).toHaveBeenLastCalledWith({ opacity: 0.5 }, { phase: "preview" });
     binding.set({ widthPx: 20 });
-    expect(apply).toHaveBeenLastCalledWith({ fontSizePx: 20 });
+    expect(apply).toHaveBeenLastCalledWith({ fontSizePx: 20 }, undefined);
     binding.setText({ bold: true });
-    expect(apply).toHaveBeenLastCalledWith({ textFormat: { bold: true } });
+    expect(apply).toHaveBeenLastCalledWith({ textFormat: { bold: true } }, undefined);
   });
   it("keeps a pen's type and drops a hatch of none", () => {
     const apply = vi.fn();
@@ -178,6 +178,6 @@ describe("a picked mark's sheet", () => {
     expect(rect.values.hatch).toBeUndefined();
     expect(rect.values.penType).toBeUndefined();
     rect.set({ widthPx: 6 });
-    expect(apply).toHaveBeenLastCalledWith({ widthPx: 6 });
+    expect(apply).toHaveBeenLastCalledWith({ widthPx: 6 }, undefined);
   });
 });

@@ -1,0 +1,343 @@
+/*
+ * Survey's "Set page scale" card (src/components/MeasureScaleDialog.css), with
+ * Walkthru's own scrim (DialogScrim) round it. Survey's colour names are mapped
+ * onto Walkthru's in globals.css. Change Survey first, then copy it here.
+ */
+.measure-scale__card {
+  /* No taller than the window: the middle scrolls, the title and the Apply
+     bar stay (KAL-975: both were off screen on a 650px tall window). */
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  color: var(--text-1);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-dialog);
+  font-family: var(--font-ui);
+  line-height: normal;
+  animation: wt-dialog-in var(--motion-dialog) var(--ease-out);
+}
+
+.measure-scale__head {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 4px;
+}
+
+.measure-scale__title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.measure-scale__sub {
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.measure-scale__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 4px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.measure-scale__body > * {
+  flex: none;
+}
+
+/* Why Apply is off. Empty, it takes no room. */
+.measure-scale__hint {
+  color: var(--danger-text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.measure-scale__hint:not(:empty) {
+  margin-top: 6px;
+}
+
+.measure-scale__formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.measure-scale__format-units {
+  flex: 1 1 232px;
+  min-width: 0;
+}
+
+.measure-scale__format-precision {
+  flex: 1 1 96px;
+  min-width: 0;
+}
+
+.measure-scale__label {
+  margin: 14px 0 6px;
+  color: var(--text-3);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.measure-scale__chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.measure-scale__chips--units {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+/* Words, not unit codes: two across, so they never touch the chip's edges. */
+.measure-scale__chips--pair {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.measure-scale__chip {
+  min-height: 44px;
+  padding: 0 4px;
+  /* At rest a chip is a sunken well, so the chosen one (raised to
+     surface-3, white 600 words) stands out without accent ink. */
+  color: var(--text-2);
+  background: var(--surface-1);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: 500 12px/1.1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 90ms ease-out, background-color var(--state-time, 100ms) var(--state-ease, ease-out);
+}
+
+@media (hover: hover) {
+  .measure-scale__chip:not(.is-active):hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.measure-scale__chip:active {
+  transform: scale(0.95);
+}
+
+/* The current pick: white words on the raised surface (revision 5). */
+.measure-scale__chip.is-active {
+  color: var(--text-1);
+  font-weight: 600;
+  background: var(--surface-3);
+}
+
+.measure-scale__chip:focus-visible,
+.measure-scale__calibrate:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.measure-scale__field {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 12px;
+  color: var(--text-1);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font: 400 16px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.measure-scale__field:focus {
+  border-color: var(--text-3);
+}
+
+.measure-scale__calibrate {
+  min-height: 52px;
+  margin-top: 16px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-1);
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 90ms ease-out, background-color var(--state-time, 100ms) var(--state-ease, ease-out);
+}
+
+@media (hover: hover) {
+  .measure-scale__calibrate:hover { background: var(--hover); }
+}
+
+.measure-scale__calibrate:active {
+  transform: scale(0.98);
+}
+
+.measure-scale__calibrate-glyph {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--text-2);
+  background: var(--surface-3);
+  border-radius: 8px;
+}
+
+.measure-scale__calibrate-title,
+.measure-scale__calibrate-sub {
+  display: block;
+}
+
+.measure-scale__calibrate-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.measure-scale__calibrate-sub {
+  margin-top: 3px;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.measure-scale__foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--surface-1);
+  border-top: 1px solid var(--border);
+}
+
+.measure-scale__field--paper {
+  flex: none;
+  width: 64px;
+}
+
+.measure-scale__field--real {
+  flex: 1;
+  min-width: 0;
+}
+
+.measure-scale__custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.measure-scale__unit {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.measure-scale__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.measure-scale__formats .measure-scale__label {
+  display: block;
+  margin-top: 0;
+}
+
+/* The drop-downs at Survey's form size (ValueSelect.css). */
+.measure-scale__select .chrome-pill {
+  height: 32px;
+  padding: 0 10px;
+  gap: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.measure-scale__select .chrome-pill__label {
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.measure-scale__menu .chrome-menu__option {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (pointer: coarse) {
+  .measure-scale__select .chrome-pill,
+  .measure-scale__menu .chrome-menu__option {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  /* 16px words here: the units take a row of their own, or the name is cut. */
+  .measure-scale__format-units { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .measure-scale__chip,
+  .measure-scale__calibrate { transition: none; }
+}
+
+/* Custom scales: two chips a row, each with a remove x. */
+.measure-scale__custom-chip {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.measure-scale__custom-chip .measure-scale__chip {
+  flex: 1;
+  min-width: 0;
+  padding-right: 34px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.measure-scale__custom-remove {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .measure-scale__custom-remove:hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.measure-scale__custom-remove:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}

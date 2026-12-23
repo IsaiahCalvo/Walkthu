@@ -1,5 +1,18 @@
 "use client";
 
+/** The sign-in page's address, with the way back to the page open now. */
+export function signInHref(view?: "create"): string {
+  const query = new URLSearchParams();
+  if (view) query.set("view", view);
+  query.set("next", `${window.location.pathname}${window.location.search}`);
+  return `/auth?${query.toString()}`;
+}
+
+/** Go and sign in, from a menu row or a toast. */
+export function goSignIn() {
+  window.location.assign(signInHref());
+}
+
 /**
  * Sign in, then come back to this page, so the file open here can move into
  * the account (KAL-673). The page is read on click because the no-account
@@ -20,10 +33,7 @@ export function SignInLink({
       href={base}
       className={className}
       onClick={(event) => {
-        const query = new URLSearchParams();
-        if (view) query.set("view", view);
-        query.set("next", `${window.location.pathname}${window.location.search}`);
-        event.currentTarget.href = `/auth?${query.toString()}`;
+        event.currentTarget.href = signInHref(view);
       }}
     >
       {children}

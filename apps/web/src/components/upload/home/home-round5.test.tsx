@@ -54,7 +54,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -67,9 +66,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
     ...overrides,
   };
 }
@@ -102,7 +98,7 @@ describe("account menu (decision 9)", () => {
     const rows = within(menu).getAllByRole("menuitem").map((row) => row.textContent?.trim());
     expect(rows).toEqual(expect.arrayContaining(["Settings / Account", "Connected Storage", "Keyboard shortcuts", "Help & support", "Sign out"]));
     expect(menu.textContent).toContain("ada@example.com");
-    expect(accountMenuFooterLine()).toMatch(/^Walkthru.* · Build .+$/);
+    expect(accountMenuFooterLine()).toMatch(/^Walkthru.*, build .+$/);
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Sign out" }));
     expect(screen.getByText("Sign out of Walkthru?")).toBeTruthy();
   });

@@ -1,9 +1,10 @@
 "use client";
 
 import { strokeWithOpacity, type OpacityChannel } from "../suite-opacity";
+import { pickIsOnAnotherPage } from "../selection/one-page-pick";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
@@ -98,6 +99,17 @@ export function useStrokeAnnotationState(
       setOpacityPreview(value === null ? null : { channel, value, ids: selectedAnnotationIds });
     });
   }, [ownsActiveViewer, selectedAnnotationIds, walkthroughId]);
+
+  // Picked marks as a drag in the colour picker shows them; not saved yet.
+  const [stylePreview, setStylePreview] = useState<{
+    strokes: ReadonlyMap<string, AnnotationRecord["stroke"]>;
+    ids: ReadonlySet<string>;
+  } | null>(null);
+  const previewStrokes = useCallback(
+    (strokes: ReadonlyMap<string, AnnotationRecord["stroke"]> | null) =>
+      setStylePreview(strokes && { strokes, ids: selectedAnnotationIds }),
+    [selectedAnnotationIds],
+  );
 
   const addOptimisticAnnotation = useCallback(
     (annotation: AnnotationRecord) => {
@@ -312,10 +324,19 @@ export function useStrokeAnnotationState(
     [ownsActiveViewer, walkthroughId, withGroups],
   );
 
+  const selectedRef = useRef(selectedAnnotationIds);
+  useLayoutEffect(() => {
+    selectedRef.current = selectedAnnotationIds;
+  }, [selectedAnnotationIds]);
+
   // Survey: Shift-click adds a mark (and its group) to the pick, Alt-click
   // takes it out.
   const changeSelection = useCallback(
     (annotationId: string, change: "add" | "remove") => {
+      if (change === "add" && pickIsOnAnotherPage(annotationId, selectedRef.current)) {
+        selectAnnotation(annotationId);
+        return;
+      }
       setSelectedAnnotationIds((previous) => {
         const ids = withGroups([annotationId]);
         const next = new Set(previous);
@@ -334,7 +355,7 @@ export function useStrokeAnnotationState(
         return next;
       });
     },
-    [ownsActiveViewer, walkthroughId, withGroups],
+    [ownsActiveViewer, selectAnnotation, walkthroughId, withGroups],
   );
 
   const clearSelection = useCallback(() => {
@@ -403,7 +424,7 @@ export function useStrokeAnnotationState(
     return { committedByPage, scaleRecords };
   }, [recordsByPage]);
 
-  const effectiveByPage = useMemo(() => {
+  const opacityShownByPage = useMemo(() => {
     if (!ownsActiveViewer || opacityPreview?.ids !== selectedAnnotationIds) return committedByPage;
     const next = { ...committedByPage };
     for (const [page, rows] of Object.entries(committedByPage)) {
@@ -416,6 +437,26 @@ export function useStrokeAnnotationState(
     }
     return next;
   }, [opacityPreview, ownsActiveViewer, committedByPage, selectedAnnotationIds]);
+
+  const effectiveByPage = useMemo(() => {
+    if (!ownsActiveViewer || stylePreview?.ids !== selectedAnnotationIds) return opacityShownByPage;
+    const { strokes } = stylePreview;
+    return Object.fromEntries(
+      Object.entries(opacityShownByPage).map(([page, rows]) => [
+        page,
+        rows.some((row) => strokes.has(row.id))
+          ? rows.map((row) => (strokes.has(row.id) ? { ...row, stroke: strokes.get(row.id)! } : row))
+          : rows,
+      ]),
+    );
+  }, [opacityShownByPage, ownsActiveViewer, selectedAnnotationIds, stylePreview]);
+
+  /** The mark as saved, whatever a preview shows. */
+  const savedAnnotation = useCallback(
+    (annotation: AnnotationRecord) =>
+      Object.values(effectiveByPageRef.current).flat().find((row) => row.id === annotation.id) ?? annotation,
+    [],
+  );
 
   useEffect(() => {
     effectiveByPageRef.current = committedByPage;
@@ -433,6 +474,8 @@ export function useStrokeAnnotationState(
     effectiveByPage,
     scaleRecords,
     selectedAnnotationIds,
+    previewStrokes,
+    savedAnnotation,
     addOptimisticAnnotation,
     replaceOptimisticAnnotation,
     removeOptimisticAnnotation,

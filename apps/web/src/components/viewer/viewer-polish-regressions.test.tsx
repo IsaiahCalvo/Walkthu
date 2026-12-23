@@ -10,7 +10,6 @@ import { ZoomFitMenu } from "./zoom-fit-menu";
 import { MENU_EXIT_MS } from "./use-exit-presence";
 import { GlobalWorkspaceRail } from "./pin-layer/global-workspace-rail";
 import { TipTapEditor } from "./pin-layer/tiptap-editor";
-import { ShareModal } from "./share-modal";
 
 vi.mock("@/lib/use-web-feature", () => ({
   useWebFeatureOn: (key: string) => key === "view-strip",
@@ -66,16 +65,6 @@ describe("Walkthru viewer polish", () => {
     rerender(<TipTapEditor {...props} content="A saved note" />);
     expect(screen.getByText("A saved note")).toBeInTheDocument();
     expect(container.querySelector(".ProseMirror .is-editor-empty")).toBeNull();
-  });
-
-  it("gives the Share close control a 44px phone and coarse-pointer target", async () => {
-    const onClose = vi.fn();
-    render(<ShareModal walkthroughId="walk-1" open onClose={onClose} />);
-    const close = await screen.findByLabelText("Close share dialog");
-    expect(close).toHaveClass("phone:after:-inset-2.5", "pointer-coarse:after:-inset-2.5");
-    expect(close.querySelector("svg")).toHaveAttribute("width", "13");
-    fireEvent.click(close);
-    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("keeps the desktop rail View card mounted for the fade out and makes it inert", () => {

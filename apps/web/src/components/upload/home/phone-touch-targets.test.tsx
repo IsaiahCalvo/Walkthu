@@ -7,7 +7,7 @@ import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { EditorialSidebar } from "./home-sidebar";
 import { HomeIndex } from "./home-index";
 import { buttonClass } from "./home-control-classes";
-import { Segment, SettingsActions, TranscriptionModePicker } from "./settings-controls";
+import { Segment } from "./settings-controls";
 import { TemplateListSidebar } from "../templates/template-navigation";
 import { TemplateAppearanceEditor } from "../templates/template-appearance-editor";
 
@@ -88,14 +88,6 @@ describe("Phone 44px touch targets (#411)", () => {
           onSelectTemplate={vi.fn()}
           onStartSelect={vi.fn()}
         />
-        <SettingsActions
-          dirty
-          pending={false}
-          savedAt={null}
-          error={null}
-          onSave={vi.fn()}
-          onDiscard={vi.fn()}
-        />
       </>,
     );
 
@@ -106,14 +98,6 @@ describe("Phone 44px touch targets (#411)", () => {
     expect(selectButton.className).toContain("pointer-coarse:w-11");
     expect(selectButton.className).toContain("phone:h-11");
     expect(selectButton.className).toContain("phone:w-11");
-
-    const discardButton = screen.getByRole("button", { name: "Discard" });
-    expect(discardButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(discardButton.className).toContain("phone:min-h-[44px]");
-
-    const saveChangesButton = screen.getByRole("button", { name: "Save changes" });
-    expect(saveChangesButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(saveChangesButton.className).toContain("phone:min-h-[44px]");
   });
 
   it("enlarges Reset, Cancel, Save, and colour rows (Ring, Fill, Text color) in TemplateAppearanceEditor on both pointer-coarse and phone", () => {
@@ -199,7 +183,6 @@ describe("Phone 44px touch targets (#411)", () => {
           templates={[SAMPLE_TEMPLATE]}
           selectMode={false}
           selectedIds={new Set()}
-          deleteError={null}
           onToggleSelect={vi.fn()}
           onOpenWalkthrough={vi.fn()}
           onEnterSelectMode={vi.fn()}
@@ -213,9 +196,6 @@ describe("Phone 44px touch targets (#411)", () => {
           onLoadMoreWalkthroughs={vi.fn()}
           onJumpToTemplates={vi.fn()}
           onUpload={vi.fn()}
-          uploadDisabled={false}
-          uploadError={null}
-          onRetryUpload={vi.fn()}
         />
         <Segment
           value="std"
@@ -226,7 +206,6 @@ describe("Phone 44px touch targets (#411)", () => {
             { id: "high", label: "High (128 kbps)" },
           ]}
         />
-        <TranscriptionModePicker value="auto" onChange={vi.fn()} cloudAllowed />
       </>,
     );
 
@@ -250,8 +229,8 @@ describe("Phone 44px touch targets (#411)", () => {
     expect(view.className).toContain("pointer-coarse:min-w-[44px]");
     expect(view.closest('[data-testid="home-ledger-head"]')?.className).toContain("phone:hidden");
 
-    for (const label of ["Low (32 kbps)", "High (128 kbps)", "Auto", "Offline"]) {
-      const btn = screen.getByRole("button", { name: label });
+    for (const label of ["Low (32 kbps)", "High (128 kbps)"]) {
+      const btn = screen.getByRole("radio", { name: label });
       expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
       expect(btn.className).toContain("phone:min-h-[44px]");
     }

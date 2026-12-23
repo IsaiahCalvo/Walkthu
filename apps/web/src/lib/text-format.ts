@@ -124,6 +124,9 @@ export type TextFormatPatch = Partial<
   fillColor?: string | null;
   /** A hex color, "none" for no border, or null for the box's own default. */
   borderColor?: string | null;
+  /** How solid the box's fill and border are, 0 to 1. */
+  fillOpacity?: number;
+  borderOpacity?: number;
   /** An arrowhead style string, or null to reset to the default. */
   arrowheadStyle?: string | null;
   /** Cloud arc intensity (1..20), or null to drop. */
@@ -183,6 +186,12 @@ export function patchTextFormat(
       next.borderColor = patch.borderColor;
       delete next.borderOpacity;
     }
+  }
+  for (const key of ["fillOpacity", "borderOpacity"] as const) {
+    const value = patch[key];
+    if (value === undefined || !Number.isFinite(value)) continue;
+    if (value >= 1) delete next[key];
+    else next[key] = Math.max(0, value);
   }
   if (patch.borderWidth !== undefined) {
     if (patch.borderWidth === 1) delete next.borderWidth;
@@ -255,6 +264,8 @@ export type TextBoxFrame = {
   fill: { color: string; opacity: number } | null;
   /** Null for no border. */
   border: { color: string; opacity: number; widthPx: number } | null;
+  /** The width the user picked: a callout's leader is drawn at it. */
+  linePx: number;
 };
 
 /**
@@ -278,9 +289,23 @@ export function textBoxFrame(
           : null;
   const borderOpacity = format?.borderOpacity ?? 1;
   const borderColor = format?.borderColor ?? (callout ? markColor : undefined);
+  const linePx = format?.borderWidth ?? 1;
+  // Survey draws a callout's box lighter than its leader, never under 1 pt.
+  const widthPx = callout ? Math.min(linePx, Math.max(4 / 3, linePx * 0.7)) : linePx;
   const border =
     borderOpacity > 0 && borderColor
-      ? { color: borderColor, opacity: borderOpacity, widthPx: format?.borderWidth ?? 1 }
+      ? { color: borderColor, opacity: borderOpacity, widthPx }
       : null;
-  return { fill, border };
+  return { fill, border, linePx };
+}
+
+/**
+ * Words keep 6 pt clear of a border or a fill, as Survey's; bare words need no
+ * room. A callout saved with no box colours of its own keeps its older 6px, so
+ * its lines still break where they did.
+ */
+export function textBoxPaddingPx(kind: "text" | "callout", format?: TextFormat): number {
+  if (kind === "callout") return format?.borderColor || format?.borderWidth ? 8 : 6;
+  const { fill, border } = textBoxFrame(kind, "#000000", format);
+  return fill || border ? 8 : 2;
 }

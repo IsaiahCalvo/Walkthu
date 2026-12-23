@@ -18,6 +18,10 @@ export function registerPageMarkHits(page: HTMLElement, hit: HitTest) {
   markHits.set(page, hit);
   return () => { if (markHits.get(page) === hit) markHits.delete(page); };
 }
+/** The mark a press at this screen point picks under Pan, if any. */
+export function pageMarkAt(page: HTMLElement | null | undefined, x: number, y: number, pointerType: string) {
+  return (page && markHits.get(page)?.(x, y, pointerType)) || null;
+}
 
 // Only installed in Pan. The drawing layer keeps its own two-tap text edits.
 export function installBlankPageDoubleTap(host: HTMLElement, options: Options) {

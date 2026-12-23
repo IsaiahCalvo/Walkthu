@@ -392,6 +392,7 @@ describe("StrokeLayer annotation loading", () => {
     const svg = document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]')!;
     expect(svg.style.pointerEvents).toBe("auto");
     fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 120, clientY: 160 });
+    fireEvent.pointerUp(svg, { pointerId: 1, button: 0, clientX: 120, clientY: 160 });
     expect(document.querySelector("textarea[data-text-draft]")).not.toBeNull();
     // GitHub #712: typing stops at the save limit instead of losing the box.
     expect(document.querySelector<HTMLTextAreaElement>("textarea[data-text-draft]")!.maxLength).toBe(4_000);

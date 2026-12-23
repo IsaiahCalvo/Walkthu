@@ -2,6 +2,10 @@
 <html lang="en" class="h-full antialiased">
   <head>
     <meta charset="UTF-8" />
+    <!-- A phone's browser is sent to get-app.html (KAL-991). Off until the
+         owner says so: data-on="yes" turns it on. First, so nothing else of
+         the page runs. -->
+    <script src="/phone-gate.js" data-app="walkthru" data-on="no"></script>
     <script src="/boot-retry.js"></script>
     <meta
       name="viewport"
@@ -23,12 +27,9 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Geist is bundled, Survey's own file, so the words are in it from the
+         first paint and with no internet (globals.css has the @font-face). -->
+    <link rel="preload" href="/src/app/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       :root {
         --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -139,24 +140,21 @@
         }
       }
       /* A walk on a phone (the suite's one phone rule, lib/phone-layout.ts:
-         the screen's short side under 600 px): a 96px header (history and
-         pages over the tool row), the 44px left strip, and no right strip,
-         as the phone viewer draws it. Held sideways, one 48px header row. */
+         the screen's short side under 600 px), as the phone viewer draws it
+         (phone-walk-frame.tsx) and as Survey's: no tab strip, one 44px header
+         row, the 36px left strip and no right strip. */
       @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+        html[data-boot-page="walk"] #boot-frame .boot-strip {
+          display: none;
+        }
         html[data-boot-page="walk"] #boot-frame .boot-walk-bar {
-          height: 96px;
+          height: 44px;
         }
         html[data-boot-page="walk"] #boot-frame .boot-walk-rail:first-child {
-          width: 44px;
+          width: 36px;
         }
         html[data-boot-page="walk"] #boot-frame .boot-walk-rail:last-child {
           display: none;
-        }
-      }
-      @media screen and (max-device-width: 599px) and (orientation: landscape) and (max-height: 500px),
-        screen and (max-device-height: 599px) and (orientation: landscape) and (max-height: 500px) {
-        html[data-boot-page="walk"] #boot-frame .boot-walk-bar {
-          height: 48px;
         }
       }
       /* Home on a phone (the same phone rule): no tab strip,

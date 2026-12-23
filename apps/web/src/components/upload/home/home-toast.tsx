@@ -11,19 +11,34 @@ import {
   type ReactNode,
 } from "react";
 import { StackedToast } from "@/components/toast-stack";
-import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
-import { MOTION_MS } from "@/lib/motion";
+import { TOAST, TOAST_ACTION, TOAST_ERROR, TOAST_WARN } from "@/components/toast-look";
+import { MOTION_MS, TOAST_DURATION_MS } from "@/lib/motion";
 
 export type HomeToastInput = {
   text: string;
-  kind?: "ok" | "error";
+  kind?: "ok" | "warn" | "error";
   /** An Undo link on the toast; it runs once and closes the toast. */
   undo?: () => void;
+  /** The Undo is for several things at once: it stays a second longer. */
+  many?: boolean;
+  /** One link of your own (Retry, See plans); it runs once and closes the toast. */
+  action?: { label: string; onClick: () => void };
+  /** Stays this long instead of its kind's time. */
+  duration?: number;
 };
 
-/** How long a toast stays: longer when it carries an Undo. */
-export const HOME_TOAST_MS = 4000;
-export const HOME_UNDO_TOAST_MS = 8000;
+/** An Undo stays 5s for one thing and 6s for several (Survey's useUndoToast). */
+export const HOME_UNDO_TOAST_MS = 5000;
+export const HOME_UNDO_MANY_TOAST_MS = 6000;
+
+/** How long a toast stays, as Survey's: news 3s, trouble or a caution 9s,
+ * an Undo its own time (never less than its kind's). */
+export function homeToastMs({ kind = "ok", undo, many, duration }: Omit<HomeToastInput, "text">): number {
+  if (duration !== undefined) return duration;
+  const own = kind === "error" ? TOAST_DURATION_MS.error : kind === "warn" ? TOAST_DURATION_MS.warning : TOAST_DURATION_MS.info;
+  return undo ? Math.max(own, many ? HOME_UNDO_MANY_TOAST_MS : HOME_UNDO_TOAST_MS) : own;
+}
+
 /** At most this many toasts at once; the oldest without an Undo goes first. */
 export const HOME_TOAST_MAX = 3;
 
@@ -57,7 +72,8 @@ const HomeToastContext = createContext<HomeToast | null>(null);
  * did ("Moved 3 documents to Archive"), with Undo where it can be undone, or
  * why a tapped action can't run. Toasts stack (components/toast-stack.tsx),
  * so a newer one never hides an earlier Undo, and a toast waits while the
- * pointer or keyboard focus rests on it.
+ * pointer or keyboard focus rests on it. A click on a toast closes it, as in
+ * Survey; one that carries an Undo stays, so a stray click never loses it.
  *
  * Under a `HomeToastProvider` every part shares the provider's one stack
  * (its `node` is then null); without one a hook keeps its own.
@@ -68,10 +84,12 @@ export function useHomeToast(): HomeToast {
   return shared ?? own;
 }
 
-/** One stack of toasts for a whole Home page. */
+/** One stack of toasts for a whole Home page. Inside another it shares that one. */
 export function HomeToastProvider({ children }: { children: ReactNode }) {
-  const toast = useHomeToastStack(true);
-  const value = useMemo<HomeToast>(() => ({ show: toast.show, hide: toast.hide, node: null }), [toast.show, toast.hide]);
+  const outer = useContext(HomeToastContext);
+  const toast = useHomeToastStack(outer === null);
+  const own = useMemo<HomeToast>(() => ({ show: toast.show, hide: toast.hide, node: null }), [toast.show, toast.hide]);
+  const value = outer ?? own;
   return (
     <HomeToastContext.Provider value={value}>
       {children}
@@ -114,10 +132,10 @@ function HomeToastRow({
   onGone: (id: number) => void;
 }) {
   const [paused, setPaused] = useState(false);
-  const left = useRef(entry.undo ? HOME_UNDO_TOAST_MS : HOME_TOAST_MS);
+  const left = useRef(homeToastMs(entry));
   const hover = useRef(false);
   const focus = useRef(false);
-  const undone = useRef(false);
+  const acted = useRef(false);
   const sync = () => setPaused(hover.current || focus.current);
 
   // Counts down only while nothing rests on it; a pause keeps the time left.
@@ -138,13 +156,19 @@ function HomeToastRow({
     return () => window.clearTimeout(timer);
   }, [entry.closing, entry.id, onGone]);
 
+  const link = entry.undo ? { label: "Undo", onClick: entry.undo } : entry.action;
+  const clickCloses = !entry.undo;
   return (
     <StackedToast show={!entry.closing}>
       <div
         role={entry.kind === "error" ? "alert" : "status"}
         data-testid="home-toast"
+        data-kind={entry.kind ?? "ok"}
         data-paused={paused ? "true" : undefined}
-        className={entry.kind === "error" ? TOAST_ERROR : TOAST}
+        data-tip={clickCloses && !entry.closing ? "Dismiss" : undefined}
+        data-tip-side="above"
+        className={`${entry.kind === "error" ? TOAST_ERROR : entry.kind === "warn" ? TOAST_WARN : TOAST} ${clickCloses ? "cursor-pointer" : ""}`}
+        onClick={clickCloses ? () => onClose(entry.id) : undefined}
         onPointerEnter={() => { hover.current = true; sync(); }}
         onPointerLeave={() => { hover.current = false; sync(); }}
         onFocus={() => { focus.current = true; sync(); }}
@@ -154,26 +178,41 @@ function HomeToastRow({
           sync();
         }}
       >
+        {entry.kind === "warn" ? (
+          <span className="-mr-2 inline-flex flex-none text-[var(--warn)]" aria-hidden="true">
+            <WarningGlyph />
+          </span>
+        ) : null}
         <span className="min-w-0">{entry.text}</span>
-        {entry.undo ? (
+        {link ? (
           <button
             type="button"
             className={TOAST_ACTION}
             disabled={entry.closing || undefined}
-            onClick={() => {
+            onClick={(event) => {
+              event.stopPropagation();
               // Once only: a second click (or one on a toast already
               // leaving) must not undo twice (KAL-931 D10).
-              if (entry.closing || undone.current) return;
-              undone.current = true;
-              const undo = entry.undo;
+              if (entry.closing || acted.current) return;
+              acted.current = true;
               onClose(entry.id);
-              undo?.();
+              link.onClick();
             }}
           >
-            Undo
+            {link.label}
           </button>
         ) : null}
       </div>
     </StackedToast>
+  );
+}
+
+/** Survey's warningTriangle. */
+function WarningGlyph() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <path d="M12 9V13M12 17H12.01" />
+    </svg>
   );
 }

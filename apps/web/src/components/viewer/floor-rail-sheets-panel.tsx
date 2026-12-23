@@ -12,7 +12,9 @@ import {
   PageLocationDialog,
   type PageLocationValues,
 } from "./page-location-dialog";
-import { RailIcon } from "./floor-rail-icons";
+import { RailIcon, type RailIconName } from "./floor-rail-icons";
+import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
+import { placeAnchoredMenu } from "@/vendor/survey-viewer/src/utils/floatingUiGeometry.js";
 import type { SheetEntry } from "./floor-rail-model";
 import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
 import { useDragCursor, useReorderGlide } from "@/lib/drag-motion";
@@ -32,12 +34,46 @@ export type SheetThumbnailRecord = {
   height: number;
 };
 
+/** Height over width of a page as it is drawn, turned pages included. */
+function sheetRatio(
+  entry: SheetEntry,
+  thumbnail: SheetThumbnailRecord | undefined,
+  shapes: ReturnType<typeof useRailPageShapes>,
+) {
+  const rotation = entry.rotation ?? 0;
+  const quarterTurn = rotation === 90 || rotation === 270;
+  // A blank page of a picked size has its own shape.
+  const picked =
+    entry.blank && entry.widthPt && entry.heightPt
+      ? { width: entry.widthPt, height: entry.heightPt }
+      : null;
+  // Walkthru #977: the page's own shape from the viewer's PDF geometry comes
+  // before its picture, so the box never changes shape when the picture lands.
+  const fileShape =
+    entry.assetFormat === "pdf"
+      ? railPageShape(shapes, entry.floorId, entry.sourcePageIndex ?? entry.pageIndex)
+      : undefined;
+  const shape = picked ?? fileShape ?? thumbnail;
+  if (!shape?.width || !shape.height) return quarterTurn ? 1 / 1.29 : 1.29;
+  return quarterTurn ? shape.width / shape.height : shape.height / shape.width;
+}
+
+/** Survey's thumbnail box (sidebar/pageThumbnailBox.js): every page fits one
+ * square, at most 200px, so a page turned on its side is no taller than a
+ * letter page. */
+function pictureWidth(ratio: number) {
+  return `calc(min(100%, 200px) * ${Number(Math.min(1, 1 / ratio).toFixed(5))})`;
+}
+
 function SheetThumbnail({
   entry,
   thumbnail,
+  ratio,
   onVisible,
 }: {
   entry: SheetEntry;
+  /** Height over width. */
+  ratio: number;
   thumbnail: SheetThumbnailRecord | undefined;
   onVisible: (entry: SheetEntry) => void;
 }) {
@@ -66,27 +102,6 @@ function SheetThumbnail({
   // A turned page shows its thumbnail turned the same way.
   const rotation = entry.rotation ?? 0;
   const quarterTurn = rotation === 90 || rotation === 270;
-  // A blank page of a picked size has its own shape.
-  const picked =
-    entry.blank && entry.widthPt && entry.heightPt
-      ? { width: entry.widthPt, height: entry.heightPt }
-      : null;
-  // Walkthru #977: the page's own shape from the viewer's PDF geometry comes
-  // before its picture, so the box never changes shape when the picture lands.
-  const shapes = useRailPageShapes();
-  const fileShape =
-    entry.assetFormat === "pdf"
-      ? railPageShape(shapes, entry.floorId, entry.sourcePageIndex ?? entry.pageIndex)
-      : undefined;
-  const shape = picked ?? fileShape ?? thumbnail;
-  const ratio =
-    shape?.width && shape.height
-      ? ((quarterTurn ? shape.width : shape.height) /
-          (quarterTurn ? shape.height : shape.width)) *
-        100
-      : quarterTurn
-        ? 10000 / 129
-        : 129;
   const imageSrc = entry.blank
     ? undefined
     : entry.assetFormat === "pdf"
@@ -97,7 +112,7 @@ function SheetThumbnail({
     <div
       ref={ref}
       className="relative w-full overflow-hidden rounded-[2px] bg-white"
-      style={{ paddingBottom: `${ratio}%` }}
+      style={{ paddingBottom: `${ratio * 100}%` }}
     >
       {imageSrc ? (
         <img
@@ -221,9 +236,15 @@ function hideBrowserDragImage(dataTransfer: DataTransfer) {
   dataTransfer.setDragImage(clearDragImage, 0, 0);
 }
 /** `touch`: a finger or pen opened it, so its rows are finger-sized. */
-type MenuState = { key: string; x: number; y: number; touch?: boolean };
+type MenuState = {
+  key: string;
+  x: number;
+  y: number;
+  touch?: boolean;
+  /** The "…" button it was opened from; absent for a right-click or a hold. */
+  button?: HTMLElement;
+};
 
-const MENU_WIDTH = 200;
 // What a new plan upload takes (the same as Home's and the empty walk's).
 const PLAN_FILE_ACCEPT =
   "application/pdf,image/png,image/jpeg,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.heic";
@@ -294,203 +315,109 @@ function SheetPageMenu({
   }, []);
   const exitRef = useExitCopyRef("menu", ref);
 
-  const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  const rows =
-    3 +
-    (onRotate ? 2 : 0) +
-    (onInsertBlank ? 3 : 0) +
-    (onCopy ? 1 : 0) +
-    (onEditLocation ? 1 : 0) +
-    (onUploadVersion ? 1 : 0) +
-    (onShowVersions ? 1 : 0) +
-    (onAddPlanFile ? 1 : 0);
-  const rowHeight = menu.touch ? TOUCH_MENU_ROW_PX : 30;
-  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 40 - rows * rowHeight));
-  // The estimate above places the first paint; the real height keeps the
-  // whole menu on screen (finger-sized rows make it tall).
+  // Survey's own placing: beside the page from its "…" button, else at the
+  // press, always whole on the screen.
   useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const height = el.getBoundingClientRect().height;
-    el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - 8 - height))}px`;
-  }, [menu.y, rows, menu.touch]);
+    const place = () => {
+      const el = ref.current;
+      if (!el) return;
+      el.style.maxHeight = "none";
+      const box = el.getBoundingClientRect();
+      const from = menu.button?.isConnected ? menu.button : null;
+      const card = from?.closest("[data-sheet-card]") ?? null;
+      const spot = placeAnchoredMenu({
+        anchor: from ? from.getBoundingClientRect() : { left: menu.x, top: menu.y },
+        avoid: (card ? card.getBoundingClientRect() : null) as null,
+        width: box.width,
+        height: box.height,
+        bounds: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
+      });
+      el.style.left = `${spot.left}px`;
+      el.style.top = `${spot.top}px`;
+      el.style.maxHeight = spot.maxHeight == null ? "" : `${spot.maxHeight}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [menu]);
   // Survey's menu row (13px words, 10px inset, 28px rows); finger-sized on touch.
   const item = `menu-row flex w-full items-center whitespace-nowrap rounded text-left disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] ${
     menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
   }`;
+  const divider = <div className="my-1 h-px bg-[var(--border-1)]" />;
+  const row = (
+    icon: RailIconName,
+    label: string,
+    onClick: () => void,
+    off = false,
+    danger = false,
+  ) => (
+    <button
+      type="button"
+      role="menuitem"
+      className={`${item} ${danger ? "text-[var(--danger-text)]" : "text-[var(--text-primary)]"}`}
+      disabled={disabled || off}
+      onClick={onClick}
+    >
+      <RailIcon name={icon} size={14} color={danger ? "var(--destructive)" : "var(--text-muted)"} />
+      {label}
+    </button>
+  );
   return createPortal(
     <div
       ref={exitRef}
       role="menu"
       aria-label={`Page ${index + 1}`}
       data-sheet-page-menu
-      className="fixed z-[1200] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]"
+      className="fixed z-[1200] overflow-y-auto rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]"
       data-touch-menu={menu.touch ? "" : undefined}
-      style={{ left, top, width: menu.touch ? MENU_WIDTH + 32 : MENU_WIDTH, fontFamily: FONT_FAMILY }}
+      style={{ left: menu.x, top: menu.y, minWidth: menu.touch ? 232 : 180, fontFamily: FONT_FAMILY }}
     >
-      <div className="px-2.5 pb-1 pt-[2px] text-[11px] font-medium text-[var(--text-muted)]">
+      <div className="px-2.5 pb-[2px] pt-1 text-[11px] font-semibold leading-[14px] text-[var(--text-muted)]">
         Page {index + 1}
       </div>
-      <button
-        type="button"
-        role="menuitem"
-        className={`${item} text-[var(--text-primary)]`}
-        disabled={disabled || index === 0}
-        onClick={onMoveUp}
-      >
-        <RailIcon name="chevronUp" size={14} color="currentColor" />
-        Move up
-      </button>
-      <button
-        type="button"
-        role="menuitem"
-        className={`${item} text-[var(--text-primary)]`}
-        disabled={disabled || index >= count - 1}
-        onClick={onMoveDown}
-      >
-        <RailIcon name="chevronDown" size={14} color="currentColor" />
-        Move down
-      </button>
-      {onRotate ? (
-        <>
-          <div className="my-1 h-px bg-[var(--border-1)]" />
-          <button
-            type="button"
-            role="menuitem"
-            className={`${item} text-[var(--text-primary)]`}
-            disabled={disabled}
-            onClick={() => onRotate(1)}
-          >
-            <RailIcon name="rotateRight" size={14} color="currentColor" />
-            Rotate right
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={`${item} text-[var(--text-primary)]`}
-            disabled={disabled}
-            onClick={() => onRotate(-1)}
-          >
-            <RailIcon name="rotateLeft" size={14} color="currentColor" />
-            Rotate left
-          </button>
-        </>
-      ) : null}
-      {onInsertBlank || onCopy ? <div className="my-1 h-px bg-[var(--border-1)]" /> : null}
+      {/* Survey's rows, words and order (sidebar/pageMenuItems.js); the plan
+          file and location rows are Walkthru's own. */}
+      {row("chevronUp", "Move up", onMoveUp, index === 0)}
+      {row("chevronDown", "Move down", onMoveDown, index >= count - 1)}
       {onCopy ? (
-        <button
-          type="button"
-          role="menuitem"
-          className={`${item} text-[var(--text-primary)]`}
-          disabled={disabled}
-          onClick={onCopy}
-        >
-          <RailIcon name="copy" size={14} color="currentColor" />
-          Duplicate page
-        </button>
+        <>
+          {divider}
+          {row("duplicate", "Duplicate", onCopy)}
+        </>
       ) : null}
       {onInsertBlank ? (
         <>
-          <button
-            type="button"
-            role="menuitem"
-            className={`${item} text-[var(--text-primary)]`}
-            disabled={disabled}
-            onClick={() => onInsertBlank("before")}
-          >
-            <RailIcon name="plus" size={14} color="currentColor" />
-            Blank page above
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={`${item} text-[var(--text-primary)]`}
-            disabled={disabled}
-            onClick={() => onInsertBlank("after")}
-          >
-            <RailIcon name="plus" size={14} color="currentColor" />
-            Blank page below
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={`${item} text-[var(--text-primary)]`}
-            disabled={disabled}
-            onClick={() => onInsertBlank("pick")}
-          >
-            <RailIcon name="plus" size={14} color="currentColor" />
-            Blank page, pick size…
-          </button>
+          {divider}
+          {row("plus", "Blank page above", () => onInsertBlank("before"))}
+          {row("plus", "Blank page below", () => onInsertBlank("after"))}
+          {row("plus", "Blank page, pick size…", () => onInsertBlank("pick"))}
+        </>
+      ) : null}
+      {onRotate ? (
+        <>
+          {divider}
+          {row("rotateLeft", "Rotate left", () => onRotate(-1))}
+          {row("rotateRight", "Rotate right", () => onRotate(1))}
         </>
       ) : null}
       {onUploadVersion || onShowVersions || onAddPlanFile ? (
         <>
-          <div className="my-1 h-px bg-[var(--border-1)]" />
-          {onUploadVersion ? (
-            <button
-              type="button"
-              role="menuitem"
-              className={`${item} text-[var(--text-primary)]`}
-              disabled={disabled}
-              onClick={onUploadVersion}
-            >
-              <RailIcon name="plus" size={14} color="currentColor" />
-              Upload new version…
-            </button>
-          ) : null}
-          {onShowVersions ? (
-            <button
-              type="button"
-              role="menuitem"
-              className={`${item} text-[var(--text-primary)]`}
-              disabled={disabled}
-              onClick={onShowVersions}
-            >
-              <RailIcon name="copy" size={14} color="currentColor" />
-              Drawing versions…
-            </button>
-          ) : null}
-          {onAddPlanFile ? (
-            <button
-              type="button"
-              role="menuitem"
-              className={`${item} text-[var(--text-primary)]`}
-              disabled={disabled}
-              onClick={onAddPlanFile}
-            >
-              <RailIcon name="plus" size={14} color="currentColor" />
-              Add plan file…
-            </button>
-          ) : null}
+          {divider}
+          {onUploadVersion ? row("plus", "Upload new version…", onUploadVersion) : null}
+          {onShowVersions ? row("copy", "Drawing versions…", onShowVersions) : null}
+          {onAddPlanFile ? row("plus", "Add plan file…", onAddPlanFile) : null}
         </>
       ) : null}
       {onEditLocation ? (
         <>
-          <div className="my-1 h-px bg-[var(--border-1)]" />
-          <button
-            type="button"
-            role="menuitem"
-            className={`${item} text-[var(--text-primary)]`}
-            disabled={disabled}
-            onClick={onEditLocation}
-          >
-            <RailIcon name="edit" size={14} color="currentColor" />
-            Building, Wing, Floor…
-          </button>
+          {divider}
+          {row("edit", "Building, Wing, Floor…", onEditLocation)}
         </>
       ) : null}
-      <div className="my-1 h-px bg-[var(--border-1)]" />
-      <button
-        type="button"
-        role="menuitem"
-        className={`${item} text-[var(--destructive)]`}
-        // A walkthrough keeps at least one page.
-        disabled={disabled || count <= 1}
-        onClick={onDelete}
-      >
-        <RailIcon name="trash" size={14} color="currentColor" />
-        Delete page
-      </button>
+      {divider}
+      {/* A walkthrough keeps at least one page. */}
+      {row("trash", "Delete", onDelete, count <= 1, true)}
     </div>,
     document.body,
   );
@@ -512,6 +439,7 @@ export function SheetsPanel({
   pageActions?: SheetPageActions;
 }) {
   const isPhone = usePhoneWidth();
+  const tip = useTooltip();
   const [dragKey, setDragKey] = useState<string | null>(null);
   useDragCursor(dragKey !== null);
   // While a page is held, the order the list shows: the held page sits in
@@ -520,6 +448,7 @@ export function SheetsPanel({
   const [preview, setPreview] = useState<{ keys: string[]; base: string } | null>(null);
   const [heldAfterDrop, setHeldAfterDrop] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const shapes = useRailPageShapes();
   // A preview belongs to the order and error it was made from. Once the
   // saved order arrives, or the save fails, it no longer applies.
   const previewBase = `${entries.map((entry) => entry.key).join(" ")}|${pageActions?.error ?? ""}`;
@@ -700,6 +629,12 @@ export function SheetsPanel({
       >
         {shownEntries.map((entry) => {
           const isSelected = entry.key === activePageKey;
+          const thumbnail =
+            thumbnails[entry.key] ??
+            (entry.sourcePageIndex !== undefined
+              ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
+              : undefined);
+          const ratio = sheetRatio(entry, thumbnail, shapes);
           const card = (
             <button
               key={pageActions ? undefined : entry.key}
@@ -763,7 +698,7 @@ export function SheetsPanel({
               // Survey's page card: a 200px page centred in the panel, a coral
               // frame on the open one, a hairline on the rest (a white page
               // on a white panel needs an edge in light mode).
-              className="relative flex w-full cursor-grab justify-center rounded-[4px] p-1 text-left active:cursor-grabbing"
+              className="relative flex w-full cursor-grab justify-center rounded-[4px] p-[5px] text-left active:cursor-grabbing group-hover:bg-[var(--bg-elev-2)]"
               style={{
                 // No iOS picture callout or text selection on a hold.
                 WebkitTouchCallout: "none",
@@ -773,9 +708,12 @@ export function SheetsPanel({
             >
               <span
                 data-page-picture=""
-                className="relative block w-[200px] max-w-full rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
+                className="relative block shrink-0 rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
                 style={{
-                  boxShadow: isSelected ? `0 0 0 2px ${RAIL_ACCENT}` : "0 0 0 1px var(--border-1)",
+                  width: pictureWidth(ratio),
+                  boxShadow: isSelected ? undefined : "0 0 0 1px var(--border-1)",
+                  outline: isSelected ? `2px solid ${RAIL_ACCENT}` : undefined,
+                  outlineOffset: isSelected ? 1 : undefined,
                 }}
               >
               <span data-drag-keep-fill className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[10px] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
@@ -783,12 +721,8 @@ export function SheetsPanel({
               </span>
               <SheetThumbnail
                 entry={entry}
-                thumbnail={
-                  thumbnails[entry.key] ??
-                  (entry.sourcePageIndex !== undefined
-                    ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
-                    : undefined)
-                }
+                thumbnail={thumbnail}
+                ratio={ratio}
                 onVisible={onThumbnailVisible}
               />
               </span>
@@ -819,33 +753,41 @@ export function SheetsPanel({
               }}
             >
               {card}
-              <button
-                type="button"
-                aria-label={`Page ${entry.sheetNumber} options`}
-                aria-haspopup="menu"
-                data-page-more=""
-                // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
-                // the page's own corner and always shows: a 20px dot on a 32px button
-                // at a desk, a 28px dot on a 44px button on a phone (#684).
-                className="group/more absolute bottom-[6px] right-[max(6px,calc(50%-94px))] z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:bottom-0 phone:right-[max(0px,calc(50%-100px))] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:bottom-0 pointer-coarse:right-[max(0px,calc(50%-100px))] pointer-coarse:h-11 pointer-coarse:w-11"
-                data-open={menu?.key === entry.key}
-                onClick={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  setMenu((current) =>
-                    current?.key === entry.key
-                      ? null
-                      : { key: entry.key, x: rect.left, y: rect.bottom + 4 },
-                  );
-                }}
-              >
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--bg-canvas-deep)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
-                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill="currentColor">
-                    <circle cx="3.5" cy="8" r="1.4" />
-                    <circle cx="8" cy="8" r="1.4" />
-                    <circle cx="12.5" cy="8" r="1.4" />
-                  </svg>
-                </span>
-              </button>
+              {/* The page picture's own box again, over the card, so the button
+                  keeps to the picture's corner whatever the page's shape. */}
+              <div data-page-more-box="" className="pointer-events-none absolute inset-[5px] z-[2] flex items-center justify-center">
+                <div className="relative shrink-0" style={{ width: pictureWidth(ratio), aspectRatio: `${1 / ratio}` }}>
+                  <button
+                    type="button"
+                    aria-label={`Page ${entry.sheetNumber} actions`}
+                    {...tip(`Page ${entry.sheetNumber} actions`, "below")}
+                    aria-haspopup="menu"
+                    data-page-more=""
+                    // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
+                    // the page's own corner and always shows: a 20px dot on a 32px button
+                    // at a desk, a 28px dot on a 44px button on a phone (#684).
+                    className="group/more pointer-events-auto absolute bottom-0 right-0 z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11"
+                    data-open={menu?.key === entry.key}
+                    onClick={(event) => {
+                      const button = event.currentTarget;
+                      const rect = button.getBoundingClientRect();
+                      setMenu((current) =>
+                        current?.key === entry.key
+                          ? null
+                          : { key: entry.key, x: rect.left, y: rect.bottom, button },
+                      );
+                    }}
+                  >
+                    <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--pressed-2)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
+                      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+                        <circle cx="5" cy="12" r="1.6" />
+                        <circle cx="12" cy="12" r="1.6" />
+                        <circle cx="19" cy="12" r="1.6" />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
             </div>
           );
         })}

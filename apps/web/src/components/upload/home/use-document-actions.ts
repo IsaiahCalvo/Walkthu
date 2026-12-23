@@ -176,10 +176,11 @@ export function useDocumentActions({
           ? `${archivedMessage(done.length)}. ${failed} couldn’t move.`
           : failed === 1 ? "Couldn’t move it to Archive. Try again." : `Couldn’t move ${failed} documents to Archive. Try again.`,
         undo: done.length ? restoreUndo(done) : undefined,
+        many: done.length > 1,
       });
       return;
     }
-    showToast({ text: archivedMessage(done.length), undo: restoreUndo(done) });
+    showToast({ text: archivedMessage(done.length), undo: restoreUndo(done), many: done.length > 1 });
   }), [hide, onChanged, restoreUndo, run, showToast]);
 
   const duplicate = useCallback((docs: readonly DocumentRef[]) => run(async () => {
@@ -292,9 +293,10 @@ export function useDocumentActions({
         blocked ? `${blocked} stayed: you can’t edit the project ${blocked === 1 ? "it is" : "they are"} in` : "",
         stray ? `${stray} cop${stray === 1 ? "y is" : "ies are"} in Documents but not the project` : "",
       ].filter(Boolean);
+      const many = moved.length > 1;
       showToast(notes.length
-        ? { kind: "error", text: `${message}. ${notes.join("; ")}.`, undo }
-        : { text: message, undo });
+        ? { kind: "error", text: `${message}. ${notes.join("; ")}.`, undo, many }
+        : { text: message, undo, many });
     }, { quiet: true }).catch((error: unknown) => {
       failure = error;
       return true;
@@ -324,8 +326,8 @@ export function useDocumentActions({
       })
       : undefined;
     showToast(failed
-      ? { kind: "error", text: batchResultMessage(done.length, failed, { past: "removed", verb: "remove" }), undo }
-      : { text: done.length === 1 ? "Removed from the project" : `Removed ${done.length} documents from the project`, undo });
+      ? { kind: "error", text: batchResultMessage(done.length, failed, { past: "removed", verb: "remove" }), undo, many: done.length > 1 }
+      : { text: done.length === 1 ? "Removed from the project" : `Removed ${done.length} documents from the project`, undo, many: done.length > 1 });
   }), [hide, onChanged, run, showToast, undoing]);
 
   return { hiddenIds, busy, archive, duplicate, changeProject, removeFromProject };

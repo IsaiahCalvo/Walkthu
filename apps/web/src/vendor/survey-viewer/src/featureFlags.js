@@ -19,10 +19,19 @@ export const PINNED_FLAGS = Object.freeze({
   spotlight: false,
   // Survey's own pen picker reads this; Walkthru keeps the picked pen itself.
   'pen-types': true,
+  // Read by the heads and callout rules Walkthru draws with.
+  'line-endings': true,
+  'word-wrap': true,
+  // The Layers panel's "Focus on selected layer", on for everyone in Survey.
+  'layer-focus': true,
   // Page keys: Walkthru's own key handlers turn pages (use-viewer-page-navigation),
   // so the engine's copies stay off and a key never turns two pages.
   'page-turn-keys': false,
   'drawboard-keys': false,
+  // The pinned tools dock: Survey mode's own pins stay Survey's; an Image pin
+  // works in both.
+  'survey-mode-tools': false,
+  'insert-image': true,
 });
 
 export function isFeatureOn(key) {

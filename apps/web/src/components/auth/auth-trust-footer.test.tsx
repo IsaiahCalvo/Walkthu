@@ -152,7 +152,7 @@ describe("Walkthru landing and auth trust links (#365)", () => {
     expect(metadata.openGraph?.url).toBe(`${WALKTHRU_APP_URL}/auth`);
 
     const element = await AuthPage({
-      searchParams: Promise.resolve({}),
+      searchParams: Promise.resolve({ view: "create" }),
     });
     render(element);
 

@@ -3,26 +3,29 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { useBackLayer } from "@/lib/back-layer";
-import { webReleaseChannel } from "@/lib/release-channel";
-import { surveyAppUrl } from "@/lib/suite-apps";
-import { newProjectWalk } from "@/lib/suite/project-client";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
 import { BUTTON, BUTTON_PRIMARY, DETAIL_HEAD, DETAIL_TITLE, ICON_BUTTON, PAGE_CARD, PAGE_COUNT, PAGE_HEAD, PAGE_HEAD_ACTIONS, PAGE_HEAD_TITLE, PAGE_HEAD_COUNT, PAGE_TITLE, PHONE_CONTROL, PHONE_HEAD, PHONE_HEAD_ACTIONS } from "./home-control-classes";
 import { HomeEmptyState } from "./home-empty-state";
 import { HomeSearchField } from "./home-search-field";
+import { NewImportWords } from "./new-import-words";
 import { useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { HomeToastProvider, useHomeToast } from "./home-toast";
+import { useKeptWhileLeaving } from "./home-popover";
 import { HomeRowMenu, useRowMenu } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
 import { projectActionReason, useProjectListActions } from "./use-project-list-actions";
+import { NewDocumentDialog } from "./new-document-dialog";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
 import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, NewProjectDialog, ProjectListPane } from "./projects-panel-parts";
 import { HomeIcon } from "./home-icons";
+import { ManageTeamDialog } from "./manage-team-dialog";
+import { ProjectNameField, ProjectNameSaveRow, useProjectNameDraft } from "./project-name-field";
 import { CountWords } from "./count-words";
 import { PhoneHeaderRow } from "./phone-header";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
@@ -57,12 +60,14 @@ function ProjectsPanelBody({
   initialProjectId = null,
   initialDocumentId = null,
   onFile,
-  uploadError,
-  onRetry,
+  uploading = false,
   userId = null,
   onChanged,
   phoneHeaderSlot = null,
+  onPhoneTitle,
 }: {
+  /** The open project's name for a phone's header, or null for the list. */
+  onPhoneTitle?: (name: string | null) => void;
   /** A phone's header row (the rail's), where the count goes beside the
    * title, as Documents puts its own (Survey's phone header). */
   phoneHeaderSlot?: HTMLElement | null;
@@ -78,9 +83,9 @@ function ProjectsPanelBody({
   initialProjectId?: string | null;
   /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
-  onFile?: (file: File, projectId?: string) => void;
-  uploadError?: string | null;
-  onRetry?: () => void;
+  onFile?: (file: File, projectId?: string, wanted?: () => boolean) => Promise<void> | void;
+  /** A file is going up: New / Import says so and waits. */
+  uploading?: boolean;
 }) {
   const router = useRouter();
   const documentsById = useMemo(
@@ -100,16 +105,13 @@ function ProjectsPanelBody({
   const [listResult, setListResult] = useState<Loaded<ProjectList> | null>(null);
   const [detailResult, setDetailResult] = useState<Loaded<ProjectAssets> | null>(null);
   const [transfers, setTransfers] = useState<{ projectId: string; list: Transfers } | null>(null);
-  const [creating, setCreating] = useState(false);
-  // Says at once that one is being made; `creating` waits for a render (#1067).
-  const makingWalk = useRef(false);
-  const [createError, setCreateError] = useState("");
   const [namingProject, setNamingProject] = useState(false);
   const [picker, setPicker] = useState<{ project: ProjectEntry | null } | null>(null);
+  const shownPicker = useKeptWhileLeaving(picker, DIALOG_EXIT_MS);
+  /** The project New blank document is open for. */
+  const [makingIn, setMakingIn] = useState<string | null>(null);
   const [sharedProjectId, setSharedProjectId] = useState<string | null>(null);
-  const [copyStatus, setCopyStatus] = useState("");
   const [importing, setImporting] = useState(false);
-  const [importError, setImportError] = useState("");
   const toast = useHomeToast();
   const phone = useHomePhone();
   const projectActions = useProjectListActions({
@@ -208,35 +210,16 @@ function ProjectsPanelBody({
   ) : null;
   const emptyText = noMatch ? "No projects match your search." : null;
 
-  async function createWalk(projectId: string) {
-    if (makingWalk.current) return;
-    makingWalk.current = true;
-    setCreating(true);
-    setCreateError("");
-    try {
-      const { id } = await newProjectWalk(projectId);
-      router.push(`/walkthroughs/${id}`);
-    } catch (failure) {
-      setCreateError(failure instanceof Error ? failure.message : "Could not create the document.");
-    } finally {
-      makingWalk.current = false;
-      setCreating(false);
-    }
-  }
-
   function pick(entry: ProjectEntry) {
     setPicked(entry);
     setDrilled(true);
     setDocumentQuery("");
     setSharedProjectId(null);
-    setCreateError("");
-    setImportError("");
   }
 
   async function importSurveyDocument(entry: ProjectAsset, projectId: string) {
     if (!onFile || importing) return;
     setImporting(true);
-    setImportError("");
     try {
       const inProject = !isLooseSurveyDocuments(projectId);
       const query = createClient().schema("public").from("documents").select("file_path")
@@ -245,7 +228,7 @@ function ProjectsPanelBody({
       if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
       onFile(await downloadSurveyPdf(entry.name, data.file_path), inProject ? projectId : undefined);
     } catch (error) {
-      setImportError(error instanceof Error ? error.message : "Could not import the Survey document.");
+      toast.show({ kind: "error", text: error instanceof Error ? error.message : "Could not import the Survey document." });
     } finally {
       setImporting(false);
     }
@@ -284,7 +267,6 @@ function ProjectsPanelBody({
   useBackLayer(phone && listSelectMode, exitListSelect);
   const shareProject = (entry: ProjectEntry) => {
     pick(entry);
-    setCopyStatus("");
     setSharedProjectId(entry.id);
   };
   const runProjectAction = (key: string, entries: ProjectEntry[]) => {
@@ -378,6 +360,12 @@ function ProjectsPanelBody({
   // not in use; `phone:hidden` keeps the phone's first paint right too.
   const onePaneHidden = twoPane ? "phone:hidden" : "hidden";
   // Beside the name on a desktop; in the phone's second header row.
+  const phoneTitle = countInHeader && showDetailOnPhone ? project?.name ?? null : null;
+  useEffect(() => {
+    onPhoneTitle?.(phoneTitle);
+    return () => onPhoneTitle?.(null);
+  }, [onPhoneTitle, phoneTitle]);
+
   const backToProjects = countInHeader ? (
     <button type="button" className={`${BUTTON} ${PHONE_CONTROL}`} aria-label="All projects" onClick={showAllProjects}>
       <HomeIcon name="chevronLeft" />
@@ -389,18 +377,15 @@ function ProjectsPanelBody({
   const documentSearch = (
     <HomeSearchField label="Search documents" compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
   );
-  const newInProject = project && !loose && project.role !== "viewer" ? (onFile ? (
-    <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label="New / Import in project"
-      onClick={() => setPicker({ project })}>
-      <HomeIcon name="plus" />
-      New / Import
+  const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
+    <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label={uploading ? "Uploading…" : "New / Import in project"}
+      disabled={uploading} onClick={() => setPicker({ project })}>
+      <NewImportWords uploading={uploading} />
     </button>
-  ) : (
-    <button type="button" className={`${BUTTON} ${countInHeader ? PHONE_CONTROL : ""}`} disabled={creating} onClick={() => void createWalk(project.id)}>
-      {creating ? "Creating…" : "New document in project"}
-    </button>
-  )) : null;
-  const shareOpen = project !== null && sharedProjectId === project.id;
+  ) : null;
+  const teamOpen = project !== null && !loose && sharedProjectId === project.id;
+  const canRename = project !== null && !loose && projectActionReason(project, "rename") === null;
+  const nameDraft = useProjectNameDraft(canRename ? project : null, projectActions.renameTo);
 
   return (
     // Home's section crossfade (lib/surface-swap.ts) fades this surface too;
@@ -423,11 +408,11 @@ function ProjectsPanelBody({
         </PhoneHeaderRow>
       ) : null}
       {/* Survey's page head: a 20px title and its count, search on the right. */}
-      <header className={`${PAGE_HEAD} ${countInHeader ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
+      <header data-toast-chrome="" className={`${PAGE_HEAD} ${countInHeader ? PHONE_HEAD : "phone:flex-wrap phone:gap-3 phone:px-3"}`}>
         {countInHeader ? null : (
           <div className={`${PAGE_HEAD_TITLE} shrink-0`}>
             <h1 className={PAGE_TITLE}>Projects</h1>
-            <p className={PAGE_HEAD_COUNT} data-testid="projects-count"><CountWords label={count} /></p>
+            <p className={PAGE_HEAD_COUNT} data-testid="projects-count"><CountWords label={count} /><ProjectNameSaveRow draft={nameDraft} /></p>
           </div>
         )}
         {countInHeader && showDetailOnPhone ? (
@@ -463,16 +448,19 @@ function ProjectsPanelBody({
           }}
         />
       ) : null}
-      {uploadError && <div role="alert" className="flex items-center gap-2 px-[18px] pb-3 text-sm text-[var(--danger-text)]">
-        {uploadError}{onRetry && <button type="button" className={BUTTON} onClick={onRetry}>Retry</button>}
-      </div>}
-      {picker && onFile && <NewDocumentPicker project={picker.project} onFile={onFile} onClose={() => setPicker(null)}
-        onProjectCreated={(entry) => router.push(`/survey-projects/${entry.id}`)}
-        onNewDocument={async () => {
-          const { id } = await newProjectWalk(picker.project?.id);
-          router.push(`/walkthroughs/${id}`);
-        }} />}
-      <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:pt-2`}>
+      {shownPicker && onFile ? <NewDocumentPicker
+        open={picker !== null}
+        project={shownPicker.project}
+        onFile={(file, projectId) => { void onFile(file, projectId); }}
+        onClose={() => setPicker(null)}
+        onNewDocument={() => setMakingIn(shownPicker.project?.id ?? null)}
+      /> : null}
+      {makingIn && onFile ? <NewDocumentDialog
+        existingNames={(documents ?? []).map(({ name }) => name)}
+        onClose={() => setMakingIn(null)}
+        onCreate={(file, wanted) => onFile(file, makingIn, wanted)}
+      /> : null}
+      <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:px-2.5 phone:pb-2.5 phone:pt-2`}>
         <ProjectListPane
           projects={shownProjects}
           loading={!list && !listFailed}
@@ -523,9 +511,11 @@ function ProjectsPanelBody({
                     {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
                   </nav>
                 )}
-                <div className="flex min-w-[160px] flex-1 items-center gap-2.5">
-                  <h2 className={DETAIL_TITLE}>
-                    {project.name}
+                {/* On a phone the name has its own line, as Survey's, so the
+                    buttons never cut it short. */}
+                <div className="flex min-w-[160px] flex-1 items-center gap-2.5 phone:basis-full">
+                  <h2 className={DETAIL_TITLE} aria-label={project.name}>
+                    {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
                   </h2>
                   {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Not in a project</span> : null}
                 </div>
@@ -535,29 +525,15 @@ function ProjectsPanelBody({
                       <HomeIcon name="settings" size={14} />
                     </Link>
                   ) : null}
-                  {countInHeader ? null : documentSearch}
-                  {!loose && <button type="button" className={BUTTON} aria-expanded={shareOpen} onClick={() => {
-                    setCopyStatus("");
-                    setSharedProjectId(shareOpen ? null : project.id);
-                  }}>Share / Members</button>}
                   {countInHeader ? null : newInProject}
+                  {!loose && <button type="button" className={BUTTON} aria-haspopup="dialog" onClick={() => setSharedProjectId(project.id)}>
+                    <HomeIcon name="users" size={12} />
+                    Manage team
+                  </button>}
+                  {countInHeader ? null : documentSearch}
                 </div>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5">
-                {shareOpen && <section aria-label="Share project" className={`${PAGE_CARD} mb-4 space-y-2 p-3`}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" className={BUTTON} onClick={() => {
-                      const url = new URL(`/survey-projects/${project.id}`, window.location.origin);
-                      void navigator.clipboard.writeText(url.href).then(() => setCopyStatus("Link copied"), () => setCopyStatus("Could not copy link"));
-                    }}>Copy project link</button>
-                    <a className={BUTTON} href={`${surveyAppUrl(webReleaseChannel())}/?project=${encodeURIComponent(project.id)}`}>Manage members in Survey</a>
-                    <span role="status" className={PAGE_COUNT}>{copyStatus}</span>
-                  </div>
-                  <ProjectMembers key={project.id} projectId={project.id} />
-                </section>}
-                {(createError || importError) && (
-                  <p role="alert" className="mb-3 text-sm text-[var(--danger-text)]">{createError || importError}</p>
-                )}
                 <ProjectDetailBody
                   project={project}
                   detail={detail}
@@ -626,6 +602,7 @@ function ProjectsPanelBody({
         onExplain={(reason) => toast.show({ text: reason })}
         onPick={(key) => runProjectAction(key, menuEntries)}
       />
+      {teamOpen && project ? <ManageTeamDialog project={project} onClose={() => setSharedProjectId(null)} /> : null}
       {projectActions.dialog}
       {toast.node}
     </main>
@@ -682,56 +659,4 @@ function load<T>(path: string, set: (result: Loaded<T>) => void, scope: string |
       if (!controller.signal.aborted && copy === undefined) set({ path, error: true });
     });
   return () => controller.abort();
-}
-type ProjectMember = { id: string; user_id: string | null; email: string | null; role: string; name?: string | null };
-type ProjectPerson = { user_id: string; name: string | null; email: string | null };
-
-/** Members with the names Survey shows, in name order (#1083). */
-function namedMembers(rows: ProjectMember[], people: ProjectPerson[]): ProjectMember[] {
-  const byUser = new Map(people.map((person) => [person.user_id, person]));
-  const shown = (member: ProjectMember) => member.name || member.email || "";
-  return rows.map((row) => {
-    const person = row.user_id ? byUser.get(row.user_id) : undefined;
-    const email = row.email || person?.email || null;
-    const name = person?.name?.trim() || null;
-    return { ...row, email, name: name === email ? null : name };
-  }).sort((a, b) => shown(a).localeCompare(shown(b)));
-}
-
-export function ProjectMembers({ projectId }: { projectId: string }) {
-  const [result, setResult] = useState<{ rows: ProjectMember[] } | { error: true } | null>(null);
-  useEffect(() => {
-    const abort = new AbortController();
-    async function load() {
-      try {
-        const db = createClient().schema("public");
-        const [{ data, error }, names] = await Promise.all([
-          db.from("project_collaborators")
-            .select("id,user_id,email,role").eq("project_id", projectId).eq("status", "active").order("email").abortSignal(abort.signal),
-          // Survey's own lookup of who is who. Without it the emails still show.
-          Promise.resolve(db.rpc("project_people_names", { p_project_ids: [projectId] }).abortSignal(abort.signal))
-            .then(({ data: people }) => (Array.isArray(people) ? people as ProjectPerson[] : []), () => []),
-        ]);
-        if (error) throw error;
-        if (!abort.signal.aborted) setResult({ rows: namedMembers(data ?? [], names) });
-      } catch {
-        if (!abort.signal.aborted) setResult({ error: true });
-      }
-    }
-    void load();
-    return () => abort.abort();
-  }, [projectId]);
-
-  if (!result) return <p className={PAGE_COUNT}>Loading members…</p>;
-  if ("error" in result) return <p className={PAGE_COUNT} role="alert">Could not load project members.</p>;
-  if (!result.rows.length) return <p className={PAGE_COUNT}>No members listed.</p>;
-  return <ul className="divide-y divide-[var(--rule)]" aria-label="Project members">
-    {result.rows.map((member) => <li key={member.id} className="flex justify-between gap-2 break-all py-2 text-xs">
-      <span className="min-w-0">
-        <span className="block">{member.name || member.email || "Project member"}</span>
-        {member.name && member.email ? <span className="block text-[var(--ink-muted)]">{member.email}</span> : null}
-      </span>
-      <span className="capitalize text-[var(--ink-muted)]">{member.role}</span>
-    </li>)}
-  </ul>;
 }

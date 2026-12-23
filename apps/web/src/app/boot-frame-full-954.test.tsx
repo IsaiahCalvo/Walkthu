@@ -81,14 +81,13 @@ describe("index.html paints the whole frame (#954)", () => {
 });
 
 describe("a walk's frame on a phone (KAL-934)", () => {
-  it("draws the phone viewer's frame on the phone rule: a 96px header, the 44px left strip, no right strip", () => {
+  it("draws the phone viewer's frame on the phone rule: no tab strip, a 44px header, the 36px left strip, no right strip", () => {
     const media = "@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {";
     const phone = html.slice(html.indexOf(media), html.indexOf("\n      }\n", html.indexOf(media)));
-    expect(phone).toMatch(/\.boot-walk-bar \{\s*height: 96px;/);
-    expect(phone).toMatch(/\.boot-walk-rail:first-child \{\s*width: 44px;/);
+    expect(phone).toMatch(/data-boot-page="walk"\] #boot-frame \.boot-strip \{\s*display: none;/);
+    expect(phone).toMatch(/\.boot-walk-bar \{\s*height: 44px;/);
+    expect(phone).toMatch(/\.boot-walk-rail:first-child \{\s*width: 36px;/);
     expect(phone).toMatch(/\.boot-walk-rail:last-child \{\s*display: none;/);
-    const sideways = html.slice(html.indexOf("(orientation: landscape) and (max-height: 500px)"));
-    expect(sideways).toMatch(/\.boot-walk-bar \{\s*height: 48px;/);
   });
 });
 

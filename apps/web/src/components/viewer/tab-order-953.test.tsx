@@ -6,12 +6,14 @@
 // screen, so Tab does too.
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { FavoriteToolsDock } from "./favorite-tools-dock";
-import { createFavoriteToolsStore } from "./favorite-tools-store";
-import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
+import { PinnedToolsDock } from "./pinned-tools-dock";
+import { createWalkthruPinnedToolsStore } from "./pinned-tools";
 import { ZoomPercentControl } from "./zoom-percent-control";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
 
 function tabOrder(root: HTMLElement) {
   return Array.from(root.querySelectorAll<HTMLElement>("button:not([disabled])")).map(
@@ -20,14 +22,11 @@ function tabOrder(root: HTMLElement) {
 }
 
 describe("Tab follows the screen (#953)", () => {
-  it("goes through the pinned tools bar as drawn: Settings, the pins, +, then Move", () => {
-    const store = createFavoriteToolsStore({
-      visible: true,
-      placement: "right",
-      favorites: [{ id: "default-pen", tool: "pen" as const, label: "Pen", strokeStyle: DEFAULT_STROKE_STYLE_STATE.pen }],
-    });
+  it("goes through the pinned tools bar as drawn: the pins, +, its menu, then Move", () => {
+    const store = createWalkthruPinnedToolsStore();
+    store.addPin({ id: "pen", kind: "pen", style: { strokeColor: "#ff0000", strokeWidth: 3 } });
     render(
-      <FavoriteToolsDock
+      <PinnedToolsDock
         activeTool="select"
         onToolChange={() => undefined}
         selectedNodeTypeId={null}
@@ -35,24 +34,23 @@ describe("Tab follows the screen (#953)", () => {
         store={store}
       />,
     );
-    const content = screen.getByTestId("favorite-tools-dock-content");
-    const order = tabOrder(content);
-    const at = (pattern: RegExp) => order.findIndex((label) => pattern.test(label));
-    expect(at(/tool set settings/)).toBe(0);
-    expect(at(/Pen/)).toBeGreaterThan(at(/tool set settings/));
-    expect(at(/^Pin the tool in use$/)).toBeGreaterThan(at(/Pen/));
-    expect(order[order.length - 1]).toBe("Move pinned tools");
+    expect(tabOrder(screen.getByRole("toolbar", { name: "Pinned tools" }))).toEqual([
+      "Pinned Pen, red, 3 pt",
+      "Pin a tool",
+      "Pinned tools menu",
+      "Move pinned tools",
+    ]);
   });
 
   it("puts Zoom in first on the closed rail, where it stands on top", () => {
     render(<ZoomPercentControl percentValue={100} railOpen={false} onZoomIn={() => undefined} onZoomOut={() => undefined} onZoomPercentChange={() => undefined} />);
     const buttons = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
-    expect(buttons).toEqual(["Zoom in", "Zoom out"]);
+    expect(buttons).toEqual(["Zoom in", "Zoom 100%", "Zoom out"]);
   });
 
   it("puts Zoom out first in a row, where it stands on the left", () => {
     render(<ZoomPercentControl percentValue={100} railOpen onZoomIn={() => undefined} onZoomOut={() => undefined} onZoomPercentChange={() => undefined} />);
     const buttons = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
-    expect(buttons).toEqual(["Zoom out", "Zoom in"]);
+    expect(buttons).toEqual(["Zoom out", "Zoom 100%", "Zoom in"]);
   });
 });

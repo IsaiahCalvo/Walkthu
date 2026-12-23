@@ -1,96 +1,298 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+// Walkthru's Share is Survey's Document access and its Share document window
+// (KAL-988): one list of people with every action in the row's More menu,
+// guest links under it, and Invite for a link or an email.
+
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const listShareLinksActionMock = vi.fn();
-
-vi.mock("@/app/actions/share-actions", () => ({
+const actions = vi.hoisted(() => ({
+  listWalkthroughInvitesAction: vi.fn(),
+  inviteToWalkthroughAction: vi.fn(),
+  resendWalkthroughInviteAction: vi.fn(),
+  changeWalkthroughInviteRoleAction: vi.fn(),
+  removeWalkthroughInviteAction: vi.fn(),
+  listShareLinksAction: vi.fn(),
   createShareLinkAction: vi.fn(),
-  listShareLinksAction: (...args: unknown[]) => listShareLinksActionMock(...args),
   revokeShareLinkAction: vi.fn(),
-  inviteViewerAction: vi.fn(),
+  listGuestEditLinksAction: vi.fn(),
+  createGuestEditLinkAction: vi.fn(),
+  revokeGuestEditLinkAction: vi.fn(),
 }));
-
-vi.mock("@/lib/use-web-feature", () => ({
-  useWebFeatureOn: () => true,
-}));
-
-vi.mock("./guest-links-section", () => ({
-  GuestLinksSection: () => <div>Guest link options</div>,
-}));
+vi.mock("@/app/actions/walkthrough-invite-actions", () => actions);
+vi.mock("@/app/actions/share-actions", () => actions);
+vi.mock("@/app/actions/guest-link-actions", () => actions);
+vi.mock("@/lib/guest-sign-in", () => ({ useGuestNeedsAccount: () => false }));
+const flag = vi.hoisted(() => ({ guestEdit: true }));
+vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => flag.guestEdit }));
 
 import { ShareModal } from "./share-modal";
 
-describe("ShareModal (#412)", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    // jsdom <dialog> does not implement showModal/close natively.
-    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
-      this.setAttribute("open", "");
+const DAY = 864e5;
+const later = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+const invite = (over: Record<string, unknown> = {}) => ({
+  id: "inv-1",
+  email: "friend@example.com",
+  role: "viewer",
+  state: "invited",
+  lastSentAt: new Date().toISOString(),
+  sendCount: 1,
+  joinedAt: null,
+  expiresAt: later(5),
+  createdAt: "2026-12-03T00:00:00Z",
+  ...over,
+});
+const joined = (over: Record<string, unknown> = {}) =>
+  invite({ id: "inv-2", email: "pal@example.com", state: "joined", role: "editor", ...over });
+const viewLink = (over: Record<string, unknown> = {}) => ({
+  id: "v1", walkthroughId: "w-1", token: null, tokenPrefix: "abc", url: null, expiresAt: later(3),
+  revokedAt: null, viewCount: 2, lastViewedAt: null, createdAt: later(-1), ...over,
+});
+const editLink = (over: Record<string, unknown> = {}) => ({
+  id: "e1", createdAt: later(-2), expiresAt: later(5), revokedAt: null, lastUsedAt: null, useCount: 1, guests: ["Gus", "Ann"], ...over,
+});
+const owner = { id: "me", name: "Pat Lee", email: "pat@example.com", you: true };
+const clipboard = vi.fn(async () => {});
+
+beforeEach(() => {
+  flag.guestEdit = true;
+  clipboard.mockReset().mockResolvedValue(undefined);
+  Object.assign(navigator, { clipboard: { writeText: clipboard } });
+  for (const fn of Object.values(actions)) fn.mockReset();
+  actions.listWalkthroughInvitesAction.mockResolvedValue({ ok: true, owner, invites: [invite(), joined()] });
+  actions.listShareLinksAction.mockResolvedValue({ ok: true, active: [viewLink()], revoked: [] });
+  actions.listGuestEditLinksAction.mockResolvedValue({ ok: true, links: [editLink(), editLink({ id: "e2", revokedAt: later(-1) })] });
+});
+afterEach(cleanup);
+
+async function openShare(onClose = vi.fn()) {
+  render(<ShareModal walkthroughId="w-1" name="Site plan" open onClose={onClose} />);
+  await screen.findByText("friend@example.com");
+  await screen.findAllByTestId("guest-link-row");
+  return onClose;
+}
+const row = (text: string) => screen.getByText(text).closest<HTMLElement>("[data-testid=access-row]")!;
+function rowMenu(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: `More actions for ${name}` }));
+  return screen.getByRole("menu");
+}
+
+describe("Document access", () => {
+  it("lists the owner first, then who joined, then who is still invited", async () => {
+    await openShare();
+    expect(screen.getByRole("dialog", { name: "Document access: Site plan" })).toBeTruthy();
+    const rows = screen.getAllByTestId("access-row").map((el) => el.textContent);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toContain("Pat Lee (you)");
+    expect(rows[0]).toContain("pat@example.com");
+    expect(rows[0]).toContain("OwnerActive");
+    expect(rows[1]).toContain("pal@example.comEditorActive");
+    expect(rows[2]).toContain("ViewerPending");
+    expect(rows[2]).toContain("Expires");
+    expect(screen.getByText("People (2)")).toBeTruthy();
+    // A pending person is not a member yet; ended links don't count.
+    // The links tell the header their count just after their rows show.
+    expect(await screen.findByText("2 members · 1 pending · 2 share links")).toBeTruthy();
+  });
+
+  it("sorts people by role or by name, the owner always first", async () => {
+    actions.listWalkthroughInvitesAction.mockResolvedValue({
+      ok: true, owner, invites: [joined({ id: "a", email: "ann@example.com", role: "viewer" }), joined({ id: "z", email: "zed@example.com" }), invite()],
     });
-    HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
-      this.removeAttribute("open");
-    });
+    await openShare();
+    const order = () => screen.getAllByTestId("access-row").map((el) => el.textContent?.match(/(pat|ann|zed|friend)@/)?.[1]);
+    expect(order()).toEqual(["pat", "zed", "ann", "friend"]);
+    fireEvent.click(screen.getByRole("button", { name: "Sort people by" }));
+    fireEvent.click(screen.getByRole("option", { name: "Name" }));
+    expect(order()).toEqual(["pat", "ann", "zed", "friend"]);
   });
 
-  afterEach(() => {
-    cleanup();
+  it("changes a role and removes a person from the row's menu, and says so", async () => {
+    actions.changeWalkthroughInviteRoleAction.mockResolvedValue({ ok: true, invite: joined({ role: "viewer" }) });
+    actions.removeWalkthroughInviteAction.mockResolvedValue({ ok: true });
+    await openShare();
+    fireEvent.click(within(rowMenu("pal@example.com")).getByRole("menuitem", { name: "Make viewer" }));
+    await screen.findByText("Updated pal@example.com to Viewer.");
+    expect(actions.changeWalkthroughInviteRoleAction).toHaveBeenCalledWith({ inviteId: "inv-2", role: "viewer" });
+    expect(row("pal@example.com").textContent).toContain("Viewer");
+    fireEvent.click(within(rowMenu("pal@example.com")).getByRole("menuitem", { name: "Remove access" }));
+    await screen.findByText("Removed pal@example.com.");
+    expect(screen.getAllByTestId("access-row")).toHaveLength(2);
   });
 
-  it("keeps the header and Done outside the short-screen scroll area", () => {
-    listShareLinksActionMock.mockReturnValue(new Promise(() => {}));
-    const onClose = vi.fn();
-    render(<ShareModal walkthroughId="walk-1" open onClose={onClose} />);
-
-    const dialog = screen.getByRole("dialog");
-    expect(dialog.classList).toContain("open:flex");
-    const close = screen.getByRole("button", { name: "Close share dialog" });
-    expect(close.classList).toContain("phone:after:-inset-2.5");
-    expect(dialog.classList).toContain("h-[min(520px,calc(100dvh-32px))]");
-    const content = screen.getByRole("heading", { name: "Create new link" })
-      .closest("section")?.parentElement;
-    expect(content?.parentElement).toBe(dialog);
-    expect(content?.classList).toContain("min-h-0");
-    expect(content?.classList).toContain("flex-1");
-    expect(content?.classList).toContain("overflow-y-auto");
-    const heading = screen.getByRole("heading", { name: "Share walkthrough" });
-    const done = screen.getByRole("button", { name: "Done" });
-    expect(content?.contains(heading)).toBe(false);
-    expect(content?.contains(done)).toBe(false);
-    fireEvent.click(screen.getByRole("tab", { name: "Guest edit" }));
-    expect(screen.getByText("Guest link options").parentElement).toBe(content);
-    expect(screen.getByRole("heading", { name: "Share walkthrough" })).toBe(heading);
-    expect(dialog.classList).toContain("h-[min(520px,calc(100dvh-32px))]");
-    fireEvent.click(done);
-    expect(onClose).toHaveBeenCalledTimes(1);
+  it("resends or revokes a waiting invite", async () => {
+    actions.resendWalkthroughInviteAction.mockResolvedValue({ ok: false, reason: "Sent a moment ago. You can resend in 40 seconds." });
+    actions.removeWalkthroughInviteAction.mockResolvedValue({ ok: true });
+    await openShare();
+    fireEvent.click(within(rowMenu("friend@example.com")).getByRole("menuitem", { name: "Resend invite" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Sent a moment ago.");
+    fireEvent.click(within(rowMenu("friend@example.com")).getByRole("menuitem", { name: "Revoke invite" }));
+    await screen.findByText("Invite revoked.");
+    expect(screen.queryByText("friend@example.com")).toBeNull();
   });
 
-  it("makes Share tabs and expiry fields taller on coarse pointers", () => {
-    listShareLinksActionMock.mockReturnValue(new Promise(() => {}));
-    render(<ShareModal walkthroughId="walk-1" open onClose={vi.fn()} />);
+  it("Escape shuts an open row menu first, then the window", async () => {
+    const onClose = await openShare();
+    rowMenu("pal@example.com");
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 
-    for (const tab of screen.getAllByRole("tab")) {
-      expect(tab.classList).toContain("pointer-coarse:min-h-11");
+  it("says why when the list can't load, with no Loading line left behind", async () => {
+    actions.listWalkthroughInvitesAction.mockResolvedValue({ ok: false, reason: "Couldn't load invites. Try again." });
+    render(<ShareModal walkthroughId="w-1" name="Site plan" open onClose={vi.fn()} />);
+    expect((await screen.findByRole("alert")).textContent).toBe("Couldn't load invites. Try again.");
+    expect(screen.queryByText("Loading people…")).toBeNull();
+  });
+
+  it("gives focus to the menu's button when the row that opened it is gone", async () => {
+    function Opener() {
+      const trigger = useRef<HTMLButtonElement>(null);
+      const [step, setStep] = useState<"menu" | "open" | "shut">("menu");
+      return (
+        <>
+          <button ref={trigger} type="button">Share or export</button>
+          {step === "menu" ? <button type="button" autoFocus onClick={() => setStep("open")}>Share…</button> : null}
+          <ShareModal walkthroughId="w-1" name="Site plan" open={step === "open"} onClose={() => setStep("shut")} returnFocusRef={trigger} />
+        </>
+      );
     }
-    const expiry = screen.getByRole("combobox", { name: "Expiry" });
-    expect(expiry.classList).toContain("pointer-coarse:min-h-11");
-    fireEvent.change(expiry, { target: { value: "custom" } });
-    expect(screen.getByLabelText("Expiry date").classList).toContain("pointer-coarse:min-h-11");
+    render(<Opener />);
+    const item = screen.getByRole("button", { name: "Share…" });
+    item.focus();
+    fireEvent.click(item);
+    fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Share or export" })));
+  });
+});
+
+describe("Guest links", () => {
+  it("lists live links of both kinds, and turns each off where it lives", async () => {
+    actions.revokeShareLinkAction.mockResolvedValue({ ok: true });
+    actions.revokeGuestEditLinkAction.mockResolvedValue({ ok: true });
+    await openShare();
+    const rows = screen.getAllByTestId("guest-link-row");
+    expect(rows.map((el) => el.textContent)).toEqual([
+      "ViewEnds in 3 days2 viewsTurn off",
+      "EditEnds in 5 daysGus, AnnTurn off",
+    ]);
+    fireEvent.click(within(rows[0]).getByRole("button", { name: "Turn off" }));
+    await waitFor(() => expect(screen.getAllByTestId("guest-link-row")).toHaveLength(1));
+    expect(actions.revokeShareLinkAction).toHaveBeenCalledWith({ shareLinkId: "v1" });
+    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+    await waitFor(() => expect(screen.queryAllByTestId("guest-link-row")).toHaveLength(0));
+    expect(actions.revokeGuestEditLinkAction).toHaveBeenCalledWith({ linkId: "e1" });
   });
 
-  it("shows the active link count once and keeps Create link enabled with active primary orange styling while loading", () => {
-    // Keep the initial list fetch pending to verify Create link is not dimmed/disabled.
-    listShareLinksActionMock.mockReturnValue(new Promise(() => {}));
+  it("makes a view link for the picked time, copies it and shows it once", async () => {
+    actions.createShareLinkAction.mockResolvedValue({ ok: true, link: viewLink({ id: "v2", url: "https://x.test/shared/t", viewCount: 0 }) });
+    await openShare();
+    fireEvent.click(screen.getByRole("button", { name: "Make link" }));
+    const field = (await screen.findByRole("textbox", { name: "Guest link" })) as HTMLInputElement;
+    expect(actions.createShareLinkAction).toHaveBeenCalledWith({ walkthroughId: "w-1", expiryPolicy: "7d" });
+    expect(field.value).toBe("https://x.test/shared/t");
+    expect(clipboard).toHaveBeenCalledWith("https://x.test/shared/t");
+    expect(screen.getByText("Copied. This is the only time it shows.")).toBeTruthy();
+    expect(screen.getAllByTestId("guest-link-row")).toHaveLength(3);
+  });
 
-    render(<ShareModal walkthroughId="walk-1" open onClose={vi.fn()} />);
+  it("offers an edit link longer times, and drops back to a month for a view link", async () => {
+    await openShare();
+    const times = () => {
+      fireEvent.click(screen.getByRole("button", { name: "Link works" }));
+      return screen.getAllByRole("option").map((el) => el.textContent);
+    };
+    fireEvent.click(screen.getByRole("button", { name: "Guests" }));
+    fireEvent.click(screen.getByRole("option", { name: "Can edit" }));
+    expect(times()).toContain("For 6 months");
+    fireEvent.click(screen.getByRole("option", { name: "For 6 months" }));
+    fireEvent.click(screen.getByRole("button", { name: "Guests" }));
+    fireEvent.click(screen.getByRole("option", { name: "Can view" }));
+    expect(screen.getByRole("button", { name: "Link works" }).textContent).toBe("For 1 month");
+  });
 
-    expect(screen.getByRole("heading", { name: "Active links (0)" })).toBeTruthy();
-    expect(screen.queryByText(/0 active links/i)).toBeNull();
+  it("offers only view links while edit links are off", async () => {
+    flag.guestEdit = false;
+    render(<ShareModal walkthroughId="w-1" name="Site plan" open onClose={vi.fn()} />);
+    await screen.findAllByTestId("guest-link-row");
+    expect(actions.listGuestEditLinksAction).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Guests" }));
+    expect(screen.getAllByRole("option").map((el) => el.textContent)).toEqual(["Can view"]);
+  });
+});
 
-    const createButton = screen.getByRole("button", { name: "Create link" }) as HTMLButtonElement;
-    expect(createButton.disabled).toBe(false);
-    expect(createButton.className).toContain("bg-[var(--accent)]");
-    expect(createButton.getAttribute("data-tone")).toBe("accent");
+describe("Share document (Invite)", () => {
+  async function openInvite() {
+    await openShare();
+    fireEvent.click(screen.getByRole("button", { name: "Invite" }));
+    return screen.getByRole("dialog", { name: "Site plan" });
+  }
+
+  it("sends one invite per address with the permission and the note", async () => {
+    actions.inviteToWalkthroughAction.mockImplementation(async ({ email }: { email: string }) => ({
+      ok: true, invite: invite({ id: email, email, role: "editor" }), emailSent: true, emailNote: null,
+    }));
+    const dialog = within(await openInvite());
+    const sendButton = dialog.getByRole("button", { name: "Send viewer invite" }) as HTMLButtonElement;
+    expect(sendButton.disabled).toBe(true);
+    fireEvent.click(dialog.getByRole("button", { name: "Permission" }));
+    fireEvent.click(screen.getByRole("option", { name: "Editor" }));
+    fireEvent.change(dialog.getByLabelText("Invite by email"), { target: { value: "A@x.test, b@x.test; a@x.test" } });
+    fireEvent.change(dialog.getByLabelText("Message"), { target: { value: "See you Monday." } });
+    fireEvent.click(dialog.getByRole("button", { name: "Send editor invite" }));
+    await dialog.findByText("Sent 2 editor invites.");
+    expect(actions.inviteToWalkthroughAction.mock.calls.map(([input]) => input)).toEqual([
+      { walkthroughId: "w-1", email: "a@x.test", role: "editor", message: "See you Monday." },
+      { walkthroughId: "w-1", email: "b@x.test", role: "editor", message: "See you Monday." },
+    ]);
+    expect((dialog.getByLabelText("Invite by email") as HTMLTextAreaElement).value).toBe("");
+    // The people list reads again when the window shuts.
+    const before = actions.listWalkthroughInvitesAction.mock.calls.length;
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(actions.listWalkthroughInvitesAction.mock.calls.length).toBe(before + 1));
+  });
+
+  it("asks for a real address, and sends on Shift+Enter", async () => {
+    const dialog = within(await openInvite());
+    const field = dialog.getByLabelText("Invite by email");
+    fireEvent.change(field, { target: { value: "not an address" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(dialog.queryByRole("alert")).toBeNull();
+    fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
+    expect((await dialog.findByRole("alert")).textContent).toBe("Enter at least one valid email.");
+    expect(actions.inviteToWalkthroughAction).not.toHaveBeenCalled();
+  });
+
+  it("tries an unsent email again without making a second invite", async () => {
+    actions.inviteToWalkthroughAction.mockResolvedValue({ ok: true, invite: invite(), emailSent: false, emailNote: "no" });
+    actions.resendWalkthroughInviteAction.mockResolvedValue({ ok: true, invite: invite() });
+    const dialog = within(await openInvite());
+    fireEvent.change(dialog.getByLabelText("Invite by email"), { target: { value: "friend@example.com" } });
+    fireEvent.change(dialog.getByLabelText("Message"), { target: { value: "Hi" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Send viewer invite" }));
+    await dialog.findByText(/the invite email didn’t send/);
+    fireEvent.click(dialog.getByRole("button", { name: "Try again" }));
+    await dialog.findByText("Sent viewer invite to friend@example.com.");
+    expect(actions.inviteToWalkthroughAction).toHaveBeenCalledOnce();
+    expect(actions.resendWalkthroughInviteAction).toHaveBeenCalledWith({ inviteId: "inv-1", message: "Hi" });
+  });
+
+  it("copies a link for the picked permission", async () => {
+    actions.createShareLinkAction.mockResolvedValue({ ok: true, link: viewLink({ url: "https://x.test/shared/t" }) });
+    actions.createGuestEditLinkAction.mockResolvedValue({ ok: true, token: "a".repeat(64), link: editLink() });
+    const dialog = within(await openInvite());
+    await act(async () => { fireEvent.click(dialog.getByRole("button", { name: "Copy link" })); });
+    expect(dialog.getByTestId("invite-link").textContent).toBe("https://x.test/shared/t");
+    fireEvent.click(dialog.getByRole("button", { name: "Permission" }));
+    fireEvent.click(screen.getByRole("option", { name: "Editor" }));
+    // The view link is not an editor's link.
+    expect(dialog.getByTestId("invite-link").textContent).toBe("No link yet");
+    await act(async () => { fireEvent.click(dialog.getByRole("button", { name: "Copied" })); });
+    expect(actions.createGuestEditLinkAction).toHaveBeenCalledWith({ walkthroughId: "w-1", expiresIn: "1 week" });
+    expect(dialog.getByTestId("invite-link").textContent).toContain("/guest#token=");
   });
 });

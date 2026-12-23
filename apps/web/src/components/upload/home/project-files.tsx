@@ -1,13 +1,15 @@
 "use client";
 
+import { accountFace, accountName } from "@/lib/account-face";
 import { useBackLayer } from "@/lib/back-layer";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
-import { DOCUMENT_FILE, DOCUMENT_PICTURE, DOCUMENT_ROW, LABEL, LEDGER_HEAD, PAGE_COUNT, ledgerGridClass } from "./home-control-classes";
-import { fmtEditedTime, fmtLongDate, fmtSize } from "./home-formatters";
+import { LABEL, PAGE_COUNT } from "./home-control-classes";
+import { fmtLongDate, fmtShortWhen } from "./home-formatters";
+import { useProjectPeople } from "./project-people";
 import type { Walkthrough } from "./home-types";
-import { opensOnTap, useHomePhone } from "./home-pointer";
+import { useHomePhone } from "./home-pointer";
 import { useHomeToast } from "./home-toast";
 import { HomeRowMenu, RowMoreButton, useRowMenu, type RowMenuItem } from "./home-row-menu";
 import { MoveToProjectDialog, type ProjectChangeMode } from "./move-to-project-dialog";
@@ -20,7 +22,7 @@ import {
   toggleAll,
 } from "./document-selection";
 import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage } from "./document-drag";
-import { SELECT_ICONS, SelectAllBox, SelectCheckbox, SelectModeBar, SelectToggle, type SelectAction } from "./select-mode-bar";
+import { SELECT_ICONS, SelectCheckbox, SelectModeBar, SelectToggle, type SelectAction } from "./select-mode-bar";
 import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
@@ -34,17 +36,21 @@ export function ownerOf(entry: ProjectAsset, documentsById?: ReadonlyMap<string,
   return entry.ownerId ?? documentsById?.get(entry.id)?.owner_id;
 }
 
+const FILE_GRID =
+  "grid grid-cols-[40px_minmax(0,1fr)_90px_90px_28px] items-center gap-3 px-2.5 phone:grid-cols-[40px_minmax(0,1fr)_44px]";
+
 /**
- * The picked project's Walkthru documents in Home's own columns (KAL-907):
- * picture, File, Project, Last edited and Size, as Survey lists a project's
- * files the way it lists Documents. Since KAL-932 they pick, move, copy,
- * remove and delete as Documents do:
+ * The picked project's Walkthru documents, as Survey lists a project's files
+ * (ProjectsFolderTree .projects-file-grid): 42px rows of picture, name,
+ * owner and when it was edited, the ⋮ at the end and, in Select mode, a
+ * checkbox in its place. They move, copy, leave the project and delete as
+ * Documents' do (KAL-932):
  *
- * - on a desktop a click picks a row (Shift-click a range, Cmd/Ctrl-click
- *   one more), and a double-click or Enter opens it; a finger's tap opens;
+ * - a click opens a row, as in Survey; Shift- or Cmd/Ctrl-click picks, and
+ *   Select mode adds the checkboxes;
  * - what is picked shows the actions bar (Move, Copy, Remove from project,
- *   Delete); Select mode adds the checkboxes;
- * - a ⋯ / right-click menu per row, a desktop drag onto a project in the
+ *   Delete);
+ * - a ⋮ / right-click menu per row, a desktop drag onto a project in the
  *   side menu, and on a phone a row slides left for the same actions.
  */
 export function ProjectFiles({
@@ -74,7 +80,6 @@ export function ProjectFiles({
   const [moveTarget, setMoveTarget] = useState<{ docs: DocumentRef[]; mode: ProjectChangeMode } | null>(null);
   const [draggingIds, setDraggingIds] = useState<ReadonlySet<string>>(() => new Set());
   const anchor = useRef<string | null>(null);
-  const lastPointerType = useRef("");
   const rowMenu = useRowMenu<ProjectAsset>();
   const router = useRouter();
   const explain = (reason: string) => toast.show({ text: reason });
@@ -120,6 +125,15 @@ export function ProjectFiles({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [holding, exitSelectMode]);
+
+  // Who made each document: you by your own account, others by Survey's lookup.
+  const people = useProjectPeople(project.id, entries.some((entry) => ownerOf(entry, documentsById)));
+  const ownerFace = (id: string | undefined) => {
+    const person = id ? people.get(id) : undefined;
+    if (!id || !person) return null;
+    const account = { id, displayName: person.name, email: person.email };
+    return { ...accountFace(account), first: accountName(account).split(" ")[0] };
+  };
 
   const editor = project.role !== "viewer";
   const ref = (entry: ProjectAsset): DocumentRef => ({
@@ -179,10 +193,8 @@ export function ProjectFiles({
     ? selected.has(rowMenu.menu.row.id) && picked.length > 1 ? picked : [rowMenu.menu.row]
     : [];
 
-  // As Documents (home-index.tsx): a desktop click picks, a finger opens.
   const onRowClick = (entry: ProjectAsset) => (event: MouseEvent<HTMLButtonElement>) => {
-    const tap = opensOnTap(event, lastPointerType.current);
-    if (!selectMode && tap) {
+    if (!selectMode && !event.shiftKey && !event.metaKey && !event.ctrlKey) {
       openEntry(entry);
       return;
     }
@@ -191,15 +203,10 @@ export function ProjectFiles({
       selected,
       anchor: anchor.current,
       id: entry.id,
-      mode: selectionModeFromEvent(tap ? null : event, selectMode),
+      mode: selectionModeFromEvent(event, selectMode),
     });
     anchor.current = next.anchor;
     setSelected(next.selected);
-  };
-  const onRowKeyDown = (entry: ProjectAsset) => (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (selectMode || event.key !== "Enter" || event.defaultPrevented) return;
-    event.preventDefault();
-    openEntry(entry);
   };
   const onToggleAll = () => setSelected(toggleAll(selected, shownIds));
 
@@ -282,21 +289,12 @@ export function ProjectFiles({
         ) : null}
       </div>
       {shown.length ? (
-        <div
-          className="home-ledger-scroll min-w-0"
-          onPointerDownCapture={(event) => {
-            lastPointerType.current = event.pointerType;
-          }}
-        >
-          <div role="presentation" className={`${LEDGER_HEAD} ${ledgerGridClass(false)} phone:hidden!`} data-testid="project-documents-head">
-            <span className="flex items-center justify-center">
-              {selectMode ? <span className="-my-[7px] flex"><SelectAllBox count={picked.length} total={shownIds.length} onToggleAll={onToggleAll} /></span> : null}
-            </span>
+        <div className="min-w-0">
+          <div role="presentation" className={`${FILE_GRID} pb-1.5 text-[11px] leading-[1.4] text-[var(--ink-muted)] phone:hidden!`} data-testid="project-documents-head">
             <span />
-            <span className="px-[14px]" data-ledger-label="">File</span>
-            <span className="home-col-project pr-3" data-ledger-label="">Project</span>
-            <span className="home-col-edited" data-ledger-label="">Last edited</span>
-            <span className="home-col-size" data-ledger-label="">Size</span>
+            <span>Name</span>
+            <span>Owner</span>
+            <span>Edited</span>
             <span />
           </div>
           <ul>
@@ -305,8 +303,9 @@ export function ProjectFiles({
               const name = doc?.name ?? entry.name;
               const isPicked = selected.has(entry.id);
               const dragging = draggingIds.has(entry.id);
+              const owner = ownerFace(ownerOf(entry, documentsById));
               return (
-                <li key={entry.id}>
+                <li key={entry.id} className="home-file-row relative">
                   <SwipeActionsRow
                     disabled={!phone || selectMode}
                     actions={swipeActions(entry)}
@@ -325,36 +324,38 @@ export function ProjectFiles({
                         aria-pressed={isPicked}
                         aria-label={name}
                         onClick={onRowClick(entry)}
-                        onDoubleClick={selectMode ? undefined : () => openEntry(entry)}
-                        onKeyDown={onRowKeyDown(entry)}
                         {...dragProps(entry)}
-                        className={`${DOCUMENT_ROW} ${ledgerGridClass(false)} w-full cursor-pointer text-left text-[var(--ink)] transition-[background-color,opacity] [&_img]:pointer-events-none`}
+                        className={`${FILE_GRID} h-[42px] w-full cursor-pointer rounded-[6px] text-left text-[12px] text-[var(--ink)] transition-[background-color,opacity] duration-[var(--motion-state)] ease-[var(--ease-state)] phone:h-auto phone:min-h-[52px] [&_img]:pointer-events-none`}
                         style={{ background: isPicked ? "var(--bg-elev-3)" : undefined, opacity: dragging ? 0.5 : undefined }}
                       >
-                        <span className="flex items-center justify-center px-2 empty:px-0 phone:px-0">
-                          {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
-                        </span>
-                        <span className={DOCUMENT_PICTURE}>
+                        <span className="flex h-[26px] min-w-0 items-center justify-center overflow-hidden">
                           <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
                         </span>
-                        <span className={DOCUMENT_FILE}>
-                          <span className="truncate text-[13px] font-semibold">{name}</span>
-                          <span className="hidden truncate text-[12px] leading-[1.4] text-[var(--ink-muted)] phone:block">
-                            {[project.name, fmtLongDate(doc?.updated_at) || null].filter(Boolean).join(" · ")}
+                        <span className="min-w-0">
+                          <span className="block truncate leading-[16px] phone:text-[13px] phone:font-semibold">{name}</span>
+                          <span className="hidden truncate leading-[1.4] text-[var(--ink-muted)] phone:block">
+                            {fmtLongDate(doc?.updated_at)}
                           </span>
                         </span>
-                        <span className="home-col-project min-w-0 truncate py-3 pr-3 text-[12px] text-[var(--ink-muted)]">
-                          {project.name}
+                        <span className="flex min-w-0 items-center gap-1.5 phone:hidden">
+                          {owner ? (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="grid h-[18px] w-[18px] flex-none place-items-center rounded-full text-[8px] font-semibold"
+                                style={{ background: owner.fill, color: owner.ink }}
+                              >{owner.initials}</span>
+                              <span className="truncate text-[11px] text-[var(--ink-muted)]">{owner.first}</span>
+                            </>
+                          ) : <span className="text-[11px] text-[var(--ink-muted)]">—</span>}
                         </span>
-                        <span className="home-col-edited min-w-0 py-[10px] text-[11px] leading-[1.35] tabular-nums">
-                          <span className="block font-semibold">{doc ? fmtEditedTime(doc.updated_at) : " "}</span>
-                          <span className="block text-[var(--ink-muted)]">{doc ? fmtLongDate(doc.updated_at) : " "}</span>
+                        <span className="text-[11px] leading-[16px] tabular-nums text-[var(--ink-muted)] phone:hidden">{fmtShortWhen(doc?.updated_at)}</span>
+                        <span className="grid place-items-center">
+                          {selectMode ? <SelectCheckbox checked={isPicked} /> : null}
                         </span>
-                        <span className="home-col-size min-w-0 py-3 text-[11px] tabular-nums">{fmtSize(doc?.size_bytes)}</span>
-                        <span className="phone:hidden" />
                       </button>
                       {selectMode ? null : (
-                        <span className="absolute right-[6px] top-1/2 z-10 -translate-y-1/2 phone:left-[-7px] phone:right-auto">
+                        <span className="absolute right-3 top-1/2 z-10 -translate-y-1/2">
                           <RowMoreButton name={name} onOpen={(at) => rowMenu.open(entry, at)} />
                         </span>
                       )}

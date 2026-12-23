@@ -6,7 +6,6 @@ import {
   canGlide,
   fadeIn,
   glideBy,
-  playExitGhost,
   stopGlide,
   type Box,
 } from "@/lib/layout-glide";
@@ -15,27 +14,22 @@ import { MOTION_MS } from "@/lib/motion";
 /**
  * Home's list never jumps (owner 2026-12-02; SUITE-RULES Motion, collapse).
  * When the results change (search, a filter, a page of more, a removed
- * walkthrough) or something above them comes or goes (a notice, the bulk
+ * walkthrough) or something above them comes or goes (the bulk
  * actions wrapping the header on a phone, the list header), React lays the
  * page out once and this plays the change as one glide:
  *
  *  - the list card slides from where it was drawn to its new place;
  *  - each walkthrough that stays slides from its old spot to its new one,
  *    inside the card; a new one fades in;
- *  - a notice that comes fades in; one that goes stays drawn, lifeless,
- *    where it was while it fades out (no room taken, so the card below
- *    rises into its place at the same time);
  *  - a switch between List and Grid, or to an empty or searching state,
  *    fades the new results in instead of sliding every card.
  *
  *  - the page head's buttons and search field (`data-home-control`) slide
- *    to their new places when Select mode swaps buttons in or out (the
- *    search field moved ~128px in one frame, tester on PR 902); a button
- *    that comes fades in, and one that goes (Share and Delete, on leaving
- *    Select mode) stays drawn where it was while it fades out on the menu
- *    exit time, so it never just vanishes (tester on PR 910).
+ *    to their new places when one comes or goes; one that comes fades in.
+ *    The count row is left out: Survey's loadout transition moves it
+ *    (use-select-loadout.ts), and two motions there would cross.
  *
- * Mark walkthroughs `data-home-card={id}` and notices `data-home-notice`.
+ * Mark walkthroughs `data-home-card={id}`.
  * The snapshot is read while React renders the change, before it commits,
  * so it is the layout on screen. Reduce motion, or no Web Animations: the
  * page changes at once, as before.
@@ -45,8 +39,7 @@ type Snapshot = {
   results: string;
   section: Box | null;
   cards: Map<string, Box>;
-  notices: Map<string, { node: HTMLElement; rect: DOMRect }>;
-  controls: Map<string, { node: HTMLElement; rect: DOMRect }>;
+  controls: Map<string, DOMRect>;
 };
 
 export function useHomeGlide({
@@ -81,21 +74,11 @@ export function useHomeGlide({
     const main = mainRef.current;
     if (!before || before.key !== glideKey || !main) return;
 
-    for (const { node, rect } of before.notices.values()) {
-      if (!node.isConnected) playExitGhost(node, main, rect, MOTION_MS.collapse);
-    }
-    for (const notice of main.querySelectorAll<HTMLElement>("[data-home-notice]:not([data-exit-ghost])")) {
-      if (!before.notices.has(notice.dataset.homeNotice ?? "")) fadeIn(notice, MOTION_MS.collapse);
-    }
-
-    for (const { node, rect } of before.controls.values()) {
-      if (!node.isConnected) playExitGhost(node, main, rect, MOTION_MS.menuExit);
-    }
-    const controls = Array.from(main.querySelectorAll<HTMLElement>("[data-home-control]:not([data-exit-ghost])"));
+    const controls = headControls(main);
     controls.forEach(stopGlide);
     const controlsNow = controls.map((control) => [control, boxOf(control)] as const);
     for (const [control, now] of controlsNow) {
-      const from = before.controls.get(control.dataset.homeControl ?? "")?.rect;
+      const from = before.controls.get(control.dataset.homeControl ?? "");
       if (from) glideBy(control, from.left - now.left, from.top - now.top, MOTION_MS.collapse);
       else fadeIn(control, MOTION_MS.collapse);
     }
@@ -131,6 +114,12 @@ export function useHomeGlide({
   }, [glideKey, resultsKind, mainRef, sectionRef, resultsRef]);
 }
 
+/** The head's controls, without the count row's. */
+function headControls(main: HTMLElement): HTMLElement[] {
+  return Array.from(main.querySelectorAll<HTMLElement>("[data-home-control]"))
+    .filter((control) => !control.closest("[data-home-count-buttons]"));
+}
+
 function snapshot(
   main: HTMLElement,
   section: HTMLElement | null,
@@ -143,13 +132,9 @@ function snapshot(
   for (const card of main.querySelectorAll<HTMLElement>("[data-home-card]")) {
     cards.set(card.dataset.homeCard ?? "", boxOf(card));
   }
-  const notices = new Map<string, { node: HTMLElement; rect: DOMRect }>();
-  for (const notice of main.querySelectorAll<HTMLElement>("[data-home-notice]:not([data-exit-ghost])")) {
-    notices.set(notice.dataset.homeNotice ?? "", { node: notice, rect: notice.getBoundingClientRect() });
+  const controls = new Map<string, DOMRect>();
+  for (const control of headControls(main)) {
+    controls.set(control.dataset.homeControl ?? "", control.getBoundingClientRect());
   }
-  const controls = new Map<string, { node: HTMLElement; rect: DOMRect }>();
-  for (const control of main.querySelectorAll<HTMLElement>("[data-home-control]:not([data-exit-ghost])")) {
-    controls.set(control.dataset.homeControl ?? "", { node: control, rect: control.getBoundingClientRect() });
-  }
-  return { key, results, section: section ? boxOf(section) : null, cards, notices, controls };
+  return { key, results, section: section ? boxOf(section) : null, cards, controls };
 }

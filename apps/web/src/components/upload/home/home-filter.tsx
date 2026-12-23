@@ -228,7 +228,7 @@ export function FilterBody({
             })}
           </div>
         ) : (
-          <div className="home-filter__explainer mt-1.5">No labels yet</div>
+          <p className="home-filter__empty">No labels yet</p>
         )}
       </Section>
       <Section name="edited" heading="Edited" explainer="When the file was last changed.">

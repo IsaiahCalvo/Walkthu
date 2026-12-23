@@ -1,36 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  settingsActionStatusLabel,
   transcriptionModeOptions,
 } from "./settings-controls-model";
 
 describe("settings controls model", () => {
-  it("labels the settings save state by precedence", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-05-29T12:00:00Z"));
-
-    const savedAt = new Date("2026-05-29T11:55:00Z");
-
-    expect(
-      settingsActionStatusLabel({ dirty: true, pending: true, savedAt }),
-    ).toBe("Saving...");
-    expect(
-      settingsActionStatusLabel({ dirty: true, pending: false, savedAt }),
-    ).toBe("Unsaved changes");
-    expect(
-      settingsActionStatusLabel({ dirty: false, pending: false, savedAt }),
-    ).toBe("Saved 5m ago");
-    expect(
-      settingsActionStatusLabel({
-        dirty: false,
-        pending: false,
-        savedAt: null,
-      }),
-    ).toBe("No changes");
-
-    vi.useRealTimers();
-  });
-
   it("marks cloud transcription unavailable when the plan cannot use it", () => {
     expect(transcriptionModeOptions(false)).toEqual([
       { id: "auto", label: "Auto" },
@@ -43,14 +16,5 @@ describe("settings controls model", () => {
       label: "Cloud",
       disabled: false,
     });
-  });
-
-  it("describes Manage Account without promising transcription entitlements", async () => {
-    const model = await import("./settings-controls-model");
-
-    expect(model).toHaveProperty(
-      "MANAGE_ACCOUNT_INTRO_COPY",
-      "See your plan, what it includes and your billing.",
-    );
   });
 });

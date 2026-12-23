@@ -67,7 +67,7 @@ describe("on a phone", () => {
     await act(async () => {});
     expect(screen.queryByTestId("global-workspace-panel")).toBeNull();
     const sheet = screen.getByTestId("global-workspace-sheet");
-    expect(sheet.className).toBe("phone-sheet");
+    expect(sheet.classList.contains("phone-sheet")).toBe(true);
     expect(sheet.getAttribute("role")).toBe("dialog");
     expect(sheet.getAttribute("aria-label")).toBe("Notes");
     // Not inside the viewer's right-hand slot: on the body, over every bar.

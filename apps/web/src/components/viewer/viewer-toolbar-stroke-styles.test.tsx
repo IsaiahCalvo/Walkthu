@@ -89,7 +89,9 @@ describe("viewer saved-stroke style controls", () => {
       </ViewerActiveStateProvider>,
     );
     expect(screen.getByTestId("stroke-style-panel")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Highlighter tool" }).getAttribute("aria-pressed")).toBe("true");
+    // Only the tool in hand lights up, not the picked mark's own (Survey).
+    expect(screen.getByRole("button", { name: "Highlighter tool" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: "Pan tool" }).getAttribute("aria-pressed")).toBe("true");
 
     rerender(
       <ViewerActiveStateProvider
@@ -164,12 +166,13 @@ describe("viewer saved-stroke style controls", () => {
         });
       });
 
+      if (textKind === "text") fireEvent.click(screen.getByRole("button", { name: "Edit text" }));
       const pill = screen.getByRole("button", { name: "Font size: 16 pt" });
       expect(pill).not.toBeNull();
       expect(screen.queryByRole("button", { name: /0\.8 pt/ })).toBeNull();
 
       fireEvent.click(pill);
-      fireEvent.click(screen.getByRole("option", { name: "24" }));
+      fireEvent.click(screen.getByRole("option", { name: "24 pt" }));
       expect(listener).toHaveBeenCalledWith({
         walkthroughId: "walk-a",
         patch: { fontSizePx: 32 },

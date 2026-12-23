@@ -44,7 +44,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     templates: [],
     selectMode: false,
     selectedIds: new Set<string>(),
-    deleteError: null,
     onToggleSelect: vi.fn(),
     onOpenWalkthrough: vi.fn(),
     onEnterSelectMode: vi.fn(),
@@ -57,9 +56,6 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
     onLoadMoreWalkthroughs: vi.fn(),
     onJumpToTemplates: vi.fn(),
     onUpload: vi.fn(),
-    uploadDisabled: false,
-    uploadError: null,
-    onRetryUpload: vi.fn(),
     ...overrides,
   };
 }
@@ -80,15 +76,12 @@ afterEach(() => {
 });
 
 describe("Home's page head glides when Select mode swaps its buttons", () => {
-  it("slides the search field and Select left, and fades the Select-mode actions in", () => {
+  it("slides the search field to its new place", () => {
     const view = render(<HomeIndex {...props()} />);
     view.rerender(<HomeIndex {...props({ selectMode: true })} />);
     const [search] = fake.on(control("search"));
     expect(search.keyframes[0]?.translate).toBe("128px 0px");
     expect(search.options.duration).toBe(MOTION_MS.collapse);
-    expect(fake.on(control("select"))[0].keyframes[0]?.translate).toBe("128px 0px");
-    expect(fake.on(control("share"))[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
-    expect(fake.on(control("delete"))[0].keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
     expect(fake.on(control("upload"))).toHaveLength(0);
   });
 

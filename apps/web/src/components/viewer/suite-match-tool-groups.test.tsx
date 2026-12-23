@@ -72,7 +72,7 @@ describe("tool groups (Nightly suite-match)", () => {
       "Measure area tool",
       "Measure perimeter tool",
       "Measure angle tool",
-      "Page scale…",
+      "Page scale",
     ]);
   });
 
@@ -90,11 +90,11 @@ describe("tool groups (Nightly suite-match)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
     expect(setRowNames()).toEqual([
+      "Page scale",
       "Measure length tool",
-      "Measure area tool",
       "Measure perimeter tool",
+      "Measure area tool",
       "Measure angle tool",
-      "Page scale…",
       "Ruler",
     ]);
     expect(screen.getAllByRole("button", { name: "Ruler" })).toHaveLength(1);

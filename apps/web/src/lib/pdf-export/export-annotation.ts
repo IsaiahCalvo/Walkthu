@@ -42,6 +42,8 @@ export type ExportInk = {
    * the pattern's lines inside it, 0.75 pt wide, laid out in page points.
    */
   hatch?: HatchPattern;
+  /** A rectangle: its outline is closed and its corners are square, as on screen. */
+  squareCorners?: true;
   /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for freehand highlighters). */
   blendMode?: "Multiply";
 };
@@ -60,6 +62,8 @@ export type ExportPolygon = {
   fillOpacity?: number;
   /** Set for a filled shape's border; erased outlines have none. */
   stroke?: boolean;
+  /** A rectangle's border has square corners, as on screen. */
+  squareCorners?: true;
   lineStyle?: ExportLineStyle;
   /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for erased highlighters). */
   blendMode?: "Multiply";
@@ -176,7 +180,19 @@ export type ExportMeasureLabel = {
   color: string;
 };
 
-/** A stamp: boxed bold words, drawn to fill its box as the viewer does. */
+/** A straight Length: the dimension line, its arrows and its words in one mark. */
+export type ExportDimension = {
+  type: "dimension";
+  id: string;
+  points: [PctPoint, PctPoint];
+  scale?: MeasureScale;
+  color: string;
+  opacity: number;
+  strokeWidthPx: number;
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
+};
+
+/** A stamp: boxed words, drawn as the viewer does (stamp-layout.ts). */
 export type ExportStamp = {
   type: "stamp";
   id: string;
@@ -185,6 +201,7 @@ export type ExportStamp = {
   widthPct: number;
   heightPct: number;
   value: string;
+  fontSizePx: number;
   color: string;
   opacity: number;
 };
@@ -206,6 +223,7 @@ export type ExportAnnotation =
   | ExportImage
   | ExportStamp
   | ExportMeasureLabel
+  | ExportDimension
   | ExportPolygon
   | ExportSquare
   | ExportCircle

@@ -19,7 +19,9 @@ import { isPhoneLayout } from "@/lib/phone-layout";
  * Survey src/mobile/screenSlide.js): opening a walkthrough slides it in from
  * the right over Home, which drifts left and dims; going back slides it out
  * to the right and Home comes back from under it. Pass `homeKey` (the layer
- * that holds Home) for this. Walkthrough to walkthrough still fades.
+ * that holds Home) for this. Walkthrough to walkthrough still fades. So does
+ * a walkthrough opened straight from a link (`homeDrawn` false): Home was never
+ * on screen, and its own loading screen must not slide in over itself.
  *
  * Returns the key of the layer that is still leaving, or null. Give every
  * layer `data-tab-layer={key}`.
@@ -35,6 +37,7 @@ export function useLayerFadeOver(
   activeKey: string,
   hostRef: RefObject<HTMLElement | null>,
   homeKey?: string,
+  homeDrawn = true,
 ): string | null {
   const [lastKey, setLastKey] = useState(activeKey);
   const [leavingKey, setLeavingKey] = useState<string | null>(null);
@@ -43,7 +46,8 @@ export function useLayerFadeOver(
     setLastKey(activeKey);
     const moves = canGlide(hostRef.current);
     setLeavingKey(moves ? lastKey : null);
-    setSlide(moves ? slideBetween(lastKey, activeKey, homeKey) : null);
+    const next = moves ? slideBetween(lastKey, activeKey, homeKey) : null;
+    setSlide(next === "push" && !homeDrawn ? null : next);
   }
   useEffect(() => {
     if (leavingKey === null) return;

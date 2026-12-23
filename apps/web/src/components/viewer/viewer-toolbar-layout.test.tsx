@@ -94,7 +94,7 @@ describe("ViewerToolbar Survey layout", () => {
     }
   });
 
-  it("shows the picked imported shape tool while Select stays active", () => {
+  it("shows the picked imported shape's settings while only Select is lit, as in Survey", () => {
     render(
       <SelectionModeProvider isActive activeTool="select" onSelectTool={() => undefined}>
         <ViewerToolbar activeTool="select" onToolChange={() => undefined} />
@@ -102,7 +102,7 @@ describe("ViewerToolbar Survey layout", () => {
       </SelectionModeProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Pick circle" }));
-    expect(screen.getByRole("button", { name: "Ellipse tool" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Ellipse tool" }).getAttribute("aria-pressed")).toBe("false");
     expect(screen.getByRole("button", { name: "Select tool" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("group", { name: "Selection mode" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Clear picked mark" }));
@@ -134,7 +134,7 @@ describe("ViewerToolbar Survey layout", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
     const measureRow = screen.getByTestId("viewer-set-tools");
-    expect(within(measureRow).getByRole("button", { name: "Page scale…" })).toBeTruthy();
+    expect(within(measureRow).getByRole("button", { name: "Page scale" })).toBeTruthy();
     for (const label of [
       "Measure length tool",
       "Measure area tool",
@@ -155,7 +155,7 @@ describe("ViewerToolbar Survey layout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
     const penButton = screen.getByRole("button", { name: "Pen tool" });
     expect(penButton.textContent).toBe("");
-    expect(penButton.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen");
+    expect(penButton.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen  P");
     expect(penButton.hasAttribute("title")).toBe(false);
   });
 

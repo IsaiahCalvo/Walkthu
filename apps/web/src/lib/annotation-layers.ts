@@ -6,7 +6,8 @@
 // deleted, keep working without being rewritten.
 //
 // The layer list is saved on the walkthrough (walkthroughs.annotation_layers)
-// as { layers: [{ id, name, visible }], pdfOpacity }.
+// as { layers: [{ id, name, visible }], pdfOpacity }. Adding, renaming and
+// deleting one is Survey's own code (vendor utils/layers.js).
 
 export const DEFAULT_LAYER_ID = "default";
 export const DEFAULT_LAYER_NAME = "Default layer";
@@ -52,62 +53,9 @@ export function normalizeLayerState(value: unknown): AnnotationLayerState {
 
 export const DEFAULT_LAYER_STATE: AnnotationLayerState = normalizeLayerState(null);
 
-export function nextLayerName(state: AnnotationLayerState): string {
-  const names = new Set(state.layers.map((layer) => layer.name.toLowerCase()));
-  for (let i = 1; ; i += 1) {
-    const name = `Layer ${i}`;
-    if (!names.has(name.toLowerCase())) return name;
-  }
-}
-
-// Two layers with one name can't be told apart: a taken name gets " 2", " 3".
-function distinctName(layers: AnnotationLayer[], name: string, selfId: string | null = null): string {
-  const taken = new Set(layers.filter((l) => l.id !== selfId).map((l) => l.name.toLowerCase()));
-  if (!taken.has(name.toLowerCase())) return name;
-  for (let i = 2; ; i += 1) {
-    const next = `${name.slice(0, NAME_MAX - String(i).length - 1)} ${i}`;
-    if (!taken.has(next.toLowerCase())) return next;
-  }
-}
-
-export function addLayer(
-  state: AnnotationLayerState,
-  { name, id = `layer-${crypto.randomUUID()}` }: { name?: string; id?: string } = {},
-): { state: AnnotationLayerState; layer: AnnotationLayer } | null {
-  const current = normalizeLayerState(state);
-  if (current.layers.length >= MAX_LAYERS) return null;
-  const layer = {
-    id,
-    name: distinctName(current.layers, cleanName(name, nextLayerName(current))),
-    visible: true,
-  };
-  return { state: normalizeLayerState({ ...current, layers: [...current.layers, layer] }), layer };
-}
-
-export function renameLayer(state: AnnotationLayerState, id: string, name: string): AnnotationLayerState {
-  const current = normalizeLayerState(state);
-  return {
-    ...current,
-    layers: current.layers.map((l) =>
-      l.id === id ? { ...l, name: distinctName(current.layers, cleanName(name, l.name), l.id) } : l,
-    ),
-  };
-}
-
 export function setLayerVisible(state: AnnotationLayerState, id: string, visible: boolean): AnnotationLayerState {
   const current = normalizeLayerState(state);
   return { ...current, layers: current.layers.map((l) => (l.id === id ? { ...l, visible } : l)) };
-}
-
-/** The default layer can't be deleted; a deleted layer's marks fall back to it. */
-export function deleteLayer(state: AnnotationLayerState, id: string): AnnotationLayerState {
-  const current = normalizeLayerState(state);
-  if (id === DEFAULT_LAYER_ID) return current;
-  return { ...current, layers: current.layers.filter((l) => l.id !== id) };
-}
-
-export function setPdfOpacity(state: AnnotationLayerState, opacity: number): AnnotationLayerState {
-  return { ...normalizeLayerState(state), pdfOpacity: clampOpacity(opacity) };
 }
 
 export function resolveActiveLayerId(state: AnnotationLayerState, id: string | null | undefined): string {

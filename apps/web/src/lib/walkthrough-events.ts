@@ -209,6 +209,18 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
     patch: WalkthroughStrokeStylePatch;
+    /** A drag in the colour picker: "preview" only shows, "cancel" drops what it showed, the rest save. */
+    phase?: "preview" | "commit" | "cancel";
+    /**
+     * For a pick of several marks. "box": `color` and the rest are the line and
+     * fill of a text box, as in the small bar over the pick. "words": they are
+     * its words', and only text boxes and callouts take them.
+     */
+    several?: "box" | "words";
+  };
+  /** Opens the picked text box or callout for typing. */
+  "walkthrough.stroke.text.edit.requested": {
+    walkthroughId: string;
   };
   "walkthrough.stroke.selectionStyle.changed": {
     walkthroughId: string;

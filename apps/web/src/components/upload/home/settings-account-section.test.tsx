@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
+import { updateAccountSettingsAction } from "@/app/actions/account-actions";
 import { AccountSection } from "./settings-account-section";
 
 const replace = vi.fn();
@@ -37,21 +38,25 @@ describe("AccountSection account deletion", () => {
     vi.clearAllMocks();
   });
 
-  it("shows save and discard only when the sharing defaults differ from the saved ones", () => {
-    render(<AccountSection user={user}><p>Connected sign-in methods</p></AccountSection>);
+  it("saves a sharing default when you pick it, with no Save bar, and puts it back if the save fails", async () => {
+    const save = vi.mocked(updateAccountSettingsAction);
+    save.mockResolvedValueOnce({ ok: false, reason: "No connection." });
+    render(<AccountSection user={user} />);
     const watermark = screen.getByRole("switch", { name: "Watermark" });
+    const before = String(DEFAULT_USER_PREFERENCES.watermark);
+    fireEvent.click(watermark);
+    expect(watermark.getAttribute("aria-checked")).not.toBe(before);
     expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
+    expect((await screen.findByRole("alert")).textContent).toContain("No connection.");
+    expect(save).toHaveBeenCalledWith({ preferences: { watermark: !DEFAULT_USER_PREFERENCES.watermark } });
+    expect(watermark.getAttribute("aria-checked")).toBe(before);
+
+    const next = { ...DEFAULT_USER_PREFERENCES, watermark: !DEFAULT_USER_PREFERENCES.watermark };
+    save.mockResolvedValueOnce({ ok: true, displayName: "Owner", preferences: next });
     fireEvent.click(watermark);
-    const save = screen.getByRole("button", { name: "Save changes" });
-    // The bar sits in Sharing defaults, before anything passed in.
-    expect(save.compareDocumentPosition(screen.getByText("Connected sign-in methods")))
-      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    fireEvent.click(watermark);
-    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
-    fireEvent.click(watermark);
-    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
-    expect(watermark.getAttribute("aria-checked")).toBe(String(DEFAULT_USER_PREFERENCES.watermark));
-    expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(watermark.getAttribute("aria-checked")).toBe(String(next.watermark));
   });
 
   it("requires the exact email and explains what happens to shared Company content", () => {

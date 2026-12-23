@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PinnedToolsToggle } from "./pinned-tools-toggle";
-import { createFavoriteToolsStore } from "./favorite-tools-store";
+import { createWalkthruPinnedToolsStore } from "./pinned-tools";
 
 afterEach(() => {
   cleanup();
@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe("PinnedToolsToggle", () => {
   it("shows and hides the pinned tools bar with Survey's pin and words", () => {
-    const store = createFavoriteToolsStore();
+    const store = createWalkthruPinnedToolsStore();
     store.setVisible(true);
     render(<PinnedToolsToggle store={store} />);
     const button = screen.getByRole("button", { name: "Pinned tools" });

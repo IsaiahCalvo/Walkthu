@@ -8,6 +8,7 @@ import {
   isValidAnnotationMeasure,
   type AnnotationMeasure,
   type MeasureScale,
+  copyMeasureScale,
   isValidMeasureScale,
 } from "@/lib/measure/measure-scale";
 
@@ -356,15 +357,7 @@ function samePoint(
 function copyMeasure(measure: AnnotationMeasure): AnnotationMeasure {
   return {
     kind: measure.kind,
-    ...(measure.scale
-      ? {
-          scale: {
-            ptPerUnit: measure.scale.ptPerUnit,
-            unit: measure.scale.unit,
-            label: measure.scale.label,
-          },
-        }
-      : {}),
+    ...(measure.scale ? { scale: copyMeasureScale(measure.scale) } : {}),
   };
 }
 
@@ -813,7 +806,7 @@ export function normalizeAnnotationStroke(
               value.shape as NonNullable<CanonicalAnnotationStroke["shape"]>,
             ),
           }),
-      ...(value.pageScale === undefined ? {} : { pageScale: { ...value.pageScale } }),
+      ...(value.pageScale === undefined ? {} : { pageScale: copyMeasureScale(value.pageScale as MeasureScale) }),
       ...(value.measure === undefined
         ? {}
         : { measure: copyMeasure(value.measure as AnnotationMeasure) }),

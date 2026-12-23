@@ -1,3 +1,4 @@
+import { isDimensionLine } from "@/lib/measure/measure-marks";
 // Map Walkthrough's stored annotation shapes into the normalized
 // ExportAnnotation model the adapters consume. This is the ONLY module that
 // knows about AnnotationStroke's storage layout (freehand centerline, post-
@@ -144,6 +145,7 @@ function mapShape(
         strokeWidthPx,
         opacity,
         ...(lineStyle ? { lineStyle } : {}),
+        ...(shapeKind === "rect" ? { squareCorners: true as const } : {}),
       }];
     }
   }
@@ -184,6 +186,7 @@ function mapShape(
     color,
     strokeWidthPx,
     opacity,
+    ...(shapeKind === "rect" ? { squareCorners: true as const } : {}),
     ...(lineStyle ? { lineStyle } : {}),
     ...(heads ? { arrowheads: heads } : {}),
     ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),
@@ -263,6 +266,7 @@ export function mapSourceAnnotation(
         widthPct: Math.max(...xs) - leftPct,
         heightPct: Math.max(...ys) - topPct,
         value: stroke.text.value,
+        fontSizePx: stroke.text.fontSizePx,
         color: stroke.color,
         opacity: stroke.opacity,
       }];
@@ -290,6 +294,19 @@ export function mapSourceAnnotation(
   // 1) Shape marker wins.
   const shapeKind = stroke.shape?.kind;
   if (shapeKind) {
+    const measured = stroke.geometry.type === "centerline" ? toPctPoints(stroke.geometry.segments[0] ?? []) : [];
+    if (stroke.measure && isDimensionLine(stroke.measure.kind, measured)) {
+      return [{
+        type: "dimension",
+        id: source.id,
+        points: [measured[0]!, measured[1]!],
+        ...(stroke.measure.scale ? { scale: { ...stroke.measure.scale } } : {}),
+        color: stroke.color,
+        opacity: stroke.opacity,
+        strokeWidthPx: stroke.widthPx,
+        lineStyle: stroke.lineStyle === "cloud" ? undefined : stroke.lineStyle,
+      }];
+    }
     const mapped = mapShape(source, shapeKind);
     if (mapped.length === 0) {
       throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");

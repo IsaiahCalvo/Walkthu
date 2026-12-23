@@ -17,6 +17,8 @@ import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { TooltipHost } from "@/components/tooltip-host";
 import { HomeBoot } from "@/components/tab-shell/home-boot";
 import type { CurrentUser } from "@/lib/auth";
+import { isDesktopApp } from "@/lib/desktop/desktop-app";
+import { DesktopOffline } from "@/components/desktop/desktop-offline";
 import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import {
@@ -171,18 +173,25 @@ function SpaShell() {
       isNightly,
       isDev: import.meta.env.DEV,
     });
-    // A stall at the sign-in service is retried inside loadBootstrap; only
-    // a real answer (or none at all) draws the signed-out page (KAL-957).
-    loadBootstrap<BootstrapPayload>({ isCancelled: () => cancelled })
-      .then((data) => {
-        if (!cancelled) setBootstrap(data ?? signedOut());
-      })
-      .catch(() => {
-        if (!cancelled) setBootstrap(signedOut());
+    const ask = () => loadBootstrap<BootstrapPayload>({ isCancelled: () => cancelled });
+    const show = (data: BootstrapPayload | null) => {
+      if (!cancelled) setBootstrap(data ?? signedOut());
+    };
+    let stopAccount: (() => void) | undefined;
+    if (isDesktopApp()) {
+      // The desktop app opens signed in with no internet (KAL-993).
+      void import("@/lib/desktop/kept-account").then(({ watchDesktopAccount }) => {
+        if (!cancelled) stopAccount = watchDesktopAccount(ask, show);
       });
+    } else {
+      // A stall at the sign-in service is retried inside loadBootstrap; only
+      // a real answer (or none at all) draws the signed-out page (KAL-957).
+      ask().then(show, () => show(null));
+    }
 
     return () => {
       cancelled = true;
+      stopAccount?.();
       stopWatching?.();
     };
   }, [refreshNonce]);
@@ -228,6 +237,7 @@ function SpaShell() {
       )}
       <AppearanceSync />
       <CrashReporter />
+      {isDesktopApp() && user && !blockedFromNightly ? <DesktopOffline key={user.id} userId={user.id} /> : null}
       <FocusRingSource />
       <KeepOnScreen />
       <TooltipHost />

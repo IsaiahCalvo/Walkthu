@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { isClickOutsideDialog } from "./share-modal-behavior";
-import { SHARE_MODAL_CLASS } from "./share-modal-styles";
 import { VIEWER_TOOLS } from "./viewer-toolbar";
 import { FIT_OPTIONS, normalizePageNumberInput } from "./zoom-controls";
 import {
@@ -26,10 +25,10 @@ describe("viewer toolbar icon contract", () => {
       ["shape-polyline", "Polyline", "shape-polyline"],
       ["shape-line", "Line", "shape-line"],
       ["shape-arrow", "Arrow", "shape-arrow"],
-      ["measure-length", "Measure length", "measure-length"],
-      ["measure-area", "Measure area", "measure-area"],
-      ["measure-perimeter", "Measure perimeter", "measure-perimeter"],
-      ["measure-angle", "Measure angle", "measure-angle"],
+      ["measure-length", "Length", "measure-length"],
+      ["measure-area", "Area", "measure-area"],
+      ["measure-perimeter", "Perimeter", "measure-perimeter"],
+      ["measure-angle", "Angle", "measure-angle"],
       ["text", "Text", "survey-text"],
       ["callout", "Callout", "survey-callout"],
       ["stamp", "Stamp", "stamp"],
@@ -54,6 +53,7 @@ describe("viewer toolbar icon contract", () => {
 
   it("uses the requested viewer tool hotkeys", () => {
     expect(VIEWER_TOOL_HOTKEYS).toEqual({
+      m: "pan",
       v: "select",
       n: "place-node",
       p: "pen",
@@ -61,9 +61,12 @@ describe("viewer toolbar icon contract", () => {
       e: "eraser",
       r: "shape-rect",
       o: "shape-ellipse",
+      g: "shape-polygon",
+      k: "shape-polyline",
       l: "shape-line",
       a: "shape-arrow",
       t: "text",
+      q: "callout",
     });
     expect(getViewerToolHotkey("V")).toBe("select");
     expect(getViewerToolHotkey("n")).toBe("place-node");
@@ -85,15 +88,7 @@ describe("viewer toolbar icon contract", () => {
     ).toBe(false);
   });
 
-  it("centers the share modal over the blurred viewer", () => {
-    expect(SHARE_MODAL_CLASS).toContain("fixed");
-    expect(SHARE_MODAL_CLASS).toContain("left-1/2");
-    expect(SHARE_MODAL_CLASS).toContain("top-1/2");
-    expect(SHARE_MODAL_CLASS).toContain("-translate-x-1/2");
-    expect(SHARE_MODAL_CLASS).toContain("-translate-y-1/2");
-  });
-
-  it("only treats clicks outside the share modal box as backdrop clicks", () => {
+  it("only treats clicks outside the dialog box as backdrop clicks", () => {
     const bounds = { left: 100, right: 500, top: 100, bottom: 400 };
 
     expect(isClickOutsideDialog(bounds, { clientX: 120, clientY: 120 })).toBe(false);
