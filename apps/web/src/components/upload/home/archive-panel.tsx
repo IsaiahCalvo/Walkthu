@@ -5,6 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
+import { deleteTemplatesAction } from "@/app/actions/template-actions";
+import { deleteTemplateForeverAction, listArchivedTemplatesAction, restoreTemplatesAction } from "@/app/actions/template-archive-actions";
 import { archiveSuiteProject, listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
 import {
   BUTTON_PRIMARY,
@@ -48,30 +50,34 @@ import type { Walkthrough } from "./home-types";
 import { announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
+import { planLimitWords } from "@/lib/purchase-ui";
 import { matchesSearch } from "@/lib/search-match";
 import { searchedFor } from "@/components/clear-search";
 
 type DocumentRow = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
 
-/** One row of Archive: a Walkthru document, or a project in Survey's Archive. */
+/** One row of Archive: a Walkthru document or template, or a project in
+ * Survey's Archive. */
 export type ArchiveEntry = {
   /** The row's own key: the kind and the id, as the two may share an id. */
   key: string;
   id: string;
-  kind: "document" | "project";
+  kind: "document" | "project" | "template";
   name: string;
   archivedAt: string | null;
   /** When Survey's sweep deletes it forever (projects only). */
   expiresAt?: string | null;
   /** The Survey documents that went with a project. */
   documentCount?: number;
+  /** A template's Categories, by name. */
+  categories?: string[];
   updatedAt?: string | null;
   pages?: number;
   thumbnail?: Walkthrough["thumbnail"];
 };
 
 export type ArchiveSort = { key: "archived" | "name"; dir: "asc" | "desc" };
-export type ArchiveFilter = "all" | "document" | "project";
+export type ArchiveFilter = "all" | ArchiveEntry["kind"];
 
 export const PROJECT_FOREVER_IN_SURVEY = "Delete a project forever in Survey";
 /** Walkthru deletes nothing by a clock. */
@@ -81,7 +87,10 @@ const FILTERS: ReadonlyArray<{ id: ArchiveFilter; label: string }> = [
   { id: "all", label: "All" },
   { id: "document", label: "Documents" },
   { id: "project", label: "Projects" },
+  { id: "template", label: "Templates" },
 ];
+
+export const KIND_NAME = { document: "Document", project: "Project", template: "Template" } as const;
 
 const FILTER_MENU_WIDTH = 168;
 
@@ -128,7 +137,7 @@ const isUrgent = (entry: ArchiveEntry) => (daysLeft(entry.expiresAt) ?? Infinity
 export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
   const kind = entry.kind === "project"
     ? `Project${entry.documentCount ? ` · ${countLabel(entry.documentCount, "Survey document")}` : ""}`
-    : "Document";
+    : KIND_NAME[entry.kind];
   const archived = fmtLongDate(entry.archivedAt);
   return [kind, archived ? `Archived ${archived}` : "", deletesInLabel(entry.expiresAt, now)].filter(Boolean).join(" · ");
 }
@@ -143,11 +152,11 @@ const ROW_THUMB = 44;
 
 /**
  * Home's Archive, built as Survey's (ArchiveScreen, KAL-932): your own
- * documents deleted from Documents, and your projects deleted from Home or
+ * documents and templates, deleted from their lists, and your projects deleted from Home or
  * Survey (with their Survey documents), to restore. Each row says when it
  * was archived; a project says when Survey deletes it for good (Walkthru's
- * own documents wait until you delete them). Documents also delete forever
- * here; a project is deleted forever in Survey.
+ * own documents and templates wait until you delete them). They also delete
+ * forever here; a project is deleted forever in Survey.
  *
  * On a desktop a click shows the row in the preview pane, as Documents does;
  * More and a right-click hold Restore and Delete forever, and so does the
@@ -164,6 +173,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
 }) {
   const [documents, setDocuments] = useState<DocumentRow[] | null>(null);
   const [projects, setProjects] = useState<ArchiveEntry[]>([]);
+  const [templates, setTemplates] = useState<ArchiveEntry[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
@@ -195,6 +205,10 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
         documentCount: row.documentCount,
       })));
     }, () => {});
+    Promise.resolve().then(listArchivedTemplatesAction).then((rows) => {
+      if (!active) return;
+      setTemplates(rows.map((row) => ({ key: `template:${row.id}`, kind: "template", ...row })));
+    }, () => {});
     return () => { active = false; };
   }, [attempt]);
 
@@ -202,11 +216,12 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     ? [
       ...documents.map((row): ArchiveEntry => ({
         key: `document:${row.id}`, id: row.id, kind: "document", name: row.name, archivedAt: row.archived_at ?? null,
-        updatedAt: row.updated_at, pages: row.floors, thumbnail: row.thumbnail,
+        updatedAt: row.updated_at, pages: row.pages, thumbnail: row.thumbnail,
       })),
       ...projects,
+      ...templates,
     ]
-    : null, [documents, projects]);
+    : null, [documents, projects, templates]);
 
   const search = query.trim().toLowerCase();
   const visible = useMemo(
@@ -279,7 +294,9 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   async function archiveAgain(rows: ArchiveEntry[]) {
     let failed = 0;
     for (const row of rows) {
-      const ok = row.kind === "project"
+      const ok = row.kind === "template"
+        ? await deleteTemplatesAction([row.id]).then((result) => result.ok && result.deleted === 1, () => false)
+        : row.kind === "project"
         ? await archiveSuiteProject(row.id).then(() => true, () => false)
         : (await setDocumentArchived(row.id, true).catch(() => ({ ok: false as const }))).ok;
       if (!ok) failed += 1;
@@ -294,13 +311,17 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     if (!rows.length || busy) return;
     const one = rows.length === 1;
     const docs = rows.filter(({ kind }) => kind === "document");
-    if (remove && rows.length !== docs.length) {
+    const nouns = new Set(rows.map(({ kind }) => kind));
+    const noun = nouns.size === 1 ? rows[0].kind : "item";
+    if (remove && nouns.has("project")) {
       toast.show({ text: PROJECT_FOREVER_IN_SURVEY });
       return;
     }
     if (remove && !await confirm({
-      title: one ? `Delete “${rows[0].name}” forever?` : `Delete ${rows.length} documents forever?`,
-      message: `${one ? "Its" : "Their"} Nodes, photos, notes and recordings go too. This can’t be undone.`,
+      title: one ? `Delete “${rows[0].name}” forever?` : `Delete ${countLabel(rows.length, noun)} forever?`,
+      message: docs.length
+        ? `${one ? "Its" : "Their"} Nodes, photos, notes and recordings go too. This can’t be undone.`
+        : `${one ? "Its" : "Their"} Categories go too. Nodes already placed keep their look. This can’t be undone.`,
       confirmLabel: "Delete forever",
       danger: true,
     })) return;
@@ -308,16 +329,26 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     setError("");
     const done: ArchiveEntry[] = [];
     let failed = 0;
+    let reason = "";
     try {
       if (remove) {
         // 100 at a time, as the action takes (KAL-931 D13).
-        const { deleted } = await deleteWalkthroughsInChunks(rows.map(({ id }) => id));
-        const gone = new Set(deleted);
+        const gone = new Set(docs.length ? (await deleteWalkthroughsInChunks(docs.map(({ id }) => id))).deleted : []);
+        for (const row of rows) {
+          if (row.kind !== "template") continue;
+          const result = await deleteTemplateForeverAction(row.id).catch(() => ({ ok: false as const }));
+          if (result.ok) gone.add(row.id);
+        }
         done.push(...rows.filter(({ id }) => gone.has(id)));
         failed = rows.length - done.length;
       } else {
         for (const row of rows) {
-          const ok = row.kind === "project"
+          const ok = row.kind === "template"
+            ? await restoreTemplatesAction([row.id]).then((result) => {
+              if (!result.ok) reason = result.reason;
+              return result.ok;
+            }, () => false)
+            : row.kind === "project"
             ? await restoreSuiteProject(row.id).then(() => true, () => false)
             : (await setDocumentArchived(row.id, false).catch(() => ({ ok: false as const }))).ok;
           if (ok) done.push(row);
@@ -330,17 +361,20 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     const doneKeys = new Set(done.map(({ key }) => key));
     setDocuments((previous) => previous?.filter(({ id }) => !doneKeys.has(`document:${id}`)) ?? null);
     setProjects((previous) => previous.filter(({ key }) => !doneKeys.has(key)));
+    setTemplates((previous) => previous.filter(({ key }) => !doneKeys.has(key)));
     if (!remove && done.length) {
       announceDocumentsRestored(done.filter(({ kind }) => kind === "document").map(({ id }) => id));
       onRestore();
     }
     if (failed === 0 && done.length === picked.length) exitSelectMode();
-    const noun = rows.every(({ kind }) => kind === "project") ? "project" : rows.every(({ kind }) => kind === "document") ? "document" : "item";
     toast.show({
       kind: failed ? "error" : "ok",
       undo: !remove && done.length ? () => { void archiveAgain(done); } : undefined,
       many: done.length > 1,
-      text: one && !failed
+      text: one && failed && reason
+        // The Free plan's own limit: trying again never works.
+        ? planLimitWords(reason)
+        : one && !failed
         ? `${remove ? "Deleted" : "Restored"} “${rows[0].name}”`
         : batchResultMessage(done.length, failed, remove
           ? { past: "deleted", verb: "delete", noun }
@@ -517,7 +551,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                 top={96}
                 icon="clock"
                 line="Nothing in Archive"
-                description="Documents you delete wait here until you restore them or delete them forever. Projects wait 30 days."
+                description="Documents and templates you delete wait here until you restore them or delete them forever. Projects wait 30 days."
                 actionIcon="document"
                 actionLabel={onOpenDocuments ? "Go to documents" : undefined}
                 onAction={onOpenDocuments}
@@ -555,7 +589,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                 {phone ? null : <span>Days remaining</span>}
                 {phone ? null : <span />}
               </div>
-              <ul className={phone ? "divide-y divide-[var(--rule)]" : ""} aria-label="Archived documents and projects">
+              <ul className={phone ? "divide-y divide-[var(--rule)]" : ""} aria-label="Archived documents, projects and templates">
                 {visible.map((entry) => {
                   const isPicked = selected.has(entry.key);
                   const project = entry.kind === "project";
@@ -589,7 +623,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                       <button {...pick} aria-label={entry.name} className="absolute inset-0 cursor-pointer" />
                       <span className="pointer-events-none relative flex justify-center">{selectMode ? <SelectCheckbox checked={isPicked} /> : null}</span>
                       <span className="pointer-events-none relative flex justify-center text-[var(--ink-muted)]">
-                        {project ? <HomeIcon name="folder" size={24} style={{ width: 24, height: 24 }} /> : (
+                        {project || entry.kind === "template" ? <HomeIcon name={project ? "folder" : "template"} size={24} style={{ width: 24, height: 24 }} /> : (
                           <RowPictureHeight.Provider value={ROW_THUMB}>
                             <RowPictureMaxWidth.Provider value={46}>
                               <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={entry.thumbnail} variant="row" />
@@ -601,7 +635,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                         <span className="truncate text-[13px] font-semibold text-[var(--ink)]" data-archive-name="">{entry.name}</span>
                         {entry.documentCount ? <span className="ml-2 shrink-0 text-[11px] text-[var(--ink-muted)]">{countLabel(entry.documentCount, "Survey document")}</span> : null}
                       </span>
-                      <span className="archive-col-type pointer-events-none relative text-[12px] text-[var(--ink-muted)]">{project ? "Project" : "Document"}</span>
+                      <span className="archive-col-type pointer-events-none relative text-[12px] text-[var(--ink-muted)]">{KIND_NAME[entry.kind]}</span>
                       <span className="pointer-events-none relative text-[11px] tabular-nums text-[var(--ink)]">{fmtLongDate(entry.archivedAt) || "\u2014"}</span>
                       <span className="pointer-events-none relative text-[11px] tabular-nums" style={{ color: isUrgent(entry) ? "var(--danger-text)" : "var(--ink)" }}>{keptFor(entry)}</span>
                       <span className="relative flex justify-center">

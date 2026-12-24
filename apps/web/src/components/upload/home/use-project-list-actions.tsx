@@ -1,17 +1,18 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import { useConfirmDialog } from "@/components/confirm-dialog";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { archiveSuiteProject, renameSuiteProject, restoreSuiteProject } from "@/lib/suite/project-client";
-import { PROJECT_NAME_MAX, isLooseSurveyDocuments, type ProjectAssets, type ProjectEntry } from "@/lib/suite/project-types";
+import { PROJECT_NAME_MAX, isLooseSurveyDocuments, type ProjectEntry } from "@/lib/suite/project-types";
 import { archivedMessage, batchResultMessage } from "./document-selection";
-import type { HomeToastInput } from "./home-toast";
+import { HOME_UNDO_TOAST_MS, type HomeToastInput } from "./home-toast";
+import { duplicateProject, leaveProject } from "./project-data";
 import { forgetDropProjects } from "./document-drag";
 import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
 import { failureReason, failureWords } from "@/vendor/survey-home/failureWords.js";
 
-export const PROJECT_OWNER_ONLY = "Only the project’s owner can delete it.";
-export const PROJECT_EDIT_ONLY = "You need edit access to rename this project.";
+/** Survey's own words for what a role may not do. */
+export const PROJECT_OWNER_ONLY = "Only the project owner can do this";
+export const PROJECT_EDIT_ONLY = "Viewers can look but not change this project";
 
 /** Why a project can't be renamed or deleted here, or null when it can.
  * Only the person who made a project may delete it (Survey's
@@ -23,67 +24,11 @@ export function projectActionReason(entry: ProjectEntry, action: "rename" | "del
 }
 
 /**
- * What Delete does to a project's contents, counted for its confirm (null:
- * unknown). `survey`: your own Survey documents, the ones that go to
- * Archive with it (Survey's archive_project takes only the maker's).
- * `walkthru`: your own Walkthru documents in it, which stay in Documents.
- * `drawings`: its Plot drawings, which stay with it.
- */
-export type ProjectCounts = { survey: number; walkthru: number; drawings: number } | null;
-
-export async function readCounts(projectId: string, userId: string | null | undefined): Promise<ProjectCounts> {
-  if (!userId) return null;
-  try {
-    const response = await fetch(`/api/suite/projects?project=${encodeURIComponent(projectId)}`, { cache: "no-store" });
-    if (!response.ok) return null;
-    const detail = (await response.json()) as Partial<ProjectAssets>;
-    const surveyDocs = detail.documents ?? [];
-    // Without owners the count can't be trusted: say it without a number.
-    if (surveyDocs.some(({ ownerId }) => !ownerId)) return null;
-    return {
-      survey: surveyDocs.filter(({ ownerId }) => ownerId === userId).length,
-      walkthru: (detail.walks ?? []).filter(({ ownerId }) => ownerId === userId).length,
-      drawings: detail.drawings?.length ?? 0,
-    };
-  } catch {
-    return null;
-  }
-}
-
-const count = (n: number, kind: string, noun = "document") => `${n} ${kind ? `${kind} ` : ""}${noun}${n === 1 ? "" : "s"}`;
-
-/**
- * The words of Delete's confirm: which of your documents go to Archive with
- * the project, that the people it is shared with lose it, how long it waits
- * there, and what stays where it is.
- */
-export function deleteProjectMessage(entries: readonly ProjectEntry[], counts: readonly ProjectCounts[]): string {
-  const known = counts.every(Boolean);
-  const survey = counts.reduce((sum, item) => sum + (item?.survey ?? 0), 0);
-  const walkthru = counts.reduce((sum, item) => sum + (item?.walkthru ?? 0), 0);
-  const drawings = counts.reduce((sum, item) => sum + (item?.drawings ?? 0), 0);
-  const one = entries.length === 1;
-  const it = one ? "it" : "them";
-  const goes = !known
-    ? `${one ? "It goes" : "They go"} to Archive with your Survey documents in ${it}.`
-    : survey
-      ? `${one ? "It goes" : "They go"} to Archive with your ${count(survey, "Survey")} in ${it}.`
-      : `${one ? "It goes" : "They go"} to Archive.`;
-  const shared = ` Anyone ${one ? "it is" : "they are"} shared with loses access, and their own documents in ${it} stay theirs.`;
-  const back = ` You can restore ${it} from Archive for 30 days; after that Survey deletes ${it} for good.`;
-  const plot = drawings ? ` ${one ? "Its" : "Their"} ${count(drawings, "Plot", "drawing")} ${drawings === 1 ? "stays" : "stay"} with ${it}.` : "";
-  const stay = walkthru
-    ? ` Your ${count(walkthru, "Walkthru")} in ${it} ${walkthru === 1 ? "stays" : "stay"} in Documents.`
-    : "";
-  return `${goes}${shared}${back}${plot}${stay}`;
-}
-
-/**
- * Rename and Delete for Home's project list (KAL-932). Delete is Survey's
- * own project Archive: the project and its Survey documents go together,
- * owner only, after a confirm that counts them, with Undo here and Restore
- * in Home's Archive. The list hides a deleted project at once and shows a
- * renamed one's new name before the server's next answer.
+ * What the project list's menu does to a project. Delete is Survey's own
+ * project Archive: the project and its Survey documents go together, owner
+ * only, at once with Undo here and Restore in Home's Archive. The list hides
+ * a project that went at once and shows a renamed one's new name before the
+ * server's next answer.
  */
 export function useProjectListActions({
   showToast,
@@ -92,13 +37,12 @@ export function useProjectListActions({
 }: {
   showToast: (toast: HomeToastInput) => void;
   onChanged: () => void;
-  /** Who is signed in: Delete's confirm counts only their own documents. */
+  /** Who is signed in: Leave takes them off the project. */
   userId?: string | null;
 }) {
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(() => new Set());
   const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
   const [renaming, setRenaming] = useState<ProjectEntry | null>(null);
-  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const hide = useCallback((ids: readonly string[], hidden: boolean) => {
     setHiddenIds((prev) => {
@@ -132,14 +76,6 @@ export function useProjectListActions({
 
   const archive = useCallback(async (entries: readonly ProjectEntry[]) => {
     if (!entries.length) return;
-    const counts = await Promise.all(entries.map(({ id }) => readCounts(id, userId)));
-    const one = entries.length === 1;
-    if (!await confirm({
-      title: one ? `Delete “${entries[0].name}”?` : `Delete ${entries.length} projects?`,
-      message: deleteProjectMessage(entries, counts),
-      confirmLabel: "Delete",
-      danger: true,
-    })) return;
     hide(entries.map(({ id }) => id), true);
     const done: ProjectEntry[] = [];
     let firstError = "";
@@ -171,7 +107,61 @@ export function useProjectListActions({
       return;
     }
     showToast({ text: archivedMessage(done.length, "project"), undo, many: done.length > 1 });
-  }, [confirm, hide, onChanged, restore, showToast, userId]);
+  }, [hide, onChanged, restore, showToast]);
+
+  // Leaving waits for its Undo, or happens at once when this page goes away.
+  const leavingNow = useRef(new Map<string, () => void>());
+  useEffect(() => {
+    const waiting = leavingNow.current;
+    return () => { for (const go of [...waiting.values()]) go(); };
+  }, []);
+  const leave = useCallback((entry: ProjectEntry) => {
+    if (!userId) return;
+    hide([entry.id], true);
+    const go = () => {
+      clearTimeout(timer);
+      leavingNow.current.delete(entry.id);
+      leaveProject(entry.id, userId).then(() => {
+        forgetDropProjects();
+        onChanged();
+      }, (error: unknown) => {
+        hide([entry.id], false);
+        showToast({ kind: "error", text: failureWords("Could not save that change", error) });
+      });
+    };
+    const timer = setTimeout(go, HOME_UNDO_TOAST_MS);
+    leavingNow.current.set(entry.id, go);
+    showToast({
+      text: `You left ${entry.name}`,
+      undo: () => {
+        clearTimeout(timer);
+        leavingNow.current.delete(entry.id);
+        hide([entry.id], false);
+      },
+    });
+  }, [hide, onChanged, showToast, userId]);
+
+  /** Copies projects one after another; `taken` are the names in the list. */
+  const duplicate = useCallback(async (entries: readonly ProjectEntry[], taken: readonly string[]) => {
+    const names = [...taken];
+    let done = 0;
+    showToast({ text: entries.length === 1 ? "Copying the project…" : `Copying ${entries.length} projects…`, duration: 60_000 });
+    try {
+      for (const entry of entries) {
+        names.push((await duplicateProject(entry, names)).name);
+        done += 1;
+      }
+      showToast({ text: done === 1
+        ? "Project copied. Only you can see the copy until you share it."
+        : `${done} projects copied. Only you can see the copies until you share them.` });
+    } catch (error) {
+      showToast({ kind: "error", text: `${done ? `${done} of ${entries.length} copied. ` : ""}${failureWords("Couldn’t duplicate the projects", error, { alwaysSay: Boolean(done) })}` });
+    }
+    if (done) {
+      forgetDropProjects();
+      onChanged();
+    }
+  }, [onChanged, showToast]);
 
   // The same renamed entry each render, so an effect keyed on the picked
   // project doesn't run again for an object that only looks new.
@@ -233,11 +223,8 @@ export function useProjectListActions({
     rename: setRenaming,
     renameTo,
     archive,
-    dialog: (
-      <>
-        {renameDialog}
-        {confirmDialog}
-      </>
-    ),
+    leave,
+    duplicate,
+    dialog: renameDialog,
   };
 }

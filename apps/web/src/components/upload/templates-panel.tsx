@@ -6,6 +6,7 @@ import { BUTTON_PRIMARY, FIELD, PAGE_CARD, buttonClass } from "./home/home-contr
 import { isPanelsOverlay } from "@/lib/phone-layout";
 import { SelectToggle } from "./home/select-mode-bar";
 import { useHomePhone, useHomeTwoPane } from "./home/home-pointer";
+import { inStoredOrder } from "./home/home-sortable";
 import { useHomeToast } from "./home/home-toast";
 import { useBackLayer } from "@/lib/back-layer";
 import {
@@ -35,8 +36,7 @@ import { useEdgeSwipeBack } from "./templates/use-edge-swipe-back";
 import type { SwipeAction } from "./home/swipe-actions-row";
 import {
   NO_OTHER_TEMPLATE_REASON,
-  TEMPLATE_LIMIT_DUPLICATE_REASON,
-  TEMPLATE_LIMIT_REASON,
+  templateLimitWords,
   categoryCountLabel,
   categoryMenuItems,
   phoneShowsDetail,
@@ -54,7 +54,7 @@ import {
   rememberIncomingShares,
   showIncomingShares,
 } from "./templates/incoming-shares-hint";
-import { planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
+import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { DialogScrim } from "@/components/dialog-presence";
@@ -86,6 +86,36 @@ function scrollParent(element: HTMLElement | null): HTMLElement | null {
     node = node.parentElement;
   }
   return (document.scrollingElement as HTMLElement | null) ?? null;
+}
+
+const ORDER_KEY = "walkthru.home.templates.order";
+
+/** The list's own order, kept on this device as Survey keeps its. */
+function readTemplateOrder(): string[] {
+  try {
+    const kept: unknown = JSON.parse(window.localStorage.getItem(ORDER_KEY) ?? "[]");
+    return Array.isArray(kept) ? kept.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function keepTemplateOrder(ids: string[]) {
+  try {
+    window.localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
+  } catch {
+    // Storage blocked: the order lasts for this visit.
+  }
+}
+
+/** Cancel and Save for the open Node look, beside the page's count. */
+function LookEdits({ pending, onCancel, onSave }: { pending: boolean; onCancel: () => void; onSave: () => void }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2" data-testid="template-look-edits">
+      <button type="button" disabled={pending} onClick={onCancel} className={`${buttonClass("ghost", "sm")} h-[22px]!`}>Cancel</button>
+      <button type="button" disabled={pending} aria-busy={pending || undefined} onClick={onSave} className={`${buttonClass("primary", "sm")} h-[22px]!`}>Save</button>
+    </span>
+  );
 }
 
 /** A closed menu's rows (it keeps what it showed while it fades). */
@@ -183,6 +213,7 @@ export function TemplatesPanel({
     toggleTemplateSelection,
     duplicateTemplates,
     deleteTemplates,
+    restoreTemplates,
     openTemplateShareDialog,
     startCategorySelectMode,
     exitCategorySelectMode,
@@ -190,6 +221,8 @@ export function TemplatesPanel({
     reorderCategoryIds,
     duplicateCategories,
     deleteCategories,
+    restoreCategories,
+    saveCategoryTypes,
     openCategoryDestinationDialog,
     openCategoryShareDialog,
     cancelShareDialog,
@@ -277,14 +310,11 @@ export function TemplatesPanel({
     if (iconOnlyNotice) showToast({ text: "Node set to icon only" });
   }, [iconOnlyNotice, showToast]);
   // A refused action is an error toast, as Home's are; the plan limit's
-  // carries Upgrade to Pro. Nothing opens in the page and pushes it down.
+  // carries See plans. Nothing opens in the page and pushes it down.
   useEffect(() => {
     if (!error) return;
-    showToast({
-      text: planLimitWords(error),
-      kind: "error",
-      action: isTemplateLimitError(error) && !purchaseUiHidden() ? { label: "Upgrade to Pro", onClick: handleUpgradeClick } : undefined,
-    });
+    if (isTemplateLimitError(error)) showTemplateLimit();
+    else showToast({ text: error, kind: "error" });
     setError(null);
   });
 
@@ -405,7 +435,7 @@ export function TemplatesPanel({
   // doesn't know of.
   const overlayOpen = Boolean(
     lookSheetOpen || templateMenu || categoryMenu || shareDialog || destinationDialog ||
-      acceptCategoryShareDialog || framingOpen || editorActions.confirmDialog,
+      acceptCategoryShareDialog || framingOpen,
   );
   useEdgeSwipeBack({
     enabled: phoneDetail && !overlayOpen,
@@ -496,12 +526,14 @@ export function TemplatesPanel({
   // The page head's search narrows the list only; the open template stays.
   const [templateQuery, setTemplateQuery] = useState("");
   const templateNeedle = templateQuery.trim().toLowerCase();
+  const [templateOrder, setTemplateOrder] = useState(readTemplateOrder);
+  const orderedTemplates = inStoredOrder(templates, templateOrder);
   const listedTemplates = templateNeedle
-    ? templates.filter((template) =>
+    ? orderedTemplates.filter((template) =>
         matchesSearch(template.name, templateNeedle)
         || template.nodeTypes.some((category) => matchesSearch(category.name, templateNeedle)),
       )
-    : templates;
+    : orderedTemplates;
   // Select acts on what the list shows (Survey's visibleSelectedIds): a
   // template the search hides is never duplicated, shared or deleted.
   // Shared templates can't be ticked at all: the server would skip them.
@@ -562,6 +594,13 @@ export function TemplatesPanel({
       listedTemplates.findIndex((template) => ids.includes(template.id)),
     );
     void deleteTemplates(ids).then((deletedIds) => {
+      if (deletedIds.length) {
+        showToast({
+          text: deletedIds.length === 1 ? "Moved to Archive" : `Moved ${deletedIds.length} templates to Archive`,
+          undo: () => restoreTemplates(deletedIds),
+          many: deletedIds.length > 1,
+        });
+      }
       // A phone showing the deleted template goes back to the list.
       if (openedTemplateId && deletedIds.includes(openedTemplateId)) setOpenedTemplateId(null);
       focusAfterTemplateDelete(deletedIds, fromIndex);
@@ -575,6 +614,33 @@ export function TemplatesPanel({
     router.push?.("/?section=settings&tab=subscription");
   };
 
+  /** The Free plan's limit, said the way a project's is. */
+  function showTemplateLimit() {
+    showToast({
+      kind: "warn",
+      text: templateLimitWords(templateLimit ?? 1),
+      action: purchaseUiHidden() ? undefined : { label: "See plans", onClick: handleUpgradeClick },
+    });
+  }
+
+  function duplicateOrExplain(ids: string[]) {
+    if (atTemplateLimit) showTemplateLimit();
+    else duplicateTemplates(ids);
+  }
+
+  function deleteCategoriesWithUndo(ids: string[]) {
+    const templateId = selectedTemplateId;
+    const name = selectedTemplate?.nodeTypes.find((type) => type.id === ids[0])?.name ?? "Category";
+    void deleteCategories(ids).then((deleted) => {
+      if (!deleted) return;
+      showToast({
+        text: ids.length === 1 ? `Deleted “${name}”` : `Deleted ${ids.length} Categories`,
+        undo: () => restoreCategories(templateId, ids),
+        many: ids.length > 1,
+      });
+    });
+  }
+
   function handleTemplateMenuAction(action: TemplateItemAction, templateId: string) {
     const template = templates.find((item) => item.id === templateId);
     if (!template) return;
@@ -585,9 +651,8 @@ export function TemplatesPanel({
       };
       if (template.id === selectedTemplateId) go();
       else afterLookEdits(go);
-    } else if (action === "duplicate" || action === "copy") {
-      // Survey's row Copy makes a copy of the template, the same as Duplicate.
-      duplicateTemplates([templateId]);
+    } else if (action === "duplicate") {
+      duplicateOrExplain([templateId]);
     } else if (action === "share") {
       openTemplateShareDialog([templateId]);
     } else if (action === "delete") {
@@ -601,7 +666,7 @@ export function TemplatesPanel({
     else if (action === "move") openCategoryDestinationDialog("move", [nodeTypeId]);
     else if (action === "copy") openCategoryDestinationDialog("copy", [nodeTypeId]);
     else if (action === "share") openCategoryShareDialog([nodeTypeId]);
-    else if (action === "delete") void deleteCategories([nodeTypeId]);
+    else if (action === "delete") deleteCategoriesWithUndo([nodeTypeId]);
   }
 
   /**
@@ -620,8 +685,7 @@ export function TemplatesPanel({
       .filter((item) => !omit.includes(item.action))
       .map((item) => ({
         key: item.action,
-        // The short word under the icon, the full phrase as its name (Home's swipe).
-        label: item.label.replace(/…/g, "").replace(/ forever$/, ""),
+        label: item.label,
         title: item.label,
         icon: <TemplateItemIcon action={item.action} />,
         danger: item.action === "delete",
@@ -630,7 +694,7 @@ export function TemplatesPanel({
       }));
   }
 
-  const appearanceEditor = (inSheet: boolean) => (
+  const appearanceEditor = (
     <TemplateAppearanceEditor
       selectedType={selectedType}
       ringColor={ringColor}
@@ -649,11 +713,9 @@ export function TemplatesPanel({
       pulseAdjustIconButton={pulseAdjustIconButton}
       uploadingIcon={uploadingIcon}
       pending={pending}
-      isAppearanceDirty={isAppearanceDirty}
       framingOpen={framingOpen}
       fileInputRef={fileInputRef}
       iconUploadAccept={ICON_UPLOAD_ACCEPT}
-      hideFooter={inSheet}
       readOnly={readOnly}
       onRenameDraftChange={(draft) => {
         setRenameDraft(draft);
@@ -683,8 +745,6 @@ export function TemplatesPanel({
       onFramingOpenChange={setFramingOpen}
       onUploadIcon={(file) => void uploadIcon(file)}
       onClearIcon={clearIcon}
-      onCancelEdits={dropLookEdits}
-      onSaveAppearance={saveLook}
       onResetAppearance={resetAppearance}
     />
   );
@@ -696,8 +756,7 @@ export function TemplatesPanel({
 
   function startCreateTemplate() {
     if (atTemplateLimit) {
-      if (purchaseUiHidden()) showToast({ text: TEMPLATE_LIMIT_REASON, kind: "error" });
-      else handleUpgradeClick();
+      showTemplateLimit();
       return;
     }
     // A new template opens once made, so unsaved look edits ask first.
@@ -714,9 +773,7 @@ export function TemplatesPanel({
       total={selectableTemplates.length}
       onSelectAll={toggleAllTemplates}
       allSelected={allTemplatesSelected}
-      onDuplicateSelected={() => duplicateTemplates(visibleSelectedTemplateIds)}
-      duplicateDisabled={atTemplateLimit}
-      duplicateDisabledReason={atTemplateLimit ? planLimitWords(TEMPLATE_LIMIT_DUPLICATE_REASON) : undefined}
+      onDuplicateSelected={() => duplicateOrExplain(visibleSelectedTemplateIds)}
       onShareSelected={() => openTemplateShareDialog(visibleSelectedTemplateIds)}
       onDeleteSelected={() => deleteTemplatesAndRefocus(visibleSelectedTemplateIds)}
       onExplain={explain}
@@ -734,12 +791,13 @@ export function TemplatesPanel({
       className="flex min-h-full w-full flex-col"
       style={{ background: "var(--paper-deep)" }}
     >
-      {editorActions.confirmDialog}
       <TemplatesPanelHeader
         templateCount={templates.length}
         matchCount={templateNeedle ? listedTemplates.length : undefined}
         atTemplateLimit={atTemplateLimit}
         phone={phone}
+        // A phone's look sheet has its own Cancel and Save.
+        edits={lookEdited && !phone ? <LookEdits pending={pending} onCancel={dropLookEdits} onSave={saveLook} /> : null}
         phoneHeaderSlot={phoneHeaderSlot}
         phoneCount={!phoneDetail && templateSelectMode ? `${visibleSelectedTemplateIds.length} selected` : undefined}
         phoneSelect={!phoneDetail ? (
@@ -756,8 +814,6 @@ export function TemplatesPanel({
           bar: templateSelectMode ? templateSelectBar : undefined,
           button: (
             <TemplateMainAction
-              atTemplateLimit={atTemplateLimit}
-              onUpgradeClick={handleUpgradeClick}
               onCreateClick={startCreateTemplate}
               pending={pending && creating}
             />
@@ -839,8 +895,6 @@ export function TemplatesPanel({
             searching={templateNeedle.length > 0}
             query={templateQuery}
             onClearSearch={() => setTemplateQuery("")}
-            atTemplateLimit={atTemplateLimit}
-            onUpgradeClick={handleUpgradeClick}
             createPending={pending && creating}
             onCreateClick={startCreateTemplate}
             headless={phoneHead}
@@ -855,13 +909,16 @@ export function TemplatesPanel({
             selectBar={templateSelectBar}
             isReadOnly={isReadOnly}
             onExplain={explain}
+            onReorder={templateNeedle ? undefined : (ids) => {
+              setTemplateOrder(ids);
+              keepTemplateOrder(ids);
+            }}
             swipeActions={(template) =>
               swipeFromMenu(
-                templateMenuItems({ readOnly: isReadOnly(template), atTemplateLimit }),
+                templateMenuItems({ readOnly: isReadOnly(template) }),
                 template.id,
                 handleTemplateMenuAction,
-                // The row's swipe keeps Duplicate, Share, Delete; Copy is in its menu.
-                ["rename", "copy"],
+                ["rename"],
               )
             }
             menuOpenId={templateMenu?.id ?? null}
@@ -887,7 +944,7 @@ export function TemplatesPanel({
                   description="Pick a template in the list to edit its Categories and how their Nodes look."
                 />
               ) : (
-                <NoTemplatesYet onCreate={atTemplateLimit ? undefined : startCreateTemplate} disabled={pending && creating} />
+                <NoTemplatesYet onCreate={startCreateTemplate} disabled={pending && creating} />
               )
             ) : (
               <>
@@ -935,7 +992,8 @@ export function TemplatesPanel({
                     onCopySelected={() => openCategoryDestinationDialog("copy", visibleSelectedCategoryIds)}
                     moveCopyDisabledReason={ownOtherTemplates.length > 0 ? undefined : NO_OTHER_TEMPLATE_REASON}
                     onShareSelected={() => openCategoryShareDialog(visibleSelectedCategoryIds)}
-                    onDeleteSelected={() => void deleteCategories(visibleSelectedCategoryIds)}
+                    onDeleteSelected={() => deleteCategoriesWithUndo(visibleSelectedCategoryIds)}
+                    onTypesChange={saveCategoryTypes}
                     readOnly={readOnly}
                     phone={phone}
                     renamingTypeId={tileRenameId}
@@ -977,7 +1035,7 @@ export function TemplatesPanel({
             data-testid="template-appearance-card"
             className={`grid min-w-0 content-start gap-4 overflow-y-auto p-4 ${onePane ? "" : "col-start-2 lg:col-start-auto"} ${PAGE_CARD}`}
           >
-            {appearanceEditor(false)}
+            {appearanceEditor}
           </aside>
         ) : null}
       </div>
@@ -998,7 +1056,7 @@ export function TemplatesPanel({
             setLookSheetOpen(false);
           }}
         >
-          <div className="grid gap-4">{appearanceEditor(true)}</div>
+          <div className="grid gap-4">{appearanceEditor}</div>
         </NodeLookSheet>
       ) : null}
 
@@ -1006,7 +1064,7 @@ export function TemplatesPanel({
       <TemplateItemMenu
         menu={templateMenu && menuTemplate ? templateMenu : null}
         label={menuTemplate ? `Actions for ${menuTemplate.name}` : "Template actions"}
-        items={menuTemplate ? templateMenuItems({ readOnly: isReadOnly(menuTemplate), atTemplateLimit }) : NO_MENU_ITEMS}
+        items={menuTemplate ? templateMenuItems({ readOnly: isReadOnly(menuTemplate) }) : NO_MENU_ITEMS}
         onAction={handleTemplateMenuAction}
         onClose={closeTemplateMenu}
         onExplain={explain}

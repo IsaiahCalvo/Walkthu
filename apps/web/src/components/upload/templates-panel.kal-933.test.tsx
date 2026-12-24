@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
   deleteTemplatesAction: vi.fn(),
   deleteTemplateNodeTypesAction: vi.fn(),
   duplicateTemplatesAction: vi.fn(),
+  restoreTemplatesAction: vi.fn(),
+  restoreTemplateCategoriesAction: vi.fn(),
   duplicateTemplateNodeTypesAction: vi.fn(),
   shareTemplateLibraryItemAction: vi.fn(),
   updateTemplateAction: vi.fn(),
@@ -38,6 +40,11 @@ vi.mock("@/app/actions/template-actions", () => ({
   shareTemplateLibraryItemAction: mocks.shareTemplateLibraryItemAction,
   updateTemplateAction: mocks.updateTemplateAction,
   updateTemplateNodeTypeAction: mocks.updateTemplateNodeTypeAction,
+}));
+
+vi.mock("@/app/actions/template-archive-actions", () => ({
+  restoreTemplatesAction: mocks.restoreTemplatesAction,
+  restoreTemplateCategoriesAction: mocks.restoreTemplateCategoriesAction,
 }));
 
 import { TemplatesPanel } from "./templates-panel";
@@ -81,13 +88,9 @@ function desktop() {
   stubPhoneMedia(false);
 }
 
-function categoryTile(name: string) {
-  const tile = screen
-    .getAllByRole("button", { name: new RegExp(`${name}$`) })
-    .find((button) => !button.hasAttribute("aria-label"));
-  if (!tile) throw new Error(`No tile for ${name}`);
-  return tile;
-}
+/** A Category row's own button (not its handle, arrow, name or ⋯). */
+const categoryTile = (name: string) =>
+  within(screen.getByTestId("template-editor-section")).getByRole("button", { name });
 
 function glyphField() {
   const field = within(screen.getByTestId("template-appearance-card"))
@@ -113,6 +116,8 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
     mocks.updateTemplateAction.mockResolvedValue({ ok: true });
     mocks.duplicateTemplatesAction.mockResolvedValue({ ok: true, duplicated: 1 });
     mocks.deleteTemplatesAction.mockResolvedValue({ ok: true, deleted: 1 });
+    mocks.restoreTemplatesAction.mockResolvedValue({ ok: true });
+    mocks.restoreTemplateCategoriesAction.mockResolvedValue({ ok: true });
     mocks.duplicateTemplateNodeTypesAction.mockResolvedValue({ ok: true, duplicated: 1 });
     mocks.deleteTemplateNodeTypesAction.mockResolvedValue({ ok: true, deleted: 1 });
   });
@@ -239,10 +244,9 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       fireEvent.click(list().getByRole("button", { name: "Select all" }));
       expect(list().getByRole("button", { name: "Select none" })).toBeTruthy();
 
-      fireEvent.click(list().getByRole("button", { name: "Delete forever" }));
-      const confirm = await screen.findByRole("alertdialog", { name: "Delete 2 templates forever?" });
-      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
+      fireEvent.click(list().getByRole("button", { name: "Delete" }));
       await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-1", "tpl-2"]));
+      expect(screen.queryByRole("alertdialog")).toBeNull();
     });
 
     it("None unticks the shown rows", async () => {
@@ -252,7 +256,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       fireEvent.click(list().getByRole("button", { name: "Select all" }));
       fireEvent.click(list().getByRole("button", { name: "Select none" }));
       expect(list().getByRole("button", { name: "Select all" })).toBeTruthy();
-      expect(list().getByRole("button", { name: "Delete forever" }).getAttribute("aria-disabled")).toBe("true");
+      expect(list().getByRole("button", { name: "Delete" }).getAttribute("aria-disabled")).toBe("true");
     });
 
     it("never ticks a shared template, and a tap on one says why", async () => {
@@ -266,9 +270,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toMatch(/Shared templates can.t be picked/);
 
       fireEvent.click(list().getByRole("button", { name: "Select all" }));
-      fireEvent.click(list().getByRole("button", { name: "Delete forever" }));
-      const confirm = await screen.findByRole("alertdialog", { name: "Delete this template forever?" });
-      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
+      fireEvent.click(list().getByRole("button", { name: "Delete" }));
       await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-1"]));
     });
 
@@ -277,9 +279,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       render(<TemplatesPanel templates={[security]} userId="me" />);
       await flush();
       fireEvent.click(screen.getByRole("button", { name: "More actions for Security" }));
-      fireEvent.click(screen.getByRole("menuitem", { name: /Delete forever/ }));
-      const confirm = await screen.findByRole("alertdialog");
-      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
       const alert = await screen.findByRole("alert");
       expect(alert.textContent).toBe("1 shared template wasn\u2019t deleted. Only a template\u2019s owner can delete it.");
       // Home's error toast (KAL-931), not a hand-made line.
@@ -298,24 +298,24 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(within(menu).getAllByRole("menuitem").map((row) => row.textContent)).toEqual([
         "Rename",
         "Duplicate",
-        "Copy",
         "Share",
-        "Delete forever",
+        "Delete",
       ]);
       fireEvent.click(within(menu).getByRole("menuitem", { name: "Duplicate" }));
       await waitFor(() => expect(mocks.duplicateTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
 
-      // Survey's row Copy makes a copy of the template, as Duplicate does.
-      mocks.duplicateTemplatesAction.mockClear();
-      fireEvent.click(screen.getByRole("button", { name: "More actions for Lighting" }));
-      fireEvent.click(within(screen.getByRole("menu", { name: "Actions for Lighting" })).getByRole("menuitem", { name: "Copy" }));
-      await waitFor(() => expect(mocks.duplicateTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
-
       fireEvent.contextMenu(screen.getByRole("button", { name: /^Lighting/ }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Delete forever" }));
-      const confirm = await screen.findByRole("alertdialog", { name: "Delete this template forever?" });
-      fireEvent.click(within(confirm).getByRole("button", { name: "Delete forever" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
       await waitFor(() => expect(mocks.deleteTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
+      // To Archive with Undo, no question first (KAL-1001).
+      expect(screen.queryByRole("alertdialog")).toBeNull();
+      const toast = (await screen.findAllByTestId("home-toast")).at(-1)!;
+      expect(toast.textContent).toBe("Moved to ArchiveUndo");
+      fireEvent.click(within(toast).getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(mocks.restoreTemplatesAction).toHaveBeenCalledWith(["tpl-2"]));
+      await waitFor(() =>
+        expect(within(screen.getByRole("complementary", { name: "Template list" })).getByRole("button", { name: /^Lighting/ })).toBeTruthy(),
+      );
     });
 
     it("shuts on a second click of its ⋯, on Tab, and moves with Home and End", async () => {
@@ -332,7 +332,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       fireEvent.click(more);
       const menu = screen.getByRole("menu");
       fireEvent.keyDown(menu, { key: "End" });
-      expect(document.activeElement?.textContent).toBe("Delete forever");
+      expect(document.activeElement?.textContent).toBe("Delete");
       fireEvent.keyDown(menu, { key: "Home" });
       expect(document.activeElement?.textContent).toBe("Rename");
       fireEvent.keyDown(menu, { key: "Tab" });
@@ -363,7 +363,7 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
         "Move",
         "Copy",
         "Share",
-        "Delete forever",
+        "Delete",
       ]);
       fireEvent.click(within(menu).getByRole("menuitem", { name: "Rename" }));
 
@@ -384,16 +384,16 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       expect(categoryTile("Entry door")).toBeTruthy();
     });
 
-    it("double-click on a tile renames it, and leaving it blank keeps the field open with its reason", async () => {
+    it("a click on a Category's name renames it, and leaving it blank keeps the field open with its reason", async () => {
       render(<TemplatesPanel templates={[security]} userId="me" />);
       await flush();
 
-      // An earlier test's menu or dialog closed on a click a moment ago;
-      // its guard against a double-click's second click (swallowTrailingClicks)
-      // is over by the time a person double-clicks again.
+      // An earlier test's menu closed on a click a moment ago; its guard
+      // against a double-click's second click (swallowTrailingClicks) is over
+      // by the time a person clicks again.
       const now = Date.now();
       const clock = vi.spyOn(Date, "now").mockReturnValue(now + 1000);
-      fireEvent.doubleClick(categoryTile("Door"));
+      fireEvent.click(screen.getByRole("button", { name: "Rename Door" }));
       clock.mockRestore();
       await flush();
       const field = screen.getByRole("textbox", { name: "Category name" });
@@ -440,6 +440,80 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
       await waitFor(() =>
         expect(copy).toHaveBeenCalledWith({ nodeTypeIds: ["door"], destinationTemplateId: "tpl-2" }),
       );
+    });
+  });
+
+  describe("Category Types (KAL-1001)", () => {
+    const typed = template("tpl-1", "Security", [
+      { ...nodeType("cam", "Camera"), category_types: [{ id: "a", name: "Dome" }, { id: "b", name: "PTZ" }] },
+      { ...nodeType("door", "Door"), category_types: [] },
+    ]);
+
+    it("opens a Category's Types from its arrow, and adds, renames and deletes one", async () => {
+      render(<TemplatesPanel templates={[typed]} userId="me" />);
+      await flush();
+      const lastTypes = () => mocks.updateTemplateNodeTypeAction.mock.calls.at(-1)?.[0].categoryTypes.map((type: { name: string }) => type.name);
+      expect(document.querySelectorAll("[data-category-type-count]")[0]!.textContent).toBe("2 types");
+      expect(document.querySelectorAll("[data-category-type-count]")[1]!.textContent).toBe("0 types");
+      fireEvent.click(screen.getByRole("button", { name: "Show the Types of Camera" }));
+      expect(screen.getByRole("button", { name: "Hide the Types of Camera" }).getAttribute("aria-expanded")).toBe("true");
+
+      const add = screen.getByRole("textbox", { name: "Add a Type to Camera" });
+      fireEvent.change(add, { target: { value: " Bullet " } });
+      fireEvent.submit(add.closest("form")!);
+      await waitFor(() => expect(lastTypes()).toEqual(["Dome", "PTZ", "Bullet"]));
+
+      // The same name twice is refused, in words, and nothing is saved.
+      const calls = mocks.updateTemplateNodeTypeAction.mock.calls.length;
+      fireEvent.change(add, { target: { value: "dome" } });
+      fireEvent.submit(add.closest("form")!);
+      await flush();
+      expect(screen.getByText('"dome" is already a Type of this Category.')).toBeTruthy();
+      expect(mocks.updateTemplateNodeTypeAction.mock.calls).toHaveLength(calls);
+
+      const name = screen.getByRole("textbox", { name: "Type name, Dome" });
+      fireEvent.change(name, { target: { value: "Mini dome" } });
+      fireEvent.blur(name);
+      await waitFor(() => expect(lastTypes()).toEqual(["Mini dome", "PTZ", "Bullet"]));
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete PTZ" }));
+      await waitFor(() => expect(lastTypes()).toEqual(["Mini dome", "Bullet"]));
+    });
+
+    it("shows no arrow or count while the database can't hold Types", async () => {
+      render(<TemplatesPanel templates={[security]} userId="me" />);
+      await flush();
+      expect(screen.queryByRole("button", { name: /the Types of/ })).toBeNull();
+      expect(document.querySelector("[data-category-type-count]")).toBeNull();
+    });
+
+    it("deletes a Category with Undo", async () => {
+      render(<TemplatesPanel templates={[typed]} userId="me" />);
+      await flush();
+      fireEvent.click(screen.getByRole("button", { name: "More actions for Door" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+      await waitFor(() => expect(mocks.deleteTemplateNodeTypesAction).toHaveBeenCalledWith(["door"]));
+      const toast = (await screen.findAllByTestId("home-toast")).at(-1)!;
+      expect(toast.textContent).toBe("Deleted “Door”Undo");
+      fireEvent.click(within(toast).getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(mocks.restoreTemplateCategoriesAction).toHaveBeenCalledWith({ templateId: "tpl-1", ids: ["door"] }));
+    });
+  });
+
+  describe("Cancel and Save by the count (KAL-1001)", () => {
+    it("show only while a look has edits; Cancel drops them, Save saves them", async () => {
+      render(<TemplatesPanel templates={[security]} userId="me" />);
+      await flush();
+      expect(screen.queryByTestId("template-look-edits")).toBeNull();
+      fireEvent.change(glyphField(), { target: { value: "Q" } });
+      fireEvent.click(within(screen.getByTestId("template-look-edits")).getByRole("button", { name: "Cancel" }));
+      await flush();
+      expect((glyphField() as HTMLInputElement).value).toBe("C");
+      expect(mocks.updateTemplateNodeTypeAction).not.toHaveBeenCalled();
+
+      fireEvent.change(glyphField(), { target: { value: "Q" } });
+      fireEvent.click(within(screen.getByTestId("template-look-edits")).getByRole("button", { name: "Save" }));
+      await waitFor(() => expect(mocks.updateTemplateNodeTypeAction).toHaveBeenCalledWith(expect.objectContaining({ nodeTypeId: "cam", glyph: "Q" })));
     });
   });
 
@@ -513,13 +587,12 @@ describe("TemplatesPanel template editing (KAL-933)", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "More actions for Company kit" }));
       const rows = screen.getAllByRole("menuitem");
-      // Duplicate and Copy make one's own copy (Survey); the rest are the owner's.
+      // Duplicate makes one's own copy (Survey); the rest are the owner's.
       expect(screen.getByRole("menuitem", { name: "Duplicate" }).getAttribute("aria-disabled")).toBeNull();
-      expect(screen.getByRole("menuitem", { name: "Copy" }).getAttribute("aria-disabled")).toBeNull();
       expect(
-        rows.filter((row) => row.textContent !== "Duplicate" && row.textContent !== "Copy").every((row) => row.getAttribute("aria-disabled") === "true"),
+        rows.filter((row) => row.textContent !== "Duplicate").every((row) => row.getAttribute("aria-disabled") === "true"),
       ).toBe(true);
-      expect(screen.getByRole("menuitem", { name: /^Delete forever/ }).getAttribute("data-tip")).toBe(
+      expect(screen.getByRole("menuitem", { name: /^Delete/ }).getAttribute("data-tip")).toBe(
         "Only the template owner can delete this template.",
       );
     });

@@ -15,6 +15,20 @@ follows the same rules as Survey's and Plot's:
   what failed, why, and what to do (KAL-1003).
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.
 
+The project page's rules (KAL-1001) keep Survey's folders, because they import
+each other:
+
+- `home/accessRows.js`, `home/inviteSendSummary.js`: Manage team's invites.
+- `home/projectNameRules.js`: a project's name, and a copy's name.
+- `library/`: My library and Company library, offline too.
+- `projectAccess/`: Project settings and who may open a project.
+- `projectItems/`: the words of the Activity tab (`projectItems.js` is there
+  for the words it lends).
+- `projectPhotos/`: the Photos tab's groups, filters and file names.
+- `teamPlus/teamCsv.js`: inviting people from a CSV file, and the team list as
+  one.
+- `utils/searchText.js`: how a search matches.
+
 Never edit the `.js` files here. Change them in Survey, then copy them:
 
     node scripts/sync-survey-home.mjs ../Survey

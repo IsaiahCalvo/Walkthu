@@ -3,6 +3,7 @@ import {
   categoryCountLabel,
   categoryMenuItems,
   phoneShowsDetail,
+  templateLimitWords,
   templateIsReadOnly,
   templateMenuItems,
 } from "./template-panel-model";
@@ -16,24 +17,18 @@ describe("template panel model (KAL-933)", () => {
     expect(templateIsReadOnly(null, "me")).toBe(false);
   });
 
-  it("offers Rename, Duplicate, Copy, Share, Delete forever on a template row (Survey's order), each saying why when off", () => {
-    expect(templateMenuItems({ readOnly: false, atTemplateLimit: false })).toEqual([
+  it("offers Rename, Duplicate, Share, Delete on a template row (Survey's order), each saying why when off", () => {
+    expect(templateMenuItems({ readOnly: false })).toEqual([
       { action: "rename", label: "Rename", disabledReason: undefined },
-      { action: "duplicate", label: "Duplicate", disabledReason: undefined },
-      { action: "copy", label: "Copy", disabledReason: undefined },
+      { action: "duplicate", label: "Duplicate" },
       { action: "share", label: "Share", disabledReason: undefined },
-      { action: "delete", label: "Delete forever", disabledReason: undefined },
+      { action: "delete", label: "Delete", disabledReason: undefined },
     ]);
-    const limited = templateMenuItems({ readOnly: false, atTemplateLimit: true });
-    expect(limited.find((item) => item.action === "duplicate")?.disabledReason).toMatch(/Free plan limit/);
-    expect(limited.find((item) => item.action === "copy")?.disabledReason).toMatch(/Free plan limit.*copy/);
-    expect(limited.find((item) => item.action === "rename")?.disabledReason).toBeUndefined();
-    const shared = templateMenuItems({ readOnly: true, atTemplateLimit: false });
+    const shared = templateMenuItems({ readOnly: true });
     // A shared template can still be duplicated into one's own (Survey).
     expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBeUndefined();
-    expect(shared.find((item) => item.action === "copy")?.disabledReason).toBeUndefined();
     expect(
-      shared.filter((item) => item.action !== "duplicate" && item.action !== "copy").every((item) => item.disabledReason?.startsWith("Only the template owner")),
+      shared.filter((item) => item.action !== "duplicate").every((item) => item.disabledReason?.startsWith("Only the template owner")),
     ).toBe(true);
   });
 
@@ -50,6 +45,11 @@ describe("template panel model (KAL-933)", () => {
         (item) => item.disabledReason === "Still saving this category.",
       ),
     ).toBe(true);
+  });
+
+  it("says the Free limit with its number (KAL-1001)", () => {
+    expect(templateLimitWords(1)).toBe("You\u2019ve reached the limit of 1 template on the Free plan. Upgrade to Pro for unlimited templates.");
+    expect(templateLimitWords(3)).toContain("3 templates");
   });
 
   it("counts Categories in words", () => {

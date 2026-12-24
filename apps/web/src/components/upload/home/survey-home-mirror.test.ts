@@ -1,6 +1,6 @@
 // KAL-966: Home's shared rules are Survey's own files, byte for byte.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { archiveRowMeta } from "./archive-panel";
 import { splitFileNameMiddle } from "./file-name-display";
@@ -15,9 +15,18 @@ const manifest = JSON.parse(read("../../../vendor/survey-home/manifest.json").to
 describe("Survey's Home rules", () => {
   it("are Survey's copies, unedited", () => {
     const files = Object.keys(manifest.files);
-    expect(files.sort()).toEqual(["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/userColors.js"]);
+    expect(files.sort()).toEqual([
+      "src/home/accessRows.js", "src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js",
+      "src/home/fileNameDisplay.js", "src/home/inviteSendSummary.js", "src/home/paperTemplates.js", "src/home/projectNameRules.js",
+      "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js",
+      "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js",
+      "src/utils/failureWords.js", "src/utils/searchText.js", "src/utils/userColors.js",
+    ]);
     for (const file of files) {
-      const bytes = read(`../../../vendor/survey-home/${file.split("/").pop()}`);
+      const copy = (rel: string) => new URL(`../../../vendor/survey-home/${rel}`, import.meta.url);
+      // The project page's rules import each other, so they keep Survey's folders.
+      const tree = copy(file.slice("src/".length));
+      const bytes = readFileSync(existsSync(tree) ? tree : copy(file.split("/").pop()!));
       expect(createHash("sha256").update(bytes).digest("hex"), file).toBe(manifest.files[file]);
     }
   });

@@ -19,6 +19,7 @@ import {
 } from "./details-transcripts";
 import { loadOwnerCategoriesInUse } from "./owner-categories";
 import {
+  leaveArchivedTemplates,
   loadScopedNodeTypes,
   loadTemplatesForNodeTypes,
 } from "./details-templates";
@@ -410,7 +411,7 @@ export async function getWalkthroughDetails(
   const ownerCategoriesPromise = Object.values(nodeTypeErrors).some(Boolean)
     ? Promise.resolve([])
     : loadOwnerCategoriesInUse({ walkthroughId, nodes: nodes ?? [], nodeTypes: readableNodeTypes });
-  const [floorsWithUrls, , { templates: templateRows, templatesErr }, ownerCategories] =
+  const [floorsWithUrls, , { templates: templateRows, archivedTemplateIds, templatesErr }, ownerCategories] =
     await Promise.all([
       floorsWithUrlsPromise,
       nodeTypeIconUrlsPromise,
@@ -549,7 +550,7 @@ export async function getWalkthroughDetails(
     floors: floorsWithUrls,
     shares: (shares as ShareRecord[] | null) ?? [],
     nodes: mappedNodes,
-    nodeTypes: nodeTypeRows,
+    nodeTypes: leaveArchivedTemplates(nodeTypeRows, archivedTemplateIds),
     templates: templateRows,
     mediaAssets: allMedia,
     notes: allNotes,

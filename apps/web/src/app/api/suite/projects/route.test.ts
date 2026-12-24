@@ -289,7 +289,7 @@ it("can create a free-plan unlinked document once a document is archived", async
   expect(mocks.rpc).not.toHaveBeenCalled();
 });
 
-it("lists your own Survey documents in no project as the Survey documents entry", async () => {
+it("lists your own Survey documents in no project as the No project entry", async () => {
   mocks.filter.order.mockReturnValueOnce(mocks.filter).mockResolvedValueOnce({ data: [{ id, name: "Loose plan" }], error: null });
   const response = await GET(new Request(url + "?project=survey-documents"));
   expect(mocks.from).toHaveBeenCalledWith("documents");
@@ -297,7 +297,7 @@ it("lists your own Survey documents in no project as the Survey documents entry"
   expect(mocks.filter.is).toHaveBeenCalledWith("project_id", null);
   expect(mocks.rpc).not.toHaveBeenCalled();
   await expect(response.json()).resolves.toEqual({
-    project: { id: "survey-documents", name: "Survey documents", role: "loose" },
+    project: { id: "survey-documents", name: "No project", role: "loose" },
     walks: [], documents: [{ id, name: "Loose plan" }], drawings: [],
   });
 });

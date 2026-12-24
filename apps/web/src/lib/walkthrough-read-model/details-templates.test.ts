@@ -107,7 +107,7 @@ describe("walkthrough detail template loading", () => {
         supabase: supabase as never,
         nodeTypes: [makeNodeType({ template_id: null })],
       }),
-    ).resolves.toEqual({ templates: [], templatesErr: null });
+    ).resolves.toEqual({ templates: [], archivedTemplateIds: new Set(), templatesErr: null });
 
     expect(supabase.from).not.toHaveBeenCalled();
   });
@@ -130,6 +130,7 @@ describe("walkthrough detail template loading", () => {
           nodeTypes: [expect.objectContaining({ template_id: "template-1" })],
         }),
       ],
+      archivedTemplateIds: new Set(),
       templatesErr: null,
     });
 

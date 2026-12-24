@@ -60,22 +60,20 @@ describe("template navigation", () => {
     expect(screen.queryByRole("button", { name: "New template" })).toBeNull();
   });
 
-  it("puts New template at the head of the list, and Upgrade there at the plan limit", () => {
+  it("puts New template at the head of the list, and says More need Pro by the count at the plan limit", () => {
     const onCreateClick = vi.fn();
-    const onUpgradeClick = vi.fn();
     const props = {
       templates: [template("template-1", "Electrical")],
       selectedTemplateId: "template-1",
       onSelectTemplate: vi.fn(),
       onStartSelect: vi.fn(),
     };
-    const { rerender } = render(<TemplateListSidebar {...props} onCreateClick={onCreateClick} />);
+    render(<TemplateListSidebar {...props} onCreateClick={onCreateClick} />);
     fireEvent.click(screen.getByRole("button", { name: "New template" }));
     expect(onCreateClick).toHaveBeenCalledTimes(1);
-    rerender(<TemplateListSidebar {...props} onCreateClick={onCreateClick} atTemplateLimit onUpgradeClick={onUpgradeClick} />);
-    expect(screen.queryByRole("button", { name: "New template" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Upgrade to Pro" }));
-    expect(onUpgradeClick).toHaveBeenCalledTimes(1);
+    render(<TemplatesPanelHeader templateCount={1} query="" onQueryChange={vi.fn()} atTemplateLimit />);
+    expect(screen.getByRole("banner").textContent).toContain("1 template");
+    expect(screen.getByText("More need Pro")).toBeTruthy();
   });
 
   it("says when a search matches no template", () => {
@@ -218,7 +216,7 @@ describe("template navigation", () => {
     expect(shareButton.textContent).toBe("");
     fireEvent.click(shareButton);
     expect(onShareSelected).toHaveBeenCalledTimes(1);
-    const deleteButton = screen.getByRole("button", { name: "Delete forever" });
+    const deleteButton = screen.getByRole("button", { name: "Delete" });
     expect(deleteButton.textContent).toBe("");
     fireEvent.click(deleteButton);
     expect(onDeleteSelected).toHaveBeenCalledTimes(1);

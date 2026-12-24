@@ -12,6 +12,7 @@ export const PHONE_SECTIONS: ReadonlyArray<{ key: HomeSection; icon: HomeIconNam
   { key: "home", icon: "document", label: "Documents" },
   { key: "projects", icon: "folder", label: "Projects" },
   { key: "templates", icon: "template", label: "Templates" },
+  { key: "library", icon: "library", label: "Library" },
 ];
 
 /** The title the phone header shows for a section. */

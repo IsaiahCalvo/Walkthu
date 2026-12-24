@@ -1,3 +1,4 @@
+import type { CategoryType } from "@/lib/category-types";
 import type { RecordingLevelProfile, RecordingPauseSpan } from "@walkthrough/shared";
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import type { TextMarkup } from "@/lib/text-markup";
@@ -48,6 +49,7 @@ export type WalkthroughSummary = {
   // (e.g. WalkthroughDetails extension) continue to compile.
   stats?: {
     floors: number;
+    pages?: number;
     nodes: number;
     notes: number;
     photos: number;
@@ -294,6 +296,8 @@ export type NodeTypeRecord = {
   icon_offset_y: number | null;
   icon_scale: number | null;
   sort_order?: number;
+  /** Its Types (PTZ under Camera). Absent while the database can't hold them. */
+  category_types?: CategoryType[];
   iconSignedUrl?: string | null;
   iconSignedUrlExpiresAt?: string | null;
 };

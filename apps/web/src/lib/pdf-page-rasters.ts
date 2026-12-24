@@ -2,6 +2,7 @@ import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
 import { walkthroughStoragePath } from "@walkthrough/shared";
 import { createClient } from "@/utils/supabase/client";
 import { encodePdfPreviewCanvas } from "./pdf-first-page-preview";
+import { MAX_PAGE_RASTERS } from "./pdf-page-raster-limit";
 
 // The phone app has no PDF view, so it shows pictures of the pages. Page 1 is
 // the "first-page.jpg" preview saved with the upload. This saves one picture
@@ -13,8 +14,7 @@ import { encodePdfPreviewCanvas } from "./pdf-first-page-preview";
 
 const BUCKET = "walkthrough-assets";
 const MAX_PAGE_EDGE_PX = 1_280;
-/** Past this many pages the rest are skipped, to bound time and storage. */
-export const MAX_PAGE_RASTERS = 100;
+export { MAX_PAGE_RASTERS };
 
 export function pageRasterFilename(pageNumber: number): string {
   return `page-${pageNumber}.jpg`;

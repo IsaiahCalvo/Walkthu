@@ -4,7 +4,7 @@ import { SkeletonBlock } from "@/components/skeleton/skeleton";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
-import type { ArchiveEntry } from "./archive-panel";
+import { KIND_NAME, type ArchiveEntry } from "./archive-panel";
 import { buttonClass, LABEL } from "./home-control-classes";
 import { fmtLongDate } from "./home-formatters";
 import { HomeIcon } from "./home-icons";
@@ -30,8 +30,10 @@ export function ArchivePreviewPane({ entry, kept, urgent, busy = false, deleteRe
   onExplain: (reason: string) => void;
 }) {
   const project = entry.kind === "project";
+  const template = entry.kind === "template";
   const meta = [
-    project ? "Project" : "Document",
+    KIND_NAME[entry.kind],
+    entry.categories ? countLabel(entry.categories.length, "Category", "Categories") : null,
     project && entry.documentCount ? countLabel(entry.documentCount, "Survey document") : null,
     entry.pages ? countLabel(entry.pages, "page") : null,
   ].filter(Boolean).join(" · ");
@@ -62,6 +64,12 @@ export function ArchivePreviewPane({ entry, kept, urgent, busy = false, deleteRe
         <div className="mt-3.5 flex h-[120px] flex-none items-center justify-center rounded-[6px] bg-[var(--bg-elev-2)] text-[var(--ink-muted)]" aria-hidden="true">
           <HomeIcon name="folder" size={40} />
         </div>
+      ) : template ? (
+        <ul aria-label="Categories" className="mt-3.5 min-h-0 shrink overflow-y-auto rounded-[6px] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] text-[var(--ink)]">
+          {entry.categories?.length
+            ? entry.categories.map((name, at) => <li key={`${at}:${name}`} className="truncate py-1">{name}</li>)
+            : <li className="py-1 text-[var(--ink-muted)]">No Categories in this template.</li>}
+        </ul>
       ) : (
         <div className="mt-3.5 flex min-h-0 shrink flex-col">
           <WalkthroughThumbnail key={entry.id} walkthroughId={entry.id} thumbnail={entry.thumbnail} variant="preview" priority />
@@ -69,7 +77,7 @@ export function ArchivePreviewPane({ entry, kept, urgent, busy = false, deleteRe
       )}
       <dl className="mt-3.5 grid flex-none gap-2.5">
         <Fact label="Archived">{fmtLongDate(entry.archivedAt) || "—"}</Fact>
-        {project ? null : <Fact label="Last edited">{fmtLongDate(entry.updatedAt) || "—"}</Fact>}
+        {project || template ? null : <Fact label="Last edited">{fmtLongDate(entry.updatedAt) || "—"}</Fact>}
         <Fact label="Time remaining">
           <span style={{ color: urgent ? "var(--danger-text)" : undefined }}>{kept}</span>
         </Fact>

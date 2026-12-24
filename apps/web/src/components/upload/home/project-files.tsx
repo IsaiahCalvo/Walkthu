@@ -5,9 +5,12 @@ import { useBackLayer } from "@/lib/back-layer";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
-import { LABEL, PAGE_COUNT } from "./home-control-classes";
+import { searchedFor } from "@/components/clear-search";
+import { LABEL } from "./home-control-classes";
+import { HomeEmptyState } from "./home-empty-state";
 import { fmtLongDate, fmtShortWhen } from "./home-formatters";
 import { useProjectPeople } from "./project-people";
+import type { ProjectView } from "./project-view-switch";
 import type { Walkthrough } from "./home-types";
 import { useHomePhone } from "./home-pointer";
 import { useHomeToast } from "./home-toast";
@@ -60,7 +63,10 @@ export function ProjectFiles({
   entries,
   documentsById,
   editableWalkIds,
-  emptyText,
+  search = null,
+  onNew,
+  uploading = false,
+  view = "list",
   userId = null,
   onChanged,
 }: {
@@ -68,7 +74,12 @@ export function ProjectFiles({
   entries: ProjectAsset[];
   documentsById?: ReadonlyMap<string, Walkthrough>;
   editableWalkIds: string[];
-  emptyText: string;
+  /** A search that may hide files: its words, and how to clear it. */
+  search?: { query: string; onClear?: () => void } | null;
+  /** New / Import, offered when the project holds nothing. */
+  onNew?: () => void;
+  uploading?: boolean;
+  view?: ProjectView;
   userId?: string | null;
   /** The server changed: read the project and Home's list again. */
   onChanged?: () => void;
@@ -263,10 +274,10 @@ export function ProjectFiles({
   useEffect(() => () => documentDrag.end(), []);
 
   return (
-    <section ref={sectionRef} aria-label="Documents" className="min-w-0">
+    <section ref={sectionRef} aria-label="Files" className="min-w-0">
       <div className="flex min-h-7 flex-wrap items-center gap-1.5">
         <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
-          Documents
+          Files
           <span className="font-normal tabular-nums">{shown.length}</span>
         </h3>
         {shown.length ? (
@@ -292,7 +303,50 @@ export function ProjectFiles({
           </div>
         ) : null}
       </div>
-      {shown.length ? (
+      {shown.length && view === "grid" ? (
+        <ul className="home-tiles px-0! pt-1!">
+          {shown.map((entry) => {
+            const doc = documentsById?.get(entry.id);
+            const name = doc?.name ?? entry.name;
+            const isPicked = selected.has(entry.id);
+            const owner = ownerFace(ownerOf(entry, documentsById));
+            return (
+              <li
+                key={entry.id}
+                className={`home-tile group ${isPicked ? "is-selected" : ""}`}
+                onContextMenu={selectMode ? undefined : (event) => {
+                  event.preventDefault();
+                  rowMenu.open(entry, { x: event.clientX, y: event.clientY, touch: false });
+                }}
+              >
+                <button
+                  type="button"
+                  data-project-document={entry.id}
+                  aria-pressed={isPicked}
+                  aria-label={name}
+                  onClick={onRowClick(entry)}
+                  {...dragProps(entry)}
+                  className="flex w-full min-w-0 flex-1 cursor-pointer flex-col items-stretch rounded-[inherit] text-left transition-opacity [&_img]:pointer-events-none"
+                  style={{ opacity: draggingIds.has(entry.id) ? 0.5 : undefined }}
+                >
+                  <span className="home-tile__thumb">
+                    <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="fill" />
+                  </span>
+                  <span className="home-tile__foot">
+                    <span className="home-tile__text">
+                      <span className="home-tile__name">{name}</span>
+                      <span className="home-tile__meta">{[owner?.first, doc?.updated_at ? fmtShortWhen(doc.updated_at) : null].filter(Boolean).join(" · ") || "\u00a0"}</span>
+                    </span>
+                  </span>
+                </button>
+                {selectMode ? null : (
+                  <span className="home-tile__more"><RowMoreButton name={name} onOpen={(at) => rowMenu.open(entry, at)} /></span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : shown.length ? (
         <div className="min-w-0">
           <div role="presentation" className={`${FILE_GRID} pb-1.5 text-[11px] leading-[1.4] text-[var(--ink-muted)] phone:hidden!`} data-testid="project-documents-head">
             <span />
@@ -371,7 +425,19 @@ export function ProjectFiles({
           </ul>
         </div>
       ) : (
-        <p className={`px-2.5 py-2 ${PAGE_COUNT}`}>{emptyText}</p>
+        entries.length === 0 && search ? (
+          <HomeEmptyState icon="search" line="No files match your search." description={searchedFor(search.query)}
+            secondaryLabel={search.onClear ? "Clear search" : undefined} onSecondary={search.onClear} />
+        ) : (
+          <HomeEmptyState
+            icon="document"
+            line="No files in this project yet."
+            description={onNew ? "Make a new document, or bring in a PDF." : "Files people add here show up in this list."}
+            actionLabel={onNew ? "New / Import" : undefined}
+            onAction={onNew}
+            actionDisabled={uploading}
+          />
+        )
       )}
       <HomeRowMenu
         at={rowMenu.menu && menuRows.length ? rowMenu.menu.at : null}
