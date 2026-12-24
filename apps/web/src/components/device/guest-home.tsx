@@ -11,7 +11,7 @@ import { useAuthDialog } from "@/components/auth/auth-dialog";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { DialogExitHost } from "@/components/dialog-presence";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
-import { closeTabAndActivateFallback } from "@/components/tab-shell/tab-shell-close";
+import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "@/components/tab-shell/tab-shell-close";
 import { GUEST_TABS_OWNER, loadTabsFromStorage, useTabState, type TabId } from "@/components/tab-shell/tab-state";
 import { TabStrip } from "@/components/tab-shell/tab-strip";
 import { useDisableNativeZoom } from "@/components/tab-shell/use-disable-native-zoom";
@@ -170,6 +170,18 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
       tabs,
       activeIndex,
       closingIndex: index,
+      closeTab: close,
+      closeWalkthroughViewer: letGoOf,
+      activateHome: goHome,
+      activateWalkthrough: showFileInAddress,
+    });
+  }, [goHome, letGoOf]);
+  const closeTabs = useCallback((ids: readonly string[]) => {
+    const { tabs, activeIndex, closeTab: close } = tabRef.current;
+    closeTabsAndActivateFallback({
+      tabs,
+      activeIndex,
+      closingIds: ids,
       closeTab: close,
       closeWalkthroughViewer: letGoOf,
       activateHome: goHome,
@@ -388,6 +400,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
             setActive: tab.setActive,
             reorderTabs: tab.reorderTabs,
           }}
+          onCloseTabs={closeTabs}
           renameAsked={renameAsked}
           onRename={saveName}
           isNightly={webReleaseChannel() === "nightly"}
