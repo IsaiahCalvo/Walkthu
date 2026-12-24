@@ -1,6 +1,8 @@
 "use client";
 
-import type { Dispatch } from "react";
+import { useEffect, useRef, useState, type Dispatch } from "react";
+import { useIsReadonly } from "../viewer-mode";
+import { NewCategoryField } from "./new-category-field";
 import { useNodeCategoryChange } from "./use-node-category-change";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
@@ -10,6 +12,9 @@ const ROW_CLASS =
 const SWATCH_CLASS = "h-2.5 w-2.5 shrink-0 rounded-full border border-[var(--divider-on-surface)]";
 const SELECT_CLASS =
   "min-w-0 flex-1 cursor-pointer truncate rounded-sm bg-transparent py-0.5 text-[12px] text-[var(--text-on-surface)] outline-none hover:bg-[var(--surface-hover)] focus-visible:ring-1 focus-visible:ring-[var(--accent)] disabled:cursor-default disabled:opacity-60";
+
+/** The picker's last row; never a real Category's id. */
+const NEW_CATEGORY = "new-category";
 
 export type NodeTypePickerProps = {
   walkthroughId: string;
@@ -82,6 +87,14 @@ export function NodeTypePicker({
   const { changeCategory, disabled } = useNodeCategoryChange({
     walkthroughId, nodeId, nodeTypeId, dispatch,
   });
+  const readonly = useIsReadonly();
+  const [naming, setNaming] = useState(false);
+  // The Node may get its saved id, or another Category, while the new one
+  // is being made.
+  const changeRef = useRef(changeCategory);
+  useEffect(() => {
+    changeRef.current = changeCategory;
+  });
   const current = currentId ? nodeTypes.find((type) => type.id === currentId) : undefined;
   const swatchColor = current
     ? (current.color ?? current.fill_color ?? "transparent")
@@ -97,6 +110,15 @@ export function NodeTypePicker({
           borderColor: current?.color ?? undefined,
         }}
       />
+      {naming ? (
+        <NewCategoryField
+          walkthroughId={walkthroughId}
+          nodeTypes={nodeTypes.filter((type) => !isLibraryLeftover(type))}
+          onMade={(id) => void changeRef.current(id)}
+          onClose={() => setNaming(false)}
+        />
+      ) : (
+      <>
       <label className="sr-only" htmlFor={`node-type-${nodeId}`}>
         Category
       </label>
@@ -104,7 +126,10 @@ export function NodeTypePicker({
         id={`node-type-${nodeId}`}
         data-testid="node-type-select"
         value={currentId ?? ""}
-        onChange={(event) => changeCategory(event.target.value || null)}
+        onChange={(event) => {
+          if (event.target.value === NEW_CATEGORY) setNaming(true);
+          else void changeCategory(event.target.value || null);
+        }}
         disabled={disabled}
         className={SELECT_CLASS}
       >
@@ -129,7 +154,10 @@ export function NodeTypePicker({
         {currentId && !current ? (
           <option value={currentId}>Unknown category</option>
         ) : null}
+        {readonly ? null : <option value={NEW_CATEGORY}>New Category</option>}
       </select>
+      </>
+      )}
     </div>
   );
 }

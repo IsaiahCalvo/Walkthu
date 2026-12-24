@@ -4,7 +4,7 @@ import type { PenType } from "@/lib/markup-geometry/pen-types";
 import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
-import type { AnnotationRecord, AudioRangeRecord, NodeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AnnotationRecord, AudioRangeRecord, NodeRecord, NodeTypeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
 type WalkthroughNodeStatDeltaPayload = {
   walkthroughId?: string;
@@ -164,6 +164,8 @@ export type WalkthroughBrowserEventPayloads = {
   /** Bring this Node into view on the plan. */
   "walkthrough.node.show": { walkthroughId: string; node: NodeRecord };
   "walkthrough.nodeType.updated": WalkthroughNodeTypeUpdatedPayload;
+  /** A Category was made on this walk: add it to its list at once. */
+  "walkthrough.nodeType.created": { walkthroughId: string; nodeType: NodeTypeRecord };
   "walkthrough.notes.changed": WalkthroughNotesPayload;
   "walkthrough.notes.saved": Omit<WalkthroughNotesPayload, "delta">;
   "walkthrough.media.started": WalkthroughMediaStatDeltaPayload;
