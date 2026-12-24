@@ -183,6 +183,7 @@ function subtypeOf(annotation: ExportAnnotation): string {
     case "square":
       return "Square";
     case "circle":
+    case "counter":
       return "Circle";
     case "line":
     case "dimension":

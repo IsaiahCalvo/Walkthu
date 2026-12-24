@@ -52,6 +52,13 @@ describe("quickBarPick", () => {
     expect(quickBarPick([rect()], { count: 2, paint: [pdf] })).toBeUndefined();
   });
 
+  it("leaves Counter pins out of a pick's paint, as each count has its own", () => {
+    const pin = pen({ shape: { kind: "ellipse", fillColor: "#ef4444" }, counter: { seriesId: "a" } });
+    expect(quickBarPick([pin])).toMatchObject({ tool: "counter", lineCard: false, fillEach: false });
+    expect(quickBarPick([pin, pin])).toBeUndefined();
+    expect(quickBarPick([rect(), pin])).toMatchObject({ tool: "shape-rect", fillColor: "none" });
+  });
+
   it("says which settings differ", () => {
     const pick = quickBarPick([rect({ fillColor: "#00ff00" }), pen({ shape: { kind: "rect" }, color: "#0000ff", widthPx: 9 })])!;
     expect(pick.mixed).toEqual({ color: true, opacity: false, width: true, lineStyle: false, fill: true });

@@ -28,6 +28,7 @@ export const CONFIG = Object.freeze({
   entries: [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
+    "src/components/CounterSeriesMenu.jsx",
     "src/components/DismissBarrier.jsx",
     "src/components/PdfjsLinkLayer.jsx",
     "src/components/MeasureEditPopover.jsx",
@@ -63,6 +64,8 @@ export const CONFIG = Object.freeze({
     "src/utils/toolbarColourGroup.js",
     "src/utils/boxDragMove.js",
     "src/utils/calloutGeometry.js",
+    "src/utils/counterGeometry.js",
+    "src/utils/counterNumbering.js",
     "src/utils/drawSnap.js",
     "src/utils/eraserLook.js",
     "src/utils/focusRingSource.js",
@@ -103,6 +106,7 @@ export const CONFIG = Object.freeze({
   shims: [
     "src/agent/webmcp.js",
     "src/Icons.jsx",
+    "src/components/AnnotationDropdown.jsx",
     "src/components/DialogCard.jsx",
     "src/components/MeasureScaleDialog.jsx",
     "src/components/InsertImage.jsx",
@@ -118,6 +122,7 @@ export const CONFIG = Object.freeze({
   // them too. They import nothing but each other, and are copied like the rest.
   shared: [
     "supabase/functions/_shared/annotationToolCatalog.js",
+    "supabase/functions/_shared/utils/counterGeometry.js",
     "supabase/functions/_shared/utils/deepClone.js",
     "supabase/functions/_shared/utils/inkGeometryTransform.js",
     "supabase/functions/_shared/utils/inkPathNormalization.js",

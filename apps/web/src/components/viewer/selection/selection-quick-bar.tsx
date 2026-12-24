@@ -179,6 +179,9 @@ function turnGrabbers(frame: Element, parts: Element[]) {
   // degree box opens beside it (Survey).
   const words = parts.find((part) => part.matches('[data-selection-handle="dim-caption"]'))?.getBoundingClientRect();
   const turn = parts.find((part) => part.matches('[data-selection-handle="dim-caption-turn"]'));
+  // A Counter pin turns about its own middle, and has no degree box either.
+  const pin = parts.find((part) => part.matches("[data-counter-rotate-grabber]"));
+  if (pin) handles.push({ rect: pin.getBoundingClientRect(), centre, pill: false });
   if (words && turn) {
     handles.push({
       rect: turn.getBoundingClientRect(),

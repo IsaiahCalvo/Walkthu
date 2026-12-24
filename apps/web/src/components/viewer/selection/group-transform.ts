@@ -35,7 +35,7 @@ const FONT_MAX_PX = 200;
 
 type GroupStroke = Pick<
   CanonicalAnnotationStroke,
-  "rotationDeg" | "image" | "text" | "textMarkup" | "locked"
+  "rotationDeg" | "image" | "counter" | "text" | "textMarkup" | "locked"
 >;
 
 export function isRightAngle(angle: number, eps = 0.01): boolean {
@@ -58,7 +58,7 @@ export function markNeedsUniformGroupScale(
   handle: ResizeHandle | undefined,
 ): boolean {
   if (!isRightAngle(stroke.rotationDeg ?? 0)) return true;
-  if (stroke.image) return true;
+  if (stroke.image || stroke.counter) return true;
   if (stroke.text && textScalesFontFor(handle)) return true;
   return false;
 }
