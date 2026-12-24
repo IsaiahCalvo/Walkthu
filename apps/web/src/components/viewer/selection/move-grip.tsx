@@ -54,7 +54,7 @@ export function MoveGrip({ bounds, scale, handleScale, phone, hidden, ...press }
     const spotFree = grabberRoom(grip.ownerDocument, viewer);
     const check = () => {
       const at = page.getBoundingClientRect();
-      const turn = page.querySelector('[data-selection-handle="rotate"]')?.getBoundingClientRect();
+      const turn = page.querySelector('[data-selection-handle="rotate"], [data-pdf-imported-annotation-rotation-handle]')?.getBoundingClientRect();
       setSpot(
         pickMoveGripSpot({
           points: MOVE_GRIP_SPOTS.map(({ above: over, side }) => ({

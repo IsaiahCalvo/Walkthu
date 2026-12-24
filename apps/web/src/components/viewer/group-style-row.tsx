@@ -58,7 +58,7 @@ export function useGroupSheetBinding(group: GroupStyle | null, onStyle: OnStyle)
   return {
     values: {
       // Marks that are not all text have no words to set: a box, then.
-      tool: look.text ? "shape-rect" : look.tool,
+      tool: look.text ? "shape-rect" : look.colourOnly ? "highlighter" : look.tool,
       color: look.color,
       opacity: look.opacity,
       fillColor: look.fillColor,
@@ -70,6 +70,7 @@ export function useGroupSheetBinding(group: GroupStyle | null, onStyle: OnStyle)
       endArrowhead: ends?.end,
       penType: group.penType ? group.penType.value : undefined,
       showOpacity: group.opacity !== null,
+      showWidth: group.width,
       measure: !group.cloud && !ends,
       mixed: { paint: paintsDiffer(group), lineStyle: look.mixed?.lineStyle },
     },
