@@ -1,5 +1,6 @@
 "use client";
 
+import { signInDialog } from "@/components/auth/sign-in-dialog-host";
 import { askShellToSignIn } from "@/lib/native-shell-session";
 
 function hereAddress(): string {
@@ -18,6 +19,10 @@ export function signInHref(view?: "create"): string {
 export function goSignIn() {
   // The phone app has its own sign-in screen.
   if (askShellToSignIn(hereAddress())) return;
+  if (signInDialog.open) {
+    signInDialog.open();
+    return;
+  }
   window.location.assign(signInHref());
 }
 
@@ -43,6 +48,12 @@ export function SignInLink({
       onClick={(event) => {
         if (askShellToSignIn(hereAddress())) {
           event.preventDefault();
+          return;
+        }
+        // Over Home, unless asked for a new tab.
+        if (signInDialog.open && !(event.metaKey || event.ctrlKey || event.shiftKey)) {
+          event.preventDefault();
+          signInDialog.open(view);
           return;
         }
         event.currentTarget.href = signInHref(view);

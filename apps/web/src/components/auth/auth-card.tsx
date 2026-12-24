@@ -1,0 +1,475 @@
+"use client";
+
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
+import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import {
+  requestPasswordResetAction,
+  signInAction,
+  signInWithCompanyAction,
+  signInWithOAuthAction,
+  signUpAction,
+} from "@/app/auth/actions";
+import { Spinner } from "@/components/spinner";
+import { enabledOAuthProviders, OAUTH_PROVIDER_LABELS, type OAuthProvider } from "@/lib/auth-redirect";
+import Link from "@/lib/web-runtime/link";
+import { formatAuthActionError } from "./auth-action-error";
+import {
+  AUTH_CARD,
+  AUTH_ERROR,
+  AUTH_FOOT,
+  AUTH_INPUT,
+  AUTH_LABEL,
+  AUTH_LINK,
+  AUTH_NOTE,
+  AUTH_PROVIDER,
+  AUTH_SUB,
+  AUTH_TITLE,
+} from "./auth-look";
+import { AuthSubmitButton } from "./auth-submit-button";
+import { AuthTermsNote } from "./auth-terms-note";
+import { OAuthProviderIcon } from "./oauth-provider-icon";
+import { SignInPasswordField } from "./sign-in-form";
+import { SignUpFields } from "./sign-up-fields";
+import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "./turnstile-widget";
+
+export type AuthView = "create" | "forgot" | "company";
+
+/** The sign-in page's address for one of its cards, with the way back. */
+export function authHref(next: string, view?: AuthView): string {
+  const query = new URLSearchParams();
+  if (view) query.set("view", view);
+  if (next !== "/") query.set("next", next);
+  const text = query.toString();
+  return text ? `/auth?${text}` : "/auth";
+}
+
+// How many sign-in buttons the last visit showed. Production shows two
+// (Google and Microsoft), so a first visit reserves two.
+const KEPT_OAUTH_COUNT = "walkthru:auth-provider-count";
+const DEFAULT_OAUTH_COUNT = 2;
+
+function keptOAuthProviderCount(): number {
+  try {
+    const raw = globalThis.localStorage?.getItem(KEPT_OAUTH_COUNT);
+    const count = raw === null || raw === undefined ? NaN : Number(raw);
+    return Number.isInteger(count) && count >= 0 && count <= 3 ? count : DEFAULT_OAUTH_COUNT;
+  } catch {
+    return DEFAULT_OAUTH_COUNT;
+  }
+}
+
+function keepOAuthProviderCount(count: number) {
+  try {
+    globalThis.localStorage?.setItem(KEPT_OAUTH_COUNT, String(count));
+  } catch {
+    // Private mode: the next visit reserves the default.
+  }
+}
+
+/**
+ * The sign-in card: sign in, create an account, reset a password, company
+ * sign-in. The /auth page shows it for links; Home shows the same card as a
+ * dialog over itself (auth-dialog.tsx, KAL-1001), as Survey does.
+ */
+export function AuthForms({
+  view,
+  error,
+  notice,
+  justSignedUp = false,
+  next,
+  domain,
+  oauthProviders: bootstrapOAuthProviders,
+  noAccount = null,
+  onView,
+  answer = 0,
+  titleId,
+  dialog = false,
+}: {
+  view?: string;
+  error?: string;
+  /** A note that is not an error (sign-up received, reset link sent). */
+  notice?: string;
+  justSignedUp?: boolean;
+  /** Where to go once signed in; "/" is Home. */
+  next: string;
+  domain?: string;
+  oauthProviders?: OAuthProvider[];
+  /** "Continue without an account", where it is offered. */
+  noAccount?: ReactNode;
+  /** In the dialog: show another card in place. */
+  onView?: (view?: AuthView) => void;
+  /** Goes up with each answer shown in place, so the same error twice still ends the wait. */
+  answer?: number;
+  titleId?: string;
+  /** Inside a dialog's card, which draws the box itself. */
+  dialog?: boolean;
+}) {
+  const Title = dialog ? "h2" : "h1";
+  const card = dialog ? undefined : AUTH_CARD;
+  const [typedEmail, setTypedEmail] = useState("");
+  const [serverOAuthProviders, setServerOAuthProviders] = useState<OAuthProvider[] | null>(
+    bootstrapOAuthProviders ?? null,
+  );
+  // Which button is waiting on the server: "form" for a form's main button,
+  // else the provider pressed.
+  const [busyWith, setBusyWith] = useState<string | null>(null);
+  const busy = busyWith !== null;
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
+
+  useEffect(() => {
+    setSubmitError(null);
+    // An answer shown in place (a wrong password) ends the wait.
+    setBusyWith(null);
+  }, [view, error, notice, answer]);
+
+  useEffect(() => {
+    // That answer also used up the security check, so ask for a fresh one.
+    if (answer) setChallengeAttempt((attempt) => attempt + 1);
+  }, [answer]);
+
+  useEffect(() => {
+    // Back from Google or Microsoft: the browser can show this page again
+    // just as it was left, spinner and all.
+    const wake = (event: PageTransitionEvent) => {
+      if (event.persisted) setBusyWith(null);
+    };
+    window.addEventListener("pageshow", wake);
+    return () => window.removeEventListener("pageshow", wake);
+  }, []);
+
+  useEffect(() => {
+    if (bootstrapOAuthProviders !== undefined) {
+      setServerOAuthProviders(bootstrapOAuthProviders);
+    }
+  }, [bootstrapOAuthProviders]);
+
+  useEffect(() => {
+    // The email typed before an error or a notice is kept in a cookie.
+    const keepsEmail = Boolean(error || notice);
+    const needsAuthState = keepsEmail || bootstrapOAuthProviders === undefined;
+    if (!keepsEmail) {
+      setTypedEmail("");
+    }
+    if (!needsAuthState) {
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/_page-data/auth-state", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        if (keepsEmail && typeof data.typedEmail === "string") {
+          setTypedEmail(data.typedEmail);
+        }
+        if (Array.isArray(data.oauthProviders)) {
+          setServerOAuthProviders(data.oauthProviders);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [error, notice, bootstrapOAuthProviders]);
+
+  const nextField = next === "/" ? null : <input type="hidden" name="next" value={next} />;
+  const go = (nextView?: AuthView) => ({
+    href: authHref(next, nextView),
+    // The dialog changes its own card; the page follows the link.
+    onClick: onView
+      ? (event: React.MouseEvent) => {
+          event.preventDefault();
+          onView(nextView);
+        }
+      : undefined,
+  });
+  const isCreateView = view === "create";
+  const isForgotView = view === "forgot";
+  const isCompanyView = view === "company";
+  const knownOAuthProviders = bootstrapOAuthProviders ?? serverOAuthProviders;
+  const oauthProviders = knownOAuthProviders ?? enabledOAuthProviders();
+  // Until the server says which sign-in buttons exist, hold their space so
+  // the box does not grow when they arrive (layout shift, KAL-936).
+  const reservedProviderSlots =
+    knownOAuthProviders === null && oauthProviders.length === 0
+      ? keptOAuthProviderCount()
+      : 0;
+  useEffect(() => {
+    if (knownOAuthProviders) keepOAuthProviderCount(knownOAuthProviders.length);
+  }, [knownOAuthProviders]);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // As Survey: a card opens with the cursor in its first empty field. Not on
+    // a touch screen, where that throws the keyboard over half the page.
+    const page = pageRef.current;
+    if (!page || window.matchMedia?.("(pointer: coarse)").matches) return;
+    if (document.activeElement instanceof HTMLInputElement) return;
+    const fields = [...page.querySelectorAll<HTMLInputElement>("input:not([type=hidden], [type=checkbox])")];
+    (fields.find((field) => !field.value) ?? fields[0])?.focus();
+  }, [view, typedEmail]);
+  const displayError = submitError ?? error;
+  const errorBox = displayError ? (
+    <p role="alert" className={AUTH_ERROR}>
+      {displayError}
+    </p>
+  ) : notice ? (
+    <p role="status" className={AUTH_NOTE}>
+      {notice}
+    </p>
+  ) : null;
+  const backToSignIn = (
+    <div className={AUTH_FOOT}>
+      <Link {...go()} className={AUTH_LINK}>
+        ← Back to sign in
+      </Link>
+      {noAccount}
+    </div>
+  );
+
+  const handleActionSubmit =
+    (
+      action: (formData: FormData) => Promise<void>,
+      networkFallback: string,
+      serviceFallback: string,
+      humanCheck = false,
+    ) =>
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (busy) return;
+      const formData = new FormData(event.currentTarget);
+      if (humanCheck && turnstileSiteKey && !formData.get(TURNSTILE_FIELD)) {
+        setSubmitError("Complete the security check and try again.");
+        return;
+      }
+      const submitter = (event.nativeEvent as SubmitEvent).submitter as
+        | HTMLButtonElement
+        | HTMLInputElement
+        | null;
+      if (submitter?.name) {
+        formData.set(submitter.name, submitter.value);
+      }
+      setSubmitError(null);
+      setBusyWith(submitter?.value || "form");
+      try {
+        // It ends by leaving this page, so the spinner stays up until the
+        // next page takes over.
+        await action(formData);
+      } catch (caught) {
+        console.error("[auth] Form action failed:", caught);
+        setSubmitError(formatAuthActionError(caught, networkFallback, serviceFallback));
+        if (humanCheck) setChallengeAttempt((attempt) => attempt + 1);
+        setBusyWith(null);
+      }
+    };
+
+  return (
+    <div ref={pageRef}>
+      {isForgotView ? (
+        <form
+          onSubmit={handleActionSubmit(
+            requestPasswordResetAction,
+            "Could not send a reset link right now. Check your connection and try again.",
+            "Could not send a reset link right now. The sign-in service is unavailable—please try again in a moment.",
+            true,
+          )}
+          className={card}
+        >
+          {nextField}
+          <Title id={titleId} className={AUTH_TITLE}>Reset password</Title>
+          <p className={AUTH_SUB}>
+            We&apos;ll send you a password reset link
+          </p>
+          {errorBox}
+          <label className={AUTH_LABEL} htmlFor="forgot-email">
+            Email
+          </label>
+          <input
+            id="forgot-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            className={AUTH_INPUT}
+          />
+          <TurnstileWidget key={challengeAttempt} />
+          <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Sending link…">
+            Send reset link
+          </AuthSubmitButton>
+          {backToSignIn}
+        </form>
+      ) : isCompanyView ? (
+        <form
+          onSubmit={handleActionSubmit(
+            signInWithCompanyAction,
+            "Could not start company sign-in right now. Check your connection and try again.",
+            "Could not start company sign-in right now. The sign-in service is unavailable—please try again in a moment.",
+          )}
+          className={card}
+        >
+          {nextField}
+          <Title id={titleId} className={AUTH_TITLE}>Company sign-in</Title>
+          <p className={AUTH_SUB}>
+            Sign in with your company credentials
+          </p>
+          {errorBox}
+          <label className={AUTH_LABEL} htmlFor="company-domain">
+            Work email or company domain
+          </label>
+          <input
+            id="company-domain"
+            name="company"
+            required
+            autoComplete="email"
+            placeholder="you@company.com"
+            defaultValue={domain ?? ""}
+            className={AUTH_INPUT}
+          />
+          <AuthTermsNote />
+          <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Continuing…">
+            Continue with SSO
+          </AuthSubmitButton>
+          {backToSignIn}
+        </form>
+      ) : (
+        <div className={card}>
+          {isCreateView ? (
+            <form
+              onSubmit={handleActionSubmit(
+                signUpAction,
+                "Could not create your account right now. Check your connection and try again.",
+                "Could not create your account right now. The sign-in service is unavailable—please try again in a moment.",
+                true,
+              )}
+            >
+              {nextField}
+              <Title id={titleId} className={AUTH_TITLE}>Create account</Title>
+              <p className={AUTH_SUB}>
+                One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot
+              </p>
+              {errorBox}
+              <SignUpFields />
+              <TurnstileWidget key={challengeAttempt} />
+              <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Creating account…">
+                Create account
+              </AuthSubmitButton>
+            </form>
+          ) : (
+            <form
+              onSubmit={handleActionSubmit(
+                signInAction,
+                "Could not sign in right now. Check your connection and try again.",
+                "Could not sign in right now. The sign-in service is unavailable—please try again in a moment.",
+                true,
+              )}
+            >
+              {nextField}
+              <Title id={titleId} className={AUTH_TITLE}>{justSignedUp ? "Check your email" : "Welcome back"}</Title>
+              <p className={AUTH_SUB}>
+                {justSignedUp
+                  ? "Verify your account to finish signing up"
+                  : `Sign in to your ${SUITE_ACCOUNT_NAME}`}
+              </p>
+              {errorBox}
+              <label className={AUTH_LABEL} htmlFor="signin-email">
+                Email
+              </label>
+              <input
+                id="signin-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                defaultValue={typedEmail}
+                key={typedEmail ? `email-${typedEmail}` : "email-empty"}
+                placeholder="you@example.com"
+                className={AUTH_INPUT}
+              />
+              <SignInPasswordField forgotHref={go("forgot").href} onForgot={go("forgot").onClick} />
+              <TurnstileWidget key={challengeAttempt} />
+              <AuthSubmitButton busy={busyWith === "form"} disabled={busy} busyLabel="Signing in…">
+                Sign in
+              </AuthSubmitButton>
+            </form>
+          )}
+
+          {/* "or" belongs to the Google and Microsoft buttons: without them
+              (none set up, or the list not loaded yet) it stood alone. */}
+          {oauthProviders.length ? (
+            <div
+              className="my-5 flex items-center gap-3.5 text-[12px] text-[var(--ink-muted)]"
+              aria-hidden="true"
+            >
+              <span className="h-px flex-1 bg-[var(--rule)]" />
+              or
+              <span className="h-px flex-1 bg-[var(--rule)]" />
+            </div>
+          ) : null}
+
+          {oauthProviders.length ? (
+            <form
+              onSubmit={handleActionSubmit(
+                signInWithOAuthAction,
+                "Could not start sign-in right now. Check your connection and try again.",
+                "Could not start sign-in right now. The sign-in service is unavailable—please try again in a moment.",
+              )}
+            >
+              {nextField}
+              {oauthProviders.map((provider) => (
+                <button
+                  key={provider}
+                  name="provider"
+                  value={provider}
+                  disabled={busy}
+                  aria-busy={busyWith === provider || undefined}
+                  className={`${AUTH_PROVIDER} disabled:cursor-not-allowed aria-busy:!cursor-progress`}
+                >
+                  {busyWith === provider ? <Spinner size={16} /> : <OAuthProviderIcon provider={provider} />}
+                  {OAUTH_PROVIDER_LABELS[provider]}
+                </button>
+              ))}
+            </form>
+          ) : reservedProviderSlots ? (
+            <div data-testid="oauth-placeholder" aria-hidden="true" className="invisible">
+              <div className="my-5 flex items-center gap-3.5 text-[12px] text-[var(--ink-muted)]">
+                <span className="h-px flex-1 bg-[var(--rule)]" />
+                or
+                <span className="h-px flex-1 bg-[var(--rule)]" />
+              </div>
+              {Array.from({ length: reservedProviderSlots }, (_, index) => (
+                <div key={index} className={AUTH_PROVIDER} />
+              ))}
+            </div>
+          ) : null}
+          {oauthProviders.length ? <AuthTermsNote providers={oauthProviders} /> : null}
+          {isCreateView ? null : (
+            <p className="mt-3 text-center text-[12.5px]">
+              <Link {...go("company")} className={AUTH_LINK}>
+                Sign in with company SSO
+              </Link>
+            </p>
+          )}
+
+          <div className={AUTH_FOOT}>
+            {isCreateView ? (
+              <p>
+                Already have an account?{" "}
+                <Link {...go()} className={AUTH_LINK}>
+                  Sign in
+                </Link>
+              </p>
+            ) : (
+              <p>
+                Don&apos;t have an account?{" "}
+                <Link {...go("create")} className={AUTH_LINK}>
+                  Create an account
+                </Link>
+              </p>
+            )}
+            {noAccount}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

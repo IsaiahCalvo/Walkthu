@@ -132,7 +132,7 @@ export function ExportPdfDialog({
     <DialogScrim
       onClose={onClose}
       busy={busy}
-      className="z-[1000] backdrop-blur-none! phone:px-0"
+      className="z-[1000] phone:px-0"
       onPointerDown={(event) => {
         pressedScrim.current = event.target === event.currentTarget;
       }}

@@ -158,7 +158,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
   return createPortal(
     <DialogScrim
       onClose={onClose}
-      className="z-[1000] backdrop-blur-none!"
+      className="z-[1000]"
       onPointerDown={(event) => { pressedScrim.current = event.target === event.currentTarget; }}
       onClick={(event) => {
         // A press on the dim closes it (#1082), but never throws typing or a
