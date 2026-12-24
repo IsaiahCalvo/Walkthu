@@ -122,7 +122,7 @@ export function useDocumentsBulk({
 
   const download = useCallback((docs: Walkthrough[]) => {
     if (!docs.length) return;
-    void downloadWalkthroughs(docs, (notice) => toast.show({ kind: notice.kind, text: notice.text }));
+    void downloadWalkthroughs(docs, (notice) => toast.show(notice));
   }, [toast]);
 
   /** The Select-mode bar's and the pane's actions for these picks, in
