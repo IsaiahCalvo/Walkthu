@@ -75,6 +75,19 @@
   gap: 5px;
 }
 
+/* A very short window (400% zoom on a desk): the tools take their full
+   height and the rail scrolls, foot and all. Two scrollers inside each other
+   would hold the last tools and the foot out of reach. */
+@media (max-height: 300px) {
+  [data-testid="phone-tool-rail"] {
+    flex: none;
+  }
+  [data-testid="phone-tool-rail"] > .viewer-tool-row-scroller--rail {
+    flex: none;
+    overflow: visible;
+  }
+}
+
 /* Survey's rail chip (board 1): 28px, 5px apart, a 17px glyph. The pad
    (::after) fills the slot across the 36px rail and half of each gap, so
    the finger's target is the slot, not only the chip. */

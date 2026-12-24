@@ -480,8 +480,8 @@ export function FloorRail({
             ref={onPhoneToolRail}
             data-testid="phone-tool-rail"
             data-tool-rail=""
-            // Two tools tall at least: in a very short window (400% zoom) the rail itself scrolls instead (#1064).
-            className="flex min-h-[112px] flex-1 flex-col items-center"
+            // In a very short window (400% zoom) the whole rail scrolls instead: phone-rail.css (#1064).
+            className="flex min-h-0 flex-1 flex-col items-center"
           />
         ) : (
         <div
