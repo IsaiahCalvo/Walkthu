@@ -101,7 +101,7 @@ export function NodeTypePicker({
     : "transparent";
 
   return (
-    <div className={ROW_CLASS} data-testid="node-type-row">
+    <div className={naming ? `${ROW_CLASS} flex-wrap` : ROW_CLASS} data-testid="node-type-row">
       <span
         aria-hidden="true"
         className={SWATCH_CLASS}

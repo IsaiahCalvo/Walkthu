@@ -261,9 +261,14 @@ export function AudioRangeControls({
                 // Still recording: there is no file to play yet.
                 disabled={r.recording_id === recordingId}
                 aria-label={`Play ${formatMmSs(r.start_ms)}${r.end_ms === null ? "" : ` to ${formatMmSs(r.end_ms)}`}`}
-                className="inline-flex items-center gap-1 enabled:hover:text-[var(--accent)]"
+                className="inline-flex items-center gap-1 enabled:hover:text-[var(--accent)] pointer-coarse:min-h-11"
                 data-testid="audio-range-chip-seek"
               >
+                {r.recording_id === recordingId ? null : (
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden>
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                )}
                 {formatMmSs(r.start_ms)} →{" "}
                 {r.end_ms === null ? "…" : formatMmSs(r.end_ms)}
               </button>
@@ -272,7 +277,7 @@ export function AudioRangeControls({
                 aria-label="Delete range"
                 onClick={() => handleDeleteRange(r)}
                 data-testid="audio-range-chip-delete"
-                className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11"
               >
                 <CloseIcon size={10} />
               </button>}

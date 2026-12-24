@@ -94,7 +94,7 @@ export function NewCategoryField({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <>
       <input
         autoFocus
         data-testid="new-category-name"
@@ -120,13 +120,14 @@ export function NewCategoryField({
             onClose();
           }
         }}
-        className="min-w-0 w-full rounded-sm bg-transparent py-0.5 text-[12px] text-[var(--text-on-surface)] outline-none placeholder:text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] focus-visible:ring-1 focus-visible:ring-[var(--accent)] aria-busy:cursor-progress aria-busy:opacity-60 pointer-coarse:min-h-11"
+        className="min-w-0 flex-1 rounded-sm bg-transparent px-1 py-0.5 text-[12px] text-[var(--text-on-surface)] outline-none placeholder:text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] focus-visible:ring-1 focus-visible:ring-[var(--accent)] aria-busy:cursor-progress aria-busy:opacity-60 pointer-coarse:min-h-11"
       />
       {error ? (
-        <span role="alert" className="text-[var(--danger-text)]">
+        // On its own line, so the colour dot stays beside the name.
+        <span role="alert" className="basis-full break-words text-[var(--danger-text)]">
           {error}
         </span>
       ) : null}
-    </div>
+    </>
   );
 }

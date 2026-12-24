@@ -69,8 +69,11 @@ function Shot({ item }: { item: MediaRecord }) {
         <img src={link} onError={onError} alt="" className={SHOT_CLASS} loading="lazy" decoding="async" />
       )}
       {item.kind === "video" ? (
-        <span className="absolute inset-0 grid place-items-center text-white drop-shadow">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+        <span className="absolute inset-0 grid place-items-center text-white">
+          {/* The dark circle keeps the triangle in sight on a bright frame. */}
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-black/60">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
+          </span>
         </span>
       ) : null}
     </span>
