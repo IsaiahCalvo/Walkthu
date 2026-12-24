@@ -103,7 +103,7 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(phoneTouchMedia).toMatch(/\.quick-style__dot,\s*\.quick-style__swatch \{[^}]*width: 44px;[^}]*height: 44px;/s);
     expect(phoneTouchMedia).toMatch(/\.quick-style__dot\.hero-swatch \.quick-style__dot-fill\.hero-swatch__fill \{[^}]*width: 20px !important;[^}]*height: 20px !important;/s);
 
-    const subRowBlock = viewerToolbarSrc.match(/data-testid="viewer-tool-subrow"[\s\S]{0,250}/)?.[0];
+    const subRowBlock = viewerToolbarSrc.match(/data-testid="viewer-tool-subrow"[\s\S]{0,280}/)?.[0];
     expect(subRowBlock).toContain("phone:h-12");
     expect(subRowBlock).toContain("pointer-coarse:h-12");
   });

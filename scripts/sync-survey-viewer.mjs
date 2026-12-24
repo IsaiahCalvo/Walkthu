@@ -31,11 +31,14 @@ export const CONFIG = Object.freeze({
     "src/components/DismissBarrier.jsx",
     "src/components/PdfjsLinkLayer.jsx",
     "src/components/PinnedToolsDock.jsx",
+    "src/components/ToolbarsMenu.jsx",
     "src/components/SelectionPropertiesPanel.css",
     "src/components/QuickStyleControls.jsx",
     "src/components/dismissRules.js",
+    "src/components/revisions/historyPanelStyle.js",
     "src/sidebar/BookmarksPanel.jsx",
     "src/sidebar/LayersPanel.jsx",
+    "src/sidebar/RailFootFlip.jsx",
     "src/styles/swatches.css",
     "src/utils/alignMarks.js",
     "src/utils/searchMatchOptions.js",
@@ -64,6 +67,7 @@ export const CONFIG = Object.freeze({
     "src/utils/focusRingSource.js",
     "src/utils/handleCursors.js",
     "src/utils/heldShapeAdjust.js",
+    "src/utils/historyFeed.js",
     "src/utils/holdToShape.js",
     "src/utils/inkSmoothing.js",
     "src/utils/keepOnScreen.js",
@@ -99,7 +103,9 @@ export const CONFIG = Object.freeze({
     "src/components/InsertImage.jsx",
     "src/components/Tooltip.jsx",
     "src/components/ValueSelect.jsx",
+    "src/utils/propertiesPanelStore.js",
     "src/utils/surveyAnalytics.js",
+    "src/utils/thinLines.js",
     "src/featureFlags.js",
     "src/services/annotationSpotlight.js",
     "src/survey/markerShapes.js",
@@ -134,7 +140,7 @@ export const CONFIG = Object.freeze({
 
 const SCANNED = /\.(m?jsx?)$/;
 const IMPORT_RE =
-  /(?:^|[^.\w$])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?(['"])([^'"\n]+)\1|(?:^|[^.\w$])import\(\s*(['"])([^'"\n]+)\3\s*\)|new URL\(\s*(['"])([^'"\n]+)\5\s*,\s*import\.meta\.url/g;
+  /(?:^|[^.\w$-])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?(['"])([^'"\n]+)\1|(?:^|[^.\w$])import\(\s*(['"])([^'"\n]+)\3\s*\)|new URL\(\s*(['"])([^'"\n]+)\5\s*,\s*import\.meta\.url/g;
 const FLAG_RE = /isFeatureOn\(\s*(['"])([\w-]+)\1/g;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");

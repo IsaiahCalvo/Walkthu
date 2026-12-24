@@ -1036,7 +1036,7 @@ export function ViewerToolbar({
       // while they fit, the row lets them show past its new end meanwhile.
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
+      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -1117,13 +1117,17 @@ export function ViewerToolbar({
     // itself never overlaps them, but its Share and tool menus drop over both.
     <div
       data-testid="viewer-toolbar"
+      // Survey's Toolbars switch finds the bar by these (toolBarFold.js); a
+      // read-only link has no switch, so its bar never hides.
+      data-chrome-tool-bar={isReadonly ? undefined : ""}
+      id={activeViewer.isActive && !isReadonly ? "chrome-top-host" : undefined}
       data-readonly={isReadonly ? "true" : "false"}
       // Phone with the tools in the left rail: the bar is one row, as
       // Survey's phone header (markup-chrome.css).
       data-tools-in-rail={toolsInRail ? "" : undefined}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[var(--chrome-bar-h)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls

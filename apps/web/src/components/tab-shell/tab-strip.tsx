@@ -28,7 +28,6 @@ import {
   announceWalkthroughRename,
   listenForWalkthroughRenamesInOtherTabs,
 } from "@/lib/walkthrough-rename-sync";
-import { AvatarMenu } from "./avatar-menu";
 import { TabPill } from "./tab-pill";
 import {
   cancelTabFlip,
@@ -39,12 +38,10 @@ import {
 } from "./tab-strip-flip";
 import { NightlyTabBadge } from "@/components/nightly/nightly-brand";
 import { webReleaseChannel } from "@/lib/release-channel";
-import { usePhoneLayout } from "@/lib/phone-layout";
 
 type Props = {
   state: TabState;
   actions: TabActions;
-  user: { id: string; email: string | null; displayName: string | null };
   /** A walk the phone's More menu asks to rename; the strip owns the dialog. */
   renameAsked?: { walkthroughId: string; name: string } | null;
   isNightly?: boolean;
@@ -70,7 +67,6 @@ const withinTabList: Modifier = ({
 export function TabStrip({
   state,
   actions,
-  user,
   renameAsked = null,
   isNightly,
   onActivateHome,
@@ -87,7 +83,6 @@ export function TabStrip({
     setLastAsked(renameAsked);
     setRenaming(renameAsked);
   }
-  const phone = usePhoneLayout();
   async function saveRename(
     walkthroughId: string,
     name: string,
@@ -150,7 +145,6 @@ export function TabStrip({
   // during the render that changes them, before React commits it.
   const activeTab = state.tabs[state.activeIndex];
   const activeKey = activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : "home";
-  const activeWalkthroughId = activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;
   const tabSetKey = [compactHome ? "c" : "w", activeKey, ...[...drawings].sort()].join("|");
   const flip = useRef<{ key: string; before: TabSnapshot | null }>({ key: tabSetKey, before: null });
   if (flip.current.key !== tabSetKey) {
@@ -249,13 +243,6 @@ export function TabStrip({
         </DndContext>
       </div>
       {showNightlyBadge ? <NightlyTabBadge /> : null}
-      {state.activeIndex !== 0 && !phone && <AvatarMenu
-        user={user}
-        walkthroughId={activeWalkthroughId}
-        onOpenSettings={() => {
-          actions.setActive(0);
-        }}
-      />}
     </div>
       {renaming ? (
         <RenameWalkthroughDialog

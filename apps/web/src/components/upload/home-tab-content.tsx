@@ -280,6 +280,17 @@ function HomeTab({
     });
   }, [requestedHomeSection, searchParams]);
 
+  // An open walk's account menu asks for Connected Storage by the address
+  // (?storage=1); the address drops it, so a reload doesn't ask again.
+  const storageAsked = Boolean(searchParams?.has("storage"));
+  useEffect(() => {
+    if (!storageAsked) return;
+    return deferStateSync(() => {
+      setPicker("storage");
+      router.replace("/");
+    });
+  }, [router, storageAsked]);
+
   function selectHomeSection(next: HomeSection) {
     // Sections switch at once, as Survey's do (KAL-907 round 5: no fade).
     const apply = () => {

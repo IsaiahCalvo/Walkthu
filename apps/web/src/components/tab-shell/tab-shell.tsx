@@ -168,10 +168,15 @@ export function TabShell({ user, isNightly, children }: Props) {
   // Rename, as Survey's.
   const [renameAsked, setRenameAsked] = useState<{ walkthroughId: string; name: string } | null>(null);
   const goHomeRef = useRef(() => {});
+  const openHomeRef = useRef((_query: string) => {});
   useEffect(() => {
     goHomeRef.current = () => {
       tab.setActive(0);
       activateHome();
+    };
+    openHomeRef.current = (query) => {
+      tab.setActive(0);
+      router.push(`/?${query}`);
     };
   });
   const { id: userId, email, displayName } = user;
@@ -180,6 +185,7 @@ export function TabShell({ user, isNightly, children }: Props) {
       user: { id: userId, email, displayName },
       onBack: () => goHomeRef.current(),
       onRename: (walkthroughId: string, name: string) => setRenameAsked({ walkthroughId, name }),
+      onOpenHome: (query: string) => openHomeRef.current(query),
     }),
     [userId, email, displayName],
   );
@@ -198,7 +204,6 @@ export function TabShell({ user, isNightly, children }: Props) {
           setActive: tab.setActive,
           reorderTabs: tab.reorderTabs,
         }}
-        user={user}
         renameAsked={renameAsked}
         isNightly={isNightly}
         onActivateHome={activateHome}

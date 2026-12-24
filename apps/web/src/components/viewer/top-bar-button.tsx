@@ -7,4 +7,4 @@
 import { CHROME_BUTTON_STATES } from "./side-rail-look";
 
 export const TOP_BAR_BUTTON =
-  `${CHROME_BUTTON_STATES} flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] hover:text-[var(--text-1)] data-[active=true]:text-[var(--accent)] data-[active=true]:hover:text-[var(--accent)] aria-pressed:hover:text-[var(--accent)] aria-pressed:text-[var(--accent)] disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11`;
+  `${CHROME_BUTTON_STATES} flex h-[var(--chrome-control)] w-[var(--chrome-control)] shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] hover:text-[var(--text-1)] data-[active=true]:text-[var(--accent)] data-[active=true]:hover:text-[var(--accent)] aria-pressed:hover:text-[var(--accent)] aria-pressed:text-[var(--accent)] disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] phone:h-11 phone:w-11 pointer-coarse:h-11 pointer-coarse:w-11`;

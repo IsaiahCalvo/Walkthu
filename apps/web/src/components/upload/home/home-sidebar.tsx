@@ -1,16 +1,11 @@
 import { type DragEvent, type ReactNode } from "react";
-import { useEffect, useRef, useState, useCallback } from "react";
-import { useMenuKeyboard } from "@/lib/menu-keyboard";
-import { useBackLayer } from "@/lib/back-layer";
-import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { useEffect, useState } from "react";
+import { AccountMenu } from "@/components/account-menu";
 import { HomeIcon } from "./home-icons";
 import { useHomePhone } from "./home-pointer";
 import { PhoneSectionMenu, phoneSectionTitle } from "./phone-section-menu";
 import { useHomeTabsNav } from "./phone-home-tabs";
-import { HelpSupportDialog, HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from "./help-support-dialog";
-import { accountMenuFooter } from "./account-menu-footer";
-import { offersDesktopApp } from "@/lib/desktop/desktop-app";
-import { signOutAction } from "@/app/auth/actions";
+import { HomeShortcutsSheet, OPEN_HOME_SHORTCUTS_EVENT } from "./help-support-dialog";
 import type { SettingsUser, HomeSection } from "./home-types";
 import { PICK_ON } from "./home-control-classes";
 import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
@@ -360,156 +355,41 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 /**
- * Survey's account menu (HubShell ProfileMenu, KAL-907 round 5): opens 6px
- * above the account button inside the rail (below it on a phone), slides up
- * 8px over --motion-menu and fades out over --motion-menu-exit. Your picture,
- * name and email once; Settings / Account, Connected Storage, Keyboard
- * shortcuts (not on a phone), Help & support and Sign out, which asks first
- * in place; the version and build at the foot. A transparent scrim takes the
- * first press outside it, so that press only closes the menu. Keyboard:
- * focus goes to the first row, the arrows move, Escape or Tab out close it
- * with focus back on the button.
+ * The account button at the rail's foot: your picture, name and plan. It
+ * opens the account menu the open walk's rail opens too (account-menu.tsx).
  */
 function ProfileMenu({ user, onChange, onStorage }: {
   user: SettingsUser;
   onChange: (section: HomeSection) => void;
   onStorage?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const [confirmSignOut, setConfirmSignOut] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [shown, leaving] = useExitPresence(open);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => {
-    setOpen(false);
-    setConfirmSignOut(false);
-  }, []);
-  const menuKeys = useMenuKeyboard({ open, menuRef, triggerRef: trigger, onClose: closeMenu });
-  // Back (the gesture or Android's button) closes it first on a phone.
-  useBackLayer(open, closeMenu);
-  const phone = useHomePhone();
   const name = accountName(user);
   const face = accountFace(user);
   const online = useOnline();
-  const [versionLine, buildLine] = accountMenuFooter();
-  useEffect(() => {
-    if (!open) return;
-    function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        closeMenu();
-        trigger.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
-  }, [open, closeMenu]);
-  const go = (run: () => void) => () => {
-    closeMenu();
-    run();
-  };
   return (
     // Survey's .who: a line over it, 10px above and below that line, and a
     // button with 4px 6px padding, its 24px picture 7px from the words.
     <div className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
-      <button ref={trigger} type="button" aria-label="Account menu" data-tip={user.email} aria-haspopup="menu" aria-expanded={open}
-        data-account-open={open ? "true" : undefined}
-        className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
-        onClick={() => (open ? closeMenu() : setOpen(true))}>
-        <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
-          style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
-        <span className="min-w-0 phone:hidden">
-          <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
-          <span className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
-        </span>
-      </button>
-      {shown ? (
-        <>
-          {leaving ? null : (
-            <div
-              aria-hidden="true"
-              className="home-account-scrim"
-              data-plain-states=""
-              data-testid="account-menu-scrim"
-              onPointerDown={(event) => event.preventDefault()}
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                closeMenu();
-              }}
-            />
-          )}
-          <div
-            ref={leaving ? undefined : menuRef}
-            role={leaving ? undefined : "menu"}
-            aria-label="Account menu"
-            data-testid={leaving ? undefined : "account-menu"}
-            data-menu-motion={phone ? "" : "up"}
-            {...leavingProps(leaving)}
-            onKeyDown={menuKeys}
-            className="home-account-menu phone:bottom-auto! phone:left-auto! phone:right-0 phone:top-[calc(100%+8px)]"
-          >
-            <div className="home-account-menu__head">
-              <span aria-hidden="true" className="grid size-[34px] shrink-0 place-items-center rounded-full text-[13px] font-semibold"
-                style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-[13px] font-semibold leading-[1.4]">{name}</span>
-                {user.email && user.email !== name ? <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{user.email}</span> : null}
-              </span>
-            </div>
-            <div className="home-account-menu__rows">
-              <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row desk:hidden!"
-                onClick={go(() => onChange("archive"))}>
-                <HomeIcon name="clock" /> Archive
-              </button>
-              <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(() => onChange("settings"))}>
-                <HomeIcon name="settings" /> Settings / Account
-              </button>
-              {onStorage ? (
-                <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(onStorage)}>
-                  <HomeIcon name="cloud" /> Connected Storage
-                </button>
-              ) : null}
-              {offersDesktopApp() ? (
-                <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
-                  onClick={go(() => window.open("/desktop-app.html", "_blank", "noopener"))}>
-                  <HomeIcon name="monitorDown" /> Get the desktop app
-                </button>
-              ) : null}
-              {/* Desktop only, as Survey's: a phone has no keys to list. */}
-              {phone ? null : (
-                <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row"
-                  onClick={go(() => window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT)))}>
-                  <HomeIcon name="keyboard" /> Keyboard shortcuts
-                </button>
-              )}
-              <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" data-help-menu-item=""
-                onClick={go(() => setHelpOpen(true))}>
-                <HomeIcon name="infoCircle" /> Help &amp; support
-              </button>
-              {confirmSignOut ? (
-                <div className="home-signout-confirm" role="group" aria-label="Sign out of Walkthru?" data-testid="sign-out-confirm">
-                  <div className="home-signout-confirm__copy">Sign out of Walkthru?</div>
-                  <form action={signOutAction} onSubmit={forgetKeptHome} className="home-signout-confirm__buttons">
-                    <button type="button" data-plain-states="" onClick={() => setConfirmSignOut(false)}>Cancel</button>
-                    <button type="submit" data-plain-states="" className="is-danger">Sign out</button>
-                  </form>
-                </div>
-              ) : (
-                <button type="button" role="menuitem" data-plain-states="" data-danger="true" className="hub-menu-row is-danger"
-                  onClick={() => setConfirmSignOut(true)}>
-                  <HomeIcon name="signout" /> Sign out
-                </button>
-              )}
-            </div>
-            <div className="home-account-menu__foot" data-testid="account-menu-footer">
-              <span>{versionLine}</span>
-              <span>{buildLine}</span>
-            </div>
-          </div>
-        </>
-      ) : null}
-      <HelpSupportDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <AccountMenu
+        user={user}
+        onSettings={() => onChange("settings")}
+        onArchive={() => onChange("archive")}
+        onStorage={onStorage}
+        onShortcuts={() => window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT))}
+        renderFace={({ ref, open, onClick }) => (
+          <button ref={ref} type="button" aria-label="Account menu" data-tip={user.email} aria-haspopup="menu" aria-expanded={open}
+            data-account-open={open ? "true" : undefined}
+            className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
+            onClick={onClick}>
+            <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full text-[10.08px] font-semibold"
+              style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
+            <span className="min-w-0 phone:hidden">
+              <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
+              <span className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
+            </span>
+          </button>
+        )}
+      />
       <HomeShortcutsSheet />
     </div>
   );
@@ -542,19 +422,6 @@ function ProjectsIcon() {
   return <svg {...iconProps}><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.5L10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" /></svg>;
 }
 
-/** Signing out takes this device's kept copies of Home with it. */
-function forgetKeptHome() {
-  try {
-    const storage = globalThis.localStorage;
-    for (let i = storage.length - 1; i >= 0; i -= 1) {
-      const key = storage.key(i);
-      if (key?.startsWith("walkthru.home.")) storage.removeItem(key);
-    }
-  } catch {
-    // Storage blocked: nothing kept.
-  }
-}
-
 function useOnline() {
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   useEffect(() => {
@@ -569,9 +436,6 @@ function useOnline() {
   }, []);
   return online;
 }
-
-
-
 
 function ArchiveIcon() {
   return <svg {...iconProps} aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7V12L15 14" /></svg>;
