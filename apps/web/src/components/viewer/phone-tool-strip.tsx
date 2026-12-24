@@ -393,7 +393,7 @@ export function PhoneToolStrip({
             }, meta)
           }
         />
-        {kind === "text-highlight" ? null : (
+        {kind === "text-highlight" || values.showWidth === false ? null : (
           <>
             <Divider />
             <StripWidth

@@ -500,11 +500,11 @@ export function ViewerToolbar({
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
     !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image);
   // The PDF's own marks take the row's settings too, alone or with yours, as in
-  // Survey. A phone restyles them from their menu (pdf-imported-annotation-overlay.tsx).
+  // Survey: on a phone too, on its strip and in the "…" sheet.
   const pickedPdf = usePickedPdfMarks(activeViewer.walkthroughId ?? "");
-  const pdfPaint = suiteMatch && !isPhone ? pickedPdf.paint : NO_PAINT;
+  const pdfPaint = suiteMatch ? pickedPdf.paint : NO_PAINT;
   const selectedStrokeStyle = pdfPaint.length > 0 && !onlyStrokeStyle?.editing ? null : onlyStrokeStyle;
-  const pickCount = pickedMarks.length + (isPhone ? 0 : pickedPdf.count);
+  const pickCount = pickedMarks.length + pickedPdf.count;
   const several = useMemo(
     () => (pickedMarks.length > 1 || pdfPaint.length > 0 ? groupStyle(pickedMarks, pdfPaint) : null),
     [pdfPaint, pickedMarks],

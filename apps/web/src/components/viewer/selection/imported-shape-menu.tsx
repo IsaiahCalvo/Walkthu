@@ -5,10 +5,8 @@ import { movedImportedOrder, type ImportedShapeMove } from "@/lib/imported-shape
 
 export type ImportedShapeCommand = "duplicate" | "cut" | "copy" | "paste" | "delete" | "lock";
 
-export function ImportedShapeMenu({x, y, touch, locked, canPaste, stack, index, onCommand, onArrange, onColour, onComment, onProperties, selectionTarget, onClose}: {
+export function ImportedShapeMenu({x, y, touch, locked, canPaste, stack, index, onCommand, onArrange, onComment, onProperties, selectionTarget, onClose}: {
   x: number; y: number; touch: boolean; locked: boolean; canPaste: boolean;
-  /** A phone: the quick bar has no colour discs, so the menu offers them. */
-  onColour?: () => void;
   onComment?: () => void;
   /** A phone: the quick bar has no "Expand menu". */
   onProperties?: () => void;
@@ -30,7 +28,6 @@ export function ImportedShapeMenu({x, y, touch, locked, canPaste, stack, index, 
     paste: { disabled: !canPaste, run: () => onCommand("paste") },
     remove: { disabled: locked, run: () => onCommand("delete") },
   })} items={[
-    ...(onColour ? [{ label: "Color…", disabled: locked, onSelect: onColour }] : []),
     ...(onComment ? [{ label: "Comment", icon: "comment" as const, onSelect: onComment }] : []),
     { label: locked ? "Unlock" : "Lock", icon: "lock", onSelect: () => onCommand("lock") },
     { label: "Arrange", icon: "layers", submenu: [

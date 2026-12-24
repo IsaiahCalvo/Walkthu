@@ -38,6 +38,7 @@ import {
 } from "./pdf-imported-annotation-overlay-edit-context";
 import {
   PdfImportedAnnotationItem,
+  PdfImportedAnnotationMoveGrip,
   PdfImportedAnnotationSelectionBox,
   type PdfImportedAnnotationSelectionMode,
 } from "./pdf-imported-annotation-overlay-components";
@@ -94,7 +95,6 @@ import { sortedImportedMarks, movedImportedOrder, zOrderDirectionForKey, type Im
 import { MARK_COPY_STEP_PT, markClipboardCommand, pasteRepeatPt, copyImportedMark, readCopiedImportedMark, subscribeCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { usePanClicks } from "./selection/use-pan-clicks";
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
-import { ImportedShapeColourSheet } from "./selection/imported-shape-colour-sheet";
 import type { QuickBarStylePatch } from "./selection/selection-quick-bar";
 import type { ColourChangeMeta } from "./markup-style-controls";
 import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
@@ -235,9 +235,7 @@ export function PdfImportedAnnotationOverlay({
   // What a dragged point landed on.
   const [pointSnap, setPointSnap] = useState<{ target: DrawSnapTarget; screenToLocal: number } | null>(null);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number; touch: boolean } | null>(null);
-  // A phone recolours from the shape's menu (the quick bar there has no discs).
   const phone = usePhoneLayout();
-  const [colourFor, setColourFor] = useState<string | null>(null);
   const clipboard = useSyncExternalStore(subscribeCopiedMarks, readCopiedImportedMark, () => null);
   const annotationsRef = useRef(annotations);
   useLayoutEffect(() => {
@@ -401,7 +399,7 @@ export function PdfImportedAnnotationOverlay({
     [drainKeyboardEdits, track],
   );
 
-  // One paint change for the quick bar and the phone colour sheet.
+  // One paint change for the quick bar.
   // A drag in the picker shows on the mark and saves once, on release.
   const restyleStartRef = useRef<PdfImportedAnnotation | null>(null);
   const restyle = (annotation: PdfImportedAnnotation, patch: QuickBarStylePatch<ImportedLineStyle>, meta?: ColourChangeMeta) => {
@@ -479,7 +477,6 @@ export function PdfImportedAnnotationOverlay({
   );
   const visibleAnnotations = useMemo(() => orderedAnnotations.map(entry => entry.annotation), [orderedAnnotations]);
   const menuAnnotation = visibleAnnotations.find(annotation => annotation.id === menu?.id);
-  const colourAnnotation = visibleAnnotations.find(annotation => annotation.id === colourFor);
   const annotationIdsOnPage = useMemo(
     () => new Set(visibleAnnotations.map((annotation) => annotation.id)),
     [visibleAnnotations],
@@ -536,10 +533,17 @@ export function PdfImportedAnnotationOverlay({
     ? importedMarkPoints(lone)
     : null;
   // The box hugs the shape's points; the PDF's own box can be far wider (Survey).
-  const hugged = boxEditing && lone && !lone.rotation ? importedMarkPoints(lone) : null;
-  const boxFrame = lone && hugged
-    ? withImportedMarkPoints(lone, originalPaintOf(lone), hugged.points, pageWidth, pageHeight)
-    : null;
+  const huggedFrame = (annotation: PdfImportedAnnotation) => {
+    const points = annotation.rotation ? null : importedMarkPoints(annotation)?.points;
+    return (points && withImportedMarkPoints(annotation, originalPaintOf(annotation), points, pageWidth, pageHeight)) ?? annotation;
+  };
+  const boxFrame = boxEditing && lone ? huggedFrame(lone) : null;
+  // Picked with your own marks, the mark layer's grip moves them all.
+  const gripMarks = picksHere && marksPicked === 0
+    ? selectedAnnotations.filter((annotation) =>
+        !annotation.style?.locked && !isImportedTextMarkup(annotation.subtype) &&
+        !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id))
+    : [];
   useEffect(() => {
     if (!boxEdit || boxEditing) return;
     const frame = requestAnimationFrame(() => setBoxEdit(null));
@@ -1427,13 +1431,23 @@ export function PdfImportedAnnotationOverlay({
             />
           ))
         : null}
+      {canEdit && gripMarks[0] ? (
+        <PdfImportedAnnotationMoveGrip
+          lead={gripMarks[0]}
+          frames={gripMarks.map(huggedFrame)}
+          userScale={userScale}
+          hidden={capturedHandle !== null}
+          startDrag={startDrag}
+          moveDrag={moveDrag}
+          stopDrag={stopDrag}
+        />
+      ) : null}
       {canEdit && menu && menuAnnotation && <ImportedShapeMenu {...menu} locked={Boolean(menuAnnotation.style?.locked)}
         selectionTarget={() => effectiveSelectedAnnotationIds.has(menuAnnotation.id)
           ? layerRef.current?.querySelector("[data-pdf-imported-annotation-selection-box]") ?? null : null}
         canPaste={canPasteHere}
         stack={orderedAnnotations} index={visibleAnnotations.indexOf(menuAnnotation)}
         onCommand={command => runShapeCommand(command, menuAnnotation)}
-        onColour={phone && supportsImportedPaint(menuAnnotation) ? () => setColourFor(menuAnnotation.id) : undefined}
         onComment={editScope
           ? () => requestImportedShapeComments(editScope, menuAnnotation) : undefined}
         onProperties={phone && isWebFeatureOn("properties-panel") ? () => {
@@ -1441,16 +1455,6 @@ export function PdfImportedAnnotationOverlay({
           setPropertiesPanelOpen(true);
         } : undefined}
         onArrange={direction => arrange(menuAnnotation.id, direction)} onClose={() => setMenu(null)} />}
-      {canEdit && phone ? (
-        <ImportedShapeColourSheet
-          open={Boolean(colourAnnotation) && !colourAnnotation?.style?.locked}
-          mark={colourAnnotation
-            ? importedQuickBarMark(colourAnnotation, annotationAppearances.get(colourAnnotation.copySourceId ?? colourAnnotation.id)?.originalPaint)
-            : null}
-          onStyle={(patch, meta) => { if (colourAnnotation) restyle(colourAnnotation, patch, meta); }}
-          onClose={() => setColourFor(null)}
-        />
-      ) : null}
       {/* Survey's one toast at the bottom centre, a row of the viewer's toast
           stack on the body, so the zoomed page's transform does not carry it
           and it never covers another toast. It fades out instead of cutting.

@@ -1,5 +1,5 @@
 import { GLOW_EXTRA_PX, GLOW_MIN_PX, HOVER_GLOW_COLOR, HOVER_GLOW_OPACITY } from "./selection/mark-hover-glow";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { viewRotationOf, unturnedScreenSize } from "./page-view-rotation";
 import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from "./selection/handle-cursors";
 import {
@@ -13,7 +13,11 @@ import {
   PICK_FRAME_FILL,
 } from "./selection/selection-handle-look";
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
+import { useInputKind } from "@/lib/input-kind";
 import { usePhoneLayout } from "@/lib/phone-layout";
+import { boxDragMoveKind } from "@/vendor/survey-viewer/src/utils/boxDragMove.js";
+import { modifierMoveZone } from "./selection/group-transform";
+import { MoveGrip } from "./selection/move-grip";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
 import { dashCap } from "@/lib/line-dash";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
@@ -42,6 +46,9 @@ export type PdfImportedAnnotationSelectionMode =
   | "replace"
   | "add"
   | "subtract";
+
+/** How far a finger may slip and still have tapped. */
+const TAP_SLOP_PX = 10;
 
 type AnnotationPointerEvent = ReactPointerEvent<Element>;
 type AnnotationMouseEvent = ReactMouseEvent<Element>;
@@ -218,6 +225,7 @@ export function PdfImportedAnnotationItem({
   const inkPoints = importedAnnotationPointsDataAttribute(filled ? undefined : geometryPaths, coordinateWidth, coordinateHeight);
   const hasGeometryHitTarget = geometryPaths && geometryPaths.length > 0 && coordinateWidth > 0 && coordinateHeight > 0;
   const hitStrokeWidth = Math.max(inkStrokeWidth, 8);
+  const tapRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
 
   function selectFromInteraction(
     event:
@@ -245,8 +253,21 @@ export function PdfImportedAnnotationItem({
       e.stopPropagation();
       return;
     }
-    if (!canTransform) return;
+    if (!canTransform) {
+      // The page cancels a finger's click, so a mark that can't move is picked on the lift.
+      if (e.pointerType === "touch") tapRef.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
     startDrag(e, annotation, "move");
+  }
+
+  function onMovePointerEnd(e: AnnotationPointerEvent) {
+    const tap = tapRef.current;
+    if (tap?.pointerId === e.pointerId) {
+      tapRef.current = null;
+      if (e.type === "pointerup" && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= TAP_SLOP_PX) selectFromInteraction(e);
+    }
+    stopDrag(e);
   }
 
   function onItemClick(e: AnnotationMouseEvent) {
@@ -322,8 +343,8 @@ export function PdfImportedAnnotationItem({
           }}
           onPointerDown={onMovePointerDown}
           onPointerMove={moveDrag}
-          onPointerUp={stopDrag}
-          onPointerCancel={stopDrag}
+          onPointerUp={onMovePointerEnd}
+          onPointerCancel={onMovePointerEnd}
           onClick={onItemClick}
           onDoubleClick={onDoubleClick}
           onKeyDown={(e) => {
@@ -420,11 +441,89 @@ export function PdfImportedAnnotationItem({
           }}
           onPointerDown={onMovePointerDown}
           onPointerMove={moveDrag}
-          onPointerUp={stopDrag}
-          onPointerCancel={stopDrag}
+          onPointerUp={onMovePointerEnd}
+          onPointerCancel={onMovePointerEnd}
           onClick={onItemClick}
         />
       )}
+    </div>
+  );
+}
+
+/** Page units per screen pixel, for a child of the mark layer. */
+function useLayerScale(child: RefObject<HTMLElement | null>) {
+  const [inverseScale, setInverseScale] = useState(1);
+  useLayoutEffect(() => {
+    const layer = child.current?.parentElement;
+    if (!layer) return;
+    function measure() {
+      if (!layer || !layer.offsetWidth) return;
+      const width = unturnedScreenSize(layer.getBoundingClientRect(), viewRotationOf(layer)).width;
+      if (width > 0) setInverseScale(layer.offsetWidth / width);
+    }
+    measure();
+    const observer = new MutationObserver(measure);
+    for (let owner: HTMLElement | null = layer; owner; owner = owner.parentElement) {
+      observer.observe(owner, { attributes: true, attributeFilter: ["style"] });
+    }
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [child]);
+  return inverseScale;
+}
+
+/** A finger's Move grip for the PDF's own picked marks, as for your own (move-grip.tsx). */
+export function PdfImportedAnnotationMoveGrip({
+  lead,
+  frames,
+  userScale,
+  hidden,
+  startDrag,
+  moveDrag,
+  stopDrag,
+}: {
+  /** The picked mark the drag starts from. */
+  lead: PdfImportedAnnotation;
+  /** The picked marks that can move, each as wide as it looks. */
+  frames: readonly PdfImportedAnnotation[];
+  userScale: number;
+  hidden: boolean;
+  startDrag: StartDrag;
+  moveDrag: DragHandler;
+  stopDrag: DragHandler;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inverseScale = useLayerScale(ref);
+  const phone = usePhoneLayout();
+  const finger = boxDragMoveKind(useInputKind()) === "grip";
+  const bounds = finger
+    ? modifierMoveZone(
+        frames.map((annotation) => ({ ...scaledImportedAnnotationBox(annotation, userScale), angle: annotation.rotation })),
+        inverseScale,
+        { minScreenPx: 0, padScreenPx: 0 },
+      )
+    : null;
+  return (
+    // The layer lets presses through; the grip takes its own.
+    <div ref={ref} style={{ pointerEvents: "auto" }} onClick={(event) => event.stopPropagation()}>
+      {bounds ? (
+        <MoveGrip
+          bounds={bounds}
+          scale={inverseScale}
+          handleScale={clampHandleScale(inverseScale)}
+          phone={phone}
+          hidden={hidden}
+          onPointerDown={(event) => {
+            if (event.button === 0) startDrag(event, lead, "move");
+          }}
+          onPointerMove={moveDrag}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+        />
+      ) : null}
     </div>
   );
 }
@@ -471,22 +570,8 @@ export function PdfImportedAnnotationSelectionBox({
   stopDrag: DragHandler;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [inverseScale,setInverseScale] = useState(1);
+  const inverseScale = useLayerScale(ref);
   const phone = usePhoneLayout();
-  useLayoutEffect(() => {
-    const layer = ref.current?.parentElement;
-    if (!layer) return;
-    function measure() {
-      if (!layer || !layer.offsetWidth) return;
-      const width = unturnedScreenSize(layer.getBoundingClientRect(),viewRotationOf(layer)).width;
-      if (width > 0) setInverseScale(layer.offsetWidth / width);
-    }
-    measure();
-    const observer = new MutationObserver(measure);
-    for(let owner:HTMLElement | null = layer;owner;owner=owner.parentElement) observer.observe(owner,{attributes:true,attributeFilter:["style"]});
-    window.addEventListener("resize",measure);
-    return () => {observer.disconnect();window.removeEventListener("resize",measure);};
-  },[]);
   const visualScale = clampHandleScale(inverseScale);
   const isCloud = mark?.lineStyle === "cloud";
   // Survey: a box, words and a stamp have grabbers on their own edge and no
@@ -591,9 +676,8 @@ export function PdfImportedAnnotationSelectionBox({
           height={frameH}
           fill={pointEdits ? "none" : PICK_FRAME_FILL}
           stroke={framed ? HANDLE_RING : "none"}
-          strokeWidth={2}
-          strokeDasharray="4 4"
-          vectorEffect="non-scaling-stroke"
+          strokeWidth={2 * inverseScale}
+          strokeDasharray={`${4 * inverseScale} ${4 * inverseScale}`}
         />
       </svg>
       {mark?.locked ? (

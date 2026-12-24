@@ -99,6 +99,8 @@ export type ToolSheetValues = {
   eraser?: EraserSettings;
   /** A picked mark that takes no opacity (a measurement) hides the row. */
   showOpacity?: boolean;
+  /** A mark on the page's words has no line of its own to widen. */
+  showWidth?: boolean;
   /** A measurement draws no cloud. */
   measure?: boolean;
   /** Set on a pick of several: what the marks don't agree on (width says it with null). */
@@ -524,7 +526,7 @@ export function ToolSheetBody({
   const shownColor = onFill ? (fillOpacity > 0 ? values.fillColor! : null) : values.color;
   const word = hasFill ? (onFill ? "Fill" : "Border") : "";
   const showOpacity = values.showOpacity !== false && kind !== "text-highlight";
-  const showWidth = kind !== "text-highlight";
+  const showWidth = values.showWidth !== false && kind !== "text-highlight";
   const showStyle = kind === "line" || kind === "polyline" || kind === "shape";
   const lineStyle = values.tool === "shape-cloud" ? "cloud" : values.lineStyle ?? "solid";
   const widthPt = values.widthPx === null ? null : pagePxToPt(values.widthPx);

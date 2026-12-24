@@ -1302,6 +1302,31 @@ describe("PdfImportedAnnotationOverlay", () => {
     }
   });
 
+  it("a finger's tap picks a PDF highlight, which can't be dragged; a slide does not", () => {
+    const onSelectionChange = vi.fn();
+    renderEditable(
+      <PdfImportedAnnotationOverlay
+        width={200}
+        height={200}
+        userScale={1}
+        pageKey={PAGE_KEY}
+        activeTool="select"
+        annotations={[annotation({ id: "words-1", subtype: "Highlight" })]}
+        selectedAnnotationIds={new Set<string>()}
+        onSelectionChange={onSelectionChange}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+    const mark = document.querySelector('[data-pdf-imported-annotation-id="words-1"]')!;
+    const finger = { pointerType: "touch", pointerId: 7, isPrimary: true, button: 0, clientX: 20 };
+    fireEvent.pointerDown(mark, { ...finger, clientY: 20 });
+    fireEvent.pointerUp(mark, { ...finger, clientY: 60 });
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    fireEvent.pointerDown(mark, { ...finger, clientY: 20 });
+    fireEvent.pointerUp(mark, { ...finger, clientY: 22 });
+    expect([...onSelectionChange.mock.lastCall![0]]).toEqual(["words-1"]);
+  });
+
   it("selects annotations and emits the selection event", () => {
     const onSelect = vi.fn();
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -1947,6 +1972,30 @@ describe("PdfImportedAnnotationOverlay", () => {
       act(() => hold().mover.drop(0.1, 0, "step"));
       await waitFor(() => expect(at("a")[0]).toBe("20px"));
       expect(at("b")[0]).toBe("100px");
+    });
+
+    it("a finger's Move grip carries them all; a mouse has none", async () => {
+      saveAll();
+      const { setPointerCapture, getBoundingClientRect } = Element.prototype;
+      Element.prototype.setPointerCapture = vi.fn();
+      Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200);
+      try {
+        renderEditable(<Page />);
+        expect(screen.queryByRole("button", { name: "Move" })).toBeNull();
+        cleanup();
+        document.documentElement.setAttribute("data-input-kind", "touch");
+        renderEditable(<Page />);
+        const grip = screen.getByRole("button", { name: "Move" });
+        const finger = { pointerType: "touch", pointerId: 3, isPrimary: true, button: 0 };
+        fireEvent.pointerDown(grip, { ...finger, clientX: 80, clientY: 10 });
+        fireEvent.pointerMove(grip, { ...finger, clientX: 100, clientY: 20 });
+        fireEvent.pointerUp(grip, { ...finger, clientX: 100, clientY: 20 });
+        expect([at("a"), at("b"), at("c")].map((spot) => spot[0])).toEqual(["40px", "120px", "20px"]);
+        await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      } finally {
+        document.documentElement.removeAttribute("data-input-kind");
+        Object.assign(Element.prototype, { setPointerCapture, getBoundingClientRect });
+      }
     });
 
     it("Escape drops the pick", () => {

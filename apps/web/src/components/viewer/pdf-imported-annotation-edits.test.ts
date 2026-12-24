@@ -5,6 +5,7 @@ import {
   applyImportedPdfAnnotationEdit,
   applyImportedPdfAnnotationEdits,
   importedPdfAnnotationProposal,
+  keepNewerImportedMarks,
   normalizeImportedPdfAnnotationRotation,
 } from "./pdf-imported-annotation-edits";
 import { validateImportedPdfAnnotationEditProposal } from "@/lib/imported-pdf-annotation-edit-contract";
@@ -31,6 +32,15 @@ function annotation(
 }
 
 describe("persisted imported PDF annotation edits", () => {
+  it("reads a page again without losing words typed since the save, or a copy not saved yet", () => {
+    const typed = annotation({ editRevision: 1, style: { subject: "Fire door" } });
+    const copy = annotation({ id: "copy:1", copySourceId: "source-1", editRevision: 0 });
+    const answered = annotation({ editRevision: 1, style: {} });
+    expect(keepNewerImportedMarks([typed, copy], [answered])).toEqual([typed, copy]);
+    const newer = annotation({ editRevision: 2, style: { subject: "Exit" } });
+    expect(keepNewerImportedMarks([typed], [newer])).toEqual([newer]);
+  });
+
   it("reloads copies only from their own sheet, even if the other sheet has an identical square", () => {
     const original = annotation({ id: "8R", subtype: "Square" });
     const other = annotation({ ...original, id: "9R" });
