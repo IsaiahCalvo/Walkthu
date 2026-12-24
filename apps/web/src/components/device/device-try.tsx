@@ -457,7 +457,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             </p>
           </div>
           {/* With no files yet the card below holds the one button (#733). */}
-          {files && files.length === 0 ? null : openButton}
+          {files && files.length > 0 ? openButton : null}
           <input
             ref={inputRef}
             type="file"

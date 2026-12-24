@@ -118,20 +118,17 @@ export function TemplateEditorHeader({
           <div className={`flex min-w-0 gap-1 ${phone ? "items-start" : "items-center"}`}>
             <h2
               // Survey's template title: 22px bold with no line under it. A
-              // line shows under the mouse, where a double-click renames.
+              // line shows under the mouse; a click or Enter renames.
               className={`${readOnly ? "" : "rename-target cursor-text hover:border-[var(--edge)]"} inline-block w-auto max-w-full align-bottom origin-left border-b border-transparent p-0 pb-[2px] font-bold leading-[1.2] transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] ${phone ? "overflow-visible whitespace-normal break-words text-[18px] tracking-[-0.4px]" : "truncate text-[22px] tracking-[-0.6px]"}`}
               style={{ color: "var(--ink)" }}
-              data-tip={readOnly ? template.name : `${template.name} — Double-click to rename`}
+              data-tip={readOnly ? template.name : `${template.name} — Click to rename`}
               data-tip-side="below"
-              onDoubleClick={readOnly ? undefined : () => onStartRename()}
             >
-              {template.name}
+              {readOnly ? template.name : (
+                <button type="button" data-plain-states="" onClick={onStartRename} className={NAME_BUTTON}>{template.name}</button>
+              )}
             </h2>
-            {readOnly ? (
-              <SharedBadge onExplain={onExplain} />
-            ) : (
-              <RenameButton label="Rename template" onClick={() => onStartRename()} />
-            )}
+            {readOnly ? <SharedBadge onExplain={onExplain} /> : null}
           </div>
         )}
         {onSaveDescription && !readOnly ? (
@@ -223,36 +220,7 @@ function DescriptionField({
   );
 }
 
-/** A visible way to rename, beside the double-click: nothing else on screen
- * said a name could be changed. */
-export function RenameButton({
-  label,
-  onClick,
-}: {
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      data-tip={label}
-      data-tip-side="below"
-      onClick={onClick}
-      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:-my-2 phone:h-11 phone:w-11 phone:min-h-[44px] phone:min-w-[44px] phone:-my-2"
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 16 16"
-        className="h-3.5 w-3.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M11.5 2.5l2 2L6 12l-2.6.6L4 10z" />
-      </svg>
-    </button>
-  );
-}
+/** A name that a press renames (Survey's name fields): only its words, never
+ * the empty room beside them. On a phone a finger gets 44px. */
+export const NAME_BUTTON =
+  "inline cursor-text rounded-[2px] border-0 bg-transparent p-0 text-left [font:inherit] [letter-spacing:inherit] text-inherit phone:relative phone:inline-block phone:before:absolute phone:before:inset-x-0 phone:before:-top-3 phone:before:-bottom-2.5 phone:before:content-['']";

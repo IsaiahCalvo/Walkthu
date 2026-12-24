@@ -5,7 +5,9 @@
 // (src/home/fileNameDisplay.js), the ruled, graph and music papers
 // (src/home/paperTemplates.js, KAL-1001), the words for something that failed
 // (src/utils/failureWords.js, KAL-1003) and each person's chip colour
-// (src/utils/userColors.js). Survey holds the one copy; Walkthru's Home reads these.
+// (src/utils/userColors.js). Then the project page's and the library's rules
+// (KAL-1001), which import each other. Survey holds the one copy; Walkthru's
+// Home reads these.
 //
 // Run from the Walkthru root:
 //   node scripts/sync-survey-home.mjs ../Survey            copy Survey's files in, rewrite the manifest
@@ -13,17 +15,20 @@
 //   node scripts/sync-survey-home.mjs --verify-only        fail when the mirror differs from its manifest
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 export const MIRROR_ROOT = path.join(REPO_ROOT, "apps/web/src/vendor/survey-home");
-/** Survey files copied in. Each must import nothing, so the copy runs as it is. */
-export const FILES = Object.freeze(["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/userColors.js"]);
+/** Survey files copied in flat. Each must import nothing, so the copy runs as it is. */
+const FLAT_FILES = ["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/userColors.js"];
+/** Survey files that import each other. They keep Survey's own folders, so those imports still point at one another. */
+const TREE_FILES = ["src/home/accessRows.js", "src/home/inviteSendSummary.js", "src/home/projectNameRules.js", "src/library/libraryModel.js", "src/library/libraryStore.js", "src/projectAccess/projectAccess.js", "src/projectItems/projectActivity.js", "src/projectItems/projectItems.js", "src/projectPhotos/projectPhotos.js", "src/teamPlus/teamCsv.js", "src/utils/searchText.js"];
+export const FILES = Object.freeze([...FLAT_FILES, ...TREE_FILES]);
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const mirrorPath = (file) => path.join(MIRROR_ROOT, path.basename(file));
+const mirrorPath = (file) => path.join(MIRROR_ROOT, TREE_FILES.includes(file) ? path.relative("src", file) : path.basename(file));
 
 function surveyCommit(surveyRoot) {
   try {
@@ -38,8 +43,12 @@ function readSurvey(surveyRoot) {
     const full = path.join(surveyRoot, file);
     if (!existsSync(full)) throw new Error(`Survey has no ${file}`);
     const bytes = readFileSync(full);
-    if (/^\s*import\s|\bimport\(|\brequire\(/m.test(bytes.toString("utf8"))) {
-      throw new Error(`${file} imports another module now; teach scripts/sync-survey-home.mjs to follow it`);
+    const source = bytes.toString("utf8");
+    const imports = [...source.matchAll(/^(?:import|export)\b[^;]*?\bfrom\s+['"]([^'"]+)['"]/gm)]
+      .map((match) => path.posix.join(path.posix.dirname(file), match[1]));
+    const followed = TREE_FILES.includes(file) && imports.every((target) => TREE_FILES.includes(target));
+    if (/\bimport\(|\brequire\(|^\s*import\s+['"]/m.test(source) || (imports.length > 0 && !followed)) {
+      throw new Error(`${file} imports a module the mirror doesn't have; add it in scripts/sync-survey-home.mjs`);
     }
     return { file, bytes };
   });
@@ -86,6 +95,7 @@ function main(argv) {
   }
   const manifest = { surveyCommit: surveyCommit(surveyRoot), files: {} };
   for (const { file, bytes } of files) {
+    mkdirSync(path.dirname(mirrorPath(file)), { recursive: true });
     writeFileSync(mirrorPath(file), bytes);
     manifest.files[file] = sha256(bytes);
   }

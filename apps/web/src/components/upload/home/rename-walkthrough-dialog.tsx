@@ -19,7 +19,7 @@ export function RenameWalkthroughDialog({
   onSave,
   onClose,
   title = "Rename document",
-  fieldLabel = "Document name",
+  fieldLabel,
   maxLength = 200,
   leaving = false,
 }: {
@@ -28,6 +28,7 @@ export function RenameWalkthroughDialog({
   initialName: string;
   /** The same dialog renames a project (KAL-932). */
   title?: string;
+  /** The words over the field. A document's field says "Name". */
   fieldLabel?: string;
   maxLength?: number;
   onSave: (name: string) => Promise<string | null>;
@@ -88,14 +89,14 @@ export function RenameWalkthroughDialog({
           <DialogCloseButton onClick={onClose} disabled={saving} />
         </div>
         <label className={`${DIALOG_BODY} block`}>
-          <span className={"mb-1.5 block text-[11px] leading-[1.5] text-[var(--ink-muted)]"}>Name</span>
+          <span className={"mb-1.5 block text-[11px] leading-[1.5] text-[var(--ink-muted)]"}>{fieldLabel ?? "Name"}</span>
           <input
             autoFocus
             onFocus={(event) => event.currentTarget.select()}
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={maxLength}
-            aria-label={fieldLabel}
+            aria-label={fieldLabel ?? "Document name"}
             className={DIALOG_INPUT}
           />
           {error ? (

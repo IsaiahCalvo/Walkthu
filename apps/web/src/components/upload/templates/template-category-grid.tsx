@@ -12,10 +12,10 @@ import {
 } from "@dnd-kit/core";
 import {
   arrayMove,
-  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
@@ -39,6 +39,10 @@ import { GHOST } from "../home/home-control-classes";
 import { SECTION_ICON_BUTTON, SelectCheckbox, SelectModeBar, SelectToggle } from "../home/select-mode-bar";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
 import { ClearSearch } from "@/components/clear-search";
+import { countLabel } from "@/vendor/survey-home/countLabel.js";
+import type { CategoryType } from "@/lib/category-types";
+import { HomeIcon } from "../home/home-icons";
+import { CategoryTypesList } from "./category-types-list";
 
 export function TemplateCategoryGrid({
   nodeTypes,
@@ -79,6 +83,7 @@ export function TemplateCategoryGrid({
   onClearSearch,
   swipeActions,
   onExplain,
+  onTypesChange,
 }: {
   nodeTypes: NodeTypeRecord[];
   selectedTypeId: string | null;
@@ -108,15 +113,15 @@ export function TemplateCategoryGrid({
   onDeleteSelected?: () => void;
   /** A template someone else owns: its Categories show, nothing changes them. */
   readOnly?: boolean;
-  /** The phone's one card: Add sits in the section head, tiles in one column. */
+  /** The phone's one card: Add sits in the section head, rows in one column. */
   phone?: boolean;
-  /** The tile being renamed in place. */
+  /** The row being renamed in place. */
   renamingTypeId?: string | null;
   onStartRename?: (id: string) => void;
   /** Saves a new name; false keeps the field open (renameProblem says why). */
   onCommitRename?: (id: string, draft: string) => boolean | void;
   onCancelRename?: () => void;
-  /** A tile's ⋯ button or a right-click opens its actions. */
+  /** A row's ⋯ button or a right-click opens its actions. */
   onOpenMenu?: (nodeType: NodeTypeRecord, event: MouseEvent<HTMLElement>) => void;
   menuOpenId?: string | null;
   /** Why a name can't be saved (blank, too long, taken), or null. */
@@ -125,11 +130,15 @@ export function TemplateCategoryGrid({
   filtered?: boolean;
   query?: string;
   onClearSearch?: () => void;
-  /** A phone tile slides left to show these (Survey's SwipeActionsRow). */
+  /** A phone row slides left to show these (Survey's SwipeActionsRow). */
   swipeActions?: (nodeType: NodeTypeRecord) => SwipeAction[];
   /** Says why something can't be done, where a finger can read it. */
   onExplain?: (reason: string) => void;
+  /** Saves a Category's Types, the whole list in its order. */
+  onTypesChange?: (id: string, types: CategoryType[]) => void;
 }) {
+  // One Category open at a time, as Survey's.
+  const [openId, setOpenId] = useState<string | null>(null);
   const selectedCount = selectedNodeTypeIds.length;
   const nodeTypeIds = nodeTypes.map((nodeType) => nodeType.id);
   const [sortableGridElement, setSortableGridElement] =
@@ -159,7 +168,7 @@ export function TemplateCategoryGrid({
     onReorderNodeTypes?.(arrayMove(nodeTypeIds, oldIndex, newIndex));
   }
 
-  const categoryTiles = nodeTypes.map((nodeType) => {
+  const categoryRows = nodeTypes.map((nodeType) => {
     const active =
       selectMode
         ? selectedNodeTypeIds.includes(nodeType.id)
@@ -171,7 +180,7 @@ export function TemplateCategoryGrid({
     };
 
     return (
-      <SortableTemplateCategoryTile
+      <SortableTemplateCategoryRow
         key={nodeType.id}
         nodeType={nodeType}
         active={active}
@@ -193,6 +202,9 @@ export function TemplateCategoryGrid({
           phone && canEdit && swipeActions && !selectMode ? swipeActions(nodeType) : undefined
         }
         onExplain={onExplain}
+        open={openId === nodeType.id && !selectMode}
+        onToggleOpen={nodeType.category_types && !selectMode ? () => setOpenId((id) => (id === nodeType.id ? null : nodeType.id)) : undefined}
+        onTypesChange={canEdit && onTypesChange ? (types) => onTypesChange(nodeType.id, types) : undefined}
         menuOpen={menuOpenId === nodeType.id}
         onOpenMenu={
           canEdit && onOpenMenu && !selectMode
@@ -203,8 +215,8 @@ export function TemplateCategoryGrid({
     );
   });
 
-  const addTile = !canEdit || selectMode ? null : creating ? (
-    <CreateCategoryTile
+  const addRow = !canEdit || selectMode ? null : creating ? (
+    <CreateCategoryRow
       typeName={typeName}
       pending={pending}
       phone={phone}
@@ -254,7 +266,7 @@ export function TemplateCategoryGrid({
                     { key: "share", label: "Share", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
                     {
                       key: "delete",
-                      label: "Delete forever",
+                      label: "Delete",
                       verb: "delete",
                       icon: ACTION_ICONS.delete,
                       danger: true,
@@ -295,7 +307,7 @@ export function TemplateCategoryGrid({
         </div>
       ) : null}
 
-      {/* Add puts a new tile at the end with its name open to type. */}
+      {/* Add puts a new row at the end with its name open to type. */}
       <DndContext
         id="template-category-grid"
         sensors={sensors}
@@ -303,13 +315,14 @@ export function TemplateCategoryGrid({
         modifiers={dragBoundaryModifiers}
         onDragEnd={handleDragEnd}
       >
-        <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
+        <SortableContext items={nodeTypeIds} strategy={verticalListSortingStrategy}>
           <div
             ref={setSortableGridElement}
-            className={`grid gap-2 ${phone ? "grid-cols-1" : "grid-cols-[repeat(auto-fill,minmax(160px,1fr))] pointer-coarse:grid-cols-[repeat(auto-fill,minmax(210px,1fr))]"}`}
+            // Survey's Category list: one column, 6px apart.
+            className="grid grid-cols-[minmax(0,1fr)] gap-1.5"
           >
-            {categoryTiles}
-            {addTile}
+            {categoryRows}
+            {addRow}
           </div>
         </SortableContext>
       </DndContext>
@@ -335,7 +348,7 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-function SortableTemplateCategoryTile({
+function SortableTemplateCategoryRow({
   nodeType,
   active,
   selectMode,
@@ -352,6 +365,9 @@ function SortableTemplateCategoryTile({
   onOpenMenu,
   swipeActions,
   onExplain,
+  open,
+  onToggleOpen,
+  onTypesChange,
 }: {
   nodeType: NodeTypeRecord;
   active: boolean;
@@ -369,6 +385,11 @@ function SortableTemplateCategoryTile({
   onOpenMenu?: (event: MouseEvent<HTMLElement>) => void;
   swipeActions?: SwipeAction[];
   onExplain?: (reason: string) => void;
+  /** Its Types show under it. */
+  open: boolean;
+  /** Absent while the database can't hold Types: no arrow, no count. */
+  onToggleOpen?: () => void;
+  onTypesChange?: (types: CategoryType[]) => void;
 }) {
   const {
     attributes,
@@ -388,59 +409,72 @@ function SortableTemplateCategoryTile({
     [setNodeRef, dropRef],
   );
   const style: CSSProperties = {
-    // Move only; a held tile never grows (suite drag rule).
+    // Move only; a held row never grows (suite drag rule).
     transform: CSS.Translate.toString(transform),
     transition,
     position: "relative",
     zIndex: isDragging ? 2 : 0,
   };
 
-  const tile = (
-      <TemplateCategoryTile
-        nodeType={nodeType}
-        active={active}
-        selectMode={selectMode}
-        selected={selected}
-        onSelect={onSelect}
-        phone={phone}
-        renaming={renaming}
-        onStartRename={onStartRename}
-        onCommitRename={onCommitRename}
-        renameProblem={renameProblem}
-        onCancelRename={onCancelRename}
-        menuOpen={menuOpen}
-        onOpenMenu={onOpenMenu}
-        dragHandle={
-          draggable ? (
-            <DragHandleButton
-              nodeTypeName={nodeType.name}
-              attributes={attributes}
-              listeners={listeners}
-              setActivatorNodeRef={setActivatorNodeRef}
-              isDragging={isDragging}
-              phone={phone}
-            />
-          ) : null
-        }
-      />
+  const types = nodeType.category_types;
+  const row = (
+    <TemplateCategoryRow
+      nodeType={nodeType}
+      active={active}
+      selectMode={selectMode}
+      selected={selected}
+      onSelect={onSelect}
+      phone={phone}
+      renaming={renaming}
+      onStartRename={onStartRename}
+      onCommitRename={onCommitRename}
+      renameProblem={renameProblem}
+      onCancelRename={onCancelRename}
+      menuOpen={menuOpen}
+      onOpenMenu={onOpenMenu}
+      open={open}
+      onToggleOpen={onToggleOpen}
+      dragHandle={
+        draggable ? (
+          <DragHandleButton
+            nodeTypeName={nodeType.name}
+            attributes={attributes}
+            listeners={listeners}
+            setActivatorNodeRef={setActivatorNodeRef}
+            isDragging={isDragging}
+            phone={phone}
+          />
+        ) : null
+      }
+    />
   );
   return (
-    <div ref={ref} style={style} data-drag-lifted={isDragging ? "" : undefined}>
-      {swipeActions && !renaming ? (
-        // The actions slide out from under the tile's own corners.
-        <div className="overflow-hidden rounded-[6px]">
-          <SwipeActionsRow actions={swipeActions} onExplain={onExplain}>
-            {tile}
-          </SwipeActionsRow>
+    <div
+      ref={ref}
+      style={style}
+      data-drag-lifted={isDragging ? "" : undefined}
+      className="overflow-hidden rounded-[6px] border border-[var(--rule)] bg-[var(--paper)]"
+    >
+      {/* The actions slide out from under the row's own corners. */}
+      {swipeActions && !renaming ? <SwipeActionsRow actions={swipeActions} onExplain={onExplain}>{row}</SwipeActionsRow> : row}
+      {types ? (
+        <div
+          inert={!open}
+          className={`grid border-t transition-[grid-template-rows,opacity,border-color] duration-[var(--motion-collapse)] ease-[var(--ease-state)] ${open ? "grid-rows-[1fr] border-t-[var(--rule)] opacity-100" : "-mt-px grid-rows-[0fr] border-t-transparent opacity-0"}`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <CategoryTypesList categoryName={nodeType.name} types={types} readOnly={!onTypesChange} onChange={(next) => onTypesChange?.(next)} />
+          </div>
         </div>
-      ) : (
-        tile
-      )}
+      ) : null}
     </div>
   );
 }
 
-function TemplateCategoryTile({
+/** Survey's Category row (.tpl-cat-row): handle, arrow, the Node's look, the
+ * name, how many Types, More. A press on the row picks it for the look
+ * editor, on the arrow opens its Types, on the name renames it. */
+function TemplateCategoryRow({
   nodeType,
   active,
   selectMode,
@@ -454,6 +488,8 @@ function TemplateCategoryTile({
   onCancelRename,
   menuOpen,
   onOpenMenu,
+  open,
+  onToggleOpen,
   dragHandle,
 }: {
   nodeType: NodeTypeRecord;
@@ -469,39 +505,17 @@ function TemplateCategoryTile({
   onCancelRename: () => void;
   menuOpen: boolean;
   onOpenMenu?: (event: MouseEvent<HTMLElement>) => void;
+  open: boolean;
+  onToggleOpen?: () => void;
   dragHandle?: ReactNode;
 }) {
-  const pin = (
-    <span data-drag-keep-fill className="contents">
-      <NodePin
-        type={{
-          color: nodeType.color,
-          fill: nodeType.fill_color,
-          textColor: nodeType.text_color,
-          glyph: nodeType.glyph,
-          iconUrl: nodeType.iconSignedUrl ?? null,
-          name: nodeType.name,
-          iconMode: nodeType.icon_mode,
-          iconOffsetX: nodeType.icon_offset_x,
-          iconOffsetY: nodeType.icon_offset_y,
-          iconScale: nodeType.icon_scale,
-        }}
-        size={26}
-      />
-    </span>
-  );
+  const typeCount = nodeType.category_types?.length ?? 0;
+  const pressRenames = Boolean(onStartRename) && !selectMode && !phone;
   return (
     <div
-      // The chosen Category takes the one selected fill. Its button hovers and
-      // presses with the shared rule in globals.css.
-      // At least 58px; a rename's hint line makes it taller instead of
-      // spilling over the next tile.
-      className={`group flex min-h-[58px] min-w-0 items-center gap-2 rounded-[6px] border px-2 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${renaming ? "py-2" : ""} ${
-        active
-          ? "bg-[var(--bg-elev-3)]"
-          : "bg-[var(--paper)]"
+      className={`group relative flex min-h-10 min-w-0 items-center gap-1.5 pl-2 pr-1.5 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-12 ${renaming ? "py-1.5" : ""} ${
+        active ? "bg-[var(--bg-elev-3)]" : "bg-[var(--paper)]"
       }`}
-      style={{ borderColor: "var(--rule)" }}
       onContextMenu={
         onOpenMenu && !renaming
           ? (event) => {
@@ -511,42 +525,87 @@ function TemplateCategoryTile({
           : undefined
       }
     >
-      {dragHandle}
-      {renaming ? (
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          {pin}
-          <TileRenameInput
-            nodeTypeId={nodeType.id}
-            initialName={nodeType.name}
-            onCommit={onCommitRename}
-            problem={renameProblem}
-            onCancel={onCancelRename}
-          />
-        </div>
-      ) : (
+      {renaming ? null : (
+        // The whole row picks; the handle, arrow, name and More sit above it.
         <button
           type="button"
           onClick={onSelect}
-          onDoubleClick={selectMode ? undefined : onStartRename}
-          // In Select the whole tile is the one checkbox: one tab stop, and a
-          // finger-sized target (the tile is 58px tall).
+          // In Select the whole row is the one checkbox: one tab stop.
           role={selectMode ? "checkbox" : undefined}
           aria-checked={selectMode ? selected : undefined}
-          aria-label={selectMode ? `Select ${nodeType.name}` : undefined}
+          aria-label={selectMode ? `Select ${nodeType.name}` : nodeType.name}
           aria-current={!selectMode && active ? "true" : undefined}
-          data-tip={onStartRename && !selectMode ? `${nodeType.name} — Double-click to rename` : undefined}
+          className={`absolute inset-0 border-0 bg-transparent p-0 ${active ? "cursor-default" : "cursor-pointer"}`}
+        />
+      )}
+      {dragHandle ? <span className="relative flex">{dragHandle}</span> : null}
+      {onToggleOpen ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={`${open ? "Hide" : "Show"} the Types of ${nodeType.name}`}
+          data-tip={open ? "Hide Types" : "Show Types"}
           data-tip-side="below"
-          className={`flex min-w-0 flex-1 items-center gap-3 self-stretch border-0 bg-transparent p-0 text-left ${active ? "cursor-default" : "cursor-pointer"}`}
+          onClick={onToggleOpen}
+          className={`home-icon-btn relative grid shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--ink-soft)] hover:text-[var(--ink)] ${phone ? "h-11 w-9" : "h-7 w-[22px] pointer-coarse:h-11 pointer-coarse:w-9"}`}
         >
-          {pin}
-          <span
-            className="min-w-0 flex-1 truncate text-[13px] font-medium"
-            style={{ color: "var(--ink)" }}
-          >
-            {nodeType.name}
+          <span className={`flex transition-transform duration-[var(--motion-collapse)] ease-[var(--ease-state)] ${open ? "rotate-90" : ""}`}>
+            <HomeIcon name="chevronRight" size={18} style={{ width: 18, height: 18 }} />
           </span>
         </button>
+      ) : null}
+      <span data-drag-keep-fill className="pointer-events-none relative flex shrink-0">
+        <NodePin
+          type={{
+            color: nodeType.color,
+            fill: nodeType.fill_color,
+            textColor: nodeType.text_color,
+            glyph: nodeType.glyph,
+            iconUrl: nodeType.iconSignedUrl ?? null,
+            name: nodeType.name,
+            iconMode: nodeType.icon_mode,
+            iconOffsetX: nodeType.icon_offset_x,
+            iconOffsetY: nodeType.icon_offset_y,
+            iconScale: nodeType.icon_scale,
+          }}
+          size={22}
+        />
+      </span>
+      {renaming ? (
+        <CategoryNameInput
+          nodeTypeId={nodeType.id}
+          initialName={nodeType.name}
+          onCommit={onCommitRename}
+          problem={renameProblem}
+          onCancel={onCancelRename}
+        />
+      ) : (
+        <span className="pointer-events-none relative ml-1 flex min-w-0 flex-1">
+          {pressRenames ? (
+            <button
+              type="button"
+              data-plain-states=""
+              aria-label={`Rename ${nodeType.name}`}
+              data-tip="Rename"
+              data-tip-side="below"
+              onClick={() => {
+                if (!active) onSelect();
+                onStartRename?.();
+              }}
+              className="pointer-events-auto min-w-0 cursor-text truncate rounded-[2px] border-0 border-b border-transparent bg-transparent p-0 text-left text-[13px] font-medium leading-[1.4] text-[var(--ink)] hover:border-b-[var(--edge)]"
+            >
+              {nodeType.name}
+            </button>
+          ) : (
+            <span className="min-w-0 truncate text-[13px] font-medium leading-[1.4] text-[var(--ink)]">{nodeType.name}</span>
+          )}
+        </span>
       )}
+      {nodeType.category_types && !renaming ? (
+        <span className="pointer-events-none relative shrink-0 text-[11px] tabular-nums text-[var(--ink-muted)]" data-category-type-count="">
+          {countLabel(typeCount, "type")}
+        </span>
+      ) : null}
       {selectMode ? (
         <SelectionMark selected={selected} onSelect={onSelect} phone={phone} />
       ) : onOpenMenu && !renaming ? (
@@ -555,6 +614,7 @@ function TemplateCategoryTile({
           label={`More actions for ${nodeType.name}`}
           open={menuOpen}
           onOpen={onOpenMenu}
+          className="relative"
         />
       ) : null}
     </div>
@@ -565,13 +625,13 @@ function TemplateCategoryTile({
 export const CATEGORY_NAME_BLANK_HINT = NAME_BLANK_HINT;
 
 /**
- * A Category's name, edited on its tile. Enter or leaving saves; Escape keeps
+ * A Category's name, edited on its row. Enter or leaving saves; Escape keeps
  * the old name. A name that can't be saved (blank, too long, taken) keeps the
  * field open with the reason under it and the draft as typed: the one rule
  * for a template's and a Category's name (KAL-933). The line wraps inside
- * the tile, never over the next one.
+ * the row, never over the next one.
  */
-function TileRenameInput({
+function CategoryNameInput({
   nodeTypeId,
   initialName,
   onCommit,
@@ -704,7 +764,7 @@ function DragHandleButton({
 }
 
 /**
- * Select's tick on a tile, Home's row check (SelectCheckbox). The tile's own button is the checkbox for a
+ * Select's tick on a row, Home's row check (SelectCheckbox). The row's own button is the checkbox for a
  * keyboard and a screen reader, so this mark is not a second tab stop; a
  * press on it ticks too, over a 44px area on a phone.
  */
@@ -721,14 +781,14 @@ function SelectionMark({
     <span
       aria-hidden="true"
       onClick={onSelect}
-      className={`inline-flex shrink-0 cursor-pointer items-center justify-center ${phone ? "h-11 w-11" : "h-7 w-7"}`}
+      className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center ${phone ? "h-11 w-11" : "h-7 w-7"}`}
     >
       <SelectCheckbox checked={selected} />
     </span>
   );
 }
 
-function CreateCategoryTile({
+function CreateCategoryRow({
   typeName,
   pending,
   phone,
@@ -752,7 +812,7 @@ function CreateCategoryTile({
   }, [phone]);
   return (
     <div
-      className={`flex min-h-[58px] flex-col justify-center gap-1 rounded-[6px] border bg-[var(--bg-elev-3)] px-3 ${phone ? "py-2" : ""}`}
+      className={`flex min-h-[42px] flex-col justify-center gap-1 rounded-[6px] border bg-[var(--bg-elev-3)] px-3 ${phone ? "py-2" : ""}`}
       style={{ borderColor: "var(--rule)" }}
     >
       <input

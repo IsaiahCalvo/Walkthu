@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -76,6 +76,17 @@ describe("TemplatesPanel page head search, as Survey's (KAL-907)", () => {
   });
 });
 
+/** At the limit New template stays and says why it can't (KAL-1001). */
+async function expectLimitToast() {
+  fireEvent.click(screen.getAllByRole("button", { name: "New template" })[0]!);
+  const toast = (await screen.findAllByTestId("home-toast")).at(-1)!;
+  expect(toast.textContent).toBe(
+    "You\u2019ve reached the limit of 1 template on the Free plan. Upgrade to Pro for unlimited templates.See plans",
+  );
+  expect(screen.queryByRole("button", { name: "Create" })).toBeNull();
+  return within(toast).getByRole("button", { name: "See plans" });
+}
+
 describe("TemplatesPanel Free plan template limit (#609)", () => {
   beforeEach(() => {
     navMocks.refresh.mockClear();
@@ -89,7 +100,7 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
     vi.restoreAllMocks();
   });
 
-  it("allows creating the first template on Free, then replaces New template and Create with Upgrade to Pro", async () => {
+  it("allows creating the first template on Free, then New template says the limit with See plans", async () => {
     const onUpgradeClick = vi.fn();
     render(
       <TemplatesPanel
@@ -99,25 +110,20 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: /Upgrade to Pro/i })).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: /New template/i })[0]!);
     fireEvent.change(screen.getByPlaceholderText(/Lighting plan/i), {
       target: { value: "Free T1" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
-    await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Upgrade to Pro/i })).toBeTruthy();
-    });
-    expect(screen.queryByRole("button", { name: /New template/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Create" })).toBeNull();
+    await waitFor(() => expect(screen.getByText("More need Pro")).toBeTruthy());
     expect(screen.queryByPlaceholderText(/Lighting plan/i)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /Upgrade to Pro/i }));
+    fireEvent.click(await expectLimitToast());
     expect(onUpgradeClick).toHaveBeenCalledTimes(1);
   });
 
-  it("replaces New template with Upgrade to Pro when Free already has 1 template and never opens Create", () => {
+  it("says the limit from New template when Free already has 1 template and never opens Create", async () => {
     const onUpgradeClick = vi.fn();
     render(
       <TemplatesPanel
@@ -127,11 +133,8 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: /New template/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Create" })).toBeNull();
-    expect(screen.getByText(/Free plan limit/i)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: /Upgrade to Pro/i }));
+    expect(screen.getByText("More need Pro")).toBeTruthy();
+    fireEvent.click(await expectLimitToast());
     expect(onUpgradeClick).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Create" })).toBeNull();
   });
@@ -145,11 +148,12 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: /New template/i })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Upgrade to Pro/i })).toBeNull();
+    expect(screen.queryByText("More need Pro")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /New template/i }));
+    expect(screen.getByRole("button", { name: "Create" })).toBeTruthy();
   });
 
-  it("counts the person's own template toward the Free limit", () => {
+  it("counts the person's own template toward the Free limit", async () => {
     render(
       <TemplatesPanel
         templates={[{ ...makeTemplate("tpl-mine", "Mine"), owner_id: "me" }]}
@@ -158,11 +162,10 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: /New template/i })).toBeNull();
-    expect(screen.getByRole("button", { name: /Upgrade to Pro/i })).toBeTruthy();
+    await expectLimitToast();
   });
 
-  it("closes the Create form and offers Upgrade to Pro if the server rejects with the Free limit", async () => {
+  it("closes the Create form and offers See plans if the server rejects with the Free limit", async () => {
     const onUpgradeClick = vi.fn();
     mockCreateTemplateAction.mockResolvedValueOnce({
       ok: false as const,
@@ -184,11 +187,11 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
-    const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("Free accounts are limited to 1 template");
+    const seePlans = await screen.findByRole("button", { name: "See plans" });
+    expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toContain("limit of 1 template on the Free plan");
     expect(screen.queryByRole("button", { name: "Create" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /Upgrade to Pro/i }));
+    fireEvent.click(seePlans);
     expect(onUpgradeClick).toHaveBeenCalledTimes(1);
   });
 
@@ -202,14 +205,14 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
         />,
       );
 
-      expect(screen.queryByRole("button", { name: /Upgrade to Pro/i })).toBeNull();
+      expect(screen.queryByText("More need Pro")).toBeNull();
       fireEvent.click(screen.getAllByRole("button", { name: /New template/i })[0]!);
       expect(screen.getByPlaceholderText(/Lighting plan/i)).toBeTruthy();
       expect(screen.getByRole("button", { name: "Create" })).toBeTruthy();
     }
   });
 
-  it("routes from Free Templates Upgrade to Pro directly to Settings Subscription in HomeTabContent", async () => {
+  it("routes from Free Templates See plans directly to Settings Subscription in HomeTabContent", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -246,10 +249,8 @@ describe("TemplatesPanel Free plan template limit (#609)", () => {
       />,
     );
 
-    const upgradeButton = await screen.findByRole("button", { name: /Upgrade to Pro/i });
-    expect(screen.queryByRole("button", { name: /New template/i })).toBeNull();
-
-    fireEvent.click(upgradeButton);
+    await screen.findByText("More need Pro");
+    fireEvent.click(await expectLimitToast());
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { level: 2, name: "Subscription" })).toBeTruthy();

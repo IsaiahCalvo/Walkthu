@@ -1,10 +1,20 @@
 import { createClient } from "@/utils/supabase/server";
+import { categoryTypesOf, isMissingTypesColumn } from "@/lib/category-types";
+import { NODE_TYPE_SELECT } from "./details-templates";
 import { pgrErrorFields } from "./errors";
 import { createStorageUrlSigner } from "./storage-urls";
 import type { NodeTypeRecord, TemplateRecord } from "./types";
 
 export async function getTemplates(): Promise<TemplateRecord[]> {
   const supabase = await createClient();
+  const loadNodeTypes = (columns: string) =>
+    supabase
+      .from("node_types")
+      .select(columns)
+      .is("deleted_at", null)
+      .is("walkthrough_id", null)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
   const [
     { data: templates, error: templatesErr },
     { data: nodeTypes, error: nodeTypesErr },
@@ -14,19 +24,16 @@ export async function getTemplates(): Promise<TemplateRecord[]> {
       .select("id,name,description,owner_id")
       .is("deleted_at", null)
       .order("created_at", { ascending: true }),
-    supabase
-      .from("node_types")
-      .select("id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale,sort_order")
-      .is("deleted_at", null)
-      .is("walkthrough_id", null)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true }),
+    // A database without the Types column still lists every Category.
+    loadNodeTypes(`${NODE_TYPE_SELECT},category_types`).then((result) =>
+      isMissingTypesColumn(result.error) ? loadNodeTypes(NODE_TYPE_SELECT) : result),
   ]);
 
   if (templatesErr) console.error("[getTemplates:templates]", pgrErrorFields(templatesErr));
   if (nodeTypesErr) console.error("[getTemplates:nodeTypes]", pgrErrorFields(nodeTypesErr));
 
-  const nodeTypeRows = (nodeTypes as NodeTypeRecord[] | null) ?? [];
+  const nodeTypeRows = ((nodeTypes as unknown as NodeTypeRecord[] | null) ?? []).map((row) =>
+    row.category_types === undefined ? row : { ...row, category_types: categoryTypesOf(row.category_types) });
   await createStorageUrlSigner(supabase).attachNodeTypeIconUrls(nodeTypeRows);
 
   const typesByTemplate = new Map<string, NodeTypeRecord[]>();

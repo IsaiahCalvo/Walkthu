@@ -310,7 +310,7 @@ describe("Survey's search hint and Preview footer", () => {
     renderIndex({
       walkthroughs: [walkthrough({
         id: "m", name: "Meta", owner_id: ME, project: { id: "p", name: "Tower" }, size_bytes: 2048,
-        stats: { floors: 3, nodes: 0, notes: 0, photos: 0, audioMs: 0, fileFormat: "pdf" },
+        stats: { floors: 1, pages: 3, nodes: 0, notes: 0, photos: 0, audioMs: 0, fileFormat: "pdf" },
       })],
     });
     expect(screen.getByTestId("walkthrough-preview-meta").textContent).toBe("Tower · 2.0 KB · 3 pages");

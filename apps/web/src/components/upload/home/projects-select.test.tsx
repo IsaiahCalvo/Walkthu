@@ -62,33 +62,27 @@ afterEach(() => {
 const projectRow = (name: string) => screen.getByRole("button", { name });
 
 describe("the project list", () => {
-  it("offers Rename, Share and Delete on a right-click, and says why Delete is off", async () => {
+  it("offers Survey’s menu on a right-click, and says why Delete is off", async () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.contextMenu(await screen.findByRole("button", { name: "Hospital wing" }), { clientX: 5, clientY: 5 });
     const menu = screen.getByRole("menu", { name: "Actions for Hospital wing" });
-    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Rename", "Share", "Delete…"]);
-    const remove = within(menu).getByRole("menuitem", { name: "Delete…" });
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Open", "Rename", "Project settings", "Duplicate", "Send to Survey", "Send to Plot", "Manage team", "Get link", "Export", "Leave project", "Delete"]);
+    const remove = within(menu).getByRole("menuitem", { name: "Delete" });
     expect(remove.getAttribute("aria-disabled")).toBe("true");
-    expect(remove.getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
+    expect(remove.getAttribute("data-tip")).toBe("Only the project owner can do this");
     // A finger sees no tooltip: a tap says why, and the menu stays.
     fireEvent.click(remove);
-    expect((await screen.findByTestId("home-toast")).textContent).toBe("Only the project’s owner can delete it.");
+    expect((await screen.findByTestId("home-toast")).textContent).toBe("Only the project owner can do this");
     expect(screen.getByRole("menu", { name: "Actions for Hospital wing" })).toBeTruthy();
   });
 
-  it("asks first, naming what goes with it, then deletes an owned project to Archive, with Undo", async () => {
+  it("deletes an owned project to Archive at once, with Undo", async () => {
     render(<ProjectsPanel userId="user-1" documents={documents} />);
     fireEvent.click(await screen.findByRole("button", { name: "More actions for School fit-out" }));
     await act(async () => {
-      fireEvent.click(screen.getByRole("menuitem", { name: "Delete…" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
     });
-    const ask = await screen.findByRole("alertdialog");
-    expect(ask.textContent).toContain("Delete “School fit-out”?");
-    expect(ask.textContent).toContain("Your 2 Walkthru documents in it stay in Documents.");
-    expect(posts).toEqual([]);
-    await act(async () => {
-      fireEvent.click(within(ask).getByRole("button", { name: "Delete" }));
-    });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(posts).toEqual([{ op: "archive-project", projectId: own.id }]);
     expect(screen.queryByRole("button", { name: "School fit-out" })).toBeNull();
     const toast = await screen.findByTestId("home-toast");
@@ -105,6 +99,7 @@ describe("the project list", () => {
     fireEvent.contextMenu(await screen.findByRole("button", { name: "School fit-out" }), { clientX: 5, clientY: 5 });
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     expect(screen.getByRole("heading", { name: "Rename project" })).toBeTruthy();
+    expect(screen.getByText("Project name")).toBeTruthy();
     fireEvent.change(within(screen.getByRole("dialog")).getByLabelText("Project name"), { target: { value: "School fit-out B" } });
     await act(async () => {
       fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
@@ -151,7 +146,7 @@ describe("the project list", () => {
     fireEvent.click(within(bar).getByRole("button", { name: "Select all" }));
     expect(projectRow("School fit-out").getAttribute("aria-pressed")).toBe("true");
     expect(within(bar).getByRole("button", { name: "Share" }).getAttribute("data-tip")).toBe("Share one project at a time");
-    expect(within(bar).getByRole("button", { name: "Delete…" }).getAttribute("data-tip")).toBe("Only the project’s owner can delete it.");
+    expect(within(bar).getByRole("button", { name: "Delete" }).getAttribute("data-tip")).toBe("Only the project owner can do this");
     fireEvent.click(projectRow("Hospital wing"));
     fireEvent.click(within(bar).getByRole("button", { name: "Share" }));
     expect(screen.getByTestId("manage-team-dialog")).toBeTruthy();

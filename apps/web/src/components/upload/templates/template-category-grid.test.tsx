@@ -84,7 +84,7 @@ describe("TemplateCategoryGrid", () => {
     expect(screen.getByRole("button", { name: "Drag Window" })).toBeTruthy();
     expect(screen.queryByRole("checkbox", { name: "Select Window" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "WWindow" }));
+    fireEvent.click(screen.getByRole("button", { name: "Window" }));
 
     expect(props.onSelectType).toHaveBeenCalledWith("window");
   });
@@ -231,7 +231,7 @@ describe("TemplateCategoryGrid", () => {
     expect(shareButton.textContent).toBe("");
     fireEvent.click(shareButton);
     expect(onShareSelected).toHaveBeenCalledTimes(1);
-    const deleteButton = screen.getByRole("button", { name: "Delete forever" });
+    const deleteButton = screen.getByRole("button", { name: "Delete" });
     expect(deleteButton.textContent).toBe("");
     fireEvent.click(deleteButton);
     expect(onDeleteSelected).toHaveBeenCalledTimes(1);

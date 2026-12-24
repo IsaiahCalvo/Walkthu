@@ -169,7 +169,7 @@ function props(overrides: Partial<ComponentProps<typeof HomeIndex>> = {}): Compo
         project: { id: "p1", name: "Hospital wing" },
         size_bytes: 3140,
         created_at: "2026-05-01T12:00:00Z",
-        stats: { floors: 2, nodes: 7, notes: 0, photos: 1, audioMs: 65000, fileFormat: "pdf" },
+        stats: { floors: 1, pages: 2, nodes: 7, notes: 0, photos: 1, audioMs: 65000, fileFormat: "pdf" },
       }),
     ],
     templates: [],

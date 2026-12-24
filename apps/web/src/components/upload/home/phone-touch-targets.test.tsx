@@ -100,7 +100,7 @@ describe("Phone 44px touch targets (#411)", () => {
     expect(selectButton.className).toContain("phone:w-11");
   });
 
-  it("enlarges Reset, Cancel, Save, and colour rows (Ring, Fill, Text color) in TemplateAppearanceEditor on both pointer-coarse and phone", () => {
+  it("enlarges Reset and colour rows (Ring, Fill, Text color) in TemplateAppearanceEditor on both pointer-coarse and phone", () => {
     render(
       <TemplateAppearanceEditor
         selectedType={SAMPLE_NODE_TYPE}
@@ -119,7 +119,6 @@ describe("Phone 44px touch targets (#411)", () => {
         pulseAdjustIconButton={false}
         uploadingIcon={false}
         pending={false}
-        isAppearanceDirty
         framingOpen={false}
         fileInputRef={createRef<HTMLInputElement>()}
         iconUploadAccept="image/*"
@@ -139,8 +138,6 @@ describe("Phone 44px touch targets (#411)", () => {
         onFramingOpenChange={vi.fn()}
         onUploadIcon={vi.fn()}
         onClearIcon={vi.fn()}
-        onCancelEdits={vi.fn()}
-        onSaveAppearance={vi.fn()}
         onResetAppearance={vi.fn()}
       />,
     );
@@ -150,14 +147,6 @@ describe("Phone 44px touch targets (#411)", () => {
     expect(resetButton.className).toContain("pointer-coarse:min-w-[44px]");
     expect(resetButton.className).toContain("phone:min-h-[44px]");
     expect(resetButton.className).toContain("phone:min-w-[44px]");
-
-    const cancelButton = screen.getByRole("button", { name: "Cancel" });
-    expect(cancelButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(cancelButton.className).toContain("phone:min-h-[44px]");
-
-    const saveButton = screen.getByRole("button", { name: "Save" });
-    expect(saveButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(saveButton.className).toContain("phone:min-h-[44px]");
 
     for (const label of ["Ring", "Fill", "Text color"]) {
       const rowButton = screen.getByRole("button", { name: label });
