@@ -26,6 +26,7 @@ import { SELECT_ICONS, SelectCheckbox, SelectModeBar, SelectToggle, type SelectA
 import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
+import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const NEED_EDIT = "You need edit access to this project.";
@@ -142,13 +143,15 @@ export function ProjectFiles({
     name: documentsById?.get(entry.id)?.name ?? entry.name,
     // Move from here takes it out of this project.
     projectIds: [project.id],
+    locked: Boolean(documentsById?.get(entry.id)?.lock),
   });
   const ownsAll = (rows: ProjectAsset[]) =>
     Boolean(userId) && rows.every((entry) => ownerOf(entry, documentsById) === userId);
+  const docsOf = (rows: ProjectAsset[]) => rows.map((entry) => ({ lock: documentsById?.get(entry.id)?.lock }));
   const reasons = (rows: ProjectAsset[]) => ({
-    move: editor ? null : NEED_EDIT,
-    remove: editor ? null : NEED_EDIT,
-    delete: ownsAll(rows) ? null : NOT_OWNER_DELETE,
+    move: !editor ? NEED_EDIT : lockedReason(docsOf(rows), "move"),
+    remove: !editor ? NEED_EDIT : lockedReason(docsOf(rows), "move"),
+    delete: !ownsAll(rows) ? NOT_OWNER_DELETE : lockedReason(docsOf(rows), "delete"),
   });
 
   const hrefFor = (entry: ProjectAsset) => editableWalkIds.includes(entry.id)

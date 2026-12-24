@@ -3,6 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
+import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { Walkthrough } from "./home-types";
 import { useHomeToast } from "./home-toast";
@@ -12,6 +13,7 @@ import type { SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-card-menu";
 import { downloadWalkthroughs } from "./home-download";
+import { saveDocumentList } from "./export-list";
 import { useKeptWhileLeaving } from "./home-popover";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -29,12 +31,16 @@ const goesToArchive = (doc: Walkthrough, userId?: string) =>
   Boolean(userId) && doc.owner_id === userId && !isNewWalk(doc.id);
 
 export function deleteModeFor(docs: readonly Walkthrough[], userId?: string): "archive" | "forever" | "mixed" | "off" {
-  if (!docs.length) return "off";
+  if (!docs.length || docs.some((doc) => doc.lock)) return "off";
   if (docs.every((doc) => goesToArchive(doc, userId))) return "archive";
   if (!docs.every((doc) => (userId && doc.owner_id === userId) || doc.can_delete !== false)) return "off";
   if (docs.some((doc) => goesToArchive(doc, userId))) return "mixed";
   return "forever";
 }
+
+/** Why Delete is off for these, in words. */
+export const deleteReasonFor = (docs: readonly Walkthrough[]): string =>
+  lockedReason(docs, "delete") ?? WALKTHROUGH_DELETE_NOT_ALLOWED;
 
 /** Every project a document is in (Home's list names the first; it sends
  * them all when there are more). */
@@ -47,7 +53,7 @@ export function projectIdsOf(doc: Walkthrough): string[] {
  * Move from Documents follows Survey, where a document lives in one
  * project: it joins the picked project and leaves every other one it is in.
  */
-export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc) });
+export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc), locked: Boolean(doc.lock) });
 
 /** The one project all of `docs` are in and nowhere else, or null: moving
  * them there would change nothing. */
@@ -128,8 +134,8 @@ export function useDocumentsBulk({
 
   /** The Select-mode bar's and the pane's actions for these picks, in
    * Survey's order (SelectModeButtons, KAL-907 round 5): Duplicate, Move,
-   * Copy, Share, Delete on the bar, then Download and Add labels… in its
-   * More menu. */
+   * Copy, Share, Delete on the bar, then Download, Add labels… and Export
+   * list (CSV) in its More menu. */
   const selectActions = useCallback((docs: Walkthrough[], { onDuplicated }: {
     /** Duplicate lets go of the picks, as Survey's does. */
     onDuplicated?: () => void;
@@ -137,7 +143,7 @@ export function useDocumentsBulk({
     const deleteMode = deleteModeFor(docs, userId);
     return [
       { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => { duplicate(docs); onDuplicated?.(); } },
-      { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
+      { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, can: lockedReason(docs, "move") ?? true, run: () => setMoveTarget({ docs, mode: "move" }) },
       { key: "copy", label: "Copy to project…", barLabel: "Copy", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
@@ -153,7 +159,7 @@ export function useDocumentsBulk({
         verb: "delete",
         icon: SELECT_ICONS.delete,
         danger: true,
-        can: deleteMode === "off" ? WALKTHROUGH_DELETE_NOT_ALLOWED : true,
+        can: deleteMode === "off" ? deleteReasonFor(docs) : true,
         run: () => remove(docs, true),
       },
       ...(canDownload
@@ -162,8 +168,9 @@ export function useDocumentsBulk({
       ...(onLabels
         ? [{ key: "labels", label: "Add labels…", verb: "label", icon: SELECT_ICONS.label, more: true, run: (trigger?: HTMLElement) => onLabels(docs, trigger) }]
         : []),
+      { key: "export", label: "Export list (CSV)", verb: "export", icon: SELECT_ICONS.download, more: true, run: () => toast.show({ text: saveDocumentList(docs) }) },
     ];
-  }, [canDownload, download, duplicate, onLabels, remove, share, userId]);
+  }, [canDownload, download, duplicate, onLabels, remove, share, toast, userId]);
 
   /** A phone row's swipe: Share, Duplicate, Move and Delete. */
   const swipeActions = useCallback((doc: Walkthrough): SwipeAction[] => {
@@ -171,14 +178,14 @@ export function useDocumentsBulk({
     return [
       { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => share([doc]) },
       { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate([doc]) },
-      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
+      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, reason: lockedReason([doc], "move"), run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
       {
         key: "delete",
         label: "Delete",
         title: deleteMode === "forever" ? "Delete forever…" : undefined,
         icon: SELECT_ICONS.delete,
         danger: true,
-        reason: deleteMode === "off" ? WALKTHROUGH_DELETE_NOT_ALLOWED : null,
+        reason: deleteMode === "off" ? deleteReasonFor([doc]) : null,
         run: () => remove([doc], false),
       },
     ];
@@ -248,6 +255,7 @@ export function useDocumentsBulk({
     moveToProject,
     download,
     explain: (reason: string) => toast.show({ text: reason }),
+    showToast: toast.show,
     nodes: (
       <>
         {dialog}

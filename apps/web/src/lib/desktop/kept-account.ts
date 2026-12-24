@@ -1,12 +1,11 @@
-import { isDesktopApp } from "./desktop-app";
 import { keepOnlyWalksOf } from "./kept-walks";
+import { KEPT_ACCOUNT, keepOnlyBrowserAccount, keepsWalksHere } from "./offline-copies";
 import { serverAnswers } from "./server-answers";
 
 // Who was signed in, as the server last said (the bootstrap answer), so the
-// desktop app opens signed in with no internet. No password or token is in
-// it: the sign-in itself stays in its own cookie.
+// app opens signed in with no internet where walks are kept. No password or
+// token is in it: the sign-in itself stays in its own cookie.
 
-const KEPT_ACCOUNT = "walkthru.desktop.account.v1";
 /** With a kept account, an answer slower than this is not waited for: it is asked again soon. */
 export const ACCOUNT_ANSWER_MS = 3_000;
 /** With none, a slow answer is waited for while the server is there. */
@@ -16,7 +15,7 @@ const ASK_AGAIN_MS = 20_000;
 type Bootstrap = { user: { id: string } | null };
 
 export function readKeptAccount<T extends Bootstrap = Bootstrap>(): T | null {
-  if (!isDesktopApp()) return null;
+  if (!keepsWalksHere()) return null;
   try {
     const kept = JSON.parse(window.localStorage.getItem(KEPT_ACCOUNT) ?? "null") as T | null;
     return kept?.user?.id ? kept : null;
@@ -25,7 +24,7 @@ export function readKeptAccount<T extends Bootstrap = Bootstrap>(): T | null {
   }
 }
 
-function keepAccount(bootstrap: Bootstrap) {
+export function keepAccount(bootstrap: Bootstrap) {
   try {
     window.localStorage.setItem(KEPT_ACCOUNT, JSON.stringify(bootstrap));
   } catch {
@@ -46,6 +45,7 @@ export async function keepOnlyAccount(userId: string | null) {
     // No storage: nothing is kept in it either.
   }
   await keepOnlyWalksOf(userId).catch(() => {});
+  await keepOnlyBrowserAccount(userId).catch(() => {});
 }
 
 export type DesktopBootstrapEnv = {

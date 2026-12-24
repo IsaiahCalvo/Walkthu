@@ -29,6 +29,8 @@ export type RowMenuItem = {
   reason?: string | null;
   /** A pick among choices (List view): a menuitemradio with aria-checked. */
   checked?: boolean;
+  /** A quiet heading over this row, naming the group it starts ("Show"). */
+  heading?: string;
 };
 
 export type RowMenuAt = {
@@ -190,6 +192,11 @@ export function HomeRowMenu({
         const radio = item.checked !== undefined;
         return (
           <Fragment key={item.key}>
+            {item.heading ? (
+              <div role="presentation" className="px-[var(--menu-item-pad-x)] pb-1 pt-1.5 text-[11px] font-semibold leading-[1.4]" style={{ color: "var(--text-3)" }}>
+                {item.heading}
+              </div>
+            ) : null}
             {item.danger ? <div role="separator" className="my-1 h-px" style={{ background: "var(--border)" }} /> : null}
             <button
               type="button"

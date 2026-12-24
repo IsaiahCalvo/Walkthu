@@ -486,6 +486,7 @@ function ProjectsPanelBody({
         onFile={(file, projectId) => { void onFile(file, projectId); }}
         onClose={() => setPicker(null)}
         onNewDocument={() => setMakingIn(shownPicker.project?.id ?? null)}
+        existingNames={(documents ?? []).map(({ name }) => name)}
       /> : null}
       {makingIn && onFile ? <NewDocumentDialog
         existingNames={(documents ?? []).map(({ name }) => name)}

@@ -13,7 +13,7 @@ import { transcribeAuthorizedRecording } from "@/lib/transcribe-authorized-recor
 import { mimeMatchesBytes } from "@/lib/uploaded-object-validation";
 import { isOwnedPackageStoragePath } from "@/lib/suite/walk-package-load";
 import { AgentError, type AgentActor } from "./auth";
-import { data, found } from "./data";
+import { data, found, refuseLocked } from "./data";
 import { decodeFile } from "./floors";
 import { MAX_AGENT_AUDIO_BYTES, type ToolInput } from "./tools";
 
@@ -114,6 +114,7 @@ export async function getTranscriptAndActions(actor: AgentActor, { walkthroughId
 
 export async function uploadRecording(actor: AgentActor, input: ToolInput<"walkthru_upload_recording">) {
   const walk = await ownedWalk(actor, input.walkthroughId);
+  await refuseLocked(actor, walk.id);
   if (input.nodeId) {
     found(data(await actor.db.from("nodes").select("id").eq("owner_id", actor.userId)
       .eq("walkthrough_id", walk.id).eq("id", input.nodeId).is("deleted_at", null).maybeSingle()), "Node");

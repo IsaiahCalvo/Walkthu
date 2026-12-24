@@ -24,11 +24,11 @@ it("shows the canonical Templates clipboard lines and a named Archive nav item",
 
 it("filters Archive by document name and distinguishes an empty search", async () => {
   render(<ArchivePanel onRestore={vi.fn()} />);
-  expect(await screen.findByText("School")).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "School" })).toBeTruthy();
   const search = screen.getByRole("searchbox", { name: "Search archive" });
   fireEvent.change(search, { target: { value: " office " } });
-  expect(screen.queryByText("School")).toBeNull();
-  expect(screen.getByText("Office")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "School" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Office" })).toBeTruthy();
   fireEvent.change(search, { target: { value: "gym" } });
   expect(screen.getByText("No archived items match your search")).toBeTruthy();
 });

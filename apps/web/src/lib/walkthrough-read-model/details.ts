@@ -513,6 +513,7 @@ export async function getWalkthroughDetails(
       : access?.actorRole === "editor"
         ? { viewerAccess: "edit" as const }
         : {}),
+    ...(access?.lock ? { lock: access.lock } : {}),
     pageOrder: parsePageOrder(rawPageOrder) ?? [],
     ...(archivedAt ? { archivedAt } : {}),
     pageOrderRevision:

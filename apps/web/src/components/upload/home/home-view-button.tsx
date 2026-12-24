@@ -10,6 +10,9 @@ const CHECK = (
   <span className="inline-grid h-[14px] w-[14px] shrink-0 place-items-center"><HomeIcon name="check" size={12} /></span>
 );
 
+/** As wide as its longest row, "Compact list", as Survey's. */
+const VIEW_MENU_WIDTH = 131;
+
 /** The List view button's glyph: its own rows glyph for a list (never
  * Select's checklist, KAL-907 round 5 decision 7) and Survey's Tiles
  * glyph (pages). */
@@ -40,7 +43,7 @@ export function ListViewButton({ density, onChange }: { density: HomeDensity; on
         onPointerDown={(event) => { touch.current = event.pointerType === "touch"; }}
         onClick={(event) => {
           const button = event.currentTarget;
-          setAt((open) => (open ? null : menuAtButton(button, touch.current, 160)));
+          setAt((open) => (open ? null : menuAtButton(button, touch.current, VIEW_MENU_WIDTH)));
         }}
         // 24px to aim at, but no taller than the heads' line, so the heads
         // stay Survey's 8px + 11px line.
@@ -51,7 +54,7 @@ export function ListViewButton({ density, onChange }: { density: HomeDensity; on
       <HomeRowMenu
         at={at}
         label="List view"
-        width={160}
+        width={VIEW_MENU_WIDTH}
         testId="home-view-menu"
         items={LIST_DENSITIES.map(([key, label]) => ({
           key,
