@@ -5,6 +5,7 @@ import "./app/phone-fields.css";
 import "./app/project-page.css";
 import { SpaApp } from "./SpaApp";
 import { installInputKindTracker } from "./lib/input-kind";
+import { restoreHomePage } from "./lib/last-home-page";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
 import { adoptNativeShellSession, inNativeShell } from "./lib/native-shell-session";
 import { installNativeShellWindow } from "./lib/native-shell-window";
@@ -22,6 +23,7 @@ function render() {
 
 if (!redirectLegacySpa(window)) {
   installInputKindTracker();
+  restoreHomePage(window);
 
   if (inNativeShell(window)) {
     installNativeShellWindow(window);
