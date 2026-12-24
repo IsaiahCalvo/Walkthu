@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchivePanel, sortArchive } from "./archive-panel";
 import { stubPhoneMedia } from "@/test/phone-media";
 import { resetBackLayersForTests } from "@/lib/back-layer";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), setArchived: vi.fn(), remove: vi.fn(), templates: vi.fn(), restoreTemplates: vi.fn() }));
 vi.mock("@/app/actions/walkthrough-management-actions", () => ({
@@ -117,10 +118,15 @@ describe("Archive", () => {
     });
     expect(screen.getByText("Delete 3 documents forever?")).toBeTruthy();
     expect(mocks.remove).not.toHaveBeenCalled();
+    const closed: string[] = [];
+    const removeClose = addWalkthroughEventListener("walkthrough.close", (event) => closed.push(event.detail!.walkthroughId));
     await act(async () => {
       fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete forever" }));
     });
+    removeClose();
     expect(mocks.remove).toHaveBeenCalledWith(["one", "two", "three"]);
+    // An open tab of a deleted document closes.
+    expect(closed).toEqual(["one", "two", "three"]);
     expect((await screen.findByTestId("home-toast")).textContent).toBe("3 documents deleted");
     expect(screen.queryByTestId("select-mode-bar")).toBeNull();
   });
