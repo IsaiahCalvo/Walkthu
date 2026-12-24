@@ -1,6 +1,7 @@
 "use client";
 
 import { RailDivider } from "./zoom-control-primitives";
+import { FullScreenButton } from "./full-screen-button";
 import { ZoomFitMenu } from "./zoom-fit-menu";
 import { ZoomPageControl } from "./zoom-page-control";
 import { ZoomPercentControl } from "./zoom-percent-control";
@@ -100,6 +101,8 @@ export function ZoomControls({
           />
         </>
       ) : null}
+
+      {placement === "rail" ? <FullScreenButton /> : null}
 
       {/* A phone keeps these in its left rail's More (phone-rail-foot.tsx). */}
       {placement === "rail" && mode === "edit" ? (

@@ -11,6 +11,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SearchPanel } from "./floor-rail-search-panel";
 import type { RailSearchResult, SheetEntry } from "./floor-rail-model";
+import { OPEN_SEARCH_TEXT_EVENT } from "./viewer-shortcut-keys";
 import { loadPageTextData } from "./floor-rail-pdf";
 import {
   ViewerActiveStateProvider,
@@ -387,5 +388,29 @@ describe("SearchPanel", () => {
     expect(event.defaultPrevented).toBe(false);
     expect(props.onSearchResultsChange).not.toHaveBeenCalledWith([]);
     expect((input as HTMLInputElement).value).toBe("door");
+  });
+});
+
+describe("Ctrl+F while Search text is open", () => {
+  const active = { isActive: true, walkthroughId: "w1" } as unknown as ViewerActiveState;
+
+  it("puts you back in the field with the words picked, and a click on the plan lets go", async () => {
+    renderSearchPanel({}, active);
+    const field = screen.getByLabelText<HTMLInputElement>("Search text in PDF");
+    fireEvent.change(field, { target: { value: "door" } });
+    field.blur();
+    window.dispatchEvent(new CustomEvent(OPEN_SEARCH_TEXT_EVENT, { detail: { walkthroughId: "other" } }));
+    window.dispatchEvent(new CustomEvent(OPEN_SEARCH_TEXT_EVENT, { detail: { walkthroughId: "w1" } }));
+    await vi.waitFor(() => expect(document.activeElement).toBe(field));
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 4]);
+
+    const plan = document.createElement("div");
+    plan.dataset.testid = "viewer-viewport";
+    document.body.append(plan);
+    fireEvent.pointerDown(document.body);
+    expect(document.activeElement).toBe(field);
+    fireEvent.pointerDown(plan);
+    expect(document.activeElement).not.toBe(field);
+    plan.remove();
   });
 });
