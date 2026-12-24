@@ -5,7 +5,6 @@ import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { gotNoAnswer, loadFailureWords } from "@/lib/desktop/desktop-app";
-import { markWalkthroughOpened } from "@/lib/walkthrough-opened";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { readWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
 import {
@@ -142,16 +141,6 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
     void load();
     return () => controller.abort();
   }, [attempt, walkthroughId]);
-
-  // Home's Last opened (KAL-907 round 4): once per opening, after the
-  // walkthrough loaded, so a failed or wrong-account load writes nothing.
-  const openedIdRef = useRef<string | null>(null);
-  const readyId = readyDetails?.id ?? null;
-  useEffect(() => {
-    if (!readyId || openedIdRef.current === readyId) return;
-    openedIdRef.current = readyId;
-    void markWalkthroughOpened(readyId);
-  }, [readyId]);
 
   useEffect(() => {
     if (restoredPageKey) return;

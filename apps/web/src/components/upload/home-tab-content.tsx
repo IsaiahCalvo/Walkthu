@@ -48,6 +48,7 @@ import {
   type WalkthroughHomeStatDeltaEvent,
   type WalkthroughHomeStatDeltaEventType,
 } from "@/lib/walkthrough-events";
+import { useWithRecentOpens } from "@/lib/walkthrough-opened";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
@@ -957,6 +958,10 @@ function HomeTab({
       activeSearchResults ? withoutDeleted(activeSearchResults.walkthroughs) : null,
     [activeSearchResults],
   );
+  // A walkthrough opened just now says so on return, before the list is read
+  // again (KAL-998, Survey's).
+  const listedWalkthroughs = useWithRecentOpens(visibleWalkthroughs, user.id);
+  const listedSearchResults = useWithRecentOpens(displayedSearchResults, user.id);
   // The side menu's counts say what is there, not what a search shows, so
   // they hold still while you type (Survey's).
   const sidebarWalkthroughCount = visibleWalkthroughs.length;
@@ -1139,8 +1144,8 @@ function HomeTab({
           onFilterChange={setHomeFilter}
           labels={homeLabels}
           initialUpdatedAtReferenceTimeMs={initialUpdatedAtReferenceTimeMs}
-          walkthroughs={visibleWalkthroughs}
-          searchResults={displayedSearchResults}
+          walkthroughs={listedWalkthroughs}
+          searchResults={listedSearchResults}
           isSearchingWalkthroughs={isSearchingWalkthroughs}
           searchWalkthroughsError={searchError}
           hasMoreTotalWalkthroughs={walkthroughPageInfo.hasNextPage}
