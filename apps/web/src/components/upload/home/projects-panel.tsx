@@ -672,6 +672,7 @@ function ProjectsPanelBody({
                   a line above the name. The way back shows whenever one pane
                   shows (a phone, or a desktop window too narrow for two) or
                   a link opened this project; beside the list it hides. */}
+              <div className="@container shrink-0">
               <div className={DETAIL_HEAD} data-testid="project-detail-head">
                 {countInHeader ? null : (
                   <nav aria-label="Breadcrumb" className={`flex shrink-0 items-center gap-2 ${linkedProjectId || !twoPane ? "" : "desk:hidden"}`}>
@@ -706,12 +707,15 @@ function ProjectsPanelBody({
                   )}
                   {countInHeader ? null : (
                     // Kept in place on the other tabs, so the heading never changes height.
-                    <div className={`ml-auto flex min-w-[220px] max-w-[320px] flex-[1_1_220px] items-center justify-end gap-2 ${tab !== "files" && !loose ? "invisible" : ""}`}>
+                    // Where the pane is too narrow for one row of buttons, the
+                    // search runs its width, as Survey's.
+                    <div className={`ml-auto flex min-w-0 flex-none items-center justify-end gap-2 @max-[820px]:ml-0 @max-[820px]:flex-[1_1_100%] ${tab !== "files" && !loose ? "invisible" : ""}`}>
                       {documentSearch}
                       {loose ? null : <ProjectViewSwitch view={view} onView={setView} />}
                     </div>
                   )}
                 </div>
+              </div>
               </div>
               <div className="project-page">
                 {loose ? null : <ProjectTabs value={tab} onChange={setTab} />}
@@ -831,12 +835,24 @@ function ProjectsPanelBody({
 const kept = new Map<string, unknown>();
 const KEEP_PREFIX = "walkthru.home.projects.v1:";
 
+// A copy or an answer without its lists can't be drawn: a kept `{}` took all
+// of Home down with it. Such a copy is passed over and such an answer is a
+// failed one.
+function hasItsLists(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const answer = value as Record<string, unknown>;
+  return "projects" in answer
+    ? Array.isArray(answer.projects)
+    : ["walks", "documents", "drawings"].every((list) => Array.isArray(answer[list]));
+}
+
 function keptCopy<T>(key: string): T | undefined {
   if (kept.has(key)) return kept.get(key) as T;
   try {
     const raw = globalThis.localStorage?.getItem(KEEP_PREFIX + key);
     if (raw) {
       const value = JSON.parse(raw) as T;
+      if (!hasItsLists(value)) return undefined;
       kept.set(key, value);
       return value;
     }
@@ -867,6 +883,7 @@ function load<T>(path: string, set: (result: Loaded<T>) => void, scope: string |
         return;
       }
       const data = (await response.json()) as T;
+      if (!hasItsLists(data)) throw new Error("The answer has no lists");
       if (key) keep(key, data);
       if (!controller.signal.aborted) set({ path, data });
     })
