@@ -88,6 +88,8 @@ export function keyboardShortcutSections({
     { title: "Tools", rows: [
       ...tools.flatMap((tool) => toolRows(tool.id, tool.label)),
       { keys: chordKeycaps(PAGE_COMMENT_CHORD), label: "Page comment" },
+      { keys: ["1 to 9"], label: "Pick a pinned tool (0 picks the last)" },
+      { keys: ["Mod", "K"], label: "Pin a tool" },
     ] },
     {
       title: "View",
@@ -122,8 +124,8 @@ export function keyboardShortcutSections({
       title: "Search",
       rows: [
         { keys: ["Mod", "F"], label: "Search text" },
-        { keys: ["Enter"], orKeys: ["Mod", "G"], label: "Next match" },
-        { keys: ["Shift", "Enter"], orKeys: ["Mod", "Shift", "G"], label: "Previous match" },
+        { keys: ["Enter"], orKeys: ["Mod", "G"], moreKeys: [["F3"]], label: "Next match" },
+        { keys: ["Shift", "Enter"], orKeys: ["Mod", "Shift", "G"], moreKeys: [["Shift", "F3"]], label: "Previous match" },
       ],
     },
     {
@@ -172,7 +174,7 @@ export function keyboardShortcutSections({
       title: "Polygon & Polyline",
       rows: [
         { keys: ["Click"], label: "Place the next point" },
-        { keys: ["Shift", "Click"], label: "Lock the next segment to 45°" },
+        { keys: ["Shift", "Click"], label: "Lock the next segment to 15°, 45° or 90° (set in Settings)" },
         { keys: ["Backspace"], label: "Take back the last point" },
         { keys: ["Enter"], label: "Finish the shape" },
         { keys: ["Esc"], label: "Discard the unfinished shape" },

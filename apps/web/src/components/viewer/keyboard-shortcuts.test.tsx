@@ -8,7 +8,7 @@ import {
   keyboardShortcutSections,
 } from "./keyboard-shortcuts";
 import "./shortcut-listener";
-import { resetShortcutsForTest, saveShortcut } from "./shortcut-remap";
+import { resetShortcutsForTest } from "./shortcut-remap";
 import { resetToolKeysForTest } from "./tool-key-bindings";
 import { VIEWER_TOOL_HOTKEYS, getViewerToolHotkey } from "./viewer-hotkeys";
 
@@ -98,26 +98,6 @@ describe("keyboard shortcuts", () => {
     window.removeEventListener("keydown", onKey);
     // Keys the app owns can't be changed.
     expect(screen.queryByRole("textbox", { name: "Shortcut for Nudge" })).toBeNull();
-  });
-
-  it("gives a drag its own key: hold it and drag, and the old keys stop", () => {
-    render(<div data-testid="viewer-viewport" />);
-    const page = screen.getByTestId("viewer-viewport");
-    const seen: string[] = [];
-    const onPress = (event: Event) => {
-      const { ctrlKey, shiftKey } = event as MouseEvent;
-      seen.push(`${ctrlKey ? "ctrl " : ""}${shiftKey ? "shift" : ""}`);
-    };
-    page.addEventListener("pointerdown", onPress);
-    const press = (keys: MouseEventInit = {}) =>
-      page.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, buttons: 1, ...keys }));
-    press({ ctrlKey: true, shiftKey: true });
-    saveShortcut("mod+shift+drag", "z");
-    press({ ctrlKey: true, shiftKey: true });
-    fireEvent.keyDown(page, { key: "z", code: "KeyZ" });
-    press();
-    fireEvent.keyUp(page, { key: "z", code: "KeyZ" });
-    press();
-    expect(seen).toEqual(["ctrl shift", "", "ctrl shift", ""]);
+    expect(screen.queryByRole("textbox", { name: "Shortcut for Drag a copy" })).toBeNull();
   });
 });

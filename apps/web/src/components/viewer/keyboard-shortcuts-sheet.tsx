@@ -21,7 +21,7 @@ import {
   type ShortcutRow,
   type ShortcutSlot,
 } from "./keyboard-shortcuts";
-import { DRAG_CHORDS, chordKeycaps, eventChord, useShortcutsVersion } from "./shortcut-remap";
+import { chordKeycaps, eventChord, useShortcutsVersion } from "./shortcut-remap";
 import { TOOL_KEYS_EVENT } from "./tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useScrollEdges } from "./scroll-more-hint";
@@ -57,9 +57,7 @@ function KeyBox({
     );
   }
   const chord = slotChord(slot);
-  // A drag's own key is held through it: "Z + Drag".
-  const held = slot.chord !== chord && DRAG_CHORDS.includes(slot.chord) ? ["Drag"] : [];
-  const shown = listening ? LISTENING : chord ? words([...chordKeycaps(chord), ...held]) : "Add key";
+  const shown = listening ? LISTENING : chord ? words(chordKeycaps(chord)) : "Add key";
   return (
     <>
       <input
