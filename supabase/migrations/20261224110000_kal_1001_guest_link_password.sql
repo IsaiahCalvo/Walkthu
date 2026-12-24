@@ -8,6 +8,10 @@
 -- everyone, within 15 minutes lock the link for that window. An edit guest who
 -- already came in keeps their access.
 --
+-- An edit link also lets 50 people in again, as Survey's guest links do. It
+-- let one in since 20261204030100, while Share said "Anyone with this link".
+-- Links that still work get the same, so the words they were shared with hold.
+--
 -- Everything here is added. redeem_walkthrough_guest_link keeps its name, its
 -- arguments and its answer; it now refuses a link with a password, so the
 -- password can't be skipped by calling it.
@@ -48,6 +52,10 @@ begin
     end if;
 
     execute format($ddl$
+      alter table %1$I.walkthrough_guest_links alter column max_guests set default 50;
+      update %1$I.walkthrough_guest_links set max_guests = 50
+       where max_guests = 1 and revoked_at is null and expires_at > now();
+
       create table if not exists %1$I.walkthrough_link_passwords (
         -- An id of share_links or of walkthrough_guest_links; both are uuids of their own.
         link_id uuid primary key,

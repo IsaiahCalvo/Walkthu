@@ -16,7 +16,6 @@ import { RailIcon } from "./floor-rail-icons";
 import { searchMatchLength, searchMatchStarts } from "./search-match-options";
 import "./survey-panels.css";
 import { usePhoneWidth } from "./use-phone-width";
-import { OPEN_SEARCH_TEXT_EVENT, type OpenSearchTextDetail } from "./viewer-shortcut-keys";
 import { useViewerActiveState } from "./viewer-active-state";
 
 // Survey's Search text panel (its sidebar/SearchTextPanel.jsx, KAL-990): the
@@ -139,29 +138,6 @@ export function SearchPanel({
       if (autoFocus) inputRef.current?.focus({ preventScroll: true });
     } else pendingFirstMatch.current = false;
   }, [visible, activeViewer.isActive, autoFocus]);
-  // ⌘/Ctrl+F: the field, with the last words picked so typing replaces them.
-  useEffect(() => {
-    const onOpen = (event: Event) => {
-      if ((event as CustomEvent<OpenSearchTextDetail>).detail?.walkthroughId !== activeViewer.walkthroughId) return;
-      requestAnimationFrame(() => {
-        inputRef.current?.focus({ preventScroll: true });
-        inputRef.current?.select();
-      });
-    };
-    // The page's own mouse handling keeps the browser from moving focus, so the
-    // viewer's keys would go on being typed here after a click on the plan.
-    const onPointerDown = (event: PointerEvent) => {
-      const input = inputRef.current;
-      if (!input || event.pointerType === "touch" || document.activeElement !== input) return;
-      if (event.target instanceof Element && event.target.closest('[data-testid="viewer-viewport"]')) input.blur();
-    };
-    window.addEventListener(OPEN_SEARCH_TEXT_EVENT, onOpen);
-    window.addEventListener("pointerdown", onPointerDown, true);
-    return () => {
-      window.removeEventListener(OPEN_SEARCH_TEXT_EVENT, onOpen);
-      window.removeEventListener("pointerdown", onPointerDown, true);
-    };
-  }, [activeViewer.walkthroughId]);
 
   const activeIndex = activeSearchResultId
     ? searchResults.findIndex((result) => result.id === activeSearchResultId)

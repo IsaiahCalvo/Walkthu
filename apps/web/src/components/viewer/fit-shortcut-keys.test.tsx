@@ -107,9 +107,9 @@ describe("fit keys (Nightly suite-match)", () => {
     const rows = (fitKeys: boolean) =>
       keyboardShortcutSections({ fitKeys })
         .find((s) => s.title === "View")!
-        .rows.map((r) => `${r.chords[0].chord} ${r.label}`);
-    expect(rows(true)).toEqual(expect.arrayContaining(["mod+0 Fit page", "mod+1 Fit width", "mod+2 Fit height"]));
-    expect(rows(false).some((r) => r.includes(" Fit "))).toBe(false);
-    expect(keyboardShortcutSections()).toEqual(keyboardShortcutSections({ fitKeys: true }));
+        .rows.map((r) => `${r.keys.join("+")} ${r.label}`);
+    expect(rows(true)).toEqual(expect.arrayContaining(["Mod+0 Fit page", "Mod+1 Fit width", "Mod+2 Fit height"]));
+    expect(rows(false).some((r) => r.includes("Fit"))).toBe(false);
+    expect(keyboardShortcutSections()).toEqual(keyboardShortcutSections({ fitKeys: false }));
   });
 });

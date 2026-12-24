@@ -10,7 +10,6 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import { setRecordingQuality } from "@/lib/recording-quality";
 import { useDisableNativeZoom } from "./use-disable-native-zoom";
 import { useHomeStatDeltas } from "./use-home-stat-deltas";
-import { useTabKeys } from "./use-tab-keys";
 import { useTabActivation } from "./use-tab-activation";
 import { useTabShellHydration } from "./use-tab-shell-hydration";
 import { useTabShellPreferences } from "./use-tab-shell-preferences";
@@ -115,12 +114,6 @@ export function TabShell({ user, isNightly, children }: Props) {
     viewerRegistry,
     warmWalkthrough,
     closeWalkthroughViewer,
-  });
-  useTabKeys(tab.tabs, tab.activeIndex, (index) => {
-    const next = tab.tabs[index];
-    if (next?.kind !== "walkthrough") return;
-    tab.setActive(index);
-    activateWalkthrough(next.walkthroughId);
   });
   const viewerOnScreen = Boolean(activeWalkthroughId && hasActiveWalkthroughViewer);
 

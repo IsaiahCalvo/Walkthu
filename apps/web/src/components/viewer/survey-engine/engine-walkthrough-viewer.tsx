@@ -52,7 +52,6 @@ import { PhoneHeaderPages } from "../phone-header-pages";
 import { MarksHiddenChip } from "../marks-hidden-chip";
 import { useMarksHiddenGuard } from "../marks-hidden";
 import { useFitShortcutKeys } from "../fit-shortcut-keys";
-import { useViewerShortcutKeys } from "../viewer-shortcut-keys";
 import { NodeSearchProvider } from "../floor-rail-node-search";
 import { SelectionModeProvider } from "../selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "../pin-layer/node-selection-toolbar-context";
@@ -296,12 +295,6 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const suiteMatch = useWebFeatureOn("suite-match");
   useFitShortcutKeys({ enabled: suiteMatch && isActive, onFitPage, onFitWidth, onFitHeight, onZoomIn, onZoomOut });
   useMarksHiddenGuard(suiteMatch && isActive);
-  // The zoom as it stands, no longer a fit that follows the window (Survey's Ctrl+M).
-  useViewerShortcutKeys({
-    enabled: isActive,
-    walkthroughId: initialData.id,
-    onKeepZoom: () => onZoomPercentChange(liveScale.get() * 100),
-  });
 
   const viewerMode = useMemo(
     () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite }),

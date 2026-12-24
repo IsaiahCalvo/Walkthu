@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { beginPanelGlide } from "@/lib/panel-glide";
-import { OPEN_SEARCH_TEXT_EVENT, type OpenSearchTextDetail } from "./viewer-shortcut-keys";
 import { NodeSearchPanel } from "./floor-rail-node-search";
 import { setMarksHidden } from "./marks-hidden";
 import type { FloorRecord, NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
@@ -249,19 +248,6 @@ export function FloorRail({
     if (isPhone) readPhoneDockWorkspace(walkthroughId)?.setOpen(false);
     setIsCollapsed(false);
     setActiveTab("comments");
-  }, [isPhone, onScreen, walkthroughId]);
-  // ⌘/Ctrl+F (viewer-shortcut-keys.ts): the Search text panel, on the PDF's words.
-  useEffect(() => {
-    if (!onScreen) return;
-    const showSearch = (event: Event) => {
-      if ((event as CustomEvent<OpenSearchTextDetail>).detail?.walkthroughId !== walkthroughId) return;
-      if (isPhone) readPhoneDockWorkspace(walkthroughId)?.setOpen(false);
-      setSearchNodes(false);
-      setActiveTab("search");
-      setIsCollapsed(false);
-    };
-    window.addEventListener(OPEN_SEARCH_TEXT_EVENT, showSearch);
-    return () => window.removeEventListener(OPEN_SEARCH_TEXT_EVENT, showSearch);
   }, [isPhone, onScreen, walkthroughId]);
   // On a phone the hub tells the store it is there, so the workspace,
   // opened from elsewhere (a node's media), can shut it first.

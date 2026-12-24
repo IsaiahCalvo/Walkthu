@@ -39,7 +39,7 @@ describe("tool keys", () => {
 
   it("refuses a key another tool uses, naming that tool", () => {
     expect(assignToolKey("pan", "p", (tool) => (tool === "pen" ? "Pen" : tool))).toBe(
-      "This key is already used by Pen.",
+      "P is already Pen.",
     );
     expect(getViewerToolHotkey("p")).toBe("pen");
     expect(assignToolKey("pan", "!")).toBe("Press a letter or a number.");
@@ -49,7 +49,7 @@ describe("tool keys", () => {
     assignToolKey("pen", "j");
     expect(assignToolKey("shape-cloud", "p")).toBeNull();
     expect(getViewerToolHotkey("p")).toBe("shape-cloud");
-    expect(resetToolKey("pen")).toMatch(/^The default key is used by /);
+    expect(resetToolKey("pen")).toMatch(/^P is now/);
     clearToolKey("shape-cloud");
     expect(resetToolKey("pen")).toBeNull();
     expect(getViewerToolHotkey("p")).toBe("pen");

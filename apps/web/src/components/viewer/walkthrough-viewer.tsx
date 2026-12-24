@@ -61,7 +61,6 @@ import { PhoneHeaderPages } from "./phone-header-pages";
 import { MarksHiddenChip } from "./marks-hidden-chip";
 import { useMarksHiddenGuard } from "./marks-hidden";
 import { useFitShortcutKeys } from "./fit-shortcut-keys";
-import { useViewerShortcutKeys } from "./viewer-shortcut-keys";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { NodeSearchProvider } from "./floor-rail-node-search";
 import { SelectionModeProvider } from "./selection/selection-mode";
@@ -381,7 +380,6 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
   // suite-match: Survey's Hide marks. While the marks are hidden the keys
   // that change them do nothing; leaving the viewer shows them again.
   useMarksHiddenGuard(suiteMatch && isActive);
-  useViewerShortcutKeys({ enabled: isActive, walkthroughId: initialData.id, onKeepZoom: () => setZoomMode("custom") });
 
   const pageSpread = usePageSpread();
   const pageScroll = usePageScroll();
