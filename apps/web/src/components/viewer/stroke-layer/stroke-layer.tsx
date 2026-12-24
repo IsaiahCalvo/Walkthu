@@ -118,7 +118,9 @@ import { EraserHalos } from "./eraser-halos";
 import { fullEraserSweep } from "./full-eraser";
 import { strokeHitPaths, strokeHitSlop } from "../selection/stroke-hit-paths";
 import { getAdaptiveSelectionHandleSpec } from "../selection/selection-handle-visibility";
-import { GRAB_HANDLE_CURSOR } from "../selection/handle-cursors";
+import { POLY_SIDE_REACH_PX, PolyVertexHandles } from "../selection/poly-vertex-handles";
+import { useVertexPick, type PolySideSpot } from "../selection/use-vertex-pick";
+import { VertexMenu } from "../selection/vertex-menu";
 import { useSelectionMode } from "../selection/selection-mode";
 import { marksHidden, subscribeMarksHidden } from "../marks-hidden";
 import {
@@ -135,13 +137,9 @@ import type { ColourChangeMeta } from "../markup-style-controls";
 import { groupPaintChange, takesStyle } from "../selection/group-style";
 import { quickBarMark, quickBarPick, restyledByBar, restyledMark } from "../selection/quick-bar-pick";
 import {
-  AddVertexGlyph,
-  addVertexHandleStyle,
   clampHandleScale,
-  HANDLE_FILL,
   HANDLE_RING,
   PICK_FRAME_FILL,
-  pointHandleStyle,
   rotateHandleStyle,
   RotateGlyph,
   SelectionLockBadge,
@@ -326,12 +324,10 @@ import {
 } from "./path-tool";
 import { PathDraftCorners } from "./path-draft-corners";
 import {
-  canRemovePolyPoint,
   editablePoly,
   insertPolyPoint,
   movePolyPoint,
-  polySideMidpoint,
-  removePolyPoint,
+  nearestPolySide,
   strokeWithPoly,
   type EditablePoly,
 } from "./poly-edit";
@@ -1917,7 +1913,7 @@ export function StrokeLayer({
           : (stroke as AnnotationStroke);
         return [{ annotation, stroke: next }];
       });
-      if (changes.length > 0) void handlePartialErase(changes);
+      if (changes.length > 0) void handlePartialErase(changes, detail.groupId);
     };
     window.addEventListener(PROPERTIES_APPLY_EVENT, onApply);
     return () => window.removeEventListener(PROPERTIES_APPLY_EVENT, onApply);
@@ -2438,20 +2434,6 @@ function PageStrokeOverlay({
   useEffect(() => {
     if (activeTool !== "select") clearTouchTextTap();
   }, [activeTool, clearTouchTextTap]);
-
-  // A polygon or polyline corner picked for Delete, and its right-click menu.
-  const [focusedVertex, setFocusedVertex] = useState<{
-    annotationId: string;
-    index: number;
-  } | null>(null);
-  const [vertexMenu, setVertexMenu] = useState<{
-    annotationId: string;
-    index: number;
-    x: number;
-    y: number;
-    /** A finger or pen opened it: finger-sized row. */
-    touch?: boolean;
-  } | null>(null);
 
   // Right-click (or a still finger) on a mark or an empty spot of the page.
   const [canvasMenu, setCanvasMenu] = useState<{
@@ -4920,7 +4902,8 @@ function PageStrokeOverlay({
     : undefined;
   const [boxEdit, setBoxEdit] = useState<string | null>(null);
   const editingBox = Boolean(boxEdit && selectedAnnotation?.id === boxEdit && isSelectTool);
-  // A double-click types in a text box or callout, and puts a resize box round a line.
+  // A double-click types in a text box or callout, adds a corner on a side of
+  // the picked shape, and puts a resize box round a line.
   const openMarkByDoubleClick = (annotation: AnnotationRecord, event: ReactMouseEvent) => {
     const pointerType = (event.nativeEvent as PointerEvent).pointerType || "mouse";
     const { stroke } = annotation;
@@ -4929,6 +4912,8 @@ function PageStrokeOverlay({
       const before = pickedBeforePressRef.current;
       const wasPicked = before.length < 2 || before[0]!.has(annotation.id);
       if (doubleClickEditsText(activeTool, wasPicked, pointerType)) beginTextEdit(annotation, { x: event.clientX, y: event.clientY });
+    } else if (addCornerAt(annotation.id, event)) {
+      return;
     } else if (
       isSelectTool &&
       !stroke.locked &&
@@ -5231,52 +5216,40 @@ function PageStrokeOverlay({
     },
     [annotations, canTransformMark, onUpdateAnnotation, pageRect.h, pageRect.w],
   );
-  const deleteVertex = useCallback(
-    (annotationId: string, index: number) => {
-      savePoly(annotationId, (poly) => removePolyPoint(poly, index));
-      setFocusedVertex(null);
-      setVertexMenu(null);
-    },
-    [savePoly],
-  );
-  // Delete or Backspace removes the picked corner, not the whole shape.
-  // Capture phase so the viewer's delete-selection shortcut stays out.
+  const vertexPick = useVertexPick(selectedPolyId, savePoly);
+  const {
+    focused: focusedVertexLive,
+    menu: vertexMenuLive,
+    setFocused: setFocusedVertex,
+    setMenu: setVertexMenu,
+    deleteVertex,
+    addVertex,
+  } = vertexPick;
+  /** The spot on a side of the one picked polygon or polyline under the pointer. */
+  const pickedSideAt = (point: { clientX: number; clientY: number }): PolySideSpot | null => {
+    const at = selectedPoly && clientToPercent(point.clientX, point.clientY);
+    return at
+      ? nearestPolySide(selectedPoly, { x: at.xPct * pageRect.w, y: at.yPct * pageRect.h }, POLY_SIDE_REACH_PX * handleScale)
+      : null;
+  };
+  // A finger holds the side instead (Survey).
+  const addCornerAt = (annotationId: string, event: ReactMouseEvent) => {
+    if ((event.nativeEvent as PointerEvent).pointerType === "touch" || annotationId !== selectedPolyId) return false;
+    const spot = pickedSideAt(event);
+    if (spot) addVertex(annotationId, spot);
+    return spot !== null;
+  };
+  const openSideMenu = (point: { x: number; y: number; touch: boolean }) => {
+    const spot = pickedSideAt({ clientX: point.x, clientY: point.y });
+    if (!spot || !selectedPolyId) return false;
+    setCanvasMenu(null);
+    setVertexMenu({ annotationId: selectedPolyId, spot, ...point });
+    return true;
+  };
+  const openSideMenuRef = useRef(openSideMenu);
   useEffect(() => {
-    if (!focusedVertex && !vertexMenu) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        if (!vertexMenu && !focusedVertex) return;
-        event.preventDefault();
-        event.stopPropagation();
-        setVertexMenu(null);
-        setFocusedVertex(null);
-        return;
-      }
-      if (!focusedVertex || (event.key !== "Delete" && event.key !== "Backspace")) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest?.("input, textarea, [contenteditable='true']")) return;
-      event.preventDefault();
-      event.stopPropagation();
-      deleteVertex(focusedVertex.annotationId, focusedVertex.index);
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [deleteVertex, focusedVertex, vertexMenu]);
-
-  // A picked corner or open menu belongs to the selected shape only.
-  const focusedVertexLive =
-    focusedVertex && focusedVertex.annotationId === selectedPolyId ? focusedVertex : null;
-  const vertexMenuLive =
-    vertexMenu && vertexMenu.annotationId === selectedPolyId ? vertexMenu : null;
-  useEffect(() => {
-    if (!vertexMenuLive) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if ((event.target as Element | null)?.closest?.("[data-poly-vertex-menu]")) return;
-      setVertexMenu(null);
-    };
-    document.addEventListener("pointerdown", onPointerDown, true);
-    return () => document.removeEventListener("pointerdown", onPointerDown, true);
-  }, [vertexMenuLive]);
+    openSideMenuRef.current = openSideMenu;
+  });
 
   const clientToPagePoint = useCallback((clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -5304,7 +5277,7 @@ function PageStrokeOverlay({
         at: clientToPagePoint(point.x, point.y),
       });
     },
-    [clientToPagePoint, isPanTool, isSelectTool, onClearSelection, onSelectAnnotation, selectedAnnotationIds],
+    [clientToPagePoint, isPanTool, isSelectTool, onClearSelection, onSelectAnnotation, selectedAnnotationIds, setVertexMenu],
   );
   // iPad Safari sends no contextmenu for a held finger: a still hold opens
   // the same menu (Survey's long press on a mark or the page).
@@ -5317,6 +5290,7 @@ function PageStrokeOverlay({
         cancelAreaSelect(svgRef.current);
         setTransformSession(null);
         setTransformPreview(null);
+        if (openSideMenuRef.current({ x: press.x, y: press.y, touch: true })) return;
         openCanvasMenu({ x: press.x, y: press.y, touch: true }, pressedMarkRef.current);
       },
       [clearTouchTextTap, openCanvasMenu],
@@ -5412,6 +5386,9 @@ function PageStrokeOverlay({
       event.preventDefault();
       cancelMarkLongPress();
       const pointerType = (event as PointerEvent).pointerType;
+      const touch = pointerType === "touch" || pointerType === "pen";
+      // A held finger on a side of the picked shape offers a point there; a mouse gets the mark's menu.
+      if (touch && !onHandle && openSideMenuRef.current({ x: event.clientX, y: event.clientY, touch })) return;
       const markUnderId =
         !onHandle && (isTextSelectMode || isPanTool)
           ? pickMarkAtClientPoint(event.clientX, event.clientY, pointerType || "mouse")
@@ -5420,7 +5397,7 @@ function PageStrokeOverlay({
         {
           x: event.clientX,
           y: event.clientY,
-          touch: pointerType === "touch" || pointerType === "pen",
+          touch,
         },
         markUnderId ?? (onHandle ? pickedMark() : pickedMarkAt(event.clientX, event.clientY)),
       );
@@ -7452,13 +7429,7 @@ function PageStrokeOverlay({
             />
           ) : null}
           {selectedPoly && vertexMenuLive ? (
-            <CanvasContextMenu
-              x={vertexMenuLive.x} y={vertexMenuLive.y} touch={!!vertexMenuLive.touch} vertexMenu
-              label="Vertex actions" selectionTarget={() => selectionFrameRef.current}
-              items={[{ label: "Delete point", disabled: !canRemovePolyPoint(selectedPoly),
-                onSelect: () => deleteVertex(vertexMenuLive.annotationId, vertexMenuLive.index) }]}
-              onClose={() => setVertexMenu(null)}
-            />
+            <VertexMenu poly={selectedPoly} pick={vertexPick} selectionTarget={() => selectionFrameRef.current} />
           ) : null}
           {selectedStroke?.textMarkup || selectedStroke?.text?.kind === "callout" || selectedPoly || selectedLine ? null : (
           <RotationHandle
@@ -7742,7 +7713,7 @@ function PageStrokeOverlay({
           }
           onDelete={groupLocked ? undefined : () => onMarkCommand("delete", groupMembers)}
           onProperties={
-            groupMembers.length > 0 && isWebFeatureOn("properties-panel")
+            isWebFeatureOn("properties-panel")
               ? () => setPropertiesPanelOpen(true)
               : undefined
           }
@@ -7896,143 +7867,9 @@ function TextMarkupBand({
   );
 }
 
-type HandlePress = ReactPointerEvent<HTMLButtonElement>;
-
 /** A curved polyline's preview bends through its corners (three or more). */
 function curvedPreview(points: StrokePoint[], curved: boolean, width: number, height: number) {
   return curved && points.length >= 3 ? sampleSplinePercent(points, SPLINE_STEP, width, height) : points;
-}
-
-/** Corner and "add corner" handles for one selected polygon or polyline. */
-function PolyVertexHandles({
-  poly,
-  dragging,
-  scale,
-  suite = false,
-  hideAdd = false,
-  focusedIndex,
-  onCornerDown,
-  onCornerMenu,
-  onAddDown,
-  onPointerMove,
-  onPointerUp,
-  onPointerCancel,
-}: {
-  poly: EditablePoly;
-  dragging: boolean;
-  scale: number;
-  /** Nightly "suite-match": Survey's "+", round pads and hover grow. */
-  suite?: boolean;
-  /** Cmd / Ctrl held (Survey w58): no "+" on the sides. */
-  hideAdd?: boolean;
-  focusedIndex: number | null;
-  onCornerDown: (event: HandlePress, index: number) => void;
-  /** Right-click, or a long press by touch, on a corner. */
-  onCornerMenu: (point: { x: number; y: number; touch: boolean }, index: number) => void;
-  onAddDown: (event: HandlePress, side: number) => void;
-  onPointerMove: (event: HandlePress) => void;
-  onPointerUp: (event: HandlePress) => void;
-  onPointerCancel: (event: HandlePress) => void;
-}) {
-  const clampedScale = suite ? scale : clampHandleScale(scale);
-  // Survey SVGAnnotationLayer: hide "+" when segment length < vHandleR * 6 (33 * scale).
-  const minSegmentForAdd = 33 * clampedScale;
-  // Survey: a corner's pad (and the "+" disc) shrinks to the shortest side.
-  const look = useMemo(() => {
-    if (!suite) return undefined;
-    let gap = Infinity;
-    const count = poly.points.length;
-    for (let index = 0; index < count; index += 1) {
-      const a = poly.points[index]!;
-      const b = poly.points[(index - 1 + count) % count]!;
-      const span = Math.hypot(a.x - b.x, a.y - b.y);
-      if (span > 0 && span < gap) gap = span;
-    }
-    return { suite: true, spacingPx: Number.isFinite(gap) ? gap / clampedScale : undefined };
-  }, [clampedScale, poly.points, suite]);
-  // iPad Safari sends no contextmenu for a held finger (Survey: long-press on
-  // a corner opens Delete point).
-  const pressedCornerRef = useRef<number | null>(null);
-  const longPress = useTouchLongPress(
-    useCallback(
-      (press: LongPress) => {
-        const index = pressedCornerRef.current;
-        if (index !== null) onCornerMenu({ x: press.x, y: press.y, touch: true }, index);
-      },
-      [onCornerMenu],
-    ),
-  );
-  const sides = poly.kind === "polygon" ? poly.points.length : poly.points.length - 1;
-  const passthrough = { onPointerMove, onPointerUp, onPointerCancel };
-  return (
-    <>
-      {Array.from({ length: sides }, (_, side) => {
-        const a = poly.points[side]!;
-        const b = poly.points[(side + 1) % poly.points.length]!;
-        // Short sides get no "+": it would cover the corners. A drag in
-        // progress keeps every handle so the pressed one stays mounted.
-        const hidden = !dragging && Math.hypot(b.x - a.x, b.y - a.y) < minSegmentForAdd;
-        const mid = polySideMidpoint(poly, side);
-        return (
-          <button
-            key={`add-${side}`}
-            type="button"
-            aria-label={`Add point on side ${side + 1}`}
-            data-add-vertex={side}
-            data-pan-interactive="true"
-            data-suite-handle={suite ? "" : undefined}
-            className="selection-handle-hit"
-            style={{
-              ...addVertexHandleStyle(mid, scale, look),
-              visibility: hidden || dragging || hideAdd ? "hidden" : "visible",
-            }}
-            onPointerDown={(event) => onAddDown(event, side)}
-            {...passthrough}
-          >
-            <AddVertexGlyph suite={suite} />
-          </button>
-        );
-      })}
-      {poly.points.map((point, index) => (
-        <button
-          key={`corner-${index}`}
-          type="button"
-          aria-label={`Move point ${index + 1}`}
-          data-poly-vertex={index}
-          data-pan-interactive="true"
-          data-focused={focusedIndex === index ? "true" : undefined}
-          data-suite-handle={suite ? "" : undefined}
-          className="selection-handle-hit"
-          style={{
-            ...pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR, look && { ...look, pad: "round" }),
-            background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
-            opacity: dragging ? 0 : undefined,
-            zIndex: 67,
-          }}
-          onPointerDown={(event) => {
-            pressedCornerRef.current = index;
-            longPress.onPointerDown(event);
-            onCornerDown(event, index);
-          }}
-          onContextMenu={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            longPress.cancelForNativeMenu();
-            const pointerType = (event.nativeEvent as PointerEvent).pointerType;
-            onCornerMenu(
-              {
-                x: event.clientX,
-                y: event.clientY,
-                touch: pointerType === "touch" || pointerType === "pen",
-              },
-              index,
-            );
-          }}
-          {...passthrough}
-        />
-      ))}
-    </>
-  );
 }
 
 /** The SVG strokeDasharray for a line style, or none for a solid or cloud line. */

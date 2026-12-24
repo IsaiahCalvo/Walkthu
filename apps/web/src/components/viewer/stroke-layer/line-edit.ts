@@ -43,21 +43,20 @@ export function editableLine(
   };
 }
 
-export function dragLineHandle(
-  stroke: AnnotationStroke,
+/**
+ * A line with one of its three grabbers moved: 0 and 1 are its ends, 2 bends it.
+ * `unit` is how many of the points' units make one PDF point.
+ */
+export function moveLineHandle(
+  line: { start: LinePoint; end: LinePoint; midpoint: LinePoint | null },
   handle: number,
   delta: LinePoint,
-  width: number,
-  height: number,
   unit: number,
-  constrain: boolean,
-) {
-  const line = editableLine(stroke, width, height);
-  if (!line || !stroke.shape || stroke.geometry?.type !== "centerline")
-    return null;
-  let { start, end, peak } = line;
+  constrain = false,
+): { start: LinePoint; end: LinePoint; midpoint: LinePoint | null } {
+  let { start, end } = line;
+  let peak = resolveMidpointHandlePosition(start, end, line.midpoint);
   const move = (p: LinePoint) => ({ x: p.x + delta.x, y: p.y + delta.y });
-  if (handle === 2 && stroke.measure) return null;
   if (handle === 2) peak = move(peak);
   else {
     const fixed = handle === 0 ? end : start;
@@ -90,6 +89,23 @@ export function dragLineHandle(
   // original visible bend so an endpoint drag cannot move the middle handle.
   let bend = handle === 2 || line.midpoint ? midpointForCurveHandle(start, end, peak) : null;
   if (bend && shouldSnapToLinear(handle === 2 ? peak : bend, start, end, 10 * unit)) bend = null;
+  return { start, end, midpoint: bend };
+}
+
+export function dragLineHandle(
+  stroke: AnnotationStroke,
+  handle: number,
+  delta: LinePoint,
+  width: number,
+  height: number,
+  unit: number,
+  constrain: boolean,
+) {
+  const line = editableLine(stroke, width, height);
+  if (!line || !stroke.shape || stroke.geometry?.type !== "centerline")
+    return null;
+  if (handle === 2 && stroke.measure) return null;
+  const { start, end, midpoint: bend } = moveLineHandle(line, handle, delta, unit, constrain);
   const pct = (p: LinePoint) => ({ xPct: p.x / width, yPct: p.y / height });
   const shaft = [pct(start), pct(end)];
   const segments = [shaft];

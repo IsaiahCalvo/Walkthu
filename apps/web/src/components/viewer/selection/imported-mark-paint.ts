@@ -8,6 +8,8 @@ import {
   stretchedMark,
   type MarkReading,
 } from "@/lib/imported-mark-shape";
+import { markPointsOnPage, placeMarkPoints, pointKind } from "@/lib/imported-mark-points";
+import type { XY } from "@/lib/appearance-paths";
 import { importedLineStyles, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import {
@@ -51,7 +53,7 @@ const fillable = (annotation: PdfImportedAnnotation) =>
 export function hasImportedPaint(style?: ImportedPdfAnnotationStyle) {
   return Boolean(
     style &&
-      [...paintKeys, "borderOpacity", "cloudIntensity", "arrowheadStyle", "startArrowheadStyle"].some(
+      [...paintKeys, "borderOpacity", "cloudIntensity", "arrowheadStyle", "startArrowheadStyle", "points"].some(
         (key) => style[key as keyof ImportedPdfAnnotationStyle] !== undefined,
       ),
   );
@@ -179,6 +181,31 @@ export function withMarkReading(annotation: PdfImportedAnnotation, { paths, draw
     ...(paths ? { geometryPaths: paths } : {}),
     // A pen that presses harder has no one width in its picture: the mark's own says it.
     ...(drawn ? { drawn: drawn.widthPt > 0 ? drawn : { ...drawn, widthPt: annotation.metadata.borderWidth || 1 } } : {}),
+  };
+}
+
+/** The points a person can drag on a line, polyline or polygon, in page px. */
+export function importedMarkPoints(annotation: PdfImportedAnnotation) {
+  if (!supportsImportedPaint(annotation)) return null;
+  return markPointsOnPage(annotation, stretchedMark(annotation).paths);
+}
+
+/** The mark with its points moved to these, or null when it would leave the page. */
+export function withImportedMarkPoints(
+  annotation: PdfImportedAnnotation,
+  original: Partial<BoxPaint> | undefined,
+  points: readonly XY[],
+  pageWidth: number,
+  pageHeight: number,
+): PdfImportedAnnotation | null {
+  const kind = pointKind(annotation.subtype);
+  const placed = kind && placeMarkPoints(kind, points, pageWidth, pageHeight);
+  if (!placed) return null;
+  const { points: saved, ...box } = placed;
+  return {
+    ...annotation,
+    ...box,
+    style: { ...annotation.style, ...savedImportedPaint(resolveImportedPaint(annotation, original)), points: saved },
   };
 }
 

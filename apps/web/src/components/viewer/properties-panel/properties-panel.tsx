@@ -11,16 +11,19 @@ import { PinIcon } from "../pinned-tools-toggle";
 import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { viewerScopeFor } from "../viewer-scope";
 import { useMarkupsSnapshot } from "../markups/markups-store";
+import { holdPickedPdfMarks, usePickedPdfMarks } from "../selection/pick-move";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
 import {
   changeableMarks,
   formatPt,
   headerCountText,
+  joinTransform,
   onePage,
   parseTyped,
   planTypedChange,
   readTransform,
   selectionKindLabel,
+  typedTransform,
   type TransformField,
   type TransformRead,
 } from "./properties-panel-model";
@@ -80,11 +83,15 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
     return out;
   }, [snapshot.annotationsByPage, snapshot.selectedIds]);
 
+  // The PDF's own marks have the same boxes (Survey).
+  const pdf = usePickedPdfMarks(walkthroughId);
+  const count = picked.length + pdf.count;
+
   const phone = usePhoneLayout();
   const pinned = usePropertiesPanelPinned() && !phone;
-  const visible = open && picked.length > 0;
+  const visible = open && count > 0;
   // A pinned dock stays with nothing picked; the floating card goes.
-  const deskShown = !phone && open && (pinned || picked.length > 0);
+  const deskShown = !phone && open && (pinned || count > 0);
   const [deskMounted, deskLeaving] = useExitPresence(deskShown, MOTION_MS.panelExit);
   // The phone sheet slides out after its marks are gone: it keeps showing
   // what it last showed while it leaves.
@@ -107,21 +114,37 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
 
   let current: { title: string; subtitle: string; body: ReactNode } | null = null;
   if (visible) {
-    const samePage = onePage(picked);
-    const page = samePage ? snapshot.pageSizes.get(annotationPageKey(picked[0]!)) : undefined;
+    const pdfPage = pdf.panel?.pageKey;
+    const pageKey = picked[0] ? annotationPageKey(picked[0]) : pdfPage;
+    const samePage = onePage(picked) && (!pdfPage || pageKey === pdfPage);
+    const page = samePage && pageKey ? snapshot.pageSizes.get(pageKey) : undefined;
     const marks = changeableMarks(picked);
-    const read = samePage ? readTransform(marks, page) : null;
-    const allLocked = marks.length === 0;
+    const pdfBox = pdf.panel?.box ?? null;
+    const pdfRead = pdfBox && page ? {
+      x: pdfBox.left * page.width,
+      y: pdfBox.top * page.height,
+      w: (pdfBox.right - pdfBox.left) * page.width,
+      h: (pdfBox.bottom - pdfBox.top) * page.height,
+    } : null;
+    const read = samePage ? joinTransform(readTransform(marks, page), pdfRead) : null;
+    const allLocked = marks.length === 0 && !pdfBox;
     const hasText = marks.some((annotation) => annotation.stroke.text);
 
     const apply = (field: TransformField, value: number) => {
-      const changes = planTypedChange(picked, page, field, value);
-      if (changes.length > 0) requestPropertiesApply({ walkthroughId, changes });
+      const change = read && typedTransform(read, field, value);
+      if (!change || !page) return;
+      const groupId = pdfBox ? crypto.randomUUID() : undefined;
+      const changes = planTypedChange(picked, page, field, value, read);
+      if (changes.length > 0) requestPropertiesApply({ walkthroughId, changes, groupId });
+      const mover = groupId ? holdPickedPdfMarks(walkthroughId) : null;
+      if (!mover || !groupId) return;
+      if (change.kind === "move") mover.drop(change.dx / page.width, change.dy / page.height, groupId);
+      else mover.dropFrame?.(change, { w: page.width, h: page.height }, groupId);
     };
 
     current = {
-      title: headerCountText(picked.length),
-      subtitle: selectionKindLabel(picked),
+      title: headerCountText(count),
+      subtitle: selectionKindLabel(picked, pdf.panel?.kinds),
       body: (
         <section aria-label="Transform">
           <div className="mb-1.5 font-medium text-[var(--text-primary)] phone:mb-2 phone:text-[12px] phone:leading-4 phone:text-[var(--text-muted)]">Transform</div>

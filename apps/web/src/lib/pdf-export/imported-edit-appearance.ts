@@ -44,7 +44,7 @@ function cloudPath(commands: CloudCommand[], height: number) {
 export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): boolean {
   return !!style && [style.color, style.fillColor, style.widthPx, style.opacity, style.fillOpacity,
     style.borderOpacity, style.lineStyle, style.cloudIntensity,
-    style.arrowheadStyle, style.startArrowheadStyle].some(value => value !== undefined);
+    style.arrowheadStyle, style.startArrowheadStyle, style.points].some(value => value !== undefined);
 }
 
 /** Create a new normal Form at the mark's target size. Do not alter its source

@@ -943,7 +943,9 @@ function PinOverlayComponent({
     const onPress = (event: PointerEvent) => {
       // Asked now: a button that opens a card may be drawn anew before the lift.
       const page = overlayRef.current?.closest("[data-page-key]");
-      pressedElsewhere.current = !!page && event.target instanceof Node && !page.contains(event.target);
+      // So is a dot of the pick: Alt-click takes a corner away, and the lift lands on the page.
+      pressedElsewhere.current = !!page && event.target instanceof Element &&
+        (!page.contains(event.target) || !!event.target.closest("[data-poly-vertex]"));
     };
     window.addEventListener("pointerdown", onPress, true);
     return () => window.removeEventListener("pointerdown", onPress, true);

@@ -126,7 +126,8 @@ describe("imported PDF annotation edit contract", () => {
 
 it("accepts saved shape settings and rejects non-JSON or out-of-range paint", () => {
   expect(validImportedPdfAnnotationStyle({ color: "#ff00ff", borderOpacity: .5, cloudIntensity: 5 })).toBe(true);
-  for (const value of [new Date(), [], { widthPx: 0 }, { fillOpacity: 1.1 }, { fillColor: "red" }, { lineStyle: ["solid"] }, { text: new Map() }]) {
+  expect(validImportedPdfAnnotationStyle({ points: [0, 0, 1, 0.5] })).toBe(true);
+  for (const value of [new Date(), [], { widthPx: 0 }, { fillOpacity: 1.1 }, { fillColor: "red" }, { lineStyle: ["solid"] }, { text: new Map() }, { points: [0, 0, 2, 1] }]) {
     expect(validImportedPdfAnnotationStyle(value)).toBe(false);
   }
 });

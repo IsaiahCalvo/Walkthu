@@ -92,3 +92,10 @@ describe("bottom pill (Nightly suite-match)", () => {
     expect(wrap?.hasAttribute("data-phone-only")).toBe(false);
   });
 });
+
+describe("focus ring on an SVG mark", () => {
+  // Chrome's own sheet rings an SVG on a mouse click; ours must take that off.
+  it("shows for the keyboard only", () => {
+    expect(globals).toMatch(/svg:focus:not\(:focus-visible\) \{\s*outline: none;/);
+  });
+});
