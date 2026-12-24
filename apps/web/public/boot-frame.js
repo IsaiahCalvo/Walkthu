@@ -8,13 +8,17 @@
     var bootPath = location.pathname;
     var bootCookies = document.cookie;
     var bootPage = bootPath === "/" ? "home" : /^\/walkthroughs\/[^/]+\/?$/.test(bootPath) ? "walk" : null;
-    if (
-      bootPage &&
+    var signedIn =
       /(?:^|;\s*)(?:kv_sb_auth|sb-[^=;]+-auth-token)(?:\.\d+)?=/.test(bootCookies) &&
-      !/(?:^|;\s*)wt_preview_signed_out=/.test(bootCookies)
-    ) {
+      !/(?:^|;\s*)wt_preview_signed_out=/.test(bootCookies);
+    if (bootPage && signedIn) {
       document.documentElement.setAttribute("data-boot-frame", "shell");
       document.documentElement.setAttribute("data-boot-page", bootPage);
+    } else if (!signedIn) {
+      // Signed out: the rails drawn for the last account (rail-paint.js) go.
+      Object.keys(window.localStorage).forEach(function (key) {
+        if (key.indexOf("kalvoe.railPaint.") === 0) window.localStorage.removeItem(key);
+      });
     }
   } catch (error) {}
 })();

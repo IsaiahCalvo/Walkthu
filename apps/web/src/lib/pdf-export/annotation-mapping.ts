@@ -26,6 +26,8 @@ export type ExportSourceAnnotation = {
   id: string;
   kind: "pen" | "highlighter";
   stroke: CanonicalAnnotationStroke;
+  /** The plan it is on: a link only opens pages of the same one. */
+  floorId?: string;
 };
 
 function toPctPoints(
@@ -228,6 +230,26 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
       corners: [ring[0]!, ring[1]!, ring[2]!, ring[3]!],
       src: stroke.image.src,
       opacity: stroke.opacity,
+    }];
+  }
+
+  if (stroke.link) {
+    const { link } = stroke;
+    const ring = stroke.geometry.type === "centerline" ? toPctPoints(stroke.geometry.segments[0] ?? []) : [];
+    if (ring.length < 4) throw new UnsupportedPdfExportError("A hyperlink has unsupported geometry.");
+    return [{
+      type: "link",
+      id: source.id,
+      corners: [ring[0]!, ring[1]!, ring[2]!, ring[3]!],
+      color: stroke.color,
+      strokeWidthPx: stroke.widthPx,
+      style: link.style ?? "box",
+      target:
+        link.kind === "url"
+          ? { href: link.href }
+          : link.floorId === source.floorId
+            ? { pageIndex: link.pageIndex, ...(link.kind === "area" ? { rect: link.rect } : {}) }
+            : null,
     }];
   }
 

@@ -117,6 +117,9 @@ import { CounterPin } from "../counter/counter-pin";
 import { CounterTurnHandle, useCounterPlacement } from "../counter/counter-placement";
 import { COUNTER_MIN_SIZE_PT, counterBoxStroke, counterFromBox } from "@/lib/counter-marks";
 import { useCounterEdits, useNumberedCounters } from "../counter/use-counter-edits";
+import { linkRequests } from "../insert-tools/insert-requests";
+import { LinkBox, linkPreviewLook } from "../insert-tools/link-box";
+import { useMarkRequests } from "../insert-tools/use-mark-requests";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
 import { EraserHalos } from "./eraser-halos";
 import { fullEraserSweep } from "./full-eraser";
@@ -180,6 +183,7 @@ import {
   doubleClickEditsText,
   picksOwnGroup,
   picksWhenDrawn,
+  toolAfterPlacing,
   toolPress,
   toolSwitchDropsPick,
 } from "../selection/tool-press-rules";
@@ -374,8 +378,11 @@ import {
 } from "@/vendor/survey-viewer/src/utils/measure/measureFormat";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { PLACE_STAMP_EVENT, stampStroke, type PlaceStampRequest } from "./stamp-tool";
-import { holdImage, type HeldMark } from "./held-mark";
+import { holdImage, libraryMark, type HeldMark, type LibraryItem } from "./held-mark";
 import { HeldMarkLayer, type HeldMarkSize } from "./held-mark-layer";
+import { registerLibraryPlacer } from "@/vendor/survey-viewer/src/markLibrary/markLibraryPlacement.js";
+import { getPlayingAudioNote, subscribePlayingAudioNote } from "@/vendor/survey-viewer/src/utils/audioNote.js";
+import { pickedAudio, pickedLink } from "../insert-tools/picked-insert";
 import { svgScreenTransform } from "../svg-screen-transform";
 import { mergeMarkPaint } from "./mark-paint";
 import { ADD_MARK_EVENT, type AddMarkRequest } from "./add-mark-request";
@@ -1057,6 +1064,7 @@ export function StrokeLayer({
                     curved: Boolean(annotation.stroke.shape.spline),
                     measure: Boolean(annotation.stroke.measure),
                     measureKind: annotation.stroke.measure?.kind,
+                    link: Boolean(annotation.stroke.link),
                   }
                 : {}),
               ...(annotation.stroke.text && annotation.stroke.text.kind !== "stamp"
@@ -1117,6 +1125,10 @@ export function StrokeLayer({
     () => enumerateStrokeLayerPages(floors, pageCount, addedPages),
     [addedPages, floors, pageCount],
   );
+  const pageNumberOf = useCallback(
+    (pageKey: string) => (pagePositions?.get(pageKey) ?? pages.findIndex((page) => page.pageKey === pageKey)) + 1,
+    [pagePositions, pages],
+  );
   // One "No scale set" chip on screen, for the current page (#678).
   const activePageKey = useViewportActivePageKey(viewportRef);
 
@@ -1152,6 +1164,13 @@ export function StrokeLayer({
   useLayoutEffect(() => {
     pickNewMarksRef.current = pickNewMarks;
   }, [pickNewMarks]);
+  const { armTool: armViewerTool } = useSelectionMode();
+  const settleTool = useCallback(
+    (placed: ReadonlyArray<{ stroke: AnnotationStroke }>) => {
+      if (toolAfterPlacing(activeTool, placed) !== activeTool) armViewerTool("select");
+    },
+    [activeTool, armViewerTool],
+  );
   const runMarkCommand = useCallback(
     (
       command: MarkCommand,
@@ -1187,6 +1206,7 @@ export function StrokeLayer({
             { historyGroupId, onShown: (id) => shown.push(id) },
           ));
         }
+        settleTool(made);
         await pickNewMarks(shown, saves);
       };
       if (command === "place-copies") {
@@ -1378,6 +1398,7 @@ export function StrokeLayer({
       handleStrokeUpdated,
       pages,
       pickNewMarks,
+      settleTool,
       walkthroughId,
     ],
   );
@@ -1630,19 +1651,24 @@ export function StrokeLayer({
       width: 612,
       height: (612 * spot.height) / spot.width,
     };
-    return imageStroke({ image: held.image, center: spot.center, pageSizePt }) as AnnotationStroke | null;
+    const stroke = imageStroke({ image: held.image, center: spot.center, pageSizePt }) as AnnotationStroke | null;
+    return (
+      stroke && {
+        ...stroke,
+        ...(held.audio ? { audio: held.audio } : {}),
+        ...(held.subject ? { subject: held.subject } : {}),
+      }
+    );
   }, []);
-  /** Saves a stamp or a picture where it was set down; it is the pick, as in Survey. */
-  const placeHeldMark = useCallback(
-    (held: HeldMark, spot: PageSpot) => {
-      const stroke = heldStroke(held, spot);
-      if (!stroke) return;
+  /** Saves a mark that no drag drew; it is the pick, as in Survey. */
+  const placeMark = useCallback(
+    (page: (typeof pages)[number], stroke: AnnotationStroke) => {
       const shown: string[] = [];
       const save = handleStrokeFinalized(
         {
-          pageKey: spot.page.pageKey,
-          floorId: spot.page.floorId,
-          pageIndex: spot.page.pageIndex,
+          pageKey: page.pageKey,
+          floorId: page.floorId,
+          pageIndex: page.pageIndex,
           kind: "pen",
           points: stroke.points,
           pointerId: -1,
@@ -1650,9 +1676,28 @@ export function StrokeLayer({
         },
         { onShown: (id) => shown.push(id) },
       );
+      settleTool([{ stroke }]);
       void pickNewMarks(shown, [save]);
     },
-    [handleStrokeFinalized, heldStroke, pickNewMarks],
+    [handleStrokeFinalized, pickNewMarks, settleTool],
+  );
+  useMarkRequests({
+    walkthroughId,
+    active: ownsActiveViewer,
+    marks: effectiveByPage,
+    savedAnnotation,
+    place: (pageKey, stroke) => {
+      const page = pages.find((candidate) => candidate.pageKey === pageKey);
+      if (page) placeMark(page, stroke);
+    },
+    update: handleStrokeUpdated,
+  });
+  const placeHeldMark = useCallback(
+    (held: HeldMark, spot: PageSpot) => {
+      const stroke = heldStroke(held, spot);
+      if (stroke) placeMark(spot.page, stroke);
+    },
+    [heldStroke, placeMark],
   );
   const placeHeldMarkAt = useCallback(
     (held: HeldMark, clientX: number, clientY: number) => {
@@ -1703,6 +1748,20 @@ export function StrokeLayer({
     window.addEventListener(PLACE_STAMP_EVENT, onPlace);
     return () => window.removeEventListener(PLACE_STAMP_EVENT, onPlace);
   }, [ownsActiveViewer, pageSpotAt, placeHeldMark, setHistoryError, walkthroughId]);
+
+  // An audio note, or a signature tapped with a finger, lands mid-view the same way.
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return registerLibraryPlacer((item: LibraryItem, where: { center?: true; clientX?: number; clientY?: number }) => {
+      const spot = where.center
+        ? pageSpotAt(window.innerWidth / 2, window.innerHeight / 2)
+        : pageSpotAt(where.clientX ?? 0, where.clientY ?? 0);
+      const held = libraryMark(item);
+      if (!spot || !held) return false;
+      placeHeldMark(held, spot);
+      return true;
+    });
+  }, [ownsActiveViewer, pageSpotAt, placeHeldMark]);
 
   // Images on a page: the toolbar's picture waits on the pointer when it can
   // aim. A pasted one lands where the pointer is over a page, else mid-view.
@@ -1977,6 +2036,7 @@ export function StrokeLayer({
             askingDepth={depthAsk.kind !== null}
             pageNumber={(pagePositions?.get(pageKey) ?? index) + 1}
             pagesShown={pagePositions?.size ?? pages.length}
+            pageNumberOf={pageNumberOf}
             onApplyScale={handleApplyScale}
             selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
@@ -2120,6 +2180,8 @@ type PageStrokeOverlayProps = {
   askingDepth: boolean;
   /** The page's place in the drawing, from 1, and how many there are. */
   pageNumber: number;
+  /** 0 for a page that is not in the document. */
+  pageNumberOf: (pageKey: string) => number;
   pagesShown: number;
   onSelectAnnotation: (annotationId: string) => void;
   /** Shift-click adds a mark to the pick, Alt-click takes it out (Survey). */
@@ -2215,6 +2277,7 @@ function PageStrokeOverlay({
   measureDepth,
   askingDepth,
   pageNumber,
+  pageNumberOf,
   pagesShown,
   onSelectAnnotation,
   onChangeSelection,
@@ -2481,7 +2544,7 @@ function PageStrokeOverlay({
   } | null>(null);
 
   const isDrawingToolActive = isDrawingTool(activeTool);
-  const isShapeToolActive = isShapeTool(activeTool);
+  const isShapeToolActive = isShapeTool(activeTool) || activeTool === "hyperlink";
   const isPathToolActive = isClickPathTool(activeTool);
   const isCounterToolActive = activeTool === "counter";
   // Nightly tools read the release channel only after hydration.
@@ -4684,6 +4747,17 @@ function PageStrokeOverlay({
             if (drawPress) applyDrawPress(drawPress);
             return null;
           }
+          if (stroke.shapeTool === "hyperlink") {
+            const box = {
+              x: Math.min(start.xPct, end.xPct),
+              y: Math.min(start.yPct, end.yPct),
+              width: Math.abs(end.xPct - start.xPct),
+              height: Math.abs(end.yPct - start.yPct),
+            };
+            // The Hyperlink card asks where it goes, then saves it.
+            linkRequests.send({ walkthroughId, kind: "box", pageKey, box });
+            return null;
+          }
           const shapeStroke = shapeDraftStroke({
             tool: drawnShapeKindTool(stroke.shapeTool!),
             start,
@@ -4924,6 +4998,7 @@ function PageStrokeOverlay({
           hatch: hatchOn ? penStyle.hatch : undefined,
         })
       : null;
+  const playingAudio = useSyncExternalStore(subscribePlayingAudioNote, getPlayingAudioNote, () => null);
   const selectedAnnotation = annotations.find((annotation) =>
     selectedAnnotationIds.has(annotation.id),
   );
@@ -6295,7 +6370,10 @@ function PageStrokeOverlay({
         ) : null}
 
         {/* In-progress live stroke — rendered while the user holds pointer down. */}
-        {liveStroke && pageRect.w > 0 ? (() => {
+        {liveStroke?.shapeTool === "hyperlink" && liveShapeStroke ? (
+          <LinkBox stroke={{ ...liveShapeStroke, ...linkPreviewLook() }} width={pageRect.w} height={pageRect.h} />
+        ) : null}
+        {liveStroke && liveStroke.shapeTool !== "hyperlink" && pageRect.w > 0 ? (() => {
           const liveVariablePath =
             !liveStroke.shapeTool &&
             liveStroke.kind === "pen" &&
@@ -7402,6 +7480,8 @@ function PageStrokeOverlay({
           mark={quickBarMark(selectedAnnotation)}
           measure={pickedMeasure([selectedAnnotation])}
           onMeasure={(changes) => remeasurePick([selectedAnnotation], changes)}
+          link={pickedLink(selectedAnnotation, walkthroughId, pageNumberOf)}
+          audio={pickedAudio(selectedAnnotation, playingAudio)}
           onComment={openMarkComment(selectedAnnotation)}
           onStyle={(patch, meta) => restylePick([selectedAnnotation], patch, meta)}
           onDuplicate={() => onMarkCommand("duplicate", [selectedAnnotation])}
@@ -7590,6 +7670,7 @@ function arrangeMenuItems(
  * As in Survey, the Arrow tool draws a line whose end wears a head, so its
  * Ends pill can change both heads. Arrows drawn before keep their own kind.
  */
-function drawnShapeKindTool(tool: ShapeToolId): ShapeToolId {
+function drawnShapeKindTool(tool: NonNullable<LiveStroke["shapeTool"]>): ShapeToolId {
+  if (tool === "hyperlink") return "shape-rect";
   return tool === "shape-arrow" ? "shape-line" : tool;
 }

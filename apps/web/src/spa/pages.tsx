@@ -91,7 +91,7 @@ function formatAuthActionError(
 // waits 300ms, then fades in, so a fast load shows nothing.
 function LoadingScreen() {
   return (
-    <main className="relative h-full bg-[var(--bg-canvas)]">
+    <main className="relative h-full bg-[var(--bg-canvas-deep)]">
       <QuietLoading />
     </main>
   );

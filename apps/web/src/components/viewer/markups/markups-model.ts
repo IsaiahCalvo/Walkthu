@@ -19,6 +19,8 @@ export const MARKUP_KINDS = [
   ["text", "Text box", "Text boxes"],
   ["stamp", "Stamp", "Stamps"],
   ["image", "Image", "Images"],
+  ["audio", "Audio note", "Audio notes"],
+  ["signature", "Signature", "Signatures"],
   ["text-highlight", "Text highlight", "Text highlights"],
   ["text-underline", "Text underline", "Text underlines"],
   ["text-strikeout", "Text strikeout", "Text strikeouts"],
@@ -31,6 +33,7 @@ export const MARKUP_KINDS = [
   ["arrow", "Arrow", "Arrows"],
   ["measure", "Measurement", "Measurements"],
   ["counter", "Counter", "Counters"],
+  ["link", "Hyperlink", "Hyperlinks"],
   ["pen", "Pen", "Pen strokes"],
   ["highlighter", "Highlighter", "Highlighter strokes"],
 ] as const;
@@ -141,8 +144,10 @@ function rawMarkupKind(annotation: AnnotationRecord): string {
     return "text";
   }
   // A picture is drawn on a rect frame, but it is listed as what it is.
-  if (stroke.image) return "image";
+  if (stroke.audio) return "audio";
+  if (stroke.image) return stroke.subject === "Signature" ? "signature" : "image";
   if (stroke.counter) return "counter";
+  if (stroke.link) return "link";
   if (stroke.shape && typeof stroke.shape === "object") {
     // The Arrow tool draws a line whose end wears a head (as in Survey), so
     // a line with a head on either end is listed as the Arrow it looks like.

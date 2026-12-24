@@ -30,7 +30,7 @@ export function assembleFloorExportAnnotations(
     }
     if (leaveOut?.(record)) continue;
     const mapped = mapSourceAnnotations([
-      { id: record.id, kind: record.kind, stroke: record.stroke },
+      { id: record.id, kind: record.kind, stroke: record.stroke, floorId: record.floorId },
     ]);
     if (mapped.length > 0) (byPage[pageNumber] ??= []).push(...mapped);
   }

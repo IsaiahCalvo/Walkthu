@@ -59,6 +59,13 @@ export function createBuildOutputConfig() {
         dest: "/api/router",
       },
       {
+        // The Signature card's phone link: Survey's page takes the drawing,
+        // in the database both apps share (phoneSign.js).
+        src: "^/sign/([0-9a-fA-F-]{36})/?$",
+        status: 307,
+        headers: { Location: "https://survey.kalvoe.com/sign/$1", "Referrer-Policy": "no-referrer" },
+      },
+      {
         // The desktop app's worker: a new build must be seen at once.
         src: "^/desktop-sw\\.js$",
         headers: { "Cache-Control": "no-cache" },

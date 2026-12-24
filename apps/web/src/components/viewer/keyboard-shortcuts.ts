@@ -42,6 +42,8 @@ const TOOL_ORDER: readonly ToolId[] = [
 function toolRows(tool: ToolId, label: string): ShortcutRow[] {
   const key = toolKeyFor(tool)?.toUpperCase();
   const row: ShortcutRow = { keys: key ? [key] : [], label: tool === "select" ? "Rectangle Select" : label, tool };
+  // Fixed, as Survey's: H alone is the Highlighter.
+  if (tool === "hyperlink") return [{ keys: ["Shift", "H"], label }];
   if (!key) return [row];
   if (tool === "select") {
     return [row, { keys: ["Alt", key], label: "Lasso Select" }, { keys: ["Shift", key], label: "Text Select" }];

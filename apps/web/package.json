@@ -67,6 +67,7 @@
     "pdfjs-dist": "6.4.299",
     "pdfjs-dist-v5": "npm:pdfjs-dist@5.4.296",
     "pptxgenjs": "^4.0.1",
+    "qrcode-generator": "2.0.4",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-pdf": "^10.4.1",
