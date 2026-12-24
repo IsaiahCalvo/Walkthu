@@ -12,7 +12,9 @@ import {
   StandardFonts,
 } from "pdf-lib";
 import { describe, expect, it, vi } from "vitest";
+import { toCanonical, type PageRotation } from "@walkthrough/shared";
 import { bakeAnnotationsIntoPdf } from "./bake-annotations";
+import { pctPointToPdfPoint } from "./coordinate-space";
 import { fetchConfirmedFloorNodeSnapshot, mapFloorNodesToExportAnnotations, type FloorExportNodeRecord } from "./node-snapshot";
 import type { PdfSnapshotFetch } from "./snapshot-stream";
 
@@ -180,5 +182,34 @@ describe("PDF Node label placement (#658)", () => {
     expect(width).toBeLessThanOrEqual(220);
     expect(doc.embedStandardFont(StandardFonts.HelveticaBold).widthOfTextAtSize(lines[0]!, 8.5)).toBeLessThan(width);
     expect(doc.embedStandardFont(StandardFonts.Helvetica).widthOfTextAtSize(lines[1]!, 8.5 * 0.86)).toBeLessThan(width);
+  });
+});
+
+describe("Download PDF with Nodes on a sheet stored sideways (KAL-1005)", () => {
+  it.each<PageRotation>([0, 90, 180, 270])("puts the Node where it was dropped on a %s° page", async (rotation) => {
+    const size = rotation % 180 ? { width: 792, height: 612 } : { width: 612, height: 792 };
+    const dropped = { xPct: 0.3, yPct: 0.15 };
+    // What the plan saves when a person drops a Node there.
+    const saved = toCanonical({
+      pageIndex: 0,
+      pxX: dropped.xPct * size.width,
+      pxY: dropped.yPct * size.height,
+      pageRect: size,
+      rotation,
+    });
+    const doc = await bake([node({ xPct: saved.xPct, yPct: saved.yPct })], rotation);
+    const boxes = doc.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray).asArray()
+      .map((ref) => doc.context.lookup(ref, PDFDict))
+      .map((dict) => dict.lookup(PDFName.of("Rect"), PDFArray).asArray().map((part) => (part as PDFNumber).asNumber()));
+    const [pin, label] = boxes;
+    const spot = pctPointToPdfPoint(dropped, { widthPt: 612, heightPt: 792 }, rotation);
+    expect((pin![0]! + pin![2]!) / 2).toBeCloseTo(spot.x, 0);
+    expect((pin![1]! + pin![3]!) / 2).toBeCloseTo(spot.y, 0);
+    // The name sits beside its Node, not where the Node would be on an upright sheet.
+    const gap = Math.hypot(
+      Math.max(label![0]! - spot.x, 0, spot.x - label![2]!),
+      Math.max(label![1]! - spot.y, 0, spot.y - label![3]!),
+    );
+    expect(gap).toBeLessThan(30);
   });
 });

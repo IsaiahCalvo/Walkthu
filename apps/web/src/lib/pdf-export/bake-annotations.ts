@@ -6,6 +6,7 @@
 // nothing Node-specific.
 
 import { isAddedPageIndex } from "@/lib/page-order";
+import { fromCanonical } from "@walkthrough/shared";
 import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRef, PDFStream, PDFWriter } from "pdf-lib";
 import type { PDFDocument, PDFObject, PDFPage } from "pdf-lib";
 import { imageBytes } from "@/lib/inserted-image";
@@ -17,6 +18,7 @@ import {
   normalizePageRotation,
   type MediaBoxSize,
   type PageRotation,
+  type PctPoint,
 } from "./coordinate-space";
 import type {
   ExportAnnotation,
@@ -141,6 +143,37 @@ function pageRotation(page: PDFPage): PageRotation {
   // pdf-lib's getRotation() returns a { angle } degrees object.
   const angle = page.getRotation()?.angle ?? 0;
   return normalizePageRotation(angle);
+}
+
+/**
+ * A Node is saved on the page before its /Rotate (pin-coords.ts); a drawn mark
+ * is saved on the page as it shows. The writers below take the page as it
+ * shows, so Nodes are turned first.
+ */
+function nodesAsShown(
+  annotations: readonly ExportAnnotation[],
+  rotation: PageRotation,
+): readonly ExportAnnotation[] {
+  if (rotation === 0) return annotations;
+  const shown = ({ xPct, yPct }: PctPoint): PctPoint => {
+    const at = fromCanonical({
+      coord: { pageIndex: 0, xPct, yPct },
+      pageRect: { width: 1, height: 1 },
+      rotation,
+    });
+    return { xPct: at.pxX, yPct: at.pxY };
+  };
+  return annotations.map((annotation) => {
+    if (annotation.type === "circle" && annotation.pinMarker) {
+      const { pinMarker } = annotation;
+      return { ...annotation, pinMarker: { ...pinMarker, center: shown(pinMarker.center) } };
+    }
+    if (annotation.type === "text" && annotation.nodeLabel) {
+      const { nodeLabel } = annotation;
+      return { ...annotation, nodeLabel: { ...nodeLabel, anchor: shown(nodeLabel.anchor) } };
+    }
+    return annotation;
+  });
 }
 
 function pageUserUnit(page: PDFPage): number {
@@ -327,7 +360,7 @@ export async function bakeAnnotationsIntoPdf(
   // exact deterministic /NM is replaced immediately before its rewrite.
   const nodeNotes: NodeReportNote[] = [];
   const nodeKey: NodeKeyEntry[] = [];
-  for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
+  for (const [pageKey, savedAnnotations] of Object.entries(annotationsByPage)) {
     const pageIndex = Number.parseInt(pageKey, 10) - 1;
     const added = isAddedPageIndex(pageIndex);
     if (!Number.isInteger(pageIndex) || pageIndex < 0 || (!added && pageIndex >= pageCount)) {
@@ -339,6 +372,7 @@ export async function bakeAnnotationsIntoPdf(
     const page = pdfDoc.getPage(exportPageIndex(pageIndex, addedPages));
     const media = pageBoxSize(page);
     const rotation = pageRotation(page);
+    const annotations = nodesAsShown(savedAnnotations, rotation);
     const annots = ensureAnnotsArray(pdfDoc, page);
     audit.removed += removeNativePdfAnnotationsByExactNames(
       pdfDoc,
