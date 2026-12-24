@@ -66,6 +66,7 @@ export default async function RootLayout({
 
   return (
     <html
+      data-look="suite"
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
       suppressHydrationWarning

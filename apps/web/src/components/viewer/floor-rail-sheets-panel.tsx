@@ -1061,6 +1061,8 @@ export function SheetsPanel({
                         // beside it (pages-panel.css), a hairline on the rest (a white page
                         // on a white panel needs an edge in light mode).
                         className={`relative flex w-full justify-center rounded-[4px] p-[5px] text-left group-hover:bg-[var(--bg-elev-2)] ${
+                          menu?.key === entry.key ? "bg-[var(--bg-elev-2)] " : ""
+                        }${
                           pageActions ? "cursor-grab active:cursor-grabbing" : ""
                         }`}
                         style={{

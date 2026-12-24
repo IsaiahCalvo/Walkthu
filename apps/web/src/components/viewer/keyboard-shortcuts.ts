@@ -46,7 +46,7 @@ export function isKeyboardShortcutsKey(event: {
 /** Survey's Tools list order; a tool not named here comes after these. */
 const TOOL_ORDER: readonly ToolId[] = [
   "pan", "select", "pen", "highlighter", "eraser", "shape-rect", "shape-ellipse", "shape-polygon",
-  "shape-polyline", "shape-line", "shape-arrow", "text", "callout", "place-node",
+  "shape-polyline", "shape-line", "shape-arrow", "counter", "text", "callout", "place-node",
 ];
 
 /** The Select and Eraser keys do more with Alt or Shift, as in Survey. */
