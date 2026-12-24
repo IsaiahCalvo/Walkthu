@@ -52,7 +52,7 @@ describe("the pinned tools bar (Survey's, KAL-990)", () => {
     const kinds = [...document.querySelectorAll<HTMLElement>("[data-pin-kind]")].map((el) => el.dataset.pinKind);
     expect(kinds).toEqual([
       "pen", "highlighter", "eraser", "rect", "ellipse", "polygon", "cloud", "polyline", "line", "arrow",
-      "text", "callout", "image", "node",
+      "counter", "text", "callout", "image", "node",
     ]);
   });
 

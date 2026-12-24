@@ -1,0 +1,241 @@
+"use client";
+
+import { useMemo, type ComponentType } from "react";
+import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
+import { useConfirmDialog } from "@/components/confirm-dialog";
+import { COUNTER_MIN_SIZE_PT, counterBody, counterPageSize, counterPages, counterPinColor } from "@/lib/counter-marks";
+import CounterSeriesMenuJs from "@/vendor/survey-viewer/src/components/CounterSeriesMenu.jsx";
+import {
+  getCounterSeriesList,
+  pickNextSeriesColor,
+  type CounterSeries,
+} from "@/vendor/survey-viewer/src/utils/counterNumbering";
+import { useMarkupsSnapshot } from "../markups/markups-store";
+import { ColourCluster, PillMenu, WidthPill, type ColourChange, type ColourChangeMeta } from "../markup-style-controls";
+import { newSeriesId, requestCounterChange, setCounterTool, useCounterTool } from "./counter-store";
+
+type Result = { ok: boolean; reason?: string };
+const CounterSeriesMenu = CounterSeriesMenuJs as unknown as ComponentType<{
+  onClose: () => void;
+  api: {
+    counterSeriesList: CounterSeries[];
+    activeCounterSeriesId: string | null;
+    __ownerToken: string;
+    setActiveTool: (tool: string) => void;
+    onSwitchCounterSeries: (id: string) => void;
+    onNewCounterSeries: () => void;
+    onRenameCounterSeries: (id: string, name: string) => Result;
+    onSetCounterSeriesStart: (id: string, start: number) => Result;
+    onDeleteCounterSeries: (id: string) => Result;
+    onRecolorCounterSeries: (id: string, paint: { fill?: string; numberColor?: string }) => Result;
+    onReorderCounterSeries: (ids: string[]) => Result;
+  };
+}>;
+
+/** Survey's Counter sizes: points from the pin's middle to its edge. */
+const SIZES = [5, 8, 12, 16, 24, 32, 48, 64] as const;
+const LARGEST = 76;
+const LAST_START = 99_999;
+
+/**
+ * The Counter's settings on the toolbar's second row: the pin and number
+ * colours, the list of counts, the size, and a picked pin's start number.
+ * Colours, names and starts are the whole count's; a size is one pin's.
+ */
+export function CounterSettings({
+  walkthroughId,
+  picked,
+  armed,
+  onArm,
+}: {
+  walkthroughId: string;
+  /** The one pin that is picked. */
+  picked: AnnotationRecord | null;
+  armed: boolean;
+  onArm: () => void;
+}) {
+  const tool = useCounterTool();
+  const { confirm, dialog } = useConfirmDialog();
+  const { annotationsByPage, pageSizes } = useMarkupsSnapshot(walkthroughId);
+  const pins = useMemo(
+    () => Object.values(annotationsByPage).flat().filter((mark) => mark.stroke.counter),
+    [annotationsByPage],
+  );
+  const counts = useMemo(() => getCounterSeriesList(counterPages(annotationsByPage)), [annotationsByPage]);
+  const pinsOf = (seriesId: string | null) => pins.filter((pin) => pin.stroke.counter!.seriesId === seriesId);
+
+  // With the tool on, the colours are the count new pins join.
+  const pickedSeries = picked?.stroke.counter?.seriesId ?? null;
+  const paintSeries = armed ? tool.seriesId : pickedSeries;
+  const sample = pinsOf(paintSeries)[0]?.stroke;
+  const pinColor = sample ? counterPinColor(sample) : tool.pinColor;
+  const pinOpacity = sample?.shape?.fillOpacity ?? (sample ? 1 : tool.pinOpacity);
+  const numberColor = sample?.color ?? tool.numberColor;
+
+  const pickedPage = picked && Object.keys(annotationsByPage).find((key) => annotationsByPage[key]!.some((mark) => mark.id === picked.id));
+  const body = picked && counterBody(
+    picked.stroke.points,
+    counterPageSize(picked.stroke.points, pickedPage ? pageSizes.get(pickedPage) : undefined),
+  );
+  const sizePt = body ? Math.round(body.radius) : tool.sizePt;
+  const active = counts.find((count) => count.seriesId === tool.seriesId);
+  const start = counts.find((count) => count.seriesId === pickedSeries)?.start ?? 1;
+
+  function locked(seriesId: string): Result | null {
+    const marks = pinsOf(seriesId);
+    if (marks.length === 0) return { ok: false, reason: "not-found" };
+    return marks.some((mark) => mark.stroke.locked) ? { ok: false, reason: "locked" } : null;
+  }
+  type Patch = Extract<Parameters<typeof requestCounterChange>[0], { kind: "patch" }>["patch"];
+  function patchCount(seriesId: string, patch: Patch): Result {
+    const refused = locked(seriesId);
+    if (refused) return refused;
+    requestCounterChange({ walkthroughId, kind: "patch", seriesId, patch });
+    return { ok: true };
+  }
+  function recolour(change: ColourChange, meta?: ColourChangeMeta) {
+    const patch: Patch = {
+      ...(change.fillColor === undefined ? {} : { pinColor: change.fillColor.toLowerCase() }),
+      ...(change.fillOpacity === undefined ? {} : { pinOpacity: change.fillOpacity }),
+      ...(change.color === undefined ? {} : { numberColor: change.color.toLowerCase() }),
+    };
+    if (paintSeries && sample) {
+      requestCounterChange({ walkthroughId, kind: "patch", seriesId: paintSeries, patch, phase: meta?.phase });
+    } else {
+      const { pinColor: pin, pinOpacity: opacity, numberColor: number } = patch;
+      setCounterTool({
+        ...(pin === undefined ? {} : { pinColor: pin }),
+        ...(opacity === undefined ? {} : { pinOpacity: opacity }),
+        ...(number === undefined ? {} : { numberColor: number }),
+      });
+    }
+  }
+  async function deleteCount(count: CounterSeries) {
+    const yes = await confirm({
+      title: `Delete ${count.label}?`,
+      message: `This will delete all ${count.count} ${count.count === 1 ? "pin" : "pins"} in this count across the document. This can be undone.`,
+      confirmLabel: "Delete count",
+      danger: true,
+    });
+    if (!yes) return;
+    requestCounterChange({ walkthroughId, kind: "delete", seriesId: count.seriesId });
+    if (tool.seriesId !== count.seriesId) return;
+    const at = counts.findIndex((entry) => entry.seriesId === count.seriesId);
+    const next = counts[at + 1] ?? counts[at - 1];
+    setCounterTool(next
+      ? { seriesId: next.seriesId, pinColor: next.color, numberColor: next.numberColor }
+      : { seriesId: null });
+  }
+
+  return (
+    <div className="flex items-center gap-1.5" data-testid="counter-settings">
+      <ColourCluster
+        tool="counter"
+        color={numberColor}
+        opacity={1}
+        fillColor={pinColor}
+        fillOpacity={pinOpacity}
+        hasFill
+        swatch
+        onChange={recolour}
+      />
+      <span className="chrome-divider" aria-hidden="true" />
+      <PillMenu
+        label="Counter series"
+        value={active?.label ?? `Count ${counts.length + 1}`}
+        width="var(--chrome-field-w-series)"
+        menuWidth="min(248px, calc(100vw - 24px))"
+        testId="counter-series-pill"
+      >
+        {(close) => (
+          <CounterSeriesMenu
+            onClose={close}
+            api={{
+              counterSeriesList: counts,
+              activeCounterSeriesId: tool.seriesId,
+              __ownerToken: walkthroughId,
+              setActiveTool: onArm,
+              onSwitchCounterSeries: (id) => {
+                const count = counts.find((entry) => entry.seriesId === id);
+                if (count) setCounterTool({ seriesId: id, pinColor: count.color, numberColor: count.numberColor });
+              },
+              onNewCounterSeries: () =>
+                setCounterTool({
+                  seriesId: newSeriesId(),
+                  pinColor: pickNextSeriesColor(counts.map((count) => count.color)),
+                  pinOpacity: 1,
+                  numberColor: "#ffffff",
+                }),
+              onRenameCounterSeries: (id, seriesName) => patchCount(id, { seriesName }),
+              onSetCounterSeriesStart: (id, value) => patchCount(id, { seriesStart: startNumber(value) }),
+              onDeleteCounterSeries: (id) => {
+                const count = counts.find((entry) => entry.seriesId === id);
+                const refused = locked(id);
+                if (!count || refused) return refused ?? { ok: false, reason: "not-found" };
+                void deleteCount(count);
+                return { ok: true };
+              },
+              onRecolorCounterSeries: (id, { fill, numberColor: number }) =>
+                patchCount(id, {
+                  ...(fill === undefined ? {} : { pinColor: fill }),
+                  ...(number === undefined ? {} : { numberColor: number }),
+                }),
+              onReorderCounterSeries: (seriesIds) => {
+                const refused = seriesIds.map(locked).find(Boolean);
+                if (refused) return refused;
+                requestCounterChange({ walkthroughId, kind: "order", seriesIds });
+                return { ok: true };
+              },
+            }}
+          />
+        )}
+      </PillMenu>
+      <WidthPill
+        raw
+        label="Size"
+        unit="pt"
+        shape="dot"
+        presets={SIZES}
+        min={COUNTER_MIN_SIZE_PT}
+        max={LARGEST}
+        value={sizePt}
+        onChange={(next) => {
+          if (armed) setCounterTool({ sizePt: next });
+          if (picked) requestCounterChange({ walkthroughId, kind: "size", annotationId: picked.id, sizePt: next });
+        }}
+      />
+      {pickedSeries ? (
+        <label
+          className="inline-flex items-center gap-1 text-[11px] text-[var(--text-3)]"
+          data-tip="Start number: the whole count renumbers from it"
+          data-tip-side="below"
+        >
+          Start
+          <input
+            key={`${pickedSeries}:${start}`}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            defaultValue={start}
+            aria-label="Counter start number"
+            className="h-5 w-[42px] rounded-[5px] border border-transparent bg-[var(--bg-elev-3)] p-1 text-center text-[12px] text-[var(--text-2)]"
+            onInput={(event) => {
+              event.currentTarget.value = event.currentTarget.value.replace(/[^0-9]/g, "");
+            }}
+            onBlur={(event) => {
+              const next = startNumber(Number(event.currentTarget.value));
+              const result = next === start ? null : patchCount(pickedSeries, { seriesStart: next });
+              event.currentTarget.value = String(result?.ok === false ? start : next);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+          />
+        </label>
+      ) : null}
+      {dialog}
+    </div>
+  );
+}
+
+const startNumber = (value: number) => Math.min(LAST_START, Math.max(1, Math.floor(value) || 1));

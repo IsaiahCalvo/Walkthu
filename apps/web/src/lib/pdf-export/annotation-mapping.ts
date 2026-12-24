@@ -14,6 +14,7 @@ import { isClosedShape } from "@/lib/line-dash";
 // text-markup quad, so /Ink with a CA opacity is the faithful representation.
 
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { counterPinColor } from "@/lib/counter-marks";
 import type { PctPoint } from "./coordinate-space";
 import type { ExportAnnotation } from "./export-annotation";
 import { UnsupportedPdfExportError } from "./errors";
@@ -227,6 +228,18 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
       corners: [ring[0]!, ring[1]!, ring[2]!, ring[3]!],
       src: stroke.image.src,
       opacity: stroke.opacity,
+    }];
+  }
+
+  if (stroke.counter) {
+    return [{
+      type: "counter",
+      id: source.id,
+      points: toPctPoints(stroke.points),
+      counter: stroke.counter,
+      pinColor: counterPinColor(stroke),
+      pinOpacity: stroke.shape?.fillOpacity ?? 1,
+      numberColor: stroke.color,
     }];
   }
 

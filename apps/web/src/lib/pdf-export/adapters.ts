@@ -1,6 +1,7 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
+import { counterDrawing, counterOutline } from "@/lib/counter-marks";
 import { dashCap, lineDash } from "@/lib/line-dash";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { textBoxFrame, textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
@@ -66,6 +67,7 @@ import type {
   ExportInk,
   ExportLine,
   ExportLineStyle,
+  ExportCounter,
   ExportDimension,
   ExportMeasureLabel,
   ExportStamp,
@@ -1621,6 +1623,54 @@ export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) 
   });
 };
 
+// --- Counter -----------------------------------------------------------------
+export const adaptCounter: Adapter<ExportCounter> = (annotation, ctx) => {
+  const { media, rotation, pdfDoc, page } = ctx;
+  const display = displaySizeForPage(media, rotation);
+  const pin = counterDrawing(
+    {
+      points: annotation.points,
+      color: annotation.numberColor,
+      shape: { fillColor: annotation.pinColor, fillOpacity: annotation.pinOpacity },
+      counter: annotation.counter,
+    },
+    { width: display.widthPt, height: display.heightPt },
+  );
+  if (!pin) return null;
+  const drop = counterOutline(pin).map((point) =>
+    pctPointToPdfPoint({ xPct: point.x / display.widthPt, yPct: point.y / display.heightPt }, media, rotation),
+  );
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(drop);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  const fill = cssColorToRgbTriplet(annotation.pinColor);
+  const commands = [
+    "/Pin gs",
+    `${fill.map(pdfNumberToken).join(" ")} rg`,
+    ...drop.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
+    "h",
+    "f",
+    "/Full gs",
+    ...turnedSpot(ctx, display, { ...pin.center, angle: 0 }).words(rect, [pin.label], {
+      size: pin.fontSize,
+      color: cssColorToRgbTriplet(annotation.numberColor),
+      bold: true,
+    }),
+  ];
+  return registerAnnotationDict(pdfDoc, {
+    Type: "Annot",
+    Subtype: "Circle",
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+    C: fill,
+    IC: fill,
+    Border: borderArray(0),
+    Contents: pdfTextString(pin.label),
+    NM: pdfString(annotationName(annotation.id)),
+    P: page.ref,
+    F: 4,
+    AP: { N: measureAppearance(pdfDoc, rect, commands, { Pin: clampOpacity(annotation.pinOpacity), Full: 1 }) },
+  });
+};
+
 // --- Dimension line ----------------------------------------------------------
 // A straight Length as the viewer draws it: the line broken round its words,
 // an arrow at each end, and a thin line from each measured point.
@@ -1892,6 +1942,8 @@ export function writeAnnotation(
       return adaptDimension(annotation, context);
     case "stamp":
       return adaptStamp(annotation, context);
+    case "counter":
+      return adaptCounter(annotation, context);
     case "image":
       return adaptImage(annotation, context);
     default: {

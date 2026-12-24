@@ -24,15 +24,18 @@ const TOOL_FILES = {
   measureArea: 'measure-area',
   measurePerimeter: 'measure-perimeter',
   measureAngle: 'measure',
+  counter: 'counter',
   select: 'select',
   pan: 'pan',
 };
+
+export const CHEVRON_DOWN_PATH = 'M6 9L12 15L18 9';
 
 const PATHS = {
   plus: <path d="M12 5V19M5 12H19" />,
   close: <path d="M18 6L6 18M6 6L18 18" />,
   check: <path d="M20 6L9 17L4 12" />,
-  chevronDown: <path d="M6 9L12 15L18 9" />,
+  chevronDown: <path d={CHEVRON_DOWN_PATH} />,
   chevronRight: <path d="M9 18L15 12L9 6" />,
   search: (
     <>

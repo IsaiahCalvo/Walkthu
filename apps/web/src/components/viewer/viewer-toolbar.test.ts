@@ -32,6 +32,7 @@ describe("viewer toolbar icon contract", () => {
       ["measure-polylength", "Polylength", "measure-polylength"],
       ["measure-wall-area", "Wall area", "measure-wall-area"],
       ["measure-volume", "Volume", "measure-volume"],
+      ["counter", "Counter", "counter"],
       ["text", "Text", "survey-text"],
       ["callout", "Callout", "survey-callout"],
       ["stamp", "Stamp", "stamp"],
@@ -68,6 +69,7 @@ describe("viewer toolbar icon contract", () => {
       k: "shape-polyline",
       l: "shape-line",
       a: "shape-arrow",
+      c: "counter",
       t: "text",
       q: "callout",
     });

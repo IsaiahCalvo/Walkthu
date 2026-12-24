@@ -113,6 +113,10 @@ import {
   type StrokeTransform,
 } from "../selection/stroke-selection-model";
 import { DimensionHandles } from "../selection/dimension-handles";
+import { CounterPin } from "../counter/counter-pin";
+import { CounterTurnHandle, useCounterPlacement } from "../counter/counter-placement";
+import { COUNTER_MIN_SIZE_PT, counterBoxStroke, counterFromBox } from "@/lib/counter-marks";
+import { useCounterEdits, useNumberedCounters } from "../counter/use-counter-edits";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
 import { EraserHalos } from "./eraser-halos";
 import { fullEraserSweep } from "./full-eraser";
@@ -569,7 +573,7 @@ export function StrokeLayer({
   }, [activeTool]);
 
   const {
-    effectiveByPage,
+    effectiveByPage: loadedByPage,
     scaleRecords,
     selectedAnnotationIds,
     previewStrokes,
@@ -589,6 +593,12 @@ export function StrokeLayer({
     walkthroughId,
     // A no-account file opens with every mark it has; there is no server copy.
     lazyLoad: !isReadonly && !isDeviceWalkthrough(walkthroughId),
+  });
+  const effectiveByPage = useNumberedCounters({
+    walkthroughId,
+    marks: loadedByPage,
+    armed: activeTool === "counter",
+    loadAll: loadAllAnnotations,
   });
 
   // suite-match: hiding every mark drops the pick, so nothing you cannot
@@ -853,6 +863,20 @@ export function StrokeLayer({
     return () => reportHistoryBusy("annotation", false);
   }, [mutationBusy, ownsActiveViewer, reportHistoryBusy]);
 
+  const { patchCount, nextCounterPin } = useCounterEdits({
+    walkthroughId,
+    active: ownsActiveViewer,
+    marks: effectiveByPage,
+    savedAnnotation,
+    previewStrokes,
+    updateOne: handleStrokeUpdated,
+    updateMany: handlePartialErase,
+    deleteMarks: (marks) => {
+      clearSelection();
+      void handleDeleteAnnotations(marks, crypto.randomUUID());
+    },
+  });
+
   // Delete from the node layer's selection (marquee + Delete). Routed through
   // the saved-mutation path so it lands on the shared undo timeline.
   useEffect(() => {
@@ -926,6 +950,12 @@ export function StrokeLayer({
           .flatMap(([pageKey, list]) => list.map((candidate) => ({ pageKey, candidate })))
           .find(({ candidate }) => candidate.id === annotationId);
         if (!found) return;
+        const pin = found.candidate.stroke.counter;
+        if (pin) {
+          // A count has one look: a pin's colours are all its pins' colours.
+          patchCount(pin.seriesId, { pinColor: patch.fillColor, pinOpacity: patch.fillOpacity, numberColor: patch.color }, phase);
+          return;
+        }
         const annotation = savedAnnotation(found.candidate);
         // The Properties panel sends one mark the same changes as several.
         const restyle = several === "box" ? restyledByBar : restyledMark;
@@ -944,6 +974,7 @@ export function StrokeLayer({
     handlePartialErase,
     handleStrokeUpdated,
     ownsActiveViewer,
+    patchCount,
     previewStrokes,
     savedAnnotation,
     selectedAnnotationIds,
@@ -969,6 +1000,8 @@ export function StrokeLayer({
         !annotation.stroke.locked &&
         // A picture has no colour, line or fill to set (Survey's NO_PAINT_KINDS).
         !annotation.stroke.image &&
+        // A Counter pin has a row of its own (counter-settings.tsx).
+        !annotation.stroke.counter &&
         (annotation.kind === "pen" || annotation.kind === "highlighter")
           ? {
               kind: annotation.kind,
@@ -1928,6 +1961,7 @@ export function StrokeLayer({
             onStrokeEnd={handleStrokeEnd}
             onStrokeCancel={handleStrokeCancel}
             onTextCreate={(stroke) => void finishDrawnMark(stroke)}
+            nextCounterPin={nextCounterPin}
             onEraseAnnotation={handleEraseAnnotation}
             onUpdateAnnotation={handleStrokeUpdated}
             onPreviewStrokes={previewStrokes}
@@ -2035,6 +2069,7 @@ type PageStrokeOverlayProps = {
   ) => void;
   onStrokeCancel: (pointerId: number) => void;
   onTextCreate: (stroke: LiveStroke) => void;
+  nextCounterPin: ReturnType<typeof useCounterEdits>["nextCounterPin"];
   onEraseAnnotation: (annotation: ServerAnnotationRecord) => void;
   onUpdateAnnotation: (
     annotation: ServerAnnotationRecord,
@@ -2139,6 +2174,7 @@ function PageStrokeOverlay({
   onStrokeEnd,
   onStrokeCancel,
   onTextCreate,
+  nextCounterPin,
   onEraseAnnotation,
   onUpdateAnnotation,
   onPreviewStrokes,
@@ -2419,6 +2455,7 @@ function PageStrokeOverlay({
   const isDrawingToolActive = isDrawingTool(activeTool);
   const isShapeToolActive = isShapeTool(activeTool);
   const isPathToolActive = isClickPathTool(activeTool);
+  const isCounterToolActive = activeTool === "counter";
   // Nightly tools read the release channel only after hydration.
   const [hatchOn, setHatchOn] = useState(false);
   const [curveOn, setCurveOn] = useState(false);
@@ -2561,6 +2598,7 @@ function PageStrokeOverlay({
     (isDrawingToolActive ||
       isShapeToolActive ||
       isPathToolActive ||
+      isCounterToolActive ||
       isTextToolActive ||
       partialEraserActive ||
       fullEraserActive);
@@ -3010,6 +3048,19 @@ function PageStrokeOverlay({
       clientToPercent(e.clientX, e.clientY),
     [clientToPercent],
   );
+  // A page with no size of its own (a photo) counts as Letter wide.
+  const counterPage =
+    pageSizePt ?? (pageRect.w > 0 ? { width: 612, height: (612 * pageRect.h) / pageRect.w } : null);
+  const { preview: counterPreview, begin: beginCounterPress } = useCounterPlacement({
+    page: counterPage,
+    toPage: (clientX, clientY) => {
+      const at = clientToPercent(clientX, clientY);
+      return at && counterPage ? { x: at.xPct * counterPage.width, y: at.yPct * counterPage.height } : null;
+    },
+    nextPin: nextCounterPin,
+    onPlace: (stroke) =>
+      onTextCreate({ pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke }),
+  });
   // Drawing snaps to other marks' ends and to the plan's own lines, as in
   // Survey (draw-snap.ts). What the point landed on shows until the next move.
   const [drawSnap, setDrawSnap] = useState<DrawSnapTarget | null>(null);
@@ -3139,8 +3190,12 @@ function PageStrokeOverlay({
         return;
       }
       const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
+      const pageSize = { width: pageRect.w, height: pageRect.h };
       const fittedStroke = withFittedTextBoxHeight(
-        annotation.stroke as CanonicalAnnotationStroke,
+        // A pin is sized and turned by its own box.
+        (annotation.stroke.counter && (mode === "resize" || mode === "rotate")
+          ? counterBoxStroke(annotation.stroke, pageSize)
+          : annotation.stroke) as CanonicalAnnotationStroke,
         pageRect.w,
         pageRect.h,
       );
@@ -3695,6 +3750,11 @@ function PageStrokeOverlay({
           drawPressRef.current = { pointerId: e.pointerId, click: answer.click, id: mark?.id ?? null };
         }
       }
+      if (isCounterToolActive) {
+        if (e.pointerType === "touch" && e.isPrimary === false) return;
+        if (beginCounterPress(e)) e.preventDefault();
+        return;
+      }
       if (isClickPathTool(activeTool)) {
         if (scalePrompt) return;
         if (e.button !== 0) return;
@@ -3854,6 +3914,7 @@ function PageStrokeOverlay({
       });
     },
     [
+      beginCounterPress,
       snapPoint,
       snapsNow,
       activeTool,
@@ -3873,6 +3934,7 @@ function PageStrokeOverlay({
       eventToPercent,
       eventToStrokePercent,
       floorId,
+      isCounterToolActive,
       isDrawingToolActive,
       isShapeToolActive,
       isTextToolActive,
@@ -4180,10 +4242,14 @@ function PageStrokeOverlay({
           pageRect.w,
           pageRect.h,
         );
+        const pin = transformAnnotationRef.current?.stroke;
         if (stroke) {
           setTransformPreview({
             annotationId: transformSession.annotationId,
-            stroke,
+            stroke:
+              pin?.counter && !stroke.counter
+                ? counterFromBox(pin, stroke, { width: pageRect.w, height: pageRect.h }, COUNTER_MIN_SIZE_PT * cloudUnitScale)
+                : stroke,
           });
         }
         // A step that would push the mark off the page keeps the last one.
@@ -4299,6 +4365,7 @@ function PageStrokeOverlay({
       clearSmartInk,
       transformSession,
       transformDragging,
+      cloudUnitScale,
       visualScreenToLocalScale,
     ],
   );
@@ -4686,6 +4753,7 @@ function PageStrokeOverlay({
       );
     },
     [
+      onChangeSelection,
       applyDrawPress,
       showDrawSnap,
       snapPoint,
@@ -4860,7 +4928,7 @@ function PageStrokeOverlay({
     } else if (
       isSelectTool &&
       !stroke.locked &&
-      (editableLine(stroke, pageRect.w, pageRect.h) || editablePoly(stroke, pageRect.w, pageRect.h))
+      (stroke.counter || editableLine(stroke, pageRect.w, pageRect.h) || editablePoly(stroke, pageRect.w, pageRect.h))
     ) {
       onSelectAnnotation(annotation.id);
       setBoxEdit(annotation.id);
@@ -4883,14 +4951,20 @@ function PageStrokeOverlay({
     return () => window.removeEventListener("keydown", escape, true);
   }, [boxEdit, editingBox]);
   const selectedLine = !editingBox && selectedStroke && editableLine(selectedStroke, pageRect.w, pageRect.h);
-  const selectedBBox = selectedStroke
+  // What the frame goes round: a double-clicked pin's own turned box.
+  const framedStroke =
+    editingBox && selectedStroke?.counter
+      ? counterBoxStroke(selectedStroke, { width: pageRect.w, height: pageRect.h })
+      : selectedStroke;
+  const pinDotOnly = Boolean(selectedStroke?.counter) && !editingBox;
+  const selectedBBox = framedStroke
     ? selectionBBox(
-        selectedStroke,
+        framedStroke,
         pageRect.w,
         pageRect.h,
         visualScreenToLocalScale,
         suiteMatch
-          ? { halfWidth: !suiteSelectionFrame(selectedStroke as CanonicalAnnotationStroke).edgeOnly }
+          ? { halfWidth: !suiteSelectionFrame(framedStroke as CanonicalAnnotationStroke).edgeOnly }
           : undefined,
       )
       : null;
@@ -5432,7 +5506,7 @@ function PageStrokeOverlay({
       const comment = single ? openMarkComment(menuAnnotation) : undefined;
       const anyUnlocked = menuTargets.some((annotation) => !annotation.stroke.locked);
       const allLocked = !anyUnlocked;
-      const canCopyFmt = single && !menuAnnotation.stroke.image && !menuAnnotation.stroke.textMarkup;
+      const canCopyFmt = single && !menuAnnotation.stroke.image && !menuAnnotation.stroke.counter && !menuAnnotation.stroke.textMarkup;
       const hasFormat = copiedMarkFormatClipboard !== null && copiedFormatVersion >= 0;
       const layerList = layersEnabled ? layerSnapshot.layers.layers : [];
       const targetLayerIds = new Set(
@@ -5489,7 +5563,7 @@ function PageStrokeOverlay({
             if (!fmt) return;
             const pageSize = getMarkupPageSize(pageKey);
             for (const annotation of menuTargets) {
-              if (annotation.stroke.locked || annotation.stroke.image || annotation.stroke.textMarkup) continue;
+              if (annotation.stroke.locked || annotation.stroke.image || annotation.stroke.counter || annotation.stroke.textMarkup) continue;
               const restyled = restyledStroke(
                 {
                   ...annotation.stroke,
@@ -5617,7 +5691,7 @@ function PageStrokeOverlay({
   // Survey caps how large a grabber can be relative to the paper.
   const handleScale = suiteHandleScale(visualScreenToLocalScale, pxPerPt);
   const suiteFrame =
-    suiteMatch && selectedStroke ? suiteSelectionFrame(selectedStroke as CanonicalAnnotationStroke) : null;
+    suiteMatch && framedStroke ? suiteSelectionFrame(framedStroke as CanonicalAnnotationStroke) : null;
   // Survey draws the frame and its grabbers 2 page units clear of the mark
   // (none for a border-flush rectangle or text box); without suite-match
   // Walkthru keeps 2 screen px at every zoom.
@@ -5758,7 +5832,7 @@ function PageStrokeOverlay({
   // never pulling one out from under a resize already in progress.
   const modifierMove =
     moveModifierHeld && (transformSession === null || transformSession.mode === "move");
-  const frameAngle = selectedStroke?.rotationDeg ?? 0;
+  const frameAngle = framedStroke?.rotationDeg ?? 0;
   const center = selectedBBox ? {x:selectedBBox.left+selectedBBox.width/2,y:selectedBBox.top+selectedBBox.height/2} : {x:0,y:0};
   // Survey's cloud chrome (suite-match): the frame and its grabbers hug the
   // outer hull of the crowns instead of the box the cloud was drawn from.
@@ -5785,7 +5859,7 @@ function PageStrokeOverlay({
       : null;
   const framePoint = (p:{x:number;y:number}) => turnPoint(p,center,frameAngle);
   const resizeHandlesAllowed = Boolean(
-    selectedBBox && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine,
+    selectedBBox && !pinDotOnly && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine,
   );
   // Survey's turn and scale keys (Drawboard's Ctrl + arrows) for the one
   // picked mark on this page: Cmd/Ctrl + Left / Right turn it, Up / Down
@@ -5806,7 +5880,7 @@ function PageStrokeOverlay({
           center,
           // The same marks the rotate grabber and the resize grabbers serve.
           canTurn: !selectedAnnotation.stroke.locked && !(
-            selectedStroke.textMarkup || (selectedStroke.text && selectedStroke.text.kind !== "text") ||
+            selectedStroke.textMarkup || selectedStroke.counter || (selectedStroke.text && selectedStroke.text.kind !== "text") ||
             selectedPoly || selectedLine
           ),
           canScale: !selectedAnnotation.stroke.locked && resizeHandlesAllowed,
@@ -6013,6 +6087,7 @@ function PageStrokeOverlay({
               : isDrawingToolActive ||
             isShapeToolActive ||
             isPathToolActive ||
+            isCounterToolActive ||
             isTextToolActive
               ? "crosshair"
               : isEraserTool && canMutate
@@ -6027,6 +6102,7 @@ function PageStrokeOverlay({
             (isDrawingToolActive ||
               isShapeToolActive ||
               isPathToolActive ||
+              isCounterToolActive ||
               isTextToolActive ||
               isEraserTool ||
               isSelectTool)
@@ -6299,6 +6375,9 @@ function PageStrokeOverlay({
           />
         ) : null}
 
+        {counterPreview ? (
+          <CounterPin stroke={counterPreview} width={pageRect.w} height={pageRect.h} />
+        ) : null}
         <EraserHalos ids={fullEraseHitIds} unit={cloudUnitScale} />
         {eraserTrail && eraserTrail.length > 0 && pageRect.w > 0 && pageRect.h > 0 ? (() => {
           const trailD = smoothTrailPath(
@@ -6932,12 +7011,27 @@ function PageStrokeOverlay({
         ) : null}
         </>
       ) : null}
+      {showsPick && canEditSelected && selectedAnnotation && selectedStroke?.counter && pinDotOnly && !selectedLocked && !suiteGroup ? (
+        <CounterTurnHandle
+          key={selectedAnnotation.id}
+          stroke={selectedAnnotation.stroke}
+          width={pageRect.w}
+          height={pageRect.h}
+          scale={handleScale}
+          hidden={selectionGesture}
+          toPage={(clientX, clientY) => (svgRef.current ? clientPointInSvg(svgRef.current, clientX, clientY) : null)}
+          pressOnMark={rotatePressOnMark}
+          onPreview={(stroke) => onPreviewStrokes(stroke ? new Map([[selectedAnnotation.id, stroke]]) : null)}
+          onCommit={(stroke) => onUpdateAnnotation(savedAnnotation(selectedAnnotation), stroke)}
+        />
+      ) : null}
       {showsPick &&
       canEditSelected &&
       selectedAnnotation &&
       selectedBBox &&
       !selectedLocked &&
       !suiteGroup &&
+      !pinDotOnly &&
       selectedAnnotation.id !== textEdit?.annotationId ? (
         <>
           <StrokeResizeHandles
