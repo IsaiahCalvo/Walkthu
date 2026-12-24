@@ -13,6 +13,7 @@
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
 import { CloseIcon } from "@/components/ui/action-icons";
+import { watchPageWrappers } from "../pin-layer/page-wrapper-targets";
 import {
   LONG_PRESS_MOVE_CANCEL_PX,
   longPressMayArm,
@@ -7252,30 +7253,20 @@ function PortalToPageWrapper({
 
   useEffect(() => {
     const key = `${floorId}:${pageIndex}`;
-    const selector = `[data-page-key="${CSS.escape(key)}"]`;
-    let cancelled = false;
     let current: HTMLElement | null = null;
-
-    function syncTarget() {
-      if (cancelled) return;
-      const el = document.querySelector<HTMLElement>(selector);
-      if (el !== current) {
-        current = el;
-        if (el) {
-          genRef.current += 1;
-          setPortal({ el, gen: genRef.current });
-        } else {
-          setPortal(null);
-        }
+    const stop = watchPageWrappers((find) => {
+      const el = find(key);
+      if (el === current) return;
+      current = el;
+      if (el) {
+        genRef.current += 1;
+        setPortal({ el, gen: genRef.current });
+      } else {
+        setPortal(null);
       }
-    }
-
-    syncTarget();
-    const observer = new MutationObserver(syncTarget);
-    observer.observe(document.body, { childList: true, subtree: true });
+    });
     return () => {
-      cancelled = true;
-      observer.disconnect();
+      stop();
       setPortal(null);
     };
   }, [floorId, pageIndex]);

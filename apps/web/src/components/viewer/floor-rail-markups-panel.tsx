@@ -26,6 +26,7 @@ import { resolveLayerId } from "@/vendor/survey-viewer/src/utils/layers";
 import { listMenuPointFrom } from "@/vendor/survey-viewer/src/utils/listContextMenu";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import "@/vendor/survey-viewer/src/sidebar/MarkupsPanel.css";
+import "./survey-panels.css";
 import { useLayers } from "./layers/layers-store";
 import { copyText } from "./make-share-link";
 import { markNotePreview } from "@/vendor/survey-viewer/src/utils/markNote";

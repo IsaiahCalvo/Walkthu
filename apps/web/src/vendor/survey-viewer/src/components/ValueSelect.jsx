@@ -6,7 +6,7 @@ import { MenuOption, PillMenu } from '@/components/viewer/markup-style-controls'
 export default function ValueSelect({ value, onChange, options, label, menuClassName }) {
   const picked = options.find((option) => option.value === value);
   return (
-    <PillMenu label={label} value={picked?.label ?? ''} width="100%" menuAsWide menuClassName={menuClassName}>
+    <PillMenu label={label} value={picked?.label ?? ''} width="100%" menuAsWide menuClassName={menuClassName ?? "value-select__menu--field"}>
       {(close) =>
         options.map((option) => (
           <MenuOption

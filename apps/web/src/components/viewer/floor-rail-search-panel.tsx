@@ -35,6 +35,7 @@ const lastSearch = new WeakMap<
   { query: string; options: SearchOptions; doneKey: string; searchedQuery: string }
 >();
 
+const READ_AT_ONCE = 16;
 const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 const SearchResultRow = memo(function SearchResultRow({
@@ -173,7 +174,15 @@ export function SearchPanel({
       let published = 0;
       let publishedAt = 0;
       let sliceStart = performance.now();
-      for (const entry of pages) {
+      for (const [index, entry] of pages.entries()) {
+        // Survey reads this many pages at once. One by one, each page waited
+        // for the list to redraw, and a 600 page set took minutes.
+        if (index % READ_AT_ONCE === 0) {
+          await Promise.allSettled(
+            pages.slice(index, index + READ_AT_ONCE).map((next) => loadPageTextData(next, pdfCache, pageTextCache)),
+          );
+          if (searchRunRef.current !== runId) return;
+        }
         if (entry.assetFormat !== "pdf" || !entry.signedUrl) continue;
         const page = await loadPageTextData(entry, pdfCache, pageTextCache);
         if (searchRunRef.current !== runId) return;

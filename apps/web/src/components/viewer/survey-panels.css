@@ -524,3 +524,23 @@
   font-size: 14px;
   line-height: 18px;
 }
+
+/* Annotations: Survey's own line height, and its drop-downs as fields
+   (ValueSelect.css .value-select--field.value-select--sm). */
+.markups-panel {
+  line-height: normal;
+}
+
+.markups-panel__author .chrome-pill {
+  height: 30px;
+  padding: 0 10px;
+  gap: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.chrome-menu.value-select__menu--field [role="option"] {
+  font-size: 13px;
+  font-weight: 500;
+}
