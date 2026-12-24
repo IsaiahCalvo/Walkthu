@@ -99,6 +99,7 @@ describe("getWalkthroughs", () => {
         status: "review",
         updated_at: "2026-05-29T12:00:00Z",
         owner_id: "00000000-0000-4000-8000-000000000101",
+        lock: null,
         thumbnail: {
           format: "pdf",
           signedUrl:
@@ -123,6 +124,7 @@ describe("getWalkthroughs", () => {
         status: "draft",
         updated_at: "2026-05-28T12:00:00Z",
         owner_id: "00000000-0000-4000-8000-000000000101",
+        lock: null,
         thumbnail: undefined,
         stats: {
           floors: 0,
