@@ -22,6 +22,7 @@ import {
   deleteSuiteAccount,
   type AccountDeletionResult,
 } from "@/lib/account-deletion";
+import { ACCOUNT_DELETION_NOT_TYPED, isAccountDeletionConfirmed } from "@/lib/account-deletion-words";
 import { publicAppUrl } from "@/lib/public-app-url";
 
 // ---------------------------------------------------------------------------
@@ -142,21 +143,11 @@ export async function deleteAccountAction(input: {
   const user = await requireUser();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  const verifiedEmail = data.user?.email?.trim().toLowerCase() ?? "";
-  const confirmation =
-    typeof input?.confirmation === "string"
-      ? input.confirmation.trim().toLowerCase()
-      : "";
-  if (
-    error ||
-    data.user?.id !== user.id ||
-    !verifiedEmail ||
-    confirmation !== verifiedEmail
-  ) {
-    return {
-      ok: false,
-      reason: "Confirm account deletion with your full email address.",
-    };
+  if (!isAccountDeletionConfirmed(input?.confirmation)) {
+    return { ok: false, reason: ACCOUNT_DELETION_NOT_TYPED };
+  }
+  if (error || !data.user || data.user.id !== user.id) {
+    return { ok: false, reason: "Sign in again, then delete your account." };
   }
   const { data: signIn } = await supabase.auth.getSession();
   if (!signIn.session) {

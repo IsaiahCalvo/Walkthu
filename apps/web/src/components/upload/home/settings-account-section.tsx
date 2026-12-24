@@ -6,8 +6,10 @@ import {
   deleteAccountAction,
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
+import { changePasswordAction, sendOwnPasswordResetAction } from "@/app/actions/password-actions";
 import { signOutAction } from "@/app/auth/actions";
 import { AUTH_TEXT_LINK } from "@/components/auth/auth-look";
+import { TURNSTILE_FIELD, turnstileSiteKey } from "@/components/auth/turnstile-widget";
 import { Spinner } from "@/components/spinner";
 import { saveBlob } from "@/components/viewer/export-download";
 import {
@@ -17,14 +19,18 @@ import {
 } from "@/lib/account-export";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
+import { HUMAN_CHECK_NEEDED, passwordChangeProblem, type PasswordChangeInput } from "@/lib/password-change";
+import { passwordMeetsRules } from "@/lib/password-rules";
 import { createClient } from "@/utils/supabase/client";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import { useKeptWhileLeaving } from "./home-popover";
 import { DeleteAccountDialog } from "./delete-account-dialog";
 import { FIELD } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { Segment } from "./settings-controls";
+import { PasswordBlock } from "./settings-password-block";
 import { AppearanceBlock } from "./settings-appearance-section";
 import { useSavedPreferences } from "./use-saved-preferences";
 import {
@@ -53,6 +59,10 @@ export function splitDisplayName(name: string | null | undefined): { first: stri
 export function joinDisplayName(first: string, last: string): string {
   return [first.trim(), last.trim()].filter(Boolean).join(" ");
 }
+
+const bringIntoView = (node: HTMLElement | null) => node?.scrollIntoView?.({ block: "nearest" });
+const NO_PASSWORD: PasswordChangeInput = { currentPassword: "", newPassword: "", confirmPassword: "" };
+const PASSWORD_NOT_SENT = { ok: false, reason: "We couldn’t reach the server. Check your connection and try again." } as const;
 
 /** Survey's .account-form-group input: 8px 10px, 13px, on raised-1. */
 const FORM_INPUT = `w-full rounded-[6px] px-2.5 py-2 text-[13px] pointer-coarse:min-h-[44px] phone:min-h-[44px] ${FIELD}`;
@@ -89,7 +99,6 @@ export function AccountSection({
   const [savedName, setSavedName] = useState(user.displayName ?? "");
   const { prefs, error: saveError, save } = useSavedPreferences(user, onPreferences);
   const email = user.email ?? "";
-  const verifiedDeletionEmail = user.verifiedDeletionEmail ?? "";
 
   const [editing, setEditing] = useState(false);
   // Edit profile and its form take each other's place, which left a keyboard
@@ -108,11 +117,17 @@ export function AccountSection({
   const [lastName, setLastName] = useState("");
   const [profileError, setProfileError] = useState<string | null>(null);
   const [profilePending, startProfileTransition] = useTransition();
+  const [password, setPassword] = useState<PasswordChangeInput>(NO_PASSWORD);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const [profileNote, setProfileNote] = useState<string | null>(null);
+  const profileFormRef = useRef<HTMLFormElement>(null);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deleteShown = useKeptWhileLeaving(deleteOpen || null, DIALOG_EXIT_MS);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletePending, startDeleteTransition] = useTransition();
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   // null, or { done, total } while an export runs (Survey's exportProgress).
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
@@ -134,32 +149,97 @@ export function AccountSection({
   const saved = splitDisplayName(savedName);
   const editedName = joinDisplayName(firstName, lastName);
   const nameChanged = editedName !== savedName.trim();
+  const passwordTouched = Boolean(password.currentPassword || password.newPassword || password.confirmPassword);
+  const profileChanged = nameChanged || passwordTouched;
 
   function openProfileEdit() {
     setFirstName(saved.first);
     setLastName(saved.last);
+    setPassword(NO_PASSWORD);
     setProfileError(null);
+    setProfileNote(null);
     setEditing(true);
+  }
+
+  /** The security check's answer, or null when this site has none. */
+  function captchaToken(): string | null {
+    const token = profileFormRef.current && new FormData(profileFormRef.current).get(TURNSTILE_FIELD);
+    return typeof token === "string" && token ? token : null;
   }
 
   function handleSaveProfile(event: FormEvent) {
     event.preventDefault();
-    if (!nameChanged || profilePending) return;
+    if (!profileChanged || profilePending) return;
     setProfileError(null);
-    startProfileTransition(async () => {
-      const result = await updateDisplayNameAction(editedName);
-      if (!result.ok) {
-        setProfileError(result.reason);
+    setProfileNote(null);
+    const token = captchaToken();
+    if (passwordTouched) {
+      const problem = passwordChangeProblem(password, (next) => passwordMeetsRules(next, { email, name: editedName }))
+        ?? (turnstileSiteKey && !token ? HUMAN_CHECK_NEEDED : null);
+      if (problem) {
+        setProfileError(problem);
         return;
       }
-      setSavedName(result.displayName);
+    }
+    startProfileTransition(async () => {
+      let emailed = false;
+      if (passwordTouched) {
+        const result = await changePasswordAction({ ...password, captchaToken: token }).catch(() => PASSWORD_NOT_SENT);
+        setCaptchaKey((key) => key + 1);
+        if (!result.ok) {
+          setProfileError(result.reason);
+          return;
+        }
+        emailed = result.emailed === true;
+        setPassword(NO_PASSWORD);
+      }
+      if (nameChanged) {
+        const result = await updateDisplayNameAction(editedName);
+        if (!result.ok) {
+          setProfileError(`${passwordTouched ? "Your password was changed. Your name was not saved." : "Couldn’t save:"} ${result.reason}`);
+          return;
+        }
+        setSavedName(result.displayName);
+      }
+      if (passwordTouched) {
+        setProfileNote(
+          `${nameChanged ? "Your name and password have" : "Your password has"} been updated successfully.${emailed ? " A confirmation email has been sent." : ""}`,
+        );
+      }
       setEditing(false);
       router.refresh();
     });
   }
 
-  function handleDeleteAccount(confirmation: string) {
-    setDeleteError(null);
+  function handleSendResetLink() {
+    setProfileError(null);
+    setProfileNote(null);
+    const token = captchaToken();
+    if (turnstileSiteKey && !token) {
+      setProfileError(HUMAN_CHECK_NEEDED);
+      return;
+    }
+    startProfileTransition(async () => {
+      const result = await sendOwnPasswordResetAction({ captchaToken: token }).catch(() => PASSWORD_NOT_SENT);
+      setCaptchaKey((key) => key + 1);
+      if (!result.ok) setProfileError(result.reason);
+      else setProfileNote(`A password reset link has been sent to ${email}. Check your inbox and follow the link to set a new password.`);
+    });
+  }
+
+  // Typed DELETE, then one more question: the same two steps in all three apps.
+  async function handleDeleteAccount(confirmation: string) {
+    setDeleteOpen(false);
+    if (!(await confirm({
+      title: "Delete account?",
+      message: "This can’t be undone. Your account and its data will be removed and you will be signed out.",
+      confirmLabel: "Delete account",
+      danger: true,
+    }))) {
+      // The box that opened this question is gone, so the row takes the focus back.
+      deleteButtonRef.current?.focus({ preventScroll: true });
+      return;
+    }
     startDeleteTransition(async () => {
       try {
         const result = await deleteAccountAction({ confirmation });
@@ -183,7 +263,7 @@ export function AccountSection({
   if (editing) {
     return (
       <section className="mb-0" aria-labelledby="settings-profile-heading">
-        <form onSubmit={handleSaveProfile} data-profile-form="">
+        <form ref={profileFormRef} onSubmit={handleSaveProfile} data-profile-form="">
           <h3 id="settings-profile-heading" className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
             Profile
           </h3>
@@ -229,13 +309,24 @@ export function AccountSection({
             />
             <span className="mt-1 text-[11px]" style={{ color: "var(--text-3)" }}>You can&rsquo;t change your email.</span>
           </div>
+          <PasswordBlock
+            value={password}
+            onChange={setPassword}
+            email={email}
+            name={editedName}
+            disabled={profilePending}
+            inputClassName={FORM_INPUT}
+            captchaKey={captchaKey}
+            onSendResetLink={handleSendResetLink}
+          />
           {profileError ? (
             <p role="alert" className="mt-3 text-[12px]" style={{ color: "var(--danger-text)" }}>
-              Couldn&rsquo;t save: {profileError}
+              {profileError}
             </p>
           ) : null}
+          {profileNote ? <p role="status" className="mt-3 text-[12px] text-[var(--text-2)]">{profileNote}</p> : null}
           <div className="mt-5 flex gap-2">
-            <button type="submit" disabled={!nameChanged || profilePending} aria-busy={profilePending || undefined} className={SETTINGS_BUTTON_PRIMARY}>
+            <button type="submit" disabled={!profileChanged || profilePending} aria-busy={profilePending || undefined} className={SETTINGS_BUTTON_PRIMARY}>
               {profilePending ? "Saving…" : "Save changes"}
             </button>
             <button type="button" disabled={profilePending} onClick={() => setEditing(false)} className={SETTINGS_BUTTON}>
@@ -264,6 +355,7 @@ export function AccountSection({
           <ProfileRow label="Last name" value={saved.last} />
           <ProfileRow label="Email" value={email} hint="You can’t change your email." />
         </dl>
+        {profileNote ? <p role="status" className="mt-2 text-[12px] text-[var(--text-2)]">{profileNote}</p> : null}
       </section>
 
       <AppearanceBlock />
@@ -325,7 +417,7 @@ export function AccountSection({
             title="Your data"
             description={
               <>
-                One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details.{" "}
+                One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details.{" "}
                 {/* Apple wants the policy one tap away inside the app (5.1.1). */}
                 <a href={`${KAL_VOE_SUITE_URL}/privacy`} target="_blank" rel="noreferrer" className={AUTH_TEXT_LINK}>
                   Privacy policy
@@ -371,14 +463,11 @@ export function AccountSection({
         <div className="mt-[18px]" data-account-delete="">
           <PrefRow title="Delete account" description="Permanently remove your account and its data." action rowKey="delete-account">
             <button
+              ref={deleteButtonRef}
               type="button"
-              disabled={!verifiedDeletionEmail}
+              disabled={deletePending}
+              aria-busy={deletePending || undefined}
               aria-haspopup="dialog"
-              aria-describedby={
-                verifiedDeletionEmail
-                  ? undefined
-                  : "delete-account-verification-unavailable"
-              }
               onClick={() => {
                 setDeleteError(null);
                 setDeleteOpen(true);
@@ -386,28 +475,28 @@ export function AccountSection({
               data-plain-states
               className={SETTINGS_DANGER_SM}
             >
-              Delete account
+              {deletePending ? "Deleting account…" : "Delete account"}
             </button>
           </PrefRow>
-          {!verifiedDeletionEmail ? (
+          {deleteError ? (
+            // The row is the last one in a list that scrolls: bring the words into view.
             <p
-              id="delete-account-verification-unavailable"
-              className="mt-2 text-[12px]"
-              style={{ color: "var(--text-3)" }}
+              ref={bringIntoView}
+              role="alert"
+              className="mt-2 text-[12px] leading-[1.45]"
+              style={{ color: "var(--danger-text)" }}
             >
-              Verified email is temporarily unavailable. Refresh to retry.
+              {deleteError}
             </p>
           ) : null}
           {deleteShown ? (
             <DeleteAccountDialog
-              email={verifiedDeletionEmail}
-              pending={deletePending}
-              error={deleteError}
               leaving={!deleteOpen}
-              onDelete={handleDeleteAccount}
+              onContinue={(typed) => void handleDeleteAccount(typed)}
               onClose={() => setDeleteOpen(false)}
             />
           ) : null}
+          {confirmDialog}
         </div>
       </SettingsSection>
     </>
