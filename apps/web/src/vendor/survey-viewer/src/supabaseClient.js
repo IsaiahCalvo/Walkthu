@@ -17,4 +17,10 @@ export const supabase = {
   },
   from: (table) => db().from(table),
   rpc: (name, args) => db().rpc(name, args),
+  // The Library panel hears a change from another screen through these.
+  channel: (topic, options) => createClient().channel(topic, options),
+  removeChannel: (channel) => createClient().removeChannel(channel),
 };
+
+/** Walkthru always has its database set up; no account is told by the user id. */
+export const isSupabaseAvailable = () => true;

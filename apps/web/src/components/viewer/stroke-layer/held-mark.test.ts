@@ -41,6 +41,23 @@ describe("the mark in hand", () => {
     expect(getDraggedMark()).toBe(libraryMark(signature));
   });
 
+  it("holds a saved item for one press, or for several when it was picked with Shift", () => {
+    const saved = {
+      id: "item-1",
+      library: "personal",
+      payload: { version: 1, items: [], pageWidth: 612, pageHeight: 792, extent: { left: 0, top: 0, width: 90, height: 30 } },
+    };
+    armLibraryItem(saved);
+    const held = getHeldMark();
+    expect(held).toEqual({ kind: "library", item: saved });
+    expect(getHeldMark()).toBe(held);
+    heldMarkPlaced();
+    expect(getHeldMark()).toBeNull();
+    armLibraryItem(saved, { keep: true });
+    heldMarkPlaced();
+    expect(getHeldMark()).toBe(held);
+  });
+
   it("keeps an audio note's clip with its picture", () => {
     const audio = { src: "data:audio/wav;base64,AA==", durationMs: 2000, name: "memo.wav" };
     expect(libraryMark(item({ audio }))).toMatchObject({ kind: "image", audio });
