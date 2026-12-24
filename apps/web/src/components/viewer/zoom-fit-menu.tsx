@@ -15,6 +15,7 @@ import { isWebFeatureOn } from "@/lib/release-channel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerMode } from "./viewer-mode";
 import { ViewCardBody } from "./view-card";
+import { isValueMenuPress } from "./view-tool-menus";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { SIDE_STRIP_WIDTH } from "./side-rail-look";
 import { VIEW_CARD_GAP, VIEW_CARD_VIEWPORT_INSET, viewCardWidth } from "./view-card-layout";
@@ -89,7 +90,8 @@ export function ZoomFitMenu({
   // (Page grid) first, then the card, and focus goes back to its button.
   useLightPopover(fitOpen, {
     refs: [menuRef],
-    close: (reason) => {
+    close: (reason, event) => {
+      if (isValueMenuPress(event)) return;
       setFitOpen(false);
       if (reason === "escape") fitButtonRef.current?.focus();
     },
@@ -198,6 +200,7 @@ export function ZoomFitMenu({
         <div
           ref={panelRef}
           data-testid="fit-menu"
+          data-chrome-rail={viewCard ? "true" : undefined}
           {...(desktopViewCard ? leavingProps(menuLeaving) : { "data-leaving": menuLeaving ? "" : undefined })}
           role={viewCard ? "dialog" : undefined}
           aria-label={viewCard ? "View" : undefined}

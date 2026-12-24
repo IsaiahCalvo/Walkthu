@@ -40,6 +40,8 @@ import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { occludedViewerBounds, placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { phoneFootInset } from "@/lib/phone-foot-inset";
+import { dockedBarPosition, isSelectionBarDocked, useSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock";
+import { authorChipText, type AuthorGroup } from "./mark-authors";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
 import {
   computeSelectionQuickBarPosition,
@@ -170,7 +172,9 @@ const ALIGN_BUTTONS: Record<TextAlign, [label: string, icon: string]> = {
 };
 
 /** The bar's cards, by the button that opens each. */
-type Card = "Line" | "Start and end" | "Fill" | "Text color" | "Font";
+type Card = "Who made these marks" | "Line" | "Start and end" | "Fill" | "Text color" | "Font";
+
+const NO_AUTHORS: readonly AuthorGroup[] = [];
 
 /** The rotate grabbers of a pick and the point each turns about. */
 function turnGrabbers(frame: Element, parts: Element[]) {
@@ -205,6 +209,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   onMeasure,
   link,
   audio,
+  authors = NO_AUTHORS,
   onStyle,
   onComment,
   onDuplicate,
@@ -226,6 +231,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   link?: { goTo: string; onFollow?: () => void; onEdit?: () => void };
   /** The one picked audio note. */
   audio?: { playing: boolean; onPlay: () => void };
+  /** Who made the picked marks, for the chip that leads the bar. */
+  authors?: readonly AuthorGroup[];
   onStyle?: (patch: QuickBarStylePatch<S>, meta?: ColourChangeMeta) => void;
   onComment?: () => void;
   onDuplicate?: () => void;
@@ -249,12 +256,15 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   const showStyle = Boolean(style);
   const showComment = Boolean(onComment);
   const showRotate = Boolean(!mark?.locked && onRotate && !phone);
-  const showDuplicate = Boolean(!mark?.locked && onDuplicate);
+  // A copy leaves the locked mark as it is (Survey).
+  const showDuplicate = Boolean(onDuplicate);
   const showDelete = Boolean(!mark?.locked && onDelete);
   const showProperties = Boolean(onProperties && !panelHoldsStyle && !phone);
   const showMore = Boolean(onMore);
   const actionsBefore = showComment || showRotate || showDuplicate || showDelete;
   const showMeasure = Boolean(measure && onMeasure && !mark?.locked);
+  const chipText = phone ? "" : authorChipText(authors);
+  const docked = useSelectionBarDocked();
   const hasAny = showStyle || showMeasure || Boolean(link || audio) || actionsBefore || showProperties || showMore;
   const hasAnyRef = useRef(hasAny);
   hasAnyRef.current = hasAny;
@@ -270,15 +280,14 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   // A card whose button has gone (another kind of mark picked) goes with it.
   const card: Card | null =
     openCard &&
-    style &&
     visible &&
-    {
+    (openCard === "Who made these marks" ? chipText : style && {
       Line: !style.mark.colourOnly && style.mark.lineCard !== false,
       "Start and end": Boolean(style.mark.ends),
       Fill: style.mark.fillable && style.mark.fillEach !== false,
       "Text color": Boolean(style.mark.text),
       Font: Boolean(style.mark.text),
-    }[openCard]
+    }[openCard])
       ? openCard
       : null;
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -352,10 +361,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
           setPlace(null);
         } else {
-          const docked = phoneRef.current;
           let clear: { left: number; top: number } | null;
           let side: "above" | "below" = "above";
-          if (docked) {
+          if (phoneRef.current) {
             // KAL-962: on a phone the bar is fixed at the foot of the page area,
             // centred, as Drawboard's and Survey's phone bars are; it stands on
             // native's pinned tools bar when that floats there.
@@ -363,6 +371,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
               left: Math.round(Math.max(bounds.left, (bounds.left + bounds.right - width) / 2)),
               top: Math.round(Math.max(bounds.top + MARGIN_PX, bounds.bottom - phoneFootInset() - MARGIN_PX - height)),
             };
+          } else if (isSelectionBarDocked()) {
+            clear = shiftHeldRef.current ? null : dockedBarPosition(bounds, width, height);
           } else {
             const spot = shiftHeldRef.current ? null : computeSelectionQuickBarPosition({
               selectionRect: rect ?? target.getBoundingClientRect(),
@@ -396,7 +406,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     };
     follow();
     return () => { observer.disconnect(); camera.disconnect(); window.cancelAnimationFrame(frame); };
-  }, [frameRef, visible]);
+  }, [docked, frameRef, visible]);
 
   useLayoutEffect(() => {
     if (!card) return;
@@ -416,6 +426,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         width,
         height,
         preferred: place?.side === "above" ? "above" : "below",
+        align: card === "Who made these marks" ? "start" : "centre",
         bounds: phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target),
       });
       const clear = placeSelectionMenu(target, { width, height }, next, { extra: [barRect], scrollable: true });
@@ -496,6 +507,27 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   );
 
   const groups: { key: string; node: ReactNode }[] = [];
+  if (chipText && hasAny) {
+    groups.push({
+      key: "author",
+      node: (
+        <div className="selection-quick-bar__group">
+          <button
+            type="button"
+            className="selection-quick-bar__author"
+            data-quick-bar-card="Who made these marks"
+            aria-haspopup="dialog"
+            aria-expanded={card === "Who made these marks"}
+            data-tip={card === "Who made these marks" ? undefined : "Who made these marks"}
+            data-tip-side={tipSide}
+            onClick={() => setOpenCard(card === "Who made these marks" ? null : "Who made these marks")}
+          >
+            {chipText}
+          </button>
+        </div>
+      ),
+    });
+  }
   if ((phone || count > 1) && hasAny) {
     // KAL-962: Drawboard's phone bar leads with how many marks are picked.
     groups.push({
@@ -715,7 +747,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       {measureOpen && shown && place && measure && onMeasure ? (
         <MeasurementCard barRef={barRef} place={place} measure={measure} onPatch={onMeasure} onClose={closeMeasure} />
       ) : null}
-      {card && style
+      {card
         ? createPortal(
             <div
               key={card}
@@ -740,16 +772,17 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
               onClick={(event) => event.stopPropagation()}
               onContextMenu={(event) => event.preventDefault()}
             >
-              {card === "Line" ? <LineCard {...style} /> : null}
-              {card === "Start and end" && style.mark.ends ? (
+              {card === "Who made these marks" ? <AuthorsCard authors={authors} /> : null}
+              {card === "Line" && style ? <LineCard {...style} /> : null}
+              {card === "Start and end" && style?.mark.ends ? (
                 <EndingsCard
                   start={style.mark.ends.start}
                   end={style.mark.ends.end}
                   onChange={(side, head) => style.onStyle(side === "start" ? { startArrowhead: head } : { endArrowhead: head })}
                 />
               ) : null}
-              {card === "Fill" ? <FillCard {...style} /> : null}
-              {card === "Text color" && style.mark.text ? (
+              {card === "Fill" && style ? <FillCard {...style} /> : null}
+              {card === "Text color" && style?.mark.text ? (
                 <div className="selection-quick-bar__fill-row">
                   {/* The fill's colours: white words read on a dark fill. */}
                   <QuickColourDots
@@ -760,7 +793,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
                   />
                 </div>
               ) : null}
-              {card === "Font" && style.mark.text ? (
+              {card === "Font" && style?.mark.text ? (
                 <div className="selection-quick-bar__fonts" role="menu" aria-label="Font">
                   {TEXT_FONTS.map((font) => (
                     <button
@@ -792,6 +825,26 @@ type CardProps<S extends ImportedLineStyle> = { mark: QuickBarMark<S>; onStyle: 
 
 const noFill = (mark: Pick<QuickBarMark, "fillColor" | "fillOpacity">) =>
   !mark.fillColor || mark.fillColor === "none" || mark.fillOpacity === 0;
+
+/** The pick by maker, with each mark's date and layer (Survey). */
+function AuthorsCard({ authors }: { authors: readonly AuthorGroup[] }) {
+  return (
+    <table>
+      <thead><tr><th scope="col">Author</th><th scope="col">Date</th><th scope="col">Layer</th></tr></thead>
+      {authors.map((group) => (
+        <tbody key={group.authorId || "unknown"}>
+          {group.marks.map((mark, index) => (
+            <tr key={index}>
+              <td>{index === 0 ? `${group.label}${group.marks.length > 1 ? ` (${group.marks.length})` : ""}` : ""}</td>
+              <td>{mark.date || "—"}</td>
+              <td>{mark.layer || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  );
+}
 
 /** Survey's Fill card: no fill, white and the three quick colours. */
 function FillCard<S extends ImportedLineStyle>({ mark, onStyle }: CardProps<S>) {

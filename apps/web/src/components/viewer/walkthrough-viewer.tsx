@@ -74,7 +74,7 @@ import { useResendDraftsWhenOnline } from "./pin-layer/draft-resend";
 import { notifyViewerInteraction, refuseNodeTool } from "./viewer-interaction";
 import { FloorRailWithPageActions } from "./floor-rail-with-page-actions";
 import dynamic from "next/dynamic";
-import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
+import { OpeningNameProvider, WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 
 // Survey's page engine and its pdf.js 6.4 load only when the flag is on.
 const EngineWalkthroughViewer = dynamic(
@@ -117,7 +117,11 @@ const viewerEditorialStyle = {
  */
 export const WalkthroughViewer = memo(function WalkthroughViewer(props: Props) {
   const surveyEngine = useWebFeatureOn("survey-page-engine");
-  return surveyEngine ? <EngineWalkthroughViewer {...props} /> : <LegacyWalkthroughViewer {...props} />;
+  return (
+    <OpeningNameProvider value={props.initialData.name}>
+      {surveyEngine ? <EngineWalkthroughViewer {...props} /> : <LegacyWalkthroughViewer {...props} />}
+    </OpeningNameProvider>
+  );
 });
 
 WalkthroughViewer.displayName = "WalkthroughViewer";
@@ -641,7 +645,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
                   // the panel slides over it (lib/panel-glide.ts). The left
                   // rail draws over it, so it never hides its left strip.
                   data-panel-glide="clip"
-                  data-panel-glide-over="left"
+                  data-panel-glide-over="left right"
                   style={{ touchAction: "none" }}
                   className={`absolute top-0 bottom-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
@@ -746,20 +750,15 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 
               {/* On a phone the slot stays rail-wide and the open panel floats
                   left over the drawing, so the slot must not clip it there.
-                  The slot takes its new width at once and its clip glides
-                  its left edge on the panel time (lib/panel-glide.ts), with
-                  the rail's own edge (use-rail-edge-glide.ts): closing, the
-                  clip keeps painting the strip it gave up, so the closing
-                  panel is never cut off at once. It clips with clip-path,
-                  never overflow, so it can paint past its own edge. At rest
-                  it clips only its right side (#970): a clip-path clips
+                  The slot takes its new width at once; the panel slides out
+                  from under the strip on its own (side-panel-slide.css), so
+                  the slot paints only the strip's place. It clips only its
+                  right side, where the sliding panel starts (#970): a clip-path clips
                   fixed children too, and the View card and other popovers
-                  open left of the rail, out of this slot. The rail's aside
-                  clips its own left edge, so nothing else shows there. */}
+                  open left of the rail, out of this slot. */}
               <div
                 id={notesRailRootId}
-                data-panel-glide="clip"
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] [background:linear-gradient(var(--bg-canvas),var(--bg-canvas))_right/48px_100%_no-repeat] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
               />
               {/* Portal target for the per-pin sidebar. It sits left of the
                   right rail: under the rail its close button could not be

@@ -45,6 +45,9 @@ describe("properties panel model", () => {
   it("formats and reads typed numbers", () => {
     expect(formatPt(300.714)).toBe("300.71");
     expect(formatPt(-0.001)).toBe("0");
+    // A hair off a whole number, from the page fractions, reads whole.
+    expect(formatPt(119.97)).toBe("120");
+    expect(formatPt(119.9)).toBe("119.9");
     expect(parseTyped(" 12.5 ")).toBe(12.5);
     expect(parseTyped("abc")).toBeNull();
     expect(headerCountText(1)).toBe("1 annotation selected");

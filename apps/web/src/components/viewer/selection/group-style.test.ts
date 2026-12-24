@@ -34,11 +34,12 @@ describe("the settings row for several picked marks", () => {
     expect(row.look.mixed!.lineStyle).toBe(false);
   });
 
-  it("shows the ends for lines and arrows alone", () => {
+  it("shows the ends when any mark has them", () => {
     const line = shape("line");
     const arrow = shape("arrow", {}, { arrowheadStyle: "vShape" });
     expect(groupStyle([line, arrow])!.ends).toEqual({ start: "none", end: "none", mixed: true });
-    expect(groupStyle([arrow, shape("rect")])!.ends).toBeNull();
+    expect(groupStyle([arrow, shape("rect")])!.ends).toEqual({ start: "none", end: "vShape", mixed: false });
+    expect(groupStyle([shape("rect"), shape("rect")])!.ends).toBeNull();
   });
 
   it("shows the pen type for pen strokes alone", () => {
@@ -53,7 +54,7 @@ describe("the settings row for several picked marks", () => {
       look: { color: "#0000ff" }, width: true, lineStyle: true, penType: null, words: null, ends: { start: "none", end: "vShape" },
     });
     const both = groupStyle([shape("rect", { widthPx: 9 })], [line])!;
-    expect(both).toMatchObject({ opacity: "border", ends: null });
+    expect(both).toMatchObject({ opacity: "border", ends: { start: "none", end: "vShape" } });
     expect(both.look.mixed).toMatchObject({ color: true, width: true });
     expect(groupStyle([], [{ ...line, locked: true }])).toBeNull();
   });

@@ -156,8 +156,8 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     expect(document.documentElement.dataset.darkPages).toBe("on");
     fireEvent.click(within(menu).getByRole("button", { name: "Page grid" }));
     expect(document.documentElement.dataset.pageGrid).toBe("on");
-    fireEvent.click(within(menu).getByRole("radio", { name: "Wide" }));
-    expect(within(menu).getByRole("radio", { name: "Wide" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(menu).getByRole("radio", { name: "Wide, 1 in" }));
+    expect(within(menu).getByRole("radio", { name: "Wide, 1 in" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("the menu keeps Survey's Hide marks, which closes it and flips to Show marks", async () => {

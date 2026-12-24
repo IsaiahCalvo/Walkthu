@@ -3,7 +3,7 @@
 import { commitTypingIn } from "@/components/phone-sheet/sheet-motion";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { createPortal } from "react-dom";
-import { CloseIcon } from "@/components/ui/action-icons";
+import { PanelRightIcon } from "@/components/ui/action-icons";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
@@ -361,7 +361,7 @@ export function PinSidebarPanel({
               onClick={closeSidebar}
               className={SIDEBAR_HEAD_BTN_CLASS}
             >
-              <CloseIcon />
+              <PanelRightIcon className="size-4" />
             </button>
           </header>
 

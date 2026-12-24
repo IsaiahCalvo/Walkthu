@@ -153,7 +153,8 @@ export function snapResize(
     const span = source - anchor;
     if (Math.abs(span) < 1e-6) return fallback;
     const next = (target - anchor) / span;
-    return next > 0.05 ? next : fallback;
+    // A flipped side snaps on its own side of the fixed one.
+    return Math.abs(next) > 0.05 && next < 0 === fallback < 0 ? next : fallback;
   };
   let { scaleX, scaleY } = resize;
   if (offset.snappedX && sourceX !== null) {
@@ -164,9 +165,9 @@ export function snapResize(
   }
   if (keepProportions) {
     // One axis decides; the other follows so the shape keeps its proportions.
-    const k = offset.snappedX ? scaleX : offset.snappedY ? scaleY : resize.scaleX;
-    scaleX = k;
-    scaleY = k;
+    const k = Math.abs(offset.snappedX ? scaleX : offset.snappedY ? scaleY : resize.scaleX);
+    scaleX = resize.scaleX < 0 ? -k : k;
+    scaleY = resize.scaleY < 0 ? -k : k;
   }
   const shownFeatures: SnapFeatures = {
     x: sourceX === null ? [] : [{ kind: "edge", value: mapX(sourceX, scaleX) }],

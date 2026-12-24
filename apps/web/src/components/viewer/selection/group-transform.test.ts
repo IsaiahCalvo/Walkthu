@@ -82,10 +82,10 @@ describe("group resize (Survey useSVGInteraction.js group-resize)", () => {
     expect([t.scaleX, t.scaleY]).toEqual([2, 1.5]);
   });
 
-  it("never shrinks past the floor or flips", () => {
+  it("mirrors the pick when a grabber is dragged past the other side", () => {
     const t = groupResizeTransform({ box, handle: "br", start: { x: 500, y: 300 }, current: { x: -900, y: -900 } });
-    expect(t.scaleX).toBe(0.05);
-    expect(t.scaleY).toBe(0.05);
+    expect(t.scaleX).toBe(-2.5);
+    expect(t.scaleY).toBeLessThan(0);
   });
 
   it("keeps the whole pick's proportions for a turned mark, a picture, or text off a side", () => {

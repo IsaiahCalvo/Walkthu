@@ -11,9 +11,11 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/SignatureCard.jsx";
 import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
+import { PageCommentToolButton } from "./comments/page-comment-tool";
 import { StampPickerCard } from "./stamp-picker-card";
 import { useHeldMark } from "./stroke-layer/held-mark";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
+import { useLastGroupTool } from "./use-last-group-tool";
 import { useToolHint } from "./tool-key-bindings";
 import { PenTypeMenu } from "./pen-type-picker";
 import { Fragment, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -47,7 +49,6 @@ import {
   CLOUD_TOOLS,
   FILL_TOOLS,
   CurveControl,
-  HatchControl,
   StyleControl,
 } from "./annotation-tool-dock";
 import { CounterSettings } from "./counter/counter-settings";
@@ -126,7 +127,7 @@ export const VIEWER_TOOLS: Array<{
     label: "Select",
     ariaLabel: "Select tool",
   },
-  { id: "pan", icon: "survey-pan", label: "Pan", ariaLabel: "Pan tool" },
+  { id: "pan", icon: "survey-pan", label: "Pan", ariaLabel: "Pan" },
   {
     id: "place-node",
     icon: "record-node",
@@ -538,8 +539,8 @@ export function ViewerToolbar({
   const laserOn = useLaserOn();
   const rulerOn = useRulerOn();
   const strokeStyles = useStrokeStyles();
-  const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
-  const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
+  const lastDrawTool = useLastGroupTool(activeTool, DRAW_TOOLS, "walkthru.last-draw-tool");
+  const lastShapeTool = useLastGroupTool(activeTool, SHAPE_TOOLS, "walkthru.last-shape-tool");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
   const [lastInsertTool, setLastInsertTool] = useState<ToolId>("hyperlink");
@@ -641,8 +642,6 @@ export function ViewerToolbar({
       });
       return;
     }
-    if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
-    if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
     if (isMeasureGroupTool(toolId)) setLastMeasureTool(toolId);
     if (INSERT_ARMED_TOOLS.includes(toolId)) setLastInsertTool(toolId);
@@ -1037,6 +1036,13 @@ export function ViewerToolbar({
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
                           {/* Survey's Insert row, in its order (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
+                          {activeGroup === "insert" && activeViewer.walkthroughId ? (
+                            <PageCommentToolButton
+                              walkthroughId={activeViewer.walkthroughId}
+                              className={TOOL_BUTTON}
+                              onOpen={openInsertRow}
+                            />
+                          ) : null}
                           {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
                             <ImageInsertButton
                               walkthroughId={activeViewer.walkthroughId}
@@ -1166,7 +1172,7 @@ export function ViewerToolbar({
             onArm={() => handleClick("counter")}
           />
         ) : annotationToolOn ? (
-          <AnnotationToolDock activeTool={dockTool} placement="command-bar" />
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" onPickTool={onToolChange} />
         ) : null}
         {/* A box open for typing has its words' controls on the strip, and no
             "Aa" or "…", as Survey's. */}
@@ -1404,7 +1410,6 @@ function StrokeStyleFlyout({
   selectedStyle: WalkthroughStrokeSelectionStyle;
   opacityMarks: readonly AnnotationRecord[];
 }) {
-  const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
   const suiteMatch = useWebFeatureOn("suite-match");
   const applyInk = (patch: WalkthroughStrokeStylePatch, meta?: ColourChangeMeta) => {
@@ -1512,12 +1517,6 @@ function StrokeStyleFlyout({
             <CloudBumpControl
               value={selectedStyle.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
               onChange={(cloudIntensity) => applyInk({ cloudIntensity })}
-            />
-          ) : null}
-          {fillable && hatchOn && !selectedStyle.measure && !selectedStyle.link ? (
-            <HatchControl
-              value={selectedStyle.hatch ?? "none"}
-              onChange={(hatch) => applyInk({ hatch })}
             />
           ) : null}
           {selectedStyle.shapeKind === "polyline" && (!selectedStyle.measure || selectedStyle.measureKind === "polylength") && curveOn ? (

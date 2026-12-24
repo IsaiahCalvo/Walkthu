@@ -3,11 +3,15 @@
 // file, never synced.
 import { MenuOption, PillMenu } from '@/components/viewer/markup-style-controls';
 
-export default function ValueSelect({ value, onChange, options, label, look = undefined, size = undefined, menuClassName = undefined }) {
+/**
+ * @param {{ value: any, onChange?: (value: any) => void, options: ReadonlyArray<{ value: any, label: any }>, label: string,
+ *   look?: 'field' | 'pill', size?: 'sm', className?: string, menuClassName?: string }} props
+ */
+export default function ValueSelect({ value, onChange, options, label, look = undefined, size = undefined, className = '', menuClassName = undefined }) {
   const picked = options.find((option) => option.value === value);
   return (
-    <div className={look === 'field' ? `pill-select pill-select--field${size ? ` pill-select--${size}` : ''}` : 'pill-select'}>
-      <PillMenu label={label} value={picked?.label ?? ''} width="100%" menuAsWide menuClassName={menuClassName}>
+    <div className={`${look === 'field' ? `pill-select pill-select--field${size ? ` pill-select--${size}` : ''}` : 'pill-select'}${className ? ` ${className} min-w-0 flex-1` : ''}`}>
+      <PillMenu label={label} value={picked?.label ?? ''} width="100%" menuAsWide menuClassName={`value-select__menu ${menuClassName ?? ''}`}>
         {(close) =>
           options.map((option) => (
             <MenuOption

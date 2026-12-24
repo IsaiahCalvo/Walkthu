@@ -22,25 +22,37 @@
 html[data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
   filter: invert(0.9) hue-rotate(180deg);
 }
+/* The canvas's own drop shadow would invert into a white glow, so it takes a
+   light one that the filter turns dark (Survey src/styles/darkPages.css). */
+html[data-dark-pages="on"] .survey-pdfjs-page-canvas {
+  box-shadow: 0 2px 14px rgba(255, 255, 255, 0.45) !important;
+}
+
+/* The page grid's lines on a dark page (app/globals.css). */
+html[data-page-grid="on"][data-dark-pages="on"] .survey-pdfjs-page-div > .survey-pdfjs-page-canvas + div::after {
+  background-image:
+    linear-gradient(to right, rgba(147, 197, 253, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.2) 1px, transparent 1px);
+}
 
 /* Thin PDF lines, alone and with Dark pages. */
 html[data-thin-lines="thin"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
-  filter: url(#walkthrough-thin-lines-thin);
+  filter: url(#survey-thin-lines-thin);
 }
 html[data-thin-lines="medium"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
-  filter: url(#walkthrough-thin-lines-medium);
+  filter: url(#survey-thin-lines-medium);
 }
 html[data-thin-lines="thick"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
-  filter: url(#walkthrough-thin-lines-thick);
+  filter: url(#survey-thin-lines-thick);
 }
 html[data-thin-lines="thin"][data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
-  filter: url(#walkthrough-thin-lines-thin) invert(0.9) hue-rotate(180deg);
+  filter: url(#survey-thin-lines-thin) invert(0.9) hue-rotate(180deg);
 }
 html[data-thin-lines="medium"][data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
-  filter: url(#walkthrough-thin-lines-medium) invert(0.9) hue-rotate(180deg);
+  filter: url(#survey-thin-lines-medium) invert(0.9) hue-rotate(180deg);
 }
 html[data-thin-lines="thick"][data-dark-pages="on"] :is(.survey-pdfjs-page-canvas, .survey-pdfjs-detail-tile) {
-  filter: url(#walkthrough-thin-lines-thick) invert(0.9) hue-rotate(180deg);
+  filter: url(#survey-thin-lines-thick) invert(0.9) hue-rotate(180deg);
 }
 
 @media print {
@@ -55,4 +67,11 @@ html[data-thin-lines="thick"][data-dark-pages="on"] :is(.survey-pdfjs-page-canva
 [data-survey-page-engine] {
   --surface-0: var(--bg-canvas-deep);
   --text-2: var(--text-secondary);
+}
+
+/* While a walk opens, the viewer's own "Opening <name>…" is the one caption
+   (engine-walkthrough-viewer.tsx); the engine does not know the name. The
+   engine sets its own display inline, hence the !important. */
+[data-engine-opening] [data-survey-page-engine] [data-quiet-loading] {
+  display: none !important;
 }

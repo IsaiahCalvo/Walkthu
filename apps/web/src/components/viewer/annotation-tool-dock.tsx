@@ -45,9 +45,7 @@ import {
   ColourCluster,
   EndsPill,
   LineStylePill,
-  MenuOption,
   OpacityPill,
-  PillMenu,
   WidthPill,
 } from "./markup-style-controls";
 import { TextToolSettings } from "./text-tool-settings";
@@ -75,6 +73,8 @@ type AnnotationToolDockProps = {
    * inside the tool's settings sheet that the strip's "…" opens.
    */
   part?: "all" | "quick" | "sheet";
+  /** Style > Cloud on a Rectangle picks the Cloud tool, and back, as Survey's. */
+  onPickTool?: (tool: "shape-rect" | "shape-cloud") => void;
 };
 
 const COLORS = [
@@ -385,45 +385,6 @@ export function FillControl({
   );
 }
 
-/** The hatch pattern inside a filled shape (Nightly), as one setting pill. */
-export function HatchControl({
-  value,
-  onChange,
-}: {
-  value: HatchPattern | "none";
-  onChange: (hatch: HatchPattern | "none") => void;
-}) {
-  const options = ["none", ...HATCH_PATTERNS.map((p) => p.id)] as const;
-  const labelOf = (pattern: HatchPattern | "none") =>
-    pattern === "none" ? "No hatch" : HATCH_PATTERNS.find((p) => p.id === pattern)!.label;
-  return (
-    <PillMenu
-      label="Hatch"
-      value={value === "none" ? "None" : labelOf(value)}
-      preview={<HatchIcon pattern={value} />}
-      width="var(--chrome-field-w-hatch)"
-      testId="markup-hatch-pill"
-    >
-      {(close) =>
-        options.map((pattern) => (
-          <MenuOption
-            key={pattern}
-            label={labelOf(pattern)}
-            active={value === pattern}
-            sample={<HatchIcon pattern={pattern} />}
-            onPick={() => {
-              onChange(pattern);
-              close();
-            }}
-          >
-            {pattern === "none" ? "None" : labelOf(pattern)}
-          </MenuOption>
-        ))
-      }
-    </PillMenu>
-  );
-}
-
 /** Survey's Curve switch for a polyline (Nightly). */
 export function CurveControl({
   value,
@@ -498,6 +459,7 @@ export function AnnotationToolDock({
   activeTool,
   placement = "floating",
   part = "all",
+  onPickTool,
 }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
@@ -649,7 +611,13 @@ export function AnnotationToolDock({
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl
           value={style.lineStyle ?? "solid"}
-          onChange={(lineStyle) => change({ lineStyle })}
+          onChange={(lineStyle) => {
+            if (onPickTool && activeTool === "shape-rect" && lineStyle === "cloud") onPickTool("shape-cloud");
+            else if (onPickTool && activeTool === "shape-cloud" && lineStyle !== "cloud") {
+              store.setToolStyle("shape-rect", { lineStyle });
+              onPickTool("shape-rect");
+            } else change({ lineStyle });
+          }}
           placement={placement}
           allowCloud={CLOUD_TOOLS.has(activeTool)}
         />

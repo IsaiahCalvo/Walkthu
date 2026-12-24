@@ -8,6 +8,7 @@ import {
 } from "./stroke-selection-model";
 import type { ResizeHandle } from "./stroke-transform-interaction";
 import { suiteSelectionFrame } from "./suite-selection-frame";
+import { resolveGroupResizeScale } from "@/vendor/survey-viewer/src/utils/groupResize.js";
 
 /*
  * Resizing and turning several picked marks at once with the group frame's
@@ -28,8 +29,6 @@ import { suiteSelectionFrame } from "./suite-selection-frame";
  *   in the pick hides the rotate grabber (a callout has no turn of its own).
  */
 
-/** Smallest scale a group resize may reach on one axis (Walkthru's own floor). */
-const MIN_GROUP_SCALE = 0.05;
 const FONT_MIN_PX = 6;
 const FONT_MAX_PX = 200;
 
@@ -151,6 +150,8 @@ export function groupResizeTransform({
   current,
   keepProportions = false,
   fromCenter = false,
+  minScaleX = 0,
+  minScaleY = 0,
 }: {
   box: SelectionBBox;
   handle: ResizeHandle;
@@ -158,6 +159,9 @@ export function groupResizeTransform({
   current: Point;
   keepProportions?: boolean;
   fromCenter?: boolean;
+  /** The smallest scale each member can take (groupResizeMinimumScale). */
+  minScaleX?: number;
+  minScaleY?: number;
 }): Extract<StrokeTransform, { kind: "resize" }> {
   const anchor = fromCenter
     ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
@@ -169,23 +173,16 @@ export function groupResizeTransform({
   const affectsY = handleAffectsY(handle);
   const spanX = grabbed.x - anchor.x;
   const spanY = grabbed.y - anchor.y;
-  let sx = affectsX && Math.abs(spanX) > 1e-9 ? (target.x - anchor.x) / spanX : 1;
-  let sy = affectsY && Math.abs(spanY) > 1e-9 ? (target.y - anchor.y) / spanY : 1;
-  if (keepProportions) {
-    if (affectsX && affectsY) {
-      const k = Math.abs(sx - 1) >= Math.abs(sy - 1) ? sx : sy;
-      sx = k;
-      sy = k;
-    } else if (affectsX) {
-      sy = sx;
-    } else {
-      sx = sy;
-    }
-  }
-  // With proportions kept both axes are equal here, so they reach the floor
-  // together and neither stops shrinking while the other goes on.
-  sx = Math.max(MIN_GROUP_SCALE, sx);
-  sy = Math.max(MIN_GROUP_SCALE, sy);
+  // Survey's own rule: Shift follows the bigger move, and a grabber pulled
+  // past the opposite side flips the group, never thinner than the floor.
+  const { sx, sy } = resolveGroupResizeScale({
+    handleId: handle,
+    sx: affectsX && Math.abs(spanX) > 1e-9 ? (target.x - anchor.x) / spanX : 1,
+    sy: affectsY && Math.abs(spanY) > 1e-9 ? (target.y - anchor.y) / spanY : 1,
+    keepProportions,
+    minScaleX,
+    minScaleY,
+  });
   return { kind: "resize", anchorX: anchor.x, anchorY: anchor.y, scaleX: sx, scaleY: sy };
 }
 

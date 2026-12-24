@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { closeTabAndActivateFallback } from "./tab-shell-close";
+import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "./tab-shell-close";
+import type { TabId } from "./tab-state";
 
 describe("closeTabAndActivateFallback", () => {
   it("cleans up and closes the active walkthrough before activating Home", () => {
@@ -101,5 +102,35 @@ describe("closeTabAndActivateFallback", () => {
     expect(closeTab).toHaveBeenCalledWith(1);
     expect(activateHome).not.toHaveBeenCalled();
     expect(activateWalkthrough).not.toHaveBeenCalled();
+  });
+});
+
+describe("closeTabsAndActivateFallback", () => {
+  const tabs: TabId[] = [
+    { kind: "home" },
+    ...["a", "b", "c"].map((id) => ({ kind: "walkthrough" as const, walkthroughId: id, name: id })),
+  ];
+  const run = (activeIndex: number, closingIds: string[]) => {
+    const calls = { closeTab: vi.fn(), closeWalkthroughViewer: vi.fn(), activateHome: vi.fn(), activateWalkthrough: vi.fn() };
+    closeTabsAndActivateFallback({ tabs, activeIndex, closingIds, ...calls });
+    return calls;
+  };
+
+  it("closes every tab from the right and goes Home", () => {
+    const calls = run(2, ["a", "b", "c"]);
+    expect(calls.closeTab.mock.calls).toEqual([[3], [2], [1]]);
+    expect(calls.activateHome).toHaveBeenCalledOnce();
+  });
+
+  it("moves to the tab that is kept when the open one closes", () => {
+    const calls = run(1, ["a", "b"]);
+    expect(calls.activateWalkthrough).toHaveBeenCalledWith("c");
+    expect(calls.activateHome).not.toHaveBeenCalled();
+  });
+
+  it("stays on the open tab when it is kept", () => {
+    const calls = run(2, ["a", "c"]);
+    expect(calls.activateWalkthrough).not.toHaveBeenCalled();
+    expect(calls.activateHome).not.toHaveBeenCalled();
   });
 });

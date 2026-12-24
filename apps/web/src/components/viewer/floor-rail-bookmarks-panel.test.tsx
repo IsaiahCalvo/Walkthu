@@ -73,12 +73,14 @@ function storedBookmarks() {
   ) as RailBookmark[];
 }
 
-function renderPanel(onJump = vi.fn()) {
+function renderPanel(onJump = vi.fn(), pages = entries, pdfCache = new Map()) {
   render(
     <BookmarksPanel
       walkthroughId={WALKTHROUGH_ID}
-      entries={entries}
+      entries={pages}
       activePageKey="floor-1:1"
+      isActive
+      pdfCache={pdfCache}
       onJump={onJump}
     />,
   );
@@ -244,5 +246,32 @@ describe("BookmarksPanel", () => {
     fireEvent.click(document.querySelector('[data-bookmark-drag-row="sheet-3"]')!);
     expect(onJump).toHaveBeenCalledWith("floor-2", 0);
     expect(window.localStorage.getItem(storageKeyForWalkthrough("other"))).toBeNull();
+  });
+
+  it("shows the PDF's own bookmarks in their folders, and does not bring back one that was deleted", async () => {
+    const pdf = {
+      numPages: 2,
+      getOutline: async () => [
+        { title: "Security", dest: null, items: [{ title: "Lobby cameras", dest: [1], items: [] }] },
+        { title: "Cover", dest: [0], items: [] },
+        { title: "Maker's site", dest: null, url: "https://example.com", items: [] },
+      ],
+    };
+    const pages = entries.map((entry) => (entry.floorId === "floor-1" ? { ...entry, assetId: "file-1", signedUrl: "blob:one" } : entry));
+    const open = () => renderPanel(vi.fn(), pages, new Map([["blob:one", Promise.resolve(pdf)]]) as never);
+    seedBookmarks([bookmark({ id: "mine", name: "Mine" })]);
+    const onJump = open();
+    await waitFor(() => expect(storedBookmarks().map((row) => row.name)).toEqual(["Mine", "Security", "Lobby cameras", "Cover"]));
+    const [, folder, inside] = storedBookmarks();
+    expect(folder).toMatchObject({ type: "folder", parentId: null });
+    expect(inside).toMatchObject({ type: "bookmark", parentId: folder!.id, sheetKey: "floor-1:1" });
+    fireEvent.click(document.querySelector(`[data-bookmark-drag-row="${storedBookmarks()[3]!.id}"]`)!);
+    expect(onJump).toHaveBeenCalledWith("floor-1", 0);
+
+    cleanup();
+    seedBookmarks(storedBookmarks().slice(0, 1));
+    open();
+    await Promise.resolve();
+    expect(storedBookmarks().map((row) => row.name)).toEqual(["Mine"]);
   });
 });

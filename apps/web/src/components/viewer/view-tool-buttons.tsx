@@ -1,13 +1,8 @@
 "use client";
 
-import { usePhoneBackLayer } from "@/lib/back-layer";
-import { useLightPopover } from "@/lib/dismiss-rules";
-import { useExitCopyRef } from "@/lib/exit-copy";
-import { useRef, useState } from "react";
-import { PAGE_GRID_SIZES, type PageGridSize } from "./page-grid";
 import { viewToolWord } from "./view-card-layout";
 
-// The view tools: Page grid and Dark pages. They sit at the foot of the left
+// The view tools: Dark pages and Hide marks (Page grid: view-tool-menus.tsx). They sit at the foot of the left
 // rail, or (Nightly "view-strip") in the Page fit View card (view-card.tsx).
 // Either place, a button does the same
 // thing and shows on and off the same way; the hooks that hold the state stay
@@ -30,116 +25,6 @@ function cellClass(placement: ViewToolPlacement) {
  * short word, the full name as its tooltip (view-card.css). */
 function CalmWord({ name }: { name: string }) {
   return <span className="view-card-calm__word">{viewToolWord(name, true)}</span>;
-}
-
-export function PageGridButton({
-  size,
-  onChoose,
-  placement,
-  calm = false,
-}: {
-  size: PageGridSize;
-  onChoose: (size: PageGridSize) => void;
-  placement: ViewToolPlacement;
-  /** Nightly "suite-match", in the View card only. */
-  calm?: boolean;
-}) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const inStrip = placement === "strip";
-
-  // The shared dismiss rules (lib/dismiss-rules.ts): a press outside closes
-  // the menu and still does its job, and Escape closes this menu before the
-  // card or strip under it (R5).
-  useLightPopover(menuOpen, { refs: [rootRef], close: () => setMenuOpen(false) });
-  usePhoneBackLayer(menuOpen, () => setMenuOpen(false));
-  const menuExitRef = useExitCopyRef<HTMLDivElement>("menu");
-
-  const gridOn = size !== "off";
-  const menuPlace = inStrip
-    ? "bottom-0 right-full mr-3"
-    : "bottom-full left-2 mb-2";
-
-  return (
-    <div
-      ref={rootRef}
-      data-rail-extra={inStrip ? undefined : true}
-      className={calm ? "view-card-calm__cell-wrap relative flex" : "relative flex justify-center"}
-    >
-      {menuOpen ? (
-        <div
-          ref={menuExitRef}
-          role="menu"
-          aria-label="Page grid"
-          data-side={inStrip ? undefined : "top"}
-          className={`absolute ${menuPlace} z-[90] w-44 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]`}
-        >
-          {[{ id: "off" as const, label: "No grid", hint: "" }, ...PAGE_GRID_SIZES].map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              role="menuitemradio"
-              aria-checked={size === option.id}
-              onClick={() => {
-                onChoose(option.id);
-                setMenuOpen(false);
-              }}
-              className={`menu-row flex h-9 w-full items-center justify-between rounded text-left hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] ${size === option.id ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
-            >
-              <span className="flex items-center gap-[var(--menu-item-gap)]">
-                <span aria-hidden="true" className="w-3 text-[var(--accent)]">
-                  {size === option.id ? "✓" : ""}
-                </span>
-                {option.label}
-              </span>
-              {option.hint ? (
-                <span className="text-[var(--text-muted)]">{option.hint}</span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      {calm ? (
-        <button
-          type="button"
-          data-testid="page-grid-toggle"
-          data-strip-item
-          aria-label="Page grid"
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          data-tip="Page grid"
-          data-tip-side="above"
-          data-on={gridOn || menuOpen ? "true" : undefined}
-          onClick={() => setMenuOpen((open) => !open)}
-          className="view-card-calm__tool"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <rect x="4" y="4" width="16" height="16" rx="2" />
-            <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
-          </svg>
-          <CalmWord name="Page grid" />
-        </button>
-      ) : (
-        <button
-          type="button"
-          data-testid="page-grid-toggle"
-          data-strip-item={inStrip ? true : undefined}
-          aria-label="Page grid"
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          title="Page grid"
-          data-tip-side={inStrip ? "above" : undefined}
-          onClick={() => setMenuOpen((open) => !open)}
-          className={`${cellClass(placement)} ${gridOn ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <rect x="4" y="4" width="16" height="16" rx="2" />
-            <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
-          </svg>
-        </button>
-      )}
-    </div>
-  );
 }
 
 export function DarkPagesButton({

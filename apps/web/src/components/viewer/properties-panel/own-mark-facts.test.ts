@@ -18,6 +18,13 @@ const facts = (stroke: CanonicalAnnotationStroke) =>
   ownMarkFacts({ id: "a", walkthrough_id: "w", floor_id: "f", pageIndex: 0, kind: "pen", updated_at: "", stroke } as unknown as AnnotationRecord, page)!;
 
 describe("a mark drawn here in the Properties panel", () => {
+  it("counts the ink's own width in a flat pen stroke's height", () => {
+    const flat = [{ xPct: 0.1, yPct: 0.5 }, { xPct: 0.3, yPct: 0.5 }];
+    const read = facts(box({ shape: undefined, points: flat, geometry: { type: "centerline", segments: [flat] }, widthPx: 8 } as never));
+    expect(read.height).toBeGreaterThan(0.005);
+    expect(read.width).toBeGreaterThan(0.2);
+  });
+
   it("reads its size, its colours and its words", () => {
     const read = facts(box({ subject: "Door", note: "Check it" }));
     expect(read).toMatchObject({
