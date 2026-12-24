@@ -18,6 +18,8 @@ const MIN_IOS_SDK = 26;
 const ANDROID_PERMISSIONS = new Set([
   "INTERNET",
   "ACCESS_NETWORK_STATE",
+  // From the package that tells the app it is offline. It asks nobody anything.
+  "ACCESS_WIFI_STATE",
   "CAMERA",
   "RECORD_AUDIO",
   "MODIFY_AUDIO_SETTINGS",
