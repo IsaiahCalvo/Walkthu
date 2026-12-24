@@ -80,7 +80,6 @@ export type PopupAudioTabPanelProps = {
   nodeAudio: MediaRecord[];
   nodeId: string;
   onAudioDeleted: (audioId: string) => void;
-  onSeekToNode: () => void;
   pendingAudioPreview: PendingPopupAudioPreview | null;
   startRecording: () => void;
   stopRecording: () => void;
@@ -102,7 +101,6 @@ export function PopupAudioTabPanel({
   nodeAudio,
   nodeId,
   onAudioDeleted,
-  onSeekToNode,
   pendingAudioPreview,
   startRecording,
   stopRecording,
@@ -170,7 +168,6 @@ export function PopupAudioTabPanel({
         audioRanges={audioRanges}
         audioLoaded={audioLoaded}
         dropMoment={dropMoment}
-        onSeekToMs={onSeekToNode}
       />
     </section>
   );

@@ -472,7 +472,6 @@ export function PinLayer({
             audioRanges={audioRanges}
             audioLoaded={notesLoaded}
             dropMoment={dropMomentOf(node, audioRecordings, activeRecording?.id ?? null)}
-            playbackSeekRef={playbackSeekRef}
             nodeTypes={nodeTypes}
             templates={templates}
           />
@@ -557,7 +556,6 @@ export function PinLayer({
         audioRanges={audioRanges}
         audioLoaded={notesLoaded}
         dropMoment={dropMomentOf(sidebarNode, audioRecordings, activeRecording?.id ?? null)}
-        playbackSeekRef={playbackSeekRef}
         portalRootId={pinSidebarRootId}
       />
 

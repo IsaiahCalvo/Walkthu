@@ -7,7 +7,7 @@ import { CloseIcon } from "@/components/ui/action-icons";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
+import type { ChangeEvent, Dispatch, KeyboardEvent, ReactNode, RefObject } from "react";
 import { canGlide } from "@/lib/layout-glide";
 import { MOTION_MS } from "@/lib/motion";
 import { AudioCarousel } from "./audio-carousel";
@@ -59,7 +59,6 @@ type PinSidebarPanelProps = {
   audioRanges: ReadonlyArray<AudioRangeRecord>;
   audioLoaded?: boolean;
   dropMoment?: DropMoment | null;
-  playbackSeekRef?: MutableRefObject<((nodeId: string) => void) | null>;
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
   dispatch: Dispatch<PinLayerAction>;
@@ -92,7 +91,6 @@ export function PinSidebarPanel({
   audioRanges,
   audioLoaded = true,
   dropMoment = null,
-  playbackSeekRef,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
   dispatch,
@@ -277,7 +275,6 @@ export function PinSidebarPanel({
             audioRanges={audioRanges}
             audioLoaded={audioLoaded}
             dropMoment={dropMoment}
-            onSeekToMs={() => playbackSeekRef?.current?.(node.id)}
           />
         </section>
 

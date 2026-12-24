@@ -67,7 +67,6 @@ function audioTab(dropMoment: DropMoment | null) {
       nodeAudio={[]}
       nodeId="node-1"
       onAudioDeleted={nothing}
-      onSeekToNode={nothing}
       pendingAudioPreview={null}
       startRecording={nothing}
       stopRecording={nothing}

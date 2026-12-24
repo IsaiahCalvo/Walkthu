@@ -70,7 +70,6 @@ it("a guest's Node card has nothing that changes the walk", () => {
       nodeAudio={[{ id: "a", kind: "audio", node_id: "n", signedUrl: "blob:a" } as never]}
       nodeId="n"
       onAudioDeleted={nothing}
-      onSeekToNode={nothing}
       pendingAudioPreview={null}
       startRecording={nothing}
       stopRecording={nothing}

@@ -89,7 +89,6 @@ describe("AudioRangeControls loading state (#395)", () => {
           nodeAudio={[]}
           nodeId="node-1"
           onAudioDeleted={vi.fn()}
-          onSeekToNode={vi.fn()}
           pendingAudioPreview={null}
           startRecording={vi.fn()}
           stopRecording={vi.fn()}

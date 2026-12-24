@@ -15,7 +15,8 @@
 //
 // 2. When `latestCompletedRecording` exists OR `activeRecording` exists with
 //    closed ranges, render the existing `audio_ranges` rows for this pin as
-//    chips: "0:42 → 1:15 ✕". Tapping the chip calls `onSeekToMs`. The ✕
+//    chips: "0:42 → 1:15 ✕". Pressing the chip plays
+//    that recording from the start of the range, once it has ended. The ✕
 //    soft-deletes via `deleteAudioRangeAction`.
 //
 // 3. A Node dropped during a recording says when ("Dropped at 3:04") and
@@ -39,6 +40,7 @@ import type {
   AudioRecordingRecord,
 } from "@/lib/walkthroughs";
 import { NodeDropMoment, type DropMoment } from "./node-drop-moment";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { recordingOffsetMs } from "../live-take-clock";
 import { useViewerActiveState } from "../viewer-active-state";
 import { useIsReadonly } from "../viewer-mode";
@@ -66,8 +68,6 @@ export type AudioRangeControlsProps = {
   audioLoaded?: boolean;
   /** Where in the walkthrough's audio this Node was dropped. */
   dropMoment?: DropMoment | null;
-  /** Optional seek hook — chip click forwards the start_ms here. */
-  onSeekToMs?: (ms: number) => void;
 };
 
 export function AudioRangeControls({
@@ -77,7 +77,6 @@ export function AudioRangeControls({
   audioRanges,
   audioLoaded = true,
   dropMoment = null,
-  onSeekToMs,
 }: AudioRangeControlsProps) {
   // Local "open range" — held in component state because a range that's open
   // but not yet ended has NO row in audio_ranges yet (we only insert on
@@ -179,7 +178,12 @@ export function AudioRangeControls({
       rangeId: range.id,
       startMs: range.start_ms,
     });
-    onSeekToMs?.(range.start_ms);
+    if (!walkthroughId) return;
+    dispatchWalkthroughEvent("walkthrough.recording.play", {
+      walkthroughId,
+      recordingId: range.recording_id,
+      ms: range.start_ms,
+    });
   }
 
   const emptyWords = readonly
@@ -254,7 +258,10 @@ export function AudioRangeControls({
               <button
                 type="button"
                 onClick={() => handleChipClick(r)}
-                className="inline-flex items-center gap-1 hover:text-[var(--accent)]"
+                // Still recording: there is no file to play yet.
+                disabled={r.recording_id === recordingId}
+                aria-label={`Play ${formatMmSs(r.start_ms)}${r.end_ms === null ? "" : ` to ${formatMmSs(r.end_ms)}`}`}
+                className="inline-flex items-center gap-1 enabled:hover:text-[var(--accent)]"
                 data-testid="audio-range-chip-seek"
               >
                 {formatMmSs(r.start_ms)} →{" "}

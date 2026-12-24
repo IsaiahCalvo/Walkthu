@@ -107,7 +107,6 @@ export type PopupProps = {
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   audioLoaded?: boolean;
   dropMoment?: DropMoment | null;
-  playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   /** Template node types the user can switch this node to. */
   nodeTypes?: readonly NodeTypeRecord[];
   templates?: ReadonlyArray<{ id: string; name: string }>;
@@ -133,7 +132,6 @@ export function Popup({
   audioRanges = [],
   audioLoaded = true,
   dropMoment = null,
-  playbackSeekRef,
   nodeTypes = [],
   templates,
   onDelete,
@@ -458,11 +456,6 @@ export function Popup({
                         mediaId: audioId,
                       })
                     }
-                    onSeekToNode={() => {
-                      // Chip click on the popup's range list seeks the master
-                      // playback timeline by the node id.
-                      playbackSeekRef?.current?.(node.id);
-                    }}
                   />
                 )}
 

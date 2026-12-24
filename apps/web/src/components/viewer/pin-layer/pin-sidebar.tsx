@@ -73,7 +73,6 @@ export type PinSidebarProps = {
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   audioLoaded?: boolean;
   dropMoment?: DropMoment | null;
-  playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   portalRootId?: string;
   /** Category and Location rows, the same ones the pop-up shows. */
   fields?: React.ReactNode;
@@ -97,7 +96,6 @@ export function PinSidebar({
   audioRanges = [],
   audioLoaded = true,
   dropMoment = null,
-  playbackSeekRef,
   portalRootId = "viewer-pin-sidebar-root",
   fields = null,
 }: PinSidebarProps) {
@@ -536,7 +534,6 @@ export function PinSidebar({
       audioRanges={audioRanges}
       audioLoaded={audioLoaded}
       dropMoment={dropMoment}
-      playbackSeekRef={playbackSeekRef}
       toolbarLoadout={toolbarLoadout}
       toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
       dispatch={dispatch}
