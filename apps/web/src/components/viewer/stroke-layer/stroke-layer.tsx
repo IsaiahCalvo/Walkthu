@@ -42,6 +42,7 @@ import { usePageOrderDisplay } from "../page-order-display";
 import { useCanvasPageActions } from "../canvas-page-actions";
 import { CanvasContextMenu, type CanvasMenuAction, type CanvasMenuItem } from "../canvas-context-menu";
 import { BlankPageDialog } from "../blank-page-dialog";
+import { TemplatePageDialog, addTemplatePage } from "../template-page-dialog";
 import type { SheetPageActions } from "../floor-rail-sheets-panel";
 import { useImportedPaste } from "./use-imported-paste";
 import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
@@ -2658,6 +2659,8 @@ function PageStrokeOverlay({
   const closeCanvasMenu = useCallback(() => setCanvasMenu(null), []);
   const [blankPicker, setBlankPicker] = useState(false);
   const closeBlankPicker = useCallback(() => setBlankPicker(false), []);
+  const [templatePicker, setTemplatePicker] = useState(false);
+  const closeTemplatePicker = useCallback(() => setTemplatePicker(false), []);
   // The marks waiting in the Apply to pages dialog.
   const [applyMarks, setApplyMarks] = useState<readonly AnnotationRecord[] | null>(null);
 
@@ -5993,6 +5996,7 @@ function PageStrokeOverlay({
       onUnlockAll: whileShown(() => onMarkCommand("unlock", locked)),
       onSetScale: () => setScalePrompt({ draft: null, armLength: () => armTool("measure-length") }),
       onPickBlankSize: () => setBlankPicker(true),
+      onPickTemplate: () => setTemplatePicker(true),
     });
   }, [
     annotations,
@@ -7768,6 +7772,12 @@ function PageStrokeOverlay({
           pageLabel="this page"
           onClose={closeBlankPicker}
           onAdd={(position, size) => pageActions.onInsertBlankPage?.(pageKey, position, size)}
+        />
+      ) : null}
+      {templatePicker && pageActions?.canInsertTemplatePage ? (
+        <TemplatePageDialog
+          onClose={closeTemplatePicker}
+          onPick={(paper) => void addTemplatePage(pageActions, pageKey, paper)}
         />
       ) : null}
       {applyMarks ? (

@@ -7,6 +7,7 @@ import {
   pageRotations,
   type PageOrderReference,
 } from "@/lib/page-order";
+import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
 import {
   buildWalkPackage,
   walkPageId,
@@ -143,6 +144,7 @@ type PlannedPage = {
   sourceIndex: number;
   blank: boolean;
   blankSize?: { widthPt: number; heightPt: number };
+  paper?: string;
 };
 
 /** Every page the walk shows, in display order, with the file it comes from. */
@@ -174,6 +176,7 @@ async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<P
         sourceIndex: added.sourcePageIndex,
         blank: added.blank === true,
         ...(size ? { blankSize: size } : {}),
+        ...(added.blank && added.paper ? { paper: added.paper } : {}),
       });
     }
   }
@@ -196,10 +199,12 @@ async function onePagePdf(
   source: { doc: PDFDocument; index: number } | null,
   size: { widthPt: number; heightPt: number },
   turn: number,
+  paper?: string,
 ): Promise<Uint8Array> {
   const out = await PDFDocument.create();
   if (!source) {
     const blank = out.addPage([size.widthPt, size.heightPt]);
+    drawPagePaper(blank, paper);
     if (turn) blank.setRotation(degrees(turn));
   } else {
     const [copied] = await out.copyPages(source.doc, [source.index]);
@@ -285,7 +290,7 @@ async function buildWalkPackageZip(
       continue;
     }
     const from = page.blank || page.source.kind !== "pdf" ? null : { doc: page.source.doc, index: page.sourceIndex };
-    files.push({ path: `pages/${pageId}.pdf`, bytes: await onePagePdf(from, size, turn) });
+    files.push({ path: `pages/${pageId}.pdf`, bytes: await onePagePdf(from, size, turn, page.paper) });
     if (!page.blank && page.source.kind === "pdf" && page.source.note) {
       notes.push(`${pageId} ("${page.floorName}") ${page.source.note}`);
     }

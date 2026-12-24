@@ -84,3 +84,18 @@ export async function drawPagePicture(
     canvas.height = 0;
   }
 }
+
+/** How big a page shows, turned as it is, in PDF points. Null when no open sheet has it. */
+export async function shownPageSizePt(pageKey: string): Promise<{ widthPt: number; heightPt: number } | null> {
+  for (const sheet of openSheets) {
+    const pageNumber = sheet.pageNumberOf(pageKey);
+    if (!pageNumber) continue;
+    try {
+      const { width, height } = (await sheet.getPage(pageNumber)).getViewport({ scale: 1 });
+      return { widthPt: width, heightPt: height };
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}

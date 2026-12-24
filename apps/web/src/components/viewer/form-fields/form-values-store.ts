@@ -311,12 +311,16 @@ export function openFormValues(walkthroughId: string): () => void {
     entry.refused = false;
     void read(walkthroughId).then(() => sendFormValues(walkthroughId));
     if (!isDeviceWalkthrough(walkthroughId)) {
-      const supabase = getClient();
       const again = () => void read(walkthroughId);
-      entry.stop =
-        typeof supabase.channel === "function"
-          ? listenToRowNotes(supabase, { scope: "walkthrough", id: walkthroughId, table: TABLE, onNote: again, onRejoined: again })
-          : null;
+      try {
+        const supabase = getClient();
+        entry.stop =
+          typeof supabase.channel === "function"
+            ? listenToRowNotes(supabase, { scope: "walkthrough", id: walkthroughId, table: TABLE, onNote: again, onRejoined: again })
+            : null;
+      } catch {
+        // No live notes: the values still read and save.
+      }
     }
   }
   return () => {

@@ -13,6 +13,7 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import type { SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageLocationValues } from "./page-location-dialog";
 import { FloorRail } from "./floor-rail";
+import { useFormValues } from "./form-fields/form-values-store";
 import { useSheetPageActions } from "./use-sheet-page-actions";
 import { reloadViewerFitted } from "./viewer-session";
 import { publishCanvasPageActions } from "./canvas-page-actions";
@@ -36,7 +37,10 @@ export function FloorRailWithPageActions({
     () => dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId }),
     [walkthroughId],
   );
-  const basePageActions = useSheetPageActions({ ...pageActionsInput, onPageCopied });
+  // The page order takes a page's lines from the same database change that
+  // brought form values, so one answer says both (KAL-1001).
+  const templatePages = useFormValues(walkthroughId, pageActionsInput.enabled).ready;
+  const basePageActions = useSheetPageActions({ ...pageActionsInput, onPageCopied, templatePages });
   const locatedPageActions = usePageLocationActions(
     walkthroughId,
     basePageActions,

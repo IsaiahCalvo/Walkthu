@@ -154,6 +154,7 @@ export function sheetPageSpecs({
         floorId,
         widthPt: extra.widthPt,
         heightPt: extra.heightPt,
+        paper: extra.paper,
         sourcePageIndex: extra.sourcePageIndex,
         turn,
       });

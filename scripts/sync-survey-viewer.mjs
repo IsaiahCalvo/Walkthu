@@ -119,6 +119,7 @@ export const CONFIG = Object.freeze({
     "src/utils/paperOverlays.js",
     "src/utils/pdfAnnotationAppearance.js",
     "src/utils/pdfFormFieldExport.js",
+    "src/utils/blankPagePaper.js",
     "src/utils/penTypes.js",
     "src/utils/polySpline.js",
     "src/utils/rotateGrabberRoom.js",

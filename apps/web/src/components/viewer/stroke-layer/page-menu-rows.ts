@@ -9,8 +9,7 @@ import type { SheetPageActions } from "../floor-rail-sheets-panel";
  *   Insert page ›   Copy or move page ›   Rotate page ›
  *   ──
  *   Delete page
- * Survey's rows for things Walkthru can't do are left out: page templates,
- * mirroring and Reset.
+ * Survey's rows for things Walkthru can't do are left out: mirroring.
  */
 export function pageMenuRows({
   pageKey,
@@ -26,6 +25,7 @@ export function pageMenuRows({
   onUnlockAll,
   onSetScale,
   onPickBlankSize,
+  onPickTemplate,
 }: {
   pageKey: string;
   /** The page's place in the document, from 1. */
@@ -42,6 +42,7 @@ export function pageMenuRows({
   onUnlockAll: () => void;
   onSetScale: () => void;
   onPickBlankSize: () => void;
+  onPickTemplate: () => void;
 }): CanvasMenuItem[] {
   const rows: CanvasMenuItem[] = [
     ...(paste
@@ -72,6 +73,9 @@ export function pageMenuRows({
         { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
         { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
         { label: "Blank page, pick size…", icon: "plus", disabled: busy, onSelect: onPickBlankSize },
+        ...(pageActions.canInsertTemplatePage
+          ? [{ label: "Template page below", icon: "plus" as const, disabled: busy, onSelect: onPickTemplate }]
+          : []),
       ],
     });
   }

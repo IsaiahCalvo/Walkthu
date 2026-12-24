@@ -6,6 +6,8 @@ import { useExitCopyRef } from "@/lib/exit-copy";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BlankPageDialog } from "./blank-page-dialog";
+import { PagePaperPicture } from "./page-paper-picture";
+import { TemplatePageDialog, addTemplatePage } from "./template-page-dialog";
 import { DRAWING_FILE_ACCEPT, DrawingVersionsDialog } from "./drawing-versions-dialog";
 import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
@@ -141,6 +143,7 @@ function SheetThumbnail({
   // A turned page shows its thumbnail turned the same way.
   const rotation = entry.rotation ?? 0;
   const quarterTurn = rotation === 90 || rotation === 270;
+  const paperWidth = entry.widthPt ?? paperSize?.width ?? 612;
   const imageSrc = entry.blank
     ? undefined
     : entry.assetFormat === "pdf"
@@ -181,7 +184,9 @@ function SheetThumbnail({
             draggable={false}
           />
         ) : entry.blank ? (
-          <div data-blank-thumbnail className="absolute inset-0" />
+          <div data-blank-thumbnail className="absolute inset-0">
+            {entry.paper ? <PagePaperPicture paper={entry.paper} width={paperWidth} height={paperWidth * (quarterTurn ? 1 / ratio : ratio)} /> : null}
+          </div>
         ) : (
           // Survey (owner 2026-10-01): no "Loading..." words. A page not drawn
           // yet is the plain white paper in its own shape with a faint still
@@ -209,7 +214,10 @@ export type SheetPageActions = {
     key: string,
     position: "before" | "after",
     size?: { widthPt: number; heightPt: number },
+    paper?: string,
   ) => void;
+  /** False where a page's lines can't be saved yet: no Template page then. */
+  canInsertTemplatePage?: boolean;
   /** Turns a page a quarter clockwise (1) or anticlockwise (-1). */
   onRotatePage?: (key: string, direction: 1 | -1) => void;
   /** Adds a copy of a page, with its nodes and marks, right after it. */
@@ -494,6 +502,8 @@ export function SheetsPanel({
   const closeMenu = useCallback(() => setMenu(null), []);
   const [blankPicker, setBlankPicker] = useState<{ key: string; index: number } | null>(null);
   const closeBlankPicker = useCallback(() => setBlankPicker(null), []);
+  const [templatePicker, setTemplatePicker] = useState<string | null>(null);
+  const closeTemplatePicker = useCallback(() => setTemplatePicker(null), []);
   const [locationEditor, setLocationEditor] = useState<{ key: string; index: number } | null>(
     null,
   );
@@ -821,6 +831,9 @@ export function SheetsPanel({
               label: "Blank page, pick size…",
               onClick: run(() => setBlankPicker({ key, index: menuIndex })),
             },
+            ...(pageActions.canInsertTemplatePage
+              ? [{ icon: "plus" as const, label: "Template page below", onClick: run(() => setTemplatePicker(key)) }]
+              : []),
           ]
         : [],
       isPdf && (several ? onRotatePages : onRotatePage)
@@ -1214,6 +1227,12 @@ export function SheetsPanel({
           onAdd={(position, size) =>
             pageActions.onInsertBlankPage?.(blankPicker.key, position, size)
           }
+        />
+      ) : null}
+      {templatePicker && pageActions?.canInsertTemplatePage ? (
+        <TemplatePageDialog
+          onClose={closeTemplatePicker}
+          onPick={(paper) => void addTemplatePage(pageActions, templatePicker, paper)}
         />
       ) : null}
     </div>

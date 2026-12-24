@@ -94,4 +94,16 @@ describe("the Pages panel's page actions", () => {
     expect(toasts).toHaveLength(1);
     window.removeEventListener("app-toast", listen);
   });
+
+  it("adds a template page below, and its copy and a later move keep the lines", async () => {
+    const { hook, actions, shown } = open();
+    await act(async () => actions().onInsertBlankPage!(key(0), "after", undefined, "cornell"));
+    expect(shown()).toEqual([key(0), key(added(1)), key(1), key(2)]);
+    await act(async () => void (await actions().onDuplicatePages!([key(added(1))])));
+    await act(async () => actions().onMovePage(key(2), key(0), "before"));
+    expect(hook.result.current.layout.addedPages).toMatchObject([
+      { blank: true, paper: "cornell" },
+      { blank: true, paper: "cornell" },
+    ]);
+  });
 });

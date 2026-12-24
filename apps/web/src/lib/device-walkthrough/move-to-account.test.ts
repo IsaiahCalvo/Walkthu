@@ -91,7 +91,7 @@ function fakes(file: DeviceWalkthrough | null, fail: Partial<Record<keyof MoveDe
       calls.push(`edits:${pageIndex}:${mutationId}`);
       return { ok: !shouldFail("commitEdits") };
     }),
-    saveFormValues: vi.fn(async (_walkthroughId: string, rows) => {
+    saveFormValues: vi.fn(async (_walkthroughId: string, rows: Array<{ assetId: string; fieldId: string; value: unknown }>) => {
       calls.push(`fields:${rows.map((row) => `${row.assetId}:${row.fieldId}=${row.value}`).join(",")}`);
       return !shouldFail("saveFormValues");
     }),
