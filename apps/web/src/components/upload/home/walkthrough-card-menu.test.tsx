@@ -46,9 +46,9 @@ describe("walkthrough card menu", () => {
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    // Survey's rows, order and words (KAL-907 round 5): no Open for a cloud
+    // The one order every app has (KAL-1001 A37): no Open for a cloud
     // document, Copy and Paste, Delete last behind a line.
-    expect(items).toEqual(["Rename", "Copy", "Paste", "Add label…", "Download", "Send to Survey", "Send to Plot", "Share", "Move to project…", "Copy to project…", "Delete forever…"]);
+    expect(items).toEqual(["Rename", "Duplicate", "Copy", "Paste", "Add label…", "Download", "Send to Survey", "Send to Plot", "Share", "Move to project…", "Copy to project…", "Delete forever…"]);
     expect(screen.getByRole("menuitem", { name: "Paste" }).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);

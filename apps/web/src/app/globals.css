@@ -196,11 +196,10 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --surface-hover-strong: var(--bg-elev-3);
   --pressed: #131315;
   /* A control that rests on ground (Home's side menu, Settings' tabs, an idle
-     tab): the suite's ground-hover and ground-pressed. In dark they are the
-     raised hover and the ground press; light needs its own, since raised is
-     one step off ground there, too close to see. */
+     tab): the suite's ground-hover and ground-pressed. --pressed is the
+     ground's own grey in dark, so a press here goes one step past it. */
   --hover-ground: var(--bg-elev-2);
-  --pressed-ground: var(--pressed);
+  --pressed-ground: var(--kv-dark-ground-pressed);
   /* Survey parity (#446): calm light grey (--text-secondary at 70%), never coral. */
   --focus: rgba(210, 209, 204, 0.7);
 
@@ -1139,7 +1138,8 @@ html[data-focus-ring="keyboard"]
     [aria-current="page"],
     [aria-current="true"],
     [data-active="true"],
-    [data-selected="true"]
+    [data-selected="true"],
+    [data-picked="true"]
   ) {
   --state-fill-hover: transparent;
 }
@@ -1841,6 +1841,17 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   .home-ledger-grid:not(.is-preview) { grid-template-columns: 32px 54px minmax(0, 1fr) 36px; }
   .home-ledger-grid:not(.is-preview) .home-col-edited { display: none; }
 }
+/* Archive's columns (Survey's ArchiveScreen grid): tick, picture, Name,
+   Type, Archived, Days remaining, More. Type goes first when it is narrow. */
+.archive-ledger-grid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 32px 54px minmax(150px, 1fr) 96px 112px 140px 36px;
+}
+@container (max-width: 680px) {
+  .archive-ledger-grid { grid-template-columns: 32px 54px minmax(0, 1fr) 100px 132px 36px; }
+  .archive-ledger-grid .archive-col-type { display: none; }
+}
 /* KAL-907 6(b), as Survey's hub.css: a card too narrow for the list and the
    Preview side by side drops the pane and gives the list the card. The pane
    needs 190px at a third of 3.2 parts, so it shows from a 608px card
@@ -2372,6 +2383,12 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 .home-icon-btn:not(:disabled):not([aria-disabled="true"]):active > svg { transform: scale(0.88); }
 
+/* A press always shows (SUITE-RULES, The states): Filter, Select, List view
+   and More take the pressed fill at once and let it go over --motion-state. */
+.home-icon-btn, .home-count-btn { transition: color var(--motion-state) var(--ease-state), background-color var(--motion-state) var(--ease-state); }
+.home-icon-btn:not(:disabled):not([aria-disabled="true"]):active { background-color: var(--state-pressed); transition-duration: 0s; }
+.home-count-btn:not(:disabled):not([aria-disabled="true"]):active { background-color: var(--pressed-ground); transition-duration: 0s; }
+
 /* The count row's Filter and Select (Survey's .section-icon-btn, states.css
    section 5): 108% on hover, 92% on a press, 120ms out and 80ms in. */
 .home-count-btn > svg,
@@ -2506,6 +2523,24 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .dialog-choice:disabled { cursor: not-allowed; }
 @media (pointer: coarse) { .dialog-choice { min-height: 44px; } }
 
+/* New from template's tiles: Survey's paperTemplates.css over .dialog-choice.
+   The picture is always a white sheet with the PDF's own line colours. */
+.paper-template-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.dialog-choice.paper-template-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 44px; padding: 7px 4px;
+  border-color: var(--border); border-radius: 8px; font-weight: 400; line-height: 1.25; text-align: center;
+}
+.dialog-choice.paper-template-tile[aria-checked="true"] { border-color: var(--border-strong); font-weight: 600; }
+.paper-template-preview { display: block; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--border-strong); }
+.paper-template-preview [data-tone="rule"] { stroke: #b8cce6; }
+.paper-template-preview [data-tone="major"] { stroke: #7a9ecc; }
+.paper-template-preview [data-tone="margin"] { stroke: #e07373; }
+.paper-template-preview [data-tone="ink"] { stroke: #5a5a61; }
+@media (max-width: 600px) {
+  .paper-template-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dialog-choice.paper-template-tile { font-size: 11px; }
+}
+
 /* Sign out's confirm inside the menu (Survey's .profile-signout-confirm). */
 .home-signout-confirm {
   display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding: 9px 10px;
@@ -2585,8 +2620,9 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .suite-import-account-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
 .suite-import-sources { display: flex; gap: 4px; }
 .suite-import-sources button[aria-pressed="true"] { color: var(--text-1); background: var(--surface-3); border-color: var(--border-strong); }
-.suite-import-results { padding: 8px 10px; }
-.suite-import-list { list-style: none; margin: 0; padding: 2px 3px; max-height: 190px; overflow: auto; }
+/* One height, loading or loaded: the box below never moves (Survey's 206px). */
+.suite-import-results { box-sizing: border-box; height: 206px; overflow-y: auto; padding: 8px 10px; }
+.suite-import-list { list-style: none; margin: 0; padding: 2px 3px; }
 .suite-import-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 6px 0; font-size: 13px; }
 .suite-import-list li + li { border-top: 1px solid var(--border); }
 .suite-import-list li > span { min-width: 0; color: var(--text-1); font-weight: 600; overflow-wrap: anywhere; }

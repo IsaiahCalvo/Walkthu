@@ -205,7 +205,7 @@ describe("bulk actions", () => {
     // A viewer's project can't take documents; the one they are in is greyed out.
     await within(dialog).findByRole("option", { name: "Roof survey" });
     expect(within(dialog).queryByRole("option", { name: /Read only/ })).toBeNull();
-    expect(within(dialog).getByRole("option", { name: "Old project (in it now)" }).getAttribute("aria-disabled")).toBe("true");
+    expect(within(dialog).getByRole("option", { name: "Old project (it is here now)" }).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(within(dialog).getByRole("option", { name: "Roof survey" }));
     await act(async () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Move here" }));

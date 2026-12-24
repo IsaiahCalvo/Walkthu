@@ -30,6 +30,9 @@ export function destinationProjects(list: ProjectList | null): ProjectEntry[] {
   return (list?.projects ?? []).filter((entry) => entry.role !== "viewer" && !isLooseSurveyDocuments(entry.id));
 }
 
+/** Past this many projects the list gets a search over it. */
+export const PROJECT_SEARCH_FROM = 8;
+
 /** "A, B and C" */
 function listNames(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? "";
@@ -37,39 +40,31 @@ function listNames(names: readonly string[]): string {
 }
 
 /**
- * What Move or Copy will do, in words, for the dialog's line (KAL-931 D6):
- * which projects a Move takes the documents out of, named, so a Move from
- * Documents never leaves a project without saying so.
+ * What Move or Copy will do, in Survey's words (KAL-1001). A document in more
+ * than one project leaves them all on a Move, which Survey's can't be, so
+ * those projects are named (KAL-931 D6).
  */
 export function changeProjectLine(
   mode: ProjectChangeMode,
-  count: number,
   leavingNames: readonly string[],
 ): { line: string; also: string | null } {
-  const them = count === 1 ? "it" : "them";
   if (mode === "copy") {
-    return {
-      line: count === 1
-        ? "Puts a copy in the project you pick; the original stays where it is."
-        : "Puts a copy of each in the project you pick; the originals stay where they are.",
-      also: null,
-    };
+    return { line: "Copies the documents into the chosen project; originals stay where they are.", also: null };
   }
-  if (!leavingNames.length) return { line: `Adds ${them} to the project you pick.`, also: null };
-  if (leavingNames.length === 1) {
-    return { line: `Moves ${them} out of ${leavingNames[0]} into the project you pick.`, also: null };
-  }
-  return { line: `Moves ${them} into the project you pick.`, also: `Also leaves: ${listNames(leavingNames)}` };
+  return {
+    line: "Moves the documents into the chosen project.",
+    also: leavingNames.length > 1 ? `Also leaves: ${listNames(leavingNames)}` : null,
+  };
 }
 
 /**
  * Move or copy documents into a project, Survey's MoveCopyModal (KAL-932):
- * Move and Copy as one switch, the project list under a search, and the
- * project a document is in now greyed out for Move. Move takes it out of
+ * Move and Copy as one switch, the project list (under a search once it is
+ * long), and the project a document is in now greyed out for Move. Move takes it out of
  * the projects it was in (named in the dialog); Copy makes a duplicate in
  * the picked project and leaves the original where it is.
  *
- * On a desktop it is a dialog whose search takes the focus; on a phone it
+ * On a desktop it is a dialog that takes the focus; on a phone it
  * is the suite's bottom sheet (Survey's phone does the same), which stands
  * on the keyboard and scrolls its own body, so Move here is always in reach,
  * upright or sideways (KAL-931 P1).
@@ -128,12 +123,16 @@ export function MoveToProjectDialog({
   const searchRef = useRef<HTMLInputElement>(null);
   const trapFocus = useDialogFocus(cardRef, !closing);
 
-  // A desktop dialog takes the focus at once, on its search (KAL-931 D3).
-  // A phone sheet focuses its first button instead: a field would throw up
-  // the keyboard over the list.
+  // A desktop dialog takes the focus at once (KAL-931 D3): its search, or
+  // the picked Move or Copy when the list is too short for one. A phone sheet
+  // focuses its first button instead: a field would throw up the keyboard.
+  const searchable = (projects?.length ?? 0) > PROJECT_SEARCH_FROM;
   useLayoutEffect(() => {
-    if (!phone) searchRef.current?.focus({ preventScroll: true });
-  }, [phone]);
+    if (phone) return;
+    const card = cardRef.current;
+    if (card?.contains(document.activeElement) && !searchable) return;
+    (searchRef.current ?? card?.querySelector<HTMLElement>("[role='radio'][aria-checked='true']"))?.focus({ preventScroll: true });
+  }, [phone, searchable]);
 
   useEffect(() => {
     let live = true;
@@ -156,7 +155,7 @@ export function MoveToProjectDialog({
   const title = count === 1 && itemName ? itemName : `${count} document${count === 1 ? "" : "s"}`;
   const leaving = [...new Set(leavingProjectIds)].filter((id) => id && id !== destId);
   const leavingNames = leaving.map((id) => names.get(id) ?? "a project you can’t see");
-  const { line, also } = changeProjectLine(mode, count, leavingNames);
+  const { line, also } = changeProjectLine(mode, leavingNames);
 
   async function confirm() {
     if (!destination || !canConfirm) return;
@@ -185,18 +184,20 @@ export function MoveToProjectDialog({
         <p className={SMALL}>{line}</p>
         {also ? <p className={`${SMALL} mt-1 [overflow-wrap:anywhere]`} data-testid="move-to-project-also">{also}</p> : null}
       </div>
-      <input
-        ref={searchRef}
-        type="text"
-        role="searchbox"
-        enterKeyHint="search"
-        aria-label="Search projects"
-        placeholder="Search projects"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        // 16px on a phone, so iOS never zooms the page (KAL-931 P10).
-        className={`${DIALOG_INPUT} phone:text-[16px]`}
-      />
+      {searchable ? (
+        <input
+          ref={searchRef}
+          type="text"
+          role="searchbox"
+          enterKeyHint="search"
+          aria-label="Search projects"
+          placeholder="Search projects"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          // 16px on a phone, so iOS never zooms the page (KAL-931 P10).
+          className={`${DIALOG_INPUT} phone:text-[16px]`}
+        />
+      ) : null}
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
       <div>
         <p id="move-to-project-list" className="mb-2 text-[11px] font-semibold leading-[normal] text-[var(--ink-muted)]">Destination project</p>
@@ -214,7 +215,7 @@ export function MoveToProjectDialog({
             <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
           ) : shown.length === 0 ? (
             <div role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">
-              {projects.length === 0 ? "No projects you can add documents to." : "No projects match."}
+              {projects.length === 0 ? "No projects to move into." : "No projects match."}
               {projects.length ? <ClearSearch query={query} onClear={() => setQuery("")} /> : null}
             </div>
           ) : (
@@ -236,7 +237,7 @@ export function MoveToProjectDialog({
                     isHere ? "text-[var(--disabled-ink)]" : "text-[var(--ink)]"
                   }`}
                 >
-                  {entry.name}{isHere ? " (in it now)" : ""}
+                  {entry.name}{isHere ? " (it is here now)" : ""}
                 </button>
               );
             })

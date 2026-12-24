@@ -1072,6 +1072,7 @@ function HomeTab({
         }}
         onNewDocument={() => setMaking("document")}
         onNewProject={() => setMaking("project")}
+        existingNames={visibleWalkthroughs.map(({ name }) => name)}
       />}
       {making === "document" ? <NewDocumentDialog
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
@@ -1139,6 +1140,7 @@ function HomeTab({
           // shared header row (Projects and Templates showed "10 files").
           phoneHeaderSlot={shownSection === "home" ? phoneHeaderSlot : null}
           userId={user.id}
+          account={user}
           view={homeView}
           onViewChange={setHomeView}
           filter={homeFilter}

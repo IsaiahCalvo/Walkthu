@@ -6,21 +6,21 @@ import { fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
 import { LabelCell } from "./home-label-bits";
 import type { AnchorRect } from "./home-popover";
 import { buttonClass, LABEL } from "./home-control-classes";
-import type { Walkthrough } from "./home-types";
+import type { SettingsUser, Walkthrough } from "./home-types";
+import { DocumentTeam } from "./document-team";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
 import { HomeIcon } from "./home-icons";
 
 /** Survey's 24px icon button (hub-icon-btn): no box, the glyph brightens. */
-const ICON_BUTTON =
+export const ICON_BUTTON =
   "inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']";
 
 /** The footer stays 28px on a tablet too, so all three buttons fit the pane;
  * the touch pad reaches 44px tall round each one. */
-const PANE_CONTROL = "relative h-7! min-h-7! text-[11px]! after:absolute after:-inset-y-2 after:inset-x-0";
+export const PANE_CONTROL = "relative h-7! min-h-7! text-[11px]! after:absolute after:-inset-y-2 after:inset-x-0";
 
 /** Survey's square icon button beside Open: 28px, a 16px glyph. */
-/** Icon only: no plate under the mouse, the glyph moves (.home-icon-btn). */
-const SQUARE_BUTTON = `home-icon-btn ${buttonClass("ghost")} ${PANE_CONTROL} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:after:-inset-x-1`;
+export const SQUARE_BUTTON = `${buttonClass("ghost")} ${PANE_CONTROL} w-7 px-0! [&_svg]:h-4! [&_svg]:w-4! pointer-coarse:after:-inset-x-1`;
 
 /**
  * Survey's Preview pane (DocumentsLedger, KAL-907): the picked document's
@@ -37,6 +37,7 @@ export function WalkthroughPreviewPane({
   labels,
   onLabels,
   nowMs,
+  account,
   leaving = false,
 }: {
   /** Gliding out (KAL-907 round 5): a picture of the pane, not the pane. */
@@ -57,6 +58,8 @@ export function WalkthroughPreviewPane({
   onLabels?: (rect: AnchorRect, opener: HTMLElement) => void;
   /** Now, for Last opened. */
   nowMs?: number;
+  /** You, for Team; without it there is no Team. */
+  account?: Pick<SettingsUser, "id" | "displayName" | "email">;
 }) {
   const meta = previewMeta(w);
 
@@ -96,6 +99,7 @@ export function WalkthroughPreviewPane({
           priority
         />
       </div>
+      {account ? <DocumentTeam walkthrough={w} account={account} /> : null}
       {/* Survey's facts, in its order: Last edited, Created, Last opened,
           Labels. */}
       <dl className="mt-3.5 grid flex-none gap-2.5" data-testid="walkthrough-preview-facts">
@@ -130,10 +134,10 @@ export function WalkthroughPreviewPane({
           <button
             type="button"
             aria-label="Share"
-            title="Share"
+            data-tip="Share"
+            data-tip-side="above"
             data-testid="walkthrough-preview-share"
             onClick={onShare}
-            data-plain-states=""
             className={SQUARE_BUTTON}
           >
             {ACTION_ICONS.share}
@@ -143,12 +147,11 @@ export function WalkthroughPreviewPane({
           <button
             type="button"
             aria-label="Download"
-            data-tip="Download the plan file"
+            data-tip="Download"
             data-tip-side="above"
             data-testid="walkthrough-preview-download"
             data-home-download=""
             onClick={onDownload}
-            data-plain-states=""
             className={SQUARE_BUTTON}
           >
             {ACTION_ICONS.download}
@@ -184,7 +187,7 @@ export function previewMeta(w: Pick<Walkthrough, "project" | "address" | "size_b
     .join(" · ") || "No details";
 }
 
-function Fact({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
+export function Fact({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
   return (
     <div className="min-w-0" data-testid={testId}>
       <dt className={LABEL}>{label}</dt>

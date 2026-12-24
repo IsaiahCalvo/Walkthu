@@ -1,0 +1,76 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { listWalkthroughInvitesAction } from "@/app/actions/walkthrough-invite-actions";
+import { accountFace, accountName } from "@/lib/account-face";
+import { LABEL } from "./home-control-classes";
+import type { SettingsUser, Walkthrough } from "./home-types";
+
+type Person = { id: string; name: string | null; email: string | null; you?: boolean; owner?: boolean };
+
+/**
+ * Survey's Team in the preview pane (documentTeam.js): who owns the document,
+ * then who joined it by invite, a row each with their face. Only your own
+ * shared documents ask the server; for someone else's it shows the owner and you.
+ */
+export function DocumentTeam({ walkthrough: w, account }: {
+  walkthrough: Pick<Walkthrough, "id" | "owner_id" | "shared_by_me">;
+  account: Pick<SettingsUser, "id" | "displayName" | "email">;
+}) {
+  const mine = !w.owner_id || w.owner_id === account.id;
+  const asks = mine && Boolean(w.shared_by_me);
+  const [joined, setJoined] = useState<{ id: string; people: Person[] } | null>(null);
+
+  useEffect(() => {
+    if (!asks) return;
+    let live = true;
+    listWalkthroughInvitesAction({ walkthroughId: w.id }).then((result) => {
+      if (!live || !result.ok) return;
+      setJoined({
+        id: w.id,
+        people: result.invites
+          .filter(({ state }) => state === "joined")
+          .map(({ id, email }) => ({ id, name: null, email })),
+      });
+    }, () => {});
+    return () => { live = false; };
+  }, [asks, w.id]);
+
+  const you: Person = { id: account.id, name: account.displayName, email: account.email, you: true, owner: mine };
+  const people: Person[] = mine
+    ? [you, ...(asks && joined?.id === w.id ? joined.people : [])]
+    : [{ id: w.owner_id ?? "owner", name: "Owner", email: null }, you];
+
+  return (
+    <div className="mt-3.5 flex-none" data-testid="walkthrough-preview-team">
+      <div className={LABEL}>Team</div>
+      <ul className="mt-2 grid gap-1.5" aria-label="Team">
+        {people.slice(0, TEAM_SHOWN).map((person) => {
+          const face = accountFace({ id: person.id, displayName: person.name, email: person.email });
+          const name = accountName({ displayName: person.name, email: person.email });
+          return (
+            <li key={person.id} className="flex min-w-0 items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[9px] font-semibold"
+                style={{ background: face.fill, color: face.ink }}
+              >
+                {face.initials}
+              </span>
+              <span className="min-w-0 truncate text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                {person.you ? `${name} (you)` : name}
+              </span>
+              {person.owner ? <span className="shrink-0 text-[11px]" style={{ color: "var(--ink-muted)" }}>Owner</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+      {people.length > TEAM_SHOWN ? (
+        <p className="mt-1.5 text-[11px]" style={{ color: "var(--ink-muted)" }}>{`and ${people.length - TEAM_SHOWN} more`}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The pane never scrolls, so a long team is cut and counted. */
+const TEAM_SHOWN = 4;
