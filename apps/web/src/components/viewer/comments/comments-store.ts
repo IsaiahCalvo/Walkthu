@@ -13,6 +13,8 @@ import {
   COMMENT_COLUMNS,
   mapCommentRow,
   mergeComment,
+  rowsKeepPins,
+  type CommentPin,
   type ImportedCommentMark,
   type AnnotationComment,
   type CommentPerson,
@@ -30,6 +32,8 @@ export type CommentsSnapshot = {
   comments: AnnotationComment[];
   people: CommentPerson[];
   userId: string | null;
+  /** False on a database that does not keep a comment's spot yet. */
+  keepsPins?: boolean;
 };
 
 type Outgoing = {
@@ -41,6 +45,7 @@ type Outgoing = {
   body: string;
   annotationId: string | null;
   importedMark?: ImportedCommentMark | null;
+  pin?: CommentPin | null;
   threadId: string | null;
   mentions: string[];
   createdAt: string;
@@ -130,6 +135,7 @@ function pendingComment(item: Outgoing): AnnotationComment {
     threadId: item.threadId,
     annotationId: item.annotationId,
     importedMark: item.importedMark,
+    pin: item.pin ?? null,
     floorId: item.floorId,
     pageIndex: item.pageIndex,
     authorId: item.ownerId,
@@ -143,6 +149,9 @@ function pendingComment(item: Outgoing): AnnotationComment {
     pending: true,
   };
 }
+
+/** PostgREST's word for a function this database does not have yet. */
+const FUNCTION_MISSING = "PGRST202";
 
 /** A refusal from the database (no access, bad input), not a lost connection. */
 function isRefusal(error: { code?: string } | null | undefined): boolean {
@@ -205,10 +214,15 @@ async function sendOutbox(walkthroughId: string, account: Account): Promise<stri
         p_mentions: item.mentions,
         p_id: item.id,
       };
+      const plain = () => getClient().rpc("add_annotation_comment", { ...args, p_annotation_id: item!.annotationId, p_thread_id: item!.threadId });
       const request = item.importedMark && !item.threadId
         ? getClient().rpc("add_imported_shape_comment", { ...args, p_imported_mark: item.importedMark })
-        : getClient().rpc("add_annotation_comment", { ...args, p_annotation_id: item.annotationId, p_thread_id: item.threadId });
-      const { data, error } = await asUser(request, identity);
+        : item.pin && !item.threadId
+          ? getClient().rpc("add_page_comment_pin", { ...args, p_pin_x: item.pin.x, p_pin_y: item.pin.y })
+          : plain();
+      let { data, error } = await asUser(request, identity);
+      // A database that can't keep the spot yet still gets the words, on the page.
+      if (item.pin && error?.code === FUNCTION_MISSING) ({ data, error } = await asUser(plain(), identity));
       if (error && !isRefusal(error)) break; // Offline: try again when back online.
       const sentId = item.id;
       writeOutbox(walkthroughId, readOutbox(walkthroughId).filter((other) => !mine(other) || other.id !== sentId));
@@ -277,7 +291,8 @@ async function load(walkthroughId: string, entry: Entry) {
       name: typeof row.name === "string" ? row.name : null,
       email: typeof row.email === "string" ? row.email : null,
     }));
-    const loaded = (list.data as unknown as Array<Record<string, unknown>>).map(mapCommentRow);
+    const listed = list.data as unknown as Array<Record<string, unknown>>;
+    const loaded = listed.map(mapCommentRow);
     const waiting = readOutbox(walkthroughId)
       .filter((item) => ownedBy(item, walkthroughId, userId) && !loaded.some((c) => c.id === item.id))
       .map(pendingComment);
@@ -287,6 +302,7 @@ async function load(walkthroughId: string, entry: Entry) {
       comments: s.comments.filter((c) => !c.pending).reduce(mergeComment, [...loaded, ...waiting].reduce(mergeComment, [] as AnnotationComment[])),
       people,
       userId,
+      keepsPins: rowsKeepPins(listed),
     }));
     await sendOutbox(walkthroughId, account);
   } catch {
@@ -519,6 +535,19 @@ export const setCommentResolved = (walkthroughId: string, commentId: string, res
     resolved ? "Could not resolve the thread." : "Could not reopen the thread.",
   );
 
+/** Puts a page comment on another spot: there at once, back where it was if that can't be saved. */
+export async function moveCommentPin(walkthroughId: string, comment: AnnotationComment, pin: CommentPin): Promise<string | null> {
+  applyComment(walkthroughId, { ...comment, pin });
+  const refused = await callRow(
+    walkthroughId,
+    "move_page_comment_pin",
+    { p_comment_id: comment.id, p_pin_x: pin.x, p_pin_y: pin.y },
+    "Could not move the comment.",
+  );
+  if (refused) applyComment(walkthroughId, comment);
+  return refused;
+}
+
 export function useComments(walkthroughId: string, enabled: boolean): CommentsSnapshot {
   useEffect(() => {
     if (enabled && walkthroughId) startComments(walkthroughId);
@@ -557,6 +586,8 @@ export type OpenCommentsRequest = {
   importedMark?: ImportedCommentMark | null;
   floorId: string;
   pageIndex: number;
+  /** Shows this comment in the list instead of starting one. */
+  commentId?: string;
 };
 export function requestOpenComments(request: OpenCommentsRequest) {
   window.dispatchEvent(new CustomEvent<OpenCommentsRequest>(OPEN_COMMENTS_EVENT, { detail: request }));

@@ -32,7 +32,9 @@ import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import type { MarkupRow } from "../markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "../node-dock";
-import { ViewerToolbar } from "../viewer-toolbar";
+import { ViewerToolbar, type ToolId } from "../viewer-toolbar";
+import { PagePins } from "../comments/page-pins";
+import { putPageCommentDown } from "../comments/page-pins-store";
 import { usePhoneWidth } from "../use-phone-width";
 import { PinnedToolsDock } from "../pinned-tools-dock";
 import { ViewerRailActions } from "../viewer-rail-actions";
@@ -109,13 +111,19 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const name = initialData.name;
   const deviceFile = isDeviceWalkthrough(initialData.id);
   useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
-  const { activeTool: armedTool, setActiveTool } = useViewerToolState({
+  const { activeTool: armedTool, setActiveTool: setTool } = useViewerToolState({
     // Every open starts on Pan, as in Survey.
     initialTool: "pan",
     readonly: mode === "readonly",
     isActive,
     refuseTool: deviceFile ? refuseNodeTool : undefined,
   });
+  // Picking a tool, Pan too, puts the page comment down (comments/page-pins.tsx).
+  const setActiveTool = useCallback((tool: ToolId) => {
+    putPageCommentDown();
+    setTool(tool);
+  }, [setTool]);
+  const armPageComment = useCallback(() => setTool("pan"), [setTool]);
   const activeTool = useStampPageTool(armedTool);
   const { selectedTemplateId, selectedNodeTypeId, setSelectedTemplateId, setSelectedNodeTypeId } =
     useNodeDockSelection({
@@ -582,6 +590,13 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
           </div>
         </div>
         {isActive ? <KeyboardShortcutsSheet /> : null}
+        <PagePins
+          walkthroughId={initialData.id}
+          live={isActive && mode === "edit" && !deviceFile && !isEmpty}
+          canWrite={canEditPages}
+          activeTool={activeTool}
+          onArm={armPageComment}
+        />
         {suiteMatch && isActive && !isEmpty ? <MarksHiddenChip /> : null}
       </NodeSelectionToolbarProvider>
       </NodeSearchProvider>

@@ -43,6 +43,9 @@ export function readImportedCommentMark(value: unknown): ImportedCommentMark | n
   return { assetId, sourceAssetId, sourceId, subtype };
 }
 
+/** A comment's spot: parts of the page (0 to 1) before any turn, as a Node's. */
+export type CommentPin = { x: number; y: number };
+
 export type AnnotationComment = {
   id: string;
   walkthroughId: string;
@@ -51,6 +54,8 @@ export type AnnotationComment = {
   floorId: string;
   pageIndex: number;
   importedMark?: ImportedCommentMark | null;
+  /** Where on the page it sits, for a page comment put on a spot. */
+  pin?: CommentPin | null;
   authorId: string | null;
   body: string;
   mentions: string[];
@@ -75,8 +80,14 @@ export type CommentThread = {
   lastAt: string;
 };
 
-export const COMMENT_COLUMNS =
-  "id,walkthrough_id,thread_id,annotation_id,imported_mark,floor_id,page_index,author_id,body,mentions,created_at,edited_at,deleted_at,resolved_at,resolved_by";
+// Every column, so the list loads the same before and after the database
+// learns a comment's spot (pin_x, pin_y).
+export const COMMENT_COLUMNS = "*";
+
+/** Whether the rows say this database keeps a comment's spot; true when there are none to tell. */
+export function rowsKeepPins(rows: ReadonlyArray<Record<string, unknown>>): boolean {
+  return rows.length === 0 || "pin_x" in rows[0]!;
+}
 
 export function mapCommentRow(row: Record<string, unknown>): AnnotationComment {
   const text = (value: unknown) => (typeof value === "string" && value ? value : null);
@@ -86,6 +97,7 @@ export function mapCommentRow(row: Record<string, unknown>): AnnotationComment {
     threadId: text(row.thread_id),
     annotationId: text(row.annotation_id),
     importedMark: readImportedCommentMark(row.imported_mark),
+    pin: typeof row.pin_x === "number" && typeof row.pin_y === "number" ? { x: row.pin_x, y: row.pin_y } : null,
     floorId: String(row.floor_id),
     pageIndex: Number(row.page_index) || 0,
     authorId: text(row.author_id),

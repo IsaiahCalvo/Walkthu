@@ -406,6 +406,7 @@ export function FloorRail({
             }}
             onJump={jump}
             onRequestShow={showComments}
+            onLeaveForPage={closeOnPhone}
           />
           </SidePanelActionsProvider>
         </div>

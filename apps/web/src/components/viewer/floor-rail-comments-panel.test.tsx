@@ -6,6 +6,8 @@ const rpc = vi.fn();
 const rows: Record<string, unknown>[] = [];
 const notify = vi.fn(async () => ({ sent: 0 }));
 vi.mock("@/app/actions/annotation-comment-actions", () => ({ notifyCommentMentionsAction: (...args: unknown[]) => notify(...(args as [])) }));
+const { showToast } = vi.hoisted(() => ({ showToast: vi.fn(() => "toast") }));
+vi.mock("@/vendor/survey-viewer/src/utils/toast", () => ({ showToast, dismissToast: vi.fn() }));
 vi.mock("@/lib/env", () => ({ getPublicSupabaseEnv: () => ({ url: "u", publishableKey: "k", dbSchema: "walkthru" }) }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => {
@@ -24,6 +26,7 @@ vi.mock("@/utils/supabase/client", () => ({
 
 import { CommentsPanel } from "./floor-rail-comments-panel";
 import { requestImportedShapeComments, requestOpenComments, resetCommentsStore } from "./comments/comments-store";
+import { ARM_PAGE_COMMENT_EVENT, getPagePins } from "./comments/page-pins-store";
 import type { SheetEntry } from "./floor-rail-model";
 
 const W = "00000000-0000-4000-8000-000000000001";
@@ -51,7 +54,8 @@ beforeEach(() => {
       return { data: saved, error: null };
     }
     if (fn === "set_annotation_comment_resolved") {
-      return { data: row({ id: args.p_comment_id, body: "Open me", resolved_at: "2026-11-16T01:00:00Z" }), error: null };
+      const resolved = args.p_resolved ? { resolved_at: new Date().toISOString(), resolved_by: "me" } : {};
+      return { data: row({ id: args.p_comment_id, body: "Open me", ...resolved }), error: null };
     }
     return { data: null, error: null };
   });
@@ -121,14 +125,57 @@ describe("Comments panel", () => {
     expect(screen.queryByRole("textbox", { name: "Reply. Type @ to mention someone." })).toBeNull();
   });
 
-  it("resolves a thread into the Resolved list", async () => {
+  it("resolves a thread into the Resolved list, says who, and takes it back", async () => {
     rows.push(row({ id: "22222222-2222-4222-8222-222222222222", body: "Open me" }));
     renderPanel();
     await screen.findByText("Open me");
     fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
     await waitFor(() => expect(screen.queryByText("Open me")).toBeNull());
+    expect(screen.getByText("No open threads. Resolved ones are under Resolved.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Resolved/ }));
     expect(screen.getByText("Open me")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Reopen" })).toBeTruthy();
+    expect(screen.getByText("Resolved by you · Just now")).toBeTruthy();
+    expect(showToast).toHaveBeenCalledWith("Thread resolved", "success", expect.objectContaining({ action: expect.objectContaining({ label: "Undo" }) }));
+    fireEvent.click(screen.getByRole("button", { name: "Reopen" }));
+    await waitFor(() => expect(screen.getByText("No resolved threads.")).toBeTruthy());
+    expect(showToast).toHaveBeenLastCalledWith("Thread reopened", "success", expect.anything());
+  });
+
+  it("copies a link that opens the comment", async () => {
+    const id = "22222222-2222-4222-8222-222222222222";
+    const writeText = vi.fn(async () => undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    rows.push(row({ id, body: "Open me" }));
+    renderPanel();
+    fireEvent.click(await screen.findByRole("button", { name: "Copy link to comment" }));
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith("Link copied", "success"));
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/walkthroughs/${W}?comment=${id}`);
+  });
+
+  it("asks the page for the spot of a page comment, and writes here where no page answers", async () => {
+    renderPanel();
+    await screen.findByText(/No comments yet/);
+    const arm = vi.fn((event: Event) => event.preventDefault());
+    window.addEventListener(ARM_PAGE_COMMENT_EVENT, arm);
+    fireEvent.click(screen.getByRole("button", { name: "Page comment" }));
+    window.removeEventListener(ARM_PAGE_COMMENT_EVENT, arm);
+    expect(arm).toHaveBeenCalledTimes(1);
+    expect(showToast).toHaveBeenCalledWith("Click the page where the comment goes.", "info", { passThrough: true });
+    expect(screen.queryByRole("textbox")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Page comment" }));
+    const box = screen.getByRole("textbox", { name: "Add a comment. Type @ to mention someone." });
+    expect(screen.getByText("Page 1")).toBeTruthy();
+    fireEvent.change(box, { target: { value: "Look here" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await screen.findByText("Look here");
+  });
+
+  it("names a comment on a spot and opens it on the page", async () => {
+    const id = "22222222-2222-4222-8222-222222222222";
+    rows.push(row({ id, body: "Move the camera", pin_x: 0.5, pin_y: 0.25 }));
+    renderPanel();
+    fireEvent.click(await screen.findByRole("button", { name: "Comment on page 1" }));
+    expect(getPagePins().openId).toBe(id);
   });
 });

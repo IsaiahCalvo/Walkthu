@@ -35,6 +35,30 @@ export const MARKUP_KINDS = [
 
 export type MarkupKind = (typeof MARKUP_KINDS)[number][0];
 
+const KIND_ICON: Record<MarkupKind, string> = {
+  cloud: "shapeCloud",
+  callout: "callout",
+  text: "textBox",
+  stamp: "stamp",
+  image: "image",
+  "text-highlight": "textHighlight",
+  "text-underline": "textUnderline",
+  "text-strikeout": "textStrikeout",
+  "text-squiggly": "textSquiggly",
+  rect: "rect",
+  ellipse: "ellipse",
+  polygon: "polygon",
+  polyline: "polyline",
+  line: "line",
+  arrow: "arrow",
+  measure: "measureLength",
+  pen: "pen",
+  highlighter: "highlighter",
+};
+
+/** The glyph of the tool that draws this kind (vendor/survey-viewer/src/Icons.jsx). */
+export const markupIcon = (kind: MarkupKind): string => KIND_ICON[kind];
+
 const KIND_WORD = Object.fromEntries(MARKUP_KINDS.map(([key, one]) => [key, one])) as Record<
   MarkupKind,
   string
@@ -97,6 +121,9 @@ const IMPORTED_KIND: Record<string, MarkupKind> = {
   freetext: "text", stamp: "stamp",
   highlight: "text-highlight", underline: "text-underline", strikeout: "text-strikeout", squiggly: "text-squiggly",
 };
+
+/** The kind one of the PDF's own marks is, by its PDF name. */
+export const importedMarkKind = (subtype: string): MarkupKind | null => IMPORTED_KIND[subtype.toLowerCase()] ?? null;
 
 /** The same words for one of the PDF's own marks. */
 export function importedMarkKindLabel(

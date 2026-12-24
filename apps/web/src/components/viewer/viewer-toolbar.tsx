@@ -9,6 +9,7 @@ import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { ImageInsertButton } from "./image-insert-menu";
+import { PageCommentToolButton } from "./comments/page-comment-tool";
 import { StampPickerCard } from "./stamp-picker-card";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
 import { useToolHint } from "./tool-key-bindings";
@@ -935,7 +936,14 @@ export function ViewerToolbar({
                         ) : null}
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
-                          {/* Survey's Insert row puts Image before Stamp (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
+                          {/* Survey's Insert row: Page comment, Image, Stamp (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
+                          {activeGroup === "insert" && activeViewer.walkthroughId ? (
+                            <PageCommentToolButton
+                              walkthroughId={activeViewer.walkthroughId}
+                              className={TOOL_BUTTON}
+                              onOpen={openInsertRow}
+                            />
+                          ) : null}
                           {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
                             <ImageInsertButton
                               walkthroughId={activeViewer.walkthroughId}
