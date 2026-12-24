@@ -31,6 +31,7 @@ import { GlobalWorkspaceAudioTab } from "./global-workspace-audio-tab";
 import { GlobalWorkspaceMediaTab } from "./global-workspace-media-tab";
 import { GlobalWorkspaceMeetingNotesTab } from "./global-workspace-meeting-notes-tab";
 import { GlobalWorkspacePendingRecordings } from "./global-workspace-pending-recordings";
+import type { NodeMediaListProps } from "./node-media-list";
 import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
 import { useGlobalWorkspaceNotes } from "./use-global-workspace-notes";
 import { NoteConflictBanner } from "./note-conflict-banner";
@@ -45,6 +46,7 @@ export type GlobalWorkspacePanelProps = {
   notes: NoteRecord | null;
   notesLoaded?: boolean;
   globalMedia: MediaRecord[];
+  onNodes?: NodeMediaListProps;
   recentText?: string | null;
   dispatch: Dispatch<PinLayerAction>;
   toolbarLoadout?: ToolbarLoadout;
@@ -72,6 +74,7 @@ export function GlobalWorkspacePanel({
   notes,
   notesLoaded,
   globalMedia,
+  onNodes,
   recentText,
   dispatch,
   toolbarLoadout,
@@ -257,6 +260,7 @@ export function GlobalWorkspacePanel({
           <GlobalWorkspaceMediaTab
             walkthroughId={walkthroughId}
             globalMedia={globalMedia}
+            onNodes={onNodes}
           />
         ) : null}
 

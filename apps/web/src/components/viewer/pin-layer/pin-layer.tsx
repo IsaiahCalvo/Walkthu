@@ -11,6 +11,8 @@ import { PinSidebar } from "./pin-sidebar";
 import { SelectedNodeToolbar } from "./selected-node-toolbar";
 import { NodeTypePicker } from "./node-type-picker";
 import { NodeSuiteRow } from "./node-suite-row";
+import { isPanelsOverlay } from "@/lib/phone-layout";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
@@ -268,6 +270,24 @@ export function PinLayer({
         kind: "media",
       }),
     [nodeMedia, state.confirmedMedia, state.deletedMediaIds],
+  );
+
+  const optimisticPositions = state.optimisticPositions;
+  const onNodes = useMemo(
+    () => ({
+      nodes: effectiveNodes,
+      nodeMedia: effectiveNodeMedia,
+      onShowNode: (node: NodeRecord) => {
+        // On a phone the panel covers the plan.
+        if (isPanelsOverlay()) dispatch({ type: "DRAWER_TOGGLED", force: false });
+        dispatchWalkthroughEvent("walkthrough.node.show", {
+          walkthroughId,
+          node: { ...node, ...optimisticPositions.get(node.id) },
+        });
+        dispatch({ type: "POPUP_OPENED", pinId: node.id });
+      },
+    }),
+    [dispatch, effectiveNodeMedia, effectiveNodes, optimisticPositions, walkthroughId],
   );
 
   const effectiveNodeAudio = useMemo(
@@ -545,6 +565,7 @@ export function PinLayer({
         notes={walkthroughNotes}
         notesLoaded={notesLoaded}
         globalMedia={globalMedia}
+        onNodes={onNodes}
         recentText={state.recentWalkthroughNoteText}
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}
