@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "./tab-shell-close";
+import type { TabId } from "./tab-state";
 
 describe("closeTabAndActivateFallback", () => {
   it("cleans up and closes the active walkthrough before activating Home", () => {

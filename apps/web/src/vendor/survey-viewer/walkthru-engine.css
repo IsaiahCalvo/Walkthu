@@ -70,7 +70,8 @@ html[data-thin-lines="thick"][data-dark-pages="on"] :is(.survey-pdfjs-page-canva
 }
 
 /* While a walk opens, the viewer's own "Opening <name>…" is the one caption
-   (engine-walkthrough-viewer.tsx); the engine does not know the name. */
+   (engine-walkthrough-viewer.tsx); the engine does not know the name. The
+   engine sets its own display inline, hence the !important. */
 [data-engine-opening] [data-survey-page-engine] [data-quiet-loading] {
-  display: none;
+  display: none !important;
 }
