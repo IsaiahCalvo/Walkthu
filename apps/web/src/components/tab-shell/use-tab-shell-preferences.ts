@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { UserPreferences } from "@/lib/user-preferences";
+import { setDefaultLinkExpiry, type UserPreferences } from "@/lib/user-preferences";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 
 export function useTabShellPreferences(initialPreferences: UserPreferences) {
@@ -23,6 +23,9 @@ export function useTabShellPreferences(initialPreferences: UserPreferences) {
       },
     );
   }, []);
+
+  // A new guest link starts from the account's own choice.
+  useEffect(() => setDefaultLinkExpiry(preferences.shareExpiry), [preferences.shareExpiry]);
 
   return preferences;
 }

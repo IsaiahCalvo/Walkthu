@@ -14,6 +14,7 @@ import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, typedLinkPassword } from "@/lib/link-password";
 import { orUnreachable } from "@/lib/server-reach";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { defaultLinkExpiry } from "@/lib/user-preferences";
 import { DIALOG_INPUT, buttonClass } from "../dialog-look";
 import { makeShareLink } from "./make-share-link";
 import {
@@ -41,7 +42,8 @@ export function GuestLinksSection({
   const needsAccount = useGuestNeedsAccount(editOn);
   const [links, setLinks] = useState<LiveLink[]>([]);
   const [role, setRole] = useState<LinkRole>("viewer");
-  const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>("1 week");
+  const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>(() => clampLinkExpiry("viewer", defaultLinkExpiry()));
+  const [picked, setPicked] = useState(false);
   // An optional password the guest types after opening the link, as Survey's.
   const [password, setPassword] = useState("");
   const [made, setMade] = useState<{ id: string; url: string; copied: boolean; hasPassword: boolean } | null>(null);
@@ -117,7 +119,7 @@ export function GuestLinksSection({
     setLinks((prev) => prev.filter((row) => row.id !== link.id));
   }
 
-  const field = `${DIALOG_INPUT} h-[30px] text-[12px]`;
+  const field = `${DIALOG_INPUT} h-[30px]! px-2! text-[12px]! phone:text-[16px]!`;
   return (
     <section
       aria-label="Guest links"
@@ -134,7 +136,7 @@ export function GuestLinksSection({
               : "No account needed. Guests can change this document only. Their files count against your storage."}
         </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-2 phone:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 phone:grid-cols-1">
         <ValueSelect
           size="sm"
           label="Guests"
@@ -142,7 +144,8 @@ export function GuestLinksSection({
           options={editOn ? [VIEW_OPTION, EDIT_OPTION] : [VIEW_OPTION]}
           onChange={(next: LinkRole) => {
             setRole(next);
-            setExpiresIn((now) => clampLinkExpiry(next, now));
+            // Until a time is picked, each kind starts from the Settings one.
+            setExpiresIn((now) => clampLinkExpiry(next, picked ? now : defaultLinkExpiry()));
           }}
         />
         <ValueSelect
@@ -150,7 +153,10 @@ export function GuestLinksSection({
           label="Link works"
           value={expiresIn}
           options={linkExpiryChoices(role).map((choice) => ({ value: choice, label: `For ${choice}` }))}
-          onChange={setExpiresIn}
+          onChange={(next: GuestLinkExpiry) => {
+            setPicked(true);
+            setExpiresIn(next);
+          }}
         />
         <input
           type="password"

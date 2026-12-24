@@ -140,7 +140,7 @@ export function Segment<T extends string>({
 }: {
   value: T;
   onChange: (v: T) => void;
-  options: ReadonlyArray<{ id: T; label: ReactNode; disabled?: boolean }>;
+  options: ReadonlyArray<{ id: T; label: ReactNode; ariaLabel?: string; disabled?: boolean }>;
   /** sm: Survey's ButtonGroup size="sm" (26px picks of 11px words), the
    * compact control at the right of a Settings row. */
   size?: "sm" | "md";
@@ -184,6 +184,7 @@ export function Segment<T extends string>({
             key={o.id}
             type="button"
             role="radio"
+            aria-label={o.ariaLabel}
             aria-checked={active}
             tabIndex={active || (!chosen && i === 0) ? 0 : -1}
             disabled={disabled || o.disabled}

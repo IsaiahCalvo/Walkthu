@@ -49,21 +49,24 @@ describe("AccountSection account deletion", () => {
     const save = vi.mocked(updateAccountSettingsAction);
     save.mockResolvedValueOnce({ ok: false, reason: "No connection." });
     render(<AccountSection user={user} />);
-    const watermark = screen.getByRole("switch", { name: "Watermark" });
-    const before = String(DEFAULT_USER_PREFERENCES.watermark);
-    fireEvent.click(watermark);
-    expect(watermark.getAttribute("aria-checked")).not.toBe(before);
+    const pick = (name: string) => screen.getByRole("radio", { name });
+    expect(pick("1 week").getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(pick("1 month"));
+    expect(pick("1 month").getAttribute("aria-checked")).toBe("true");
     expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
     expect((await screen.findByRole("alert")).textContent).toContain("No connection.");
-    expect(save).toHaveBeenCalledWith({ preferences: { watermark: !DEFAULT_USER_PREFERENCES.watermark } });
-    expect(watermark.getAttribute("aria-checked")).toBe(before);
+    expect(save).toHaveBeenCalledWith({ preferences: { shareExpiry: "1 month" } });
+    expect(pick("1 week").getAttribute("aria-checked")).toBe("true");
 
-    const next = { ...DEFAULT_USER_PREFERENCES, watermark: !DEFAULT_USER_PREFERENCES.watermark };
-    save.mockResolvedValueOnce({ ok: true, displayName: "Owner", preferences: next });
-    fireEvent.click(watermark);
+    save.mockResolvedValueOnce({
+      ok: true,
+      displayName: "Owner",
+      preferences: { ...DEFAULT_USER_PREFERENCES, shareExpiry: "1 month" },
+    });
+    fireEvent.click(pick("1 month"));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(watermark.getAttribute("aria-checked")).toBe(String(next.watermark));
+    expect(pick("1 month").getAttribute("aria-checked")).toBe("true");
   });
 
   /** Both questions: DELETE typed, Continue, then Delete account. */

@@ -49,4 +49,12 @@ describe("updateAccountSettingsAction with only some preferences", () => {
     expect(data).not.toHaveProperty("display_name");
     expect(data.preferences).toMatchObject({ studio: "Acme", autoPause: false });
   });
+
+  it("saves the link time where Survey reads it, and only when it was picked", async () => {
+    const result = await updateAccountSettingsAction({ preferences: { shareExpiry: "2 months" } });
+    expect(mocks.updateUser.mock.calls[0]![0].data.guest_link_expiry).toBe("2 months");
+    expect(result.ok && result.preferences.shareExpiry).toBe("2 months");
+    await updateAccountSettingsAction({ preferences: { audioQuality: "high" } });
+    expect(mocks.updateUser.mock.calls[1]![0].data).not.toHaveProperty("guest_link_expiry");
+  });
 });
