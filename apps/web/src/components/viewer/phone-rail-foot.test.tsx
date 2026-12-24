@@ -101,11 +101,13 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     expect(screen.queryByRole("button", { name: "Pages" })).toBeNull();
   });
 
-  it("shows no rail on a desk while the walk has no pages", () => {
+  it("keeps the foot of the rail on a desk while the walk has no pages, with no panel tabs", () => {
     setPhone(false);
     sheet.entries = [];
     render(rail());
-    expect(screen.queryByTestId("floor-rail")).toBeNull();
+    expect(screen.getByTestId("floor-rail-strip")).toBeTruthy();
+    expect(screen.getByTestId("rail-shortcuts")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pages" })).toBeNull();
   });
 
   it("covers the drawing in a narrow desktop window instead of pushing it to nothing", () => {
