@@ -76,7 +76,7 @@ async function readPlaces(admin: AdminClient, walkthroughId: string): Promise<Re
   }
 }
 
-async function readCategories(
+export async function readCategories(
   admin: AdminClient,
   ids: readonly (string | null | undefined)[],
 ): Promise<PublicShareCategoryRow[]> {

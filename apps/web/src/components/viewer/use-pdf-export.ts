@@ -393,6 +393,7 @@ export function usePdfExport({
           // Node photos go under their notes (#844). PowerPoint gives them
           // slides of their own, so its pages leave them out.
           const handsBack = mode === "build" || mode === "slides";
+            knownCategories: window.__walkthroughPayloadRegistry?.get(walkthroughId)?.nodeTypes,
           if (!handsBack) await addNodePhotos(client, walkthroughId, nodes, signal);
           // The walk's own note goes before the Node notes (KAL-960).
           // PowerPoint gives it a slide; saved to a cloud folder ("build") it is left out.

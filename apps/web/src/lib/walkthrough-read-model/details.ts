@@ -17,6 +17,7 @@ import {
   TRANSCRIPT_METADATA_SELECT,
   type RawTranscriptRow,
 } from "./details-transcripts";
+import { loadOwnerCategoriesInUse } from "./owner-categories";
 import {
   loadScopedNodeTypes,
   loadTemplatesForNodeTypes,
@@ -274,7 +275,7 @@ export async function getWalkthroughDetails(
     { data: notes, error: notesErr },
     { data: audioRecordings, error: audioErr },
     { data: transcripts, error: transcriptsErr },
-    { nodeTypes: nodeTypeRows, errors: nodeTypeErrors },
+    { nodeTypes: readableNodeTypes, errors: nodeTypeErrors },
     importedPdfAnnotationEditsByAssetPage,
     suiteFields,
     nodeOffsets,
@@ -400,17 +401,23 @@ export async function getWalkthroughDetails(
     }),
   );
   const nodeTypeIconUrlsPromise =
-    storageUrlSigner.attachNodeTypeIconUrls(nodeTypeRows);
+    storageUrlSigner.attachNodeTypeIconUrls(readableNodeTypes);
   const templatesPromise = loadTemplatesForNodeTypes({
     supabase,
-    nodeTypes: nodeTypeRows,
+    nodeTypes: readableNodeTypes,
   });
-  const [floorsWithUrls, , { templates: templateRows, templatesErr }] =
+  // A failed read is an error to log, not a Category this reader may not see.
+  const ownerCategoriesPromise = Object.values(nodeTypeErrors).some(Boolean)
+    ? Promise.resolve([])
+    : loadOwnerCategoriesInUse({ walkthroughId, nodes: nodes ?? [], nodeTypes: readableNodeTypes });
+  const [floorsWithUrls, , { templates: templateRows, templatesErr }, ownerCategories] =
     await Promise.all([
       floorsWithUrlsPromise,
       nodeTypeIconUrlsPromise,
       templatesPromise,
+      ownerCategoriesPromise,
     ]);
+  const nodeTypeRows = [...readableNodeTypes, ...ownerCategories];
 
   const queryErrors = {
     floorsErr,

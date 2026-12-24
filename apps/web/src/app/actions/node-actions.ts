@@ -18,6 +18,7 @@ import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 import { throwOnServerTrouble } from "@/lib/server-trouble";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
+import { isWalkOwnersCategory } from "@/lib/walkthrough-read-model/owner-categories";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
 import { dbErrorReason } from "@/lib/db-error-reason";
@@ -187,9 +188,9 @@ export async function createNodeAction(
     throwOnServerTrouble(nodeTypeErr);
     if (
       nodeTypeErr ||
-      !nodeType ||
-      (nodeType.walkthrough_id !== null &&
-        nodeType.walkthrough_id !== access.walkthroughId)
+      (nodeType
+        ? nodeType.walkthrough_id !== null && nodeType.walkthrough_id !== access.walkthroughId
+        : !(await isWalkOwnersCategory(access.walkthroughId, input.nodeTypeId)))
     ) {
       return { ok: false, reason: "Category not found." };
     }
@@ -378,9 +379,9 @@ export async function updateNodeAction(
       throwOnServerTrouble(nodeTypeErr);
       if (
         nodeTypeErr ||
-        !nodeType ||
-        (nodeType.walkthrough_id !== null &&
-          nodeType.walkthrough_id !== access.walkthroughId)
+        (nodeType
+          ? nodeType.walkthrough_id !== null && nodeType.walkthrough_id !== access.walkthroughId
+          : !(await isWalkOwnersCategory(access.walkthroughId, input.nodeTypeId)))
       ) {
         return { ok: false, reason: "Category not found." };
       }
