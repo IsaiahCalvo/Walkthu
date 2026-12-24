@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "fee9cfd0beb85ff2cbc28fcdbb20462f277b29d8",
+  "surveyCommit": "7a951660a36a8868ea8859e319635e74ca7fe019",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -164,7 +164,7 @@
     "src/components/SwipeActionsRow.css": "55348f02f44a157b7b1946c16f91d9416e183a96931558a7abc225fe4e2c3f3c",
     "src/components/SwipeActionsRow.jsx": "463a8a04edaf4b28fe7b68fd450b06f9d53967c282d5372d02fc63e189346dba",
     "src/components/TextMarkupLinkLayer.jsx": "09af7891bba516a3321e91b8dfc6d58c3e6a68b6b452ff4436ff6e0b9c674298",
-    "src/components/TextSelectionActionBar.css": "793784c2dee52df00a2b9c177d07e342b379f19e3c2660d7068fe0accefff5b9",
+    "src/components/TextSelectionActionBar.css": "f0d78b9fdaf6b26f93738b99af883c5a39246ead25c5057732cc7557bff19416",
     "src/components/TextSelectionActionBar.jsx": "1f483f4f0a1293a2eb82327b5a608fccd00ccab073cce7e085a7c09e7cf47414",
     "src/components/ThinLinesMenu.jsx": "1b0ecabbfe9dc0364a16d9dcf259efd2d3756f15957263b5e90127a156b52d41",
     "src/components/ToolbarsMenu.jsx": "773bc8bd3554ad31d97bbadebb3e8a77955676520e67d811de7bde2c68ae2195",
