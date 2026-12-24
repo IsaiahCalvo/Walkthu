@@ -86,7 +86,7 @@ export async function buildPowerPoint(
         { x: 0.5, y, w: 12.33, h: 0.32, fontSize: 15, bold: true, fit: "shrink" });
       if (here.length) {
         slide.addText(xmlText(here.join("\n")),
-          { x: 0.5, y: y + 0.33, w: 12.33, h: here.length * NOTE_LINE, fontSize: 12, margin: [0, 7, 0, 7], valign: "top" });
+          { x: 0.5, y: y + 0.33, w: 12.33, h: here.length * NOTE_LINE, fontSize: 12, valign: "top" });
       }
       y += 0.33 + here.length * NOTE_LINE + 0.2;
       if (lines.length) y = SLIDE_BOTTOM;
