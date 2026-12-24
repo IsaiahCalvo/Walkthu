@@ -26,6 +26,7 @@ import {
   LIGHTBOX_VIDEO_CLASS,
   LIGHTBOX_VIDEO_ROW_CLASS,
 } from "./media-lightbox-styles";
+import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
 
 const PLAYBACK_RATES = [1, 1.5, 2] as const;
 type PlaybackRate = (typeof PLAYBACK_RATES)[number];
@@ -67,6 +68,22 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
   const item = items[safeIndex];
   const [failed, setFailed] = useState(false);
   const attempt = useRef(0);
+  // One link for as long as it works: a new one rewound and stopped a playing
+  // video every few minutes (#813). When it fails, the newest takes over and
+  // the video goes on from where it was.
+  const [, showNewerLink] = useState(0);
+  const link = item ? steadyMediaLink(item) : null;
+  const goOnFrom = useRef<{ time: number; playing: boolean } | null>(null);
+  const onLinkFailed = () => {
+    const v = videoRef.current;
+    if (dropSteadyMediaLink(item)) {
+      goOnFrom.current = v ? { time: v.currentTime, playing } : null;
+      showNewerLink((n) => n + 1);
+      return;
+    }
+    setPlaying(false);
+    setFailed(true);
+  };
 
   // Each opening starts at the item that was clicked. While it closes it
   // keeps showing the last item, so the fade-out never swaps the picture.
@@ -89,22 +106,25 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
     const v = videoRef.current;
     attempt.current++;
     v?.pause();
+    const from = goOnFrom.current;
+    goOnFrom.current = null;
     if (open) {
-      if (v) v.currentTime = 0;
+      if (v) v.currentTime = from?.time ?? 0;
       setPlaying(false);
-      setProgress(0);
+      if (!from) setProgress(0);
       setFailed(false);
+      if (v && from?.playing) void v.play()?.catch(() => {});
     }
     return () => {
       attempt.current++;
       v?.pause();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [item?.id, item?.signedUrl, open]);
+  }, [item?.id, link, open]);
 
   useEffect(() => {
     if (videoRef.current) videoRef.current.playbackRate = rate;
-  }, [rate, item?.id, item?.signedUrl]);
+  }, [rate, item?.id, link]);
 
   const close = useCallback(() => {
     if (videoRef.current) videoRef.current.pause();
@@ -266,17 +286,17 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
             </button>
           )}
 
-          {failed || !item.signedUrl ? (
+          {failed || !link ? (
             <p role="alert" className="pointer-events-none absolute inset-x-14 z-10 text-center text-sm text-[var(--ink)]">
-              {isVideo && item.signedUrl ? "Couldn’t play this video. Press Play to retry."
+              {isVideo && link ? "Couldn’t play this video. Press Play to retry."
                 : isImage ? "Photo unavailable." : "Video unavailable."}
             </p>
           ) : null}
           {isImage && (
             <img
               key={item.id}
-              src={item.signedUrl ?? undefined}
-              onError={() => setFailed(true)}
+              src={link ?? undefined}
+              onError={onLinkFailed}
               alt=""
               className={LIGHTBOX_IMAGE_CLASS}
               style={CHECKERBOARD_STYLE}
@@ -287,14 +307,14 @@ export function MediaLightbox({ open, items, initialIndex, onClose }: MediaLight
             <video
               ref={videoRef}
               key={item.id}
-              src={item.signedUrl ?? undefined}
+              src={link ?? undefined}
               className={LIGHTBOX_VIDEO_CLASS}
               playsInline
               preload="metadata"
               data-testid="lightbox-video"
               onPlaying={() => { setFailed(false); setPlaying(true); startProgressLoop(); }}
               onPause={() => setPlaying(false)}
-              onError={() => { setPlaying(false); setFailed(true); }}
+              onError={onLinkFailed}
               onEnded={() => {
                 setPlaying(false);
                 setProgress(1);
