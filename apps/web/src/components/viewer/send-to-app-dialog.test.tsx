@@ -106,7 +106,7 @@ it("makes a new project on the way, and a refusal stays in the window with the p
   expect(sendButton().disabled).toBe(true);
   fireEvent.change(name, { target: { value: "Lobby" } });
   await act(async () => { fireEvent.click(sendButton()); });
-  expect((await screen.findByRole("alert")).textContent).toBe("Could not send the job file. Check your connection and try again.");
+  expect((await screen.findByRole("alert")).textContent).toBe("Could not send the job file. We can’t reach the server. Check your connection and try again.");
   expect(popup.close).toHaveBeenCalledOnce();
   expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("Lobby");
   expect(sendButton().disabled).toBe(false);

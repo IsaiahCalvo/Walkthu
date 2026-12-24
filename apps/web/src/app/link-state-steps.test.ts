@@ -33,6 +33,8 @@ describe("links drawn as buttons take the button steps (#945)", () => {
 
   it("the Home rail has no app links (KAL-917); its menu rows are menu items, so they take the menu's hover and press", () => {
     expect(homeSidebar).not.toMatch(/Open Survey|Open Plot|APP_LINK/);
+    // One account menu for Home and the document's rail (KAL-1001).
+    expect(homeSidebar).toContain("<AccountMenu");
     const accountMenu = read("../components/account-menu.tsx");
     expect(accountMenu).toContain('aria-label="Account menu"');
     expect(accountMenu).toContain('role={leaving ? undefined : "menu"}');
