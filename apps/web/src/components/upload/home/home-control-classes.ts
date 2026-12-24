@@ -51,8 +51,9 @@ const BUTTON_KIND: Record<ButtonKind, string> = {
   ghost: "border-[var(--edge)] text-[var(--ink)] disabled:border-[var(--border-1)]",
   /** Survey's quiet word (btn ghost): no box, grey words that brighten on hover. */
   word: "border-transparent bg-transparent text-[var(--text-secondary)] enabled:hover:text-[var(--ink)]",
-  primary: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
-  danger: "border-[var(--danger-fill)] bg-[var(--danger-fill)] text-[var(--on-destructive)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
+  // The edge steps with the fill, or a darker line stays round the hover.
+  primary: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] enabled:hover:border-[var(--accent-hover)] enabled:active:border-[var(--accent-pressed)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
+  danger: "border-[var(--danger-fill)] bg-[var(--danger-fill)] text-[var(--on-destructive)] enabled:hover:border-[var(--danger-hover)] enabled:active:border-[var(--danger-pressed)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
   "danger-outline": "border-[var(--danger-text)] text-[var(--danger-text)] disabled:border-[var(--border-1)]",
   /** Survey's Sign in button: a coral line and coral words, no fill. */
   "accent-outline": "border-[var(--accent)] text-[var(--accent)]",
@@ -120,7 +121,9 @@ export const DOCUMENT_BUTTONS = "flex flex-none items-center gap-1.5 phone:gap-2
 // Keep the 28px painted height even for a coarse pointer. An extra 8px on
 // each side gives the full 44px hit area without shifting the header.
 const DOC_CONTROL = "relative h-7! min-h-7! text-[11px]! after:absolute after:-inset-y-2 after:inset-x-0";
-export const DOCUMENT_EXPORT = `${BUTTON} ${DOC_CONTROL} px-2!`;
+/** A ghost button on the ground: the ground's own hover and press, which show there. */
+export const GROUND_BUTTON = `${BUTTON} enabled:hover:bg-[var(--hover-ground)] enabled:active:bg-[var(--pressed-ground)]`;
+export const DOCUMENT_EXPORT = `${GROUND_BUTTON} ${DOC_CONTROL} px-2!`;
 export const DOCUMENT_NEW = `${BUTTON_PRIMARY} ${DOC_CONTROL} px-2! phone:px-2.5!`;
 
 /**

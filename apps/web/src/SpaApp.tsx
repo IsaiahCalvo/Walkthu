@@ -19,7 +19,7 @@ import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { TooltipHost } from "@/components/tooltip-host";
 import { HomeBoot } from "@/components/tab-shell/home-boot";
 import type { CurrentUser } from "@/lib/auth";
-import { isDesktopApp } from "@/lib/desktop/desktop-app";
+import { keepsWalksHere, useKeepsWalksHere } from "@/lib/desktop/offline-copies";
 import { DesktopOffline } from "@/components/desktop/desktop-offline";
 import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
@@ -154,6 +154,7 @@ function SpaShell() {
   const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(null);
   // index.html's frame (#954) shows until the account is known; the quiet
   // loading screen would paint over it with a blank page in between.
+  const keepsWalks = useKeepsWalksHere();
   const [holdBootFrame] = useState(() => bootFrameShown());
   const [bootHome] = useState(() => holdBootFrame && window.location.pathname === "/");
 
@@ -189,8 +190,8 @@ function SpaShell() {
       if (!cancelled) setBootstrap(data ?? signedOut());
     };
     let stopAccount: (() => void) | undefined;
-    if (isDesktopApp()) {
-      // The desktop app opens signed in with no internet (KAL-993).
+    if (keepsWalksHere()) {
+      // Where walks are kept the app opens signed in with no internet (KAL-993, KAL-1001).
       void import("@/lib/desktop/kept-account").then(({ watchDesktopAccount }) => {
         if (!cancelled) stopAccount = watchDesktopAccount(ask, show);
       });
@@ -248,7 +249,7 @@ function SpaShell() {
       )}
       <AppearanceSync />
       <CrashReporter />
-      {isDesktopApp() && user && !blockedFromNightly ? <DesktopOffline key={user.id} userId={user.id} /> : null}
+      {keepsWalks && user && !blockedFromNightly ? <DesktopOffline key={user.id} userId={user.id} /> : null}
       <FocusRingSource />
       <KeepOnScreen />
       <TooltipHost />

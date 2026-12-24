@@ -15,7 +15,7 @@ const manifest = JSON.parse(read("../../../vendor/survey-home/manifest.json").to
 describe("Survey's Home rules", () => {
   it("are Survey's copies, unedited", () => {
     const files = Object.keys(manifest.files);
-    expect(files.sort()).toEqual(["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/utils/failureWords.js", "src/utils/userColors.js"]);
+    expect(files.sort()).toEqual(["src/home/accountName.js", "src/home/countLabel.js", "src/home/documentSelection.js", "src/home/fileNameDisplay.js", "src/home/paperTemplates.js", "src/utils/failureWords.js", "src/utils/userColors.js"]);
     for (const file of files) {
       const bytes = read(`../../../vendor/survey-home/${file.split("/").pop()}`);
       expect(createHash("sha256").update(bytes).digest("hex"), file).toBe(manifest.files[file]);

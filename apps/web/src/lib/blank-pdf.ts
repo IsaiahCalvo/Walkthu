@@ -1,4 +1,5 @@
 import { PAGE_SIZE_PRESETS, presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
+import { PAPER_TEMPLATES, templateMarks, type PaperTemplateId, type PaperTone } from "@/vendor/survey-home/paperTemplates.js";
 
 /**
  * A new blank document made in the browser, as Survey's (utils/blankPdf.js):
@@ -19,6 +20,18 @@ export const BLANK_PAPERS = [
 ] as const;
 export type BlankPaper = (typeof BLANK_PAPERS)[number]["id"];
 
+/** One tap makes this many pages of notebook paper, as in Survey. */
+export { NOTEBOOK_PAGES } from "@/vendor/survey-home/paperTemplates.js";
+
+/** Line colour (0 to 1) and weight (points) of a template's tones: Survey's
+ * PAPER_TONES (utils/blankPagePaper.js). */
+const TONES: Record<PaperTone, { rgb: [number, number, number]; thickness: number }> = {
+  rule: { rgb: [0.72, 0.8, 0.9], thickness: 0.5 },
+  major: { rgb: [0.48, 0.62, 0.8], thickness: 0.75 },
+  margin: { rgb: [0.88, 0.45, 0.45], thickness: 0.75 },
+  ink: { rgb: [0.35, 0.35, 0.38], thickness: 0.6 },
+};
+
 export const MAX_BLANK_PAGES = 100;
 
 export function clampBlankPages(value: unknown): number {
@@ -26,7 +39,7 @@ export function clampBlankPages(value: unknown): number {
   return Number.isFinite(count) && count >= 1 ? Math.min(MAX_BLANK_PAGES, count) : 1;
 }
 
-export type PaperMark = { x1: number; y1: number; x2: number; y2: number };
+export type PaperMark = { x1: number; y1: number; x2: number; y2: number; tone?: PaperTone };
 
 /** The lines a paper puts on one page, in PDF points; a dot is a line with no length. */
 export function paperMarks(paper: BlankPaper, width: number, height: number, metric = false): PaperMark[] {
@@ -58,12 +71,17 @@ export function uniqueDocumentName(base: string, existing: readonly string[]): s
   return name;
 }
 
+function isTemplate(paper: BlankPaper | PaperTemplateId): paper is PaperTemplateId {
+  return !BLANK_PAPERS.some(({ id }) => id === paper) && PAPER_TEMPLATES.some(({ id }) => id === paper);
+}
+
 export async function buildBlankPdf({ title, sizeId, orientation, pages, paper }: {
   title: string;
   sizeId: string;
   orientation: PageOrientation;
   pages: number;
-  paper: BlankPaper;
+  /** One of the four plain papers, or one of Survey's templates. */
+  paper: BlankPaper | PaperTemplateId;
 }): Promise<File> {
   const { PDFDocument, rgb, LineCapStyle } = await import("pdf-lib");
   const { widthPt, heightPt } = presetPageSizePt(sizeId, orientation) ?? { widthPt: 612, heightPt: 792 };
@@ -71,17 +89,21 @@ export async function buildBlankPdf({ title, sizeId, orientation, pages, paper }
   doc.setTitle(title);
   doc.setCreator("Walkthru");
   doc.setProducer("Walkthru");
-  const marks = paperMarks(paper, widthPt, heightPt, METRIC.has(sizeId));
+  const metric = METRIC.has(sizeId);
+  const marks: readonly PaperMark[] = isTemplate(paper)
+    ? templateMarks(paper, { width: widthPt, height: heightPt }, metric)
+    : paperMarks(paper, widthPt, heightPt, metric);
   let pattern: Awaited<ReturnType<typeof doc.embedPage>> | null = null;
   if (marks.length) {
     const sheet = (await PDFDocument.create()).addPage([widthPt, heightPt]);
     const dots = paper === "dots";
     for (const mark of marks) {
+      const tone = TONES[mark.tone ?? "rule"];
       sheet.drawLine({
         start: { x: mark.x1, y: mark.y1 },
         end: { x: mark.x2, y: mark.y2 },
-        thickness: dots ? 1.6 : 0.5,
-        color: rgb(0.72, 0.8, 0.9),
+        thickness: dots ? 1.6 : tone.thickness,
+        color: rgb(...tone.rgb),
         ...(dots ? { lineCap: LineCapStyle.Round } : {}),
       });
     }

@@ -203,6 +203,24 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
     nextOffset: null,
   });
 
+  const many = async () => ({
+    projects: Array.from({ length: 9 }, (_, at) => ({ id: `p${at + 1}`, name: `Project ${at + 1}`, role: "editor" })),
+    previousOffset: null,
+    nextOffset: null,
+  });
+
+  it("has a search over the list, as Survey's, and opens on it", async () => {
+    render(<MoveToProjectDialog count={1} initialMode="move" onConfirm={vi.fn()} onClose={vi.fn()} loadProjects={many} />);
+    const search = await screen.findByRole("searchbox", { name: "Search projects" });
+    expect(document.activeElement).toBe(search);
+    fireEvent.change(search, { target: { value: "project 7" } });
+    expect(screen.getAllByRole("option").map((item) => item.textContent)).toEqual(["Project 7"]);
+    cleanup();
+    render(<MoveToProjectDialog count={1} initialMode="move" onConfirm={vi.fn()} onClose={vi.fn()} loadProjects={list} />);
+    await screen.findByRole("option", { name: "Roof" });
+    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search projects" }));
+  });
+
   it("takes the focus on its search on a desktop, and the list behind takes no keys", async () => {
     stubPhoneMedia(false);
     render(<Home startSelectMode />);
@@ -225,7 +243,7 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
     );
     await screen.findByRole("option", { name: "Roof" });
     expect(screen.getByTestId("move-to-project-line").textContent)
-      .toBe("Moves it into the project you pick.Also leaves: Lobby, Roof and Annex");
+      .toBe("Moves the documents into the chosen project.Also leaves: Lobby, Roof and Annex");
     fireEvent.click(screen.getByRole("option", { name: "Roof" }));
     expect(screen.getByTestId("move-to-project-also").textContent).toBe("Also leaves: Lobby and Annex");
     fireEvent.click(screen.getByRole("radio", { name: "Copy" }));
@@ -233,20 +251,24 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
   });
 
   it("says a Move from a project's own list leaves only that project", () => {
-    expect(changeProjectLine("move", 2, ["Lobby"])).toEqual({ line: "Moves them out of Lobby into the project you pick.", also: null });
-    expect(changeProjectLine("move", 1, [])).toEqual({ line: "Adds it to the project you pick.", also: null });
+    const line = "Moves the documents into the chosen project.";
+    expect(changeProjectLine("move", ["Lobby"])).toEqual({ line, also: null });
+    expect(changeProjectLine("move", [])).toEqual({ line, also: null });
+    expect(changeProjectLine("copy", ["Lobby"])).toEqual({
+      line: "Copies the documents into the chosen project; originals stay where they are.", also: null,
+    });
   });
 
   it("is the phone's bottom sheet on a phone, with Move here pinned at its foot (P1)", async () => {
     stubPhoneMedia(true);
     const onClose = vi.fn();
     render(
-      <MoveToProjectDialog count={2} initialMode="move" onConfirm={vi.fn()} onClose={onClose} loadProjects={list} />,
+      <MoveToProjectDialog count={2} initialMode="move" onConfirm={vi.fn()} onClose={onClose} loadProjects={many} />,
     );
     const sheet = await screen.findByTestId("move-to-project-dialog");
     expect(sheet.className).toContain("phone-sheet");
     expect(sheet.querySelector(".phone-sheet__foot")?.textContent).toContain("Move here");
-    expect(within(sheet).getByRole("searchbox", { name: "Search projects" }).className).toContain("phone:text-[16px]");
+    expect((await within(sheet).findByRole("searchbox", { name: "Search projects" })).className).toContain("phone:text-[16px]");
     fireEvent.click(within(sheet).getByRole("button", { name: "Close move or copy to a project" }));
     expect(onClose).toHaveBeenCalled();
   });

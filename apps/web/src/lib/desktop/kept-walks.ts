@@ -10,8 +10,9 @@ import {
   walkKey,
 } from "./kept-store";
 
-// Every walk opened in the desktop app is kept whole on the computer: what
-// the server says is in it, and its plans, photos, videos and recordings.
+// Every walk opened in the desktop app, and every walk made available offline
+// in a browser, is kept whole on the computer: what the server says is in it,
+// and its plans, photos, videos and recordings.
 // This decides what is kept and fetches it, quietly, after a walk opened;
 // desktop/worker-data.js answers from it when the server can't be reached.
 
@@ -24,6 +25,8 @@ type KeptWalk = {
   files: Record<string, number>;
   /** Not whole yet, or a save reached the server since it was last read. */
   behind?: boolean;
+  /** Kept on purpose ("Make available offline"): it never goes to make room. */
+  pinned?: boolean;
 };
 export type KeptIndex = { owner: string; walks: Record<string, KeptWalk> };
 
@@ -180,13 +183,14 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
     await dropFiles(cache, index, files);
   }
 
-  /** Room for one more file: walks opened longest ago go, never unsent work. */
+  /** Room for one more file: walks opened longest ago go, never unsent work
+   * and never one kept on purpose. */
   async function makeRoom(id: string, more: number): Promise<boolean> {
     for (;;) {
       const index = await list();
       if (keptBytes(index) + more <= env.limitBytes) return true;
       const oldest = Object.entries(index.walks)
-        .filter(([other]) => other !== id)
+        .filter(([other, walk]) => other !== id && !walk.pinned)
         .sort(([, a], [, b]) => a.openedAt - b.openedAt);
       let dropped = false;
       for (const [other] of oldest) {
@@ -305,6 +309,13 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
     async adopt(id: string, files: Record<string, number>) {
       await change((index) => void (index.walks[id] = { openedAt: env.now(), files, behind: true }));
       await keepJson(await env.open(), walkKey(id), {});
+    },
+
+    /** Kept on purpose, until it is dropped. */
+    async pin(id: string) {
+      await change((index) => {
+        if (index.walks[id]) index.walks[id].pinned = true;
+      });
     },
 
     /** Marks a walk to be read again, also after the app was closed. */

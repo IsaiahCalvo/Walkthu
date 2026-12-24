@@ -50,7 +50,7 @@ describe("Archive", () => {
     expect(screen.getByTestId("select-mode-toggle").getAttribute("aria-disabled")).toBe("true");
     cleanup();
     render(<ArchivePanel onRestore={vi.fn()} />);
-    await screen.findByText("School");
+    await screen.findByRole("list", { name: "Archived documents and projects" });
     fireEvent.change(screen.getByRole("searchbox", { name: "Search archive" }), { target: { value: "gym" } });
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(names()).toEqual(["School", "Office", "Annex"]);
@@ -58,7 +58,7 @@ describe("Archive", () => {
 
   it("sorts by name and back to newest archived first", async () => {
     render(<ArchivePanel onRestore={vi.fn()} />);
-    await screen.findByText("School");
+    await screen.findByRole("list", { name: "Archived documents and projects" });
     fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
     expect(names()).toEqual(["Annex", "Office", "School"]);
     fireEvent.click(screen.getByRole("button", { name: "Sort by Name" }));
@@ -72,22 +72,22 @@ describe("Archive", () => {
     const onRestore = vi.fn();
     mocks.setArchived.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false });
     render(<ArchivePanel onRestore={onRestore} />);
-    await screen.findByText("School");
+    await screen.findByRole("list", { name: "Archived documents and projects" });
     fireEvent.click(screen.getByTestId("select-mode-toggle"));
     fireEvent.click(screen.getByRole("button", { name: "Select all" }));
     fireEvent.click(document.querySelector("[data-archive-row='three']")!, { metaKey: true });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Restore" }));
+      fireEvent.click(within(screen.getByRole("toolbar")).getByRole("button", { name: "Restore" }));
     });
     expect(mocks.setArchived.mock.calls).toEqual([["one", false], ["two", false]]);
     expect(onRestore).toHaveBeenCalled();
     expect(names()).toEqual(["Office", "Annex"]);
-    expect((await screen.findByTestId("home-toast")).textContent).toBe("1 restored, 1 failed");
+    expect((await screen.findByTestId("home-toast")).textContent).toBe("1 restored, 1 failedUndo");
   });
 
   it("deletes the picks forever only after a confirm", async () => {
     render(<ArchivePanel onRestore={vi.fn()} />);
-    await screen.findByText("School");
+    await screen.findByRole("list", { name: "Archived documents and projects" });
     fireEvent.click(screen.getByTestId("select-mode-toggle"));
     fireEvent.click(document.querySelector("[data-archive-row='one']")!);
     fireEvent.click(document.querySelector("[data-archive-row='three']")!, { shiftKey: true });
@@ -129,7 +129,7 @@ describe("Archive", () => {
 
   it("picks every row on Cmd/Ctrl+A and lets go on Escape (D15)", async () => {
     render(<ArchivePanel onRestore={vi.fn()} />);
-    await screen.findByText("School");
+    await screen.findByRole("list", { name: "Archived documents and projects" });
     fireEvent.keyDown(window, { key: "a", metaKey: true });
     expect(document.querySelectorAll("[aria-pressed='true'][data-archive-row]")).toHaveLength(3);
     fireEvent.keyDown(window, { key: "Escape" });

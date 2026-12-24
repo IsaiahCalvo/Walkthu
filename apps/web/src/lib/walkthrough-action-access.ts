@@ -1,6 +1,7 @@
 import "server-only";
 
 import { WALKTHROUGH_ACCESS_UNRESOLVED } from "@/lib/server-trouble";
+import { WALKTHROUGH_LOCKED } from "@/lib/walkthrough-lock-copy";
 import {
   resolveWalkthroughAccess,
   type WalkthroughAccess,
@@ -19,6 +20,8 @@ export async function authorizeWalkthroughAction(input: {
    * access": a save kept offline takes "no" as final (server-trouble.ts).
    */
   failOnTrouble?: boolean;
+  /** Finishing what was already running when the lock came (a recording). */
+  allowLocked?: boolean;
 }): Promise<WalkthroughAccess | null> {
   if (!input.walkthroughId || !input.userId) return null;
 
@@ -43,6 +46,12 @@ export async function authorizeWalkthroughAction(input: {
       : input.permission === "write"
         ? access.canWrite
         : access.canManage;
+
+  // Failing, not answering "no access": a change waiting on the device takes
+  // "no" as final and lets go of it; this way it waits for the unlock.
+  if (allowed && access.lock && input.permission === "write" && !input.allowLocked) {
+    throw new Error(WALKTHROUGH_LOCKED);
+  }
 
   return allowed ? access : null;
 }

@@ -382,13 +382,13 @@ describe("Select mode", () => {
     fireEvent.click(row(last), { shiftKey: true });
     expect(count()).toBe("3 selected");
     // The bar's actions, Survey's order on the count row: Duplicate, Move,
-    // Copy, Share, Delete; Download and Add labels… in its More menu.
+    // Copy, Share, Delete; Download, Add labels… and Export list (CSV) in its More menu.
     const bar = screen.getByTestId("select-mode-bar");
     expect(bar.closest("[data-home-count-row], [data-testid='home-count-row']")).not.toBeNull();
     const actions = Array.from(bar.querySelectorAll("[data-select-action]")).map((button) => button.getAttribute("data-select-action"));
     expect(actions).toEqual(["duplicate", "move", "copy", "share", "delete"]);
     fireEvent.click(screen.getByTestId("select-action-more"));
-    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Download", "Add labels…"]);
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Download", "Add labels…", "Export list (CSV)"]);
     fireEvent.keyDown(screen.getByRole("menu", { name: "More actions" }), { key: "Escape" });
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByTestId("select-mode-bar")).toBeTruthy();
