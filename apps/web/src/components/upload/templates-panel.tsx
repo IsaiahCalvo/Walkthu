@@ -36,6 +36,7 @@ import type { SwipeAction } from "./home/swipe-actions-row";
 import {
   NO_OTHER_TEMPLATE_REASON,
   TEMPLATE_LIMIT_DUPLICATE_REASON,
+  TEMPLATE_LIMIT_REASON,
   categoryCountLabel,
   categoryMenuItems,
   phoneShowsDetail,
@@ -53,6 +54,7 @@ import {
   rememberIncomingShares,
   showIncomingShares,
 } from "./templates/incoming-shares-hint";
+import { planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { DialogScrim } from "@/components/dialog-presence";
@@ -279,9 +281,9 @@ export function TemplatesPanel({
   useEffect(() => {
     if (!error) return;
     showToast({
-      text: error,
+      text: planLimitWords(error),
       kind: "error",
-      action: isTemplateLimitError(error) ? { label: "Upgrade to Pro", onClick: handleUpgradeClick } : undefined,
+      action: isTemplateLimitError(error) && !purchaseUiHidden() ? { label: "Upgrade to Pro", onClick: handleUpgradeClick } : undefined,
     });
     setError(null);
   });
@@ -694,7 +696,8 @@ export function TemplatesPanel({
 
   function startCreateTemplate() {
     if (atTemplateLimit) {
-      handleUpgradeClick();
+      if (purchaseUiHidden()) showToast({ text: TEMPLATE_LIMIT_REASON, kind: "error" });
+      else handleUpgradeClick();
       return;
     }
     // A new template opens once made, so unsaved look edits ask first.
@@ -713,7 +716,7 @@ export function TemplatesPanel({
       allSelected={allTemplatesSelected}
       onDuplicateSelected={() => duplicateTemplates(visibleSelectedTemplateIds)}
       duplicateDisabled={atTemplateLimit}
-      duplicateDisabledReason={atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined}
+      duplicateDisabledReason={atTemplateLimit ? planLimitWords(TEMPLATE_LIMIT_DUPLICATE_REASON) : undefined}
       onShareSelected={() => openTemplateShareDialog(visibleSelectedTemplateIds)}
       onDeleteSelected={() => deleteTemplatesAndRefocus(visibleSelectedTemplateIds)}
       onExplain={explain}

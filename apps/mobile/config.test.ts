@@ -18,6 +18,24 @@ describe("native app identity", () => {
     expect(eas.build.production.autoIncrement).toBe(true);
   });
 
+  it("wears the app's real name, on the phone and in every permission question", () => {
+    expect(config.name).toBe("Walkthru");
+    const { NSMicrophoneUsageDescription, NSCameraUsageDescription, NSPhotoLibraryUsageDescription } = config.ios.infoPlist;
+    for (const words of [NSMicrophoneUsageDescription, NSCameraUsageDescription, NSPhotoLibraryUsageDescription]) {
+      expect(words).toMatch(/^Walkthru /);
+    }
+  });
+
+  it("takes the store build number from the store build", () => {
+    vi.stubEnv("WALKTHRU_BUILD_NUMBER", "1234");
+    expect(configure({ config }).ios.buildNumber).toBe("1234");
+    expect(configure({ config }).android.versionCode).toBe(1234);
+    vi.stubEnv("WALKTHRU_BUILD_NUMBER", "1.2");
+    expect(() => configure({ config })).toThrow("WALKTHRU_BUILD_NUMBER");
+    vi.stubEnv("WALKTHRU_BUILD_NUMBER", "");
+    expect(configure({ config }).android.versionCode).toBeUndefined();
+  });
+
   it("keeps camera and microphone available when the library picker is installed", () => {
     // Expo's image picker blocks these permissions app-wide when set to false.
     const [, picker] = config.plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === "expo-image-picker");

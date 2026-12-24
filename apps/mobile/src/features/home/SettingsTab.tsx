@@ -408,9 +408,8 @@ export function SettingsTab({
             </View>
           ) : (
             <View style={styles.well}>
-              {plan ? <Row label="Plan" value={plan.charAt(0).toUpperCase() + plan.slice(1)} last /> : null}
-              <Text style={type.body}>Your plan and workspace are managed in Walkthru on the web.</Text>
-              {webButton("subscription")}
+              {/* The plan by name only: the store apps sell nothing and link to nothing sold outside them. */}
+              <Row label="Plan" value={plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : "Not known yet"} last />
             </View>
           )}
         </ScrollView>

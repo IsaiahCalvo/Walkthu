@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Walkthrough",
+    "name": "Walkthru",
     "slug": "walkthrough",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/app-icon-1024.png",
     "scheme": "walkthrough",
@@ -11,13 +11,13 @@
       "supportsTablet": true,
       "userInterfaceStyle": "automatic",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Walkthrough records master audio during site visits.",
-        "NSCameraUsageDescription": "Walkthrough captures photos and muted videos during site visits.",
+        "NSMicrophoneUsageDescription": "Walkthru records your voice and the sounds around you while you walk a site.",
+        "NSCameraUsageDescription": "Walkthru takes the photos and silent videos you add to a walk.",
         "UIBackgroundModes": [
           "audio"
         ],
         "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "Walkthrough lets you attach photos from your library to site visits."
+        "NSPhotoLibraryUsageDescription": "Walkthru lets you pick photos from your library to add to a walk."
       },
       "bundleIdentifier": "com.kalvoe.walkthrough",
       "appleTeamId": "T3KR4X5869",
@@ -134,22 +134,23 @@
       },
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "plugins": [
       [
         "expo-audio",
         {
-          "microphonePermission": "Walkthrough records master audio during site visits.",
+          "microphonePermission": "Walkthru records your voice and the sounds around you while you walk a site.",
           "enableBackgroundRecording": true
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Walkthrough captures photos and muted videos during site visits.",
-          "microphonePermission": "Walkthrough records master audio during site visits.",
+          "cameraPermission": "Walkthru takes the photos and silent videos you add to a walk.",
+          "microphonePermission": "Walkthru records your voice and the sounds around you while you walk a site.",
           "recordAudioAndroid": false
         }
       ],
@@ -157,9 +158,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Walkthrough lets you attach photos from your library to site visits.",
-          "cameraPermission": "Walkthrough captures photos and muted videos during site visits.",
-          "microphonePermission": "Walkthrough records master audio during site visits."
+          "photosPermission": "Walkthru lets you pick photos from your library to add to a walk.",
+          "cameraPermission": "Walkthru takes the photos and silent videos you add to a walk.",
+          "microphonePermission": "Walkthru records your voice and the sounds around you while you walk a site."
         }
       ],
       "./plugins/withIosBuildFixes",

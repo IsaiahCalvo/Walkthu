@@ -12,8 +12,9 @@ export const READ_ONLY_REASONS = {
   share: "Only the template owner can share this template.",
   delete: "Only the template owner can delete this template.",
 } as const;
-export const TEMPLATE_LIMIT_DUPLICATE_REASON = "Free plan limit reached. Upgrade to Pro to duplicate.";
-export const TEMPLATE_LIMIT_COPY_REASON = "Free plan limit reached. Upgrade to Pro to copy.";
+// No "Upgrade": the store apps point at nothing sold outside them (Apple 3.1.1).
+export const TEMPLATE_LIMIT_DUPLICATE_REASON = "Free plan limit reached.";
+export const TEMPLATE_LIMIT_COPY_REASON = "Free plan limit reached.";
 export const NO_OTHER_TEMPLATE_REASON = "Make another template first.";
 export const SHARED_BADGE_REASON = "Shared with you. Only its owner can change it.";
 export const SHARED_NOT_SELECTABLE = "Shared templates can’t be selected. Only their owner can change them.";

@@ -26,8 +26,8 @@ describe("the phone's Templates rules", () => {
       .toEqual(["Rename", "Duplicate", "Copy", "Share", "Delete"]);
     const shared = templateMenuItems({ readOnly: true, atTemplateLimit: true });
     expect(shared.find((item) => item.action === "rename")?.disabledReason).toBe("Only the template owner can rename this template.");
-    expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBe("Free plan limit reached. Upgrade to Pro to duplicate.");
-    expect(shared.find((item) => item.action === "copy")?.disabledReason).toBe("Free plan limit reached. Upgrade to Pro to copy.");
+    expect(shared.find((item) => item.action === "duplicate")?.disabledReason).toBe("Free plan limit reached.");
+    expect(shared.find((item) => item.action === "copy")?.disabledReason).toBe("Free plan limit reached.");
     expect(categoryMenuItems({ hasOtherOwnTemplate: false }).filter((item) => item.disabledReason).map((item) => item.action)).toEqual(["move", "copy"]);
     expect(categoryMenuItems({ hasOtherOwnTemplate: true, offline: true }).filter((item) => !item.disabledReason).map((item) => item.action)).toEqual(["rename"]);
     expect(deleteTemplatesConfirm(2).title).toBe("Delete 2 templates forever?");

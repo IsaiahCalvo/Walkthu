@@ -70,11 +70,15 @@ it("shows the suite's sections in order and opens each one's web page inside the
   const order = ["General", "Nodes", "Capture & Audio", "Connected services", "Subscription"];
   expect(tabs.filter((label) => order.includes(label!))).toEqual(order);
   expect(screen.getByText("person@example.com")).toBeTruthy();
-  for (const [label, tab] of [["Nodes", "nodes"], ["Capture & Audio", "capture"], ["Subscription", "subscription"]] as const) {
+  for (const [label, tab] of [["Nodes", "nodes"], ["Capture & Audio", "capture"]] as const) {
     fireEvent.click(screen.getByLabelText(label));
     await act(async () => fireEvent.click(screen.getByText("Open on the web")));
     expect(new URL(mocks.open.mock.calls.at(-1)![0]).search).toBe(`?section=settings&tab=${tab}`);
   }
+  // The store apps sell nothing: the plan by name, with no way out to buy one.
+  fireEvent.click(screen.getByLabelText("Subscription"));
+  expect(screen.getByText("Plan")).toBeTruthy();
+  expect(screen.queryByText("Open on the web")).toBeNull();
   fireEvent.click(screen.getByLabelText("Connected services"));
   expect(screen.getByText("Kal Voe account")).toBeTruthy();
   expect(screen.getByText("Linked")).toBeTruthy();

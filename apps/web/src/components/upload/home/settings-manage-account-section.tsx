@@ -2,8 +2,9 @@
 
 import { buttonClass } from "./home-control-classes";
 import { useState, useTransition } from "react";
-import type { BillingPlanId } from "@/lib/account-plan";
+import { PLAN_CONFIGS, type AccountPlan, type BillingPlanId } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
+import { purchaseUiHidden } from "@/lib/purchase-ui";
 import type { SettingsUser } from "./home-types";
 import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
 import {
@@ -11,6 +12,16 @@ import {
   type PlanPickerView,
 } from "./settings-plan-picker";
 import { useSuitePlanSync } from "./use-suite-plan-sync";
+
+/** The plan by name, for the phone app (Survey's native-plan-status card). */
+function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
+  return (
+    <div data-testid="native-plan-status" className="rounded-[8px] p-4" style={{ border: "1px solid var(--border-strong)" }}>
+      <p className="text-[14px] font-bold">{PLAN_CONFIGS[plan].name}</p>
+      <p className="mt-1 text-[12px] text-[var(--text-3)]">{company ? `Through ${company}` : "Current plan"}</p>
+    </div>
+  );
+}
 
 export function ManageAccountSection({
   user,
@@ -30,6 +41,7 @@ export function ManageAccountSection({
     ? workspace.role === "owner"
     : user.accountPlan === "pro" || user.accountPlan === "enterprise";
   const isDeveloper = user.accountPlan === "developer";
+  const [hidesBuying] = useState(() => purchaseUiHidden());
 
   // Opening Subscription checks the plan again (KAL-856); Home checks it
   // when Walkthru opens.
@@ -83,7 +95,7 @@ export function ManageAccountSection({
         />
       ) : null}
 
-      {canManageBilling ? (
+      {canManageBilling && !hidesBuying ? (
         <div className="mb-4 text-center">
           <button
             type="button"
@@ -96,7 +108,9 @@ export function ManageAccountSection({
         </div>
       ) : null}
 
-      <PlanPickerSection
+      {hidesBuying ? <PlanName plan={user.accountPlan} company={workspace?.name} /> : null}
+
+      {hidesBuying ? null : <PlanPickerSection
         view={planView}
         accountPlan={user.accountPlan}
         billingPlanId={user.billingPlanId}
@@ -109,7 +123,7 @@ export function ManageAccountSection({
           openBillingEndpoint("checkout", billingPlanId)
         }
         onStartEnterprise={() => openBillingEndpoint("checkout", "enterprise")}
-      />
+      />}
 
       {error ? (
         <div

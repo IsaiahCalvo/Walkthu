@@ -37,6 +37,7 @@ import {
   SuiteImportRoute,
   SettingsAliasRoute,
   SuiteLegalRoute,
+  DeleteAccountRoute,
   NotFoundRoute,
   SharedWalkthroughRoute,
   SurveyProjectWalkRoute,
@@ -95,6 +96,9 @@ function RouteSwitch({
   }
   if (pathname === "/terms" || pathname === "/terms/") {
     return <SuiteLegalRoute page="terms" />;
+  }
+  if (pathname === "/delete-account" || pathname === "/delete-account/") {
+    return <DeleteAccountRoute />;
   }
 
   const walkMatch = /^\/walkthroughs\/([^/]+)\/?$/.exec(pathname);

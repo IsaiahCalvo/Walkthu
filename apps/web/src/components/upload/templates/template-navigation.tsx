@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode, ty
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { usePhoneLayout } from "@/lib/phone-layout";
+import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
@@ -312,7 +313,8 @@ export function TemplateMainAction({
   pending?: boolean;
   short?: boolean;
 }) {
-  if (atTemplateLimit) {
+  // The phone app sells nothing: New template stays, and says the limit.
+  if (atTemplateLimit && !purchaseUiHidden()) {
     return (
       <button type="button" onClick={onUpgradeClick} className={`${BUTTON_PRIMARY} ${PHONE_CONTROL}`}>
         Upgrade to Pro
