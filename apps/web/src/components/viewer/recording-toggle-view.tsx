@@ -130,6 +130,8 @@ export function RecordingToggleView({
           disabled={isPending || isUploading}
           aria-busy={isUploading || undefined}
           aria-label={isUploading ? "Saving the recording" : undefined}
+          data-tip={isUploading ? "Saving the recording" : "Start recording"}
+          data-tip-side="below"
           // Busy keeps the button's size: a spinner sits where the word was.
           className={`relative inline-flex h-7 items-center self-center rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] font-medium text-[var(--on-accent)] phone:h-11 phone:px-2.5 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px] ${
             isUploading ? "cursor-progress" : "disabled:opacity-60"

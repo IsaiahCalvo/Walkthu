@@ -32,6 +32,40 @@ export function nextHomeSort(current: HomeSort, key: HomeSort["key"]): HomeSort 
     : { key, dir: firstSortDir(key) };
 }
 
+/** The picked order stays on this device, as Survey's (homeLibrary.js
+ * HOME_SORT_KEY): the same key and words in all three apps. */
+export const HOME_SORT_KEY = "kalvoe.home.sort";
+export const DEFAULT_HOME_SORT: HomeSort = { key: "edited", dir: "desc" };
+
+type KeyStore = Pick<Storage, "getItem" | "setItem"> | null | undefined;
+
+function localStore(): KeyStore {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readHomeSort(storage: KeyStore = localStore()): HomeSort {
+  try {
+    const saved = JSON.parse(storage?.getItem(HOME_SORT_KEY) ?? "null") as Partial<HomeSort> | null;
+    const known = HOME_SORTS.find(([key]) => key === saved?.key);
+    if (known && (saved?.dir === "asc" || saved?.dir === "desc")) return { key: known[0], dir: saved.dir };
+  } catch {
+    // Private mode, or not our JSON.
+  }
+  return DEFAULT_HOME_SORT;
+}
+
+export function writeHomeSort(sort: HomeSort, storage: KeyStore = localStore()): void {
+  try {
+    storage?.setItem(HOME_SORT_KEY, JSON.stringify({ key: sort.key, dir: sort.dir }));
+  } catch {
+    // Private mode: the pick lasts this visit only.
+  }
+}
+
 function timeOf(iso: string | undefined) {
   const ms = iso ? Date.parse(iso) : NaN;
   return Number.isNaN(ms) ? 0 : ms;
