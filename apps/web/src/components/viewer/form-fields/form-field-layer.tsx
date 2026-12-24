@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import "./form-field-layer.css";
+import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import PdfjsFormLayer from "@/vendor/survey-viewer/src/components/PdfjsFormLayer.jsx";
 import {
   forwardClickToFormWidget,
@@ -54,7 +55,15 @@ export function FormFieldLayer({
   const fields = useFormFields();
   const formRef = useRef<HTMLFormElement | null>(null);
   const rows = fields?.valuesOf(assetId);
-  const persisted = useMemo(() => rows?.map(({ fieldId, value }) => ({ fieldId, value })) ?? [], [rows]);
+  // Survey's layer holds on to a value typed here until it is handed back, and
+  // looks only when the list differs. A browser's "change" repeats the "input"
+  // before it, so the list would not differ and the field would stop following
+  // Undo and other people. Each event therefore numbers the list anew.
+  const [events, countEvent] = useReducer((count: number) => count + 1, 0);
+  const persisted = useMemo(
+    () => [...(rows ?? []).map(({ fieldId, value }) => ({ fieldId, value })), { fieldId: null, value: events }],
+    [events, rows],
+  );
   const canFill = fields?.canFill === true;
   const interactive = live && canFill;
 
@@ -126,6 +135,7 @@ export function FormFieldLayer({
           persistedValues={persisted}
           onFieldChange={({ fieldId, value }: FieldEvent) => {
             if (fieldId) fields.fill(assetId, widgets, fieldId, value);
+            countEvent();
           }}
           onFieldFocus={undefined}
           onFieldBlur={onLeave}
