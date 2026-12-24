@@ -5,7 +5,6 @@
 export const ACCOUNT_NEEDED_EVENT = "walkthru:account-needed";
 
 export type AccountNeededFeature =
-  | "comments"
   | "nodes"
   | "recording"
   | "workspace"
@@ -13,7 +12,6 @@ export type AccountNeededFeature =
   | "stamps";
 
 const MESSAGES: Record<AccountNeededFeature, string> = {
-  comments: "Comments need an account. Sign in to use them.",
   nodes: "Nodes need an account. Sign in to use them.",
   recording: "Recording a walkthrough needs an account. Sign in to use it.",
   workspace: "Notes, media, audio and summaries need an account. Sign in to use them.",

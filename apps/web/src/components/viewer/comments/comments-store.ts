@@ -1,7 +1,6 @@
 "use client";
 
 import type { ImportedPdfAnnotationEditScopeIdentity } from "../pdf-imported-annotation-overlay-edit-context";
-import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useEffect, useSyncExternalStore } from "react";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 import { retryWhileOnline } from "@/lib/retry-while-online";
