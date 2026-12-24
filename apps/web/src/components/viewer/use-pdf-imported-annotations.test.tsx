@@ -128,6 +128,9 @@ function HookHarness({
       >
         Replace
       </button>
+      <button type="button" onClick={() => setAnnotations((shown) => shown.map((mark) => ({ ...mark, left: 7 })))}>
+        Edit
+      </button>
       <button type="button" onClick={() => setSelectedAnnotationId("manual")}>
         Select
       </button>
@@ -477,6 +480,45 @@ describe("usePdfImportedAnnotations", () => {
     expect(screen.getByTestId("appearance-id").textContent).toBe(
       "ink-source-1",
     );
+  });
+
+  it("keeps an edit made since the save that a later read answers, and takes a newer save", async () => {
+    const walkthroughId = "11111111-1111-4111-8111-111111111111";
+    const floorId = "22222222-2222-4222-8222-222222222222";
+    const assetId = "33333333-3333-4333-8333-333333333333";
+    const sourceAssetId = "44444444-4444-4444-8444-444444444444";
+    const pdfPage = page(vi.fn(async () => [
+      { id: "ink-source-1", rect: [10, 20, 30, 40], subtype: "Ink", inkLists: [[10, 20, 30, 40]] },
+    ]));
+    const harness = (leftPct: number, revision: number) => (
+      <ImportedPdfAnnotationEditProvider
+        walkthroughId={walkthroughId}
+        floors={[{ id: floorId, active_asset_id: assetId, floor_assets: [{ id: assetId, source_asset_id: sourceAssetId }] }]}
+        editsByAssetPage={{
+          [`${assetId}:0`]: [{
+            walkthroughId, floorId, assetId, sourceAssetId, pageIndex: 0, sourceId: "ink-source-1",
+            box: { leftPct, topPct: 0.25, widthPct: 0.2, heightPct: 0.25 },
+            rotationDeg: 0, hidden: false, revision, updatedAt: "2026-12-24T05:00:00.000Z",
+          }],
+        }}
+      >
+        <HookHarness pdfPage={pdfPage} floorId={floorId} pageKey={`${floorId}:0`} />
+      </ImportedPdfAnnotationEditProvider>
+    );
+    const read = async (left: string) => {
+      fireEvent.click(screen.getByRole("button", { name: "Load" }));
+      await waitFor(() => expect(screen.getByTestId("loaded-left").textContent).toBe(left));
+      return screen.getByTestId("first-left").textContent;
+    };
+    const { rerender } = render(harness(0.5, 1));
+    expect(await read("100")).toBe("100");
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    rerender(harness(0.4, 1));
+    expect(await read("80")).toBe("7");
+
+    rerender(harness(0.6, 2));
+    expect(await read("120")).toBe("120");
   });
 
   it("does not start the bounded appearance pass until explicitly requested", async () => {

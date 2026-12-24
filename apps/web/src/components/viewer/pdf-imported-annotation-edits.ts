@@ -141,6 +141,25 @@ export function applyImportedPdfAnnotationEdits(
   });
 }
 
+/**
+ * A page read again after a save: a mark keeps the change made on it since,
+ * and a copy not saved yet stays. Only a newer saved version replaces one.
+ */
+export function keepNewerImportedMarks(
+  shown: PdfImportedAnnotation[],
+  loaded: PdfImportedAnnotation[],
+): PdfImportedAnnotation[] {
+  const shownById = new Map(shown.map((annotation) => [annotation.id, annotation]));
+  const loadedIds = new Set(loaded.map(({ id }) => id));
+  return [
+    ...loaded.map((annotation) => {
+      const here = shownById.get(annotation.id);
+      return here && (here.editRevision ?? 0) >= (annotation.editRevision ?? 0) ? here : annotation;
+    }),
+    ...shown.filter((annotation) => annotation.copySourceId && !loadedIds.has(annotation.id)),
+  ];
+}
+
 export function restoreImportedPdfAnnotationSource(
   annotation: PdfImportedAnnotation,
 ): PdfImportedAnnotation {

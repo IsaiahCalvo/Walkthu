@@ -20,7 +20,7 @@ import {
   type PdfAnnotationAppearancePage,
   type PdfImportedAnnotationAppearance,
 } from "./pdf-imported-annotation-rendering";
-import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
+import { applyImportedPdfAnnotationEdits, keepNewerImportedMarks } from "./pdf-imported-annotation-edits";
 import { withMarkReading } from "./selection/imported-mark-paint";
 import type { MarkReading } from "@/lib/imported-mark-shape";
 import { useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
@@ -97,6 +97,8 @@ export function usePdfImportedAnnotations({
     viewportScale: number;
     promise: Promise<PdfAnnotationMetadataLoad>;
   } | null>(null);
+  /** The page the marks on screen were read from: marks of another page or scale never carry over. */
+  const shownMetadataRef = useRef<Promise<PdfAnnotationMetadataLoad> | null>(null);
   const annotationLoadRef = useRef<{
     page: PdfAnnotationPage;
     key: string;
@@ -252,7 +254,9 @@ export function usePdfImportedAnnotations({
             annotationLoadRef.current?.id === loadId &&
             annotationMutationVersionRef.current === annotationMutationVersion
           ) {
-            setAnnotationState(hydrated);
+            const readAgain = shownMetadataRef.current === metadataPromise;
+            shownMetadataRef.current = metadataPromise;
+            setAnnotationState((shown) => readAgain ? keepNewerImportedMarks(shown, hydrated) : hydrated);
           }
           if (debugLogs) {
             console.log("[pdf:annotations:loaded]", {
