@@ -35,6 +35,7 @@ import {
   useSensor,
   useSensors,
   type CollisionDetection,
+  type Announcements,
   type DragEndEvent,
   type DragStartEvent,
   type Modifier,
@@ -444,6 +445,14 @@ function SheetPageMenu({
   );
 }
 
+/** "Page 2", "Pages 2 and 3" by their place in the list. */
+function pageWords(order: string[], keys: readonly string[]) {
+  const numbers = keys.map((key) => order.indexOf(key) + 1).sort((a, b) => a - b);
+  return numbers.length === 1
+    ? `Page ${numbers[0]}`
+    : `Pages ${numbers.slice(0, -1).join(", ")} and ${numbers[numbers.length - 1]}`;
+}
+
 export function SheetsPanel({
   entries,
   activePageKey,
@@ -488,6 +497,8 @@ export function SheetsPanel({
   // saved order arrives, or the save fails, it no longer applies.
   const previewBase = `${entries.map((entry) => entry.key).join(" ")}|${pageActions?.error ?? ""}`;
   const previewKeys = preview && preview.base === previewBase ? preview.keys : null;
+  // Gone for good then: an Undo brings the old order back, and must show it.
+  if (preview && !previewKeys) setPreview(null);
   const setPreviewKeys = (keys: string[] | null) =>
     setPreview(keys ? { keys, base: previewBase } : null);
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -701,6 +712,22 @@ export function SheetsPanel({
     } else {
       pageActions.onMovePage(held.key, target.targetKey, target.position);
     }
+  };
+  // What a screen reader hears.
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${pageWords(order, [String(active.id)])}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${pageWords(order, [String(active.id)])} is over place ${order.indexOf(String(over.id)) + 1}.` : undefined,
+    onDragEnd: ({ active, over }) => {
+      const key = String(active.id);
+      const carried = drag?.carried ?? [key];
+      const next = over ? dropOrder(order, key, String(over.id), carried) : order;
+      const words = pageWords(order, carried);
+      return next.join(" ") === order.join(" ")
+        ? `${words} stayed where ${carried.length === 1 ? "it was" : "they were"}.`
+        : `${words} moved to place ${Math.min(...carried.map((held) => next.indexOf(held))) + 1}.`;
+    },
+    onDragCancel: ({ active }) => `${pageWords(order, [String(active.id)])} went back to its place.`,
   };
   // Let go outside the strip: no slot, so the page glides back.
   const collisions = useCallback<CollisionDetection>((args) => {
@@ -949,6 +976,7 @@ export function SheetsPanel({
         modifiers={isPhone ? ANY_WAY : KEEP_IN_COLUMN}
         autoScroll={CALM_LIST_AUTO_SCROLL}
         measuring={PAGE_DRAG_MEASURING}
+        accessibility={{ announcements }}
         onDragStart={startDrag}
         onDragEnd={dropPages}
         onDragCancel={endDrag}
@@ -996,6 +1024,7 @@ export function SheetsPanel({
                         aria-describedby={pageActions ? attributes["aria-describedby"] : undefined}
                         aria-current={isOpen ? "page" : undefined}
                         data-selected={isPicked ? "" : undefined}
+                        data-picked-row={isPicked && !isPhone && (picked.length > 1 || !isOpen) ? "" : undefined}
                         data-sheet-key={entry.key}
                         data-page-card=""
                         onClick={(event) => clickPage(entry, event)}
@@ -1015,7 +1044,8 @@ export function SheetsPanel({
                             : undefined
                         }
                         // Survey's page card: a 200px page centred in the panel, a coral
-                        // frame on the picked one, a hairline on the rest (a white page
+                        // frame on the open one only, a grey row on the pages picked
+                        // beside it (pages-panel.css), a hairline on the rest (a white page
                         // on a white panel needs an edge in light mode).
                         className={`relative flex w-full justify-center rounded-[4px] p-[5px] text-left group-hover:bg-[var(--bg-elev-2)] ${
                           pageActions ? "cursor-grab active:cursor-grabbing" : ""
@@ -1032,9 +1062,9 @@ export function SheetsPanel({
                           className="relative block shrink-0 rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
                           style={{
                             width: pictureWidth(ratio),
-                            boxShadow: isPicked ? undefined : "0 0 0 1px var(--border-1)",
-                            outline: isPicked ? `2px solid ${RAIL_ACCENT}` : undefined,
-                            outlineOffset: isPicked ? 1 : undefined,
+                            boxShadow: isOpen ? undefined : "0 0 0 1px var(--border-1)",
+                            outline: isOpen ? `2px solid ${RAIL_ACCENT}` : undefined,
+                            outlineOffset: isOpen ? 1 : undefined,
                           }}
                         >
                           <span className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[10px] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
@@ -1209,7 +1239,6 @@ export function SheetsPanel({
       ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (
         <BlankPageDialog
-          pageLabel={`Page ${blankPicker.index + 1}`}
           onClose={closeBlankPicker}
           onAdd={(position, size) =>
             pageActions.onInsertBlankPage?.(blankPicker.key, position, size)

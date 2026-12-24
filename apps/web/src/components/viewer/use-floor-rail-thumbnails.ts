@@ -8,6 +8,8 @@ import { resolveActiveFloorAsset, type SheetEntry } from "./floor-rail-model";
 import {
   loadRailPdfPage,
   renderPdfThumbnail,
+  thumbnailDpr,
+  thumbnailScale,
   type PageTextData,
   type PdfDocumentLike,
 } from "./floor-rail-pdf";
@@ -16,7 +18,6 @@ import { drawEditedPdfPage } from "./floor-rail-edited-page";
 import type { PdfEditsByPage } from "./markups/markups-store";
 import type { PageSizePt } from "./stroke-layer/measure-tool";
 import { canDrawPagePicture, drawPagePicture, keptPagePicture } from "./survey-engine/open-sheets";
-import { pagePreviewScale } from "./use-pdf-page-preview";
 import { snapshotViewerPage } from "./viewer-page-snapshot";
 
 type ThumbnailRenderer = (
@@ -56,8 +57,10 @@ const VIEWER_PICTURES: ViewerPictures = {
   draw: (entry, isFirst) =>
     canDrawPagePicture(entry.key)
       ? drawPagePicture(entry.key, {
-          scaleFor: pagePreviewScale,
-          dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+          // The size it is shown at: a bigger picture shrunk by the browser
+          // fades thin plan lines to pale grey (B11).
+          scaleFor: thumbnailScale,
+          dpr: thumbnailDpr(),
           isFirst,
         }).catch(() => null)
       : null,

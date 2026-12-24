@@ -6,6 +6,21 @@
   visibility: hidden;
 }
 
+/* The slot it will land in, dark as Survey's. */
+[data-sheet-card][data-drag-placeholder] {
+  border-radius: 4px;
+  background: var(--pressed);
+}
+
+/* A picked page's row is grey; only the open page has the accent frame. */
+[data-sheet-card] > [data-page-card][data-picked-row] {
+  background: var(--surface-3);
+}
+
+[data-sheet-card] > [data-page-card]:active {
+  background: var(--pressed);
+}
+
 [data-sheet-card][data-drag-rider] {
   opacity: 0.35;
 }

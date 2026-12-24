@@ -23,7 +23,7 @@ export type CachedPagePreview = {
 export type PagePreviewKey = PdfDeviceCacheKey & { rail?: boolean; unmarked?: boolean };
 
 function entryKey(key: PagePreviewKey, pageIndex: number) {
-  return `${key.assetId}|${key.storagePath}|${pageIndex}|${PAGE_PREVIEW_FORMAT}${key.rail ? "|rail" : ""}${key.unmarked ? "|unmarked" : ""}`;
+  return `${key.assetId}|${key.storagePath}|${pageIndex}|${PAGE_PREVIEW_FORMAT}${key.rail ? "|rail2" : ""}${key.unmarked ? "|unmarked" : ""}`;
 }
 
 function isPreview(value: unknown): value is CachedPagePreview {
