@@ -10,7 +10,7 @@ import { safeNextPath } from "@/lib/auth-redirect";
 import { getRequestContext } from "@/lib/web-runtime/request-context";
 import { createClient } from "@/utils/supabase/server";
 import {
-  parseUserPreferences,
+  preferencesFromMetadata,
   type UserPreferences,
 } from "@/lib/user-preferences";
 import {
@@ -84,7 +84,7 @@ export async function getCurrentUserResult(): Promise<CurrentUserResult> {
       id: String(claims.sub),
       email,
       displayName,
-      preferences: parseUserPreferences(meta.preferences),
+      preferences: preferencesFromMetadata(meta),
       accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
       billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
       isGuest: claims.is_anonymous === true,
@@ -112,7 +112,7 @@ export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null
     const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
     const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
     const displayName = accountNameFromMetadata(meta);
-    const preferences = parseUserPreferences(meta.preferences);
+    const preferences = preferencesFromMetadata(meta);
     const email = data.user.email ?? null;
     return {
       id: data.user.id,

@@ -175,7 +175,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
               <p className={SHARE_KICKER}>Document access</p>
               <h2 className={SHARE_NAME}>{title}</h2>
             </div>
-            <button type="button" onClick={() => setInviting(true)} data-tone="accent" className={buttonClass("primary")}>
+            <button type="button" onClick={() => setInviting(true)} data-tone="accent" data-autofocus="" className={buttonClass("primary")}>
               Invite
             </button>
             <DialogCloseButton onClick={onClose} touchTarget />

@@ -28,6 +28,7 @@ vi.mock("@/lib/guest-sign-in", () => ({ useGuestNeedsAccount: () => false }));
 const flag = vi.hoisted(() => ({ guestEdit: true }));
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => flag.guestEdit }));
 
+import { setDefaultLinkExpiry } from "@/lib/user-preferences";
 import { ShareModal } from "./share-modal";
 
 const DAY = 864e5;
@@ -229,6 +230,20 @@ describe("Guest links", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guests" }));
     fireEvent.click(screen.getByRole("option", { name: "Can view" }));
     expect(screen.getByRole("button", { name: "Link works" }).textContent).toBe("For 1 month");
+  });
+
+  it("starts a new link from the time picked in Settings, as Survey", async () => {
+    setDefaultLinkExpiry("2 months");
+    try {
+      await openShare();
+      const time = () => screen.getByRole("button", { name: "Link works" }).textContent;
+      expect(time()).toBe("For 1 month");
+      fireEvent.click(screen.getByRole("button", { name: "Guests" }));
+      fireEvent.click(screen.getByRole("option", { name: "Can edit" }));
+      expect(time()).toBe("For 2 months");
+    } finally {
+      setDefaultLinkExpiry("1 week");
+    }
   });
 
   it("offers only view links while edit links are off", async () => {
