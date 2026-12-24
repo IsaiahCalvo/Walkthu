@@ -99,7 +99,7 @@ describe("a mark in the library", () => {
     const { points, geometry, shape, text, counter, widthPx, opacity, image, ...rest } = back!.stroke;
     const was = sample.stroke;
     near(points, was.points);
-    expect(geometry.type).toBe("centerline");
+    expect(geometry?.type).toBe("centerline");
     if (!was.image && !was.counter && was.text?.kind !== "text") expect(widthPx).toBeCloseTo(was.widthPx, 2);
     expect(opacity).toBeCloseTo(was.opacity, 5);
     expect(rest).toMatchObject({
@@ -137,7 +137,7 @@ describe("a mark in the library", () => {
     expect(payload.items[0]!.kind).toBe("callout");
     const back = placed.marks[0]!.stroke;
     expect(back.text).toEqual(stroke.text);
-    if (back.geometry.type !== "centerline" || stroke.geometry.type !== "centerline") throw new Error("not a callout");
+    if (back.geometry?.type !== "centerline" || stroke.geometry?.type !== "centerline") throw new Error("not a callout");
     near(back.geometry.segments[0]!, stroke.geometry.segments[0]!);
     near(back.geometry.segments[1]!, stroke.geometry.segments[1]!, 0.5);
   });
@@ -149,7 +149,7 @@ describe("a mark in the library", () => {
       { kind: "pen", stroke: { points: ring, geometry: { type: "outline", polygons: [[ring], [other]] }, color: "#000000", opacity: 1, widthPx: 4 } },
     ]);
     const back = placed.marks[0]!.stroke.geometry;
-    if (back.type !== "outline") throw new Error("not an outline");
+    if (back?.type !== "outline") throw new Error("not an outline");
     near(back.polygons[0]![0]!, ring);
     near(back.polygons[1]![0]!, other);
   });

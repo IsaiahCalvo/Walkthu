@@ -38,6 +38,8 @@ const text = (value: unknown) => String(value ?? "");
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
+const styleOfDash = lineStyleForDash as (dash: unknown, width: unknown) => string | null;
+
 /** A page colour as a six-digit hex and how solid it is. Null for no paint. */
 export function paintOf(value: unknown): { hex: string; opacity: number } | null {
   const raw = text(value).trim().toLowerCase();
@@ -274,7 +276,7 @@ function shapeStroke(object: SurveyObject, page: PageSizePt, type: string): Reco
   if (closed && fill) Object.assign(shape, { fillColor: fill.hex, fillOpacity: fill.opacity * all });
   if (closed && isHatchPattern(hatch) && !data.measure) shape.hatch = hatch;
   const points = ring.map((point) => toPage(point, page));
-  const lineStyle = cloudy ? "cloud" : (lineStyleForDash(object.strokeDashArray, object.strokeWidth) as string | null);
+  const lineStyle = cloudy ? "cloud" : (styleOfDash(object.strokeDashArray, object.strokeWidth));
   return {
     points,
     geometry: { type: "centerline", segments: [points] },
@@ -295,7 +297,7 @@ const alignOf = (value: unknown) =>
   value === "center" || value === "right" || value === "justify" ? { textAlign: value } as const : {};
 const isBold = (weight: unknown) => weight === "bold" || number(weight) >= 600;
 const lineOf = (dash: unknown, width: unknown) => {
-  const style = lineStyleForDash(dash, width) as TextLineStyle | null;
+  const style = styleOfDash(dash, width) as TextLineStyle | null;
   return style && style !== "solid" ? { lineStyle: style } : {};
 };
 
@@ -535,7 +537,7 @@ export type LandingPlace = {
  * another document's page).
  */
 export async function marksFromLibrary(payload: unknown, { point, page, tokens, scale, pageNumber }: LandingPlace): Promise<{ marks: CopiedMark[]; left: number }> {
-  const plan = planLibraryPlacement(payload, {
+  const plan = planLibraryPlacement(payload as object, {
     point,
     pageWidth: page.width,
     pageHeight: page.height,

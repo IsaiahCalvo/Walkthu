@@ -10,6 +10,7 @@ import { createProductionPaperInk } from "@/vendor/survey-viewer/src/utils/produ
 import { getAnnotationBBox } from "@/vendor/survey-viewer/src/utils/svgBoundingBox.js";
 import { PT_PER_PAGE_PX } from "../markup-units";
 import { calloutKnee, calloutTip } from "../stroke-layer/callout-leader";
+import { canonicalGeometry } from "../stroke-layer/geometry-eraser";
 import type { CopiedMark } from "../stroke-layer/mark-clipboard";
 import { turnPoint } from "../selection/rotation";
 
@@ -203,14 +204,20 @@ function shapeObject(stroke: CanonicalAnnotationStroke, segments: Point[][], toP
   };
 }
 
-function inkObject(mark: CopiedMark, id: string, toPt: (point: AnnotationPoint) => Point): SurveyObject | null {
-  const { stroke } = mark;
+const drawInk = createProductionPaperInk as (ink: Record<string, unknown>) => unknown;
+
+function inkObject(
+  kind: CopiedMark["kind"],
+  stroke: CanonicalAnnotationStroke,
+  id: string,
+  toPt: (point: AnnotationPoint) => Point,
+): SurveyObject | null {
   const paint = colour(stroke.color, stroke.opacity);
   const width = stroke.widthPx * PT_PER_PAGE_PX;
   const ink = (segment: readonly AnnotationPoint[], factors?: readonly number[]) =>
-    createProductionPaperInk({
+    drawInk({
       id,
-      tool: mark.kind,
+      tool: kind,
       points: segment.map((point, index) => ({ ...toPt(point), ...(factors ? { f: factors[index] } : {}) })),
       color: paint,
       width,
@@ -221,16 +228,17 @@ function inkObject(mark: CopiedMark, id: string, toPt: (point: AnnotationPoint) 
   const { originX: _x, originY: _y, ...pen } = base;
   void _x;
   void _y;
-  if (stroke.geometry.type === "centerline" && stroke.geometry.segments.length === 1) {
-    const object = ink(stroke.geometry.segments[0]!, stroke.penWidths);
+  const { geometry } = stroke;
+  if (geometry.type === "centerline" && geometry.segments.length === 1) {
+    const object = ink(geometry.segments[0]!, stroke.penWidths);
     return object && { ...pen, ...object };
   }
   const polygons: number[][][][] =
-    stroke.geometry.type === "outline"
-      ? stroke.geometry.polygons.map((polygon) =>
+    geometry.type === "outline"
+      ? geometry.polygons.map((polygon) =>
           polygon.map((ring) => ring.map((point) => [round(toPt(point).x), round(toPt(point).y)])),
         )
-      : stroke.geometry.segments.flatMap((segment) => (ink(segment)?.polygons as number[][][][] | undefined) ?? []);
+      : geometry.segments.flatMap((segment) => (ink(segment)?.polygons as number[][][][] | undefined) ?? []);
   if (polygons.length === 0) return null;
   const path = polygons.flatMap((polygon) =>
     polygon.flatMap((ring) => [...ring.map(([x, y], index) => [index === 0 ? "M" : "L", x, y]), ["Z"]]),
@@ -239,8 +247,8 @@ function inkObject(mark: CopiedMark, id: string, toPt: (point: AnnotationPoint) 
   return {
     ...pen,
     type: "path",
-    tool: mark.kind,
-    data: { tool: mark.kind },
+    tool: kind,
+    data: { tool: kind },
     path,
     polygons,
     fillRule: "evenodd",
@@ -254,7 +262,7 @@ function inkObject(mark: CopiedMark, id: string, toPt: (point: AnnotationPoint) 
     height: round(around.height),
     strokeLineCap: "round",
     strokeLineJoin: "round",
-    ...(mark.kind === "highlighter" ? { globalCompositeOperation: "multiply" } : {}),
+    ...(kind === "highlighter" ? { globalCompositeOperation: "multiply" } : {}),
   };
 }
 
@@ -398,11 +406,13 @@ function imageObject(stroke: CanonicalAnnotationStroke, points: Point[]): Survey
 
 /** One mark as Survey's own, or null when Survey has nothing like it. */
 export function surveyItemFromMark(mark: CopiedMark, page: PageSizePt): SurveyItem | null {
-  const { stroke } = mark;
+  const geometry = canonicalGeometry(mark.stroke);
+  if (!geometry) return null;
+  const stroke = { ...mark.stroke, geometry } as CanonicalAnnotationStroke;
   if (stroke.textMarkup || stroke.pageScale) return null;
   const id = crypto.randomUUID();
   const toPt = (point: AnnotationPoint): Point => ({ x: point.xPct * page.width, y: point.yPct * page.height });
-  const segments = stroke.geometry.type === "centerline" ? stroke.geometry.segments.map((segment) => segment.map(toPt)) : [];
+  const segments = geometry.type === "centerline" ? geometry.segments.map((segment) => segment.map(toPt)) : [];
   const points = segments[0] ?? [];
   if (stroke.text?.kind === "callout") return calloutItem(stroke, points, page, id);
   let object: SurveyObject | null = null;
@@ -444,8 +454,8 @@ export function surveyItemFromMark(mark: CopiedMark, page: PageSizePt): SurveyIt
       strokeDashArray: linkStyle === "dashed" ? [width * 4, width * 2] : null,
       data: { link: { kind: "url", href: stroke.link.href }, linkStyle, subject: "Hyperlink" },
     };
-  } else if (stroke.shape) object = segments.length > 0 ? shapeObject(stroke, segments, toPt) : inkObject(mark, id, toPt);
-  else object = inkObject(mark, id, toPt);
+  } else if (stroke.shape) object = segments.length > 0 ? shapeObject(stroke, segments, toPt) : inkObject(mark.kind, stroke, id, toPt);
+  else object = inkObject(mark.kind, stroke, id, toPt);
   return object && { kind: "mark", object: { ...object, id, data: { ...object.data, ...words(stroke), id } } };
 }
 

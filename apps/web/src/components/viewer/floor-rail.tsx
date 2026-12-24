@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { beginPanelGlide } from "@/lib/panel-glide";
 import { NodeSearchPanel } from "./floor-rail-node-search";
@@ -40,7 +40,9 @@ import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { HistoryPanel } from "./floor-rail-history-panel";
 import { RailFootAccount, RailFootButtons, useToolBarSwitches, type RailPanelState } from "./floor-rail-foot";
-import { useWalkAccount } from "./phone-walk-frame";
+import { useWalkAccount, useWalkFrame } from "./phone-walk-frame";
+import { useLibraryOwner } from "./library/library-context";
+import SurveyMarkLibraryPanel from "@/vendor/survey-viewer/src/markLibrary/MarkLibraryPanel.jsx";
 import RailFootFlip from "@/vendor/survey-viewer/src/sidebar/RailFootFlip.jsx";
 import { usePinnedTools } from "./pinned-tools";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
@@ -79,6 +81,8 @@ type Props = {
   onOpenMarkup?: (row: MarkupRow, pickedIds: string[]) => void;
   onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
+  /** The walk's name, for a library stamp that writes the document's name. */
+  walkName?: string;
   /** The phone rail's foot: Share above More (phone-rail-foot.tsx). */
   phoneFoot?: ReactNode;
   /**
@@ -93,7 +97,7 @@ type Props = {
 
 const SEARCH_FIELD = ".search-text-panel__input";
 
-type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments" | "history";
+type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments" | "library" | "history";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -106,7 +110,13 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
 const markupsTab = { id: "markups" as const, label: "Annotations", icon: "markups" as const };
 const commentsTab = { id: "comments" as const, label: "Comments", icon: "comment" as const };
 const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as const };
+const libraryTab = { id: "library" as const, label: "Library", icon: "library" as const };
 
+const MarkLibraryPanel = SurveyMarkLibraryPanel as ComponentType<{
+  phone: boolean;
+  headActionsHost: HTMLElement | null;
+  onPlaced?: () => void;
+}>;
 
 export function FloorRail({
   walkthroughId,
@@ -126,6 +136,7 @@ export function FloorRail({
   onOpenMarkup,
   onOpenImportedComment,
   footerAction,
+  walkName = "",
   phoneFoot,
   onPhoneToolRail,
   pageOrder,
@@ -140,6 +151,8 @@ export function FloorRail({
   // stays, as in Survey, and its panel says what an account brings (KAL-1001).
   const { deviceFile, mode } = useViewerMode();
   const commentsOn = mode === "edit";
+  // Saved marks are for a walk you can draw on.
+  const libraryOn = mode === "edit";
   // Owner 2026-12-08: the sync status shows as the dot on your picture
   // (floor-rail-foot.tsx). Here the rail says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
@@ -150,8 +163,8 @@ export function FloorRail({
   const isPhone = usePhoneWidth();
   // The desk's strip runs in Survey's order. The phone's sheet has its own.
   const extraTabs = isPhone
-    ? [markupsTab, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])]
-    : [...(layersOn ? [layersTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
+    ? [markupsTab, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : [])]
+    : [...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
   const railTabs = [...tabs, ...extraTabs].map((tab) =>
     isPhone && tab.id === "search" ? { ...tab, label: "Search" } : tab,
   );
@@ -322,6 +335,8 @@ export function FloorRail({
 
   useToolBarSwitches(onScreen, !isPhone && mode === "edit");
   const account = useWalkAccount();
+  const walkPerson = useWalkFrame()?.user ?? null;
+  useLibraryOwner(onScreen && libraryOn, walkPerson, walkName);
   const pinnedVisible = usePinnedTools().visible;
 
   // The rail always stands, so nothing beside it shifts when the pages come
@@ -485,6 +500,16 @@ export function FloorRail({
           <SidePanelActionsProvider value={actionsFor("layers")}>
             <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} shown={onScreen} />
           </SidePanelActionsProvider>
+        </div>
+      ) : null}
+      {/* Only while it shows: the library is read when somebody looks at it. */}
+      {libraryOn && onScreen && panelShown && activeTab === "library" ? (
+        <div className="survey-panel flex min-h-0 flex-1 flex-col">
+          <MarkLibraryPanel
+            phone={isPhone}
+            headActionsHost={isPhone ? null : headActions}
+            onPlaced={isPhone ? closeSheet : undefined}
+          />
         </div>
       ) : null}
       {activeTab === "history" ? (

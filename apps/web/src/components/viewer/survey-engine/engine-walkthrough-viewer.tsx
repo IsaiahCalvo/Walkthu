@@ -450,6 +450,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               onPageLocationSaved={rememberPageLocation}
               pageOrder={pageOrder.order}
               walkthroughId={initialData.id}
+              walkName={initialData.name}
               floors={initialData.floors}
               nodes={initialData.nodes}
               nodeTypes={initialData.nodeTypes}

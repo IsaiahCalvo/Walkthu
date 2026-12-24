@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { libraryThumbnail } from "@/vendor/survey-viewer/src/markLibrary/markLibraryThumbnail.js";
+import { reviewStampPreviewItem } from "@/vendor/survey-viewer/src/markLibrary/reviewStamps.js";
+import { libraryTexts } from "../library/library-context";
 import { StampDrawing } from "./stamp-drawing";
 import {
   dropHeldMark,
@@ -11,6 +14,7 @@ import {
   heldMarkPlaced,
   useHeldMark,
   type HeldMark,
+  type SavedItem,
 } from "./held-mark";
 
 export type HeldMarkSize = { width: number; height: number; angle: number };
@@ -33,6 +37,48 @@ function pressGoesThrough(event: PointerEvent) {
 }
 
 const onCard = (event: Event) => event.target instanceof Element && Boolean(event.target.closest(".stamp-card, [data-mark-library-panel]"));
+
+/**
+ * The lift and the click of a press that placed something never reach the
+ * page: a click on bare page would drop the new marks' pick. On its own, not
+ * the layer's, whose listeners go the moment a one-press mark is spent.
+ */
+function swallowRestOfPress() {
+  const swallow = (event: Event) => {
+    if (onCard(event)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.type === "click") stop();
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    window.removeEventListener("pointerup", swallow, true);
+    window.removeEventListener("click", swallow, true);
+  };
+  const timer = setTimeout(stop, 600);
+  window.addEventListener("pointerup", swallow, true);
+  window.addEventListener("click", swallow, true);
+}
+
+/** A library item as its card pictures it; a dashed box until the picture is drawn. */
+function SavedItemGhost({ item }: { item: SavedItem }) {
+  const [picture, setPicture] = useState<string | null>(null);
+  useEffect(() => {
+    let left = false;
+    const drawn = item.builtIn ? reviewStampPreviewItem(item, { authorName: libraryTexts().authorName }) : item;
+    void libraryThumbnail(drawn, { px: 320 }).then((url: string | null) => {
+      if (!left) setPicture(url);
+    });
+    return () => {
+      left = true;
+    };
+  }, [item]);
+  return picture ? (
+    <img src={picture} alt="" className="block h-full w-full max-w-none object-contain" />
+  ) : (
+    <div className="h-full w-full rounded-[2px] outline-dashed outline-1 outline-[var(--accent)]" />
+  );
+}
 
 /** A page's place under the pointer; a page scrolled under the bars doesn't count. */
 function overPage(event: { clientX: number; clientY: number }) {
@@ -67,7 +113,6 @@ export function HeldMarkLayer({
 
   useEffect(() => {
     if (!held) return;
-    let swallowUntil = 0;
     let tap: { id: number; x: number; y: number; at: number } | null = null;
     const fingers = new Set<number>();
     const placeAt = (clientX: number, clientY: number) => {
@@ -99,13 +144,8 @@ export function HeldMarkLayer({
       }
       event.preventDefault();
       event.stopImmediatePropagation();
-      swallowUntil = Date.now() + 600;
+      swallowRestOfPress();
       placeAt(event.clientX, event.clientY);
-    };
-    const swallow = (event: Event) => {
-      if (onCard(event) || Date.now() >= swallowUntil) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
     };
     const onLift = (event: PointerEvent) => {
       const dragged = getDraggedMark();
@@ -115,10 +155,7 @@ export function HeldMarkLayer({
         if (dropped) callbacks.current.place(dragged, event.clientX, event.clientY);
         return;
       }
-      if (event.pointerType !== "touch") {
-        swallow(event);
-        return;
-      }
+      if (event.pointerType !== "touch") return;
       fingers.delete(event.pointerId);
       const start = tap;
       tap = null;
@@ -139,14 +176,12 @@ export function HeldMarkLayer({
     window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("pointerup", onLift, true);
     window.addEventListener("pointercancel", onLift, true);
-    window.addEventListener("click", swallow, true);
     window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("pointerup", onLift, true);
       window.removeEventListener("pointercancel", onLift, true);
-      window.removeEventListener("click", swallow, true);
       window.removeEventListener("keydown", onKeyDown, true);
     };
   }, [held]);
@@ -170,6 +205,8 @@ export function HeldMarkLayer({
     >
       {held.kind === "stamp" ? (
         <StampDrawing text={held.text} />
+      ) : held.kind === "library" ? (
+        <SavedItemGhost key={held.item.id} item={held.item} />
       ) : (
         <img src={held.image.src} alt="" className="block h-full w-full max-w-none" />
       )}
