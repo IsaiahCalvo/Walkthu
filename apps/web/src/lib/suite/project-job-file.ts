@@ -31,6 +31,9 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
   const annotations: KvjobPackage["annotations"][number][] = [];
   const media: KvjobMedia[] = [];
   const library = new Map<string, KvjobLibraryEntry>();
+  // What each walk's own note says goes on with the job; `notes` only tells
+  // the person, once, what was left out.
+  const walkNotes: string[] = [];
   const notes: string[] = [];
   const usedIds = new Set<string>();
 
@@ -63,14 +66,19 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
       media.push({ ...entry, suiteId: suiteIds.get(entry.suiteId) ?? entry.suiteId });
     }
     for (const entry of entries) if (!library.has(entry.entryId)) library.set(entry.entryId, entry);
-    for (const note of [pkg.job.note, ...(pkg.notes ?? [])]) if (note) notes.push(`${pkg.job.name}: ${note}`);
+    if (pkg.job.note) walkNotes.push(`${pkg.job.name}: ${pkg.job.note}`);
+    for (const note of pkg.notes ?? []) notes.push(`${pkg.job.name}: ${note}`);
   }
 
   const first = opened[0]?.pkg;
   if (!first) throw new Error("This project has no documents to send.");
   const joined: JoinedPackage = {
     format: first.format, version: first.version, sourceApp: "walkthru", exportedAt: new Date().toISOString(),
-    job: { suiteJobId: project.id, name: project.name, source: { app: "walkthru", nativeId: project.id } },
+    job: {
+      suiteJobId: project.id, name: project.name,
+      ...(walkNotes.length ? { note: walkNotes.join("\n") } : {}),
+      source: { app: "walkthru", nativeId: project.id },
+    },
     pages, items, annotations, media, ...(notes.length ? { notes } : {}),
   };
   out.file("package.json", JSON.stringify(joined));
