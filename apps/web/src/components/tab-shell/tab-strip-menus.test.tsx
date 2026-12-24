@@ -80,3 +80,13 @@ describe("the tab right click menu", () => {
     expect(screen.getByDisplayValue("Roof")).toBeTruthy();
   });
 });
+
+describe("the tab keys", () => {
+  it("steps to the next open document and wraps round, as Survey", () => {
+    const { onActivateWalkthrough } = renderStrip();
+    fireEvent.keyDown(document.body, { code: "BracketRight", key: "}", altKey: true, shiftKey: true });
+    expect(onActivateWalkthrough).toHaveBeenLastCalledWith("b", 2);
+    fireEvent.keyDown(document.body, { code: "BracketLeft", key: "{", altKey: true, shiftKey: true });
+    expect(onActivateWalkthrough).toHaveBeenCalledTimes(2);
+  });
+});
