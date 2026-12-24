@@ -30,11 +30,11 @@ vi.mock("@/utils/supabase/client", () => {
       insert: (rows: Row[]) => {
         run = () => {
           const made = [rows].flat().map((row, index) => ({
-            id: `new-${db.rows.length + index}`,
             created_by: "me",
             created_at: "2026-12-24T10:00:00Z",
             updated_at: "2026-12-24T10:00:00Z",
             ...row,
+            id: row.id ?? `new-${db.rows.length + index}`,
           })) as Row[];
           db.rows = [...db.rows, ...made];
           return made;

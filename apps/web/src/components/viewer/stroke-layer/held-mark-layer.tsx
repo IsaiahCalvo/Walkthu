@@ -44,20 +44,25 @@ const onCard = (event: Event) => event.target instanceof Element && Boolean(even
  * the layer's, whose listeners go the moment a one-press mark is spent.
  */
 function swallowRestOfPress() {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const swallow = (event: Event) => {
     if (onCard(event)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
+    // The click, if one comes, follows its lift at once.
     if (event.type === "click") stop();
+    else timer = setTimeout(stop, 50);
   };
   const stop = () => {
     clearTimeout(timer);
     window.removeEventListener("pointerup", swallow, true);
     window.removeEventListener("click", swallow, true);
+    window.removeEventListener("pointerdown", stop, true);
   };
-  const timer = setTimeout(stop, 600);
   window.addEventListener("pointerup", swallow, true);
   window.addEventListener("click", swallow, true);
+  // The next press is its own.
+  window.addEventListener("pointerdown", stop, true);
 }
 
 /** A library item as its card pictures it; a dashed box until the picture is drawn. */

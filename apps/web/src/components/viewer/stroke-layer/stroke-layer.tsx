@@ -558,6 +558,11 @@ export type StrokeLayerProps = {
   annotationsByPage: Record<string, AnnotationRecord[]>;
 };
 
+/** A page's size in points; Letter's width for one not measured yet. */
+function pageSizeAt(spot: { page: { pageKey: string }; width: number; height: number }) {
+  return getMarkupPageSize(spot.page.pageKey) ?? { width: 612, height: (612 * spot.height) / spot.width };
+}
+
 export function StrokeLayer({
   viewportRef,
   walkthroughId,
@@ -1714,8 +1719,6 @@ export function StrokeLayer({
   );
 
   type PageSpot = NonNullable<ReturnType<typeof pageSpotAt>>;
-  const pageSizeAt = (spot: PageSpot) =>
-    getMarkupPageSize(spot.page.pageKey) ?? { width: 612, height: (612 * spot.height) / spot.width };
   const heldStroke = useCallback((held: HeldMark, spot: PageSpot): AnnotationStroke | null => {
     if (held.kind === "library") return null;
     if (held.kind === "stamp") {
