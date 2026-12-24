@@ -45,7 +45,7 @@ function keep(id: string, filename: string) {
 const pdf = (name: string) => new File(["%PDF-1.7 plan"], name, { type: "application/pdf" });
 const homeTab = () => screen.getByRole("button", { name: "Home tab" });
 const fileTabs = () => screen.queryAllByTestId("tab-pill-walkthrough").map((each) => each.textContent);
-const row = (name: string) => screen.getByRole("button", { name: new RegExp(name) }).closest("[data-walkthrough-card]")!;
+const row = (name: string) => screen.getAllByRole("button", { name: new RegExp(name) }).map((each) => each.closest("[data-walkthrough-card]")).find(Boolean)!;
 
 beforeEach(() => {
   kept.clear();

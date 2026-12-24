@@ -22,7 +22,7 @@ it.each([
   // The way back rides in the sign-in window over Home, sign-in and create alike.
   const asked = () => new FormData(screen.getByLabelText("Email").closest("form")!).get("next");
   expect(asked()).toBe(destination);
-  fireEvent.click(screen.getByRole("button", { name: /create (one|an account|account)/i }));
+  fireEvent.click(screen.getByRole("link", { name: "Create an account" }));
   expect(asked()).toBe(destination);
 });
 
