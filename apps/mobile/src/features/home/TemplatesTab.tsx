@@ -13,7 +13,6 @@ import {
   Animated,
   AppState,
   Easing,
-  Linking,
   PanResponder,
   Pressable,
   RefreshControl,
@@ -28,8 +27,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
-import { mobileAppUrl } from "@/lib/env";
-import { mobileReleaseChannel } from "@/lib/releaseChannel";
 import { supabase } from "@/lib/supabase";
 import { fonts, radius } from "@/theme";
 import { Button, SheetModal, useFocusWhenOpen } from "@/components/ui";
@@ -75,7 +72,6 @@ import {
 } from "@/lib/templateOutbox";
 import { removeIconPatch, type LookPatch } from "@/lib/templateAppearance";
 import { singleFlight } from "@/lib/singleFlight";
-import { settingsLink } from "./settingsLinks";
 import { ActionMenu } from "../templates/ActionMenu";
 import { CategoryList, type EdgeScroller } from "../templates/CategoryList";
 import { NodeLookSheet } from "../templates/NodeLookSheet";
@@ -488,17 +484,13 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
     }
   }
 
-  /** At the Free limit, New and Duplicate lead to the plan instead (web: Upgrade to Pro). */
-  function upgrade() {
-    void confirm({ title: "Free plan limit reached", message: TEMPLATE_LIMIT_REASON, confirmLabel: "Upgrade to Pro" }).then((ok) => {
-      if (!ok) return;
-      const url = settingsLink(mobileAppUrl(), mobileReleaseChannel() === "nightly" ? "nightly" : "stable", "subscription");
-      void Linking.openURL(url).catch(() => say("Couldn’t open your plan. Check your connection and try again.", "danger"));
-    });
+  /** At the Free limit, New and Duplicate say so. The store apps sell nothing. */
+  function sayLimit() {
+    say(TEMPLATE_LIMIT_REASON, "danger");
   }
 
   function newTemplate() {
-    if (atLimit) return upgrade();
+    if (atLimit) return sayLimit();
     setDialog({ kind: "newTemplate" });
   }
 
@@ -523,7 +515,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
   }
 
   function duplicateTemplateIds(ids: string[]) {
-    if (atLimit) return upgrade();
+    if (atLimit) return sayLimit();
     void run(() => duplicateTemplates(userId, accountPlan, ids), (result) => {
       if (result.ok) say(result.count === 1 ? "Duplicated." : `Duplicated ${result.count} templates.`);
       setSelect(null);
@@ -700,7 +692,7 @@ export function TemplatesTab({ userId, plan, avatar, onAvatar }: {
                     if (ownTemplates.length === 0) return say("Make a template first.", "danger");
                     return setDialog({ kind: "acceptCategory", share });
                   }
-                  if (atLimit) return upgrade();
+                  if (atLimit) return sayLimit();
                   void run(() => acceptShare({ userId, userEmail: email, plan: accountPlan, shareId: share.id }),
                     () => say(`Added “${share.title}” to your templates.`));
                 }} />

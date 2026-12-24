@@ -1,4 +1,4 @@
-import { deletePreparedSupabaseAccount } from "@/lib/account-deletion";
+import { deleteSuiteAccount } from "@/lib/account-deletion";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 
 // The phone app's "Delete account" (Apple requires one in the app). It runs the
@@ -27,7 +27,7 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const result = await deletePreparedSupabaseAccount({ admin, userId: auth.user.id });
+  const result = await deleteSuiteAccount(accessToken);
   return Response.json(result, { status: result.ok ? 200 : 503 });
 }
 

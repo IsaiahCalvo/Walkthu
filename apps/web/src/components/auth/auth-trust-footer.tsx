@@ -5,6 +5,7 @@ import {
   LEGAL_COMPANY_NAME,
   LEGAL_CONTACT_EMAIL,
 } from "@/lib/legal-info";
+import { purchaseUiHidden } from "@/lib/purchase-ui";
 
 const FOOTER_LINK =
   "text-[var(--ink-soft)] underline underline-offset-2 transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--accent)]";
@@ -22,9 +23,11 @@ export function AuthTrustFooter({ suiteLinks = false }: { suiteLinks?: boolean }
         <Link href={suiteLinks ? `${KAL_VOE_SUITE_URL}/terms` : "/terms"} className={FOOTER_LINK}>
           Terms of Service
         </Link>
-        <a href={`${KAL_VOE_SUITE_URL}/pricing`} className={FOOTER_LINK}>
-          Pricing
-        </a>
+        {purchaseUiHidden() ? null : (
+          <a href={`${KAL_VOE_SUITE_URL}/pricing`} className={FOOTER_LINK}>
+            Pricing
+          </a>
+        )}
         <a href={`${KAL_VOE_SUITE_URL}/docs/walkthru`} className={FOOTER_LINK}>
           Docs
         </a>

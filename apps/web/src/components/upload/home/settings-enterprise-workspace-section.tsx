@@ -9,6 +9,7 @@ import {
   updateOrganizationMemberRoleAction,
 } from "@/app/actions/account-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
+import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { companyInviteIsLive } from "@/lib/company-invite-state";
 import { shortDate } from "@/lib/walkthrough-invites";
 import { Spinner } from "@/components/spinner";
@@ -215,7 +216,7 @@ export function EnterpriseWorkspaceSection({
         <p className={NOTE}>Only owners and admins can invite people.</p>
       )}
       {canManageTeam && openSeats <= 0 ? (
-        <p className={NOTE}>All seats are taken. Remove someone, or add seats from Manage billing.</p>
+        <p className={NOTE}>{purchaseUiHidden() ? "All seats are taken. Remove someone to invite another person." : "All seats are taken. Remove someone, or add seats from Manage billing."}</p>
       ) : null}
       {message ? <p role="status" className={NOTE}>{message}</p> : null}
       {inviteLink ? (

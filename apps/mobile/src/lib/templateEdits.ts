@@ -95,7 +95,8 @@ export function templateLimitFor(plan: unknown): number | null {
   return plan === "pro" || plan === "enterprise" || plan === "developer" ? null : FREE_TEMPLATE_LIMIT;
 }
 
-export const TEMPLATE_LIMIT_REASON = `Free accounts are limited to ${FREE_TEMPLATE_LIMIT} template. Upgrade to Pro for unlimited templates.`;
+/** No "Upgrade": the store apps point at nothing sold outside them (Apple 3.1.1). */
+export const TEMPLATE_LIMIT_REASON = `Free accounts are limited to ${FREE_TEMPLATE_LIMIT} template.`;
 
 export function newId(): string {
   const cryptoApi = globalThis.crypto as Crypto | undefined;

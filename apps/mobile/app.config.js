@@ -8,7 +8,22 @@
 // and Expo Go refuses an update with a fixed runtime. WALKTHRU_EXPO_GO=1 at
 // publish time gives the update the SDK's runtime (exposdk:58.0.0) instead, so
 // it opens in Expo Go; installed store builds never take it.
-module.exports = ({ config: appJsonConfig }) => {
+// WALKTHRU_BUILD_NUMBER is the store's build number, set by the GitHub store
+// build (.github/workflows/store-build.yml). Both stores refuse an upload whose
+// number isn't higher than the last one.
+function withBuildNumber(config) {
+  const build = (process.env.WALKTHRU_BUILD_NUMBER ?? "").trim();
+  if (!build) return config;
+  if (!/^[1-9]\d{0,8}$/.test(build)) throw new Error(`WALKTHRU_BUILD_NUMBER "${build}" must be a whole number above 0`);
+  return {
+    ...config,
+    ios: { ...config.ios, buildNumber: build },
+    android: { ...config.android, versionCode: Number(build) },
+  };
+}
+
+module.exports = ({ config: rawConfig }) => {
+  const appJsonConfig = withBuildNumber(rawConfig);
   const config = process.env.WALKTHRU_EXPO_GO === "1"
     ? { ...appJsonConfig, runtimeVersion: { policy: "sdkVersion" } }
     : appJsonConfig;
@@ -17,7 +32,7 @@ module.exports = ({ config: appJsonConfig }) => {
   }
   return {
     ...config,
-    name: "Walkthrough Nightly",
+    name: "Walkthru Nightly",
     updates: {
       ...config.updates,
       requestHeaders: { ...config.updates?.requestHeaders, "expo-channel-name": "nightly" },
@@ -28,7 +43,7 @@ module.exports = ({ config: appJsonConfig }) => {
       bundleIdentifier: `${config.ios.bundleIdentifier}.nightly`,
       infoPlist: {
         ...config.ios.infoPlist,
-        NSBluetoothAlwaysUsageDescription: "Walkthrough connects to your WT-1 tracker to place photos and notes where you stood.",
+        NSBluetoothAlwaysUsageDescription: "Walkthru connects to your WT-1 tracker to place photos and notes where you stood.",
         UIBackgroundModes: [...new Set([...(config.ios.infoPlist?.UIBackgroundModes ?? []), "bluetooth-central"])],
       },
     },

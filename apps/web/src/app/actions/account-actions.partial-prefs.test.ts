@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/auth", () => ({ requireUser: mocks.requireUser }));
 vi.mock("@/utils/supabase/server", () => ({ createClient: mocks.createClient }));
 vi.mock("@/lib/supabase-admin", () => ({ createSupabaseAdminClient: vi.fn() }));
-vi.mock("@/lib/account-deletion", () => ({ deletePreparedSupabaseAccount: vi.fn() }));
+vi.mock("@/lib/account-deletion", () => ({ deleteSuiteAccount: vi.fn() }));
 
 import { updateAccountSettingsAction } from "./account-actions";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";

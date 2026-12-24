@@ -14,11 +14,8 @@
 //   node scripts/pack-phone-plan.mjs --build    build it first
 //   --if-possible                               never fail (npm start): say
 //                                               why and leave no pack
-//   --eas                                       for an EAS build: pack only
-//                                               for Nightly, the one channel
-//                                               the phone-plan-engine flag is
-//                                               on, and fail the build there
-//                                               if it can't pack; skip others
+//   --eas                                       for an EAS or store build:
+//                                               fail if it can't pack
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

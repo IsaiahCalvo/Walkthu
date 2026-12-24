@@ -19,7 +19,7 @@ import {
 } from "@/lib/organizations";
 import { sendCompanyInviteEmail } from "@/lib/company-invite-mail";
 import {
-  deletePreparedSupabaseAccount,
+  deleteSuiteAccount,
   type AccountDeletionResult,
 } from "@/lib/account-deletion";
 import { publicAppUrl } from "@/lib/public-app-url";
@@ -158,11 +158,11 @@ export async function deleteAccountAction(input: {
       reason: "Confirm account deletion with your full email address.",
     };
   }
-  const admin = createSupabaseAdminClient();
-  const result = await deletePreparedSupabaseAccount({
-    admin,
-    userId: user.id,
-  });
+  const { data: signIn } = await supabase.auth.getSession();
+  if (!signIn.session) {
+    return { ok: false, reason: "Sign in again, then delete your account." };
+  }
+  const result = await deleteSuiteAccount(signIn.session.access_token);
   if (result.ok) {
     const { error: signOutError } = await supabase.auth.signOut({
       scope: "local",

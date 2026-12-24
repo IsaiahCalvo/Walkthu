@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
-  deletePreparedSupabaseAccount: vi.fn(),
+  deleteSuiteAccount: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase-admin", () => ({
@@ -12,7 +12,7 @@ vi.mock("@/lib/supabase-admin", () => ({
 }));
 
 vi.mock("@/lib/account-deletion", () => ({
-  deletePreparedSupabaseAccount: mocks.deletePreparedSupabaseAccount,
+  deleteSuiteAccount: mocks.deleteSuiteAccount,
 }));
 
 import { DELETE } from "./route";
@@ -33,21 +33,21 @@ beforeEach(() => {
     data: { user: { id: userId, email: "Tester@Example.com" } },
     error: null,
   });
-  mocks.deletePreparedSupabaseAccount.mockResolvedValue({ ok: true });
+  mocks.deleteSuiteAccount.mockResolvedValue({ ok: true });
 });
 
 describe("phone account deletion route", () => {
   it("requires the phone's sign-in", async () => {
     const response = await DELETE(request({ confirmation: "tester@example.com" }, null));
     expect(response.status).toBe(401);
-    expect(mocks.deletePreparedSupabaseAccount).not.toHaveBeenCalled();
+    expect(mocks.deleteSuiteAccount).not.toHaveBeenCalled();
   });
 
   it("refuses a sign-in the server does not recognise", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: null }, error: { message: "bad jwt" } });
     const response = await DELETE(request({ confirmation: "tester@example.com" }));
     expect(response.status).toBe(401);
-    expect(mocks.deletePreparedSupabaseAccount).not.toHaveBeenCalled();
+    expect(mocks.deleteSuiteAccount).not.toHaveBeenCalled();
   });
 
   it("deletes nothing unless the person typed their own email", async () => {
@@ -55,21 +55,18 @@ describe("phone account deletion route", () => {
       const response = await DELETE(request(body));
       expect(response.status).toBe(400);
     }
-    expect(mocks.deletePreparedSupabaseAccount).not.toHaveBeenCalled();
+    expect(mocks.deleteSuiteAccount).not.toHaveBeenCalled();
   });
 
   it("deletes the signed-in account with the web's own deletion", async () => {
     const response = await DELETE(request({ confirmation: "  tester@example.com " }));
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ ok: true });
-    expect(mocks.deletePreparedSupabaseAccount).toHaveBeenCalledWith({
-      admin: expect.anything(),
-      userId,
-    });
+    expect(mocks.deleteSuiteAccount).toHaveBeenCalledWith("phone-token");
   });
 
   it("says so when the deletion fails", async () => {
-    mocks.deletePreparedSupabaseAccount.mockResolvedValue({ ok: false, reason: "Couldn’t delete account." });
+    mocks.deleteSuiteAccount.mockResolvedValue({ ok: false, reason: "Couldn’t delete account." });
     const response = await DELETE(request({ confirmation: "tester@example.com" }));
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toEqual({ ok: false, reason: "Couldn’t delete account." });

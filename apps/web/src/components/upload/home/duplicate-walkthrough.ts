@@ -3,6 +3,7 @@ import {
   type DuplicateWalkthroughResult,
 } from "@/app/actions/walkthrough-duplicate-actions";
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
+import { planLimitWords } from "@/lib/purchase-ui";
 
 /**
  * Duplicates a walkthrough, sending as many requests as its files need: the
@@ -16,7 +17,7 @@ export async function duplicateWalkthrough(walkthroughId: string): Promise<Dupli
     while (!result.ok && result.next) {
       result = await duplicateWalkthroughAction({ walkthroughId, next: result.next });
     }
-    return result;
+    return result.ok ? result : { ...result, reason: planLimitWords(result.reason) };
   } finally {
     if (copyId && !result.ok) await deleteWalkthroughsAction([copyId]).catch(() => undefined);
   }

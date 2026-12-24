@@ -46,6 +46,7 @@ import { WalkthroughMount } from "@/components/tab-shell/walkthrough-mount";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { PublicShareViewer } from "@/components/viewer/public-share-viewer";
 import { GuestJoin } from "@/app/guest/guest-join";
+import DeleteAccountPage from "@/app/delete-account/page";
 import NotFound from "@/app/not-found";
 import { acceptOrganizationInviteAction } from "@/app/actions/account-actions";
 import {
@@ -1103,6 +1104,14 @@ export function SuiteLegalRoute({ page }: { page: "privacy" | "terms" }) {
     window.location.replace(`${KAL_VOE_SUITE_URL}/${page}`);
   }, [page]);
   return <LoadingScreen />;
+}
+
+/** How to delete an account, signed in or not: the app stores link here (KAL-884). */
+export function DeleteAccountRoute() {
+  useEffect(() => {
+    document.title = "Delete your account · Walkthru";
+  }, []);
+  return <DeleteAccountPage />;
 }
 
 /** Settings is a dialog over Home; older links and emails say /settings (#1028). */

@@ -1,0 +1,154 @@
+name: Store build
+
+# The files the app stores take (KAL-882): an Android bundle for Google Play and
+# an iPhone archive for the App Store, on GitHub's free machines. How to release
+# is in docs/STORE-RELEASE.md.
+#
+# On a pull request that changes the native setup it only proves that both
+# still build. To release: Actions > Store build > Run workflow, on master.
+#
+# The files are signed only when the keys below are in the repo's secrets.
+# With no key they are a check, and no store takes them.
+#   WALKTHRU_UPLOAD_KEYSTORE   the Play upload key file, as base64
+#   WALKTHRU_UPLOAD_PASSWORD   its password
+#   APP_STORE_CONNECT_KEY      the App Store Connect key (the .p8 file's text)
+#   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/store-build.yml"
+      - "apps/mobile/app.json"
+      - "apps/mobile/app.config.js"
+      - "apps/mobile/plugins/**"
+      - "apps/mobile/assets/app-icon*"
+  workflow_dispatch:
+    inputs:
+      send_to_apple:
+        description: Send the iPhone build to App Store Connect (TestFlight). It does not publish it.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+  NODE_ENV: production
+  # Both stores refuse a number that isn't higher than the last upload's.
+  WALKTHRU_BUILD_NUMBER: ${{ github.run_number }}
+
+jobs:
+  android:
+    name: Google Play bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BUNDLE: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci --include=dev --no-audit --no-fund
+      - name: Pack the plan page into the app
+        run: node scripts/pack-phone-plan.mjs --build --eas
+      - name: Make the Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the bundle
+        id: build
+        working-directory: apps/mobile/android
+        env:
+          UPLOAD_KEYSTORE: ${{ secrets.WALKTHRU_UPLOAD_KEYSTORE }}
+          # Gradle reads these as project properties, so no password is on a command line.
+          ORG_GRADLE_PROJECT_android.injected.signing.store.password: ${{ secrets.WALKTHRU_UPLOAD_PASSWORD }}
+          ORG_GRADLE_PROJECT_android.injected.signing.key.password: ${{ secrets.WALKTHRU_UPLOAD_PASSWORD }}
+          ORG_GRADLE_PROJECT_android.injected.signing.key.alias: upload
+        run: |
+          signing=()
+          if [ -n "$UPLOAD_KEYSTORE" ]; then
+            printf '%s' "$UPLOAD_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            signing=("-Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.jks")
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
+          ./gradlew --no-daemon bundleRelease "${signing[@]}"
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - name: Check what is in it
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+          java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$BUNDLE" > "$RUNNER_TEMP/manifest.xml"
+          node scripts/check-store-build.mjs android "$RUNNER_TEMP/manifest.xml" "$BUNDLE"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: google-play-${{ steps.build.outputs.signed == 'true' && 'signed' || 'check-only' }}-${{ github.run_number }}
+          path: ${{ env.BUNDLE }}
+          retention-days: 14
+
+  ios:
+    name: App Store archive
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      ARCHIVE: /tmp/Walkthru.xcarchive
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --include=dev --no-audit --no-fund
+      - name: Pack the plan page into the app
+        run: node scripts/pack-phone-plan.mjs --build --eas
+      - name: Make the iPhone project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform ios
+      - name: Archive it
+        env:
+          CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          xcodebuild -version
+          signing=(CODE_SIGNING_ALLOWED=NO)
+          if [ -n "$CONNECT_KEY" ]; then
+            printf '%s' "$CONNECT_KEY" > "$RUNNER_TEMP/connect.p8"
+            signing=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/connect.p8" -authenticationKeyID "$CONNECT_KEY_ID" -authenticationKeyIssuerID "$CONNECT_ISSUER_ID")
+          fi
+          set -o pipefail
+          xcodebuild archive -workspace apps/mobile/ios/Walkthru.xcworkspace -scheme Walkthru -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" "${signing[@]}" > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -E "error:|\*\* " "$RUNNER_TEMP/xcodebuild.log" | tail -40; tail -40 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+      - name: Check what is in it
+        run: |
+          app="$ARCHIVE/Products/Applications/Walkthru.app"
+          plutil -convert json -o "$RUNNER_TEMP/info.json" "$app/Info.plist"
+          node scripts/check-store-build.mjs ios "$RUNNER_TEMP/info.json" "$app"
+      - name: Send it to App Store Connect
+        if: github.event_name == 'workflow_dispatch' && inputs.send_to_apple
+        env:
+          CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          test -f "$RUNNER_TEMP/connect.p8" || { echo "The App Store Connect key is not in the repo's secrets."; exit 1; }
+          plutil -create xml1 "$RUNNER_TEMP/export.plist"
+          plutil -insert method -string app-store-connect "$RUNNER_TEMP/export.plist"
+          plutil -insert destination -string upload "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/connect.p8" -authenticationKeyID "$CONNECT_KEY_ID" -authenticationKeyIssuerID "$CONNECT_ISSUER_ID"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/connect.p8"

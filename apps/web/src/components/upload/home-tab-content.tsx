@@ -14,6 +14,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { ShareModal } from "@/components/viewer/share-modal";
+import { planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import { newWalkFailureReason } from "@/lib/desktop/desktop-app";
 import { driveSourceOf } from "@/lib/drive-source";
@@ -565,7 +566,11 @@ function HomeTab({
   /** Why an upload failed, with Retry; at the plan's limit, the plans (Survey's toast). */
   function reportUploadFailure(text: string, retry?: () => void) {
     if (PLAN_LIMIT_REASON.test(text)) {
-      showToast({ text, duration: PLAN_LIMIT_TOAST_MS, action: { label: "See plans", onClick: openUpgradeSettings } });
+      showToast({
+        text: planLimitWords(text),
+        duration: PLAN_LIMIT_TOAST_MS,
+        action: purchaseUiHidden() ? undefined : { label: "See plans", onClick: openUpgradeSettings },
+      });
       return;
     }
     showToast({ text, kind: "error", action: retry ? { label: "Retry", onClick: retry } : undefined });

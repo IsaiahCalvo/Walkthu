@@ -3,6 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthTrustFooter } from "./auth-trust-footer";
+import DeleteAccountPage, { metadata as deleteMetadata } from "@/app/delete-account/page";
 import PrivacyPage, { metadata as privacyMetadata } from "@/app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "@/app/terms/page";
 import {
@@ -95,6 +96,20 @@ describe("Walkthru landing and auth trust links (#365)", () => {
     expect(
       screen.getAllByRole("link", { name: LEGAL_CONTACT_EMAIL }).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("tells anyone how to delete an account, without the app (KAL-884)", () => {
+    render(<DeleteAccountPage />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Delete your account" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Email us" })).toHaveAttribute(
+      "href",
+      `mailto:${LEGAL_CONTACT_EMAIL}?subject=Delete%20my%20Walkthru%20account`,
+    );
+    expect(screen.getByText(/up to 7 days/)).toBeInTheDocument();
+    expect(deleteMetadata.openGraph?.url).toBe(`${WALKTHRU_APP_URL}/delete-account`);
   });
 
   it("renders the /terms page with Kal Voe LLC wording and metadata", () => {

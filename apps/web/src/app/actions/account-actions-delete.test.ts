@@ -3,18 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   requireUser: vi.fn(),
   createClient: vi.fn(),
-  createAdmin: vi.fn(),
-  deletePrepared: vi.fn(),
+  getSession: vi.fn(),
+  deleteSuite: vi.fn(),
   signOut: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({ requireUser: mocks.requireUser }));
 vi.mock("@/utils/supabase/server", () => ({ createClient: mocks.createClient }));
 vi.mock("@/lib/supabase-admin", () => ({
-  createSupabaseAdminClient: mocks.createAdmin,
+  createSupabaseAdminClient: vi.fn(),
 }));
 vi.mock("@/lib/account-deletion", () => ({
-  deletePreparedSupabaseAccount: mocks.deletePrepared,
+  deleteSuiteAccount: mocks.deleteSuite,
 }));
 
 import { deleteAccountAction } from "./account-actions";
@@ -31,11 +31,15 @@ describe("deleteAccountAction", () => {
           },
           error: null,
         }),
+        getSession: mocks.getSession,
         signOut: mocks.signOut,
       },
     });
-    mocks.createAdmin.mockReturnValue({ kind: "admin" });
-    mocks.deletePrepared.mockResolvedValue({ ok: true });
+    mocks.getSession.mockResolvedValue({
+      data: { session: { access_token: "person-token" } },
+      error: null,
+    });
+    mocks.deleteSuite.mockResolvedValue({ ok: true });
     mocks.signOut.mockResolvedValue({ error: null });
   });
 
@@ -44,14 +48,11 @@ describe("deleteAccountAction", () => {
       deleteAccountAction({ confirmation: " OWNER@EXAMPLE.COM " }),
     ).resolves.toEqual({ ok: true });
 
-    expect(mocks.deletePrepared).toHaveBeenCalledWith({
-      admin: { kind: "admin" },
-      userId: "trusted-user",
-    });
+    expect(mocks.deleteSuite).toHaveBeenCalledWith("person-token");
     expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
-  it("rejects a confirmation mismatch before creating an admin client", async () => {
+  it("rejects a confirmation mismatch before deleting anything", async () => {
     await expect(
       deleteAccountAction({ confirmation: "other@example.com" }),
     ).resolves.toEqual({
@@ -59,8 +60,7 @@ describe("deleteAccountAction", () => {
       reason: "Confirm account deletion with your full email address.",
     });
 
-    expect(mocks.createAdmin).not.toHaveBeenCalled();
-    expect(mocks.deletePrepared).not.toHaveBeenCalled();
+    expect(mocks.deleteSuite).not.toHaveBeenCalled();
   });
 
   it("rejects malformed untrusted action input", async () => {
@@ -72,7 +72,7 @@ describe("deleteAccountAction", () => {
       ok: false,
       reason: "Confirm account deletion with your full email address.",
     });
-    expect(mocks.createAdmin).not.toHaveBeenCalled();
+    expect(mocks.deleteSuite).not.toHaveBeenCalled();
   });
 
   it("rejects when remote Auth identity differs from the trusted session", async () => {
@@ -84,6 +84,7 @@ describe("deleteAccountAction", () => {
           },
           error: null,
         }),
+        getSession: mocks.getSession,
         signOut: mocks.signOut,
       },
     });
@@ -94,6 +95,6 @@ describe("deleteAccountAction", () => {
       ok: false,
       reason: "Confirm account deletion with your full email address.",
     });
-    expect(mocks.deletePrepared).not.toHaveBeenCalled();
+    expect(mocks.deleteSuite).not.toHaveBeenCalled();
   });
 });

@@ -5,6 +5,7 @@ import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
 import { saveAnnotationLayersAction } from "@/app/actions/annotation-layer-actions";
 import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
 import { savePageOrderAction } from "@/app/actions/page-order-actions";
+import { planLimitWords } from "@/lib/purchase-ui";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import { moveDeviceWalkthroughToAccount, type MoveDeps, type MoveResult } from "./move-to-account";
 import {
@@ -21,7 +22,7 @@ export function accountMoveDeps(onUploadProgress?: (fraction: number) => void): 
         file,
         onProgress: (progress) => onUploadProgress?.(progress.percent / 100),
       });
-      return result.ok ? result : { ok: false, reason: result.reason };
+      return result.ok ? result : { ok: false, reason: planLimitWords(result.reason) };
     },
     saveLayers: saveAnnotationLayersAction,
     savePageOrder: savePageOrderAction,

@@ -1,3 +1,4 @@
+import { planLimitWords } from "@/lib/purchase-ui";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { TemplateItemMenuItem } from "./template-item-menu";
 
@@ -23,6 +24,8 @@ export const READ_ONLY_REASONS = {
   delete: "Only the template owner can delete this template.",
 } as const;
 
+/** The phone app's words at the limit: it says so and sells nothing. */
+export const TEMPLATE_LIMIT_REASON = "Free plan limit reached.";
 export const TEMPLATE_LIMIT_DUPLICATE_REASON = "Free plan limit reached. Upgrade to Pro to duplicate.";
 export const TEMPLATE_LIMIT_COPY_REASON = "Free plan limit reached. Upgrade to Pro to copy.";
 
@@ -44,9 +47,9 @@ export function templateMenuItems({
       // A shared template can be duplicated into one's own (Survey allows it).
       action: "duplicate",
       label: "Duplicate",
-      disabledReason: atTemplateLimit ? TEMPLATE_LIMIT_DUPLICATE_REASON : undefined,
+      disabledReason: atTemplateLimit ? planLimitWords(TEMPLATE_LIMIT_DUPLICATE_REASON) : undefined,
     },
-    { action: "copy", label: "Copy", disabledReason: atTemplateLimit ? TEMPLATE_LIMIT_COPY_REASON : undefined },
+    { action: "copy", label: "Copy", disabledReason: atTemplateLimit ? planLimitWords(TEMPLATE_LIMIT_COPY_REASON) : undefined },
     { action: "share", label: "Share", disabledReason: readOnly ? READ_ONLY_REASONS.share : undefined },
     { action: "delete", label: "Delete forever", disabledReason: readOnly ? READ_ONLY_REASONS.delete : undefined },
   ];
