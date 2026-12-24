@@ -1,0 +1,88 @@
+// Taking a picked PDF into this device's own store, for the no-account Home
+// (KAL-666, KAL-1001). The words are Survey's (src/home/pdfPickCheck.js).
+
+import { looksLikePdf } from "@/lib/device-cache/pdf-byte-cache";
+import { newDeviceWalkthrough, type DeviceWalkthrough } from "@/lib/device-walkthrough/model";
+import { DEVICE_WALKTHROUGH_MAX_BYTES, addDeviceWalkthrough } from "@/lib/device-walkthrough/store";
+import { pdfWorkerUrl, pdfjsFontOptions } from "@/lib/pdfjs-assets";
+
+const MAX_MB = Math.round(DEVICE_WALKTHROUGH_MAX_BYTES / (1024 * 1024));
+export const EMPTY_FILE = "This file is empty.";
+export const TOO_BIG_FILE = `This PDF is over ${MAX_MB} MB, the most this browser keeps in one file. Split it or make it smaller.`;
+export const LOCKED_PDF = "This PDF is locked with a password, and Walkthru can’t open it yet. Remove the password, then add it again.";
+export const DAMAGED_PDF = "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
+export const NOT_KEPT = "This browser would not keep the file. Free some space, or leave private browsing, and try again.";
+export const NOT_READ = "Walkthru couldn’t read that file. Try again.";
+
+export function isPdfPick(file: Pick<File, "name" | "type">): boolean {
+  return file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+}
+
+/** What was left out of a pick or a drop, or null when all were PDFs. */
+export function skippedFilesText(skipped: readonly Pick<File, "name">[]): string | null {
+  if (skipped.length === 0) return null;
+  return skipped.length === 1
+    ? `Only PDFs can be added. “${skipped[0].name}” was skipped.`
+    : `Only PDFs can be added. ${skipped.length} files were skipped.`;
+}
+
+/** Why pdf.js refused the file, or null when the trouble says nothing about
+ * the file itself (the reader could not load), so it is not turned away. */
+export function refusalFor(error: unknown): string | null {
+  const { name, message } = (error ?? {}) as { name?: unknown; message?: unknown };
+  if (name === "PasswordException") return LOCKED_PDF;
+  if (name === "InvalidPDFException" || /no readable pages/i.test(String(message ?? ""))) return DAMAGED_PDF;
+  return null;
+}
+
+async function pdfRefusal(bytes: ArrayBuffer): Promise<string | null> {
+  try {
+    const { pdfjs } = await import("react-pdf");
+    pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    // pdf.js hands the bytes to its worker, so it gets a copy.
+    const task = pdfjs.getDocument({ ...pdfjsFontOptions, data: new Uint8Array(bytes.slice(0)) });
+    try {
+      const document = await task.promise;
+      return document.numPages > 0 ? null : DAMAGED_PDF;
+    } finally {
+      void task.destroy();
+    }
+  } catch (error) {
+    return refusalFor(error);
+  }
+}
+
+export type KeptFile = { ok: true; file: DeviceWalkthrough } | { ok: false; reason: string };
+
+/** Checks one PDF and keeps it on this device. Never throws. */
+export async function keepPickedPdf(picked: File): Promise<KeptFile> {
+  if (picked.size === 0) return { ok: false, reason: EMPTY_FILE };
+  if (picked.size > DEVICE_WALKTHROUGH_MAX_BYTES) return { ok: false, reason: TOO_BIG_FILE };
+  let bytes: ArrayBuffer;
+  try {
+    bytes = await picked.arrayBuffer();
+  } catch {
+    return { ok: false, reason: NOT_READ };
+  }
+  const reason = looksLikePdf(new Uint8Array(bytes)) ? await pdfRefusal(bytes) : DAMAGED_PDF;
+  if (reason) return { ok: false, reason };
+  const file = newDeviceWalkthrough({
+    id: crypto.randomUUID(),
+    floorId: crypto.randomUUID(),
+    assetId: crypto.randomUUID(),
+    filename: picked.name || "Untitled.pdf",
+    size: bytes.byteLength,
+  });
+  return (await addDeviceWalkthrough(file, bytes)) ? { ok: true, file } : { ok: false, reason: NOT_KEPT };
+}
+
+/** The made-up floor plan behind "Try a sample drawing" (Survey's). */
+export async function sampleDrawing(): Promise<File | null> {
+  try {
+    const response = await fetch("/sample-floor-plan.pdf");
+    if (!response.ok) return null;
+    return new File([await response.blob()], "Sample floor plan.pdf", { type: "application/pdf" });
+  } catch {
+    return null;
+  }
+}

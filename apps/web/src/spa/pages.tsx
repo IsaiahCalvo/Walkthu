@@ -27,18 +27,17 @@ import {
   AUTH_CARD,
   AUTH_COLUMN,
   AUTH_ERROR,
-  AUTH_FOOT,
   AUTH_INPUT,
   AUTH_LABEL,
-  AUTH_LINK,
   AUTH_NO_ACCOUNT,
   AUTH_PAGE,
   AUTH_PRIMARY,
-  AUTH_PROVIDER,
   AUTH_SUB,
   AUTH_TITLE,
 } from "@/components/auth/auth-look";
+import { choseNoAccount, keepNoAccountChoice } from "@/components/auth/sign-in-dialog-host";
 import { DeviceTry } from "@/components/device/device-try";
+import { fileIdFromLocation } from "@/components/device/file-address";
 import { WalkthroughMount } from "@/components/tab-shell/walkthrough-mount";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { PublicShareViewer } from "@/components/viewer/public-share-viewer";
@@ -49,16 +48,13 @@ import { acceptOrganizationInviteAction } from "@/app/actions/account-actions";
 import { updatePasswordAction } from "@/app/auth/actions";
 import type { CurrentUser } from "@/lib/auth";
 import {
-  enabledOAuthProviders,
   safeNextPath,
-  signInWaysText,
   type OAuthProvider,
 } from "@/lib/auth-redirect";
 import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { shareTitle } from "@/lib/share-links";
 import { useAccessWatch, type AccessAnswer } from "@/lib/use-access-watch";
-import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { QuietLoading } from "@/components/skeleton/quiet-loading";
 import { BUTTON } from "@/components/upload/home/home-control-classes";
@@ -169,40 +165,17 @@ export function HomeRoute({
   // The phone app has no welcome page: with no account Home is /try.
   if (state.kind === "signed-out" && inGuestShell()) return <ShellGuestHome />;
 
+  // Home over the files on this device, with "Welcome back" on top of it
+  // (KAL-1001, E29), as Survey opens.
   if (state.kind === "signed-out") {
-    const destination = homeReturnPath(search, projectId);
-    const next = destination ? encodeURIComponent(destination) : null;
+    const returnTo = homeReturnPath(search, projectId);
     return (
-      <main className={AUTH_PAGE}>
-        <div className={AUTH_COLUMN}>
-          <div className="mb-5 inline-flex self-center p-1 text-[var(--ink)]">
-            <WalkthroughLogo size={24} />
-          </div>
-          <section className={AUTH_CARD}>
-            <h1 className={AUTH_TITLE}>{WALKTHRU_TAGLINE}</h1>
-            <p className={AUTH_SUB}>{WALKTHRU_INTRO}</p>
-            <Link href={next ? `/auth?next=${next}` : "/auth"} className={AUTH_PRIMARY} data-state-control>
-              Sign in
-            </Link>
-            <Link href={next ? `/auth?view=create&next=${next}` : "/auth?view=create"} className={AUTH_PROVIDER} data-state-control>
-              Create account
-            </Link>
-            <div className={AUTH_FOOT}>
-              <p>
-                Just need to mark up a PDF?{" "}
-                <Link href="/try" className={AUTH_LINK}>
-                  Try it with no account
-                </Link>
-              </p>
-            </div>
-          </section>
-          <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
-            Sign in to your {SUITE_ACCOUNT_NAME} with{" "}
-            {signInWaysText(oauthProviders ?? enabledOAuthProviders())}.
-          </p>
-          <AuthTrustFooter />
-        </div>
-      </main>
+      <DeviceTry
+        startWithSignIn={returnTo !== null || (!choseNoAccount() && !fileIdFromLocation(search))}
+        returnTo={returnTo}
+        oauthProviders={oauthProviders}
+        onDismissSignIn={keepNoAccountChoice}
+      />
     );
   }
 
@@ -690,12 +663,12 @@ export function GuestRoute() {
   );
 }
 
-export function TryRoute({ signedIn }: { signedIn: boolean }) {
+export function TryRoute({ signedIn, oauthProviders }: { signedIn: boolean; oauthProviders?: OAuthProvider[] }) {
   useEffect(() => {
     document.title = "Try Walkthru";
   }, []);
 
-  return <DeviceTry signedIn={signedIn} />;
+  return <DeviceTry signedIn={signedIn} oauthProviders={oauthProviders} />;
 }
 
 /**

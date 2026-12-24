@@ -2,9 +2,13 @@
 
 import { signInDialog } from "@/components/auth/sign-in-dialog-host";
 import { askShellToSignIn } from "@/lib/native-shell-session";
+import { fileIdFromLocation } from "./file-address";
 
+/** This page, to come back to. A file kept on this device comes back at /try,
+ * the page that moves it into the account. */
 function hereAddress(): string {
-  return `${window.location.pathname}${window.location.search}`;
+  const file = fileIdFromLocation();
+  return file ? `/try?file=${file}` : `${window.location.pathname}${window.location.search}`;
 }
 
 /** The sign-in page's address, with the way back to the page open now. */

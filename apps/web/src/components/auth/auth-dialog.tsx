@@ -10,6 +10,7 @@ import type { OAuthProvider } from "@/lib/auth-redirect";
 import { authRedirect } from "@/lib/web-runtime/action-client";
 import { AuthForms, type AuthView } from "./auth-card";
 import { AUTH_NO_ACCOUNT } from "./auth-look";
+import { SuiteAuthTrustFooter } from "./auth-trust-footer";
 import { signInDialog } from "./sign-in-dialog-host";
 
 type Card = { view?: AuthView; error?: string; notice?: string; justSignedUp?: boolean };
@@ -157,6 +158,7 @@ function AuthDialog({
             </button>
           }
         />
+        <SuiteAuthTrustFooter />
         <div className="absolute right-4 top-4">
           <DialogCloseButton onClick={onClose} touchTarget />
         </div>

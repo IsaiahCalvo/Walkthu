@@ -43,16 +43,26 @@ export function renameTabs(tabs: TabId[], names: ReadonlyMap<string, string>): T
   return changed ? next : tabs;
 }
 
+/** With no account: the files kept on this device, in a list of their own, so
+ * looking round without an account never drops an account's open tabs. */
+export const GUEST_TABS_OWNER = "guest" as const;
+
+function keysFor(ownerId?: string | null) {
+  const suffix = ownerId === GUEST_TABS_OWNER ? ".guest" : "";
+  return { tabs: `${STORAGE_KEY}${suffix}`, owner: `${STORAGE_OWNER_KEY}${suffix}` };
+}
+
 export function loadTabsFromStorage(ownerId?: string | null): TabId[] {
   if (typeof window === "undefined") return [...HOME_ONLY];
+  const key = keysFor(ownerId);
   try {
     // This window's own tabs first: another window's open walks must not show
     // up here on a reload (#1074). A new window starts from the last saved set.
-    const store = window.sessionStorage?.getItem(STORAGE_KEY) ? window.sessionStorage : window.localStorage;
+    const store = window.sessionStorage?.getItem(key.tabs) ? window.sessionStorage : window.localStorage;
     // Tabs saved before the owner was stamped have none; keep those.
-    const owner = store.getItem(STORAGE_OWNER_KEY);
+    const owner = store.getItem(key.owner);
     if (ownerId && owner && owner !== ownerId) return [...HOME_ONLY];
-    const raw = store.getItem(STORAGE_KEY);
+    const raw = store.getItem(key.tabs);
     if (!raw) return [...HOME_ONLY];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [...HOME_ONLY];
@@ -97,11 +107,12 @@ export function loadTabsFromStorage(ownerId?: string | null): TabId[] {
 
 function persist(tabs: TabId[], ownerId?: string | null) {
   if (typeof window === "undefined") return;
+  const key = keysFor(ownerId);
   try {
     for (const store of [window.sessionStorage, window.localStorage]) {
       if (!store) continue;
-      store.setItem(STORAGE_KEY, JSON.stringify(tabs));
-      if (ownerId) store.setItem(STORAGE_OWNER_KEY, ownerId);
+      store.setItem(key.tabs, JSON.stringify(tabs));
+      if (ownerId) store.setItem(key.owner, ownerId);
     }
   } catch {
     // private mode / quota — ignore
