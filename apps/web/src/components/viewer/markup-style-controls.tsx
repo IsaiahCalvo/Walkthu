@@ -26,7 +26,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { placeSelectionMenu, toolbarSelection } from "./selection/clear-menu-placement";
+import { placeClearOfPicked, placeSelectionMenu, toolbarSelection } from "./selection/clear-menu-placement";
 import { placeHangingPopover } from "@/lib/keep-on-screen";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { pathArrowheads, shaftBetweenHeads } from "@/lib/markup-geometry/arrowheads";
@@ -1111,6 +1111,10 @@ export function ColourCluster({
 
   // A phone opens the picker as a bottom sheet, as Survey's strip does.
   const phone = usePhoneWidth();
+  const clearOfPicked = useCallback<NonNullable<typeof settle>>(
+    (place, size) => (pickerAnchorRef.current && placeClearOfPicked(pickerAnchorRef.current, size, place)) || place,
+    [],
+  );
   const seeThroughFill = phone || tool === "hyperlink";
 
   return (
@@ -1167,7 +1171,7 @@ export function ColourCluster({
           anchorRef={pickerAnchorRef}
           align="center"
           gap={10}
-          settle={settle}
+          settle={settle ?? clearOfPicked}
           dataAttrs={{
             "data-annotation-color-picker": "",
             "data-menu-motion": "",
