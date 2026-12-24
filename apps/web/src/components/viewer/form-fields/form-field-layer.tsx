@@ -3,11 +3,6 @@
 import "./form-field-layer.css";
 import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from "react";
 import PdfjsFormLayer from "@/vendor/survey-viewer/src/components/PdfjsFormLayer.jsx";
-import {
-  forwardClickToFormWidget,
-  isLiveFormWidgetTarget,
-  liveFormWidgetAtPoint,
-} from "@/vendor/survey-viewer/src/utils/formWidgetPointerTargets.js";
 import { requestAnnotationHistory } from "../stroke-layer/undo-command-bus";
 import { annotationHistoryDirection } from "../viewer-hotkeys";
 import type { PdfDocLike } from "../survey-engine/sheet-document";
@@ -15,9 +10,6 @@ import { useFormFields } from "./form-fields-provider";
 import { readFormWidgets, type FormValue, type FormWidgets } from "./pdf-form-fields";
 
 type FieldEvent = { fieldId: string | null; value: FormValue; element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement };
-
-/** A press that moved further than this drew a box or panned. */
-const CLICK_SLOP_PX = 4;
 
 /** The file's fields once they are read, and only where people may see them live. */
 export function useLiveFormWidgets(file: PdfDocLike | null): FormWidgets | null {
@@ -67,30 +59,17 @@ export function FormFieldLayer({
   const canFill = fields?.canFill === true;
   const interactive = live && canFill;
 
-  // Marks lie over the fields, and in Select their layer takes every press on
-  // the page. A click on its empty part goes down to the field under it.
+  // A press on the plan keeps the focus where it was. Left in a field, it would
+  // swallow the keys meant for the mark just picked (Delete, the arrows).
   useEffect(() => {
-    const page = formRef.current?.parentElement;
-    if (!page || !interactive) return;
-    let press: { x: number; y: number; section: Element } | null = null;
-    const down = (event: PointerEvent) => {
-      const empty = event.target instanceof Element && event.target.matches("[data-stroke-layer-page]");
-      const section = empty && event.isPrimary && event.button === 0 ? liveFormWidgetAtPoint(event.clientX, event.clientY) : null;
-      press = section && page.contains(section) ? { x: event.clientX, y: event.clientY, section } : null;
+    const leave = (event: PointerEvent) => {
+      const focused = document.activeElement;
+      if (!(focused instanceof HTMLElement) || !formRef.current?.contains(focused)) return;
+      if (!(event.target instanceof Node) || !formRef.current.contains(event.target)) focused.blur();
     };
-    const click = (event: MouseEvent) => {
-      const from = press;
-      press = null;
-      if (!from || isLiveFormWidgetTarget(event.target)) return;
-      if (Math.hypot(event.clientX - from.x, event.clientY - from.y) <= CLICK_SLOP_PX) forwardClickToFormWidget(from.section);
-    };
-    page.addEventListener("pointerdown", down, true);
-    page.addEventListener("click", click);
-    return () => {
-      page.removeEventListener("pointerdown", down, true);
-      page.removeEventListener("click", click);
-    };
-  }, [interactive]);
+    document.addEventListener("pointerdown", leave, true);
+    return () => document.removeEventListener("pointerdown", leave, true);
+  }, []);
 
   if (!fields) return null;
 

@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName, type PDFDict } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { FormValueRow } from "@/lib/form-values";
 import { bakeAnnotationsIntoPdf } from "./bake-annotations";
@@ -47,5 +47,29 @@ describe("form fields in Export PDF", () => {
     expect(form.getRadioGroup("condition").getSelected()).toBe("Bad");
     expect(form.getDropdown("trade").getSelected()).toEqual(["Data"]);
     expect(form.getOptionList("parts").getSelected()).toEqual(["Bracket"]);
+  });
+
+  it("keeps letters the PDF's own font can't draw, and still exports", async () => {
+    const source = await formPdf();
+    const rows = [{ assetId: "a", fieldId: spot(source, "name"), fieldName: null, fieldType: null, value: "Łódź → 東京" }];
+    const bytes = await bakeAnnotationsIntoPdf(await source.save(), {}, { formValues: rows });
+    expect((await PDFDocument.load(bytes as Uint8Array)).getForm().getTextField("name").getText()).toBe("Łódź → 東京");
+  });
+
+  it("ticks the box that was picked where several share a name", async () => {
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage([400, 400]);
+    const box = pdf.getForm().createCheckBox("answer");
+    box.addToPage(page, { x: 20, y: 300, width: 20, height: 20 });
+    box.addToPage(page, { x: 60, y: 300, width: 20, height: 20 });
+    // The second box stands for "No".
+    const states = box.acroField.getWidgets()[1]!.getAppearances()!.normal as PDFDict;
+    states.set(PDFName.of("No"), states.get(PDFName.of("Yes"))!);
+    states.delete(PDFName.of("Yes"));
+    const source = await PDFDocument.load(await pdf.save());
+    const row = (n: number, value: boolean): FormValueRow => ({ assetId: "a", fieldId: spot(source, "answer", n), fieldName: null, fieldType: null, value });
+    const bytes = await bakeAnnotationsIntoPdf(await source.save(), {}, { formValues: [row(1, true), row(0, false)] });
+    const widgets = (await PDFDocument.load(bytes as Uint8Array)).getForm().getCheckBox("answer").acroField.getWidgets();
+    expect(widgets.map((widget) => widget.getAppearanceState()?.decodeText())).toEqual(["Off", "No"]);
   });
 });
