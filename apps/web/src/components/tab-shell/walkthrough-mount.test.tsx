@@ -77,6 +77,18 @@ describe("WalkthroughMount", () => {
     expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   });
 
+  it("says a walk in Archive is there, not an empty new walk (#1079)", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({ reason: "archived" }, { status: 404 }),
+    );
+
+    render(<WalkthroughMount walkthroughId="archived" />);
+
+    expect(await screen.findByText("This walkthrough is in Archive")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Go to Home" })).toBeTruthy();
+    expect(screen.queryByText("Walkthrough not found")).toBeNull();
+  });
+
   it("retries transient failures", async () => {
     let detailsAttempts = 0;
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {

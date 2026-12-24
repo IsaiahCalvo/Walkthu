@@ -22,6 +22,8 @@ export function passFoundWork(body) {
   if (after && typeof after === "object") {
     if (DUE_COUNTERS.some((k) => Number(after[k]) > 0)) return true;
   }
+  // A pass removes at most 200 files of deleted photos (#819).
+  if (Number(body.deletedMedia && body.deletedMedia.purged) > 0) return true;
   // Floor uploads and PDF previews aren't in the backlog counters; a pass that
   // claimed any may have left more behind.
   return ["floorUploads", "pdfPreviews"].some((k) => Number(body[k] && body[k].claimed) > 0);

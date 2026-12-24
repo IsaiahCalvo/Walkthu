@@ -224,7 +224,7 @@ export async function getWalkthroughDetails(
   );
   const walkthroughPromise = supabase
     .from("walkthroughs")
-    .select("id,name,address,status,updated_at,owner_id,page_order,page_order_revision")
+    .select("id,name,address,status,updated_at,owner_id,archived_at,page_order,page_order_revision")
     .eq("id", walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -501,8 +501,8 @@ export async function getWalkthroughDetails(
   const transcriptList = loadTranscriptMetadata(transcriptRows);
   const hasCleanedTranscript = hasCleanedTranscriptFor(transcriptList, latestCompletedRecording);
 
-  const { page_order: rawPageOrder, page_order_revision: rawPageOrderRevision, ...walkthroughSummary } =
-    walkthrough as typeof walkthrough & { page_order?: unknown; page_order_revision?: unknown };
+  const { page_order: rawPageOrder, page_order_revision: rawPageOrderRevision, archived_at: archivedAt, ...walkthroughSummary } =
+    walkthrough as typeof walkthrough & { page_order?: unknown; page_order_revision?: unknown; archived_at?: string | null };
   const access = await accessPromise;
   return {
     ...walkthroughSummary,
@@ -514,6 +514,7 @@ export async function getWalkthroughDetails(
         ? { viewerAccess: "edit" as const }
         : {}),
     pageOrder: parsePageOrder(rawPageOrder) ?? [],
+    ...(archivedAt ? { archivedAt } : {}),
     pageOrderRevision:
       typeof rawPageOrderRevision === "number" && Number.isSafeInteger(rawPageOrderRevision)
         ? rawPageOrderRevision

@@ -33,6 +33,7 @@ type LoadState =
   | { status: "ready"; walkthroughId: string; details: WalkthroughDetails }
   | { status: "not-found"; walkthroughId: string }
   | { status: "wrong-account"; walkthroughId: string }
+  | { status: "archived"; walkthroughId: string }
   | { status: "error"; walkthroughId: string; noAnswer: boolean };
 
 type PreviewState =
@@ -108,7 +109,12 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
           } | null;
           if (controller.signal.aborted) return;
           setLoadState({
-            status: body?.reason === "wrong_account" ? "wrong-account" : "not-found",
+            status:
+              body?.reason === "wrong_account"
+                ? "wrong-account"
+                : body?.reason === "archived"
+                  ? "archived"
+                  : "not-found",
             walkthroughId,
           });
           return;
@@ -202,6 +208,15 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       <WalkthroughLoadFailure
         title="Walkthrough not found"
         message="It may have been deleted, or you may not have access."
+        homeLink
+      />
+    );
+  }
+  if (currentLoadState.status === "archived") {
+    return (
+      <WalkthroughLoadFailure
+        title="This walkthrough is in Archive"
+        message="Restore it from Archive to open it again. Only its owner can."
         homeLink
       />
     );

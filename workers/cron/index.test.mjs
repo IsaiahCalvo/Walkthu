@@ -88,4 +88,6 @@ test("passFoundWork reads the backlog counts", () => {
   assert.equal(passFoundWork({ backlog: { after: { due_walkthrough_purges: 1 } } }), true);
   assert.equal(passFoundWork({ backlog: { after: {} }, pdfPreviews: { claimed: 3 } }), true);
   assert.equal(passFoundWork({ backlog: { after: {} }, floorUploads: { claimed: 0 } }), false);
+  assert.equal(passFoundWork({ backlog: { after: {} }, deletedMedia: { claimed: 200, purged: 200 } }), true);
+  assert.equal(passFoundWork({ backlog: { after: {} }, deletedMedia: { claimed: 200, purged: 0, failed: 1 } }), false);
 });

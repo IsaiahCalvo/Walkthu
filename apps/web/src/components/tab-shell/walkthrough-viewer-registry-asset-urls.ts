@@ -10,6 +10,7 @@ export const SIGNED_URL_REFRESH_SKEW_MS = 10 * 60 * 1000;
 export const SIGNED_PDF_URL_REFRESH_SKEW_MS = 60 * 1000;
 export const MIN_ASSET_URL_REFRESH_TIMER_MS = 30 * 1000;
 export const MAX_ASSET_URL_REFRESH_TIMER_MS = 60 * 1000;
+const ASSET_URL_REFRESH_BATCH = 100;
 
 export type RefreshedAssetUrl = {
   storagePath: string;
@@ -204,8 +205,34 @@ export async function refreshWalkthroughViewerAssetUrls(
   storagePaths: readonly string[],
   fetchImpl: typeof fetch = fetch,
 ) {
-  if (storagePaths.length === 0) return [];
+  // The server takes 100 paths a request (MAX_ASSET_URL_REFRESH_PATHS in
+  // asset-url-refresh.ts). A walk with more photos sends several, one after
+  // another, and a failed one doesn't throw away the links already renewed
+  // (#814).
+  const refreshed: RefreshedAssetUrl[] = [];
+  for (let at = 0; at < storagePaths.length; at += ASSET_URL_REFRESH_BATCH) {
+    try {
+      refreshed.push(
+        ...(await refreshAssetUrlBatch(
+          walkthroughId,
+          storagePaths.slice(at, at + ASSET_URL_REFRESH_BATCH),
+          fetchImpl,
+        )),
+      );
+    } catch (error) {
+      if (refreshed.length === 0) throw error;
+      console.warn("[tab-shell:asset-url-refresh-partial]", { walkthroughId, error });
+      break;
+    }
+  }
+  return refreshed;
+}
 
+async function refreshAssetUrlBatch(
+  walkthroughId: string,
+  storagePaths: readonly string[],
+  fetchImpl: typeof fetch,
+) {
   const response = await fetchImpl(
     `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/asset-urls`,
     {

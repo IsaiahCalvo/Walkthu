@@ -144,6 +144,7 @@ export function keyboardShortcutSections({
         { keys: ["Alt", "Shift", "A"], label: "Area" },
       ],
     },
+    { title: "Document", rows: [{ keys: ["Mod", "P"], label: "Print" }] },
     { title: "Help", rows: [{ keys: ["?"], orKeys: ["Mod", "/"], label: "Show or hide this list" }] },
   ];
 }

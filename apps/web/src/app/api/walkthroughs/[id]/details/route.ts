@@ -62,6 +62,15 @@ export async function GET(
       { status: 404 },
     );
   }
+  // A saved link to a walk in Archive: say so. It used to open as an empty new
+  // walk with Add plan (#1079).
+  if (detailLevel === "initial" && "archivedAt" in details && details.archivedAt) {
+    return jsonWithServerTiming(
+      { error: "Walkthrough is in Archive", reason: "archived" },
+      timing,
+      { status: 404 },
+    );
+  }
   return jsonWithServerTiming(
     { details },
     timing,
