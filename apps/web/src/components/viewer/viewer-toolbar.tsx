@@ -731,6 +731,8 @@ export function ViewerToolbar({
     label: `${selectedMode.label}  ${selectedMode.hint}`,
   };
   const nodeTool = VIEWER_TOOLS.find((tool) => tool.id === "place-node")!;
+  // As Survey's: the Text group names the Text tool's key.
+  const textGroupHint = useToolHint("Text", "text");
   const drawTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastDrawTool) ?? DRAW_TOOLS[0];
   const shapeTool =
@@ -1004,7 +1006,7 @@ export function ViewerToolbar({
                     <ViewerToolIcon icon="shapes-group" />
                   </button>
                 </ToolButtonTooltip>
-                <ToolButtonTooltip label="Text">
+                <ToolButtonTooltip label={textGroupHint}>
                   <button
                     type="button"
                     aria-label="Text tools"
