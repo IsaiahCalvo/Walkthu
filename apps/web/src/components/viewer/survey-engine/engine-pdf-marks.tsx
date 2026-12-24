@@ -17,6 +17,7 @@ import {
 } from "../pdf-imported-annotation-rendering";
 import { useImportedPdfAnnotationEditPageScope } from "../pdf-imported-annotation-overlay-edit-context";
 import { mapPdfAnnotation, type PdfImportedAnnotation } from "../pdf-imported-annotations";
+import { publishPagePdfMarks } from "../pdf-marks-picture";
 import { PdfRasterCanvasHost } from "../pdf-raster-canvas";
 import {
   hasImportedPaint,
@@ -116,12 +117,17 @@ export function EnginePdfMarks({
     viewportScale: CSS_PX_PER_PT,
     retainAnnotationAppearances: near,
   });
-  const { loadAnnotationAppearances } = marks;
+  const { annotations, annotationAppearances, loadAnnotationAppearances } = marks;
   // The phone's bundled plan can't save a change to these, so there they only show.
   const canPick = useImportedPdfAnnotationEditPageScope(pageKey) !== null && !textSelect;
   useEffect(() => {
     if (near && page) void loadAnnotationAppearances(page);
   }, [loadAnnotationAppearances, near, page]);
+  // Pictures of the page (its thumbnail, the Home card) show the marks as they are here.
+  useEffect(() => {
+    if (!near || !page || !annotationAppearances.size) return;
+    return publishPagePdfMarks(pageKey, "marks", { marks: annotations, appearances: annotationAppearances, width, height });
+  }, [annotationAppearances, annotations, height, near, page, pageKey, width]);
 
   // Survey's link layer reads one page and, for a link inside the file, the
   // file's own list of places.
@@ -164,7 +170,7 @@ export function EnginePdfMarks({
             highlights={highlights}
             appearances={marks.annotationAppearances}
           />
-          <FixedPdfMarks page={page} pageKey={pageKey} />
+          <FixedPdfMarks page={page} pageKey={pageKey} width={width} height={height} />
           <PdfjsLinkLayer
             pdf={linkSource}
             pageNumber={sourcePageIndex + 1}
@@ -256,7 +262,17 @@ function PdfHighlights({
 }
 
 /** Filled form fields, notes and other marks Walkthru shows but can't edit. */
-function FixedPdfMarks({ page, pageKey }: { page: UprightPdfPage; pageKey: string }) {
+function FixedPdfMarks({
+  page,
+  pageKey,
+  width,
+  height,
+}: {
+  page: UprightPdfPage;
+  pageKey: string;
+  width: number;
+  height: number;
+}) {
   const [drawn, setDrawn] = useState<
     Array<{ mark: PdfImportedAnnotation; appearance: PdfImportedAnnotationAppearance }>
   >([]);
@@ -289,6 +305,15 @@ function FixedPdfMarks({ page, pageKey }: { page: UprightPdfPage; pageKey: strin
       for (const canvas of canvases) canvas.width = canvas.height = 0;
     };
   }, [page, pageKey]);
+  useEffect(() => {
+    if (!drawn.length) return;
+    return publishPagePdfMarks(pageKey, "fixed", {
+      marks: drawn.map(({ mark }) => mark),
+      appearances: new Map(drawn.map(({ mark, appearance }) => [mark.id, appearance])),
+      width,
+      height,
+    });
+  }, [drawn, height, pageKey, width]);
   if (!drawn.length) return null;
   return (
     <div data-pdf-fixed-marks aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 5 }}>

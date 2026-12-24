@@ -12,6 +12,7 @@ import {
   type ArrowheadStyle,
 } from "@/lib/annotation-mutation";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
+import { canHoldHatch } from "@/lib/markup-geometry/hatch";
 import { patchTextFormat, textBoxFrame, textFont, type TextFormatPatch } from "@/lib/text-format";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { pagePxToPt } from "../markup-units";
@@ -72,6 +73,7 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
     fillable: Boolean(plain && holds(FILL_SHAPE_KINDS, shape.kind)),
     fillColor: shape?.fillColor ?? "none",
     fillOpacity: shape?.fillOpacity,
+    ...(plain && canHoldHatch(shape.kind) ? { hatch: shape.hatch ?? ("none" as const) } : {}),
     lineStyles: shape
       ? plain && holds(CLOUD_SHAPE_KINDS, shape.kind)
         ? [...LINE_STYLES, "cloud"]
@@ -122,6 +124,7 @@ export function quickBarPick(
         ? "shape-line"
         : "pen";
   const cloud = marks.some((mark) => mark.lineStyles.includes("cloud"));
+  const hatched = marks.every((mark) => mark.hatch !== undefined);
   const fillOf = (mark: QuickBarMark) => (mark.fillOpacity === 0 ? "none" : mark.fillColor?.toLowerCase());
   return {
     ...first,
@@ -130,6 +133,7 @@ export function quickBarPick(
     fillEach: filled.length === marks.length,
     fillColor: (filled[0] ?? first).fillColor,
     fillOpacity: (filled[0] ?? first).fillOpacity,
+    hatch: hatched ? first.hatch : undefined,
     lineStyles:
       styled.length === marks.length ? [...LINE_STYLES, ...(cloud ? (["cloud"] as const) : [])] : [],
     // Survey names the two ends of one line only.
@@ -142,6 +146,7 @@ export function quickBarPick(
       width: !allSame(marks.map((mark) => pagePxToPt(mark.widthPx))),
       lineStyle: !allSame(styled.map((mark) => mark.lineStyle ?? "solid")),
       fill: !allSame(filled.map(fillOf)),
+      hatch: (hatched && !allSame(marks.map((mark) => mark.hatch))) || undefined,
     },
     colourOnly: marks.some((mark) => mark.colourOnly) || undefined,
     locked: marks.some((mark) => mark.locked),

@@ -1,6 +1,8 @@
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "./annotation-mutation";
 import { validMarkPoints } from "./imported-mark-points";
 import { importedLineLabels, type ImportedLineStyle } from "./imported-shape-line-style";
+import { isMarkNote, isMarkSubject } from "./mark-words";
+import { isHatchPattern, type HatchPattern } from "./markup-geometry/hatch";
 import { normalizeTextFormat, type TextFormat } from "./text-format";
 
 type ImportedTextStyle = Pick<TextFormat, "fontFamily" | "bold" | "italic" | "underline" | "strike" | "textAlign" | "verticalAlign"> & {
@@ -26,6 +28,11 @@ export type ImportedPdfAnnotationStyle = {
   locked?: boolean;
   order?: number;
   text?: ImportedTextStyle;
+  /** A line pattern over the fill, in the border's colour (markup-geometry/hatch.ts). */
+  hatch?: HatchPattern | "none";
+  /** Its own Subject and Note (mark-words.ts). */
+  subject?: string;
+  note?: string;
 };
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -69,6 +76,9 @@ export function validImportedPdfAnnotationStyle(raw: unknown): raw is ImportedPd
       case "points": return validMarkPoints(value);
       case "locked": return typeof value === "boolean";
       case "text": return validImportedTextStyle(value);
+      case "hatch": return value === "none" || isHatchPattern(value);
+      case "subject": return isMarkSubject(value);
+      case "note": return isMarkNote(value);
       default: return false;
     }
   });

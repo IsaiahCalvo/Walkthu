@@ -1,12 +1,13 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "cadd360c8c910eeb79a7bbafab8f97a814cfddfe",
+  "surveyCommit": "9f143998e8c523eb34188f082e119fef2ef1381c",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
     "src/components/DismissBarrier.jsx",
     "src/components/PdfjsLinkLayer.jsx",
     "src/components/PinnedToolsDock.jsx",
+    "src/components/SelectionPropertiesPanel.css",
     "src/components/QuickStyleControls.jsx",
     "src/components/dismissRules.js",
     "src/sidebar/BookmarksPanel.jsx",
@@ -47,6 +48,8 @@
     "src/utils/lineGeometry.js",
     "src/utils/lineRenderHelpers.js",
     "src/utils/lineStyleOptions.js",
+    "src/utils/markNote.js",
+    "src/utils/markSubject.js",
     "src/utils/measure/dimensionLine.js",
     "src/utils/moveGripRoom.js",
     "src/utils/measure/measureFormat.js",
@@ -87,6 +90,7 @@
     "src/components/QuietLoading.jsx": "3747437d2e263571ea5e71cb66b269cc8ea412204e6e5f46c59808cc353c52fd",
     "src/components/SectionIconButton.css": "fb27630e4bdce5bd2c96a09676455bfa27172a24d330a051e48f1892b034e44f",
     "src/components/SectionIconButton.jsx": "8561f62ea89e5844db2ee890c7e7d86254e10565f9a94eebae98d26742db9296",
+    "src/components/SelectionPropertiesPanel.css": "840fd969a2cdc19b454a1430e924203c8a460006d0c3ba2644e2d7ad04e824d1",
     "src/components/SwipeActionsRow.css": "55348f02f44a157b7b1946c16f91d9416e183a96931558a7abc225fe4e2c3f3c",
     "src/components/SwipeActionsRow.jsx": "463a8a04edaf4b28fe7b68fd450b06f9d53967c282d5372d02fc63e189346dba",
     "src/components/dismissRules.js": "876bdcda90c98f9dc8c6f1e0583699d8659bb470f8cb9107e3e08db735977349",
@@ -130,7 +134,7 @@
     "src/utils/alignMarks.js": "8897b471d7d64e5a8a6fc70f44ee7bf8bb7f028879652f16f018abd25eebc98c",
     "src/utils/annotationHitTest.js": "edbe5b39e49fce4603d0952c98da54e57310f88ae779e99323d505983bf7dd5a",
     "src/utils/annotationPreferences.js": "848e5154b3217c560ac2e36e43140d9ec220b09b69353282401644a238a515a3",
-    "src/utils/annotationSize.js": "822191e5cb9c29a14a5608c2b1987f3138e4d8823f3aa5e386a03f6b95fe50c2",
+    "src/utils/annotationSize.js": "b2c38f42f98269b377488d938e9d80266a9c8024956fa92021d1fe7cd8ddf528",
     "src/utils/areaSelectHold.js": "ac99ba1db007963755ea7a37a47e01816dc64f850d564f665ceba45cbc1ffd82",
     "src/utils/areaToolGlyphs.js": "a3f0682486833f3dfdd0696656c4a0461888bcf87d657a56bffe6d30913b12b4",
     "src/utils/autoSelectAfterCommit.js": "dfdc2fe9506085d83e71a24e6ec09ec1b8cefb0afb93aa49459fb070a00d660b",
@@ -174,6 +178,8 @@
     "src/utils/liveZoomEvents.js": "5073ed8fa7308a02b8150bfa94d84b6cb6a3eb7906de7fcab2ef0a8536236463",
     "src/utils/loadoutTransition.js": "9dffff93c1031e63710a7bbf61fd0b9d1c073b63b7109b759a8e8580f7e306f2",
     "src/utils/markKind.js": "92deb6bb098adfc14ac18ab87781d6f4fc8100c05778ad7a1d7d0de5bbe80336",
+    "src/utils/markNote.js": "9cb7f06b6e64e6b1c7ff973c91eb7b8c5163c09d018a985b85238bf7e09b946d",
+    "src/utils/markSubject.js": "9b020008eab8f124a92a3f76215b2ff2706dfe91025440a8d947a741e04ccbd9",
     "src/utils/markToolGroup.js": "6f1b37b8611adf458fc91c1da02d9090915da8a4f5b8c0ece51d6d1b99d41efb",
     "src/utils/measure/dimensionLine.js": "8e5f2d5d34ab3bef2a8f91846f56bed8f2163d88fc178b0148d3ffc164ec114c",
     "src/utils/measure/measureFormat.js": "7e0997c172a99cbd6ab540412a3a58709ec32f86ceb907f33f8560439d350f43",
@@ -386,6 +392,8 @@
     "src/utils/snapGuides.d.ts",
     "src/utils/swipeActions.d.ts",
     "src/utils/viewerTopOverlay.d.ts",
-    "src/utils/zoomGlide.d.ts"
+    "src/utils/zoomGlide.d.ts",
+    "src/utils/markNote.d.ts",
+    "src/utils/markSubject.d.ts"
   ]
 }

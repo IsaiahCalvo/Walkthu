@@ -23,6 +23,7 @@ import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import "@/vendor/survey-viewer/src/sidebar/MarkupsPanel.css";
 import { useLayers } from "./layers/layers-store";
 import { copyText } from "./make-share-link";
+import { markNotePreview } from "@/vendor/survey-viewer/src/utils/markNote";
 import { setMarksHidden } from "./marks-hidden";
 
 function PanelIcon({ name, size }: { name: string; size: number }) {
@@ -273,7 +274,7 @@ export function MarkupsPanel({
               </button>
               {isOpen
                 ? group.rows.map((row) => {
-                    const meta = [row.measure?.name, manyLayers ? row.layerName : null].filter(Boolean).join(" · ");
+                    const meta = [row.text ? row.subject : null, row.measure?.name, manyLayers ? row.layerName : null].filter(Boolean).join(" · ");
                     return (
                       <button
                         key={row.id}
@@ -301,10 +302,13 @@ export function MarkupsPanel({
                                 <strong>{row.measure.text}</strong> {row.text}
                               </>
                             ) : (
-                              row.text || row.kindLabel
+                              row.text || row.subject || row.kindLabel
                             )}
                           </span>
                           {meta ? <span className="markups-panel__meta">{meta}</span> : null}
+                          {row.note ? (
+                            <span className="markups-panel__note" data-markup-note="">{markNotePreview(row.note)}</span>
+                          ) : null}
                         </span>
                         <span className="markups-panel__page">p. {row.sheetNumber}</span>
                       </button>

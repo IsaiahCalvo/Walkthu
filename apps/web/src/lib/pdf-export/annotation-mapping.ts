@@ -201,6 +201,15 @@ function mapShape(
 export function mapSourceAnnotation(
   source: ExportSourceAnnotation,
 ): ExportAnnotation[] {
+  const mapped = mapMark(source);
+  const { subject, note } = source.stroke;
+  if (!subject && !note) return mapped;
+  // A mark can be several objects in the file; the one that carries its id speaks for it.
+  const main = mapped.find(({ id }) => id === source.id) ?? mapped[0];
+  return mapped.map((part) => (part === main ? { ...part, words: { subject, note } } : part));
+}
+
+function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
   const stroke = source.stroke;
   if (!stroke || typeof stroke !== "object") {
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");

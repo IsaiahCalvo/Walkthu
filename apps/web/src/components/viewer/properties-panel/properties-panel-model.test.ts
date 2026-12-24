@@ -57,7 +57,7 @@ describe("properties panel model", () => {
     // A picture sits on a rect frame, and an Arrow is a line with a head.
     expect(selectionKindLabel([rect("c", 0, 0, 1, 1, { shape: { kind: "rect" }, image: { src: "data:,", width: 2, height: 2 } })])).toBe("Image");
     expect(selectionKindLabel([rect("d", 0, 0, 1, 1, { shape: { kind: "line", arrowheadStyle: "vShape" } })])).toBe("Arrow");
-    expect(selectionKindLabel([a, rect("b", 0, 0, 1, 1, { shape: { kind: "ellipse" } })])).toBe("Mixed");
+    expect(selectionKindLabel([a, rect("b", 0, 0, 1, 1, { shape: { kind: "ellipse" } })])).toBe("Mixed subjects");
   });
 
   it("reads the box round the picks in page points", () => {
@@ -106,7 +106,7 @@ describe("with the PDF's own marks picked too", () => {
     expect(joinTransform({ x: 10, y: 20, w: 30, h: 40 }, { x: 0, y: 50, w: 20, h: 30 })).toEqual({ x: 0, y: 20, w: 40, h: 60 });
     expect(joinTransform(null, { x: 0, y: 50, w: 20, h: 30 })).toEqual({ x: 0, y: 50, w: 20, h: 30 });
     expect(selectionKindLabel([], ["Polygon"])).toBe("Polygon");
-    expect(selectionKindLabel([], ["Polygon", "Line"])).toBe("Mixed");
+    expect(selectionKindLabel([], ["Polygon", "Line"])).toBe("Mixed subjects");
   });
 
   it("turns a typed value into one change for all of them", () => {

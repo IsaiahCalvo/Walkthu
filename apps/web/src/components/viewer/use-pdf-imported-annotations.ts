@@ -36,6 +36,21 @@ type PdfAnnotationMetadataLoad = {
   total: number;
 };
 
+/** A loaded mark with its path and its own frame, as its picture in the file shows them. */
+export function asPictured(
+  loaded: PdfImportedAnnotation,
+  reading: MarkReading | undefined,
+  frame: PdfImportedAnnotationAppearance["sourceFrame"],
+): PdfImportedAnnotation {
+  const annotation = reading && !loaded.copyOrigin ? withMarkReading(loaded, reading) : loaded;
+  if (!frame || annotation.sourceFrame) return annotation;
+  // Saved edits use the same logical frame as the handles. The source box
+  // remains axis-aligned for cropping the original PDF raster.
+  return annotation.editRevision
+    ? { ...annotation, sourceFrame: frame }
+    : { ...annotation, ...frame, sourceFrame: frame };
+}
+
 export function usePdfImportedAnnotations({
   floorId,
   pageIndex,
@@ -399,15 +414,8 @@ export function usePdfImportedAnnotations({
   );
 
   const editableAnnotations = useMemo(() => annotations.map((loaded) => {
-    const reading = loaded.copyOrigin ? undefined : readings.get(loaded.copySourceId ?? loaded.id);
-    const annotation = reading ? withMarkReading(loaded, reading) : loaded;
-    const frame = annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.sourceFrame;
-    if (!frame || annotation.sourceFrame) return annotation;
-    // Saved edits use the same logical frame as the handles. The source box
-    // remains axis-aligned for cropping the original PDF raster.
-    return annotation.editRevision
-      ? { ...annotation, sourceFrame: frame }
-      : { ...annotation, ...frame, sourceFrame: frame };
+    const source = loaded.copySourceId ?? loaded.id;
+    return asPictured(loaded, readings.get(source), annotationAppearances.get(source)?.sourceFrame);
   }), [annotationAppearances, annotations, readings]);
 
   return {

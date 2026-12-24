@@ -28,6 +28,7 @@ import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
 import { copyOrigin, samePdf } from "@/lib/imported-copy-origin";
+import { editedImportedMark, importedMarkFacts } from "./selection/imported-mark-facts";
 import { importedMarkPoints, importedQuickBarMark, importedToolFor, patchImportedPaint, resolveImportedPaint, savedImportedPaint, supportsImportedPaint, withImportedMarkPoints } from "./selection/imported-mark-paint";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
 import {
@@ -85,7 +86,6 @@ import { planSnapIndex } from "@/lib/plan-snap";
 import { readMarkSnapping } from "./selection/mark-snapping";
 import type { XY } from "@/lib/appearance-paths";
 import { readMarkups } from "./markups/markups-store";
-import { importedMarkKindLabel } from "./markups/markups-model";
 import { setPropertiesPanelOpen } from "./properties-panel/properties-panel-store";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
@@ -510,17 +510,12 @@ export function PdfImportedAnnotationOverlay({
         copyable: true,
         panel: {
           pageKey,
-          kinds: [...new Set(selectedAnnotations.map((annotation) =>
-            importedMarkKindLabel(annotation.subtype, importedQuickBarMark(annotation, originalPaintOf(annotation)))))],
-          box: unionPickBox(selectedAnnotations
-            .filter((annotation) => !annotation.style?.locked && !isImportedTextMarkup(annotation.subtype) &&
-              !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id))
-            .map((annotation) => {
-              // As Survey's panel: the points' own box, not the PDF's wider one.
-              const points = importedMarkPoints(annotation)?.points;
-              const placed = points ? withImportedMarkPoints(annotation, undefined, points, pageWidth, pageHeight) : null;
-              return importedAnnotationPickBox(placed ?? annotation, pageWidth, pageHeight);
-            })),
+          marks: selectedAnnotations.map((annotation) => importedMarkFacts(
+            annotation,
+            originalPaintOf(annotation),
+            { width: pageWidth, height: pageHeight },
+            !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id),
+          )),
         },
       }
     : null;
@@ -674,6 +669,12 @@ export function PdfImportedAnnotationOverlay({
           return;
         }
         changeTogether(letGo(), apply, groupId);
+      },
+      edit(change, groupId) {
+        const ids = pickedRef.current.map(({ id }) => id);
+        const page = { width: pageWidth, height: pageHeight };
+        if (ids.length === 0) return;
+        changeTogether(ids, (annotation) => editedImportedMark(annotation, change, paintSourceRef.current(annotation), page), groupId);
       },
       duplicate(dx, dy, groupId) {
         const top = sortedImportedMarks(annotationsRef.current).at(-1)?.rank ?? 0;
@@ -938,6 +939,7 @@ export function PdfImportedAnnotationOverlay({
     interactive,
     pageHeight,
     pageWidth,
+    pickedTogether,
     primarySelectedAnnotationId,
     arrange,
     runShapeCommand,

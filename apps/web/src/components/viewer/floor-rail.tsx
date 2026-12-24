@@ -21,6 +21,7 @@ import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { SearchPanel } from "./floor-rail-search-panel";
 import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
+import { useMarkupsSnapshot } from "./markups/markups-store";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { usePhoneWidth } from "./use-phone-width";
 import { isPanelsOverlay, usePanelsOverlay } from "@/lib/phone-layout";
@@ -212,8 +213,10 @@ export function FloorRail({
     // Stepping with Enter or the arrows keeps the list up; picking a row shows the place.
     if (picked) closeOnPick("search");
   };
-  const { caches, thumbnails, handleThumbnailVisible } = useFloorRailThumbnails({
+  const { pdfEdits } = useMarkupsSnapshot(walkthroughId);
+  const { caches, thumbnails, editedThumbnails, loadPaperSize, handleThumbnailVisible } = useFloorRailThumbnails({
     floors,
+    pdfEdits,
   });
   // The panel's contents stay drawn (and inert) while it closes, so the rail
   // folds shut over them instead of cutting to an empty frame.
@@ -308,7 +311,11 @@ export function FloorRail({
         <SheetsPanel
           entries={entries}
           activePageKey={activePageKey}
+          walkthroughId={walkthroughId}
+          isActive={!isCollapsed && activeTab === "sheets"}
           thumbnails={thumbnails}
+          editedThumbnails={editedThumbnails}
+          loadPaperSize={loadPaperSize}
           onThumbnailVisible={handleThumbnailVisible}
           onJump={jump}
           pageActions={pageActions}

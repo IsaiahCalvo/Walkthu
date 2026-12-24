@@ -114,6 +114,8 @@ export type AnnotationStroke = {
   groupId?: string;
   layerId?: string;
   image?: CanonicalAnnotationStroke["image"];
+  subject?: string;
+  note?: string;
 };
 
 export type CreateAnnotationInput = {

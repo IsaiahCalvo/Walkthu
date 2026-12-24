@@ -22,7 +22,7 @@ import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
-import { PDFHexString, PDFName } from "pdf-lib";
+import { PDFDict, PDFHexString, PDFName } from "pdf-lib";
 import { createNodeLabelLayout, ellipsizeNodeLabel, measureStandardPdfText, nodePinDiameterPt } from "./node-label-layout";
 import {
   getStandardTextFont,
@@ -72,6 +72,7 @@ import {
   cssColorToRgbTriplet,
   pdfString,
   registerAnnotationDict,
+  writeMarkWords,
 } from "./pdf-export-shared";
 import {
   ellipseAppearancePath,
@@ -1836,6 +1837,7 @@ export function writeAndAttach(
 ): boolean {
   const ref = writeAnnotation(annotation, context);
   if (!ref) return false;
+  if (annotation.words) writeMarkWords(context.pdfDoc.context.lookup(ref, PDFDict), annotation.words);
   attachAnnotationToPage(context.pdfDoc, context.page, ref);
   return true;
 }

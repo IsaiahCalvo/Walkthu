@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
+import type { MarkWords } from "@/lib/mark-words";
 import type { ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import type { QuickBarMark, QuickBarStylePatch } from "./selection-quick-bar";
 import type { StrokeTransform } from "./stroke-selection-model";
@@ -29,6 +30,8 @@ export type PickMover = {
   remove?(groupId: string): void;
   /** The PDF's own marks only: a change from the bar. Without a group id it only shows; null puts it back. */
   restyle?(patch: QuickBarStylePatch<ImportedLineStyle> | null, groupId?: string): void;
+  /** The PDF's own marks only: a change typed or picked in the Properties panel. */
+  edit?(change: PickEdit, groupId: string): void;
   /** The PDF's own marks only: copies what is picked, moved by page fractions. Gives a call that picks the copies. */
   duplicate?(dx: number, dy: number, groupId: string): () => void;
 };
@@ -152,9 +155,49 @@ export function restylePickedPdfMarks(
   for (const { mover } of pdfMovers(walkthroughId)) mover.restyle?.(patch, groupId);
 }
 
+/** Makes a change from the Properties panel to the PDF's own marks that are picked. */
+export function editPickedPdfMarks(walkthroughId: string, change: PickEdit, groupId: string): void {
+  for (const { mover } of pdfMovers(walkthroughId)) mover.edit?.(change, groupId);
+}
+
 /** How many of the PDF's own marks are picked in a walk. */
 export const pdfMarksPicked = (walkthroughId: string): number =>
   pdfMovers(walkthroughId).reduce((count, { pageKey }) => count + pickedOn(walkthroughId, "imported", pageKey).count, 0);
+
+/** What the Properties panel reads of one picked mark. */
+export type PickedMarkFacts = {
+  id: string;
+  /** Its kind's name, such as "Rectangle". */
+  kind: string;
+  locked: boolean;
+  movable: boolean;
+  /** The box round it as it sits on the page, turned corners and all. */
+  box: PickBox;
+  /** Its own size before its turn, as parts of the page's width and height. */
+  width: number;
+  height: number;
+  /** Degrees, clockwise. */
+  turn: number;
+  /** Its own size can be typed; its turn can be typed. */
+  sizable: boolean;
+  turnable: boolean;
+  /** The colours to list under "Selected colors". */
+  colours: readonly string[];
+  /** False on a mark that can't keep a Subject and a Note. */
+  takesWords: boolean;
+  subject?: string;
+  note?: string;
+  /** An account id on your own marks, a name on the PDF's. */
+  author?: string | null;
+  created?: string | null;
+};
+
+/** A change from the Properties panel to every picked mark that takes it. Sizes are parts of the page. */
+export type PickEdit =
+  | { kind: "words"; words: MarkWords }
+  | { kind: "recolour"; from: string; to: string }
+  | { kind: "size"; field: "w" | "h"; value: number }
+  | { kind: "turn"; angle: number };
 
 /** What one layer has picked on a page, for the one frame and bar round a mixed pick. */
 export type PickSummary = {
@@ -173,8 +216,8 @@ export type PickSummary = {
   paint: readonly QuickBarMark<ImportedLineStyle>[];
   /** The PDF's own marks only: all of them can be copied. */
   copyable: boolean;
-  /** The PDF's own marks only, for the Properties panel: what they are, and the box round those that can move. */
-  panel?: { pageKey: string; kinds: readonly string[]; box: PickBox | null };
+  /** The PDF's own marks only, for the Properties panel. */
+  panel?: { pageKey: string; marks: readonly PickedMarkFacts[] };
 };
 
 const NOTHING_PICKED: PickSummary = {

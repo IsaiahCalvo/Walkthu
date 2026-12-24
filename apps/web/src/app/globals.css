@@ -2078,6 +2078,11 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     transform: translateX(100%);
   }
 }
+/* Survey's hint words in an empty box (its styles/states.css). */
+.properties-panel :is(input, textarea):not(:disabled)::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
 .properties-panel {
   animation: wt-props-in var(--motion-panel) var(--ease-out);
 }

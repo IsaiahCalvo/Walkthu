@@ -14,6 +14,7 @@ import type { TextFormat } from "@/lib/text-format";
 import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
+import type { MarkWords } from "@/lib/mark-words";
 
 export type ExportLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
 
@@ -223,7 +224,7 @@ export type ExportImage = {
   opacity: number;
 };
 
-export type ExportAnnotation =
+export type ExportAnnotation = (
   | ExportInk
   | ExportImage
   | ExportStamp
@@ -234,7 +235,11 @@ export type ExportAnnotation =
   | ExportCircle
   | ExportLine
   | ExportText
-  | ExportHighlight;
+  | ExportHighlight
+) & {
+  /** The mark's own Subject and Note: its /Subj, and its /Contents when it says nothing itself. */
+  words?: MarkWords;
+};
 
 /** 1-indexed page → its annotations, matching the importer/exporter contract. */
 export type ExportAnnotationsByPage = Record<number, ExportAnnotation[]>;

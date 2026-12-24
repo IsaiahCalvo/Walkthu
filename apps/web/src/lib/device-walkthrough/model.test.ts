@@ -196,6 +196,30 @@ describe("pages of a no-account file", () => {
     ]);
   });
 
+  it("keeps the changes to the PDF's own marks on the copy", () => {
+    const edit = {
+      floorId: FLOOR, assetId: ASSET, sourceAssetId: ASSET, sourceId: "8R",
+      box: { leftPct: 0.1, topPct: 0.2, widthPct: 0.3, heightPct: 0.4 },
+      rotationDeg: 0, hidden: false, revision: 3, updatedAt: NOW,
+    };
+    const file = { ...withMark(0), importedEdits: [{ ...edit, pageIndex: 0 }, { ...edit, pageIndex: 1 }] };
+    const copied = applyPageCopy(
+      file,
+      {
+        expectedRevision: 0,
+        order: [page(0), page(COPY, { sourcePageIndex: 0 }), page(1)],
+        copy: { floorId: FLOOR, contentPageIndex: 0, pageIndex: COPY },
+      },
+      () => MARK_2,
+      LATER,
+    );
+
+    expect(copied.file.importedEdits).toEqual([
+      ...file.importedEdits,
+      { ...edit, pageIndex: COPY, revision: 1, updatedAt: LATER },
+    ]);
+  });
+
   it("refuses a copy onto a page that already has marks", () => {
     const file = withMark(COPY);
     const copied = applyPageCopy(

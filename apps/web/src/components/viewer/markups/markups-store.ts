@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { PersistedImportedPdfAnnotationEdit } from "@/lib/imported-pdf-annotation-edit-contract";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import type { PageSizePt } from "../stroke-layer/measure-tool";
 
@@ -18,9 +19,14 @@ export type MarkupsSnapshot = {
   status: MarkupsLoadStatus;
   /** pageKey → paper size in PDF points, for sheets that have rendered. */
   pageSizes: ReadonlyMap<string, PageSizePt>;
+  /** pageKey → the saved changes to the PDF's own marks, for pages that have any. */
+  pdfEdits: PdfEditsByPage;
 };
 
+export type PdfEditsByPage = ReadonlyMap<string, readonly PersistedImportedPdfAnnotationEdit[]>;
+
 const EMPTY_SELECTION: ReadonlySet<string> = new Set();
+const NO_PDF_EDITS: PdfEditsByPage = new Map();
 
 type Entry = {
   snapshot: MarkupsSnapshot;
@@ -41,7 +47,7 @@ function entryFor(walkthroughId: string): Entry {
   let entry = entries.get(walkthroughId);
   if (!entry) {
     entry = {
-      snapshot: { annotationsByPage: {}, selectedIds: EMPTY_SELECTION, status: "idle", pageSizes },
+      snapshot: { annotationsByPage: {}, selectedIds: EMPTY_SELECTION, status: "idle", pageSizes, pdfEdits: NO_PDF_EDITS },
       loader: null,
       wanted: false,
     };
@@ -64,6 +70,12 @@ export function publishMarkups(
   const current = entryFor(walkthroughId).snapshot;
   if (current.annotationsByPage === annotationsByPage && current.selectedIds === selectedIds) return;
   update(walkthroughId, { annotationsByPage, selectedIds });
+}
+
+/** The edits' own provider says what has been changed on each page. */
+export function publishPdfEdits(walkthroughId: string, pdfEdits: PdfEditsByPage) {
+  if (!pdfEdits.size && !entryFor(walkthroughId).snapshot.pdfEdits.size) return;
+  update(walkthroughId, { pdfEdits });
 }
 
 export function setMarkupPageSize(pageKey: string, size: PageSizePt | null) {

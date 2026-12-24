@@ -111,3 +111,32 @@ export function hatchSegments(
   }
   return out;
 }
+
+// `hatchSegments` rounds to a millionth of the page: small enough on this one.
+const LOCAL_PAGE_PT = 1000;
+
+/**
+ * The pattern's lines inside a closed outline given in points, y running down.
+ * `turnedDeg` is how far clockwise the outline shows turned: the lines keep
+ * their slant to the page, as they do on a mark drawn in the app.
+ */
+export function hatchLinesInside(
+  ring: readonly Pt[],
+  pattern: HatchPattern | "none" | undefined,
+  turnedDeg = 0,
+): Array<[Pt, Pt]> {
+  if (!isHatchPattern(pattern) || ring.length < 3) return [];
+  const rad = (turnedDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const shown = ring.map(({ x, y }) => ({
+    xPct: (x * cos - y * sin) / LOCAL_PAGE_PT,
+    yPct: (x * sin + y * cos) / LOCAL_PAGE_PT,
+  }));
+  const back = ({ xPct, yPct }: Pct): Pt => {
+    const x = xPct * LOCAL_PAGE_PT;
+    const y = yPct * LOCAL_PAGE_PT;
+    return { x: x * cos + y * sin, y: y * cos - x * sin };
+  };
+  return hatchSegments(shown, pattern, LOCAL_PAGE_PT, LOCAL_PAGE_PT).map(([a, b]) => [back(a), back(b)]);
+}

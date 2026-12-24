@@ -51,6 +51,7 @@ import {
   WidthPill,
 } from "./markup-style-controls";
 import { TextToolSettings } from "./text-tool-settings";
+import { HatchIcon } from "./hatch-icon";
 
 /** Tools whose shapes or box borders can be drawn as a revision cloud. */
 export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
@@ -283,39 +284,6 @@ export const FILL_TOOLS: ReadonlySet<string> = new Set([
   "measure-area",
   "measure-perimeter",
 ]);
-
-/** A small square drawing of a hatch pattern. */
-function HatchIcon({ pattern }: { pattern: HatchPattern | "none" }) {
-  const spec = HATCH_PATTERNS.find((p) => p.id === pattern);
-  return (
-    <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
-      <defs>
-        <clipPath id={`hatch-icon-${pattern}`}>
-          <rect x={2} y={2} width={12} height={12} />
-        </clipPath>
-      </defs>
-      <rect x={2} y={2} width={12} height={12} fill="none" stroke="currentColor" strokeOpacity={0.6} />
-      {spec ? (
-        <g clipPath={`url(#hatch-icon-${pattern})`} stroke="currentColor" strokeWidth={1}>
-          {spec.angles.flatMap((angle) =>
-            [-9, -4.5, 0, 4.5, 9].map((offset) => {
-              const rad = (angle * Math.PI) / 180;
-              const dx = Math.cos(rad);
-              const dy = Math.sin(rad);
-              const cx = 8 - dy * offset;
-              const cy = 8 + dx * offset;
-              return (
-                <line key={`${angle}:${offset}`} x1={cx - dx * 12} y1={cy - dy * 12} x2={cx + dx * 12} y2={cy + dy * 12} />
-              );
-            }),
-          )}
-        </g>
-      ) : (
-        <line x1={3} y1={13} x2={13} y2={3} stroke="#ff3737" strokeWidth={1.2} />
-      )}
-    </svg>
-  );
-}
 
 export function FillControl({
   color,

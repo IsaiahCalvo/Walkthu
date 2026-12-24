@@ -15,7 +15,7 @@ import {
 } from "./coordinate-space";
 import { frameRotatedImportedAppearance, framedImportedContent } from "./imported-appearance-frame";
 import { pdfNumbers } from "./appearance-content";
-import { cssColorToRgbTriplet } from "./pdf-export-shared";
+import { cssColorToRgbTriplet, writeMarkWords } from "./pdf-export-shared";
 import { samePdf } from "../imported-copy-origin";
 import { importedShapeOrder } from "../imported-shape-order";
 import { PdfExportError } from "./errors";
@@ -71,6 +71,7 @@ function isValidNormalFormAppearance(
 
 /** The old inset no longer fits the new box, and the mark prints and locks as the app says. */
 function finish(annotation: PDFDict, style: ConfirmedImportedPdfAnnotationEdit["style"]) {
+  if (style) writeMarkWords(annotation, style);
   annotation.delete(PDFName.of("RD"));
   const sourceFlags = annotation.lookup(PDFName.of("F"));
   const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;
@@ -209,6 +210,7 @@ export function applyImportedPdfAnnotationEdits(
     const pathKind = importedPathKind(subtype.decodeText());
     const buildMissingForm = sourceNormal === undefined &&
       (needsPaint || !!edit.copySourceId || style?.locked !== undefined || style?.order !== undefined ||
+        !!style?.subject || !!style?.note ||
         (pathKind !== null && pathKind !== "markup"));
     if (!(appearance instanceof PDFDict) || (!normalAppearance && !buildMissingForm)) {
       throw new PdfExportError(
@@ -257,7 +259,7 @@ export function applyImportedPdfAnnotationEdits(
       continue;
     }
     if (needsPaint || buildMissingForm) {
-      const normal = importedEditAppearance(pdfDoc, page, annotation, style ?? {}, subtype.decodeText(), rect);
+      const normal = importedEditAppearance(pdfDoc, page, annotation, style ?? {}, subtype.decodeText(), rect, edit.rotationDeg + rotation);
       paintedAppearance = appearance.clone(pdfDoc.context);
       paintedAppearance.set(PDFName.of("N"), normal);
       if (normalAppearance) {

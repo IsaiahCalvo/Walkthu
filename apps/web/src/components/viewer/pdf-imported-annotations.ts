@@ -20,6 +20,7 @@ export type RawPdfAnnotation = {
   annotationFlags?: number;
   hasAppearance?: boolean;
   modificationDate?: string;
+  creationDate?: string | null;
   inkLists?: unknown;
   vertices?: unknown;
   lineCoordinates?: unknown;
@@ -88,6 +89,7 @@ export type PdfImportedAnnotation = {
     /** The PDF's names for a line's two ends. */
     lineEndings?: string[];
     modificationDate?: string;
+    creationDate?: string;
   };
 };
 
@@ -298,6 +300,7 @@ export function mapPdfAnnotation(
         hasInteriorColor:true,fillColor: rgbHex(annotation.interiorColor)
       } : {}),
       modificationDate: annotation.modificationDate,
+      ...(annotation.creationDate ? { creationDate: annotation.creationDate } : {}),
     },
   };
 }

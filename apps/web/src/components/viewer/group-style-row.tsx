@@ -20,13 +20,13 @@ import { TextToolSettings } from "./text-tool-settings";
 
 type StyleMeta = Pick<WalkthroughBrowserEventPayloads["walkthrough.stroke.style.requested"], "phase" | "several">;
 
-type OnStyle = (patch: WalkthroughStrokeStylePatch, meta: StyleMeta) => void;
+export type OnStyle = (patch: WalkthroughStrokeStylePatch, meta: StyleMeta) => void;
 
 const paintsDiffer = ({ look: { mixed, fillable }, fillOpacity }: GroupStyle) =>
   Boolean(mixed?.color || (fillable && (mixed?.opacity || mixed?.fill || fillOpacity?.mixed)));
 
 /** Colour and opacity writes that leave alone what the user did not change (groupPaintChange). */
-function useGroupPaint(look: QuickBarMark | undefined, onStyle: OnStyle) {
+export function useGroupPaint(look: QuickBarMark | undefined, onStyle: OnStyle) {
   // The marks show a drag as it goes, so what they looked like when it began is kept here.
   const before = useRef<QuickBarMark | null>(null);
   return (change: ColourChange, meta?: ColourChangeMeta) => {

@@ -106,6 +106,12 @@ const PATHS = {
       <path d="M13 6H21M13 12H21M13 18H21" />
     </>
   ),
+  pushPin: (
+    <>
+      <path d="M9 4h6l-1 6 3 3H7l3-3-1-6Z" />
+      <path d="M12 13v7" />
+    </>
+  ),
   // Walkthru's Node tool (viewer-toolbar.tsx "record-node").
   node: (
     <>

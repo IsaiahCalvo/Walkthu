@@ -23,6 +23,15 @@ function source(stroke: CanonicalAnnotationStroke, id = "a") {
 }
 
 describe("mapSourceAnnotation", () => {
+  it("puts a mark's Subject and Note on one of its parts, and on none when it has no words", () => {
+    const rect = [[p(0.1, 0.2), p(0.8, 0.2), p(0.8, 0.7), p(0.1, 0.7), p(0.1, 0.2)]];
+    const shape = { kind: "rect", fillColor: "#00ff00", fillOpacity: 0.5 } as const;
+    const words = mapSourceAnnotation(source(centerline(rect, { shape, subject: "Fire door", note: "Check" })))
+      .flatMap((part) => (part.words ? [part.words] : []));
+    expect(words).toEqual([{ subject: "Fire door", note: "Check" }]);
+    expect(mapSourceAnnotation(source(centerline(rect, { shape }))).some((part) => part.words)).toBe(false);
+  });
+
   it("preserves disconnected pen/highlighter centerlines as ink paths", () => {
     const stroke = centerline([
       [p(0, 0), p(0.2, 0.2)],

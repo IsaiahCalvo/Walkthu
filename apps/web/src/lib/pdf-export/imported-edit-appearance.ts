@@ -1,6 +1,7 @@
 import { importedDashArray } from "../imported-shape-line-style";
 import { PDFArray, PDFDict, PDFName, PDFNumber, type PDFDocument, type PDFPage } from "pdf-lib";
 import type { ImportedPdfAnnotationStyle } from "../imported-pdf-annotation-edit-contract";
+import { HATCH_LINE_WIDTH_PT, hatchLinesInside } from "../markup-geometry/hatch";
 import { cloudCommands, cloudFillCommands, DEFAULT_CLOUD_INTENSITY } from "../markup-geometry/cloud";
 import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotationAppearance.js";
 import {
@@ -44,7 +45,7 @@ function cloudPath(commands: CloudCommand[], height: number) {
 export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): boolean {
   return !!style && [style.color, style.fillColor, style.widthPx, style.opacity, style.fillOpacity,
     style.borderOpacity, style.lineStyle, style.cloudIntensity,
-    style.arrowheadStyle, style.startArrowheadStyle, style.points].some(value => value !== undefined);
+    style.arrowheadStyle, style.startArrowheadStyle, style.points, style.hatch].some(value => value !== undefined);
 }
 
 /** Create a new normal Form at the mark's target size. Do not alter its source
@@ -52,6 +53,8 @@ export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): boole
 export function importedEditAppearance(
   doc: PDFDocument, page: PDFPage, annotation: PDFDict, style: ImportedPdfAnnotationStyle,
   subtype: string, rect: PdfAnnotationRect,
+  /** How far clockwise the box shows turned: the mark's own turn and the page's. */
+  shownTurned = 0,
 ) {
   const unit = number(doc.context.lookup(page.node.getInheritableAttribute(key("UserUnit"))));
   const userUnit = unit !== undefined && Number.isFinite(unit) && unit > 0 ? unit : 1;
@@ -94,6 +97,13 @@ export function importedEditAppearance(
     const region = fill.length && cloudFillCommands(kind, corners, intensity, width, 1 / userUnit);
     if (region) interior = cloudPath(region, h);
   }
+  const ring = subtype === "Circle"
+    ? Array.from({ length: 48 }, (_, i) => ({
+      x: w / 2 + innerWidth / 2 * Math.cos(i * Math.PI / 24), y: h / 2 + innerHeight / 2 * Math.sin(i * Math.PI / 24),
+    }))
+    : [{ x: inset, y: inset }, { x: w - inset, y: inset }, { x: w - inset, y: h - inset }, { x: inset, y: h - inset }];
+  const hatch = hatchLinesInside(ring, style.hatch, shownTurned)
+    .map(([a, b]) => `${n(a.x)} ${n(h - a.y)} m ${n(b.x)} ${n(h - b.y)} l`).join("\n");
   const normal = registerNormalAppearance({
     pdfDoc: doc, rect, opacity, fillOpacity,
     commands: [
@@ -102,6 +112,7 @@ export function importedEditAppearance(
       n(width) + " w", dash.length ? "0 J 1 j" : "1 J 1 j", "[" + dash.map(n).join(" ") + "] 0 d",
       fill.length > 0 && interior + "\nf",
       width > 0 && stroke.length > 0 && outline + "\nS",
+      hatch && stroke.length > 0 && `0 J [] 0 d ${n(HATCH_LINE_WIDTH_PT / userUnit)} w\n${hatch}\nS`,
       isCloud && "EMC",
     ].filter(Boolean).join("\n"),
   });

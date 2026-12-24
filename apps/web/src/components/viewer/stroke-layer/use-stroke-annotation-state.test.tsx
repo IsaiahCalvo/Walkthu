@@ -248,6 +248,20 @@ describe("useStrokeAnnotationState", () => {
       expect(screen.getByTestId("ids").textContent).toBe("local-1");
     });
   });
+
+  it("shows a copied page's marks at once when the file is on this device", () => {
+    const { result, rerender } = renderHook(
+      ({ marks }) => useStrokeAnnotationState(marks, { walkthroughId: "walkthrough-1" }),
+      { initialProps: { marks: { "floor-1:0": [annotationRecord({ id: "a" })] } as Record<string, AnnotationRecord[]> } },
+    );
+    rerender({
+      marks: {
+        "floor-1:0": [annotationRecord({ id: "a" })],
+        "floor-1:1": [annotationRecord({ id: "b", pageIndex: 1 })],
+      },
+    });
+    expect(result.current.effectiveByPage["floor-1:1"]?.map(({ id }) => id)).toEqual(["b"]);
+  });
 });
 
 function annotationRecord(

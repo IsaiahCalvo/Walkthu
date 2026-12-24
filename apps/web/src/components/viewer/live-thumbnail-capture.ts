@@ -5,6 +5,7 @@ import {
   viewRotationOf,
   type ViewRotation,
 } from "./page-view-rotation";
+import { livePagePdfMarks, paintPagePdfMarks, pdfMarksSignature } from "./pdf-marks-picture";
 
 /**
  * Draws one viewer page, with its drawings and nodes, into a small picture
@@ -31,6 +32,8 @@ export type PinMark = {
 export type PageThumbnailParts = {
   page: HTMLElement;
   base: CanvasImageSource | null;
+  /** The PDF's own marks as they are now; the page raster leaves them out. */
+  pdfMarks?: ReturnType<typeof livePagePdfMarks>;
   strokesSvg: string | null;
   pins: PinMark[];
   width: number;
@@ -165,6 +168,7 @@ export function findPageThumbnailParts(pageKey: string): PageThumbnailParts | nu
   return {
     page,
     base: findBaseRaster(page),
+    pdfMarks: livePagePdfMarks(pageKey),
     strokesSvg: serializeStrokeLayer(svg),
     pins: collectPinMarks(page),
     width,
@@ -185,7 +189,7 @@ export function hashString(value: string) {
 
 export function pageThumbnailSignature(
   assetKey: string,
-  parts: Pick<PageThumbnailParts, "strokesSvg" | "pins" | "rotation">,
+  parts: Pick<PageThumbnailParts, "strokesSvg" | "pdfMarks" | "pins" | "rotation">,
 ) {
   const pins = parts.pins
     .map(
@@ -194,7 +198,10 @@ export function pageThumbnailSignature(
     )
     .join(";");
   const rot = parts.rotation ? `\nrot:${parts.rotation}` : "";
-  return hashString(`${assetKey}\n${parts.strokesSvg ?? ""}\n${pins}${rot}`);
+  const pdfMarks = [parts.pdfMarks?.marks, parts.pdfMarks?.fixed]
+    .map((page) => (page?.marks.length ? `\npdf:${pdfMarksSignature(page)}` : ""))
+    .join("");
+  return hashString(`${assetKey}\n${parts.strokesSvg ?? ""}\n${pins}${rot}${pdfMarks}`);
 }
 
 function loadSvgImage(svg: string): Promise<HTMLImageElement | null> {
@@ -274,6 +281,10 @@ export async function drawPageThumbnail(parts: PageThumbnailParts) {
       ctx.rotate((Math.PI * 3) / 2);
     }
     ctx.drawImage(parts.base, 0, 0, rawW, rawH);
+    // Before the first wait: the viewer lets the marks' pictures go as it closes.
+    for (const page of [parts.pdfMarks?.marks, parts.pdfMarks?.fixed]) {
+      if (page) paintPagePdfMarks(ctx, page, rawW, rawH);
+    }
     if (parts.strokesSvg) {
       const strokes = await loadSvgImage(parts.strokesSvg);
       if (strokes) ctx.drawImage(strokes, 0, 0, rawW, rawH);

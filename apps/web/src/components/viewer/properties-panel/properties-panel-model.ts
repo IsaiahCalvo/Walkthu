@@ -4,10 +4,14 @@
 //
 // Units are page points from the page's top-left, Y down. X and Y are the
 // top-left of the box round the picked marks; W and H are that box's size.
-// Walkthru keeps no turn on a mark (a turn moves its points), so "Turn"
-// turns the picked marks by the typed degrees, clockwise, round their middle.
+// On a phone W and H are always the box's own, and "Turn" turns the picked
+// marks by the typed degrees, clockwise, round their middle.
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import type { CommentPerson } from "@/lib/annotation-comments";
+import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
 import { markupKindLabel } from "../markups/markups-model";
+import { colourKey } from "../selection/mark-colours";
+import { unionPickBox, type PickBox, type PickedMarkFacts } from "../selection/pick-move";
 import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { marksBounds, shiftMark } from "../stroke-layer/mark-clipboard";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
@@ -39,11 +43,11 @@ export function headerCountText(count: number): string {
   return `${n} annotation${n === 1 ? "" : "s"} selected`;
 }
 
-/** One kind for several marks, or "Mixed", in the Annotations panel's words. */
+/** One kind for several marks, or "Mixed subjects", in the Annotations panel's words. */
 export function selectionKindLabel(annotations: readonly AnnotationRecord[], pdfKinds: readonly string[] = []): string {
   const kinds = new Set([...annotations.map(markupKindLabel), ...pdfKinds]);
   if (kinds.size === 0) return "";
-  return kinds.size === 1 ? [...kinds][0]! : "Mixed";
+  return kinds.size === 1 ? [...kinds][0]! : "Mixed subjects";
 }
 
 /** Marks the boxes can change: not locked, not a text highlight. */
@@ -127,6 +131,74 @@ export function planTypedChange(
       : transformStroke(stroke, change, page.width, page.height);
     return next ? [{ annotationId: a.id, stroke: next }] : [];
   });
+}
+
+/** Degrees into 0 to 359.99: 400 reads 40, -30 reads 330. */
+export function wrapDegrees(value: number): number {
+  const wrapped = Math.round((((value % 360) + 360) % 360) * 100) / 100;
+  return wrapped === 360 ? 0 : wrapped;
+}
+
+/** The panel's X Y W H R boxes, in page points and degrees. A null R is a pick of marks that differ. */
+export type PanelTransform = TransformRead & {
+  /** The marks that can move, in page fractions. */
+  box: PickBox;
+  r: number | null;
+  movable: boolean;
+  sizable: boolean;
+  turnable: boolean;
+};
+
+/**
+ * X and Y are the top left of the box round the marks as they sit on the page.
+ * W, H and R are one mark's own size and turn; for several, the box's size and
+ * the turn they share, neither to be typed (Survey's readTransform).
+ */
+export function readPanelTransform(marks: readonly PickedMarkFacts[], page: PageSizePt): PanelTransform | null {
+  const moving = marks.filter(({ movable }) => movable);
+  const box = unionPickBox((moving.length > 0 ? moving : marks).map((mark) => mark.box));
+  if (!box) return null;
+  const lone = marks.length === 1 ? marks[0]! : null;
+  const turns = marks.map(({ turn }) => wrapDegrees(turn));
+  return {
+    box,
+    x: box.left * page.width,
+    y: box.top * page.height,
+    w: (lone ? lone.width : box.right - box.left) * page.width,
+    h: (lone ? lone.height : box.bottom - box.top) * page.height,
+    r: turns.every((turn) => turn === turns[0]) ? turns[0]! : null,
+    movable: moving.length > 0,
+    sizable: Boolean(lone?.sizable),
+    turnable: Boolean(lone?.turnable),
+  };
+}
+
+/** Up to 12 colours the pick shows, each once however it was written. */
+export function selectedColours(marks: readonly PickedMarkFacts[]): string[] {
+  const byKey = new Map(marks.flatMap(({ colours }) => colours.map((colour) => [colourKey(colour), colour] as const)));
+  return [...byKey.values()].slice(0, 12);
+}
+
+/** The Subject or Note every mark has ("" for none), or null when they differ. */
+export function sharedWords(marks: readonly PickedMarkFacts[], key: "subject" | "note"): string | null {
+  const first = marks[0]?.[key] ?? "";
+  return marks.every((mark) => (mark[key] ?? "") === first) ? first : null;
+}
+
+/** Who made one of your marks, as Survey's authorLabel. */
+export function authorLabel(authorId: string | null | undefined, viewerId: string | null, people: readonly CommentPerson[]): string {
+  if (!authorId) return "Unknown";
+  if (authorId === OWN_AUTHOR || authorId === viewerId) return "You";
+  const person = people.find(({ id }) => id === authorId);
+  return person?.name || person?.email?.split("@")[0] || "Someone";
+}
+
+/** "Dec 24, 2026", in this computer's own way of writing dates. */
+export function formatMarkDate(iso: string | null | undefined): string {
+  const date = iso ? new Date(iso) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+    : "";
 }
 
 /** True when every picked mark sits on the same page. */

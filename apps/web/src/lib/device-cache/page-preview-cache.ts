@@ -16,8 +16,11 @@ export type CachedPagePreview = {
   height: number;
 };
 
-function entryKey(key: PdfDeviceCacheKey, pageIndex: number) {
-  return `${key.assetId}|${key.storagePath}|${pageIndex}|${PAGE_PREVIEW_FORMAT}`;
+/** `unmarked` names the picture without the PDF's own marks, kept beside the whole one. */
+export type PagePreviewKey = PdfDeviceCacheKey & { unmarked?: boolean };
+
+function entryKey(key: PagePreviewKey, pageIndex: number) {
+  return `${key.assetId}|${key.storagePath}|${pageIndex}|${PAGE_PREVIEW_FORMAT}${key.unmarked ? "|unmarked" : ""}`;
 }
 
 function isPreview(value: unknown): value is CachedPagePreview {
@@ -32,7 +35,7 @@ function isPreview(value: unknown): value is CachedPagePreview {
 }
 
 export async function loadCachedPagePreview(
-  key: PdfDeviceCacheKey,
+  key: PagePreviewKey,
   pageIndex: number,
   env?: DeviceCacheEnv,
 ): Promise<CachedPagePreview | null> {
@@ -52,7 +55,7 @@ export async function loadCachedPagePreview(
 }
 
 export async function storePagePreview(
-  key: PdfDeviceCacheKey,
+  key: PagePreviewKey,
   pageIndex: number,
   preview: CachedPagePreview,
   env?: DeviceCacheEnv,

@@ -10,6 +10,7 @@ import {
 } from "@/lib/imported-mark-shape";
 import { markPointsOnPage, placeMarkPoints, pointKind } from "@/lib/imported-mark-points";
 import type { XY } from "@/lib/appearance-paths";
+import { HATCH_LINE_WIDTH_PT, hatchLinesInside } from "@/lib/markup-geometry/hatch";
 import { importedLineStyles, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import {
@@ -47,13 +48,14 @@ function lineStylesFor(annotation: PdfImportedAnnotation): readonly ImportedLine
   return kind === "line" ? importedLineStyles.filter((style) => style !== "cloud") : importedLineStyles;
 }
 
-const fillable = (annotation: PdfImportedAnnotation) =>
+/** A box or a polygon: it holds a fill and a line pattern. */
+export const importedFillable = (annotation: PdfImportedAnnotation) =>
   isBox(annotation) || importedPathKind(annotation.subtype) === "polygon";
 
 export function hasImportedPaint(style?: ImportedPdfAnnotationStyle) {
   return Boolean(
     style &&
-      [...paintKeys, "borderOpacity", "cloudIntensity", "arrowheadStyle", "startArrowheadStyle", "points"].some(
+      [...paintKeys, "borderOpacity", "cloudIntensity", "arrowheadStyle", "startArrowheadStyle", "points", "hatch"].some(
         (key) => style[key as keyof ImportedPdfAnnotationStyle] !== undefined,
       ),
   );
@@ -87,7 +89,7 @@ export function resolveImportedPaint(
       highlightOpacity ??
       original?.opacity ??
       (meta.borderWidth === 0 && isBox(annotation) ? 0 : (meta.opacity ?? 1)),
-    fillColor: fillable(annotation)
+    fillColor: importedFillable(annotation)
       ? style?.fillColor ?? original?.fillColor ?? meta.fillColor ?? "none"
       : "none",
     fillOpacity:
@@ -133,8 +135,9 @@ export function importedQuickBarMark(
   return {
     ...resolveImportedPaint(annotation, original),
     tool: markup ? "pen" : TOOLS[annotation.subtype.toLowerCase()]!,
-    fillable: fillable(annotation),
+    fillable: importedFillable(annotation),
     lineStyles: lineStylesFor(annotation),
+    ...(importedFillable(annotation) ? { hatch: annotation.style?.hatch ?? ("none" as const) } : {}),
     ...(markup ? { colourOnly: true } : {}),
     locked: Boolean(annotation.style?.locked),
   };
@@ -148,7 +151,7 @@ export function patchImportedPaint(
   const source = resolveImportedPaint(annotation, original);
   const markup = importedPathKind(annotation.subtype) === "markup";
   const takes = (key: (typeof paintKeys)[number]) => {
-    if (key === "fillColor" || key === "fillOpacity") return fillable(annotation);
+    if (key === "fillColor" || key === "fillOpacity") return importedFillable(annotation);
     if (key === "lineStyle") return Boolean(patch.lineStyle && lineStylesFor(annotation).includes(patch.lineStyle));
     return key !== "widthPx" || !markup;
   };
@@ -163,6 +166,9 @@ export function patchImportedPaint(
       ["arrowheadStyle", patch.endArrowhead, source.ends.end],
     ];
     for (const [key, next, now] of sides) if (next !== undefined && next !== now) changes[key] = next;
+  }
+  if (patch.hatch !== undefined && importedFillable(annotation) && patch.hatch !== (annotation.style?.hatch ?? "none")) {
+    changes.hatch = patch.hatch;
   }
   if (!Object.keys(changes).length) return annotation;
   // Freeze the original stroke and fill on the first edit: PDF.js doesn't
@@ -218,6 +224,14 @@ export function importedPaintPaths(
     scale = annotation.metadata.viewportScale ?? 1;
   const strokeWidth = paint.widthPx * PT_PER_PAGE_PX * scale;
   const geometry = stretchedMark(annotation);
+  const hatched = (ring: readonly XY[] | undefined) => ({
+    hatch: importedFillable(annotation) && ring
+      ? hatchLinesInside(ring.map(({ x, y }) => ({ x: x / scale, y: y / scale })), annotation.style?.hatch, annotation.rotation)
+          .map(([a, b]) => `M ${a.x * scale},${a.y * scale} L ${b.x * scale},${b.y * scale}`)
+          .join(" ")
+      : "",
+    hatchWidth: HATCH_LINE_WIDTH_PT * scale,
+  });
   if (geometry.kind) {
     const look = {
       widthPt: paint.widthPx * PT_PER_PAGE_PX,
@@ -243,6 +257,7 @@ export function importedPaintPaths(
       heads: cloudPathData(shape.heads),
       solid: cloudPathData(shape.solid),
       hitPaths: shape.hitPaths,
+      ...hatched(geometry.paths[0]),
     };
   }
   const inset = Math.min(strokeWidth / 2, w / 2, h / 2);
@@ -290,5 +305,6 @@ export function importedPaintPaths(
     heads: "",
     solid: "",
     hitPaths: outline ? sampleCloudCommands(outline) : [ring],
+    ...hatched(ring),
   };
 }

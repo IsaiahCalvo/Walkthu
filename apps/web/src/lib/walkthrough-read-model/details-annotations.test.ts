@@ -32,7 +32,7 @@ describe("walkthrough detail annotations", () => {
     ]);
 
     expect(query.select).toHaveBeenCalledWith(
-      "id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at",
+      "id, walkthrough_id, floor_id, page_index, kind, stroke, version, updated_at, created_at, owner_id",
     );
     expect(query.eq).toHaveBeenCalledWith("walkthrough_id", "walkthrough-1");
     expect(query.eq).toHaveBeenCalledWith("page_index", 2);

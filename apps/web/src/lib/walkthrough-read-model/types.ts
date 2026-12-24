@@ -166,7 +166,11 @@ export type AnnotationStrokeShape = {
   layerId?: string;
   /** Images on a page (Nightly): the picture inside a rect mark. */
   image?: CanonicalAnnotationStroke["image"];
+  subject?: string;
+  note?: string;
 };
+/** The author of a mark drawn in this visit, or in a walk kept on this device: the person here. */
+export const OWN_AUTHOR = "me";
 export type AnnotationRecord = {
   id: string;
   walkthrough_id: string;
@@ -176,6 +180,9 @@ export type AnnotationRecord = {
   stroke: AnnotationStrokeShape;
   revision?: number;
   updated_at: string;
+  /** Who drew it (an account id, or OWN_AUTHOR) and when, for the Properties panel. */
+  authorId?: string;
+  createdAt?: string;
 };
 
 export type ImportedPdfAnnotationEditRecord = {
