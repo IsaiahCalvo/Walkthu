@@ -1,0 +1,259 @@
+/* RailFlyout (RailFlyout.jsx): the one card every right-rail pop-up uses
+   (Page fit, Page grid, Snapping).
+
+   Owner 2026-11-10, second pass ("mid", "no taste"): the first card read as a
+   small grey label over cramped 28px rows with key hints on the right. Now,
+   after Drawboard's own cards (Annotation Snapping, View settings): the title
+   is a real heading in full-strength ink, rows are 32px with room on both
+   sides, the chosen row's tick sits at the end of the row so every label
+   lines up under the title, and nothing else competes. The floating card of
+   the design guide (--surface-2, hairline --border, popover shadow,
+   --radius-md); grows in from the corner nearest its button. */
+.rail-flyout {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: 0;
+  z-index: 6000;
+  box-sizing: border-box;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-1);
+  font: var(--menu-font);
+  text-align: left;
+  cursor: default;
+  --menu-origin: bottom right;
+}
+
+.rail-flyout__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  padding: 0 4px 0 10px;
+  margin-bottom: 2px;
+}
+
+.rail-flyout__title {
+  font: 600 13px/18px var(--font-ui);
+  color: var(--text-1);
+}
+
+/* A list of choices under the title (Fit page / width / height). */
+.rail-flyout__rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.rail-flyout__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--motion-state) var(--ease-out);
+}
+
+.rail-flyout__label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* The current choice: white 600 words, and its tick in the accent (design
+   guide 1, revision 5: colour the glyph, never the words). */
+.rail-flyout__row[aria-checked='true'] {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.rail-flyout__row[aria-checked='true'] .rail-flyout__tick {
+  color: var(--accent);
+}
+
+.rail-flyout__tick {
+  display: inline-flex;
+  flex: none;
+  width: 14px;
+  justify-content: center;
+}
+
+@media (hover: hover) {
+  .rail-flyout__row:not([aria-checked='true']):hover {
+    color: var(--text-1);
+  }
+}
+
+.rail-flyout__row[aria-checked='true'][aria-disabled='true'],
+.rail-flyout__row[aria-disabled='true'] {
+  color: var(--text-disabled);
+  font-weight: inherit;
+  cursor: not-allowed;
+}
+
+.rail-flyout__row[aria-disabled='true'] .rail-flyout__tick {
+  color: inherit;
+}
+
+.rail-flyout__row:focus-visible {
+  outline: none;
+}
+
+@media (pointer: coarse) {
+  .rail-flyout__row { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rail-flyout {
+    animation: sv-menu-grow var(--motion-menu-open) var(--ease-glide);
+    transform-origin: var(--menu-origin);
+  }
+  .rail-flyout__rows > :is([role='menuitemradio'], [role='menuitemcheckbox']) {
+    animation: sv-menu-row-in var(--motion-menu-row) var(--ease-glide) backwards;
+    animation-delay: calc(var(--menu-row, 0) * var(--motion-menu-stagger));
+  }
+}
+
+/* The rows host is the menu; the card already grows in, so the shared
+   menu slide (motion.css, [role="menu"]) stays off it. */
+.rail-flyout__rows[role='menu'] {
+  animation: none;
+}
+
+/* A hairline between two lists in one card (Page fit: the fits, then the
+   page views of the Nightly 'page-spreads' flag). */
+.rail-flyout__divider {
+  height: 1px;
+  margin: 4px 10px;
+  background: var(--border);
+}
+
+/* Page fit, Grid view (KAL-707): "Columns" and five small number buttons
+   (2 to 6) under the Grid row. They sit inside one row, so the menu's glide
+   strip skips them and they take the shared states (states table, suite
+   rules): hover --hover, press --pressed at once, chosen --surface-3. */
+.rail-flyout__columns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  padding: 0 4px 0 10px;
+  color: var(--text-2);
+}
+
+.rail-flyout__steps {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+.rail-flyout__step {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state) var(--ease-out),
+    color var(--motion-state) var(--ease-out);
+}
+
+/* Auto (KAL-711): a word, so it takes its width from the word. */
+.rail-flyout__step--word {
+  width: auto;
+  padding: 0 8px;
+}
+
+@media (hover: hover) {
+  .rail-flyout__step:not([aria-checked='true']):not([aria-disabled='true']):hover {
+    background: var(--hover);
+    color: var(--text-1);
+  }
+}
+
+.rail-flyout__step[aria-checked='true'] {
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-weight: 600;
+  cursor: default;
+}
+
+.rail-flyout__step:not(:disabled):not([aria-disabled='true']):active {
+  background: var(--pressed);
+  transition-duration: 0s;
+}
+
+.rail-flyout__step:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Direction (KAL-713) greyed out where it does not apply (Double, Cover,
+   Grid, Continuous off): dimmed ink, no hover, no press (states table). */
+.rail-flyout__columns[aria-disabled='true'],
+.rail-flyout__columns[aria-disabled='true'] .rail-flyout__step {
+  color: var(--text-disabled);
+}
+
+.rail-flyout__step[aria-disabled='true'],
+.rail-flyout__step[aria-disabled='true']:active {
+  background: transparent;
+  font-weight: inherit;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .rail-flyout__columns { min-height: 44px; }
+  .rail-flyout__step { width: 36px; height: 36px; }
+  .rail-flyout__step--word { width: auto; padding: 0 10px; }
+}
+
+/* Nightly 'view-strip' (ViewStripMenu.jsx, owner 2026-11-24): the one View
+   card off the rail's Page fit button. Each row is a short label and its
+   choices; the labels share one width so every row's choices start on one
+   line. The view buttons sit under them in one row and keep the rail's own
+   36x28 cells and looks. */
+.rail-flyout.rail-flyout--view {
+  min-width: 0;
+}
+
+.rail-flyout--view .rail-flyout__columns {
+  gap: 8px;
+}
+
+.rail-flyout--view .rail-flyout__columns > .rail-flyout__label {
+  flex: 0 0 60px;
+}
+
+.rail-flyout__tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+/* #1660: the floating Properties panel (z-index 5700, fixed) sits above the
+   right rail's host (5600, inline), so a rail card that flew out over it was
+   drawn behind it. While a card is open the rail rises over the panel. */
+#chrome-right-host:has(.rail-flyout) {
+  z-index: 5750 !important;
+}

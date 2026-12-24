@@ -123,7 +123,8 @@ describe("calm View card (Nightly suite-match)", () => {
     expect(document.documentElement.dataset.darkPages).toBe("on");
 
     fireEvent.click(screen.getByRole("button", { name: "Page grid" }));
-    fireEvent.click(screen.getByRole("menuitemradio", { name: /Fine/ }));
+    fireEvent.click(screen.getByRole("switch", { name: "Show grid" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Fine/ }));
     expect(document.documentElement.dataset.pageGrid).toBe("on");
   });
 

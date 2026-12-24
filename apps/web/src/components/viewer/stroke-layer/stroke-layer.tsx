@@ -12,6 +12,7 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
+import { usePageGridStep } from "../page-grid";
 import { CloseIcon } from "@/components/ui/action-icons";
 import {
   LONG_PRESS_MOVE_CANCEL_PX,
@@ -2379,6 +2380,7 @@ function PageStrokeOverlay({
     () => scaleRecord?.stroke.pageScale ?? pageMeasureScale(annotations) ?? defaultScale,
     [annotations, defaultScale, scaleRecord],
   );
+  usePageGridStep(svgRef, pageScale);
   const isStampToolActive = activeTool === "stamp";
   const isTextHighlightActive = activeTool === "text-highlight";
   const pageTextRef = useRef<PageTextData | null>(null);

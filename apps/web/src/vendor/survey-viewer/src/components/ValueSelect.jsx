@@ -3,10 +3,10 @@
 // file, never synced.
 import { MenuOption, PillMenu } from '@/components/viewer/markup-style-controls';
 
-export default function ValueSelect({ value, onChange, options, label, menuClassName }) {
+export default function ValueSelect({ value, onChange, options, label, className = '', menuClassName = '' }) {
   const picked = options.find((option) => option.value === value);
-  return (
-    <PillMenu label={label} value={picked?.label ?? ''} width="100%" menuAsWide menuClassName={menuClassName}>
+  const pill = (
+    <PillMenu label={label} value={picked?.label ?? ''} width="100%" menuAsWide menuClassName={`value-select__menu ${menuClassName}`}>
       {(close) =>
         options.map((option) => (
           <MenuOption
@@ -23,4 +23,5 @@ export default function ValueSelect({ value, onChange, options, label, menuClass
       }
     </PillMenu>
   );
+  return className ? <div className={`${className} min-w-0 flex-1`}>{pill}</div> : pill;
 }

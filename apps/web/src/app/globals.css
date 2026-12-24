@@ -798,7 +798,7 @@ html[data-dark-pages="on"] [data-page-key][data-copy-of] {
 html[data-page-grid="on"] [data-pdf-page-grid] {
   display: block;
   --page-grid-step: calc(
-    var(--page-grid-px-per-pt, 1) * var(--page-grid-step-pt, 36) * 1px
+    var(--page-grid-px-per-pt, 1) * var(--page-grid-pt, var(--page-grid-base-pt, 36)) * 1px
   );
   /* One pixel on screen: the page engine shrinks and grows this whole layer
      (--survey-page-scale is its px per point), and a line that shrank with

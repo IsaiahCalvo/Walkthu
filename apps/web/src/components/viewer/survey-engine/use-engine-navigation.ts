@@ -21,7 +21,7 @@ import {
 import { VIEWER_OCCLUDER_SELECTOR } from "@/lib/keep-on-screen";
 import { isPhoneLayout } from "@/lib/phone-layout";
 import { deriveSheetEntries, type RailSearchResult } from "../floor-rail-model";
-import { spreadIndex, spreadStart, usePageSpread } from "../page-spread";
+import { spreadIndex, spreadStart, useGridColumnsSetting, usePageScroll, usePageSpread } from "../page-spread";
 import { pinJumpCenter } from "../pin-layer/pin-coords";
 import { createLiveScale } from "../viewer-live-scale";
 import {
@@ -477,6 +477,25 @@ export function useEngineNavigation({
     engineRef.current?.magnificationModule.fitToHeight();
     setZoomMode("fit-height");
   }, [engineRef]);
+  // A new row of pages (Pages, Columns or Scroll in the View card) is fitted
+  // again when the zoom is a fit, two frames later, once the engine has laid
+  // the pages out (Survey's AppShell, viewCardBody's refit).
+  const columns = useGridColumnsSetting();
+  const scroll = usePageScroll();
+  const layout = `${spread}/${spread === "grid" ? columns : ""}/${scroll}`;
+  const fittedLayoutRef = useRef(layout);
+  useEffect(() => {
+    if (fittedLayoutRef.current === layout) return undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        fittedLayoutRef.current = layout;
+        if (zoomModeRef.current === "fit-page") onFitPage();
+        else if (zoomModeRef.current === "fit-width") onFitWidth();
+        else if (zoomModeRef.current === "fit-height") onFitHeight();
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [layout, onFitHeight, onFitPage, onFitWidth]);
   /** Holds this zoom through a resize or an opening panel, which a fit would follow. */
   const onKeepZoom = useCallback(() => {
     const engine = engineRef.current;

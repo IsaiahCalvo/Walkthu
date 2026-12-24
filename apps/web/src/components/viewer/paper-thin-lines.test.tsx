@@ -92,9 +92,9 @@ describe("Paper (Nightly suite-match, Survey's paper overlays)", () => {
 describe("Thin PDF lines (Nightly suite-match, Survey's thin lines)", () => {
   it("writes Survey's erode filters in device pixels", () => {
     const one = thinLinesFilterMarkup(1);
-    expect(one).toContain('id="walkthrough-thin-lines-thin"');
-    expect(one).toContain('id="walkthrough-thin-lines-medium"');
-    expect(one).toContain('id="walkthrough-thin-lines-thick"');
+    expect(one).toContain('id="survey-thin-lines-thin"');
+    expect(one).toContain('id="survey-thin-lines-medium"');
+    expect(one).toContain('id="survey-thin-lines-thick"');
     expect(one).toContain('operator="erode" radius="1"');
     expect(thinLinesFilterMarkup(2)).toContain('radius="0.5"');
     expect(normalizeThinLines("loud")).toBe("off");
@@ -112,8 +112,8 @@ describe("Thin PDF lines (Nightly suite-match, Survey's thin lines)", () => {
 
   it("filters only the page pictures, erode before Dark pages' invert", () => {
     const css = readFileSync(join(__dirname, "thin-lines.css"), "utf8");
-    expect(css).toMatch(/html\[data-thin-lines="thin"\] :is\(\[data-pdf-base-raster\] canvas, \[data-pdf-sharp-page-bitmap\], \[data-pdf-high-fidelity-tile\], img\[data-pdf-page-preview\]\) \{\s*filter: url\(#walkthrough-thin-lines-thin\);/);
-    expect(css).toMatch(/\[data-dark-pages="on"\][^{]*\{\s*filter: url\(#walkthrough-thin-lines-medium\) invert\(0\.9\) hue-rotate\(180deg\);/);
+    expect(css).toMatch(/html\[data-thin-lines="thin"\] :is\(\[data-pdf-base-raster\] canvas, \[data-pdf-sharp-page-bitmap\], \[data-pdf-high-fidelity-tile\], img\[data-pdf-page-preview\]\) \{\s*filter: url\(#survey-thin-lines-thin\);/);
+    expect(css).toMatch(/\[data-dark-pages="on"\][^{]*\{\s*filter: url\(#survey-thin-lines-medium\) invert\(0\.9\) hue-rotate\(180deg\);/);
     expect(css).not.toMatch(/stroke-layer|data-pin/);
   });
 

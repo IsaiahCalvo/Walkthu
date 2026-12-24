@@ -7,22 +7,22 @@
  * the light ink on the dark page grows the same way.
  */
 html[data-thin-lines="thin"] :is([data-pdf-base-raster] canvas, [data-pdf-sharp-page-bitmap], [data-pdf-high-fidelity-tile], img[data-pdf-page-preview]) {
-  filter: url(#walkthrough-thin-lines-thin);
+  filter: url(#survey-thin-lines-thin);
 }
 html[data-thin-lines="medium"] :is([data-pdf-base-raster] canvas, [data-pdf-sharp-page-bitmap], [data-pdf-high-fidelity-tile], img[data-pdf-page-preview]) {
-  filter: url(#walkthrough-thin-lines-medium);
+  filter: url(#survey-thin-lines-medium);
 }
 html[data-thin-lines="thick"] :is([data-pdf-base-raster] canvas, [data-pdf-sharp-page-bitmap], [data-pdf-high-fidelity-tile], img[data-pdf-page-preview]) {
-  filter: url(#walkthrough-thin-lines-thick);
+  filter: url(#survey-thin-lines-thick);
 }
 html[data-thin-lines="thin"][data-dark-pages="on"] :is([data-pdf-base-raster] canvas, [data-pdf-sharp-page-bitmap], [data-pdf-high-fidelity-tile], img[data-pdf-page-preview]) {
-  filter: url(#walkthrough-thin-lines-thin) invert(0.9) hue-rotate(180deg);
+  filter: url(#survey-thin-lines-thin) invert(0.9) hue-rotate(180deg);
 }
 html[data-thin-lines="medium"][data-dark-pages="on"] :is([data-pdf-base-raster] canvas, [data-pdf-sharp-page-bitmap], [data-pdf-high-fidelity-tile], img[data-pdf-page-preview]) {
-  filter: url(#walkthrough-thin-lines-medium) invert(0.9) hue-rotate(180deg);
+  filter: url(#survey-thin-lines-medium) invert(0.9) hue-rotate(180deg);
 }
 html[data-thin-lines="thick"][data-dark-pages="on"] :is([data-pdf-base-raster] canvas, [data-pdf-sharp-page-bitmap], [data-pdf-high-fidelity-tile], img[data-pdf-page-preview]) {
-  filter: url(#walkthrough-thin-lines-thick) invert(0.9) hue-rotate(180deg);
+  filter: url(#survey-thin-lines-thick) invert(0.9) hue-rotate(180deg);
 }
 
 @media print {
