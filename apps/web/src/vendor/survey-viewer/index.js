@@ -6,3 +6,4 @@ import './walkthru-engine.css';
 export { default as PdfjsViewerContainer } from './src/components/PdfjsViewerContainer.jsx';
 export { LIVE_ZOOM_EVENT, isLiveZoomEventForViewer } from './src/utils/liveZoomEvents.js';
 export { pdfjsAssetOptions } from './src/utils/pdfjsAssets.js';
+export { registerViewerSideOccluder } from './src/utils/viewerSideOverlay.js';

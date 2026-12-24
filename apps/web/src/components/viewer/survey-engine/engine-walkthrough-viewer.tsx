@@ -471,7 +471,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                   data-mobile-pdf-surface=""
                   data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}
                   data-panel-glide="clip"
-                  data-panel-glide-over="left"
+                  data-panel-glide-over="left right"
                   style={{ touchAction: "none" }}
                   className="absolute top-0 bottom-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] cursor-default"
                 >
@@ -571,8 +571,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
 
               <div
                 id={notesRailRootId}
-                data-panel-glide="clip"
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] [background:linear-gradient(var(--bg-canvas),var(--bg-canvas))_right/48px_100%_no-repeat] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
               />
               <div
                 id={pinSidebarRootId}
