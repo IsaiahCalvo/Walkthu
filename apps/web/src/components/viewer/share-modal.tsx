@@ -18,6 +18,7 @@ import {
   inviteRoleLabel,
   inviteStatusDetail,
   inviteStatusWord,
+  openedLabel,
   type WalkthroughInvite,
   type WalkthroughOwner,
 } from "@/lib/walkthrough-invites";
@@ -100,7 +101,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
   }, [load, round]);
 
   function putInvite(next: WalkthroughInvite) {
-    setAccess((now) => now && { ...now, invites: now.invites.map((row) => (row.id === next.id ? next : row)) });
+    setAccess((now) => now && { ...now, invites: now.invites.map((row) => (row.id === next.id ? { ...next, lastOpenedAt: row.lastOpenedAt } : row)) });
   }
 
   /** One change to a person: the list, then a line that says what happened. */
@@ -195,7 +196,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
             <span />
             <span>Users</span>
             <span className="phone:hidden">Role</span>
-            <span className="phone:hidden">Status</span>
+            <span className="phone:hidden">Last opened</span>
           </div>
 
           <div data-testid="access-list" className="flex min-h-[min(172px,30vh)] flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-1.5">
@@ -206,7 +207,7 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
                   faceOf={access.owner}
                   you={access.owner.you}
                   role="Owner"
-                  status="Active"
+                  status={openedLabel(access.owner.lastOpenedAt)}
                   menuOpen={menu?.row.kind === "owner"}
                   onMenu={(at) => openMenu({ kind: "owner", owner: access.owner }, at)}
                 />
@@ -221,7 +222,9 @@ function DocumentAccess({ walkthroughId, name, onClose, returnFocusRef }: Props)
                       pending={pending}
                       role={inviteRoleLabel(invite.role)}
                       status={
-                        <span className={pending ? "font-semibold text-[var(--warn)]" : undefined}>{inviteStatusWord(invite)}</span>
+                        <span className={pending ? "font-semibold text-[var(--warn)]" : undefined}>
+                          {pending ? inviteStatusWord(invite) : openedLabel(invite.lastOpenedAt)}
+                        </span>
                       }
                       menuOpen={menu?.row.kind === "invite" && menu.row.invite.id === invite.id}
                       onMenu={(at) => openMenu({ kind: "invite", invite }, at)}
