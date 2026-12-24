@@ -2,19 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { getArchivedWalkthroughs, type ArchivedWalkthrough } from "@/lib/walkthrough-read-model/archived";
 import { createClient } from "@/utils/supabase/server";
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export async function listArchivedDocuments() {
+export async function listArchivedDocuments(): Promise<ArchivedWalkthrough[]> {
   const user = await getCurrentUser();
   if (!user || user.isGuest) throw new Error("Sign in to view Archive.");
-  const db = await createClient();
-  const { data, error } = await db.from("walkthroughs").select("id,name,archived_at")
-    .eq("owner_id", user.id).is("deleted_at", null).not("archived_at", "is", null)
-    .order("archived_at", { ascending: false }).order("id");
-  if (error) throw new Error("Could not load Archive.");
-  return data as { id: string; name: string; archived_at?: string | null }[];
+  return getArchivedWalkthroughs(user.id);
 }
 
 export async function setDocumentArchived(id: string, archived: boolean) {

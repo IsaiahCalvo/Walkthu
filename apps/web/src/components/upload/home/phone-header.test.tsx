@@ -68,7 +68,7 @@ describe("a phone's header row", () => {
     render(<Page>{(slot) => <ArchivePanel onRestore={vi.fn()} phoneHeaderSlot={slot} />}</Page>);
     await screen.findByText("School");
     const row = screen.getByTestId("rail-row");
-    expect(within(row).getByTestId("archive-count").textContent).toBe("1 document");
+    expect(within(row).getByTestId("archive-count").textContent).toBe("1 item");
     expect(screen.queryByRole("heading", { name: "Archive" })).toBeNull();
     fireEvent.click(within(row).getByTestId("select-mode-toggle"));
     expect(within(row).getByTestId("archive-count").textContent).toBe("0 selected");

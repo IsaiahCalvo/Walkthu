@@ -4,7 +4,7 @@ import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type PointerEve
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { PHONE_ROW_PICTURE, RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
 import { useHomePhone } from "./home-pointer";
-import { fmtEditedTime, fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
+import { contentsLine, fmtEditedTime, fmtLongDate, fmtSize, relativeTime } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { DOCUMENT_ROW_BUTTON, DOCUMENT_ROW_GRID, DOCUMENT_PICTURE, DOCUMENT_FILE } from "./home-control-classes";
 import { DEFAULT_HOME_COLUMNS, DENSITY_ROW, homeLedgerColumns, type HomeDensity, type LedgerColumns } from "./home-columns";
@@ -18,6 +18,7 @@ import type { RowDrag } from "./document-drag";
 import { splitFileNameLines } from "./file-name-display";
 import { useTouchLongPress } from "@/components/viewer/touch-long-press";
 import type { HomeSort } from "./home-sort";
+import { HomeIcon } from "./home-icons";
 
 export function WalkthroughCard({
   w,
@@ -39,6 +40,7 @@ export function WalkthroughCard({
   meta,
   sortKey,
   nameSiblings,
+  offline = false,
 }: {
   w: Walkthrough;
   /** Kept for callers; the list shows Survey's absolute times. */
@@ -81,6 +83,8 @@ export function WalkthroughCard({
   /** The listed names: a phone card cuts its name in the middle where
    * the names share a start (Survey's splitFileNameLines). */
   nameSiblings?: readonly string[];
+  /** Kept on this device: the small mark beside the name (Survey's). */
+  offline?: boolean;
 }) {
   const intentProps = useOpenIntent(onOpenIntent);
   const phone = useHomePhone();
@@ -281,6 +285,10 @@ export function WalkthroughCard({
     // same column; the row's own cell holds the room.
     return <span key={key} aria-hidden="true" className="phone:hidden" data-ledger-cell="labels-room" />;
   };
+  // The compact list is one line a row, so it shows the name alone.
+  const contents = density === "compact" ? "" : contentsLine(w.stats);
+  // Two lines keep the row as tall as one line does.
+  const filePad = contents ? row.pad - 4 : row.pad;
   const labelsColumn = columns.keys.indexOf("labels");
   return (
     <div
@@ -321,11 +329,19 @@ export function WalkthroughCard({
           </RowPictureMaxWidth.Provider>
         </RowPictureHeight.Provider>
       </span>
-      <span className={DOCUMENT_FILE} data-ledger-cell="file" style={{ paddingTop: row.pad, paddingBottom: row.pad }}>
+      <span className={DOCUMENT_FILE} data-ledger-cell="file" style={{ paddingTop: filePad, paddingBottom: filePad }}>
         {/* Survey's 13px/600 name on the hub's 1.4 line (KAL-907 round 5). */}
-        <span className="truncate text-[13px] font-semibold leading-[1.4] phone:hidden" style={{ color: "var(--ink)" }}>
-          {w.name}
+        <span className="flex min-w-0 items-center phone:hidden">
+          <span className="truncate text-[13px] font-semibold leading-[1.4]" style={{ color: "var(--ink)" }}>
+            {w.name}
+          </span>
+          {offline ? <OfflineBadge className="ml-1.5" /> : null}
         </span>
+        {contents ? (
+          <span className="truncate text-[11px] leading-[1.35] phone:hidden" style={{ color: "var(--ink-muted)" }} data-ledger-contents="">
+            {contents}
+          </span>
+        ) : null}
         {/* A phone card (Survey's .mobile-doc-file-name): 13px bold; a
             long name's distinguishing end takes a second line. */}
         <span className="home-mid-name hidden text-[13px] font-bold leading-[1.4] phone:flex" style={{ color: "var(--ink)" }} data-phone-name="">
@@ -339,6 +355,7 @@ export function WalkthroughCard({
           style={{ color: "var(--ink-muted)" }}
           data-phone-meta=""
         >
+          {offline ? <OfflineBadge className="mr-[5px] align-[-2px]" /> : null}
           {phoneMeta}
         </span>
         {labels.length ? (
@@ -377,6 +394,23 @@ export function WalkthroughCard({
     ) : null}
     {moreButton}
     </div>
+  );
+}
+
+/** Survey's mark on a document kept on this device. */
+function OfflineBadge({ className }: { className: string }) {
+  return (
+    <span
+      role="img"
+      aria-label="Available offline"
+      data-tip="Available offline on this device"
+      data-tip-side="below"
+      data-offline-badge=""
+      className={`inline-flex shrink-0 items-center ${className}`}
+      style={{ color: "var(--text-secondary)" }}
+    >
+      <HomeIcon name="availableOffline" size={12} />
+    </span>
   );
 }
 

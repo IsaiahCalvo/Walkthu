@@ -227,24 +227,26 @@ describe("Archive's dates and projects", () => {
     }]);
     const onRestore = vi.fn();
     render(<ArchivePanel onRestore={onRestore} />);
-    expect(await screen.findByText("Old school")).toBeTruthy();
-    expect(screen.getByTestId("archive-count").textContent).toBe("1 document, 1 project");
+    expect(await screen.findByRole("button", { name: "Old school" })).toBeTruthy();
+    expect(screen.getByTestId("archive-count").textContent).toBe("2 items");
     // Newest archived first, across both kinds.
     expect([...document.querySelectorAll("[data-archive-name]")].map((el) => el.textContent)).toEqual(["Old school", "Lobby walk"]);
     const row = document.querySelector("[data-archive-row='proj-1']")!.closest("li")!;
     expect(row.textContent).toContain("Old school2 Survey documentsProjectDec 11, 2026");
-    const forever = within(row).getByRole("button", { name: "Delete forever" });
+    // The first row shows in the pane; a project is deleted forever in Survey.
+    const pane = screen.getByTestId("archive-preview");
+    const forever = within(pane).getByRole("button", { name: "Delete forever" });
     expect(forever.getAttribute("data-tip")).toBe("Delete a project forever in Survey");
+    expect(forever.getAttribute("aria-disabled")).toBe("true");
     // A desktop click picks the row, as Documents' does.
     fireEvent.click(document.querySelector("[data-archive-row='proj-1']")!);
     expect(document.querySelector("[data-archive-row='proj-1']")!.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("toolbar")).toBeTruthy();
     await act(async () => {
-      fireEvent.click(within(row).getByRole("button", { name: "Restore" }));
+      fireEvent.click(within(pane).getByRole("button", { name: "Restore" }));
     });
     expect(mocks.restoreProject).toHaveBeenCalledWith("proj-1");
     expect(onRestore).toHaveBeenCalled();
-    expect(screen.queryByText("Old school")).toBeNull();
+    expect(document.querySelector("[data-archive-row='proj-1']")).toBeNull();
   });
 });
 

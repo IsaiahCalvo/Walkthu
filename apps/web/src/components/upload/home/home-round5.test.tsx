@@ -224,7 +224,8 @@ describe("phone layout (decision 13)", () => {
     fireEvent.click(screen.getByRole("button", { name: "More actions for Smith Job - A101 Level 2 Plan" }));
     const details = screen.getByRole("menuitem", { name: "Details" });
     const rowMenu = details.closest("[role='menu']") as HTMLElement;
-    expect(within(rowMenu).getAllByRole("menuitem")[0]).toBe(details);
+    // Open leads the one order every app has (KAL-1001 A37); a phone's Details follows.
+    expect(within(rowMenu).getAllByRole("menuitem").map((item) => item.textContent).slice(0, 2)).toEqual(["Open", "Details"]);
     fireEvent.click(details);
     const sheet = screen.getByTestId("phone-details-sheet");
     expect(within(sheet).getByRole("heading", { name: "Smith Job - A101 Level 2 Plan" })).toBeTruthy();

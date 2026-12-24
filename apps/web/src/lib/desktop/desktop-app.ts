@@ -2,8 +2,8 @@ import type { DriveSource } from "@/lib/drive-source";
 import type { UploadResult } from "@/lib/upload-flow";
 
 // Walkthru's desktop app (KAL-993, desktop/) keeps a person's walks on their
-// computer, so it works with no internet. None of it runs on the web: every
-// caller asks isDesktopApp() first.
+// computer, so it works with no internet. In a browser none of it runs until
+// a person makes a walk available offline (offline-copies.ts, KAL-1001).
 
 declare global {
   interface Window {
@@ -35,8 +35,8 @@ export type NewWalkLinks = { projectId?: string; drive?: DriveSource | null };
 export type DesktopActionCall<T> = (signal?: AbortSignal) => Promise<T>;
 
 /**
- * Filled in by desktop-offline.ts, which only the desktop app loads, so the
- * code every page runs carries none of it.
+ * Filled in by desktop-offline.ts, which loads only where walks are kept, so
+ * the code every page runs carries none of it.
  */
 export const desktopHooks: {
   action?: <T>(name: string, args: unknown[], call: DesktopActionCall<T>) => Promise<T>;
@@ -44,6 +44,13 @@ export const desktopHooks: {
   startWalk?: (plan: File, later?: NewWalkLinks) => Promise<StartedWalk>;
   /** Deletes a walk the server doesn't have yet. */
   dropNewWalk?: (walkthroughId: string) => Promise<void>;
+  /** The walks kept on purpose (offline-copies.ts). */
+  copies?: {
+    /** Keeps a walk whole until it is removed. False when some of it didn't come. */
+    keep: (walkthroughId: string) => Promise<boolean>;
+    /** False: it holds work the server doesn't have yet, so it stays. */
+    remove: (walkthroughId: string) => Promise<boolean>;
+  };
 } = {};
 
 /** Sent on window after a save reached the server, so the kept walk is read again. */

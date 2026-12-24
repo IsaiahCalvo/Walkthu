@@ -15,8 +15,8 @@ const save = (walkthroughId: string | null, parts = ["details"]) =>
   window.dispatchEvent(new CustomEvent(DESKTOP_SAVED_EVENT, { detail: { walkthroughId, parts } }));
 
 let stop = () => {};
-function setUp() {
-  const walks: Record<string, { openedAt: number; files: object; behind?: boolean }> = {};
+function setUp(keepsOpened = true) {
+  const walks: Record<string, { openedAt: number; files: object; behind?: boolean; pinned?: boolean }> = {};
   const unsent: Record<string, number> = {};
   const state = { answers: true };
   const kept = {
@@ -29,6 +29,7 @@ function setUp() {
     has: async () => false,
     isGone: vi.fn(async () => true),
     drop: vi.fn(async (id: string) => void delete walks[id]),
+    pin: vi.fn(async (id: string) => void (walks[id].pinned = true)),
   };
   const fresh = new Set<string>();
   const newWalks = {
@@ -50,6 +51,7 @@ function setUp() {
     count: async (id: string) => unsent[id] ?? 0,
     send: vi.fn(async (id: string) => (unsent[id] = 0)),
     isOpen: () => true,
+    keepsOpened,
   };
   const offline = startDesktopOffline("me", env);
   stop = offline.stop;
@@ -188,6 +190,36 @@ describe("the desktop app's offline side", () => {
     expect(kept.drop).not.toHaveBeenCalled();
     gone();
     await wait(21_000);
+    expect(kept.drop).toHaveBeenCalledWith("w1");
+  });
+
+  it("in a browser keeps only the walks made available offline (KAL-1001)", async () => {
+    const { offline, kept, walks } = setUp(false);
+    offline.show("w1");
+    await wait(10_000);
+    expect(kept.opened).not.toHaveBeenCalled();
+    expect(await desktopHooks.copies!.keep("w1")).toBe(true);
+    expect(kept.pin).toHaveBeenCalledWith("w1");
+    expect(walks.w1).toMatchObject({ pinned: true });
+    expect(walks.w1.behind).toBeUndefined();
+  });
+
+  it("does not call a walk available when some of it didn't come, and drops the part that did", async () => {
+    const { kept, state, walks } = setUp(false);
+    state.answers = false;
+    expect(await desktopHooks.copies!.keep("w1")).toBe(false);
+    expect(kept.pin).not.toHaveBeenCalled();
+    expect(walks.w1).toBeUndefined();
+  });
+
+  it("keeps a copy that holds unsent work when asked to remove it", async () => {
+    const { kept, unsent, walks } = setUp(false);
+    walks.w1 = { openedAt: 1, files: {}, pinned: true };
+    unsent.w1 = 1;
+    expect(await desktopHooks.copies!.remove("w1")).toBe(false);
+    expect(kept.drop).not.toHaveBeenCalled();
+    unsent.w1 = 0;
+    expect(await desktopHooks.copies!.remove("w1")).toBe(true);
     expect(kept.drop).toHaveBeenCalledWith("w1");
   });
 });

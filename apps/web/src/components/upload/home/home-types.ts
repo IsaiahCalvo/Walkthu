@@ -1,5 +1,6 @@
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
+import type { WalkthroughLock } from "@/lib/walkthrough-lock-copy";
 import type { WalkthroughStats } from "../home-stats";
 
 export type Walkthrough = {
@@ -26,6 +27,9 @@ export type Walkthrough = {
   labels?: string[];
   /** When this person last opened it (Survey's document_opens). */
   opened_at?: string;
+  /** Read-only for everyone until its owner unlocks it (KAL-1001). null: open
+   * for editing. Left out: the database can't lock yet, so no Lock row. */
+  lock?: WalkthroughLock | null;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

@@ -22,6 +22,7 @@ import { BUTTON, PAGE_COUNT } from "./home-control-classes";
 import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
 import { HomeIcon } from "./home-icons";
+import { PaperTemplatesDialog, buildNotebookPaper } from "./paper-templates-dialog";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), { ssr: false });
@@ -29,7 +30,7 @@ const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((module) 
 export const DOCUMENT_FILE_ACCEPT = ".pdf,.vsdx,.xlsx,.xlsm,.kvjob,.jpg,.jpeg,.png,.heic,.heif";
 
 type Source = "survey" | "plot";
-type Entry = { id: string; name: string; projectId?: string; path?: string; transferId?: string; openUrl?: string; hasCloudFile?: boolean; canImport?: boolean };
+type Entry = { id: string; name: string; projectId?: string; projectName?: string; path?: string; transferId?: string; openUrl?: string; hasCloudFile?: boolean; canImport?: boolean };
 type Props = {
   project?: ProjectEntry | null;
   onClose: () => void;
@@ -38,6 +39,8 @@ type Props = {
   onNewDocument?: () => void;
   /** Opens Create project in this box's place. */
   onNewProject?: () => void;
+  /** Names already on the list, so a made paper takes a free one. */
+  existingNames?: readonly string[];
   storageOnly?: boolean;
   initialSource?: ImportSource | null;
   /** False while it fades out (its parent keeps it for the exit). */
@@ -47,6 +50,19 @@ type Props = {
    * SuiteImportModal, signed out). */
   onSignIn?: () => void;
 };
+
+/** The name of each project the files are in, by id. A list without them still
+ * works, so a failure here only leaves the names out. */
+async function projectNames(db: ReturnType<typeof createClient>, rows: readonly { project_id: string | null }[]): Promise<Map<string, string>> {
+  const ids = [...new Set(rows.flatMap((row) => row.project_id ?? []))];
+  if (!ids.length) return new Map();
+  try {
+    const { data } = await db.schema("public").from("projects").select("id,name").in("id", ids);
+    return new Map((data ?? []).map((row) => [row.id, row.name]));
+  } catch {
+    return new Map();
+  }
+}
 
 async function accountDocuments(source: Source, project?: ProjectEntry | null): Promise<Entry[]> {
   if (source === "survey") {
@@ -59,8 +75,9 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
     if (error) throw error;
     let transfers: Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"] = [];
     if (project) ({ transfers } = await listSuiteTransfers(project.id).catch(() => ({ transfers: [] })));
+    const names = project ? new Map<string, string>() : await projectNames(db, data ?? []);
     return (data ?? []).map((row) => ({
-      id: row.id, name: row.name, path: row.file_path, projectId: row.project_id,
+      id: row.id, name: row.name, path: row.file_path, projectId: row.project_id, projectName: names.get(row.project_id),
       transferId: transfers.find((item) => item.sourceApp === "survey" && item.metadata?.sourceId === row.id)?.transferId,
     }));
   }
@@ -78,6 +95,7 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
     }
   }
   const entries: Entry[] = [];
+  const nameOf = (entry: ProjectEntry) => (project ? undefined : entry.name);
   const channel = webReleaseChannel();
   for (const entry of projects) {
     const [response, { transfers }] = await Promise.all([
@@ -92,13 +110,13 @@ async function accountDocuments(source: Source, project?: ProjectEntry | null): 
       const transferId = drawing.transferId ?? packages.find((item) => item.metadata?.sourceId === drawing.id)?.transferId;
       if (transferId) linked.add(transferId);
       entries.push({
-        id: drawing.id, name: drawing.name, projectId: entry.id, transferId,
+        id: drawing.id, name: drawing.name, projectId: entry.id, projectName: nameOf(entry), transferId,
         hasCloudFile: drawing.hasCloudFile, canImport: entry.role !== "viewer",
         openUrl: plotAppUrl(channel, { project: entry.id, job: drawing.id }),
       });
     }
     entries.push(...packages.filter(({ transferId }) => !linked.has(transferId)).map(({ transferId, title }) => ({
-      id: transferId, name: title || "Job package", projectId: entry.id, transferId,
+      id: transferId, name: title || "Job package", projectId: entry.id, projectName: nameOf(entry), transferId,
     })));
   }
   return entries;
@@ -110,7 +128,7 @@ export async function downloadSurveyPdf(name: string, path: string): Promise<Fil
   return new File([data], `${name.replace(/\.pdf$/i, "")}.pdf`, { type: "application/pdf" });
 }
 
-export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onNewProject, storageOnly, initialSource, open = true, onSignIn }: Props) {
+export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onNewProject, existingNames = [], storageOnly, initialSource, open = true, onSignIn }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const keepFocus = useDialogFocus(dialog);
   // Survey's box shows the first app's files at once; Walkthru's first is Survey.
@@ -122,7 +140,10 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
   const showDrive = !guest && (!initialSource || initialSource === "drive");
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  /** What is running: a file coming in, or notebook paper being made. */
+  const [busyWith, setBusyWith] = useState<"import" | "notebook" | null>(null);
+  const busy = busyWith !== null;
+  const [openTemplates, setOpenTemplates] = useState(false);
   const [openMicrosoft, setOpenMicrosoft] = useState(false);
   const [signInTab, setSignInTab] = useState<Window | null | undefined>(undefined);
   const [microsoftConnected, setMicrosoftConnected] = useState<boolean | null>(null);
@@ -178,18 +199,33 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
   }
 
   async function importSurvey(entry: Entry) {
-    setBusy(true);
+    setBusyWith("import");
     setError("");
     try {
       if (!entry.path) throw new Error("This document has no PDF to import.");
       picked(await downloadSurveyPdf(entry.name, entry.path), project?.id ?? entry.projectId);
     } catch (failure) {
       setError(failureWords("Could not import the document.", failure));
-      setBusy(false);
+      setBusyWith(null);
+    }
+  }
+
+  async function makeNotebookPaper() {
+    setBusyWith("notebook");
+    setError("");
+    try {
+      picked(await buildNotebookPaper(existingNames));
+    } catch {
+      setError("Could not make the notebook paper. Try again.");
+      setBusyWith(null);
     }
   }
 
   if (openMicrosoft) return <OneDrivePicker signInTab={signInTab} connectLabel="Connect OneDrive / SharePoint" onPicked={picked} onClose={() => setOpenMicrosoft(false)} />;
+
+  if (openTemplates && open) return <PaperTemplatesDialog existingNames={existingNames}
+    onCreate={(file) => { setOpenTemplates(false); picked(file); }}
+    onClose={() => { setOpenTemplates(false); onClose(); }} />;
 
   const appName = source === "plot" ? "Plot" : "Survey";
   const channel = webReleaseChannel();
@@ -235,6 +271,10 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
           <div className="suite-import-actions">
             {onNewDocument && <button type="button" className={BUTTON} disabled={busy} onClick={() => { onClose(); onNewDocument(); }}>New document</button>}
             {onNewProject && <button type="button" className={BUTTON} disabled={busy} onClick={() => { onClose(); onNewProject(); }}>New project</button>}
+            {onNewDocument && <>
+              <button type="button" className={BUTTON} disabled={busy} aria-busy={busyWith === "notebook" || undefined} onClick={() => void makeNotebookPaper()}>Notebook paper</button>
+              <button type="button" className={BUTTON} disabled={busy} onClick={() => setOpenTemplates(true)}>Other templates</button>
+            </>}
           </div>
         </section> : null}
         {guest ? <>
@@ -275,6 +315,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
                   return <li key={`${entry.projectId ?? ""}:${entry.id}`}>
                     <span>
                       {entry.name}
+                      {entry.projectName ? <small>{entry.projectName}</small> : null}
                       {!href && source === "survey" && !entry.path && <small>No PDF is available for this document.</small>}
                       {!entry.transferId && entry.openUrl && entry.hasCloudFile === false && <small>{LOCAL_PLOT_JOB}</small>}
                     </span>
@@ -334,7 +375,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
         </section>}
       </div>
       {busy || error ? <footer className="suite-import-feedback">
-        {busy ? <p role="status" className="suite-import-progress"><Spinner size={14} />Importing into Walkthru…</p> : null}
+        {busy ? <p role="status" className="suite-import-progress"><Spinner size={14} />{busyWith === "notebook" ? "Making the notebook paper…" : "Importing into Walkthru…"}</p> : null}
         {error ? <p role="alert" className="suite-import-error">{error}</p> : null}
       </footer> : null}
     </dialog>

@@ -102,7 +102,7 @@ import {
   addWalkthroughSignalListener,
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
-import { useIsReadonly } from "../viewer-mode";
+import { useIsReadonly, useViewerMode } from "../viewer-mode";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
@@ -546,6 +546,8 @@ export function StrokeLayer({
   annotationsByPage,
 }: StrokeLayerProps) {
   const isReadonly = useIsReadonly();
+  // A locked document takes no edits, but its saved marks and layers still load.
+  const locked = useViewerMode().locked === true;
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
     !isReadonly &&
@@ -599,7 +601,7 @@ export function StrokeLayer({
   } = useStrokeAnnotationState(annotationsByPage, {
     walkthroughId,
     // A no-account file opens with every mark it has; there is no server copy.
-    lazyLoad: !isReadonly && !isDeviceWalkthrough(walkthroughId),
+    lazyLoad: (!isReadonly || locked) && !isDeviceWalkthrough(walkthroughId),
   });
   const effectiveByPage = useNumberedCounters({
     walkthroughId,
@@ -675,7 +677,7 @@ export function StrokeLayer({
 
   // Layers (Nightly): marks on hidden layers are not drawn and can't be
   // picked; new marks go on the active layer; the page picture fades.
-  const layersOn = useWebFeatureOn("layers") && !isReadonly;
+  const layersOn = useWebFeatureOn("layers") && (!isReadonly || locked);
   const layerSnapshot = useLayers(walkthroughId, layersOn);
   const hiddenLayers = useMemo(
     () => (layersOn ? hiddenLayerIds(layerSnapshot.layers) : null),
