@@ -15,6 +15,7 @@
     "src/components/dismissRules.js",
     "src/sidebar/BookmarksPanel.jsx",
     "src/sidebar/LayersPanel.jsx",
+    "src/TabBar.css",
     "src/styles/pageGrid.css",
     "src/styles/swatches.css",
     "src/utils/alignMarks.js",
@@ -73,6 +74,7 @@
     "src/utils/swipeActions.js"
   ],
   "files": {
+    "src/TabBar.css": "d96746a5bc24ad75eb72916798f498601ede73e9fe6d32947e0f1067ebe57c01",
     "src/annotation/toolCatalog.js": "0cf624781a18227f52f4de3c9bd6b4df687da1712f0cbd3a377bcef9a1ad70ee",
     "src/components/ButtonGroup.css": "8618b428db05c5c8fb08916b789ff1e6a8d72083e4f45426e7d9e6ce1c4c7f3a",
     "src/components/ButtonGroup.jsx": "104bbb49c8fb0008fa5d35df5780a26575e29c044c713ac98f77950edc49d1b3",

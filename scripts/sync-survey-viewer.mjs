@@ -39,6 +39,7 @@ export const CONFIG = Object.freeze({
     "src/components/dismissRules.js",
     "src/sidebar/BookmarksPanel.jsx",
     "src/sidebar/LayersPanel.jsx",
+    "src/TabBar.css",
     "src/styles/pageGrid.css",
     "src/styles/swatches.css",
     "src/utils/alignMarks.js",

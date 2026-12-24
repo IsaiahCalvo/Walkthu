@@ -43,6 +43,7 @@ describe("TabStrip keeps the active tab in view when sizes change", () => {
       <TabStrip
         state={{ tabs, activeIndex: 2 }}
         actions={{ openWalkthrough: vi.fn(), closeTab: vi.fn(), setActive: vi.fn(), reorderTabs: vi.fn() }}
+        onCloseTabs={vi.fn()}
         user={{ id: "u1", email: "tester@example.com", displayName: "QA Tester" }}
         isNightly
         onActivateHome={vi.fn()}
@@ -70,6 +71,7 @@ describe("TabStrip keeps the active tab in view when sizes change", () => {
       <TabStrip
         state={{ tabs, activeIndex: 1 }}
         actions={{ openWalkthrough: vi.fn(), closeTab: vi.fn(), setActive: vi.fn(), reorderTabs: vi.fn() }}
+        onCloseTabs={vi.fn()}
         user={{ id: "u1", email: "tester@example.com", displayName: "QA Tester" }}
         isNightly
         onActivateHome={vi.fn()}
@@ -99,6 +101,7 @@ describe("TabStrip keeps the active tab in view when sizes change", () => {
       <TabStrip
         state={{ tabs, activeIndex: 2 }}
         actions={{ openWalkthrough: vi.fn(), closeTab: vi.fn(), setActive: vi.fn(), reorderTabs: vi.fn() }}
+        onCloseTabs={vi.fn()}
         user={{ id: "u1", email: "tester@example.com", displayName: "QA Tester" }}
         isNightly
         onActivateHome={vi.fn()}
