@@ -7,7 +7,6 @@ import { dashCap, isClosedShape, lineDashPx } from "@/lib/line-dash";
 import { calloutHeadParts, calloutLeaderBody } from "@/lib/markup-geometry/arrowheads";
 import { HATCH_LINE_WIDTH_PT } from "@/lib/markup-geometry/hatch";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
-import { isDimensionLine } from "@/lib/measure/measure-marks";
 import { stampLayout } from "@/lib/stamp-layout";
 import { markFontVars, textBoxFrame, textBoxPaddingPx, textFormatStyle, textVerticalStyle } from "@/lib/text-format";
 import { markupLinePlacement, squigglyPoints, type TextMarkupKind } from "@/lib/text-markup";
@@ -15,9 +14,9 @@ import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PX_PER_PT } from "./callout-leader";
 import { outlineGeometryToSvgPath, visibleGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
 import { hatchSvgPath, strokeHatchSegments } from "./hatch-path";
-import type { pageWordBoxes } from "./measure-label-place";
-import { DimensionMark, MeasureLabelText, SideCaptions, dimensionPaths } from "./measure-marks";
-import { measurementLabel, type PageSizePt } from "./measure-tool";
+import { DimensionMark } from "./measure-marks";
+import type { PageSizePt } from "./measure-tool";
+import { strokeDimension } from "./measured-mark";
 import {
   ArrowheadMarks,
   cloudFillSvgPath,
@@ -40,10 +39,6 @@ type DrawnMarkProps = {
   pageSizePt: PageSizePt | null;
   /** Page drawing units in one PDF point. */
   unitScale: number;
-  /** Page drawing units in one screen px, for a measurement's words. */
-  screenToLocal: number;
-  /** The plan's own words, which a measurement's words keep clear of. */
-  words: ReturnType<typeof pageWordBoxes>;
   picked?: boolean;
   /** Its words are open in the text box over the page. */
   editing?: boolean;
@@ -51,15 +46,16 @@ type DrawnMarkProps = {
   plain?: boolean;
 };
 
-/** One saved mark, drawn: on the page, and in a thumbnail of the page. */
+/**
+ * One saved mark, drawn: on the page, and in a thumbnail of the page. A
+ * measurement's words go over every mark, apart (measured-mark.tsx).
+ */
 export function DrawnMark({
   annotation,
   stroke,
   pageRect,
   pageSizePt,
   unitScale,
-  screenToLocal,
-  words,
   picked = false,
   editing = false,
   plain = false,
@@ -340,27 +336,7 @@ export function DrawnMark({
               : shaftSvgPath(stroke, pageRect.w, pageRect.h)) ??
             segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
           : "";
-  const label =
-    stroke.measure && pageSizePt && geometry?.type === "centerline"
-      ? measurementLabel(
-          stroke.measure.kind,
-          geometry.segments[0] ?? [],
-          stroke.measure.scale,
-          pageSizePt,
-        )
-      : null;
-  const measuredRun =
-    stroke.measure?.kind === "length" && geometry?.type === "centerline" ? geometry.segments[0] ?? [] : null;
-  const dimension =
-    measuredRun && pageSizePt && pageRect.w > 0 && isDimensionLine("length", measuredRun)
-      ? dimensionPaths({
-          points: measuredRun,
-          size: pageSizePt,
-          pageRect,
-          widthPx: stroke.widthPx,
-          scale: stroke.measure!.scale,
-        })
-      : null;
+  const dimension = strokeDimension(stroke, pageSizePt, pageRect.w);
   const inkPath = (
     <path
       data-annotation-id={id}
@@ -441,7 +417,7 @@ export function DrawnMark({
       <g data-mark-layer={markLayer} data-picked-ink={pickedInk}>
         <DimensionMark
           id={id}
-          paths={dimension}
+          drawing={dimension}
           color={stroke.color}
           opacity={stroke.opacity}
           widthPx={stroke.widthPx}
@@ -450,7 +426,7 @@ export function DrawnMark({
       </g>
     );
   }
-  if ((!label || !pageSizePt) && !heads && !fillUnder && !hatch) {
+  if (!heads && !fillUnder && !hatch) {
     return cloneElement<Record<string, unknown>>(inkPath, { "data-mark-layer": markLayer });
   }
   return (
@@ -459,25 +435,6 @@ export function DrawnMark({
       {inkPath}
       {hatch}
       {heads}
-      {measuredRun && measuredRun.length > 2 && pageSizePt ? (
-        <SideCaptions
-          id={id}
-          points={measuredRun}
-          size={pageSizePt}
-          pageRect={pageRect}
-          scale={stroke.measure!.scale}
-          color={stroke.color}
-        />
-      ) : null}
-      {label && pageSizePt ? <MeasureLabelText
-        label={label}
-        kind={stroke.measure!.kind}
-        points={geometry?.type === "centerline" ? geometry.segments[0] ?? [] : []}
-        pageRect={pageRect}
-        screenToLocal={screenToLocal}
-        words={words}
-        annotationId={id}
-      /> : null}
     </g>
   );
 }

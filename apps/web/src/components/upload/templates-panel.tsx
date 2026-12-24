@@ -837,6 +837,8 @@ export function TemplatesPanel({
             phone={phone}
             templates={listedTemplates}
             searching={templateNeedle.length > 0}
+            query={templateQuery}
+            onClearSearch={() => setTemplateQuery("")}
             atTemplateLimit={atTemplateLimit}
             onUpgradeClick={handleUpgradeClick}
             createPending={pending && creating}
@@ -909,6 +911,8 @@ export function TemplatesPanel({
                   <TemplateCategoryGrid
                     nodeTypes={listedCategories}
                     filtered={categoryNeedle.length > 0}
+                    query={categoryQuery}
+                    onClearSearch={() => setCategoryQuery("")}
                     selectedTypeId={selectedType?.id ?? null}
                     creating={creatingType}
                     typeName={typeName}

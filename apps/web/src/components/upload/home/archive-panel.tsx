@@ -45,6 +45,7 @@ import { announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { matchesSearch } from "@/lib/search-match";
+import { searchedFor } from "@/components/clear-search";
 
 type DocumentRow = Awaited<ReturnType<typeof listArchivedDocuments>>[number];
 
@@ -441,6 +442,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                 top={48}
                 icon={search ? "search" : "filter"}
                 line={search ? "No archived items match your search" : "No archived items of this type"}
+                description={search ? searchedFor(query) : undefined}
                 secondaryLabel={search ? "Clear search" : "Show all types"}
                 onSecondary={() => (search ? setQuery("") : setFilter("all"))}
               />

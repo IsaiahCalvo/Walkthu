@@ -230,7 +230,7 @@ export function MarkupsPanel({
       {rows.length > 0 ? (
         <div className="markups-panel__author" data-markups-group-by="">
           <span aria-hidden="true">Group by</span>
-          <ValueSelect label="Group by" menuClassName={undefined} value={groupBy} options={MARKUP_GROUPINGS} onChange={pickGrouping} />
+          <ValueSelect label="Group by" look="field" size="sm" menuClassName="value-select__menu--field" value={groupBy} options={MARKUP_GROUPINGS} onChange={pickGrouping} />
         </div>
       ) : null}
 
@@ -239,7 +239,9 @@ export function MarkupsPanel({
           <span aria-hidden="true">By</span>
           <ValueSelect
             label="Made by"
-            menuClassName={undefined}
+            look="field"
+            size="sm"
+            menuClassName="value-select__menu--field"
             value={author === null ? "" : `by:${author}`}
             options={[{ value: "", label: "Everyone" }, ...authors]}
             onChange={(value: string) => setAuthor(value ? value.slice(3) : null)}
@@ -254,7 +256,9 @@ export function MarkupsPanel({
               <span aria-hidden="true">Layer</span>
               <ValueSelect
                 label="Layer"
-                menuClassName={undefined}
+                look="field"
+                size="sm"
+                menuClassName="value-select__menu--field"
                 value={layer}
                 options={[
                   { value: "", label: "All layers" },

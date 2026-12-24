@@ -4,7 +4,8 @@ import {
   type MeasureKind,
 } from "@/lib/measure/measure-scale";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
-import { formatMeasurement, measuredValuePt, type PageSizePt } from "../stroke-layer/measure-tool";
+import { buildMeasureLabel } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
+import { strokeMeasureMark, type PageSizePt } from "../stroke-layer/measure-tool";
 
 /**
  * The Markups list, after Survey's (src/utils/markupList.js): every mark in
@@ -66,6 +67,18 @@ const KIND_ORDER = Object.fromEntries(MARKUP_KINDS.map(([key], i) => [key, i])) 
   MarkupKind,
   number
 >;
+
+/** Survey's names, in the order its totals stand in. */
+const MEASURE_NAMES: Record<MeasureKind, string> = {
+  length: "Length",
+  perimeter: "Perimeter",
+  polylength: "Polylength",
+  area: "Area",
+  wallArea: "Wall area",
+  volume: "Volume",
+  angle: "Angle",
+};
+const MEASURE_ORDER = Object.keys(MEASURE_NAMES);
 
 export type MarkupMeasure = {
   kind: MeasureKind;
@@ -198,25 +211,36 @@ export function markupMeasure(
   annotation: AnnotationRecord,
   size: PageSizePt | null,
 ): MarkupMeasure | null {
-  const measure = annotation.stroke.measure;
-  if (!measure || !size) return null;
-  const scale = measure.scale && isValidMeasureScale(measure.scale) ? measure.scale : undefined;
-  const valuePt = measuredValuePt(measure.kind, annotation.stroke.points, size);
+  if (!annotation.stroke.measure || !size) return null;
+  const mark = strokeMeasureMark(annotation.stroke, annotation.stroke.points, size, 1);
+  const measure = mark?.data.measure;
+  const scale = measure?.scale && isValidMeasureScale(measure.scale) ? measure.scale : undefined;
+  const label = mark && buildMeasureLabel(mark, scale);
+  if (!measure || !label || !Number.isFinite(label.value)) return null;
+  const { kind } = measure;
   // Without a scale the reading is in paper inches, as the label says.
   const per = scale ? scale.ptPerUnit : 72;
   const units = MEASURE_UNITS[scale ? scale.unit : "in"];
+  // A Wall area's and a Volume's depth is a real size already.
   const quantity =
-    measure.kind === "angle"
-      ? valuePt
-      : measure.kind === "area"
-        ? valuePt / (per * per)
-        : valuePt / per;
+    kind === "angle"
+      ? label.value
+      : kind === "area" || kind === "volume"
+        ? label.value / (per * per)
+        : label.value / per;
   return {
-    kind: measure.kind,
-    name: { length: "Length", area: "Area", perimeter: "Perimeter", angle: "Angle" }[measure.kind],
-    text: formatMeasurement(measure.kind, valuePt, scale),
+    kind,
+    name: MEASURE_NAMES[kind],
+    text: label.reading ?? label.text,
     quantity: Math.round(quantity * 1000) / 1000,
-    unit: measure.kind === "angle" ? "°" : measure.kind === "area" ? units.area : units.label,
+    unit:
+      kind === "angle"
+        ? "degrees"
+        : kind === "volume"
+          ? units.volume
+          : kind === "area" || kind === "wallArea"
+            ? units.area
+            : units.label,
   };
 }
 
@@ -357,12 +381,12 @@ export function groupMarkupRows(
 
 export type MarkupTotal = { kind: MeasureKind; name: string; unit: string; quantity: number; count: number };
 
-/** Measurement totals, like with like (same kind, same unit). */
+/** Measurement totals, like with like (same kind, same unit). Angles added together say nothing. */
 export function markupTotals(rows: ReadonlyArray<MarkupRow>): MarkupTotal[] {
   const totals = new Map<string, MarkupTotal>();
   for (const row of rows) {
     const measure = row.measure;
-    if (!measure) continue;
+    if (!measure || measure.kind === "angle") continue;
     const key = `${measure.kind}|${measure.unit}`;
     const total = totals.get(key) ?? {
       kind: measure.kind,
@@ -375,10 +399,9 @@ export function markupTotals(rows: ReadonlyArray<MarkupRow>): MarkupTotal[] {
     total.count += 1;
     totals.set(key, total);
   }
-  const order: Record<MeasureKind, number> = { length: 0, area: 1, perimeter: 2, angle: 3 };
   return [...totals.values()]
     .map((total) => ({ ...total, quantity: Math.round(total.quantity * 100) / 100 }))
-    .sort((a, b) => (a.kind === b.kind ? a.unit.localeCompare(b.unit) : order[a.kind] - order[b.kind]));
+    .sort((a, b) => MEASURE_ORDER.indexOf(a.kind) - MEASURE_ORDER.indexOf(b.kind) || a.unit.localeCompare(b.unit));
 }
 
 function csvCell(value: string | number | null | undefined) {

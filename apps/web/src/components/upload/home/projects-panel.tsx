@@ -34,6 +34,8 @@ import { ProjectDetailBody } from "./projects-detail";
 import { useEdgeSwipeBack } from "../templates/use-edge-swipe-back";
 import type { Walkthrough } from "./home-types";
 import { matchesSearch } from "@/lib/search-match";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { searchedFor } from "@/components/clear-search";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
@@ -227,7 +229,14 @@ function ProjectsPanelBody({
       onAction={() => setNamingProject(true)}
     />
   ) : noMatch ? (
-    <HomeEmptyState top={48} icon="search" line="No projects match your search" />
+    <HomeEmptyState
+      top={48}
+      icon="search"
+      line="No projects match your search"
+      description={searchedFor(query)}
+      secondaryLabel="Clear search"
+      onSecondary={() => setQuery("")}
+    />
   ) : null;
   const emptyText = noMatch ? "No projects match your search." : null;
 
@@ -250,7 +259,7 @@ function ProjectsPanelBody({
       if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
       onFile(await downloadSurveyPdf(entry.name, data.file_path), inProject ? projectId : undefined);
     } catch (error) {
-      toast.show({ kind: "error", text: error instanceof Error ? error.message : "Could not import the Survey document." });
+      toast.show({ kind: "error", text: failureWords("Could not import the Survey document.", error) });
     } finally {
       setImporting(false);
     }

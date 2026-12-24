@@ -1,6 +1,6 @@
 export const ANNOTATION_HISTORY_LIMITS = {
   maxCommands: 100,
-  maxCommandBytes: 512 * 1024,
+  maxCommandBytes: 1024 * 1024,
   maxHistoryBytes: 4 * 1024 * 1024,
 } as const;
 

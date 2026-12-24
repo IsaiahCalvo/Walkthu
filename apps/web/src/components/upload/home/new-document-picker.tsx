@@ -22,6 +22,7 @@ import { BUTTON, PAGE_COUNT } from "./home-control-classes";
 import type { ImportSource } from "./import-source";
 import { GoogleDrivePicker } from "./google-drive-picker";
 import { HomeIcon } from "./home-icons";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((module) => module.OneDrivePicker), { ssr: false });
 
@@ -183,7 +184,7 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
       if (!entry.path) throw new Error("This document has no PDF to import.");
       picked(await downloadSurveyPdf(entry.name, entry.path), project?.id ?? entry.projectId);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Could not import the document.");
+      setError(failureWords("Could not import the document.", failure));
       setBusy(false);
     }
   }

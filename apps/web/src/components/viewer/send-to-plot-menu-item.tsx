@@ -10,6 +10,7 @@ import type { ProjectList } from "@/lib/suite/project-types";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { fileNameFrom, saveBlob } from "./export-download";
 import { DownloadRowIcon, SendToPlotIcon, SendToSurveyIcon } from "./share-menu-icons";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export { fileNameFrom } from "./export-download";
 
@@ -48,7 +49,7 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget
       setProjectId(result.projects.some(({ id, role }) =>
         result.linkedProjectId === id && role !== "viewer") ? result.linkedProjectId ?? "" : "");
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Could not load projects.");
+      setError(failureWords("Could not load projects.", error));
     } finally {
       setBusy(false);
     }
@@ -106,7 +107,7 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget
       setWarning(warning);
     } catch (error) {
       tab?.close();
-      setError(error instanceof Error ? error.message : "Could not send the job file. You can download a local copy.");
+      setError(failureWords("Could not send the job file. You can download a local copy.", error));
     } finally {
       setBusy(false);
     }

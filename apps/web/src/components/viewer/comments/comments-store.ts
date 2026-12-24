@@ -20,6 +20,7 @@ import {
   type CommentPerson,
   importedCommentSubtype,
 } from "@/lib/annotation-comments";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 // After Survey's useMarkComments. Other screens'
 // comments arrive live. A new comment shows at once; with no connection it
@@ -228,7 +229,7 @@ async function sendOutbox(walkthroughId: string, account: Account): Promise<stri
       writeOutbox(walkthroughId, readOutbox(walkthroughId).filter((other) => !mine(other) || other.id !== sentId));
       if (!active(walkthroughId, account)) break;
       if (error) {
-        refused = error.message || "Could not post the comment.";
+        refused = failureWords("Could not post the comment", error);
         update(walkthroughId, (s) => ({ ...s, comments: s.comments.filter((c) => c.id !== sentId) }));
         continue;
       }
@@ -515,7 +516,7 @@ async function callRow(walkthroughId: string, fn: string, args: Record<string, u
   if (identity?.id !== account.id || !active(walkthroughId, account)) return accountChanged;
   const { data, error } = await asUser(getClient().rpc(fn, args), identity);
   if (!active(walkthroughId, account)) return accountChanged;
-  if (error) return isRefusal(error) ? error.message || fallback : `${fallback} Check your connection.`;
+  if (error) return failureWords(fallback, error);
   const row = Array.isArray(data) ? data[0] : data;
   if (row) applyComment(walkthroughId, mapCommentRow(row as Record<string, unknown>));
   return null;

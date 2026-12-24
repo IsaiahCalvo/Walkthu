@@ -14,6 +14,7 @@ import { SHARE_ONE_AT_A_TIME, type WalkthroughCardAction } from "./walkthrough-c
 import { downloadWalkthroughs } from "./home-download";
 import { useKeptWhileLeaving } from "./home-popover";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 /**
  * How Delete works for these documents (KAL-932, KAL-931 D12). Your own go
@@ -220,7 +221,7 @@ export function useDocumentsBulk({
       return;
     }
     docActions.changeProject(docs.map(toDocumentRef), project, "move").catch((error: unknown) => {
-      toast.show({ kind: "error", text: error instanceof Error ? error.message : "Couldn’t move the documents. Try again." });
+      toast.show({ kind: "error", text: failureWords("Couldn’t move the documents. Try again.", error) });
     });
   }, [docActions, toast]);
 

@@ -70,7 +70,10 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
     opacity: stroke.opacity,
     widthPx: stroke.widthPx,
     lineStyle: stroke.lineStyle ?? "solid",
-    fillable: Boolean(plain && holds(FILL_SHAPE_KINDS, shape.kind)),
+    // A measurement's bar holds its colour and its own card, as Survey's: no
+    // Line, no Fill, no ends. A closed one keeps the Border and fill swatch.
+    fillable: Boolean(shape && holds(FILL_SHAPE_KINDS, shape.kind)),
+    ...(stroke.measure ? { lineCard: false, fillEach: false } : {}),
     fillColor: shape?.fillColor ?? "none",
     fillOpacity: shape?.fillOpacity,
     ...(plain && canHoldHatch(shape.kind) ? { hatch: shape.hatch ?? ("none" as const) } : {}),
@@ -80,7 +83,7 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
         : LINE_STYLES
       : [],
     ends:
-      shape && holds(ARROWHEAD_SHAPE_KINDS, shape.kind)
+      plain && holds(ARROWHEAD_SHAPE_KINDS, shape.kind)
         ? {
             start: (shape.startArrowheadStyle ?? "none") as ArrowheadStyle,
             end: (shape.arrowheadStyle ?? "none") as ArrowheadStyle,
@@ -130,7 +133,8 @@ export function quickBarPick(
     ...first,
     tool,
     fillable: filled.length > 0,
-    fillEach: filled.length === marks.length,
+    fillEach: filled.length === marks.length && marks.every((mark) => mark.fillEach !== false),
+    lineCard: marks.every((mark) => mark.lineCard !== false),
     fillColor: (filled[0] ?? first).fillColor,
     fillOpacity: (filled[0] ?? first).fillOpacity,
     hatch: hatched ? first.hatch : undefined,

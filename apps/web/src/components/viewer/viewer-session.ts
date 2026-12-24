@@ -44,6 +44,9 @@ export function isToolId(value: unknown): value is ToolId {
     value === "measure-length" ||
     value === "measure-area" ||
     value === "measure-perimeter" ||
+    value === "measure-polylength" ||
+    value === "measure-wall-area" ||
+    value === "measure-volume" ||
     value === "measure-angle"
   );
 }

@@ -72,6 +72,9 @@ describe("tool groups (Nightly suite-match)", () => {
       "Measure area tool",
       "Measure perimeter tool",
       "Measure angle tool",
+      "Measure polylength tool",
+      "Measure wall area tool",
+      "Measure volume tool",
       "Page scale",
     ]);
   });
@@ -92,8 +95,11 @@ describe("tool groups (Nightly suite-match)", () => {
     expect(setRowNames()).toEqual([
       "Page scale",
       "Measure length tool",
+      "Measure polylength tool",
       "Measure perimeter tool",
       "Measure area tool",
+      "Measure wall area tool",
+      "Measure volume tool",
       "Measure angle tool",
       "Ruler",
     ]);

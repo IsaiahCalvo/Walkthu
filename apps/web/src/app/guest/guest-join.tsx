@@ -12,6 +12,7 @@ import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash, guestLinkUrl, readG
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { buttonClass } from "@/components/upload/home/home-control-classes";
 import { createClient } from "@/utils/supabase/client";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 type Redeemed = { walkthrough_id: string };
 
@@ -111,7 +112,7 @@ export function GuestJoin() {
       }
       window.location.replace(`/walkthroughs/${encodeURIComponent(row.walkthrough_id)}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open the guest link.");
+      setError(failureWords("Could not open the guest link.", err));
       setBusy(false);
     }
   }

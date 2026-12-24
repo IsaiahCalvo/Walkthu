@@ -21,12 +21,12 @@ import {
 import { parseRealLength as surveyRealLength } from "../../vendor/survey-viewer/src/utils/measure/realLength";
 
 export const MEASURE_UNITS = {
-  in: { inches: 1, label: "in", area: "sq in" },
-  ft: { inches: 12, label: "ft", area: "sq ft" },
-  yd: { inches: 36, label: "yd", area: "sq yd" },
-  mm: { inches: 1 / 25.4, label: "mm", area: "mm²" },
-  cm: { inches: 1 / 2.54, label: "cm", area: "cm²" },
-  m: { inches: 1 / 0.0254, label: "m", area: "m²" },
+  in: { inches: 1, label: "in", area: "sq in", volume: "cu in" },
+  ft: { inches: 12, label: "ft", area: "sq ft", volume: "cu ft" },
+  yd: { inches: 36, label: "yd", area: "sq yd", volume: "cu yd" },
+  mm: { inches: 1 / 25.4, label: "mm", area: "mm²", volume: "mm³" },
+  cm: { inches: 1 / 2.54, label: "cm", area: "cm²", volume: "cm³" },
+  m: { inches: 1 / 0.0254, label: "m", area: "m²", volume: "m³" },
 } as const;
 
 export type MeasureUnit = keyof typeof MEASURE_UNITS;
@@ -45,9 +45,40 @@ export type MeasureScale = {
   /** What was typed for a custom scale, so the dialog reopens on it. */
   custom?: { paper: string; paperUnit: PaperUnit; real: string; title?: string };
 };
-export const MEASURE_KINDS = ["length", "area", "perimeter", "angle"] as const;
+export const MEASURE_KINDS = ["length", "area", "perimeter", "angle", "polylength", "wallArea", "volume"] as const;
 export type MeasureKind = (typeof MEASURE_KINDS)[number];
-export type AnnotationMeasure = { kind: MeasureKind; scale?: MeasureScale };
+/** Wall area and Volume also hold a wall height or a depth, in the scale's unit. */
+export const DEPTH_MEASURE_KINDS = ["wallArea", "volume"] as const;
+export type DepthMeasureKind = (typeof DEPTH_MEASURE_KINDS)[number];
+/** The readings a caption can show (Survey's measureScale.js). */
+export const MEASURE_FIELDS = ["label", "length", "perimeter", "area", "depth", "wallArea", "volume", "angle"] as const;
+export type MeasureField = (typeof MEASURE_FIELDS)[number];
+export const MEASURE_SEGMENT_PLACES = ["off", "inline", "upright", "above"] as const;
+export type MeasureSegmentPlace = (typeof MEASURE_SEGMENT_PLACES)[number];
+/** How a straight Length's dimension line is set out (Survey's dimensionLine.js), in points. */
+export type MeasureDimension = {
+  leader?: number;
+  caption?: "inline" | "above";
+  size?: number;
+  color?: string;
+  bg?: string;
+  bgOpacity?: number;
+  captionOffset?: { x: number; y: number };
+  captionTurn?: number;
+};
+export type AnnotationMeasure = {
+  kind: MeasureKind;
+  scale?: MeasureScale;
+  depth?: number;
+  /** Words shown over the reading. */
+  label?: string;
+  fields?: MeasureField[];
+  captionSize?: number;
+  segments?: MeasureSegmentPlace;
+  /** Reads in its own scale and keeps it when the page's changes. */
+  ownScale?: boolean;
+  dim?: MeasureDimension;
+};
 
 export function isMeasureKind(value: unknown): value is MeasureKind {
   return typeof value === "string" && (MEASURE_KINDS as readonly string[]).includes(value);
@@ -219,92 +250,6 @@ export function polylineMidpoint(points: ReadonlyArray<PtPoint>): PtPoint | null
   return { ...points[0]! };
 }
 
-export type MeasureLabelPt = {
-  text: string;
-  /** Where the label sits, in the points' own space. */
-  x: number;
-  y: number;
-  /** Degrees in a Y-down space, kept upright (between -90 and 90). */
-  angle: number;
-  /**
-   * A run's total stays level and sits beside its last side: that side's
-   * angle, and the room its own words take (points).
-   */
-  above?: { angle: number; extra: number };
-};
-
-/** Half of a side's own 9 pt words (Survey's segmentCaptions.js). */
-const SIDE_CAPTION_ROOM_PT = 4.5;
-
-/**
- * What to write for a measurement and where, from its points in PDF points
- * (Y-down, as the page is shown): a length sits halfway along its line,
- * turned with it; a run's total sits level beside its last side; an area
- * sits at its corners' centre.
- * Shared by the viewer and the PDF export so both read the same.
- */
-export function measureLabelPt(
-  kind: MeasureKind,
-  pts: ReadonlyArray<PtPoint>,
-  scale: MeasureScale | undefined,
-): MeasureLabelPt | null {
-  if (pts.length < 2) return null;
-  if (kind === "angle") {
-    if (pts.length < 3) return null;
-    const [a, v, b] = pts;
-    const degrees = measureAngleDegrees(a!, v!, b!);
-    if (degrees === null) return null;
-    const pos = angleLabelPosition(a!, v!, b!);
-    return { text: formatMeasureAngle(degrees), x: pos.x, y: pos.y, angle: 0 };
-  }
-  if (kind === "area" || kind === "perimeter") {
-    const first = pts[0]!;
-    const last = pts[pts.length - 1]!;
-    const ring = first.x === last.x && first.y === last.y ? pts.slice(0, -1) : pts;
-    if (ring.length < 3) return null;
-    const x = ring.reduce((sum, point) => sum + point.x, 0) / ring.length;
-    const y = ring.reduce((sum, point) => sum + point.y, 0) / ring.length;
-    const text = kind === "area"
-      ? formatMeasureArea(polygonAreaPt(ring), scale)
-      : formatMeasureLength(polygonPerimeterPt(ring), scale);
-    return { text, x, y, angle: 0 };
-  }
-  if (pts.length > 2) {
-    let i = pts.length - 1;
-    while (i > 1 && pts[i]!.x === pts[i - 1]!.x && pts[i]!.y === pts[i - 1]!.y) i -= 1;
-    const a = pts[i - 1]!;
-    const b = pts[i]!;
-    let along = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-    if (along >= 90) along -= 180;
-    else if (along < -90) along += 180;
-    return {
-      text: formatMeasureLength(polylineLengthPt(pts), scale),
-      x: (a.x + b.x) / 2,
-      y: (a.y + b.y) / 2,
-      angle: 0,
-      above: { angle: along, extra: SIDE_CAPTION_ROOM_PT },
-    };
-  }
-  const mid = polylineMidpoint(pts);
-  if (!mid) return null;
-  const half = polylineLengthPt(pts) / 2;
-  let walked = 0;
-  let angle = 0;
-  for (let i = 1; i < pts.length; i += 1) {
-    const a = pts[i - 1]!;
-    const b = pts[i]!;
-    const segment = Math.hypot(b.x - a.x, b.y - a.y);
-    if (segment > 0 && walked + segment >= half) {
-      angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-      break;
-    }
-    walked += segment;
-  }
-  if (angle > 90) angle -= 180;
-  if (angle < -90) angle += 180;
-  return { text: formatMeasureLength(polylineLengthPt(pts), scale), x: mid.x, y: mid.y, angle };
-}
-
 function unitVector(p: PtPoint, from: PtPoint): PtPoint {
   const dx = p.x - from.x;
   const dy = p.y - from.y;
@@ -364,18 +309,90 @@ export function parseRealLength(input: string, unit: MeasureUnit): number | null
   return surveyRealLength(input, unit);
 }
 
+export function isDepthMeasureKind(kind: unknown): kind is DepthMeasureKind {
+  return (DEPTH_MEASURE_KINDS as readonly unknown[]).includes(kind);
+}
+
+const MEASURE_KEYS = ["kind", "scale", "depth", "label", "fields", "captionSize", "segments", "ownScale", "dim"];
+const DIM_KEYS = ["leader", "caption", "size", "color", "bg", "bgOpacity", "captionOffset", "captionTurn"];
+const DIM_BG_OPACITIES: readonly unknown[] = [0.25, 0.5, 0.75, 1];
+const MAX_MEASURE_DEPTH = 10_000_000;
+const MAX_MEASURE_LABEL = 320;
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+function inRange(value: unknown, min: number, max: number) {
+  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+}
+
+function isValidDimension(value: unknown): value is MeasureDimension {
+  if (!isRecord(value) || !Object.keys(value).every((key) => DIM_KEYS.includes(key))) return false;
+  const { leader, caption, size, color, bg, bgOpacity, captionOffset, captionTurn } = value;
+  return (
+    (leader === undefined || inRange(leader, -1000, 1000)) &&
+    (caption === undefined || caption === "inline" || caption === "above") &&
+    (size === undefined || inRange(size, 2, 24)) &&
+    (color === undefined || (typeof color === "string" && HEX6.test(color))) &&
+    (bg === undefined || (typeof bg === "string" && HEX6.test(bg))) &&
+    (bgOpacity === undefined || DIM_BG_OPACITIES.includes(bgOpacity)) &&
+    (captionTurn === undefined || inRange(captionTurn, -180, 180)) &&
+    (captionOffset === undefined ||
+      (isRecord(captionOffset) &&
+        Object.keys(captionOffset).length === 2 &&
+        inRange(captionOffset.x, -1e6, 1e6) &&
+        inRange(captionOffset.y, -1e6, 1e6)))
+  );
+}
+
+const SHAPES_BY_KIND: Record<MeasureKind, readonly string[]> = {
+  length: ["line", "polyline"],
+  polylength: ["polyline"],
+  angle: ["polyline"],
+  area: ["polygon"],
+  perimeter: ["polygon"],
+  wallArea: ["polygon"],
+  volume: ["polygon"],
+};
+
 /** Mirrors the database check for a stroke's `measure` field. */
 export function isValidAnnotationMeasure(
   value: unknown,
   shapeKind: string | undefined,
 ): value is AnnotationMeasure {
-  if (!isRecord(value)) return false;
-  if (!Object.keys(value).every((key) => key === "kind" || key === "scale")) return false;
-  const fits =
-    (value.kind === "length" && (shapeKind === "line" || shapeKind === "polyline")) ||
-    ((value.kind === "area" || value.kind === "perimeter") && shapeKind === "polygon") ||
-    (value.kind === "angle" && shapeKind === "polyline");
-  return fits && (value.scale === undefined || isValidMeasureScale(value.scale));
+  if (!isRecord(value) || !Object.keys(value).every((key) => MEASURE_KEYS.includes(key))) return false;
+  const { kind, scale, depth, label, fields, captionSize, segments, ownScale, dim } = value;
+  if (!isMeasureKind(kind) || !SHAPES_BY_KIND[kind].includes(shapeKind ?? "")) return false;
+  if (scale !== undefined && !isValidMeasureScale(scale)) return false;
+  if (isDepthMeasureKind(kind) !== (depth !== undefined)) return false;
+  return (
+    (depth === undefined || (inRange(depth, 0, MAX_MEASURE_DEPTH) && depth !== 0)) &&
+    (label === undefined || (typeof label === "string" && label.length > 0 && label.length <= MAX_MEASURE_LABEL)) &&
+    (fields === undefined ||
+      (Array.isArray(fields) &&
+        fields.length <= MEASURE_FIELDS.length &&
+        fields.every((field) => (MEASURE_FIELDS as readonly unknown[]).includes(field)))) &&
+    (captionSize === undefined || inRange(captionSize, 8, 24)) &&
+    (segments === undefined ||
+      ((kind === "polylength" || kind === "perimeter") &&
+        (MEASURE_SEGMENT_PLACES as readonly unknown[]).includes(segments))) &&
+    (ownScale === undefined || typeof ownScale === "boolean") &&
+    (dim === undefined || (kind === "length" && isValidDimension(dim)))
+  );
+}
+
+export function copyAnnotationMeasure(measure: AnnotationMeasure): AnnotationMeasure {
+  const { kind, scale, dim, fields, ...rest } = measure;
+  const out: Record<string, unknown> = { kind };
+  if (scale) out.scale = copyMeasureScale(scale);
+  for (const [key, value] of Object.entries(rest)) if (value !== undefined) out[key] = value;
+  if (fields) out.fields = [...fields];
+  if (dim) {
+    const copy: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(dim)) {
+      if (value !== undefined) copy[key] = key === "captionOffset" ? { ...(value as object) } : value;
+    }
+    out.dim = copy;
+  }
+  return out as AnnotationMeasure;
 }
 
 /**

@@ -8,7 +8,8 @@ import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 import { REVIEW_STAMP_PRESETS, STAMP_PRESETS } from "./stroke-layer/stamp-tool";
 import { VIEWER_TOOLS } from "./viewer-toolbar";
 import { addPathClick } from "./stroke-layer/path-tool";
-import { measurementLabel, measurementStroke } from "./stroke-layer/measure-tool";
+import { measureReading } from "@/lib/measure/survey-measure";
+import { measurementStroke, strokeMeasureMark } from "./stroke-layer/measure-tool";
 import { MarkHoverGlow } from "./selection/mark-hover-glow";
 import type { CanonicalAnnotationStroke } from "./stroke-layer/geometry-eraser";
 import { TEXT_FONTS, TEXT_FONT_SIZE_PRESETS } from "@/lib/text-format";
@@ -77,7 +78,7 @@ describe("Walkthru Wave-2 annotation tool parity with Survey", () => {
       widthPx: 2,
     });
     expect(stroke?.measure?.kind).toBe("angle");
-    const label = measurementLabel("angle", r3.draft.points, undefined, { width: 1000, height: 1000 });
+    const label = measureReading(strokeMeasureMark(stroke!, r3.draft.points, { width: 1000, height: 1000 }, 1)!);
     expect(label?.text).toBe("90.0°");
   });
 

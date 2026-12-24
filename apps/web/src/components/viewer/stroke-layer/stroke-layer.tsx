@@ -113,6 +113,7 @@ import {
   type SelectionBBox,
   type StrokeTransform,
 } from "../selection/stroke-selection-model";
+import { DimensionHandles } from "../selection/dimension-handles";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
 import { EraserHalos } from "./eraser-halos";
 import { fullEraserSweep } from "./full-eraser";
@@ -339,9 +340,10 @@ import { PHONE_KEYBOARD_INSET_EVENT } from "@/lib/phone-foot-inset";
 import {
   MEASURE_SET_SCALE_EVENT,
   isMeasureTool,
+  toPtPoints,
   measureKindForTool,
+  openToolRow,
   measuredValuePt,
-  measurementLabel,
   measurementStroke,
   pageMeasureScale,
   pageScaleStroke,
@@ -357,7 +359,12 @@ import {
   registerMarkupsLoader,
   setMarkupPageSize,
 } from "../markups/markups-store";
-import { isValidMeasureScale, type MeasureScale } from "@/lib/measure/measure-scale";
+import {
+  isDepthMeasureKind,
+  isValidMeasureScale,
+  type DepthMeasureKind,
+  type MeasureScale,
+} from "@/lib/measure/measure-scale";
 import {
   readDefaultMeasureScale,
   saveDefaultMeasureScale,
@@ -378,20 +385,23 @@ import {
 } from "@/lib/inserted-image";
 import { type PctRect } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
-import { pageWordBoxes } from "./measure-label-place";
 import {
   DimensionMark,
   DrawReadoutPill,
-  MeasureLabelText,
+  MeasureReadings,
   MeasureScaleBar,
-  dimensionPaths,
+  dimensionDrawing,
 } from "./measure-marks";
+import { MeasuredReadings, savedMeasureMark } from "./measured-mark";
+import { applyMeasureEdit } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
+import type { MeasureChanges, PickedMeasure } from "../selection/measurement-card";
+import { MeasureDepthDialog } from "./measure-depth-dialog";
 import { planSnapIndex } from "@/lib/plan-snap";
 import type { DrawSnapTarget } from "@/vendor/survey-viewer/src/utils/drawSnap.js";
 import { markSnapPoints, snapDrawnPoint, snapsWhileDrawing } from "./draw-snap";
 import { CalloutLeader, DrawnMark, TextMarkupBand, svgStrokeDasharray } from "./drawn-mark";
 import { DrawSnapMark } from "./draw-snap-mark";
-import { isDimensionLine } from "@/lib/measure/measure-marks";
+import { surveyMeasureMark } from "@/lib/measure/survey-measure";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from "../ruler";
 import {
@@ -415,7 +425,12 @@ import { HOLD_TO_SHAPE_MS, HOLD_TO_SHAPE_STILL_PX, fitHeldStroke, heldShapePrevi
 import { adjustHeldShape } from "@/vendor/survey-viewer/src/utils/heldShapeAdjust.js";
 import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
-import { drawReadout } from "@/lib/measure/draw-readout";
+import { drawReadout } from "@/vendor/survey-viewer/src/utils/measure/drawReadout";
+import {
+  convertMeasureDepth,
+  loadMeasureDepth,
+  rememberMeasureDepth,
+} from "@/vendor/survey-viewer/src/utils/measure/measureScale";
 import { compactLiveStroke, livePenSample, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 import { smoothInkPoints, smoothLiveStroke } from "./ink-smoothing";
 import { DRAWN_OPACITY_TOOLS, withDrawnOpacity } from "../suite-opacity";
@@ -981,6 +996,7 @@ export function StrokeLayer({
                     hatch: annotation.stroke.shape.hatch ?? "none",
                     curved: Boolean(annotation.stroke.shape.spline),
                     measure: Boolean(annotation.stroke.measure),
+                    measureKind: annotation.stroke.measure?.kind,
                   }
                 : {}),
               ...(annotation.stroke.text && annotation.stroke.text.kind !== "stamp"
@@ -1709,14 +1725,34 @@ export function StrokeLayer({
       if (isValidMeasureScale(saved)) setDefaultScale(saved);
     });
   }, []);
+  // Wall area and Volume ask their height or depth when picked, and draw with it.
+  const [measureDepth, setMeasureDepth] = useState(1);
+  useEffect(() => {
+    queueMicrotask(() => setMeasureDepth(loadMeasureDepth()));
+  }, []);
+  const [depthAsk, setDepthAsk] = useState<{ tool: ToolId; kind: DepthMeasureKind | null }>({ tool: activeTool, kind: null });
+  if (depthAsk.tool !== activeTool) {
+    const kind = isMeasureTool(activeTool) ? measureKindForTool(activeTool) : null;
+    setDepthAsk({ tool: activeTool, kind: ownsActiveViewer && isDepthMeasureKind(kind) ? kind : null });
+  }
+  const scaleOfPage = (pageKey: string | null) =>
+    (pageKey ? scaleRecords[pageKey]?.stroke.pageScale ?? pageMeasureScale(effectiveByPage[pageKey] ?? []) : null) ?? defaultScale;
   const [scaleStep, setScaleStep] = useState<{
     scale: MeasureScale;
+    resetOwn: boolean;
     pageKeys: ReadonlySet<string>;
     line: LiveStroke | null;
   } | null>(null);
   const appliedScaleStepRef = useRef<typeof scaleStep>(null);
+  const scaleOfPageRef = useRef(scaleOfPage);
+  useLayoutEffect(() => {
+    scaleOfPageRef.current = scaleOfPage;
+  });
   const handleApplyScale = useCallback(
-    async (pageKey: string, scale: MeasureScale, { allPages, setDefault }: ApplyScaleOptions, line: LiveStroke | null) => {
+    async (pageKey: string, scale: MeasureScale, { allPages, setDefault, resetOwn }: ApplyScaleOptions, line: LiveStroke | null) => {
+      const before = scaleOfPageRef.current(pageKey);
+      // The depth the tool draws with stays the same real size.
+      setMeasureDepth((depth) => convertMeasureDepth(depth, before, scale));
       if (setDefault) {
         saveDefaultMeasureScale(scale);
         setDefaultScale(scale);
@@ -1734,14 +1770,14 @@ export function StrokeLayer({
         }
       }
       // A step of its own, so it reads the marks that just loaded.
-      setScaleStep({ scale, pageKeys: new Set(everyPage ? pages.map((page) => page.pageKey) : [pageKey]), line });
+      setScaleStep({ scale, resetOwn, pageKeys: new Set(everyPage ? pages.map((page) => page.pageKey) : [pageKey]), line });
     },
     [loadAllAnnotations, pages, setHistoryError],
   );
   useEffect(() => {
     if (!scaleStep || appliedScaleStepRef.current === scaleStep) return;
     appliedScaleStepRef.current = scaleStep;
-    const { scale, pageKeys, line } = scaleStep;
+    const { scale, resetOwn, pageKeys, line } = scaleStep;
     const groupId = crypto.randomUUID();
     const changes: SavedStrokeMutation[] = [];
     const bare: typeof pages = [];
@@ -1749,11 +1785,11 @@ export function StrokeLayer({
       if (!pageKeys.has(page.pageKey)) continue;
       const marks = effectiveByPage[page.pageKey] ?? [];
       const record = scaleRecords[page.pageKey];
-      changes.push(...restampMeasurements(marks, scale));
+      changes.push(...restampMeasurements(marks, scale, { resetOwn }));
       if (record && !sameMeasureScale(record.stroke.pageScale, scale)) {
         changes.push({ annotation: record, stroke: { ...record.stroke, pageScale: scale } as AnnotationStroke });
       }
-      const measured = line?.pageKey === page.pageKey || marks.some((mark) => mark.stroke.measure && !mark.stroke.locked);
+      const measured = line?.pageKey === page.pageKey || marks.some((mark) => mark.stroke.measure && !mark.stroke.locked && (resetOwn || !mark.stroke.measure.ownScale));
       if (!record && !measured) bare.push(page);
     }
     void (async () => {
@@ -1877,6 +1913,8 @@ export function StrokeLayer({
             annotations={shownByPage[pageKey] ?? []}
             scaleRecord={scaleRecords[pageKey]}
             defaultScale={defaultScale}
+            measureDepth={measureDepth}
+            askingDepth={depthAsk.kind !== null}
             pageNumber={(pagePositions?.get(pageKey) ?? index) + 1}
             pagesShown={pagePositions?.size ?? pages.length}
             onApplyScale={handleApplyScale}
@@ -1913,6 +1951,21 @@ export function StrokeLayer({
           />
         </PortalToPageWrapper>
       ))}
+      {depthAsk.kind && ownsActiveViewer ? (
+        <MeasureDepthDialog
+          key={depthAsk.kind}
+          kind={depthAsk.kind}
+          initialDepth={measureDepth}
+          scale={scaleOfPage(activePageKey)}
+          onApply={(depth) => {
+            setMeasureDepth(depth);
+            rememberMeasureDepth(depth);
+            setDepthAsk({ tool: activeTool, kind: null });
+          }}
+          // The Measure row stays open with nothing armed, so another can be picked.
+          onCancel={() => openToolRow("measure")}
+        />
+      ) : null}
     </>
   );
 }
@@ -2000,6 +2053,9 @@ type PageStrokeOverlayProps = {
   onApplyScale: (pageKey: string, scale: MeasureScale, options: ApplyScaleOptions, line: LiveStroke | null) => void;
   /** "Set as default" from Set page scale: what a page with no scale reads in. */
   defaultScale: MeasureScale | null;
+  /** What a Wall area or a Volume is drawn with, and whether it is being asked. */
+  measureDepth: number;
+  askingDepth: boolean;
   /** The page's place in the drawing, from 1, and how many there are. */
   pageNumber: number;
   pagesShown: number;
@@ -2093,6 +2149,8 @@ function PageStrokeOverlay({
   onPartialEraseRejected,
   onApplyScale,
   defaultScale,
+  measureDepth,
+  askingDepth,
   pageNumber,
   pagesShown,
   onSelectAnnotation,
@@ -2529,15 +2587,18 @@ function PageStrokeOverlay({
   // A Length is drawn as the dimension line it will be; a known length (the
   // page's scale) stays a plain line.
   const draftDimension =
-    pathDraft?.tool === "measure-length" && !calibrating && pageSizePt && pageRect.w > 0 && isDimensionLine("length", draftPreview)
-      ? dimensionPaths({
-          points: draftPreview,
-          size: pageSizePt,
-          pageRect,
-          widthPx: penStyle.widthPx,
-          scale: pageScale ?? undefined,
-        })
+    pathDraft?.tool === "measure-length" && !calibrating && pageSizePt && pageRect.w > 0
+      ? dimensionDrawing(
+          surveyMeasureMark({
+            measure: { kind: "length", ...(pageScale ? { scale: pageScale } : {}) },
+            points: toPtPoints(draftPreview, pageSizePt),
+            strokeWidthPt: (penStyle.widthPx * pageSizePt.width) / pageRect.w,
+          }),
+          pageRect.w / pageSizePt.width,
+        )
       : null;
+  const curvesDraft =
+    curveOn && penStyle.curved === true && (pathDraft?.tool === "shape-polyline" || pathDraft?.tool === "measure-polylength");
   const draftRing = Boolean(pathDraft && closesRing(pathDraft.tool) && draftPreview.length >= 3);
   const draftFill = draftRing && penStyle.fillColor && penStyle.fillColor !== "none" ? penStyle.fillColor : null;
   const hitTestFullEraser = useCallback(
@@ -2794,22 +2855,6 @@ function PageStrokeOverlay({
       live = false;
     };
   }, [isNearViewport, isTextHighlightActive, pageKey]);
-
-  // A measurement's reading keeps off the plan's own words, so those are read
-  // for a page that has one or is being measured.
-  const [pageWords, setPageWords] = useState<ReturnType<typeof pageWordBoxes>>([]);
-  const readsWords =
-    isNearViewport && (isMeasureTool(activeTool) || annotations.some((mark) => Boolean(mark.stroke.measure)));
-  useEffect(() => {
-    if (!readsWords) return;
-    let live = true;
-    void loadTextForPage(pageKey).then((data) => {
-      if (live && data) setPageWords(pageWordBoxes(data));
-    });
-    return () => {
-      live = false;
-    };
-  }, [pageKey, readsWords]);
 
   // Keep selection handle scale synced with live zoom/resize without burning a
   // 60fps requestAnimationFrame loop while the user sits idle on a selected mark.
@@ -3366,23 +3411,33 @@ function PageStrokeOverlay({
       if (!isMeasureTool(draft.tool)) return null;
       const stroke = measurementStroke({
         // Survey: a Perimeter ended away from its first corner stays open.
-        kind: draft.tool === "measure-perimeter" && !draft.closed ? "length" : measureKindForTool(draft.tool),
+        kind: draft.tool === "measure-perimeter" && !draft.closed ? "polylength" : measureKindForTool(draft.tool),
         corners: draft.points,
         scale,
+        depth: measureDepth,
         color: penStyle.color,
         widthPx: penStyle.widthPx,
         lineStyle: penStyle.lineStyle === "cloud" ? "solid" : penStyle.lineStyle ?? "solid",
         opacity: suiteMatch ? penStyle.opacity : 1,
         fillColor: penStyle.fillColor,
         fillOpacity: penStyle.fillOpacity,
+        curveIn:
+          draft.tool === "measure-polylength" && curveOn && penStyle.curved
+            ? { width: pageRect.w, height: pageRect.h }
+            : undefined,
       });
       return stroke && { pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke };
     },
     [
+      curveOn,
       floorId,
+      measureDepth,
       pageIndex,
       pageKey,
+      pageRect.h,
+      pageRect.w,
       penStyle.color,
+      penStyle.curved,
       penStyle.fillColor,
       penStyle.fillOpacity,
       penStyle.lineStyle,
@@ -5602,6 +5657,28 @@ function PageStrokeOverlay({
   const groupMembers = suiteGroup
     ? annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id))
     : [];
+  /** What the Measurement card reads: the pick when every mark in it is a measurement. */
+  const pickedMeasure = (members: AnnotationRecord[]): PickedMeasure | null => {
+    const first = members[0];
+    if (!first || !pageSizePt || pdfPick.count > 0 || !members.every(({ stroke }) => stroke.measure)) return null;
+    const mark = savedMeasureMark(savedAnnotation(first).stroke as CanonicalAnnotationStroke, pageSizePt, pageRect.w);
+    return mark && { id: members.length > 1 ? "group" : first.id, mark, scale: pageScale ?? null };
+  };
+  /** A change from the Measurement card, on every picked measurement: one Undo. */
+  const remeasurePick = (members: AnnotationRecord[], changes: MeasureChanges) => {
+    if (!pageSizePt) return;
+    const saves = members.filter(({ stroke }) => !stroke.locked).map(savedAnnotation).flatMap((annotation) => {
+      const mark = savedMeasureMark(annotation.stroke as CanonicalAnnotationStroke, pageSizePt, pageRect.w);
+      if (!mark) return [];
+      const next = applyMeasureEdit(mark, changes);
+      return next === mark ? [] : [{ annotation, stroke: { ...annotation.stroke, measure: next.data.measure } }];
+    });
+    if (saves.length === 1 || saves.some(({ annotation }) => annotation.id.startsWith("optimistic-"))) {
+      for (const { annotation, stroke } of saves) onUpdateAnnotation(annotation, stroke);
+    } else if (saves.length > 0) {
+      void onPartialErase(saves, null);
+    }
+  };
   /** A change from the small bar, on every picked mark that takes it: one Undo. */
   const restylePick = (members: AnnotationRecord[], patch: QuickBarStylePatch, meta?: ColourChangeMeta) => {
     const pageSize = getMarkupPageSize(pageKey);
@@ -6013,11 +6090,23 @@ function PageStrokeOverlay({
                   pageRect={pageRect}
                   pageSizePt={pageSizePt}
                   unitScale={cloudUnitScale}
-                  screenToLocal={visualScreenToLocalScale}
-                  words={pageWords}
                 />
               );
             })
+          : null}
+        {shouldPaintAnnotations && pageSizePt
+          ? annotations.map((a) =>
+              a.stroke.measure ? (
+                <MeasuredReadings
+                  key={a.id}
+                  id={a.id}
+                  stroke={previewStroke(a)}
+                  size={pageSizePt}
+                  pageWidth={pageRect.w}
+                  screenToLocal={visualScreenToLocalScale}
+                />
+              ) : null,
+            )
           : null}
         {hoverGlow(false)}
         {drawSnap ? (
@@ -6266,7 +6355,7 @@ function PageStrokeOverlay({
               d={draftDimension ? draftDimension.line : pointsToSvgPath(
                 curvedPreview(
                   draftPreview,
-                  pathDraft.tool === "shape-polyline" && curveOn && penStyle.curved === true,
+                  curvesDraft,
                   pageRect.w,
                   pageRect.h,
                 ),
@@ -6293,12 +6382,15 @@ function PageStrokeOverlay({
               ? (() => {
                   const preview = draftPreview;
                   const kind = measureKindForTool(pathDraft.tool);
-                  const label = measurementLabel(
-                    kind,
-                    closesRing(pathDraft.tool) && preview.length >= 3 ? [...preview, preview[0]!] : preview,
-                    calibrating ? undefined : (pageScale ?? undefined),
-                    pageSizePt,
-                  );
+                  const mark = surveyMeasureMark({
+                    measure: {
+                      kind,
+                      ...(pageScale && !calibrating ? { scale: pageScale } : {}),
+                      ...(isDepthMeasureKind(kind) ? { depth: measureDepth } : {}),
+                    },
+                    points: toPtPoints(curvedPreview(preview, curvesDraft, pageRect.w, pageRect.h), pageSizePt),
+                    splineStep: curvesDraft && preview.length >= 3 ? SPLINE_STEP : 0,
+                  });
                   const livePill =
                     pathDraft.tool === "measure-length" &&
                     preview.length >= 2 &&
@@ -6324,20 +6416,20 @@ function PageStrokeOverlay({
                       {draftDimension ? (
                         <DimensionMark
                           id="draft"
-                          paths={draftDimension}
+                          drawing={draftDimension}
                           color={penStyle.color}
                           opacity={1}
                           widthPx={penStyle.widthPx}
                           line={null}
                         />
-                      ) : label ? (
-                        <MeasureLabelText
-                          label={label}
-                          kind={kind}
-                          points={preview}
-                          pageRect={pageRect}
+                      ) : mark ? (
+                        <MeasureReadings
+                          mark={mark}
+                          size={pageSizePt}
+                          k={pageRect.w / pageSizePt.width}
+                          color={penStyle.color}
                           screenToLocal={visualScreenToLocalScale}
-                          words={pageWords}
+                          draft
                         />
                       ) : null}
                       {livePill}
@@ -6617,6 +6709,7 @@ function PageStrokeOverlay({
       activeTool !== "measure-angle" &&
       (calibrating || !pageScale) &&
       !scalePrompt &&
+      !askingDepth &&
       typeof document !== "undefined"
         ? createPortal(
             // Survey's chip (PDFViewer .measure-no-scale-chip, marksHidden.css):
@@ -6807,6 +6900,7 @@ function PageStrokeOverlay({
       // held leaves a line its plain frame.
       !suiteGroup &&
       !modifierMove ? (
+        <>
         <StrokePointHandles kind="line"
           // A Length bends never, so it has no middle grabber.
           points={
@@ -6822,6 +6916,22 @@ function PageStrokeOverlay({
           onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
         />
+        {selectedStroke?.measure?.kind === "length" ? (
+          <DimensionHandles
+            key={selectedAnnotation.id}
+            stroke={selectedAnnotation.stroke}
+            size={pageSizePt}
+            pageWidth={pageRect.w}
+            line={selectedLine}
+            scale={handleScale}
+            look={lineLook}
+            hidden={selectionGesture}
+            toPage={(clientX, clientY) => (svgRef.current ? clientPointInSvg(svgRef.current, clientX, clientY) : null)}
+            onPreview={(stroke) => onPreviewStrokes(stroke ? new Map([[selectedAnnotation.id, stroke]]) : null)}
+            onCommit={(stroke) => onUpdateAnnotation(savedAnnotation(selectedAnnotation), stroke)}
+          />
+        ) : null}
+        </>
       ) : null}
       {showsPick &&
       canEditSelected &&
@@ -7169,6 +7279,8 @@ function PageStrokeOverlay({
           frameRef={selectionFrameRef}
           visible={!selectionGesture && !textEdit}
           mark={quickBarMark(selectedAnnotation)}
+          measure={pickedMeasure([selectedAnnotation])}
+          onMeasure={(changes) => remeasurePick([selectedAnnotation], changes)}
           onComment={openMarkComment(selectedAnnotation)}
           onStyle={(patch, meta) => restylePick([selectedAnnotation], patch, meta)}
           onDuplicate={() => onMarkCommand("duplicate", [selectedAnnotation])}
@@ -7189,6 +7301,8 @@ function PageStrokeOverlay({
           visible={!selectionGesture && !textEdit}
           count={groupMembers.length + pdfPick.count}
           mark={quickBarPick(groupMembers, pdfPick)}
+          measure={pickedMeasure(groupMembers)}
+          onMeasure={(changes) => remeasurePick(groupMembers, changes)}
           onStyle={restyleGroup}
           onDuplicate={
             groupLocked || (pdfPick.count > 0 && !pdfPick.copyable)

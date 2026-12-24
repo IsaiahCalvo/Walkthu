@@ -23,6 +23,7 @@ import {
   type FitMode,
   type ZoomMode,
 } from "./zoom-controls-model";
+import { ClearSearch } from "@/components/clear-search";
 
 type Props = {
   documentName: string;
@@ -318,7 +319,8 @@ export function DocumentViewPill({
             >
               {filteredEntries.length === 0 ? (
                 <div className="px-2 py-2 text-[12px] text-[var(--text-muted)]">
-                  No pages match
+                  No pages match.
+                  <ClearSearch query={query} onClear={() => setQuery("")} />
                 </div>
               ) : (
                 filteredEntries.map((entry) => {

@@ -22,7 +22,7 @@ export const PATH_CLOSE_SNAP_PX = 10;
 const PATH_DUPLICATE_PX = 3;
 export const PATH_MAX_POINTS = 500;
 
-/** Tools drawn by clicking corners: the two shapes and the two measures. */
+/** Tools drawn by clicking corners: the two shapes and the measures. */
 export type ClickPathTool = PathToolId | MeasureToolId;
 
 export type PathDraft = {
@@ -40,9 +40,13 @@ export function isClickPathTool(tool: string): tool is ClickPathTool {
   return isPathTool(tool) || isMeasureTool(tool);
 }
 
+const RING_TOOLS: ReadonlySet<ClickPathTool> = new Set<ClickPathTool>([
+  "shape-polygon", "measure-perimeter", "measure-area", "measure-wall-area", "measure-volume",
+]);
+
 /** Closed shapes and closed measurements finish when clicked on their first corner. */
 export function closesRing(tool: ClickPathTool) {
-  return tool === "shape-polygon" || tool === "measure-area" || tool === "measure-perimeter";
+  return RING_TOOLS.has(tool);
 }
 
 /** Minimum distinct corners required before a path or measurement can finish. */

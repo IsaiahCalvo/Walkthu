@@ -124,6 +124,8 @@ vi.mock("@/lib/walkthrough-audio", () => ({
   uploadWalkthroughRecording: vi.fn(),
 }));
 
+// Comment pins read the comments from the server.
+vi.mock("../comments/page-pins", () => ({ PagePins: () => null }));
 vi.mock("../pin-layer/tiptap-editor", async () => {
   const React = await import("react");
   return {

@@ -43,6 +43,7 @@ import {
   PHONE_HEAD_ACTIONS,
   PICK_OFF,
   PICK_ON, buttonClass } from "../home/home-control-classes";
+import { ClearSearch } from "@/components/clear-search";
 
 /** A description is one line under the template's name. */
 export const MAX_TEMPLATE_DESCRIPTION_LENGTH = 200;
@@ -436,6 +437,8 @@ export function TemplateListSidebar({
   atTemplateLimit = false,
   onUpgradeClick,
   searching = false,
+  query = "",
+  onClearSearch,
   onOpenMenu,
   menuOpenId = null,
   isReadOnly,
@@ -464,6 +467,8 @@ export function TemplateListSidebar({
   onUpgradeClick?: () => void;
   /** A search is narrowing the list. */
   searching?: boolean;
+  query?: string;
+  onClearSearch?: () => void;
   /** A row's ⋯ button or a right-click opens its actions. */
   onOpenMenu?: (template: TemplateRecord, event: MouseEvent<HTMLElement>) => void;
   menuOpenId?: string | null;
@@ -526,9 +531,10 @@ export function TemplateListSidebar({
       >
         {templates.length === 0 ? (
           searching ? (
-            <p className="px-4 py-3.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            <div role="status" className="px-4 py-3.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
               No templates match your search.
-            </p>
+              {onClearSearch ? <ClearSearch query={query} onClear={onClearSearch} /> : null}
+            </div>
           ) : (
             // A phone shows the list alone. Beside it, the pane on the right
             // says this, as Projects does, and the list stays quiet.

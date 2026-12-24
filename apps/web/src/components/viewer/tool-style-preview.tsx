@@ -68,6 +68,9 @@ const KINDS: Record<string, { kind: PreviewKind; shape?: ShapeName; cloud?: bool
   polygon: { kind: "shape", shape: "polygon" },
   "measure-area": { kind: "shape", shape: "polygon" },
   "measure-perimeter": { kind: "shape", shape: "polygon" },
+  "measure-wall-area": { kind: "shape", shape: "polygon" },
+  "measure-volume": { kind: "shape", shape: "polygon" },
+  "measure-polylength": { kind: "polyline" },
 };
 
 /** The preview a tool gets; null for the tools Survey draws none for. */
