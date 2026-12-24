@@ -90,3 +90,25 @@ describe("paint on imported squares and circles", () => {
     expect(paths.hitPaths.flat().length).toBeGreaterThan(48);
   });
 });
+
+describe("paint on marks over words", () => {
+  const words = (subtype: string, opacity?: number) => ({
+    ...source,
+    subtype,
+    metadata: { ...source.metadata, ...(opacity === undefined ? {} : { opacity }) },
+    drawn: { parts: [], widthPt: 1, lineStyle: "solid" as const, ends: { start: "none" as const, end: "none" as const } },
+  });
+
+  it("takes a colour and nothing else, from the same discs as every mark", () => {
+    const mark = importedQuickBarMark(words("Underline"), { color: "#ff0000", opacity: 1 });
+    expect(mark).toMatchObject({ colourOnly: true, tool: "pen", fillable: false, lineStyles: [] });
+    const underline = words("Underline");
+    expect(patchImportedPaint(underline, { color: "#ff0000" }, { widthPx: 9, lineStyle: "dashed" })).toBe(underline);
+  });
+
+  it("gives a highlight the strength its file states when the picture is solid", () => {
+    expect(resolveImportedPaint(words("Highlight", 0.5), { opacity: 1 }).opacity).toBe(0.5);
+    expect(resolveImportedPaint(words("Highlight", 0.5), { opacity: 0.3 }).opacity).toBe(0.3);
+    expect(resolveImportedPaint(words("Underline", 0.5), { opacity: 1 }).opacity).toBe(1);
+  });
+});

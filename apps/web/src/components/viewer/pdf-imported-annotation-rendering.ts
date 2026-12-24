@@ -1,4 +1,7 @@
 import { readOriginalBoxPaint, type BoxPaint } from "./pdf-imported-shape-source-paint";
+import { traceOperations } from "@/lib/appearance-paths";
+import { importedPathKind, readImportedMark, type MarkReading } from "@/lib/imported-mark-shape";
+import { PT_PER_PAGE_PX } from "./markup-units";
 import { readImportedShapeFrame, type ImportedShapeFrame } from "@/lib/imported-shape-frame";
 
 // Pinned pdf.js 5.x public enum values. Keeping these tiny constants local avoids
@@ -48,6 +51,9 @@ type AnnotationBox = {
   width: number;
   height: number;
   sourceBox?: { left: number; top: number; width: number; height: number };
+  inkPaths?: Array<Array<{ x: number; y: number }>>;
+  lineCorners?: [{ x: number; y: number }, { x: number; y: number }];
+  metadata?: { lineEndings?: string[] };
 };
 
 type PdfAnnotationOperatorList = {
@@ -59,6 +65,7 @@ type PdfAnnotationAppearanceViewport = {
   rotation?: number;
   width: number;
   height: number;
+  convertToViewportPoint?: (x: number, y: number) => number[];
 };
 
 type PdfAnnotationAppearanceRenderTask = {
@@ -86,6 +93,8 @@ export type PdfImportedAnnotationAppearance = {
   sourceFrame?: ImportedShapeFrame;
   centerPainted?: boolean;
   originalPaint?: Partial<BoxPaint>;
+  /** What the picture says of a pen mark, a line or a mark on words. */
+  reading?: MarkReading;
   canvas: HTMLCanvasElement;
   rasterScale: number;
 };
@@ -130,6 +139,50 @@ export function annotationOperationRanges(
     }
   }
   return ranges;
+}
+
+/** Reads a pen mark's or a line's picture, in the units of its source box. */
+export function readAppearanceMark(
+  ops: PdfAnnotationOperatorList,
+  range: PdfAnnotationOperationRange,
+  annotation: AnnotationBox,
+  viewport: PdfAnnotationAppearanceViewport,
+): MarkReading | null {
+  const kind = importedPathKind(annotation.subtype ?? "");
+  if (!kind || !viewport.convertToViewportPoint) return null;
+  const { left, top } = sourceAppearanceBox(annotation);
+  // A page can say that its own unit is more than a point; lines are read in points.
+  const [x0, y0] = viewport.convertToViewportPoint(0, 0);
+  const [x1, y1] = viewport.convertToViewportPoint(1, 0);
+  const unit = Math.hypot(x1! - x0!, y1! - y0!) / PDF_DPI_FACTOR || 1;
+  const painted = traceOperations(ops, range.start, range.end)?.map((path) => ({
+    ...path,
+    width: path.width * unit,
+    dash: path.dash.map((run) => run * unit),
+    runs: path.runs.map((run) => ({
+      ...run,
+      points: run.points.map((point) => {
+        const [x, y] = viewport.convertToViewportPoint!(point.x, point.y);
+        return { x: x! - left, y: y! - top };
+      }),
+    })),
+  }));
+  return painted
+    ? readImportedMark(kind, painted, {
+        corners: annotation.lineCorners,
+        endings: annotation.metadata?.lineEndings,
+        inkCount: annotation.inkPaths?.length,
+      })
+    : null;
+}
+
+/** What a mark's picture says of its paint, for the bar and for a new colour. */
+function paintOf(reading: MarkReading): Partial<BoxPaint> {
+  const { color, opacity, widthPt, lineStyle, fillColor, fillOpacity, ends } = reading;
+  return {
+    color, opacity, lineStyle, fillColor, fillOpacity, ends,
+    ...(widthPt ? { widthPx: Math.min(200, widthPt / PT_PER_PAGE_PX) } : {}),
+  };
 }
 
 function sourceAppearanceBox(annotation: AnnotationBox) {
@@ -418,6 +471,7 @@ export async function renderImportedPdfAnnotationAppearances({
         }
         const isBox = /^(square|circle)$/i.test(annotation.subtype ?? "");
         const range = ranges.get(annotation.id)!;
+        const reading = readAppearanceMark(operatorList, range, annotation, naturalViewport);
         const sourceFrame = isBox
           ? readImportedShapeFrame(operatorList, range.start, sourceBox, naturalViewport.rotation ?? 0)
           : undefined;
@@ -456,7 +510,12 @@ export async function renderImportedPdfAnnotationAppearances({
           : undefined;
         appearances.set(annotation.id, { canvas, rasterScale, ...(sourceFrame ? { sourceFrame } : {}),
           ...(center ? {centerPainted: Boolean(center[3])} : {}),
-          ...(isBox ? {originalPaint:readOriginalBoxPaint(operatorList,range.start,range.end,center)} : {})
+          ...(isBox ? {originalPaint:readOriginalBoxPaint(operatorList,range.start,range.end,center)} : {}),
+          ...(reading ? {
+            reading,
+            originalPaint: paintOf(reading),
+            ...(importedPathKind(annotation.subtype ?? "") === "polygon" ? { centerPainted: (reading.fillColor ?? "none") !== "none" } : {}),
+          } : {}),
         });
       }
     } catch (error) {

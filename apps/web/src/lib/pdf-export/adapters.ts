@@ -220,7 +220,7 @@ const flipped = (point: { x: number; y: number }) => ({ x: point.x, y: -point.y 
 const flippedHead = (part: ArrowheadPart): ArrowheadPart =>
   part.type === "circle" ? { ...part, cy: -part.cy } : { ...part, points: part.points.map(flipped) };
 
-const ARROWHEAD_TO_PDF_LINE_ENDING: Record<ArrowheadStyle, string> = {
+export const ARROWHEAD_TO_PDF_LINE_ENDING: Record<ArrowheadStyle, string> = {
   none: "None",
   solidTriangle: "ClosedArrow",
   openTriangle: "ClosedArrow",

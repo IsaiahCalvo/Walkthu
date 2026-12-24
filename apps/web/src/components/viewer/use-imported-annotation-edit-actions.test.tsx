@@ -150,6 +150,7 @@ describe("useImportedAnnotationEditActions", () => {
             widthPct: 0.3,
             heightPct: 0.2,
           },
+          style: {},
           rotationDeg: 0,
           hidden: false,
           expectedRevision: 0,
@@ -383,6 +384,7 @@ describe("useImportedAnnotationEditActions", () => {
     expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toEqual({
       sourceId: "ink-1",
       box: authoritative.box,
+      style: {},
       rotationDeg: 90,
       hidden: false,
       expectedRevision: 0,

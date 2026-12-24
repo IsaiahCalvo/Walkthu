@@ -21,6 +21,8 @@ import {
   type PdfImportedAnnotationAppearance,
 } from "./pdf-imported-annotation-rendering";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
+import { withMarkReading } from "./selection/imported-mark-paint";
+import type { MarkReading } from "@/lib/imported-mark-shape";
 import { useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
 
 export type PdfAnnotationPage = PdfAnnotationViewportSource &
@@ -61,6 +63,8 @@ export function usePdfImportedAnnotations({
   const [annotationAppearances, setAnnotationAppearances] = useState<
     ReadonlyMap<string, PdfImportedAnnotationAppearance>
   >(new Map());
+  // Kept when a far page lets its pictures go: a recoloured line is drawn from these.
+  const [readings, setReadings] = useState<ReadonlyMap<string, MarkReading>>(new Map());
   const [unsupportedAppearanceIds, setUnsupportedAppearanceIds] = useState<
     ReadonlySet<string>
   >(new Set());
@@ -334,6 +338,7 @@ export function usePdfImportedAnnotations({
           }
           appearancesRef.current = result.appearances;
           setAnnotationAppearances(result.appearances);
+          setReadings(new Map([...result.appearances].flatMap(([id, { reading }]) => reading ? [[id, reading] as const] : [])));
           const geometryFallbackIds = new Set(
             mapped
               .filter((annotation) => annotation.geometryPaths?.length)
@@ -393,7 +398,9 @@ export function usePdfImportedAnnotations({
     ],
   );
 
-  const editableAnnotations = useMemo(() => annotations.map((annotation) => {
+  const editableAnnotations = useMemo(() => annotations.map((loaded) => {
+    const reading = loaded.copyOrigin ? undefined : readings.get(loaded.copySourceId ?? loaded.id);
+    const annotation = reading ? withMarkReading(loaded, reading) : loaded;
     const frame = annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.sourceFrame;
     if (!frame || annotation.sourceFrame) return annotation;
     // Saved edits use the same logical frame as the handles. The source box
@@ -401,7 +408,7 @@ export function usePdfImportedAnnotations({
     return annotation.editRevision
       ? { ...annotation, sourceFrame: frame }
       : { ...annotation, ...frame, sourceFrame: frame };
-  }), [annotationAppearances, annotations]);
+  }), [annotationAppearances, annotations, readings]);
 
   return {
     annotations: editableAnnotations,

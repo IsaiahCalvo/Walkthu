@@ -538,21 +538,8 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
     }
   });
 
-  it("fails visible edits for every unsupported subtype, rotation, or appearance", async () => {
+  it("fails visible edits for every unsupported rotation or appearance", async () => {
     const cases = [
-      ...[
-        "FreeText",
-        "Highlight",
-        "Ink",
-        "Line",
-        "Polygon",
-        "PolyLine",
-        "Redact",
-        "Squiggly",
-        "Stamp",
-        "StrikeOut",
-        "Underline",
-      ].map((subtype) => ({ subtype, rotationDeg: 0, appearance: "stream" })),
       { subtype: "Square", rotationDeg: Number.NaN, appearance: "stream" },
       { subtype: "Square", rotationDeg: 0, appearance: "missing" },
       { subtype: "Circle", rotationDeg: 0, appearance: "stateful" },

@@ -17,7 +17,7 @@
  *  - Walkthru's own marks: colour and line on the tool bar's style row (the
  *    StrokeStyleFlyout); More (or a long press) opens the mark menu, which
  *    holds Edit text, Properties and the rest.
- *  - A PDF's own rectangle or ellipse: the style row has nothing for it, so
+ *  - A PDF's own mark: the style row has nothing for it, so
  *    its menu (More or a long press, imported-shape-menu.tsx) holds
  *    "Color…", which opens a colour sheet.
  * It keeps clear of the chrome laid over the page there (the pinned bar, the
@@ -83,6 +83,8 @@ export type QuickBarMark<S extends ImportedLineStyle = NativeLineStyle> = {
   mixed?: { color?: boolean; opacity?: boolean; width?: boolean; lineStyle?: boolean; fill?: boolean };
   /** Line styles this mark can take; none hides the style rows. */
   lineStyles: readonly S[];
+  /** A mark on a PDF's own words takes a colour and no line. */
+  colourOnly?: boolean;
   locked: boolean;
 };
 
@@ -231,7 +233,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     style &&
     visible &&
     {
-      Line: true,
+      Line: !style.mark.colourOnly,
       "Start and end": Boolean(style.mark.ends),
       Fill: style.mark.fillable && style.mark.fillEach !== false,
       "Text color": Boolean(style.mark.text),
@@ -499,10 +501,12 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         </div>
       ),
     });
-    groups.push({
-      key: "line",
-      node: cardButton("Line", <LineSample style={mixed?.lineStyle ? "solid" : look.lineStyle ?? "solid"} width={20} />),
-    });
+    if (!look.colourOnly) {
+      groups.push({
+        key: "line",
+        node: cardButton("Line", <LineSample style={mixed?.lineStyle ? "solid" : look.lineStyle ?? "solid"} width={20} />),
+      });
+    }
     if (ends) {
       groups.push({
         key: "ends",

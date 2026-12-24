@@ -40,32 +40,40 @@ export function takesStyle(stroke: AnnotationStroke): boolean {
 
 const differ = <T>(values: readonly T[]) => values.some((value) => value !== values[0]);
 
-export function groupStyle(picked: readonly PickedMark[]): GroupStyle | null {
+export function groupStyle(
+  picked: readonly PickedMark[],
+  /** What the bar shows for each of the PDF's own marks in the pick. */
+  pdfPaint: readonly QuickBarMark[] = [],
+): GroupStyle | null {
   const marks = picked.filter(({ stroke }) => takesStyle(stroke));
-  const look = quickBarPick(marks);
+  const pdf = pdfPaint.filter((mark) => !mark.locked);
+  const look = quickBarPick(marks, { count: pdf.length, paint: pdf });
   if (!look) return null;
-  const bars = marks.map((mark) => ({ mark, bar: quickBarPick([mark])! }));
+  const bars = [
+    ...marks.map((mark) => ({ measure: Boolean(mark.stroke.measure), bar: quickBarPick([mark])! })),
+    ...pdf.map((bar) => ({ measure: false, bar })),
+  ];
   const strokes = marks.map(({ stroke }) => stroke);
   const styled = bars.filter(({ bar }) => bar.lineStyles.length > 0);
   const filled = bars.filter(({ bar }) => bar.fillable);
-  const inked = strokes.filter((stroke) => !stroke.textMarkup);
+  const inked = strokes.some((stroke) => !stroke.textMarkup) || pdf.some((mark) => !mark.colourOnly);
   const fills = filled.map(({ bar }) =>
     !bar.fillColor || bar.fillColor === "none" ? 0 : Math.round((bar.fillOpacity ?? 1) * 100));
   const fillsDiffer = differ(fills);
   const clouded = strokes.find((stroke) => (stroke.text ? stroke.text.format?.lineStyle : stroke.lineStyle) === "cloud");
-  const pens = marks.every(({ kind, stroke }) =>
+  const pens = pdf.length === 0 && marks.every(({ kind, stroke }) =>
     kind === "pen" && !stroke.shape && !stroke.text && !stroke.textMarkup && stroke.geometry?.type !== "outline");
   const penTypes = strokes.map((stroke) => stroke.penType ?? "basic");
-  const ends = bars.map(({ bar, mark }) => (mark.stroke.measure ? undefined : bar.ends));
+  const ends = bars.map(({ bar, measure }) => (measure ? undefined : bar.ends));
   const firstEnds = ends[0];
-  const firstText = strokes[0]!.text;
+  const firstText = pdf.length === 0 ? strokes[0]!.text : undefined;
   const oneTool = !differ(bars.map(({ bar }) => bar.tool));
   // A clouded mark picked first has its line style in `look`; one picked later does not.
   const firstStyled = styled[0]?.bar;
   return {
     look: { ...look, lineStyle: firstStyled?.lineStyle ?? look.lineStyle },
-    width: inked.length > 0,
-    opacity: inked.length > 0 ? (look.fillable ? "border" : "opacity") : null,
+    width: inked,
+    opacity: inked || pdf.length > 0 ? (look.fillable ? "border" : "opacity") : null,
     fillOpacity:
       filled.length > 0 && (fillsDiffer || showsFillOpacity(look.fillColor, look.fillOpacity ?? 1))
         ? { value: (fills[0] ?? 100) / 100, mixed: fillsDiffer }

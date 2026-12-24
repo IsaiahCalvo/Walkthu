@@ -16,6 +16,7 @@ import {
   type ImportedCommentMark,
   type AnnotationComment,
   type CommentPerson,
+  importedCommentSubtype,
 } from "@/lib/annotation-comments";
 
 // After Survey's useMarkComments. Other screens'
@@ -566,8 +567,8 @@ export function requestImportedShapeComments(
   scope: ImportedPdfAnnotationEditScopeIdentity | null,
   annotation: { id: string; subtype: string },
 ) {
-  const subtype = annotation.subtype.toLowerCase();
-  if (!scope || (subtype !== "square" && subtype !== "circle")) return;
+  const subtype = importedCommentSubtype(annotation.subtype);
+  if (!scope || !subtype) return;
   if (isDeviceWalkthrough(scope.walkthroughId)) {
     askForAccount("comments");
     return;
@@ -575,6 +576,6 @@ export function requestImportedShapeComments(
   const { walkthroughId, floorId, pageIndex, assetId, sourceAssetId } = scope;
   requestOpenComments({
     walkthroughId, floorId, pageIndex, annotationId: null,
-    importedMark: { assetId, sourceAssetId, sourceId: annotation.id, subtype: subtype === "square" ? "Square" : "Circle" },
+    importedMark: { assetId, sourceAssetId, sourceId: annotation.id, subtype },
   });
 }

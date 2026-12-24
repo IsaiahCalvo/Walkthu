@@ -159,6 +159,8 @@ export const pdfMarksPicked = (walkthroughId: string): number =>
 /** What one layer has picked on a page, for the one frame and bar round a mixed pick. */
 export type PickSummary = {
   count: number;
+  /** The PDF's own marks only. */
+  ids: readonly string[];
   box: PickBox | null;
   locked: boolean;
   /** The group frame may resize and turn all of them. */
@@ -175,6 +177,7 @@ export type PickSummary = {
 
 const NOTHING_PICKED: PickSummary = {
   count: 0,
+  ids: [],
   box: null,
   locked: false,
   transformable: false,
@@ -209,6 +212,21 @@ const subscribeToPicks = (listener: () => void) => {
 
 export function usePickedOn(walkthroughId: string, kind: PickMoverKind, pageKey: string): PickSummary {
   const read = useCallback(() => pickedOn(walkthroughId, kind, pageKey), [kind, pageKey, walkthroughId]);
+  return useSyncExternalStore(subscribeToPicks, read, () => NOTHING_PICKED);
+}
+
+const pickedPdfMarks = (walkthroughId: string): PickSummary => {
+  // A pick lives on one page.
+  for (const { pageKey } of pdfMovers(walkthroughId)) {
+    const pick = pickedOn(walkthroughId, "imported", pageKey);
+    if (pick.count > 0) return pick;
+  }
+  return NOTHING_PICKED;
+};
+
+/** The PDF's own marks that are picked in a walk, on whichever page they are. */
+export function usePickedPdfMarks(walkthroughId: string): PickSummary {
+  const read = useCallback(() => pickedPdfMarks(walkthroughId), [walkthroughId]);
   return useSyncExternalStore(subscribeToPicks, read, () => NOTHING_PICKED);
 }
 

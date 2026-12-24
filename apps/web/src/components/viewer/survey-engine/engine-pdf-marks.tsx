@@ -18,6 +18,12 @@ import {
 import { useImportedPdfAnnotationEditPageScope } from "../pdf-imported-annotation-overlay-edit-context";
 import { mapPdfAnnotation, type PdfImportedAnnotation } from "../pdf-imported-annotations";
 import { PdfRasterCanvasHost } from "../pdf-raster-canvas";
+import {
+  hasImportedPaint,
+  importedPaintPaths,
+  resolveImportedPaint,
+  supportsImportedPaint,
+} from "../selection/imported-mark-paint";
 import { usePdfImportedAnnotations } from "../use-pdf-imported-annotations";
 import type { ToolId } from "../viewer-toolbar";
 import { ENGINE_PT_PER_CSS_PX } from "./coords";
@@ -141,13 +147,10 @@ export function EnginePdfMarks({
     [floorId, onOpenPage, sheet],
   );
 
-  const [highlights, otherAppearances] = useMemo(() => {
-    const highlightIds = new Set(marks.annotations.filter(isHighlight).map((mark) => mark.id));
-    return [
-      marks.annotations.filter((mark) => highlightIds.has(mark.id) && !mark.hidden),
-      new Map([...marks.annotationAppearances].filter(([id]) => !highlightIds.has(id))),
-    ];
-  }, [marks.annotationAppearances, marks.annotations]);
+  const [highlights, highlightIds] = useMemo(() => {
+    const all = marks.annotations.filter(isHighlight);
+    return [all.filter((mark) => !mark.hidden), new Set(all.map((mark) => mark.id))];
+  }, [marks.annotations]);
 
   return (
     <>
@@ -178,7 +181,8 @@ export function EnginePdfMarks({
             // Text select owns its drags: the page's words lie under the marks.
             activeTool={canPick ? activeTool : "pan"}
             annotations={marks.annotations}
-            annotationAppearances={otherAppearances}
+            annotationAppearances={marks.annotationAppearances}
+            paintedByPageIds={highlightIds}
             unsupportedAppearanceIds={marks.unsupportedAppearanceIds}
             selectedAnnotationId={marks.selectedAnnotationId}
             selectedAnnotationIds={marks.selectedAnnotationIds}
@@ -217,20 +221,31 @@ function PdfHighlights({
       <div style={boxStyle}>
         {highlights.map((mark) => {
           const appearance = appearances.get(mark.copySourceId ?? mark.id);
+          const style: CSSProperties = {
+            position: "absolute",
+            left: mark.left,
+            top: mark.top,
+            width: mark.width,
+            height: mark.height,
+            transform: `rotate(${mark.rotation}deg)`,
+          };
+          if (supportsImportedPaint(mark) && hasImportedPaint(mark.style)) {
+            const paint = resolveImportedPaint(mark, appearance?.originalPaint);
+            const { solid, outline, strokeWidth } = importedPaintPaths(mark, paint);
+            return (
+              <svg key={mark.id} data-pdf-highlight={mark.id} viewBox={`0 0 ${mark.width} ${mark.height}`} style={style}>
+                {solid ? <path d={solid} fill={paint.color} fillOpacity={paint.opacity} /> : null}
+                {outline ? <path d={outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={strokeWidth} /> : null}
+              </svg>
+            );
+          }
           return appearance ? (
             <PdfRasterCanvasHost
               key={mark.id}
               copy={Boolean(mark.copySourceId)}
               canvas={appearance.canvas}
               data-pdf-highlight={mark.id}
-              style={{
-                position: "absolute",
-                left: mark.left,
-                top: mark.top,
-                width: mark.width,
-                height: mark.height,
-                transform: `rotate(${mark.rotation}deg)`,
-              }}
+              style={style}
             />
           ) : null;
         })}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { groupPaintChange, groupStyle } from "./group-style";
-import type { PickedMark } from "./quick-bar-pick";
+import { quickBarMark, type PickedMark } from "./quick-bar-pick";
 
 const mark = (patch: Partial<AnnotationStroke>, kind: PickedMark["kind"] = "pen"): PickedMark => ({
   kind,
@@ -45,6 +45,22 @@ describe("the settings row for several picked marks", () => {
     expect(groupStyle([mark({}), mark({})])!.penType).toEqual({ value: "basic" });
     expect(groupStyle([mark({}), mark({ penType: "pro" })])!.penType).toEqual({ value: null });
     expect(groupStyle([mark({}), shape("line")])!.penType).toBeNull();
+  });
+
+  it("shows the PDF's own marks, alone and with yours", () => {
+    const line = quickBarMark(shape("arrow", { color: "#0000ff" }, { arrowheadStyle: "vShape" }))!;
+    expect(groupStyle([], [line])).toMatchObject({
+      look: { color: "#0000ff" }, width: true, lineStyle: true, penType: null, words: null, ends: { start: "none", end: "vShape" },
+    });
+    const both = groupStyle([shape("rect", { widthPx: 9 })], [line])!;
+    expect(both).toMatchObject({ opacity: "border", ends: null });
+    expect(both.look.mixed).toMatchObject({ color: true, width: true });
+    expect(groupStyle([], [{ ...line, locked: true }])).toBeNull();
+  });
+
+  it("gives a PDF's mark on words a colour and an opacity, and no width", () => {
+    const words = { ...quickBarMark(mark({}))!, colourOnly: true };
+    expect(groupStyle([], [words])).toMatchObject({ width: false, opacity: "opacity", lineStyle: false });
   });
 
   it("leaves out locked marks and pictures", () => {
