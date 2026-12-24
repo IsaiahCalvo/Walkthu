@@ -133,6 +133,7 @@ function Pin({ pin, people, open, faded, canMove, passThrough, onPress }: {
       data-no-pan={passThrough ? undefined : ""}
       data-pan-interactive={passThrough ? undefined : "true"}
       aria-label="Page comment"
+      data-tip=""
       aria-expanded={open}
       onPointerDown={passThrough ? undefined : onPress}
       onClick={(event) => {
