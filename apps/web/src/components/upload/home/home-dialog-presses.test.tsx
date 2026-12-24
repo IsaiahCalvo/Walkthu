@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DocumentSendDialog } from "./document-send-dialog";
-import type { Walkthrough } from "./home-types";
+import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
 import { NewDocumentDialog } from "./new-document-dialog";
 import { NewDocumentPicker } from "./new-document-picker";
 import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
@@ -12,7 +11,6 @@ vi.mock("@/lib/microsoft-drive", () => ({
   microsoftStatus: async () => ({ connected: false }), isDriveError: () => false,
 }));
 vi.mock("./google-drive-picker", () => ({ GoogleDrivePicker: () => null }));
-vi.mock("@/components/viewer/send-to-plot-menu-item", () => ({ SendToPlotMenuItem: () => <button type="button">Send</button> }));
 const db = vi.hoisted(() => ({
   auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "me" } } }) },
   schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
@@ -76,8 +74,8 @@ describe("Home dialogs", () => {
 
   it("closes Send to Survey on a click on the dim, not on one inside (#1082)", () => {
     const onClose = vi.fn();
-    render(<DocumentSendDialog document={{ id: "w", name: "Walk" } as Walkthrough} app="survey" onClose={onClose} />);
-    const dialog = screen.getByRole("dialog", { hidden: true });
+    render(<SendToAppDialog walkthroughId="w" title="Walk" target="survey" onClose={onClose} onLateNews={vi.fn()} />);
+    const dialog = screen.getByRole("dialog").parentElement!;
     const inside = screen.getByRole("button", { name: "Send", hidden: true });
     fireEvent.pointerDown(inside);
     fireEvent.click(dialog);

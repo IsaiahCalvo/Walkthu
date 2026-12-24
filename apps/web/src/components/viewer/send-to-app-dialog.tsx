@@ -1,0 +1,262 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { DialogCloseButton } from "@/components/dialog-close-button";
+import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_INPUT,
+  DIALOG_LABEL,
+  DIALOG_SUB,
+  DIALOG_TITLE,
+  buttonClass,
+} from "@/components/dialog-look";
+import { DialogScrim } from "@/components/dialog-presence";
+import { Spinner } from "@/components/spinner";
+import { ValueSelect } from "@/components/ui/value-select";
+import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client";
+import { PROJECT_NAME_MAX, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
+import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
+import { makeJobFile } from "./job-file-menu-item";
+
+export type SendTarget = "plot" | "survey";
+
+const APP_NAMES: Record<SendTarget, string> = { plot: "Plot", survey: "Survey" };
+const NEW_PROJECT = "new";
+const LABEL = `${DIALOG_LABEL} mb-1.5 block`;
+
+/** Our own errors are written for a person; a lost connection's words are the browser's. */
+function sayWhy(error: unknown, fallback: string): string {
+  return error instanceof Error && !(error instanceof TypeError) && error.message ? error.message : fallback;
+}
+
+/**
+ * Send to Plot or Send to Survey, the one Send window with the same words in
+ * all three apps (Survey's SuiteSendDialog.jsx): the file's name, one
+ * question, which project it goes to, and Cancel then Send. The Share menu
+ * and Home's document menu both open it.
+ */
+export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateNews }: {
+  walkthroughId: string;
+  title: string;
+  target: SendTarget;
+  onClose: () => void;
+  /** Says how it ended when the window was closed while it was still sending. */
+  onLateNews: (words: string, kind: "warning" | "error") => void;
+}) {
+  const app = APP_NAMES[target];
+  const [projects, setProjects] = useState<ProjectEntry[]>([]);
+  const [list, setList] = useState<"loading" | "ready" | "failed">("loading");
+  const [projectId, setProjectId] = useState("");
+  const [newName, setNewName] = useState("");
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [sent, setSent] = useState<{ warning: string; openUrl: string } | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const nameField = useRef<HTMLInputElement>(null);
+  const shown = useRef(true);
+  const picked = useRef(false);
+  const pressedScrim = useRef(false);
+  const asked = useRef(0);
+
+  const loadProjects = useCallback(async () => {
+    const ask = ++asked.current;
+    const current = () => ask === asked.current;
+    setList("loading");
+    setProblem("");
+    try {
+      const found: ProjectEntry[] = [];
+      // The server answers 50 at a time; the list shows them all.
+      for (let offset: number | null = 0; offset !== null; ) {
+        const response: Response = await fetch(`/api/suite/projects?${new URLSearchParams({
+          walk: walkthroughId, offset: String(offset),
+        })}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`projects answered ${response.status}`);
+        const page = await response.json() as ProjectList;
+        if (!current()) return;
+        found.push(...page.projects.filter(({ role }) => role === "editor" || role === "owner"));
+        setProjects([...found]);
+        // The project the walk is in already is the likely one.
+        if (!picked.current && found.some(({ id }) => id === page.linkedProjectId)) setProjectId(page.linkedProjectId!);
+        offset = page.nextOffset !== null && page.nextOffset > offset ? page.nextOffset : null;
+      }
+      setList("ready");
+    } catch {
+      if (current()) setList("failed");
+    }
+  }, [walkthroughId]);
+
+  useEffect(() => {
+    shown.current = true;
+    void Promise.resolve().then(loadProjects);
+    return () => {
+      shown.current = false;
+      asked.current += 1;
+    };
+  }, [loadProjects]);
+  // The one question takes focus, not the X. Before paint, ahead of the
+  // scrim's own first control.
+  useLayoutEffect(() => {
+    form.current?.querySelector<HTMLElement>('[aria-label="Project"]')?.focus({ preventScroll: true });
+  }, []);
+  // Send is off while it runs, which drops focus; it comes back to the button
+  // that is the next step.
+  const wasSending = useRef(false);
+  useEffect(() => {
+    if (wasSending.current && !sending && document.activeElement === document.body) {
+      form.current?.querySelector<HTMLElement>("[data-next-step]")?.focus({ preventScroll: true });
+    }
+    wasSending.current = sending;
+  }, [sending]);
+  // Picking "New project…" is asking to type its name.
+  useEffect(() => {
+    if (projectId === NEW_PROJECT) nameField.current?.focus({ preventScroll: true });
+  }, [projectId]);
+
+  const isNew = projectId === NEW_PROJECT;
+  const ready = isNew ? Boolean(newName.trim()) : Boolean(projectId);
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    if (!ready || sending || sent) return;
+    // Reserve the tab during the click so browsers allow navigation after the upload.
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    setSending(true);
+    setProblem("");
+    try {
+      const { blob, warning } = await makeJobFile(walkthroughId, title);
+      let selectedId = projectId;
+      if (isNew) {
+        const project = await createSuiteProject(newName);
+        selectedId = project.id;
+        setProjects((current) => [project, ...current]);
+        setProjectId(project.id);
+      }
+      await linkProjectWalk(selectedId, walkthroughId);
+      const transfer = await uploadSuiteTransfer({
+        projectId: selectedId, targetApp: target, title: title.trim().slice(0, 200) || "Walkthrough",
+        blob, sourceId: walkthroughId,
+      });
+      const url = suiteTransferUrl(target, selectedId, transfer);
+      const opened = Boolean(tab && !tab.closed);
+      if (opened) tab!.location.href = url;
+      if (!shown.current) {
+        if (warning) onLateNews(warning, "warning");
+      } else if (opened && !warning) onClose();
+      else setSent({ warning, openUrl: opened ? "" : url });
+    } catch (error) {
+      tab?.close();
+      const words = sayWhy(error, "Could not send the job file. Check your connection and try again.");
+      // Closed while it was sending: the refusal still has to be seen.
+      if (shown.current) setProblem(words);
+      else onLateNews(words, "error");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return createPortal(
+    <DialogScrim
+      onClose={onClose}
+      className="z-[1000] backdrop-blur-none!"
+      onPointerDown={(event) => { pressedScrim.current = event.target === event.currentTarget; }}
+      onClick={(event) => {
+        // A press on the dim closes it (#1082), but never throws typing or a
+        // running send away.
+        if (pressedScrim.current && event.target === event.currentTarget && !sending && !(isNew && newName)) onClose();
+        pressedScrim.current = false;
+      }}
+    >
+      <form
+        ref={form}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="send-to-app-title"
+        aria-busy={sending || undefined}
+        className={`${DIALOG_CARD} max-w-[400px]`}
+        onSubmit={(event) => void send(event)}
+      >
+        <div className={DIALOG_HEAD}>
+          <div className="min-w-0">
+            <h2 id="send-to-app-title" className={DIALOG_TITLE}>Send to {app}</h2>
+            <p className={`${DIALOG_SUB} [overflow-wrap:anywhere]`}>{title}</p>
+          </div>
+          <DialogCloseButton onClick={onClose} />
+        </div>
+        <div className={DIALOG_BODY}>
+          {sent ? (
+            <div role="status" className="text-[13px] leading-[1.5] text-[var(--ink-soft)]">
+              {sent.openUrl ? <p>Sent. Your browser stopped {app} from opening by itself.</p> : <p>Sent. {app} opened in a new tab.</p>}
+              {sent.warning ? <p data-testid="send-to-app-warning" className="mt-2 text-[var(--warn)]">{sent.warning}</p> : null}
+            </div>
+          ) : (
+            <>
+              <span aria-hidden="true" className={LABEL}>Project</span>
+              <ValueSelect
+                label="Project"
+                className="w-full"
+                placeholder={list === "loading" && !projects.length ? "Loading projects…" : "Choose a project"}
+                options={[...projects.map(({ id, name }) => ({ value: id, label: name })), { value: NEW_PROJECT, label: "New project…" }]}
+                value={projectId}
+                disabled={sending}
+                onChange={(value) => {
+                  picked.current = true;
+                  setProjectId(value);
+                  setProblem("");
+                }}
+              />
+              {isNew ? (
+                <label className="mt-3 block">
+                  <span className={LABEL}>Project name</span>
+                  <input
+                    ref={nameField}
+                    type="text"
+                    className={DIALOG_INPUT}
+                    maxLength={PROJECT_NAME_MAX}
+                    value={newName}
+                    disabled={sending}
+                    onChange={(event) => {
+                      setNewName(event.target.value);
+                      setProblem("");
+                    }}
+                  />
+                </label>
+              ) : null}
+              {list === "failed" ? (
+                <div role="alert" className="mt-3 flex items-center justify-between gap-3 text-[12px] text-[var(--danger-text)]">
+                  Could not load your projects.
+                  <button type="button" className={`${buttonClass("ghost")} shrink-0`} disabled={sending} onClick={() => void loadProjects()}>
+                    Try again
+                  </button>
+                </div>
+              ) : null}
+              {problem ? <p role="alert" className="mt-3 text-[12px] text-[var(--danger-text)]">{problem}</p> : null}
+            </>
+          )}
+        </div>
+        <div className={DIALOG_FOOT}>
+          {sent ? (
+            <>
+              <button type="button" className={buttonClass("ghost")} data-next-step={sent.openUrl ? undefined : ""} onClick={onClose}>Close</button>
+              {sent.openUrl ? (
+                <a className={buttonClass("primary")} data-next-step="" href={sent.openUrl} target="_blank" rel="noreferrer" onClick={onClose}>Open {app}</a>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <button type="button" className={buttonClass("ghost")} disabled={sending} onClick={onClose}>Cancel</button>
+              <button type="submit" className={`${buttonClass("primary")} min-w-[104px]`} data-next-step="" disabled={!ready || sending}>
+                {sending ? <><Spinner />Sending…</> : "Send"}
+              </button>
+            </>
+          )}
+        </div>
+      </form>
+    </DialogScrim>,
+    document.body,
+  );
+}

@@ -20,7 +20,8 @@ import { useGuestSession } from "@/lib/use-guest-session";
 import { JobFileMenuItem } from "./job-file-menu-item";
 import { SaveToOneDriveItem } from "./save-to-onedrive-item";
 import { SaveToGoogleDriveItem } from "./save-to-google-drive-item";
-import { SendToPlotMenuItem } from "./send-to-plot-menu-item";
+import { SendToAppDialog, type SendTarget } from "./send-to-app-dialog";
+import { SendToAppRows } from "./send-to-app-rows";
 import { SaveBackToOneDrive } from "./save-back-to-onedrive";
 import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
@@ -68,6 +69,7 @@ export function ViewerShareMenu({
   const [shareOpen, setShareOpen] = useState(false);
   const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
   const [exportOpen, setExportOpen] = useState(false);
+  const [sendTo, setSendTo] = useState<SendTarget | null>(null);
   const csvPending = useRef(false);
   const [pendingFormat, setPendingFormat] = useState<"xlsx" | "csv" | null>(null);
   const csvBusy = pendingFormat !== null;
@@ -239,7 +241,7 @@ export function ViewerShareMenu({
                 send to another app, the files, the clouds, the job file. */}
             {canShare ? shareRow : null}
             {canShare ? <ShareMenuSeparator /> : null}
-            {canShare && !deviceFile ? <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} /> : null}
+            {canShare && !deviceFile ? <SendToAppRows onPick={(app) => { setMenuOpen(false); setSendTo(app); }} /> : null}
             {canShare && !deviceFile ? <ShareMenuSeparator /> : null}
             {pdf.canExport ? (
               <button
@@ -348,6 +350,18 @@ export function ViewerShareMenu({
           onExport={(choice) => pdf.exportActiveFloor("download", activeFloorId, choice)}
           onClose={() => {
             setExportOpen(false);
+            triggerRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      ) : null}
+      {sendTo ? (
+        <SendToAppDialog
+          walkthroughId={walkthroughId}
+          title={title}
+          target={sendTo}
+          onLateNews={showToast}
+          onClose={() => {
+            setSendTo(null);
             triggerRef.current?.focus({ preventScroll: true });
           }}
         />

@@ -79,7 +79,7 @@ import { labelCounts, useHomeLabels } from "./home/home-labels";
 import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
 import { linkProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
-import { DocumentSendDialog } from "./home/document-send-dialog";
+import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
 import { importSource, type ImportSource } from "./home/import-source";
 import { NewDocumentDialog } from "./home/new-document-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
@@ -1198,7 +1198,8 @@ function HomeTab({
       </div>
       {tabsNav ? <PhoneHomeTabs section={shownSection} onChange={selectHomeSection} /> : null}
 
-      {sendTarget && <DocumentSendDialog document={sendTarget.document} app={sendTarget.app} onClose={() => setSendTarget(null)} />}
+      {sendTarget && <SendToAppDialog walkthroughId={sendTarget.document.id} title={sendTarget.document.name} target={sendTarget.app}
+        onClose={() => setSendTarget(null)} onLateNews={(text, kind) => showToast({ text, kind: kind === "error" ? "error" : "warn" })} />}
       {confirmDialog}
       {shownRename ? (
         // It stays while it fades (leaving); on a phone Back closes it
