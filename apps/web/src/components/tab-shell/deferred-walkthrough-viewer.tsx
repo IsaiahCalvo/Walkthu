@@ -90,7 +90,7 @@ export function DeferredWalkthroughViewer(props: Props) {
       {previewUrl && !handoffReady ? (
         <div
           data-bootstrap-preview-shell
-          className="absolute inset-0 z-10 bg-[var(--bg-canvas)]"
+          className="absolute inset-0 z-10 bg-[var(--bg-canvas-deep)]"
         >
           <WalkthroughLoading
             previewUrl={previewUrl}

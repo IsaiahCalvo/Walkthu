@@ -214,7 +214,7 @@ export function TabShell({ user, isNightly, children }: Props) {
     <PhoneWalkFrameProvider value={phoneFrame}>
     <div
       data-testid="tab-shell"
-      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--bg-canvas)]"
+      className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--bg-canvas-deep)]"
     >
       <TabStrip
         state={{ tabs: tab.tabs, activeIndex: tab.activeIndex }}
