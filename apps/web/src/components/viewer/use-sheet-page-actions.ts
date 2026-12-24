@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   blankPageSizePt,
   buildPageOrder,
@@ -91,6 +91,9 @@ export function useSheetPageActions({
   onPageCopied?: () => void;
 }): SheetPageActions | undefined {
   const save = useSavePageOrderWithHistory(walkthroughId, saveOrder);
+  // The page clipboard (Survey: hooks/usePageOperations.js): one page of this
+  // walk, cut or copied from the page menu.
+  const [clip, setClip] = useState<{ key: string; type: "cut" | "copy" } | null>(null);
   return useMemo(() => {
     if (!enabled || !layout.ready) return undefined;
     const pages = layout.pages.flatMap((page) =>
@@ -102,6 +105,41 @@ export function useSheetPageActions({
       const next = movePageKeys(layout.visibleKeys, [key], targetKey, position);
       const order = buildPageOrder(pages, next, layout.hiddenKeys, turned);
       if (order) void save(order);
+    };
+    const copyPage = (key: string, targetKey: string, position: "before" | "after") => {
+      const at = pages.find((page) => pageOrderKey(page) === key);
+      const target = layout.visibleKeys.indexOf(targetKey);
+      const index = position === "after" ? target + 1 : target;
+      if (!at || target < 0) return;
+      // A copy shows the same file page as its source; a copy of a blank
+      // page is blank. The server copies the page's own nodes and marks,
+      // and may move the copy to a later index no row has used.
+      const copy = {
+        floorId: at.floorId,
+        assetId: at.assetId,
+        pageIndex: nextAddedPageIndex(pages, at.floorId),
+        sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
+        ...(at.blank ? { blank: true as const } : {}),
+        ...(blankPageSizePt(at) ?? {}),
+      };
+      const next = [
+        ...layout.visibleKeys.slice(0, index),
+        pageOrderKey(copy),
+        ...layout.visibleKeys.slice(index),
+      ];
+      // The copy starts turned the way its source shows.
+      const rotations = new Map(turned);
+      const rotation = turned.get(key);
+      if (rotation) rotations.set(pageOrderKey(copy), rotation);
+      const order = buildPageOrder([...pages, copy], next, layout.hiddenKeys, rotations);
+      if (!order) return;
+      void save(order, {
+        floorId: at.floorId,
+        contentPageIndex: at.pageIndex,
+        pageIndex: copy.pageIndex,
+      }).then((saved) => {
+        if (saved) onPageCopied?.();
+      });
     };
     return {
       pending,
@@ -144,39 +182,26 @@ export function useSheetPageActions({
         const order = buildPageOrder([...pages, blank], next, layout.hiddenKeys, turned);
         if (order) void save(order);
       },
-      onCopyPage: (key) => {
-        const at = pages.find((page) => pageOrderKey(page) === key);
-        const index = layout.visibleKeys.indexOf(key);
-        if (!at || index < 0) return;
-        // A copy shows the same file page as its source; a copy of a blank
-        // page is blank. The server copies the page's own nodes and marks,
-        // and may move the copy to a later index no row has used.
-        const copy = {
-          floorId: at.floorId,
-          assetId: at.assetId,
-          pageIndex: nextAddedPageIndex(pages, at.floorId),
-          sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
-          ...(at.blank ? { blank: true as const } : {}),
-          ...(blankPageSizePt(at) ?? {}),
-        };
-        const next = [
-          ...layout.visibleKeys.slice(0, index + 1),
-          pageOrderKey(copy),
-          ...layout.visibleKeys.slice(index + 1),
-        ];
-        // The copy starts turned the way its source shows.
-        const rotations = new Map(turned);
-        const rotation = turned.get(key);
-        if (rotation) rotations.set(pageOrderKey(copy), rotation);
-        const order = buildPageOrder([...pages, copy], next, layout.hiddenKeys, rotations);
-        if (!order) return;
-        void save(order, {
-          floorId: at.floorId,
-          contentPageIndex: at.pageIndex,
-          pageIndex: copy.pageIndex,
-        }).then((saved) => {
-          if (saved) onPageCopied?.();
-        });
+      onCopyPage: (key) => copyPage(key, key, "after"),
+      clipboard: {
+        // A cut page pasted on itself would do nothing, and a page deleted
+        // since can't be pasted.
+        canPaste: (targetKey) =>
+          clip !== null &&
+          layout.visibleKeys.includes(clip.key) &&
+          !(clip.type === "cut" && clip.key === targetKey),
+        onCut: (key) => setClip({ key, type: "cut" }),
+        onCopy: (key) => setClip({ key, type: "copy" }),
+        onPaste: (targetKey, position) => {
+          if (!clip || !layout.visibleKeys.includes(clip.key)) return;
+          if (clip.type === "copy") {
+            copyPage(clip.key, targetKey, position);
+            return;
+          }
+          if (clip.key === targetKey) return;
+          movePage(clip.key, targetKey, position);
+          setClip(null);
+        },
       },
       onRotatePage: (key, direction) => {
         const rotations = new Map(turned);
@@ -185,5 +210,5 @@ export function useSheetPageActions({
         if (order) void save(order);
       },
     };
-  }, [clearError, enabled, error, layout, onPageCopied, pending, save]);
+  }, [clearError, clip, enabled, error, layout, onPageCopied, pending, save]);
 }

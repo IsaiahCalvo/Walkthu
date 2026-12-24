@@ -187,6 +187,13 @@ export type SheetPageActions = {
   onRotatePage?: (key: string, direction: 1 | -1) => void;
   /** Adds a copy of a page, with its nodes and marks, right after it. */
   onCopyPage?: (key: string) => void;
+  /** Cut, copy and paste a whole page, from the page's own menu. */
+  clipboard?: {
+    canPaste: (targetKey: string) => boolean;
+    onCut: (key: string) => void;
+    onCopy: (key: string) => void;
+    onPaste: (targetKey: string, position: "before" | "after") => void;
+  };
   /** Moves a page one place up (-1) or down (1). */
   onStepPage?: (key: string, step: 1 | -1) => void;
   /** A page's Building, Wing and Floor (KAL-587); only with the `suite` flag. */

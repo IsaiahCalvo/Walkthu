@@ -9,8 +9,8 @@ import type { SheetPageActions } from "../floor-rail-sheets-panel";
  *   Insert page ›   Copy or move page ›   Rotate page ›
  *   ──
  *   Delete page
- * Survey's rows for things Walkthru can't do are left out: cutting, copying
- * and pasting whole pages, page templates, mirroring and Reset.
+ * Survey's rows for things Walkthru can't do are left out: page templates,
+ * mirroring and Reset.
  */
 export function pageMenuRows({
   pageKey,
@@ -61,7 +61,7 @@ export function pageMenuRows({
   ];
   if (!pageActions) return rows;
   const busy = Boolean(pageActions.pending);
-  const { onRotatePage, onCopyPage, onInsertBlankPage, onStepPage, onDeletePages, visibleCount } = pageActions;
+  const { onRotatePage, onCopyPage, onInsertBlankPage, onStepPage, onDeletePages, clipboard, visibleCount } = pageActions;
   rows.push("separator");
   if (onInsertBlankPage) {
     rows.push({
@@ -74,7 +74,16 @@ export function pageMenuRows({
       ],
     });
   }
+  const cannotPaste = busy || !clipboard?.canPaste(pageKey);
   const copyOrMove: CanvasMenuItem[] = [
+    ...(clipboard
+      ? [
+          { label: "Cut", icon: "cut" as const, disabled: busy, onSelect: () => clipboard.onCut(pageKey) },
+          { label: "Copy", icon: "copy" as const, disabled: busy, onSelect: () => clipboard.onCopy(pageKey) },
+          { label: "Paste above", icon: "paste" as const, disabled: cannotPaste, onSelect: () => clipboard.onPaste(pageKey, "before") },
+          { label: "Paste below", icon: "paste" as const, disabled: cannotPaste, onSelect: () => clipboard.onPaste(pageKey, "after") },
+        ]
+      : []),
     ...(onCopyPage
       ? [{ label: "Duplicate", icon: "duplicate" as const, disabled: busy, onSelect: () => onCopyPage(pageKey) }]
       : []),

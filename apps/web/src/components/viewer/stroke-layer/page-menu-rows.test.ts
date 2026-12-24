@@ -26,6 +26,7 @@ const actions = (over: Partial<SheetPageActions> = {}): SheetPageActions => ({
   onRotatePage: noop,
   onCopyPage: noop,
   onStepPage: noop,
+  clipboard: { canPaste: () => true, onCut: noop, onCopy: noop, onPaste: noop },
   visibleCount: 3,
   ...over,
 });
@@ -57,7 +58,7 @@ describe("the page's right-click menu", () => {
       "Set page scale",
       "-",
       { "Insert page": ["Blank page above", "Blank page below", "Blank page, pick size…"] },
-      { "Copy or move page": ["Duplicate", "Move up", "Move down"] },
+      { "Copy or move page": ["Cut", "Copy", "Paste above", "Paste below", "Duplicate", "Move up", "Move down"] },
       { "Rotate page": ["Rotate left", "Rotate right"] },
       "-",
       "Delete page",
@@ -81,6 +82,17 @@ describe("the page's right-click menu", () => {
     expect(onStepPage.mock.calls).toEqual([["f:1", -1], ["f:1", 1]]);
     expect(find(rows(1), "Move up")).toMatchObject({ disabled: true });
     expect(find(rows(3), "Move down")).toMatchObject({ disabled: true });
+  });
+
+  it("pastes a page above or below, and greys Paste with nothing to paste", () => {
+    const onPaste = vi.fn();
+    const clipboard = { canPaste: () => true, onCut: noop, onCopy: noop, onPaste };
+    const rows = pageMenuRows({ ...base, pageActions: actions({ clipboard }) });
+    press(rows, "Paste above");
+    press(rows, "Paste below");
+    expect(onPaste.mock.calls).toEqual([["f:1", "before"], ["f:1", "after"]]);
+    const empty = pageMenuRows({ ...base, pageActions: actions({ clipboard: { ...clipboard, canPaste: () => false } }) });
+    expect(find(empty, "Paste above")).toMatchObject({ disabled: true });
   });
 
   it("keeps the last page", () => {
