@@ -10,9 +10,8 @@ import { PT_PER_PAGE_PX } from "./markup-units";
 import { requestAllMarkups, useMarkupsSnapshot } from "./markups/markups-store";
 import { DrawnMark } from "./stroke-layer/drawn-mark";
 import type { PageSizePt } from "./stroke-layer/measure-tool";
+import { MeasuredReadings } from "./stroke-layer/measured-mark";
 import { useIsReadonly } from "./viewer-mode";
-
-const NO_WORDS: [] = [];
 
 /** Each page's marks as the page shows them, for the page pictures. Asks for every page's once. */
 export function useSheetMarks(walkthroughId: string | undefined, active: boolean) {
@@ -79,6 +78,8 @@ export const SheetMarks = memo(function SheetMarks({
     () => (paper ? { w: paper.width / PT_PER_PAGE_PX, h: paper.height / PT_PER_PAGE_PX } : { w: 1, h: 1 }),
     [paper],
   );
+  // An image has no paper size of its own, so its marks are sized in page px.
+  const printed = entry.assetFormat === "pdf" || Boolean(entry.blank);
   return (
     <svg
       ref={ref}
@@ -95,13 +96,17 @@ export const SheetMarks = memo(function SheetMarks({
               annotation={mark}
               stroke={mark.stroke}
               pageRect={pageRect}
-              // An image has no paper size of its own, so its marks are sized in page px.
-              pageSizePt={entry.assetFormat === "pdf" || entry.blank ? paper : null}
-              unitScale={entry.assetFormat === "pdf" || entry.blank ? 1 / PT_PER_PAGE_PX : 1}
-              screenToLocal={1}
-              words={NO_WORDS}
+              pageSizePt={printed ? paper : null}
+              unitScale={printed ? 1 / PT_PER_PAGE_PX : 1}
             />
           ))
+        : null}
+      {inView && paper && printed
+        ? marks.map((mark) =>
+            mark.stroke.measure ? (
+              <MeasuredReadings key={mark.id} stroke={mark.stroke} size={paper} pageWidth={pageRect.w} screenToLocal={1} />
+            ) : null,
+          )
         : null}
     </svg>
   );

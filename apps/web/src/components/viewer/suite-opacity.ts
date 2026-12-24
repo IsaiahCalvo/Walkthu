@@ -38,6 +38,8 @@ export const DRAWN_OPACITY_TOOLS: ReadonlySet<string> = new Set([
   "shape-cloud",
   "measure-area",
   "measure-perimeter",
+  "measure-wall-area",
+  "measure-volume",
 ]);
 
 /** A picked plain line or arrow (not a polyline, not a measurement). */

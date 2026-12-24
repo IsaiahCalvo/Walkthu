@@ -283,6 +283,8 @@ export const FILL_TOOLS: ReadonlySet<string> = new Set([
   "shape-cloud",
   "measure-area",
   "measure-perimeter",
+  "measure-wall-area",
+  "measure-volume",
 ]);
 
 export function FillControl({
@@ -658,7 +660,7 @@ export function AnnotationToolDock({
           onChange={(cloudIntensity) => change({ cloudIntensity })}
         />
       ) : null}
-      {activeTool === "shape-polyline" && curveOn ? (
+      {(activeTool === "shape-polyline" || activeTool === "measure-polylength") && curveOn ? (
         <CurveControl value={style.curved === true} onChange={(curved) => change({ curved })} />
       ) : null}
       {activeTool === "shape-line" || activeTool === "shape-arrow" ? (

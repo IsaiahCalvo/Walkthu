@@ -589,7 +589,7 @@ export function restyledStroke<T extends AnnotationStroke>(
     void _old;
     next = { ...next, shape: { ...rest, ...(isHatchPattern(patch.hatch) ? { hatch: patch.hatch } : {}) } };
   }
-  if (patch.curved !== undefined && shape.kind === "polyline" && !stroke.measure) {
+  if (patch.curved !== undefined && shape.kind === "polyline" && (!stroke.measure || stroke.measure.kind === "polylength")) {
     next = curvedPolyline(next, patch.curved, frame) ?? next;
   }
   return next;
