@@ -1106,7 +1106,7 @@ export function ViewerToolbar({
             onArm={() => handleClick("counter")}
           />
         ) : annotationToolOn ? (
-          <AnnotationToolDock activeTool={dockTool} placement="command-bar" />
+          <AnnotationToolDock activeTool={dockTool} placement="command-bar" onPickTool={onToolChange} />
         ) : null}
         {/* A box open for typing has its words' controls on the strip, and no
             "Aa" or "…", as Survey's. */}

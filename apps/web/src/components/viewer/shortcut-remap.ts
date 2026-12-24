@@ -15,6 +15,8 @@ export const SHORTCUTS_EVENT = "walkthrough:shortcuts";
 export const LASSO_CHORD = "alt+v";
 export const TEXT_SELECT_CHORD = "shift+v";
 export const PARTIAL_ERASE_CHORD = "shift+e";
+/** Page comment (comments/page-pins.tsx). Survey answers to it too. */
+export const PAGE_COMMENT_CHORD = "shift+n";
 export const VARIANT_CHORDS = [LASSO_CHORD, TEXT_SELECT_CHORD, PARTIAL_ERASE_CHORD] as const;
 
 /** Keys the app owns: they keep their job (Survey's list, with Drag, Scroll and F3). */

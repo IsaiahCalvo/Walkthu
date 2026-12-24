@@ -30,6 +30,7 @@ import { pageRotation, parsePageKey, pinScreenStyle, toCanonical } from "../pin-
 import { PortalToPageWrapper } from "../pin-layer/page-wrapper-portal";
 import type { ToolId } from "../viewer-toolbar";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
+import { PAGE_COMMENT_CHORD, eventChord } from "../shortcut-remap";
 import { commentFace } from "./comment-face";
 import { copyCommentLink } from "./comment-link";
 import {
@@ -48,6 +49,7 @@ import {
   setPagePins,
   usePagePins,
 } from "./page-pins-store";
+import { placePageComment } from "./page-comment-tool";
 import "./page-pins.css";
 
 const DRAG_SLOP = 4;
@@ -631,6 +633,20 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
       setPagePins({ readyFor: null });
     };
   }, [live, onArm, ready, walkthroughId]);
+
+  // Shift+N is Page comment (N places a Node here); again puts it down.
+  useEffect(() => {
+    if (!live || !ready) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || eventChord(event) !== PAGE_COMMENT_CHORD) return;
+      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      event.preventDefault();
+      if (getPagePins().armedFor === walkthroughId) putPageCommentDown();
+      else placePageComment(walkthroughId);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [live, ready, walkthroughId]);
 
   // Another tool's key puts the page comment down.
   useEffect(() => {

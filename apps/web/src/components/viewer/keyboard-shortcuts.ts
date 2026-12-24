@@ -1,5 +1,6 @@
 import {
   LASSO_CHORD,
+  PAGE_COMMENT_CHORD,
   PARTIAL_ERASE_CHORD,
   TEXT_SELECT_CHORD,
   VARIANT_CHORDS,
@@ -80,7 +81,10 @@ export function keyboardShortcutSections({
   const tools = VIEWER_TOOLS.filter((tool) => !tool.id.startsWith("measure-"))
     .toSorted((a, b) => Number(!defaultKeyFor(a.id)) - Number(!defaultKeyFor(b.id)) || rank(a.id) - rank(b.id));
   return [
-    { title: "Tools", rows: tools.flatMap((tool) => toolRows(tool.id, tool.label)) },
+    { title: "Tools", rows: [
+      ...tools.flatMap((tool) => toolRows(tool.id, tool.label)),
+      { keys: chordKeycaps(PAGE_COMMENT_CHORD), label: "Page comment" },
+    ] },
     {
       title: "View",
       rows: [

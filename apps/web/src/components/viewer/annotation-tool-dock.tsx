@@ -73,6 +73,8 @@ type AnnotationToolDockProps = {
    * inside the tool's settings sheet that the strip's "…" opens.
    */
   part?: "all" | "quick" | "sheet";
+  /** Style > Cloud on a Rectangle picks the Cloud tool, and back, as Survey's. */
+  onPickTool?: (tool: "shape-rect" | "shape-cloud") => void;
 };
 
 const COLORS = [
@@ -457,6 +459,7 @@ export function AnnotationToolDock({
   activeTool,
   placement = "floating",
   part = "all",
+  onPickTool,
 }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
@@ -608,7 +611,13 @@ export function AnnotationToolDock({
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl
           value={style.lineStyle ?? "solid"}
-          onChange={(lineStyle) => change({ lineStyle })}
+          onChange={(lineStyle) => {
+            if (onPickTool && activeTool === "shape-rect" && lineStyle === "cloud") onPickTool("shape-cloud");
+            else if (onPickTool && activeTool === "shape-cloud" && lineStyle !== "cloud") {
+              store.setToolStyle("shape-rect", { lineStyle });
+              onPickTool("shape-rect");
+            } else change({ lineStyle });
+          }}
           placement={placement}
           allowCloud={CLOUD_TOOLS.has(activeTool)}
         />
