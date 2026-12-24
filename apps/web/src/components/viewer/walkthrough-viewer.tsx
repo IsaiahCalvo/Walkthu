@@ -72,7 +72,7 @@ import { useResendDraftsWhenOnline } from "./pin-layer/draft-resend";
 import { notifyViewerInteraction, refuseNodeTool } from "./viewer-interaction";
 import { FloorRailWithPageActions } from "./floor-rail-with-page-actions";
 import dynamic from "next/dynamic";
-import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
+import { OpeningNameProvider, WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 
 // Survey's page engine and its pdf.js 6.4 load only when the flag is on.
 const EngineWalkthroughViewer = dynamic(
@@ -115,7 +115,11 @@ const viewerEditorialStyle = {
  */
 export const WalkthroughViewer = memo(function WalkthroughViewer(props: Props) {
   const surveyEngine = useWebFeatureOn("survey-page-engine");
-  return surveyEngine ? <EngineWalkthroughViewer {...props} /> : <LegacyWalkthroughViewer {...props} />;
+  return (
+    <OpeningNameProvider value={props.initialData.name}>
+      {surveyEngine ? <EngineWalkthroughViewer {...props} /> : <LegacyWalkthroughViewer {...props} />}
+    </OpeningNameProvider>
+  );
 });
 
 WalkthroughViewer.displayName = "WalkthroughViewer";

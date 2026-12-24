@@ -1,4 +1,5 @@
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
+import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
 import { pagePreviewScale } from "./use-pdf-page-preview";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
@@ -525,9 +526,10 @@ async function loadPdfDocument(
             )
           : Promise.resolve(null),
       ]);
+      const options = { ...pdfjsFontOptions, password: pdfPasswordFor(entry.assetId) };
       const task = cached
-        ? pdfjs.getDocument({ ...pdfjsFontOptions, data: cached })
-        : pdfjs.getDocument({ ...pdfjsFontOptions, url: signedUrl });
+        ? pdfjs.getDocument({ ...options, data: cached })
+        : pdfjs.getDocument({ ...options, url: signedUrl });
       return task.promise as unknown as PdfDocumentLike;
     })();
     cache.set(cacheKey, promise);

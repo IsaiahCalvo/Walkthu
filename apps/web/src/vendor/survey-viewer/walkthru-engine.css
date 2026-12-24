@@ -56,3 +56,9 @@ html[data-thin-lines="thick"][data-dark-pages="on"] :is(.survey-pdfjs-page-canva
   --surface-0: var(--bg-canvas-deep);
   --text-2: var(--text-secondary);
 }
+
+/* While a walk opens, the viewer's own "Opening <name>…" is the one caption
+   (engine-walkthrough-viewer.tsx); the engine does not know the name. */
+[data-engine-opening] [data-survey-page-engine] [data-quiet-loading] {
+  display: none;
+}

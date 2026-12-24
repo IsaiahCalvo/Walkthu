@@ -15,7 +15,7 @@ import { useTabShellHydration } from "./use-tab-shell-hydration";
 import { useTabShellPreferences } from "./use-tab-shell-preferences";
 import { setCustomStamps } from "@/components/viewer/stroke-layer/stamp-tool";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
-import { WalkthroughLoading } from "./walkthrough-loading";
+import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import { SharedWalkAccess } from "./shared-walk-access";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
@@ -150,7 +150,9 @@ export function TabShell({ user, isNightly, children }: Props) {
   );
   const routeLayer = layerPresence(ROUTE_LAYER, activeLayerKey, leavingLayerKey);
   const openingLayer = layerPresence(OPENING_LAYER, activeLayerKey, leavingLayerKey);
-  const openingName = activeTab?.kind === "walkthrough" ? activeTab.name : "Walkthrough";
+  // "Walkthrough" is a tab whose name has not arrived yet (tab-state.ts).
+  const openingName =
+    activeTab?.kind === "walkthrough" && activeTab.name !== "Walkthrough" ? activeTab.name : undefined;
 
   const closeTabWithViewerCleanup = (index: number) => {
     closeTabAndActivateFallback({
@@ -168,7 +170,12 @@ export function TabShell({ user, isNightly, children }: Props) {
   // Rename, as Survey's.
   const [renameAsked, setRenameAsked] = useState<{ walkthroughId: string; name: string } | null>(null);
   const goHomeRef = useRef(() => {});
+  const closeWalkRef = useRef<(walkthroughId: string) => void>(() => {});
   useEffect(() => {
+    closeWalkRef.current = (walkthroughId) => {
+      const index = tab.tabs.findIndex((open) => open.kind === "walkthrough" && open.walkthroughId === walkthroughId);
+      if (index > 0) closeTabWithViewerCleanup(index);
+    };
     goHomeRef.current = () => {
       tab.setActive(0);
       activateHome();
@@ -179,6 +186,7 @@ export function TabShell({ user, isNightly, children }: Props) {
     () => ({
       user: { id: userId, email, displayName },
       onBack: () => goHomeRef.current(),
+      onCloseWalk: (walkthroughId: string) => closeWalkRef.current(walkthroughId),
       onRename: (walkthroughId: string, name: string) => setRenameAsked({ walkthroughId, name }),
     }),
     [userId, email, displayName],
@@ -221,11 +229,7 @@ export function TabShell({ user, isNightly, children }: Props) {
             cachedHomeChildren
           ) : isActiveWalkthroughWarming ? (
             <WalkthroughLoading
-              name={
-                activeTab?.kind === "walkthrough"
-                  ? activeTab.name
-                  : "Walkthrough"
-              }
+              name={openingName}
             />
           ) : activeWalkthroughId &&
             activeWalkthroughLoadError?.stage === "initial" ? (
@@ -234,7 +238,7 @@ export function TabShell({ user, isNightly, children }: Props) {
               onRetry={() => void retryWalkthrough(activeWalkthroughId)}
             />
           ) : (
-            children
+            <OpeningNameProvider value={openingName}>{children}</OpeningNameProvider>
           )}
         </div>
         {openingOnItsOwn || leavingLayerKey === OPENING_LAYER ? (

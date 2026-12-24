@@ -57,6 +57,7 @@ import { NodeSelectionToolbarProvider } from "../pin-layer/node-selection-toolba
 import { ViewerModeProvider, type ViewerMode } from "../viewer-mode";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { KeyboardShortcutsSheet } from "../keyboard-shortcuts-sheet";
+import { PdfOpenFailure, type FailedPdf } from "../pdf-open-failure";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useResendDraftsWhenOnline } from "../pin-layer/draft-resend";
 import { useInitialViewerSession } from "../use-viewer-transform-session";
@@ -65,6 +66,7 @@ import { refuseNodeTool } from "../viewer-interaction";
 import { EngineCanvasLayer } from "./engine-canvas-layer";
 import { useEngineNavigation } from "./use-engine-navigation";
 import { useInitialEngineSession, usePersistEngineSession } from "./engine-session";
+import { resolveActiveFloorAsset } from "../floor-rail-model";
 import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
 import type { SheetDocument } from "./sheet-document";
@@ -217,12 +219,31 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   } = nav;
 
   const pageLayout = usePageOrderLayout(initialData.floors, pdfPageCounts, pageOrder.order);
-  const { document: sheet, states: floorStates } = useSheetDocument({
+  // A PDF that did not open has no page count, so the page order above is never
+  // ready and can't be saved over. The plan shows the pages that did open.
+  const [failedFloorIds, setFailedFloorIds] = useState("");
+  const openFloors = useMemo(() => {
+    if (!failedFloorIds) return initialData.floors;
+    const failed = new Set(failedFloorIds.split("\n"));
+    return initialData.floors.filter((floor) => !failed.has(floor.id));
+  }, [failedFloorIds, initialData.floors]);
+  const shownLayout = usePageOrderLayout(openFloors, pdfPageCounts, pageOrder.order);
+  const { document: sheet, states: floorStates, failures, retry: retryPdf } = useSheetDocument({
     floors: initialData.floors,
     engine: ENGINE_MODULE,
-    layout: pageLayout,
+    layout: shownLayout,
     onPagesLoaded: handlePagesLoaded,
   });
+  const failedKey = Object.keys(failures).join("\n");
+  if (failedKey !== failedFloorIds) setFailedFloorIds(failedKey);
+  const failedPdf = useMemo<FailedPdf | null>(() => {
+    const floor = initialData.floors.find((candidate) => failures[candidate.id]);
+    if (!floor) return null;
+    // A walk of one file goes by the walk's name, as its tab does.
+    const fileName = initialData.floors.length > 1 ? resolveActiveFloorAsset(floor)?.original_filename || floor.name : name;
+    return { floorId: floor.id, name: fileName || "this document", why: failures[floor.id]! };
+  }, [failures, initialData.floors, name]);
+  const nothingOpened = failedPdf !== null && openFloors.length === 0;
   const { keepView } = nav;
   useLayoutEffect(() => {
     if (sheetRef.current && sheetRef.current !== sheet) keepView();
@@ -288,7 +309,11 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   });
   useEngineSettingsBridge();
 
-  const opening = !isEmpty && !sheet && Object.values(floorStates).some((state) => state === "opening");
+  const filesOpening = !isEmpty && !sheet && Object.values(floorStates).some((state) => state === "opening");
+  // One caption with the walk's name from the first frame until the engine has
+  // laid the pages out; its own nameless "Opening…" is hidden meanwhile.
+  const [pagesLaidOut, setPagesLaidOut] = useState(false);
+  const opening = !isEmpty && !nothingOpened && !pagesLaidOut;
 
   const suiteMatch = useWebFeatureOn("suite-match");
   useFitShortcutKeys({ enabled: suiteMatch && isActive, onFitPage, onFitWidth, onFitHeight, onZoomIn, onZoomOut });
@@ -463,6 +488,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  data-engine-opening={pagesLaidOut ? undefined : ""}
                   // Lifted over the phone keyboard while a box low on the
                   // page is typed in and the page can't scroll (one page
                   // that fits), as the phone plan page's room (KAL-959).
@@ -481,8 +507,17 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       entries={sheetEntries}
                       floors={initialData.floors}
                       counts={pdfPageCounts}
-                      fitting={opening}
+                      fitting={filesOpening}
                       jump={handleJump}
+                    />
+                  ) : null}
+                  {failedPdf ? (
+                    <PdfOpenFailure
+                      key={failedPdf.floorId}
+                      walkthroughId={walkthroughId}
+                      failed={failedPdf}
+                      corner={!nothingOpened}
+                      onRetry={retryPdf}
                     />
                   ) : null}
                   {opening ? (
@@ -499,9 +534,10 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       viewportRef={viewportRef}
                       engineRef={engineRef}
                       sheet={sheet}
-                      pageLayout={pageLayout}
+                      pageLayout={shownLayout}
                       engineScale={engineScale}
                       nav={nav}
+                      onFirstLayout={() => setPagesLaidOut(true)}
                       pdfPageCounts={pdfPageCounts}
                       selectedNodeTypeId={selectedNodeTypeId}
                       accountPlan={accountPlan}

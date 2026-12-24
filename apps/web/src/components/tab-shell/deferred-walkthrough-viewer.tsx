@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
-import { WalkthroughLoading } from "./walkthrough-loading";
+import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
 import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
 type WalkthroughViewerComponent =
@@ -75,6 +75,7 @@ export function DeferredWalkthroughViewer(props: Props) {
   }, [previewUrl]);
 
   return (
+    <OpeningNameProvider value={props.initialData.name}>
     <div ref={rootRef} className="relative h-full min-h-0">
       <div data-viewer-content className="h-full min-h-0">
         <DynamicLoadErrorBoundary
@@ -98,6 +99,7 @@ export function DeferredWalkthroughViewer(props: Props) {
         </div>
       ) : null}
     </div>
+    </OpeningNameProvider>
   );
 }
 
