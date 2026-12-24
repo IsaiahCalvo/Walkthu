@@ -1733,6 +1733,97 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
   });
 
+  describe("the points of a polyline (KAL-987)", () => {
+    beforeEach(() => {
+      // Pages and layers have no size in jsdom: the layer is 200 by 200 at the corner.
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 200, 200));
+      HTMLElement.prototype.setPointerCapture = vi.fn();
+      SVGElement.prototype.setPointerCapture = vi.fn();
+      mocks.commit.mockImplementation(async ({ edits }) => ({
+        ok: true,
+        edits: edits.map((edit: { expectedRevision: number }) => ({
+          ...edit, revision: edit.expectedRevision + 1, updatedAt: "2026-12-24T00:00:00Z",
+        })),
+      }));
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    // Its points are (20, 100), (60, 40) and (100, 100).
+    function Page() {
+      const [items, setItems] = useState([annotation({
+        id: "12R", subtype: "PolyLine", left: 20, top: 40, width: 80, height: 60,
+        geometryPaths: [[{ x: 0, y: 60 }, { x: 40, y: 0 }, { x: 80, y: 60 }]],
+      })]);
+      const [picked, setPicked] = useState<ReadonlySet<string>>(new Set(["12R"]));
+      return <PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={PAGE_KEY}
+        activeTool="select" annotations={items} selectedAnnotationIds={picked}
+        onSelectionChange={(ids) => setPicked(new Set(ids))} onAnnotationsChange={setItems} />;
+    }
+    const mark = () => document.querySelector('[data-pdf-imported-annotation-id="12R"]')!;
+    const corners = () => screen.queryAllByRole("button", { name: /^Move point/ });
+    const saved = () => mocks.commit.mock.calls.at(-1)?.[0].edits[0];
+    const mouse = { pointerId: 1, button: 0, pointerType: "mouse" };
+
+    it("drags a point, and saves the points with the box round them", async () => {
+      renderEditable(<Page />);
+      expect(corners()).toHaveLength(3);
+      const last = corners()[2]!;
+      fireEvent.pointerDown(last, { ...mouse, clientX: 100, clientY: 100 });
+      fireEvent.pointerMove(last, { ...mouse, clientX: 140, clientY: 120 });
+      fireEvent.pointerUp(last, { ...mouse, clientX: 140, clientY: 120 });
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+      expect(saved().box).toMatchObject({ leftPct: 0.1, topPct: 0.2, widthPct: 0.6, heightPct: 0.4 });
+      expect(saved().style.points).toEqual([0, 0.75, 0.333333, 0, 1, 1]);
+    });
+
+    it("adds a point with + and with a double click on a side", async () => {
+      renderEditable(<Page />);
+      const add = screen.getByRole("button", { name: "Add point on side 1" });
+      fireEvent.pointerDown(add, { ...mouse, clientX: 40, clientY: 70 });
+      fireEvent.pointerUp(add, { ...mouse, clientX: 40, clientY: 70 });
+      await waitFor(() => expect(corners()).toHaveLength(4));
+      fireEvent.doubleClick(mark(), { clientX: 80, clientY: 70 });
+      await waitFor(() => expect(corners()).toHaveLength(5));
+      expect(document.querySelector('[data-focused="true"]')?.getAttribute("aria-label")).toBe("Move point 4");
+      await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(2));
+    });
+
+    it("takes a point away with Alt-click, and with Delete on the picked one, and keeps the mark picked", async () => {
+      renderEditable(<Page />);
+      fireEvent.doubleClick(mark(), { clientX: 80, clientY: 70 });
+      await waitFor(() => expect(corners()).toHaveLength(4));
+      fireEvent.keyDown(window, { key: "Delete" });
+      await waitFor(() => expect(corners()).toHaveLength(3));
+      fireEvent.pointerDown(corners()[1]!, { ...mouse, altKey: true, clientX: 60, clientY: 40 });
+      await waitFor(() => expect(corners()).toHaveLength(2));
+      // Two points are the least a polyline has.
+      fireEvent.pointerDown(corners()[1]!, { ...mouse, altKey: true, clientX: 100, clientY: 100 });
+      expect(corners()).toHaveLength(2);
+    });
+
+    it("lets go of the whole pick on Escape, a picked point too", () => {
+      const picks: unknown[] = [];
+      const listen = (event: Event) => picks.push((event as CustomEvent).detail.annotationIds);
+      window.addEventListener("walkthrough.pdfAnnotations.selection.changed", listen);
+      renderEditable(<Page />);
+      fireEvent.pointerDown(corners()[1]!, { ...mouse, clientX: 60, clientY: 40 });
+      fireEvent.pointerUp(corners()[1]!, { ...mouse, clientX: 60, clientY: 40 });
+      expect(document.querySelector('[data-focused="true"]')).toBeTruthy();
+      fireEvent.keyDown(window, { key: "Escape" });
+      window.removeEventListener("walkthrough.pdfAnnotations.selection.changed", listen);
+      expect(picks.at(-1)).toEqual([]);
+      expect(mocks.commit).not.toHaveBeenCalled();
+    });
+
+    it("offers Delete point on a corner, and shows no words on hover", () => {
+      renderEditable(<Page />);
+      fireEvent.contextMenu(corners()[0]!, { clientX: 20, clientY: 100 });
+      expect(screen.getByRole("menuitem", { name: "Delete point" })).toBeTruthy();
+      expect([mark(), ...corners()].every((element) => element.getAttribute("data-tip") === "")).toBe(true);
+      expect(mark().querySelector("title")).toBeNull();
+    });
+  });
+
   it("leaves a mark the page draws to the page, and still lets you pick it", () => {
     const styled = () => document.querySelectorAll("[data-pdf-imported-annotation-styled]").length;
     const overlay = (byPage: string[]) => (

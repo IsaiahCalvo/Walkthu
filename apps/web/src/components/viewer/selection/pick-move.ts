@@ -173,6 +173,8 @@ export type PickSummary = {
   paint: readonly QuickBarMark<ImportedLineStyle>[];
   /** The PDF's own marks only: all of them can be copied. */
   copyable: boolean;
+  /** The PDF's own marks only, for the Properties panel: what they are, and the box round those that can move. */
+  panel?: { pageKey: string; kinds: readonly string[]; box: PickBox | null };
 };
 
 const NOTHING_PICKED: PickSummary = {
@@ -228,6 +230,11 @@ const pickedPdfMarks = (walkthroughId: string): PickSummary => {
 export function usePickedPdfMarks(walkthroughId: string): PickSummary {
   const read = useCallback(() => pickedPdfMarks(walkthroughId), [walkthroughId]);
   return useSyncExternalStore(subscribeToPicks, read, () => NOTHING_PICKED);
+}
+
+/** Takes hold of the picked PDF marks that can move, for one typed change. */
+export function holdPickedPdfMarks(walkthroughId: string): PickMover | null {
+  return pdfMovers(walkthroughId).find(({ mover }) => mover.begin())?.mover ?? null;
 }
 
 /** Says how many a layer has picked on a page, for a layer whose box the others work out themselves. */

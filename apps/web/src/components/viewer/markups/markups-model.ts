@@ -89,6 +89,23 @@ export function markupKindLabel(annotation: AnnotationRecord): string {
   return KIND_WORD[markupKind(annotation)];
 }
 
+const IMPORTED_KIND: Record<string, MarkupKind> = {
+  square: "rect", circle: "ellipse", line: "line", polyline: "polyline", polygon: "polygon", ink: "pen",
+  freetext: "text", stamp: "stamp",
+  highlight: "text-highlight", underline: "text-underline", strikeout: "text-strikeout", squiggly: "text-squiggly",
+};
+
+/** The same words for one of the PDF's own marks. */
+export function importedMarkKindLabel(
+  subtype: string,
+  look?: { lineStyle?: string; arrowheadStyle?: string; startArrowheadStyle?: string },
+): string {
+  const kind = IMPORTED_KIND[subtype.toLowerCase()];
+  if (look?.lineStyle === "cloud") return KIND_WORD.cloud;
+  if (kind === "line" && (hasHead(look?.arrowheadStyle) || hasHead(look?.startArrowheadStyle))) return KIND_WORD.arrow;
+  return kind ? KIND_WORD[kind] : subtype;
+}
+
 function isMarkupKind(kind: unknown): kind is MarkupKind {
   return typeof kind === "string" && Object.prototype.hasOwnProperty.call(KIND_ORDER, kind);
 }

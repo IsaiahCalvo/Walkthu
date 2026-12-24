@@ -9,6 +9,7 @@ import { importedStyleForDash, type ImportedLineStyle } from "./imported-shape-l
 import {
   circlePolyline, pathArrowheads, shaftBetweenHeads, type ArrowheadPart,
 } from "./markup-geometry/arrowheads";
+import { savedPointsPath } from "./imported-mark-points";
 import { cloudCommands, cloudFillCommands, DEFAULT_CLOUD_INTENSITY, sampleCloudCommands } from "./markup-geometry/cloud";
 
 /** "markup" is a highlight, underline or strike on the page's words: it takes a new colour, and keeps its shape. */
@@ -184,6 +185,7 @@ export function stretchedMark(mark: {
   sourceBox?: { width: number; height: number };
   geometryPaths?: XY[][];
   drawn?: DrawnMark;
+  style?: { points?: number[] };
 }) {
   const box = mark.sourceBox;
   const sx = box && box.width > 0 ? mark.width / box.width : 1;
@@ -191,6 +193,9 @@ export function stretchedMark(mark: {
   const still = Math.abs(sx - 1) < 1e-6 && Math.abs(sy - 1) < 1e-6;
   const put = (points: XY[]) => (still ? points : points.map(({ x, y }) => ({ x: x * sx, y: y * sy })));
   const kind = importedPathKind(mark.subtype);
+  // Dragged points are the path now; the maker's picture is of the old one.
+  const dragged = savedPointsPath(mark.subtype, mark.style?.points, mark.width, mark.height);
+  if (dragged) return { kind, paths: [dragged], drawn: undefined };
   // Heads and crowns keep their form when a mark is stretched, so they are drawn afresh then.
   const stretches = kind === "ink" || kind === "markup" || (Math.abs(sx - 1) < 0.005 && Math.abs(sy - 1) < 0.005);
   const drawn = mark.drawn && stretches

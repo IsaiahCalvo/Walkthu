@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PinOverlay, type PinOverlayInteractionState } from "./pin-overlay";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
@@ -21,7 +21,7 @@ const overlayState: PinOverlayInteractionState = {
   selectedPinIds: new Set(),
 };
 
-function renderOverlay(tool: PinOverlayInteractionState["activeTool"]) {
+function renderOverlay(tool: PinOverlayInteractionState["activeTool"], dispatch = vi.fn()) {
   return render(
     <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
       <SelectionModeProvider activeTool={tool} isActive onSelectTool={() => {}}>
@@ -31,7 +31,7 @@ function renderOverlay(tool: PinOverlayInteractionState["activeTool"]) {
           pageIndex={0}
           nodes={[]}
           overlayState={{ ...overlayState, activeTool: tool }}
-          dispatch={vi.fn()}
+          dispatch={dispatch}
           onPinMount={vi.fn()}
         />
       </SelectionModeProvider>
@@ -87,4 +87,22 @@ describe("on a phone a finger draws the box too", () => {
     renderOverlay("pan");
     expect(screen.getByTestId("pin-overlay").hasAttribute("data-no-pan")).toBe(false);
   });
+});
+
+it("keeps the pick when a press on one of its dots lets go on the page (Alt-click takes the dot away)", () => {
+  const dispatch = vi.fn();
+  const { container } = renderOverlay("select", dispatch);
+  container.setAttribute("data-page-key", "floor-1:0");
+  const dot = document.createElement("button");
+  dot.setAttribute("data-poly-vertex", "1");
+  container.append(dot);
+  const mouse = { pointerId: 1, button: 0, pointerType: "mouse", clientX: 10, clientY: 10 };
+  fireEvent.pointerDown(dot, mouse);
+  dot.remove();
+  fireEvent.pointerUp(screen.getByTestId("pin-overlay"), mouse);
+  expect(dispatch).not.toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+  fireEvent.pointerDown(screen.getByTestId("pin-overlay"), mouse);
+  fireEvent.pointerUp(screen.getByTestId("pin-overlay"), mouse);
+  expect(dispatch).toHaveBeenCalledWith({ type: "PIN_DESELECTED" });
+  cleanup();
 });

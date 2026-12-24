@@ -5,9 +5,11 @@ import {
   headerCountText,
   onePage,
   parseTyped,
+  joinTransform,
   planTypedChange,
   readTransform,
   selectionKindLabel,
+  typedTransform,
 } from "./properties-panel-model";
 
 const page = { width: 600, height: 400 };
@@ -96,5 +98,23 @@ describe("properties panel model", () => {
   it("knows when the picks span pages", () => {
     const other = { ...rect("b", 0, 0, 1, 1), pageIndex: 1 };
     expect(onePage([rect("a", 0, 0, 1, 1), other])).toBe(false);
+  });
+});
+
+describe("with the PDF's own marks picked too", () => {
+  it("reads one box round both, and names both kinds", () => {
+    expect(joinTransform({ x: 10, y: 20, w: 30, h: 40 }, { x: 0, y: 50, w: 20, h: 30 })).toEqual({ x: 0, y: 20, w: 40, h: 60 });
+    expect(joinTransform(null, { x: 0, y: 50, w: 20, h: 30 })).toEqual({ x: 0, y: 50, w: 20, h: 30 });
+    expect(selectionKindLabel([], ["Polygon"])).toBe("Polygon");
+    expect(selectionKindLabel([], ["Polygon", "Line"])).toBe("Mixed");
+  });
+
+  it("turns a typed value into one change for all of them", () => {
+    const read = { x: 10, y: 20, w: 40, h: 50 };
+    expect(typedTransform(read, "x", 25)).toEqual({ kind: "move", dx: 15, dy: 0 });
+    expect(typedTransform(read, "h", 100)).toEqual({ kind: "resize", anchorX: 10, anchorY: 20, scaleX: 1, scaleY: 2 });
+    expect(typedTransform(read, "turn", -90)).toEqual({ kind: "rotate", angleDeg: 270, cx: 30, cy: 45 });
+    expect([typedTransform(read, "x", 10), typedTransform(read, "turn", 360), typedTransform({ ...read, h: 0 }, "h", 5)])
+      .toEqual([null, null, null]);
   });
 });

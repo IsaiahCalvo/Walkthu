@@ -146,6 +146,7 @@ export function StrokePointHandles({
         data-selection-handle={handleId}
         data-pan-interactive="true"
         aria-label={pointHandles[kind][index]![1]}
+        data-tip=""
         className="selection-handle-hit"
         style={{
           ...(isSecondary

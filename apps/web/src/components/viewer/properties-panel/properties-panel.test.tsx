@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { publishMarkups, resetMarkupsStore, setMarkupPageSize } from "../markups/markups-store";
+import { publishPick, registerPickMover } from "../selection/pick-move";
 import { PropertiesPanel } from "./properties-panel";
 import {
   isPropertiesPanelOpen,
@@ -95,6 +96,48 @@ describe("PropertiesPanel", () => {
     fireEvent.click(close);
     // It leaves on the panel exit time, then it is gone.
     await waitFor(() => expect(screen.queryByTestId("properties-panel")).toBeNull());
+  });
+
+  it("counts, moves and stretches the PDF's own marks with yours, in one Undo step", () => {
+    const mover = {
+      begin: () => ({ left: 0.5, top: 0.5, right: 0.6, bottom: 0.75 }),
+      preview: vi.fn(), drop: vi.fn(), cancel: vi.fn(), dropFrame: vi.fn(),
+    };
+    const forget = registerPickMover("w", "imported", "f:0", mover);
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+      publishPick("w", "imported", "f:0", {
+        count: 1, ids: ["12R"], box: mover.begin(), locked: false, transformable: true, slanted: false,
+        dragging: false, paint: [], copyable: true, panel: { pageKey: "f:0", kinds: ["Polygon"], box: mover.begin() },
+      });
+    });
+    render(<PropertiesPanel walkthroughId="w" />);
+    expect(screen.getByText("2 annotations selected")).toBeTruthy();
+    expect(screen.getByText("Mixed")).toBeTruthy();
+    const type = (label: string, value: string) => {
+      const seen: PropertiesApplyDetail[] = [];
+      const listener = (event: Event) => seen.push((event as CustomEvent).detail);
+      window.addEventListener(PROPERTIES_APPLY_EVENT, listener);
+      const input = screen.getByLabelText(label) as HTMLInputElement;
+      const before = input.value;
+      fireEvent.change(input, { target: { value } });
+      fireEvent.keyDown(input, { key: "Enter" });
+      fireEvent.blur(input);
+      window.removeEventListener(PROPERTIES_APPLY_EVENT, listener);
+      return { before, seen };
+    };
+    // One box round both: 60 to 360 across, 100 to 300 down.
+    const moved = type("X", "120");
+    expect(moved.before).toBe("60");
+    expect(mover.drop).toHaveBeenCalledWith(0.1, 0, moved.seen[0]!.groupId);
+    expect(moved.seen[0]!.groupId).toBeTruthy();
+    const wide = type("W", "600");
+    expect(wide.before).toBe("300");
+    expect(mover.dropFrame).toHaveBeenCalledWith(
+      { kind: "resize", anchorX: 60, anchorY: 100, scaleX: 2, scaleY: 1 }, { w: 600, h: 400 }, wide.seen[0]!.groupId);
+    act(() => publishPick("w", "imported", "f:0", null));
+    forget();
   });
 
   it("keeps phone Properties open when Escape cancels a field, then closes the sheet", async () => {

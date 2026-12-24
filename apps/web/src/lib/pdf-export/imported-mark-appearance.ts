@@ -226,7 +226,7 @@ export function repaintImportedMark({ doc, page, annotation, form, sourceRect, p
   };
 
   const geometry = stretchedMark({
-    subtype, ...place.to, sourceBox: place.from,
+    subtype, ...place.to, sourceBox: place.from, style,
     geometryPaths: reading?.paths ?? listed,
     drawn: reading?.drawn && { ...reading.drawn, widthPt: reading.drawn.widthPt || sourceWidth },
   });

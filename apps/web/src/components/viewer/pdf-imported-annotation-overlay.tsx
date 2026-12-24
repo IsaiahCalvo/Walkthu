@@ -28,7 +28,7 @@ import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
 import { copyOrigin, samePdf } from "@/lib/imported-copy-origin";
-import { importedQuickBarMark, importedToolFor, patchImportedPaint, resolveImportedPaint, savedImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
+import { importedMarkPoints, importedQuickBarMark, importedToolFor, patchImportedPaint, resolveImportedPaint, savedImportedPaint, supportsImportedPaint, withImportedMarkPoints } from "./selection/imported-mark-paint";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
 import {
   importedPdfAnnotationEditScopeKey,
@@ -72,6 +72,22 @@ import {
 } from "./selection/pick-move";
 import { isRightAngle } from "./selection/group-transform";
 import { IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH } from "@/lib/imported-pdf-annotation-edit-contract";
+import { POLY_SIDE_REACH_PX } from "./selection/poly-vertex-handles";
+import { suiteHandleScale } from "./selection/selection-handle-look";
+import { useVertexPick } from "./selection/use-vertex-pick";
+import type { MarkPointEdits } from "./imported-mark-point-handles";
+import { insertPolyPoint, nearestPolySide, type EditablePoly } from "./stroke-layer/poly-edit";
+import { moveLineHandle } from "./stroke-layer/line-edit";
+import { markSnapPoints, snapDrawnPoint } from "./stroke-layer/draw-snap";
+import { DrawSnapMark } from "./stroke-layer/draw-snap-mark";
+import type { DrawSnapTarget } from "@/vendor/survey-viewer/src/utils/drawSnap.js";
+import { planSnapIndex } from "@/lib/plan-snap";
+import { readMarkSnapping } from "./selection/mark-snapping";
+import type { XY } from "@/lib/appearance-paths";
+import { readMarkups } from "./markups/markups-store";
+import { importedMarkKindLabel } from "./markups/markups-model";
+import { setPropertiesPanelOpen } from "./properties-panel/properties-panel-store";
+import { isWebFeatureOn } from "@/lib/release-channel";
 import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
 
 import { sortedImportedMarks, movedImportedOrder, zOrderDirectionForKey, type ImportedShapeMove } from "@/lib/imported-shape-order";
@@ -125,6 +141,9 @@ function isImportedAnnotationEditKey(key: string) {
     key === "]"
   );
 }
+
+type DragMode = ImportedAnnotationDragMode | "point";
+type Reshape = (e: ReactPointerEvent<Element>) => PdfImportedAnnotation | null;
 
 type ImportedChange = (annotation: PdfImportedAnnotation) => PdfImportedAnnotation;
 
@@ -195,12 +214,16 @@ export function PdfImportedAnnotationOverlay({
   const layerRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{
     id: string;
-    mode: ImportedAnnotationDragMode;
+    mode: DragMode;
+    /** One of its points is held: the mark as it is with the point here. Null leaves it as it was. */
+    reshape?: Reshape;
     pointerId: number;
     startX: number;
     startY: number;
     startAngle: number;
     startAnnotation: PdfImportedAnnotation;
+    /** The mark as it was saved: a letting go puts it back. */
+    saved: PdfImportedAnnotation;
     previewAnnotation: PdfImportedAnnotation;
     /** A press on one of several picked things moves them all. */
     group: { box: PickBox; others: PickMover | null } | null;
@@ -208,7 +231,9 @@ export function PdfImportedAnnotationOverlay({
   const suppressNextLayerClickRef = useRef(false);
   // The click that ends a drag of the whole pick must not pick one mark alone.
   const groupDraggedRef = useRef(false);
-  const [capturedHandle, setCapturedHandle] = useState<ImportedAnnotationDragMode | null>(null);
+  const [capturedHandle, setCapturedHandle] = useState<DragMode | null>(null);
+  // What a dragged point landed on.
+  const [pointSnap, setPointSnap] = useState<{ target: DrawSnapTarget; screenToLocal: number } | null>(null);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number; touch: boolean } | null>(null);
   // A phone recolours from the shape's menu (the quick bar there has no discs).
   const phone = usePhoneLayout();
@@ -420,11 +445,12 @@ export function PdfImportedAnnotationOverlay({
     const drag = dragRef.current;
     dragRef.current = null;
     if (!drag) return;
+    setPointSnap(null);
     if (drag.group) {
       moverRef.current?.cancel();
       drag.group.others?.cancel();
     } else {
-      replaceAnnotation(drag.startAnnotation);
+      replaceAnnotation(drag.saved);
     }
     setCapturedHandle(null);
   }, [replaceAnnotation]);
@@ -482,6 +508,20 @@ export function PdfImportedAnnotationOverlay({
         dragging: capturedHandle !== null,
         paint: selectedAnnotations.flatMap((annotation) => importedQuickBarMark(annotation, originalPaintOf(annotation)) ?? []),
         copyable: true,
+        panel: {
+          pageKey,
+          kinds: [...new Set(selectedAnnotations.map((annotation) =>
+            importedMarkKindLabel(annotation.subtype, importedQuickBarMark(annotation, originalPaintOf(annotation)))))],
+          box: unionPickBox(selectedAnnotations
+            .filter((annotation) => !annotation.style?.locked && !isImportedTextMarkup(annotation.subtype) &&
+              !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id))
+            .map((annotation) => {
+              // As Survey's panel: the points' own box, not the PDF's wider one.
+              const points = importedMarkPoints(annotation)?.points;
+              const placed = points ? withImportedMarkPoints(annotation, undefined, points, pageWidth, pageHeight) : null;
+              return importedAnnotationPickBox(placed ?? annotation, pageWidth, pageHeight);
+            })),
+        },
       }
     : null;
   useLayoutEffect(() => {
@@ -491,6 +531,37 @@ export function PdfImportedAnnotationOverlay({
     if (!walkId) return;
     return () => publishPick(walkId, "imported", pageKey, null);
   }, [pageKey, walkId]);
+
+  // One picked line, polyline or polygon has dots on its points; a double click
+  // puts the box round it instead, as on your own marks.
+  const [boxEdit, setBoxEdit] = useState<string | null>(null);
+  const lone = picksHere && !pickedTogether ? selectedAnnotations[0]! : null;
+  const boxEditing = Boolean(boxEdit && lone?.id === boxEdit && activeTool === "select");
+  const pointShape = lone && !boxEditing && !lone.style?.locked && !unsupportedAppearanceIds.has(lone.copySourceId ?? lone.id)
+    ? importedMarkPoints(lone)
+    : null;
+  // The box hugs the shape's points; the PDF's own box can be far wider (Survey).
+  const hugged = boxEditing && lone && !lone.rotation ? importedMarkPoints(lone) : null;
+  const boxFrame = lone && hugged
+    ? withImportedMarkPoints(lone, originalPaintOf(lone), hugged.points, pageWidth, pageHeight)
+    : null;
+  useEffect(() => {
+    if (!boxEdit || boxEditing) return;
+    const frame = requestAnimationFrame(() => setBoxEdit(null));
+    return () => cancelAnimationFrame(frame);
+  }, [boxEdit, boxEditing]);
+  const polyShape: EditablePoly | null = pointShape && pointShape.kind !== "line"
+    ? { kind: pointShape.kind, points: pointShape.points }
+    : null;
+  const vertexPick = useVertexPick(lone && polyShape ? lone.id : null, (annotationId, change) => {
+    keyboardEditQueueRef.current.push({ annotationId, apply: (current) => {
+      const shape = importedMarkPoints(current);
+      const next = shape && shape.kind !== "line" ? change({ kind: shape.kind, points: shape.points }) : null;
+      return (next && withImportedMarkPoints(current, originalPaintOf(current), next.points, pageWidth, pageHeight)) ?? current;
+    } });
+    void drainKeyboardEdits();
+  });
+  const pointMenuOpen = vertexPick.menu !== null;
 
   // Escape drops the pick, as for drawings; during a drag it puts the marks
   // back and keeps them picked (Survey). It goes before the viewer's own
@@ -506,13 +577,20 @@ export function PdfImportedAnnotationOverlay({
         cancelDrag();
         return;
       }
+      // It closes a point's menu first (use-vertex-pick.ts), then the box.
+      if (pointMenuOpen) return;
       if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target) || hasBlockingEscapeOverlay()) return;
       event.preventDefault();
+      if (boxEditing) {
+        event.stopImmediatePropagation();
+        setBoxEdit(null);
+        return;
+      }
       replaceMarkSelection(walkId, { importedIds: [], pageKey });
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [cancelDrag, hasPick, pageKey, walkId]);
+  }, [boxEditing, cancelDrag, hasPick, pageKey, pointMenuOpen, walkId]);
 
   const pickedRef = useRef<PdfImportedAnnotation[]>([]);
   useLayoutEffect(() => {
@@ -680,11 +758,16 @@ export function PdfImportedAnnotationOverlay({
   // PDF's own mark opens the same menu the right click does
   // (Survey's long press, touch-long-press.ts).
   const pressedShapeRef = useRef<{ id: string; subtype: string } | null>(null);
+  const openSideMenuRef = useRef(openSideMenu);
+  useEffect(() => {
+    openSideMenuRef.current = openSideMenu;
+  });
   const shapeLongPress = useTouchLongPress(
     useCallback(
       (press: LongPress) => {
         const pressed = pressedShapeRef.current;
         if (!pressed) return;
+        if (openSideMenuRef.current({ x: press.x, y: press.y, touch: true })) return;
         selectImportedAnnotations([pressed.id], { subtype: pressed.subtype });
         setMenu({ id: pressed.id, x: press.x, y: press.y, touch: true });
       },
@@ -926,7 +1009,7 @@ export function PdfImportedAnnotationOverlay({
     };
   }
 
-  function localPoint(e: ReactPointerEvent<Element>) {
+  function localPoint(e: { clientX: number; clientY: number }) {
     const layer = layerRef.current;
     if (!layer) return { x: e.clientX / safeUserScale, y: e.clientY / safeUserScale };
     const { u, v } = clientPointToLocalFraction(
@@ -941,7 +1024,9 @@ export function PdfImportedAnnotationOverlay({
   function startDrag(
     e: ReactPointerEvent<Element>,
     annotation: PdfImportedAnnotation,
-    mode: ImportedAnnotationDragMode,
+    mode: DragMode,
+    reshape?: Reshape,
+    preview = annotation,
   ) {
     if (!canEdit || annotation.style?.locked || unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id)) return;
     e.stopPropagation();
@@ -958,11 +1043,104 @@ export function PdfImportedAnnotationOverlay({
       startY: e.clientY,
       startAngle: importedAnnotationAngleForPoint(startPoint, annotation),
       startAnnotation: annotation,
-      previewAnnotation: annotation,
+      saved: annotationsRef.current.find((candidate) => candidate.id === annotation.id) ?? annotation,
+      previewAnnotation: preview,
+      reshape,
     };
+    if (preview !== annotation) replaceAnnotation(preview);
     if (!effectiveSelectedAnnotationIds.has(annotation.id)) {
       selectImportedAnnotations([annotation.id], { subtype: annotation.subtype });
     }
+  }
+
+  /** Where a dragged point lands: Survey's snaps, as when drawing. Page px. */
+  function snapPoint(e: ReactPointerEvent<Element>, annotation: PdfImportedAnnotation, anchor: XY | null, at: XY, corner: number | null): XY {
+    const perPt = annotation.metadata.viewportScale ?? 1;
+    const layer = layerRef.current;
+    const shown = layer ? unturnedScreenSize(layer.getBoundingClientRect(), viewRotationOf(layer)).width : 0;
+    const part = ({ x, y }: XY) => ({ xPct: x / pageWidth, yPct: y / pageHeight });
+    const { point, target } = snapDrawnPoint({
+      anchor: anchor && part(anchor),
+      point: part(at),
+      event: e,
+      page: { width: pageWidth / perPt, height: pageHeight / perPt },
+      unitsPerScreenPx: shown > 0 ? pageWidth / perPt / shown : 1,
+      marks: [
+        ...markSnapPoints(readMarkups(walkId).annotationsByPage[pageKey] ?? []),
+        ...annotationsRef.current.flatMap((other) => {
+          if (other.hidden || (other.id === annotation.id && corner === null)) return [];
+          const points = importedMarkPoints(other)?.points ?? [];
+          return points.filter((_, index) => other.id !== annotation.id || index !== corner).map(part);
+        }),
+      ],
+      plan: planSnapIndex(pageKey),
+      enabled: readMarkSnapping(),
+    });
+    setPointSnap(target && { target, screenToLocal: shown > 0 ? width / shown : 1 });
+    return { x: point.xPct * pageWidth, y: point.yPct * pageHeight };
+  }
+
+  /** The spot on a side of the one picked polyline or polygon under the pointer. */
+  function sideAt(point: { clientX: number; clientY: number }) {
+    const layer = layerRef.current;
+    if (!polyShape || !lone || !layer) return null;
+    const shown = unturnedScreenSize(layer.getBoundingClientRect(), viewRotationOf(layer)).width;
+    const scale = suiteHandleScale(shown > 0 ? width / shown : 1, (lone.metadata.viewportScale ?? 1) * safeUserScale);
+    return nearestPolySide(polyShape, localPoint(point), POLY_SIDE_REACH_PX * scale / safeUserScale);
+  }
+
+  function openSideMenu(point: { x: number; y: number; touch: boolean }) {
+    const spot = sideAt({ clientX: point.x, clientY: point.y });
+    if (!spot || !lone) return false;
+    cancelDrag();
+    vertexPick.setMenu({ annotationId: lone.id, spot, ...point });
+    return true;
+  }
+  /** The dots of the one picked line, polyline or polygon. */
+  function pointEditsFor(annotation: PdfImportedAnnotation, shape: NonNullable<typeof pointShape>): MarkPointEdits {
+    const unitsPerPt = annotation.metadata.viewportScale ?? 1;
+    const withPoints = (points: readonly XY[]) =>
+      withImportedMarkPoints(annotation, originalPaintOf(annotation), points, pageWidth, pageHeight);
+    const lineReshape = (press: ReactPointerEvent<Element>, handle: number): Reshape => {
+      const from = localPoint(press);
+      const start = shape.points[0]!, end = shape.points.at(-1)!;
+      const line = { start, end, midpoint: shape.points.length === 3 ? shape.points[1]! : null };
+      return (e) => {
+        const at = localPoint(e);
+        let delta = { x: at.x - from.x, y: at.y - from.y };
+        if (handle !== 2) {
+          const [moved, fixed] = handle === 0 ? [start, end] : [end, start];
+          const landed = snapPoint(e, annotation, fixed, { x: moved.x + delta.x, y: moved.y + delta.y }, null);
+          delta = { x: landed.x - moved.x, y: landed.y - moved.y };
+        }
+        const next = moveLineHandle(line, handle, delta, unitsPerPt);
+        return withPoints(next.midpoint ? [next.start, next.midpoint, next.end] : [next.start, next.end]);
+      };
+    };
+    const cornerReshape = (points: readonly XY[], index: number): Reshape => (e) => {
+      // Shift locks the side from the previous corner.
+      const previous = points[index - 1] ?? (shape.kind === "polygon" ? points.at(-1) : points[1]);
+      const at = localPoint(e);
+      const landed = snapPoint(e, annotation, previous ?? null, {
+        x: Math.max(0, Math.min(pageWidth, at.x)),
+        y: Math.max(0, Math.min(pageHeight, at.y)),
+      }, index);
+      return withPoints(points.map((point, i) => (i === index ? landed : point)));
+    };
+    return {
+      shape,
+      pick: vertexPick,
+      unitsPerPt,
+      onDrag: (event, index) =>
+        startDrag(event, annotation, "point", shape.kind === "line" ? lineReshape(event, index) : cornerReshape(shape.points, index)),
+      onAdd: (event, side) => {
+        if (shape.kind === "line") return;
+        const added = insertPolyPoint({ kind: shape.kind, points: shape.points }, side, 0.5);
+        const preview = added && withPoints(added.points);
+        if (preview) startDrag(event, annotation, "point", cornerReshape(added.points, side + 1), preview);
+      },
+      onLetGo: cancelDrag,
+    };
   }
 
   /** Everything picked on this page, when that is more than the mark pressed. */
@@ -995,6 +1173,13 @@ export function PdfImportedAnnotationOverlay({
       drag.group.others?.preview(shift.dx, shift.dy);
       return;
     }
+    if (drag.reshape) {
+      const next = drag.reshape(e);
+      if (!next) return;
+      drag.previewAnnotation = next;
+      replaceAnnotation(next);
+      return;
+    }
     if (drag.mode === "rotate") {
       const point = localPoint(e);
       const next = rotatedImportedAnnotation(
@@ -1012,6 +1197,7 @@ export function PdfImportedAnnotationOverlay({
     }
     const { dx, dy } = localDelta(e);
     const mode = drag.mode;
+    if (mode === "point") return;
     const next = (() => {
       if (mode === "move") {
         return movedImportedAnnotation(
@@ -1041,6 +1227,7 @@ export function PdfImportedAnnotationOverlay({
     e.stopPropagation();
     dragRef.current = null;
     setCapturedHandle(null);
+    setPointSnap(null);
     if (drag.group) {
       const { box, others } = drag.group;
       if (e.type === "pointercancel" || !suppressNextLayerClickRef.current) {
@@ -1054,20 +1241,23 @@ export function PdfImportedAnnotationOverlay({
         others?.drop(shift.dx, shift.dy, groupId);
       }
     } else if (e.type === "pointercancel") {
-      replaceAnnotation(drag.startAnnotation);
+      replaceAnnotation(drag.saved);
     } else if (
-      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 3 &&
-      importedAnnotationGeometryChanged(
-        drag.startAnnotation,
-        drag.previewAnnotation,
-      )
+      // A press on "+" adds its point even when it does not move.
+      drag.reshape
+        ? drag.previewAnnotation !== drag.startAnnotation
+        : Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 3 &&
+          importedAnnotationGeometryChanged(
+            drag.startAnnotation,
+            drag.previewAnnotation,
+          )
     ) {
       void editActions.commitEdit({
-        before: drag.startAnnotation,
+        before: drag.saved,
         after: drag.previewAnnotation,
       });
     } else if (drag.previewAnnotation !== drag.startAnnotation) {
-      replaceAnnotation(drag.startAnnotation);
+      replaceAnnotation(drag.saved);
     }
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -1116,13 +1306,17 @@ export function PdfImportedAnnotationOverlay({
       onContextMenuCapture={event => {
         if (!canEdit || !(event.target instanceof Element)) return;
         const id = event.target.closest("[data-pdf-imported-annotation-id]")?.getAttribute("data-pdf-imported-annotation-id");
-        const hit = visibleAnnotations.find(annotation => annotation.id === id);
+        // The picked mark's grabbers and "+" give its menu, as on your own marks.
+        const onHandle = event.target.closest("[data-add-vertex], [data-selection-handle], [data-pdf-imported-annotation-handle]");
+        const hit = onHandle ? lone : visibleAnnotations.find(annotation => annotation.id === id);
         if (!hit || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
         // The browser's own long-press menu (Android) wins over ours.
         shapeLongPress.cancelForNativeMenu();
         event.preventDefault();
         event.stopPropagation();
         const touch = longPressMayArm((event.nativeEvent as PointerEvent).pointerType);
+        // A held finger on a side of the picked shape offers a point there; a mouse gets the mark's menu.
+        if (touch && !onHandle && hit.id === lone?.id && openSideMenu({ x: event.clientX, y: event.clientY, touch })) return;
         // Under Pan a right click opens the mark's menu and leaves the pick alone (Survey).
         if (!panning || touch) selectImportedAnnotations([hit.id], {subtype: hit.subtype});
         setMenu({id: hit.id, x: event.clientX, y: event.clientY, touch});
@@ -1165,24 +1359,42 @@ export function PdfImportedAnnotationOverlay({
               selectionMode,
             });
           }}
+          onDoubleClick={(event) => {
+            // On a side of the picked shape it adds a point. A finger holds the side instead (Survey).
+            const touch = (event.nativeEvent as PointerEvent).pointerType === "touch";
+            const spot = canEdit && !touch && annotation.id === lone?.id ? sideAt(event) : null;
+            if (spot) vertexPick.addVertex(annotation.id, spot);
+            else if (activeTool === "select" && canEdit && !pickedTogether && !annotation.style?.locked && importedMarkPoints(annotation)) {
+              setBoxEdit(annotation.id);
+            }
+          }}
           startDrag={startDrag}
           moveDrag={moveDrag}
           stopDrag={stopDrag}
         />
       ))}
+      {pointSnap && lone ? (
+        <svg aria-hidden="true" width={width} height={height} style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none", zIndex: 3 }}>
+          <DrawSnapMark target={pointSnap.target} screenToLocal={pointSnap.screenToLocal}
+            unitToLocal={(lone.metadata.viewportScale ?? 1) * safeUserScale} />
+        </svg>
+      ) : null}
       {interactive && !isReadonly && editScope && !pickedTogether
         ? selectedAnnotations.map((selectedAnnotation) => (
             unsupportedAppearanceIds.has(selectedAnnotation.copySourceId ?? selectedAnnotation.id) ? null :
             <PdfImportedAnnotationSelectionBox
               key={selectedAnnotation.id}
-              selectedAnnotation={selectedAnnotation}
+              selectedAnnotation={boxFrame ?? selectedAnnotation}
               fixed={isImportedTextMarkup(selectedAnnotation.subtype)}
               selectedBox={scaledImportedAnnotationBox(
-                selectedAnnotation,
+                boxFrame ?? selectedAnnotation,
                 userScale,
               )}
               mark={importedQuickBarMark(selectedAnnotation,annotationAppearances.get(selectedAnnotation.copySourceId ?? selectedAnnotation.id)?.originalPaint)}
               onStyle={(patch, meta) => restyle(selectedAnnotation, patch, meta)}
+              pointEdits={pointShape ? pointEditsFor(selectedAnnotation, pointShape) : undefined}
+              userScale={safeUserScale}
+              onProperties={isWebFeatureOn("properties-panel") ? () => setPropertiesPanelOpen(true) : undefined}
               onMore={selectedAnnotations.length === 1
                 ? point => setMenu({...point, id: selectedAnnotation.id}) : undefined}
               onComment={canEdit && selectedAnnotations.length === 1
@@ -1201,8 +1413,9 @@ export function PdfImportedAnnotationOverlay({
               } : undefined}
               onAngle={rotation => {
                 if(!canEdit || selectedAnnotation.style?.locked) return;
-                const after = clampImportedAnnotationToPage({...selectedAnnotation,rotation},pageWidth,pageHeight);
-                if (!importedAnnotationGeometryChanged(selectedAnnotation,after)) return;
+                const from = boxFrame ?? selectedAnnotation;
+                const after = clampImportedAnnotationToPage({...from,rotation},pageWidth,pageHeight);
+                if (!importedAnnotationGeometryChanged(from,after)) return;
                 replaceAnnotation(after);
                 void editActions.commitEdit({before:selectedAnnotation,after});
               }}
@@ -1221,6 +1434,10 @@ export function PdfImportedAnnotationOverlay({
         onColour={phone && supportsImportedPaint(menuAnnotation) ? () => setColourFor(menuAnnotation.id) : undefined}
         onComment={editScope
           ? () => requestImportedShapeComments(editScope, menuAnnotation) : undefined}
+        onProperties={phone && isWebFeatureOn("properties-panel") ? () => {
+          if (!effectiveSelectedAnnotationIds.has(menuAnnotation.id)) selectImportedAnnotations([menuAnnotation.id], { subtype: menuAnnotation.subtype });
+          setPropertiesPanelOpen(true);
+        } : undefined}
         onArrange={direction => arrange(menuAnnotation.id, direction)} onClose={() => setMenu(null)} />}
       {canEdit && phone ? (
         <ImportedShapeColourSheet
