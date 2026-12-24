@@ -32,6 +32,8 @@ export function reportBrowserCrash(
   kind: CrashKind,
   error: unknown,
   win: Window | undefined = globalThis.window,
+  /** The code the crash screen shows, so the record can be found by it. */
+  reportId?: string,
 ): void {
   const err = error instanceof Error ? error : null;
   const message =
@@ -39,6 +41,7 @@ export function reportBrowserCrash(
     (typeof error === "string" ? error : error == null ? null : String(error));
   const args = toReportClientErrorArgs({
     kind,
+    reportId,
     message,
     stack: err?.stack ?? null,
     route: win?.location?.pathname ?? null,

@@ -14,6 +14,7 @@ import { buttonClass } from "@/components/upload/home/home-control-classes";
 import { LinkPasswordForm } from "@/components/link-password-form";
 import { isLinkPasswordStatus, isMissingFunction, linkPasswordMessage, type LinkPasswordStatus } from "@/lib/link-password";
 import { createClient } from "@/utils/supabase/client";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 type Redeemed = { status?: string; walkthrough_id?: string };
 
@@ -131,7 +132,7 @@ export function GuestJoin() {
       setAsked(status);
       setBusy(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not open the guest link.");
+      setError(failureWords("Could not open the guest link.", err));
       setBusy(false);
     }
   }

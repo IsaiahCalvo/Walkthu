@@ -42,7 +42,7 @@ export type LiveStroke = {
   penType?: PenType;
   /** Finalized per-point width factors (computed on pointerup for variable pens). */
   penWidths?: number[];
-  shapeTool?: ShapeToolId;
+  shapeTool?: ShapeToolId | "hyperlink";
   shapeStroke?: AnnotationStroke;
 };
 
@@ -79,6 +79,8 @@ export function isStrokeLayerTool(tool: ToolId): boolean {
     tool === "text" ||
     tool === "callout" ||
     tool === "stamp" ||
+    tool === "counter" ||
+    tool === "hyperlink" ||
     tool === "text-highlight" ||
     isShapeTool(tool) ||
     isClickPathTool(tool)

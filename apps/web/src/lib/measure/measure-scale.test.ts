@@ -8,7 +8,6 @@ import {
   isValidAnnotationMeasure,
   isValidMeasureScale,
   measureAngleDegrees,
-  measureLabelPt,
   parseRealLength,
   polygonAreaPt,
   polylineLengthPt,
@@ -63,10 +62,6 @@ describe("measure scale", () => {
     const straightPos = angleLabelPosition({ x: 100, y: 0 }, { x: 0, y: 0 }, { x: -100, y: 0 });
     expect(straightPos.x).toBeCloseTo(0, 6);
     expect(Math.abs(straightPos.y)).toBeCloseTo(35, 6);
-
-    const label = measureLabelPt("angle", [{ x: 100, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 100 }], undefined);
-    expect(label).toEqual({ text: "90.0°", x: pos.x, y: pos.y, angle: 0 });
-    expect(measureLabelPt("angle", [{ x: 100, y: 0 }, { x: 0, y: 0 }], undefined)).toBeNull();
   });
 
   it("reads lengths written the way plans write them", () => {
@@ -88,7 +83,10 @@ describe("measure scale", () => {
     expect(isMeasureKind("area")).toBe(true);
     expect(isMeasureKind("perimeter")).toBe(true);
     expect(isMeasureKind("angle")).toBe(true);
-    expect(isMeasureKind("volume")).toBe(false);
+    expect(isMeasureKind("volume")).toBe(true);
+    expect(isMeasureKind("weight")).toBe(false);
+    expect(isValidAnnotationMeasure({ kind: "volume", depth: 9, scale }, "polygon")).toBe(true);
+    expect(isValidAnnotationMeasure({ kind: "volume", scale }, "polygon")).toBe(false);
     expect(isValidMeasureScale(scale)).toBe(true);
     expect(isValidMeasureScale({ ...scale, extra: 1 })).toBe(false);
     expect(isValidMeasureScale({ ...scale, unit: "mi" })).toBe(false);

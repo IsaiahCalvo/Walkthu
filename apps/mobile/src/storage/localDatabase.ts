@@ -1070,7 +1070,7 @@ export async function storePlanMarks(userId: string, marks: PlanMark[], edit?: "
         const mutationId = createUuid();
         if (edit === "update") {
           const mutation = { walkthroughId: mark.walkthrough_id, mutationId, operations: [operation] };
-          if (new TextEncoder().encode(JSON.stringify(mutation)).byteLength > 512 * 1024) {
+          if (new TextEncoder().encode(JSON.stringify(mutation)).byteLength > MAX_OPERATION_BYTES) {
             throw new Error("This mark is too large to sync. Edit it on the web.");
           }
         }
@@ -1102,7 +1102,7 @@ export type LocalAnnotationMutationResult =
   | { ok: false; reason: string };
 
 const MAX_MUTATION_OPERATIONS = 500;
-const MAX_OPERATION_BYTES = 512 * 1024;
+const MAX_OPERATION_BYTES = 1024 * 1024;
 
 function readOperation(value: unknown): LocalAnnotationOperation | null {
   const op = value as Record<string, unknown> | null;

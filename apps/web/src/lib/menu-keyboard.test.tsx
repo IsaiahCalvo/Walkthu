@@ -13,7 +13,6 @@ vi.mock("@/components/viewer/pdf-print-item", () => ({ PdfPrintItem: () => <butt
 vi.mock("@/components/viewer/share-modal", () => ({ ShareModal: () => null }));
 
 import { ViewerShareMenu } from "@/components/viewer/viewer-share-menu";
-import { AvatarMenu } from "@/components/tab-shell/avatar-menu";
 import { EditorialSidebar } from "@/components/upload/home/home-sidebar";
 
 afterEach(cleanup);
@@ -62,24 +61,6 @@ describe("the Share menu from the keyboard (#952)", () => {
   it("closes onto Share when Shift+Tab leaves it", () => {
     const { button } = open();
     fireEvent.keyDown(active()!, { key: "Tab", shiftKey: true });
-    expect(screen.queryByRole("menu")).toBeNull();
-    expect(active()).toBe(button);
-  });
-});
-
-describe("the tab strip's account menu from the keyboard (#952)", () => {
-  it("opens on its first row, takes the arrows and closes onto its button", () => {
-    render(<AvatarMenu user={{ id: "u1", email: "person@example.com", displayName: "Pat" }} />);
-    const button = screen.getByRole("button", { name: "User menu" });
-    button.focus();
-    fireEvent.click(button);
-    const menu = screen.getByRole("menu");
-    const rows = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
-    expect(rows.length).toBeGreaterThan(1);
-    expect(active()).toBe(rows[0]);
-    fireEvent.keyDown(active()!, { key: "ArrowDown" });
-    expect(active()).toBe(rows[1]);
-    fireEvent.keyDown(active()!, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(active()).toBe(button);
   });

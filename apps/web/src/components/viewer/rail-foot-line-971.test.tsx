@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 // Walkthru #971: the left rail's foot drew two hairlines with an empty gap.
-// Owner 2026-12-08: the sync status left the foot for the dot on your picture
-// (tab strip), so the foot holds only its buttons, under its one top line.
+// Owner 2026-12-24 (KAL-999): the foot is Survey's. Toolbars and Keyboard
+// shortcuts, then under the one line History and your picture, whose dot is
+// the sync status.
 
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FloorRail } from "./floor-rail";
+import { PhoneWalkFrameProvider } from "./phone-walk-frame";
 import { useSyncTracked } from "@/lib/sync-badge-target";
 
 vi.mock("./floor-rail-sheets-panel", () => ({ SheetsPanel: () => <div>Pages body</div> }));
@@ -14,6 +16,9 @@ vi.mock("./floor-rail-bookmarks-panel", () => ({ BookmarksPanel: () => <div>Book
 vi.mock("./floor-rail-markups-panel", () => ({ MarkupsPanel: () => <div>Markups body</div> }));
 vi.mock("./floor-rail-comments-panel", () => ({ CommentsPanel: () => <div>Comments body</div> }));
 vi.mock("./floor-rail-layers-panel", () => ({ LayersPanel: () => <div>Layers body</div> }));
+vi.mock("./floor-rail-history-panel", () => ({ HistoryPanel: () => <div>History body</div> }));
+vi.mock("@/lib/use-signed-out", () => ({ useSignedOut: () => false }));
+vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
 vi.mock("./viewer-mode", () => ({ useViewerMode: () => ({ mode: "edit", deviceFile: false }) }));
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: (key: string) => key === "sync-status" }));
 vi.mock("./use-floor-rail-thumbnails", () => ({
@@ -29,8 +34,8 @@ vi.mock("./floor-rail-model", () => ({
 
 afterEach(cleanup);
 
-function rail(footerAction: React.ReactNode) {
-  return render(
+function railNode(footerAction: React.ReactNode) {
+  return (
     <FloorRail
       walkthroughId="w"
       floors={[]}
@@ -44,30 +49,61 @@ function rail(footerAction: React.ReactNode) {
       onJump={vi.fn()}
       onJumpToSearchResult={vi.fn()}
       footerAction={footerAction}
-    />,
+    />
   );
 }
+
+const rail = (footerAction: React.ReactNode) => render(railNode(footerAction));
 
 function Tracked({ id }: { id: string }) {
   return <span data-testid="tracked">{String(useSyncTracked(id))}</span>;
 }
 
-describe("the rail's foot (#971, owner 2026-12-08)", () => {
+describe("the rail's foot (#971, KAL-999)", () => {
   it("shows no sync status of its own and draws one line above its buttons", async () => {
     rail(<button type="button">Pinned tools</button>);
     await act(async () => {});
     expect(screen.queryByTestId("sync-status")).toBeNull();
     const actions = document.querySelector("[data-rail-foot-actions]") as HTMLElement;
     expect(actions.contains(screen.getByRole("button", { name: "Pinned tools" }))).toBe(true);
-    expect(actions.className).not.toMatch(/border-b/);
-    const foot = actions.closest(".mt-auto") as HTMLElement;
+    expect(actions.className).not.toMatch(/border-[bt]/);
+    expect([...actions.querySelectorAll("button")].map((button) => button.getAttribute("aria-label") ?? button.textContent)).toEqual([
+      "Toolbars",
+      "Keyboard shortcuts",
+      "Pinned tools",
+    ]);
+    const foot = document.querySelector("[data-presence-footer='collapsed']") as HTMLElement;
     expect(foot.className).toMatch(/(^|\s)border-t(\s|$)/);
+    expect(foot.contains(screen.getByRole("button", { name: "History" }))).toBe(true);
   });
 
-  it("has no foot at all with no buttons", async () => {
+  it("holds your picture under History, which opens the account menu", async () => {
+    render(
+      <PhoneWalkFrameProvider value={{ onBack: vi.fn(), onRename: vi.fn(), user: { id: "u1", email: "pat@example.com", displayName: "Pat Doe" }, onOpenHome: vi.fn() }}>
+        {railNode(null)}
+      </PhoneWalkFrameProvider>,
+    );
+    await act(async () => {});
+    const foot = document.querySelector("[data-presence-footer='collapsed']") as HTMLElement;
+    const picture = screen.getByRole("button", { name: "Open account menu" });
+    expect(foot.contains(picture)).toBe(true);
+    const history = screen.getByRole("button", { name: "History" });
+    expect(history.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(picture);
+    const menu = screen.getByRole("menu", { name: "Account menu" });
+    expect([...menu.querySelectorAll("[role='menuitem']")].map((row) => row.textContent?.trim())).toEqual(
+      expect.arrayContaining(["Settings / Account", "Connected Storage", "Keyboard shortcuts", "Sign out"]),
+    );
+  });
+
+  it("opens History beside the rail, with the picture and History in one band under it", async () => {
     rail(null);
     await act(async () => {});
-    expect(document.querySelector("[data-rail-foot-actions]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "History" }));
+    expect(screen.getByText("History body")).toBeTruthy();
+    expect(document.querySelector("[data-presence-footer='collapsed']")).toBeNull();
+    const band = document.querySelector("[data-presence-footer='expanded']") as HTMLElement;
+    expect(band.contains(screen.getByRole("button", { name: "History" }))).toBe(true);
   });
 
   it("tells the avatar that this walk syncs while it is open", async () => {

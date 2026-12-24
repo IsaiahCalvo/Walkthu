@@ -6,6 +6,7 @@ import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kv
 import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "@/lib/suite/kvjob-nodes-left-out";
 import { fileNameFrom, saveBlob } from "./export-download";
 import { PackageRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export type JobFile = { blob: Blob; name: string; warning: string };
 
@@ -47,7 +48,7 @@ export function JobFileMenuItem({ walkthroughId, title, onDone }: {
       setWarning(made.current.warning);
       if (!made.current.warning) onDone?.();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not make the job file.");
+      setError(failureWords("Could not make the job file.", caught));
     } finally {
       setBusy(false);
     }

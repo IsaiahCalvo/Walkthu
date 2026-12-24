@@ -1,12 +1,14 @@
+import { counterDrawing, counterOutline } from "@/lib/counter-marks";
 import { calloutHeadParts, pathArrowheads, type ArrowheadPart } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
-import { DIMENSION_EXTENSION_PT, dimensionLine, isDimensionLine } from "@/lib/measure/measure-marks";
+import { DIMENSION_EXTENSION_PT } from "@/vendor/survey-viewer/src/utils/measure/dimensionLine";
 import { stampLayout } from "@/lib/stamp-layout";
 import { textBoxFrame } from "@/lib/text-format";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { PX_PER_PT } from "../stroke-layer/callout-leader";
 import { outlineGeometryToSvgPath, visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
+import { strokeDimension } from "../stroke-layer/measured-mark";
 import { cloudFillSvgPath, cloudSvgPath, hasArrowheads, shapeFill, textBoxCloudSvgPath } from "../stroke-layer/shape-decor";
 import { segmentsToSvgPath, type StrokePoint } from "../stroke-layer/stroke-path";
 import { textBoxRingFrame, textWordRects, withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
@@ -108,6 +110,12 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
     }
     return paths;
   }
+  const pin = stroke.counter ? counterDrawing(stroke, { width: w, height: h }) : null;
+  if (pin) {
+    // The whole drop, tail and all.
+    addChain(counterOutline(pin), 0, true, "nonzero");
+    return paths;
+  }
   stroke = withFittedTextBoxHeight(stroke, w, h);
   const geometry = visibleGeometry(stroke);
   if (!geometry) return paths;
@@ -167,20 +175,20 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
       return paths;
     }
   }
-  if (first && isDimensionLine(stroke.measure?.kind, first)) {
+  if (first && stroke.measure?.kind === "length") {
     // A Length's ink lies beside its two points, as a dimension line.
-    const line = dimensionLine(project(first).map((p) => ({ x: p.x / cloudScale, y: p.y / cloudScale })),
-      stroke.widthPx / cloudScale, stroke.measure!.scale);
+    const line = strokeDimension(stroke, { width: w / cloudScale, height: h / cloudScale }, w);
     const back = (points: readonly Point[]) => points.map((p) => ({ x: p.x * cloudScale, y: p.y * cloudScale }));
     if (line) {
-      addChain(back([line.geo.a, line.geo.b]), stroke.widthPx);
-      for (const extension of line.geo.extensions) addChain(back(extension), DIMENSION_EXTENSION_PT * cloudScale);
+      const { geo } = line.layout;
+      addChain(back([geo.a, geo.b]), stroke.widthPx);
+      for (const extension of geo.extensions) addChain(back(extension), DIMENSION_EXTENSION_PT * cloudScale);
       if (!erase) addChain(project(first), stroke.widthPx);
       return paths;
     }
   }
   const cloud = cloudSvgPath(stroke, w, h, cloudScale);
-  const fill = (shapeFill(stroke)?.fillOpacity ?? 0) > 0 || Boolean(stroke.image);
+  const fill = (shapeFill(stroke)?.fillOpacity ?? 0) > 0 || Boolean(stroke.image || stroke.link);
   if (cloud) {
     add(cloud, stroke.widthPx);
     if (fill) add(cloudFillSvgPath(stroke, w, h, cloudScale), 0, "nonzero");

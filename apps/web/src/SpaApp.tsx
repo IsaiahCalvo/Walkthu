@@ -8,6 +8,7 @@ import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
 import { AppearanceSync } from "@/components/appearance-sync";
+import { AppCrashBoundary } from "@/components/crash/app-crash-boundary";
 import { CrashReporter } from "@/components/crash/crash-reporter";
 import DevLogger from "@/components/dev/dev-logger";
 import { FocusRingSource } from "@/components/focus-ring-source";
@@ -259,8 +260,10 @@ function SpaShell() {
 
 export function SpaApp() {
   return (
-    <SpaRouterProvider>
-      <SpaShell />
-    </SpaRouterProvider>
+    <AppCrashBoundary>
+      <SpaRouterProvider>
+        <SpaShell />
+      </SpaRouterProvider>
+    </AppCrashBoundary>
   );
 }

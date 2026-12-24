@@ -6,6 +6,7 @@ import {
   maxCloudTranscriptionSecondsForBillingPlan,
   type BillingPlanId,
 } from "./account-plan";
+import { dbErrorReason } from "@/lib/db-error-reason";
 
 export type CloudTranscriptionUsageSettlementPayload = {
   organizationId?: string | null;
@@ -356,7 +357,7 @@ export async function reserveCloudTranscriptionMinutes(input: {
   if (error) {
     return {
       ok: false,
-      reason: error.message ?? "Could not check cloud transcription usage.",
+      reason: dbErrorReason(error, "Could not check cloud transcription usage. Try again."),
     };
   }
 

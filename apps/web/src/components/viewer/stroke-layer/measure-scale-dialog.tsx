@@ -51,32 +51,41 @@ import "./measure-scale-dialog.css";
 const ARCHITECTURAL = MEASURE_PRESETS.filter((preset) => preset.unit === "ft");
 const RATIO = MEASURE_PRESETS.filter((preset) => preset.unit !== "ft");
 
-export type ApplyScaleOptions = { allPages: boolean; setDefault: boolean };
+export type ApplyScaleOptions = {
+  allPages: boolean;
+  setDefault: boolean;
+  /** Measurements on a scale of their own take this one too. */
+  resetOwn: boolean;
+};
 
 /**
  * Survey's "Set page scale" (MeasureScaleDialog.jsx): with a drawn calibration
  * line it asks that line's real length; without one, a printed scale, a custom
- * one, or "Calibrate instead". Survey's third switch ("Apply to existing
- * measurements") is left out: it is for marks with a scale of their own, and
- * every Walkthru measurement follows its page's scale.
+ * one, or "Calibrate instead". From the Measurement card it adds or edits one
+ * measurement's own scale: the custom row, Title, Units and Precision only.
  */
 export function MeasureScaleDialog({
   pageNumber,
-  pageCount,
-  lengthPt,
+  pageCount = 1,
+  lengthPt = null,
   currentScale,
   onApply,
   onCalibrate,
   onCancel,
+  markMode = null,
+  editIndex = -1,
 }: {
   pageNumber: number;
-  pageCount: number;
+  pageCount?: number;
   /** The drawn calibration line's length in PDF points. */
-  lengthPt: number | null;
+  lengthPt?: number | null;
   currentScale: MeasureScale | null;
   onApply: (scale: MeasureScale, options: ApplyScaleOptions) => void;
   onCalibrate: () => void;
   onCancel: () => void;
+  markMode?: "add" | "edit" | null;
+  /** The custom scale an edit replaces in the list. */
+  editIndex?: number;
 }) {
   const calibrating = lengthPt !== null && lengthPt > 0;
   const [real, setReal] = useState("");
@@ -91,11 +100,13 @@ export function MeasureScaleDialog({
   const [recentPick, setRecentPick] = useState<number | null>(null);
   const [allPages, setAllPages] = useState(false);
   const [setDefault, setSetDefault] = useState(false);
+  const [resetOwn, setResetOwn] = useState(false);
   const [custom, setCustom] = useState(
     () =>
-      !calibrating &&
-      Boolean(currentScale?.display) &&
-      !MEASURE_PRESETS.some((each) => each.label === currentScale?.label),
+      Boolean(markMode) ||
+      (!calibrating &&
+        Boolean(currentScale?.display) &&
+        !MEASURE_PRESETS.some((each) => each.label === currentScale?.label)),
   );
   const [display, setDisplay] = useState<MeasureDisplay>(
     () => currentScale?.display ?? displayForScaleUnit(startUnit),
@@ -154,9 +165,10 @@ export function MeasureScaleDialog({
     event.preventDefault();
     event.stopPropagation();
     if (!scale) return;
+    if (markMode === "edit" && editIndex >= 0) forgetCustomMeasureScale(editIndex);
     if (scale.custom) rememberCustomMeasureScale(scale);
-    rememberRecentMeasureScale(scale);
-    onApply(copyMeasureScale(scale), { allPages: allPages && pageCount > 1, setDefault });
+    if (!markMode) rememberRecentMeasureScale(scale);
+    onApply(copyMeasureScale(scale), { allPages: allPages && pageCount > 1, setDefault, resetOwn });
   };
 
   const chip = (key: string, label: ReactNode, active: boolean, onPick: () => void) => (
@@ -190,6 +202,7 @@ export function MeasureScaleDialog({
       }),
     );
 
+  const name = markMode === "edit" ? "Edit scale" : markMode ? "Add scale" : "Set page scale";
   return createPortal(
     <DialogScrim
       onClose={onCancel}
@@ -202,17 +215,18 @@ export function MeasureScaleDialog({
       <form
         role="dialog"
         aria-modal="true"
-        aria-label="Set page scale"
+        aria-label={name}
         data-measure-scale-dialog=""
         className="measure-scale__card"
         onSubmit={submit}
       >
         <div className="measure-scale__head">
           <div className="min-w-0">
-            <div className="measure-scale__title">Set page scale</div>
+            <div className="measure-scale__title">{name}</div>
             <div className="measure-scale__sub">
-              Page {pageNumber}
-              {currentScale ? ` · now ${currentScale.label}` : " · no scale yet"}
+              {markMode
+                ? "For this measurement; kept under Custom scales"
+                : `Page ${pageNumber}${currentScale ? ` · now ${currentScale.label}` : " · no scale yet"}`}
             </div>
           </div>
           <DialogCloseButton onClick={onCancel} touchTarget />
@@ -247,16 +261,20 @@ export function MeasureScaleDialog({
             </>
           ) : (
             <>
-              <div className="measure-scale__label">Scale</div>
-              {chips(
-                "Scale kind",
+              {markMode ? null : (
                 <>
-                  {chip("preset", "Preset", !custom, () => setCustom(false))}
-                  {chip("custom", "Custom", custom, () => setCustom(true))}
-                </>,
-                "pair",
+                  <div className="measure-scale__label">Scale</div>
+                  {chips(
+                    "Scale kind",
+                    <>
+                      {chip("preset", "Preset", !custom, () => setCustom(false))}
+                      {chip("custom", "Custom", custom, () => setCustom(true))}
+                    </>,
+                    "pair",
+                  )}
+                </>
               )}
-              {customs.length > 0 ? (
+              {!markMode && customs.length > 0 ? (
                 <>
                   <div className="measure-scale__label">Custom scales</div>
                   {chips(
@@ -362,7 +380,7 @@ export function MeasureScaleDialog({
                   {chips("Ratio scale", presetChips(RATIO))}
                 </>
               )}
-              <button type="button" data-plain-states className="measure-scale__calibrate" onClick={onCalibrate}>
+              {markMode ? null : <button type="button" data-plain-states className="measure-scale__calibrate" onClick={onCalibrate}>
                 <span className="measure-scale__calibrate-glyph" aria-hidden="true">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 20 20 4" />
@@ -373,7 +391,7 @@ export function MeasureScaleDialog({
                   <span className="measure-scale__calibrate-title">Calibrate instead</span>
                   <span className="measure-scale__calibrate-sub">Draw a line over a known distance</span>
                 </span>
-              </button>
+              </button>}
             </>
           )}
           <div className="measure-scale__formats">
@@ -432,11 +450,19 @@ export function MeasureScaleDialog({
               </PillMenu>
             </div>
           </div>
-          <label className="measure-scale__check">
-            <input type="checkbox" checked={setDefault} onChange={(event) => setSetDefault(event.target.checked)} />
-            Set as default (new drawings start at this scale)
-          </label>
-          {pageCount > 1 ? (
+          {markMode ? null : (
+            <>
+              <label className="measure-scale__check">
+                <input type="checkbox" checked={resetOwn} onChange={(event) => setResetOwn(event.target.checked)} />
+                Apply to existing measurements (ones on their own scale too)
+              </label>
+              <label className="measure-scale__check">
+                <input type="checkbox" checked={setDefault} onChange={(event) => setSetDefault(event.target.checked)} />
+                Set as default (new drawings start at this scale)
+              </label>
+            </>
+          )}
+          {pageCount > 1 && !markMode ? (
             <>
               <div className="measure-scale__label">Apply to</div>
               {chips(
@@ -455,7 +481,7 @@ export function MeasureScaleDialog({
             Cancel
           </button>
           <button type="submit" className={`${buttonClass("primary")} min-w-[72px]`} disabled={!scale}>
-            Apply
+            {markMode === "edit" ? "Save" : markMode ? "Add" : "Apply"}
           </button>
         </div>
       </form>

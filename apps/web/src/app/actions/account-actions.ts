@@ -26,6 +26,7 @@ import {
 } from "@/lib/account-deletion";
 import { ACCOUNT_DELETION_NOT_TYPED, isAccountDeletionConfirmed } from "@/lib/account-deletion-words";
 import { publicAppUrl } from "@/lib/public-app-url";
+import { dbErrorReason } from "@/lib/db-error-reason";
 
 // ---------------------------------------------------------------------------
 // Settings — display name + account preferences persist to Supabase Auth
@@ -94,7 +95,7 @@ export async function updateDisplayNameAction(
   const { data, error } = await supabase.auth.updateUser({
     data: accountNameMetadata(trimmed),
   });
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not save your name. Try again.") };
   const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
   const value = accountNameFromMetadata(meta) ?? trimmed;
   return { ok: true, displayName: value };
@@ -148,7 +149,7 @@ export async function updateAccountSettingsAction(
         ? { preferences: cleanPrefs }
         : { ...accountNameMetadata(trimmedName), preferences: cleanPrefs },
   });
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not save your settings. Try again.") };
   const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
   const savedName = accountNameFromMetadata(meta) ?? trimmedName ?? "";
   return { ok: true, displayName: savedName, preferences: parseUserPreferences(meta.preferences) };
@@ -171,7 +172,7 @@ export async function saveCustomStampsAction(words: unknown): Promise<SaveCustom
     customStamps: normalizeCustomStamps(words),
   };
   const { data, error } = await supabase.auth.updateUser({ data: { preferences } });
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not save your stamps. Try again.") };
   const saved = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
   return { ok: true, preferences: parseUserPreferences(saved.preferences) };
 }
@@ -234,7 +235,7 @@ async function requireOrganizationRole(input: {
     .eq("user_id", input.userId)
     .eq("status", "active")
     .maybeSingle();
-  if (error) return { ok: false, reason: error.message, status: 500 };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not check your workspace. Try again."), status: 500 };
   if (!data) return { ok: false, reason: "Workspace not found.", status: 404 };
   return { ok: true, role: normalizeOrganizationRole(data.role) };
 }
@@ -394,7 +395,7 @@ export async function inviteOrganizationMemberAction(input: {
     },
     { onConflict: "organization_id,invited_email" },
   ).select("id").maybeSingle();
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not make the invite. Try again.") };
   const invitePath = `/invites/${token}`;
   const appUrl = publicAppUrl() || "http://localhost:3000";
   const emailResult = await sendCompanyInviteEmail({
@@ -447,7 +448,7 @@ export async function updateOrganizationMemberRoleAction(input: {
     .update({ role: input.role, updated_at: new Date().toISOString() })
     .eq("id", input.memberId)
     .eq("organization_id", input.organizationId);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not change that role. Try again.") };
   revalidatePath("/");
   return { ok: true };
 }
@@ -483,7 +484,7 @@ export async function removeOrganizationMemberAction(input: {
     })
     .eq("id", input.memberId)
     .eq("organization_id", input.organizationId);
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not remove that person. Try again.") };
   revalidatePath("/");
   return { ok: true };
 }
@@ -513,7 +514,7 @@ export async function cancelOrganizationInviteAction(input: {
     .eq("status", "pending")
     .select("id")
     .maybeSingle();
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not cancel that invite. Try again.") };
   if (!data) return { ok: false, reason: "That invite was already used or cancelled." };
   revalidatePath("/");
   return { ok: true };

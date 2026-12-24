@@ -143,6 +143,18 @@ test("buildVercelOutput produces a runnable Build Output API v3 bundle serving /
   }
 });
 
+test("a signature's phone link opens Survey's signing page before the app", () => {
+  const { routes } = createBuildOutputConfig();
+  const at = routes.findIndex((route) => route.status === 307);
+  assert.ok(at < routes.findIndex((route) => route.handle === "filesystem"));
+  const token = "00000000-0000-4000-8000-000000000001";
+  assert.equal(
+    `/sign/${token}`.replace(new RegExp(routes[at].src), routes[at].headers.Location),
+    `https://survey.kalvoe.com/sign/${token}`,
+  );
+  assert.doesNotMatch("/sign/other", new RegExp(routes[at].src));
+});
+
 test("only Teams routes can be embedded", () => {
   const routes = createBuildOutputConfig().routes;
   for (const pathname of ["/teams", "/teams/", "/teams/setup", "/teams-copy", "/"]) {

@@ -1,16 +1,15 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import { measureToolForKind } from "../stroke-layer/measure-tool";
 import type { QuickBarMark } from "./selection-quick-bar";
 
 type PickedMark = { kind: "pen" | "highlighter"; stroke: AnnotationStroke };
 
-/** The tool that makes a mark, or null for a picture, stamp or text highlight. */
+/** The tool that makes a mark, or null for a picture, stamp, Counter pin or text highlight. */
 function toolOfMark({ kind, stroke }: PickedMark): string | null {
-  if (stroke.image || stroke.textMarkup || stroke.text?.kind === "stamp") return null;
+  if (stroke.image || stroke.counter || stroke.textMarkup || stroke.text?.kind === "stamp") return null;
   if (stroke.text) return stroke.text.kind;
   const shape = stroke.shape?.kind;
-  if (stroke.measure) {
-    return shape === "polygon" ? "measure-area" : shape === "polyline" ? "measure-perimeter" : "measure-length";
-  }
+  if (stroke.measure) return measureToolForKind(stroke.measure.kind);
   return shape ? `shape-${shape}` : kind;
 }
 
@@ -22,6 +21,10 @@ const SAME_KIND: Record<string, string> = {
   "measure-area": "measure",
   "measure-perimeter": "measure",
   "measure-length": "measure",
+  "measure-angle": "measure",
+  "measure-polylength": "measure",
+  "measure-wall-area": "measure",
+  "measure-volume": "measure",
 };
 
 /**

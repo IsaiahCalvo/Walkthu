@@ -9,6 +9,7 @@ import { GoogleDriveSaveError, googleDriveToken, listGooglePdfs, openGooglePdf, 
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
 import { openSignInTab } from "@/lib/sign-in-tab";
 import { BUTTON, BUTTON_PRIMARY, PAGE_COUNT } from "./home-control-classes";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 type Picker = { setVisible: (visible: boolean) => void };
 type PickerView = {
@@ -115,7 +116,7 @@ export function GoogleDrivePicker({ disabled, onPicked, onPickerVisibility }: {
       setNeedsSignIn(true);
       setFiles(null);
     }
-    setError(error instanceof Error ? error.message : "Could not open Google Drive. Try again.");
+    setError(failureWords("Could not open Google Drive. Try again.", error));
     setBusy("");
   }
 

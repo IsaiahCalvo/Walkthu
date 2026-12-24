@@ -1,5 +1,4 @@
 import { isClosedShape } from "@/lib/line-dash";
-import { isDimensionLine } from "@/lib/measure/measure-marks";
 // Map Walkthrough's stored annotation shapes into the normalized
 // ExportAnnotation model the adapters consume. This is the ONLY module that
 // knows about AnnotationStroke's storage layout (freehand centerline, post-
@@ -15,6 +14,7 @@ import { isDimensionLine } from "@/lib/measure/measure-marks";
 // text-markup quad, so /Ink with a CA opacity is the faithful representation.
 
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { counterPinColor } from "@/lib/counter-marks";
 import type { PctPoint } from "./coordinate-space";
 import type { ExportAnnotation } from "./export-annotation";
 import { UnsupportedPdfExportError } from "./errors";
@@ -26,6 +26,8 @@ export type ExportSourceAnnotation = {
   id: string;
   kind: "pen" | "highlighter";
   stroke: CanonicalAnnotationStroke;
+  /** The plan it is on: a link only opens pages of the same one. */
+  floorId?: string;
 };
 
 function toPctPoints(
@@ -231,6 +233,38 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
     }];
   }
 
+  if (stroke.link) {
+    const { link } = stroke;
+    const ring = stroke.geometry.type === "centerline" ? toPctPoints(stroke.geometry.segments[0] ?? []) : [];
+    if (ring.length < 4) throw new UnsupportedPdfExportError("A hyperlink has unsupported geometry.");
+    return [{
+      type: "link",
+      id: source.id,
+      corners: [ring[0]!, ring[1]!, ring[2]!, ring[3]!],
+      color: stroke.color,
+      strokeWidthPx: stroke.widthPx,
+      style: link.style ?? "box",
+      target:
+        link.kind === "url"
+          ? { href: link.href }
+          : link.floorId === source.floorId
+            ? { pageIndex: link.pageIndex, ...(link.kind === "area" ? { rect: link.rect } : {}) }
+            : null,
+    }];
+  }
+
+  if (stroke.counter) {
+    return [{
+      type: "counter",
+      id: source.id,
+      points: toPctPoints(stroke.points),
+      counter: stroke.counter,
+      pinColor: counterPinColor(stroke),
+      pinOpacity: stroke.shape?.fillOpacity ?? 1,
+      numberColor: stroke.color,
+    }];
+  }
+
   const uniformBlend = (stroke as { blendMode?: string }).blendMode === "uniform";
 
   if (stroke.textMarkup) {
@@ -308,12 +342,12 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
   const shapeKind = stroke.shape?.kind;
   if (shapeKind) {
     const measured = stroke.geometry.type === "centerline" ? toPctPoints(stroke.geometry.segments[0] ?? []) : [];
-    if (stroke.measure && isDimensionLine(stroke.measure.kind, measured)) {
+    if (stroke.measure?.kind === "length" && measured.length === 2) {
       return [{
         type: "dimension",
         id: source.id,
         points: [measured[0]!, measured[1]!],
-        ...(stroke.measure.scale ? { scale: { ...stroke.measure.scale } } : {}),
+        measure: stroke.measure,
         color: stroke.color,
         opacity: stroke.opacity,
         strokeWidthPx: stroke.widthPx,
@@ -351,10 +385,11 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
         mapped.push({
           type: "measure-label",
           id: `${source.id}:measure-label`,
-          kind: stroke.measure.kind,
+          measure: stroke.measure,
           points,
-          ...(stroke.measure.scale ? { scale: { ...stroke.measure.scale } } : {}),
+          ...(stroke.shape?.spline ? { splineStep: stroke.shape.spline.step } : {}),
           color: stroke.color,
+          strokeWidthPx: stroke.widthPx,
         });
       }
     }

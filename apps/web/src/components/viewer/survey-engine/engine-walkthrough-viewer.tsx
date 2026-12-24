@@ -66,6 +66,7 @@ import { refuseNodeTool } from "../viewer-interaction";
 import { EngineCanvasLayer } from "./engine-canvas-layer";
 import { useEngineNavigation } from "./use-engine-navigation";
 import { useInitialEngineSession, usePersistEngineSession } from "./engine-session";
+import { registerOpenSheet } from "./open-sheets";
 import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
 import type { SheetDocument } from "./sheet-document";
@@ -223,7 +224,10 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     engine: ENGINE_MODULE,
     layout: pageLayout,
     onPagesLoaded: handlePagesLoaded,
+    // Nothing of a shared link stays on the visitor's device.
+    keepPreviews: modeProp !== "readonly",
   });
+  useEffect(() => (sheet ? registerOpenSheet(sheet) : undefined), [sheet]);
   const { keepView } = nav;
   useLayoutEffect(() => {
     if (sheetRef.current && sheetRef.current !== sheet) keepView();
@@ -385,7 +389,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             phoneToolRail={phoneToolRail}
           />
 
-          <div data-popup-portal data-phone-dock-room="" className="relative flex flex-1 min-h-0 overflow-clip">
+          <div data-popup-portal data-chrome-work-area={isActive ? "true" : undefined} data-phone-dock-room="" className="relative flex flex-1 min-h-0 overflow-clip">
             {/* Phone: the tool's strip spans the screen edge to edge over the
                 top of the rail, as Survey's (mobilePdfViewer.css
                 .mobile-pdf-properties, owner 2026-09-30); the rail keeps
@@ -457,6 +461,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 <div
                   ref={subRowSlotRef}
                   data-testid="viewer-tool-subrow-slot"
+                  data-chrome-tool-row={mode === "edit" ? "" : undefined}
+                  id={isActive && mode === "edit" ? "chrome-sub-toolbar-host" : undefined}
                   data-panel-glide="move"
                   className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
                 />
@@ -498,6 +504,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       pageLocations={pageLocations}
                       isActive={isActive}
                       activeTool={activeTool}
+                      onToolChange={setActiveTool}
                       viewportRef={viewportRef}
                       engineRef={engineRef}
                       sheet={sheet}

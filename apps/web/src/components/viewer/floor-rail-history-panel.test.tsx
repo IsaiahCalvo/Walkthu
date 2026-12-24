@@ -1,0 +1,136 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { WalkHistoryRow } from "./history/walk-history";
+
+const mocks = vi.hoisted(() => ({ rows: [] as unknown[], asked: [] as Array<Record<string, unknown>>, bringBack: vi.fn() }));
+vi.mock("@/utils/supabase/client", () => ({
+  createClient: () => ({
+    from: () => {
+      const asked: Record<string, unknown> = {};
+      const query = {
+        select: () => query,
+        eq: () => query,
+        lt: (_: string, value: string) => ((asked.before = value), query),
+        gte: (_: string, value: string) => ((asked.since = value), query),
+        order: () => query,
+        limit: async () => {
+          mocks.asked.push(asked);
+          return { data: asked.since || asked.before ? [] : mocks.rows, error: null };
+        },
+      };
+      return query;
+    },
+  }),
+}));
+vi.mock("./history/restore-from-history", async (original) => ({
+  ...(await original<typeof import("./history/restore-from-history")>()),
+  bringBack: mocks.bringBack,
+}));
+vi.mock("@/app/actions/annotation-actions", () => ({ mutateSavedAnnotationsAction: vi.fn() }));
+vi.mock("@/app/actions/media-actions", () => ({ restoreMediaAction: vi.fn() }));
+vi.mock("@/app/actions/node-actions", () => ({ restoreNodeAction: vi.fn() }));
+
+import { HistoryPanel } from "./floor-rail-history-panel";
+
+const ENTRY = { key: "f1:1", floorId: "f1", pageIndex: 1, sheetNumber: 2, title: "Sheet 2" };
+const line = (patch: Partial<WalkHistoryRow>): WalkHistoryRow => ({
+  id: "r1",
+  actor_id: "u1",
+  actor_name: "Pat Doe",
+  direction: "commit",
+  floor_id: "f1",
+  page_index: 1,
+  scopes: [],
+  action_type: "create",
+  annotation_type: "rect",
+  item_count: 1,
+  mark_ids: ["m1"],
+  detail: null,
+  label: null,
+  occurred_at: new Date(Date.now() - 60_000).toISOString(),
+  ...patch,
+});
+
+const onJump = vi.fn();
+async function open(patch: Partial<Parameters<typeof HistoryPanel>[0]> = {}) {
+  const view = render(
+    <HistoryPanel
+      walkthroughId="w"
+      entries={[ENTRY] as never}
+      nodes={[]}
+      deviceFile={false}
+      userId="u1"
+      isActive
+      onJump={onJump}
+      onOpenMark={vi.fn()}
+      {...patch}
+    />,
+  );
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1);
+  });
+  return view;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  mocks.rows = [];
+  mocks.asked = [];
+  mocks.bringBack.mockReset().mockResolvedValue(null);
+  onJump.mockReset();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("History in a walk (KAL-999)", () => {
+  it("lists what people did, and a press goes to its page", async () => {
+    mocks.rows = [line({})];
+    await open();
+    const shown = screen.getByTestId("history-line");
+    expect(shown.textContent).toContain("added a rectangle");
+    expect(shown.textContent).toContain("p. 2");
+    expect(screen.getByText("1 entry")).toBeTruthy();
+    fireEvent.click(shown);
+    expect(onJump).toHaveBeenCalledWith("f1", 1);
+    expect(shown.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("offers Restore on something still gone, and not once it is back", async () => {
+    mocks.rows = [line({ id: "r2", action_type: "delete" }), line({ occurred_at: new Date(Date.now() - 600_000).toISOString() })];
+    await open();
+    const [gone] = screen.getAllByTestId("history-line");
+    fireEvent.click(gone!);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Restore:/ }));
+    });
+    expect(mocks.bringBack).toHaveBeenCalledWith("w", expect.objectContaining({ id: "r2" }));
+    cleanup();
+    mocks.rows = [line({ id: "r3", action_type: "restore", occurred_at: new Date().toISOString() }), ...mocks.rows];
+    await open();
+    fireEvent.click(screen.getAllByTestId("history-line")[1]!);
+    expect(screen.getByText("Back on the page now")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Restore:/ })).toBeNull();
+  });
+
+  it("asks only while it shows, and then only for what is new", async () => {
+    mocks.rows = [line({})];
+    const view = await open({ isActive: false });
+    expect(mocks.asked).toHaveLength(0);
+    view.unmount();
+    await open();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(mocks.asked).toHaveLength(2);
+    expect(mocks.asked[1]).toHaveProperty("since");
+  });
+
+  it("says why a file kept on this device has none", async () => {
+    await open({ deviceFile: true });
+    expect(screen.getByText(/History starts once this file is in an account/)).toBeTruthy();
+    expect(mocks.asked).toHaveLength(0);
+  });
+});

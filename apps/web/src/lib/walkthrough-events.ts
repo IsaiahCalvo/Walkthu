@@ -1,3 +1,4 @@
+import type { MeasureKind } from "@/lib/measure/measure-scale";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
@@ -107,6 +108,9 @@ export type WalkthroughStrokeSelectionStyle = {
   curved?: boolean;
   /** Measurements keep a plain line: no cloud. */
   measure?: boolean;
+  measureKind?: MeasureKind;
+  /** A hyperlink: a rectangle with no hatch. */
+  link?: boolean;
   /** Set for a text box or callout, whose words can be formatted. */
   textKind?: "text" | "callout";
   /** Text box or callout font size in page px (converted to pt in the bar). */
@@ -151,6 +155,8 @@ export type WalkthroughBrowserEventPayloads = {
    */
   "walkthrough.templates.changed": Record<string, never>;
   "walkthrough.node.placed": WalkthroughNodeStatDeltaPayload;
+  /** The History panel brought a deleted Node back; the pins show it. */
+  "walkthrough.node.restored": { walkthroughId: string; nodeId: string };
   "walkthrough.node.created": WalkthroughNodeStatDeltaPayload & {
     counted?: boolean;
     /** Client-side placeholder id the node had before the server saved it. */
@@ -185,6 +191,11 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload & { directPick?: true };
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
+  /** The History panel brought deleted marks back; the stroke layer shows them, one Undo each. */
+  "walkthrough.annotations.restored": {
+    walkthroughId: string;
+    annotations: readonly AnnotationRecord[];
+  };
   /** Ask the stroke layer to delete these saved annotations as one undo step. */
   "walkthrough.annotations.delete.requested": WalkthroughAnnotationSelectionPayload & {
     historyGroupId?: string | null;

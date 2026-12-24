@@ -8,12 +8,15 @@ import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-cont
 import { usePhoneWidth } from "./use-phone-width";
 import { useSubRowExitGhost } from "./use-sub-row-exit-ghost";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { setSignatureCardOpen, useSignatureCardOpen } from "@/vendor/survey-viewer/src/components/SignatureCard.jsx";
+import { AUDIO_NOTE_OPEN_EVENT } from "@/vendor/survey-viewer/src/utils/audioNote.js";
 import { ImageInsertButton } from "./image-insert-menu";
 import { StampPickerCard } from "./stamp-picker-card";
+import { useHeldMark } from "./stroke-layer/held-mark";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
 import { useToolHint } from "./tool-key-bindings";
 import { PenTypeMenu } from "./pen-type-picker";
-import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -47,6 +50,7 @@ import {
   HatchControl,
   StyleControl,
 } from "./annotation-tool-dock";
+import { CounterSettings } from "./counter/counter-settings";
 import { TextToolSettings } from "./text-tool-settings";
 import { MoreDots, PhoneSelectStrip, PhoneToolStrip } from "./phone-tool-strip";
 import { useTextTyping } from "./text-typing-store";
@@ -56,7 +60,15 @@ import { CloudBumpControl, ColourCluster, type ColourChangeMeta, EndsPill, Opaci
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
-import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
+import { isDepthMeasureKind } from "@/lib/measure/measure-scale";
+import {
+  MEASURE_SET_SCALE_EVENT,
+  OPEN_TOOL_ROW_EVENT,
+  isMeasureTool,
+  measureKindForTool,
+  measureToolForKind,
+  type MeasureToolId,
+} from "./stroke-layer/measure-tool";
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "./markups/markups-store";
@@ -78,6 +90,9 @@ export type ToolId =
   | "text"
   | "callout"
   | "stamp"
+  | "counter"
+  | "hyperlink"
+  | "snapshot"
   | "text-highlight"
   | ShapeToolId
   | PathToolId
@@ -95,6 +110,9 @@ export const VIEWER_TOOLS: Array<{
     | "survey-text"
     | "survey-callout"
     | "stamp"
+    | "counter"
+    | "hyperlink"
+    | "snapshot"
     | "text-highlight"
     | ShapeToolId
     | PathToolId
@@ -184,6 +202,10 @@ export const VIEWER_TOOLS: Array<{
   },
   { id: "measure-perimeter", icon: "measure-perimeter", label: "Perimeter", ariaLabel: "Measure perimeter tool" },
   { id: "measure-angle", icon: "measure-angle", label: "Angle", ariaLabel: "Measure angle tool" },
+  { id: "measure-polylength", icon: "measure-polylength", label: "Polylength", ariaLabel: "Measure polylength tool" },
+  { id: "measure-wall-area", icon: "measure-wall-area", label: "Wall area", ariaLabel: "Measure wall area tool" },
+  { id: "measure-volume", icon: "measure-volume", label: "Volume", ariaLabel: "Measure volume tool" },
+  { id: "counter", icon: "counter", label: "Counter", ariaLabel: "Counter tool" },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -191,6 +213,8 @@ export const VIEWER_TOOLS: Array<{
     label: "Callout",
     ariaLabel: "Callout tool",
   },
+  { id: "hyperlink", icon: "hyperlink", label: "Hyperlink", ariaLabel: "Hyperlink tool" },
+  { id: "snapshot", icon: "snapshot", label: "Copy area as image", ariaLabel: "Copy area as image tool" },
   { id: "stamp", icon: "stamp", label: "Stamp", ariaLabel: "Stamp tool" },
   {
     id: "text-highlight",
@@ -251,9 +275,16 @@ const SURVEY_TOOL_ICON: Partial<Record<IconName | GroupIconName, string>> = {
   "measure-length": "measure-length",
   "measure-area": "measure-area",
   "measure-perimeter": "measure-perimeter",
+  "measure-angle": "measure-angle",
+  "measure-polylength": "measure-polylength",
+  "measure-wall-area": "measure-wall-area",
+  "measure-volume": "measure-volume",
+  counter: "counter",
   "survey-text": "text-box",
   "survey-callout": "callout",
   stamp: "stamp",
+  hyperlink: "hyperlink",
+  snapshot: "snapshot",
   "text-highlight": "highlight-text",
   "draw-group": "draw-group",
   "shapes-group": "shapes-group",
@@ -279,12 +310,6 @@ export function ViewerToolIcon({
           <circle cx="12" cy="12" r="3.6" fill="currentColor" />
         </svg>
       );
-    case "measure-angle":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-          <path d="M3 3v16a2 2 0 0 0 2 2h16M3 11a10 10 0 0 1 10 10" {...lineAttrs()} />
-        </svg>
-      );
     default:
       return null;
   }
@@ -307,11 +332,23 @@ const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["text", "callout", "text-highlight"] as ToolId[]).includes(tool.id),
 );
 /** Survey's Measure row, in its order. */
-const MEASURE_ROW: readonly ToolId[] = ["measure-length", "measure-perimeter", "measure-area", "measure-angle"];
-const MEASURE_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureTool(tool.id));
-const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) =>
-  (["stamp"] as ToolId[]).includes(tool.id),
-);
+const MEASURE_ROW: readonly ToolId[] = [
+  "measure-length",
+  "measure-polylength",
+  "measure-perimeter",
+  "measure-area",
+  "measure-wall-area",
+  "measure-volume",
+  "measure-angle",
+  "counter",
+];
+/** The Counter sits in the Measure row, as Survey's. */
+const isMeasureGroupTool = (tool: ToolId) => isMeasureTool(tool) || tool === "counter";
+const MEASURE_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureGroupTool(tool.id));
+/** The Insert tools that stay in hand; Image, Audio note and Signature are buttons. */
+const INSERT_ARMED_TOOLS: readonly ToolId[] = ["hyperlink", "snapshot"];
+const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) => tool.id === "stamp" || INSERT_ARMED_TOOLS.includes(tool.id));
+const insertTool = (id: ToolId) => INSERT_TOOLS.find((tool) => tool.id === id)!;
 
 const TEXT_MARKUP_BUTTONS: Array<{
   kind: "highlight" | "underline" | "squiggly" | "strikeout";
@@ -411,6 +448,30 @@ function ToolbarToolButton({
   );
 }
 
+/** An Insert button that opens something of its own, so it is no tool in hand. */
+function InsertActionButton({ label, icon, pressed, onClick }: {
+  label: string;
+  icon: string;
+  pressed?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <ToolButtonTooltip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={pressed}
+        data-active={pressed}
+        data-tool={icon}
+        className={TOOL_BUTTON}
+        onClick={onClick}
+      >
+        <MaskedToolIcon src={`/survey-icons/tools/${icon}.svg`} className="h-4 w-4" />
+      </button>
+    </ToolButtonTooltip>
+  );
+}
+
 /**
  * Nightly "suite-match": the Laser pointer and Ruler switches, moved from the
  * left rail into the Draw and Measure rows as Survey has them
@@ -481,9 +542,11 @@ export function ViewerToolbar({
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
-  // Insert's row stays open on Pan until another tool is picked.
-  const [insertRowOpen, setInsertRowOpen] = useState(false);
-  if (insertRowOpen && activeTool !== "pan" && activeTool !== "stamp") setInsertRowOpen(false);
+  const [lastInsertTool, setLastInsertTool] = useState<ToolId>("hyperlink");
+  const signatureOpen = useSignatureCardOpen();
+  // A group's row held open on Pan until a tool is picked (Survey's toolRowHold).
+  const [heldRow, setHeldRow] = useState<"insert" | "measure" | null>(null);
+  if (heldRow && activeTool !== "pan" && !(heldRow === "insert" && activeTool === "stamp")) setHeldRow(null);
   // Phone with the rail's column: the tools scroll up and down there.
   const isPhone = usePhoneWidth();
   const railColumn = isPhone && Boolean(phoneToolRail);
@@ -498,7 +561,7 @@ export function ViewerToolbar({
     : Object.values(markups.annotationsByPage).flat().filter((mark) => markups.selectedIds.has(mark.id)),
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
-    !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image);
+    !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image && !stroke.counter);
   // The PDF's own marks take the row's settings too, alone or with yours, as in
   // Survey: on a phone too, on its strip and in the "…" sheet.
   const pickedPdf = usePickedPdfMarks(activeViewer.walkthroughId ?? "");
@@ -513,34 +576,38 @@ export function ViewerToolbar({
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
   // With the Stamp card open the page is on Pan or Select, and that button lights too.
   const pageTool = useStampPageTool(activeTool);
-  const selecting = pageTool === "select" || pageTool === "pan";
+  const selecting = pageTool === "select" || pageTool === "pan" || INSERT_ARMED_TOOLS.includes(activeTool);
   // A saved text box open for typing takes the row's style even with the Text
   // tool on: that box is what the user sees Bold on.
   const editingText = Boolean(selectedStrokeStyle?.editing);
   const textTyping = useTextTyping();
-  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || several !== null)) || editingText;
+  const pickedCounter = pickedMarks.length === 1 && pickedPdf.count === 0 && pickedMarks[0]!.stroke.counter && !pickedMarks[0]!.stroke.locked
+    ? pickedMarks[0]! : null;
+  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || several !== null || pickedCounter !== null)) || editingText;
   const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
     ? selectedStrokeStyle.measure
-      ? selectedStrokeStyle.shapeKind === "polygon"
-        ? "measure-area"
-        : selectedStrokeStyle.shapeKind === "polyline"
-          ? "measure-perimeter"
-          : "measure-length"
+      ? measureToolForKind(selectedStrokeStyle.measureKind ?? "length")
       : pickedMarks.length === 1 && pickedMarks[0]!.stroke.text?.kind === "stamp"
         ? // Survey shows the Text tools for a picked stamp.
           "text"
         : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
-    : pickCount > 1
+    : pickedCounter && selecting
+      ? "counter"
+      : pickCount > 1
       ? (selecting && !railColumn ? sharedPickTool(pickedMarks, pdfPaint) : null)
       : importedShapeTool;
   // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
-  const contextTool = (railColumn ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
-  const activeGroup = isMeasureTool(contextTool)
+  const contextTool = (railColumn || INSERT_ARMED_TOOLS.includes(activeTool) ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
+  // A picture or signature on the pointer keeps the Insert row up until it is down.
+  const held = useHeldMark();
+  const placing = contextTool === "select" && held?.kind === "image" && pickCount === 0;
+  const rowHeld = contextTool === "pan" ? heldRow : placing ? "insert" : null;
+  const activeGroup = isMeasureGroupTool(contextTool) || rowHeld === "measure"
     ? "measure"
-    : INSERT_TOOLS.some((tool) => tool.id === contextTool) || (insertRowOpen && contextTool === "pan")
+    : INSERT_TOOLS.some((tool) => tool.id === contextTool) || rowHeld === "insert"
       ? "insert"
       : isShapeGroupTool(contextTool)
         ? "shapes"
@@ -562,6 +629,8 @@ export function ViewerToolbar({
     if (laserToolRef.current === activeTool) return;
     laserToolRef.current = activeTool;
     setLaserOn(false);
+    // A placed signature goes to Select, and its card stays up for the next one.
+    if (activeTool !== "pan" && activeTool !== "select") setSignatureCardOpen(false);
   }, [activeTool]);
 
   function handleClick(toolId: ToolId) {
@@ -575,22 +644,48 @@ export function ViewerToolbar({
     if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
     if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
-    if (isMeasureTool(toolId)) setLastMeasureTool(toolId);
+    if (isMeasureGroupTool(toolId)) setLastMeasureTool(toolId);
+    if (INSERT_ARMED_TOOLS.includes(toolId)) setLastInsertTool(toolId);
+    setSignatureCardOpen(false);
     // The Stamp card closes on a second press of its button, back to its row.
     if (toolId === "stamp" && activeTool === "stamp") {
       openInsertRow();
       return;
     }
-    setInsertRowOpen(toolId === "stamp");
+    setHeldRow(toolId === "stamp" ? "insert" : null);
     onToolChange(toolId);
   }
 
-  /** The Insert row with nothing armed, as Survey's: the page pans. */
-  function openInsertRow() {
+  /** A group's row with nothing armed, as Survey's: the page pans. */
+  function holdRow(row: "insert" | "measure") {
     if (isReadonly) return;
     setLaserOn(false);
-    setInsertRowOpen(true);
+    setHeldRow(row);
     onToolChange("pan");
+  }
+  const openInsertRow = () => holdRow("insert");
+  const holdRowRef = useRef(holdRow);
+  useLayoutEffect(() => {
+    holdRowRef.current = holdRow;
+  });
+  useEffect(() => {
+    if (!activeViewer.isActive) return;
+    const onOpen = (event: Event) => holdRowRef.current((event as CustomEvent<{ row: "insert" | "measure" }>).detail.row);
+    window.addEventListener(OPEN_TOOL_ROW_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_TOOL_ROW_EVENT, onOpen);
+  }, [activeViewer.isActive]);
+
+  /** Signatures are placed from their card: the row stays, and no tool is in hand. */
+  function toggleSignatureCard() {
+    if (isReadonly) return;
+    openInsertRow();
+    setSignatureCardOpen(!signatureOpen);
+  }
+  function openAudioNote() {
+    if (isReadonly) return;
+    setSignatureCardOpen(false);
+    if (activeTool === "stamp") openInsertRow();
+    window.dispatchEvent(new CustomEvent(AUDIO_NOTE_OPEN_EVENT));
   }
 
   function handleTextMarkupPick(kind: "highlight" | "underline" | "squiggly" | "strikeout") {
@@ -638,7 +733,7 @@ export function ViewerToolbar({
     activeTool === "callout" ||
     activeTool === "text-highlight" ||
     isShapeGroupTool(activeTool) ||
-    isMeasureTool(activeTool)
+    isMeasureGroupTool(activeTool)
   );
   // Marks of more than one kind borrow no group's tools: Select's own stay (Survey).
   // So does a PDF's own mark on the page's words, which no tool here draws.
@@ -740,7 +835,8 @@ export function ViewerToolbar({
   };
   const groupSheet = useGroupSheetBinding(isPhone && strokePicked && !selectedStrokeStyle ? several : null, requestGroupStyle);
   const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !annotationToolOn;
-  const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn);
+  // The Counter's strip holds all it has, so it needs no sheet.
+  const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn) && activeTool !== "counter";
   const sheetTool = phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
   const [moreFor, setMoreFor] = useState<string | null>(null);
   const [sheetTab, setSheetTab] = useState<ToolSheetTab>("shape");
@@ -827,7 +923,8 @@ export function ViewerToolbar({
           >
             <ToolbarToolButton
               tool={panTool}
-              activeTool={pageTool}
+              // With a row held open its group is lit, as in Survey, and Pan is not.
+              activeTool={rowHeld ? null : pageTool}
               onClick={handleClick}
             />
             <ToolbarToolButton
@@ -888,7 +985,15 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Measure tools"
                     aria-pressed={groupLit && activeGroup === "measure"}
-                    onClick={(event) => openGroup(measureTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => {
+                      if (isDepthMeasureKind(measureKindForTool(measureTool.id as MeasureToolId))) {
+                        // Survey never starts a tool that asks a size first: its card
+                        // opens when the tool itself is picked.
+                        if (activeGroup === "measure" && groupLit) return;
+                        holdRow("measure");
+                        revealGroup(event.currentTarget, event.detail === 0);
+                      } else openGroup(measureTool.id, event.currentTarget, event.detail === 0);
+                    }}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="measure-group" />
@@ -899,11 +1004,7 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Insert tools"
                     aria-pressed={groupLit && activeGroup === "insert"}
-                    onClick={(event) => {
-                      if (activeGroup === "insert") return;
-                      openInsertRow();
-                      revealGroup(event.currentTarget, event.detail === 0);
-                    }}
+                    onClick={(event) => openGroup(lastInsertTool, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="insert-group" />
@@ -935,16 +1036,28 @@ export function ViewerToolbar({
                         ) : null}
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
-                          {/* Survey's Insert row puts Image before Stamp (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
+                          {/* Survey's Insert row, in its order (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
                           {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
                             <ImageInsertButton
                               walkthroughId={activeViewer.walkthroughId}
                               className={TOOL_BUTTON}
                               // Survey shuts the Stamp card first, so the next click
                               // picks the picture and never stamps (#801).
-                              onOpen={openInsertRow}
+                              onOpen={() => {
+                                setSignatureCardOpen(false);
+                                openInsertRow();
+                              }}
                               onPicked={(aim) => (aim ? handleClick("select") : openInsertRow())}
                             />
+                          ) : null}
+                          {activeGroup === "insert" ? (
+                            <>
+                              <ToolbarToolButton tool={insertTool("hyperlink")} activeTool={activeTool} onClick={handleClick} />
+                              <InsertActionButton label="Audio note" icon="audio-note" onClick={openAudioNote} />
+                              <ToolbarToolButton tool={insertTool("snapshot")} activeTool={activeTool} onClick={handleClick} />
+                              <InsertActionButton label="Signature" icon="signature" pressed={signatureOpen} onClick={toggleSignatureCard} />
+                              <ToolbarToolButton tool={insertTool("stamp")} activeTool={activeTool} onClick={handleClick} />
+                            </>
                           ) : null}
                           {activeGroup === "text" ? (
                             <>
@@ -982,7 +1095,7 @@ export function ViewerToolbar({
                                 );
                               })}
                             </>
-                          ) : suiteMatch && (activeGroup === "draw" || activeGroup === "measure") ? null : (
+                          ) : activeGroup === "insert" || (suiteMatch && (activeGroup === "draw" || activeGroup === "measure")) ? null : (
                             setTools.map((tool) => (
                               <ToolbarToolButton
                                 key={tool.id}
@@ -1036,7 +1149,7 @@ export function ViewerToolbar({
       // while they fit, the row lets them show past its new end meanwhile.
       data-panel-glide-unclip
       data-testid="viewer-tool-subrow"
-      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
+      className="relative flex h-[var(--chrome-bar-h)] min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden phone:h-12 phone:px-2 pointer-coarse:h-12"
     >
       <div ref={setSettings} data-panel-glide="move" className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -1045,6 +1158,13 @@ export function ViewerToolbar({
         {nodePicked ? <div ref={setToolbarSlot} /> : null}
         {phoneMoreOn ? (
           <PhoneToolStrip key={sheetTool} binding={sheetBinding} picked={phonePickedOn} editing={typingBox} />
+        ) : (activeTool === "counter" || (strokePicked && pickedCounter)) && activeViewer.walkthroughId ? (
+          <CounterSettings
+            walkthroughId={activeViewer.walkthroughId}
+            picked={pickedCounter}
+            armed={activeTool === "counter"}
+            onArm={() => handleClick("counter")}
+          />
         ) : annotationToolOn ? (
           <AnnotationToolDock activeTool={dockTool} placement="command-bar" />
         ) : null}
@@ -1117,13 +1237,17 @@ export function ViewerToolbar({
     // itself never overlaps them, but its Share and tool menus drop over both.
     <div
       data-testid="viewer-toolbar"
+      // Survey's Toolbars switch finds the bar by these (toolBarFold.js); a
+      // read-only link has no switch, so its bar never hides.
+      data-chrome-tool-bar={isReadonly ? undefined : ""}
+      id={activeViewer.isActive && !isReadonly ? "chrome-top-host" : undefined}
       data-readonly={isReadonly ? "true" : "false"}
       // Phone with the tools in the left rail: the bar is one row, as
       // Survey's phone header (markup-chrome.css).
       data-tools-in-rail={toolsInRail ? "" : undefined}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
+      <div ref={setHeaderGrid} className="viewer-toolbar-grid grid h-[var(--chrome-bar-h)] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 phone:h-12 phone:gap-1 phone:px-1.5 pointer-coarse:h-12">
         <div className="viewer-toolbar-history flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -1297,6 +1421,8 @@ function StrokeStyleFlyout({
   const colourTool =
     selectedStyle.kind === "highlighter"
       ? "highlighter"
+      : selectedStyle.link
+      ? "hyperlink"
       : fillable && shapeTool
         ? shapeTool
         : shapeTool ?? "pen";
@@ -1388,13 +1514,13 @@ function StrokeStyleFlyout({
               onChange={(cloudIntensity) => applyInk({ cloudIntensity })}
             />
           ) : null}
-          {fillable && hatchOn && !selectedStyle.measure ? (
+          {fillable && hatchOn && !selectedStyle.measure && !selectedStyle.link ? (
             <HatchControl
               value={selectedStyle.hatch ?? "none"}
               onChange={(hatch) => applyInk({ hatch })}
             />
           ) : null}
-          {selectedStyle.shapeKind === "polyline" && !selectedStyle.measure && curveOn ? (
+          {selectedStyle.shapeKind === "polyline" && (!selectedStyle.measure || selectedStyle.measureKind === "polylength") && curveOn ? (
             <CurveControl
               value={selectedStyle.curved === true}
               onChange={(curved) => applyInk({ curved })}

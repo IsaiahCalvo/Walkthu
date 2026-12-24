@@ -184,6 +184,7 @@ function subtypeOf(annotation: ExportAnnotation): string {
     case "square":
       return "Square";
     case "circle":
+    case "counter":
       return "Circle";
     case "line":
     case "dimension":
@@ -196,6 +197,8 @@ function subtypeOf(annotation: ExportAnnotation): string {
       return "Highlight";
     case "image":
       return "Stamp";
+    case "link":
+      return "Link";
   }
 }
 
@@ -356,6 +359,13 @@ export async function bakeAnnotationsIntoPdf(
       rotation,
       userUnit: pageUserUnit(page),
       images,
+      linkPage: (index) => {
+        const kept = !keptPages || keptPages.has(index);
+        const inFile = isAddedPageIndex(index) ? addedPages.has(index) : index >= 0 && index < pageCount;
+        if (!kept || !inFile) return null;
+        const opened = pdfDoc.getPage(exportPageIndex(index, addedPages));
+        return { page: opened, media: pageBoxSize(opened), rotation: pageRotation(opened) };
+      },
       placeNodeLabel,
       listNodeLabel: (label) => nodeKey.push({ label, planPage: page }),
     };

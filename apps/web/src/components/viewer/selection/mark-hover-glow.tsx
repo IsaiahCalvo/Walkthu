@@ -1,6 +1,8 @@
+import { counterDrawing } from "@/lib/counter-marks";
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
-import { dimensionLine, isDimensionLine } from "@/lib/measure/measure-marks";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
+import { measurePill, pillUnit } from "../stroke-layer/measure-marks";
+import { savedMeasureMark, strokeDimension } from "../stroke-layer/measured-mark";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
 import { markBounds } from "../stroke-layer/mark-clipboard";
@@ -189,6 +191,20 @@ export function MarkHoverGlow({
       </g>
     );
   }
+  const pin = stroke.counter ? counterDrawing(stroke, { width: pageWidth, height: pageHeight }) : null;
+  if (pin) {
+    return (
+      <g data-mark-hover-glow="" data-hover-glow="counter" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
+        <path
+          d={pin.pathD}
+          fill="none"
+          stroke={HOVER_GLOW_COLOR}
+          strokeWidth={Math.max(GLOW_MIN_PX, GLOW_EXTRA_PX)}
+          strokeLinejoin="round"
+        />
+      </g>
+    );
+  }
   const fittedStroke = withFittedTextBoxHeight(stroke, pageWidth, pageHeight);
   const geometry = visibleGeometry(fittedStroke);
   const boxed = Boolean(fittedStroke.text || fittedStroke.image);
@@ -210,15 +226,12 @@ export function MarkHoverGlow({
       );
     }
     const measured = geometry.segments[0];
-    if (measured && isDimensionLine(stroke.measure?.kind, measured)) {
+    const size = { width: pageWidth / cloudUnitScale, height: pageHeight / cloudUnitScale };
+    if (stroke.measure?.kind === "length") {
       // A Length glows along its dimension line, not between its two points.
-      const line = dimensionLine(
-        measured.map((point) => ({ x: (point.xPct * pageWidth) / cloudUnitScale, y: (point.yPct * pageHeight) / cloudUnitScale })),
-        stroke.widthPx / cloudUnitScale,
-        stroke.measure!.scale,
-      );
+      const line = strokeDimension(stroke, size, pageWidth);
       if (line) {
-        const { a, b, extensions } = line.geo;
+        const { a, b, extensions } = line.layout.geo;
         return (
           <g data-mark-hover-glow="" data-hover-glow="dimension" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
             <path
@@ -244,6 +257,9 @@ export function MarkHoverGlow({
         )
       : [];
     const headWidth = Math.max(HEAD_GLOW_MIN_PX, stroke.widthPx + HEAD_GLOW_EXTRA_PX);
+    // A measurement's reading is outlined with its line.
+    const reading = savedMeasureMark(stroke, size, pageWidth);
+    const pill = reading ? measurePill(reading, size, cloudUnitScale, screenToLocal) : null;
     return (
       <g data-mark-hover-glow="" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
         {geometry.segments.map((segment, index) =>
@@ -268,6 +284,20 @@ export function MarkHoverGlow({
             />
           ),
         )}
+        {pill ? (
+          <rect
+            data-hover-glow="measure-label"
+            x={pill.cx - pill.width / 2}
+            y={pill.cy - pill.height / 2}
+            width={pill.width}
+            height={pill.height}
+            rx={pill.radius}
+            transform={`scale(${cloudUnitScale})${pill.angle ? ` rotate(${pill.angle} ${pill.cx} ${pill.cy})` : ""}`}
+            fill="none"
+            stroke={HOVER_GLOW_COLOR}
+            strokeWidth={pill.fontSize / 12 + 4 * pillUnit(cloudUnitScale, screenToLocal)}
+          />
+        ) : null}
         {heads.map((part, index) =>
           part.type === "circle" ? (
             <circle key={`head-${index}`} cx={part.cx} cy={part.cy} r={part.r} fill="none" stroke={HOVER_GLOW_COLOR} strokeWidth={headWidth} />

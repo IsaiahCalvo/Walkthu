@@ -1,4 +1,4 @@
-import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
+import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { TextFormat } from "@/lib/text-format";
 // Normalized, storage-agnostic annotation model consumed by the pdf-export
 // adapters. Walkthrough's on-disk shape (AnnotationStroke percent points,
@@ -15,6 +15,7 @@ import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { MarkWords } from "@/lib/mark-words";
+import type { LinkRect, LinkStyle, MarkCounter } from "@/lib/survey-tool-marks";
 
 export type ExportLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
 
@@ -177,10 +178,12 @@ export type ExportText = {
 export type ExportMeasureLabel = {
   type: "measure-label";
   id: string;
-  kind: MeasureKind;
+  measure: AnnotationMeasure;
   points: PctPoint[];
-  scale?: MeasureScale;
+  /** A curved run's points per clicked corner. */
+  splineStep?: number;
   color: string;
+  strokeWidthPx: number;
 };
 
 /** A straight Length: the dimension line, its arrows and its words in one mark. */
@@ -188,7 +191,7 @@ export type ExportDimension = {
   type: "dimension";
   id: string;
   points: [PctPoint, PctPoint];
-  scale?: MeasureScale;
+  measure: AnnotationMeasure;
   color: string;
   opacity: number;
   strokeWidthPx: number;
@@ -224,10 +227,36 @@ export type ExportImage = {
   opacity: number;
 };
 
+/** A Counter pin: a filled drop with its number, as counter-pin.tsx draws it. */
+export type ExportCounter = {
+  type: "counter";
+  id: string;
+  points: PctPoint[];
+  counter: MarkCounter;
+  pinColor: string;
+  pinOpacity: number;
+  numberColor: string;
+};
+
+/** A Hyperlink mark: a link a PDF reader follows. Its fill is only for the screen. */
+export type ExportLink = {
+  type: "link";
+  id: string;
+  /** Top left, top right, bottom right, bottom left. */
+  corners: [PctPoint, PctPoint, PctPoint, PctPoint];
+  color: string;
+  strokeWidthPx: number;
+  style: LinkStyle;
+  /** Null when it opens a page of another plan, which this file doesn't hold. */
+  target: { href: string } | { pageIndex: number; rect?: LinkRect } | null;
+};
+
 export type ExportAnnotation = (
   | ExportInk
   | ExportImage
   | ExportStamp
+  | ExportCounter
+  | ExportLink
   | ExportMeasureLabel
   | ExportDimension
   | ExportPolygon

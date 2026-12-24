@@ -21,17 +21,13 @@ import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client"
 import { PROJECT_NAME_MAX, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { makeJobFile } from "./job-file-menu-item";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export type SendTarget = "plot" | "survey";
 
 const APP_NAMES: Record<SendTarget, string> = { plot: "Plot", survey: "Survey" };
 const NEW_PROJECT = "new";
 const LABEL = `${DIALOG_LABEL} mb-1.5 block`;
-
-/** Our own errors are written for a person; a lost connection's words are the browser's. */
-function sayWhy(error: unknown, fallback: string): string {
-  return error instanceof Error && !(error instanceof TypeError) && error.message ? error.message : fallback;
-}
 
 /**
  * Send to Plot or Send to Survey, the one Send window with the same words in
@@ -150,7 +146,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
       else setSent({ warning, openUrl: opened ? "" : url });
     } catch (error) {
       tab?.close();
-      const words = sayWhy(error, "Could not send the job file. Check your connection and try again.");
+      const words = failureWords("Could not send the job file.", error);
       // Closed while it was sending: the refusal still has to be seen.
       if (shown.current) setProblem(words);
       else onLateNews(words, "error");

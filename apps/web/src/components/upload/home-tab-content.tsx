@@ -92,6 +92,7 @@ import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 // Walkthroughs deleted from Home in this session. A Home list that arrives
 // later from a cache (the router's or the tab shell's) can still name one;
@@ -282,6 +283,17 @@ function HomeTab({
       }
     });
   }, [requestedHomeSection, searchParams]);
+
+  // An open walk's account menu asks for Connected Storage by the address
+  // (?storage=1); the address drops it, so a reload doesn't ask again.
+  const storageAsked = Boolean(searchParams?.has("storage"));
+  useEffect(() => {
+    if (!storageAsked) return;
+    return deferStateSync(() => {
+      setPicker("storage");
+      router.replace("/");
+    });
+  }, [router, storageAsked]);
 
   function selectHomeSection(next: HomeSection) {
     // Sections switch at once, as Survey's do (KAL-907 round 5: no fade).
@@ -637,7 +649,7 @@ function HomeTab({
         homeStaleRef.current = true;
         openWalkthroughTab(id, deriveWalkthroughName({ fileName: file.name }));
       } catch (error) {
-        reportUploadFailure(error instanceof Error ? error.message : "Could not import the job package.", retry);
+        reportUploadFailure(failureWords("Could not import the job package.", error), retry);
       }
       return;
     }
@@ -648,7 +660,7 @@ function HomeTab({
         const { excelReferencePdf } = await import("@/lib/excel-reference-pdf");
         plan = await excelReferencePdf(file);
       } catch (error) {
-        reportUploadFailure(error instanceof Error ? error.message : "Could not open the Excel workbook.", retry);
+        reportUploadFailure(failureWords("Could not open the Excel workbook.", error), retry);
         return;
       }
     }

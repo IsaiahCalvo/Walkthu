@@ -1,38 +1,60 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import {
-  formatMeasureAngle,
-  formatMeasureArea,
-  formatMeasureLength,
+  copyAnnotationMeasure,
+  copyMeasureScale,
+  isDepthMeasureKind,
   isValidMeasureScale,
   measureAngleDegrees,
-  measureLabelPt,
   polygonAreaPt,
   polygonPerimeterPt,
   polylineLengthPt,
+  type AnnotationMeasure,
   type MeasureKind,
   type MeasureScale,
   type PtPoint,
 } from "@/lib/measure/measure-scale";
+import { currentMeasure, surveyMeasureMark } from "@/lib/measure/survey-measure";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
+import { convertMeasureDepth } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
+import { SPLINE_STEP, sampleSplinePercent, splineStep } from "./poly-spline";
 import { fillFields } from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 
 /**
- * Length, Area, Perimeter, and Angle measure tools, drawn as Survey's: a Length
- * is one line (drag, or two clicks) and an Angle ends on its 3rd click. Area and
- * Perimeter click corners; double-click or Enter ends them. An Area always
- * closes. A Perimeter closes only on its first corner: ended anywhere else it
- * stays open and is saved as a length with several sides. Each saves a line,
- * polyline or polygon carrying { measure: { kind, scale } }.
+ * Survey's measure tools. A Length is one line (drag, or two clicks) and an
+ * Angle ends on its 3rd click. The others click corners; double-click or Enter
+ * ends them. An Area, a Wall area and a Volume always close. A Perimeter closes
+ * only on its first corner: ended anywhere else it stays open and is saved as a
+ * Polylength. Each saves a line, polyline or polygon carrying
+ * { measure: { kind, scale } }, and a Wall area or a Volume its depth.
  */
 export const MEASURE_TOOL_IDS = [
   "measure-length",
-  "measure-area",
+  "measure-polylength",
   "measure-perimeter",
+  "measure-area",
+  "measure-wall-area",
+  "measure-volume",
   "measure-angle",
 ] as const;
 export type MeasureToolId = (typeof MEASURE_TOOL_IDS)[number];
+
+const KIND_BY_TOOL: Record<MeasureToolId, MeasureKind> = {
+  "measure-length": "length",
+  "measure-polylength": "polylength",
+  "measure-perimeter": "perimeter",
+  "measure-area": "area",
+  "measure-wall-area": "wallArea",
+  "measure-volume": "volume",
+  "measure-angle": "angle",
+};
+
+/** Opens a toolbar group's own row with nothing armed. */
+export const OPEN_TOOL_ROW_EVENT = "walkthru:open-tool-row";
+export function openToolRow(row: "measure" | "insert") {
+  window.dispatchEvent(new CustomEvent(OPEN_TOOL_ROW_EVENT, { detail: { row } }));
+}
 
 /** The active page handles the Measure menu’s Page scale command. */
 export const MEASURE_SET_SCALE_EVENT = "walkthru:measure-set-scale";
@@ -44,10 +66,11 @@ export function isMeasureTool(tool: string): tool is MeasureToolId {
 }
 
 export function measureKindForTool(tool: MeasureToolId): MeasureKind {
-  if (tool === "measure-area") return "area";
-  if (tool === "measure-perimeter") return "perimeter";
-  if (tool === "measure-angle") return "angle";
-  return "length";
+  return KIND_BY_TOOL[tool];
+}
+
+export function measureToolForKind(kind: MeasureKind): MeasureToolId {
+  return MEASURE_TOOL_IDS.find((tool) => KIND_BY_TOOL[tool] === kind)!;
 }
 
 /** Reads data-page-width-pt / data-page-height-pt from the page wrapper. */
@@ -73,16 +96,20 @@ export function measurementStroke({
   kind,
   corners,
   scale,
+  depth,
   color,
   widthPx,
   lineStyle = "solid",
   opacity = 1,
   fillColor,
   fillOpacity,
+  curveIn,
 }: {
   kind: MeasureKind;
   corners: StrokePoint[];
   scale?: MeasureScale;
+  /** A Wall area's height or a Volume's depth, in the scale's unit. */
+  depth?: number;
   color: string;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
@@ -90,24 +117,37 @@ export function measurementStroke({
   opacity?: number;
   fillColor?: string;
   fillOpacity?: number;
+  /** A Polylength bends smoothly through its corners; the page in any unit. */
+  curveIn?: { width: number; height: number };
 }): AnnotationStroke | null {
+  if (isDepthMeasureKind(kind) && depth === undefined) return null;
   if (scale !== undefined && !isValidMeasureScale(scale)) return null;
   const distinct = distinctCount(corners);
   let points: StrokePoint[];
   let shapeKind: "line" | "polyline" | "polygon";
+  let spline = {};
   if (kind === "angle") {
     if (distinct < 3) return null;
     points = corners.slice(0, 3);
     shapeKind = "polyline";
-  } else if (kind !== "length") {
+  } else if (kind === "length" || kind === "polylength") {
+    if (distinct < 2) return null;
+    shapeKind = kind === "length" ? "line" : "polyline";
+    points = kind === "length" ? [corners[0]!, corners[corners.length - 1]!] : corners;
+    if (kind === "polylength" && curveIn && distinct >= 3) {
+      points = sampleSplinePercent(corners, SPLINE_STEP, curveIn.width, curveIn.height);
+      spline = { spline: { step: SPLINE_STEP } };
+    }
+  } else {
     if (distinct < 3) return null;
     points = [...corners, corners[0]!];
     shapeKind = "polygon";
-  } else {
-    if (distinct < 2) return null;
-    points = corners;
-    shapeKind = corners.length === 2 ? "line" : "polyline";
   }
+  const measure: AnnotationMeasure = {
+    kind,
+    ...(scale ? { scale: copyMeasureScale(scale) } : {}),
+    ...(isDepthMeasureKind(kind) ? { depth } : {}),
+  };
   const stroke = {
     points,
     geometry: { type: "centerline", segments: [points] },
@@ -115,8 +155,8 @@ export function measurementStroke({
     opacity: shapeKind === "polygon" ? opacity : 1,
     widthPx,
     lineStyle,
-    shape: { kind: shapeKind, ...fillFields(shapeKind, fillColor, fillOpacity) },
-    measure: scale ? { kind, scale: { ...scale } } : { kind },
+    shape: { kind: shapeKind, ...spline, ...fillFields(shapeKind, fillColor, fillOpacity) },
+    measure: currentMeasure(measure, points.length),
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
   return normalized.ok ? normalized.value : null;
@@ -133,46 +173,36 @@ export function measuredValuePt(
     if (pts.length < 3) return 0;
     return measureAngleDegrees(pts[0]!, pts[1]!, pts[2]!) ?? 0;
   }
-  if (kind === "area") return polygonAreaPt(pts);
-  if (kind === "perimeter") return polygonPerimeterPt(pts);
+  if (kind === "area" || kind === "volume") return polygonAreaPt(pts);
+  if (kind === "perimeter" || kind === "wallArea") return polygonPerimeterPt(pts);
   return polylineLengthPt(pts);
 }
 
-export function formatMeasurement(kind: MeasureKind, valuePt: number, scale: MeasureScale | undefined) {
-  if (kind === "angle") return formatMeasureAngle(valuePt);
-  return kind === "area" ? formatMeasureArea(valuePt, scale) : formatMeasureLength(valuePt, scale);
-}
-
-export type MeasurementLabel = {
-  text: string;
-  /** Position as a fraction of the page, like stroke points. */
-  xPct: number;
-  yPct: number;
-  /** Degrees, kept upright (between -90 and 90). */
-  angle: number;
-  /** A run's total sits beside its last side (measure-scale.ts). `extraPct` is of the page's width. */
-  above?: { angle: number; extraPct: number };
+type MeasuredInk = {
+  color: string;
+  widthPx: number;
+  shape?: { kind?: string; spline?: { step: number } };
+  measure?: AnnotationMeasure;
 };
 
-/**
- * Where and what to write for a measurement: a length sits halfway along its
- * line; a run's total beside its last side; areas at the corners' centre.
- */
-export function measurementLabel(
-  kind: MeasureKind,
+/** A saved measurement as Survey's own code reads it, in points. */
+export function strokeMeasureMark(
+  stroke: MeasuredInk,
+  /** The run as shown. */
   points: ReadonlyArray<StrokePoint>,
-  scale: MeasureScale | undefined,
   size: PageSizePt,
-): MeasurementLabel | null {
-  const label = measureLabelPt(kind, toPtPoints(points, size), scale);
-  if (!label) return null;
-  return {
-    text: label.text,
-    xPct: label.x / size.width,
-    yPct: label.y / size.height,
-    angle: label.angle,
-    ...(label.above ? { above: { angle: label.above.angle, extraPct: label.above.extra / size.width } } : {}),
-  };
+  /** Page px in one point. */
+  k: number,
+) {
+  return stroke.measure
+    ? surveyMeasureMark({
+        measure: stroke.measure,
+        points: toPtPoints(points, size),
+        strokeWidthPt: stroke.widthPx / k,
+        color: stroke.color,
+        splineStep: splineStep(stroke.shape, points.length),
+      })
+    : null;
 }
 
 /** A page scale set before the first measurement uses the existing DB scale record. */
@@ -188,8 +218,9 @@ export function pageScaleStroke(scale: MeasureScale): AnnotationStroke {
 export function pageMeasureScale(annotations: ReadonlyArray<AnnotationRecord>): MeasureScale | null {
   let newest: { at: string; scale: MeasureScale } | null = null;
   for (const annotation of annotations) {
-    const scale = annotation.stroke.measure?.scale;
-    if (!scale || !isValidMeasureScale(scale)) continue;
+    const { scale, ownScale } = annotation.stroke.measure ?? {};
+    // A measurement on a scale of its own says nothing about the page.
+    if (!scale || ownScale || !isValidMeasureScale(scale)) continue;
     const at = annotation.updated_at ?? "";
     if (!newest || at > newest.at) newest = { at, scale };
   }
@@ -203,23 +234,25 @@ export function sameMeasureScale(a: MeasureScale | undefined, b: MeasureScale) {
   );
 }
 
-/** Every measurement on the page that needs the new scale, re-stamped. */
+/**
+ * Every measurement on the page that needs the new scale, re-stamped. One on a
+ * scale of its own keeps it unless `resetOwn`. A wall height or a depth stays
+ * the same real size: it is turned into the new scale's unit.
+ */
 export function restampMeasurements(
   annotations: ReadonlyArray<AnnotationRecord>,
   scale: MeasureScale,
+  { resetOwn = false }: { resetOwn?: boolean } = {},
 ): Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }> {
   const changes: Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }> = [];
   for (const annotation of annotations) {
     const measure = annotation.stroke.measure;
-    if (!measure || sameMeasureScale(measure.scale, scale)) continue;
-    if (annotation.id.startsWith("optimistic-")) continue;
-    changes.push({
-      annotation,
-      stroke: {
-        ...(annotation.stroke as AnnotationStroke),
-        measure: { kind: measure.kind, scale: { ...scale } },
-      },
-    });
+    if (!measure || annotation.id.startsWith("optimistic-")) continue;
+    if (measure.ownScale ? !resetOwn : sameMeasureScale(measure.scale, scale)) continue;
+    const next = copyAnnotationMeasure({ ...measure, scale });
+    delete next.ownScale;
+    if (measure.depth !== undefined) next.depth = convertMeasureDepth(measure.depth, measure.scale, scale);
+    changes.push({ annotation, stroke: { ...(annotation.stroke as AnnotationStroke), measure: next } });
   }
   return changes;
 }

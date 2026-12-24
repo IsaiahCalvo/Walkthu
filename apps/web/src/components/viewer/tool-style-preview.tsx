@@ -51,7 +51,7 @@ const RINGS: Record<ShapeName, readonly Point[]> = {
   }),
 };
 
-type PreviewKind = "shape" | "line" | "polyline" | "stroke";
+type PreviewKind = "shape" | "line" | "polyline" | "stroke" | "counter";
 
 const KINDS: Record<string, { kind: PreviewKind; shape?: ShapeName; cloud?: boolean }> = {
   pen: { kind: "stroke" },
@@ -68,6 +68,10 @@ const KINDS: Record<string, { kind: PreviewKind; shape?: ShapeName; cloud?: bool
   polygon: { kind: "shape", shape: "polygon" },
   "measure-area": { kind: "shape", shape: "polygon" },
   "measure-perimeter": { kind: "shape", shape: "polygon" },
+  "measure-wall-area": { kind: "shape", shape: "polygon" },
+  "measure-volume": { kind: "shape", shape: "polygon" },
+  "measure-polylength": { kind: "polyline" },
+  counter: { kind: "counter" },
 };
 
 /** The preview a tool gets; null for the tools Survey draws none for. */
@@ -97,7 +101,16 @@ export function ToolStylePreview({
   const width = clamp(pagePxToPt(widthPx) || 1, 1, 22);
   const ink = { stroke: color, strokeOpacity: clamp(opacity, 0, 1) };
   let body: ReactNode;
-  if (preview.kind === "shape") {
+  if (preview.kind === "counter") {
+    // The pin's colour is its fill, the number's is its ink.
+    const r = clamp((pagePxToPt(widthPx) || 14) / 2, 6, 19);
+    body = (
+      <>
+        <circle cx="160" cy="24" r={r} fill={fillColor ?? "#ffffff"} fillOpacity={clamp(fillOpacity ?? 1, 0, 1)} />
+        <text x="160" y="24" textAnchor="middle" dominantBaseline="central" fill={color} style={{ font: `700 ${Math.round(r * 1.1)}px Arial` }}>1</text>
+      </>
+    );
+  } else if (preview.kind === "shape") {
     const filled = Boolean(fillColor && fillColor !== "none");
     const weight = Math.min(width, 8);
     const paint = {

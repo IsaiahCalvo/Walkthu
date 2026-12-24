@@ -35,7 +35,7 @@ export type GroupStyle = {
 
 /** The marks of a pick that take a style change. */
 export function takesStyle(stroke: AnnotationStroke): boolean {
-  return !stroke.locked && !stroke.image && stroke.text?.kind !== "stamp";
+  return !stroke.locked && !stroke.image && !stroke.counter && stroke.text?.kind !== "stamp";
 }
 
 const differ = <T>(values: readonly T[]) => values.some((value) => value !== values[0]);

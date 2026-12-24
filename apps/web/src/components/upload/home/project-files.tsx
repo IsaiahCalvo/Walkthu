@@ -26,6 +26,7 @@ import { SELECT_ICONS, SelectCheckbox, SelectModeBar, SelectToggle, type SelectA
 import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const NEED_EDIT = "You need edit access to this project.";
 export const NOT_OWNER_DELETE = "Only a document’s owner can delete it.";
@@ -246,7 +247,7 @@ export function ProjectFiles({
             return;
           }
           actions.changeProject(docs, destination, "move").catch((error: unknown) => {
-            toast.show({ kind: "error", text: error instanceof Error ? error.message : "Couldn’t move the documents. Try again." });
+            toast.show({ kind: "error", text: failureWords("Couldn’t move the documents. Try again.", error) });
           });
         },
       });

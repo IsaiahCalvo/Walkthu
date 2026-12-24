@@ -29,6 +29,18 @@ describe("quickBarMark", () => {
     expect(mark.text).toMatchObject({ color: "#000000", bold: true, align: "left" });
   });
 
+  it("leaves Line and Start and end to the Measurement card", () => {
+    const area = pen({ shape: { kind: "polygon" }, measure: { kind: "area" } });
+    expect(quickBarMark(area)).toMatchObject({ lineCard: false, fillEach: false, ends: undefined, fillable: true });
+    const length = pen({ shape: { kind: "line" }, measure: { kind: "length" } });
+    expect(quickBarMark(length)).toMatchObject({ lineCard: false, ends: undefined, fillable: false });
+  });
+
+  it("leaves a hyperlink's line and fill to its own card", () => {
+    const link = pen({ shape: { kind: "rect", fillColor: "#0078d7" }, link: { kind: "url", href: "https://example.com" } });
+    expect(quickBarMark(link)).toMatchObject({ tool: "hyperlink", lineCard: false, fillEach: false });
+  });
+
   it("has no paint for a picture", () => {
     expect(quickBarMark(pen({ image: { path: "a.png" } }))).toBeUndefined();
   });
@@ -43,6 +55,13 @@ describe("quickBarPick", () => {
     expect(quickBarPick([rect()], { count: 1, paint: [pdf] })).toMatchObject({ fillEach: true, mixed: { color: true } });
     expect(quickBarPick([], { count: 1, paint: [pdf] })).toMatchObject({ color: "#0000ff" });
     expect(quickBarPick([rect()], { count: 2, paint: [pdf] })).toBeUndefined();
+  });
+
+  it("leaves Counter pins out of a pick's paint, as each count has its own", () => {
+    const pin = pen({ shape: { kind: "ellipse", fillColor: "#ef4444" }, counter: { seriesId: "a" } });
+    expect(quickBarPick([pin])).toMatchObject({ tool: "counter", lineCard: false, fillEach: false });
+    expect(quickBarPick([pin, pin])).toBeUndefined();
+    expect(quickBarPick([rect(), pin])).toMatchObject({ tool: "shape-rect", fillColor: "none" });
   });
 
   it("says which settings differ", () => {

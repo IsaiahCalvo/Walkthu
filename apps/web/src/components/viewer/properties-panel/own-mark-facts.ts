@@ -1,4 +1,5 @@
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { counterPinColor } from "@/lib/counter-marks";
 import { markupKindLabel } from "../markups/markups-model";
 import { ptToPagePx } from "../markup-units";
 import { colourKey, paintColours, recolourPatch } from "../selection/mark-colours";
@@ -13,8 +14,8 @@ import type { PageSizePt } from "../stroke-layer/measure-tool";
 const isCallout = (stroke: CanonicalAnnotationStroke) => stroke.text?.kind === "callout";
 
 /** A box, an ellipse, a picture, a text box or a stamp: marks with a width and a height of their own. */
-const isSizable = ({ image, measure, shape, text }: CanonicalAnnotationStroke) =>
-  Boolean(image || (text && text.kind !== "callout") || (!measure && (shape?.kind === "rect" || shape?.kind === "ellipse")));
+const isSizable = ({ counter, image, measure, shape, text }: CanonicalAnnotationStroke) =>
+  !counter && Boolean(image || (text && text.kind !== "callout") || (!measure && (shape?.kind === "rect" || shape?.kind === "ellipse")));
 
 /** The mark before its turn, in page px. */
 function ownBox(stroke: CanonicalAnnotationStroke, page: PageSizePt) {
@@ -23,6 +24,7 @@ function ownBox(stroke: CanonicalAnnotationStroke, page: PageSizePt) {
 
 function coloursOf(stroke: CanonicalAnnotationStroke): string[] {
   if (stroke.image || isCallout(stroke)) return [];
+  if (stroke.counter) return [counterPinColor(stroke)];
   return paintColours(stroke.shape && !stroke.measure ? { ...stroke.shape, color: stroke.color } : { color: stroke.color });
 }
 
@@ -45,7 +47,7 @@ export function ownMarkFacts(annotation: AnnotationRecord, page: PageSizePt | un
     height: own ? own.height / ptToPagePx(page.height) : outer.bottom - outer.top,
     turn: stroke.rotationDeg ?? 0,
     sizable: movable && isSizable(stroke),
-    turnable: movable && !isCallout(stroke),
+    turnable: movable && !isCallout(stroke) && !stroke.counter,
     colours: coloursOf(stroke),
     // Survey keeps none on a callout.
     takesWords: !isCallout(stroke),

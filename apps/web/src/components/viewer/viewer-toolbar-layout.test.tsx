@@ -115,7 +115,8 @@ describe("ViewerToolbar Survey layout", () => {
     const subRow = screen.getByTestId("viewer-tool-subrow");
 
     expect(subRow.parentElement).toBe(slot);
-    expect(subRow.className).toContain("h-9");
+    // 36px, or 28 under Compact tool bar, as Survey's bars (KAL-999).
+    expect(subRow.className).toContain("h-[var(--chrome-bar-h)]");
     expect(subRow.className).toContain("border-b");
     expect(subRow.className).toContain("overflow-x-auto");
     expect(subRow.className).toContain("overflow-y-hidden");

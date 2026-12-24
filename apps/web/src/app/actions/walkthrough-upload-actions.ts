@@ -29,6 +29,7 @@ import {
   validateUploadedWalkthroughObject,
 } from "@/lib/uploaded-object-validation";
 import { purgeExistingFloorUploadObjects } from "@/lib/floor-asset-object-cleanup";
+import { dbErrorReason } from "@/lib/db-error-reason";
 
 // Client-orchestrated upload actions return results instead of redirecting so
 // callers can finish or cancel each upload exactly once.
@@ -1026,7 +1027,7 @@ async function findPdfPreviewAsset(input: {
     .eq("original_filename", "first-page.jpg")
     .is("deleted_at", null)
     .maybeSingle();
-  if (error) return { ok: false, reason: error.message };
+  if (error) return { ok: false, reason: dbErrorReason(error, "Could not read this drawing. Try again.") };
   return { ok: true, row: data };
 }
 

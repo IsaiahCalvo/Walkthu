@@ -2,12 +2,50 @@
 
 import { useSyncExternalStore } from "react";
 import type { StrokeImage } from "@/lib/inserted-image";
+import type { MarkAudio } from "@/lib/survey-tool-marks";
+import {
+  disarmLibraryItem,
+  endLibraryDrag,
+  getArmedLibraryItem,
+  getLibraryDrag,
+  subscribeLibraryPlacement,
+} from "@/vendor/survey-viewer/src/markLibrary/markLibraryPlacement.js";
 import { getPickedStamp, setPickedStamp, startStampDrag, subscribePickedStamp } from "./stamp-tool";
 
 // What the pointer holds until a press on a page sets it down, as Survey's
 // markLibraryPlacement.js: the picked stamp tile (kept for the next press), a
-// picture just added (one press), or a stamp tile being dragged.
-export type HeldMark = { kind: "stamp"; text: string } | { kind: "image"; image: StrokeImage };
+// picture just added (one press), a signature from its card (kept, as a stamp
+// tile) or a tile of either being dragged.
+export type HeldMark =
+  | { kind: "stamp"; text: string }
+  | { kind: "image"; image: StrokeImage; audio?: MarkAudio; subject?: string };
+
+/** What Survey's Signature card and Audio note hand over to be placed: a picture sized in points. */
+export type LibraryItem = {
+  payload: { items: { object: { src: string; width: number; height: number; data?: { audio?: MarkAudio; signature?: boolean } } }[] };
+};
+
+const fromLibrary = new WeakMap<LibraryItem, HeldMark>();
+/** A card's item as the mark in hand. The same object for the same item. */
+export function libraryMark(item: LibraryItem): HeldMark | null {
+  const known = fromLibrary.get(item);
+  if (known) return known;
+  const object = item.payload.items[0]?.object;
+  if (!object) return null;
+  const pixels = (points: number) => Math.max(1, Math.round(points / 0.75));
+  const mark: HeldMark = {
+    kind: "image",
+    image: { src: object.src, width: pixels(object.width), height: pixels(object.height) },
+    ...(object.data?.audio ? { audio: object.data.audio } : {}),
+    ...(object.data?.signature ? { subject: "Signature" } : {}),
+  };
+  fromLibrary.set(item, mark);
+  return mark;
+}
+const libraryDrag = () => {
+  const item = getLibraryDrag()?.item as LibraryItem | undefined;
+  return item ? libraryMark(item) : null;
+};
 
 const DRAG_START_PX = 6;
 let image: HeldMark | null = null;
@@ -19,15 +57,20 @@ const emit = () => listeners.forEach((listener) => listener());
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const off = subscribePickedStamp(listener);
+  const offLibrary = subscribeLibraryPlacement(listener);
   return () => {
     listeners.delete(listener);
     off();
+    offLibrary();
   };
 }
 
 /** The mark in hand. The same object until it changes. */
 export function getHeldMark(): HeldMark | null {
-  if (drag || image) return drag ?? image;
+  const dragged = getDraggedMark();
+  if (dragged || image) return dragged ?? image;
+  const armed = getArmedLibraryItem()?.item as LibraryItem | undefined;
+  if (armed) return libraryMark(armed);
   const text = getPickedStamp();
   if (!text) stamp = null;
   else if (stamp?.text !== text) stamp = { kind: "stamp", text };
@@ -47,20 +90,23 @@ export function holdImage(next: StrokeImage) {
 export function dropHeldMark() {
   image = null;
   drag = null;
+  endLibraryDrag();
+  disarmLibraryItem();
   setPickedStamp(null);
   emit();
 }
 
-/** One was set down: a picture is spent, a stamp tile stays for the next press. */
+/** One was set down: a picture is spent, a stamp tile or a signature stays for the next press. */
 export function heldMarkPlaced() {
   if (!image) return;
   image = null;
   emit();
 }
 
-export const getDraggedMark = () => drag;
+export const getDraggedMark = () => drag ?? libraryDrag();
 
 export function endMarkDrag() {
+  endLibraryDrag();
   if (!drag) return;
   drag = null;
   emit();

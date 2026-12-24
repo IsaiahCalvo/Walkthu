@@ -27,10 +27,16 @@ export const PINNED_FLAGS = Object.freeze({
   // Left / Right and Shift + Up / Down turn the page, on for everyone in Survey.
   'page-turn-keys': true,
   'drawboard-keys': true,
+  // Survey's Polylength, dimension line and per-measurement scale.
+  'measure-plus': true,
+  // The Counter's list of counts, on for everyone in Survey.
+  'counter-list': true,
   // The pinned tools dock: Survey mode's own pins stay Survey's; an Image pin
   // works in both.
   'survey-mode-tools': false,
   'insert-image': true,
+  // Sign on a phone by its camera, on for everyone in Survey.
+  'phone-sign': true,
 });
 
 export function isFeatureOn(key) {

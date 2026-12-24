@@ -29,8 +29,14 @@ describe("viewer toolbar icon contract", () => {
       ["measure-area", "Area", "measure-area"],
       ["measure-perimeter", "Perimeter", "measure-perimeter"],
       ["measure-angle", "Angle", "measure-angle"],
+      ["measure-polylength", "Polylength", "measure-polylength"],
+      ["measure-wall-area", "Wall area", "measure-wall-area"],
+      ["measure-volume", "Volume", "measure-volume"],
+      ["counter", "Counter", "counter"],
       ["text", "Text", "survey-text"],
       ["callout", "Callout", "survey-callout"],
+      ["hyperlink", "Hyperlink", "hyperlink"],
+      ["snapshot", "Copy area as image", "snapshot"],
       ["stamp", "Stamp", "stamp"],
       ["text-highlight", "Highlight text", "text-highlight"],
     ]);
@@ -65,6 +71,7 @@ describe("viewer toolbar icon contract", () => {
       k: "shape-polyline",
       l: "shape-line",
       a: "shape-arrow",
+      c: "counter",
       t: "text",
       q: "callout",
     });

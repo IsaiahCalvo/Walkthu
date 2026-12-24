@@ -41,11 +41,13 @@ function ThumbnailHarness({
   floors = DEFAULT_FLOORS,
   renderThumbnail,
   previewCache,
+  viewerPictures,
 }: {
   entry: SheetEntry;
   floors?: FloorRecord[];
   renderThumbnail: Parameters<typeof useFloorRailThumbnails>[0]["renderThumbnail"];
   previewCache?: Parameters<typeof useFloorRailThumbnails>[0]["previewCache"];
+  viewerPictures?: Parameters<typeof useFloorRailThumbnails>[0]["viewerPictures"];
 }) {
   const { handleThumbnailVisible, thumbnails } = useFloorRailThumbnails({
     floors,
@@ -54,6 +56,7 @@ function ThumbnailHarness({
       load: async () => null,
       store: async () => false,
     },
+    viewerPictures,
   });
 
   return (
@@ -96,6 +99,44 @@ describe("useFloorRailThumbnails", () => {
 
     fireEvent.click(trigger);
     expect(renderThumbnail).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the open viewer's picture at once and has its workers draw the sharp one", async () => {
+    const entry = sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 });
+    const renderThumbnail = vi.fn();
+    const size = { width: 180, height: 120 };
+    let finish: (value: { src: string; width: number; height: number }) => void = () => {};
+    const draw = vi.fn(() => new Promise<{ src: string; width: number; height: number }>((resolve) => { finish = resolve; }));
+
+    render(
+      <ThumbnailHarness
+        entry={entry}
+        renderThumbnail={renderThumbnail}
+        viewerPictures={{ kept: () => ({ src: "data:kept", ...size }), draw }}
+      />,
+    );
+    const trigger = screen.getByTestId("thumbnail");
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("data-src")).toBe("data:kept");
+    await waitFor(() => expect(draw).toHaveBeenCalledTimes(1));
+    finish({ src: "data:sharp", ...size });
+    await waitFor(() => expect(trigger.getAttribute("data-src")).toBe("data:sharp"));
+    expect(renderThumbnail).not.toHaveBeenCalled();
+  });
+
+  it("draws the page itself when the viewer's workers can't", async () => {
+    const entry = sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 });
+    const renderThumbnail = vi.fn(async () => ({ src: "data:own", width: 180, height: 120 }));
+    render(
+      <ThumbnailHarness
+        entry={entry}
+        renderThumbnail={renderThumbnail}
+        viewerPictures={{ kept: () => null, draw: async () => null }}
+      />,
+    );
+    const trigger = screen.getByTestId("thumbnail");
+    fireEvent.click(trigger);
+    await waitFor(() => expect(trigger.getAttribute("data-src")).toBe("data:own"));
   });
 
   it("ignores non-PDF sheets", () => {

@@ -45,6 +45,7 @@ import {
   SettingsSection,
   SettingsSectionHead,
 } from "./settings-row-primitives";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 /**
  * Walkthru keeps one display name; Survey's Profile shows it as First name
@@ -140,7 +141,7 @@ export function AccountSection({
       const result = await exportData((progress) => setExportProgress(progress));
       setExportNote({ kind: "done", text: accountExportDoneText(result) });
     } catch (err) {
-      setExportNote({ kind: "error", text: (err instanceof Error && err.message) || "Your data couldn’t be downloaded." });
+      setExportNote({ kind: "error", text: failureWords("Your data couldn’t be downloaded.", err) });
     } finally {
       setExportProgress(null);
     }

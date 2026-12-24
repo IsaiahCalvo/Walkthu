@@ -27,6 +27,7 @@ import { openSignInTab } from "@/lib/sign-in-tab";
 import { DriveUploadRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { useWalkFiles } from "./use-walk-files";
 import { walkFileNames } from "./walk-file-names";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 type State = { kind: "idle" } | { kind: "busy"; text: string } | { kind: "error"; text: string };
 
@@ -110,7 +111,7 @@ export function SaveToGoogleDriveItem({ walkthroughId, floors, activeFloorId, ti
       setOpen(false);
     } catch (error) {
       tab?.close();
-      setState({ kind: "error", text: error instanceof Error ? error.message : "Could not save to Google Drive. Try again." });
+      setState({ kind: "error", text: failureWords("Could not save to Google Drive. Try again.", error) });
     } finally {
       running.current = false;
     }
