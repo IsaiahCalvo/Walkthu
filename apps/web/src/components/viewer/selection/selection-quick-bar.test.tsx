@@ -79,6 +79,63 @@ const penMark: QuickBarMark = {
   locked: false,
 };
 
+describe("a picked measurement", () => {
+  beforeEach(() => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    mockMatchMedia(false);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      return this.hasAttribute("data-mark-frame") ? new DOMRect(300, 300, 100, 50) : new DOMRect(0, 0, 1000, 700);
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("opens Survey's Measurement card, and a change goes out once", async () => {
+    const onMeasure = vi.fn();
+    const measure = {
+      id: "m1",
+      scale: null,
+      mark: {
+        type: "Polygon",
+        left: 0,
+        top: 0,
+        width: 100,
+        height: 50,
+        points: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }, { x: 0, y: 50 }],
+        data: { measure: { kind: "area" as const } },
+      },
+    };
+    function Bar() {
+      const frameRef = useRef<HTMLDivElement | null>(null);
+      return (
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0"><div ref={frameRef} data-mark-frame="" /></div>
+          <SelectionQuickBar
+            frameRef={frameRef}
+            visible
+            mark={{ ...penMark, tool: "polygon", fillable: true, lineCard: false, fillEach: false } as QuickBarMark}
+            measure={measure}
+            onMeasure={onMeasure}
+            onStyle={vi.fn()}
+            onDelete={vi.fn()}
+          />
+        </div>
+      );
+    }
+    render(<Bar />);
+    expect(screen.queryByRole("button", { name: "Line", hidden: true })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Measurement", hidden: true }));
+    const label = await screen.findByRole("textbox", { name: "Label", hidden: true });
+    fireEvent.change(label, { target: { value: "Lobby" } });
+    fireEvent.blur(label);
+    expect(onMeasure).toHaveBeenCalledTimes(1);
+    expect(onMeasure.mock.calls[0]![0]).toEqual({ label: "Lobby" });
+  });
+});
+
 describe("SelectionQuickBar narrow phone layout (#489)", () => {
   const originalInnerWidth = window.innerWidth;
   const originalInnerHeight = window.innerHeight;

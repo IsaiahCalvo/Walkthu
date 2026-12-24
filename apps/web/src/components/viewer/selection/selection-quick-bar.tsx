@@ -24,7 +24,7 @@
  * rail, a sheet).
  */
 
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Fragment, useCallback, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { createPortal } from "react-dom";
 import { watchLightPopover } from "@/vendor/survey-viewer/src/components/dismissRules";
@@ -50,6 +50,7 @@ import {
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
+import { MeasurementCard, type MeasureChanges, type PickedMeasure } from "./measurement-card";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
 
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
@@ -88,6 +89,8 @@ export type QuickBarMark<S extends ImportedLineStyle = NativeLineStyle> = {
   lineStyles: readonly S[];
   /** A mark on a PDF's own words takes a colour and no line. */
   colourOnly?: boolean;
+  /** False on a measurement: its width and style are on the style row. */
+  lineCard?: boolean;
   locked: boolean;
 };
 
@@ -169,11 +172,21 @@ type Card = "Line" | "Start and end" | "Fill" | "Text color" | "Font";
 function turnGrabbers(frame: Element, parts: Element[]) {
   const box = frame.getBoundingClientRect();
   const centre = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
-  return {
-    handles: parts
-      .filter((part) => part.matches('[data-selection-handle="rotate"], [data-pdf-imported-annotation-rotation-handle]'))
-      .map((part) => ({ rect: part.getBoundingClientRect(), centre, pill: true })),
-  };
+  const handles = parts
+    .filter((part) => part.matches('[data-selection-handle="rotate"], [data-pdf-imported-annotation-rotation-handle]'))
+    .map((part) => ({ rect: part.getBoundingClientRect(), centre, pill: true }));
+  // The dot over a Length's words turns them round their own middle, and no
+  // degree box opens beside it (Survey).
+  const words = parts.find((part) => part.matches('[data-selection-handle="dim-caption"]'))?.getBoundingClientRect();
+  const turn = parts.find((part) => part.matches('[data-selection-handle="dim-caption-turn"]'));
+  if (words && turn) {
+    handles.push({
+      rect: turn.getBoundingClientRect(),
+      centre: { x: (words.left + words.right) / 2, y: (words.top + words.bottom) / 2 },
+      pill: false,
+    });
+  }
+  return { handles };
 }
 
 export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>({
@@ -181,6 +194,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   visible,
   mark,
   count = 1,
+  measure,
+  onMeasure,
   onStyle,
   onComment,
   onDuplicate,
@@ -195,6 +210,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   mark?: QuickBarMark<S>;
   /** How many marks the bar acts on. */
   count?: number;
+  /** The picked measurement, or the first of a pick of nothing else. */
+  measure?: PickedMeasure | null;
+  onMeasure?: (changes: MeasureChanges) => void;
   onStyle?: (patch: QuickBarStylePatch<S>, meta?: ColourChangeMeta) => void;
   onComment?: () => void;
   onDuplicate?: () => void;
@@ -223,20 +241,26 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   const showProperties = Boolean(onProperties && !panelHoldsStyle && !phone);
   const showMore = Boolean(onMore);
   const actionsBefore = showComment || showRotate || showDuplicate || showDelete;
-  const hasAny = showStyle || actionsBefore || showProperties || showMore;
+  const showMeasure = Boolean(measure && onMeasure && !mark?.locked);
+  const hasAny = showStyle || showMeasure || actionsBefore || showProperties || showMore;
   const hasAnyRef = useRef(hasAny);
   hasAnyRef.current = hasAny;
   const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
   const [openCard, setOpenCard] = useState<Card | null>(null);
+  const [measureOpen, setMeasureOpen] = useState(false);
+  const closeMeasure = useCallback(() => setMeasureOpen(false), []);
+  // The card goes with its measurement: another pick starts with it shut.
+  const measureId = showMeasure && visible ? measure?.id : undefined;
+  useLayoutEffect(() => setMeasureOpen(false), [measureId]);
   // A card whose button has gone (another kind of mark picked) goes with it.
   const card: Card | null =
     openCard &&
     style &&
     visible &&
     {
-      Line: !style.mark.colourOnly,
+      Line: !style.mark.colourOnly && style.mark.lineCard !== false,
       "Start and end": Boolean(style.mark.ends),
       Fill: style.mark.fillable && style.mark.fillEach !== false,
       "Text color": Boolean(style.mark.text),
@@ -258,7 +282,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   // one (Survey #1655). Not while its own card or a field has the keyboard.
   const shiftHeldRef = useRef(false);
   const cardOpenRef = useRef(false);
-  useLayoutEffect(() => { cardOpenRef.current = card !== null; }, [card]);
+  useLayoutEffect(() => { cardOpenRef.current = card !== null || measureOpen; }, [card, measureOpen]);
   useLayoutEffect(() => {
     if (!visible) return;
     const onDown = (event: KeyboardEvent) => {
@@ -452,7 +476,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       aria-expanded={card === name}
       data-tip={card === name ? undefined : label}
       data-tip-side={tipSide}
-      onClick={() => setOpenCard(card === name ? null : name)}
+      onClick={() => { setMeasureOpen(false); setOpenCard(card === name ? null : name); }}
     >
       {face}
     </button>
@@ -504,7 +528,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         </div>
       ),
     });
-    if (!look.colourOnly) {
+    if (!look.colourOnly && look.lineCard !== false) {
       groups.push({
         key: "line",
         node: cardButton("Line", <LineSample style={mixed?.lineStyle ? "solid" : look.lineStyle ?? "solid"} width={20} />),
@@ -569,6 +593,27 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       });
     }
   }
+  if (showMeasure) {
+    groups.push({
+      key: "measure",
+      node: (
+        <span className="selection-quick-bar__group" data-selection-quick-measure="">
+          <button
+            type="button"
+            className={`selection-quick-bar__button${measureOpen ? " is-open" : ""}`}
+            aria-label="Measurement"
+            aria-haspopup="dialog"
+            aria-expanded={measureOpen}
+            data-tip={measureOpen ? undefined : "Measurement"}
+            data-tip-side={tipSide}
+            onClick={() => { setOpenCard(null); setMeasureOpen((open) => !open); }}
+          >
+            <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className="h-[20px] w-[20px]" />
+          </button>
+        </span>
+      ),
+    });
+  }
   if (actionsBefore) {
     groups.push({
       key: "actions",
@@ -619,6 +664,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         </div>,
         document.body,
       )}
+      {measureOpen && shown && place && measure && onMeasure ? (
+        <MeasurementCard barRef={barRef} place={place} measure={measure} onPatch={onMeasure} onClose={closeMeasure} />
+      ) : null}
       {card && style
         ? createPortal(
             <div

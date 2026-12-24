@@ -114,6 +114,9 @@ export type AnnotationStroke = {
   groupId?: string;
   layerId?: string;
   image?: CanonicalAnnotationStroke["image"];
+  link?: CanonicalAnnotationStroke["link"];
+  audio?: CanonicalAnnotationStroke["audio"];
+  counter?: CanonicalAnnotationStroke["counter"];
   subject?: string;
   note?: string;
 };

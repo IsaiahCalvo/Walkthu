@@ -1,157 +1,127 @@
 import type { ReactNode } from "react";
 import {
+  DIMENSION_CAPTION_BG_PAD_PT,
   DIMENSION_EXTENSION_PT,
-  dimensionLine,
-  sideCaptions,
-} from "@/lib/measure/measure-marks";
-import { measureScaleBar, type MeasureKind, type MeasureScale } from "@/lib/measure/measure-scale";
-import { placeMeasureLabel, type pageWordBoxes } from "./measure-label-place";
-import { toPtPoints, type MeasurementLabel, type PageSizePt } from "./measure-tool";
-import type { StrokePoint } from "./stroke-path";
+  type DimensionPoint,
+} from "@/vendor/survey-viewer/src/utils/measure/dimensionLine";
+import {
+  buildMeasureLabel,
+  layoutMeasureLabel,
+  type SurveyMeasureMark,
+  type SurveyMeasurePill,
+} from "@/vendor/survey-viewer/src/utils/measure/measureScale";
+import { measureScaleBar, type MeasureScale } from "@/lib/measure/measure-scale";
+import {
+  measureDimension,
+  measureReading,
+  measureSides,
+  type MeasureDimensionLayout,
+} from "@/lib/measure/survey-measure";
+import type { PageSizePt } from "./measure-tool";
 
-type PageRect = { w: number; h: number };
-type Pt = { x: number; y: number };
-
+/** Survey's words on the page; the fallbacks are for a computer without Helvetica. */
 const FONT = "Helvetica, Arial, sans-serif";
 
-/** A straight Length's drawing in page px: the line's own path, and what goes round it. */
-export function dimensionPaths({
-  points,
-  size,
-  pageRect,
-  widthPx,
-  scale,
-}: {
-  points: ReadonlyArray<StrokePoint>;
-  size: PageSizePt;
-  pageRect: PageRect;
-  widthPx: number;
-  scale: MeasureScale | undefined;
-}) {
-  const k = pageRect.w / size.width;
-  const line = dimensionLine(toPtPoints(points, size), widthPx / k, scale);
-  if (!line) return null;
-  const path = (run: readonly Pt[]) => `M ${run.map((p) => `${p.x * k} ${p.y * k}`).join(" L ")}`;
-  const { geo } = line;
-  return {
-    line: geo.segments.map(path).join(" "),
-    extensions: geo.extensions.map(path).join(" "),
-    arrows: geo.chevrons.map(path).join(" "),
-    extensionWidth: DIMENSION_EXTENSION_PT * k,
-    caption: {
-      x: geo.caption.x * k,
-      y: geo.caption.y * k,
-      angle: geo.caption.angle,
-      fontSize: line.fontPt * k,
-      text: line.text,
-    },
-  };
+const run = (points: readonly DimensionPoint[], k = 1) =>
+  `M ${points.map((p) => `${p.x * k} ${p.y * k}`).join(" L ")}`;
+
+export type DimensionDrawing = {
+  layout: MeasureDimensionLayout;
+  /** Page px in one point. */
+  k: number;
+  /** The inked line itself, in page px. */
+  line: string;
+};
+
+/** A straight Length's drawing, or null for every other measurement. */
+export function dimensionDrawing(mark: SurveyMeasureMark | null, k: number): DimensionDrawing | null {
+  const layout = measureDimension(mark);
+  return layout ? { layout, k, line: layout.geo.segments.map((segment) => run(segment, k)).join(" ") } : null;
 }
 
-function InkCaption({
-  x,
-  y,
-  angle,
-  fontSize,
-  text,
-  color,
-  halo = false,
-}: { x: number; y: number; angle: number; fontSize: number; text: string; color: string; halo?: boolean }) {
+function CaptionLines({ lines, x, y, lineHeight }: { lines: readonly string[]; x: number; y: number; lineHeight: number }) {
+  if (lines.length === 1) return <>{lines[0]}</>;
   return (
-    <text
-      x={x}
-      y={y}
-      transform={`rotate(${angle} ${x} ${y})`}
-      textAnchor="middle"
-      dominantBaseline="central"
-      fontFamily={FONT}
-      fontSize={fontSize}
-      fill={color}
-      {...(halo ? { stroke: "white", strokeWidth: fontSize * 0.4, strokeLinejoin: "round", paintOrder: "stroke" } : {})}
-      style={{ userSelect: "none" }}
-    >
-      {text}
-    </text>
+    <>
+      {lines.map((line, index) => (
+        <tspan key={index} x={x} y={y + (index - (lines.length - 1) / 2) * lineHeight}>
+          {line}
+        </tspan>
+      ))}
+    </>
   );
 }
 
 /** Survey's dimension line. `line` is the inked line itself, drawn by the caller. */
 export function DimensionMark({
-  paths,
+  drawing: { layout, k },
   color,
   opacity,
   widthPx,
   id,
   line,
 }: {
-  paths: NonNullable<ReturnType<typeof dimensionPaths>>;
+  drawing: DimensionDrawing;
   color: string;
   opacity: number;
   widthPx: number;
   id?: string;
   line: ReactNode;
 }) {
+  const { geo, lines, style, fontPt, lineHeight, captionWidth, captionHeight } = layout;
+  const { x, y, angle } = geo.caption;
+  const turn = `rotate(${angle} ${x} ${y})`;
+  const thin = { fill: "none", stroke: color, strokeOpacity: opacity, strokeWidth: DIMENSION_EXTENSION_PT } as const;
   return (
     <>
-      <path d={paths.extensions} fill="none" stroke={color} strokeOpacity={opacity} strokeWidth={paths.extensionWidth} pointerEvents="none" />
+      <path d={geo.extensions.map((extension) => run(extension)).join(" ")} transform={`scale(${k})`} {...thin} pointerEvents="none" />
       {line}
-      <path
-        data-dimension-arrows={id}
-        d={paths.arrows}
-        fill="none"
-        stroke={color}
-        strokeOpacity={opacity}
-        strokeWidth={widthPx}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pointerEvents="none"
-      />
-      <g data-measure-label={id} opacity={opacity} pointerEvents="none">
-        <InkCaption {...paths.caption} color={color} />
+      <g transform={`scale(${k})`} pointerEvents="none">
+        {geo.elbow ? <path data-dimension-elbow="" d={run(geo.elbow)} {...thin} /> : null}
+        <path
+          data-dimension-arrows={id}
+          d={geo.chevrons.map((chevron) => run(chevron)).join(" ")}
+          {...thin}
+          strokeWidth={widthPx / k}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {lines.length > 0 ? (
+          <g data-measure-label={id} opacity={opacity}>
+            {style.bg ? (
+              <rect
+                data-dimension-caption-bg={style.bg}
+                x={x - captionWidth / 2 - DIMENSION_CAPTION_BG_PAD_PT}
+                y={y - captionHeight / 2 - DIMENSION_CAPTION_BG_PAD_PT / 2}
+                width={captionWidth + DIMENSION_CAPTION_BG_PAD_PT * 2}
+                height={captionHeight + DIMENSION_CAPTION_BG_PAD_PT}
+                transform={turn}
+                fill={style.bg}
+                fillOpacity={style.bgOpacity}
+              />
+            ) : null}
+            <text
+              x={x}
+              y={y}
+              transform={turn}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontFamily={FONT}
+              fontSize={fontPt}
+              fill={style.color || color}
+              style={{ userSelect: "none" }}
+            >
+              <CaptionLines lines={lines} x={x} y={y} lineHeight={lineHeight} />
+            </text>
+          </g>
+        ) : null}
       </g>
     </>
   );
 }
 
-/** Each side's own length, on a run of several sides. */
-export function SideCaptions({
-  points,
-  size,
-  pageRect,
-  scale,
-  color,
-  id,
-}: {
-  points: ReadonlyArray<StrokePoint>;
-  size: PageSizePt;
-  pageRect: PageRect;
-  scale: MeasureScale | undefined;
-  color: string;
-  id?: string;
-}) {
-  const k = pageRect.w / size.width;
-  return (
-    <g data-measure-sides={id} pointerEvents="none">
-      {sideCaptions(toPtPoints(points, size), scale).map((side, index) => (
-        <InkCaption
-          key={index}
-          x={side.x * k}
-          y={side.y * k}
-          angle={side.angle}
-          fontSize={side.fontPt * k}
-          text={side.text}
-          color={color}
-          halo
-        />
-      ))}
-    </g>
-  );
-}
-
-type Pill = { cx: number; cy: number; width: number; height: number; fontSize: number; angle: number };
-
 /** Survey's white pill: a reading at one screen size at any zoom. */
-function ReadingPill({ pill, text }: { pill: Pill; text: string }) {
+function ReadingPill({ pill }: { pill: SurveyMeasurePill }) {
   return (
     <g transform={pill.angle ? `rotate(${pill.angle} ${pill.cx} ${pill.cy})` : undefined}>
       <rect
@@ -159,7 +129,7 @@ function ReadingPill({ pill, text }: { pill: Pill; text: string }) {
         y={pill.cy - pill.height / 2}
         width={pill.width}
         height={pill.height}
-        rx={pill.height / 2}
+        rx={pill.radius}
         fill="#ffffff"
         fillOpacity={0.95}
         stroke="#d1d5db"
@@ -175,53 +145,97 @@ function ReadingPill({ pill, text }: { pill: Pill; text: string }) {
         fontWeight={600}
         fill="#1f2937"
       >
-        {text}
+        <CaptionLines lines={pill.lines} x={pill.cx} y={pill.cy} lineHeight={pill.lineHeight} />
       </text>
     </g>
   );
 }
 
-function pillAt(cx: number, cy: number, text: string, unit: number): Pill {
-  return { cx, cy, width: (text.length * 7.2 + 12) * unit, height: 18 * unit, fontSize: 12 * unit, angle: 0 };
+/** The most page units one screen pixel may take, as Survey's: past this a pill stops growing. */
+const MAX_UNITS_PER_PX = 3;
+
+/** Points in one screen pixel, for a pill. */
+export function pillUnit(k: number, screenToLocal: number) {
+  return Math.min(screenToLocal / k, MAX_UNITS_PER_PX);
+}
+
+/** A measurement's pill in points, held inside the page; null when it shows none. */
+export function measurePill(mark: SurveyMeasureMark, size: PageSizePt, k: number, screenToLocal: number, draft = false) {
+  if (!draft && measureDimension(mark)) return null;
+  const label = draft ? buildMeasureLabel(mark, mark.data.measure.scale) : measureReading(mark);
+  return label ? layoutMeasureLabel(label, pillUnit(k, screenToLocal), size) : null;
+}
+
+/** What a measurement that is no dimension line writes: its reading, and each side's own length. */
+export function MeasureReadings({
+  mark,
+  size,
+  k,
+  color,
+  screenToLocal,
+  id,
+  draft = false,
+}: {
+  mark: SurveyMeasureMark;
+  size: PageSizePt;
+  /** Page px in one point. */
+  k: number;
+  color: string;
+  /** Page px in one screen px. */
+  screenToLocal: number;
+  id?: string;
+  /** Still being drawn: the total alone, in the run's middle. */
+  draft?: boolean;
+}) {
+  const sides = draft ? [] : measureSides(mark);
+  const pill = measurePill(mark, size, k, screenToLocal, draft);
+  if (!pill && sides.length === 0) return null;
+  return (
+    <g transform={`scale(${k})`} pointerEvents="none">
+      {sides.length > 0 ? (
+        <g data-measure-sides={id}>
+          {sides.map((side) => (
+            <text
+              key={side.index}
+              x={side.x}
+              y={side.y}
+              transform={side.angle ? `rotate(${side.angle} ${side.x} ${side.y})` : undefined}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontFamily={FONT}
+              fontSize={side.fontPt}
+              fill={color}
+              stroke="white"
+              strokeWidth={side.fontPt * 0.4}
+              strokeLinejoin="round"
+              paintOrder="stroke"
+              style={{ userSelect: "none" }}
+            >
+              {side.text}
+            </text>
+          ))}
+        </g>
+      ) : null}
+      {pill ? (
+        <g data-measure-label={draft ? "draft" : id} data-measure-kind={mark.data.measure.kind}>
+          <ReadingPill pill={pill} />
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+/** One line of words in the pill, its middle at x, y (page px), or clear above it. */
+function WordsPill({ x, y, text, unit, over = false }: { x: number; y: number; text: string; unit: number; over?: boolean }) {
+  const pill = layoutMeasureLabel({ kind: over ? "length" : "area", text, x, y, angle: 0 }, unit);
+  return pill ? <ReadingPill pill={pill} /> : null;
 }
 
 /** The length and angle beside the pointer while a Length is drawn. */
 export function DrawReadoutPill({ x, y, text, unit }: { x: number; y: number; text: string; unit: number }) {
   return (
     <g data-measure-draw-readout="" pointerEvents="none">
-      <ReadingPill pill={pillAt(x, y, text, unit)} text={text} />
-    </g>
-  );
-}
-
-/** A measurement's reading, clear of its line and of the plan's own words. */
-export function MeasureLabelText({
-  label,
-  kind,
-  points,
-  pageRect,
-  screenToLocal,
-  words,
-  annotationId,
-}: {
-  label: MeasurementLabel;
-  kind: MeasureKind;
-  points: ReadonlyArray<StrokePoint>;
-  pageRect: PageRect;
-  screenToLocal: number;
-  words: ReturnType<typeof pageWordBoxes>;
-  annotationId?: string;
-}) {
-  const xs = points.map((point) => point.xPct * pageRect.w);
-  const ys = points.map((point) => point.yPct * pageRect.h);
-  const room =
-    kind === "length"
-      ? points.length === 2 ? Math.hypot(xs[1]! - xs[0]!, ys[1]! - ys[0]!) : 0
-      : Math.max(...ys) - Math.min(...ys);
-  const pill = placeMeasureLabel({ label, kind, unitsPerPx: screenToLocal, page: pageRect, room, words });
-  return (
-    <g data-measure-label={annotationId ?? "draft"} pointerEvents="none">
-      <ReadingPill pill={pill} text={label.text} />
+      <WordsPill x={x} y={y} text={text} unit={unit} over />
     </g>
   );
 }
@@ -239,7 +253,7 @@ export function MeasureScaleBar({
 }: {
   scale: MeasureScale;
   size: PageSizePt;
-  pageRect: PageRect;
+  pageRect: { w: number; h: number };
   /** Page px in one screen px. */
   unit: number;
 }) {
@@ -255,7 +269,7 @@ export function MeasureScaleBar({
     <g data-measure-scale-bar={bar.text} pointerEvents="none">
       <path d={d} fill="none" stroke="#ffffff" strokeWidth={4 * unit} strokeLinecap="round" strokeLinejoin="round" />
       <path d={d} fill="none" stroke="#1f2937" strokeWidth={1.5 * unit} strokeLinecap="round" strokeLinejoin="round" />
-      <ReadingPill pill={pillAt((x0 + x1) / 2, y - 16 * unit, bar.text, unit)} text={bar.text} />
+      <WordsPill x={(x0 + x1) / 2} y={y - 16 * unit} text={bar.text} unit={unit} />
     </g>
   );
 }

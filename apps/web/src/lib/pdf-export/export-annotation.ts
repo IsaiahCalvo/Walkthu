@@ -1,4 +1,4 @@
-import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
+import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type { TextFormat } from "@/lib/text-format";
 // Normalized, storage-agnostic annotation model consumed by the pdf-export
 // adapters. Walkthrough's on-disk shape (AnnotationStroke percent points,
@@ -177,10 +177,12 @@ export type ExportText = {
 export type ExportMeasureLabel = {
   type: "measure-label";
   id: string;
-  kind: MeasureKind;
+  measure: AnnotationMeasure;
   points: PctPoint[];
-  scale?: MeasureScale;
+  /** A curved run's points per clicked corner. */
+  splineStep?: number;
   color: string;
+  strokeWidthPx: number;
 };
 
 /** A straight Length: the dimension line, its arrows and its words in one mark. */
@@ -188,7 +190,7 @@ export type ExportDimension = {
   type: "dimension";
   id: string;
   points: [PctPoint, PctPoint];
-  scale?: MeasureScale;
+  measure: AnnotationMeasure;
   color: string;
   opacity: number;
   strokeWidthPx: number;

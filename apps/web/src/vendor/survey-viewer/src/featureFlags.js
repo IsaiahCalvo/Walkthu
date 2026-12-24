@@ -27,6 +27,8 @@ export const PINNED_FLAGS = Object.freeze({
   // Left / Right and Shift + Up / Down turn the page, on for everyone in Survey.
   'page-turn-keys': true,
   'drawboard-keys': true,
+  // Survey's Polylength, dimension line and per-measurement scale.
+  'measure-plus': true,
   // The pinned tools dock: Survey mode's own pins stay Survey's; an Image pin
   // works in both.
   'survey-mode-tools': false,

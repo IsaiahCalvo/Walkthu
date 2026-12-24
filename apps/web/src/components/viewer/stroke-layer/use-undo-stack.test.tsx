@@ -151,7 +151,7 @@ describe("useUndoStack", () => {
       ok: true,
       command: {
         walkthroughId: "walk-1",
-        undo: { value: "x".repeat(600_000) },
+        undo: { value: "x".repeat(1_100_000) },
         redo: null,
       },
     });

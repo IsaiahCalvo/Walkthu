@@ -1,4 +1,6 @@
 import { DEFAULT_TOOL_KEYS, toolKeyTable } from "./tool-key-bindings";
+import { measureKindForKey } from "@/vendor/survey-viewer/src/utils/measure/measureKeys";
+import { measureToolForKind } from "./stroke-layer/measure-tool";
 import type { ToolId } from "./viewer-toolbar";
 
 /** Tool keys out of the box; the person can change them (tool-key-bindings). */
@@ -8,13 +10,10 @@ export function getViewerToolHotkey(key: string): ToolId | null {
   return toolKeyTable()[key.toLowerCase()] ?? null;
 }
 
-const MEASURE_CODES = { KeyL: "measure-length", KeyA: "measure-area", KeyP: "measure-perimeter" } as const;
-
-/** Alt changes the typed letter on macOS, so Survey reads its physical key first. */
+/** Survey's Alt+Shift+letter keys for the measure tools. */
 export function getMeasureHotkey(event: KeyboardEvent): ToolId | null {
-  if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return null;
-  const code = event.code || `Key${event.key.toUpperCase()}`;
-  return Object.hasOwn(MEASURE_CODES, code) ? MEASURE_CODES[code as keyof typeof MEASURE_CODES] : null;
+  const kind = measureKindForKey(event, { depth: true });
+  return kind && measureToolForKind(kind);
 }
 
 export function isSpacePanHotkey(key: string, code: string): boolean {

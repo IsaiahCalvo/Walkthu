@@ -897,14 +897,10 @@ describe("annotation mutation contract", () => {
       ),
     ).toMatchObject({ ok: false });
 
+    const longPoint = { xPct: 0.12345678901234568, yPct: 0.8765432109876543 };
     const oversizedJson = mutation([
-      update(
-        1,
-        centerlinePoints(10_000, {
-          xPct: 0.12345678901234568,
-          yPct: 0.8765432109876543,
-        }),
-      ),
+      update(1, centerlinePoints(10_000, longPoint)),
+      update(2, centerlinePoints(10_000, longPoint)),
     ]);
     expect(encodedBytes(oversizedJson)).toBeGreaterThan(
       ANNOTATION_MUTATION_LIMITS.maxJsonBytes,
