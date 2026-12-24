@@ -172,6 +172,7 @@ it("opens Settings over the file you are in, and closes back to it", async () =>
 
 it("shows Library as its own empty page, and asks for an account to add to it", async () => {
   render(<GuestHome />);
+  await screen.findByText("No documents yet");
   fireEvent.click(await screen.findByRole("button", { name: "Library" }));
   expect(await screen.findByRole("heading", { name: "My library" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Add Category" }));
