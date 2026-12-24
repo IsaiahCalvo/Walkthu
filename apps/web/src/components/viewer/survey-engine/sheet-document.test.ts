@@ -65,6 +65,24 @@ describe("createSheetDocument", () => {
     await expect(sheet.getOutline()).resolves.toBeNull();
   });
 
+  it("tells the drawing workers which file, page and turn each page comes from", () => {
+    const a = fakeFloor([{ width: 600, height: 400 }, { width: 600, height: 400 }]);
+    const input = {
+      pages: [
+        { key: "a:1", kind: "pdf", floorId: "a", sourcePageIndex: 1, turn: 90 },
+        { key: "gone:0", kind: "pdf", floorId: "gone", sourcePageIndex: 0 },
+      ],
+      floorDocs: new Map([["a", a]]),
+      fingerprint: "test",
+    } satisfies Parameters<typeof createSheetDocument>[0];
+    const sheet = createSheetDocument(input);
+    expect(sheet.previewSourceAt(1)).toEqual({ doc: a, page: 2, rot: 90 });
+    expect(sheet.previewSourceAt(2)).toBeNull();
+    expect(sheet.previewSourceAt(3)).toBeNull();
+    expect(sheet.keepPreviews).toBe(true);
+    expect(createSheetDocument({ ...input, keepPreviews: false }).keepPreviews).toBe(false);
+  });
+
   it("draws blank pages at their size or their source page's size, and photos over white", async () => {
     const a = fakeFloor([{ width: 500, height: 700 }]);
     const drawImage = vi.fn();

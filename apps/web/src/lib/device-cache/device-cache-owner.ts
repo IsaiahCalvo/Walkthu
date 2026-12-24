@@ -1,3 +1,4 @@
+import { pageThumbStore } from "@/vendor/survey-viewer/src/services/pageThumbStore.js";
 import { retainOnlyDeviceCacheOwner, type DeviceCacheEnv } from "./device-cache-db";
 
 type OwnerResolver = () => Promise<string | null>;
@@ -24,7 +25,11 @@ export function getDeviceCacheOwner(env?: DeviceCacheEnv): Promise<string | null
     ownerPromise = resolver()
       .catch(() => null)
       .then(async (owner) => {
-        if (owner) await retainOnlyDeviceCacheOwner(owner, env).catch(() => {});
+        if (owner) {
+          await retainOnlyDeviceCacheOwner(owner, env).catch(() => {});
+          // The page engine's small pictures, kept in a store of its own.
+          void pageThumbStore().retainOnly(owner).catch(() => {});
+        }
         return owner;
       });
   }
