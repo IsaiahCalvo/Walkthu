@@ -21,7 +21,7 @@ async function unmarkedPage(
 ) {
   const key =
     source.assetId && source.assetStoragePath
-      ? { assetId: source.assetId, storagePath: source.assetStoragePath, unmarked: true }
+      ? { assetId: source.assetId, storagePath: source.assetStoragePath, rail: true, unmarked: true }
       : null;
   const kept = key && (await previewCache.load(key, source.pageIndex));
   if (kept) return kept;

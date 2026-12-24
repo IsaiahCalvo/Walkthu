@@ -1,0 +1,451 @@
+/* Comments on marks (Nightly, 'mark-comments'): the left rail's own tokens,
+   like the Layers panel. */
+.comments-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.comments-empty {
+  /* An empty side panel says so like Search, Bookmarks and History: one
+     centred quiet line, 32px down (tests/sidePanelEmptyState.test.mjs). */
+  margin: 0;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.comments-icon:focus-visible,
+.comments-thread__target--link:focus-visible,
+.comments-mentions__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.comments-new {
+  align-self: flex-start;
+}
+
+/* Quiet word buttons (Reply, Cancel, Save, Post): the rail's own size, so a
+   thread is not a stack of big boxed buttons (owner 2026-11-09). */
+.comments-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-2);
+  font: 500 var(--font-size-md)/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.comments-text-btn--primary {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.comments-text-btn:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.comments-text-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .comments-text-btn:not(:disabled):hover {
+    background: var(--hover);
+    color: var(--text-1);
+  }
+  .comments-text-btn--primary:not(:disabled):hover {
+    color: var(--accent-light);
+  }
+}
+
+.comments-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px 4px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  transition: box-shadow var(--state-time, 200ms) var(--state-ease, ease-out), background-color var(--state-time, 150ms) var(--state-ease, ease-out);
+}
+
+.comments-thread--draft {
+  padding-bottom: 6px;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .comments-thread:not(.comments-thread--draft):not(.is-active):hover {
+    background: var(--hover);
+  }
+}
+
+/* The thread whose mark is shown on the page now: the selected-row colour. */
+.comments-thread.is-active,
+.comments-thread--draft {
+  background: var(--surface-3);
+}
+
+.comments-thread.is-highlighted {
+  background: var(--surface-3);
+}
+
+.comments-thread__target {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+  font: 600 11px/1.4 var(--font-ui);
+}
+
+.comments-thread__target--link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 0 -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  cursor: pointer;
+}
+
+.comments-thread__target--link > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .comments-thread__target--link:hover {
+    background: var(--hover);
+    color: var(--text-1);
+  }
+}
+
+.comments-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.comments-item--deleted {
+  color: var(--text-3);
+  font-style: italic;
+  font-size: 12px;
+}
+
+.comments-item__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+}
+
+.comments-item__author {
+  color: var(--text-1);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comments-item__time {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.comments-item__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* The tools show on hover or focus only, so a list of comments reads as
+   words, not a row of icons per line (touch keeps them). */
+@media (hover: hover) {
+  .comments-item:not(.is-editing) .comments-item__tools {
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  .comments-thread:hover .comments-item:not(.is-editing) .comments-item__tools,
+  .comments-item:focus-within .comments-item__tools {
+    opacity: 1;
+  }
+}
+
+.comments-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .comments-icon:hover {
+    background: var(--hover);
+    color: var(--text-1);
+  }
+}
+
+.comments-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font: 600 9px/1 var(--font-ui);
+}
+
+/* The words sit under the name, past the face (20px disc + 6px gap). */
+.comments-item__body,
+.comments-item .comments-box--inline {
+  margin-left: 26px;
+}
+
+.comments-item__body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  color: var(--text-1);
+}
+
+.comments-mention {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Replies stack under the first comment, each with its own face, like a
+   chat thread; the faces line the thread up, so no rule down the side. */
+.comments-reply {
+  margin-top: 6px;
+}
+
+.comments-reply > .comments-box {
+  margin-left: 26px;
+}
+
+.comments-reply-btn {
+  align-self: flex-start;
+  margin-left: 20px;
+}
+
+/* Reply and Resolve (or Reopen) share one quiet row under the thread. */
+.comments-thread__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  margin-left: 20px;
+}
+.comments-thread__actions .comments-reply-btn {
+  margin-left: 0;
+}
+
+/* KAL-415: Open / Resolved, the two lists a thread can sit in. */
+.comments-filter {
+  display: flex;
+  gap: 4px;
+  padding: 2px 0 4px;
+}
+.comments-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.comments-filter__btn.is-on {
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-weight: 600;
+}
+.comments-filter__count {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.comments-filter__btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .comments-filter__btn:not(.is-on):hover {
+    background: var(--hover);
+    color: var(--text-1);
+  }
+}
+
+/* "Resolved by Ana · 2 h ago" under a resolved thread's label. */
+.comments-resolved-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+/* A hairline between threads, so a long list reads as separate
+   conversations; the selected or hovered thread's own fill hides it. */
+.comments-thread + .comments-thread {
+  box-shadow: 0 -1px 0 var(--border);
+}
+.comments-thread + .comments-thread.is-highlighted {
+  box-shadow: none;
+}
+
+.comments-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.comments-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  max-height: 240px;
+  box-sizing: border-box;
+  resize: none;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-1);
+  font: var(--font-size-base)/1.45 var(--font-ui);
+}
+
+/* Editing a posted comment: the words stay exactly where they were (the
+   body's own type and line height; the frame sits outside the text box). */
+.comments-box--inline textarea {
+  min-height: 0;
+  margin: 0 -6px;
+  width: calc(100% + 12px);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.comments-box--inline textarea:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.comments-box textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.comments-box__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.comments-mentions {
+  position: absolute;
+  top: calc(100% - 34px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  /* The app's one pop-up card (design guide 1): --border, never
+     --border-strong, with the popover shadow. */
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-popover);
+}
+
+.comments-mentions__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-1);
+  font: 13px/1.3 var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.comments-mentions__item.is-active {
+  background: var(--surface-3);
+}
+
+.comments-mentions__email {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+/* Phone sheet: the shared phone panel scale (tokens.css --sheet-*), like
+   Pages, Search and Bookmarks beside it: 14px text, 44px to tap. */
+.mobile-pdf-sheet .comments-panel {
+  padding: 8px 16px 16px;
+  font: var(--sheet-row-text);
+}
+.mobile-pdf-sheet .comments-empty { font-size: 14px; }
+.mobile-pdf-sheet .comments-text-btn { height: 44px; font: var(--sheet-row-title); }
+.mobile-pdf-sheet .comments-new { margin-left: -6px; }
+.mobile-pdf-sheet .comments-thread__target { font: var(--sheet-row-meta); }
+.mobile-pdf-sheet .comments-thread__target--link { min-height: 32px; }
+.mobile-pdf-sheet .comments-item__head { height: 44px; }
+.mobile-pdf-sheet .comments-item__author { font: var(--sheet-row-title-strong); }
+.mobile-pdf-sheet .comments-item__time { font: var(--sheet-row-meta); }
+.mobile-pdf-sheet .comments-icon { width: 44px; height: 44px; }
+.mobile-pdf-sheet .comments-item__body { font: var(--sheet-row-text); padding: 6px 0 8px; }
+.mobile-pdf-sheet .comments-avatar { width: 24px; height: 24px; font-size: 10px; }
+.mobile-pdf-sheet .comments-item__body,
+.mobile-pdf-sheet .comments-item .comments-box--inline,
+.mobile-pdf-sheet .comments-reply > .comments-box { margin-left: 30px; }
+.mobile-pdf-sheet .comments-reply-btn { margin-left: 24px; }
+.mobile-pdf-sheet .comments-thread__actions { margin-left: 24px; margin-top: 8px; gap: 12px; }
+.mobile-pdf-sheet .comments-thread__actions .comments-reply-btn { margin-left: 0; }
+.mobile-pdf-sheet .comments-box textarea { font-size: 16px; }

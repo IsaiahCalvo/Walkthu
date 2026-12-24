@@ -38,6 +38,7 @@ import { registerTextPage, type TextPage } from "../text-highlight/page-text-reg
 import type { ToolId } from "../viewer-toolbar";
 import { ENGINE_PT_PER_CSS_PX } from "./coords";
 import { EnginePdfMarks } from "./engine-pdf-marks";
+import { ENGINE_UNDER_PANELS, EngineSideRoom } from "./engine-side-room";
 import { installEditCancelOnPinch } from "./edit-cancel-on-pinch";
 import { readPageGeometry, type EnginePageGeometry, type SheetDocument, type SheetPageSpec } from "./sheet-document";
 
@@ -176,24 +177,6 @@ const SheetPageHost = memo(function SheetPageHost({
             activeSearchResultId={activeSearchResultId}
           />
         ) : null}
-        {isImage ? null : (
-          <>
-            {/* Paper and Page grid (paper-overlays.ts, page-grid.ts): hidden
-                unless <html> turns them on, as on the react-pdf pages. */}
-            <div
-              data-pdf-page-paper
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{ zIndex: 4, "--page-paper-px-per-pt": CSS_PX_PER_PT } as CSSProperties}
-            />
-            <div
-              data-pdf-page-grid
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{ zIndex: 4, "--page-grid-px-per-pt": CSS_PX_PER_PT } as CSSProperties}
-            />
-          </>
-        )}
       </div>
     </div>
   );
@@ -432,8 +415,10 @@ export function EngineViewer({
       data-survey-page-engine=""
       data-testid="survey-page-engine"
       data-tab-behind={tabActive ? undefined : ""}
-      className="absolute inset-0"
+      className="absolute inset-y-0"
+      style={ENGINE_UNDER_PANELS}
     >
+      <EngineSideRoom />
       <PdfjsViewerContainer
         ref={(handle) => {
           engineRef.current = handle;

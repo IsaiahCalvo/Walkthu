@@ -150,11 +150,12 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
   // #911: none of them animates width or right any more. Each takes its new
   // size or place at once and is marked for the panel glide, which plays the
   // move on the panel time (panel-glide-911.test.tsx checks each glide).
-  it("resizes the Notes slot and moves the pin sidebar and Properties on the panel glide, never width or right", () => {
+  it("holds the Notes slot still and moves the pin sidebar and Properties on the panel glide, never width or right", () => {
     const viewer = readFileSync(path.resolve(__dirname, "walkthrough-viewer.tsx"), "utf8");
     const slot = viewer.match(/id=\{notesRailRootId\}[\s\S]*?\/>/)?.[0] ?? "";
-    expect(slot).toContain('data-panel-glide="clip"');
-    expect(slot).toContain("w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]");
+    // The panel slides over the page by itself; the slot paints only the strip.
+    expect(slot).not.toContain("data-panel-glide");
+    expect(slot).toContain("w-[var(--notes-rail-width,0px)] [background:linear-gradient(var(--bg-canvas),var(--bg-canvas))_right/48px_100%_no-repeat] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]");
     expect(slot).not.toMatch(/transition-\[width\]|overflow-hidden/);
     const sidebar = viewer.match(/id=\{pinSidebarRootId\}[\s\S]*?\/>/)?.[0] ?? "";
     expect(sidebar).toContain('data-panel-glide="move"');
@@ -163,7 +164,7 @@ describe("phone rails slide on the panel time (KAL-865)", () => {
     const properties = readFileSync(path.resolve(__dirname, "properties-panel/properties-panel.tsx"), "utf8");
     const aside = properties.match(/data-testid="properties-panel"[\s\S]*?className="[^"]*"/)?.[0] ?? "";
     expect(aside).toContain('data-panel-glide="move"');
-    expect(aside).toContain("right-[calc(var(--notes-rail-width,48px)+16px)]");
+    expect(aside).toContain("right-[calc(var(--notes-rail-width,48px)+10px)]");
     expect(aside).not.toMatch(/transition-\[right\]/);
   });
 });

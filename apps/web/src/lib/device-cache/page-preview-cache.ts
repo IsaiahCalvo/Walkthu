@@ -16,11 +16,14 @@ export type CachedPagePreview = {
   height: number;
 };
 
-/** `unmarked` names the picture without the PDF's own marks, kept beside the whole one. */
-export type PagePreviewKey = PdfDeviceCacheKey & { unmarked?: boolean };
+/**
+ * `rail` names the picture drawn at the size the Pages panel shows it, so its
+ * thin lines stay solid; `unmarked` that one without the PDF's own marks.
+ */
+export type PagePreviewKey = PdfDeviceCacheKey & { rail?: boolean; unmarked?: boolean };
 
 function entryKey(key: PagePreviewKey, pageIndex: number) {
-  return `${key.assetId}|${key.storagePath}|${pageIndex}|${PAGE_PREVIEW_FORMAT}${key.unmarked ? "|unmarked" : ""}`;
+  return `${key.assetId}|${key.storagePath}|${pageIndex}|${PAGE_PREVIEW_FORMAT}${key.rail ? "|rail" : ""}${key.unmarked ? "|unmarked" : ""}`;
 }
 
 function isPreview(value: unknown): value is CachedPagePreview {

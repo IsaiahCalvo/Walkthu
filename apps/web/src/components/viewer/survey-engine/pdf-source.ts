@@ -11,6 +11,7 @@ import {
   storePdfBytes,
   type PdfDeviceCacheKey,
 } from "@/lib/device-cache/pdf-byte-cache";
+import { isPdfPasswordError } from "@/lib/pdf-passwords";
 import { pdfFallbackFileUrl, reportMissingR2Copy } from "../pdf-r2-fallback";
 
 /** A disk read slower than this is abandoned for the network (as use-pdf-device-source.ts). */
@@ -78,7 +79,9 @@ export async function openFloorPdf<D extends { getData?: () => Promise<Uint8Arra
   if (first.kind === "device") {
     try {
       return { doc: await attempt(first), source: "device", url: null };
-    } catch {
+    } catch (error) {
+      // The network's copy has the same password; asking it again is no help.
+      if (isPdfPasswordError(error)) throw error;
       // A corrupt device copy is no evidence that the remote file is missing.
     }
   }
@@ -96,6 +99,7 @@ export async function openFloorPdf<D extends { getData?: () => Promise<Uint8Arra
     }
     return { doc, source: "network", url: signedUrl };
   } catch (error) {
+    if (isPdfPasswordError(error)) throw error;
     const fallback = pdfFallbackFileUrl(signedUrl, assetId, storagePath);
     if (!fallback || isCancelled()) throw error;
     if (typeof navigator === "undefined" || navigator.onLine !== false) reportMissingR2Copy(assetId);

@@ -3,6 +3,8 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
+import { useRef } from "react";
+import type { TabMenuPoint } from "./tab-strip-menus";
 import type { TabId } from "./tab-state";
 
 type Props = {
@@ -12,6 +14,8 @@ type Props = {
   onClose?: () => void;
   /** Double-click on a walkthrough tab's name renames it. */
   onRename?: () => void;
+  /** Right click, the Menu key or Shift+F10 opens the tab's menu there. */
+  onOpenMenu?: (at: TabMenuPoint) => void;
   compactHome?: boolean;
 };
 
@@ -22,7 +26,7 @@ function tabClass(active: boolean) {
     ? base +
         " border-t-[var(--accent)] bg-[var(--surface-2)] text-[var(--text-primary)] font-medium"
     : base +
-        " border-t-transparent bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--hover-ground)] active:bg-[var(--pressed-ground)]";
+        " border-t-transparent bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--hover-ground)] [&:active:not(:has([data-tab-close]:active))]:bg-[var(--pressed-ground)] [&:active:not(:has([data-tab-close]:active))]:transition-none";
 }
 
 function DrawingTab({
@@ -31,6 +35,7 @@ function DrawingTab({
   onActivate,
   onClose,
   onRename,
+  onOpenMenu,
 }: Props & { tab: Extract<TabId, { kind: "walkthrough" }> }) {
   const {
     attributes,
@@ -43,6 +48,7 @@ function DrawingTab({
   } = useSortable({ id: tab.walkthroughId, transition: dragGlide() });
   const glideRef = useDropGlide<HTMLDivElement>(isDragging);
   const name = tab.name || "Walkthrough";
+  const keyboardMenuAt = useRef(-Infinity);
   return (
     <div
       ref={(node) => {
@@ -79,6 +85,13 @@ function DrawingTab({
         event.preventDefault();
         onClose?.();
       }}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        // The Menu key already opened it; the browser's own contextmenu event
+        // that follows is not a second open.
+        if (performance.now() - keyboardMenuAt.current < 600) return;
+        onOpenMenu?.({ x: event.clientX, y: event.clientY, returnFocus: null });
+      }}
     >
       <button
         type="button"
@@ -86,23 +99,36 @@ function DrawingTab({
         {...attributes}
         {...listeners}
         aria-current={isActive ? "page" : undefined}
-        data-tip={onRename ? `${name} · double-click to rename` : name}
-        data-tip-side="below"
+        // The whole tab takes the hover and the press, not this part of it.
+        data-plain-states
         onClick={onActivate}
-        // Rename was only in Home's card menu; nothing inside an open
-        // walkthrough could change its name.
         onDoubleClick={onRename}
-        className="-mt-[2px] h-[calc(100%+2px)] min-w-0 flex-1 cursor-grab truncate pt-[2px] pl-[19px] max-md:pl-1 max-sm:pl-1 text-left active:cursor-grabbing"
+        onKeyDown={(event) => {
+          if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+            event.preventDefault();
+            keyboardMenuAt.current = performance.now();
+            const rect = event.currentTarget.getBoundingClientRect();
+            onOpenMenu?.({ x: rect.left + 8, y: rect.bottom, returnFocus: event.currentTarget });
+            return;
+          }
+          listeners?.onKeyDown?.(event);
+        }}
+        className="-mt-[2px] h-[calc(100%+2px)] flex min-w-0 flex-1 cursor-grab items-center pt-[2px] pl-[19px] max-md:pl-1 max-sm:pl-1 text-left active:cursor-grabbing"
       >
-        {name}
+        {/* The name alone holds the hint, so it sits right under the words. */}
+        <span className="min-w-0 flex-1 truncate" data-tip={name} data-tip-side="below">
+          {name}
+        </span>
       </button>
       {onClose && (
         <button
           type="button"
           aria-label={`Close ${name}`}
           data-tip="Close tab"
+          data-tab-close
+          data-plain-states
           data-tip-side="below"
-          className="flex shrink-0 items-center justify-center rounded p-[3px] text-[var(--text-muted)] hover:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:p-0 max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:p-0"
+          className="flex shrink-0 items-center justify-center rounded p-[3px] text-[var(--text-3)] transition-colors hover:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:p-0 max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:p-0"
           onClick={onClose}
         >
           <svg

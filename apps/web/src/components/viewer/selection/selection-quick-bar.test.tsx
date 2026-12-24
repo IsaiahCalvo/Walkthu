@@ -260,7 +260,7 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     expect(onMore).toHaveBeenCalledTimes(1);
   });
 
-  it("never draws an empty pill: a locked mark with no Comment and no More shows no bar", async () => {
+  it("keeps Duplicate, and only it, for a locked mark with no Comment and no More", async () => {
     mockMatchMedia(true);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(150);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(48);
@@ -271,9 +271,8 @@ describe("SelectionQuickBar narrow phone layout (#489)", () => {
     });
     render(<Harness mark={{ ...penMark, locked: true }} noMore noComment />);
     const bar = document.querySelector<HTMLElement>("[data-selection-quick-bar]")!;
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(bar.dataset.visible).toBe("false");
-    expect(bar.querySelectorAll("button")).toHaveLength(0);
+    await waitFor(() => expect(bar.dataset.visible).toBe("true"));
+    expect([...bar.querySelectorAll("button")].map((button) => button.getAttribute("aria-label"))).toEqual(["Duplicate"]);
   });
 
   it("on a phone docks at the foot of the page, centred, on the pinned bar laid over it (KAL-962)", async () => {

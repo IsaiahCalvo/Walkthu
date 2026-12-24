@@ -1,40 +1,24 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { usePhoneBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
-import { useExitCopyRef } from "@/lib/exit-copy";
-import {
-  PAPER_NONE,
-  PAPER_OVERLAY_GROUPS,
-  paperSwatchStyle,
-  usePaperOverlay,
-} from "./paper-overlays";
-import { THIN_LINE_LEVELS, useThinLines } from "./thin-lines";
+import { PageGridMenu } from "@/vendor/survey-viewer/src/components/PageGridSettings.jsx";
+import { PaperOverlayGlyph, PaperOverlayMenu } from "@/vendor/survey-viewer/src/components/PaperOverlayMenu.jsx";
+import { ThinLinesGlyph, ThinLinesMenu } from "@/vendor/survey-viewer/src/components/ThinLinesMenu.jsx";
+import { usePageGrid } from "./page-grid";
 import { viewToolWord } from "./view-card-layout";
 import { STRIP_CELL } from "./view-tool-buttons";
 import "./paper-overlays.css";
 import "./thin-lines.css";
 
-// Nightly "suite-match": Survey's Paper and Thin PDF lines buttons for the
-// View card (Survey: PaperOverlayMenu.jsx and ThinLinesMenu.jsx). Each opens
-// a small card beside the View card, as the Page grid button's menu does.
+// The View card's Paper, Thin PDF lines and Page grid buttons. Each opens
+// Survey's own card beside the View card (the mirrored PaperOverlayMenu.jsx,
+// ThinLinesMenu.jsx and PageGridSettings.jsx). Walkthru's part is the button,
+// and telling the shared dismiss rules that a card is open: Escape and the
+// phone's Back close it first, then the View card.
 
-/** Open and close a tool's card on the shared dismiss rules
- * (lib/dismiss-rules.ts): a press outside closes it and still does its job,
- * and Escape closes the card first, then the View card. It slides 8px out of
- * the View card as it comes and goes (data-popover, lib/exit-copy.ts). */
-function useToolCard() {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const cardRef = useExitCopyRef<HTMLDivElement>("menu");
-  useLightPopover(open, { refs: [rootRef], close: () => setOpen(false) });
-  usePhoneBackLayer(open, () => setOpen(false));
-  return { open, setOpen, rootRef, cardRef };
-}
-
-const CARD =
-  "absolute bottom-0 right-full z-[90] mr-3 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]";
+type RenderArgs = { open: boolean; ref: Ref<HTMLButtonElement>; onClick: () => void; on?: boolean };
 
 function ToolButton({
   name,
@@ -43,6 +27,7 @@ function ToolButton({
   open,
   calm,
   testId,
+  buttonRef,
   onClick,
   children,
 }: {
@@ -52,161 +37,94 @@ function ToolButton({
   open: boolean;
   calm: boolean;
   testId: string;
+  buttonRef: Ref<HTMLButtonElement>;
   onClick: () => void;
   children: ReactNode;
 }) {
-  if (calm) {
-    return (
-      <button
-        type="button"
-        data-testid={testId}
-        data-strip-item
-        aria-label={tip}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        data-tip={open ? undefined : tip}
-        data-tip-side="above"
-        data-on={on || open ? "true" : undefined}
-        onClick={onClick}
-        className="view-card-calm__tool"
-      >
-        {children}
-        <span className="view-card-calm__word">{viewToolWord(name, true)}</span>
-      </button>
-    );
-  }
+  const own = useRef<HTMLButtonElement | null>(null);
+  // The card's own listener closes it on a press outside. Escape and a press
+  // on the bare page stop at the shared rules, so they close it from here.
+  useLightPopover(open, {
+    refs: [{ get current() { return own.current?.closest(".page-grid-menu") ?? null; } }],
+    close: (reason, event) => {
+      if (reason === "outside" || isValueMenuPress(event)) return;
+      onClick();
+      if (reason === "escape") own.current?.focus();
+    },
+  });
+  usePhoneBackLayer(open, onClick);
   return (
     <button
+      ref={(node) => {
+        own.current = node;
+        if (typeof buttonRef === "function") buttonRef(node);
+        else if (buttonRef) buttonRef.current = node;
+      }}
       type="button"
       data-testid={testId}
       data-strip-item
       aria-label={tip}
       aria-haspopup="dialog"
       aria-expanded={open}
-      title={tip}
+      data-tip={open ? undefined : tip}
       data-tip-side="above"
+      data-on={on || open ? "true" : undefined}
       onClick={onClick}
-      className={`${STRIP_CELL} ${on ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
+      className={
+        calm ? "view-card-calm__tool" : `${STRIP_CELL} ${on ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`
+      }
     >
       {children}
+      {calm ? <span className="view-card-calm__word">{viewToolWord(name, true)}</span> : null}
     </button>
   );
 }
 
-/** Survey's PaperOverlayGlyph: a page with ruled lines. */
-function PaperGlyph({ calm }: { calm: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={calm ? undefined : "h-[18px] w-[18px]"} fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="5" y="3" width="14" height="18" rx="2" />
-      <path d="M5 8.5h14M5 12.5h14M5 16.5h14M9 3v18" />
-    </svg>
-  );
-}
-
-/** Survey's ThinLinesGlyph: a hairline, then two bars, each heavier. */
-function ThinLinesGlyph({ calm }: { calm: boolean }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={calm ? undefined : "h-[18px] w-[18px]"} fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M4 5.5h16" strokeLinecap="round" />
-      <rect x="4" y="10" width="16" height="2.5" rx="1.25" />
-      <rect x="4" y="16" width="16" height="4" rx="2" fill="currentColor" />
-    </svg>
-  );
+/** A press in a value list opened from inside the View card (the grid's unit
+ * list sits on the page's body) is the card's own press. */
+export function isValueMenuPress(event: Event): boolean {
+  return event.target instanceof Element && Boolean(event.target.closest(".value-select__menu"));
 }
 
 export function PaperButton({ calm = false }: { calm?: boolean }) {
-  const [value, pick] = usePaperOverlay();
-  const { open, setOpen, rootRef, cardRef } = useToolCard();
   return (
-    <div ref={rootRef} className={calm ? "view-card-calm__cell-wrap relative flex" : "relative flex justify-center"}>
-      {open ? (
-        <div ref={cardRef} role="dialog" aria-label="Paper" data-popover="" data-side="left" data-paper-overlay-menu="" className={`${CARD} paper-overlay-card`}>
-          <div className="px-2 pb-1 pt-1 text-[12px] font-semibold text-[var(--text-primary)]">Paper</div>
-          <div className="paper-overlay-card__scroll">
-            {PAPER_OVERLAY_GROUPS.map((group) => (
-              <div key={group.id} role="radiogroup" aria-label={group.label} className="paper-overlay-card__group">
-                <div className="paper-overlay-card__group-title">{group.label}</div>
-                <div className="paper-overlay-card__tiles">
-                  {group.kinds.map((kind) => (
-                    <button
-                      key={kind.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={value === kind.id}
-                      data-paper-kind={kind.id}
-                      className="paper-overlay-swatch"
-                      onClick={() => pick(kind.id)}
-                    >
-                      <span aria-hidden="true" className="paper-overlay-swatch__page" style={paperSwatchStyle(kind.id)} />
-                      <span className="paper-overlay-swatch__name">{kind.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-      <ToolButton
-        name="Paper"
-        tip="Paper"
-        on={value !== PAPER_NONE}
-        open={open}
-        calm={calm}
-        testId="paper-overlay-toggle"
-        onClick={() => setOpen((next) => !next)}
-      >
-        <PaperGlyph calm={calm} />
-      </ToolButton>
-    </div>
+    <PaperOverlayMenu
+      renderButton={({ open, ref, onClick, on }: RenderArgs) => (
+        <ToolButton name="Paper" tip="Paper" on={Boolean(on)} open={open} calm={calm} testId="paper-overlay-toggle" buttonRef={ref} onClick={onClick}>
+          <PaperOverlayGlyph size={18} />
+        </ToolButton>
+      )}
+    />
   );
 }
 
 export function ThinLinesButton({ calm = false }: { calm?: boolean }) {
-  const [value, pick] = useThinLines(true);
-  const { open, setOpen, rootRef, cardRef } = useToolCard();
   return (
-    <div ref={rootRef} className={calm ? "view-card-calm__cell-wrap relative flex" : "relative flex justify-center"}>
-      {open ? (
-        <div ref={cardRef} role="dialog" aria-label="Thin PDF lines" data-popover="" data-side="left" data-thin-lines-menu="" className={`${CARD} w-52`}>
-          <div className="px-2 pb-1 pt-1 text-[12px] font-semibold text-[var(--text-primary)]">Thin PDF lines</div>
-          <div role="radiogroup" aria-label="Line boost">
-            {THIN_LINE_LEVELS.map((level) => {
-              const checked = level.id === value;
-              return (
-                <button
-                  key={level.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  data-thin-lines-level={level.id}
-                  onClick={() => pick(level.id)}
-                  className={`menu-row flex h-9 w-full items-center justify-between rounded px-2 text-left hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] ${checked ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
-                >
-                  <span>{level.label}</span>
-                  <span aria-hidden="true" className="w-3 text-[var(--accent)]">
-                    {checked ? "✓" : ""}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mx-2 mb-1 mt-1.5 text-[11px] leading-[1.4] text-[var(--text-muted)]">
-            Makes faint lines easier to see. Only on your screen.
-          </p>
-        </div>
-      ) : null}
-      <ToolButton
-        name="Thin lines"
-        tip="Thin PDF lines"
-        on={value !== "off"}
-        open={open}
-        calm={calm}
-        testId="thin-lines-toggle"
-        onClick={() => setOpen((next) => !next)}
-      >
-        <ThinLinesGlyph calm={calm} />
-      </ToolButton>
-    </div>
+    <ThinLinesMenu
+      renderButton={({ open, ref, onClick, on }: RenderArgs) => (
+        <ToolButton name="Thin lines" tip="Thin PDF lines" on={Boolean(on)} open={open} calm={calm} testId="thin-lines-toggle" buttonRef={ref} onClick={onClick}>
+          <ThinLinesGlyph size={18} />
+        </ToolButton>
+      )}
+    />
+  );
+}
+
+export function PageGridButton({ calm = false }: { calm?: boolean }) {
+  const [enabled, on, toggle] = usePageGrid();
+  if (!enabled) return null;
+  return (
+    <PageGridMenu
+      on={on}
+      toggle={toggle}
+      renderButton={({ open, ref, onClick }: RenderArgs) => (
+        <ToolButton name="Page grid" tip="Page grid" on={on} open={open} calm={calm} testId="page-grid-toggle" buttonRef={ref} onClick={onClick}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="1.5">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
+          </svg>
+        </ToolButton>
+      )}
+    />
   );
 }

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PhoneSheet } from "@/components/phone-sheet";
+import { PanelRightIcon } from "@/components/ui/action-icons";
 import Icon from "@/vendor/survey-viewer/src/Icons";
 import "@/vendor/survey-viewer/src/components/SelectionPropertiesPanel.css";
 import { glidePanelChange } from "@/lib/panel-glide";
@@ -273,7 +274,8 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
         className={`properties-panel z-[85] flex flex-col overflow-hidden border border-[var(--border)] bg-[var(--panel-bg)] text-[13px] leading-[normal] text-[var(--text-1)] ${
           pinned
             ? "absolute inset-y-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] w-[260px] rounded-none border-y-0 border-r-0"
-            : "fixed bottom-[10px] right-[calc(var(--notes-rail-width,48px)+16px)] top-28 w-[260px] rounded-[10px] shadow-[var(--shadow-popover)]"
+            : // 10px in from the plan's edges, under the tool's options row (Survey).
+              "absolute bottom-[10px] right-[calc(var(--notes-rail-width,48px)+10px)] top-[46px] w-[260px] rounded-[10px] shadow-[var(--shadow-popover)]"
         }`}
       >
         <header className="props-panel__header">
@@ -388,15 +390,5 @@ function NumberBox({
       />
       {suffix ? <span className="text-[var(--text-muted)]">{suffix}</span> : null}
     </label>
-  );
-}
-
-/** Survey's panelRight glyph (src/Icons.jsx): a box with its right column ruled off. */
-function PanelRightIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
-      <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M14 4.5V19.5" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
   );
 }

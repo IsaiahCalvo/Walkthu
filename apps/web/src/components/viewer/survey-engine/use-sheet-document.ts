@@ -10,7 +10,8 @@
 // renderer reports them, so the rail, the page order and the Nodes see the
 // same counts on both engines.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { forgetPdfPassword, isPdfPasswordError, pdfPasswordFor, rememberPdfPassword } from "@/lib/pdf-passwords";
 import type { FloorAssetRecord, FloorRecord } from "@/lib/walkthroughs";
 import { resolveActiveFloorAsset } from "../floor-rail-model";
 import type { AddedPage } from "../page-order-display";
@@ -56,6 +57,19 @@ type FloorFile =
 
 export type FloorOpenState = "opening" | "open" | "failed";
 
+/** Why a PDF did not open: Survey's kinds (PDFViewer.jsx pdfLoadError). */
+export type FloorOpenFailure = "locked" | "wrong-password" | "offline" | "missing" | "broken";
+
+export function floorOpenFailure(error: unknown, typedPassword: boolean): FloorOpenFailure {
+  if (isPdfPasswordError(error)) return typedPassword ? "wrong-password" : "locked";
+  const { name, status } = (error ?? {}) as { name?: string; status?: number };
+  // Bytes that are no PDF are broken with or without a connection.
+  if (name === "InvalidPDFException" || name === "FormatError") return "broken";
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
+  if (status === 404 || status === 410 || name === "MissingPDFException") return "missing";
+  return "broken";
+}
+
 function floorFiles(floors: readonly FloorRecord[]): FloorFile[] {
   const files: FloorFile[] = [];
   for (const floor of floors) {
@@ -69,6 +83,13 @@ function floorFiles(floors: readonly FloorRecord[]): FloorFile[] {
     });
   }
   return files;
+}
+
+function dropKey<V>(record: Record<string, V>, key: string): Record<string, V> {
+  if (!(key in record)) return record;
+  const next = { ...record };
+  delete next[key];
+  return next;
 }
 
 /** Same file, same session: a refreshed signed link does not reopen it. */
@@ -163,11 +184,20 @@ export function useSheetDocument({
   onPagesLoaded: (floorId: string, pageCount: number) => void;
   /** False keeps no small pictures of the pages on this device. */
   keepPreviews?: boolean;
-}): { document: SheetDocument | null; states: Readonly<Record<string, FloorOpenState>> } {
+}): {
+  document: SheetDocument | null;
+  states: Readonly<Record<string, FloorOpenState>>;
+  /** Each PDF that did not open, and why. */
+  failures: Readonly<Record<string, FloorOpenFailure>>;
+  /** Opens a failed PDF again, with the password typed for it if there is one. */
+  retry: (floorId: string, password?: string) => void;
+} {
   const files = useMemo(() => floorFiles(floors), [floors]);
   const [docs, setDocs] = useState<ReadonlyMap<string, PdfDocLike>>(() => new Map());
   const [images, setImages] = useState<ReadonlyMap<string, SheetImage>>(() => new Map());
   const [states, setStates] = useState<Record<string, FloorOpenState>>({});
+  const [failures, setFailures] = useState<Record<string, FloorOpenFailure>>({});
+  const [attempt, setAttempt] = useState(0);
   const onPagesLoadedRef = useRef(onPagesLoaded);
   useEffect(() => {
     onPagesLoadedRef.current = onPagesLoaded;
@@ -207,6 +237,7 @@ export function useSheetDocument({
       // A replaced or removed file's pages wait for the new file.
       setDocs((prev) => without(prev, session.floorId));
       setImages((prev) => without(prev, session.floorId));
+      setFailures((prev) => dropKey(prev, session.floorId));
     }
     for (const file of files) {
       const identity = fileIdentity(file);
@@ -235,7 +266,13 @@ export function useSheetDocument({
         continue;
       }
       const worker = sharedWorker(engine);
-      const params = { ...RANGE_OPTIONS, ...engine.assetOptions(engine.pdfjs), ...(worker ? { worker } : {}) };
+      const password = pdfPasswordFor(file.asset.id);
+      const params = {
+        ...RANGE_OPTIONS,
+        ...engine.assetOptions(engine.pdfjs),
+        ...(worker ? { worker } : {}),
+        ...(password === undefined ? {} : { password }),
+      };
       void openFloorPdf({
         signedUrl: file.signedUrl,
         assetId: file.asset.id,
@@ -254,14 +291,36 @@ export function useSheetDocument({
           setStates((prev) => ({ ...prev, [file.floorId]: "open" }));
           onPagesLoadedRef.current(file.floorId, doc.numPages);
         },
-        () => {
-          if (!cancelled) setStates((prev) => ({ ...prev, [file.floorId]: "failed" }));
+        (error: unknown) => {
+          if (cancelled) return;
+          const why = floorOpenFailure(error, password !== undefined);
+          // A wrong password is not tried again on the next open.
+          if (why === "wrong-password") forgetPdfPassword(file.asset.id);
+          setFailures((prev) => ({ ...prev, [file.floorId]: why }));
+          setStates((prev) => ({ ...prev, [file.floorId]: "failed" }));
         },
       );
     }
     // `identities` stands for `files` (a new floors array with the same files changes nothing).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, identities]);
+  }, [engine, identities, attempt]);
+
+  const filesRef = useRef(files);
+  useEffect(() => {
+    filesRef.current = files;
+  }, [files]);
+  const retry = useCallback((floorId: string, password?: string) => {
+    const file = filesRef.current.find((candidate) => candidate.floorId === floorId);
+    if (!file) return;
+    if (password !== undefined) rememberPdfPassword(file.asset.id, password);
+    const identity = fileIdentity(file);
+    const session = openRef.current.get(identity);
+    session?.cancel();
+    session?.destroy();
+    openRef.current.delete(identity);
+    setFailures((prev) => dropKey(prev, floorId));
+    setAttempt((value) => value + 1);
+  }, []);
 
   useEffect(() => {
     const open = openRef.current;
@@ -309,5 +368,5 @@ export function useSheetDocument({
     return createSheetDocument({ pages, floorDocs: docs, floorImages: images, fingerprint, keepPreviews });
   }, [docs, images, keepPreviews, specs, states]);
 
-  return { document, states };
+  return { document, states, failures, retry };
 }

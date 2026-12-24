@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
 import SurveyBookmarksPanel from "@/vendor/survey-viewer/src/sidebar/BookmarksPanel";
 import {
   bookmarkDeleteMessage,
@@ -19,6 +20,8 @@ import {
   type RailBookmark,
   type SheetEntry,
 } from "./floor-rail-model";
+import type { PdfDocumentLike } from "./floor-rail-pdf";
+import { addOutline, filesToRead, noteFileRead, readOutline } from "./floor-rail-pdf-outline";
 import { useSidePanelActionsHost } from "./side-panel-head";
 import { usePhoneWidth } from "./use-phone-width";
 import "./survey-panels.css";
@@ -70,16 +73,23 @@ function pagePlace(page: number | undefined, entries: SheetEntry[]) {
   };
 }
 
-/** Survey's own Bookmarks panel (KAL-990) over this walk's bookmarks, which this browser keeps. */
+/**
+ * Survey's own Bookmarks panel (KAL-990) over this walk's bookmarks, which this
+ * browser keeps. A PDF's own bookmarks join them the first time the panel shows.
+ */
 export function BookmarksPanel({
   walkthroughId,
   entries,
   activePageKey,
+  isActive,
+  pdfCache,
   onJump,
 }: {
   walkthroughId: string;
   entries: SheetEntry[];
   activePageKey: string | null;
+  isActive: boolean;
+  pdfCache: Map<string, Promise<PdfDocumentLike>>;
   onJump: (floorId: string, pageIndex: number) => void;
 }) {
   const [rows, setRows] = useState<RailBookmark[]>(() => normalizeBookmarkRecords(safeReadBookmarks(walkthroughId)));
@@ -97,6 +107,33 @@ export function BookmarksPanel({
       // Browser storage can be unavailable in private modes.
     }
   }, [rows, walkthroughId]);
+
+  // The files whose own bookmarks have not been taken in here yet.
+  const [reading, setReading] = useState(() => filesToRead(walkthroughId, entries).length > 0);
+  const files = useMemo(() => filesToRead(walkthroughId, entries), [entries, walkthroughId]);
+  const filesKey = files.map((entry) => entry.assetId).join();
+  const latestFiles = useRef(files);
+  useEffect(() => {
+    latestFiles.current = files;
+  }, [files]);
+  useEffect(() => {
+    if (!isActive || !filesKey) return;
+    let live = true;
+    void (async () => {
+      for (const entry of latestFiles.current) {
+        const outline = await readOutline(entry, pdfCache);
+        if (!live) return;
+        // A file that would not open is asked again next time.
+        if (!outline) continue;
+        noteFileRead(walkthroughId, entry);
+        if (outline.length) change(addOutline(latest.current, outline, entry.floorId));
+      }
+      setReading(false);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [change, filesKey, isActive, pdfCache, walkthroughId]);
 
   const bookmarks = useMemo<SurveyBookmark[]>(
     () =>
@@ -187,20 +224,24 @@ export function BookmarksPanel({
     window.addEventListener("mousedown", onPress, true);
     return () => window.removeEventListener("mousedown", onPress, true);
   }, []);
+  const waiting = reading && rows.length === 0;
   return (
     <div className="survey-panel contents">
-      <Panel
-        bookmarks={bookmarks}
-        onBookmarkCreate={create}
-        onBookmarkUpdate={update}
-        onBookmarkDelete={remove}
-        onNavigateToPage={goToPage}
-        pageNum={(entries.find((entry) => entry.key === activePageKey) ?? entries[0])?.sheetNumber ?? 1}
-        numPages={entries.length}
-        mobileMode={phone}
-        draftKey={walkthroughId}
-        headActionsHost={phone ? null : headActionsHost}
-      />
+      {waiting ? <PanelRowsSkeleton label="Loading bookmarks…" className="px-1" /> : null}
+      <div className={waiting ? "hidden" : "contents"}>
+        <Panel
+          bookmarks={bookmarks}
+          onBookmarkCreate={create}
+          onBookmarkUpdate={update}
+          onBookmarkDelete={remove}
+          onNavigateToPage={goToPage}
+          pageNum={(entries.find((entry) => entry.key === activePageKey) ?? entries[0])?.sheetNumber ?? 1}
+          numPages={entries.length}
+          mobileMode={phone}
+          draftKey={walkthroughId}
+          headActionsHost={phone ? null : headActionsHost}
+        />
+      </div>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   type AudioTranscriptionStatus,
 } from "@walkthrough/shared";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
+import { PanelEmptyLine } from "./panel-empty-line";
 import { GlobalWorkspaceDeletedRecordings } from "./global-workspace-deleted-recordings";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
 import { MultiDeviceSession } from "./multi-device-session";
@@ -84,6 +85,33 @@ export function GlobalWorkspaceAudioTab({
   const canSeek =
     Boolean(audioUrl && recordingId) &&
     (!visibleTranscriptRecord?.recording_id || visibleTranscriptRecord.recording_id === recordingId);
+  // Nothing recorded, playing or written yet: one line, as every empty panel,
+  // not a player box, a dead Transcribe button and a transcript box.
+  const nothingYet =
+    completedRecordings.length === 0 &&
+    !recordingId &&
+    !hasActiveRecording &&
+    !audioError &&
+    !sourceAudioDeleted &&
+    !loadingTranscriptText &&
+    !transcriptTextError &&
+    !visibleTranscript &&
+    !selectedInsight &&
+    !transcriptionError &&
+    !transcriptionJobMessage;
+  if (nothingYet) {
+    return (
+      <div className="flex flex-col gap-3 p-3">
+        <PanelEmptyLine>No audio for this walkthrough yet.</PanelEmptyLine>
+        <GlobalWorkspaceDeletedRecordings
+          deletedRecordings={deletedRecordings}
+          restoringRecordingId={restoringRecordingId}
+          restoreRecordingError={restoreRecordingError}
+          onRestoreRecording={onRestoreRecording}
+        />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3 p-3">
       {completedRecordings.length > 0 ? (
@@ -325,9 +353,7 @@ export function GlobalWorkspaceAudioTab({
             onSeek={canSeek ? (ms) => setSeekRequest({ ms }) : undefined}
           />
         ) : (
-          <p className="text-[13px] text-[var(--text-secondary)]">
-            Transcribe the audio to see the transcript here.
-          </p>
+          <PanelEmptyLine>Transcribe the audio to see the transcript here.</PanelEmptyLine>
         )}
         {transcriptEditError ? (
           <div className="mt-2 flex items-center justify-between gap-2">

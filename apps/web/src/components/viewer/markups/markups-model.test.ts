@@ -190,13 +190,28 @@ describe("markups model", () => {
     ]);
   });
 
-  it("writes CSV with spreadsheet-safe cells", () => {
+  it("groups by page and by person, and finds and filters by person, as Survey", () => {
+    const drawn = (id: string, authorId: string, page = 0) => ({ ...annotation(id, {}, page), authorId });
     const rows = buildMarkupRows(
-      { "floor-1:0": [annotation("t", { text: { kind: "callout", value: '=SUM(A1), "x"', fontSizePx: 14 } })] },
+      { "floor-1:1": [drawn("c", "zoe", 1)], "floor-1:0": [drawn("a", "zoe"), drawn("b", "ana")] },
       { sheetNumbers },
     );
-    expect(markupRowsToCsv(rows)).toBe(
-      'Page,Kind,Subject,Text,Note,Colour,Updated,Reading,Quantity,Unit\r\n1,Callout,Callout,"\'=SUM(A1), ""x""",,#ff0000,2026-11-13T00:00:00.000Z,,,\r\n',
+    const labelFor = (id: string) => (id === "ana" ? "Ana" : "Zoe");
+    const seen = (by: "page" | "author") =>
+      groupMarkupRows(rows, { by, labelFor }).map((group) => [group.label, group.rows.map((row) => row.id)]);
+    expect(seen("page")).toEqual([["Page 1", ["a", "b"]], ["Page 2", ["c"]]]);
+    expect(seen("author")).toEqual([["Ana", ["b"]], ["Zoe", ["a", "c"]]]);
+    expect(filterMarkupRows(rows, { author: "ana" }).map((row) => row.id)).toEqual(["b"]);
+    expect(filterMarkupRows(rows, { query: "zoe", labelFor }).map((row) => row.id)).toEqual(["a", "c"]);
+  });
+
+  it("writes CSV with spreadsheet-safe cells", () => {
+    const rows = buildMarkupRows(
+      { "floor-1:0": [{ ...annotation("t", { text: { kind: "callout", value: '=SUM(A1), "x"', fontSizePx: 14 } }), authorId: "u1" }] },
+      { sheetNumbers },
+    );
+    expect(markupRowsToCsv(rows, () => "Ana")).toBe(
+      'Page,Kind,Subject,Text,Note,Colour,Author,Updated,Reading,Quantity,Unit\r\n1,Callout,Callout,"\'=SUM(A1), ""x""",,#ff0000,Ana,2026-11-13T00:00:00.000Z,,,\r\n',
     );
   });
 });

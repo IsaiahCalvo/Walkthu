@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SheetsPanel,
+  dropOrder,
   dropTarget,
-  previewMove,
   type SheetPageActions,
 } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
@@ -236,24 +236,74 @@ describe("SheetsPanel", () => {
       return actions;
     }
 
-    it("moves and deletes pages from the page menu", () => {
-      const actions = renderWithActions();
+    const card = (key: string) => document.querySelector<HTMLElement>(`[data-sheet-key="${key}"]`)!;
+    const pickedKeys = () =>
+      [...document.querySelectorAll<HTMLElement>("[data-selected]")].map((one) => one.dataset.sheetKey);
+    const menuRows = () => screen.getAllByRole("menuitem").map((row) => row.textContent);
+
+    it("shows Survey's rows in Survey's order, and deletes the page", () => {
+      const actions = renderWithActions({
+        onCopyPage: vi.fn(),
+        onInsertBlankPage: vi.fn(),
+        onRotatePage: vi.fn(),
+        onResetPage: vi.fn(),
+        onCutPages: vi.fn(),
+        onCopyPages: vi.fn(),
+        onPastePages: vi.fn(async () => []),
+        pageClipboard: null,
+      });
       // Survey's page button: 44px on a phone (#684).
-      expect(screen.getByRole("button", { name: "Page 2 actions" }).className).toContain("phone:h-11");
-      fireEvent.click(screen.getByRole("button", { name: "Page 2 actions" }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Move up" }));
-      expect(actions.onMovePage).toHaveBeenCalledWith("f:1", "f:0", "before");
-
-      fireEvent.contextMenu(document.querySelector<HTMLElement>('[data-sheet-key="f:0"]')!);
-      expect(screen.getByRole("menuitem", { name: "Move up" })).toHaveProperty("disabled", true);
-      fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
-      expect(actions.onMovePage).toHaveBeenCalledWith("f:0", "f:1", "after");
-
+      expect(screen.getByRole("button", { name: "Page 3 actions" }).className).toContain("phone:h-11");
       fireEvent.click(screen.getByRole("button", { name: "Page 3 actions" }));
-      expect(screen.getByRole("menuitem", { name: "Move down" })).toHaveProperty("disabled", true);
+      expect(menuRows()).toEqual([
+        "Cut", "Copy", "Paste above", "Paste below", "Duplicate",
+        "Blank page above", "Blank page below", "Blank page, pick size…",
+        "Rotate left", "Rotate right", "Reset", "Delete",
+      ]);
+      expect(screen.getByRole("menuitem", { name: "Paste below" })).toHaveProperty("disabled", true);
+      expect(screen.getByRole("menuitem", { name: "Reset" })).toHaveProperty("disabled", true);
       fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
       expect(actions.onDeletePages).toHaveBeenCalledWith(["g:0"]);
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("names each page and picks several with Ctrl, Shift and Ctrl+A, for one menu", async () => {
+      const onRotatePages = vi.fn();
+      const actions = renderWithActions({
+        onRotatePage: vi.fn(),
+        onRotatePages,
+        onCutPages: vi.fn(),
+        onPastePages: vi.fn(async () => ["f:1"]),
+        pageClipboard: { keys: ["f:0"], type: "copy" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Page 1" }));
+      expect(pickedKeys()).toEqual(["f:0"]);
+      fireEvent.click(card("g:0"), { ctrlKey: true });
+      expect(pickedKeys()).toEqual(["f:0", "g:0"]);
+      fireEvent.contextMenu(card("g:0"));
+      expect(screen.getByRole("menu", { name: "2 pages" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("menuitem", { name: "Rotate right" }));
+      expect(onRotatePages).toHaveBeenCalledWith(["f:0", "g:0"], 1);
+
+      fireEvent.click(card("f:1"));
+      fireEvent.click(card("g:0"), { shiftKey: true });
+      expect(pickedKeys()).toEqual(["f:1", "g:0"]);
+      // A page outside the pick is picked on its own.
+      fireEvent.contextMenu(card("f:0"));
+      expect(pickedKeys()).toEqual(["f:0"]);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Paste above" }));
+      expect(actions.onPastePages).toHaveBeenCalledWith("f:0", "before");
+      // What was pasted is picked.
+      await waitFor(() => expect(pickedKeys()).toEqual(["f:1"]));
+
+      const list = screen.getByTestId("sheets-list").parentElement!;
+      list.getClientRects = () => [{}] as unknown as DOMRectList;
+      card("f:1").focus();
+      fireEvent.keyDown(card("f:1"), { key: "a", ctrlKey: true });
+      expect(pickedKeys()).toEqual(["f:0", "f:1", "g:0"]);
+      // A walkthrough keeps at least one page.
+      fireEvent.contextMenu(card("f:0"));
+      expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveProperty("disabled", true);
     });
 
     it("turns a PDF page from the page menu", () => {
@@ -335,109 +385,47 @@ describe("SheetsPanel", () => {
       expect(screen.queryByRole("menuitem", { name: "Add plan file…" })).toBeNull();
     });
 
-    it("opens the page menu with finger-sized rows on a long press, without jumping", () => {
-      vi.useFakeTimers();
+    it("carries a page under the pointer and drops it in its gap", async () => {
+      // Three cards of 100px, one under the other.
+      const boxes = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        const at = ["f:0", "f:1", "g:0"].indexOf(this.dataset.sheetCard ?? "");
+        // What is not a card is the strip, or the lifted page over card 3.
+        const [top, height] = at >= 0 ? [at * 100, 100] : this.dataset.testid ? [0, 300] : [200, 100];
+        return { top, height, bottom: top + height, left: 0, right: 100, width: 100, x: 0, y: top, toJSON() {} } as DOMRect;
+      });
       try {
-        const onJump = vi.fn();
-        render(
-          <SheetsPanel
-            entries={entries}
-            activePageKey={null}
-            thumbnails={{}}
-            onThumbnailVisible={vi.fn()}
-            onJump={onJump}
-            pageActions={{ onMovePage: vi.fn(), onDeletePages: vi.fn() }}
-          />,
-        );
-        const card = document.querySelector<HTMLElement>('[data-sheet-key="f:1"]')!;
-        // jsdom has no PointerEvent, so give the generic event its pointer fields.
-        const pointer = (type: "pointerDown" | "pointerUp", fields: Record<string, unknown>) => {
-          const event = createEvent[type](card);
-          for (const [name, value] of Object.entries({ pointerId: 7, isPrimary: true, clientX: 40, clientY: 60, ...fields })) {
-            Object.defineProperty(event, name, { value });
-          }
-          fireEvent(card, event);
-        };
-        pointer("pointerDown", { pointerType: "mouse" });
-        act(() => vi.advanceTimersByTime(1000));
-        expect(screen.queryByRole("menu")).toBeNull();
-
-        pointer("pointerDown", { pointerType: "touch" });
-        act(() => vi.advanceTimersByTime(379));
-        expect(screen.queryByRole("menu")).toBeNull();
-        act(() => vi.advanceTimersByTime(1));
-        const menu = screen.getByRole("menu", { name: "Page 2" });
-        expect(menu.hasAttribute("data-touch-menu")).toBe(true);
-        pointer("pointerUp", { pointerType: "touch" });
-        fireEvent.click(card);
-        expect(onJump).not.toHaveBeenCalled();
-        // The next tap jumps as usual.
-        fireEvent.click(card);
-        expect(onJump).toHaveBeenCalledWith("f", 1);
+        const actions = renderWithActions();
+        const order = () =>
+          [...document.querySelectorAll<HTMLElement>("[data-sheet-card]")].map((one) => one.dataset.sheetCard);
+        fireEvent.mouseDown(card("g:0"), { button: 0, clientX: 50, clientY: 250 });
+        fireEvent.mouseMove(document, { clientX: 50, clientY: 235 });
+        await waitFor(() => expect(document.querySelector("[data-page-drag]")).toBeTruthy());
+        // Its card is the empty gap; its picture is what you hold.
+        expect(document.querySelector('[data-sheet-card="g:0"]')!.hasAttribute("data-drag-placeholder")).toBe(true);
+        await act(async () => {
+          fireEvent.mouseMove(document, { clientX: 50, clientY: 165 });
+          await new Promise((resolve) => setTimeout(resolve, 150));
+        });
+        await act(async () => {
+          fireEvent.mouseUp(document, { clientX: 50, clientY: 165 });
+          // dnd-kit swallows the click that ends a drag for 50ms.
+          await new Promise((resolve) => setTimeout(resolve, 80));
+        });
+        expect(actions.onMovePage).toHaveBeenCalledWith("g:0", "f:0", "after");
+        // It holds the new order until the saved one arrives.
+        expect(order()).toEqual(["f:0", "g:0", "f:1"]);
       } finally {
-        vi.useRealTimers();
+        boxes.mockRestore();
       }
     });
 
-    it("opens a gap as a page is dragged and drops it there", () => {
-      const actions = renderWithActions();
-      const source = document.querySelector<HTMLElement>('[data-sheet-key="g:0"]')!;
-      const target = document.querySelector<HTMLElement>('[data-sheet-card="f:0"]')!;
-      const list = screen.getByTestId("sheets-list");
-      target.getBoundingClientRect = () =>
-        ({ top: 100, height: 100, bottom: 200, left: 0, right: 100, width: 100, x: 0, y: 100, toJSON() {} }) as DOMRect;
-      const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
-      const order = () =>
-        [...list.querySelectorAll<HTMLElement>("[data-sheet-card]")].map((card) => card.dataset.sheetCard);
-      // jsdom has no DragEvent, so give the generic event its pointer row.
-      const dragOver = (clientY: number) => {
-        const event = createEvent.dragOver(target, { dataTransfer });
-        Object.defineProperty(event, "clientY", { value: clientY });
-        fireEvent(target, event);
-      };
-      fireEvent.dragStart(source, { dataTransfer });
-      // The held page lifts, with no see-through copy.
-      expect(source.hasAttribute("data-drag-lifted")).toBe(true);
-      expect(source.className).not.toContain("opacity");
-      dragOver(120);
-      expect(order()).toEqual(["g:0", "f:0", "f:1"]);
-      dragOver(180);
-      expect(order()).toEqual(["f:0", "g:0", "f:1"]);
-      // No drop line: the gap is the cue.
-      expect(list.querySelector("[data-drop-position]")).toBeNull();
-      fireEvent.drop(list, { dataTransfer });
-      expect(actions.onMovePage).toHaveBeenCalledWith("g:0", "f:0", "after");
-      // It holds the new order until the saved one arrives.
-      expect(order()).toEqual(["f:0", "g:0", "f:1"]);
-    });
-
-    it("puts the page back when a drag is cancelled", () => {
-      const actions = renderWithActions();
-      const source = document.querySelector<HTMLElement>('[data-sheet-key="g:0"]')!;
-      const target = document.querySelector<HTMLElement>('[data-sheet-card="f:0"]')!;
-      const list = screen.getByTestId("sheets-list");
-      target.getBoundingClientRect = () =>
-        ({ top: 100, height: 100, bottom: 200, left: 0, right: 100, width: 100, x: 0, y: 100, toJSON() {} }) as DOMRect;
-      const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
-      fireEvent.dragStart(source, { dataTransfer });
-      const event = createEvent.dragOver(target, { dataTransfer });
-      Object.defineProperty(event, "clientY", { value: 120 });
-      fireEvent(target, event);
-      // Escape: the browser ends the drag with no drop effect.
-      fireEvent.dragEnd(source, { dataTransfer: { dropEffect: "none" } });
-      const order = [...list.querySelectorAll<HTMLElement>("[data-sheet-card]")].map(
-        (card) => card.dataset.sheetCard,
-      );
-      expect(order).toEqual(["f:0", "f:1", "g:0"]);
-      expect(source.hasAttribute("data-drag-lifted")).toBe(false);
-      expect(actions.onMovePage).not.toHaveBeenCalled();
-    });
-
-    it("says where a dragged page lands as a page move", () => {
-      expect(dropTarget(["a", "b", "c"], "a")).toEqual({ targetKey: "b", position: "before" });
-      expect(dropTarget(["a", "b", "c"], "c")).toEqual({ targetKey: "b", position: "after" });
-      expect(previewMove(["a", "b", "c"], "c", "a", "before")).toEqual(["c", "a", "b"]);
-      expect(previewMove(["a", "b", "c"], "a", "c", "after")).toEqual(["b", "c", "a"]);
+    it("says where carried pages land as a page move, several as one block", () => {
+      expect(dropTarget(["a", "b", "c"], ["a"])).toEqual({ targetKey: "b", position: "before" });
+      expect(dropTarget(["a", "b", "c"], ["c"])).toEqual({ targetKey: "b", position: "after" });
+      expect(dropOrder(["a", "b", "c", "d"], "a", "c", ["a"])).toEqual(["b", "c", "a", "d"]);
+      expect(dropOrder(["a", "b", "c", "d"], "a", "c", ["a", "d"])).toEqual(["b", "c", "a", "d"]);
+      expect(dropOrder(["a", "b", "c", "d"], "d", "a", ["b", "d"])).toEqual(["b", "d", "a", "c"]);
+      expect(dropTarget(["b", "d", "a", "c"], ["b", "d"])).toEqual({ targetKey: "a", position: "before" });
     });
 
     it("keeps the last page and shows save errors", () => {

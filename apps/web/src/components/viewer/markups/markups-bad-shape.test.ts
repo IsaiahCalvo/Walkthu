@@ -40,7 +40,7 @@ describe("a stroke the Annotations list can't read", () => {
       { sheetNumbers: new Map([["floor-1:0", 1]]) },
     );
     const groups = groupMarkupRows(rows);
-    expect(groups.map((g) => [g.kind, g.label, g.rows.length])).toEqual([["pen", "Pen strokes", 3]]);
+    expect(groups.map((g) => [g.key, g.label, g.rows.length])).toEqual([["pen", "Pen strokes", 3]]);
   });
 
   it("still reads a good shape", () => {

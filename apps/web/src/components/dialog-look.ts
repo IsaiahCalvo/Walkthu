@@ -1,12 +1,12 @@
 // One look for every Walkthru dialog, Survey's DialogCard (KAL-789, KAL-851):
-// the scrim under an 8px blur; a panel card with a line border, 10px corners
+// a plain dark scrim, no blur; a panel card with a line border, 10px corners
 // and the dialog shadow; a head padded 18px 18px 14px with a 16px bold title
 // and its message 8px under it; a body padded 0 18px 16px; a footer on the
 // well grey under a line, padded 12px 16px, with 8px between its buttons.
 export { buttonClass } from "./upload/home/home-control-classes";
 
 export const DIALOG_SCRIM =
-  "fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)]";
+  "fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)]";
 
 const CARD_LOOK =
   "overflow-hidden rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] shadow-[var(--shadow-dialog)] [animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)]";
@@ -18,7 +18,7 @@ export const DIALOG_CARD = `w-full ${CARD_LOOK}`;
  * For a native <dialog>: centres it and paints the scrim behind it. The
  * caller adds its own width, such as w-[560px].
  */
-export const DIALOG_NATIVE = `fixed left-1/2 top-1/2 m-0 max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 p-0 backdrop:bg-[var(--scrim)] backdrop:backdrop-blur-[8px] backdrop:[animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] ${CARD_LOOK}`;
+export const DIALOG_NATIVE = `fixed left-1/2 top-1/2 m-0 max-w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2 p-0 backdrop:bg-[var(--scrim)] backdrop:[animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] ${CARD_LOOK}`;
 
 export const DIALOG_HEAD =
   "flex items-start justify-between gap-3 px-[18px] pb-[14px] pt-[18px]";
