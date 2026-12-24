@@ -1,3 +1,4 @@
+import { contentDisposition } from "@/lib/content-disposition";
 import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import {
@@ -341,22 +342,6 @@ function assetHeaders(
     if (value) headers.set(name, value);
   }
   return headers;
-}
-
-function contentDisposition(
-  disposition: "inline" | "attachment",
-  filename: string,
-): string {
-  const sanitized = filename.toWellFormed().replace(/\p{Cc}/gu, "") || "asset";
-  const fallback = sanitized
-    .replace(/[^\x20-\x7e]/gu, "_")
-    .replace(/["\\]/g, "_");
-  const encoded = encodeURIComponent(sanitized).replace(
-    /['()*]/g,
-    (character) =>
-      `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
-  );
-  return `${disposition}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
 function assetDelivery(asset: PublicShareAsset): {
