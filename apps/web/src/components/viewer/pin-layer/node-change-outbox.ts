@@ -10,9 +10,11 @@ import {
 import { nodeMovedSince, savedNodeTitle, type NodeBefore, type NodePlace } from "@/lib/node-change-conflict";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { createLocalRows } from "@/lib/local-rows";
+import { whileSaving } from "@/lib/saves-in-flight";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
 import { announceNewerWork, announceNodeChangeRefused } from "./node-change-refusals";
 import { answerInTime, inLine } from "./send-in-turn";
+import { savedNodeId } from "./saved-node-ids";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 /**
@@ -161,6 +163,7 @@ export function queueNodeChange(
     base?: NodeBefore;
     /** What a send without an answer may already have saved. */
     sent?: NodeChangeFields;
+    sentTitles?: string[];
   },
 ): boolean {
   const rows = changeRows.list(walkthroughId);
@@ -190,7 +193,8 @@ export function queueNodeChange(
     ...(previous.sentTo ? { sentTo: previous.sentTo } : {}),
     ...(previous.sentTitles ? { sentTitles: previous.sentTitles } : {}),
   };
-  const kept = withSent(next, change.sent);
+  const withTitles = (change.sentTitles ?? []).reduce((row, title) => withSent(row, { title }), next);
+  const kept = withSent(withTitles, change.sent);
   return changeRows.change(walkthroughId, (all) =>
     all.some((row) => row.nodeId === nodeId)
       ? all.map((row) => (row.nodeId === nodeId ? kept : row))
@@ -247,37 +251,51 @@ function keepsOffline(walkthroughId: string | null | undefined): walkthroughId i
   return Boolean(walkthroughId) && !isDeviceWalkthrough(walkthroughId);
 }
 
+/** Sends one save. The save status counts it, and a send to Plot waits for it. */
+function counted<T>(walkthroughId: string | null | undefined, save: () => Promise<T>): Promise<T | Unreachable> {
+  const send = () => orUnreachable(answerInTime(save()));
+  return walkthroughId ? whileSaving(walkthroughId, send) : send();
+}
+
 /**
  * Saves a Node change, or keeps it on this device when the server can't be
  * reached (and while the Node itself is still waiting to be saved).
  */
 export async function saveNodeChange(
   walkthroughId: string | null | undefined,
-  nodeId: string,
+  /** Its stand-in id works too, also once the Node is saved. */
+  changedNodeId: string,
   fields: NodeChangeFields,
   /** The Node's spot or Tag before this change (#610, #1026). */
   base?: NodeBefore,
+  /** Tags sent earlier with no answer: finding one there is our own work. */
+  sentTitles: string[] = [],
 ): Promise<UpdateNodeResult | QueuedResult | Unreachable> {
+  const nodeId = savedNodeId(changedNodeId);
   const queued = (): QueuedResult => ({ ok: true, updatedAt: new Date().toISOString(), queued: true });
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   if (
     keepsOffline(walkthroughId) &&
     (offline || isUnsavedNodeId(nodeId) || hasPendingNodeChange(walkthroughId, nodeId))
   ) {
-    if (queueNodeChange(walkthroughId, nodeId, { fields, base })) {
+    if (queueNodeChange(walkthroughId, nodeId, { fields, base, sentTitles })) {
       if (!offline && !isUnsavedNodeId(nodeId)) void flushPendingNodeChanges(walkthroughId);
       return queued();
     }
   }
   const expected = base?.title === undefined ? {} : { expected: { title: base.title } };
-  const result = await orUnreachable(answerInTime(updateNodeAction({ nodeId, ...fields, ...expected })));
+  const result = await counted(walkthroughId, () => updateNodeAction({ nodeId, ...fields, ...expected }));
   if (
     isUnreachable(result) &&
     keepsOffline(walkthroughId) &&
     // The save went out, so it may have landed without its answer.
-    queueNodeChange(walkthroughId, nodeId, { fields, base, ...(offline ? {} : { sent: fields }) })
+    queueNodeChange(walkthroughId, nodeId, { fields, base, sentTitles, ...(offline ? {} : { sent: fields }) })
   ) {
     return queued();
+  }
+  const renamedTo = "renamedTo" in result ? result.renamedTo : undefined;
+  if (renamedTo !== undefined && sentTitles.some((title) => savedNodeTitle(title) === renamedTo)) {
+    return saveNodeChange(walkthroughId, nodeId, fields, { ...base, title: renamedTo });
   }
   if (walkthroughId && !isUnreachable(result)) announceNewerWork(walkthroughId, { nodeId, fields }, result);
   return result;
@@ -295,7 +313,7 @@ export async function deleteNodeKeepingOffline(
       return queued();
     }
   }
-  const result = await orUnreachable(answerInTime(deleteNodeAction({ nodeId })));
+  const result = await counted(walkthroughId, () => deleteNodeAction({ nodeId }));
   if (isUnreachable(result) && keepsOffline(walkthroughId) && queueNodeChange(walkthroughId, nodeId, { deleted: true })) {
     return queued();
   }

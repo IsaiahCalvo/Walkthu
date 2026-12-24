@@ -5,7 +5,7 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import type { FloorDriveFailure, FloorDriveLink } from "@/app/actions/floor-drive-actions";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { openSignInTab } from "@/lib/sign-in-tab";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import { usePdfExport, type BuiltPdf, type PdfExportStatus } from "./use-pdf-export";
 import { useViewerActiveState } from "./viewer-active-state";
 
@@ -102,7 +102,7 @@ export function useFloorSaveBack({
   /** False for a PDF opened with no account. */
   enabled: boolean;
 }): FloorSaveBack {
-  const flagOn = useWebFeatureOn("onedrive");
+  const flagOn = useCloudFilesOn();
   const on = flagOn && enabled;
   const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
   const activeViewer = useViewerActiveState();

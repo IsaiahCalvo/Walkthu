@@ -19,6 +19,7 @@ import { ResizableImage } from "./tiptap-image-node";
 import { DrawingCanvas } from "./tiptap-drawing-node";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { parseNoteContent } from "@/lib/note-content";
+import { useIsReadonly } from "../viewer-mode";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
   TIPTAP_EDITOR_FULL_MIN_H,
@@ -224,7 +225,9 @@ export function TipTapEditor({
     [placeholder, imageUploadHandler],
   );
 
+  const readonly = useIsReadonly();
   const editor = useEditor({
+    editable: !readonly,
     immediatelyRender: false,               // RESEARCH.md Pitfall 1 — SSR hydration safety
     extensions,
     content: parseNoteContent(content),
@@ -268,7 +271,7 @@ export function TipTapEditor({
   // contenteditable element focus the editor — clicks on the wrapper padding
   // do nothing, which feels broken in a tall drawer.
   function handleWrapperClick(e: React.MouseEvent<HTMLDivElement>) {
-    if (!editor || editor.isDestroyed) return;
+    if (readonly || !editor || editor.isDestroyed) return;
     if (editor.isFocused) return;
     // Skip if the click landed inside the actual editor DOM — TipTap will
     // place the cursor at the click point. We only handle clicks OUTSIDE the
@@ -293,21 +296,23 @@ export function TipTapEditor({
       className={`${TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS} ${layoutClass} ${proseDensityOverride}`.trim()}
       onClick={handleWrapperClick}
     >
-      <TipTapToolbar
-        editor={editor}
-        density={density}
-        // 03.5-03 D-11: thread the loadout reducer surface through. Each call site
-        // (popup / pin-sidebar / notes-drawer) passes the reducer's snapshot + dispatch.
-        // Defaults keep the toolbar functional without the loadout features for any
-        // future call site that omits them.
-        loadout={toolbarLoadout ?? "default"}
-        loadoutLockedByUser={toolbarLoadoutLockedByUser ?? false}
-        dispatch={dispatch}
-        // 03.5-04 D-14: when a handler is provided, the toolbar renders the
-        // image button + opens the file picker on click. When omitted (drawer),
-        // the slot is HIDDEN (per RESEARCH Risk #2 / PLAN-CHECK note 4).
-        imageUploadHandler={imageUploadHandler}
-      />
+      {readonly ? null : (
+        <TipTapToolbar
+          editor={editor}
+          density={density}
+          // 03.5-03 D-11: thread the loadout reducer surface through. Each call site
+          // (popup / pin-sidebar / notes-drawer) passes the reducer's snapshot + dispatch.
+          // Defaults keep the toolbar functional without the loadout features for any
+          // future call site that omits them.
+          loadout={toolbarLoadout ?? "default"}
+          loadoutLockedByUser={toolbarLoadoutLockedByUser ?? false}
+          dispatch={dispatch}
+          // 03.5-04 D-14: when a handler is provided, the toolbar renders the
+          // image button + opens the file picker on click. When omitted (drawer),
+          // the slot is HIDDEN (per RESEARCH Risk #2 / PLAN-CHECK note 4).
+          imageUploadHandler={imageUploadHandler}
+        />
+      )}
       <EditorContent
         editor={editor}
         className={

@@ -20,16 +20,20 @@ import { useIsReadonly } from "../viewer-mode";
 import type { PendingMediaUpload } from "./pin-state";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
+import { NodeMediaList, type NodeMediaListProps } from "./node-media-list";
 
 
 export type GlobalWorkspaceMediaTabProps = {
   walkthroughId: string;
   globalMedia: MediaRecord[];
+  /** The Nodes' own photos and videos, listed under the walk's. */
+  onNodes?: NodeMediaListProps;
 };
 
 export function GlobalWorkspaceMediaTab({
   walkthroughId,
   globalMedia,
+  onNodes,
 }: GlobalWorkspaceMediaTabProps) {
   const isReadonly = useIsReadonly();
   const mediaInputRef = useRef<HTMLInputElement>(null);
@@ -110,6 +114,8 @@ export function GlobalWorkspaceMediaTab({
     );
     return [...base, ...additions];
   }, [confirmedMedia, deletedMediaIds, globalMedia]);
+
+  const nodesHaveMedia = onNodes?.nodes.some((node) => onNodes.nodeMedia[node.id]?.length) ?? false;
 
   function setMediaPending(localId: string, patch: Partial<PendingMediaUpload>) {
     setPendingMediaUploads((prev) =>
@@ -210,9 +216,10 @@ export function GlobalWorkspaceMediaTab({
               }}
             />
           </section>
-        ) : (
+        ) : nodesHaveMedia ? null : (
           <PanelEmptyLine>No photos or videos for the whole walkthrough yet.</PanelEmptyLine>
         )}
+        {onNodes ? <NodeMediaList {...onNodes} /> : null}
       </div>
       <MediaLightbox
         open={mediaLightboxIndex !== null}

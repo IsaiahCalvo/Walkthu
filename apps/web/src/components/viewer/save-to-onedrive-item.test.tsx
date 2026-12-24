@@ -12,7 +12,9 @@ let failure: string | null = null;
 
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({}) }));
 vi.mock("@/components/upload/microsoft-code-box", () => ({ MicrosoftCodeBox: () => null }));
-vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => flagOn }));
+vi.mock("@/lib/use-cloud-files", () => ({ useCloudFilesOn: () => flagOn }));
+// Nothing waits on this device here (job-file-menu-item.waits.test.tsx).
+vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
 vi.mock("./use-pdf-export", () => ({
   usePdfExport: () => ({ canExport: true, exportActiveFloor, lastFailure: () => failure }),
   resolveActivePdfFloor: () => ({ fileName: "Level 2" }),
@@ -73,7 +75,7 @@ describe("SaveToOneDriveItem", () => {
     expect(link.getAttribute("href")).toBe("https://od.example/p");
     expect(screen.getByText(/Saved in Collier as/)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(exportActiveFloor.mock.calls[0]![0]).toBe("build");
+    expect(exportActiveFloor.mock.calls[0]![0]).toBe("save");
     const [, request] = saveToOneDrive.mock.calls[0] as [unknown, { name: string; bytes: Uint8Array; folder: string }];
     expect(request).toMatchObject({ name: "Level 2-annotated.pdf", folder: "Walkthru/Collier" });
     expect(Array.from(request.bytes)).toEqual([37, 80, 68, 70]);

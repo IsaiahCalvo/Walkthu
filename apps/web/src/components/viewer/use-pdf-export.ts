@@ -27,10 +27,13 @@ import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset
 import { useViewerActiveState } from "./viewer-active-state";
 import { useViewerMode } from "./viewer-mode";
 import { sharedLinkExportSource, sharedLinkPhotoClient, sharedPlanUrl } from "@/lib/pdf-export/shared-link-source";
+import { tellExportFailed } from "./running-exports";
 import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
 import { getLayersSnapshot } from "./layers/layers-store";
+import { sendWorkFirst } from "@/lib/send-work-first";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import type { FloorExportNodeRecord } from "@/lib/pdf-export/node-snapshot";
@@ -41,10 +44,14 @@ import type { WalkNoteClient } from "@/lib/walk-note";
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
 /**
- * "build" makes the marked-up PDF for PowerPoint's pages and hands it back
- * without saving it anywhere; "redact" does too, with everything a download has.
+ * "save" makes the same PDF as a download and hands it back, for a cloud folder;
+ * "redact" does too, for the redaction card.
+ * "build" is that for saving back over the plan's own file: no Node photos and
+ * no walk note.
+ * "slides" is that for PowerPoint, with no Node notes pages: it has slides of
+ * its own for them.
  */
-export type PdfExportMode = "download" | "print" | "build" | "redact";
+export type PdfExportMode = "download" | "print" | "save" | "build" | "slides" | "redact";
 
 export type BuiltPdf = { blob: Blob; fileName: string };
 
@@ -282,11 +289,14 @@ export function usePdfExport({
   floors,
   activeFloorId,
   title,
+  finishWhenClosed = false,
 }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
   title: string;
+  /** The file still arrives after the menu that asked for it has closed. */
+  finishWhenClosed?: boolean;
 }) {
   const activeViewer = useViewerActiveState();
   const sharedLink = useViewerMode().sharedLink;
@@ -318,12 +328,21 @@ export function usePdfExport({
     runRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
+  }, [scopeKey]);
+
+  // Closing the Share menu unmounts this. The person still waits for the
+  // file, so only an export nobody waits for stops here.
+  const closedRef = useRef(false);
+  useEffect(() => {
+    closedRef.current = false;
     return () => {
+      closedRef.current = true;
+      if (finishWhenClosed) return;
       runRef.current += 1;
       abortRef.current?.abort();
       abortRef.current = null;
     };
-  }, [scopeKey]);
+  }, [finishWhenClosed]);
 
   const exportActiveFloor = useCallback(async (
     mode: PdfExportMode = "download",
@@ -340,14 +359,27 @@ export function usePdfExport({
     const run = ++runRef.current;
     failure.current = null;
     setState({ scopeKey, status: "working", error: null });
+    const fail = (error: string) => {
+      failure.current = error;
+      setState({ scopeKey, status: "error", error });
+      // PowerPoint ("slides") says so itself.
+      if (closedRef.current && mode !== "slides") tellExportFailed(error);
+    };
+    const plain = choice?.marks === "plain";
     const deviceLink: { release: (() => void) | null } = { release: null };
     let built: BuiltPdf | null = null;
+    let notSent = "";
     try {
+      // The file is made from what the server has. This waits for uploads,
+      // so it stays outside the export's own deadline.
+      // A copy with no marks has nothing to wait for.
+      if (!plain) notSent = await sendWorkFirst(walkthroughId);
+      if (runRef.current !== run || controller.signal.aborted) return null;
       await withPdfExportDeadline(controller, async (signal) => {
         // A no-account file has no server copy: its marks and bytes come
         // from this browser's storage.
         const deviceFile = isDeviceWalkthrough(walkthroughId);
-        const plain = choice?.marks === "plain";
+        const planOnly = mode === "build" || mode === "slides";
         const deviceSource = deviceFile ? await readDeviceExportSource(walkthroughId) : null;
         if (deviceFile && !deviceSource) {
           throw new PdfExportError("This file is no longer on this device.");
@@ -377,7 +409,8 @@ export function usePdfExport({
             byteBudget,
           });
           const nodes = await fetchConfirmedFloorNodeSnapshot({
-            includeNotes: true,
+            includeNotes: mode !== "slides",
+            knownCategories: window.__walkthroughPayloadRegistry?.get(walkthroughId)?.nodeTypes,
             transport,
             walkthroughId,
             floorId: target.floorId,
@@ -386,23 +419,23 @@ export function usePdfExport({
           });
           // Node photos go under their notes (#844). PowerPoint gives them
           // slides of their own, so its pages leave them out.
-          if (mode !== "build") await addNodePhotos(client, walkthroughId, nodes, signal);
+          if (!planOnly) await addNodePhotos(client, walkthroughId, nodes, signal);
           // The walk's own note goes before the Node notes (KAL-960).
-          // PowerPoint's pages ("build") leave it out, as they do the photos.
+          // PowerPoint gives it a slide; saved back over the plan it is left out.
           // It is about the whole walk, so a pick of pages leaves it out too.
-          const walkNote = mode === "build" || choice?.pages
+          const walkNote = planOnly || choice?.pages
             ? ""
             : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
           return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
         };
         const sharedSnapshot = async (shared: NonNullable<typeof sharedLink>) => {
           const source = sharedLinkExportSource(shared, target);
-          if (mode !== "build") await addNodePhotos(sharedLinkPhotoClient(shared), walkthroughId, source.nodes, signal);
+          if (!planOnly) await addNodePhotos(sharedLinkPhotoClient(shared), walkthroughId, source.nodes, signal);
           return {
             snapshot: source.annotations,
             importedEdits: source.importedEdits,
             nodes: source.nodes,
-            walkNote: mode === "build" || choice?.pages ? "" : source.walkNote,
+            walkNote: planOnly || choice?.pages ? "" : source.walkNote,
           };
         };
         const { snapshot, importedEdits, nodes, walkNote } = plain
@@ -436,7 +469,7 @@ export function usePdfExport({
         const deliver =
           mode === "print"
             ? exportModule.exportAndPrintPdf
-            : mode === "build" || mode === "redact"
+            : mode === "save" || mode === "build" || mode === "slides" || mode === "redact"
               ? (request: Parameters<typeof exportModule.buildAnnotatedPdfBlob>[0]) =>
                   exportModule.buildAnnotatedPdfBlob(request, fetch)
               : exportModule.exportAndDownloadPdf;
@@ -468,14 +501,15 @@ export function usePdfExport({
       });
       if (runRef.current === run && !controller.signal.aborted) {
         setState({ scopeKey, status: "success", error: null });
+        // PowerPoint ("slides") says so itself, once for all its plans.
+        if (notSent && mode !== "slides") showToast(notSent, "warn");
         return built;
       }
       return null;
     } catch (caught) {
       if (caught instanceof PdfExportTimeoutError && mode !== "redact" && runRef.current === run) {
         console.error("[pdf-export] Export timed out:", caught);
-        failure.current = caught.message;
-        setState({ scopeKey, status: "error", error: caught.message });
+        fail(caught.message);
         return null;
       }
       if (
@@ -488,10 +522,11 @@ export function usePdfExport({
       // The redaction card shows its own failure.
       if (mode === "redact") throw caught;
       console.error("[pdf-export] Export failed:", caught);
-      failure.current = caught instanceof PdfExportError
-        ? caught.message
-        : "Could not export this PDF. Try again.";
-      setState({ scopeKey, status: "error", error: failure.current });
+      fail(
+        caught instanceof PdfExportError
+          ? caught.message
+          : "Could not export this PDF. Try again.",
+      );
       return null;
     } finally {
       deviceLink.release?.();
@@ -503,6 +538,7 @@ export function usePdfExport({
     status: visibleState.status,
     error: visibleState.error,
     canExport: ownsViewer && target !== null,
+    scopeKey,
     exportActiveFloor,
     lastFailure: useCallback(() => failure.current, []),
   };

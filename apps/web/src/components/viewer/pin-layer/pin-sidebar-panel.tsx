@@ -7,14 +7,16 @@ import { PanelRightIcon } from "@/components/ui/action-icons";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { MediaFileInput } from "./media-file-input";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
+import type { ChangeEvent, Dispatch, KeyboardEvent, ReactNode, RefObject } from "react";
 import { canGlide } from "@/lib/layout-glide";
 import { MOTION_MS } from "@/lib/motion";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
+import type { DropMoment } from "./node-drop-moment";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
 import { NodeTitleInput } from "./node-title-input";
+import { useIsReadonly } from "../viewer-mode";
 import {
   SIDEBAR_BODY_CLASS,
   SIDEBAR_CLOSED_CLASS,
@@ -56,7 +58,7 @@ type PinSidebarPanelProps = {
   latestCompletedRecording: AudioRecordingRecord | null;
   audioRanges: ReadonlyArray<AudioRangeRecord>;
   audioLoaded?: boolean;
-  playbackSeekRef?: MutableRefObject<((nodeId: string) => void) | null>;
+  dropMoment?: DropMoment | null;
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
   dispatch: Dispatch<PinLayerAction>;
@@ -88,7 +90,7 @@ export function PinSidebarPanel({
   latestCompletedRecording,
   audioRanges,
   audioLoaded = true,
-  playbackSeekRef,
+  dropMoment = null,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
   dispatch,
@@ -105,6 +107,7 @@ export function PinSidebarPanel({
   onDeleteMedia,
   onNotesChange,
 }: PinSidebarPanelProps) {
+  const readonly = useIsReadonly();
   const showInner = open && node !== null;
   const nodeId = node?.id ?? null;
   const asideRef = useRef<HTMLElement>(null);
@@ -212,7 +215,7 @@ export function PinSidebarPanel({
       <div className={SIDEBAR_BODY_CLASS}>
         {/* Two plain buttons in a row, not loose lines of text that read
             as labels. */}
-        <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
+        {readonly ? null : <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
           <button
             type="button"
             className={SIDEBAR_ADD_BTN_CLASS}
@@ -227,7 +230,7 @@ export function PinSidebarPanel({
           >
             Add audio
           </button>
-        </div>
+        </div>}
         <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
 
         {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (
@@ -271,7 +274,7 @@ export function PinSidebarPanel({
             latestCompletedRecording={latestCompletedRecording}
             audioRanges={audioRanges}
             audioLoaded={audioLoaded}
-            onSeekToMs={() => playbackSeekRef?.current?.(node.id)}
+            dropMoment={dropMoment}
           />
         </section>
 

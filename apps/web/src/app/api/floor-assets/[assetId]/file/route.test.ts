@@ -107,6 +107,23 @@ describe("floor asset PDF file route", () => {
     expect(textSpy).not.toHaveBeenCalled();
   });
 
+  // KAL-1005: a long dash or an emoji in the name made the plan answer 500, so
+  // PDF, Print and PowerPoint all failed.
+  it.each([
+    ["Oak Street \u2013 Level 1.pdf", "Oak%20Street%20%E2%80%93%20Level%201.pdf"],
+    ["B\u00e2timent \u{1F3EB}.pdf", "B%C3%A2timent%20%F0%9F%8F%AB.pdf"],
+    ["two\nlines.pdf", "twolines.pdf"],
+  ])("sends a plan named %s", async (originalFilename, encoded) => {
+    vi.mocked(openFloorFile).mockResolvedValueOnce({
+      url: "https://r2.local/copy.pdf", storagePath: "assets/floor.pdf", originalFilename, format: "pdf",
+    });
+    const response = await GET(new Request("http://localhost/api/floor-assets/asset-1/file"), {
+      params: Promise.resolve({ assetId: "asset-1" }),
+    });
+    expect(response.status).toBe(206);
+    expect(response.headers.get("content-disposition")).toContain(`filename*=UTF-8''${encoded}`);
+  });
+
   it("streams the R2 copy for one database call", async () => {
     vi.mocked(openFloorFile).mockResolvedValueOnce({
       url: "https://r2.local/copy.pdf",

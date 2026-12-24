@@ -1,4 +1,5 @@
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
+import type { NodeDrop } from "@/lib/node-drop";
 import { createLocalRows } from "@/lib/local-rows";
 import { asOnlySender } from "@/lib/one-sender";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
@@ -37,6 +38,9 @@ export type PendingNode = {
   nodeTypeId: string | null;
   title: string;
   placedAt: string;
+  /** This device's own recording when it was dropped, and how far into it. */
+  recordingId?: string;
+  recordingOffsetMs?: number;
 };
 
 export type ConfirmedNode = Extract<CreateNodeResult, { ok: true }>["node"];
@@ -114,6 +118,19 @@ export function moveNodeDrafts(walkthroughId: string, fromId: string, toId: stri
   }
 }
 
+/** When it was dropped, worked out at the moment it is sent (KAL-1005). */
+export function nodeDropFields(
+  node: Pick<PendingNode, "placedAt" | "recordingId" | "recordingOffsetMs">,
+): NodeDrop {
+  const age = Date.now() - Date.parse(node.placedAt);
+  return {
+    ...(Number.isFinite(age) ? { placedAgeMs: Math.max(0, age) } : {}),
+    ...(node.recordingId
+      ? { recordingId: node.recordingId, recordingOffsetMs: node.recordingOffsetMs }
+      : {}),
+  };
+}
+
 export function createInputFor(node: PendingNode): CreateNodeInput {
   return {
     walkthroughId: node.walkthroughId,
@@ -123,6 +140,7 @@ export function createInputFor(node: PendingNode): CreateNodeInput {
     yPct: node.yPct,
     nodeTypeId: node.nodeTypeId,
     clientId: node.clientId,
+    ...nodeDropFields(node),
   };
 }
 

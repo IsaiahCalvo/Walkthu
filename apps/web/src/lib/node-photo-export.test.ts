@@ -64,6 +64,25 @@ describe("loadNodeExportPhotos (#844)", () => {
     expect(Object.fromEntries(result.leftOut)).toEqual({ a: 1, b: 1, c: 1 });
   });
 
+  // KAL-1005: 4 of a device's 12 photos were in the file.
+  it("reads all twelve photos of a device, and shares the room out when a walk has too many", async () => {
+    const shots = (id: string, count: number) =>
+      Array.from({ length: count }, (_, index) => ({ node_id: id, storage_path: `${id}${index}.jpg`, captured_at_ms: index }));
+    const all = await loadNodeExportPhotos({
+      client: fakeClient(shots("a", 12)).client, walkthroughId: "w", nodeIds: ["a"], decode,
+    });
+    expect(all.photos.get("a")).toHaveLength(12);
+    expect(all.leftOut.size).toBe(0);
+
+    const many = await loadNodeExportPhotos({
+      client: fakeClient([...shots("a", 12), ...shots("b", 3)]).client, walkthroughId: "w", nodeIds: ["a", "b"], decode,
+      limits: { ...limits, perNode: 200, total: 10 },
+    });
+    expect(many.photos.get("b")).toHaveLength(3);
+    expect(many.photos.get("a")).toHaveLength(7);
+    expect(Object.fromEntries(many.leftOut)).toEqual({ a: 5 });
+  });
+
   it("stops loading when time is up and says how many it left", async () => {
     let clock = 0;
     const slowDecode = vi.fn(async (_blob: Blob, path: string) => {

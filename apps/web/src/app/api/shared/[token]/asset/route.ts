@@ -1,3 +1,4 @@
+import { contentDisposition } from "@/lib/content-disposition";
 import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { openShareLink } from "@/lib/share-link-password-server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -7,6 +8,7 @@ import {
   type PublicShareFloorRow,
   type PublicShareMediaRow,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
+import { publicShareCategoryIcon } from "@/lib/walkthrough-read-model/public-share-categories";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -279,6 +281,14 @@ async function resolvePublicShareAsset(
     if (asset) return asset;
   }
 
+  if (await publicShareCategoryIcon(supabase, bundle.rows, storagePath)) {
+    return {
+      storagePath,
+      filename: basename(storagePath),
+      contentType: contentTypeForStoragePath(storagePath),
+    };
+  }
+
   return null;
 }
 
@@ -337,22 +347,6 @@ function assetHeaders(
     if (value) headers.set(name, value);
   }
   return headers;
-}
-
-function contentDisposition(
-  disposition: "inline" | "attachment",
-  filename: string,
-): string {
-  const sanitized = filename.toWellFormed().replace(/\p{Cc}/gu, "") || "asset";
-  const fallback = sanitized
-    .replace(/[^\x20-\x7e]/gu, "_")
-    .replace(/["\\]/g, "_");
-  const encoded = encodeURIComponent(sanitized).replace(
-    /['()*]/g,
-    (character) =>
-      `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
-  );
-  return `${disposition}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
 function assetDelivery(asset: PublicShareAsset): {

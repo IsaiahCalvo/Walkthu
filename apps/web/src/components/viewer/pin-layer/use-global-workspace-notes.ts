@@ -16,6 +16,7 @@ import {
   writeDraft,
 } from "./pin-draft-persistence";
 import { enqueueNoteSave } from "./note-save-queue";
+import { TYPING_PAUSE_MS, dropTyped, sendTypedNow, sendTypedSoon } from "./typed-saves";
 import {
   applyNoteSaveResult,
   getNoteConflict,
@@ -25,7 +26,7 @@ import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
 
-export const GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS = 750;
+export const GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS = TYPING_PAUSE_MS;
 
 type WalkthroughNotesSource = {
   text: string | null;
@@ -67,14 +68,8 @@ export function useGlobalWorkspaceNotes({
   const noteCountedRef = useRef(
     !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
   );
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const cancelPendingDebounce = useCallback(() => {
-    if (debounceTimer.current) {
-      clearTimeout(debounceTimer.current);
-      debounceTimer.current = null;
-    }
-  }, []);
+  // A conflict's answer takes the place of the waiting save (typed-saves.ts).
+  const cancelPendingDebounce = useCallback(() => dropTyped(drawerKey), [drawerKey]);
 
   const syncNoteCount = useCallback(
     (json: string) => {
@@ -137,13 +132,13 @@ export function useGlobalWorkspaceNotes({
         baseVersion !== undefined ? { baseVersion } : undefined,
       );
       dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text: json });
-      cancelPendingDebounce();
+      dropTyped(drawerKey);
       if (getNoteConflict(drawerKey)) {
         // Keep editing locally while a conflict banner is up; the user resolves
         // explicitly so a stray keystroke cannot overwrite the newer saved note.
         return;
       }
-      debounceTimer.current = setTimeout(() => {
+      sendTypedSoon(drawerKey, () => {
         void enqueueNoteSave(drawerKey, async () => {
           if (getNoteConflict(drawerKey)) return;
           const expectedVersion =
@@ -169,16 +164,13 @@ export function useGlobalWorkspaceNotes({
             // Keep the local draft and base version for reconnect resend.
           }
         });
-      }, GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS);
+      });
     },
-    [cancelPendingDebounce, dispatch, drawerKey, syncNoteCount, walkthroughId],
+    [dispatch, drawerKey, syncNoteCount, walkthroughId],
   );
 
-  useEffect(() => {
-    return () => {
-      cancelPendingDebounce();
-    };
-  }, [cancelPendingDebounce]);
+  // Closed, or on to another, before the pause was over: send what is typed.
+  useEffect(() => () => sendTypedNow(drawerKey), [drawerKey]);
 
   return {
     content,

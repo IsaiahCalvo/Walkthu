@@ -19,7 +19,7 @@ import { ValueSelect } from "@/components/ui/value-select";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import type { WalkFileFormat } from "@/lib/walk-file-formats";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import { createClient } from "@/utils/supabase/client";
 import { GOOGLE_SAVE_FOLDER, GoogleDriveSaveError, saveToGoogleDrive } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
@@ -43,7 +43,7 @@ export function SaveToGoogleDriveItem({ walkthroughId, floors, activeFloorId, ti
   activeFloorId: string | null;
   title: string;
 }) {
-  const on = useWebFeatureOn("onedrive");
+  const on = useCloudFilesOn();
   const files = useWalkFiles({ walkthroughId, floors, activeFloorId, title });
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<WalkFileFormat>(files.formats[0]!.value);

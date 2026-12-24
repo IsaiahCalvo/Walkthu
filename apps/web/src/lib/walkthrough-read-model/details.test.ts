@@ -60,7 +60,7 @@ describe("walkthrough detail query shape", () => {
     expect(
       queries.find((query) => query.table === "nodes")?.select,
     ).toHaveBeenCalledWith(
-      "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
+      "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_at,created_during_recording_id",
     );
   });
 

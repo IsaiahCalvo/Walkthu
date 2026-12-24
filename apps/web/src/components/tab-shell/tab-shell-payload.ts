@@ -1,4 +1,4 @@
-import type { WalkthroughDetails, WalkthroughRest } from "@/lib/walkthroughs";
+import type { NodeTypeRecord, WalkthroughDetails, WalkthroughRest } from "@/lib/walkthroughs";
 
 export type WalkthroughNodeTypePatch = {
   id: string;
@@ -176,6 +176,19 @@ export function replaceWalkthroughContent(
       : existing.floors;
   next.set(details.id, { ...details, floors });
   return next;
+}
+
+export function addNodeTypeToRegistry(
+  prev: Map<string, WalkthroughDetails>,
+  walkthroughId: string,
+  nodeType: NodeTypeRecord,
+): Map<string, WalkthroughDetails> {
+  const details = prev.get(walkthroughId);
+  if (!details || details.nodeTypes.some((type) => type.id === nodeType.id)) return prev;
+  return new Map(prev).set(walkthroughId, {
+    ...details,
+    nodeTypes: [...details.nodeTypes, nodeType],
+  });
 }
 
 export function applyNodeTypePatchToRegistry(

@@ -115,3 +115,23 @@ it("tells an outage redirect from a sign-out", () => {
   expect(isSessionCheckOutageRedirect("/auth?error=Something%20else")).toBe(false);
   expect(isSessionCheckOutageRedirect("/walkthroughs/w1")).toBe(false);
 });
+
+// KAL-1005: a guest on a view link was sent to the sign-in page by a call that
+// wants an account.
+it("a guest on a view link is never sent to sign in", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify({ ok: true, __redirect: "/auth" }), {
+      headers: { "content-type": "application/json" },
+    }),
+  );
+  const assign = vi.fn();
+  vi.spyOn(window, "location", "get").mockReturnValue({
+    ...window.location,
+    pathname: "/shared/tok",
+    assign,
+  } as Location);
+  await expect(invokeServerAction("app/actions/audio-actions", "x", [])).rejects.toBeInstanceOf(
+    ServerActionError,
+  );
+  expect(assign).not.toHaveBeenCalled();
+});

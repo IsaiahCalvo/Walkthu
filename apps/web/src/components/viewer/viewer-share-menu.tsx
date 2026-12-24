@@ -17,6 +17,7 @@ import { PdfPrintItem } from "./pdf-print-item";
 import { modalOpen } from "./fit-shortcut-keys";
 import { resolveActivePdfFloor, usePdfExport } from "./use-pdf-export";
 import { ShareModal } from "./share-modal";
+import { sendWorkFirst } from "@/lib/send-work-first";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { JobFileMenuItem } from "./job-file-menu-item";
 import { SaveToOneDriveItem } from "./save-to-onedrive-item";
@@ -68,7 +69,7 @@ export function ViewerShareMenu({
   // The menu slides back up and fades on the menu exit time when it closes.
   const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
-  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
+  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title, finishWhenClosed: true });
   const [exportOpen, setExportOpen] = useState(false);
   const [sendTo, setSendTo] = useState<SendTarget | null>(null);
   const csvPending = useRef(false);
@@ -85,6 +86,7 @@ export function ViewerShareMenu({
     setPendingFormat(excel ? "xlsx" : "csv");
     setCsvError(null);
     try {
+      const notSent = await sendWorkFirst(walkthroughId);
       const response = await fetch(excel ? `${csvUrl}?format=xlsx` : csvUrl, { cache: "no-store" });
       if (response.status === 401) {
         setCsvError("Sign in to export the node list.");
@@ -97,6 +99,7 @@ export function ViewerShareMenu({
         ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
       saveBlob(await response.blob(), filename);
       showToast(`Exported ${filename}`, "success");
+      if (notSent) showToast(notSent, "warn");
       setMenuOpen(false);
     } catch {
       setCsvError("Could not export the node list. Try again.");
@@ -279,10 +282,7 @@ export function ViewerShareMenu({
             {deviceFile || publicLink ? null : (
               <>
                 <ExportPowerPointItem walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId}
-                  onDone={(fileName) => {
-                    showToast(`Exported ${fileName}`, "success");
-                    setMenuOpen(false);
-                  }} />
+                  onDone={() => setMenuOpen(false)} />
                 <a
                   role="menuitem"
                   href={csvBusy ? undefined : `${csvUrl}?format=xlsx`}

@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { expect, it, vi } from "vitest";
+import { buildNodeListCsv } from "./node-list-export";
 import { buildNodeListXlsx } from "./node-list-xlsx";
 import { saveToOneDrive } from "./microsoft-drive";
 
@@ -14,11 +15,11 @@ it("exports styled cells as a workbook and uploads those bytes to a SharePoint l
   }));
   const zip = await JSZip.loadAsync(bytes);
   const sheet = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
-  expect(sheet).toContain('autoFilter ref="A1:M2"');
+  expect(sheet).toContain('autoFilter ref="A1:R2"');
   expect(sheet).toContain('r="A1" s="1"');
   expect(sheet).toContain('r="A2"><v>1</v>');
   expect(sheet).toContain('r="B2" s="2" t="inlineStr"><is><t xml:space="preserve">=A1&lt;&amp;');
-  expect(sheet).toContain("2026-12-07T00:00:00Z");
+  expect(sheet).toContain("2026-12-07 00:00 UTC");
   expect(await zip.file("xl/styles.xml")!.async("string")).toContain('patternType="solid"');
 
   const invoke = vi.fn(async () => ({ data: { uploadUrl: "https://upload.example/session" }, error: null }));
@@ -90,4 +91,27 @@ it("says where each Node is in the CSV's own columns, and leaves Floor empty whe
     ["1", "CAM-C1", "Camera", "Depot", "1", "", "", "", "Lobby C"],
     ["2", "CAM-C2", "Camera", "Depot", "1", "HQ", "East", "L2", "IT Closet"],
   ]);
+});
+
+// KAL-1005: Excel had an empty Status column and no photo counts; the CSV had
+// the counts and no time.
+it("holds the same columns and values as the CSV, after a row number", async () => {
+  const input = {
+    floors: [{ id: "f1", name: "Depot", level_index: 0 } as never],
+    nodes: [{
+      id: "n1", floor_id: "f1", title: "Door 1", nodeTypeId: null, pageIndex: 0, xPct: 0.5, yPct: 0.5,
+      updated_at: "2026-12-24T07:37:05.952503+00:00",
+    } as never],
+    nodeTypes: [], nodeMedia: { n1: [{ kind: "photo" }, { kind: "photo" }] as never }, nodeAudio: {}, nodeNotes: {},
+    audioRanges: [], transcriptCues: [], timeZone: "America/New_York",
+  };
+  const sheet = await (await JSZip.loadAsync(await buildNodeListXlsx(input)))
+    .file("xl/worksheets/sheet1.xml")!.async("string");
+  const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/g)].map(([, row]) =>
+    [...row!.matchAll(/<c [^>]*>(?:<v>|<is><t [^>]*>)(.*?)<\//g)].map(([, value]) => value));
+  const csv = buildNodeListCsv(input).slice(1).trimEnd().split("\r\n").map((line) => line.split(","));
+  expect(rows).toEqual([["Node #", ...csv[0]!], ["1", ...csv[1]!]]);
+  expect(csv[0]).not.toContain("Status");
+  expect(csv[1]).toContain("2026-12-24 02:37");
+  expect(csv[1]![csv[0]!.indexOf("Photos")]).toBe("2");
 });

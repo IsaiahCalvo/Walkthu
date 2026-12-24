@@ -5,7 +5,7 @@ import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { TextMarkup } from "@/lib/text-markup";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
-import type { AnnotationRecord, AudioRangeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AnnotationRecord, AudioRangeRecord, NodeRecord, NodeTypeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
 type WalkthroughNodeStatDeltaPayload = {
   walkthroughId?: string;
@@ -170,7 +170,11 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.node.createFailed": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.deleted": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.updated": WalkthroughNodeUpdatedPayload;
+  /** Bring this Node into view on the plan. */
+  "walkthrough.node.show": { walkthroughId: string; node: NodeRecord };
   "walkthrough.nodeType.updated": WalkthroughNodeTypeUpdatedPayload;
+  /** A Category was made on this walk: add it to its list at once. */
+  "walkthrough.nodeType.created": { walkthroughId: string; nodeType: NodeTypeRecord };
   "walkthrough.notes.changed": WalkthroughNotesPayload;
   "walkthrough.notes.saved": Omit<WalkthroughNotesPayload, "delta">;
   "walkthrough.media.started": WalkthroughMediaStatDeltaPayload;
@@ -188,6 +192,12 @@ export type WalkthroughBrowserEventPayloads = {
     walkthroughId: string;
     range: AudioRangeRecord;
     deleted: boolean;
+  };
+  /** Open the Audio panel at this recording and play it from here. */
+  "walkthrough.recording.play": {
+    walkthroughId: string;
+    recordingId: string;
+    ms: number;
   };
   "walkthrough.global-media.open": {
     walkthroughId?: string;

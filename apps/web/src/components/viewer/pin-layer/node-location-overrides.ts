@@ -1,3 +1,6 @@
+import { getPendingNodeChange } from "./node-change-outbox";
+import { savedNodeId } from "./saved-node-ids";
+
 /**
  * The Location this device last saved for a Node, until the Node list it was
  * opened from catches up (#641). The card reads its first value from that
@@ -9,7 +12,7 @@
 const overrides = new Map<string, { base: string; saved: string }>();
 
 function key(walkthroughId: string, nodeId: string) {
-  return `${walkthroughId}:${nodeId}`;
+  return `${walkthroughId}:${savedNodeId(nodeId)}`;
 }
 
 export function rememberSavedLocation(
@@ -21,11 +24,22 @@ export function rememberSavedLocation(
   overrides.set(key(walkthroughId, nodeId), { base, saved });
 }
 
+/** A Node placed on this device got its saved id: its Location follows it. */
+export function renameSavedLocation(walkthroughId: string, fromId: string, toId: string) {
+  const entry = overrides.get(`${walkthroughId}:${fromId}`);
+  if (!entry) return;
+  overrides.delete(`${walkthroughId}:${fromId}`);
+  overrides.set(`${walkthroughId}:${toId}`, entry);
+}
+
 export function currentLocation(
   walkthroughId: string,
   nodeId: string,
   fromList: string,
 ): string {
+  // Still waiting on this device, also after a reload.
+  const waiting = getPendingNodeChange(walkthroughId, savedNodeId(nodeId))?.fields.location;
+  if (typeof waiting === "string") return waiting;
   const k = key(walkthroughId, nodeId);
   const entry = overrides.get(k);
   if (!entry) return fromList;
