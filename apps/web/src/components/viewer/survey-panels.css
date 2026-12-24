@@ -25,6 +25,8 @@
   --state-fill-hover: transparent;
   --state-fill-press: transparent;
 }
+/* The marks for picked words paint their own hover. */
+.text-selection-action-bar__button { --state-fill-hover: transparent; }
 .app-trash-icon { color: var(--danger); }
 :is([disabled], [aria-disabled="true"]) .app-trash-icon { color: var(--disabled-ink); }
 .survey-panel .button-group { background: var(--surface-2); }
@@ -133,6 +135,9 @@
 }
 .hub-btn.hub-btn--primary:not(:disabled):hover { background: var(--accent-light); border-color: var(--accent-light); }
 .hub-btn.hub-btn--primary:not(:disabled):active { background: var(--accent-press); border-color: var(--accent-press); }
+.hub-btn.hub-btn--primary.is-danger { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-destructive); }
+.hub-btn.hub-btn--primary.is-danger:not(:disabled):hover { background: var(--danger); border-color: var(--danger); }
+.hub-btn.hub-btn--primary.is-danger:not(:disabled):active { background: var(--danger-press); border-color: var(--danger-press); }
 .hub-btn.hub-btn--tertiary {
   background: transparent;
   border-color: transparent;
@@ -145,7 +150,7 @@
   color: var(--text-disabled);
   cursor: not-allowed;
 }
-.hub-btn.hub-btn--primary:disabled { background: var(--surface-2); }
+.hub-btn.hub-btn--primary:disabled { background: var(--surface-2); border-color: var(--border); color: var(--text-disabled); }
 .hub-btn.hub-btn--tertiary:disabled { border-color: transparent; }
 @media (pointer: coarse) {
   .dialog-touch-pad::after {

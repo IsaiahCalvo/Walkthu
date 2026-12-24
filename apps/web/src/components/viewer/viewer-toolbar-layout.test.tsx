@@ -254,10 +254,10 @@ describe("ViewerToolbar Survey layout", () => {
       within(textRow).getByRole("button", { name: "Underline text tool" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Squiggly text tool" }),
+      within(textRow).getByRole("button", { name: "Squiggle text tool" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Strikethrough text tool" }),
+      within(textRow).getByRole("button", { name: "Strike through text tool" }),
     ).toBeTruthy();
     expect(within(textRow).queryByRole("button", { name: "Stamp tool" })).toBeNull();
 

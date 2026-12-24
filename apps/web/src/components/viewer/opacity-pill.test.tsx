@@ -44,7 +44,7 @@ afterEach(() => {
   resetMarkupsStore();
 });
 
-function slideTo(percent: number, min = 5) {
+function slideTo(percent: number, min = 0) {
   const slider = screen.getByRole("slider");
   vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 100 - min } as DOMRect);
   const pointer = { button: 0, pointerId: 1, clientX: percent - min };
@@ -60,14 +60,14 @@ describe("OpacityPill", () => {
     openPill(/^Opacity: 100%$/);
     const dialog = screen.getByRole("dialog", { name: "Opacity" });
     const slider = screen.getByRole("slider");
-    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 10, width: 95 } as DOMRect);
-    fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 30 });
-    fireEvent.pointerMove(slider, { pointerId: 1, clientX: 68 });
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 10, width: 100 } as DOMRect);
+    fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 35 });
+    fireEvent.pointerMove(slider, { pointerId: 1, clientX: 73 });
     expect(dialog.textContent).toContain("63%");
     expect(slider.getAttribute("aria-valuenow")).toBe("63");
     expect(onPreview.mock.calls).toEqual([[0.25], [0.63]]);
     expect(onChange).not.toHaveBeenCalled();
-    fireEvent.pointerUp(slider, { pointerId: 1, clientX: 68 });
+    fireEvent.pointerUp(slider, { pointerId: 1, clientX: 73 });
     expect(onChange.mock.calls).toEqual([[0.63]]);
     expect(onPreview).toHaveBeenLastCalledWith(null);
   });
@@ -82,7 +82,7 @@ describe("OpacityPill", () => {
     fireEvent.keyDown(slider, { key: "ArrowDown", shiftKey: true });
     fireEvent.keyDown(slider, { key: "Home" });
     fireEvent.keyDown(slider, { key: "End" });
-    expect(onChange.mock.calls).toEqual([[0.64], [0.53], [0], [1]]);
+    expect(onChange.mock.calls).toEqual([[0.64], [0.53], [0.01], [1]]);
     fireEvent.keyDown(slider, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fill opacity: 63%" }));
@@ -113,16 +113,16 @@ describe("armed tool opacity pills (suite-match)", () => {
     expect(width.nextElementSibling).toBe(opacity);
     openPill(/^Opacity: 100%$/);
     const slider = screen.getByRole("slider");
-    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 95 } as DOMRect);
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 100 } as DOMRect);
     const before = window.localStorage.getItem("walkthrough.viewer.strokeStyles.v1");
     fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 0 });
-    expect(getStrokeStyleStore().getState().pen.opacity).toBe(0.05);
+    expect(getStrokeStyleStore().getState().pen.opacity).toBe(0);
     expect(window.localStorage.getItem("walkthrough.viewer.strokeStyles.v1")).toBe(before);
     fireEvent.pointerCancel(slider, { pointerId: 1 });
     expect(getStrokeStyleStore().getState().pen.opacity).toBe(1);
-    slideTo(5);
-    expect(getStrokeStyleStore().getState().pen.opacity).toBe(0.05);
-    expect(sanitizeStrokeStyleState(JSON.parse(window.localStorage.getItem("walkthrough.viewer.strokeStyles.v1")!)).pen.opacity).toBe(0.05);
+    slideTo(0);
+    expect(getStrokeStyleStore().getState().pen.opacity).toBe(0);
+    expect(sanitizeStrokeStyleState(JSON.parse(window.localStorage.getItem("walkthrough.viewer.strokeStyles.v1")!)).pen.opacity).toBe(0);
   });
 
   it("sets the highlighter's opacity", async () => {
@@ -148,7 +148,7 @@ describe("armed tool opacity pills (suite-match)", () => {
     expect(border.nextElementSibling).toBe(screen.getByTestId("markup-opacity-pill-fill"));
 
     openPill(/^Fill opacity: 30%$/);
-    slideTo(50, 0);
+    slideTo(50, 1);
     expect(store.getState().shapes["shape-rect"]).toMatchObject({ opacity: 1, fillOpacity: 0.5 });
 
     fireEvent.keyDown(screen.getByRole("slider"), { key: "Escape" });
@@ -212,7 +212,7 @@ describe("selected mark opacity pills (suite-match)", () => {
     });
     await settle();
     openPill(/^Fill opacity: 30%$/);
-    slideTo(50, 0);
+    slideTo(50, 1);
     expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ walkthroughId: "walk-a", channel: "fillOpacity", value: 0.5 }));
     fireEvent.keyDown(screen.getByRole("slider"), { key: "Escape" });
     openPill(/^Border opacity: 100%$/);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import {
   TEXT_FONTS,
@@ -15,7 +15,6 @@ import {
   ColourCluster,
   type ColourChangeMeta,
   ENDING_NAMES,
-  LineEndsSample,
   LineStylePill,
   MenuOption,
   PillMenu,
@@ -24,6 +23,7 @@ import {
   ptToPagePx,
   type LineStyleOption,
 } from "./markup-style-controls";
+import { StrokeSample } from "@/vendor/survey-viewer/src/components/StrokeStyleCards";
 import { MaskedToolIcon } from "./masked-tool-icon";
 
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72] as const;
@@ -60,8 +60,11 @@ const CALLOUT_HEADS: ReadonlyArray<{ value: ArrowheadStyle; label: string }> = [
 export const CALLOUT_LINE_STYLES: readonly LineStyleOption[] = ["solid", "dashed", "dotted", "cloud"];
 
 // Whether the row shows the words' settings. One switch for the whole app, as
-// Survey's: it stays put from tool to tool and starts off on each load.
+// Survey's (AppShell showTextFormatBar): it stays put from the Text tool to
+// Callout, and goes back off when text leaves the row or another box is picked.
 let wordsShown = false;
+let rowsUp = 0;
+let lastTarget: string | null = null;
 const listeners = new Set<() => void>();
 export function setTextFormattingShown(next: boolean) {
   if (wordsShown === next) return;
@@ -76,6 +79,26 @@ function subscribe(listener: () => void) {
 }
 function useTextFormattingShown() {
   return useSyncExternalStore(subscribe, () => wordsShown, () => false);
+}
+
+function useTextRow(target: string | undefined) {
+  useLayoutEffect(() => {
+    rowsUp += 1;
+    return () => {
+      rowsUp -= 1;
+      // The next row mounts in this same turn when text stays in the bar.
+      queueMicrotask(() => {
+        if (rowsUp > 0) return;
+        lastTarget = null;
+        setTextFormattingShown(false);
+      });
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (!target || target === lastTarget) return;
+    if (lastTarget !== null) setTextFormattingShown(false);
+    lastTarget = target;
+  }, [target]);
 }
 
 function Divider() {
@@ -128,6 +151,8 @@ type TextToolSettingsProps = {
   onFormat: (patch: TextFormatPatch, meta?: ColourChangeMeta) => void;
   /** The box's own pills, for a pick of several boxes (which may differ). */
   box?: ReactNode;
+  /** The picked box: picking another one shows its own pills again. */
+  target?: string;
   /** A picked box: showing the words' settings also opens it for typing. */
   onEditText?: () => void;
 };
@@ -139,6 +164,7 @@ type TextToolSettingsProps = {
  */
 export function TextToolSettings(props: TextToolSettingsProps) {
   const shown = useTextFormattingShown();
+  useTextRow(props.target);
   return (
     <>
       {shown ? <WordSettings {...props} /> : props.box ?? <BoxSettings {...props} />}
@@ -222,8 +248,9 @@ function BoxSettings({ kind, color, format, onFormat }: TextToolSettingsProps) {
         <PillMenu
           label="Arrowhead"
           value={heads.find((option) => option.value === head)!.label}
-          preview={<LineEndsSample end={head} width={22} height={14} strokeWidth={1.3} />}
+          preview={<StrokeSample width={22} height={14} pad={1} strokePx={1.5} endHead={head} headScale={0.8} />}
           width="var(--chrome-field-w-arrowhead)"
+          menuClassName="chrome-menu--lines"
           testId="callout-arrowhead-pill"
         >
           {(close) =>
@@ -231,7 +258,7 @@ function BoxSettings({ kind, color, format, onFormat }: TextToolSettingsProps) {
               <MenuOption
                 key={option.value}
                 active={option.value === head}
-                sample={<LineEndsSample end={option.value} width={28} height={14} strokeWidth={1.3} />}
+                sample={<StrokeSample width={28} height={14} pad={1} strokePx={1.5} endHead={option.value} headScale={0.85} />}
                 onPick={() => {
                   onFormat({ arrowheadStyle: option.value });
                   close();

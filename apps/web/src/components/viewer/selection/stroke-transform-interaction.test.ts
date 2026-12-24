@@ -38,8 +38,13 @@ describe("strokeHitPaths", () => {
       1,
     );
     expect(regions).toHaveLength(1);
-    expect(regions[0]).toMatchObject({ fill: "nonzero", bounds: { left: 100, top: 50, right: 300 } });
-    expect(regions[0]?.bounds.bottom).toBeCloseTo(60);
+    // A highlight reaches a hair past its words, as Survey draws it.
+    const { fill, bounds } = regions[0]!;
+    expect(fill).toBe("nonzero");
+    for (const [edge, words, past] of [["left", 100, -1], ["top", 50, -1], ["right", 300, 1], ["bottom", 60, 1]] as const) {
+      expect((bounds[edge] - words) * past).toBeGreaterThanOrEqual(-0.01);
+      expect((bounds[edge] - words) * past).toBeLessThan(4);
+    }
   });
 
   it("creates disjoint targets for every centerline segment", () => {

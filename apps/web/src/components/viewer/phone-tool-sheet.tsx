@@ -73,7 +73,7 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import type { WalkthroughStrokeSelectionStyle, WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
-import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
+import { DEFAULT_FILL_OPACITY, takesEndings } from "./stroke-layer/shape-geometry";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { ALIGNS, AlignGlyph, CALLOUT_LINE_STYLES, FLAGS, VERTICAL_ALIGNS } from "./text-tool-settings";
 
@@ -95,7 +95,6 @@ export type ToolSheetValues = {
   endArrowhead?: ArrowheadStyle;
   penType?: PenType | null;
   textFormat?: TextFormat;
-  textMarkupKind?: "underline" | "strikeout" | "squiggly";
   eraser?: EraserSettings;
   /** A picked mark that takes no opacity (a measurement) hides the row. */
   showOpacity?: boolean;
@@ -103,6 +102,8 @@ export type ToolSheetValues = {
   showWidth?: boolean;
   /** A measurement draws no cloud. */
   measure?: boolean;
+  /** A picked measurement that takes endings (Polylength, Angle). */
+  measureEnds?: boolean;
   /** Set on a pick of several: what the marks don't agree on (width says it with null). */
   mixed?: { paint?: boolean; lineStyle?: boolean };
 };
@@ -120,7 +121,6 @@ export type ToolSheetPatch = {
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
   penType?: PenType;
-  textMarkupKind?: "highlight" | "underline" | "strikeout" | "squiggly";
 };
 
 export type ToolSheetBinding = {
@@ -134,7 +134,7 @@ export type ToolSheetBinding = {
 export type ToolSheetTab = "shape" | "text";
 
 /** The sheet's layout family for a tool. */
-export type ToolSheetKind = "eraser" | "text" | "text-highlight" | "stroke" | "line" | "polyline" | "shape";
+export type ToolSheetKind = "eraser" | "text" | "stroke" | "line" | "polyline" | "shape";
 
 const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "measure-area", "measure-perimeter", "measure-wall-area", "measure-volume"]);
 const CLOUDABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "shape-polyline"]);
@@ -145,7 +145,6 @@ const FONT_SHORT_NAMES: Record<string, string> = { "Times New Roman": "Times", "
 export function toolSheetKind(tool: string): ToolSheetKind {
   if (tool === "eraser") return "eraser";
   if (tool === "text" || tool === "callout") return "text";
-  if (tool === "text-highlight") return "text-highlight";
   if (tool === "pen" || tool === "highlighter") return "stroke";
   if (tool === "shape-polyline" || tool === "measure-perimeter" || tool === "measure-polylength") return "polyline";
   if (tool === "shape-line" || tool === "shape-arrow" || tool === "measure-length" || tool === "measure-angle") return "line";
@@ -195,9 +194,6 @@ export function sheetPreviewFor(values: ToolSheetValues, tab: ToolSheetTab): She
       width: pagePxToPt(frame.linePx),
       lineStyle: format?.lineStyle,
     };
-  }
-  if (kind === "text-highlight") {
-    return { kind: "stroke", stroke: values.color, opacity: values.opacity, width: 14 };
   }
   if (kind === "shape") {
     const shape = values.tool === "shape-ellipse" ? "ellipse" : values.tool === "shape-polygon" || ["measure-area", "measure-wall-area", "measure-volume"].includes(values.tool) ? "polygon" : "rect";
@@ -525,8 +521,9 @@ export function ToolSheetBody({
   const fillOpacity = filled ? values.fillOpacity ?? DEFAULT_FILL_OPACITY : 0;
   const shownColor = onFill ? (fillOpacity > 0 ? values.fillColor! : null) : values.color;
   const word = hasFill ? (onFill ? "Fill" : "Border") : "";
-  const showOpacity = values.showOpacity !== false && kind !== "text-highlight";
-  const showWidth = values.showWidth !== false && kind !== "text-highlight";
+  // Taking marks off and redacting leave no mark to choose.
+  const showOpacity = values.showOpacity !== false;
+  const showWidth = values.showWidth !== false;
   const showStyle = kind === "line" || kind === "polyline" || kind === "shape";
   const lineStyle = values.tool === "shape-cloud" ? "cloud" : values.lineStyle ?? "solid";
   const widthPt = values.widthPx === null ? null : pagePxToPt(values.widthPx);
@@ -586,24 +583,6 @@ export function ToolSheetBody({
           />
         ) : null}
       </SheetSection>
-
-      {kind === "text-highlight" ? (
-        <SheetSection>
-          <SheetRow label="Mark">
-            <SheetSegmented
-              ariaLabel="Text mark"
-              value={values.textMarkupKind ?? "highlight"}
-              options={[
-                { value: "highlight", label: "Highlight" },
-                { value: "underline", label: "Underline" },
-                { value: "strikeout", label: "Strike" , ariaLabel: "Strikeout" },
-                { value: "squiggly", label: "Squiggly" },
-              ]}
-              onChange={(textMarkupKind) => set({ textMarkupKind })}
-            />
-          </SheetRow>
-        </SheetSection>
-      ) : null}
 
       {showWidth || showStyle ? (
         <SheetSection>
@@ -672,7 +651,7 @@ export function ToolSheetBody({
         </SheetSection>
       ) : null}
 
-      {ENDS_TOOLS.has(values.tool) && !values.measure && (!values.mixed || values.endArrowhead) ? (
+      {(values.measure ? values.measureEnds : ENDS_TOOLS.has(values.tool)) && (!values.mixed || values.endArrowhead) ? (
         <EndingsSection
           start={values.startArrowhead ?? "none"}
           end={values.endArrowhead ?? "none"}
@@ -900,10 +879,9 @@ export function PhoneToolSheet({
 
 /** Split a sheet change into the opacity preview and the saved change. */
 function savedPatch(patch: ToolSheetPatch): Partial<StrokeToolStyle> {
-  const { hatch, textMarkupKind, ...rest } = patch;
+  const { hatch, ...rest } = patch;
   const next: Partial<StrokeToolStyle> = { ...rest };
   if (hatch !== undefined) next.hatch = hatch === "none" ? undefined : hatch;
-  if (textMarkupKind !== undefined) next.textMarkupKind = textMarkupKind === "highlight" ? undefined : textMarkupKind;
   return next;
 }
 
@@ -936,7 +914,6 @@ export function useArmedToolSheetBinding(tool: string): ToolSheetBinding {
       endArrowhead: style.endArrowhead,
       penType: tool === "pen" ? style.penType ?? "basic" : undefined,
       textFormat: style.textFormat,
-      textMarkupKind: style.textMarkupKind,
       measure: tool.startsWith("measure-"),
     },
     set: (patch, meta) => {
@@ -985,11 +962,11 @@ export function pickedToolSheetBinding(
       penType: style.kind === "pen" && !style.shapeKind && !isText ? style.penType ?? undefined : undefined,
       textFormat: style.textFormat,
       measure: style.measure,
+      measureEnds: Boolean(style.measure) && takesEndings(style.shapeKind, style.measureKind),
       showOpacity,
     },
     set: (patch, meta) => {
-      const { widthPx, textMarkupKind: _ignored, ...rest } = patch;
-      void _ignored;
+      const { widthPx, ...rest } = patch;
       const next: WalkthroughStrokeStylePatch = { ...rest };
       if (widthPx !== undefined) {
         if (isText) next.fontSizePx = widthPx;

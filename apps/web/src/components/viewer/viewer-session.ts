@@ -50,7 +50,8 @@ export function isToolId(value: unknown): value is ToolId {
     value === "measure-angle" ||
     value === "counter" ||
     value === "hyperlink" ||
-    value === "snapshot"
+    value === "snapshot" ||
+    value === "area-redact"
   );
 }
 

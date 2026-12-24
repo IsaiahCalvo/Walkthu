@@ -6,6 +6,7 @@ import {
 } from "react";
 import { loadSelectMode, saveSelectMode, type SelectMode } from "@/vendor/survey-selection/selectModes";
 import type { LassoMode } from "@/vendor/survey-selection/lassoGeometry";
+import { deviceCanHover } from "@/vendor/survey-viewer/src/utils/panTextSelect.js";
 import { selectModeForKeyEvent } from "../tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -18,7 +19,10 @@ type Settings = {
   importedShapeTool: ImportedShapeTool | null;
   showImportedShape: (pageKey: string, tool: ImportedShapeTool | null) => void;
   owner: string | null;
+  /** The page's words can be picked: Text Select, or a Text tool that marks them. */
   textSelect: boolean;
+  /** A Text tool rides the words picked: letting go marks them (Highlight text and the rest). */
+  textDrag: boolean;
   mode: SelectMode;
   choose: (mode: SelectMode) => void;
   /**
@@ -36,7 +40,7 @@ type Settings = {
 const noop = () => {};
 const SelectionModeContext = createContext<Settings>({
   importedShapeTool: null, showImportedShape: noop,
-  owner: null, textSelect: false, mode: "rectangle", choose: noop, chooseForNow: noop, lassoMode: "window", setLassoMode: noop,
+  owner: null, textSelect: false, textDrag: false, mode: "rectangle", choose: noop, chooseForNow: noop, lassoMode: "window", setLassoMode: noop,
   operation: "replace", setOperation: noop, armTool: noop,
 });
 const defaultMode = (): SelectMode => "rectangle";
@@ -109,8 +113,13 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
     }
   }, [activeTool, pickedMode]);
 
+  // A finger can't drag over words and also pan, so where nothing hovers the
+  // marks layer reads the drag itself (stroke-layer.tsx).
+  const textDrag = isActive && activeTool === "text-highlight" && deviceCanHover();
+  const textSelect = textDrag || (isActive && activeTool === "select" && activeMode === "text");
+
   useEffect(() => {
-    if (!isActive || activeTool !== "select" || activeMode !== "text") return;
+    if (!textSelect) return;
     const ownedSelection = () => {
       const selection = window.getSelection();
       if (!selection || selection.rangeCount === 0) return null;
@@ -148,9 +157,12 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
       const selection = ownedSelection();
       if (selection && !selection.isCollapsed) {
         event.preventDefault();
+        // The words let go in the middle of a drag stay let go.
+        window.dispatchEvent(new CustomEvent("survey-cancel-selection-gesture", { detail: {} }));
         selection.removeAllRanges();
         return;
       }
+      if (textDrag) return;
       event.preventDefault();
       choose("rectangle");
     };
@@ -159,12 +171,11 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
       window.removeEventListener("keydown", escape);
       clear();
     };
-  }, [activeMode, activeTool, choose, isActive, walkthroughId]);
-  const textSelect = isActive && activeTool === "select" && activeMode === "text";
+  }, [choose, textDrag, textSelect, walkthroughId]);
   const settings = useMemo(() => ({
     importedShapeTool, showImportedShape,
-    owner: walkthroughId, textSelect, mode: activeMode, choose, chooseForNow, lassoMode, setLassoMode, operation, setOperation, armTool,
-  }), [walkthroughId, textSelect, activeMode, choose, chooseForNow, armTool, lassoMode, operation, importedShapeTool, showImportedShape]);
+    owner: walkthroughId, textSelect, textDrag, mode: activeMode, choose, chooseForNow, lassoMode, setLassoMode, operation, setOperation, armTool,
+  }), [walkthroughId, textSelect, textDrag, activeMode, choose, chooseForNow, armTool, lassoMode, operation, importedShapeTool, showImportedShape]);
   return <SelectionModeContext.Provider value={settings}>{children}</SelectionModeContext.Provider>;
 }
 

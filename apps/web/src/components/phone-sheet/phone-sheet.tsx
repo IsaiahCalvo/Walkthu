@@ -133,6 +133,7 @@ export function PhoneSheet({
   keepMounted = false,
   head,
   flush = false,
+  undimmed = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -157,6 +158,8 @@ export function PhoneSheet({
   keepMounted?: boolean;
   /** The sheet's own row under the handle, in place of the title and the cross. */
   head?: ReactNode;
+  /** The page behind keeps its full light, so a colour being picked shows true. */
+  undimmed?: boolean;
   /** The body has no padding and no scroll of its own: the panels in it scroll their lists. */
   flush?: boolean;
 }) {
@@ -676,6 +679,7 @@ export function PhoneSheet({
       {mounted ? (
         <div
           className="phone-sheet-backdrop"
+          data-undimmed={undimmed ? "" : undefined}
           data-phase={phase}
           data-testid={testId ? `${testId}-backdrop` : undefined}
           aria-hidden="true"

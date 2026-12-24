@@ -14,9 +14,11 @@ import {
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { COUNTER_PIN_COLOR } from "@/lib/counter-marks";
 import { canHoldHatch } from "@/lib/markup-geometry/hatch";
+import { withStampFormat } from "@/lib/stamp-layout";
 import { patchTextFormat, textBoxFrame, textFont, type TextFormatPatch } from "@/lib/text-format";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
-import { pagePxToPt } from "../markup-units";
+import { pagePxToPt, ptToPagePx } from "../markup-units";
+import { stampBoxPx } from "../stroke-layer/text-box-layout";
 import { restyledStroke } from "../stroke-layer/shape-geometry";
 import type { QuickBarMark, QuickBarStylePatch } from "./selection-quick-bar";
 
@@ -28,10 +30,10 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 const holds = (kinds: readonly string[], kind: string | undefined) => Boolean(kind && kinds.includes(kind));
 
-/** A text box or a callout: words in a box with its own line and fill. */
+/** A text box, a callout or a stamp: words in a box with its own line and fill. A stamp is a text box to the bar, as Survey's. */
 function boxedText(stroke: AnnotationStroke) {
-  const text = stroke.text;
-  return text && text.kind !== "stamp" ? { ...text, kind: text.kind as "text" | "callout" } : null;
+  const text = withStampFormat(stroke).text;
+  return text ? { ...text, kind: text.kind === "callout" ? ("callout" as const) : ("text" as const) } : null;
 }
 
 /** The bar for one picked mark. A picture has no paint to set. */
@@ -40,6 +42,7 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
   const locked = Boolean(stroke.locked);
   const text = boxedText(stroke);
   if (text) {
+    const stamp = stroke.text?.kind === "stamp";
     const frame = textBoxFrame(text.kind, stroke.color, text.format);
     return {
       tool: text.kind,
@@ -53,13 +56,16 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
       fillOpacity: frame.fill?.opacity ?? 0,
       // A callout takes Survey's four; a text box takes them all.
       lineStyles: text.kind === "callout" ? ["solid", "dashed", "dotted", "cloud"] : [...LINE_STYLES, "cloud"],
-      text: {
-        color: stroke.color,
-        sizePt: pagePxToPt(text.fontSizePx),
-        fontFamily: textFont(text.format).value,
-        bold: Boolean(text.format?.bold),
-        align: text.format?.textAlign ?? "left",
-      },
+      // On the small bar a stamp has its one swatch alone, as Survey's.
+      ...(stamp ? { lineCard: false, fillEach: false } : {
+        text: {
+          color: stroke.color,
+          sizePt: pagePxToPt(text.fontSizePx),
+          fontFamily: textFont(text.format).value,
+          bold: Boolean(text.format?.bold),
+          align: text.format?.textAlign ?? "left",
+        },
+      }),
       locked,
     };
   }
@@ -77,6 +83,20 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
       fillColor: stroke.shape?.fillColor ?? COUNTER_PIN_COLOR,
       fillOpacity: stroke.shape?.fillOpacity ?? 1,
       lineStyles: [],
+      locked,
+    };
+  }
+  if (stroke.textMarkup) {
+    // Quick colours alone; a redaction takes no paint.
+    if (stroke.textMarkup.kind === "redact") return undefined;
+    return {
+      tool: "pen",
+      color: stroke.color,
+      opacity: stroke.opacity,
+      widthPx: stroke.widthPx,
+      fillable: false,
+      lineStyles: [],
+      colourOnly: true,
       locked,
     };
   }
@@ -216,24 +236,31 @@ export function restyledMark(
   patch: WalkthroughStrokeStylePatch,
   pageSize: { width: number; height: number } | undefined,
 ): AnnotationStroke {
+  // One saved without a format gets it with its first change.
+  if (patch.textFormat || pageSize) stroke = withStampFormat(
+    stroke,
+    pageSize && stampBoxPx(stroke, ptToPagePx(pageSize.width), ptToPagePx(pageSize.height)),
+  );
   const next = restyledStroke(
     {
       ...stroke,
       color: typeof patch.color === "string" && HEX.test(patch.color) ? patch.color : stroke.color,
       widthPx: inRange(patch.widthPx, Number.MIN_VALUE, 200) ? Number(patch.widthPx) : stroke.widthPx,
-      opacity: inRange(patch.opacity, 0.05, 1) ? Number(patch.opacity) : stroke.opacity,
+      opacity: inRange(patch.opacity, 0, 1) ? Number(patch.opacity) : stroke.opacity,
     },
     patch,
     pageSize,
   );
   const text = next.text;
-  if (!text || text.kind === "stamp") return next;
+  if (!text) return next;
   let nextText = text;
   if (inRange(patch.fontSizePx, 6, 200)) nextText = { ...nextText, fontSizePx: Number(patch.fontSizePx) };
   if (patch.textFormat) {
     const { format, ...rest } = nextText;
     const nextFormat = patchTextFormat(format, patch.textFormat);
-    nextText = { ...rest, ...(nextFormat ? { format: nextFormat } : {}) };
+    // A stamp with every default is still one with a look of its own.
+    const kept = nextFormat ?? (text.kind === "stamp" ? ({ textAlign: "left" } as const) : undefined);
+    nextText = { ...rest, ...(kept ? { format: kept } : {}) };
   }
   return nextText === text ? next : { ...next, text: nextText };
 }

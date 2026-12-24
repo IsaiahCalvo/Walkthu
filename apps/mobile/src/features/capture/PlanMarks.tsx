@@ -28,7 +28,7 @@ export function PlanMarksLayer({ strokes: source, width, height, paperSize, refr
     <Svg width={width} height={height}>
       {strokes.map((stroke, index) => {
         if (stroke.textMarkup) return <G key={index}>
-          {markupBands(stroke.textMarkup, width, height).map(({ points, thickness }, i) =>
+          {markupBands(stroke.textMarkup, width, height, paperSize && width / paperSize.width).map(({ points, thickness }, i) =>
             <Path key={i} d={pathData(points)} opacity={stroke.opacity} strokeLinejoin="round"
               stroke={thickness ? stroke.color : "none"} strokeWidth={thickness}
               fill={thickness ? "none" : stroke.color} />)}

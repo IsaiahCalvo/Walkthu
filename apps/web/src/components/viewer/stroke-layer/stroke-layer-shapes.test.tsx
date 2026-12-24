@@ -436,15 +436,22 @@ describe("StrokeLayer shapes", () => {
     expect(document.querySelector<HTMLElement>("[data-held-mark]")?.style.left).toBe("420px");
     fireEvent.pointerDown(svg!, { pointerId: 9, button: 0, clientX: 500, clientY: 250 });
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(document.querySelector("[data-stamp-frame]")).not.toBeNull());
+    await waitFor(() => expect(document.querySelector("[data-text-frame]")).not.toBeNull());
     fireEvent.pointerDown(svg!, { pointerId: 10, button: 0, clientX: 200, clientY: 100 });
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(document.querySelectorAll("[data-stamp-frame]")).toHaveLength(2));
+    await waitFor(() => expect(document.querySelectorAll("[data-text-frame]")).toHaveLength(2));
     act(() => setPickedStamp(null));
     expect(document.querySelector("[data-held-mark]")).toBeNull();
     expect(screen.getAllByText("EXISTING")).toHaveLength(2);
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
-    expect(payload.text).toEqual({ kind: "stamp", value: "EXISTING", fontSizePx: STAMP_FONT_PX });
+    // Saved with its look written out, so the bar can change it as in Survey.
+    expect(payload.text).toMatchObject({
+      kind: "stamp",
+      value: "EXISTING",
+      format: { borderColor: STAMP_COLOR, textAlign: "center", verticalAlign: "middle" },
+    });
+    expect(payload.text.fontSizePx).toBeCloseTo(STAMP_FONT_PX, 5);
+    expect(payload.text.format.borderWidth).toBeCloseTo(8 / 3, 5);
     expect(payload.color).toBe(STAMP_COLOR);
     const box = payload.geometry.segments[0] as Array<{ xPct: number; yPct: number }>;
     expect(box).toHaveLength(5);
@@ -513,7 +520,7 @@ describe("StrokeLayer shapes", () => {
       expect(payload.stroke.textMarkup.kind).toBe("highlight");
       expect(payload.stroke.textMarkup.text).toBe("Room 201");
       expect(payload.stroke.textMarkup.quads).toHaveLength(1);
-      await waitFor(() => expect(document.querySelector("[data-text-highlight] rect")).not.toBeNull());
+      await waitFor(() => expect(document.querySelector("[data-text-highlight] path")).not.toBeNull());
     } finally {
       resetTextPages();
     }
@@ -962,7 +969,7 @@ describe("StrokeLayer shapes", () => {
     expect(committed.text?.value).toBe(phrase);
 
     // Page mock size in this suite is 1000 x 800; box width is 0.22 * 1000 = 220px.
-    // At 21.333px font size (16pt) and 1.25 line-height, 3 wrapped lines need > 84px (> 0.105 heightPct).
+    // At 21.333px font size (16pt) and a 1.31 line step, 3 wrapped lines need > 84px (> 0.105 heightPct).
     const ys = committed.points.map((p: { yPct: number }) => p.yPct);
     const heightPct = Math.max(...ys) - Math.min(...ys);
     expect(heightPct).toBeGreaterThan(0.105);
@@ -1070,7 +1077,7 @@ describe("StrokeLayer shapes", () => {
         return el!;
       });
       const renderedHeight = Number(fo.getAttribute("height"));
-      const minThreeLinesPx = 3 * 21.333 * 1.25 + (kind === "callout" ? 12 : 4);
+      const minThreeLinesPx = 3 * 21.333 * (kind === "callout" ? 1.13 : 1.31) + (kind === "callout" ? 12 : 4);
       expect(renderedHeight).toBeGreaterThan(minThreeLinesPx);
 
       // 2. Double-clicking to edit and pressing Ctrl+Enter without changing text heals and persists the grown height.

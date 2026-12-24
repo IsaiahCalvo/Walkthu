@@ -1,3 +1,4 @@
+import { textLineHeight } from "@/lib/text-format";
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { selectionBBox } from "../selection/stroke-selection-model";
@@ -5,12 +6,12 @@ import { strokeHitPaths } from "../selection/stroke-hit-paths";
 import { calloutTip, withCalloutLeader } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import {
-  TEXT_BOX_LINE_HEIGHT,
   boxRing,
   countWrappedLines,
   defaultTextBoxWidthPct,
   huggedTextBoxSizePx,
   measureTextBoxHeightPx,
+  typedTextPadding,
   newTextBoxSizePx,
   textBoxRingFrame,
   textBoxSizeForContent,
@@ -36,7 +37,7 @@ describe("text-box-layout (#507)", () => {
 
     const boxWidthPx = widthPct * pageWidth;
     const boxHeightPx = heightPct * pageHeight;
-    const threeLinesCssPx = 3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 4;
+    const threeLinesCssPx = 3 * fontSizePx * textLineHeight("text");
 
     expect(widthPct).toBeCloseTo(defaultTextBoxWidthPct(pageWidth), 6);
     expect(countWrappedLines(phrase, boxWidthPx - 6, fontSizePx)).toBe(3);
@@ -68,7 +69,7 @@ describe("text-box-layout (#507)", () => {
     // Callout padding (6px each side vs 2px) requires at least as much height.
     expect(calloutBox.heightPct).toBeGreaterThan(textBox.heightPct);
     expect(calloutBox.heightPct * pageHeight).toBeGreaterThan(
-      3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 12,
+      3 * fontSizePx * textLineHeight("callout") + 12,
     );
   });
 
@@ -142,7 +143,7 @@ describe("withFittedTextBoxHeight (#511)", () => {
     expect(normalizeAnnotationStroke(fitted).ok).toBe(true);
 
     const frame = textBoxRingFrame(fitted.points, pageWidth, pageHeight)!;
-    const threeLinesCssPx = 3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 4;
+    const threeLinesCssPx = 3 * fontSizePx * textLineHeight("text");
     expect(frame.h).toBeGreaterThan(threeLinesCssPx);
     expect(frame.w).toBeCloseTo(0.22 * pageWidth, 2);
 
@@ -171,7 +172,7 @@ describe("withFittedTextBoxHeight (#511)", () => {
     expect(calloutTip(fitted)).toEqual({ xPct: 0.47, yPct: 0.38 });
 
     const frame = textBoxRingFrame(fitted.points, pageWidth, pageHeight)!;
-    expect(frame.h).toBeGreaterThan(3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 12);
+    expect(frame.h).toBeGreaterThan(3 * fontSizePx * textLineHeight("callout") + 12);
     expect(selectionBBox(legacyCallout, pageWidth, pageHeight, 1)!.height).toBeCloseTo(frame.h + 1, 1);
   });
 
@@ -217,11 +218,14 @@ describe("withFittedTextBoxHeight (#511)", () => {
     expect(hit.bounds.top).toBeCloseTo(frame.y, 2);
   });
 
+  /** One 16 px line of a callout in a box with no format. */
+  const oneLine = 16 * (1.13 + 0.35) + 12;
+
   it.each([0.46, 0.8])("preserves the position if the tip at y=%f was already inside or remains outside", (y) => {
     const stroke = phoneCallout(rectRing(0.625, 0.43, 0.375, 0.06), 0.8, y);
     const fitted = withFittedTextBoxHeight(stroke, 768, 480);
     expect(fitted.points[0]).toEqual(stroke.points[0]);
-    expect(fitted.points[2]!.yPct).toBeCloseTo(0.43 + 38 / 480, 5);
+    expect(fitted.points[2]!.yPct).toBeCloseTo(0.43 + oneLine / 480, 5);
     expect(calloutTip(fitted)).toEqual({ xPct: 0.8, yPct: y });
   });
 
@@ -230,7 +234,7 @@ describe("withFittedTextBoxHeight (#511)", () => {
     const stroke = { ...phoneCallout(ring, 0.665, 0.35), rotationDeg: 90 };
     const fitted = withFittedTextBoxHeight(stroke, 768, 480);
     expect(Math.min(...fitted.points.map((p) => p.xPct))).toBeGreaterThan(0.665);
-    expect(textBoxRingFrame(fitted.points, 768, 480)!.h).toBeCloseTo(38, 2);
+    expect(textBoxRingFrame(fitted.points, 768, 480)!.h).toBeCloseTo(oneLine, 2);
     expect(fitted.rotationDeg).toBe(90);
     expect(normalizeAnnotationStroke(fitted).ok).toBe(true);
   });
@@ -283,7 +287,7 @@ describe("withFittedTextBoxHeight (#511)", () => {
 
     const frame = textBoxRingFrame(fitted.points, pageWidth, pageHeight)!;
     expect(frame.w).toBeCloseTo(w, 1);
-    expect(frame.h).toBeGreaterThan(3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 4);
+    expect(frame.h).toBeGreaterThan(3 * fontSizePx * textLineHeight("text"));
 
     // Direction of the left edge stays at +90 deg from the top edge (angleDeg + 90).
     const dx = (fitted.points[3]!.xPct - fitted.points[0]!.xPct) * pageWidth;
@@ -330,5 +334,27 @@ describe("new text boxes, as Survey's", () => {
 
     const pulled = boxRing(100, 100, width + 80, height, 1000, 800);
     expect(withHuggedTextBox({ ...stroke, points: pulled, geometry: { type: "centerline", segments: [pulled] } }, "Hello", 1000, 800)).toBeNull();
+  });
+});
+
+describe("Survey's line steps", () => {
+  const callout = { kind: "callout" as const, fontSizePx: 20, format: { borderColor: "#ff0000", verticalAlign: "middle" as const } };
+
+  it("keeps a callout's lines close and its box snug", () => {
+    const height = (value: string) => measureTextBoxHeightPx({ ...callout, value, boxWidthPx: 200 });
+    expect(height("A\nB")).toBeCloseTo(20 * (2 * 1.13 + 0.35));
+    expect(height("A\nB\nC") - height("A\nB")).toBeCloseTo(20 * 1.13);
+  });
+
+  it("sets a text box's lines 1.31 letters apart", () => {
+    const height = (value: string) => measureTextBoxHeightPx({ kind: "text", fontSizePx: 20, value, boxWidthPx: 200 });
+    expect(height("A\nB") - height("A")).toBeCloseTo(20 * 1.3108);
+  });
+
+  it("types words where they are drawn: in the middle, at the top or at the foot", () => {
+    const typed = (options: object) => typedTextPadding({ ...callout, value: "A", boxWidthPx: 200, boxHeightPx: 60, ...options });
+    expect(typed({})).toMatch(/^18\.7\d*px 8px 0px$/);
+    expect(typed({ format: { borderColor: "#ff0000" } })).toBe("8px 8px 8px");
+    expect(parseFloat(typed({ format: { borderColor: "#ff0000", verticalAlign: "bottom" } }))).toBeCloseTo(60 - 8 - 22.6);
   });
 });

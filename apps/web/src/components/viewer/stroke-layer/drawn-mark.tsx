@@ -8,8 +8,17 @@ import { calloutHeadParts, calloutLeaderBody } from "@/lib/markup-geometry/arrow
 import { HATCH_LINE_WIDTH_PT } from "@/lib/markup-geometry/hatch";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
 import { stampLayout } from "@/lib/stamp-layout";
-import { markFontVars, textBoxFrame, textBoxPaddingPx, textFormatStyle, textVerticalStyle } from "@/lib/text-format";
-import { markupLinePlacement, squigglyPoints, type TextMarkupKind } from "@/lib/text-markup";
+import { markFontVars, textBoxFrame, textBoxPaddingPx, textBoxPaddingYPx, textFormatStyle, textLineHeight, textVerticalStyle } from "@/lib/text-format";
+import {
+  REDACTION_OUTLINE,
+  screenHighlightOpacity,
+  solidHighlightGroups,
+  textMarkupBoxes,
+  textMarkupDrawing,
+  textMarkupPathData,
+  type SavedTextMarkupKind,
+  type TextMarkupBox,
+} from "@/lib/text-markup";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PX_PER_PT } from "./callout-leader";
 import { outlineGeometryToSvgPath, visibleGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
@@ -30,7 +39,7 @@ import {
 import { CounterPin } from "../counter/counter-pin";
 import { LinkBox } from "../insert-tools/link-box";
 import { ellipseSvgPath, rectSvgPath, segmentsToSvgPath } from "./stroke-path";
-import { TEXT_BOX_LINE_HEIGHT, textBoxRingFrame, withFittedTextBoxHeight } from "./text-box-layout";
+import { textBoxRingFrame, withFittedTextBoxHeight } from "./text-box-layout";
 
 type DrawnMarkProps = {
   annotation: Pick<AnnotationRecord, "id" | "kind">;
@@ -68,6 +77,8 @@ export function DrawnMark({
   const id = plain ? undefined : annotation.id;
   const markLayer = plain ? undefined : stroke.layerId || DEFAULT_LAYER_ID;
   if (stroke.textMarkup) {
+    // A Solid highlight is painted with its like, under every mark (SolidHighlights).
+    const solid = stroke.textMarkup.overlapMode === "uniform";
     return (
       <g
         data-mark-layer={markLayer}
@@ -77,20 +88,17 @@ export function DrawnMark({
         data-text-markup-kind={stroke.textMarkup.kind}
         data-annotation-points={strokePointsDataAttribute(stroke.points)}
         pointerEvents="none"
-        style={stroke.textMarkup.kind === "highlight" ? { mixBlendMode: "multiply" } : undefined}
+        style={stroke.textMarkup.kind === "highlight" && !solid ? { mixBlendMode: "multiply" } : undefined}
       >
-        {stroke.textMarkup.quads.map((quad, index) => (
-          <TextMarkupBand
-            key={index}
-            kind={stroke.textMarkup!.kind}
-            left={quad[0].xPct * pageRect.w}
-            top={quad[0].yPct * pageRect.h}
-            width={(quad[1].xPct - quad[0].xPct) * pageRect.w}
-            height={(quad[2].yPct - quad[0].yPct) * pageRect.h}
+        {solid ? null : (
+          <TextMarkupShape
+            kind={stroke.textMarkup.kind}
+            boxes={textMarkupBoxes(stroke.textMarkup.quads, pageRect.w, pageRect.h)}
             color={stroke.color}
             opacity={stroke.opacity}
+            unitScale={unitScale}
           />
-        ))}
+        )}
       </g>
     );
   }
@@ -107,7 +115,7 @@ export function DrawnMark({
     if (!extent) return null;
     const { x: left, y: top, w: width, h: height } = extent;
     const stamp =
-      stroke.text.kind === "stamp"
+      stroke.text.kind === "stamp" && !stroke.text.format
         ? stampLayout(stroke.text.value, width, height, stroke.text.fontSizePx, stroke.widthPx)
         : null;
     const leader =
@@ -118,7 +126,7 @@ export function DrawnMark({
           }))
         : null;
     const frame =
-      stroke.text.kind === "stamp"
+      stamp
         ? null
         : textBoxFrame(stroke.text.kind, stroke.color, stroke.text.format);
     const textFormatExtra = stroke.text.format as
@@ -236,12 +244,12 @@ export function DrawnMark({
               boxSizing: "border-box",
               width: "100%",
               height: "100%",
-              padding: textBoxPaddingPx(stroke.text.kind === "callout" ? "callout" : "text", stroke.text.format),
+              padding: `${textBoxPaddingYPx(stroke.text.kind, stroke.text.format)}px ${textBoxPaddingPx(stroke.text.kind, stroke.text.format)}px`,
               color: stroke.color,
               opacity: stroke.opacity,
               fontFamily: "Helvetica, Arial, sans-serif",
               fontSize: `${stroke.text.fontSizePx}px`,
-              lineHeight: TEXT_BOX_LINE_HEIGHT,
+              lineHeight: textLineHeight(stroke.text.kind),
               whiteSpace: "pre-wrap",
               overflowWrap: "break-word",
               wordBreak: "break-word",
@@ -535,67 +543,60 @@ export function CalloutLeader({
   );
 }
 
-/** One line of a text markup: a colour band, or a line under or through it. */
-export function TextMarkupBand({
+/** A page's Solid highlights: one shape for each paint, so none is darker where two cross. */
+export function SolidHighlights({
+  marks,
+  pageRect,
+  unitScale,
+}: {
+  marks: readonly { stroke: AnnotationStroke }[];
+  pageRect: { w: number; h: number };
+  unitScale: number;
+}) {
+  return solidHighlightGroups(marks.map(({ stroke }) => stroke)).map(({ color, opacity, quads }) => (
+    <g key={`${color}:${opacity}`} data-solid-highlights="" pointerEvents="none">
+      <TextMarkupShape
+        kind="highlight"
+        boxes={textMarkupBoxes(quads, pageRect.w, pageRect.h)}
+        color={color}
+        opacity={opacity}
+        unitScale={unitScale}
+      />
+    </g>
+  ));
+}
+
+/** A text mark over its words: a colour band, a line, or a redaction's outline. */
+export function TextMarkupShape({
   kind,
-  left,
-  top,
-  width,
-  height,
+  boxes,
   color,
   opacity,
+  unitScale,
 }: {
-  kind: TextMarkupKind;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
+  kind: SavedTextMarkupKind;
+  boxes: readonly TextMarkupBox[];
   color: string;
   opacity: number;
+  unitScale: number;
 }) {
-  const line = markupLinePlacement(kind);
-  if (!line) {
-    return (
-      <rect
-        x={left}
-        y={top}
-        width={Math.max(1, width)}
-        height={Math.max(1, height)}
-        fill={color}
-        fillOpacity={opacity}
-      />
-    );
+  const drawing = textMarkupDrawing(kind, boxes, unitScale);
+  const d = textMarkupPathData(drawing);
+  if (drawing.lineWidth === null) {
+    return <path d={d} fill={color} fillOpacity={screenHighlightOpacity(opacity)} />;
   }
-  const thickness = Math.max(1, height * line.thickness);
-  if (kind === "squiggly") {
-    const y = top + height * line.at;
-    const points = squigglyPoints(
-      { x: left, y },
-      { x: left + Math.max(1, width), y },
-      { x: 0, y: Math.max(2, height * 0.12) },
-      Math.max(2, height * 0.18),
-    );
-    return (
-      <polyline
-        data-text-markup-line={kind}
-        points={points.map((point) => `${point.x},${point.y}`).join(" ")}
-        fill="none"
-        stroke={color}
-        strokeOpacity={opacity}
-        strokeWidth={thickness}
-        strokeLinejoin="round"
-      />
-    );
-  }
+  // Nothing is covered yet: a redaction's outline only says what would be cut out.
+  const redact = kind === "redact";
   return (
-    <rect
-      data-text-markup-line={kind}
-      x={left}
-      y={top + height * line.at - thickness / 2}
-      width={Math.max(1, width)}
-      height={thickness}
-      fill={color}
-      fillOpacity={opacity}
+    <path
+      data-text-markup-line={redact ? undefined : kind}
+      d={d}
+      fill="none"
+      stroke={redact ? REDACTION_OUTLINE.color : color}
+      strokeOpacity={redact ? 1 : opacity}
+      strokeWidth={drawing.lineWidth}
+      strokeLinecap={redact ? undefined : "round"}
+      strokeLinejoin={redact ? undefined : "round"}
     />
   );
 }

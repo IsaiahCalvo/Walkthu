@@ -97,4 +97,27 @@ describe("restyledByBar", () => {
     const from = rect().stroke;
     expect(restyledByBar(from, { textColor: "#0000ff", fontSizePx: 30, widthPx: 6 }, size)).toMatchObject({ color: "#ff0000", widthPx: 6 });
   });
+
+  it("gives a stamp a look of its own at its first change, and keeps its words' place", () => {
+    const stamp = stroke({ widthPx: 8 / 3, text: { kind: "stamp", value: "REVISE AND RESUBMIT", fontSizePx: 44 / 3 } });
+    const next = restyledByBar(stamp, { fillColor: "#ffff00" }, size);
+    expect(next.text).toMatchObject({
+      value: "REVISE\nAND RESUBMIT",
+      format: { fillColor: "#ffff00", borderColor: "#ff0000", textAlign: "center", verticalAlign: "middle" },
+    });
+    // Its border has a colour of its own, so the words keep theirs.
+    const bordered = restyledByBar(next, { color: "#0000ff" }, size);
+    expect(bordered.color).toBe("#ff0000");
+    expect(bordered.text!.format).toMatchObject({ borderColor: "#0000ff" });
+  });
+
+  it("shows a stamp one colour, as Survey's small bar", () => {
+    const mark = quickBarMark(pen({ text: { kind: "stamp", value: "APPROVED", fontSizePx: 44 / 3 } }));
+    expect(mark).toMatchObject({ lineCard: false, fillEach: false });
+    expect(mark!.text).toBeUndefined();
+  });
+
+  it("takes a line down to 0%", () => {
+    expect(restyledByBar(rect().stroke, { opacity: 0 }, size).opacity).toBe(0);
+  });
 });

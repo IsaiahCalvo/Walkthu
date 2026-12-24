@@ -10,6 +10,10 @@ export const LINK_BORDER_PT = 3;
 
 type LinkStroke = { link?: MarkLink; widthPx: number };
 
+/** A link put on words: its line lies under them and it has no fill (Survey's text link). */
+export const isTextLink = (stroke: { link?: MarkLink; shape?: { fillOpacity?: number } }): boolean =>
+  stroke.link?.style === "underline" && stroke.shape?.fillOpacity === 0;
+
 /** What the border draws; null for a mark that is no link. */
 export function linkBorder(stroke: LinkStroke): { style: LinkStyle; dash?: string } | null {
   if (!stroke.link) return null;
