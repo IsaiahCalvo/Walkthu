@@ -14,7 +14,7 @@ import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, typedLinkPassword } from "@/lib/link-password";
 import { orUnreachable } from "@/lib/server-reach";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
-import { defaultLinkExpiry } from "@/lib/user-preferences";
+import { useDefaultLinkExpiry } from "./use-default-link-expiry";
 import { DIALOG_INPUT, buttonClass } from "../dialog-look";
 import { makeShareLink } from "./make-share-link";
 import {
@@ -42,8 +42,10 @@ export function GuestLinksSection({
   const needsAccount = useGuestNeedsAccount(editOn);
   const [links, setLinks] = useState<LiveLink[]>([]);
   const [role, setRole] = useState<LinkRole>("viewer");
-  const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>(() => clampLinkExpiry("viewer", defaultLinkExpiry()));
-  const [picked, setPicked] = useState(false);
+  // Until a time is picked here, a link starts from the one in Settings.
+  const settingsExpiry = useDefaultLinkExpiry();
+  const [picked, setPicked] = useState<GuestLinkExpiry | null>(null);
+  const expiresIn = clampLinkExpiry(role, picked ?? settingsExpiry);
   // An optional password the guest types after opening the link, as Survey's.
   const [password, setPassword] = useState("");
   const [made, setMade] = useState<{ id: string; url: string; copied: boolean; hasPassword: boolean } | null>(null);
@@ -91,7 +93,7 @@ export function GuestLinksSection({
     }
     setBusy(true);
     setError(null);
-    const result = await makeShareLink({ walkthroughId, role, expiresIn: clampLinkExpiry(role, expiresIn), password: lock });
+    const result = await makeShareLink({ walkthroughId, role, expiresIn, password: lock });
     setBusy(false);
     if (!result.ok) {
       setError(result.reason);
@@ -142,21 +144,14 @@ export function GuestLinksSection({
           label="Guests"
           value={role}
           options={editOn ? [VIEW_OPTION, EDIT_OPTION] : [VIEW_OPTION]}
-          onChange={(next: LinkRole) => {
-            setRole(next);
-            // Until a time is picked, each kind starts from the Settings one.
-            setExpiresIn((now) => clampLinkExpiry(next, picked ? now : defaultLinkExpiry()));
-          }}
+          onChange={(next: LinkRole) => setRole(next)}
         />
         <ValueSelect
           size="sm"
           label="Link works"
           value={expiresIn}
           options={linkExpiryChoices(role).map((choice) => ({ value: choice, label: `For ${choice}` }))}
-          onChange={(next: GuestLinkExpiry) => {
-            setPicked(true);
-            setExpiresIn(next);
-          }}
+          onChange={(next: GuestLinkExpiry) => setPicked(next)}
         />
         <input
           type="password"

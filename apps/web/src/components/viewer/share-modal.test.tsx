@@ -28,6 +28,9 @@ vi.mock("@/lib/guest-sign-in", () => ({ useGuestNeedsAccount: () => false }));
 const flag = vi.hoisted(() => ({ guestEdit: true }));
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => flag.guestEdit }));
 
+const account = vi.hoisted(() => ({ getUser: vi.fn() }));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth: account }) }));
+
 import { setDefaultLinkExpiry } from "@/lib/user-preferences";
 import { ShareModal } from "./share-modal";
 
@@ -62,6 +65,7 @@ beforeEach(() => {
   clipboard.mockReset().mockResolvedValue(undefined);
   Object.assign(navigator, { clipboard: { writeText: clipboard } });
   for (const fn of Object.values(actions)) fn.mockReset();
+  account.getUser.mockReset().mockRejectedValue(new Error("offline"));
   actions.listWalkthroughInvitesAction.mockResolvedValue({ ok: true, owner, invites: [invite(), joined()] });
   actions.listShareLinksAction.mockResolvedValue({ ok: true, active: [viewLink()], revoked: [] });
   actions.listGuestEditLinksAction.mockResolvedValue({ ok: true, links: [editLink(), editLink({ id: "e2", revokedAt: later(-1) })] });
@@ -264,6 +268,22 @@ describe("Guest links", () => {
       fireEvent.click(screen.getByRole("button", { name: "Guests" }));
       fireEvent.click(screen.getByRole("option", { name: "Can edit" }));
       expect(time()).toBe("For 2 months");
+    } finally {
+      setDefaultLinkExpiry("1 week");
+    }
+  });
+
+  it("asks the account for that time, so an old sign-in token cannot bring back the last one", async () => {
+    account.getUser.mockResolvedValue({ data: { user: { user_metadata: { guest_link_expiry: "1 day" } } }, error: null });
+    actions.createShareLinkAction.mockResolvedValue({ ok: true, link: viewLink({ id: "v9", url: "https://walkthru.test/s/v9" }) });
+    try {
+      await openShare();
+      await waitFor(() => expect(screen.getByRole("button", { name: "Link works" }).textContent).toBe("For 1 day"));
+      fireEvent.click(screen.getByRole("button", { name: "Invite" }));
+      expect(await screen.findByText(/can view the document for 1 day/)).toBeTruthy();
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy link" })));
+      const { expiryPolicy } = actions.createShareLinkAction.mock.calls[0]![0];
+      expect(Math.round((Date.parse(expiryPolicy.customExpiresAt) - Date.now()) / DAY)).toBe(1);
     } finally {
       setDefaultLinkExpiry("1 week");
     }

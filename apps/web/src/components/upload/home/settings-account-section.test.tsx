@@ -27,6 +27,9 @@ vi.mock("@/app/actions/password-actions", () => ({
   sendOwnPasswordResetAction: (...args: unknown[]) => sendOwnPasswordResetAction(...args),
 }));
 
+const refreshSession = vi.fn(async () => ({}));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth: { refreshSession } }) }));
+
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
 
 const user = {
@@ -64,7 +67,11 @@ describe("AccountSection account deletion", () => {
       preferences: { ...DEFAULT_USER_PREFERENCES, shareExpiry: "1 month" },
     });
     fireEvent.click(pick("1 month"));
-    await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    expect(save).toHaveBeenCalledTimes(2);
+    // The page is asked for again only once the sign-in token holds the save.
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+    expect(refreshSession.mock.invocationCallOrder[0]).toBeLessThan(refresh.mock.invocationCallOrder[0]!);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(pick("1 month").getAttribute("aria-checked")).toBe("true");
   });

@@ -18,6 +18,7 @@ import {
   type ExportProgress,
 } from "@/lib/account-export";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { refreshSavedSettings } from "@/lib/account-settings-sync";
 import { GUEST_LINK_EXPIRY_CHOICES, type GuestLinkExpiry } from "@/lib/guest-links";
 import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { HUMAN_CHECK_NEEDED, passwordChangeProblem, type PasswordChangeInput } from "@/lib/password-change";
@@ -205,6 +206,7 @@ export function AccountSection({
           return;
         }
         setSavedName(result.displayName);
+        await refreshSavedSettings();
       }
       if (passwordTouched) {
         setProfileNote(

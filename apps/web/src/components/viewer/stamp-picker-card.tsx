@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { saveCustomStampsAction } from "@/app/actions/account-actions";
+import { refreshSavedSettings } from "@/lib/account-settings-sync";
 import { CloseIcon } from "@/components/ui/action-icons";
 import { viewerBounds } from "@/lib/keep-on-screen";
 import { usePhoneLayout } from "@/lib/phone-layout";
@@ -105,6 +106,7 @@ export function StampPickerCard({
       .then((result) => {
         if (result.ok) {
           dispatchWalkthroughEvent("walkthrough.preferences.updated", { preferences: result.preferences });
+          void refreshSavedSettings();
         } else {
           setCustomStamps(before);
           setSaveError("Couldn’t save your stamps. Try again.");
