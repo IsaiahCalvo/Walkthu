@@ -83,15 +83,19 @@ function annotationIdsOnPage(pageKey: string): Set<string> {
 /**
  * Ctrl+A picks everything on the page in view. It used to pick every page's
  * Nodes and marks, so Delete took things that were not on screen (#1087).
+ * As in Survey, it picks only under Pan or Select (`canPick`): with words
+ * being picked or a tool in hand it does nothing.
  */
 export function useSelectAllHotkey({
   dispatch,
   effectiveNodes,
   availableAnnotationIdsRef,
+  canPick = true,
 }: {
   dispatch: Dispatch<PinLayerAction>;
   effectiveNodes: readonly NodeRecord[];
   availableAnnotationIdsRef: MutableRefObject<string[]>;
+  canPick?: boolean;
 }) {
   const { walkthroughId, isActive } = useViewerActiveState();
   useEffect(() => {
@@ -100,6 +104,7 @@ export function useSelectAllHotkey({
       if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       if (!isSelectAllHotkey(e)) return;
       e.preventDefault();
+      if (!canPick) return;
       const pageKey = pageInView();
       const onPage = pageKey === null ? null : annotationIdsOnPage(pageKey);
       dispatch({
@@ -113,7 +118,7 @@ export function useSelectAllHotkey({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [availableAnnotationIdsRef, dispatch, effectiveNodes, isActive, walkthroughId]);
+  }, [availableAnnotationIdsRef, canPick, dispatch, effectiveNodes, isActive, walkthroughId]);
 }
 
 /**

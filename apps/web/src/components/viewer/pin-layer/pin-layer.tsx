@@ -44,6 +44,7 @@ import { usePendingNodes } from "./use-pending-nodes";
 import { useLiveNodes } from "./use-live-nodes";
 import { withLiveNodes } from "./live-nodes";
 import { mapPageLocationFields, pageLocationFieldsFor } from "./page-location-fields";
+import { useSelectionMode } from "../selection/selection-mode";
 import { useIsReadonly, useViewerMode } from "../viewer-mode";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useNodeHistoryHandler } from "./use-node-history";
@@ -253,7 +254,13 @@ export function PinLayer({
 
   useDirectMarkSelection(dispatch);
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
-  useSelectAllHotkey({ dispatch, effectiveNodes, availableAnnotationIdsRef });
+  const pickingWords = useSelectionMode().textSelect;
+  useSelectAllHotkey({
+    dispatch,
+    effectiveNodes,
+    availableAnnotationIdsRef,
+    canPick: (activeTool === "select" || activeTool === "pan") && !pickingWords,
+  });
   useNodesHideWithMarks(dispatch, state.openPopupIds.size > 0);
   useEscapeDropsPick(state.selectedPinIds.size + state.selectedAnnotationIds.size > 0);
 
