@@ -1,5 +1,6 @@
 import { createContext, useContext, useLayoutEffect } from "react";
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
+import { paintWalkRails } from "@/lib/painted-rails";
 import { PhoneBackBar, usePhoneWalkFrame } from "@/components/viewer/phone-walk-frame";
 
 /** The walk that is opening, for the loading steps that are not told its name. */
@@ -21,7 +22,7 @@ export function WalkthroughLoading({
   const name = nameProp || known || "";
   // The rails stand as they last looked until the walk's own are up (public/rail-paint.js).
   useLayoutEffect(() => {
-    (window as { railPaint?: { show(page: string): void } }).railPaint?.show("walk");
+    paintWalkRails();
   }, []);
   return (
     <div

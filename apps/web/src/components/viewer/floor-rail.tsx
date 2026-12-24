@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { beginPanelGlide } from "@/lib/panel-glide";
 import { NodeSearchPanel } from "./floor-rail-node-search";
@@ -15,6 +15,7 @@ import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
 import { LayersPanel } from "./floor-rail-layers-panel";
 import { AccountNeededNote } from "./account-needed-note";
 import { CommentsPanel } from "./floor-rail-comments-panel";
+import { OPEN_COMMENTS_EVENT, type OpenCommentsRequest } from "./comments/comments-store";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { ImportedCommentTarget } from "@/lib/annotation-comments";
@@ -41,7 +42,9 @@ import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { HistoryPanel } from "./floor-rail-history-panel";
 import { RailFootAccount, RailFootButtons, useToolBarSwitches, type RailPanelState } from "./floor-rail-foot";
-import { useWalkAccount } from "./phone-walk-frame";
+import { useWalkAccount, useWalkFrame } from "./phone-walk-frame";
+import { useLibraryOwner } from "./library/library-context";
+import SurveyMarkLibraryPanel from "@/vendor/survey-viewer/src/markLibrary/MarkLibraryPanel.jsx";
 import RailFootFlip from "@/vendor/survey-viewer/src/sidebar/RailFootFlip.jsx";
 import { usePinnedTools } from "./pinned-tools";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
@@ -80,6 +83,8 @@ type Props = {
   onOpenMarkup?: (row: MarkupRow, pickedIds: string[]) => void;
   onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
+  /** The walk's name, for a library stamp that writes the document's name. */
+  walkName?: string;
   /** The phone rail's foot: Share above More (phone-rail-foot.tsx). */
   phoneFoot?: ReactNode;
   /**
@@ -94,7 +99,7 @@ type Props = {
 
 const SEARCH_FIELD = ".search-text-panel__input";
 
-type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments" | "history";
+type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments" | "library" | "history";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -107,7 +112,13 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
 const markupsTab = { id: "markups" as const, label: "Annotations", icon: "markups" as const };
 const commentsTab = { id: "comments" as const, label: "Comments", icon: "comment" as const };
 const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as const };
+const libraryTab = { id: "library" as const, label: "Library", icon: "library" as const };
 
+const MarkLibraryPanel = SurveyMarkLibraryPanel as ComponentType<{
+  phone: boolean;
+  headActionsHost: HTMLElement | null;
+  onPlaced?: () => void;
+}>;
 
 export function FloorRail({
   walkthroughId,
@@ -127,6 +138,7 @@ export function FloorRail({
   onOpenMarkup,
   onOpenImportedComment,
   footerAction,
+  walkName = "",
   phoneFoot,
   onPhoneToolRail,
   pageOrder,
@@ -141,6 +153,8 @@ export function FloorRail({
   // stays, as in Survey, and its panel says what an account brings (KAL-1001).
   const { deviceFile, mode, locked } = useViewerMode();
   const commentsOn = mode === "edit" || locked === true;
+  // Saved marks are for a walk you can draw on.
+  const libraryOn = mode === "edit";
   // Owner 2026-12-08: the sync status shows as the dot on your picture
   // (floor-rail-foot.tsx). Here the rail says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
@@ -169,8 +183,8 @@ export function FloorRail({
   const isPhone = usePhoneWidth();
   // The desk's strip runs in Survey's order. The phone's sheet has its own.
   const extraTabs = isPhone
-    ? [markupsTab, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])]
-    : [...(layersOn ? [layersTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
+    ? [markupsTab, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : [])]
+    : [...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
   const railTabs = [...tabs, ...extraTabs].map((tab) =>
     isPhone && tab.id === "search" ? { ...tab, label: "Search" } : tab,
   );
@@ -186,6 +200,10 @@ export function FloorRail({
   });
   const [isCollapsed, setIsCollapsed] = useState(!startLayout.open);
   const [activeTab, setActiveTab] = useState<RailTabId>(startLayout.tab);
+  // A phone's History is a sheet of its own, as Survey's: the dock's pill
+  // keeps the hub's last tab and opens that.
+  const [hubTab, setHubTab] = useState<RailTabId>("sheets");
+  if (activeTab !== "history" && hubTab !== activeTab) setHubTab(activeTab);
   // A panel that comes back with the walk is there from the start: only one
   // opened by hand slides in.
   const [asLoaded, setAsLoaded] = useState(startLayout.open);
@@ -266,11 +284,29 @@ export function FloorRail({
     setIsCollapsed(false);
     setActiveTab("comments");
   }, [isPhone, onScreen, walkthroughId]);
+  // With no account there is no CommentsPanel to hear a mark's Comment button:
+  // the panel opens on its Sign in, as Survey's does.
+  useEffect(() => {
+    if (!deviceFile) return;
+    const onRequest = (event: Event) => {
+      if ((event as CustomEvent<OpenCommentsRequest>).detail?.walkthroughId === walkthroughId) showComments();
+    };
+    window.addEventListener(OPEN_COMMENTS_EVENT, onRequest);
+    return () => window.removeEventListener(OPEN_COMMENTS_EVENT, onRequest);
+  }, [deviceFile, showComments, walkthroughId]);
   // On a phone the hub tells the store it is there, so the workspace,
   // opened from elsewhere (a node's media), can shut it first.
   useEffect(() => {
     if (!isPhone) return;
-    publishPhoneDockHub(walkthroughId, { open: hubOpen, setOpen: (next) => setIsCollapsed(!next) });
+    publishPhoneDockHub(walkthroughId, {
+      open: hubOpen,
+      setOpen: (next) => setIsCollapsed(!next),
+      showHistory: () => {
+        readPhoneDockWorkspace(walkthroughId)?.setOpen(false);
+        setActiveTab("history");
+        setIsCollapsed(false);
+      },
+    });
   }, [hubOpen, isPhone, walkthroughId]);
   useEffect(() => {
     if (!isPhone) return;
@@ -341,6 +377,8 @@ export function FloorRail({
 
   useToolBarSwitches(onScreen, !isPhone && mode === "edit");
   const account = useWalkAccount();
+  const walkPerson = useWalkFrame()?.user ?? null;
+  useLibraryOwner(onScreen && libraryOn, walkPerson, walkName);
   const pinnedVisible = usePinnedTools().visible;
 
   // The rail always stands, so nothing beside it shifts when the pages come
@@ -351,6 +389,7 @@ export function FloorRail({
   // A phone sheet has no head row: a panel's own actions stay at its top.
   const actionsFor = (id: RailTabId) => (isPhone ? undefined : activeTab === id ? headActions : null);
   const activeRailTab = railTabs.find((tab) => tab.id === activeTab);
+  const hubRailTab = railTabs.find((tab) => tab.id === hubTab);
   const activeLabel = activeTab === "history" ? "History" : activeRailTab?.label ?? "";
   const pickTab = (id: RailTabId) => {
     // Survey's strip: a tap on the open tab's icon closes its panel.
@@ -506,6 +545,16 @@ export function FloorRail({
           </SidePanelActionsProvider>
         </div>
       ) : null}
+      {/* Only while it shows: the library is read when somebody looks at it. */}
+      {libraryOn && onScreen && panelShown && activeTab === "library" ? (
+        <div className="survey-panel flex min-h-0 flex-1 flex-col">
+          <MarkLibraryPanel
+            phone={isPhone}
+            headActionsHost={isPhone ? null : headActions}
+            onPlaced={isPhone ? closeSheet : undefined}
+          />
+        </div>
+      ) : null}
       {activeTab === "history" ? (
         <div className="flex min-h-0 flex-1 flex-col">
           <SidePanelActionsProvider value={actionsFor("history")}>
@@ -514,6 +563,7 @@ export function FloorRail({
               entries={entries}
               nodes={nodes}
               deviceFile={Boolean(deviceFile)}
+              phone={isPhone}
               userId={account?.user?.id ?? null}
               isActive={!isCollapsed && onScreen}
               onJump={jump}
@@ -700,13 +750,14 @@ export function FloorRail({
             keepMounted
             expandable
             flush
-            head={
+            // Survey's History names itself in its first row, and a swipe closes it.
+            head={activeTab === "history" ? <></> : (
               <PhoneHubTabs
                 tabs={railTabs}
                 activeTab={activeTab}
                 onPick={(id) => setActiveTab(id)}
               />
-            }
+            )}
           >
             {panelBodies}
           </PhoneSheet>,
@@ -718,12 +769,15 @@ export function FloorRail({
     {isPhone && hasPages && onScreen ? (
       <PhoneViewerDock
         walkthroughId={walkthroughId}
-        hubLabel={activeRailTab?.label ?? "Pages"}
-        hubIcon={activeRailTab?.icon ?? "pages"}
+        hubLabel={hubRailTab?.label ?? "Pages"}
+        hubIcon={hubRailTab?.icon ?? "pages"}
         hubOpen={hubOpen}
         // Survey's togglePanel: open, it shuts; shut, it opens on the tab
         // used last.
-        onToggleHub={() => setIsCollapsed(hubOpen)}
+        onToggleHub={() => {
+          setActiveTab(hubTab);
+          setIsCollapsed(hubOpen && activeTab !== "history");
+        }}
         onCloseHub={closeSheet}
       />
     ) : null}

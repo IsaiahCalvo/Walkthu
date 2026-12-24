@@ -191,4 +191,11 @@ describe("page order", () => {
     // Indices still holding rows from an undone copy are skipped.
     expect(nextAddedPageIndex(withCopy, floorA, [1000007])).toBe(1000008);
   });
+
+  it("keeps a blank page's paper, and no other page has one", () => {
+    const blank = { floorId: floorA, assetId: assetA, pageIndex: 1000001, sourcePageIndex: 0, blank: true, paper: "notebook" };
+    expect(parsePageOrder([blank])).toEqual([blank]);
+    expect(parsePageOrder([{ ...blank, paper: "Not a paper" }])).toBeNull();
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 0, paper: "notebook" }])).toBeNull();
+  });
 });

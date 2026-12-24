@@ -258,8 +258,10 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   const failedPdf = useMemo<FailedPdf | null>(() => {
     const floor = initialData.floors.find((candidate) => failures[candidate.id]);
     if (!floor) return null;
-    // A walk of one file goes by the walk's name, as its tab does.
-    const fileName = initialData.floors.length > 1 ? resolveActiveFloorAsset(floor)?.original_filename || floor.name : name;
+    const asset = resolveActiveFloorAsset(floor);
+    // A walk of one file goes by the walk's name, with the file's ending.
+    let fileName = initialData.floors.length > 1 ? asset?.original_filename || floor.name : name;
+    if (fileName && asset?.format === "pdf" && !/\.pdf$/i.test(fileName)) fileName += ".pdf";
     return { floorId: floor.id, name: fileName || "this document", why: failures[floor.id]! };
   }, [failures, initialData.floors, name]);
   const nothingOpened = failedPdf !== null && openFloors.length === 0;
@@ -457,6 +459,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               onPageLocationSaved={rememberPageLocation}
               pageOrder={pageOrder.order}
               walkthroughId={initialData.id}
+              walkName={initialData.name}
               floors={initialData.floors}
               nodes={initialData.nodes}
               nodeTypes={initialData.nodeTypes}
@@ -488,7 +491,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               }
             />
 
-            <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+            {/* An open card of the right rail stands over the left panel (z-91), as Survey's. */}
+            <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip has-[[data-testid=fit-menu]]:z-[92] has-[[data-testid=fit-menu]]:overflow-x-visible">
               <DocumentLockedNote lock={lock} />
               <div
                 ref={subRowReserveRef}
@@ -540,6 +544,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       walkthroughId={walkthroughId}
                       failed={failedPdf}
                       corner={!nothingOpened}
+                      busy={floorStates[failedPdf.floorId] === "opening"}
                       onRetry={retryPdf}
                     />
                   ) : null}

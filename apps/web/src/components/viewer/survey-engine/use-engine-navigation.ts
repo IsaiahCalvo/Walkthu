@@ -510,6 +510,32 @@ export function useEngineNavigation({
     });
     return () => cancelAnimationFrame(frame);
   }, [layout, onFitHeight, onFitPage, onFitWidth]);
+  // The window changed size, or the tab came back from behind: a fit is fitted
+  // again and the view keeps its middle (Survey's PDFViewer applyLayoutDrivenZoom).
+  useEffect(() => {
+    let frame = 0;
+    const fit = () => {
+      const mode = zoomModeRef.current;
+      if (document.hidden || mode === "custom") return;
+      engineRef.current?.magnificationModule.refitAfterLayoutChange(
+        mode === "fit-width" ? "fitw" : mode === "fit-height" ? "fith" : "fit",
+      );
+    };
+    // The engine measures its new size at the end of this frame: fit in the next.
+    const refit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(fit);
+      });
+    };
+    window.addEventListener("resize", refit);
+    document.addEventListener("visibilitychange", refit);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", refit);
+      document.removeEventListener("visibilitychange", refit);
+    };
+  }, [engineRef]);
   /** Holds this zoom through a resize or an opening panel, which a fit would follow. */
   const onKeepZoom = useCallback(() => {
     const engine = engineRef.current;

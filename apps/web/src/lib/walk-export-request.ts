@@ -1,6 +1,6 @@
-// "Export" on a document's tab: the document comes to the front and opens its
-// own Share and export menu (viewer-share-menu.tsx). The ask waits here for a
-// document whose viewer is not up yet, for half a minute at most.
+// "Download" on a document's tab: the document comes to the front and saves its
+// marked-up PDF (tab-download.tsx). The ask waits here for a document whose
+// viewer is not up yet, for half a minute at most.
 
 const WAIT_MS = 30_000;
 

@@ -765,6 +765,12 @@ export async function loadRailPdfPage(entry: SheetEntry, pdfCache: Map<string, P
 export const THUMBNAIL_LONGEST_SIDE = 200;
 const THUMBNAIL_MAX_DPR = 3;
 
+export const thumbnailDpr = () => Math.min(window.devicePixelRatio || 1, THUMBNAIL_MAX_DPR);
+
+/** Page points to thumbnail px. */
+export const thumbnailScale = (widthPt: number, heightPt: number) =>
+  THUMBNAIL_LONGEST_SIDE / Math.max(1, widthPt, heightPt);
+
 /**
  * Draws a page at the very size its thumbnail is shown: pdf.js keeps a thin
  * plan line one pixel wide, and a bigger picture shrunk by the browser fades
@@ -780,10 +786,8 @@ export async function renderPdfThumbnail(
   if (!page) return null;
   const operationsFilter = await stepsFor?.(page);
   const paper = page.getViewport({ scale: 1 });
-  const dpr = Math.min(window.devicePixelRatio || 1, THUMBNAIL_MAX_DPR);
-  const viewport = page.getViewport({
-    scale: (THUMBNAIL_LONGEST_SIDE * dpr) / Math.max(1, paper.width, paper.height),
-  });
+  const dpr = thumbnailDpr();
+  const viewport = page.getViewport({ scale: thumbnailScale(paper.width, paper.height) * dpr });
   const canvas = document.createElement("canvas");
   try {
     const context = canvas.getContext("2d", { alpha: false });

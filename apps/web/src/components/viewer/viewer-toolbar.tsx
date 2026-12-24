@@ -125,111 +125,95 @@ export const VIEWER_TOOLS: Array<{
     | PathToolId
     | MeasureToolId;
   label: string;
-  ariaLabel: string;
 }> = [
   {
     id: "select",
     icon: "survey-select",
     label: "Select",
-    ariaLabel: "Select tool",
   },
-  { id: "pan", icon: "survey-pan", label: "Pan", ariaLabel: "Pan" },
+  { id: "pan", icon: "survey-pan", label: "Pan" },
   {
     id: "place-node",
     icon: "record-node",
     label: "Node",
-    ariaLabel: "Node tool",
   },
-  { id: "pen", icon: "survey-pen", label: "Pen", ariaLabel: "Pen tool" },
+  { id: "pen", icon: "survey-pen", label: "Pen" },
   {
     id: "highlighter",
     icon: "survey-highlighter",
     label: "Highlighter",
-    ariaLabel: "Highlighter tool",
   },
   {
     id: "eraser",
     icon: "survey-eraser-ccw",
     label: "Eraser",
-    ariaLabel: "Eraser tool",
   },
   {
     id: "shape-rect",
     icon: "shape-rect",
     label: "Rectangle",
-    ariaLabel: "Rectangle tool",
   },
   {
     id: "shape-ellipse",
     icon: "shape-ellipse",
     label: "Ellipse",
-    ariaLabel: "Ellipse tool",
   },
   {
     id: "shape-polygon",
     icon: "shape-polygon",
     label: "Polygon",
-    ariaLabel: "Polygon tool",
   },
   {
     id: "shape-cloud",
     icon: "shape-cloud",
     label: "Cloud",
-    ariaLabel: "Cloud tool",
   },
   {
     id: "shape-polyline",
     icon: "shape-polyline",
     label: "Polyline",
-    ariaLabel: "Polyline tool",
   },
   {
     id: "shape-line",
     icon: "shape-line",
     label: "Line",
-    ariaLabel: "Line tool",
   },
   {
     id: "shape-arrow",
     icon: "shape-arrow",
     label: "Arrow",
-    ariaLabel: "Arrow tool",
   },
   {
     id: "measure-length",
     icon: "measure-length",
     label: "Length",
-    ariaLabel: "Measure length tool",
   },
   {
     id: "measure-area",
     icon: "measure-area",
     label: "Area",
-    ariaLabel: "Measure area tool",
   },
-  { id: "measure-perimeter", icon: "measure-perimeter", label: "Perimeter", ariaLabel: "Measure perimeter tool" },
-  { id: "measure-angle", icon: "measure-angle", label: "Angle", ariaLabel: "Measure angle tool" },
-  { id: "measure-polylength", icon: "measure-polylength", label: "Polylength", ariaLabel: "Measure polylength tool" },
-  { id: "measure-wall-area", icon: "measure-wall-area", label: "Wall area", ariaLabel: "Measure wall area tool" },
-  { id: "measure-volume", icon: "measure-volume", label: "Volume", ariaLabel: "Measure volume tool" },
-  { id: "counter", icon: "counter", label: "Counter", ariaLabel: "Counter tool" },
-  { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
+  { id: "measure-perimeter", icon: "measure-perimeter", label: "Perimeter" },
+  { id: "measure-angle", icon: "measure-angle", label: "Angle" },
+  { id: "measure-polylength", icon: "measure-polylength", label: "Polylength" },
+  { id: "measure-wall-area", icon: "measure-wall-area", label: "Wall area" },
+  { id: "measure-volume", icon: "measure-volume", label: "Volume" },
+  { id: "counter", icon: "counter", label: "Counter" },
+  { id: "text", icon: "survey-text", label: "Text" },
   {
     id: "callout",
     icon: "survey-callout",
     label: "Callout",
-    ariaLabel: "Callout tool",
   },
-  { id: "hyperlink", icon: "hyperlink", label: "Hyperlink", ariaLabel: "Hyperlink tool" },
-  { id: "snapshot", icon: "snapshot", label: "Copy area as image", ariaLabel: "Copy area as image tool" },
-  { id: "stamp", icon: "stamp", label: "Stamp", ariaLabel: "Stamp tool" },
+  { id: "hyperlink", icon: "hyperlink", label: "Hyperlink" },
+  { id: "snapshot", icon: "snapshot", label: "Copy area as image" },
+  { id: "stamp", icon: "stamp", label: "Stamp" },
   {
     id: "text-highlight",
     icon: "text-highlight",
     label: "Highlight text",
-    ariaLabel: "Highlight text tool",
   },
-  { id: "area-redact", icon: "area-redact", label: "Redact area", ariaLabel: "Redact area tool" },
+  { id: "area-redact", icon: "area-redact", label: "Redact area" },
 ];
 
 type Props = {
@@ -368,43 +352,36 @@ const insertTool = (id: ToolId) => INSERT_TOOLS.find((tool) => tool.id === id)!;
 const TEXT_MARKUP_BUTTONS: Array<{
   kind: TextDragKind;
   label: string;
-  ariaLabel: string;
   icon: string;
 }> = [
   {
     kind: "highlight",
     label: "Highlight text",
-    ariaLabel: "Highlight text tool",
     icon: "highlight-text",
   },
   {
     kind: "underline",
     label: "Underline text",
-    ariaLabel: "Underline text tool",
     icon: "text-underline",
   },
   {
     kind: "squiggly",
     label: "Squiggle text",
-    ariaLabel: "Squiggle text tool",
     icon: "text-squiggly",
   },
   {
     kind: "strikeout",
     label: "Strike through text",
-    ariaLabel: "Strike through text tool",
     icon: "text-strikeout",
   },
   {
     kind: "remove",
     label: "Remove text marks",
-    ariaLabel: "Remove text marks tool",
     icon: "text-remove",
   },
   {
     kind: "redact",
     label: "Redact text",
-    ariaLabel: "Redact text tool",
     icon: "text-redact",
   },
 ];
@@ -447,10 +424,13 @@ const morphGlyph: Partial<Record<ToolId, string>> = {
 
 function ToolbarToolButton({
   tool,
+  name,
   activeTool,
   onClick,
 }: {
   tool: (typeof VIEWER_TOOLS)[number];
+  /** The button's name, when its hint says more than that. */
+  name?: string;
   activeTool: ToolId | null;
   onClick: (toolId: ToolId) => void;
 }) {
@@ -466,7 +446,7 @@ function ToolbarToolButton({
         data-tool={tool.id}
         aria-pressed={isActive}
         data-active={isActive}
-        aria-label={tool.ariaLabel}
+        aria-label={name ?? tool.label}
         className={TOOL_BUTTON}
       >
         <ViewerToolIcon icon={tool.icon} />
@@ -966,6 +946,7 @@ export function ViewerToolbar({
             />
             <ToolbarToolButton
               tool={selectTool}
+              name={selectedMode.label}
               activeTool={pageTool}
               onClick={(toolId) => {
                 if (selection.mode === "text") {
@@ -987,7 +968,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Draw">
                   <button
                     type="button"
-                    aria-label="Draw tools"
+                    aria-label="Draw"
                     aria-pressed={groupLit && activeGroup === "draw"}
                     onClick={(event) => openGroup(drawTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -998,7 +979,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Shapes">
                   <button
                     type="button"
-                    aria-label="Shape tools"
+                    aria-label="Shapes"
                     aria-pressed={groupLit && activeGroup === "shapes"}
                     onClick={(event) => openGroup(shapeTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -1009,7 +990,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label={textGroupHint}>
                   <button
                     type="button"
-                    aria-label="Text tools"
+                    aria-label="Text"
                     aria-pressed={groupLit && activeGroup === "text"}
                     onClick={(event) => openGroup(textTool.id, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -1020,7 +1001,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Measure">
                   <button
                     type="button"
-                    aria-label="Measure tools"
+                    aria-label="Measure"
                     aria-pressed={groupLit && activeGroup === "measure"}
                     onClick={(event) => {
                       if (isDepthMeasureKind(measureKindForTool(measureTool.id as MeasureToolId))) {
@@ -1039,7 +1020,7 @@ export function ViewerToolbar({
                 <ToolButtonTooltip label="Insert">
                   <button
                     type="button"
-                    aria-label="Insert tools"
+                    aria-label="Insert"
                     aria-pressed={groupLit && activeGroup === "insert"}
                     onClick={(event) => openGroup(lastInsertTool, event.currentTarget, event.detail === 0)}
                     className={TOOL_BUTTON}
@@ -1128,7 +1109,7 @@ export function ViewerToolbar({
                                       data-tool={button.kind === "highlight" ? "text-highlight" : `text-${button.kind}`}
                                       aria-pressed={isActive}
                                       data-active={isActive}
-                                      aria-label={button.ariaLabel}
+                                      aria-label={button.label}
                                       className={TOOL_BUTTON}
                                     >
                                       <MaskedToolIcon

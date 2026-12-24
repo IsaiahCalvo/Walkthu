@@ -10,6 +10,7 @@ import {
   PDF_EXPORT_LIMITS,
 } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import type { FormValueRow } from "@/lib/form-values";
 import type { ExportPageLayout } from "./page-layout-export";
 
 type WorkerResult =
@@ -111,6 +112,7 @@ export function bakePdfInWorker(
   importedEdits: readonly ConfirmedImportedPdfAnnotationEdit[] = [],
   pageLayout?: ExportPageLayout,
   walkNote?: string,
+  formValues?: readonly FormValueRow[],
 ): Promise<BakeResult> {
   if (signal?.aborted) return Promise.reject(abortedPdfExportError());
 
@@ -178,7 +180,7 @@ export function bakePdfInWorker(
         : sourceBytes.slice();
     try {
       worker.postMessage(
-        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, pageLayout, walkNote },
+        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, pageLayout, walkNote, formValues },
         [transferable.buffer],
       );
     } catch (error) {

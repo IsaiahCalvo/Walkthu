@@ -48,18 +48,18 @@ export function canDrawPagePicture(pageKey: string): boolean {
 
 /**
  * A page drawn upright by the engine's workers, with the PDF's own marks,
- * `dpr` picture px to each px of `scaleFor(page width in points)`. Null when
+ * `dpr` picture px to each px of `scaleFor(page width, height in points)`. Null when
  * they can't draw it.
  */
 export async function drawPagePicture(
   pageKey: string,
-  { scaleFor, dpr, isFirst }: { scaleFor: (widthPt: number) => number; dpr: number; isFirst: boolean },
+  { scaleFor, dpr, isFirst }: { scaleFor: (widthPt: number, heightPt: number) => number; dpr: number; isFirst: boolean },
 ): Promise<PagePicture | null> {
   const page = findPage(pageKey);
   if (!page?.draws.canDraw(page.sheet, page.index)) return null;
   const pdfPage = await page.sheet.getPage(page.index + 1);
   const upright = pdfPage.getViewport({ scale: 1, rotation: pdfPage.rotate - page.turn });
-  const scale = scaleFor(upright.width);
+  const scale = scaleFor(upright.width, upright.height);
   const drawn = await page.draws.draw(page.sheet, page.index, {
     scale: scale * dpr,
     rotation: -page.turn,
@@ -83,4 +83,19 @@ export async function drawPagePicture(
     canvas.width = 0;
     canvas.height = 0;
   }
+}
+
+/** How big a page shows, turned as it is, in PDF points. Null when no open sheet has it. */
+export async function shownPageSizePt(pageKey: string): Promise<{ widthPt: number; heightPt: number } | null> {
+  for (const sheet of openSheets) {
+    const pageNumber = sheet.pageNumberOf(pageKey);
+    if (!pageNumber) continue;
+    try {
+      const { width, height } = (await sheet.getPage(pageNumber)).getViewport({ scale: 1 });
+      return { widthPt: width, heightPt: height };
+    } catch {
+      return null;
+    }
+  }
+  return null;
 }

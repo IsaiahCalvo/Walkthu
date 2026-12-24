@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 import {
+  blankPagePaper,
   blankPageSizePt,
   buildPageOrder,
   hiddenPageKeys,
@@ -56,6 +57,7 @@ export function usePageOrderLayout(
               sourcePageIndex: page.sourcePageIndex,
               blank: Boolean(page.blank),
               ...(blankPageSizePt(page) ?? {}),
+              ...(blankPagePaper(page) ?? {}),
             },
           ]
         : [],
@@ -98,6 +100,7 @@ export function copyPageBeside(
     sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
     ...(at.blank ? { blank: true as const } : {}),
     ...(blankPageSizePt(at) ?? {}),
+    ...(blankPagePaper(at) ?? {}),
   };
   const slot = index + (position === "after" ? 1 : 0);
   return {
@@ -115,6 +118,7 @@ export function useSheetPageActions({
   clearError,
   saveOrder,
   onPageCopied,
+  templatePages = false,
 }: {
   walkthroughId: string;
   layout: ReturnType<typeof usePageOrderLayout>;
@@ -125,6 +129,8 @@ export function useSheetPageActions({
   saveOrder: SaveOrder;
   /** Reloads the walkthrough so the copy's new nodes and marks show. */
   onPageCopied?: () => void;
+  /** True once this walkthrough can save a page's printed lines. */
+  templatePages?: boolean;
 }): SheetPageActions | undefined {
   const save = useSavePageOrderWithHistory(walkthroughId, saveOrder);
   const copyPages = useCopyPagesWithHistory(walkthroughId, saveOrder);
@@ -191,7 +197,8 @@ export function useSheetPageActions({
           );
         });
       },
-      onInsertBlankPage: (key, position, size) => {
+      canInsertTemplatePage: templatePages,
+      onInsertBlankPage: (key, position, size, paper) => {
         const at = pages.find((page) => pageOrderKey(page) === key);
         if (!at) return;
         const blank = {
@@ -203,6 +210,7 @@ export function useSheetPageActions({
           sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
           blank: true as const,
           ...(blankPageSizePt(size ? { blank: true, ...size } : at) ?? {}),
+          ...(blankPagePaper({ blank: true, paper }) ?? {}),
         };
         const blankKey = pageOrderKey(blank);
         const index = layout.visibleKeys.indexOf(key) + (position === "after" ? 1 : 0);
@@ -261,5 +269,5 @@ export function useSheetPageActions({
         );
       },
     };
-  }, [clearError, clipboard, copyPages, enabled, error, layout, onPageCopied, pending, save, walkthroughId]);
+  }, [clearError, clipboard, copyPages, enabled, error, layout, onPageCopied, pending, save, templatePages, walkthroughId]);
 }

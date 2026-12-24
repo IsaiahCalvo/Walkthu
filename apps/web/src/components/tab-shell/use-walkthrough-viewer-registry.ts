@@ -58,6 +58,15 @@ function isAbortError(error: unknown) {
  * The details route answers 404 when the walk was deleted or this account
  * cannot open it, and 403 when access is refused. Trying again cannot help.
  */
+/** Why a walk will not open, as its own page says it (walkthrough-mount.tsx). */
+export type WalkthroughGoneReason = "not-found" | "archived" | "wrong-account";
+
+async function goneReason(response: Response): Promise<WalkthroughGoneReason> {
+  const body = (await response.json().catch(() => null)) as { reason?: string } | null;
+  if (body?.reason === "archived") return "archived";
+  return body?.reason === "wrong_account" ? "wrong-account" : "not-found";
+}
+
 function isGoneStatus(status: number) {
   return status === 404 || status === 403;
 }
@@ -77,6 +86,9 @@ export function useWalkthroughViewerRegistry({
   >(() => new Set());
   const [viewerLoadErrors, setViewerLoadErrors] = useState<
     Map<string, WalkthroughViewerLoadError>
+  >(() => new Map());
+  const [goneWalkthroughs, setGoneWalkthroughs] = useState<
+    Map<string, WalkthroughGoneReason>
   >(() => new Map());
   const [assetUrlRefreshTick, setAssetUrlRefreshTick] = useState(0);
   const viewerRegistryRef = useRef(viewerRegistry);
@@ -108,6 +120,16 @@ export function useWalkthroughViewerRegistry({
   useEffect(() => {
     viewerLoadErrorsRef.current = viewerLoadErrors;
   }, [viewerLoadErrors]);
+
+  const forgetGone = useCallback((walkthroughId: string) => {
+    goneWalkthroughIdsRef.current.delete(walkthroughId);
+    setGoneWalkthroughs((previous) => {
+      if (!previous.has(walkthroughId)) return previous;
+      const next = new Map(previous);
+      next.delete(walkthroughId);
+      return next;
+    });
+  }, []);
 
   const clearLoadFailure = useCallback(
     (walkthroughId: string, stage: LoadStage) => {
@@ -289,13 +311,17 @@ export function useWalkthroughViewerRegistry({
           // a passing database error also answers 404; after them the tab is
           // dropped and never asked for again. The open tab keeps its "not
           // found" screen so the person sees why.
+          // "In Archive" and "another account" are sure answers: no retry.
+          const reason = await goneReason(response);
+          if (controller.signal.aborted) return;
           const attempts = loadRetryAttemptsRef.current.get(retryKey(walkthroughId, "initial")) ?? 0;
-          if (attempts < LOAD_RETRY_DELAYS_MS.length) {
+          if (reason === "not-found" && attempts < LOAD_RETRY_DELAYS_MS.length) {
             scheduleLoadRetry(walkthroughId, "initial");
             return;
           }
           console.warn("[tab-shell:warm-gone]", { walkthroughId, status: response.status });
           goneWalkthroughIdsRef.current.add(walkthroughId);
+          setGoneWalkthroughs((previous) => new Map(previous).set(walkthroughId, reason));
           clearLoadFailure(walkthroughId, "initial");
           if (activeWalkthroughIdRef.current !== walkthroughId) {
             dispatchWalkthroughEvent("walkthrough.close", { walkthroughId });
@@ -368,10 +394,16 @@ export function useWalkthroughViewerRegistry({
   // plans added since the empty cache appear immediately without F5 (#417).
   useEffect(() => {
     if (!activeWalkthroughId) return;
+    // Its tab pressed again: ask again, it may be back from Archive.
+    if (goneWalkthroughIdsRef.current.has(activeWalkthroughId)) {
+      forgetGone(activeWalkthroughId);
+      void warmWalkthrough(activeWalkthroughId);
+      return;
+    }
     const cached = viewerRegistryRef.current.get(activeWalkthroughId);
     if (!cached || cached.floors.length > 0) return;
     void warmWalkthrough(activeWalkthroughId);
-  }, [activeWalkthroughId, warmWalkthrough]);
+  }, [activeWalkthroughId, forgetGone, warmWalkthrough]);
 
   const retryWalkthrough = useCallback(
     async (walkthroughId: string) => {
@@ -389,17 +421,18 @@ export function useWalkthroughViewerRegistry({
       loadRetryTimersRef.current.delete(key);
       loadRetryAttemptsRef.current.delete(key);
       // "Try again" is the person asking: ask the server once more.
-      goneWalkthroughIdsRef.current.delete(walkthroughId);
+      forgetGone(walkthroughId);
       if (stage === "full") {
         await loadFullWalkthrough(walkthroughId);
       } else {
         await warmWalkthrough(walkthroughId);
       }
     },
-    [loadFullWalkthrough, warmWalkthrough],
+    [forgetGone, loadFullWalkthrough, warmWalkthrough],
   );
 
   const closeWalkthroughViewer = useCallback((walkthroughId: string) => {
+    forgetGone(walkthroughId);
     warmingControllersRef.current.get(walkthroughId)?.abort();
     warmingControllersRef.current.delete(walkthroughId);
     fullDetailsControllersRef.current.get(walkthroughId)?.abort();
@@ -440,7 +473,7 @@ export function useWalkthroughViewerRegistry({
       next.delete(walkthroughId);
       return next;
     });
-  }, []);
+  }, [forgetGone]);
 
   useEffect(() => {
     if (!activeWalkthroughId || !viewerRegistry.has(activeWalkthroughId)) return;
@@ -669,6 +702,7 @@ export function useWalkthroughViewerRegistry({
   return {
     viewerRegistry,
     viewerLoadErrors,
+    goneWalkthroughs,
     warmingWalkthroughIds,
     mountedViewerEntries,
     warmWalkthrough,

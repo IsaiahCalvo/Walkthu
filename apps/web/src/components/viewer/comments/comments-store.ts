@@ -1,8 +1,6 @@
 "use client";
 
 import type { ImportedPdfAnnotationEditScopeIdentity } from "../pdf-imported-annotation-overlay-edit-context";
-import { askForAccount } from "@/lib/device-walkthrough/account-needed";
-import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useEffect, useSyncExternalStore } from "react";
 import { announceLocalRowAdded } from "@/lib/local-rows";
 import { retryWhileOnline } from "@/lib/retry-while-online";
@@ -601,10 +599,6 @@ export function requestImportedShapeComments(
 ) {
   const subtype = importedCommentSubtype(annotation.subtype);
   if (!scope || !subtype) return;
-  if (isDeviceWalkthrough(scope.walkthroughId)) {
-    askForAccount("comments");
-    return;
-  }
   const { walkthroughId, floorId, pageIndex, assetId, sourceAssetId } = scope;
   requestOpenComments({
     walkthroughId, floorId, pageIndex, annotationId: null,

@@ -31,6 +31,7 @@ import { tellExportFailed } from "./running-exports";
 import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
+import { formValuesForExport } from "./form-fields/form-values-store";
 import { getLayersSnapshot } from "./layers/layers-store";
 import { sendWorkFirst } from "@/lib/send-work-first";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
@@ -464,6 +465,7 @@ export function usePdfExport({
           nodeAnnotationsByPage,
         );
         assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
+        const formValues = await formValuesForExport(walkthroughId, target.assetId);
         const exportModule = await loadDownloadExportModule(signal);
         if (runRef.current !== run || signal.aborted) return;
         const deliver =
@@ -494,6 +496,7 @@ export function usePdfExport({
             ...(plain ? { plain } : {}),
           },
           ...(walkNote ? { walkNote } : {}),
+          ...(formValues.length ? { formValues } : {}),
           fileName: exportBaseName(target.fileName, choice),
           signal,
         });

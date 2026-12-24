@@ -39,6 +39,8 @@ export type AddedPage = {
   /** A blank page's picked size in PDF points (else its source's size). */
   widthPt?: number;
   heightPt?: number;
+  /** A blank page's printed lines (Survey's Template page). */
+  paper?: string;
 };
 
 const EMPTY_HIDDEN: ReadonlySet<string> = new Set();

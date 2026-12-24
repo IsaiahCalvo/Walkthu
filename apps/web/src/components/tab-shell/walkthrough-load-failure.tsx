@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouterLocation } from "@/lib/web-runtime/navigation";
+import { takePaintedRailsDown } from "@/lib/painted-rails";
 import { walkthroughReturnPath } from "@/lib/walkthrough-return-path";
 import { signOutAction } from "@/app/auth/actions";
 import { PhoneBackBar } from "@/components/viewer/phone-walk-frame";
@@ -46,6 +47,8 @@ function InViewerArea({ children }: { children: ReactNode }) {
 
 /** A phone has no tabs to leave by: Back stands over the message. */
 function WithPhoneBack({ children }: { children: ReactNode }) {
+  // The rails drawn while it was opening would stand round the message.
+  useLayoutEffect(() => void takePaintedRailsDown(), []);
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <PhoneBackBar />
@@ -103,6 +106,30 @@ export function WalkthroughLoadFailure({
     </div>
   );
   return compact ? <InViewerArea>{box}</InViewerArea> : <WithPhoneBack>{box}</WithPhoneBack>;
+}
+
+/** A walk that will not open here, and why: in Archive, gone, or another account's. */
+export function WalkthroughGone({
+  reason,
+  walkthroughId,
+}: {
+  reason: "not-found" | "archived" | "wrong-account";
+  walkthroughId: string;
+}) {
+  if (reason === "wrong-account") return <WalkthroughWrongAccount walkthroughId={walkthroughId} />;
+  return reason === "archived" ? (
+    <WalkthroughLoadFailure
+      title="This walkthrough is in Archive"
+      message="Restore it from Archive to open it again. Only its owner can."
+      homeLink
+    />
+  ) : (
+    <WalkthroughLoadFailure
+      title="Walkthrough not found"
+      message="It may have been deleted, or you may not have access."
+      homeLink
+    />
+  );
 }
 
 /**

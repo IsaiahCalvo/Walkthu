@@ -32,7 +32,8 @@ html[data-page-comment-armed] [data-testid="viewer-viewport"] :is([data-page-key
 
 .pin-card {
   position: fixed;
-  z-index: 5800;
+  /* Under the box that asks before a delete (confirm-dialog.tsx, 220). */
+  z-index: 210;
   box-sizing: border-box;
   max-width: calc(100vw - 24px);
   padding: 10px;

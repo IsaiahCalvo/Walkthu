@@ -50,8 +50,26 @@ describe("a PDF that does not open (KAL-1001)", () => {
     const onRetry = vi.fn();
     render(<PdfOpenFailure walkthroughId="w" failed={{ floorId: "f", name: "A", why: "locked" }} corner={false} onRetry={onRetry} />);
     expect((screen.getByRole("button", { name: "Open" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("PDF password"), { target: { value: "test" } });
+    fireEvent.change(screen.getByLabelText("Password for this PDF"), { target: { value: "test" } });
     fireEvent.click(screen.getByRole("button", { name: "Open" }));
     expect(onRetry).toHaveBeenCalledWith("f", "test");
+  });
+
+  it("keeps a wrong password typed, with a red line until it is typed again", () => {
+    const card = (why: "locked" | "wrong-password", busy = false) => (
+      <PdfOpenFailure walkthroughId="w" failed={{ floorId: "f", name: "A.pdf", why }} corner={false} busy={busy} onRetry={vi.fn()} />
+    );
+    const view = render(card("locked"));
+    const box = screen.getByLabelText("Password for this PDF") as HTMLInputElement;
+    expect(document.activeElement).toBe(box);
+    fireEvent.change(box, { target: { value: "nope" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    view.rerender(card("locked", true));
+    expect((screen.getByRole("button", { name: "Opening…" }) as HTMLButtonElement).disabled).toBe(true);
+    view.rerender(card("wrong-password"));
+    expect(box.value).toBe("nope");
+    screen.getByText("That password isn’t right. Check it and try again.");
+    fireEvent.change(box, { target: { value: "nope2" } });
+    expect(screen.queryByText("That password isn’t right. Check it and try again.")).toBeNull();
   });
 });

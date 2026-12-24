@@ -5,6 +5,7 @@ import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
 import { saveAnnotationLayersAction } from "@/app/actions/annotation-layer-actions";
 import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
 import { savePageOrderAction } from "@/app/actions/page-order-actions";
+import { handOverFormValues, sendFormValues } from "@/components/viewer/form-fields/form-values-store";
 import { planLimitWords } from "@/lib/purchase-ui";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
 import { moveDeviceWalkthroughToAccount, type MoveDeps, type MoveResult } from "./move-to-account";
@@ -28,7 +29,12 @@ export function accountMoveDeps(onUploadProgress?: (fraction: number) => void): 
     savePageOrder: savePageOrderAction,
     mutateMarks: mutateSavedAnnotationsAction,
     commitEdits: commitImportedPdfAnnotationEditsAction,
-    readFile: (id) => readDeviceWalkthrough(id),
+    saveFormValues: handOverFormValues,
+    readFile: async (id) => {
+      // Letters typed in the last moment are still on their way to the file.
+      await sendFormValues(id);
+      return readDeviceWalkthrough(id);
+    },
     readBytes: (id) => readDeviceWalkthroughBytes(id),
     saveProgress: async (id, move) =>
       (await updateDeviceWalkthrough(id, (file) => ({ file: { ...file, move }, result: true }))) === true,
