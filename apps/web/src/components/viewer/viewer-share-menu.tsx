@@ -323,7 +323,7 @@ export function ViewerShareMenu({
             aria-label={attention ? "Share or export: OneDrive needs you" : "Share or export"}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            onClick={(event) => {
+            onClick={(_event) => {
               setMenuOpen((open) => !open);
             }}
             className={`${rail ? PHONE_RAIL_BUTTON : TOP_BAR_BUTTON} relative`}
