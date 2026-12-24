@@ -7,6 +7,7 @@ import {
   updateDisplayNameAction,
 } from "@/app/actions/account-actions";
 import { signOutAction } from "@/app/auth/actions";
+import { AUTH_TEXT_LINK } from "@/components/auth/auth-look";
 import { Spinner } from "@/components/spinner";
 import { saveBlob } from "@/components/viewer/export-download";
 import {
@@ -15,6 +16,7 @@ import {
   type ExportProgress,
 } from "@/lib/account-export";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { createClient } from "@/utils/supabase/client";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
@@ -321,7 +323,15 @@ export function AccountSection({
         <div data-account-data-export="">
           <PrefRow
             title="Your data"
-            description="One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."
+            description={
+              <>
+                One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details.{" "}
+                {/* Apple wants the policy one tap away inside the app (5.1.1). */}
+                <a href={`${KAL_VOE_SUITE_URL}/privacy`} target="_blank" rel="noreferrer" className={AUTH_TEXT_LINK}>
+                  Privacy policy
+                </a>
+              </>
+            }
             action
             rowKey="your-data"
           >
