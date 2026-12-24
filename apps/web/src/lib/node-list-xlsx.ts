@@ -1,12 +1,13 @@
 import JSZip from "jszip";
-import { buildNodeListRows, type NodeListInput } from "./node-list-export";
+import { buildNodeListRows, NODE_LIST_COLUMNS, type NodeListInput } from "./node-list-export";
 
-// The place columns match the node list (CSV), in its words and order (#1000).
-const headers = [
-  "Node #", "Node", "Category", "Plan", "Page", "Building", "Wing", "Floor", "Location",
-  "Notes", "What was said", "Status", "Updated",
-];
-const widths = [10, 28, 25, 28, 8, 16, 12, 12, 24, 48, 56, 14, 26];
+// A row number, then the CSV's own columns, so the two files say the same.
+const headers = ["Node #", ...NODE_LIST_COLUMNS];
+const widthOf: Partial<Record<(typeof headers)[number], number>> = {
+  Node: 28, Category: 25, Plan: 28, Page: 8, Building: 16, Location: 24,
+  Notes: 48, "Talked about at": 18, "What was said": 56, Updated: 20,
+};
+const widths = headers.map((header) => widthOf[header] ?? 12);
 const lastColumn = String.fromCharCode(64 + headers.length);
 const sheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 const packageNs = "http://schemas.openxmlformats.org/package/2006";
@@ -23,14 +24,7 @@ function escapeCell(value: string) {
 }
 
 export async function buildNodeListXlsx(input: NodeListInput) {
-  const rows = buildNodeListRows(input, (node, row, index) => [
-    String(index + 1),
-    ...row.slice(0, 8), // Node to Location
-    row[10]!,
-    row[15]!,
-    "", // Walkthru nodes do not have a status field.
-    node.updated_at,
-  ]);
+  const rows = buildNodeListRows(input, (_node, row, index) => [String(index + 1), ...row]);
   const grid = [headers, ...rows].map((row, index) => {
     const n = index + 1;
     return `<row r="${n}">${row.map((value, column) => {

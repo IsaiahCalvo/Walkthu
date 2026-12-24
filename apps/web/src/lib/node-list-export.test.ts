@@ -5,6 +5,7 @@ import {
   csvCell,
   formatClock,
   nodeListFileName,
+  readableTime,
   noteToPlainText,
   type NodeListInput,
 } from "./node-list-export";
@@ -105,6 +106,7 @@ describe("buildNodeListRows", () => {
       "1",
       "1:05–1:20; 1:01:40–1:01:45",
       "This one goes on the wall.",
+      "",
     ]);
   });
 
@@ -123,7 +125,14 @@ describe("buildNodeListRows", () => {
 
   it("leaves empty cells for a bare node", () => {
     const door = buildNodeListRows(input())[0];
-    expect(door.slice(10)).toEqual(["", "0", "0", "0", "", ""]);
+    expect(door.slice(10)).toEqual(["", "0", "0", "0", "", "", ""]);
+  });
+
+  it("tells Updated in the reader's own time, or in UTC and says so (KAL-1005)", () => {
+    expect(readableTime("2026-12-24T07:37:05.952503+00:00", "America/New_York")).toBe("2026-12-24 02:37");
+    expect(readableTime("2026-12-24T07:37:05.952503+00:00")).toBe("2026-12-24 07:37 UTC");
+    expect(readableTime("2026-12-24T07:37:05.952503+00:00", "Nowhere/At all")).toBe("2026-12-24 07:37 UTC");
+    expect(readableTime("")).toBe("");
   });
 
   it("uses the renamed walkthroughName in the Plan column for a single-floor walk (#376)", () => {
