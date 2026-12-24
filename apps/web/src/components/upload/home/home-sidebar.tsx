@@ -332,6 +332,7 @@ export function EditorialSidebar({
       {item("projects", "Projects", <ProjectsIcon />, null, "phone:hidden")}
       <ProjectDropList />
       {item("templates", "Templates", <TemplatesIcon />, null, "phone:hidden")}
+      {item("library", "Library", <HomeIcon name="library" size={14} />, null, "phone:hidden")}
       </div>
 
       <div className="mt-auto phone:ml-auto phone:mt-0">

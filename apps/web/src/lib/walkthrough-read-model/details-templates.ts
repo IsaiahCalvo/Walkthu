@@ -6,7 +6,7 @@ type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 export const NODE_TYPE_SELECT =
   "id,template_id,walkthrough_id,name,color,fill_color,text_color,glyph,icon_storage_path,icon_mode,icon_offset_x,icon_offset_y,icon_scale,sort_order";
 
-export const TEMPLATE_SELECT = "id,name,description";
+export const TEMPLATE_SELECT = "id,name,description,deleted_at";
 
 export function combineScopedNodeTypes({
   globalNodeTypes,
@@ -98,6 +98,19 @@ export async function loadScopedNodeTypes({
   };
 }
 
+/** The Categories of a template in Archive read as deleted from the library:
+ * no template, so nothing offers them, while Nodes that use one keep it. */
+export function leaveArchivedTemplates(
+  nodeTypes: readonly NodeTypeRecord[],
+  archivedTemplateIds: ReadonlySet<string>,
+): NodeTypeRecord[] {
+  return nodeTypes.map((nodeType) =>
+    nodeType.template_id && archivedTemplateIds.has(nodeType.template_id)
+      ? { ...nodeType, template_id: null }
+      : nodeType,
+  );
+}
+
 export async function loadTemplatesForNodeTypes({
   supabase,
   nodeTypes,
@@ -107,21 +120,22 @@ export async function loadTemplatesForNodeTypes({
 }) {
   const templateIds = templateIdsForNodeTypes(nodeTypes);
   if (templateIds.length === 0) {
-    return { templates: [], templatesErr: null };
+    return { templates: [], archivedTemplateIds: new Set<string>(), templatesErr: null };
   }
 
   const { data: templates, error: templatesErr } = await supabase
     .from("templates")
     .select(TEMPLATE_SELECT)
     .in("id", templateIds)
-    .is("deleted_at", null)
     .order("created_at", { ascending: true });
 
+  const rows = (templates as Array<Omit<TemplateRecord, "nodeTypes"> & { deleted_at?: string | null }> | null) ?? [];
   return {
     templates: buildTemplatesForNodeTypes(
-      (templates as Omit<TemplateRecord, "nodeTypes">[] | null) ?? [],
+      rows.filter((row) => !row.deleted_at).map(({ id, name, description }) => ({ id, name, description })),
       nodeTypes,
     ),
+    archivedTemplateIds: new Set(rows.filter((row) => row.deleted_at).map((row) => row.id)),
     templatesErr,
   };
 }

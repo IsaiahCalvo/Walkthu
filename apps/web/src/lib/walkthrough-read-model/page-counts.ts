@@ -1,0 +1,70 @@
+import { pgrErrorFields } from "./errors";
+import { isAddedPageIndex, parsePageOrder, type PageOrderReference } from "@/lib/page-order";
+import { MAX_PAGE_RASTERS } from "@/lib/pdf-page-raster-limit";
+import type { createClient } from "@/utils/supabase/server";
+
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** One plan of a walkthrough and how many pages its file has. */
+export type PlanPages = { id: string; walkthrough_id: string; active_asset_id: string | null; filePages: number };
+
+/**
+ * How many pages the plans hold together, as the viewer's Pages list counts
+ * them: every page of each file, with added pages and without deleted ones.
+ */
+export function countPages(plans: readonly PlanPages[], order: readonly PageOrderReference[]): number {
+  return plans.reduce((total, plan) => {
+    const own = order.filter((page) => page.floorId === plan.id && page.assetId === plan.active_asset_id);
+    const added = own.filter((page) => isAddedPageIndex(page.pageIndex) && !page.hidden && (page.sourcePageIndex ?? 0) < plan.filePages);
+    const deleted = own.filter((page) => page.hidden && page.pageIndex < plan.filePages);
+    return total + plan.filePages + added.length - deleted.length;
+  }, 0);
+}
+
+/**
+ * Pages of each walkthrough, by its id. The database keeps no page count: a
+ * PDF has one saved picture for each page after the first
+ * (lib/pdf-page-rasters.ts), so those are counted. A walkthrough is left out
+ * when it can't be read, or when a file is past the last page that gets one.
+ */
+export async function loadPageCounts(
+  supabase: Supabase,
+  ids: string[],
+  orders: Promise<{ data: unknown }>,
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (!ids.length) return counts;
+  try {
+    const { data: floors, error } = await supabase.from("floors")
+      .select("id,walkthrough_id,active_asset_id").in("walkthrough_id", ids).is("deleted_at", null);
+    if (error) throw error;
+    const rows = (floors ?? []) as Omit<PlanPages, "filePages">[];
+    const files = rows.flatMap(({ active_asset_id: id }) => (id ? [id] : []));
+    if (!files.length) return counts;
+    const { data: pictured, error: pictureError } = await supabase.from("floors")
+      .select("id,pictures:floor_assets!floor_assets_floor_id_fkey(count)")
+      .in("id", rows.map(({ id }) => id))
+      .in("pictures.source_asset_id", files)
+      .eq("pictures.kind", "raster")
+      .like("pictures.original_filename", "page-%")
+      .is("pictures.deleted_at", null);
+    if (pictureError) throw pictureError;
+    const pictures = new Map(
+      ((pictured ?? []) as unknown as { id: string; pictures?: { count?: number }[] }[]).map((row) => [row.id, row.pictures?.[0]?.count ?? 0]),
+    );
+    const plans = new Map<string, PlanPages[]>();
+    for (const row of rows) {
+      plans.set(row.walkthrough_id, [...(plans.get(row.walkthrough_id) ?? []), { ...row, filePages: 1 + (pictures.get(row.id) ?? 0) }]);
+    }
+    const { data: walks } = await orders;
+    const orderOf = new Map(
+      (Array.isArray(walks) ? (walks as { id?: unknown; page_order?: unknown }[]) : []).map((walk) => [walk.id, parsePageOrder(walk.page_order) ?? []]),
+    );
+    for (const [id, own] of plans) {
+      if (own.every(({ filePages }) => filePages < MAX_PAGE_RASTERS)) counts.set(id, countPages(own, orderOf.get(id) ?? []));
+    }
+  } catch (error) {
+    console.error("[loadPageCounts]", pgrErrorFields(error));
+  }
+  return counts;
+}

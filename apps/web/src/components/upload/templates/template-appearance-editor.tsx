@@ -12,7 +12,7 @@ import { NodePin } from "./node-pin";
 import { PRESET_COLORS } from "./template-node-appearance";
 import type { TemplateIconMode } from "./template-appearance-model";
 import { GHOST } from "../home/home-control-classes";
-import { RenameButton } from "./template-editor-header";
+import { NAME_BUTTON } from "./template-editor-header";
 
 type ColorSection = "ring" | "fill" | "text";
 
@@ -35,7 +35,6 @@ type TemplateAppearanceEditorProps = {
   pulseAdjustIconButton: boolean;
   uploadingIcon: boolean;
   pending: boolean;
-  isAppearanceDirty: boolean;
   framingOpen: boolean;
   fileInputRef: RefObject<HTMLInputElement | null>;
   iconUploadAccept: string;
@@ -55,11 +54,7 @@ type TemplateAppearanceEditorProps = {
   onFramingOpenChange: (open: boolean) => void;
   onUploadIcon: (file: File) => void;
   onClearIcon: () => void;
-  onCancelEdits: () => void;
-  onSaveAppearance: () => void;
   onResetAppearance: () => void;
-  /** In the phone's sheet, Cancel and Save sit pinned at the sheet's foot. */
-  hideFooter?: boolean;
   /** A template someone else owns: every control shows, none can change. */
   readOnly?: boolean;
 };
@@ -82,7 +77,6 @@ export function TemplateAppearanceEditor({
   pulseAdjustIconButton,
   uploadingIcon,
   pending,
-  isAppearanceDirty,
   framingOpen,
   fileInputRef,
   iconUploadAccept,
@@ -102,10 +96,7 @@ export function TemplateAppearanceEditor({
   onFramingOpenChange,
   onUploadIcon,
   onClearIcon,
-  onCancelEdits,
-  onSaveAppearance,
   onResetAppearance,
-  hideFooter = false,
   readOnly = false,
 }: TemplateAppearanceEditorProps) {
   if (!selectedType) {
@@ -219,28 +210,23 @@ export function TemplateAppearanceEditor({
               ) : (
                 <div className="flex min-w-0 items-center gap-1 phone:items-start">
                   <div
-                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] phone:overflow-visible phone:whitespace-normal phone:break-words phone:[text-overflow:clip] ${
-                      selectedType ? "hover:border-[var(--edge)]" : ""
+                    className={`${selectedType && !readOnly ? "rename-target cursor-text" : ""} block min-w-0 max-w-full origin-left truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-[var(--motion-state)] ease-[var(--ease-state)] phone:overflow-visible phone:whitespace-normal phone:break-words phone:[text-overflow:clip] ${
+                      selectedType && !readOnly ? "hover:border-[var(--edge)]" : ""
                     }`}
                     style={{ color: "var(--ink)" }}
                     data-tip={
-                      selectedType
-                        ? `${selectedType.name} — Double-click to rename`
-                        : undefined
+                      selectedType && !readOnly
+                        ? `${selectedType.name} — Click to rename`
+                        : selectedType?.name
                     }
                     data-tip-side="below"
-                    onDoubleClick={() => {
-                      if (selectedType && !readOnly) onStartRename(selectedType);
-                    }}
                   >
-                    {selectedType?.name ?? "—"}
+                    {selectedType && !readOnly ? (
+                      <button type="button" data-plain-states="" onClick={() => onStartRename(selectedType)} className={NAME_BUTTON}>
+                        {selectedType.name}
+                      </button>
+                    ) : selectedType?.name ?? "—"}
                   </div>
-                  {selectedType && !readOnly ? (
-                    <RenameButton
-                      label="Rename category"
-                      onClick={() => onStartRename(selectedType)}
-                    />
-                  ) : null}
                 </div>
               )}
               <div
@@ -440,26 +426,6 @@ export function TemplateAppearanceEditor({
             />
           </div>
         </div>
-        {hideFooter || readOnly ? null : (
-        <div className="mt-3 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancelEdits}
-            disabled={pending || !isAppearanceDirty || !selectedType}
-            className={`inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 pointer-coarse:min-h-[44px] phone:min-h-[44px] ${GHOST}`}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onSaveAppearance}
-            disabled={pending || !isAppearanceDirty || !selectedType}
-            className="inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed pointer-coarse:min-h-[44px] phone:min-h-[44px]"
-          >
-            {pending ? "Saving…" : "Save"}
-          </button>
-        </div>
-        )}
       </aside>
 
       {framingOpen && selectedType?.iconSignedUrl ? (

@@ -25,8 +25,8 @@ const inDays = (days: number) => new Date(Date.now() + days * 86_400_000 - 1_000
 
 beforeEach(() => {
   mocks.list.mockResolvedValue([
-    { id: "one", name: "School", archived_at: "2026-12-10T12:00:00Z", updated_at: "2026-12-01T12:00:00Z", floors: 3 },
-    { id: "two", name: "Office", archived_at: "2026-12-09T12:00:00Z", updated_at: "2026-12-02T12:00:00Z", floors: 1 },
+    { id: "one", name: "School", archived_at: "2026-12-10T12:00:00Z", updated_at: "2026-12-01T12:00:00Z", pages: 3 },
+    { id: "two", name: "Office", archived_at: "2026-12-09T12:00:00Z", updated_at: "2026-12-02T12:00:00Z", pages: 1 },
   ]);
   mocks.projects.mockResolvedValue([
     { id: "proj", name: "Old job", archivedAt: "2026-12-01T12:00:00Z", expiresAt: inDays(2), documentCount: 4 },

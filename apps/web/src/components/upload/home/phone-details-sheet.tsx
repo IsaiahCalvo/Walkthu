@@ -77,7 +77,7 @@ function DetailsCard({ w, leaving, nowMs, labels, onClose, onOpen, onShare, onDo
     closeRef.current?.focus({ preventScroll: true });
   }, []);
   const size = fmtSize(w.size_bytes);
-  const pages = w.stats?.floors ?? 0;
+  const pages = w.stats?.pages ?? 0;
   const meta = [w.project?.name || null, size || null].filter(Boolean).join(" · ") || "No details";
   const facts: Array<[string, string]> = [
     ["Project", w.project?.name || "None"],

@@ -136,7 +136,7 @@ describe("the Projects list card (KAL-907)", () => {
 });
 
 describe("the open project's head (KAL-907)", () => {
-  it("is one 64px line: the 22px/700 name, 28px buttons and Project details as an icon", async () => {
+  it("is one 64px line: the 22px/700 name, 28px buttons and Project settings as an icon", async () => {
     vi.stubGlobal("fetch", routeFetch());
     render(<ProjectsPanel onFile={vi.fn()} />);
     const title = await screen.findByRole("heading", { level: 2, name: longName });
@@ -145,9 +145,7 @@ describe("the open project's head (KAL-907)", () => {
     expect(classes(DETAIL_HEAD)).toEqual(expect.arrayContaining(["min-h-16", "py-3.5", "px-[18px]", "border-b", "gap-x-3.5"]));
     expectClasses(title, DETAIL_TITLE);
     expect(classes(DETAIL_TITLE)).toEqual(expect.arrayContaining(["text-[22px]", "font-bold", "leading-[35px]", "truncate"]));
-    // Project details no longer sits on its own line above the name.
-    const details = within(head).getByRole("link", { name: "Project details" });
-    expect(details.getAttribute("href")).toBe(`/survey-projects/${projects[0].id}`);
+    const details = within(head).getByRole("button", { name: "Project settings" });
     expectClasses(details, ICON_BUTTON);
     expect(classes(ICON_BUTTON)).toEqual(expect.arrayContaining(["h-6", "w-6"]));
     expect(details.textContent).toBe("");

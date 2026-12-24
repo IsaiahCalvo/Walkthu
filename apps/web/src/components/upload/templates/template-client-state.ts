@@ -116,7 +116,8 @@ export function pruneConfirmedAppearancePatches(input: {
         isColorField &&
         ((patchValue === "" && realValue === null) ||
           (patchValue === null && realValue === ""));
-      if (realValue !== patchValue && !colorEquivalent) {
+      const sameTypes = key === "category_types" && JSON.stringify(realValue) === JSON.stringify(patchValue);
+      if (realValue !== patchValue && !colorEquivalent && !sameTypes) {
         (remaining as Record<string, unknown>)[key] = patchValue;
         kept = true;
       } else {

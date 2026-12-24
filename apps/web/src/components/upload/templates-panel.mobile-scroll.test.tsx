@@ -75,14 +75,9 @@ function stubMatchMedia(phone: boolean) {
   stubPhoneMedia(phone);
 }
 
-/** A Category tile's own button (not its ⋯ or drag handle). */
-function categoryTile(name: string) {
-  const tile = screen
-    .getAllByRole("button", { name: new RegExp(`${name}$`) })
-    .find((button) => !button.hasAttribute("aria-label"));
-  if (!tile) throw new Error(`No tile for ${name}`);
-  return tile;
-}
+/** A Category row's own button (not its handle, arrow, name or ⋯). */
+const categoryTile = (name: string) =>
+  within(screen.getByTestId("template-editor-section")).getByRole("button", { name });
 
 async function flush() {
   await act(async () => {
@@ -367,25 +362,27 @@ describe("TemplatesPanel on a phone: list, then one template (KAL-933)", () => {
     ]);
     expect(within(blocks).getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual([
       "Duplicate",
-      "Delete forever",
+      "Delete",
     ]);
-    fireEvent.click(within(blocks).getByRole("button", { name: "Delete forever" }));
+    fireEvent.click(within(blocks).getByRole("button", { name: "Delete" }));
     expect(screen.getAllByTestId("home-toast").at(-1)?.textContent).toBe(
       "Only the template owner can delete this template.",
     );
   });
 
-  it("gives the Rename template pencil a 44px touch target on phone viewports", async () => {
+  it("renames from a tap on the open template's name, 44px tall", async () => {
     stubMatchMedia(true);
     render(<TemplatesPanel templates={templates} />);
     await flush();
     fireEvent.click(screen.getByRole("button", { name: /^Pass99 Template QA/ }));
     await flush();
 
-    const renameButton = screen.getByRole("button", { name: "Rename template" });
-    expect(renameButton.className).toContain("phone:h-11");
-    expect(renameButton.className).toContain("phone:w-11");
-    expect(renameButton.className).toContain("phone:min-h-[44px]");
-    expect(renameButton.className).toContain("phone:min-w-[44px]");
+    const heading = screen.getByRole("heading", { level: 2, name: "Pass99 Template QA" });
+    const name = within(heading).getByRole("button");
+    // 22px of words, 12px over and 10px under them.
+    expect(name.className).toContain("phone:before:-top-3");
+    expect(name.className).toContain("phone:before:-bottom-2.5");
+    fireEvent.click(name);
+    expect((screen.getByRole("textbox", { name: "Template name" }) as HTMLInputElement).value).toBe("Pass99 Template QA");
   });
 });

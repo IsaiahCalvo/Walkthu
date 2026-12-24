@@ -47,6 +47,7 @@ export type HomeIconName =
   | "trash"
   | "grip"
   | "openExternal"
+  | "link"
   | "copy"
   | "paste"
   | "duplicate"
@@ -55,7 +56,11 @@ export type HomeIconName =
   | "sendToPlot"
   | "lock"
   | "lockOpen"
-  | "availableOffline";
+  | "availableOffline"
+  | "image"
+  | "paperclip"
+  | "library"
+  | "gridView";
 
 const STROKE = {
   stroke: "currentColor",
@@ -253,7 +258,26 @@ const GLYPHS: Record<HomeIconName, ReactNode> = {
       <path d="M8.5 12.5 12 16l3.5-3.5" />
     </g>
   ),
+  image: (
+    <g {...STROKE}>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="M21 15 17.5 11.5 6 21" />
+    </g>
+  ),
+  paperclip: <path {...STROKE} d="M20 11.5L12 19.5A5 5 0 0 1 4.9 12.4L13.4 3.9A3.3 3.3 0 0 1 18.1 8.6L9.7 17A1.7 1.7 0 0 1 7.3 14.6L15 6.9" />,
+  library: <path {...STROKE} d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20V22H6.5A2.5 2.5 0 0 1 4 19.5V4.5A2.5 2.5 0 0 1 6.5 2Z" />,
+  // Survey's four tiles, from its 16-unit grid.
+  gridView: (
+    <g {...STROKE} strokeWidth={2.25} strokeLinecap="butt">
+      <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
+    </g>
+  ),
   openExternal: <path {...STROKE} d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />,
+  link: <path {...STROKE} d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />,
 };
 
 /** One of Survey's Home glyphs at `size` px (sized by the caller's CSS when

@@ -140,8 +140,8 @@ describe("sorts (Survey's seven, in its order)", () => {
   it("adds Pages, the plan's page count", () => {
     expect(HOME_SORTS.map(([, label]) => label)).toEqual(["File", "Project", "Last opened", "Created", "Last edited", "Pages", "Size"]);
     const rows = [
-      walkthrough({ id: "a", stats: { floors: 1, nodes: 0, notes: 0, photos: 0, audioMs: 0, fileFormat: null } }),
-      walkthrough({ id: "b", stats: { floors: 5, nodes: 0, notes: 0, photos: 0, audioMs: 0, fileFormat: null } }),
+      walkthrough({ id: "a", stats: { floors: 1, pages: 1, nodes: 0, notes: 0, photos: 0, audioMs: 0, fileFormat: null } }),
+      walkthrough({ id: "b", stats: { floors: 1, pages: 5, nodes: 0, notes: 0, photos: 0, audioMs: 0, fileFormat: null } }),
       walkthrough({ id: "c", stats: undefined }),
     ];
     expect(sortHomeWalkthroughs(rows, { key: "pages", dir: "desc" }).map((row) => row.id)).toEqual(["b", "a", "c"]);
@@ -168,7 +168,7 @@ describe("phone layout (decision 13)", () => {
     fireEvent.click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
     const menu = screen.getByRole("menu", { name: "Go to" });
-    expect(within(menu).getAllByRole("menuitem").map((row) => row.textContent)).toEqual(["Projects", "Templates"]);
+    expect(within(menu).getAllByRole("menuitem").map((row) => row.textContent)).toEqual(["Projects", "Templates", "Library"]);
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Templates" }));
     expect(onChange).toHaveBeenCalledWith("templates");
     expect(phoneSectionTitle("archive")).toBe("Archive");

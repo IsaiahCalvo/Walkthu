@@ -177,7 +177,7 @@ export function WalkthroughPreviewPane({
  * it says so, as the phone card does.
  */
 export function previewMeta(w: Pick<Walkthrough, "project" | "address" | "size_bytes" | "stats">): string {
-  const pages = w.stats?.floors ?? 0;
+  const pages = w.stats?.pages ?? 0;
   return [
     w.project?.name?.trim() || w.address?.trim() || null,
     fmtSize(w.size_bytes) || null,

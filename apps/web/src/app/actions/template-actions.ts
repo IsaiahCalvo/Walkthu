@@ -18,6 +18,15 @@ import {
   validateTemplateOrCategoryName,
 } from "@/lib/template-name-validation";
 import { dbErrorReason, missingRowReason } from "@/lib/db-error-reason";
+import {
+  categoryTypesOf,
+  checkCategoryTypes,
+  copyCategoryTypes,
+  isMissingTypesColumn,
+  readCategoryTypes,
+  writeCategoryTypes,
+  type CategoryType,
+} from "@/lib/category-types";
 
 /** Shown when the database refuses for a reason only we can read. */
 const TEMPLATE_SAVE_FAILED = "Couldn’t save the template. Try again.";
@@ -252,7 +261,7 @@ type TemplateShareNodeTypeSnapshot = Pick<
   | "icon_offset_y"
   | "icon_scale"
   | "sort_order"
->;
+> & { category_types?: CategoryType[] };
 
 type TemplateSharePayload =
   | {
@@ -507,16 +516,9 @@ export async function deleteTemplatesAction(
   );
   if (ownedIds.length === 0) return { ok: true, deleted: 0, deletedIds: [] };
 
+  // Its Categories stay on it, so Restore brings them back with it. Until
+  // then a walkthrough reads them as deleted from the library.
   const deletedAt = timestamp();
-  const { error: nodeTypeErr } = await supabase
-    .from("node_types")
-    .update({ template_id: null })
-    .in("template_id", ownedIds)
-    .eq("owner_id", user.id)
-    .is("walkthrough_id", null)
-    .is("deleted_at", null);
-  if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
-
   const { error: templateErr } = await supabase
     .from("templates")
     .update({ deleted_at: deletedAt })
@@ -596,6 +598,10 @@ export async function duplicateTemplatesAction(
   if (insertTemplatesErr)
     return { ok: false, reason: dbErrorReason(insertTemplatesErr, TEMPLATE_SAVE_FAILED) };
 
+  // In the order the copies below are made.
+  const copiedFrom = sourceTemplates.flatMap((template) =>
+    (nodeTypesByTemplate.get(template.id) ?? []).map((nodeType) => nodeType.id),
+  );
   const copiedNodeTypes = (
     await Promise.all(
       sourceTemplates.map(async (template, index) => {
@@ -634,6 +640,7 @@ export async function duplicateTemplatesAction(
     if (insertNodeTypesErr) {
       return { ok: false, reason: dbErrorReason(insertNodeTypesErr, TEMPLATE_SAVE_FAILED) };
     }
+    await copyCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({ from: copiedFrom[index]!, to: row.id })));
   }
 
   revalidatePath("/", "layout");
@@ -740,6 +747,8 @@ export async function updateTemplateNodeTypeAction(input: {
   iconOffsetX?: number;
   iconOffsetY?: number;
   iconScale?: number;
+  /** The Category's Types, the whole list in its order. */
+  categoryTypes?: CategoryType[];
 }): Promise<UpdateTemplateNodeTypeResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -765,8 +774,13 @@ export async function updateTemplateNodeTypeAction(input: {
   } else if (nodeType.owner_id !== user.id) {
     return { ok: false, reason: "Category not found." };
   }
-  const patch: Record<string, string | number | null> = {};
+  const patch: Record<string, string | number | null | CategoryType[]> = {};
 
+  if (input.categoryTypes !== undefined) {
+    const checked = checkCategoryTypes(input.categoryTypes);
+    if (!checked.ok) return checked;
+    patch.category_types = checked.types;
+  }
   if (input.name !== undefined) {
     const name = cleanName(input.name, "Category name");
     if (typeof name !== "string") return { ok: false, reason: name.reason };
@@ -881,6 +895,7 @@ export async function updateTemplateNodeTypeAction(input: {
     .eq("id", input.nodeTypeId)
     .is("deleted_at", null);
 
+  if (isMissingTypesColumn(error)) return { ok: false, reason: "Types can’t be saved yet. Try again tomorrow." };
   if (error) return { ok: false, reason: dbErrorReason(error, TEMPLATE_SAVE_FAILED) };
   // Only the Category's owner can make entries in their own library.
   if (typeof patch.name === "string" && nodeType.owner_id === user.id && isWebFeatureOn("suite")) {
@@ -1018,6 +1033,7 @@ export async function duplicateTemplateNodeTypesAction(
 
   const nextOrderByTemplate = new Map<string, number>();
   const copiedNodeTypes = [];
+  const copiedFrom: string[] = [];
   for (const nodeType of sourceNodeTypes) {
     if (!nodeType.template_id) continue;
     let sortOrder = nextOrderByTemplate.get(nodeType.template_id);
@@ -1031,6 +1047,7 @@ export async function duplicateTemplateNodeTypesAction(
         return { ok: false, reason: nextOrder.reason };
       sortOrder = nextOrder;
     }
+    copiedFrom.push(nodeType.id);
     copiedNodeTypes.push(
       copyNodeTypeInsert({
         source: nodeType,
@@ -1049,6 +1066,7 @@ export async function duplicateTemplateNodeTypesAction(
     .from("node_types")
     .insert(copiedNodeTypes);
   if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, TEMPLATE_SAVE_FAILED) };
+  await copyCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({ from: copiedFrom[index]!, to: row.id })));
 
   revalidatePath("/", "layout");
   return { ok: true, duplicated: copiedNodeTypes.length };
@@ -1110,6 +1128,7 @@ export async function copyTemplateNodeTypesAction(input: {
     .from("node_types")
     .insert(copiedNodeTypes);
   if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, TEMPLATE_SAVE_FAILED) };
+  await copyCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({ from: sourceNodeTypes[index]!.id, to: row.id })));
 
   revalidatePath("/", "layout");
   return { ok: true, copied: copiedNodeTypes.length };
@@ -1228,15 +1247,18 @@ export async function shareTemplateLibraryItemAction(input: {
     if (nodeTypesErr) return { ok: false, reason: dbErrorReason(nodeTypesErr, TEMPLATE_SAVE_FAILED) };
     const templateRow = template as TemplateLibraryTemplateRow;
     sourceTemplateId = templateRow.id;
+    const typeRows = (nodeTypes as TemplateLibraryNodeTypeRow[] | null) ?? [];
+    const categoryTypes = await readCategoryTypes(supabase, typeRows.map((row) => row.id));
     payload = {
       kind: "template",
       template: {
         name: templateRow.name,
         description: templateRow.description,
       },
-      nodeTypes: ((nodeTypes as TemplateLibraryNodeTypeRow[] | null) ?? []).map(
-        snapshotNodeType,
-      ),
+      nodeTypes: typeRows.map((row) => ({
+        ...snapshotNodeType(row),
+        ...(categoryTypes.has(row.id) ? { category_types: categoryTypes.get(row.id) } : {}),
+      })),
     };
   } else {
     if (!input.nodeTypeId) return { ok: false, reason: "Missing category." };
@@ -1257,9 +1279,10 @@ export async function shareTemplateLibraryItemAction(input: {
     const nodeTypeRow = nodeType as TemplateLibraryNodeTypeRow;
     sourceTemplateId = nodeTypeRow.template_id;
     sourceNodeTypeId = nodeTypeRow.id;
+    const categoryTypes = (await readCategoryTypes(supabase, [nodeTypeRow.id])).get(nodeTypeRow.id);
     payload = {
       kind: "category",
-      nodeType: snapshotNodeType(nodeTypeRow),
+      nodeType: { ...snapshotNodeType(nodeTypeRow), ...(categoryTypes ? { category_types: categoryTypes } : {}) },
     };
   }
 
@@ -1426,6 +1449,10 @@ export async function acceptTemplateLibraryShareAction(input: {
         .from("node_types")
         .insert(copiedNodeTypes);
       if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
+      await writeCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({
+        id: row.id,
+        types: categoryTypesOf(payload.nodeTypes[index]?.category_types),
+      })));
     }
   } else {
     if (!input.destinationTemplateId) {
@@ -1474,6 +1501,7 @@ export async function acceptTemplateLibraryShareAction(input: {
       .from("node_types")
       .insert(copiedNodeType);
     if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
+    await writeCategoryTypes(supabase, [{ id: copiedNodeTypeId, types: categoryTypesOf(payload.nodeType.category_types) }]);
   }
 
   const acceptedAt = timestamp();

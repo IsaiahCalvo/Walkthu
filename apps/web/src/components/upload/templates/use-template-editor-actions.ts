@@ -26,6 +26,8 @@ import {
   shareTemplateLibraryItemAction,
   type TemplateLibraryShareSummary,
 } from "@/app/actions/template-actions";
+import { restoreTemplateCategoriesAction, restoreTemplatesAction } from "@/app/actions/template-archive-actions";
+import type { CategoryType } from "@/lib/category-types";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import {
   duplicateCategoryNameReason,
@@ -51,7 +53,6 @@ import {
 import { retryWhileOnline } from "@/lib/retry-while-online";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { NAME_BLANK_HINT } from "./template-panel-model";
-import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
   flushPendingTemplateEdits,
   listPendingTemplateEdits,
@@ -123,6 +124,7 @@ function categoryPatch(fields: CategoryFields): Partial<NodeTypeRecord> {
   if (fields.iconOffsetX !== undefined) patch.icon_offset_x = fields.iconOffsetX;
   if (fields.iconOffsetY !== undefined) patch.icon_offset_y = fields.iconOffsetY;
   if (fields.iconScale !== undefined) patch.icon_scale = fields.iconScale;
+  if (fields.categoryTypes !== undefined) patch.category_types = fields.categoryTypes;
   return patch;
 }
 
@@ -146,7 +148,6 @@ export function useTemplateEditorActions({
   /** A short word on what went through ("Shared with …"), for a toast. */
   onNotice?: (text: string) => void;
 }) {
-  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   // A Node look whose save the server refused: its edits wait here, by
   // Category, so opening that Category again shows them (KAL-933). A look is
   // saved by itself on leaving (Survey, KAL-461), so a refusal must not lose it.
@@ -593,21 +594,12 @@ export function useTemplateEditorActions({
   }
 
   /**
-   * Deletes these templates for good, after asking. Walkthru keeps no
-   * template archive yet (Survey archives with Undo, KAL-432), so the words
-   * say plainly that it can't come back. Resolves with the ids the server
-   * really deleted: one someone else owns is skipped, and said so.
+   * Moves these templates to Archive, at once: the panel's toast has Undo.
+   * Resolves with the ids the server really took: one someone else owns is
+   * skipped, and said so.
    */
   async function deleteTemplates(ids: string[]): Promise<string[]> {
     if (ids.length === 0) return [];
-    const ok = await confirm({
-      title: ids.length === 1 ? "Delete this template forever?" : `Delete ${ids.length} templates forever?`,
-      message:
-        "Their Categories go too. Nodes already placed in walkthroughs keep their look. This can\u2019t be undone.",
-      confirmLabel: "Delete forever",
-      danger: true,
-    });
-    if (!ok) return [];
     return new Promise<string[]>((resolve) => {
       startTransition(async () => {
         setError(null);
@@ -634,6 +626,19 @@ export function useTemplateEditorActions({
         refreshEverywhere();
         resolve(deletedIds);
       });
+    });
+  }
+
+  /** Undo of a delete: the templates come back from Archive. */
+  function restoreTemplates(ids: string[]) {
+    startTransition(async () => {
+      const result = await orUnreachable(restoreTemplatesAction(ids));
+      if (!result.ok) {
+        setError(result.reason);
+        return;
+      }
+      if (ids.length === 1) pickNewTemplate(ids[0]!);
+      refreshEverywhere();
     });
   }
 
@@ -675,26 +680,55 @@ export function useTemplateEditorActions({
     });
   }
 
-  async function deleteCategories(ids: string[]) {
-    if (ids.length === 0) return;
-    const ok = await confirm({
-      title: ids.length === 1 ? "Delete this Category forever?" : `Delete ${ids.length} Categories forever?`,
-      message: "This can\u2019t be undone.",
-      confirmLabel: "Delete forever",
-      danger: true,
+  /** Takes these Categories out of the open template, at once: the panel's
+   * toast has Undo. Resolves false when nothing was deleted. */
+  function deleteCategories(ids: string[]): Promise<boolean> {
+    if (ids.length === 0) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        setError(null);
+        const result = await orUnreachable(deleteTemplateNodeTypesAction(ids));
+        if (!result.ok) {
+          setError(result.reason);
+          resolve(false);
+          return;
+        }
+        if (ids.includes(selectedTypeId)) setSelectedTypeId("");
+        setSelectedCategoryIds([]);
+        setCategorySelectMode(false);
+        refreshEverywhere();
+        resolve(true);
+      });
     });
-    if (!ok) return;
+  }
+
+  function restoreCategories(templateId: string, ids: string[]) {
     startTransition(async () => {
-      setError(null);
-      const result = await orUnreachable(deleteTemplateNodeTypesAction(ids));
+      const result = await orUnreachable(restoreTemplateCategoriesAction({ templateId, ids }));
       if (!result.ok) {
         setError(result.reason);
         return;
       }
-      if (ids.includes(selectedTypeId)) setSelectedTypeId("");
-      setSelectedCategoryIds([]);
-      setCategorySelectMode(false);
       refreshEverywhere();
+    });
+  }
+
+  /** Saves a Category's Types: the whole list, in its order. */
+  function saveCategoryTypes(typeId: string, types: CategoryType[]) {
+    const before = selectedTemplate?.nodeTypes.find((type) => type.id === typeId)?.category_types;
+    setAppearancePatches((prev) => ({ ...prev, [typeId]: { ...(prev[typeId] ?? {}), category_types: types } }));
+    startTransition(async () => {
+      setError(null);
+      const result = await saveTemplateEdit({ kind: "category", id: typeId, fields: { categoryTypes: types } });
+      if (!result.ok) {
+        setError(result.reason);
+        // A newer change is on its way: it says for itself whether it held.
+        setAppearancePatches((prev) => (prev[typeId]?.category_types === types
+          ? { ...prev, [typeId]: { ...prev[typeId], category_types: before } }
+          : prev));
+        return;
+      }
+      if (!("queued" in result)) refreshEverywhere();
     });
   }
 
@@ -1204,7 +1238,6 @@ export function useTemplateEditorActions({
   }
 
   return {
-    confirmDialog,
     saveAppearanceOnLeave,
     takeLookDraft,
     forgetLookDraft,
@@ -1258,6 +1291,7 @@ export function useTemplateEditorActions({
     toggleTemplateSelection,
     duplicateTemplates,
     deleteTemplates,
+    restoreTemplates,
     openTemplateShareDialog,
     startCategorySelectMode,
     exitCategorySelectMode,
@@ -1265,6 +1299,8 @@ export function useTemplateEditorActions({
     reorderCategoryIds,
     duplicateCategories,
     deleteCategories,
+    restoreCategories,
+    saveCategoryTypes,
     openCategoryDestinationDialog,
     openCategoryShareDialog,
     cancelShareDialog,

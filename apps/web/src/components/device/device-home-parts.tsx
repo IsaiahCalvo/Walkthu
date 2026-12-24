@@ -33,6 +33,7 @@ import { goSignIn, SignInLink } from "./sign-in-link";
 /** Survey's cloudDocumentSelectionBlock for a visitor. */
 export const NEEDS_ACCOUNT = "Sign in and save the files on this device to your account first.";
 export const PROJECTS_NEED_ACCOUNT = "Projects need a free account. Sign in or create one to make a project.";
+export const LIBRARY_NEEDS_ACCOUNT = "Your library needs a free account. Sign in or create one to add a Category.";
 export const TEMPLATES_NEED_ACCOUNT = "Templates need a free account. Sign in or create one to make a template.";
 const NEEDS_ACCOUNT_TOAST_MS = 10_000;
 
@@ -87,7 +88,7 @@ export function deviceSelectActions({ onDelete, onDownload }: {
   ];
 }
 
-/** Projects, Templates or Archive with no account: the page as it looks empty. */
+/** Projects, Templates, Library or Archive with no account: the page as it looks empty. */
 export function DeviceSection({ section, slot, ask, onDocuments }: {
   section: Exclude<HomeSection, "home" | "settings">;
   /** The phone's header row; none on a desk, which has the title over the count. */
@@ -116,6 +117,14 @@ export function DeviceSection({ section, slot, ask, onDocuments }: {
       <EmptyPage title="Projects" count="0 projects" slot={slot} searchLabel="Search projects" button={<NewProjectButton onClick={add} />}>
         <HomeEmptyState top={96} icon="folder" line="No projects yet" description="Create a project to group related documents."
           actionLabel="New project" onAction={add} />
+      </EmptyPage>
+    );
+  }
+  if (section === "library") {
+    return (
+      <EmptyPage title="My library" count="0 Categories" slot={slot}>
+        <HomeEmptyState top={96} icon="library" line="Your library is empty" description="Categories you name in a template show here."
+          actionLabel="Add Category" onAction={() => ask(LIBRARY_NEEDS_ACCOUNT)} />
       </EmptyPage>
     );
   }

@@ -80,10 +80,12 @@ import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./
 import { linkProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
+import { LibraryPanel } from "./home/library-panel";
 import { importSource, type ImportSource } from "./home/import-source";
 import { NewDocumentDialog } from "./home/new-document-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
-import { NewProjectDialog } from "./home/projects-panel-parts";
+import { NewProjectDialog } from "./home/new-project-dialog";
+import { countOwnedProjects, projectLimitReason } from "./home/project-data";
 import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
@@ -132,7 +134,7 @@ const homeSurface: CSSProperties = {
 function parseHomeSection(
   value: string | null | undefined,
 ): HomeSection | null {
-  if (value === "projects" || value === "settings" || value === "templates" || value === "home" || value === "archive") {
+  if (value === "projects" || value === "settings" || value === "templates" || value === "library" || value === "home" || value === "archive") {
     return value;
   }
   return null;
@@ -627,14 +629,19 @@ function HomeTab({
     dispatchQueuedWalkthroughOpen({ walkthroughId: id, name });
   }
 
-  /** Why an upload failed, with Retry; at the plan's limit, the plans (Survey's toast). */
+  /** At the plan's limit: why, with the plans (Survey's toast). */
+  function reportPlanLimit(text: string) {
+    showToast({
+      text,
+      duration: PLAN_LIMIT_TOAST_MS,
+      action: purchaseUiHidden() ? undefined : { label: "See plans", onClick: openUpgradeSettings },
+    });
+  }
+
+  /** Why an upload failed, with Retry; at the plan's limit, the plans. */
   function reportUploadFailure(text: string, retry?: () => void) {
     if (PLAN_LIMIT_REASON.test(text)) {
-      showToast({
-        text: planLimitWords(text),
-        duration: PLAN_LIMIT_TOAST_MS,
-        action: purchaseUiHidden() ? undefined : { label: "See plans", onClick: openUpgradeSettings },
-      });
+      reportPlanLimit(planLimitWords(text));
       return;
     }
     showToast({ text, kind: "error", action: retry ? { label: "Retry", onClick: retry } : undefined });
@@ -1080,6 +1087,9 @@ function HomeTab({
         editableWalkIds={visibleWalkthroughs.map(({ id }) => id)}
         documents={visibleWalkthroughs}
         userId={user.id}
+        account={{ id: user.id, name: user.displayName ?? null, email: user.email ?? null }}
+        accountPlan={user.accountPlan}
+        onSeePlans={openUpgradeSettings}
         onFile={handleUpload}
         uploading={uploading}
         onChanged={() => router.refresh()}
@@ -1087,6 +1097,7 @@ function HomeTab({
         onPhoneTitle={setOpenProjectName}
       /> : null}
 
+      {shownSection === "library" ? <LibraryPanel userId={user.id} phoneHeaderSlot={phoneHeaderSlot} /> : null}
       {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} onOpenDocuments={() => selectHomeSection("home")} />}
       {shownPicker && <OverWalk on={overWalk?.which === "storage"}><NewDocumentPicker
         open={picker !== null}
@@ -1101,7 +1112,11 @@ function HomeTab({
           void handleUpload(file, projectId);
         }}
         onNewDocument={() => setMaking("document")}
-        onNewProject={() => setMaking("project")}
+        onNewProject={() => void (async () => {
+          const reason = user.accountPlan === "free" ? projectLimitReason(user.accountPlan, await countOwnedProjects(user.id).catch(() => null)) : null;
+          if (reason) reportPlanLimit(reason);
+          else setMaking("project");
+        })()}
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
       /></OverWalk>}
       {making === "document" ? <NewDocumentDialog
@@ -1111,9 +1126,13 @@ function HomeTab({
       /> : null}
       {making === "project" ? <NewProjectDialog
         onClose={() => setMaking(null)}
-        onCreated={(project) => {
+        onCreated={(project, files) => {
           setMaking(null);
           router.push(`/survey-projects/${project.id}`);
+          showToast({ text: `Created ${project.name}` });
+          void (async () => {
+            for (const file of files) await handleUpload(file, project.id, () => false);
+          })();
         }}
       /> : null}
 

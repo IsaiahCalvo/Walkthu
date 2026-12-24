@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const migration = readFileSync(
-  join(repoRoot, "supabase/migrations/20261224131000_walkthru_kal_1001_document_lock.sql"),
+  join(repoRoot, "supabase/migrations/20261224162000_walkthru_kal_1001_document_lock.sql"),
   "utf8",
 );
 const databases: PGlite[] = [];

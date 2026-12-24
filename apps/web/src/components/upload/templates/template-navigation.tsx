@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode, ty
 import { useBackLayer } from "@/lib/back-layer";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { usePhoneLayout } from "@/lib/phone-layout";
-import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
@@ -43,6 +42,7 @@ import {
   PHONE_HEAD_ACTIONS,
   PICK_OFF,
   PICK_ON, buttonClass } from "../home/home-control-classes";
+import { SortableRow, SortableRows } from "../home/home-sortable";
 import { ClearSearch } from "@/components/clear-search";
 
 /** A description is one line under the template's name. */
@@ -60,6 +60,7 @@ export function TemplatesPanelHeader({
   phoneActions = null,
   phoneSelect = null,
   phoneCount,
+  edits = null,
   back,
 }: {
   templateCount: number;
@@ -79,6 +80,8 @@ export function TemplatesPanelHeader({
   phoneSelect?: ReactNode;
   /** The words for the header row's count while they aren't the usual ones. */
   phoneCount?: string;
+  /** Unsaved Node look edits: Cancel and Save, after the count (Survey). */
+  edits?: ReactNode;
   /**
    * A template open on a phone: the head row holds the way back to the list
    * and the open template's own count, where Survey's phone puts them.
@@ -146,12 +149,14 @@ export function TemplatesPanelHeader({
           // A phone's header row already says Templates (the rail's).
           <h1 className={PAGE_TITLE}>Templates</h1>
         )}
-        <p className={`${PAGE_HEAD_COUNT} truncate`}>
-          <CountWords label={count} />
-          {back ? null : (
-            <span className="whitespace-pre">{atTemplateLimit ? " · Free plan limit reached" : " · reusable sets of Categories"}</span>
-          )}
-        </p>
+        {/* Cancel and Save fit the line's own height, so it never grows. */}
+        <div className={`${PAGE_HEAD_COUNT} min-w-0 gap-2`}>
+          <span className="truncate"><CountWords label={count} /></span>
+          {atTemplateLimit && !back ? (
+            <span data-templates-plan-note="" className="shrink-0 text-[var(--ink-muted)]">More need Pro</span>
+          ) : null}
+          {edits}
+        </div>
       </div>
       {onQueryChange ? (
         <div className={`${PAGE_HEAD_ACTIONS} ${phone ? "w-full justify-start" : ""}`}>
@@ -299,29 +304,17 @@ function BusySpinner() {
   );
 }
 
-/** The page's one coral button: New template, or Upgrade to Pro at the Free
- * plan's limit. In Select mode it sheds its noun so the actions fit. */
+/** The page's one coral button. At the plan's limit it stays, and a press
+ * says so. In Select mode it sheds its noun so the actions fit. */
 export function TemplateMainAction({
-  atTemplateLimit,
-  onUpgradeClick,
   onCreateClick,
   pending = false,
   short = false,
 }: {
-  atTemplateLimit: boolean;
-  onUpgradeClick?: () => void;
   onCreateClick?: () => void;
   pending?: boolean;
   short?: boolean;
 }) {
-  // The phone app sells nothing: New template stays, and says the limit.
-  if (atTemplateLimit && !purchaseUiHidden()) {
-    return (
-      <button type="button" onClick={onUpgradeClick} className={`${BUTTON_PRIMARY} ${PHONE_CONTROL}`}>
-        Upgrade to Pro
-      </button>
-    );
-  }
   if (!onCreateClick) return null;
   return (
     <button
@@ -362,8 +355,6 @@ export function TemplateSelectBar({
   onSelectAll,
   allSelected = false,
   onDuplicateSelected,
-  duplicateDisabled = false,
-  duplicateDisabledReason,
   onShareSelected,
   onDeleteSelected,
   onExplain,
@@ -378,9 +369,6 @@ export function TemplateSelectBar({
   onSelectAll?: () => void;
   allSelected?: boolean;
   onDuplicateSelected?: () => void;
-  duplicateDisabled?: boolean;
-  /** Why Duplicate can't act now; a tap says it. */
-  duplicateDisabledReason?: string;
   onShareSelected?: () => void;
   onDeleteSelected?: () => void;
   /** Says why something can't be done, where a finger can read it. */
@@ -404,13 +392,12 @@ export function TemplateSelectBar({
           label: "Duplicate",
           verb: "duplicate",
           icon: ACTION_ICONS.duplicate,
-          can: duplicateDisabled ? duplicateDisabledReason ?? false : true,
           run: () => onDuplicateSelected?.(),
         },
         { key: "share", label: "Share", verb: "share", icon: ACTION_ICONS.share, run: () => onShareSelected?.() },
         {
           key: "delete",
-          label: "Delete forever",
+          label: "Delete",
           verb: "delete",
           icon: ACTION_ICONS.delete,
           danger: true,
@@ -434,8 +421,6 @@ export function TemplateListSidebar({
   headless = false,
   onCreateClick,
   createPending = false,
-  atTemplateLimit = false,
-  onUpgradeClick,
   searching = false,
   query = "",
   onClearSearch,
@@ -445,6 +430,7 @@ export function TemplateListSidebar({
   phone = false,
   swipeActions,
   onExplain,
+  onReorder,
   className = "",
 }: {
   templates: TemplateRecord[];
@@ -463,8 +449,6 @@ export function TemplateListSidebar({
   /** The page's one coral action, at the head of the list as in Survey. */
   onCreateClick?: () => void;
   createPending?: boolean;
-  atTemplateLimit?: boolean;
-  onUpgradeClick?: () => void;
   /** A search is narrowing the list. */
   searching?: boolean;
   query?: string;
@@ -480,13 +464,14 @@ export function TemplateListSidebar({
   swipeActions?: (template: TemplateRecord) => SwipeAction[];
   /** Says why something can't be done, where a finger can read it. */
   onExplain?: (reason: string) => void;
+  /** Given, each row has Survey's drag handle; the order is this device's. */
+  onReorder?: (ids: string[]) => void;
   className?: string;
 }) {
+  const canDrag = Boolean(onReorder) && !selectMode && !phone;
   const doneToggle = <SelectToggle look="icon" testId="template-select-toggle" active onChange={() => onExitSelect?.()} />;
   const mainAction = (
     <TemplateMainAction
-      atTemplateLimit={atTemplateLimit}
-      onUpgradeClick={onUpgradeClick}
       onCreateClick={onCreateClick}
       pending={createPending}
       short={selectMode}
@@ -505,8 +490,7 @@ export function TemplateListSidebar({
         className={`${LIST_CARD_HEAD} ${phone ? "flex-wrap gap-1" : "gap-0.5 overflow-x-auto whitespace-nowrap"}`}
         data-testid="template-list-head"
       >
-        {/* Upgrade to Pro is too long to sit beside the Select actions. */}
-        {selectMode && atTemplateLimit ? null : mainAction}
+        {mainAction}
         <span aria-hidden="true" className="mr-auto" />
         {onStartSelect ? (
           selectMode ? (
@@ -539,16 +523,17 @@ export function TemplateListSidebar({
             // A phone shows the list alone. Beside it, the pane on the right
             // says this, as Projects does, and the list stays quiet.
             headless ? (
-              <NoTemplatesYet onCreate={atTemplateLimit ? undefined : onCreateClick} disabled={createPending} />
+              <NoTemplatesYet onCreate={onCreateClick} disabled={createPending} />
             ) : null
           )
         ) : (
-          templates.map((template) => {
+          <SortableRows ids={templates.map(({ id }) => id)} onReorder={(ids) => onReorder?.(ids)}>{templates.map((template) => {
             const shared = isReadOnly?.(template) ?? false;
-            const row = (
+            const row = (handle?: ReactNode) => (
               <TemplateListItem
                 key={template.id}
                 template={template}
+                handle={handle}
                 active={template.id === selectedTemplateId}
                 selectMode={selectMode}
                 selected={selectedTemplateIds.includes(template.id)}
@@ -569,12 +554,12 @@ export function TemplateListSidebar({
             );
             return phone && swipeActions && !selectMode ? (
               <SwipeActionsRow key={template.id} actions={swipeActions(template)} onExplain={onExplain}>
-                {row}
+                {row()}
               </SwipeActionsRow>
-            ) : (
-              row
+            ) : phone ? row() : (
+              <SortableRow key={template.id} id={template.id} name={template.name} disabled={!canDrag}>{row}</SortableRow>
             );
-          })
+          })}</SortableRows>
         )}
       </div>
     </aside>
@@ -637,6 +622,7 @@ export function SharedBadge({ onExplain }: { onExplain?: (reason: string) => voi
 
 function TemplateListItem({
   template,
+  handle = null,
   active,
   selectMode,
   selected,
@@ -647,6 +633,7 @@ function TemplateListItem({
   onSelect,
 }: {
   template: TemplateRecord;
+  handle?: ReactNode;
   active: boolean;
   selectMode: boolean;
   selected: boolean;
@@ -683,7 +670,7 @@ function TemplateListItem({
         // Survey's template row (KAL-907): a full-width row, 50px or as tall as its three lines, with a line
         // under it, the picked one filled edge to edge; the 13px/600 name on
         // top and the 14px swatches 3px under it, each line cut with "…".
-        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${showMenu || selectMode ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
+        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${phone ? "" : "pl-[52px]!"} ${showMenu || selectMode ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
       >
         {selectMode ? (
           // Where the ⋯ was, so ticking on moves nothing (Survey).
@@ -734,6 +721,7 @@ function TemplateListItem({
           </span>
         </div>
       </button>
+      {handle ? <span className="absolute left-[17px] top-1/2 flex -translate-y-1/2 pointer-coarse:left-2">{handle}</span> : null}
       {showMenu ? (
         // Always there, as Survey's; in the middle of the 50px row.
         <MoreButton
