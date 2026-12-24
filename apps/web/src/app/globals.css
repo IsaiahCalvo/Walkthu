@@ -976,6 +976,12 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
     /* Survey's ring sits 1px off the control (states.css, KAL-851). */
     outline-offset: 1px;
   }
+
+  /* Chrome rings an SVG on any focus, a mouse click too, so a PDF mark kept
+     a box round it after the pick was dropped. Keyboard focus only. */
+  svg:focus:not(:focus-visible) {
+    outline: none;
+  }
 }
 
 /* After a press, a key that is not a focus move (a tool shortcut, Escape)
