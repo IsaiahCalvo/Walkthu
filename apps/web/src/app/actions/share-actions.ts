@@ -8,6 +8,7 @@ import {
   hashShareToken,
   shareTokenPrefix,
 } from "@/lib/share-links-server";
+import { linksWithPassword, lockNewLink } from "@/lib/link-password-server";
 import { requireUser } from "@/lib/auth";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
@@ -128,10 +129,13 @@ export type ShareLinkRecord = {
   viewCount: number;
   lastViewedAt: string | null;
   createdAt: string;
+  hasPassword?: boolean;
 };
 
 export type CreateShareLinkInput = {
   walkthroughId: string;
+  /** Optional: a viewer types it before the walk opens. */
+  password?: string | null;
   expiryPolicy: ExpiryPolicy;
 };
 export type CreateShareLinkResult =
@@ -186,6 +190,11 @@ export async function createShareLinkAction(
   if (error || !data) {
     return { ok: false, reason: "Could not create link." };
   }
+  if (input.password) {
+    const locked = await lockNewLink(supabase, data.id, input.password, () =>
+      supabase.from("share_links").update({ revoked_at: new Date().toISOString() }).eq("id", data.id));
+    if (!locked.ok) return locked;
+  }
 
   console.log("[share:link-created]", {
     walkthroughId: input.walkthroughId,
@@ -207,6 +216,7 @@ export async function createShareLinkAction(
       viewCount: data.view_count,
       lastViewedAt: data.last_viewed_at,
       createdAt: data.created_at,
+      hasPassword: Boolean(input.password),
     },
   };
 }
@@ -243,6 +253,7 @@ export async function listShareLinksAction(
   }
 
   const now = Date.now();
+  const locked = await linksWithPassword(supabase, access.walkthroughId);
   type Row = {
     id: string;
     walkthrough_id: string;
@@ -264,6 +275,7 @@ export async function listShareLinksAction(
     viewCount: row.view_count,
     lastViewedAt: row.last_viewed_at,
     createdAt: row.created_at,
+    hasPassword: locked.has(row.id),
   });
 
   const active: ShareLinkRecord[] = [];

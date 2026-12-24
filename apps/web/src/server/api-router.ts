@@ -16,6 +16,7 @@ import * as floorAssetR2MissRoute from "@/app/api/floor-assets/[assetId]/r2-miss
 import * as internalAudioCleanupRoute from "@/app/api/internal/audio-cleanup/route";
 import * as internalCrashSummaryRoute from "@/app/api/internal/crash-summary/route";
 import * as sharedTokenAssetRoute from "@/app/api/shared/[token]/asset/route";
+import * as sharedTokenPasswordRoute from "@/app/api/shared/[token]/password/route";
 import * as stripeWebhookRoute from "@/app/api/stripe/webhook/route";
 import * as suiteProjectsRoute from "@/app/api/suite/projects/route";
 import * as walkthroughsHomeRoute from "@/app/api/walkthroughs/home/route";
@@ -121,6 +122,7 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/api/internal/audio-cleanup", internalAudioCleanupRoute),
   compileRoute("/api/internal/crash-summary", internalCrashSummaryRoute),
   compileRoute("/api/shared/[token]/asset", sharedTokenAssetRoute),
+  compileRoute("/api/shared/[token]/password", sharedTokenPasswordRoute),
   compileRoute("/api/stripe/webhook", stripeWebhookRoute),
   compileRoute("/api/suite/projects", suiteProjectsRoute),
   compileRoute("/api/walkthroughs/home", walkthroughsHomeRoute),
@@ -281,7 +283,7 @@ export async function handleServerRequest(
         }
         const sharedMatch = /^\/api\/_page-data\/shared\/([^/]+)$/.exec(pathname);
         if (sharedMatch) {
-          return await handleSharedWalkthroughDataRequest(decodeURIComponent(sharedMatch[1]));
+          return await handleSharedWalkthroughDataRequest(decodeURIComponent(sharedMatch[1]), nextReq.headers.get("cookie"));
         }
         const projectWalkMatch =
           /^\/api\/_page-data\/survey-project-walk\/([^/]+)\/([^/]+)$/.exec(pathname);

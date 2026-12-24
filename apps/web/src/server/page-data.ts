@@ -18,6 +18,7 @@ import {
   type PublicShareBundleRow,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
 import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/public-share-asset-urls";
+import { openShareLink } from "@/lib/share-link-password-server";
 import { hashShareToken } from "@/lib/share-links-server";
 import { createStorageUrlSigner } from "@/lib/walkthrough-read-model/storage-urls";
 import { cookies } from "@/lib/web-runtime/headers";
@@ -135,7 +136,14 @@ export async function handleHomePageDataRequest(): Promise<Response> {
 
 export async function handleSharedWalkthroughDataRequest(
   token: string,
+  cookieHeader: string | null = null,
 ): Promise<Response> {
+  const { status } = await openShareLink(token, { cookieHeader });
+  if (status !== "ok") {
+    return status === "unknown"
+      ? Response.json({ error: "Try again." }, { status: 503 })
+      : Response.json({ error: "This link has a password." }, { status: 401 });
+  }
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.rpc("get_public_share_walkthrough", {
     p_token: token,

@@ -34,7 +34,7 @@ export function viewLinkPolicy(expiry: GuestLinkExpiry, now = Date.now()): Expir
 }
 
 /** One live link of either kind, as the list draws it. */
-export type LiveLink = { id: string; role: LinkRole; createdAt: string; expiresAt: string | null; who: string };
+export type LiveLink = { id: string; role: LinkRole; createdAt: string; expiresAt: string | null; who: string; hasPassword?: boolean };
 
 export function viewLinkRow(link: ShareLinkRecord): LiveLink {
   return {
@@ -42,6 +42,7 @@ export function viewLinkRow(link: ShareLinkRecord): LiveLink {
     role: "viewer",
     createdAt: link.createdAt,
     expiresAt: link.expiresAt,
+    hasPassword: link.hasPassword,
     who: link.viewCount ? `${link.viewCount} view${link.viewCount === 1 ? "" : "s"}` : "Nobody yet",
   };
 }
@@ -52,6 +53,7 @@ export function editLinkRow(link: GuestEditLinkRecord): LiveLink {
     role: "editor",
     createdAt: link.createdAt,
     expiresAt: link.expiresAt,
+    hasPassword: link.hasPassword,
     who: link.guests.length ? link.guests.join(", ") : "Nobody yet",
   };
 }

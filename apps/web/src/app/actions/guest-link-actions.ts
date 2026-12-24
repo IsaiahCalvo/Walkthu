@@ -11,6 +11,7 @@ import {
   type GuestEditLinkRecord,
   type GuestLinkExpiry,
 } from "@/lib/guest-links";
+import { linksWithPassword, lockNewLink } from "@/lib/link-password-server";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { createClient } from "@/utils/supabase/server";
 
@@ -36,7 +37,7 @@ export async function listGuestEditLinksAction(input: {
   const user = await requireUser();
   if (user.isGuest) return { ok: false, reason: "Guests cannot share." };
   const supabase = await createClient();
-  const [{ data: links, error }, { data: guests, error: guestsError }] = await Promise.all([
+  const [{ data: links, error }, { data: guests, error: guestsError }, locked] = await Promise.all([
     supabase
       .from("walkthrough_guest_links")
       .select("id,created_at,expires_at,revoked_at,last_used_at,use_count")
@@ -48,6 +49,7 @@ export async function listGuestEditLinksAction(input: {
       .select("link_id,display_name")
       .eq("walkthrough_id", input.walkthroughId)
       .order("joined_at", { ascending: true }),
+    linksWithPassword(supabase, input.walkthroughId),
   ]);
   if (error || guestsError) return { ok: false, reason: "Could not load guest links." };
   const namesByLink = new Map<string, string[]>();
@@ -66,6 +68,7 @@ export async function listGuestEditLinksAction(input: {
       lastUsedAt: row.last_used_at,
       useCount: row.use_count,
       guests: namesByLink.get(row.id) ?? [],
+      hasPassword: locked.has(row.id),
     })),
   };
 }
@@ -73,6 +76,8 @@ export async function listGuestEditLinksAction(input: {
 export async function createGuestEditLinkAction(input: {
   walkthroughId: string;
   expiresIn?: GuestLinkExpiry;
+  /** Optional: a guest types it before they are let in. */
+  password?: string | null;
 }): Promise<{ ok: true; link: GuestEditLinkRecord; token: string } | Fail> {
   if (!isWebFeatureOn("guest-edit-links")) return OFF;
   const expiresIn = input.expiresIn === undefined ? DEFAULT_GUEST_LINK_EXPIRY : input.expiresIn;
@@ -93,6 +98,11 @@ export async function createGuestEditLinkAction(input: {
     if (error?.code === "42501") return { ok: false, reason: "Only someone who can share this walkthrough can make a guest link." };
     return { ok: false, reason: "Could not make a guest link." };
   }
+  if (input.password) {
+    const locked = await lockNewLink(supabase, row.id, input.password, () =>
+      supabase.rpc("revoke_walkthrough_guest_link", { p_link_id: row.id }));
+    if (!locked.ok) return locked;
+  }
   return {
     ok: true,
     token: row.token,
@@ -104,6 +114,7 @@ export async function createGuestEditLinkAction(input: {
       lastUsedAt: null,
       useCount: 0,
       guests: [],
+      hasPassword: Boolean(input.password),
     },
   };
 }
