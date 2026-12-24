@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { DEFAULT_HOME_SORT, readHomeSort, writeHomeSort, type HomeSort } from "./home-sort";
 
 /**
  * Home's list columns and list sizes, the same in Survey, Walkthru and Plot
@@ -198,6 +199,7 @@ function makeStore<T>(read: () => T, write: (value: T) => void, fallback: T, eve
 
 const columnsStore = makeStore<HomeColumnKey[]>(() => readHomeColumns(), (keys) => writeHomeColumns(keys), [...DEFAULT_HOME_COLUMNS], "kalvoe-home-columns-change");
 const densityStore = makeStore<HomeDensity>(() => readHomeDensity(), (density) => writeHomeDensity(density), "medium", "walkthru-home-density-change");
+const sortStore = makeStore<HomeSort>(() => readHomeSort(), (sort) => writeHomeSort(sort), DEFAULT_HOME_SORT, "walkthru-home-sort-change");
 
 export function useHomeColumns(): [HomeColumnKey[], (keys: HomeColumnKey[]) => void] {
   const keys = useSyncExternalStore(columnsStore.subscribe, columnsStore.get, columnsStore.server);
@@ -211,10 +213,18 @@ export function useHomeDensity(): [HomeDensity, (density: HomeDensity) => void] 
   return [density, set];
 }
 
+/** The list's order, kept on this device (Survey #2611). */
+export function useHomeSort(): [HomeSort, (sort: HomeSort) => void] {
+  const sort = useSyncExternalStore(sortStore.subscribe, sortStore.get, sortStore.server);
+  const set = useCallback((next: HomeSort) => sortStore.set(next), []);
+  return [sort, set];
+}
+
 /** Tests: forget what this visit picked. */
 export function resetHomeListStores() {
   columnsStore.reset();
   densityStore.reset();
+  sortStore.reset();
 }
 
 /** The content-box width of an element, kept as it resizes (Survey's

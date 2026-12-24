@@ -7,7 +7,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { LinkedDocumentActions } from "./linked-document-actions";
-import { homeLedgerColumns, DENSITY_ROW, useContentWidth, useHomeColumns, useHomeDensity } from "./home-columns";
+import { homeLedgerColumns, DENSITY_ROW, useContentWidth, useHomeColumns, useHomeDensity, useHomeSort } from "./home-columns";
 import { allLabels, hasLabel, useHomeLabels, type HomeLabels } from "./home-labels";
 import { LabelPopover } from "./home-label-bits";
 import { useKeptWhileLeaving, type AnchorRect } from "./home-popover";
@@ -65,7 +65,7 @@ import {
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
 import { filterHomeWalkthroughs } from "./walkthrough-status";
-import { nextHomeSort, sortHomeWalkthroughs, type HomeSort } from "./home-sort";
+import { nextHomeSort, sortHomeWalkthroughs } from "./home-sort";
 import { LedgerHead } from "./home-ledger-head";
 import { HomeEmptyState } from "./home-empty-state";
 import { PhoneDetailsSheet } from "./phone-details-sheet";
@@ -307,8 +307,9 @@ export function HomeIndex({
       : viewedWalkthroughs.filter((item) => passesHomeFilter(item, filter, labels.of(item.id), filterNow))),
     [viewedWalkthroughs, filter, labels, filterNow],
   );
-  // Survey's column sorts: newest edit first until a heading is clicked.
-  const [sort, setSort] = useState<HomeSort>({ key: "edited", dir: "desc" });
+  // Survey's column sorts: newest edit first until a heading is clicked,
+  // then the picked order, kept on this device.
+  const [sort, setSort] = useHomeSort();
   const filtered = useMemo(
     () => sortHomeWalkthroughs(filterHomeWalkthroughs(filteredByFilter, query, labels.of), sort),
     [filteredByFilter, query, labels, sort],
@@ -791,7 +792,7 @@ export function HomeIndex({
               density={density}
               columns={ledgerColumns}
               sort={sort}
-              onSort={(key) => setSort((current) => nextHomeSort(current, key))}
+              onSort={(key) => setSort(nextHomeSort(sort, key))}
               onDensity={setDensity}
               selectAll={selectMode ? { count: selectedDocs.length, total: visibleIds.length, onToggleAll } : null}
             />
