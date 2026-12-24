@@ -91,6 +91,10 @@ function fakes(file: DeviceWalkthrough | null, fail: Partial<Record<keyof MoveDe
       calls.push(`edits:${pageIndex}:${mutationId}`);
       return { ok: !shouldFail("commitEdits") };
     }),
+    saveFormValues: vi.fn(async (_walkthroughId: string, rows) => {
+      calls.push(`fields:${rows.map((row) => `${row.assetId}:${row.fieldId}=${row.value}`).join(",")}`);
+      return !shouldFail("saveFormValues");
+    }),
     readFile: vi.fn(async () => stored),
     readBytes: vi.fn(async () => (stored ? new ArrayBuffer(4) : null)),
     saveProgress: vi.fn(async (_id: string, move: DeviceMove) => {
@@ -223,6 +227,15 @@ describe("moveDeviceWalkthroughToAccount", () => {
     const sends = calls.filter((call) => call.startsWith("edits"));
     expect(sends).toHaveLength(2);
     expect(sends[0]).toBe(sends[1]);
+  });
+
+  it("hands typed form fields over before the device's copy goes", async () => {
+    const field = { assetId: DEVICE_ASSET, fieldId: "11R", fieldName: "name", fieldType: "text", value: "Ana" };
+    const { deps, calls } = fakes(deviceFile({ formValues: [field] }), { saveFormValues: 1 });
+    expect((await moveDeviceWalkthroughToAccount(ID, deps)).ok).toBe(false);
+    expect(calls).not.toContain("remove");
+    expect((await moveDeviceWalkthroughToAccount(ID, deps)).ok).toBe(true);
+    expect(calls.slice(-2)).toEqual([`fields:${ACCOUNT_ASSET}:11R=Ana`, "remove"]);
   });
 
   it("does not upload when the browser can't note the move, so a second try won't upload twice", async () => {

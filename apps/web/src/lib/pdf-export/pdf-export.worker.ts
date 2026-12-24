@@ -2,6 +2,7 @@ import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import { PdfExportError } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import type { FormValueRow } from "@/lib/form-values";
 import type { ExportPageLayout } from "./page-layout-export";
 
 type RequestMessage = {
@@ -10,6 +11,7 @@ type RequestMessage = {
   importedEdits: ConfirmedImportedPdfAnnotationEdit[];
   pageLayout?: ExportPageLayout;
   walkNote?: string;
+  formValues?: FormValueRow[];
 };
 
 type WorkerScope = {
@@ -30,6 +32,7 @@ workerScope.onmessage = (event) => {
           importedEdits: event.data.importedEdits,
           pageLayout: event.data.pageLayout,
           walkNote: event.data.walkNote,
+          formValues: event.data.formValues,
         },
       ) as BakeResult;
       const bytes = result.bytes.slice();

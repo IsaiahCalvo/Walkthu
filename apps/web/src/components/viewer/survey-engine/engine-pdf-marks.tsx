@@ -17,6 +17,8 @@ import {
 } from "../pdf-imported-annotation-rendering";
 import { useImportedPdfAnnotationEditPageScope } from "../pdf-imported-annotation-overlay-edit-context";
 import { mapPdfAnnotation, type PdfImportedAnnotation } from "../pdf-imported-annotations";
+import { FormFieldLayer, useLiveFormWidgets } from "../form-fields/form-field-layer";
+import type { FormWidgets } from "../form-fields/pdf-form-fields";
 import { publishPagePdfMarks } from "../pdf-marks-picture";
 import { PdfRasterCanvasHost } from "../pdf-raster-canvas";
 import {
@@ -47,6 +49,7 @@ export function EnginePdfMarks({
   pageNumber,
   pageKey,
   floorId,
+  assetId,
   pageIndex,
   sourcePageIndex,
   pageRotation,
@@ -64,6 +67,8 @@ export function EnginePdfMarks({
   pageNumber: number;
   pageKey: string;
   floorId: string;
+  /** The floor's file, which the values of its form fields hang off. */
+  assetId: string | null;
   pageIndex: number;
   /** The file page it shows: its own, or the one it is a copy of. */
   sourcePageIndex: number;
@@ -145,6 +150,8 @@ export function EnginePdfMarks({
       getPageIndex: async (ref: unknown) => (await asked.getPageIndex?.(ref)) ?? 0,
     };
   }, [links, page, pageNumber, sheet]);
+  const file = near && assetId ? sheet.sourceDocAt(pageNumber) : null;
+  const formWidgets = useLiveFormWidgets(file);
   const openFilePage = useCallback(
     (filePage: number) => {
       const target = sheet.pageNumberOf(`${floorId}:${filePage - 1}`);
@@ -170,7 +177,16 @@ export function EnginePdfMarks({
             highlights={highlights}
             appearances={marks.annotationAppearances}
           />
-          <FixedPdfMarks page={page} pageKey={pageKey} width={width} height={height} />
+          <FixedPdfMarks page={page} pageKey={pageKey} width={width} height={height} live={formWidgets} />
+          {file && assetId && formWidgets ? (
+            <FormFieldLayer
+              file={file}
+              widgets={formWidgets}
+              filePage={sourcePageIndex + 1}
+              assetId={assetId}
+              live={textSelect || activeTool === "pan" || activeTool === "select"}
+            />
+          ) : null}
           <PdfjsLinkLayer
             pdf={linkSource}
             pageNumber={sourcePageIndex + 1}
@@ -261,17 +277,23 @@ function PdfHighlights({
   );
 }
 
-/** Filled form fields, notes and other marks Walkthru shows but can't edit. */
+/**
+ * Notes, signatures and other marks Walkthru shows but can't edit, and the
+ * form fields where they are not live.
+ */
 function FixedPdfMarks({
   page,
   pageKey,
   width,
   height,
+  live,
 }: {
   page: UprightPdfPage;
   pageKey: string;
   width: number;
   height: number;
+  /** Form fields on the page as real ones: their pictures stay off it. */
+  live: FormWidgets | null;
 }) {
   const [drawn, setDrawn] = useState<
     Array<{ mark: PdfImportedAnnotation; appearance: PdfImportedAnnotationAppearance }>
@@ -317,7 +339,7 @@ function FixedPdfMarks({
   if (!drawn.length) return null;
   return (
     <div data-pdf-fixed-marks aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 5 }}>
-      {drawn.map(({ mark, appearance }) => (
+      {drawn.filter(({ mark }) => !live?.has(mark.id)).map(({ mark, appearance }) => (
         <PdfRasterCanvasHost
           key={mark.id}
           canvas={appearance.canvas}

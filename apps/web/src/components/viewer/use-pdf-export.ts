@@ -27,6 +27,7 @@ import { useViewerActiveState } from "./viewer-active-state";
 import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
+import { formValuesForExport } from "./form-fields/form-values-store";
 import { getLayersSnapshot } from "./layers/layers-store";
 import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
@@ -397,6 +398,7 @@ export function usePdfExport({
           nodeAnnotationsByPage,
         );
         assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
+        const formValues = await formValuesForExport(walkthroughId, target.assetId);
         const exportModule = await loadDownloadExportModule(signal);
         if (runRef.current !== run || signal.aborted) return;
         const deliver =
@@ -424,6 +426,7 @@ export function usePdfExport({
             ),
           },
           ...(walkNote ? { walkNote } : {}),
+          ...(formValues.length ? { formValues } : {}),
           fileName: target.fileName,
           signal,
         });

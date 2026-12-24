@@ -1,11 +1,12 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "18b6efe94bc5e547c5508fbcd16f2e645d35e006",
+  "surveyCommit": "63ea885c9526017887655e7ee07b7cd5a7d7929c",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
     "src/components/CounterSeriesMenu.jsx",
     "src/components/DismissBarrier.jsx",
+    "src/components/PdfjsFormLayer.jsx",
     "src/components/PdfjsLinkLayer.jsx",
     "src/components/MeasureEditPopover.jsx",
     "src/components/PageGridSettings.jsx",
@@ -93,6 +94,7 @@
     "src/utils/pageAnchoredControls.js",
     "src/utils/paperOverlays.js",
     "src/utils/pdfAnnotationAppearance.js",
+    "src/utils/pdfFormFieldExport.js",
     "src/utils/penTypes.js",
     "src/utils/polySpline.js",
     "src/utils/rotateGrabberRoom.js",
@@ -122,6 +124,7 @@
     "src/components/PageGridSettings.css": "53f17d61d592199e809c681b4aeabd433ed87624e14c12613a8ede1451ce282b",
     "src/components/PageGridSettings.jsx": "d929f163bf6d256ff0ec8469d8a22f564c8478f5c3421bc1cdbb9007316fb423",
     "src/components/PaperOverlayMenu.jsx": "ae30c3c83de923fbae4c5aee97ffc6ae55e9431354b8160968b3750af757e4f3",
+    "src/components/PdfjsFormLayer.jsx": "ce79c4e847759bfa2e97f7b883c121b311de6da09e318d2d3175b403883a6d95",
     "src/components/PdfjsLinkLayer.jsx": "34999a3807fc286b2d69ff8c12f4cfbee74f979ef630aaae595089a119928f75",
     "src/components/PdfjsTextLayer.jsx": "b1e44e985d8be6a1e5496f030824310267e3c41b3f033396a75cdb8399568424",
     "src/components/PdfjsViewerContainer.jsx": "ef56b5ef7cb437f2c4392633882c21af1711ab55c0d7be57bc3684a6303b0d71",
@@ -146,6 +149,10 @@
     "src/components/ThinLinesMenu.jsx": "1b0ecabbfe9dc0364a16d9dcf259efd2d3756f15957263b5e90127a156b52d41",
     "src/components/ToolbarsMenu.jsx": "773bc8bd3554ad31d97bbadebb3e8a77955676520e67d811de7bde2c68ae2195",
     "src/components/dismissRules.js": "876bdcda90c98f9dc8c6f1e0583699d8659bb470f8cb9107e3e08db735977349",
+    "src/components/pdfjsFormFieldName.js": "6d246cbc54aaa467885081432918cf3c54de89bc4a7b5c7f04204a30d996cb4d",
+    "src/components/pdfjsFormLocalValueGuard.js": "33cb62ced95e9dd8ebb37e4c11f8b1d0194dc88d45e4ceeba73a512b5f204901",
+    "src/components/pdfjsFormTextSizing.js": "a1ae47e461b7aa94e918a2ba3c3939d029653a25207a6f1deefc175c9decb178",
+    "src/components/pdfjsFormWidgetChrome.js": "32910b8289ea79bcae1b79225ab805b88a00853c7f8e7281dbc4586e863f3779",
     "src/components/pins/PinGlyphs.jsx": "0968fad00a260fc5182ddcce59792bf0640ea08d623bf9e11d582cfe2aea550e",
     "src/components/revisions/historyPanelStyle.js": "5bf86aee30b190a132a1ea54cca25852dd7e79ee2838b0aca4ac43d0de01eecd",
     "src/home/paperTemplates.js": "8859e25b1a87f3699733aa03271f85864379019efc9be1e4f922cc1b9d6574db",
@@ -285,7 +292,7 @@
     "src/utils/pageFarDraws.js": "3ddc9c00089f2d12ef5659a6cfee1145ef112f6cd36df7b9631dd55013c08a38",
     "src/utils/pageGrid.js": "52b63fd1e2f01f8b623bc8edc8063483671d44d6775c9d7a8ddccc983c3da8d4",
     "src/utils/pageNavigationMath.js": "05031309bcb40cb027eaeda7e4d4b19cd96fbd4b64abe4dafb85d2513e1f5b35",
-    "src/utils/pagePins.js": "06f49a03967fcfa8704307e402c5e47c1709a70867d1d24b4f665f7f1f84ba3f",
+    "src/utils/pagePins.js": "97c20b89819a32008638fd56689b85c63ce2262535e2b77abf809dd1542a7e1d",
     "src/utils/pagePresentation.js": "ac2dd30d9372f5787c470ecfaf885db35235809099b88d4e6b256b9eed080f3d",
     "src/utils/pagePreviewSession.js": "5d084e719dbde2f8e101b4b5fff09fe17d50a6fcb0c80af684ff6e9ca7c06c76",
     "src/utils/pagePreviewSource.js": "13261fd17237154576113993c34181a9f6534da8cf41e74153c8a774ea9d2cf0",
@@ -305,6 +312,7 @@
     "src/utils/pdfAnnotationAppearance.js": "1e25a449c1535183856c66675154fd323430f672dea6670c3f9102083ef3c41b",
     "src/utils/pdfDetailTileGeometry.js": "72e0bd41962bfc20cee3ce5c4960d96f9bbdaa8e8c4744c2b712244cf3d7b99b",
     "src/utils/pdfFileStamp.js": "939dce983bc69149d2f2005f55986399bf9cfbcad673f5ad76f730e80d3b5b09",
+    "src/utils/pdfFormFieldExport.js": "dc48fedaaa09e7abeb44f04a7a4730edbd40e0d127aeac4bd6c0614d3b054fe2",
     "src/utils/pdfLineWeight.js": "5608c30a4b426e865cd7ca2ecc4940607512321f04aae98c57d9385963bb5df1",
     "src/utils/pdfPageCacheTrim.js": "b5bdf11c7285cca9a9e3c2bb2bf44cb885ad9d1b9b583e63a42c23c53e42c30c",
     "src/utils/pdfPageColumn.js": "a5950c333755c8d78c44dab4724039f366240e11810f28685416bf38b63648a8",
@@ -436,6 +444,9 @@
     "src/utils/annotationCreationCommit.js": [
       "FABRIC_BASE_ENVELOPE"
     ],
+    "src/utils/pdfAnnotationImporter.js": [
+      "getPdfWidgetVisualStyle"
+    ],
     "src/utils/propertiesPanelStore.js": [
       "isPropertiesPanelPinned",
       "setPropertiesPanelPinned"
@@ -453,6 +464,7 @@
     "@dnd-kit/core",
     "@dnd-kit/sortable",
     "@dnd-kit/utilities",
+    "pdf-lib",
     "pdfjs-dist/legacy/build/pdf.mjs",
     "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url",
     "qrcode-generator",

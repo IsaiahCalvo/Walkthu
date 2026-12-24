@@ -153,6 +153,7 @@ const SheetPageHost = memo(function SheetPageHost({
             pageNumber={pageNumber}
             pageKey={spec.key}
             floorId={spec.floorId}
+            assetId={info.assetId}
             pageIndex={info.pageIndex}
             sourcePageIndex={spec.sourcePageIndex}
             pageRotation={geometry.pageRotation}

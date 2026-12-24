@@ -44,7 +44,8 @@ export type ViewerHistoryKind =
   | "media"
   | "importedPdf"
   | "audioRange"
-  | "pageOrder";
+  | "pageOrder"
+  | "formField";
 
 export type ViewerHistoryPart = {
   kind: ViewerHistoryKind;
@@ -52,7 +53,7 @@ export type ViewerHistoryPart = {
 };
 
 // Kinds whose changes show on the exported plan PDF.
-const PLAN_KINDS: ReadonlySet<ViewerHistoryKind> = new Set(["annotation", "node", "importedPdf", "pageOrder"]);
+const PLAN_KINDS: ReadonlySet<ViewerHistoryKind> = new Set(["annotation", "node", "importedPdf", "pageOrder", "formField"]);
 
 function announcePlanEdit(walkthroughId: string, kinds: Iterable<ViewerHistoryKind>): void {
   for (const kind of kinds) {
