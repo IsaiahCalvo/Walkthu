@@ -14,15 +14,18 @@ import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8");
 const html = read("index.html");
 
-function start(cookie: string, kept: Record<string, string>) {
+let attrs: Record<string, string> = {};
+
+function start(cookie: string, kept: Record<string, string>, pathname = "/", search = "") {
+  attrs = {};
   const localStorage = Object.defineProperty({ ...kept } as Record<string, string> & { removeItem(key: string): void }, "removeItem", {
     enumerable: false,
     value(key: string) { delete localStorage[key]; },
   });
   runInNewContext(read("public/boot-frame.js"), {
-    location: { pathname: "/" },
+    location: { pathname, search },
     window: { localStorage },
-    document: { cookie, documentElement: { setAttribute: () => undefined } },
+    document: { cookie, documentElement: { setAttribute: (name: string, value: string) => { attrs[name] = value; } } },
   });
   return Object.keys(localStorage);
 }
@@ -31,7 +34,7 @@ describe("the rails on the first frame", () => {
   afterEach(() => { delete (window as { railPaint?: unknown }).railPaint; });
 
   it("carries Survey's script unchanged", () => {
-    expect(createHash("sha256").update(read("public/rail-paint.js")).digest("hex")).toBe("4c96aaeaa25ab0443169a0a813f078cc177c541832b96432156bd86feeb0423d");
+    expect(createHash("sha256").update(read("public/rail-paint.js")).digest("hex")).toBe("882fc3efdbc8b32110acaec8f8e790887f901d007cb36480d75045ceacf225c8");
   });
 
   it("loads it in the head, after the script that names the screen", () => {
@@ -39,13 +42,24 @@ describe("the rails on the first frame", () => {
     expect(tag).toBeGreaterThan(html.indexOf('<script src="/boot-frame.js"></script>'));
     expect(tag).toBeLessThan(html.indexOf("</head>"));
     const regions = JSON.parse(/data-regions='([^']+)'/.exec(html.slice(tag))![1]) as Array<{ page: string; at: string; only?: boolean }>;
-    expect(regions.filter((each) => each.only).map((each) => each.page)).toEqual(["home", "walk"]);
+    expect(regions.filter((each) => each.only).map((each) => each.page)).toEqual(["home", "try", "walk"]);
   });
 
   it("forgets the last account's rails once signed out, and nothing else", () => {
     const kept = { "kalvoe.railPaint.v1:walkthru:home:dark": "{}", "kalvoe.appearance": "dark" };
     expect(start("", kept)).toEqual(["kalvoe.appearance"]);
     expect(start("kv_sb_auth=abc", kept)).toHaveLength(2);
+  });
+
+  it("draws the page for no account from its own rails, and keeps them signed out", () => {
+    const own = { "kalvoe.railPaint.v1:walkthru:try:dark": "{}", "kalvoe.railPaint.v1:walkthru:home:dark": "{}" };
+    expect(start("", own, "/try")).toEqual(["kalvoe.railPaint.v1:walkthru:try:dark"]);
+    expect(attrs).toEqual({ "data-boot-page": "try" });
+    // An open file is not that page, and someone signed in moves their files there.
+    start("", {}, "/try", "?file=abc");
+    expect(attrs).toEqual({});
+    start("kv_sb_auth=abc", {}, "/try");
+    expect(attrs).toEqual({});
   });
 
   it("shows them while a walk opens", () => {

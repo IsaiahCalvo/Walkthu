@@ -183,9 +183,14 @@
       src="/rail-paint.js"
       data-app="walkthru"
       data-regions='[
-        {"page":"home","name":"side","at":"[data-testid=home-rail]","only":true,"foot":".mt-auto"},
+        {"page":"home","name":"side","at":"[data-testid=home-rail]","only":true,"foot":".mt-auto","busy":"[data-testid=home-skeleton]"},
         {"page":"home","name":"tabs","at":"[data-testid=tab-strip]"},
-        {"page":"home","name":"head","at":"main[data-home-docs] > header"},
+        {"page":"home","name":"head","at":"main[data-home-docs] > header","busy":"[data-testid=home-skeleton]"},
+        {"page":"home","name":"list","at":"[data-home-card]","bars":true,"busy":"[data-testid=home-skeleton]"},
+        {"page":"try","name":"side","at":"[data-testid=try-rail]","only":true,"foot":".mt-auto","busy":"[data-files=loading]"},
+        {"page":"try","name":"head","at":"[data-testid=try-head]","busy":"[data-files=loading]"},
+        {"page":"try","name":"empty","at":"[data-files=none]","busy":"[data-files=loading]"},
+        {"page":"try","name":"list","at":"[data-files=some]","bars":true,"busy":"[data-files=loading]"},
         {"page":"walk","name":"tabs","at":"[data-testid=tab-strip]"},
         {"page":"walk","name":"left","at":"[data-testid=floor-rail]","only":true,"foot":"[data-rail-foot-actions], [data-presence-footer]","skip":".left-rail__panel"},
         {"page":"walk","name":"right","at":"[data-testid=global-workspace-panel]","mute":true},
@@ -193,7 +198,7 @@
       ]'
     ></script>
   </head>
-  <body class="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+  <body class="h-full overflow-hidden bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
     <div id="boot-frame" aria-hidden="true">
       <div class="boot-strip"></div>
       <div class="boot-body">
