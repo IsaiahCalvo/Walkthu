@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
-import { LOCKED_NO_DELETE } from "@/lib/walkthrough-lock-copy";
+import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { Walkthrough } from "./home-types";
 import { useHomeToast } from "./home-toast";
@@ -40,7 +40,7 @@ export function deleteModeFor(docs: readonly Walkthrough[], userId?: string): "a
 
 /** Why Delete is off for these, in words. */
 export const deleteReasonFor = (docs: readonly Walkthrough[]): string =>
-  docs.some((doc) => doc.lock) ? LOCKED_NO_DELETE : WALKTHROUGH_DELETE_NOT_ALLOWED;
+  lockedReason(docs, "delete") ?? WALKTHROUGH_DELETE_NOT_ALLOWED;
 
 /** Every project a document is in (Home's list names the first; it sends
  * them all when there are more). */
@@ -53,7 +53,7 @@ export function projectIdsOf(doc: Walkthrough): string[] {
  * Move from Documents follows Survey, where a document lives in one
  * project: it joins the picked project and leaves every other one it is in.
  */
-export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc) });
+export const toDocumentRef = (doc: Walkthrough): DocumentRef => ({ id: doc.id, name: doc.name, projectIds: projectIdsOf(doc), locked: Boolean(doc.lock) });
 
 /** The one project all of `docs` are in and nowhere else, or null: moving
  * them there would change nothing. */
@@ -143,7 +143,7 @@ export function useDocumentsBulk({
     const deleteMode = deleteModeFor(docs, userId);
     return [
       { key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate, run: () => { duplicate(docs); onDuplicated?.(); } },
-      { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs, mode: "move" }) },
+      { key: "move", label: "Move to project…", barLabel: "Move", verb: "move", icon: SELECT_ICONS.move, can: lockedReason(docs, "move") ?? true, run: () => setMoveTarget({ docs, mode: "move" }) },
       { key: "copy", label: "Copy to project…", barLabel: "Copy", verb: "copy", icon: SELECT_ICONS.copy, run: () => setMoveTarget({ docs, mode: "copy" }) },
       {
         key: "share",
@@ -178,7 +178,7 @@ export function useDocumentsBulk({
     return [
       { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => share([doc]) },
       { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, run: () => duplicate([doc]) },
-      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
+      { key: "move", label: "Move", title: "Move to project…", icon: SELECT_ICONS.move, reason: lockedReason([doc], "move"), run: () => setMoveTarget({ docs: [doc], mode: "move" }) },
       {
         key: "delete",
         label: "Delete",

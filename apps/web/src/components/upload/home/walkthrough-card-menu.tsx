@@ -56,15 +56,16 @@ const OFFLINE_LABEL: Record<OfflineCopy, string> = {
 
 /**
  * One document's rows, in the one order all three apps use (KAL-1001):
- * Rename, Details (a phone), Duplicate, Copy, Paste, Add label… / Edit
+ * Open, Details (a phone), Rename, Duplicate, Copy, Paste, Add label… / Edit
  * labels…, Download, Send to Survey, Send to Plot, Share, Move and Copy to
- * project, Lock, Make available offline, and Delete last behind a line. A cloud document has no Open: a click or a tap opens
- * it (Survey's rule, decision 5). Each glyph is Survey's menuIconFor's; the
+ * project, Lock, Make available offline, and Delete last behind a line. Each
+ * glyph is Survey's menuIconFor's; the
  * Send rows wear the app they go to (SUITE-RULES, "One icon for one thing").
  */
 const ONE: Item[] = [
-  { action: "rename", label: "Rename", icon: "edit" },
+  { action: "open", label: "Open", icon: "document" },
   { action: "details", label: "Details", icon: "infoCircle" },
+  { action: "rename", label: "Rename", icon: "edit" },
   { action: "duplicate", label: "Duplicate", icon: "duplicate" },
   { action: "clipboard-copy", label: "Copy", icon: "copy" },
   { action: "paste", label: "Paste", icon: "paste" },
@@ -80,14 +81,14 @@ const ONE: Item[] = [
   { action: "delete", label: "Delete", danger: true, icon: "trash" },
 ];
 
-/** A right-click in a pick of two or more: Survey's bulk rows, in its order. */
+/** A right-click in a pick of two or more: the same order, less what takes one document. */
 const MANY: Item[] = [
-  { action: "download", label: "Download", icon: "download" },
-  { action: "move", label: "Move to project…", icon: "moveTo" },
-  { action: "copy", label: "Copy to project…", icon: "moveTo" },
   { action: "duplicate", label: "Duplicate", icon: "duplicate" },
   { action: "labels", label: "Add labels…", icon: "tag" },
+  { action: "download", label: "Download", icon: "download" },
   { action: "share", label: "Share", icon: "share" },
+  { action: "move", label: "Move to project…", icon: "moveTo" },
+  { action: "copy", label: "Copy to project…", icon: "moveTo" },
   { action: "delete", label: "Delete", danger: true, icon: "trash" },
 ];
 
@@ -107,6 +108,7 @@ export function WalkthroughCardMenu({
   hasLabels = false,
   pasteReason = null,
   renameReason = null,
+  moveReason = null,
   locked = false,
   lockReason = null,
   offline = "none",
@@ -137,6 +139,8 @@ export function WalkthroughCardMenu({
   pasteReason?: string | null;
   /** Why Rename is off (the document is locked). */
   renameReason?: string | null;
+  /** Why Move is off (the document is locked). */
+  moveReason?: string | null;
   /** The document is locked: "Unlock document". */
   locked?: boolean;
   /** Why this person can't lock or unlock it. */
@@ -173,6 +177,7 @@ export function WalkthroughCardMenu({
         : item.action === "paste"
           ? pasteReason
           : item.action === "rename" ? renameReason
+          : item.action === "move" ? moveReason
           : item.action === "lock" ? lockReason
           : item.action === "offline" && offline === "saving" ? "It is being kept on this device now"
           : bulk && item.action === "share" ? SHARE_ONE_AT_A_TIME : null,

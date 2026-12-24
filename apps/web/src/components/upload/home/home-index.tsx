@@ -73,7 +73,7 @@ import { HomeEmptyState } from "./home-empty-state";
 import { PhoneDetailsSheet } from "./phone-details-sheet";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { searchedFor } from "@/components/clear-search";
-import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY } from "@/lib/walkthrough-lock-copy";
+import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, lockedReason } from "@/lib/walkthrough-lock-copy";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -956,6 +956,7 @@ export function HomeIndex({
             ...(menuRow && offline.canKeep(menuRow.id) ? ["offline" as const] : []),
           ]}
           renameReason={menuRow?.lock ? LOCKED_NO_RENAME : null}
+          moveReason={lockedReason(menuDocs, "move")}
           locked={Boolean(menuRow?.lock)}
           lockReason={menuRow && menuRow.owner_id !== userId ? LOCK_OWNER_ONLY : null}
           offline={menuRow ? offline.stateOf(menuRow.id) : "none"}

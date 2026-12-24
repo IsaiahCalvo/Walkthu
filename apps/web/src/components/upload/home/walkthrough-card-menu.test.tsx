@@ -46,9 +46,9 @@ describe("walkthrough card menu", () => {
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    // The one order every app has (KAL-1001 A37): no Open for a cloud
-    // document, Copy and Paste, Delete last behind a line.
-    expect(items).toEqual(["Rename", "Duplicate", "Copy", "Paste", "Add label…", "Download", "Send to Survey", "Send to Plot", "Share", "Move to project…", "Copy to project…", "Delete forever…"]);
+    // The one order every app has (KAL-1001 A37): Open first,
+    // Copy and Paste, Delete last behind a line.
+    expect(items).toEqual(["Open", "Rename", "Duplicate", "Copy", "Paste", "Add label…", "Download", "Send to Survey", "Send to Plot", "Share", "Move to project…", "Copy to project…", "Delete forever…"]);
     expect(screen.getByRole("menuitem", { name: "Paste" }).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);
@@ -114,6 +114,17 @@ describe("a walkthrough this person can't delete", () => {
     expect(remove.hasAttribute("aria-disabled")).toBe(false);
     fireEvent.click(remove);
     expect(onWalkthroughAction).toHaveBeenCalledWith("delete", { ...card, can_delete: true });
+  });
+
+  it("dims Rename, Move and Delete on a locked document and says why, as Survey and Plot do", () => {
+    renderHome({ walkthroughs: [{ ...card, lock: { lockedAt: "2026-12-24T09:00:00Z", lockedBy: null, label: null } }], onWalkthroughAction: vi.fn() });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    const rows = screen.getAllByRole("menuitem");
+    const why = (label: string) => rows.find((row) => row.textContent?.startsWith(label))?.getAttribute("data-tip");
+    expect(why("Rename")).toBe("This document is locked. Unlock it to rename it.");
+    expect(why("Move to project")).toBe("This document is locked. Unlock it to move it.");
+    expect(why("Delete")).toBe("This document is locked. Unlock it to delete it.");
+    expect(why("Copy to project")).toBeNull();
   });
 
   it("greys out Select mode's Delete while such a walkthrough is picked", () => {

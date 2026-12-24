@@ -30,9 +30,6 @@ export function destinationProjects(list: ProjectList | null): ProjectEntry[] {
   return (list?.projects ?? []).filter((entry) => entry.role !== "viewer" && !isLooseSurveyDocuments(entry.id));
 }
 
-/** Past this many projects the list gets a search over it. */
-export const PROJECT_SEARCH_FROM = 8;
-
 /** "A, B and C" */
 function listNames(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? "";
@@ -124,9 +121,10 @@ export function MoveToProjectDialog({
   const trapFocus = useDialogFocus(cardRef, !closing);
 
   // A desktop dialog takes the focus at once (KAL-931 D3): its search, or
-  // the picked Move or Copy when the list is too short for one. A phone sheet
+  // the picked Move or Copy when there is no project to search. A phone sheet
   // focuses its first button instead: a field would throw up the keyboard.
-  const searchable = (projects?.length ?? 0) > PROJECT_SEARCH_FROM;
+  // Survey shows it whenever there is a project to pick.
+  const searchable = (projects?.length ?? 0) > 0;
   useLayoutEffect(() => {
     if (phone) return;
     const card = cardRef.current;

@@ -11,7 +11,15 @@ export type WalkthroughLock = {
 export const WALKTHROUGH_LOCKED = "This document is locked.";
 export const LOCK_OWNER_ONLY = "Only the document owner can lock or unlock this document.";
 export const LOCKED_NO_RENAME = "This document is locked. Unlock it to rename it.";
+export const LOCKED_NO_MOVE = "This document is locked. Unlock it to move it.";
 export const LOCKED_NO_DELETE = "This document is locked. Unlock it to delete it.";
+
+/** Why these can't be moved or deleted: one of them is locked. Null when none is. */
+export function lockedReason(docs: readonly { lock?: unknown }[], verb: "move" | "delete"): string | null {
+  if (!docs.some((doc) => doc.lock)) return null;
+  if (docs.length > 1) return `Some of these are locked. Unlock them to ${verb} them.`;
+  return verb === "move" ? LOCKED_NO_MOVE : LOCKED_NO_DELETE;
+}
 
 /** The database refused because the document is locked. */
 export function isLockedError(error: unknown): boolean {

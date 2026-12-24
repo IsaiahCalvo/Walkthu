@@ -209,7 +209,7 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
     nextOffset: null,
   });
 
-  it("has a search only over a long list, and opens on it", async () => {
+  it("has a search over the list, as Survey's, and opens on it", async () => {
     render(<MoveToProjectDialog count={1} initialMode="move" onConfirm={vi.fn()} onClose={vi.fn()} loadProjects={many} />);
     const search = await screen.findByRole("searchbox", { name: "Search projects" });
     expect(document.activeElement).toBe(search);
@@ -218,10 +218,10 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
     cleanup();
     render(<MoveToProjectDialog count={1} initialMode="move" onConfirm={vi.fn()} onClose={vi.fn()} loadProjects={list} />);
     await screen.findByRole("option", { name: "Roof" });
-    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("searchbox", { name: "Search projects" }));
   });
 
-  it("takes the focus on Move on a desktop, and the list behind takes no keys", async () => {
+  it("takes the focus on its search on a desktop, and the list behind takes no keys", async () => {
     stubPhoneMedia(false);
     render(<Home startSelectMode />);
     fireEvent.click(card("a"));
@@ -230,7 +230,7 @@ describe("the Move/Copy picker (P1, D3, D6)", () => {
       fireEvent.click(within(bar).getByRole("button", { name: "Move" }));
     });
     const dialog = screen.getByTestId("move-to-project-dialog");
-    expect(document.activeElement).toBe(within(dialog).getByRole("radio", { name: "Move" }));
+    expect(document.activeElement).toBe(within(dialog).getByRole("searchbox", { name: "Search projects" }));
     // Cmd+A on the page while the picker is open picks nothing behind it.
     fireEvent.keyDown(window, { key: "a", metaKey: true });
     expect([...document.querySelectorAll("[data-walkthrough-card][data-selected='true']")]).toHaveLength(1);
