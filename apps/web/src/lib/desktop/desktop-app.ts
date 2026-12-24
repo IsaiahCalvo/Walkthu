@@ -1,3 +1,6 @@
+import type { DriveSource } from "@/lib/drive-source";
+import type { UploadResult } from "@/lib/upload-flow";
+
 // Walkthru's desktop app (KAL-993, desktop/) keeps a person's walks on their
 // computer, so it works with no internet. None of it runs on the web: every
 // caller asks isDesktopApp() first.
@@ -23,6 +26,12 @@ export function offersDesktopApp(): boolean {
   return /Windows NT/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1));
 }
 
+/** `waiting`: the walk is kept on this computer and goes to the server later. */
+export type StartedWalk = UploadResult & { waiting?: boolean };
+
+/** What a new walk belongs to. Kept with a waiting one; else its caller links it. */
+export type NewWalkLinks = { projectId?: string; drive?: DriveSource | null };
+
 export type DesktopActionCall<T> = (signal?: AbortSignal) => Promise<T>;
 
 /**
@@ -31,6 +40,10 @@ export type DesktopActionCall<T> = (signal?: AbortSignal) => Promise<T>;
  */
 export const desktopHooks: {
   action?: <T>(name: string, args: unknown[], call: DesktopActionCall<T>) => Promise<T>;
+  /** Starts a walk from a plan, with or without the server (new-walks.ts). */
+  startWalk?: (plan: File, later?: NewWalkLinks) => Promise<StartedWalk>;
+  /** Deletes a walk the server doesn't have yet. */
+  dropNewWalk?: (walkthroughId: string) => Promise<void>;
 } = {};
 
 /** Sent on window after a save reached the server, so the kept walk is read again. */
@@ -51,7 +64,7 @@ export function loadFailureWords(noAnswer: boolean | undefined, words: LoadFailu
   };
 }
 
-/** Walks open with no internet in the desktop app, but a new one is made on the server. */
+/** Only what desktopHooks.startWalk doesn't do, such as a job package, still needs the server. */
 export function newWalkFailureReason(reason: string): string {
   return isDesktopApp() ? "A new walk needs a connection. Connect, then add this plan again." : reason;
 }

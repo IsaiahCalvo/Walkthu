@@ -8,6 +8,7 @@ import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { DESKTOP_SAVED_EVENT, desktopHooks } from "./desktop-app";
 import { REFRESH_AFTER_MS, REFRESH_EVERY_MS, startDesktopOffline } from "./desktop-offline";
 import type { KeptWalks } from "./kept-walks";
+import { setNewWalks } from "./new-walk-list";
 
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 const save = (walkthroughId: string | null, parts = ["details"]) =>
@@ -29,8 +30,22 @@ function setUp() {
     isGone: vi.fn(async () => true),
     drop: vi.fn(async (id: string) => void delete walks[id]),
   };
+  const fresh = new Set<string>();
+  const newWalks = {
+    start: vi.fn(async () => {}),
+    waiting: async () => [...fresh],
+    add: vi.fn(async () => ({ ok: true as const, walkthroughId: "n1", floorId: "f1", waiting: true })),
+    drop: vi.fn(async () => {}),
+    send: vi.fn(async (id: string) => {
+      if (!state.answers) return false;
+      fresh.delete(id);
+      setNewWalks([]);
+      return true;
+    }),
+  };
   const env = {
     kept: kept as unknown as KeptWalks,
+    newWalks,
     answers: vi.fn(async () => state.answers),
     count: async (id: string) => unsent[id] ?? 0,
     send: vi.fn(async (id: string) => (unsent[id] = 0)),
@@ -38,7 +53,7 @@ function setUp() {
   };
   const offline = startDesktopOffline("me", env);
   stop = offline.stop;
-  return { offline, walks, unsent, state, kept, env };
+  return { offline, walks, unsent, state, kept, env, fresh, newWalks };
 }
 
 const worker = new EventTarget();
@@ -48,7 +63,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   stop();
-  expect(desktopHooks.action).toBeUndefined();
+  expect(desktopHooks).toEqual({});
   vi.useRealTimers();
 });
 
@@ -109,6 +124,33 @@ describe("the desktop app's offline side", () => {
     expect(env.send.mock.calls).toEqual([["w1"]]);
     await wait(60_000);
     expect(env.send).toHaveBeenCalledOnce();
+  });
+
+  it("sends a new walk before what was made in it", async () => {
+    const { offline, walks, unsent, env, fresh, newWalks } = setUp();
+    walks.n1 = { openedAt: 1, files: {}, behind: true };
+    unsent.n1 = 2;
+    fresh.add("n1");
+    setNewWalks([{ id: "n1" } as never]);
+    env.send.mockImplementationOnce(async (id) => {
+      expect(fresh.size).toBe(0);
+      return (unsent[id] = 0);
+    });
+    await offline.look(true);
+    expect(newWalks.send).toHaveBeenCalledOnce();
+    expect(env.send).toHaveBeenCalledWith("n1");
+  });
+
+  it("sends nothing of a new walk the server still doesn't have", async () => {
+    const { offline, walks, unsent, env, fresh, newWalks, kept } = setUp();
+    walks.n1 = { openedAt: 1, files: {}, behind: true };
+    unsent.n1 = 2;
+    fresh.add("n1");
+    setNewWalks([{ id: "n1" } as never]);
+    newWalks.send.mockResolvedValueOnce(false);
+    await offline.look(true);
+    expect(env.send).not.toHaveBeenCalled();
+    expect(kept.refresh).not.toHaveBeenCalled();
   });
 
   it("tries work that keeps failing less and less often", async () => {

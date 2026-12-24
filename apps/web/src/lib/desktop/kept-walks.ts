@@ -301,6 +301,12 @@ export function createKeptWalks(owner: string, given: Partial<KeptWalksEnv> = {}
       await keepJson(await env.open(), walkKey(id), {});
     },
 
+    /** A walk made here, with its files in the cache already. It is read once the server has it. */
+    async adopt(id: string, files: Record<string, number>) {
+      await change((index) => void (index.walks[id] = { openedAt: env.now(), files, behind: true }));
+      await keepJson(await env.open(), walkKey(id), {});
+    },
+
     /** Marks a walk to be read again, also after the app was closed. */
     async behind(id: string) {
       await change((index) => {

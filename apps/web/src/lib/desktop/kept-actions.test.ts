@@ -45,6 +45,19 @@ describe("server actions in the desktop app", () => {
     }
   });
 
+  it("gives a save no answer while the server doesn't have its walk yet", async () => {
+    const list = await import("./new-walk-list");
+    list.setNewWalks([{ id: "n1" } as never]);
+    const call = vi.fn(async (signal?: AbortSignal) => (signal?.aborted ? silent(signal) : { ok: true }));
+    const early = [[{ walkthroughId: "n1" }], ["n1", "Name"], [["n1"]]];
+    for (const args of early) {
+      await expect(actions.desktopAction("someAction", args, call)).rejects.toMatchObject({ isTransportError: true });
+    }
+    expect(await actions.desktopAction("registerFloorAssetAction", [{ walkthroughId: "n1" }], call)).toEqual({ ok: true });
+    list.setNewWalks([]);
+    expect(await actions.desktopAction("someAction", early[0], call)).toEqual({ ok: true });
+  });
+
   it("says a save landed, but not one the server refused", async () => {
     const heard: unknown[] = [];
     const hear = (event: Event) => heard.push((event as CustomEvent).detail);

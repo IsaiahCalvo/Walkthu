@@ -67,6 +67,18 @@ describe("the walks kept on this computer", () => {
     expect(await kept.get(answerAt(details("initial"))).text()).toBe('{"new":true}');
   });
 
+  it("asks the server nothing about a walk it doesn't have yet", async () => {
+    const { state, kept, keep, ask } = computer();
+    state.answer = () => new Response("{}", { status: 404 });
+    keep(answerAt(details("full")), { details: { id: "w1" } });
+    keep("/__kept/new/w1", {});
+    expect(await (await ask(details("initial"))).json()).toEqual({ details: { id: "w1" } });
+    expect((await ask("/api/walkthroughs/w1/annotations/all")).type).toBe("error");
+    expect(state.asked).toEqual([]);
+    kept.delete("/__kept/new/w1");
+    expect((await ask(details("initial"))).status).toBe(404);
+  });
+
   it("stops waiting for a Wi-Fi with no internet, then answers at once for a while", async () => {
     const { state, keep, ask, tell } = computer();
     keep(answerAt(details("full")), { kept: 1 });

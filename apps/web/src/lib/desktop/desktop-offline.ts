@@ -1,10 +1,13 @@
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
+import { retryWaitingChanges } from "@/components/viewer/use-sync-status";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { DESKTOP_SAVED_EVENT, desktopHooks } from "./desktop-app";
 import { callOffActions, desktopAction, type SavedDetail } from "./kept-actions";
 import { tellWorker } from "./kept-store";
 import { createKeptWalks, type KeptWalks, type WalkPart } from "./kept-walks";
 import { isViewerOpen } from "./marks-shown";
+import { isNewWalk, setNewWalks } from "./new-walk-list";
+import { createNewWalks, type NewWalks } from "./new-walks";
 import { countUnsent, sendWaiting } from "./send-waiting";
 import { serverAnswers } from "./server-answers";
 
@@ -27,6 +30,7 @@ const BOTH: WalkPart[] = ["details", "marks"];
 
 export type DesktopOfflineEnv = {
   kept: KeptWalks;
+  newWalks: Pick<NewWalks, "start" | "waiting" | "add" | "drop" | "send">;
   answers: () => Promise<boolean>;
   count: (walkthroughId: string) => Promise<number>;
   send: (walkthroughId: string) => Promise<number>;
@@ -41,16 +45,25 @@ async function recordingLink(recordingId: string): Promise<string | null> {
 type Refresh = { parts: Set<WalkPart>; firstAt: number; timer: number };
 
 export function startDesktopOffline(userId: string, given: Partial<DesktopOfflineEnv> = {}) {
+  const kept = given.kept ?? createKeptWalks(userId, { recordingLink, hasUnsent: async (id) => (await countUnsent(id)) > 0 });
   const env: DesktopOfflineEnv = {
-    kept: given.kept ?? createKeptWalks(userId, { recordingLink, hasUnsent: async (id) => (await countUnsent(id)) > 0 }),
+    kept,
+    newWalks: given.newWalks ?? createNewWalks(userId, kept),
     answers: serverAnswers,
     count: countUnsent,
     send: sendWaiting,
     isOpen: isViewerOpen,
     ...given,
   };
-  const { kept } = env;
+  const { newWalks } = env;
   desktopHooks.action = desktopAction;
+  // The list of waiting walks is known before anything is sent or added.
+  const started = newWalks.start().catch((error) => console.warn("[desktop] couldn’t read the new walks", error));
+  desktopHooks.startWalk = async (plan, later) => {
+    await started;
+    return newWalks.add(plan, later);
+  };
+  desktopHooks.dropNewWalk = newWalks.drop;
   let stopped = false;
   let shown: string | null = null;
   let showTimer = 0;
@@ -171,20 +184,36 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     if (looking || stopped) return;
     looking = true;
     try {
+      await started;
+      const fresh = (await newWalks.waiting()).filter((id) => now || waited(`new ${id}`));
       const { walks } = await kept.list();
       const waiting: string[] = [];
       for (const id of Object.keys(walks)) {
+        if (isNewWalk(id)) continue;
         if ((now || waited(`send ${id}`)) && (await env.count(id)) > 0) waiting.push(id);
       }
       const behind = Object.keys(walks).filter(
         (id) =>
           walks[id].behind &&
+          !isNewWalk(id) &&
           !refreshes.has(id) &&
           (now || waited(`read ${id}`)) &&
           (readAt.get(id) ?? 0) + REFRESH_EVERY_MS < Date.now(),
       );
-      if (waiting.length + behind.length + old.size === 0 || !(await env.answers())) return;
+      if (fresh.length + waiting.length + behind.length + old.size === 0 || !(await env.answers())) return;
       tellWorker("walkthru:server-back");
+      for (const id of fresh) {
+        if (stopped) return;
+        const wasNew = isNewWalk(id);
+        tried(`new ${id}`, await newWalks.send(id).catch(() => false));
+        if (!wasNew || isNewWalk(id)) continue;
+        // The server has the walk now: what was made in it can follow.
+        if (id in walks) waiting.push(id);
+        if (env.isOpen(id)) {
+          old.add(id);
+          retryWaitingChanges();
+        }
+      }
       for (const id of waiting) {
         if (stopped) return;
         tried(`send ${id}`, (await env.send(id).catch(() => 1)) === 0);
@@ -225,6 +254,9 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     stop() {
       stopped = true;
       delete desktopHooks.action;
+      delete desktopHooks.startWalk;
+      delete desktopHooks.dropNewWalk;
+      setNewWalks([]);
       window.clearTimeout(showTimer);
       window.clearTimeout(firstLook);
       window.clearInterval(everyLook);

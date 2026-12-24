@@ -9,7 +9,7 @@ async function changeProject(op: string, fields: Record<string, string>) {
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
     throw new Error(detail?.error ?? (response.status === 403
-      ? "You need edit access to this project." : "Could not save to the project. Try again."));
+      ? "You need edit access to this project." : "Could not save to the project. Try again."), { cause: response.status });
   }
   return response.status === 204 ? null : response.json();
 }

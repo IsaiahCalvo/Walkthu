@@ -6,6 +6,8 @@ export const KEPT_WALKS = "walkthru-desktop-walks";
 export const answerKey = (path: string) => `/__kept/answer${path}`;
 export const fileKey = (at: string) => `/__kept/file/${encodeURIComponent(at)}`;
 export const walkKey = (walkthroughId: string) => `/__kept/walk/${walkthroughId}`;
+/** Here while the server doesn't have the walk yet (new-walks.ts). */
+export const newWalkKey = (walkthroughId: string) => `/__kept/new/${walkthroughId}`;
 export const actionKey = (name: string, args: unknown[]) =>
   `/__kept/action/${name}?${encodeURIComponent(JSON.stringify(args))}`;
 

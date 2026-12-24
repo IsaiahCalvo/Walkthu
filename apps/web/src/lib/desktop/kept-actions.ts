@@ -1,6 +1,7 @@
 import { DESKTOP_SAVED_EVENT, type DesktopActionCall } from "./desktop-app";
 import { actionKey, keepJson, openKept, readKeptJson } from "./kept-store";
 import type { WalkPart } from "./kept-walks";
+import { isNewWalk } from "./new-walk-list";
 import { serverAnswers, wasSilent } from "./server-answers";
 
 // Server actions in the desktop app. Two things happen around them: the few
@@ -45,10 +46,25 @@ function walkOf(args: unknown[]): string | null {
   return typeof id === "string" ? id : null;
 }
 
+/** What makes a waiting walk on the server. */
+const MAKES_THE_WALK = new Set(["registerFloorAssetAction", "cancelFloorAssetUploadAction"]);
+
+/**
+ * Is this about a walk the server doesn't have yet? It would say there is no
+ * such walk, and the change would be dropped as refused. With no answer
+ * instead, it waits here as it does with no internet.
+ */
+function isTooEarly(name: string, args: unknown[]): boolean {
+  if (MAKES_THE_WALK.has(name)) return false;
+  const named = args.flatMap((arg) => (typeof arg === "string" ? [arg] : Array.isArray(arg) ? arg : []));
+  return [walkOf(args), ...named].some((id) => typeof id === "string" && isNewWalk(id));
+}
+
 const refused = (result: unknown) =>
   Boolean(result && typeof result === "object" && (result as { ok?: unknown }).ok === false);
 
 export async function desktopAction<T>(name: string, args: unknown[], call: DesktopActionCall<T>): Promise<T> {
+  if (isTooEarly(name, args)) return call(AbortSignal.abort());
   if (!KEPT_READS.has(name)) {
     const result = await whileServerAnswers(call, STARTS_RECORDING.test(name));
     const parts = refused(result) ? [] : savedParts(name);

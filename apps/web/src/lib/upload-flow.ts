@@ -9,6 +9,7 @@ import {
   createSignedUploadUrlAction,
   registerExistingFloorAssetAction,
   registerFloorAssetAction,
+  type NewWalkthroughIds,
 } from "@/app/actions/walkthrough-upload-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
@@ -20,7 +21,7 @@ export type UploadProgress = {
 };
 
 export type UploadResultErrorCode =
-  "unsupported_format" | "too_large" | "empty" | "network" | "server";
+  "unsupported_format" | "too_large" | "empty" | "network" | "server" | "gone";
 
 export type UploadResult =
   | { ok: true; walkthroughId: string; floorId: string; assetId?: string }
@@ -107,8 +108,12 @@ export async function putSignedUploads(
     body: Blob;
     onProgress?: (event: ProgressEvent) => void;
   }>,
+  signal?: AbortSignal,
 ) {
   const controller = new AbortController();
+  const stop = () => controller.abort();
+  if (signal?.aborted) stop();
+  signal?.addEventListener("abort", stop, { once: true });
   let firstFailure: unknown;
   const pending = uploads.map((upload) =>
     putSignedUpload({ ...upload, signal: controller.signal }).catch((error) => {
@@ -120,6 +125,7 @@ export async function putSignedUploads(
     }),
   );
   await Promise.allSettled(pending);
+  signal?.removeEventListener("abort", stop);
   if (firstFailure !== undefined) throw firstFailure;
 }
 
@@ -144,6 +150,10 @@ async function convertVisioUpload(file: File): Promise<{ file: File } | { error:
   }
 }
 
+/** A picked plan, checked and ready to send. */
+export type ReadyPlan = { file: File; preview: PdfFirstPagePreview | null };
+type Refused = Extract<UploadResult, { ok: false }>;
+
 export async function uploadAndCreateWalkthrough({
   file,
   onProgress,
@@ -151,6 +161,12 @@ export async function uploadAndCreateWalkthrough({
   file: File;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadResult> {
+  const ready = await readyPlan(file);
+  return "reason" in ready ? ready : sendNewWalkthrough(ready, { onProgress });
+}
+
+/** Everything about a new walk that needs no server. */
+export async function readyPlan(file: File): Promise<ReadyPlan | Refused> {
   // Pre-upload validation (D-08 — fast-fail before any network).
   const converted = await convertVisioUpload(file);
   if ("error" in converted) return { ok: false, reason: converted.error, code: "unsupported_format" };
@@ -211,6 +227,22 @@ export async function uploadAndCreateWalkthrough({
     }
   }
 
+  return { file, preview: pdfPreview };
+}
+
+/**
+ * Makes the walk on the server and sends its plan. With `ids` (the desktop
+ * app) a send that got no answer can be made again, and goes on with the
+ * same walk, so nothing it started is taken back here.
+ */
+export async function sendNewWalkthrough(
+  { file, preview: pdfPreview }: ReadyPlan,
+  { ids, onProgress, signal }: {
+    ids?: NewWalkthroughIds;
+    onProgress?: (p: UploadProgress) => void;
+    signal?: AbortSignal;
+  } = {},
+): Promise<UploadResult> {
   // Step 1: Server Action creates metadata rows + returns signed upload URL.
   // A thrown server action (lost connection, server error) must end as a
   // shown failure, not leave the upload card at 0% with no way out.
@@ -226,10 +258,16 @@ export async function uploadAndCreateWalkthrough({
           height: pdfPreview.height,
         }
       : undefined,
-  }).catch(() => ({ ok: false as const, reason: newWalkFailureReason(UNREACHABLE_REASON) }));
-  if (!prep.ok) {
-    return { ok: false, reason: shownReason(prep.reason), code: "server" };
+    ...(ids ? { ids } : {}),
+  }).catch(() => null);
+  if (!prep) {
+    return { ok: false, reason: newWalkFailureReason(UNREACHABLE_REASON), code: ids ? "network" : "server" };
   }
+  if (!prep.ok) {
+    return { ok: false, reason: shownReason(prep.reason), code: prep.gone ? "gone" : "server" };
+  }
+  const asset = { walkthroughId: prep.walkthroughId, floorId: prep.floorId, assetId: prep.assetId };
+  if (prep.alreadyMade) return { ok: true, ...asset };
 
   // Step 2: Browser → Storage direct PUT via XHR (gives us upload progress).
   try {
@@ -240,11 +278,12 @@ export async function uploadAndCreateWalkthrough({
     ) {
       throw new Error("PDF preview upload was not prepared.");
     }
-    await putSignedUploads([
+    // No link: the server has that file from an earlier send.
+    const uploads = [
       {
         uploadUrl: prep.uploadUrl,
         body: file,
-        onProgress: (e) => {
+        onProgress: (e: ProgressEvent) => {
           if (e.lengthComputable) {
             onProgress?.({
               percent: Math.round((e.loaded / e.total) * 100),
@@ -262,47 +301,36 @@ export async function uploadAndCreateWalkthrough({
             },
           ]
         : []),
-    ]);
+    ];
+    await putSignedUploads(uploads.filter((upload) => upload.uploadUrl), signal);
   } catch (err) {
-    await cancelFloorAssetUploadAction({
-      walkthroughId: prep.walkthroughId,
-      floorId: prep.floorId,
-      assetId: prep.assetId,
-    }).catch(() => {});
+    if (!ids) await cancelFloorAssetUploadAction(asset).catch(() => {});
     const reason = err instanceof Error ? err.message : "Upload failed";
     return { ok: false, reason, code: "network" };
   }
 
   // Step 3: Server Action registers the asset (sets floors.active_asset_id).
-  const finalize = await registerFloorAssetAction({
-    walkthroughId: prep.walkthroughId,
-    floorId: prep.floorId,
-    assetId: prep.assetId,
-  }).catch(() => ({ ok: false as const, reason: UNREACHABLE_REASON }));
-  if (!finalize.ok) {
-    await cancelFloorAssetUploadAction({
-      walkthroughId: prep.walkthroughId,
-      floorId: prep.floorId,
-      assetId: prep.assetId,
-    }).catch(() => {});
+  const finalize = await registerFloorAssetAction(ids ? { ...asset, keepWhenRefused: true } : asset).catch(() => null);
+  if (!finalize?.ok) {
+    if (!ids) await cancelFloorAssetUploadAction(asset).catch(() => {});
     return {
       ok: false,
-      reason: shownReason(finalize.reason),
-      code: "server",
+      reason: finalize ? shownReason(finalize.reason) : UNREACHABLE_REASON,
+      code: finalize || !ids ? "server" : "network",
     };
   }
-  savePdfPageRastersInBackground(file, {
-    walkthroughId: prep.walkthroughId,
-    floorId: prep.floorId,
-    sourceAssetId: prep.assetId,
-  });
+  // The desktop app does this itself, once the walk no longer waits.
+  if (!ids) saveNewWalkPages(file, asset);
+  return { ok: true, ...asset };
+}
 
-  return {
-    ok: true,
-    walkthroughId: prep.walkthroughId,
-    floorId: prep.floorId,
-    assetId: prep.assetId,
-  };
+/** Pictures of the plan's pages, for phones; nothing waits for them. */
+export function saveNewWalkPages(file: File, made: { walkthroughId: string; floorId: string; assetId: string }) {
+  savePdfPageRastersInBackground(file, {
+    walkthroughId: made.walkthroughId,
+    floorId: made.floorId,
+    sourceAssetId: made.assetId,
+  });
 }
 
 export async function uploadFloorPlanToWalkthrough({

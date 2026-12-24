@@ -3,6 +3,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
+import { desktopHooks } from "@/lib/desktop/desktop-app";
+import { setNewWalks } from "@/lib/desktop/new-walk-list";
 import type { Walkthrough } from "./home/home-types";
 import { HomeTabContent } from "./home-tab-content";
 
@@ -93,6 +95,37 @@ afterEach(() => {
   mockDelete.mockReset();
   mockRefresh.mockReset();
   mockDispatchEvent.mockReset();
+});
+
+describe("walks the server doesn't have yet (KAL-997)", () => {
+  afterEach(() => {
+    act(() => setNewWalks([]));
+    delete desktopHooks.dropNewWalk;
+  });
+
+  it("shows them on top, and reads Home again once they are sent", async () => {
+    const a = walk("sent before");
+    const waiting = walk("started offline");
+    render(<HomeTabContent {...homeProps([a])} />);
+    await act(async () => setNewWalks([waiting]));
+    expect(names()).toEqual(["started offline", "sent before"]);
+    expect(mockRefresh).not.toHaveBeenCalled();
+    await act(async () => setNewWalks([]));
+    expect(names()).toEqual(["started offline", "sent before"]);
+    expect(mockRefresh).toHaveBeenCalledOnce();
+  });
+
+  it("deletes one here, without the server", async () => {
+    const waiting = walk("started offline");
+    desktopHooks.dropNewWalk = vi.fn(async () => setNewWalks([]));
+    setNewWalks([waiting]);
+    render(<HomeTabContent {...homeProps([])} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete started offline" }));
+    await confirmDelete();
+    expect(desktopHooks.dropNewWalk).toHaveBeenCalledWith(waiting.id);
+    expect(mockDelete).not.toHaveBeenCalled();
+    expect(names()).toEqual([]);
+  });
 });
 
 describe("deleting from Home", () => {

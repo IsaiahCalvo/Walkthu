@@ -43,6 +43,19 @@ export type CreateSignedUploadUrlInput = {
     width: number;
     height: number;
   };
+  /**
+   * The desktop app starts a walk with no internet and sends it later, maybe
+   * more than once when an answer gets lost (KAL-997). It names the walk
+   * itself, so sending it again goes on with the same walk.
+   */
+  ids?: NewWalkthroughIds;
+};
+
+export type NewWalkthroughIds = {
+  walkthroughId: string;
+  floorId: string;
+  assetId: string;
+  previewAssetId: string;
 };
 
 export type CreateSignedUploadUrlResult =
@@ -51,6 +64,7 @@ export type CreateSignedUploadUrlResult =
       walkthroughId: string;
       floorId: string;
       assetId: string;
+      /** Empty when the server has this file already (only with `ids`). */
       uploadUrl: string;
       storagePath: string;
       previewPersistence?: "persisted" | "legacy";
@@ -59,8 +73,15 @@ export type CreateSignedUploadUrlResult =
         uploadUrl: string;
         storagePath: string;
       };
+      /** An earlier send made the whole walk: nothing is left to do. */
+      alreadyMade?: boolean;
     }
-  | { ok: false; reason: string };
+  | {
+      ok: false;
+      reason: string;
+      /** The walk was made, and deleted since. */
+      gone?: boolean;
+    };
 
 export type CreateExistingFloorUploadInput = CreateSignedUploadUrlInput & {
   walkthroughId: string;
@@ -229,6 +250,13 @@ export async function createSignedUploadUrlAction(
     return { ok: false, reason: "Preview metadata is only valid for PDFs." };
   }
 
+  const { ids } = input;
+  if (ids) {
+    if (!areNewWalkthroughIds(ids)) return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
+    const started = await resumeNewWalkthroughUpload({ supabase, userId: user.id, ids, preview });
+    if (started) return started;
+  }
+
   const walkthroughQuota = await assertCanCreateWalkthrough({
     supabase,
     userId: user.id,
@@ -242,10 +270,15 @@ export async function createSignedUploadUrlAction(
   });
   if (!storageQuota.ok) return { ok: false, reason: storageQuota.reason };
 
-  const walkthroughId = randomUUID();
-  const floorId = randomUUID();
-  const assetId = randomUUID();
-  const previewAssetId = preview ? randomUUID() : null;
+  const walkthroughId = ids?.walkthroughId ?? randomUUID();
+  const floorId = ids?.floorId ?? randomUUID();
+  const assetId = ids?.assetId ?? randomUUID();
+  const previewAssetId = preview ? (ids?.previewAssetId ?? randomUUID()) : null;
+  // A walk with its own ids is sent again under them, so it stays as it is:
+  // rolling it back would use the ids up.
+  const undo = async () => {
+    if (!ids) await rollbackUnfinishedWalkthroughUpload({ userId: user.id, walkthroughId, floorId, assetId });
+  };
   const organizationId = await activeOrganizationIdForUser(supabase, user.id);
 
   const storagePath = storagePathForFloorUpload({
@@ -346,12 +379,7 @@ export async function createSignedUploadUrlAction(
         fileName: input.fileName,
       },
     );
-    await rollbackUnfinishedWalkthroughUpload({
-      userId: user.id,
-      walkthroughId,
-      floorId,
-      assetId,
-    });
+    await undo();
     return {
       ok: false,
       // The storage error is database text; the cause is logged above.
@@ -384,12 +412,7 @@ export async function createSignedUploadUrlAction(
           fileName: input.fileName,
         },
       );
-      await rollbackUnfinishedWalkthroughUpload({
-        userId: user.id,
-        walkthroughId,
-        floorId,
-        assetId,
-      });
+      await undo();
       return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
@@ -413,12 +436,7 @@ export async function createSignedUploadUrlAction(
       },
     );
     if (pathErr || rebound !== true) {
-      await rollbackUnfinishedWalkthroughUpload({
-        userId: user.id,
-        walkthroughId,
-        floorId,
-        assetId,
-      });
+      await undo();
       return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
     }
   }
@@ -441,6 +459,75 @@ export async function createSignedUploadUrlAction(
             storagePath: signedPreviewStoragePath,
           }
         : undefined,
+  };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function areNewWalkthroughIds(ids: NewWalkthroughIds) {
+  const all = [ids.walkthroughId, ids.floorId, ids.assetId, ids.previewAssetId];
+  return new Set(all).size === all.length && all.every((id) => typeof id === "string" && UUID_RE.test(id));
+}
+
+/**
+ * Goes on with a walk an earlier send started but got no answer for. Null
+ * when the server has never heard of it.
+ */
+async function resumeNewWalkthroughUpload(input: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  userId: string;
+  ids: NewWalkthroughIds;
+  preview: CreateSignedUploadUrlInput["preview"];
+}): Promise<CreateSignedUploadUrlResult | null> {
+  const { supabase, userId, ids } = input;
+  const { walkthroughId, floorId, assetId } = ids;
+  const failed = (step: string, message: string) => {
+    console.error(`[createSignedUploadUrlAction] ${step}`, { walkthroughId, message });
+    return { ok: false as const, reason: UPLOAD_SAVE_FAILED_REASON };
+  };
+  const admin = createSupabaseAdminClient();
+  const { data: walk, error: walkError } = await admin
+    .from("walkthroughs")
+    .select("owner_id,deleted_at")
+    .eq("id", walkthroughId)
+    .maybeSingle();
+  if (walkError) return failed("looking for a started walk failed", walkError.message);
+  if (!walk) return null;
+  if (walk.owner_id !== userId) return failed("a started walk has another owner", "");
+  if (walk.deleted_at) return { ok: false, reason: "This document was deleted.", gone: true };
+
+  const [{ data: floor, error: floorError }, { data: assets, error: assetsError }] = await Promise.all([
+    admin.from("floors").select("active_asset_id").eq("id", floorId).maybeSingle(),
+    admin.from("floor_assets").select("id,storage_path").eq("walkthrough_id", walkthroughId).in("id", [assetId, ids.previewAssetId]),
+  ]);
+  if (floorError || assetsError) {
+    return failed("reading a started walk failed", (floorError ?? assetsError)!.message);
+  }
+  const pathOf = (id: string) => (assets ?? []).find((asset) => asset.id === id)?.storage_path as string | undefined;
+  const storagePath = pathOf(assetId) ?? "";
+  if (!floor || floor.active_asset_id) {
+    return { ok: true, walkthroughId, floorId, assetId, uploadUrl: "", storagePath, alreadyMade: true };
+  }
+  const previewPath = input.preview ? pathOf(ids.previewAssetId) : undefined;
+  if (!storagePath) return failed("a started walk has no plan", "");
+
+  const link = async (path: string): Promise<string | null> => {
+    const { data, error } = await supabase.storage.from("walkthrough-assets").createSignedUploadUrl(path);
+    if (data) return data.signedUrl;
+    // Its upload got through, only the answer didn't.
+    return /already exists|duplicate/i.test(error?.message ?? "") ? "" : null;
+  };
+  const [uploadUrl, previewUrl] = await Promise.all([link(storagePath), previewPath ? link(previewPath) : ""]);
+  if (uploadUrl === null || previewUrl === null) return failed("signing a started walk's upload failed", "");
+  return {
+    ok: true,
+    walkthroughId,
+    floorId,
+    assetId,
+    uploadUrl,
+    storagePath,
+    previewPersistence: input.preview ? (previewPath ? "persisted" : "legacy") : undefined,
+    previewUpload: previewPath ? { assetId: ids.previewAssetId, uploadUrl: previewUrl, storagePath: previewPath } : undefined,
   };
 }
 
@@ -682,9 +769,12 @@ type RegisterFloorAssetInput = {
 };
 
 export async function registerFloorAssetAction(
-  input: RegisterFloorAssetInput,
+  input: RegisterFloorAssetInput & {
+    /** Sent again after a failure (NewWalkthroughIds), so a failed check must not undo it. */
+    keepWhenRefused?: boolean;
+  },
 ): Promise<RegisterFloorAssetResult> {
-  return registerUploadedFloorAsset(input, "new-walkthrough");
+  return registerUploadedFloorAsset(input, "new-walkthrough", input.keepWhenRefused === true);
 }
 
 export async function registerExistingFloorAssetAction(
@@ -696,6 +786,7 @@ export async function registerExistingFloorAssetAction(
 async function registerUploadedFloorAsset(
   input: RegisterFloorAssetInput,
   mode: "new-walkthrough" | "existing-walkthrough",
+  keepWhenRefused = false,
 ): Promise<RegisterFloorAssetResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -740,6 +831,7 @@ async function registerUploadedFloorAsset(
   const rollbackAfterFailure = async (
     reason: string,
   ): Promise<RegisterFloorAssetResult> => {
+    if (keepWhenRefused) return { ok: false, reason };
     const rollbackResult = await rollbackUpload(rollbackInput);
     return rollbackResult.ok ? { ok: false, reason } : rollbackResult;
   };
