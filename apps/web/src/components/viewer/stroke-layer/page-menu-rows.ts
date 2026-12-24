@@ -9,8 +9,8 @@ import type { SheetPageActions } from "../floor-rail-sheets-panel";
  *   Insert page ›   Copy or move page ›   Rotate page ›
  *   ──
  *   Delete page
- * Survey's rows for things Walkthru can't do are left out: cutting, copying
- * and pasting whole pages, page templates, mirroring and Reset.
+ * Survey's rows for things Walkthru can't do are left out: page templates,
+ * mirroring and Reset.
  */
 export function pageMenuRows({
   pageKey,
@@ -62,6 +62,7 @@ export function pageMenuRows({
   if (!pageActions) return rows;
   const busy = Boolean(pageActions.pending);
   const { onRotatePage, onCopyPage, onInsertBlankPage, onStepPage, onDeletePages, visibleCount } = pageActions;
+  const { pageClipboard, onCutPages, onCopyPages, onPastePages, onResetPage, isPageTurned } = pageActions;
   rows.push("separator");
   if (onInsertBlankPage) {
     rows.push({
@@ -74,7 +75,18 @@ export function pageMenuRows({
       ],
     });
   }
+  // Pasting a cut page onto itself would do nothing.
+  const cannotPaste =
+    busy || !pageClipboard || (pageClipboard.type === "cut" && pageClipboard.keys.join() === pageKey);
   const copyOrMove: CanvasMenuItem[] = [
+    ...(onCutPages && onCopyPages && onPastePages
+      ? [
+          { label: "Cut", icon: "cut" as const, disabled: busy, onSelect: () => onCutPages([pageKey]) },
+          { label: "Copy", icon: "copy" as const, disabled: busy, onSelect: () => onCopyPages([pageKey]) },
+          { label: "Paste above", icon: "paste" as const, disabled: cannotPaste, onSelect: () => void onPastePages(pageKey, "before") },
+          { label: "Paste below", icon: "paste" as const, disabled: cannotPaste, onSelect: () => void onPastePages(pageKey, "after") },
+        ]
+      : []),
     ...(onCopyPage
       ? [{ label: "Duplicate", icon: "duplicate" as const, disabled: busy, onSelect: () => onCopyPage(pageKey) }]
       : []),
@@ -103,6 +115,9 @@ export function pageMenuRows({
       submenu: [
         { label: "Rotate left", icon: "rotateLeft", disabled: busy, onSelect: () => onRotatePage(pageKey, -1) },
         { label: "Rotate right", icon: "rotateRight", disabled: busy, onSelect: () => onRotatePage(pageKey, 1) },
+        ...(onResetPage
+          ? [{ label: "Reset", icon: "reset" as const, disabled: busy || !isPageTurned?.(pageKey), onSelect: () => onResetPage(pageKey) }]
+          : []),
       ],
     });
   }

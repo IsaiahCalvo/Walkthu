@@ -6,6 +6,7 @@ import {
   duplicatedMarks,
   duplicateStep,
   markClipboardCommand,
+  marksForPage,
   movingBounds,
   pastedMarks,
   readCopiedMarks,
@@ -177,5 +178,24 @@ describe("markClipboardCommand", () => {
     expect(markClipboardCommand(key("c", { metaKey: false }))).toBeNull();
     expect(markClipboardCommand(key("z"))).toBeNull();
     expect(markClipboardCommand(key("v", { shiftKey: true }))).toBeNull();
+  });
+});
+
+describe("marksForPage (Apply to pages)", () => {
+  const mark = { kind: "pen", stroke: { ...callout, text: undefined, geometry: { type: "centerline", segments: [box] } } } as Parameters<typeof marksForPage>[0][number];
+  const spots = (marks: ReturnType<typeof marksForPage>) => marks[0].stroke.points.slice(0, 3).map(({ xPct, yPct }) => [xPct, yPct]);
+
+  it("keeps the spot on a page of the same size", () => {
+    expect(spots(marksForPage([mark], { width: 600, height: 800 }, { width: 600, height: 800 }))).toEqual([[0.2, 0.2], [0.4, 0.2], [0.4, 0.3]]);
+  });
+
+  it("keeps the size in points on a bigger page", () => {
+    expect(spots(marksForPage([mark], { width: 600, height: 800 }, { width: 1200, height: 1600 }))).toEqual([[0.1, 0.1], [0.2, 0.1], [0.2, 0.15]]);
+  });
+
+  it("slides in from the edge of a smaller page", () => {
+    const [left, right] = spots(marksForPage([mark], { width: 600, height: 800 }, { width: 200, height: 800 }));
+    expect(right[0]).toBeCloseTo(1);
+    expect(left[0]).toBeCloseTo(0.4);
   });
 });

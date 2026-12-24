@@ -69,11 +69,13 @@ describe("shared motion names", () => {
   });
 
   it("side panels move on the panel time", () => {
+    expect(read("../components/viewer/zoom-controls.tsx")).toContain("duration-[var(--motion-panel)] ease-[var(--ease-out)]");
+    // Both rails' panels slide on Survey's own animation, with the page.
     for (const path of [
       "../components/viewer/floor-rail.tsx",
-      "../components/viewer/zoom-controls.tsx",
+      "../components/viewer/pin-layer/global-workspace-rail.tsx",
     ]) {
-      expect(read(path), path).toContain("duration-[var(--motion-panel)] ease-[var(--ease-out)]");
+      expect(read(path), path).toContain('data-panel-glide-sync=""');
     }
     // #911: the viewer's Notes slot and pin sidebar slot no longer animate
     // width or right; the panel glide moves them on MOTION_MS.panel with

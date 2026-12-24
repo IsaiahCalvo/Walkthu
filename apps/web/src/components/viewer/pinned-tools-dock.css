@@ -91,3 +91,14 @@
   position: relative;
   z-index: 6001;
 }
+
+/* Survey moves the bar clear of an open side panel, which there lies over the
+   page area. Here the area itself ends at the panels, so the bar stays put
+   (survey-engine/engine-side-room.tsx carries Survey's panel class). */
+#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-tools-area .pinned-dock-shell:not(.is-phone) {
+  transform: none;
+}
+#root:has(.left-rail[data-viewer-occluder="side"]) .pinned-tools-area .pinned-dock-shell.is-bottom:not(.is-phone) {
+  left: 12px;
+  right: 12px;
+}

@@ -759,7 +759,7 @@
 /* Keep the real toolbars and rails live while PDF.js measures page 1, showing
    Survey's centered thin progress bar until the first page paints (#445). */
 [data-fitting-pdf] [data-testid="pdf-renderer"] { opacity: 0; pointer-events: none; }
-[data-testid="viewer-viewport"]:not([data-fitting-pdf]) [data-testid="pdf-opening-progress"] { display: none; }
+[data-testid="viewer-viewport"]:not([data-fitting-pdf], [data-engine-opening]) [data-testid="pdf-opening-progress"] { display: none; }
 
 /* Survey-exact invisible hit pad around every selection grabber: visual dot
    stays 11px / 28x8px / 20px while mouse gets ~20px+ and touch gets 44px. */

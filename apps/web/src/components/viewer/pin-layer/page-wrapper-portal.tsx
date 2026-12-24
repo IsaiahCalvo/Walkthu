@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { watchPageWrappers } from "./page-wrapper-targets";
 
 // PDF settle re-rasterization can replace the page wrapper mid-session, so a
 // MutationObserver keeps the portal anchored if the target element changes
@@ -19,43 +20,16 @@ export function PortalToPageWrapper({
 
   useEffect(() => {
     const key = `${floorId}:${pageIndex}`;
-    const escapedKey =
-      typeof CSS !== "undefined" && typeof CSS.escape === "function"
-        ? CSS.escape(key)
-        : key.replace(/"/g, '\\"');
-    const selector = `[data-page-key="${escapedKey}"]`;
-    let cancelled = false;
     let current: HTMLElement | null = null;
-
-    function syncTarget() {
-      if (cancelled) return;
-      if (
-        current &&
-        current.isConnected &&
-        current.getAttribute("data-page-key") === key
-      ) {
-        return;
-      }
-      const el = document.querySelector<HTMLElement>(selector);
-      if (el !== current) {
-        current = el;
-        setTarget(el);
-      }
-    }
-
-    syncTarget();
-    if (typeof MutationObserver === "undefined") {
-      return () => {
-        cancelled = true;
-        setTarget(null);
-      };
-    }
-
-    const observer = new MutationObserver(syncTarget);
-    observer.observe(document.body, { childList: true, subtree: true });
+    const stop = watchPageWrappers((find) => {
+      if (current?.isConnected && current.getAttribute("data-page-key") === key) return;
+      const el = find(key);
+      if (el === current) return;
+      current = el;
+      setTarget(el);
+    });
     return () => {
-      cancelled = true;
-      observer.disconnect();
+      stop();
       setTarget(null);
     };
   }, [floorId, pageIndex]);

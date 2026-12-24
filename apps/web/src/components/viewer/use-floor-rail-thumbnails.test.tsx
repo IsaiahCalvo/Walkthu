@@ -186,7 +186,7 @@ describe("useFloorRailThumbnails", () => {
       );
     });
     expect(load).toHaveBeenCalledWith(
-      { assetId: "asset-1", storagePath: "w/floor.pdf" },
+      { assetId: "asset-1", storagePath: "w/floor.pdf", rail: true },
       2,
     );
     expect(renderThumbnail).not.toHaveBeenCalled();
@@ -216,7 +216,7 @@ describe("useFloorRailThumbnails", () => {
 
     await waitFor(() => {
       expect(store).toHaveBeenCalledWith(
-        { assetId: "asset-1", storagePath: "w/floor.pdf" },
+        { assetId: "asset-1", storagePath: "w/floor.pdf", rail: true },
         0,
         drawn,
       );

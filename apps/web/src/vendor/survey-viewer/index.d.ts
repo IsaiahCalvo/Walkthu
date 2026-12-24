@@ -106,3 +106,6 @@ export function pdfjsAssetOptions(
   pdfjsLib: { GlobalWorkerOptions?: { workerSrc?: string }; version?: string },
   baseHref?: string,
 ): Record<string, unknown>;
+
+/** Names a panel that covers a side of the engine; returns the release. */
+export function registerViewerSideOccluder(element: Element | null): () => void;

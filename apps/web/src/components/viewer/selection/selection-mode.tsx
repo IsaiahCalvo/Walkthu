@@ -6,7 +6,8 @@ import {
 } from "react";
 import { loadSelectMode, saveSelectMode, type SelectMode } from "@/vendor/survey-selection/selectModes";
 import type { LassoMode } from "@/vendor/survey-selection/lassoGeometry";
-import { getViewerToolHotkey, shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
+import { selectModeForKeyEvent } from "../tool-key-bindings";
+import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
 
@@ -86,12 +87,12 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
   useEffect(() => {
     if (!isActive) return;
     function onKey(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.ctrlKey || event.metaKey || shouldIgnoreViewerHotkeyTarget(event.target)) return;
-      const key = event.code === "KeyV" && event.altKey ? "v" : event.key.toLowerCase();
-      if (event.altKey && event.shiftKey || getViewerToolHotkey(key) !== "select") return;
+      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      const next = selectModeForKeyEvent(event);
+      if (!next) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      choose(event.altKey ? "lasso" : event.shiftKey ? "text" : "rectangle");
+      choose(next);
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);

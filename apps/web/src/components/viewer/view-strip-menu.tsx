@@ -5,9 +5,8 @@ import { readMarkSnapping, subscribeMarkSnapping, writeMarkSnapping } from "./se
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useDarkPages } from "./dark-pages";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
-import { usePageGrid } from "./page-grid";
-import { DarkPagesButton, HideMarksButton, PageGridButton } from "./view-tool-buttons";
-import { PaperButton, ThinLinesButton } from "./view-tool-menus";
+import { DarkPagesButton, HideMarksButton } from "./view-tool-buttons";
+import { PageGridButton, PaperButton, ThinLinesButton } from "./view-tool-menus";
 
 // Nightly "view-strip": the view tools (Page grid, Dark pages) sit in the
 // Page fit View card (view-card.tsx), as in Survey's View card off Page fit.
@@ -19,7 +18,7 @@ import { PaperButton, ThinLinesButton } from "./view-tool-menus";
 export function ViewToolButtons({ calm = false, phone = false }: { calm?: boolean; phone?: boolean } = {}) {
   const snapping = useSyncExternalStore(subscribeMarkSnapping, readMarkSnapping, () => true);
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
-  const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
+  const pageGridEnabled = useWebFeatureOn("page-grid");
   // Nightly "suite-match": Survey's Paper and Thin lines first and Hide
   // marks last, in Survey's order (view-card-layout.ts).
   const suiteMatch = useWebFeatureOn("suite-match");
@@ -31,9 +30,7 @@ export function ViewToolButtons({ calm = false, phone = false }: { calm?: boolea
       <div role="group" aria-label="View tools" className="view-card-calm__tools" data-phone={phone || undefined}>
         {suiteMatch ? <PaperButton calm /> : null}
         {suiteMatch ? <ThinLinesButton calm /> : null}
-        {pageGridEnabled ? (
-          <PageGridButton size={pageGridSize} onChoose={choosePageGrid} placement="strip" calm />
-        ) : null}
+        <PageGridButton calm />
         {phone ? (
           <div className="view-card-calm__cell-wrap">
           <button type="button" role="switch" aria-label="Snapping" aria-checked={snapping}
@@ -58,9 +55,7 @@ export function ViewToolButtons({ calm = false, phone = false }: { calm?: boolea
     <div role="group" aria-label="View tools" className="flex flex-row items-center gap-0.5">
       {suiteMatch ? <PaperButton /> : null}
       {suiteMatch ? <ThinLinesButton /> : null}
-      {pageGridEnabled ? (
-        <PageGridButton size={pageGridSize} onChoose={choosePageGrid} placement="strip" />
-      ) : null}
+      <PageGridButton />
       {darkPagesEnabled ? (
         <DarkPagesButton on={darkPagesOn} onToggle={toggleDarkPages} placement="strip" />
       ) : null}

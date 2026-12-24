@@ -6,7 +6,8 @@ import { usePageGrid } from "./page-grid";
 import { useThinLines } from "./thin-lines";
 import { PinnedToolsRailButton } from "./pinned-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
-import { DarkPagesButton, PageGridButton } from "./view-tool-buttons";
+import { DarkPagesButton } from "./view-tool-buttons";
+import { PageGridButton } from "./view-tool-menus";
 
 // The left rail's foot tools: the pinned tools button while the bar is
 // hidden, the laser and ruler, the page grid and dark pages. Share and
@@ -16,7 +17,7 @@ import { DarkPagesButton, PageGridButton } from "./view-tool-buttons";
 // either way: this rail is always mounted, so a saved choice applies on load.
 export function ViewerRailActions() {
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
-  const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
+  const [pageGridEnabled] = usePageGrid();
   const viewStripOn = useWebFeatureOn("view-strip");
   // Nightly "suite-match": the saved Thin lines level applies on load.
   useThinLines(useWebFeatureOn("suite-match"));
@@ -26,7 +27,9 @@ export function ViewerRailActions() {
       <PinnedToolsRailButton />
       <LaserRulerRailButtons />
       {pageGridEnabled && !viewStripOn ? (
-        <PageGridButton size={pageGridSize} onChoose={choosePageGrid} placement="rail" />
+        <div data-rail-extra className="relative flex justify-center">
+          <PageGridButton />
+        </div>
       ) : null}
       {darkPagesEnabled && !viewStripOn ? (
         <DarkPagesButton on={darkPagesOn} onToggle={toggleDarkPages} placement="rail" />

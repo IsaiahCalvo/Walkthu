@@ -1,4 +1,16 @@
-import { toolKeyFor } from "./tool-key-bindings";
+import {
+  LASSO_CHORD,
+  PARTIAL_ERASE_CHORD,
+  TEXT_SELECT_CHORD,
+  VARIANT_CHORDS,
+  canChangeShortcut,
+  changedShortcut,
+  chordKeycaps,
+  chordOf,
+  chordProblem,
+  saveShortcut,
+} from "./shortcut-remap";
+import { defaultKeyFor, resetToolKey, saveToolKey, toolKeyFor, variantChord } from "./tool-key-bindings";
 import { VIEWER_TOOLS, type ToolId } from "./viewer-toolbar";
 
 /** Window event that opens the keyboard shortcuts sheet. */
@@ -7,10 +19,10 @@ export const OPEN_KEYBOARD_SHORTCUTS_EVENT = "walkthrough:open-keyboard-shortcut
 export type ShortcutRow = {
   /** Keys pressed together; "Mod" is ⌘ on Apple devices and Ctrl elsewhere. */
   keys: string[];
-  /** Another way to do the same, shown after "or". */
+  /** Another way to do the same, shown beside the first. */
   orKeys?: string[];
   label: string;
-  /** A tool row: its key can be changed in the list. */
+  /** A tool row: a tool may have no key yet. */
   tool?: ToolId;
 };
 
@@ -28,10 +40,6 @@ export function isKeyboardShortcutsKey(event: {
   return event.key === "/" && (event.ctrlKey || event.metaKey);
 }
 
-export function toolLabel(tool: ToolId): string {
-  return VIEWER_TOOLS.find((entry) => entry.id === tool)?.label ?? tool;
-}
-
 /** Survey's Tools list order; a tool not named here comes after these. */
 const TOOL_ORDER: readonly ToolId[] = [
   "pan", "select", "pen", "highlighter", "eraser", "shape-rect", "shape-ellipse", "shape-polygon",
@@ -40,22 +48,25 @@ const TOOL_ORDER: readonly ToolId[] = [
 
 /** The Select and Eraser keys do more with Alt or Shift, as in Survey. */
 function toolRows(tool: ToolId, label: string): ShortcutRow[] {
-  const key = toolKeyFor(tool)?.toUpperCase();
+  const key = defaultKeyFor(tool)?.toUpperCase();
   const row: ShortcutRow = { keys: key ? [key] : [], label: tool === "select" ? "Rectangle Select" : label, tool };
   // Fixed, as Survey's: H alone is the Highlighter.
   if (tool === "hyperlink") return [{ keys: ["Shift", "H"], label }];
-  if (!key) return [row];
   if (tool === "select") {
-    return [row, { keys: ["Alt", key], label: "Lasso Select" }, { keys: ["Shift", key], label: "Text Select" }];
+    return [
+      row,
+      { keys: chordKeycaps(LASSO_CHORD), label: "Lasso Select" },
+      { keys: chordKeycaps(TEXT_SELECT_CHORD), label: "Text Select" },
+    ];
   }
-  if (tool === "eraser") return [row, { keys: ["Shift", key], label: "Partial erase" }];
+  if (tool === "eraser") return [row, { keys: chordKeycaps(PARTIAL_ERASE_CHORD), label: "Partial erase" }];
   return [row];
 }
 
 /**
- * The rows the sheet lists, in Survey's order and words. Tool keys come from
- * the same table the key handler reads, so the sheet cannot drift from what
- * the keys do. Every toolbar tool is listed, keyed first, so any of them can
+ * The rows the sheet lists, in Survey's order and words, with the keys the app
+ * starts with; shortcutKeys below says what a row answers to now. Tool keys
+ * come from the same table the key handler reads. Every toolbar tool is listed, keyed first, so any of them can
  * be given a key.
  */
 export function keyboardShortcutSections({
@@ -69,7 +80,7 @@ export function keyboardShortcutSections({
     return at === -1 ? TOOL_ORDER.length : at;
   };
   const tools = VIEWER_TOOLS.filter((tool) => !tool.id.startsWith("measure-"))
-    .toSorted((a, b) => Number(!toolKeyFor(a.id)) - Number(!toolKeyFor(b.id)) || rank(a.id) - rank(b.id));
+    .toSorted((a, b) => Number(!defaultKeyFor(a.id)) - Number(!defaultKeyFor(b.id)) || rank(a.id) - rank(b.id));
   return [
     { title: "Tools", rows: tools.flatMap((tool) => toolRows(tool.id, tool.label)) },
     {
@@ -81,7 +92,10 @@ export function keyboardShortcutSections({
               { keys: ["Mod", "-"], label: "Zoom out" },
               { keys: ["Mod", "0"], label: "Fit page" },
               { keys: ["Mod", "1"], label: "Fit width" },
+              { keys: ["Mod", "Shift", "F"], label: "Full screen" },
               { keys: ["Mod", "2"], label: "Fit height" },
+              { keys: ["Mod", "M"], label: "Keep this zoom (stop fitting)" },
+              { keys: ["Mod", "Shift", "Drag"], label: "Zoom to an area" },
             ]
           : []),
         { keys: ["Mod", "Scroll"], label: "Zoom at the pointer" },
@@ -92,6 +106,8 @@ export function keyboardShortcutSections({
               { keys: ["Page Down"], label: "Scroll down one screen" },
               { keys: ["Home"], label: "First page" },
               { keys: ["End"], label: "Last page" },
+              { keys: ["←"], orKeys: ["→"], label: "Previous or next page, with nothing selected" },
+              { keys: ["Shift", "↑"], orKeys: ["Shift", "↓"], label: "Previous or next page, with nothing selected" },
             ]
           : []),
         { keys: ["Shift", "S"], label: "Turn snapping on or off" },
@@ -100,8 +116,9 @@ export function keyboardShortcutSections({
     {
       title: "Search",
       rows: [
-        { keys: ["Mod", "G"], orKeys: ["F3"], label: "Next match" },
-        { keys: ["Shift", "Mod", "G"], orKeys: ["Shift", "F3"], label: "Previous match" },
+        { keys: ["Mod", "F"], label: "Search text" },
+        { keys: ["Enter"], orKeys: ["Mod", "G"], label: "Next match" },
+        { keys: ["Shift", "Enter"], orKeys: ["Mod", "Shift", "G"], label: "Previous match" },
       ],
     },
     {
@@ -135,6 +152,7 @@ export function keyboardShortcutSections({
       rows: [
         { keys: ["Shift", "Click"], label: "Add to the selection" },
         { keys: ["Alt", "Click"], label: "Remove from the selection" },
+        { keys: ["Space"], label: "While dragging: switch Window / Crossing" },
         { keys: ["Alt", "Drag"], label: "Move, resize or turn without snapping" },
       ],
     },
@@ -146,9 +164,89 @@ export function keyboardShortcutSections({
         { keys: ["Alt", "Shift", "A"], label: "Area" },
       ],
     },
-    { title: "Document", rows: [{ keys: ["Mod", "P"], label: "Print" }] },
+    {
+      title: "Polygon & Polyline",
+      rows: [
+        { keys: ["Click"], label: "Place the next point" },
+        { keys: ["Shift", "Click"], label: "Lock the next segment to 45°" },
+        { keys: ["Backspace"], label: "Take back the last point" },
+        { keys: ["Enter"], label: "Finish the shape" },
+        { keys: ["Esc"], label: "Discard the unfinished shape" },
+      ],
+    },
+    {
+      title: "Document",
+      rows: [
+        { keys: ["Mod", "S"], label: "Save" },
+        { keys: ["Mod", "P"], label: "Print" },
+        { keys: ["Alt", "Shift", "]"], label: "Next open document" },
+        { keys: ["Alt", "Shift", "["], label: "Previous open document" },
+      ],
+    },
     { title: "Help", rows: [{ keys: ["?"], orKeys: ["Mod", "/"], label: "Show or hide this list" }] },
   ];
+}
+
+/** One key box in the list: the app's own chord, or a tool that may have none. */
+export type ShortcutSlot = { chord: string; tool?: ToolId };
+
+/** The key boxes a row shows. */
+export function shortcutSlots(row: ShortcutRow): ShortcutSlot[] {
+  if (row.tool) return [{ chord: chordOf(row.keys), tool: row.tool }];
+  return [row.keys, ...(row.orKeys ? [row.orKeys] : [])].map((keys) => ({ chord: chordOf(keys) }));
+}
+
+export function slotCanChange(slot: ShortcutSlot): boolean {
+  return Boolean(slot.tool) || canChangeShortcut(slot.chord);
+}
+
+/** The chord a box answers to now, or "" for a tool with no key. */
+export function slotChord({ chord, tool }: ShortcutSlot): string {
+  if (tool) return toolKeyFor(tool) ?? "";
+  if ((VARIANT_CHORDS as readonly string[]).includes(chord)) return variantChord(chord);
+  return changedShortcut(chord) ?? chord;
+}
+
+/** True once the person changed this box. */
+export function slotChanged(slot: ShortcutSlot): boolean {
+  if (slot.tool) return (toolKeyFor(slot.tool) ?? "") !== (defaultKeyFor(slot.tool) ?? "");
+  return changedShortcut(slot.chord) !== null;
+}
+
+function allSlots(): ShortcutSlot[] {
+  return keyboardShortcutSections({ fitKeys: true }).flatMap((section) => section.rows.flatMap(shortcutSlots));
+}
+
+const sameSlot = (a: ShortcutSlot, b: ShortcutSlot) => (a.tool ? a.tool === b.tool : !b.tool && a.chord === b.chord);
+
+/** The slot, other than this one, that answers to a chord now. */
+function slotFor(chord: string, but: ShortcutSlot): ShortcutSlot | undefined {
+  return allSlots().find((slot) => !sameSlot(slot, but) && slotChord(slot) === chord);
+}
+
+/** Gives a box the pressed chord. Null when saved, else why not, in Survey's words. */
+export function assignShortcut(slot: ShortcutSlot, pressed: string | null, apple: boolean): string | null {
+  const problem = chordProblem(pressed);
+  if (problem) return problem;
+  const chord = pressed!;
+  if (chord === slotChord(slot)) return null;
+  // Select's and Eraser's Alt and Shift keys move with the tool's own key.
+  const moved = slot.tool === "select" ? ["alt", "shift"] : slot.tool === "eraser" ? ["shift"] : [];
+  const taken = [chord, ...(chord.length === 1 ? moved.map((mod) => `${mod}+${chord}`) : [])].find((one) => slotFor(one, slot));
+  if (taken) return `This key is already used (${chordKeycaps(taken).map((key) => keycapText(key, apple)).join(" + ")}).`;
+  if (slot.tool) saveToolKey(slot.tool, chord);
+  else saveShortcut(slot.chord, chord);
+  return null;
+}
+
+/** Puts a box's own key back. Null when done, else why not. */
+export function resetShortcut(slot: ShortcutSlot): string | null {
+  if (slot.chord && slotFor(slot.chord, slot)) {
+    return "The default key is used by another shortcut. Change that shortcut first.";
+  }
+  if (slot.tool) resetToolKey(slot.tool);
+  else saveShortcut(slot.chord, null);
+  return null;
 }
 
 /** Keycap text for one key on this device. */

@@ -357,6 +357,8 @@ export function framedImportedAnnotation(
   let next: PdfImportedAnnotation;
   if (change.kind === "resize") {
     const { anchorX, anchorY, scaleX, scaleY } = change;
+    // A PDF's own mark is drawn from its file and can't be mirrored.
+    if (scaleX <= 0 || scaleY <= 0) return null;
     // A mark on its side grows in height when the frame grows in width.
     const sideways = isRightAngle(annotation.rotation) && Math.round(annotation.rotation / 90) % 2 !== 0;
     const width = Math.max(annotation.width * (sideways ? scaleY : scaleX), GEOMETRY_EPSILON);

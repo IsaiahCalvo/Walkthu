@@ -321,6 +321,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --on-danger: var(--on-destructive);
   --font-size-xs: 10px;
   --font-size-sm: 11px;
+  --font-size-md: 12px;
   --font-size-base: 13px;
   --font-size-lg: 14px;
   --row-h: 32px;
@@ -350,7 +351,6 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
   --chrome-field-w: 72px;
   /* Survey's: room for "Dash-dot", its widest word. */
   --chrome-field-w-style: 104px;
-  --chrome-field-w-hatch: 156px;
   --chrome-field-w-arrowhead: 90px;
   --chrome-field-w-font: 104px;
   --chrome-field-w-fontsize: 62px;
@@ -799,7 +799,7 @@ html[data-dark-pages="on"] [data-page-key][data-copy-of] {
 html[data-page-grid="on"] [data-pdf-page-grid] {
   display: block;
   --page-grid-step: calc(
-    var(--page-grid-px-per-pt, 1) * var(--page-grid-step-pt, 36) * 1px
+    var(--page-grid-px-per-pt, 1) * var(--page-grid-pt, var(--page-grid-base-pt, 36)) * 1px
   );
   /* One pixel on screen: the page engine shrinks and grows this whole layer
      (--survey-page-scale is its px per point), and a line that shrank with
@@ -2477,18 +2477,22 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .value-select-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (pointer: coarse) { .value-select-menu > button { min-height: 44px; } }
 
-/* A tool's key in the shortcuts list (Survey's .shortcut-key-field): as wide
-   as its key, resting on raised; while it listens, a 2px accent edge. */
+/* A key in the shortcuts list (Survey's .shortcut-key-field): as wide as its
+   keys, resting on raised. Listening for the new keys is its focus: a 2px
+   accent edge, for a mouse as for Tab. */
 .shortcut-key-field {
-  box-sizing: border-box; min-width: 44px; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px;
-  background: var(--hover); color: var(--text-1); font-size: 12px; line-height: 24px; text-align: center; white-space: nowrap;
-  cursor: pointer; outline: none;
+  field-sizing: content;
+  box-sizing: border-box; width: auto; min-width: 44px; max-width: 160px; height: 26px; padding: 0 8px;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--hover); color: var(--text-1); font-family: var(--font-ui); font-size: 12px; line-height: 24px;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none;
+  cursor: pointer; caret-color: transparent; outline: none;
   transition: background-color var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state);
 }
-@media (hover: hover) { .shortcut-key-field:hover:not([aria-pressed="true"]) { background: var(--surface-3); } }
+.shortcut-key-field[data-empty] { color: var(--text-3); }
+@media (hover: hover) { .shortcut-key-field:hover:not(:focus, :active) { background: var(--surface-3); } }
 .shortcut-key-field:active { background: var(--pressed-2); transition: none; }
-.shortcut-key-field:is([aria-pressed="true"], :focus-visible):not(:active) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.shortcut-key-field[aria-pressed="true"]:not(:active) { background: var(--surface-2); color: var(--text-2); }
+.shortcut-key-field:focus:not(:active) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--surface-2); color: var(--text-2); }
 @media (pointer: coarse) { .shortcut-key-field { min-height: 44px; } }
 
 /* A dialog's row of picks, Survey's .paper-template-choice. */
@@ -2765,7 +2769,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .home-details-scrim {
   position: fixed; inset: 0; z-index: 260; display: flex; align-items: flex-end;
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-  background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: var(--scrim);
   overscroll-behavior: contain; touch-action: none;
   animation: wt-fade-in var(--motion-dialog, 120ms) ease-out;
 }

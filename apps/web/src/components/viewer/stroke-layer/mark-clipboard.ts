@@ -245,6 +245,50 @@ export function marksPastedInPlace(): CopiedMark[] | null {
   return copied ? shiftMarks(copied.original ?? copied.marks, 0, 0) : null;
 }
 
+/**
+ * Copies for Apply to pages (Survey): the same spot and size, in points, on
+ * a page that may be another size, held whole on that page.
+ */
+export function marksForPage<T extends CopiedMark>(
+  marks: readonly T[],
+  from: PagePoints | undefined,
+  to: PagePoints | undefined,
+): T[] {
+  if (!from || !to || (Math.abs(from.width - to.width) < 0.01 && Math.abs(from.height - to.height) < 0.01)) {
+    return shiftMarks(marks, 0, 0);
+  }
+  const kx = from.width / to.width;
+  const ky = from.height / to.height;
+  const box = marksBounds(marks.map((mark) => mark.stroke));
+  if (!box) return [];
+  // Slid in from the far edge when the new page is smaller.
+  const dx = clampShift(0, box.left * kx, box.right * kx);
+  const dy = clampShift(0, box.top * ky, box.bottom * ky);
+  const place = (point: AnnotationPoint): AnnotationPoint => ({
+    ...point,
+    xPct: round6(Math.min(1, Math.max(0, point.xPct * kx + dx))),
+    yPct: round6(Math.min(1, Math.max(0, point.yPct * ky + dy))),
+  });
+  return marks.flatMap((mark) => {
+    const source = markCanCopy(mark.stroke) ? canonicalGeometry(mark.stroke) : null;
+    if (!source) return [];
+    const geometry: CanonicalAnnotationStroke["geometry"] =
+      source.type === "centerline"
+        ? { type: "centerline", segments: source.segments.map((segment) => segment.map(place)) }
+        : { type: "outline", polygons: source.polygons.map((polygon) => polygon.map((ring) => ring.map(place))) };
+    const { shape } = mark.stroke;
+    return [{
+      ...mark,
+      stroke: {
+        ...mark.stroke,
+        ...(shape?.midpoint ? { shape: { ...shape, midpoint: place(shape.midpoint) } } : {}),
+        points: mark.stroke.points.map(place),
+        geometry,
+      },
+    }];
+  });
+}
+
 /** Test hook. */
 export function clearCopiedMarks() {
   imported = null;
