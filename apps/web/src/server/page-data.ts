@@ -17,6 +17,7 @@ import {
   rowsFromPublicShareBundle,
   type PublicShareBundleRow,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
+import { withCategoriesAndPlaces } from "@/lib/walkthrough-read-model/public-share-categories";
 import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/public-share-asset-urls";
 import { hashShareToken } from "@/lib/share-links-server";
 import { createStorageUrlSigner } from "@/lib/walkthrough-read-model/storage-urls";
@@ -154,7 +155,7 @@ export async function handleSharedWalkthroughDataRequest(
   }
 
   const details = await assemblePublicShareDetails({
-    rows: bundle.rows,
+    rows: await withCategoriesAndPlaces(supabase, bundle.rows),
     signer: createPublicShareStorageUrlSigner(token),
   });
 
@@ -231,10 +232,14 @@ export async function handleSurveyProjectWalkDataRequest(
     return Response.json({ error: "Not found." }, { status: 404 });
   }
 
-  const signer = createStorageUrlSigner(createSupabaseAdminClient(), {
+  const admin = createSupabaseAdminClient();
+  const signer = createStorageUrlSigner(admin, {
     signedUrlTtlSeconds: PROJECT_WALK_URL_TTL_SECONDS,
   });
-  const details = await assemblePublicShareDetails({ rows: bundle.rows, signer });
+  const details = await assemblePublicShareDetails({
+    rows: await withCategoriesAndPlaces(admin, bundle.rows),
+    signer,
+  });
 
   return Response.json({
     details,

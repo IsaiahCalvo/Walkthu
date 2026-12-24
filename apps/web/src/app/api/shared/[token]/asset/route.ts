@@ -6,6 +6,7 @@ import {
   type PublicShareFloorRow,
   type PublicShareMediaRow,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
+import { publicShareCategoryIcon } from "@/lib/walkthrough-read-model/public-share-categories";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -272,6 +273,14 @@ async function resolvePublicShareAsset(
   for (const media of bundle.rows.mediaAssets ?? []) {
     const asset = assetFromMedia(storagePath, media);
     if (asset) return asset;
+  }
+
+  if (await publicShareCategoryIcon(supabase, bundle.rows, storagePath)) {
+    return {
+      storagePath,
+      filename: basename(storagePath),
+      contentType: contentTypeForStoragePath(storagePath),
+    };
   }
 
   return null;
