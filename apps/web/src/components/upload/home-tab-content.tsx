@@ -88,6 +88,7 @@ import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { DialogExitHost } from "@/components/dialog-presence";
+import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home-over-walk";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -263,6 +264,16 @@ function HomeTab({
     if (homeSection !== "settings") setListSection(homeSection);
   }, [homeSection]);
   const shownSection = homeSection === "settings" ? listSection : homeSection;
+  // Asked for from an open walk: drawn over the walk, not over Home.
+  const [overWalk, setOverWalk] = useState<{ which: HomeWindow; open: boolean } | null>(null);
+  useHomeWindowAsked((which) => {
+    setOverWalk({ which, open: true });
+    if (which === "storage") setPicker("storage");
+    else setSettingsSection("general");
+  });
+  if (homeSection === "settings" && overWalk) setOverWalk(null);
+  const settingsOverWalk = homeSection !== "settings" && overWalk?.which === "settings";
+  const settingsOpen = homeSection === "settings" || (settingsOverWalk && overWalk.open);
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
     return parseSettingsSection(searchParams?.get("tab")) ?? "general";
   });
@@ -321,6 +332,11 @@ function HomeTab({
     }
     const query = params.toString();
     router.replace?.(query ? `/?${query}` : "/", { scroll: false });
+  }
+
+  function closeSettings() {
+    if (homeSection === "settings") selectHomeSection(listSection);
+    else setOverWalk({ which: "settings", open: false });
   }
 
   function openUpgradeSettings() {
@@ -999,7 +1015,7 @@ function HomeTab({
   );
 
   // Settings fades out over the dialog exit time, as Survey's (KAL-907 round 5).
-  const [settingsShown] = useExitPresence(homeSection === "settings", 120);
+  const [settingsShown] = useExitPresence(settingsOpen, 120);
   // Rename stays for its fade out too (Survey's DialogCard exit).
   const shownRename = useKeptWhileLeaving(renameTarget, DIALOG_EXIT_MS);
   // New / Import stays for its fade out too, showing what it showed.
@@ -1072,7 +1088,7 @@ function HomeTab({
       /> : null}
 
       {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} onOpenDocuments={() => selectHomeSection("home")} />}
-      {shownPicker && <NewDocumentPicker
+      {shownPicker && <OverWalk on={overWalk?.which === "storage"}><NewDocumentPicker
         open={picker !== null}
         storageOnly={shownPicker === "storage"}
         initialSource={importSource(shownPicker)}
@@ -1087,7 +1103,7 @@ function HomeTab({
         onNewDocument={() => setMaking("document")}
         onNewProject={() => setMaking("project")}
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
-      />}
+      /></OverWalk>}
       {making === "document" ? <NewDocumentDialog
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
         onClose={() => setMaking(null)}
@@ -1127,19 +1143,21 @@ function HomeTab({
         </div>
       ) : null}
       {settingsShown ? (
-        // It stays while it fades (leaving); on a phone Back closes it
-        // (components/dialog-presence.tsx).
-        <DialogExitHost onBack={homeSection === "settings" ? () => selectHomeSection(listSection) : undefined}>
+        <OverWalk on={settingsOverWalk}>
+        {/* It stays while it fades (leaving); on a phone Back closes it
+            (components/dialog-presence.tsx). */}
+        <DialogExitHost onBack={settingsOpen ? closeSettings : undefined}>
           <SettingsView
-            leaving={homeSection !== "settings"}
+            leaving={!settingsOpen}
             user={user}
             workspace={workspace}
             section={settingsSection}
             onSectionChange={setSettingsSection}
             onWorkspaceChanged={refreshWorkspace}
-            onClose={() => selectHomeSection(listSection)}
+            onClose={closeSettings}
           />
         </DialogExitHost>
+        </OverWalk>
       ) : null}
       <div
         className="min-h-0 flex-1"

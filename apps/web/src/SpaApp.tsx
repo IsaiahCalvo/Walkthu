@@ -88,7 +88,7 @@ function RouteSwitch({
     return <GuestRoute />;
   }
   if (pathname === "/try") {
-    return <TryRoute signedIn={Boolean(user)} />;
+    return <TryRoute signedIn={Boolean(user)} oauthProviders={oauthProviders} />;
   }
   if (pathname === "/settings" || pathname === "/settings/") {
     return <SettingsAliasRoute />;

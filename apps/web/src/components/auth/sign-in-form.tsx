@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
@@ -42,7 +42,11 @@ type SignInFormProps = {
  * field in the page, so Tab reaches the password first; on touch it keeps a
  * 44px tap area (#689).
  */
-export function SignInPasswordField({ forgotHref }: { forgotHref?: string }) {
+export function SignInPasswordField({ forgotHref, onForgot }: {
+  forgotHref?: string;
+  /** In the sign-in dialog the reset card shows in place. */
+  onForgot?: (event: MouseEvent) => void;
+}) {
   return (
     <div
       className={
@@ -71,6 +75,7 @@ export function SignInPasswordField({ forgotHref }: { forgotHref?: string }) {
       {forgotHref ? (
         <Link
           href={forgotHref}
+          onClick={onForgot}
           data-forgot-password=""
           className={`${AUTH_QUIET_LINK} relative col-start-2 row-start-1 justify-self-end text-[12px] font-medium pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5 pointer-coarse:after:content-['']`}
         >

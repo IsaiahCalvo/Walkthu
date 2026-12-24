@@ -306,8 +306,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   useMarksHiddenGuard(suiteMatch && isActive);
 
   const viewerMode = useMemo(
-    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite, locked }),
-    [deviceFile, editInvite, locked, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
+    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite, locked, sharedLink: modeProp === "readonly" ? initialData : undefined }),
+    [deviceFile, editInvite, initialData, locked, mode, modeProp, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
   // Survey's displayed zoom: 100% = 1 px per point. (Walkthru's old 100% was
   // 96/72 px per point, so the same view reads 4/3 higher here.)
@@ -441,16 +441,14 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               footerAction={mode === "edit" ? <ViewerRailActions /> : null}
               onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
-                mode !== "edit" && !locked ? undefined : (
-                  <PhoneRailFoot
-                    walkthroughId={initialData.id}
-                    title={name}
-                    floors={initialData.floors}
-                    activeFloorId={activeSheetEntry?.floorId ?? null}
-                    canShare
-                    canDraw={mode === "edit"}
-                  />
-                )
+                <PhoneRailFoot
+                  walkthroughId={initialData.id}
+                  title={name}
+                  floors={initialData.floors}
+                  activeFloorId={activeSheetEntry?.floorId ?? null}
+                  canShare
+                  canDraw={mode === "edit"}
+                />
               }
             />
 

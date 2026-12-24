@@ -44,6 +44,9 @@ type Props = {
   actions: TabActions;
   /** A walk the phone's More menu asks to rename; the strip owns the dialog. */
   renameAsked?: { walkthroughId: string; name: string } | null;
+  /** Saves a new name in place of the account's own save: files kept on
+   * this device (guest-home.tsx). Null when saved, else why not. */
+  onRename?: (walkthroughId: string, name: string) => Promise<string | null>;
   isNightly?: boolean;
   onActivateHome: () => void;
   onActivateWalkthrough: (walkthroughId: string, index: number) => void;
@@ -68,6 +71,7 @@ export function TabStrip({
   state,
   actions,
   renameAsked = null,
+  onRename,
   isNightly,
   onActivateHome,
   onActivateWalkthrough,
@@ -88,6 +92,7 @@ export function TabStrip({
     name: string,
     expectedName: string,
   ): Promise<string | null> {
+    if (onRename) return onRename(walkthroughId, name);
     // With no connection the rename is kept on this device and goes up by
     // itself when the connection is back (#1029).
     const result = await saveWalkthroughRename({ walkthroughId, name, expectedName });
@@ -104,7 +109,8 @@ export function TabStrip({
   }
   useEffect(() => listenForWalkthroughRenamesInOtherTabs(), []);
   // The strip is up for the whole session: send renames an earlier visit kept.
-  useEffect(() => resumePendingWalkthroughRenames(), []);
+  const ownRenames = !onRename;
+  useEffect(() => (ownRenames ? resumePendingWalkthroughRenames() : undefined), [ownRenames]);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {

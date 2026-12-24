@@ -10,8 +10,7 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 
 /**
  * The one dialog scrim, and the dialog shell's rules with it (Survey's
- * DialogCard and useFocusTrap): Survey's scrim under an 8px blur
- * (DIALOG_SCRIM). Every dialog leaves the way it came, as Survey's DialogCard
+ * DialogCard and useFocusTrap): the plain dark scrim (DIALOG_SCRIM). Every dialog leaves the way it came, as Survey's DialogCard
  * does: when it leaves the page the scrim fades out and the card fades and
  * shrinks to 0.98 over --motion-dialog-exit on the ease-in curve
  * (lib/exit-copy.ts).

@@ -217,6 +217,29 @@ export function ConnectedServices({ email }: { email: string }) {
   );
 }
 
+/** With no account there is one row, as in Survey: the account to sign in to. */
+export function GuestServices({ onSignIn }: { onSignIn?: () => void }) {
+  return (
+    <section aria-labelledby="connected-services-heading">
+      <h3 id="connected-services-heading" className="mb-4 text-[15px] font-bold tracking-[-0.02em] text-[var(--ink)]">Connected services</h3>
+      <p className="-mt-2 mb-4 text-[12.5px] leading-[1.5] text-[var(--text-3)]">The accounts linked to your Kal Voe account.</p>
+      <div data-linked-account="kalvoe" data-state="none"
+        className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-3)]">
+            <span className="size-2.5 rounded-full bg-[var(--accent)]" />
+          </span>
+          <span className="min-w-0">
+            <span className="mb-0.5 block text-[14px] font-semibold text-[var(--ink)]">Kal Voe account</span>
+            <span className="block text-[12px] text-[var(--ink-muted)]">Not signed in</span>
+          </span>
+        </div>
+        <button type="button" className={SETTINGS_BUTTON_SM} onClick={onSignIn}>Sign in</button>
+      </div>
+    </section>
+  );
+}
+
 function MicrosoftMark() {
   return <svg width="20" height="20" viewBox="0 0 16 16"><rect width="7.5" height="7.5" fill="#f25022" /><rect x="8.5" width="7.5" height="7.5" fill="#7fba00" /><rect y="8.5" width="7.5" height="7.5" fill="#00a4ef" /><rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#ffb900" /></svg>;
 }

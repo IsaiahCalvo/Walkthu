@@ -19,6 +19,7 @@ import { Spinner } from "@/components/spinner";
 import { ValueSelect } from "@/components/ui/value-select";
 import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client";
 import { PROJECT_NAME_MAX, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
+import { makeProjectJobFile } from "@/lib/suite/project-job-file";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { makeJobFile } from "./job-file-menu-item";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -27,12 +28,17 @@ export type SendTarget = "plot" | "survey";
 
 const APP_NAMES: Record<SendTarget, string> = { plot: "Plot", survey: "Survey" };
 const NEW_PROJECT = "new";
+const NO_PROJECT = "none";
+const WHAT = [
+  { value: "document", label: "This document" },
+  { value: "project", label: "The whole project" },
+];
 const LABEL = `${DIALOG_LABEL} mb-1.5 block`;
 
 /**
  * Send to Plot or Send to Survey, the one Send window with the same words in
- * all three apps (Survey's SuiteSendDialog.jsx): the file's name, one
- * question, which project it goes to, and Cancel then Send. The Share menu
+ * all three apps (Survey's SuiteSendDialog.jsx). A document goes on its own
+ * ("No project"), into a project, or with its whole project. The Share menu
  * and Home's document menu both open it.
  */
 export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateNews }: {
@@ -46,7 +52,10 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
   const app = APP_NAMES[target];
   const [projects, setProjects] = useState<ProjectEntry[]>([]);
   const [list, setList] = useState<"loading" | "ready" | "failed">("loading");
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(NO_PROJECT);
+  /** The project the document is in, when this person can edit it. */
+  const [ownProject, setOwnProject] = useState("");
+  const [what, setWhat] = useState("document");
   const [newName, setNewName] = useState("");
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
@@ -76,7 +85,10 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
         found.push(...page.projects.filter(({ role }) => role === "editor" || role === "owner"));
         setProjects([...found]);
         // The project the walk is in already is the likely one.
-        if (!picked.current && found.some(({ id }) => id === page.linkedProjectId)) setProjectId(page.linkedProjectId!);
+        if (found.some(({ id }) => id === page.linkedProjectId)) {
+          setOwnProject(page.linkedProjectId!);
+          if (!picked.current) setProjectId(page.linkedProjectId!);
+        }
         offset = page.nextOffset !== null && page.nextOffset > offset ? page.nextOffset : null;
       }
       setList("ready");
@@ -112,8 +124,11 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
     if (projectId === NEW_PROJECT) nameField.current?.focus({ preventScroll: true });
   }, [projectId]);
 
-  const isNew = projectId === NEW_PROJECT;
-  const ready = isNew ? Boolean(newName.trim()) : Boolean(projectId);
+  const whole = what === "project";
+  const isNew = !whole && projectId === NEW_PROJECT;
+  // Until the list says which project the document is in, "No project" is not
+  // an answer yet.
+  const ready = isNew ? Boolean(newName.trim()) : projectId !== NO_PROJECT || picked.current || list !== "loading";
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -124,18 +139,21 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
     setSending(true);
     setProblem("");
     try {
-      const { blob, warning } = await makeJobFile(walkthroughId, title);
-      let selectedId = projectId;
+      const { blob, warning } = whole
+        ? await makeProjectJobFile(projects.find(({ id }) => id === ownProject)!, makeJobFile)
+        : await makeJobFile(walkthroughId, title);
+      let selectedId = whole ? ownProject : projectId === NO_PROJECT ? null : projectId;
       if (isNew) {
         const project = await createSuiteProject(newName);
         selectedId = project.id;
         setProjects((current) => [project, ...current]);
         setProjectId(project.id);
       }
-      await linkProjectWalk(selectedId, walkthroughId);
+      if (selectedId && !whole) await linkProjectWalk(selectedId, walkthroughId);
+      const sentAs = whole ? projects.find(({ id }) => id === ownProject)!.name : title;
       const transfer = await uploadSuiteTransfer({
-        projectId: selectedId, targetApp: target, title: title.trim().slice(0, 200) || "Walkthrough",
-        blob, sourceId: walkthroughId,
+        projectId: selectedId, targetApp: target, title: sentAs.trim().slice(0, 200) || "Walkthrough",
+        blob, sourceId: whole ? ownProject : walkthroughId,
       });
       const url = suiteTransferUrl(target, selectedId, transfer);
       const opened = Boolean(tab && !tab.closed);
@@ -158,7 +176,7 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
   return createPortal(
     <DialogScrim
       onClose={onClose}
-      className="z-[1000] backdrop-blur-none!"
+      className="z-[1000]"
       onPointerDown={(event) => { pressedScrim.current = event.target === event.currentTarget; }}
       onClick={(event) => {
         // A press on the dim closes it (#1082), but never throws typing or a
@@ -191,14 +209,34 @@ export function SendToAppDialog({ walkthroughId, title, target, onClose, onLateN
             </div>
           ) : (
             <>
+              {ownProject ? (
+                <div className="mb-3">
+                  <span aria-hidden="true" className={LABEL}>What to send</span>
+                  <ValueSelect
+                    label="What to send"
+                    className="w-full"
+                    options={WHAT}
+                    value={what}
+                    disabled={sending}
+                    onChange={(value) => {
+                      setWhat(value);
+                      setProblem("");
+                    }}
+                  />
+                </div>
+              ) : null}
               <span aria-hidden="true" className={LABEL}>Project</span>
               <ValueSelect
                 label="Project"
                 className="w-full"
-                placeholder={list === "loading" && !projects.length ? "Loading projects…" : "Choose a project"}
-                options={[...projects.map(({ id, name }) => ({ value: id, label: name })), { value: NEW_PROJECT, label: "New project…" }]}
-                value={projectId}
-                disabled={sending}
+                placeholder="Loading projects…"
+                options={[
+                  { value: NO_PROJECT, label: "No project" },
+                  ...projects.map(({ id, name }) => ({ value: id, label: name })),
+                  { value: NEW_PROJECT, label: "New project…" },
+                ]}
+                value={whole ? ownProject : ready || isNew ? projectId : ""}
+                disabled={sending || whole}
                 onChange={(value) => {
                   picked.current = true;
                   setProjectId(value);

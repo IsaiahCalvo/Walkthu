@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import { AccountMenu } from "@/components/account-menu";
 import { HomeIcon } from "@/components/upload/home/home-icons";
-import { accountFace, accountName } from "@/lib/account-face";
+import { accountFace, accountName, GUEST } from "@/lib/account-face";
 import { ToolbarsGlyph, ToolbarsMenu } from "@/vendor/survey-viewer/src/components/ToolbarsMenu.jsx";
 import { cancelToolBarFold, foldToolBar } from "@/vendor/survey-viewer/src/utils/toolBarFold.js";
 import {
@@ -141,13 +141,14 @@ function HistoryButton({ round, active, onClick }: { round: boolean; active: boo
 
 /** Your picture: a press opens the account menu, as on Home. */
 function RailAccount({ account, walkthroughId, band }: { account: WalkAccount; walkthroughId: string; band: boolean }) {
-  const { user, onOpenHome } = account;
+  const { onOpenHome } = account;
+  const user = account.user ?? GUEST;
   const face = accountFace(user);
   return (
     <AccountMenu
-      user={user}
+      user={account.user}
       beside={band ? "panel" : "rail"}
-      status={<SyncStatusMenuRow walkthroughId={walkthroughId} />}
+      status={account.user ? <SyncStatusMenuRow walkthroughId={walkthroughId} /> : null}
       onSettings={() => onOpenHome("section=settings")}
       onStorage={() => onOpenHome("storage=1")}
       onShortcuts={() => window.dispatchEvent(new Event(OPEN_KEYBOARD_SHORTCUTS_EVENT))}
@@ -162,7 +163,7 @@ function RailAccount({ account, walkthroughId, band }: { account: WalkAccount; w
             aria-haspopup="menu"
             aria-expanded={open}
             data-testid="rail-account"
-            data-tip={open ? "" : user.email ?? accountName(user)}
+            data-tip={open ? "" : account.user ? user.email ?? accountName(user) : "Not signed in"}
             data-tip-side={band ? "above" : "right"}
             onClick={onClick}
             className="grid size-6 cursor-pointer place-items-center rounded-full text-[10px] font-semibold leading-none transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)] hover:shadow-[0_0_0_2px_var(--bg-elev-3)] active:shadow-[0_0_0_2px_var(--edge)] active:duration-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-['']"
@@ -172,10 +173,13 @@ function RailAccount({ account, walkthroughId, band }: { account: WalkAccount; w
           </button>
           {/* On the face's edge at 4:30; a 14px target keeps off the face's
               centre, so a press on the picture opens the account menu. A
-              finger never lands on it: the menu says the save status then. */}
-          <span data-avatar-sync-badge="" className="absolute left-[13.49px] top-[13.49px] z-[1] pointer-coarse:pointer-events-none">
-            <SyncStatusAvatarBadge walkthroughId={walkthroughId} side={band ? "up" : "right"} />
-          </span>
+              finger never lands on it: the menu says the save status then.
+              A file kept on this device syncs nowhere, so it has none. */}
+          {account.user ? (
+            <span data-avatar-sync-badge="" className="absolute left-[13.49px] top-[13.49px] z-[1] pointer-coarse:pointer-events-none">
+              <SyncStatusAvatarBadge walkthroughId={walkthroughId} side={band ? "up" : "right"} />
+            </span>
+          ) : null}
         </span>
       )}
     />
@@ -189,7 +193,7 @@ export function RailFootAccount({
   band,
   history,
 }: {
-  /** None on a public link or a file kept on this device. */
+  /** None on a public link. */
   account: WalkAccount | null;
   walkthroughId: string;
   band: boolean;

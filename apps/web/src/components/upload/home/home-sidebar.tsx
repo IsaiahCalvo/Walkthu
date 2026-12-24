@@ -25,7 +25,7 @@ import {
   type HomeView,
   type HomeViewCounts,
 } from "./home-views";
-import { accountFace, accountName } from "@/lib/account-face";
+import { accountFace, accountName, GUEST } from "@/lib/account-face";
 
 // Survey's side menu (KAL-789, KAL-907): a 168px column on the ground with
 // 16px 10px padding, the app's name (15px bold, a 7px dot) on top, 18px to
@@ -117,7 +117,7 @@ export function EditorialSidebar({
 }: {
   section: HomeSection;
   user?: SettingsUser;
-  /** With no account: Sign in, where the picture would be (Survey's). */
+  /** With no account: what stands where the picture would (ProfileMenu). */
   guest?: ReactNode;
   onStorage?: () => void;
   /** Where Documents puts its count and Select on a phone's first header
@@ -358,11 +358,13 @@ function ChevronIcon({ open }: { open: boolean }) {
  * The account button at the rail's foot: your picture, name and plan. It
  * opens the account menu the open walk's rail opens too (account-menu.tsx).
  */
-function ProfileMenu({ user, onChange, onStorage }: {
-  user: SettingsUser;
+export function ProfileMenu({ user: account, onChange, onStorage }: {
+  /** Null with no account: the Guest face and menu, as in Survey. */
+  user: SettingsUser | null;
   onChange: (section: HomeSection) => void;
   onStorage?: () => void;
 }) {
+  const user = account ?? GUEST;
   const name = accountName(user);
   const face = accountFace(user);
   const online = useOnline();
@@ -371,13 +373,13 @@ function ProfileMenu({ user, onChange, onStorage }: {
     // button with 4px 6px padding, its 24px picture 7px from the words.
     <div className="relative mt-2.5 border-t border-[var(--rule)] pt-2.5 phone:mt-0 phone:border-0 phone:pt-0">
       <AccountMenu
-        user={user}
+        user={account}
         onSettings={() => onChange("settings")}
         onArchive={() => onChange("archive")}
         onStorage={onStorage}
         onShortcuts={() => window.dispatchEvent(new Event(OPEN_HOME_SHORTCUTS_EVENT))}
         renderFace={({ ref, open, onClick }) => (
-          <button ref={ref} type="button" aria-label="Open account menu" data-tip={user.email} aria-haspopup="menu" aria-expanded={open}
+          <button ref={ref} type="button" aria-label="Open account menu" data-tip={account ? user.email : "Not signed in"} aria-haspopup="menu" aria-expanded={open}
             data-account-open={open ? "true" : undefined}
             className={`${ROW} h-auto! gap-[7px]! px-1.5! py-1! phone:min-h-0! phone:p-0! phone:rounded-full phone:after:absolute phone:after:-inset-2 phone:after:content-[''] ${open ? "bg-[var(--surface-3)] text-[var(--ink)]" : RAIL_OFF}`}
             onClick={onClick}>
@@ -385,7 +387,9 @@ function ProfileMenu({ user, onChange, onStorage }: {
               style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
             <span className="min-w-0 phone:hidden">
               <span className="block truncate text-[12px] font-semibold leading-[1.15] text-[var(--ink)]">{name}</span>
-              <span className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{online ? "Synced" : "Offline"} · <span className="capitalize">{user.accountPlan}</span></span>
+              <span className="block truncate text-[11px] leading-[13px] text-[var(--ink-muted)]">{account
+                ? <>{online ? "Synced" : "Offline"} · <span className="capitalize">{account.accountPlan}</span></>
+                : "On this device"}</span>
             </span>
           </button>
         )}

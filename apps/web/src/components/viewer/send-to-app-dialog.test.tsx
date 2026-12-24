@@ -84,10 +84,9 @@ it("lists every project you can edit, past the server's first fifty", async () =
   show();
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Project" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("Choose a project"));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("No project"));
   fireEvent.click(screen.getByRole("button", { name: "Project" }));
-  expect(screen.getAllByRole("option").map((row) => row.textContent)).toEqual(["First", "Fifty-first", "New project…"]);
-  expect(sendButton().disabled).toBe(true);
+  expect(screen.getAllByRole("option").map((row) => row.textContent)).toEqual(["No project", "First", "Fifty-first", "New project…"]);
 });
 
 it("makes a new project on the way, and a refusal stays in the window with the project picked", async () => {
@@ -122,7 +121,7 @@ it("says what was left out, and gives the link when the browser stopped the new 
     .mockResolvedValueOnce(new Response(null, { status: 204 }));
   upload.mockResolvedValueOnce("t1");
   show({ onClose });
-  await waitFor(() => expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("Choose a project"));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("No project"));
   pick("First");
   await act(async () => { fireEvent.click(sendButton()); });
   expect((screen.getByRole("link", { name: "Open Plot" }) as HTMLAnchorElement).href).toContain("project=a&transfer=t1");
@@ -139,7 +138,7 @@ it("still says a send failed when its window was closed first", async () => {
     .mockResolvedValueOnce(page([{ id: "a", name: "First", role: "owner" }]))
     .mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
   const { unmount } = show({ onLateNews });
-  await waitFor(() => expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("Choose a project"));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Project" }).textContent).toBe("No project"));
   pick("First");
   fireEvent.click(sendButton());
   expect(sendButton().textContent).toBe("Sending…");
@@ -157,4 +156,51 @@ it("offers to try again when the projects don't load", async () => {
   await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   pick("First");
   expect(sendButton().disabled).toBe(false);
+});
+
+it("sends the document on its own when no project is picked", async () => {
+  const location = { href: "" };
+  const open = vi.spyOn(window, "open").mockReturnValue({ location, opener: window, closed: false, close: vi.fn() } as unknown as Window);
+  fetchMock.mockResolvedValueOnce(page([{ id: "a", name: "First", role: "owner" }])).mockResolvedValueOnce(new Response("ZIP"));
+  upload.mockResolvedValueOnce("t1");
+  show({ target: "survey" });
+  // Which project it is in is not known yet, so Send waits.
+  expect(sendButton().disabled).toBe(true);
+  await waitFor(() => expect(sendButton().disabled).toBe(false));
+  expect(screen.queryByRole("button", { name: "What to send" })).toBeNull();
+  await act(async () => { fireEvent.click(sendButton()); });
+  expect(upload).toHaveBeenLastCalledWith(expect.objectContaining({ projectId: null, title: "Site walk", sourceId: "walk" }));
+  expect(location.href).toContain("transfer=t1");
+  expect(location.href).not.toContain("project=");
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  open.mockRestore();
+});
+
+it("sends the whole project: every document in it, in one job file", async () => {
+  const open = vi.spyOn(window, "open").mockReturnValue({ location: { href: "" }, opener: window, closed: false, close: vi.fn() } as unknown as Window);
+  const jobFile = async (id: string, name: string) => {
+    const { default: JSZip } = await import("jszip");
+    const zip = new JSZip();
+    zip.file("package.json", JSON.stringify({
+      format: "kalvoe.job", version: 1, sourceApp: "walkthru", job: { suiteJobId: id, name },
+      pages: [{ pageId: "P01", file: "pages/P01.pdf", pageIndex: 0, title: "Floor 1" }], items: [], annotations: [], media: [],
+    }));
+    zip.file("library.json", "[]");
+    zip.file("pages/P01.pdf", name);
+    return new Response(await zip.generateAsync({ type: "arraybuffer" }));
+  };
+  fetchMock
+    .mockResolvedValueOnce(Response.json({ projects: [{ id: "a", name: "Harbor Tower", role: "owner" }], previousOffset: null, nextOffset: null, linkedProjectId: "a" }))
+    .mockResolvedValueOnce(Response.json({ walks: [{ id: "w1", name: "East" }, { id: "w2", name: "West" }], documents: [], drawings: [] }))
+    .mockResolvedValueOnce(await jobFile("w1", "East"))
+    .mockResolvedValueOnce(await jobFile("w2", "West"));
+  upload.mockResolvedValueOnce("t1");
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "What to send" }));
+  expect(screen.getAllByRole("option").map((row) => row.textContent)).toEqual(["This document", "The whole project"]);
+  fireEvent.click(screen.getByRole("option", { name: "The whole project" }));
+  expect((screen.getByRole("button", { name: "Project" }) as HTMLButtonElement).disabled).toBe(true);
+  await act(async () => { fireEvent.click(sendButton()); });
+  await waitFor(() => expect(upload).toHaveBeenLastCalledWith(expect.objectContaining({ projectId: "a", title: "Harbor Tower", sourceId: "a" })));
+  open.mockRestore();
 });

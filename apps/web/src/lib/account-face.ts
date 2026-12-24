@@ -16,6 +16,9 @@ export function accountFace(user: Account): { initials: string; fill: string; in
   return { initials: initialsOf(name), fill: userColorFill(user.id || name), ink: "#1c1f26" };
 }
 
+/** No account: the same picture and menu, for "Guest", as in Survey and Plot. */
+export const GUEST: Account = { id: null, displayName: "Guest", email: null };
+
 function initialsOf(name: string) {
   const parts = name.split("@")[0].split(/[\s._-]+/).map((part) => part.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
   if (parts.length < 2) return (parts[0]?.slice(0, 2) || "?").toUpperCase();

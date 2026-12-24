@@ -7,7 +7,6 @@ import { AUTH_LINK } from "@/components/auth/auth-look";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("./globals.css");
 const landingNext = read("./page.tsx");
-const landingSpa = read("../spa/pages.tsx");
 const homeSidebar = read("../components/upload/home/home-sidebar.tsx");
 const searchField = read("../components/upload/home/home-search-field.tsx");
 
@@ -19,8 +18,8 @@ describe("links drawn as buttons take the button steps (#945)", () => {
     expect(lists.length).toBe(4);
   });
 
-  it("the landing page's Sign in and Create account links opt in, in both page copies", () => {
-    for (const source of [landingNext, landingSpa]) {
+  it("the page for a sign-in service that did not answer opts in", () => {
+    for (const source of [landingNext]) {
       expect(source).toMatch(/className=\{AUTH_PRIMARY\} data-state-control>\s*Sign in/);
       expect(source).toMatch(/className=\{AUTH_PROVIDER\} data-state-control>\s*Create account/);
     }

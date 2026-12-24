@@ -454,8 +454,9 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
       invite: viewOnlyInvite,
       editInvite,
       locked,
+      sharedLink: modeProp === "readonly" ? initialData : undefined,
     }),
-    [deviceFile, editInvite, locked, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
+    [deviceFile, editInvite, initialData, locked, mode, modeProp, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
 
   return (
@@ -595,7 +596,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
               }
               onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
-                mode !== "edit" && !locked ? undefined : <PhoneRailFoot
+                <PhoneRailFoot
                   walkthroughId={initialData.id}
                   title={name}
                   floors={initialData.floors}

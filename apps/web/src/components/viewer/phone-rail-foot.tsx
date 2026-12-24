@@ -46,6 +46,7 @@ export function PhoneRailFoot({
   /** More's drawing choices matter only where marks can be drawn. */
   canDraw: boolean;
 }) {
+  const sharedLink = useViewerMode().sharedLink !== undefined;
   if (!canShare && !canDraw) return null;
   return (
     <div data-testid="phone-rail-foot" className="flex flex-col items-center gap-[5px]">
@@ -59,7 +60,8 @@ export function PhoneRailFoot({
         />
       ) : null}
       {canDraw ? <PhoneMoreMenu walkthroughId={walkthroughId} title={title} /> : null}
-      <PhoneRailAccount walkthroughId={walkthroughId} />
+      {/* Someone on a public link has no account here. */}
+      {sharedLink ? null : <PhoneRailAccount walkthroughId={walkthroughId} />}
     </div>
   );
 }

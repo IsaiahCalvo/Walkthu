@@ -45,6 +45,13 @@ export function isSessionCheckOutageRedirect(dest: string): boolean {
   }
 }
 
+/**
+ * The sign-in dialog over Home (components/auth/auth-dialog.tsx) shows a
+ * sign-in action's answer ("/auth?error=…") in its own card. It says true
+ * when it took the address, so the page is not left for it.
+ */
+export const authRedirect: { inPlace: ((dest: string) => boolean) | null } = { inPlace: null };
+
 const SIGNED_OUT_MESSAGE = "Your sign-in expired. Sign in again to keep saving.";
 
 function isSignInRedirect(dest: string): boolean {
@@ -142,6 +149,7 @@ async function callServerAction<T>(
         moduleId === AUTH_ACTIONS_MODULE ||
         dest.startsWith("/auth")
       ) {
+        if (moduleId === AUTH_ACTIONS_MODULE && authRedirect.inPlace?.(dest)) return undefined as T;
         // Auth transitions change session cookies and root shell state, so do a
         // clean document navigation to re-bootstrap cleanly.
         window.location.assign(dest);

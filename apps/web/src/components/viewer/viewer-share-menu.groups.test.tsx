@@ -91,4 +91,32 @@ describe("the Share menu's groups", () => {
     expect(menu.className).toContain("max-w-[min(22rem,calc(100vw-16px))]");
     expect(menu.className).not.toMatch(/(^|\s)w-56(\s|$)/);
   });
+
+  describe("for someone who can only view (KAL-1001)", () => {
+    const menuFor = (mode: Parameters<typeof ViewerModeProvider>[0]["value"]) => {
+      render(
+        <ViewerModeProvider value={mode}>
+          <ViewerActiveStateProvider value={{ walkthroughId: "w1", isActive: true }}>
+            <ViewerShareMenu walkthroughId="w1" title="Plan" floors={pdfFloors} activeFloorId="f1" />
+          </ViewerActiveStateProvider>
+        </ViewerModeProvider>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+      return rows(screen.getByRole("menu", { name: "Share or export" })).filter((row) => row !== "|");
+    };
+
+    it("exports and prints with an invite, and never shares, sends, copies or saves back", () => {
+      const list = menuFor({ mode: "readonly", invite: true });
+      expect(list.slice(0, 5)).toEqual(["Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)"]);
+      expect(list.join(" ")).not.toMatch(/Share…|Send to|job file|Sync|Excel on|Save back/);
+    });
+
+    it("exports and prints on a public link, with nothing that needs an account", () => {
+      expect(menuFor({ mode: "readonly", sharedLink: { id: "w1" } as never })).toEqual(["Export PDF…", "Print…"]);
+    });
+
+    it("keeps every row on a locked document you own", () => {
+      expect(menuFor({ mode: "readonly", locked: true })[0]).toBe("Share…");
+    });
+  });
 });

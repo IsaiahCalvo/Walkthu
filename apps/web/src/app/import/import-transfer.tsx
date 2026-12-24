@@ -53,7 +53,8 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
   const [done, setDone] = useState<Imported | null>(null);
   const sourceId = transferId || plotJobId;
   const fromPlot = !transferId && Boolean(plotJobId);
-  const valid = SUITE_UUID.test(projectId) && SUITE_UUID.test(sourceId);
+  // A document sent on its own has no project in its link (KAL-1001).
+  const valid = SUITE_UUID.test(sourceId) && (projectId ? SUITE_UUID.test(projectId) : !fromPlot);
   useEffect(() => {
     if (!valid) return;
     let active = true;
