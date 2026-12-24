@@ -273,6 +273,26 @@ export function RecordingToggle({
     return () => window.removeEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
   }, []);
 
+  // A crash leaves its take open on the server, so this screen first shows it
+  // as another screen's. Once this device has saved that take it is over:
+  // Start comes back without a press on End it (KAL-1005).
+  const clearSavedTakeRef = useRef<(recordingId: string) => void>(() => {});
+  useEffect(() => {
+    clearSavedTakeRef.current = (recordingId) => {
+      if (!elsewhere || recordingId !== activeRecordingId) return;
+      onActiveRecordingChange(null);
+      onActiveRecordingPausedChange(false);
+    };
+  });
+  useEffect(() => {
+    function onUploaded(event: Event) {
+      const id = (event as CustomEvent<PendingRecordingUploadedDetail>).detail?.recordingId;
+      if (id) clearSavedTakeRef.current(id);
+    }
+    window.addEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+    return () => window.removeEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+  }, []);
+
   const syncServerStepsRef = useRef(syncServerSteps);
   useEffect(() => {
     syncServerStepsRef.current = syncServerSteps;

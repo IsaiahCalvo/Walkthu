@@ -41,6 +41,7 @@ vi.mock("@/lib/pending-recordings", () => ({
   saveRecordingToDevice: vi.fn(),
 }));
 
+import { announcePendingRecordingUploaded } from "@/lib/pending-recording-events";
 import { RecordingToggle } from "./recording-toggle";
 
 const WALKTHROUGH = "11111111-1111-4111-8111-111111111111";
@@ -112,6 +113,17 @@ describe("a take another screen is making (#596)", () => {
     await act(async () => {});
     expect(mocks.endAction).toHaveBeenCalledWith({ recordingId: RECORDING });
     expect(await screen.findByRole("button", { name: "Start" })).toBeTruthy();
+  });
+
+  it("gives Start back once this device has saved the take a crash left open (KAL-1005)", async () => {
+    render(<Harness initialActive={RECORDING} />);
+    await act(async () => announcePendingRecordingUploaded("33333333-3333-4333-8333-333333333333"));
+    expect(screen.getByTestId("recording-elsewhere")).toBeTruthy();
+
+    await act(async () => announcePendingRecordingUploaded(RECORDING));
+    expect(screen.queryByTestId("recording-elsewhere")).toBeNull();
+    expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
+    expect(mocks.endAction).not.toHaveBeenCalled();
   });
 
   it("keeps Pause and Stop for the take this screen started", async () => {
