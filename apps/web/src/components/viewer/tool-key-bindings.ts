@@ -3,9 +3,8 @@ import type { ToolId } from "./viewer-toolbar";
 
 // Tool keys the person picked, as in Survey's shortcut remapping: any
 // toolbar tool can take a letter or digit in the keyboard shortcuts list.
-// Saved on this device. Survey forwards every remapped key event; Walkthru
-// changes only tool keys, read straight by the key handler, so nothing else
-// can be caught by a remap.
+// Saved on this device and read straight by the key handler. Every other
+// shortcut's own keys live in shortcut-bindings.ts.
 
 /** Tool keys out of the box. */
 export const DEFAULT_TOOL_KEYS = {
@@ -126,7 +125,7 @@ export function assignToolKey(
   if (!isToolKey(key)) return "Press a letter or a number.";
   const owner = toolKeyTable()[key];
   if (owner === tool) return null;
-  if (owner) return `${key.toUpperCase()} is already ${toolLabel(owner)}.`;
+  if (owner) return `This key is already used by ${toolLabel(owner)}.`;
   const next = { ...loadOverrides() };
   if (key === defaultKeyFor(tool)) delete next[tool];
   else next[tool] = key;
@@ -143,7 +142,7 @@ export function resetToolKey(
   if (key) {
     const owner = toolKeyTable()[key];
     if (owner && owner !== tool) {
-      return `${key.toUpperCase()} is now ${toolLabel(owner)}. Change that first.`;
+      return `The default key is used by ${toolLabel(owner)}. Change that shortcut first.`;
     }
   }
   const next = { ...loadOverrides() };

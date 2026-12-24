@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { DIALOG_CARD, buttonClass } from "../dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
 import { DialogCloseButton } from "@/components/dialog-close-button";
+import { canFullScreen } from "./full-screen";
 import {
   OPEN_KEYBOARD_SHORTCUTS_EVENT,
+  chordText,
   isAppleKeyboard,
   isKeyboardShortcutsKey,
   keyboardShortcutSections,
-  keycapText,
   toolLabel,
+  type ShortcutChord,
   type ShortcutRow,
 } from "./keyboard-shortcuts";
+import { assignShortcut, canAssignShortcut, eventChord, resetShortcut, shortcutBinding, shortcutUsing, usedBy } from "./shortcut-bindings";
 import {
   TOOL_KEYS_EVENT,
   assignToolKey,
@@ -22,6 +25,7 @@ import {
   resetToolKey,
 } from "./tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
+import { useIsDeviceFile } from "./viewer-mode";
 import { useScrollEdges } from "./scroll-more-hint";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { ToolId } from "./viewer-toolbar";
@@ -29,101 +33,159 @@ import type { ToolId } from "./viewer-toolbar";
 /** The card takes focus, not its Close button, so no ring shows on open. */
 const focusCard = (card: HTMLDivElement | null) => card?.focus({ preventScroll: true });
 
-/** A key the app owns: plain words in the key's slot (Survey's .shortcut-key-fixed). */
-function Keys({ keys, apple }: { keys: string[]; apple: boolean }) {
-  return (
-    <kbd className="inline-block h-[26px] min-w-[44px] px-2 text-center font-sans text-[12px] leading-6 text-[var(--text-muted)]">
-      {keys.map((key) => keycapText(key, apple)).join(" + ")}
-    </kbd>
-  );
-}
-
 /** Survey's row: 40px, 13px words, the keys at the right. */
 const ROW = "flex min-h-10 items-center justify-between gap-3 px-0.5 py-1";
 
-function Row({ row, apple }: { row: ShortcutRow; apple: boolean }) {
+/**
+ * One key box, Survey's: click it, then press the new keys. A key the app or
+ * the mouse owns is plain words in the same slot (.shortcut-key-fixed).
+ */
+function KeyBox({ name, text, listening, onListen, onPress }: {
+  name: string;
+  /** Null for a tool with no key. */
+  text: string | null;
+  listening: boolean;
+  onListen: (listen: boolean) => void;
+  /** The new keys; false keeps listening. */
+  onPress: (event: ReactKeyboardEvent) => boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      aria-pressed={listening}
+      // While it listens, Escape only stops listening (not the list).
+      data-own-escape={listening ? "" : undefined}
+      onClick={() => onListen(!listening)}
+      onBlur={() => {
+        if (listening) onListen(false);
+      }}
+      onKeyDown={(event) => {
+        if (!listening) return;
+        // Keeps the key from also running its shortcut or closing the list.
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === "Escape" || onPress(event)) onListen(false);
+      }}
+      className="shortcut-key-field"
+    >
+      {listening ? "Press keys…" : text ?? <span className="text-[var(--text-muted)]">Add key</span>}
+    </button>
+  );
+}
+
+function ResetButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={`Reset shortcut for ${label}`} onClick={onClick} className={buttonClass("word")}>
+      Reset
+    </button>
+  );
+}
+
+type RowProps = {
+  row: ShortcutRow;
+  apple: boolean;
+  /** The box that listens for new keys. */
+  listening: string | null;
+  onListen: (id: string | null) => void;
+  onError: (message: string) => void;
+};
+
+function Row({ row, apple, listening, onListen, onError }: RowProps) {
+  const listen = (id: string) => (on: boolean) => {
+    if (on) onError("");
+    onListen(on ? id : null);
+  };
   return (
     <li className={ROW}>
-      <span className="select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>
-      <span className="flex flex-wrap items-center justify-end gap-1 text-[12px] text-[var(--text-muted)]">
-        <Keys keys={row.keys} apple={apple} />
-        {row.orKeys ? <Keys keys={row.orKeys} apple={apple} /> : null}
+      <span className="min-w-0 select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>
+      <span className="flex flex-wrap items-center justify-end gap-1">
+        {row.tool ? (
+          <ToolKey row={row} tool={row.tool} listening={listening} onListen={listen} onError={onError} />
+        ) : row.chords.map((each, index) => (
+          <Fragment key={each.id}>
+            {index > 0 ? <span className="select-none text-[12px] text-[var(--text-muted)]">or</span> : null}
+            {canAssignShortcut(each.chord) ? (
+              <ChordKey each={each} label={row.label} apple={apple} listening={listening} onListen={listen} onError={onError} />
+            ) : (
+              <kbd className="shortcut-key-fixed">{chordText(each.chord, apple)}</kbd>
+            )}
+          </Fragment>
+        ))}
       </span>
     </li>
   );
 }
 
-/** A tool row: click its key, then press a new one (Survey's remapping). */
-function ToolRow({
-  row,
-  tool,
-  listening,
-  onListen,
-  onError,
-}: {
-  row: ShortcutRow;
-  tool: ToolId;
-  listening: boolean;
-  onListen: (tool: ToolId | null) => void;
+function ChordKey({ each, label, apple, listening, onListen, onError }: {
+  each: ShortcutChord;
+  label: string;
+  apple: boolean;
+  listening: string | null;
+  onListen: (id: string) => (on: boolean) => void;
   onError: (message: string) => void;
 }) {
-  const key = row.keys[0] ?? null;
+  const chord = shortcutBinding(each);
   return (
-    <li className={ROW}>
-      <span className="select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>
-      <span className="flex shrink-0 items-center gap-1">
-        {!isDefaultToolKey(tool) ? (
-          <button
-            type="button"
-            aria-label={`Reset the key for ${row.label}`}
-            onClick={() => onError(resetToolKey(tool, toolLabel) ?? "")}
-            className={buttonClass("word")}
-          >
-            Reset
-          </button>
-        ) : null}
-        <button
-          type="button"
-          aria-label={`Key for ${row.label}`}
-          aria-pressed={listening}
-          // While it listens, Escape only stops listening (not the list).
-          data-own-escape={listening ? "" : undefined}
-          onClick={() => {
+    <>
+      <KeyBox
+        name={`Shortcut for ${label}: ${chordText(chord, apple)}`}
+        text={chordText(chord, apple)}
+        listening={listening === each.id}
+        onListen={onListen(each.id)}
+        onPress={(event) => {
+          const pressed = eventChord(event.nativeEvent);
+          if (!pressed) return false;
+          const error = assignShortcut(each, pressed);
+          onError(error ?? "");
+          return !error;
+        }}
+      />
+      {chord !== each.chord ? <ResetButton label={label} onClick={() => onError(resetShortcut(each) ?? "")} /> : null}
+    </>
+  );
+}
+
+/** A tool's key is one letter or number; Backspace takes it away. */
+function ToolKey({ row, tool, listening, onListen, onError }: {
+  row: ShortcutRow;
+  tool: ToolId;
+  listening: string | null;
+  onListen: (id: string) => (on: boolean) => void;
+  onError: (message: string) => void;
+}) {
+  const id = `tool:${tool}`;
+  return (
+    <>
+      <KeyBox
+        name={`Shortcut for ${row.label}`}
+        text={row.chords[0]?.chord.toUpperCase() ?? null}
+        listening={listening === id}
+        onListen={onListen(id)}
+        onPress={(event) => {
+          if (event.key === "Backspace" || event.key === "Delete") {
+            clearToolKey(tool);
             onError("");
-            onListen(listening ? null : tool);
-          }}
-          onBlur={() => {
-            if (listening) onListen(null);
-          }}
-          onKeyDown={(event) => {
-            if (!listening) return;
-            // Keeps the key from also switching tools or closing the list.
-            event.preventDefault();
-            event.stopPropagation();
-            if (event.key === "Escape") {
-              onListen(null);
-              return;
+            return true;
+          }
+          if (event.altKey || event.ctrlKey || event.metaKey) {
+            if (!["Alt", "Control", "Meta", "AltGraph"].includes(event.key)) {
+              onError("A tool’s key is one letter or number, with no Ctrl or ⌘.");
             }
-            if (event.key === "Backspace" || event.key === "Delete") {
-              clearToolKey(tool);
-              onListen(null);
-              return;
-            }
-            if (event.altKey || event.ctrlKey || event.metaKey) {
-              onError("Tool keys are one letter or number, with no Ctrl or ⌘.");
-              return;
-            }
-            if (event.key.length !== 1) return;
-            const error = assignToolKey(tool, event.key, toolLabel);
-            onError(error ?? "");
-            if (!error) onListen(null);
-          }}
-          className="shortcut-key-field"
-        >
-          {listening ? "Press a key…" : key ?? <span className="text-[var(--text-muted)]">Add key</span>}
-        </button>
-      </span>
-    </li>
+            return false;
+          }
+          if (event.key.length !== 1) return false;
+          const key = event.key.toLowerCase();
+          const owner = /^[0-9]$/.test(key) ? null : shortcutUsing(key, id);
+          const error = owner ? usedBy(owner) : assignToolKey(tool, key, toolLabel);
+          onError(error ?? "");
+          return !error;
+        }}
+      />
+      {!isDefaultToolKey(tool) ? (
+        <ResetButton label={row.label} onClick={() => onError(resetToolKey(tool, toolLabel) ?? "")} />
+      ) : null}
+    </>
   );
 }
 
@@ -146,7 +208,8 @@ export function KeyboardShortcutsSheet({
   initialOpen?: boolean;
 } = {}) {
   const [open, setOpen] = useState(initialOpen);
-  const [listeningTool, setListeningTool] = useState<ToolId | null>(null);
+  const [listening, setListening] = useState<string | null>(null);
+  const deviceFile = useIsDeviceFile();
   const [keyError, setKeyError] = useState("");
   const [, setKeysVersion] = useState(0);
   // Nightly "suite-match": list Survey's fit keys, which work then.
@@ -214,30 +277,27 @@ export function KeyboardShortcutsSheet({
         />
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-[clamp(14px,4vw,24px)] pb-[clamp(14px,4vw,24px)]">
           <p className="mb-4 select-none text-[13px] leading-[1.2] text-[var(--text-muted)]">
-            To change a tool’s key, click it, then press the new one. Backspace removes it.
+            To change a shortcut, click it, then press the new keys. Backspace takes a tool’s key away.
           </p>
-          {keyError ? <p role="alert" className="mb-4 text-[13px] text-[var(--danger-text)]">{keyError}</p> : null}
+          {/* Stays in view: the key that was refused may be far down the list. */}
+          {keyError ? <p role="alert" className="sticky top-0 z-[3] mb-2 bg-[var(--bg-elev-1)] pb-2 pt-1 text-[13px] text-[var(--danger-text)]">{keyError}</p> : null}
           <div className="flex flex-col gap-5">
-          {keyboardShortcutSections({ fitKeys: suiteMatch }).map((section) => (
+          {keyboardShortcutSections({ fitKeys: suiteMatch, fullScreen: canFullScreen(), tabs: !deviceFile }).map((section) => (
             <section key={section.title}>
               <h3 className="mb-2.5 select-none text-[11px] font-semibold leading-[1.2] text-[var(--text-secondary)]">
                 {section.title}
               </h3>
               <ul className="divide-y divide-[var(--rule)]">
-                {section.rows.map((row) =>
-                  row.tool ? (
-                    <ToolRow
-                      key={row.tool}
-                      row={row}
-                      tool={row.tool}
-                      listening={listeningTool === row.tool}
-                      onListen={setListeningTool}
-                      onError={setKeyError}
-                    />
-                  ) : (
-                    <Row key={row.label} row={row} apple={apple} />
-                  ),
-                )}
+                {section.rows.map((row) => (
+                  <Row
+                    key={row.label}
+                    row={row}
+                    apple={apple}
+                    listening={listening}
+                    onListen={setListening}
+                    onError={setKeyError}
+                  />
+                ))}
               </ul>
             </section>
           ))}
