@@ -57,6 +57,26 @@ async function managed(supabase: Supabase, userId: string, walkthroughId: string
   });
 }
 
+/** When the owner (key "") and each person who joined (key = invite id) last
+ * opened the walk, or null when the database can't say. */
+async function lastOpens(supabase: Supabase, walkthroughId: string): Promise<Map<string, string> | null> {
+  try {
+    const { data, error } = await supabase.rpc("walkthrough_member_activity", { p_walkthrough_id: walkthroughId });
+    if (error || !Array.isArray(data)) return null;
+    return new Map(
+      (data as { share_id: string | null; last_opened_at: string }[]).map((row) => [row.share_id ?? "", row.last_opened_at]),
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** Joining is itself an open, and older ones were not kept. */
+function withLastOpened(invite: WalkthroughInvite, opens: Map<string, string> | null): WalkthroughInvite {
+  if (!opens || invite.state !== "joined") return invite;
+  return { ...invite, lastOpenedAt: opens.get(invite.id) ?? invite.joinedAt };
+}
+
 export async function listWalkthroughInvitesAction(input: {
   walkthroughId: string;
 }): Promise<ListWalkthroughInvitesResult> {
@@ -65,22 +85,28 @@ export async function listWalkthroughInvitesAction(input: {
   const access = await managed(supabase, user.id, input.walkthroughId);
   if (!access) return NOT_FOUND;
 
-  const { data, error } = await supabase
-    .from("walkthrough_shares")
-    .select(INVITE_ROW_COLUMNS)
-    .eq("walkthrough_id", access.walkthroughId)
-    .is("revoked_at", null)
-    .order("created_at", { ascending: true });
+  const [{ data, error }, opens] = await Promise.all([
+    supabase
+      .from("walkthrough_shares")
+      .select(INVITE_ROW_COLUMNS)
+      .eq("walkthrough_id", access.walkthroughId)
+      .is("revoked_at", null)
+      .order("created_at", { ascending: true }),
+    lastOpens(supabase, access.walkthroughId),
+  ]);
   if (error) {
     console.warn("[invites:list] failed", error.message);
     return { ok: false, reason: "Couldn't load invites. Try again." };
   }
   return {
     ok: true,
-    invites: ((data as WalkthroughInviteRow[] | null) ?? []).map((row) => inviteFromRow(row)),
-    owner: access.ownerId === user.id
-      ? { id: user.id, name: user.displayName, email: user.email, you: true }
-      : { id: access.ownerId, name: null, email: null, you: false },
+    invites: ((data as WalkthroughInviteRow[] | null) ?? []).map((row) => withLastOpened(inviteFromRow(row), opens)),
+    owner: {
+      ...(access.ownerId === user.id
+        ? { id: user.id, name: user.displayName, email: user.email, you: true }
+        : { id: access.ownerId, name: null, email: null, you: false }),
+      ...(opens ? { lastOpenedAt: opens.get("") ?? null } : {}),
+    },
   };
 }
 

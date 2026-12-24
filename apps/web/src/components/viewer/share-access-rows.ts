@@ -1,20 +1,28 @@
 import type { WalkthroughInvite, WalkthroughOwner } from "@/lib/walkthrough-invites";
 
 /** How the people in Document access are ordered (Survey's ACCESS_SORTS). */
-export type AccessSort = "role" | "name";
+export type AccessSort = "role" | "name" | "activity";
 export const ACCESS_SORTS: readonly { value: AccessSort; label: string }[] = [
   { value: "role", label: "Role" },
   { value: "name", label: "Name" },
+  { value: "activity", label: "Activity" },
 ];
 
 const ROLE_RANK: Record<WalkthroughInvite["role"], number> = { editor: 0, viewer: 1 };
+
+/** Newest first; someone with no time comes last. */
+const openedMs = (invite: WalkthroughInvite) => Date.parse(invite.lastOpenedAt ?? "") || 0;
 
 /** The people who joined, in the picked order. The owner's row is drawn first. */
 export function sortMembers(invites: readonly WalkthroughInvite[], sort: AccessSort): WalkthroughInvite[] {
   const byName = (a: WalkthroughInvite, b: WalkthroughInvite) => a.email.localeCompare(b.email);
   return invites
     .filter((invite) => invite.state === "joined")
-    .sort((a, b) => (sort === "role" ? ROLE_RANK[a.role] - ROLE_RANK[b.role] : 0) || byName(a, b));
+    .sort((a, b) => {
+      if (sort === "role") return ROLE_RANK[a.role] - ROLE_RANK[b.role] || byName(a, b);
+      if (sort === "activity") return openedMs(b) - openedMs(a) || byName(a, b);
+      return byName(a, b);
+    });
 }
 
 /** Invites nobody has opened yet, or that ended unopened. */

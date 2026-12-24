@@ -24,6 +24,7 @@ const fake = vi.hoisted(() => {
   const state = {
     calls: [] as Call[],
     results: new Map<string, Result[]>(),
+    rpc: vi.fn(async (_name: string, _args: unknown): Promise<Result> => ({ data: [], error: null })),
     invoke: vi.fn(async (_name: string, _options: unknown) => ({ data: { ok: true } as unknown, error: null as unknown })),
   };
   function next(table: string, op: string): Result {
@@ -46,6 +47,7 @@ const fake = vi.hoisted(() => {
   }
   const client = {
     from: (table: string) => builder(table),
+    rpc: state.rpc,
     functions: { invoke: state.invoke },
   };
   return { state, client };
@@ -107,6 +109,30 @@ describe("Invite by email", () => {
       ["viewer", "joined"],
     ]);
     expect(fake.state.calls).toContainEqual({ table: "walkthrough_shares", op: "is", args: ["revoked_at", null] });
+  });
+
+  it("says when the owner and each person who joined last opened the walk", async () => {
+    const joined = { ...ROW, accepted_at: "2026-12-03T01:00:00Z" };
+    const invites = { data: [ROW, { ...joined, id: "inv-2" }, { ...joined, id: "inv-3" }], error: null };
+    queue("walkthrough_shares:select", invites, invites);
+    fake.state.rpc.mockResolvedValueOnce({
+      data: [
+        { share_id: null, last_opened_at: "2026-12-20T00:00:00Z" },
+        { share_id: "inv-2", last_opened_at: "2026-12-19T00:00:00Z" },
+      ],
+      error: null,
+    });
+    const result = await listWalkthroughInvitesAction({ walkthroughId: "wt-1" });
+    expect(fake.state.rpc).toHaveBeenCalledWith("walkthrough_member_activity", { p_walkthrough_id: "wt-1" });
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.owner.lastOpenedAt).toBe("2026-12-20T00:00:00Z");
+    // Joined before opens were kept: joining was an open.
+    expect(result.invites.map((i) => i.lastOpenedAt)).toEqual([undefined, "2026-12-19T00:00:00Z", "2026-12-03T01:00:00Z"]);
+
+    // The list still loads when the times can't be read.
+    fake.state.rpc.mockRejectedValueOnce(new Error("no signal"));
+    const without = await listWalkthroughInvitesAction({ walkthroughId: "wt-1" });
+    expect(without.ok && [without.owner.lastOpenedAt, without.invites[1].lastOpenedAt]).toEqual([undefined, undefined]);
   });
 
   it("lists an unopened invite past its end date as expired, wherever it sits in the list", async () => {
