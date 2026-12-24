@@ -1,5 +1,10 @@
 import { turnPoint, snapRotationDegrees } from "./rotation";
 import { readMarkSnapping } from "./mark-snapping";
+import {
+  MIN_RESIZE_PAGE_UNITS,
+  clampResizeScale,
+} from "@/vendor/survey-viewer/src/utils/resizeMinimum.js";
+import { lockAspectToBiggerMove } from "@/vendor/survey-viewer/src/utils/snapGuides.js";
 import { svgScreenTransform } from "../svg-screen-transform";
 import {
   clientPointToLocalFraction,
@@ -154,6 +159,8 @@ export function transformForSession(
   freeRotation = false,
   /** Alt: the mark grows from its centre, both sides at once (Survey, Drawboard). */
   fromCentre = false,
+  /** Page drawing px in one page unit, for Survey's smallest size (4 units). */
+  pxPerUnit = 1,
 ): StrokeTransform {
   if (session.mode === "move") {
     return {
@@ -180,6 +187,25 @@ export function transformForSession(
   const frameAngle = session.initialStroke.rotationDeg ?? 0;
   current = turnPoint(current,center,-frameAngle);
   const handle = session.handle ?? "br";
+  // A grabber pulled past the opposite side flips the mark, never thinner
+  // than Survey's floor on the way through (resizeMinimum.js). A text box
+  // keeps room for one character.
+  const minSize = Math.max(
+    MIN_RESIZE_PAGE_UNITS * pxPerUnit,
+    session.initialStroke.text?.fontSizePx ?? 0,
+  );
+  const clampX = (scale: number) => clampResizeScale(scale, { rawSize: session.bbox.width, minSize });
+  const clampY = (scale: number) => clampResizeScale(scale, { rawSize: session.bbox.height, minSize });
+  const along = (at: number, from: number, to: number) =>
+    Math.abs(from - to) < 1e-9 ? 1 : (at - to) / (from - to);
+  const resized = (anchor: { x: number; y: number }, scaleX: number, scaleY: number): StrokeTransform => ({
+    kind: "resize",
+    anchorX: turnPoint(anchor, center, frameAngle).x,
+    anchorY: turnPoint(anchor, center, frameAngle).y,
+    ...(frameAngle ? { frameAngle } : {}),
+    scaleX,
+    scaleY,
+  });
   if (isResizeEdge(handle)) {
     const edges = resizeEdgePoints(session.bbox);
     const opposite: Record<ResizeEdge, ResizeEdge> = { mt: "mb", mb: "mt", ml: "mr", mr: "ml" };
@@ -187,16 +213,12 @@ export function transformForSession(
     const anchor = fromCentre ? center : edges[opposite[handle]];
     const vertical = handle === "mt" || handle === "mb";
     const scale = vertical
-      ? Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y))
-      : Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
-    return {
-      kind: "resize",
-      anchorX: turnPoint(anchor,center,frameAngle).x,
-      anchorY: turnPoint(anchor,center,frameAngle).y,
-      ...(frameAngle ? {frameAngle} : {}),
-      scaleX: vertical ? 1 : scale,
-      scaleY: vertical ? scale : 1,
-    };
+      ? clampY(along(current.y, start.y, anchor.y))
+      : clampX(along(current.x, start.x, anchor.x));
+    // Survey: Shift on a side grabber scales the other way with it, about
+    // the middle of the side that stays put.
+    const across = snapRotation ? Math.abs(scale) : 1;
+    return resized(anchor, vertical ? across : scale, vertical ? scale : across);
   }
   const corners = resizeCornerPoints(session.bbox);
   const anchorKey: Record<ResizeCorner, ResizeCorner> = {
@@ -207,18 +229,12 @@ export function transformForSession(
   };
   const start = corners[handle];
   const anchor = fromCentre ? center : corners[anchorKey[handle]];
-  const scaleX = Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
-  const scaleY = Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
+  let scaleX = along(current.x, start.x, anchor.x);
+  let scaleY = along(current.y, start.y, anchor.y);
   // Survey: a corner stretches freely; Shift keeps the proportions by
   // following the bigger move. Pictures and stamps always keep them.
-  const keep = snapRotation || cornerKeepsProportions(session.initialStroke);
-  const scale = Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY;
-  return {
-    kind: "resize",
-    anchorX: turnPoint(anchor,center,frameAngle).x,
-    anchorY: turnPoint(anchor,center,frameAngle).y,
-    ...(frameAngle ? {frameAngle} : {}),
-    scaleX: keep ? scale : scaleX,
-    scaleY: keep ? scale : scaleY,
-  };
+  if (snapRotation || cornerKeepsProportions(session.initialStroke)) {
+    ({ scaleX, scaleY } = lockAspectToBiggerMove(scaleX, scaleY));
+  }
+  return resized(anchor, clampX(scaleX), clampY(scaleY));
 }

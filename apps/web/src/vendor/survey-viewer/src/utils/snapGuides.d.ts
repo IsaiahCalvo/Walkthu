@@ -38,3 +38,4 @@ export function snapRotationDegrees(
   angle: number,
   options?: { shift?: boolean; free?: boolean; magnet?: boolean; step?: number },
 ): number;
+export function lockAspectToBiggerMove(scaleX: number, scaleY: number, startX?: number, startY?: number): { scaleX: number; scaleY: number };

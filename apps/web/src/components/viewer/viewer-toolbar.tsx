@@ -11,6 +11,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { ImageInsertButton } from "./image-insert-menu";
 import { StampPickerCard } from "./stamp-picker-card";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
+import { useLastGroupTool } from "./use-last-group-tool";
 import { useToolHint } from "./tool-key-bindings";
 import { PenTypeMenu } from "./pen-type-picker";
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -44,7 +45,6 @@ import {
   CLOUD_TOOLS,
   FILL_TOOLS,
   CurveControl,
-  HatchControl,
   StyleControl,
 } from "./annotation-tool-dock";
 import { TextToolSettings } from "./text-tool-settings";
@@ -108,7 +108,7 @@ export const VIEWER_TOOLS: Array<{
     label: "Select",
     ariaLabel: "Select tool",
   },
-  { id: "pan", icon: "survey-pan", label: "Pan", ariaLabel: "Pan tool" },
+  { id: "pan", icon: "survey-pan", label: "Pan", ariaLabel: "Pan" },
   {
     id: "place-node",
     icon: "record-node",
@@ -477,8 +477,8 @@ export function ViewerToolbar({
   const laserOn = useLaserOn();
   const rulerOn = useRulerOn();
   const strokeStyles = useStrokeStyles();
-  const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
-  const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
+  const lastDrawTool = useLastGroupTool(activeTool, DRAW_TOOLS, "walkthru.last-draw-tool");
+  const lastShapeTool = useLastGroupTool(activeTool, SHAPE_TOOLS, "walkthru.last-shape-tool");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
   // Insert's row stays open on Pan until another tool is picked.
@@ -572,8 +572,6 @@ export function ViewerToolbar({
       });
       return;
     }
-    if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
-    if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
     if (isMeasureTool(toolId)) setLastMeasureTool(toolId);
     // The Stamp card closes on a second press of its button, back to its row.
@@ -1280,7 +1278,6 @@ function StrokeStyleFlyout({
   selectedStyle: WalkthroughStrokeSelectionStyle;
   opacityMarks: readonly AnnotationRecord[];
 }) {
-  const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
   const suiteMatch = useWebFeatureOn("suite-match");
   const applyInk = (patch: WalkthroughStrokeStylePatch, meta?: ColourChangeMeta) => {
@@ -1386,12 +1383,6 @@ function StrokeStyleFlyout({
             <CloudBumpControl
               value={selectedStyle.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
               onChange={(cloudIntensity) => applyInk({ cloudIntensity })}
-            />
-          ) : null}
-          {fillable && hatchOn && !selectedStyle.measure ? (
-            <HatchControl
-              value={selectedStyle.hatch ?? "none"}
-              onChange={(hatch) => applyInk({ hatch })}
             />
           ) : null}
           {selectedStyle.shapeKind === "polyline" && !selectedStyle.measure && curveOn ? (

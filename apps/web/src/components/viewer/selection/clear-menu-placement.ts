@@ -98,9 +98,12 @@ export function placeSelectionMenu(frame: Element, size: Size, desired: Point, o
   const bounds = options.bounds ?? viewerBounds(frame);
   const mark = options.protectedBox === undefined ? protectedSelection(frame, bounds) : options.protectedBox;
   const avoid = [...(mark ? [mark] : []), ...(options.extra ?? [])];
-  const windowBox = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+  // It may spill over the rails and the foot, never over the bars at the top.
+  const windowBox = { left: 0, top: bounds.top, right: window.innerWidth, bottom: window.innerHeight };
   return clearPosition(bounds, size, desired, avoid)
     ?? (options.scrollable && options.stayInBounds ? clearPosition(bounds, size, desired, avoid, true) : null)
     ?? clearPosition(windowBox, size, desired, avoid)
-    ?? (options.scrollable ? clearPosition(windowBox, size, desired, avoid, true) : null);
+    // No room beside the mark: whole and over it reads better than a sliver.
+    ?? clearPosition(windowBox, size, desired, options.extra ?? [])
+    ?? (options.scrollable ? clearPosition(windowBox, size, desired, options.extra ?? [], true) : null);
 }

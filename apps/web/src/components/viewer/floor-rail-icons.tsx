@@ -37,6 +37,9 @@ export type RailIconName =
   | "alignLeft"
   | "copyFormat"
   | "pasteFormat"
+  | "library"
+  | "flipHorizontal"
+  | "alignBottom"
   | "expandMenu";
 
 export function RailIcon({
@@ -296,6 +299,28 @@ export function RailIcon({
       return (
         <svg {...common}>
           <path d="M4 6H20M4 12H14M4 18H18" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "alignBottom":
+      return (
+        <svg {...common}>
+          <path d="M4 19H20M7 14H17M7 9H17" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "library":
+      return (
+        <svg {...common}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20V22H6.5A2.5 2.5 0 0 1 4 19.5V4.5A2.5 2.5 0 0 1 6.5 2Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "flipHorizontal":
+      return (
+        <svg {...common}>
+          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 14v2M12 20v2M12 2v2M12 8v2" />
+            <path d="M20.288 16.703A1 1 0 0022 16V8a1 1 0 00-1.712-.703l-3.99 3.991a1 1 0 00-.001 1.424z" />
+            <path d="M3.712 16.703A1 1 0 012 16V8a1 1 0 011.712-.703l3.99 3.991a1 1 0 01.001 1.424z" />
+          </g>
         </svg>
       );
     case "copyFormat":
