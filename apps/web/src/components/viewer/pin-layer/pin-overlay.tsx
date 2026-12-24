@@ -1264,7 +1264,7 @@ function PinOverlayComponent({
             fillRule="evenodd"
             stroke={AREA_SELECT_LOOK[marquee.lasso.mode].stroke}
             strokeDasharray={AREA_SELECT_LOOK[marquee.lasso.mode].dash}
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
+            strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
           />
         </svg>
       ) : marquee ? (
@@ -1290,7 +1290,7 @@ function PinOverlayComponent({
               height="100%"
               fill="none"
               stroke={AREA_SELECT_LOOK[marquee.direction].stroke}
-              strokeWidth="2"
+              strokeWidth="1"
               vectorEffect="non-scaling-stroke"
               strokeDasharray={AREA_SELECT_LOOK[marquee.direction].dash}
             />

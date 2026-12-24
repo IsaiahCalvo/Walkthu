@@ -1,4 +1,5 @@
 import { viewerBounds } from "@/lib/keep-on-screen";
+import { HANDLE_HIT_PAD_PEN_PX, SUITE_HIT_PAD_MOUSE_PX, SUITE_HIT_PAD_TOUCH_PX } from "./selection-handle-look";
 
 export type ScreenBox = { left: number; top: number; right: number; bottom: number };
 type Point = { left: number; top: number };
@@ -33,10 +34,22 @@ export function selectionParts(frame: Element): Element[] {
   return elements;
 }
 
+/** How wide a resize grabber can be pressed, by the input in use (markup-chrome.css). */
+function grabberReach(): number {
+  const input = document.documentElement.dataset.inputKind;
+  return input === "touch" ? SUITE_HIT_PAD_TOUCH_PX : input === "pen" ? HANDLE_HIT_PAD_PEN_PX : SUITE_HIT_PAD_MOUSE_PX;
+}
+
 export function protectedSelection(frame: Element, bounds: ScreenBox, elements = selectionParts(frame)): ScreenBox | null {
+  const reach = grabberReach();
   const visible = elements.map(el => {
     const r = el.getBoundingClientRect();
     if (!r.width && !r.height) return null;
+    if (el.matches('[data-selection-handle]:not([data-selection-handle="rotate"])')) {
+      // Its pad can be pressed too, so the bar keeps clear of it (Survey).
+      const x = Math.max(0, (reach - r.width) / 2), y = Math.max(0, (reach - r.height) / 2);
+      return clipped({ left: r.left - x, top: r.top - y, right: r.right + x, bottom: r.bottom + y }, bounds);
+    }
     // An SVG path's client rect excludes its stroke. Include the painted edge at the current zoom.
     const inkWidth = Number(el.getAttribute("data-annotation-stroke-width"));
     const matrix = inkWidth && typeof (el as SVGGraphicsElement).getScreenCTM === "function"

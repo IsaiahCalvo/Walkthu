@@ -258,7 +258,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { hiddenLayerIds, isOnHiddenLayer, resolveLayerId, setLayerVisible } from "@/lib/annotation-layers";
 import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
-import { styleForTool, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
+import { styleForTool, useStrokeStyles, type StrokeToolStyle, type TextLineKind } from "./stroke-style-store";
 import { turnPoint } from "../selection/rotation";
 import { RotationHandle } from "../selection/rotation-handle";
 import {
@@ -411,6 +411,9 @@ import {
   pickTextBetween,
   textHighlightStroke,
 } from "../text-highlight/text-highlight-tool";
+import { TEXT_MARKUP_KINDS, type TextMarkupKind } from "@/lib/text-markup";
+import { markCoversPick, markWithoutPick, type PageTextPick } from "../selection/text-selection-marks";
+import { TextSelectionQuickMenu } from "../selection/text-selection-quick-menu";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
@@ -1872,10 +1875,71 @@ export function StrokeLayer({
     return () => window.removeEventListener(PROPERTIES_APPLY_EVENT, onApply);
   }, [effectiveByPage, handlePartialErase, ownsActiveViewer, propertiesEnabled, walkthroughId]);
 
+  // The menu over words picked with Text Select (Survey's quick menu): a mark
+  // goes on every page the words are on, as one step to undo. Pressed again on
+  // words that have the mark, it comes off them.
+  const { textSelect } = useSelectionMode();
+  const textMarksOnPick = useCallback(
+    (kind: TextMarkupKind, pick: PageTextPick) =>
+      (effectiveByPage[pick.pageKey] ?? []).filter(
+        ({ id, stroke }) =>
+          stroke.textMarkup?.kind === kind &&
+          !stroke.locked &&
+          !id.startsWith("optimistic-") &&
+          markCoversPick(stroke.textMarkup, pick.rects),
+      ),
+    [effectiveByPage],
+  );
+  const textKindsOnPick = useCallback(
+    (picks: readonly PageTextPick[]) =>
+      TEXT_MARKUP_KINDS.filter((kind) => picks.every((pick) => textMarksOnPick(kind, pick).length > 0)),
+    [textMarksOnPick],
+  );
+  const markPickedText = useCallback(
+    (kind: TextMarkupKind, picks: readonly PageTextPick[]) => {
+      if (textKindsOnPick(picks).includes(kind)) {
+        void handlePartialErase(
+          picks.flatMap((pick) =>
+            textMarksOnPick(kind, pick).map((annotation) => ({
+              annotation,
+              stroke: markWithoutPick({ ...annotation.stroke, textMarkup: annotation.stroke.textMarkup! }, pick),
+            })),
+          ),
+        );
+        return;
+      }
+      const style = kind === "highlight" ? strokeStyles.highlighter : null;
+      const historyGroupId = picks.length > 1 ? crypto.randomUUID() : null;
+      for (const pick of picks) {
+        const page = pages.find((entry) => entry.pageKey === pick.pageKey);
+        if (!page || textMarksOnPick(kind, pick).length > 0) continue;
+        const stroke = textHighlightStroke(
+          pick,
+          style?.color ?? strokeStyles.textLineColors[kind as TextLineKind],
+          kind,
+          style?.opacity,
+        );
+        void handleStrokeFinalized(
+          { ...page, kind: "highlighter", points: stroke.points, pointerId: -1, shapeStroke: stroke },
+          { historyGroupId },
+        );
+      }
+    },
+    [handlePartialErase, handleStrokeFinalized, pages, strokeStyles, textKindsOnPick, textMarksOnPick],
+  );
+
   return (
     <>
       {propertiesEnabled && ownsActiveViewer ? (
         <PropertiesPanel walkthroughId={walkthroughId} />
+      ) : null}
+      {ownsActiveViewer && textSelect && walkthroughId ? (
+        <TextSelectionQuickMenu
+          owner={walkthroughId}
+          colors={{ highlight: strokeStyles.highlighter.color, ...strokeStyles.textLineColors }}
+          activeKinds={textKindsOnPick}
+          onMark={markPickedText}
+        />
       ) : null}
       {ownsActiveViewer ? <HeldMarkLayer sizeAt={heldMarkSizeAt} place={placeHeldMarkAt} onLetGo={dropPick} /> : null}
       <StackedToast show={Boolean(snapNotice) && ownsActiveViewer} kind="info" clockKey={snapNotice} onDone={() => setSnapNotice(null)}>
@@ -5735,6 +5799,7 @@ function PageStrokeOverlay({
   const handleScale = suiteHandleScale(visualScreenToLocalScale, pxPerPt);
   const suiteFrame =
     suiteMatch && selectedStroke ? suiteSelectionFrame(selectedStroke as CanonicalAnnotationStroke) : null;
+  const rectBorder = suiteFrame && !suiteFrame.frame && selectedStroke?.shape ? selectedStroke.widthPx : 0;
   // Survey draws the frame and its grabbers 2 page units clear of the mark
   // (none for a border-flush rectangle or text box); without suite-match
   // Walkthru keeps 2 screen px at every zoom.
@@ -5945,8 +6010,9 @@ function PageStrokeOverlay({
       ? getAdaptiveSelectionHandleSpec({
           // A cloud asks whether the grabbers fit on its hull frame (Survey
           // SVGSelectionOverlay.jsx:124-131, frameRect with padding 0).
-          bboxWidth: cloudFrame ? cloudFrame.width : selectedBBox.width,
-          bboxHeight: cloudFrame ? cloudFrame.height : selectedBBox.height,
+          // A rectangle asks inside its border, as Survey's box is.
+          bboxWidth: cloudFrame ? cloudFrame.width : selectedBBox.width - rectBorder,
+          bboxHeight: cloudFrame ? cloudFrame.height : selectedBBox.height - rectBorder,
           screenToLocalScale: visualScreenToLocalScale,
           padding: cloudFrame ? 0 : selectionPad,
           alwaysAllHandles: selectedStroke?.lineStyle === "cloud",
