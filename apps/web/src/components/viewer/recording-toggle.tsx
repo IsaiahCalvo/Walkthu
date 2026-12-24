@@ -44,6 +44,7 @@ import { usePhoneDockStart } from "./phone-dock-store";
 import { recordingRoom } from "@walkthrough/shared";
 import { recordingBitsPerSecond } from "@/lib/recording-quality";
 import { useDeviceRecording } from "./use-device-recording";
+import { clearLiveTake, setLiveTake } from "./live-take-clock";
 import { createPortal } from "react-dom";
 
 // A server action that can't reach the server rejects. Inside a transition
@@ -297,6 +298,7 @@ export function RecordingToggle({
       const recordingId = liveRecordingIdRef.current;
       if (!handle || !recordingId) return;
       recorderRef.current = null;
+      clearLiveTake(recordingId);
       const walkthrough = walkthroughIdRef.current;
       const endedAt = new Date().toISOString();
       const offlineTake = offlineTakeRef.current;
@@ -567,6 +569,17 @@ export function RecordingToggle({
       startedAtMsRef.current = nowMs;
       pausedAccumMsRef.current = 0;
       pauseStartedAtMsRef.current = null;
+      setLiveTake({
+        walkthroughId,
+        recordingId: result.recordingId,
+        elapsedMs: () =>
+          elapsedRecordingMs({
+            startedAtMs: startedAtMsRef.current,
+            pausedAccumMs: pausedAccumMsRef.current,
+            pauseStartedAtMs: pauseStartedAtMsRef.current,
+            nowMs: Date.now(),
+          }),
+      });
       setElapsedMs(0);
       setOwnTakeId(result.recordingId);
       onActiveRecordingChange(result.recordingId);
@@ -614,6 +627,7 @@ export function RecordingToggle({
     setError(null);
     setErrorTone("danger");
     const completedRecordingId = activeRecordingId;
+    clearLiveTake(completedRecordingId);
     const startedAt = startedAtRef.current;
     startedAtRef.current = null;
     // Stop capture at the press, not when the server answers (#573): a slow

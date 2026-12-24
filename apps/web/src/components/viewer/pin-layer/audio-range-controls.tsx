@@ -6,8 +6,9 @@
 // affordances:
 //
 // 1. While `activeRecording !== null`, expose a "Mark Audio Range" toggle.
-//    First click captures the current `(now - started_at)` ms as the open
-//    range's start_ms (held in local state). Second click captures end_ms
+//    First click captures how far into the recording it is now (pauses left
+//    out, see live-take-clock) as the open range's start_ms (held in local
+//    state). Second click captures end_ms
 //    and writes the range via `attachNodeAudioRangeAction`. While the
 //    range is open the button reads "End Audio Range" with a small red
 //    recording dot.
@@ -34,6 +35,7 @@ import type {
   AudioRangeRecord,
   AudioRecordingRecord,
 } from "@/lib/walkthroughs";
+import { recordingOffsetMs } from "../live-take-clock";
 import { useViewerActiveState } from "../viewer-active-state";
 import {
   showAudioRangeLocally,
@@ -83,28 +85,25 @@ export function AudioRangeControls({
     latestCompletedRecording ?? activeRecording ?? null;
   const pinRanges = audioRanges.filter((r) => r.node_id === nodeId);
 
-  const startedAt = activeRecording?.started_at;
   const recordingId = activeRecording?.id;
-
-  function nowOffsetMs(): number {
-    if (!startedAt) return 0;
-    const t = Date.parse(startedAt);
-    if (!Number.isFinite(t)) return 0;
-    return Math.max(0, Date.now() - t);
-  }
 
   function handleMarkOrEnd() {
     setError(null);
-    if (!recordingId) return;
+    if (!activeRecording || !recordingId) return;
+    const nowMs = recordingOffsetMs(activeRecording);
+    if (nowMs === null) {
+      setError("The recording is still starting. Try again in a moment.");
+      return;
+    }
 
     if (openRangeStartMs === null) {
-      const startMs = nowOffsetMs();
+      const startMs = nowMs;
       setOpenRangeStartMs(startMs);
       console.log("[audio-range:open]", { nodeId, recordingId, startMs });
       return;
     }
 
-    const endMs = nowOffsetMs();
+    const endMs = nowMs;
     const startMs = openRangeStartMs;
     console.log("[audio-range:close]", { nodeId, recordingId, startMs, endMs });
     setOpenRangeStartMs(null);
