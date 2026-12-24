@@ -14,6 +14,8 @@ import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { publishMarkups, resetMarkupsStore } from "../markups/markups-store";
 import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 
@@ -34,9 +36,29 @@ vi.mock("@/lib/walkthrough-events", async (importOriginal) => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  resetMarkupsStore();
 });
 
 describe("usePinLayerSmartDelete", () => {
+  it("keeps a locked mark picked, and lets an unlocked one go", () => {
+    for (const locked of [true, false]) {
+      publishMarkups(
+        "walk-1",
+        { "p:0": [{ id: "mark-1", stroke: { locked } } as unknown as AnnotationRecord] },
+        new Set(["mark-1"]),
+      );
+      const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+      render(
+        <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>
+          <SmartDeleteHarness walkthroughId="walk-1" annotationId="mark-1" dispatch={dispatch} />
+        </ViewerActiveStateProvider>,
+      );
+      fireEvent.keyDown(window, { key: "Delete" });
+      expect(dispatch.mock.calls).toEqual(locked ? [] : [[{ type: "ANNOTATION_DELETED", annotationId: "mark-1" }]]);
+      cleanup();
+    }
+  });
+
   it("does not give an unscoped or mismatched viewer delete ownership", () => {
     const unscopedDispatch = vi.fn<Dispatch<PinLayerAction>>();
     const mismatchedDispatch = vi.fn<Dispatch<PinLayerAction>>();

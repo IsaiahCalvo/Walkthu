@@ -1,0 +1,65 @@
+/* Pages: what a dragged page looks like, as Survey's (src/styles.css, "Pages
+   tab drag"). The card a page was lifted from is an empty gap that moves with
+   the pages parting round it; its picture rides above. Other picked pages
+   that come along fade while they ride. */
+[data-sheet-card][data-drag-placeholder] > * {
+  visibility: hidden;
+}
+
+[data-sheet-card][data-drag-rider] {
+  opacity: 0.35;
+}
+
+/* The lifted page keeps the card's 5px (a phone card's 9px), so the picture
+   lifts from exactly where it lay. */
+[data-page-drag] {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  cursor: grabbing;
+}
+
+[data-page-drag-sheet],
+[data-page-drag-under] {
+  background: #ffffff;
+  border-radius: 2px;
+  box-shadow: var(--drag-lift-shadow);
+}
+
+[data-page-drag-sheet] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-page-drag-under] {
+  position: absolute;
+  inset: 0;
+  transform: translate(3px, 3px);
+}
+
+[data-page-drag-under="2"] {
+  transform: translate(6px, 6px);
+}
+
+/* The count on a stack of carried pages. */
+.pages-drag-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--on-accent);
+  background: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}

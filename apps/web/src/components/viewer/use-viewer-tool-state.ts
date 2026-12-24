@@ -3,9 +3,10 @@
 import { isSnapToggleKey } from "./selection/mark-snapping";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
+import "./shortcut-listener";
+import { isPartialEraseKey, toolForKeyEvent } from "./tool-key-bindings";
 import type { ToolId } from "./viewer-toolbar";
 import {
-  getViewerToolHotkey,
   getMeasureHotkey,
   isSpacePanHotkey,
   shouldIgnoreViewerHotkeyTarget,
@@ -149,20 +150,17 @@ export function useViewerToolState({
         return;
       }
 
-      const modifiedTool = getMeasureHotkey(event);
-      if (!modifiedTool && (event.altKey || event.ctrlKey || event.metaKey)) return;
       // Shift+S is the snapping switch (Survey), not a tool key.
       if (isSnapToggleKey(event)) return;
 
-      const nextTool = modifiedTool ?? getViewerToolHotkey(event.key);
+      // Shift with the Eraser's key is the partial eraser, as in Survey.
+      const partialErase = isPartialEraseKey(event);
+      const nextTool = partialErase ? "eraser" : getMeasureHotkey(event) ?? toolForKeyEvent(event);
       if (!nextTool) return;
-      // Shift gives a key a second job on Select and Eraser only, as in Survey.
-      if (!modifiedTool && event.shiftKey && nextTool !== "select" && nextTool !== "eraser") return;
       if (readonly && !READONLY_TOOL_IDS.has(nextTool)) return;
       if (refuseTool?.(nextTool)) return;
       event.preventDefault();
-      // Shift with the Eraser's key is the partial eraser, as in Survey.
-      if (nextTool === "eraser" && event.shiftKey) getStrokeStyleStore().setEraserSettings({ mode: "partial" });
+      if (partialErase) getStrokeStyleStore().setEraserSettings({ mode: "partial" });
       spacePanRestoreToolRef.current = null;
       activeToolRef.current = nextTool;
       setActiveToolState(nextTool);

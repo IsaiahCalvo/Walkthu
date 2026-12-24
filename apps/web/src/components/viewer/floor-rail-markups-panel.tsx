@@ -2,12 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { SheetEntry } from "./floor-rail-model";
+import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
+import { useComments } from "./comments/comments-store";
+import { authorLabel } from "./properties-panel/properties-panel-model";
 import {
+  MARKUP_GROUPINGS,
   buildMarkupRows,
   filterMarkupRows,
   groupMarkupRows,
   markupRowsToCsv,
   markupTotals,
+  type MarkupGrouping,
   type MarkupKind,
   type MarkupRow,
 } from "./markups/markups-model";
@@ -21,6 +26,7 @@ import { resolveLayerId } from "@/vendor/survey-viewer/src/utils/layers";
 import { listMenuPointFrom } from "@/vendor/survey-viewer/src/utils/listContextMenu";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import "@/vendor/survey-viewer/src/sidebar/MarkupsPanel.css";
+import "./survey-panels.css";
 import { useLayers } from "./layers/layers-store";
 import { copyText } from "./make-share-link";
 import { markNotePreview } from "@/vendor/survey-viewer/src/utils/markNote";
@@ -33,10 +39,26 @@ function PanelIcon({ name, size }: { name: string; size: number }) {
 /** What a click on a row asks for: the mark, and what is picked after it. */
 export type OpenMarkup = (row: MarkupRow, pickedIds: string[]) => void;
 
+/** How the list is grouped, kept on this device. */
+const GROUP_BY_KEY = "walkthru:markups-group-by";
+function savedGrouping(): MarkupGrouping {
+  try {
+    const saved = window.localStorage.getItem(GROUP_BY_KEY);
+    return MARKUP_GROUPINGS.find(({ value }) => value === saved)?.value ?? "kind";
+  } catch {
+    return "kind";
+  }
+}
+
+function toggled<T>(set: ReadonlySet<T>, value: T): ReadonlySet<T> {
+  const next = new Set(set);
+  if (!next.delete(value)) next.add(value);
+  return next;
+}
+
 /**
  * Every mark in the walkthrough in one list: Survey's Annotations panel
  * (src/sidebar/MarkupsPanel.jsx) and its own stylesheet over Walkthru's marks.
- * Walkthru keeps no author on a mark, so a row names none.
  */
 export function MarkupsPanel({
   walkthroughId,
@@ -52,12 +74,15 @@ export function MarkupsPanel({
   const snapshot = useMarkupsSnapshot(walkthroughId);
   const [query, setQuery] = useState("");
   const [kinds, setKinds] = useState<ReadonlySet<MarkupKind>>(() => new Set());
+  const [groupBy, setGroupBy] = useState(savedGrouping);
+  // Null is everyone; "" is the marks that name no one.
+  const [author, setAuthor] = useState<string | null>(null);
   const [layer, setLayer] = useState("");
   const [measuresOnly, setMeasuresOnly] = useState(false);
   const [rowMenu, setRowMenu] = useState<{ row: MarkupRow; x: number; y: number } | null>(null);
   const tip = useTooltip();
   const { layers: layerState } = useLayers(walkthroughId, isActive);
-  const [closed, setClosed] = useState<ReadonlySet<MarkupKind>>(() => new Set());
+  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
 
   useEffect(() => {
     if (isActive) requestAllMarkups(walkthroughId);
@@ -68,7 +93,7 @@ export function MarkupsPanel({
     [entries],
   );
   // Only build while the panel is in view: a big set has thousands of marks.
-  const rows = useMemo(
+  const built = useMemo(
     () =>
       isActive
         ? buildMarkupRows(snapshot.annotationsByPage, {
@@ -82,33 +107,56 @@ export function MarkupsPanel({
         : [],
     [isActive, layerState, sheetNumbers, snapshot.annotationsByPage, snapshot.pageSizes],
   );
+  // The people on the walkthrough, asked for only when a mark is under an account's name.
+  const named = built.some((row) => row.authorId && row.authorId !== OWN_AUTHOR);
+  const { people, userId } = useComments(walkthroughId, isActive && named);
+  // A mark drawn in this visit and one read back are both the person here's.
+  const rows = useMemo(
+    () => (userId ? built.map((row) => (row.authorId === userId ? { ...row, authorId: OWN_AUTHOR } : row)) : built),
+    [built, userId],
+  );
+  const labelFor = useMemo(() => (id: string) => authorLabel(id, userId, people), [people, userId]);
   const kindCounts = useMemo(
-    () => groupMarkupRows(rows).map((group) => ({ kind: group.kind, label: group.label, count: group.rows.length })),
+    () => groupMarkupRows(rows).map(({ label, rows: list }) => ({ kind: list[0]!.kind, label, count: list.length })),
     [rows],
+  );
+  const authors = useMemo(
+    () =>
+      [...new Set(rows.map((row) => row.authorId))]
+        .map((value) => ({ value: `by:${value}`, label: labelFor(value) }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [labelFor, rows],
   );
   // Only offered when the marks sit on more than one.
   const layers = useMemo(() => [...new Map(rows.map((row) => [row.layerId, row.layerName]))], [rows]);
   const manyLayers = layers.length > 1;
   const hasMeasures = useMemo(() => rows.some((row) => row.measure), [rows]);
   const shown = useMemo(
-    () => filterMarkupRows(rows, { query, kinds, layer, measuresOnly }),
-    [rows, query, kinds, layer, measuresOnly],
+    () => filterMarkupRows(rows, { query, kinds, author, layer, measuresOnly, labelFor }),
+    [rows, query, kinds, author, layer, measuresOnly, labelFor],
   );
-  const groups = useMemo(() => groupMarkupRows(shown), [shown]);
+  const groups = useMemo(() => groupMarkupRows(shown, { by: groupBy, labelFor }), [shown, groupBy, labelFor]);
   const totals = useMemo(() => markupTotals(shown), [shown]);
-  const filtered = Boolean(query || kinds.size > 0 || layer || measuresOnly);
+  const filtered = Boolean(query || kinds.size > 0 || author !== null || layer || measuresOnly);
 
-  const toggle = (set: ReadonlySet<MarkupKind>, kind: MarkupKind) => {
-    const next = new Set(set);
-    if (next.has(kind)) next.delete(kind);
-    else next.add(kind);
-    return next;
+  const pickGrouping = (value: MarkupGrouping) => {
+    setGroupBy(value);
+    try {
+      window.localStorage.setItem(GROUP_BY_KEY, value);
+    } catch {
+      // Kept for this visit only.
+    }
   };
 
   const downloadCsv = () => {
     if (shown.length === 0) return;
     showToast(`${shown.length} ${shown.length === 1 ? "annotation" : "annotations"} saved as CSV`, "success");
-    const blob = new Blob([markupRowsToCsv(shown)], { type: "text/csv;charset=utf-8;" });
+    // A file that is passed on names people, never "You".
+    const csvAuthor = (id: string) => {
+      const account = id === OWN_AUTHOR ? userId : id;
+      return people.some((person) => person.id === account) ? authorLabel(account, null, people) : labelFor(id);
+    };
+    const blob = new Blob([markupRowsToCsv(shown, csvAuthor)], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -171,11 +219,33 @@ export function MarkupsPanel({
               className={`markups-panel__chip${kinds.has(kind.kind) ? " is-on" : ""}`}
               aria-pressed={kinds.has(kind.kind)}
               data-markup-kind-chip={kind.kind}
-              onClick={() => setKinds((current) => toggle(current, kind.kind))}
+              onClick={() => setKinds((current) => toggled(current, kind.kind))}
             >
               {kind.label} <span className="markups-panel__count">{kind.count}</span>
             </button>
           ))}
+        </div>
+      ) : null}
+
+      {rows.length > 0 ? (
+        <div className="markups-panel__author" data-markups-group-by="">
+          <span aria-hidden="true">Group by</span>
+          <ValueSelect label="Group by" look="field" size="sm" menuClassName="value-select__menu--field" value={groupBy} options={MARKUP_GROUPINGS} onChange={pickGrouping} />
+        </div>
+      ) : null}
+
+      {authors.length > 1 ? (
+        <div className="markups-panel__author">
+          <span aria-hidden="true">By</span>
+          <ValueSelect
+            label="Made by"
+            look="field"
+            size="sm"
+            menuClassName="value-select__menu--field"
+            value={author === null ? "" : `by:${author}`}
+            options={[{ value: "", label: "Everyone" }, ...authors]}
+            onChange={(value: string) => setAuthor(value ? value.slice(3) : null)}
+          />
         </div>
       ) : null}
 
@@ -186,7 +256,9 @@ export function MarkupsPanel({
               <span aria-hidden="true">Layer</span>
               <ValueSelect
                 label="Layer"
-                menuClassName={undefined}
+                look="field"
+                size="sm"
+                menuClassName="value-select__menu--field"
                 value={layer}
                 options={[
                   { value: "", label: "All layers" },
@@ -229,6 +301,7 @@ export function MarkupsPanel({
             onClick={() => {
               setQuery("");
               setKinds(new Set());
+              setAuthor(null);
               setLayer("");
               setMeasuresOnly(false);
             }}
@@ -259,14 +332,14 @@ export function MarkupsPanel({
           </div>
         ) : null}
         {groups.map((group) => {
-          const isOpen = !closed.has(group.kind);
+          const isOpen = !closed.has(group.key);
           return (
-            <div key={group.kind} className="markups-panel__group" role="listitem">
+            <div key={group.key} className="markups-panel__group" role="listitem">
               <button
                 type="button"
                 className="markups-panel__group-head"
                 aria-expanded={isOpen}
-                onClick={() => setClosed((current) => toggle(current, group.kind))}
+                onClick={() => setClosed((current) => toggled(current, group.key))}
               >
                 <PanelIcon name={isOpen ? "chevronDown" : "chevronRight"} size={14} />
                 <span>{group.label}</span>
@@ -274,7 +347,7 @@ export function MarkupsPanel({
               </button>
               {isOpen
                 ? group.rows.map((row) => {
-                    const meta = [row.text ? row.subject : null, row.measure?.name, manyLayers ? row.layerName : null].filter(Boolean).join(" · ");
+                    const meta = [row.text ? row.subject : null, row.measure?.name, labelFor(row.authorId), manyLayers ? row.layerName : null].filter(Boolean).join(" · ");
                     return (
                       <button
                         key={row.id}
@@ -305,12 +378,12 @@ export function MarkupsPanel({
                               row.text || row.subject || row.kindLabel
                             )}
                           </span>
-                          {meta ? <span className="markups-panel__meta">{meta}</span> : null}
+                          <span className="markups-panel__meta">{meta}</span>
                           {row.note ? (
                             <span className="markups-panel__note" data-markup-note="">{markNotePreview(row.note)}</span>
                           ) : null}
                         </span>
-                        <span className="markups-panel__page">p. {row.sheetNumber}</span>
+                        {groupBy === "page" ? null : <span className="markups-panel__page">p. {row.sheetNumber}</span>}
                       </button>
                     );
                   })

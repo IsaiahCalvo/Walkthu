@@ -73,6 +73,7 @@ export function EngineCanvasLayer({
   pageLayout,
   engineScale,
   nav,
+  onFirstLayout,
   pdfPageCounts,
   selectedNodeTypeId,
   accountPlan,
@@ -102,6 +103,8 @@ export function EngineCanvasLayer({
   pageLayout: { addedPages: readonly AddedPage[] };
   engineScale: number;
   nav: Nav;
+  /** The engine has the pages laid out (each time a sheet opens). */
+  onFirstLayout?: () => void;
   pdfPageCounts: Record<string, number>;
   selectedNodeTypeId: string | null;
   accountPlan: AccountPlan;
@@ -163,7 +166,10 @@ export function EngineCanvasLayer({
         engineRef={engineRef}
         searchResultsByPage={searchResultsByPage}
         activeSearchResultId={activeSearchResultId}
-        onDocumentLoaded={nav.onEngineDocumentLoaded}
+        onDocumentLoaded={() => {
+          onFirstLayout?.();
+          nav.onEngineDocumentLoaded();
+        }}
         onPageChanged={nav.onEnginePageChanged}
         onZoomChanged={nav.onEngineZoomChanged}
         onZoomPhase={nav.onEngineZoomPhase}

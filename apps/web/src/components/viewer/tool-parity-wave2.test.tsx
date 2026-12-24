@@ -33,7 +33,7 @@ describe("Walkthru Wave-2 annotation tool parity with Survey", () => {
     expect(store.getState().text.textFormat).toBeUndefined();
 
     // Box border lineStyle allows Cloud and shows CloudBumpControl.
-    fireEvent.click(screen.getByRole("button", { name: /Style:/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Style" }));
     fireEvent.click(screen.getByRole("option", { name: "Cloud" }));
     expect(store.getState().callout.textFormat?.lineStyle).toBe("cloud");
     expect(screen.getByLabelText("Cloud bump size")).toBeTruthy();

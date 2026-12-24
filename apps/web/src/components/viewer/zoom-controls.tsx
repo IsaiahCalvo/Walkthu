@@ -5,6 +5,7 @@ import { ZoomFitMenu } from "./zoom-fit-menu";
 import { ZoomPageControl } from "./zoom-page-control";
 import { ZoomPercentControl } from "./zoom-percent-control";
 import type { ZoomMode } from "./zoom-controls-model";
+import { FullScreenButton } from "./full-screen-button";
 import { DrawingPreferences } from "./drawing-preferences";
 import { useViewerMode } from "./viewer-mode";
 import { useLiveScale, type LiveScale } from "./viewer-live-scale";
@@ -98,6 +99,7 @@ export function ZoomControls({
             onFitWidth={onFitWidth}
             onFitHeight={onFitHeight}
           />
+          {placement === "rail" ? <FullScreenButton /> : null}
         </>
       ) : null}
 

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { BUTTON } from "@/components/upload/home/home-control-classes";
 import { signInHereHref } from "@/lib/sign-in-here";
 
 /**
@@ -12,7 +11,7 @@ export function AccountNeededNote({ name, children }: { name: string; children: 
   return (
     <div data-needs-account={name} className="select-none px-5 py-8 text-center text-[13px] leading-[1.4] text-[var(--ink-muted)] phone:text-[14px]">
       <div>{children}</div>
-      <a href={signInHereHref()} data-state-control className={`${BUTTON} mt-3 inline-flex`}>Sign in</a>
+      <a href={signInHereHref()} data-state-control className="mt-3 inline-flex h-7 items-center rounded-[6px] border border-[var(--edge)] px-3 font-semibold text-[var(--ink)] phone:h-11 phone:px-[18px]">Sign in</a>
     </div>
   );
 }

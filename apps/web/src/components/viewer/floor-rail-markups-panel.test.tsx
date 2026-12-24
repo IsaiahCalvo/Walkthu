@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { scaleFromPreset } from "@/lib/measure/measure-scale";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import type { SheetEntry } from "./floor-rail-model";
+const { comments } = vi.hoisted(() => ({
+  comments: { people: [] as Array<{ id: string; name: string; email: null }>, userId: null as string | null },
+}));
+vi.mock("./comments/comments-store", () => ({ useComments: () => comments }));
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import {
   publishMarkups,
@@ -53,6 +57,7 @@ describe("MarkupsPanel", () => {
   afterEach(() => {
     cleanup();
     resetMarkupsStore();
+    window.localStorage.clear();
   });
 
   it("asks for every sheet, lists marks live, totals readings and opens a picked row", async () => {
@@ -121,5 +126,41 @@ describe("MarkupsPanel", () => {
     fireEvent.change(screen.getByLabelText("Search annotations"), { target: { value: "panel" } });
     expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");
     expect(document.querySelector('[data-markup-row="note-1"]')).not.toBeNull();
+  });
+  it("groups by page or person, and says who drew each mark", async () => {
+    Object.assign(comments, { userId: "u1", people: [{ id: "u1", name: "Me Myself", email: null }, { id: "u2", name: "Ana", email: null }] });
+    const show = () =>
+      render(<MarkupsPanel walkthroughId="w" entries={[sheet("floor-1:0", 1), sheet("floor-1:1", 2)]} isActive onOpenMarkup={vi.fn()} />);
+    const view = show();
+    await act(async () => {
+      publishMarkups(
+        "w",
+        {
+          "floor-1:0": [{ ...mark("mine", {}), authorId: "u1" }, { ...mark("new", {}), authorId: "me" }],
+          "floor-1:1": [{ ...mark("hers", {}, 1), authorId: "u2" }],
+        },
+        new Set(),
+      );
+    });
+    const row = (id: string) => document.querySelector(`[data-markup-row="${id}"]`)?.textContent;
+    const heads = () => [...document.querySelectorAll(".markups-panel__group-head")].map((head) => head.textContent);
+    const pick = (field: string, option: string) => {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${field}`) }));
+      fireEvent.click(screen.getByRole("option", { name: option }));
+    };
+    expect([row("mine"), row("new"), row("hers")]).toEqual(["PenYoup. 1", "PenYoup. 1", "PenAnap. 2"]);
+
+    pick("Group by", "Page");
+    expect(heads()).toEqual(["Page 12", "Page 21"]);
+    expect(row("hers")).toBe("PenAna");
+    pick("Group by", "Person");
+    expect(heads()).toEqual(["Ana1", "You2"]);
+    pick("Made by", "Ana");
+    expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");
+    expect(row("mine")).toBeUndefined();
+
+    view.unmount();
+    show();
+    expect(heads()).toEqual(["Ana1", "You2"]);
   });
 });

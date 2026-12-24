@@ -16,7 +16,7 @@ import { GUEST_TABS_OWNER, loadTabsFromStorage, useTabState, type TabId } from "
 import { TabStrip } from "@/components/tab-shell/tab-strip";
 import { useDisableNativeZoom } from "@/components/tab-shell/use-disable-native-zoom";
 import { layerPresence, useLayerFadeOver } from "@/components/tab-shell/use-layer-fade-over";
-import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
+import { OpeningNameProvider, WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 import { HomeIndex, type HomeDevice } from "@/components/upload/home/home-index";
 import type { HomeLabels } from "@/components/upload/home/home-labels";
 import { useHomePhone } from "@/components/upload/home/home-pointer";
@@ -450,7 +450,9 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
                     message="The viewer failed to load. Try it again."
                     logTag="[device:viewer-load-failed]"
                   >
-                    <Viewer initialData={open.details} mode="edit" isActive={id === activeId} />
+                    <OpeningNameProvider value={open.details.name}>
+                      <Viewer initialData={open.details} mode="edit" isActive={id === activeId} />
+                    </OpeningNameProvider>
                   </DynamicLoadErrorBoundary>
                 ) : (
                   <WalkthroughLoading name={activeTab?.kind === "walkthrough" ? activeTab.name : undefined} />

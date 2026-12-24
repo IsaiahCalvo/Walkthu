@@ -3,7 +3,7 @@
 import { usePhoneBackLayer } from "@/lib/back-layer";
 import { useLightPopover } from "@/lib/dismiss-rules";
 import { useExitCopyRef } from "@/lib/exit-copy";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BlankPageDialog } from "./blank-page-dialog";
 import { DRAWING_FILE_ACCEPT, DrawingVersionsDialog } from "./drawing-versions-dialog";
@@ -17,16 +17,43 @@ import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import { placeAnchoredMenu } from "@/vendor/survey-viewer/src/utils/floatingUiGeometry.js";
 import type { SheetEntry } from "./floor-rail-model";
+import type { PageClipboard } from "./use-sheet-page-actions";
 import { SheetMarks, useSheetMarks } from "./floor-rail-sheet-marks";
 import { PT_PER_PAGE_PX } from "./markup-units";
 import type { PageSizePt } from "./stroke-layer/measure-tool";
-import { useTouchLongPress, type LongPress } from "./touch-long-press";
-import { useDragCursor, useReorderGlide } from "@/lib/drag-motion";
+import { DRAG_GLIDE_EASING, DRAG_GLIDE_MS, dragGlide, useDragCursor } from "@/lib/drag-motion";
+import { CALM_LIST_AUTO_SCROLL } from "@/vendor/survey-viewer/src/reorder/dragAutoScroll.js";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MeasuringStrategy,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  defaultDropAnimationSideEffects,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragStartEvent,
+  type Modifier,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { reopenRailAfterReload } from "./viewer-session";
 import { PaperSweep } from "@/components/skeleton/skeleton";
 import { railPageShape, useRailPageShapes } from "./rail-page-shapes";
 import { usePhoneWidth } from "./use-phone-width";
 import "./phone-pages.css";
+import "./pages-panel.css";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -200,6 +227,19 @@ export type SheetPageActions = {
    * and see older ones. `onRevised` runs once the new file is current.
    */
   drawingVersions?: { walkthroughId: string; onRevised: (version: number) => void };
+  /** Several pages at once, each one Undo step. The copies' keys come back. */
+  onMovePages?: (keys: string[], targetKey: string, position: "before" | "after") => Promise<boolean>;
+  onRotatePages?: (keys: string[], direction: 1 | -1) => void;
+  onDuplicatePages?: (keys: string[]) => Promise<string[]>;
+  /** Turns a page back the way the file has it. */
+  onResetPage?: (key: string) => void;
+  isPageTurned?: (key: string) => boolean;
+  /** The page clipboard: Cut moves the pages on Paste, Copy adds copies. */
+  pageClipboard?: PageClipboard | null;
+  onCutPages?: (keys: string[]) => void;
+  onCopyPages?: (keys: string[]) => void;
+  /** The pasted pages' keys come back. */
+  onPastePages?: (targetKey: string, position: "before" | "after") => Promise<string[]>;
   /** Pages shown now; a walkthrough keeps at least one. */
   visibleCount?: number;
   pending?: boolean;
@@ -208,17 +248,33 @@ export type SheetPageActions = {
 };
 
 /**
- * Where a page dragged to `index` of `order` lands, said as the move the
- * page actions take: after the page before it, or before the next one.
+ * Where the carried pages land, said as the move the page actions take:
+ * after the page before them, or before the next one.
  */
 export function dropTarget(
   order: string[],
-  key: string,
+  carried: readonly string[],
 ): { targetKey: string; position: "before" | "after" } | null {
-  const index = order.indexOf(key);
-  if (index < 0 || order.length < 2) return null;
-  if (index > 0) return { targetKey: order[index - 1]!, position: "after" };
-  return { targetKey: order[1]!, position: "before" };
+  const first = order.indexOf(carried[0] ?? "");
+  if (first < 0 || order.length <= carried.length) return null;
+  if (first > 0) return { targetKey: order[first - 1]!, position: "after" };
+  return { targetKey: order[carried.length]!, position: "before" };
+}
+
+/**
+ * The order after `active` is dropped on `over`. The other carried pages come
+ * with it as one block, in their own order (Survey's PagesPanel).
+ */
+export function dropOrder(order: string[], active: string, over: string, carried: readonly string[]): string[] {
+  const from = order.indexOf(active);
+  const to = order.indexOf(over);
+  if (from < 0 || to < 0) return order;
+  const moved = arrayMove(order, from, to);
+  if (carried.length < 2) return moved;
+  const riders = new Set(carried.filter((key) => key !== active));
+  return moved
+    .filter((key) => !riders.has(key))
+    .flatMap((key) => (key === active ? order.filter((page) => carried.includes(page)) : [key]));
 }
 
 function orderEntries(entries: SheetEntry[], keys: string[] | null): SheetEntry[] {
@@ -231,36 +287,42 @@ function orderEntries(entries: SheetEntry[], keys: string[] | null): SheetEntry[
   return shown.length === entries.length ? shown : entries;
 }
 
-/** `order` with `key` moved before or after `overKey`. */
-export function previewMove(
-  order: string[],
-  key: string,
-  overKey: string,
-  position: "before" | "after",
-): string[] {
-  const rest = order.filter((k) => k !== key);
-  const at = rest.indexOf(overKey);
-  if (at < 0) return order;
-  rest.splice(position === "after" ? at + 1 : at, 0, key);
-  return rest;
+/** A finger held this long on a page lifts it (Survey's PAGE_DRAG_TOUCH_DELAY_MS). */
+const TOUCH_LIFT_MS = 300;
+/** Phone: a second tap on a page this soon opens its menu (Survey's PAGE_DOUBLE_TAP_MS). */
+const DOUBLE_TAP_MS = 320;
+/** Above the phone sheet, below the page menu. */
+const DRAG_OVERLAY_Z = 1190;
+const PAGE_DRAG_MEASURING = { droppable: { strategy: MeasuringStrategy.WhileDragging, frequency: 100 } };
+const KEEP_IN_COLUMN: Modifier[] = [({ transform }) => ({ ...transform, x: 0 })];
+const ANY_WAY: Modifier[] = [];
+
+/** One page card of the strip; the whole card is what you drag. */
+function SortablePage({
+  id,
+  fixed,
+  children,
+}: {
+  id: string;
+  fixed: boolean;
+  children: (sortable: ReturnType<typeof useSortable>) => ReactNode;
+}) {
+  const sortable = useSortable({
+    id,
+    disabled: fixed,
+    attributes: { roleDescription: "page" },
+    transition: dragGlide(),
+    // A drop lands at once: the cards are in their new order already.
+    animateLayoutChanges: () => false,
+  });
+  return children(sortable);
 }
 
-// A 1x1 clear picture for the browser's drag image: the page itself lifts
-// and moves in the list, so the see-through copy the browser draws by
-// default is hidden (suite rules, Drag and drop).
-let clearDragImage: HTMLImageElement | null = null;
-function hideBrowserDragImage(dataTransfer: DataTransfer) {
-  if (typeof Image === "undefined" || typeof dataTransfer.setDragImage !== "function") return;
-  if (!clearDragImage) {
-    clearDragImage = new Image();
-    clearDragImage.src =
-      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-  }
-  dataTransfer.setDragImage(clearDragImage, 0, 0);
-}
 /** `touch`: a finger or pen opened it, so its rows are finger-sized. */
 type MenuState = {
   key: string;
+  /** Several picked pages the menu acts on. */
+  keys?: string[];
   x: number;
   y: number;
   touch?: boolean;
@@ -272,43 +334,20 @@ type MenuState = {
 const PLAN_FILE_ACCEPT =
   "application/pdf,image/png,image/jpeg,image/heic,image/heif,.vsdx,.pdf,.png,.jpg,.jpeg,.heic";
 
+type MenuRow = { icon: RailIconName; label: string; onClick: () => void; off?: boolean; danger?: boolean };
+
 function SheetPageMenu({
   menu,
-  index,
-  count,
+  title,
+  groups,
   disabled,
-  onMoveUp,
-  onMoveDown,
-  onRotate,
-  onInsertBlank,
-  onCopy,
-  onEditLocation,
-  onUploadVersion,
-  onShowVersions,
-  onAddPlanFile,
-  onDelete,
   onClose,
 }: {
   menu: MenuState;
-  index: number;
-  count: number;
+  /** "Page 2", or "3 pages". */
+  title: string;
+  groups: MenuRow[][];
   disabled: boolean;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  /** Absent when the page cannot turn. */
-  onRotate?: (direction: 1 | -1) => void;
-  /** Absent when blank pages cannot be added here. "pick" opens the size picker. */
-  onInsertBlank?: (position: "before" | "after" | "pick") => void;
-  /** Absent when the page cannot be copied. */
-  onCopy?: () => void;
-  /** Absent unless the `suite` flag is on. */
-  onEditLocation?: () => void;
-  /** Absent when drawing versions are off. */
-  onUploadVersion?: () => void;
-  onShowVersions?: () => void;
-  /** Adds another plan file to the walk as new pages. Absent with versions off. */
-  onAddPlanFile?: () => void;
-  onDelete: () => void;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -367,80 +406,39 @@ function SheetPageMenu({
   const item = `menu-row flex w-full items-center whitespace-nowrap rounded text-left disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] ${
     menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
   }`;
-  const divider = <div className="my-1 h-px bg-[var(--border-1)]" />;
-  const row = (
-    icon: RailIconName,
-    label: string,
-    onClick: () => void,
-    off = false,
-    danger = false,
-  ) => (
-    <button
-      type="button"
-      role="menuitem"
-      className={`${item} ${danger ? "text-[var(--danger-text)]" : "text-[var(--text-primary)]"}`}
-      disabled={disabled || off}
-      onClick={onClick}
-    >
-      <RailIcon name={icon} size={14} color={danger ? "var(--destructive)" : "var(--text-muted)"} />
-      {label}
-    </button>
-  );
   return createPortal(
     <div
       ref={exitRef}
       role="menu"
-      aria-label={`Page ${index + 1}`}
+      aria-label={title}
       data-sheet-page-menu
       className="fixed z-[1200] overflow-y-auto rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]"
       data-touch-menu={menu.touch ? "" : undefined}
       style={{ left: menu.x, top: menu.y, minWidth: menu.touch ? 232 : 180, fontFamily: FONT_FAMILY }}
     >
       <div className="px-2.5 pb-[2px] pt-1 text-[11px] font-semibold leading-[14px] text-[var(--text-muted)]">
-        Page {index + 1}
+        {title}
       </div>
-      {/* Survey's rows, words and order (sidebar/pageMenuItems.js); the plan
-          file and location rows are Walkthru's own. */}
-      {row("chevronUp", "Move up", onMoveUp, index === 0)}
-      {row("chevronDown", "Move down", onMoveDown, index >= count - 1)}
-      {onCopy ? (
-        <>
-          {divider}
-          {row("duplicate", "Duplicate", onCopy)}
-        </>
-      ) : null}
-      {onInsertBlank ? (
-        <>
-          {divider}
-          {row("plus", "Blank page above", () => onInsertBlank("before"))}
-          {row("plus", "Blank page below", () => onInsertBlank("after"))}
-          {row("plus", "Blank page, pick size…", () => onInsertBlank("pick"))}
-        </>
-      ) : null}
-      {onRotate ? (
-        <>
-          {divider}
-          {row("rotateLeft", "Rotate left", () => onRotate(-1))}
-          {row("rotateRight", "Rotate right", () => onRotate(1))}
-        </>
-      ) : null}
-      {onUploadVersion || onShowVersions || onAddPlanFile ? (
-        <>
-          {divider}
-          {onUploadVersion ? row("plus", "Upload new version…", onUploadVersion) : null}
-          {onShowVersions ? row("copy", "Drawing versions…", onShowVersions) : null}
-          {onAddPlanFile ? row("plus", "Add plan file…", onAddPlanFile) : null}
-        </>
-      ) : null}
-      {onEditLocation ? (
-        <>
-          {divider}
-          {row("edit", "Building, Wing, Floor…", onEditLocation)}
-        </>
-      ) : null}
-      {divider}
-      {/* A walkthrough keeps at least one page. */}
-      {row("trash", "Delete", onDelete, count <= 1, true)}
+      {groups
+        .filter((group) => group.length > 0)
+        .map((group) => (
+          <div key={group[0]!.label} role="none">
+            <div className="my-1 h-px bg-[var(--border-1)]" />
+            {group.map(({ icon, label, onClick, off = false, danger = false }) => (
+              <button
+                key={label}
+                type="button"
+                role="menuitem"
+                className={`${item} ${danger ? "text-[var(--danger-text)]" : "text-[var(--text-primary)]"}`}
+                disabled={disabled || off}
+                onClick={onClick}
+              >
+                <RailIcon name={icon} size={14} color={danger ? "var(--destructive)" : "var(--text-muted)"} />
+                {label}
+              </button>
+            ))}
+          </div>
+        ))}
     </div>,
     document.body,
   );
@@ -473,13 +471,16 @@ export function SheetsPanel({
 }) {
   const isPhone = usePhoneWidth();
   const tip = useTooltip();
-  const [dragKey, setDragKey] = useState<string | null>(null);
-  useDragCursor(dragKey !== null);
-  // While a page is held, the order the list shows: the held page sits in
-  // the gap it would land in and the pages it passed slide aside. After a
-  // drop it holds until the saved order arrives, so nothing jumps back.
+  // The page being carried, and every page that comes with it.
+  const [drag, setDrag] = useState<{ key: string; carried: string[] } | null>(null);
+  useDragCursor(drag !== null);
+  // After a drop the list shows the new order at once and holds it until the
+  // saved order arrives, so nothing jumps back.
   const [preview, setPreview] = useState<{ keys: string[]; base: string } | null>(null);
   const [heldAfterDrop, setHeldAfterDrop] = useState(false);
+  // A drop that moves pages lands at once; only a cancelled drag glides back.
+  const [dropGlides, setDropGlides] = useState(true);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const shapes = useRailPageShapes();
   const { marksOf, pageSizes } = useSheetMarks(walkthroughId, isActive);
@@ -534,26 +535,12 @@ export function SheetsPanel({
     },
     [entries, pageActions?.drawingVersions],
   );
-  // iPad Safari sends no contextmenu for a held finger: a still hold on a
-  // card opens its page menu, like Survey.
-  const pressedKeyRef = useRef<string | null>(null);
-  const longPress = useTouchLongPress(
-    useCallback((press: LongPress) => {
-      const key = pressedKeyRef.current;
-      if (key) setMenu({ key, x: press.x, y: press.y, touch: true });
-    }, []),
-  );
   const busy = Boolean(pageActions?.pending);
   const menuIndex = menu ? entries.findIndex((entry) => entry.key === menu.key) : -1;
+  const order = entries.map((entry) => entry.key);
   const activeIndex = entries.findIndex((entry) => entry.key === activePageKey);
   const addAfterKey = entries[activeIndex >= 0 ? activeIndex : entries.length - 1]?.key ?? null;
 
-  // dragend: a drop in the list was handled by dropHere; anything else
-  // (Escape, or let go outside) is a cancel, and the page glides back.
-  const endDrag = (dropped: boolean) => {
-    setDragKey(null);
-    if (!dropped) setPreview(null);
-  };
   // The save settled but no new order came: show the real order again.
   useEffect(() => {
     if (!heldAfterDrop || busy) return;
@@ -565,32 +552,344 @@ export function SheetsPanel({
   }, [busy, heldAfterDrop]);
 
   const shownEntries = orderEntries(entries, previewKeys);
-  useReorderGlide(listRef, shownEntries.map((entry) => entry.key).join(" "));
 
-  const dropHere = () => {
-    const source = dragKey;
-    const order = previewKeys;
-    setDragKey(null);
-    if (!source || !order || !pageActions) {
-      setPreviewKeys(null);
+  // ---- Picking pages, as Survey (sidebar/PagesPanel.jsx): a click picks the
+  // page and goes to it, Ctrl/Cmd+click adds or takes away a page, Shift+click
+  // picks the run, Ctrl/Cmd+A every page, Escape goes back to the open one.
+  // One picked page follows the open page as you scroll; a page you clicked
+  // stays picked until you move the plan yourself.
+  const [picking, setPicking] = useState<{
+    keys: string[];
+    anchor: string | null;
+    held: boolean;
+    open: string | null;
+  }>({ keys: [], anchor: null, held: false, open: activePageKey });
+  if (picking.open !== activePageKey) {
+    const follows = picking.keys.length < 2 && !picking.held;
+    setPicking({
+      ...picking,
+      open: activePageKey,
+      ...(follows ? { keys: activePageKey ? [activePageKey] : [], anchor: activePageKey } : {}),
+    });
+  }
+  const pickedLive = order.filter((key) => picking.keys.includes(key));
+  const picked = pickedLive.length ? pickedLive : activePageKey ? [activePageKey] : [];
+  const pick = (keys: string[], anchor: string | null = keys[keys.length - 1] ?? null, held = false) =>
+    setPicking((current) => ({ ...current, keys, anchor, held }));
+  useEffect(() => {
+    const release = (event: Event) => {
+      if (event.target instanceof Node && event.type !== "wheel" && panelRef.current?.contains(event.target)) return;
+      setPicking((current) => (current.held ? { ...current, held: false } : current));
+    };
+    const kinds = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
+    for (const kind of kinds) window.addEventListener(kind, release, { capture: true, passive: true });
+    return () => {
+      for (const kind of kinds) window.removeEventListener(kind, release, { capture: true });
+    };
+  }, []);
+  // The keys are the strip's while its last press was in it.
+  const inUseRef = useRef(false);
+  const keysRef = useRef<(event: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keysRef.current = (event) => {
+      const panel = panelRef.current;
+      if (!pageActions || isPhone || !panel?.getClientRects().length) return;
+      if (!inUseRef.current && !panel.contains(document.activeElement)) return;
+      const at = event.target;
+      if (at instanceof HTMLElement && (at.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) return;
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pick(order, order[0] ?? null);
+      } else if (event.key === "Escape" && !drag && !menu && picked.length > 1) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pick(activePageKey ? [activePageKey] : []);
+      }
+    };
+  });
+  useEffect(() => {
+    const onPress = (event: PointerEvent) => {
+      inUseRef.current = event.target instanceof Node && Boolean(panelRef.current?.contains(event.target));
+    };
+    const onKey = (event: KeyboardEvent) => keysRef.current(event);
+    window.addEventListener("pointerdown", onPress, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPress, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, []);
+
+  const openMenu = (key: string, at: Omit<MenuState, "key" | "keys">) => {
+    const several = picked.length > 1 && picked.includes(key);
+    if (!several) pick([key]);
+    setMenu({ ...at, key, ...(several ? { keys: picked } : {}) });
+  };
+  const lastTapRef = useRef<{ key: string; at: number } | null>(null);
+  const clickPage = (entry: SheetEntry, event: React.MouseEvent<HTMLElement>) => {
+    const { key } = entry;
+    if (pageActions && !isPhone && (event.metaKey || event.ctrlKey)) {
+      pick(picked.includes(key) ? picked.filter((page) => page !== key) : [...picked, key], key);
       return;
     }
-    const before = entries.map((entry) => entry.key);
-    if (order.join(" ") === before.join(" ")) {
-      setPreviewKeys(null);
+    if (pageActions && !isPhone && event.shiftKey) {
+      const anchor = picking.anchor && order.includes(picking.anchor) ? picking.anchor : (activePageKey ?? key);
+      const ends = [order.indexOf(anchor), order.indexOf(key)].sort((a, b) => a - b);
+      pick(order.slice(Math.max(0, ends[0]!), ends[1]! + 1), anchor);
       return;
     }
-    const target = dropTarget(order, source);
-    if (!target) {
-      setPreviewKeys(null);
-      return;
+    if (pageActions && isPhone) {
+      // The first tap goes to the page at once; a second one opens its menu.
+      const now = event.timeStamp;
+      const last = lastTapRef.current;
+      lastTapRef.current = { key, at: now };
+      const button = event.currentTarget
+        .closest("[data-sheet-card]")
+        ?.querySelector<HTMLElement>("[data-page-more]");
+      if (last?.key === key && now - last.at <= DOUBLE_TAP_MS && button) {
+        lastTapRef.current = null;
+        const rect = button.getBoundingClientRect();
+        openMenu(key, { x: rect.left, y: rect.bottom, touch: true, button });
+        return;
+      }
     }
+    pick([key], key, true);
+    onJump(entry.floorId, entry.pageIndex);
+  };
+
+  // ---- Drag to a new place, as Survey: the page's own picture lifts and
+  // follows the pointer, the gap it will land in moves through the strip, and
+  // a page of a picked few carries them all.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: TOUCH_LIFT_MS, tolerance: 5 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      // Enter opens the page; Space lifts it.
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
+    }),
+  );
+  const startDrag = ({ active }: DragStartEvent) => {
+    const key = String(active.id);
+    const several = picked.length > 1 && picked.includes(key);
+    if (!several && !isPhone) pick([key], key, true);
+    setMenu(null);
+    setHeldAfterDrop(false);
+    setDropGlides(true);
+    setDrag({ key, carried: several ? picked : [key] });
+    document.body.classList.add("drag-rearrange-dragging");
+  };
+  const endDrag = () => {
+    setDrag(null);
+    document.body.classList.remove("drag-rearrange-dragging");
+  };
+  useEffect(() => () => document.body.classList.remove("drag-rearrange-dragging"), []);
+  const dropPages = ({ active, over }: DragEndEvent) => {
+    const held = drag;
+    endDrag();
+    if (!held || !over || !pageActions) return;
+    const next = dropOrder(order, String(active.id), String(over.id), held.carried);
+    if (next.join(" ") === order.join(" ")) return;
+    const target = dropTarget(next, order.filter((key) => held.carried.includes(key)));
+    if (!target) return;
+    setDropGlides(false);
+    setPreviewKeys(next);
     setHeldAfterDrop(true);
-    pageActions.onMovePage(source, target.targetKey, target.position);
+    if (held.carried.length > 1 && pageActions.onMovePages) {
+      void pageActions.onMovePages(held.carried, target.targetKey, target.position);
+    } else {
+      pageActions.onMovePage(held.key, target.targetKey, target.position);
+    }
+  };
+  // Let go outside the strip: no slot, so the page glides back.
+  const collisions = useCallback<CollisionDetection>((args) => {
+    const box = listRef.current?.getBoundingClientRect();
+    const point = args.pointerCoordinates;
+    if (box && point && (point.x < box.left || point.x > box.right || point.y < box.top || point.y > box.bottom)) {
+      return [];
+    }
+    return closestCenter(args);
+  }, []);
+  const dropAnimation = useMemo(
+    () =>
+      dropGlides && dragGlide()
+        ? {
+            duration: DRAG_GLIDE_MS,
+            easing: DRAG_GLIDE_EASING,
+            sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } }),
+          }
+        : null,
+    [dropGlides],
+  );
+
+  const thumbnailOf = (entry: SheetEntry) =>
+    editedThumbnails?.[entry.key] ??
+    thumbnails[entry.key] ??
+    (entry.sourcePageIndex !== undefined ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`] : undefined);
+  const pictureOf = (entry: SheetEntry) => {
+    const thumbnail = thumbnailOf(entry);
+    return (
+      <SheetThumbnail
+        entry={entry}
+        thumbnail={thumbnail}
+        ratio={sheetRatio(entry, thumbnail, shapes)}
+        marks={marksOf(entry.key)}
+        paperSize={pageSizes.get(entry.key)}
+        onVisible={onThumbnailVisible}
+        loadPaperSize={loadPaperSize}
+      />
+    );
+  };
+  const lifted = drag ? entries.find((entry) => entry.key === drag.key) : undefined;
+
+  // ---- The page menu, in Survey's rows, words and order
+  // (sidebar/pageMenuItems.js). The size picker, the plan file and the
+  // location rows are Walkthru's own.
+  const menuGroups = (): MenuRow[][] => {
+    if (!menu || !pageActions || menuIndex < 0) return [];
+    const { key } = menu;
+    const keys = menu.keys ?? [key];
+    const several = keys.length > 1;
+    const { onCutPages, onCopyPages, onPastePages, onDuplicatePages, onCopyPage, onInsertBlankPage } = pageActions;
+    const { onRotatePage, onRotatePages, onResetPage, onSavePageLocation, drawingVersions: versions } = pageActions;
+    // A photo has one page and no file of its own to turn, copy or add to.
+    const isPdf = entries.every((entry) => !keys.includes(entry.key) || entry.assetFormat === "pdf");
+    const entry = entries[menuIndex]!;
+    const run = (act: () => void) => () => {
+      closeMenu();
+      act();
+    };
+    const clipboard = pageActions.pageClipboard;
+    // Pasting a cut page onto itself would do nothing.
+    const pasteOff = !clipboard || (clipboard.type === "cut" && !several && clipboard.keys.join() === key);
+    const paste = (position: "before" | "after") =>
+      run(() => {
+        const target = position === "before" ? keys[0]! : keys[keys.length - 1]!;
+        void onPastePages?.(target, position).then((made) => made.length && pick(made));
+      });
+    const turn = (direction: 1 | -1) =>
+      run(() => (several ? onRotatePages?.(keys, direction) : onRotatePage?.(key, direction)));
+    return [
+      // Desktop: drag a page, or lift it with Space and use the arrows.
+      isPhone && !several
+        ? [
+            {
+              icon: "chevronUp",
+              label: "Move up",
+              off: menuIndex === 0,
+              onClick: run(() => pageActions.onMovePage(key, order[menuIndex - 1]!, "before")),
+            },
+            {
+              icon: "chevronDown",
+              label: "Move down",
+              off: menuIndex >= entries.length - 1,
+              onClick: run(() => pageActions.onMovePage(key, order[menuIndex + 1]!, "after")),
+            },
+          ]
+        : [],
+      [
+        ...(onCutPages ? [{ icon: "cut" as const, label: "Cut", onClick: run(() => onCutPages(keys)) }] : []),
+        ...(onCopyPages && isPdf
+          ? [{ icon: "copy" as const, label: "Copy", onClick: run(() => onCopyPages(keys)) }]
+          : []),
+        ...(onPastePages
+          ? [
+              { icon: "paste" as const, label: "Paste above", off: pasteOff, onClick: paste("before") },
+              { icon: "paste" as const, label: "Paste below", off: pasteOff, onClick: paste("after") },
+            ]
+          : []),
+        ...(isPdf && (several ? onDuplicatePages : onCopyPage)
+          ? [
+              {
+                icon: "duplicate" as const,
+                label: "Duplicate",
+                onClick: run(() => {
+                  if (several) void onDuplicatePages?.(keys).then((made) => made.length && pick(made));
+                  else onCopyPage?.(key);
+                }),
+              },
+            ]
+          : []),
+      ],
+      !several && onInsertBlankPage && isPdf
+        ? [
+            { icon: "plus", label: "Blank page above", onClick: run(() => onInsertBlankPage(key, "before")) },
+            { icon: "plus", label: "Blank page below", onClick: run(() => onInsertBlankPage(key, "after")) },
+            {
+              icon: "plus",
+              label: "Blank page, pick size…",
+              onClick: run(() => setBlankPicker({ key, index: menuIndex })),
+            },
+          ]
+        : [],
+      isPdf && (several ? onRotatePages : onRotatePage)
+        ? [
+            { icon: "rotateLeft", label: "Rotate left", onClick: turn(-1) },
+            { icon: "rotateRight", label: "Rotate right", onClick: turn(1) },
+            ...(!several && onResetPage
+              ? [
+                  {
+                    icon: "reset" as const,
+                    label: "Reset",
+                    off: !pageActions.isPageTurned?.(key),
+                    onClick: run(() => onResetPage(key)),
+                  },
+                ]
+              : []),
+          ]
+        : [],
+      !several && versions
+        ? [
+            {
+              icon: "plus",
+              label: "Upload new version…",
+              onClick: run(() => {
+                versionTargetRef.current = { floorId: entry.floorId, index: menuIndex };
+                versionInputRef.current?.click();
+              }),
+            },
+            {
+              icon: "copy",
+              label: "Drawing versions…",
+              onClick: run(() => setVersionsFor({ floorId: entry.floorId, index: menuIndex, file: null })),
+            },
+            ...(planUpload?.state !== "uploading"
+              ? [
+                  {
+                    icon: "plus" as const,
+                    label: "Add plan file…",
+                    onClick: run(() => planFileInputRef.current?.click()),
+                  },
+                ]
+              : []),
+          ]
+        : [],
+      !several && onSavePageLocation
+        ? [
+            {
+              icon: "edit",
+              label: "Building, Wing, Floor…",
+              onClick: run(() => setLocationEditor({ key, index: menuIndex })),
+            },
+          ]
+        : [],
+      [
+        {
+          icon: "trash",
+          label: "Delete",
+          danger: true,
+          // A walkthrough keeps at least one page.
+          off: entries.length <= keys.length,
+          onClick: run(() => pageActions.onDeletePages(keys)),
+        },
+      ],
+    ];
   };
 
   return (
     <div
+      ref={panelRef}
       // On a phone the panel takes the sheet's own fill, as Survey's, so the
       // sheet shows no second edge under the list.
       className="flex h-full flex-col bg-[var(--bg-chrome)] phone:bg-transparent"
@@ -644,197 +943,181 @@ export function SheetsPanel({
           <strong>/ {entries.length} {entries.length === 1 ? "page" : "pages"}</strong>
         </div>
       ) : null}
-      <div
-        ref={listRef}
-        data-testid="sheets-list"
-        data-phone-pages={isPhone ? "" : undefined}
-        className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
-        onDragOver={(event) => {
-          if (!dragKey) return;
-          // Anywhere in the list takes the drop, the gaps included.
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "move";
-        }}
-        onDrop={(event) => {
-          if (!dragKey) return;
-          event.preventDefault();
-          dropHere();
-        }}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={collisions}
+        modifiers={isPhone ? ANY_WAY : KEEP_IN_COLUMN}
+        autoScroll={CALM_LIST_AUTO_SCROLL}
+        measuring={PAGE_DRAG_MEASURING}
+        onDragStart={startDrag}
+        onDragEnd={dropPages}
+        onDragCancel={endDrag}
       >
-        {shownEntries.map((entry) => {
-          const isSelected = entry.key === activePageKey;
-          const thumbnail =
-            editedThumbnails?.[entry.key] ??
-            thumbnails[entry.key] ??
-            (entry.sourcePageIndex !== undefined
-              ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
-              : undefined);
-          const ratio = sheetRatio(entry, thumbnail, shapes);
-          const card = (
-            <button
-              key={pageActions ? undefined : entry.key}
-              type="button"
-              draggable
-              data-sheet-key={entry.key}
-              onClick={() => {
-                // The lift that ends a long press is not a tap.
-                if (longPress.consumeClick()) return;
-                onJump(entry.floorId, entry.pageIndex);
-              }}
-              onPointerDown={
-                pageActions
-                  ? (event) => {
-                      pressedKeyRef.current = entry.key;
-                      longPress.onPointerDown(event);
-                    }
-                  : undefined
-              }
-              onContextMenu={
-                pageActions
-                  ? (event) => {
-                      event.preventDefault();
-                      longPress.cancelForNativeMenu();
-                      const pointerType = (event.nativeEvent as PointerEvent).pointerType;
-                      setMenu({
-                        key: entry.key,
-                        x: event.clientX,
-                        y: event.clientY,
-                        touch: pointerType === "touch" || pointerType === "pen",
-                      });
-                    }
-                  : undefined
-              }
-              onDragStart={
-                pageActions
-                  ? (event) => {
-                      // A held finger can also start a drag on iPad; once the
-                      // hold opened the menu, it does not.
-                      if (busy || menu) {
-                        event.preventDefault();
-                        return;
+        <SortableContext
+          items={shownEntries.map((entry) => entry.key)}
+          strategy={isPhone ? rectSortingStrategy : verticalListSortingStrategy}
+        >
+          <div
+            ref={listRef}
+            data-testid="sheets-list"
+            data-phone-pages={isPhone ? "" : undefined}
+            className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
+          >
+            {shownEntries.map((entry, slot) => {
+              const isOpen = entry.key === activePageKey;
+              const isPicked = isPhone ? isOpen : picked.includes(entry.key);
+              // The number this slot shows: a dropped page has its new one at once.
+              const number = previewKeys ? slot + 1 : entry.sheetNumber;
+              const ratio = sheetRatio(entry, thumbnailOf(entry), shapes);
+              return (
+                <SortablePage key={entry.key} id={entry.key} fixed={!pageActions || busy}>
+                  {({ setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging }) => (
+                    <div
+                      ref={setNodeRef}
+                      {...listeners}
+                      onMouseDown={(event) => {
+                        listeners?.onMouseDown?.(event);
+                        // A press never takes the viewer's keys with it.
+                        if (event.button === 0) event.preventDefault();
+                      }}
+                      data-sheet-card={entry.key}
+                      data-drag-placeholder={isDragging ? "" : undefined}
+                      data-drag-rider={
+                        drag && drag.carried.includes(entry.key) && drag.key !== entry.key ? "" : undefined
                       }
-                      event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("text/plain", entry.key);
-                      hideBrowserDragImage(event.dataTransfer);
-                      setHeldAfterDrop(false);
-                      setDragKey(entry.key);
-                      setPreviewKeys(entries.map((item) => item.key));
-                    }
-                  : undefined
-              }
-              onDragEnd={
-                pageActions
-                  ? (event) => endDrag(event.dataTransfer?.dropEffect === "move")
-                  : undefined
-              }
-              data-drag-lifted={dragKey === entry.key ? "" : undefined}
-              data-page-card=""
-              aria-current={isSelected ? "page" : undefined}
-              // Survey's page card: a 200px page centred in the panel, a coral
-              // frame on the open one, a hairline on the rest (a white page
-              // on a white panel needs an edge in light mode).
-              className="relative flex w-full cursor-grab justify-center rounded-[4px] p-[5px] text-left active:cursor-grabbing group-hover:bg-[var(--bg-elev-2)]"
-              style={{
-                // No iOS picture callout or text selection on a hold.
-                WebkitTouchCallout: "none",
-                WebkitUserSelect: "none",
-                userSelect: "none",
-              }}
-            >
-              <span
-                data-page-picture=""
-                className="relative block shrink-0 rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
-                style={{
-                  width: pictureWidth(ratio),
-                  boxShadow: isSelected ? undefined : "0 0 0 1px var(--border-1)",
-                  outline: isSelected ? `2px solid ${RAIL_ACCENT}` : undefined,
-                  outlineOffset: isSelected ? 1 : undefined,
-                }}
-              >
-              <span data-drag-keep-fill className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[10px] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
-                {entry.sheetNumber}
-              </span>
-              <SheetThumbnail
-                entry={entry}
-                thumbnail={thumbnail}
-                ratio={ratio}
-                marks={marksOf(entry.key)}
-                paperSize={pageSizes.get(entry.key)}
-                onVisible={onThumbnailVisible}
-                loadPaperSize={loadPaperSize}
-              />
-              </span>
-            </button>
-          );
-          if (!pageActions) return card;
-          return (
-            <div
-              key={entry.key}
-              data-sheet-card={entry.key}
-              data-glide-key={entry.key}
-              className="group relative"
-              onDragOver={(event) => {
-                if (!dragKey || dragKey === entry.key || !previewKeys) return;
-                // A page still gliding is drawn short of its slot; moving on
-                // it would move straight back.
-                if (
-                  event.currentTarget
-                    .getAnimations?.()
-                    .some((glide) => glide.playState === "running")
-                )
-                  return;
-                const rect = event.currentTarget.getBoundingClientRect();
-                const position =
-                  event.clientY < rect.top + rect.height / 2 ? "before" : "after";
-                const next = previewMove(previewKeys, dragKey, entry.key, position);
-                if (next.join(" ") !== previewKeys.join(" ")) setPreviewKeys(next);
-              }}
-            >
-              {card}
-              {/* The page picture's own box again, over the card, so the button
-                  keeps to the picture's corner whatever the page's shape. */}
-              <div data-page-more-box="" className="pointer-events-none absolute inset-[5px] z-[2] flex items-center justify-center">
-                <div className="relative shrink-0" style={{ width: pictureWidth(ratio), aspectRatio: `${1 / ratio}` }}>
-                  <button
-                    type="button"
-                    aria-label={`Page ${entry.sheetNumber} actions`}
-                    {...tip(`Page ${entry.sheetNumber} actions`, "below")}
-                    aria-haspopup="menu"
-                    data-page-more=""
-                    // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
-                    // the page's own corner and always shows: a 20px dot on a 32px button
-                    // at a desk, a 28px dot on a 44px button on a phone (#684).
-                    className="group/more pointer-events-auto absolute bottom-0 right-0 z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:bg-transparent active:bg-transparent hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11"
-                    data-open={menu?.key === entry.key}
-                    onClick={(event) => {
-                      const button = event.currentTarget;
-                      const rect = button.getBoundingClientRect();
-                      setMenu((current) =>
-                        current?.key === entry.key
-                          ? null
-                          : { key: entry.key, x: rect.left, y: rect.bottom, button },
-                      );
-                    }}
-                  >
-                    <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--pressed-2)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
-                      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden fill="currentColor">
-                        <circle cx="5" cy="12" r="1.6" />
-                        <circle cx="12" cy="12" r="1.6" />
-                        <circle cx="19" cy="12" r="1.6" />
-                      </svg>
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                      className="group relative"
+                      style={{ transform: CSS.Translate.toString(transform), transition }}
+                    >
+                      <button
+                        ref={setActivatorNodeRef}
+                        type="button"
+                        aria-label={`Page ${number}`}
+                        aria-roledescription={pageActions ? attributes["aria-roledescription"] : undefined}
+                        aria-describedby={pageActions ? attributes["aria-describedby"] : undefined}
+                        aria-current={isOpen ? "page" : undefined}
+                        data-selected={isPicked ? "" : undefined}
+                        data-sheet-key={entry.key}
+                        data-page-card=""
+                        onClick={(event) => clickPage(entry, event)}
+                        onContextMenu={
+                          pageActions
+                            ? (event) => {
+                                event.preventDefault();
+                                // On a phone a hold lifts the page; two taps or "..." open its menu.
+                                if (isPhone) return;
+                                const pointerType = (event.nativeEvent as PointerEvent).pointerType;
+                                openMenu(entry.key, {
+                                  x: event.clientX,
+                                  y: event.clientY,
+                                  touch: pointerType === "touch" || pointerType === "pen",
+                                });
+                              }
+                            : undefined
+                        }
+                        // Survey's page card: a 200px page centred in the panel, a coral
+                        // frame on the picked one, a hairline on the rest (a white page
+                        // on a white panel needs an edge in light mode).
+                        className={`relative flex w-full justify-center rounded-[4px] p-[5px] text-left group-hover:bg-[var(--bg-elev-2)] ${
+                          pageActions ? "cursor-grab active:cursor-grabbing" : ""
+                        }`}
+                        style={{
+                          // No iOS picture callout or text selection on a hold.
+                          WebkitTouchCallout: "none",
+                          WebkitUserSelect: "none",
+                          userSelect: "none",
+                        }}
+                      >
+                        <span
+                          data-page-picture=""
+                          className="relative block shrink-0 rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
+                          style={{
+                            width: pictureWidth(ratio),
+                            boxShadow: isPicked ? undefined : "0 0 0 1px var(--border-1)",
+                            outline: isPicked ? `2px solid ${RAIL_ACCENT}` : undefined,
+                            outlineOffset: isPicked ? 1 : undefined,
+                          }}
+                        >
+                          <span className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[10px] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+                            {number}
+                          </span>
+                          {pictureOf(entry)}
+                        </span>
+                      </button>
+                      {pageActions ? (
+                        // The page picture's own box again, over the card, so the button
+                        // keeps to the picture's corner whatever the page's shape.
+                        <div data-page-more-box="" className="pointer-events-none absolute inset-[5px] z-[2] flex items-center justify-center">
+                          <div className="relative shrink-0" style={{ width: pictureWidth(ratio), aspectRatio: `${1 / ratio}` }}>
+                            <button
+                              type="button"
+                              aria-label={`Page ${number} actions`}
+                              {...tip(`Page ${number} actions`, "below")}
+                              aria-haspopup="menu"
+                              data-page-more=""
+                              // Survey's round page button (PagesPanel.jsx .pages-panel-more) sits in
+                              // the page's own corner and always shows: a 20px dot on a 32px button
+                              // at a desk, a 28px dot on a 44px button on a phone (#684).
+                              className="group/more pointer-events-auto absolute bottom-0 right-0 z-[2] grid h-8 w-8 place-items-center text-[var(--text-secondary)] hover:bg-transparent active:bg-transparent hover:text-[var(--text-primary)] data-[open=true]:text-[var(--text-primary)] phone:h-11 phone:w-11 phone:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11"
+                              data-open={menu ? (menu.keys ?? [menu.key]).includes(entry.key) : false}
+                              onMouseDown={(event) => event.stopPropagation()}
+                              onTouchStart={(event) => event.stopPropagation()}
+                              onKeyDown={(event) => event.stopPropagation()}
+                              onClick={(event) => {
+                                const button = event.currentTarget;
+                                const rect = button.getBoundingClientRect();
+                                if (menu?.key === entry.key) setMenu(null);
+                                else openMenu(entry.key, { x: rect.left, y: rect.bottom, button });
+                              }}
+                            >
+                              <span className="grid h-5 w-5 place-items-center rounded-full bg-[color-mix(in_srgb,var(--bg-elev-3)_82%,transparent)] shadow-[0_0_0_1px_var(--border-1)] transition-[background-color,box-shadow] duration-[var(--motion-state,150ms)] ease-[cubic-bezier(0.33,1,0.68,1)] group-hover/more:bg-[var(--bg-elev-3)] group-hover/more:shadow-[0_0_0_1px_var(--edge),0_1px_2px_rgba(0,0,0,0.3)] group-active/more:bg-[var(--pressed-2)] group-active/more:duration-0 group-focus-visible/more:shadow-[0_0_0_2px_var(--focus)] group-data-[open=true]/more:bg-[var(--bg-elev-3)] phone:h-7 phone:w-7 phone:bg-[var(--bg-elev-3)] pointer-coarse:h-7 pointer-coarse:w-7 motion-reduce:transition-none">
+                                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+                                  <circle cx="5" cy="12" r="1.6" />
+                                  <circle cx="12" cy="12" r="1.6" />
+                                  <circle cx="19" cy="12" r="1.6" />
+                                </svg>
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+                </SortablePage>
+              );
+            })}
+          </div>
+        </SortableContext>
+        {/* The lifted page: its own picture, raised, over everything (the
+            phone sheet is moved with a transform, so it hangs on the body). */}
+        {typeof document === "undefined"
+          ? null
+          : createPortal(
+              <DragOverlay dropAnimation={dropAnimation} zIndex={DRAG_OVERLAY_Z}>
+                {lifted && drag ? (
+                  <div data-page-drag="" data-page-drag-count={drag.carried.length}>
+                    <div
+                      className="relative"
+                      style={{ width: pictureWidth(sheetRatio(lifted, thumbnailOf(lifted), shapes)) }}
+                    >
+                      {drag.carried.length > 2 ? <span aria-hidden data-page-drag-under="2" /> : null}
+                      {drag.carried.length > 1 ? <span aria-hidden data-page-drag-under="1" /> : null}
+                      <div data-page-drag-sheet="">{pictureOf(lifted)}</div>
+                      {drag.carried.length > 1 ? (
+                        <span className="pages-drag-count" aria-label={`${drag.carried.length} pages`}>
+                          {drag.carried.length}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </DragOverlay>,
+              document.body,
+            )}
+      </DndContext>
       {isPhone && pageActions?.onInsertBlankPage && addAfterKey ? (
         // Survey's phone page bar (PagesPanel.jsx .mobile-pages-actions): Add
-        // puts a blank page of the open page's size after it. Walkthru has
-        // no page clipboard or multi-page select, so Paste and Select are
-        // not offered here.
+        // puts a blank page of the open page's size after it, Paste the cut or
+        // copied pages. Survey's Select has no Walkthru version yet.
         <div role="toolbar" aria-label="Page actions" className="phone-pages-actions">
           <button
             type="button"
@@ -846,90 +1129,26 @@ export function SheetsPanel({
             </svg>
             <span>Add</span>
           </button>
+          {pageActions.onPastePages ? (
+            <button
+              type="button"
+              disabled={busy || !pageActions.pageClipboard}
+              onClick={() => void pageActions.onPastePages?.(addAfterKey, "after")}
+            >
+              <RailIcon name="paste" size={14} color="currentColor" />
+              <span>Paste</span>
+            </button>
+          ) : null}
         </div>
       ) : null}
       {pageActions && menu && menuIndex >= 0 ? (
         <SheetPageMenu
+          key={`${menu.key}:${menu.x}:${menu.y}`}
           menu={menu}
-          index={menuIndex}
-          count={entries.length}
+          title={menu.keys ? `${menu.keys.length} pages` : `Page ${menuIndex + 1}`}
+          groups={menuGroups()}
           disabled={busy}
           onClose={closeMenu}
-          onMoveUp={() => {
-            closeMenu();
-            const target = entries[menuIndex - 1];
-            if (target) pageActions.onMovePage(menu.key, target.key, "before");
-          }}
-          onMoveDown={() => {
-            closeMenu();
-            const target = entries[menuIndex + 1];
-            if (target) pageActions.onMovePage(menu.key, target.key, "after");
-          }}
-          onRotate={
-            pageActions.onRotatePage && entries[menuIndex]?.assetFormat === "pdf"
-              ? (direction) => {
-                  closeMenu();
-                  pageActions.onRotatePage?.(menu.key, direction);
-                }
-              : undefined
-          }
-          onInsertBlank={
-            pageActions.onInsertBlankPage && entries[menuIndex]?.assetFormat === "pdf"
-              ? (position) => {
-                  closeMenu();
-                  if (position === "pick") setBlankPicker({ key: menu.key, index: menuIndex });
-                  else pageActions.onInsertBlankPage?.(menu.key, position);
-                }
-              : undefined
-          }
-          onCopy={
-            pageActions.onCopyPage && entries[menuIndex]?.assetFormat === "pdf"
-              ? () => {
-                  closeMenu();
-                  pageActions.onCopyPage?.(menu.key);
-                }
-              : undefined
-          }
-          onEditLocation={
-            pageActions.onSavePageLocation
-              ? () => {
-                  closeMenu();
-                  setLocationEditor({ key: menu.key, index: menuIndex });
-                }
-              : undefined
-          }
-          onUploadVersion={
-            pageActions.drawingVersions && entries[menuIndex]
-              ? () => {
-                  closeMenu();
-                  versionTargetRef.current = {
-                    floorId: entries[menuIndex].floorId,
-                    index: menuIndex,
-                  };
-                  versionInputRef.current?.click();
-                }
-              : undefined
-          }
-          onShowVersions={
-            pageActions.drawingVersions && entries[menuIndex]
-              ? () => {
-                  closeMenu();
-                  setVersionsFor({ floorId: entries[menuIndex].floorId, index: menuIndex, file: null });
-                }
-              : undefined
-          }
-          onAddPlanFile={
-            pageActions.drawingVersions && planUpload?.state !== "uploading"
-              ? () => {
-                  closeMenu();
-                  planFileInputRef.current?.click();
-                }
-              : undefined
-          }
-          onDelete={() => {
-            closeMenu();
-            pageActions.onDeletePages([menu.key]);
-          }}
         />
       ) : null}
       {pageActions?.drawingVersions ? (

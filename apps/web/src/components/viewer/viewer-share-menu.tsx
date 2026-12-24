@@ -1,5 +1,6 @@
 "use client";
 
+import { onWalkExportAsked, takeWalkExportAsk } from "@/lib/walk-export-request";
 import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
@@ -143,6 +144,15 @@ export function ViewerShareMenu({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [canPrint]);
+  // "Export" on this document's tab (tab-strip.tsx) opens the menu.
+  useEffect(() => {
+    if (rail) return undefined;
+    const open = () => {
+      if (takeWalkExportAsk(walkthroughId)) setMenuOpen(true);
+    };
+    open();
+    return onWalkExportAsked(open);
+  }, [rail, walkthroughId]);
   useEffect(() => {
     if (!menuOpen) setPrintNow(false);
   }, [menuOpen]);

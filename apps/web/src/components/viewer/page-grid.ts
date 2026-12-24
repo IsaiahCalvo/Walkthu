@@ -1,88 +1,104 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { isWebFeatureOn } from "@/lib/release-channel";
+import {
+  DEFAULT_PAGE_GRID_SETTINGS,
+  PAGE_GRID_EVENT,
+  PAGE_GRID_KEY,
+  PAGE_GRID_PAGE_VAR,
+  PAGE_GRID_SETTINGS_EVENT,
+  PAGE_GRID_SETTINGS_KEY,
+  applyPageGrid,
+  applyPageGridSettings,
+  loadPageGrid as loadSurveyPageGrid,
+  loadPageGridSettings,
+  pageGridStepForScale,
+  setPageGrid,
+  setPageGridSettings,
+} from "@/vendor/survey-viewer/src/utils/pageGrid.js";
 
-// Page grid (Nightly, flag "page-grid"), as in Survey: a light grid over
-// every page, sized in PDF points so it grows with zoom. Only the screen
-// shows it (globals.css); exports, prints and the stored PDF never do.
-// Survey also offers a custom size in drawing units from each page's
-// scale; Walkthru keeps the three paper sizes.
+// Page grid: Survey's own utils/pageGrid.js and its card
+// (components/PageGridSettings.jsx), mirrored. Change the sizes in Survey. A
+// light grid over every page, sized in PDF points so it grows with zoom, or
+// in drawing units from each page's scale. Only the screen shows it
+// (styles/pageGrid.css; globals.css for the react-pdf pages); exports, prints
+// and the stored PDF never do. Walkthru's part is the choice saved before the
+// mirror and the two hooks below.
 
-export type PageGridSize = "off" | "fine" | "normal" | "wide";
+export {
+  PAGE_GRID_DENSITIES,
+  applyPageGrid,
+  loadPageGridSettings,
+  setPageGrid,
+  setPageGridSettings,
+} from "@/vendor/survey-viewer/src/utils/pageGrid.js";
 
-export const PAGE_GRID_SIZES: ReadonlyArray<{
-  id: Exclude<PageGridSize, "off">;
-  label: string;
-  hint: string;
-  pt: number;
-}> = [
-  { id: "fine", label: "Fine", hint: "1/4 in", pt: 18 },
-  { id: "normal", label: "Normal", hint: "1/2 in", pt: 36 },
-  { id: "wide", label: "Wide", hint: "1 in", pt: 72 },
-];
+const OLD_KEY = "walkthrough.pageGrid";
 
-const STORAGE_KEY = "walkthrough.pageGrid";
-const PAGE_GRID_EVENT = "walkthrough:page-grid";
-/** Cell size in PDF points, read by each page's grid (globals.css). */
-export const PAGE_GRID_STEP_VAR = "--page-grid-step-pt";
-
-function isPageGridSize(value: unknown): value is PageGridSize {
-  return value === "off" || PAGE_GRID_SIZES.some((size) => size.id === value);
-}
-
-export function loadPageGrid(): PageGridSize {
+/** Is the grid on? A size saved under Walkthru's old key moves over once. */
+export function loadPageGrid(): boolean {
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    return isPageGridSize(saved) ? saved : "off";
+    const old = window.localStorage.getItem(OLD_KEY);
+    if (old !== null) {
+      window.localStorage.removeItem(OLD_KEY);
+      if (window.localStorage.getItem(PAGE_GRID_KEY) === null && ["fine", "normal", "wide"].includes(old)) {
+        window.localStorage.setItem(PAGE_GRID_KEY, "1");
+        window.localStorage.setItem(
+          PAGE_GRID_SETTINGS_KEY,
+          JSON.stringify({ ...DEFAULT_PAGE_GRID_SETTINGS, density: old }),
+        );
+      }
+    }
   } catch {
-    return "off";
+    // Blocked storage: starts off.
   }
+  return loadSurveyPageGrid();
 }
 
-export function applyPageGrid(size: PageGridSize) {
-  if (typeof document === "undefined") return;
-  const root = document.documentElement;
-  const step = PAGE_GRID_SIZES.find((entry) => entry.id === size)?.pt;
-  if (step) {
-    root.dataset.pageGrid = "on";
-    root.style.setProperty(PAGE_GRID_STEP_VAR, String(step));
-  } else {
-    delete root.dataset.pageGrid;
-    root.style.removeProperty(PAGE_GRID_STEP_VAR);
-  }
-}
-
-export function setPageGrid(size: PageGridSize): PageGridSize {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, size);
-  } catch {
-    // Blocked storage: the grid still shows until the page reloads.
-  }
-  window.dispatchEvent(new CustomEvent(PAGE_GRID_EVENT, { detail: size }));
-  return size;
-}
-
-/** [flag on, grid size, set size]. Both start off so the server and the
- * first browser render match; the flag and the saved size load after. */
-export function usePageGrid(): [boolean, PageGridSize, (size: PageGridSize) => void] {
+/** [flag on, grid on, turn on or off]. Both start off so the server and the
+ * first browser render match; the flag and the saved choice load after. */
+export function usePageGrid(): [boolean, boolean, () => void] {
   const [enabled, setEnabled] = useState(false);
-  const [size, setSize] = useState<PageGridSize>("off");
+  const [on, setOn] = useState(false);
   useEffect(() => {
     if (!isWebFeatureOn("page-grid")) return;
     queueMicrotask(() => {
       setEnabled(true);
-      setSize(loadPageGrid());
+      setOn(loadPageGrid());
+      applyPageGridSettings(loadPageGridSettings());
     });
-    const onEvent = (event: Event) => {
-      const next = (event as CustomEvent).detail;
-      if (isPageGridSize(next)) setSize(next);
-    };
+    const onEvent = (event: Event) => setOn(Boolean((event as CustomEvent).detail));
     window.addEventListener(PAGE_GRID_EVENT, onEvent);
     return () => window.removeEventListener(PAGE_GRID_EVENT, onEvent);
   }, []);
   useEffect(() => {
-    applyPageGrid(enabled ? size : "off");
-  }, [enabled, size]);
-  return [enabled, enabled ? size : "off", (next) => setSize(setPageGrid(next))];
+    applyPageGrid(enabled && on);
+  }, [enabled, on]);
+  return [enabled, enabled && on, () => setOn(setPageGrid(!on))];
+}
+
+/**
+ * A spacing in feet or metres follows the page's own drawing scale: writes
+ * this page's step on the engine's page div, as Survey's viewer does
+ * (applyPageGridPageSteps), and takes it off for a paper size.
+ */
+export function usePageGridStep(
+  layerRef: RefObject<Element | null>,
+  scale: { ptPerUnit: number; unit: string } | null | undefined,
+) {
+  const ptPerUnit = scale?.ptPerUnit;
+  const unit = scale?.unit;
+  useEffect(() => {
+    const page = layerRef.current?.closest<HTMLElement>(".survey-pdfjs-page-div");
+    if (!page) return;
+    const apply = () => {
+      const step = ptPerUnit && unit ? pageGridStepForScale(loadPageGridSettings(), { ptPerUnit, unit }) : null;
+      if (step) page.style.setProperty(PAGE_GRID_PAGE_VAR, String(step));
+      else page.style.removeProperty(PAGE_GRID_PAGE_VAR);
+    };
+    apply();
+    window.addEventListener(PAGE_GRID_SETTINGS_EVENT, apply);
+    return () => window.removeEventListener(PAGE_GRID_SETTINGS_EVENT, apply);
+  }, [layerRef, ptPerUnit, unit]);
 }

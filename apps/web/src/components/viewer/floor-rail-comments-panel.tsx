@@ -1,9 +1,7 @@
 "use client";
 
-import { TOAST_DURATION_MS } from "@/lib/motion";
-import { useExitCopyRef } from "@/lib/exit-copy";
-import { FIELD_FOCUS } from "@/components/upload/home/home-control-classes";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   COMMENT_MAX_CHARS,
   commentPieces,
@@ -23,11 +21,27 @@ import {
   IMPORTED_COMMENT_KINDS,
 } from "@/lib/annotation-comments";
 import { useConfirmDialog } from "@/components/confirm-dialog";
-import { SIDE_HEAD_BUTTON, SidePanelActions } from "./side-panel-head";
-import { RailIcon } from "./floor-rail-icons";
+import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
+import Icon from "@/vendor/survey-viewer/src/Icons";
+import ListItemContextMenu from "@/vendor/survey-viewer/src/components/ListItemContextMenu";
+import SectionIconButton from "@/vendor/survey-viewer/src/components/SectionIconButton";
+import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
+import { PinKindGlyph } from "@/vendor/survey-viewer/src/components/pins/PinGlyphs";
+import { listMenuPointFrom } from "@/vendor/survey-viewer/src/utils/listContextMenu";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import "@/vendor/survey-viewer/src/sidebar/CommentsPanel.css";
+import "./survey-panels.css";
+import { useSidePanelActionsHost } from "./side-panel-head";
 import type { SheetEntry } from "./floor-rail-model";
-import { buildMarkupRows, type MarkupRow } from "./markups/markups-model";
+import { copyText } from "./make-share-link";
+import { buildMarkupRows, importedMarkKind, markupIcon, type MarkupRow } from "./markups/markups-model";
 import { useMarkupsSnapshot } from "./markups/markups-store";
+import { usePhoneWidth } from "./use-phone-width";
+import { commentFace } from "./comments/comment-face";
+import { copyCommentLink } from "./comments/comment-link";
+import { placePageComment } from "./comments/page-comment-tool";
+import { resolvedWords } from "./comments/page-pins";
+import { setPagePins } from "./comments/page-pins-store";
 import {
   OPEN_COMMENTS_EVENT,
   deleteComment,
@@ -37,223 +51,307 @@ import {
   useComments,
   type OpenCommentsRequest,
 } from "./comments/comments-store";
-import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
 
-type Draft = Omit<OpenCommentsRequest, "walkthroughId">;
+type Draft = Omit<OpenCommentsRequest, "walkthroughId" | "commentId">;
+type Submit = (body: string, mentions: string[]) => Promise<boolean>;
 
-function CommentBox({
-  people,
-  placeholder,
-  initial = "",
-  initialMentions = [],
-  submitLabel,
-  autoFocus = false,
-  onSubmit,
-  onCancel,
-}: {
-  people: CommentPerson[];
-  placeholder: string;
-  initial?: string;
-  initialMentions?: string[];
-  submitLabel: string;
-  autoFocus?: boolean;
-  onSubmit: (body: string, mentions: string[]) => Promise<boolean>;
-  onCancel?: () => void;
-}) {
+/**
+ * A text box that offers people as you type "@" and grows with its words.
+ * `inline` (a comment being edited) has no buttons of its own: the comment's
+ * head carries Cancel and Save, so the words stay where they were.
+ */
+const CommentBox = forwardRef<
+  { submit: () => void },
+  {
+    people: CommentPerson[];
+    placeholder: string;
+    initial?: string;
+    initialMentions?: string[];
+    submitLabel?: string;
+    inline?: boolean;
+    onSubmit: Submit;
+    onCancel: () => void;
+    onCanSubmit?: (can: boolean) => void;
+  }
+>(function CommentBox({ people, placeholder, initial = "", initialMentions = [], submitLabel, inline = false, onSubmit, onCancel, onCanSubmit }, ref) {
   const [text, setText] = useState(initial);
-  const [picked, setPicked] = useState<CommentPerson[]>(() => people.filter((p) => initialMentions.includes(p.id)));
-  const [caret, setCaret] = useState(initial.length);
+  const [picked, setPicked] = useState(() => people.filter((p) => initialMentions.includes(p.id)));
+  const [mention, setMention] = useState<ReturnType<typeof mentionQueryAt>>(null);
+  const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const mention = mentionQueryAt(text, caret);
-  const matches = mention ? matchPeople(people, mention.query, picked.map((p) => p.id)) : [];
-  // The @-mention list drops in and out as a menu does (lib/exit-copy.ts).
-  const mentionExitRef = useExitCopyRef<HTMLDivElement>("menu");
-  const trimmed = text.trim();
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const matches = mention ? matchPeople(people, mention.query) : [];
+  const canSubmit = Boolean(text.trim()) && !busy;
 
+  const readMention = (value: string, caret: number) => {
+    setMention(mentionQueryAt(value, caret));
+    setActive(0);
+  };
   const pick = (person: CommentPerson) => {
     if (!mention) return;
     const next = insertMention(text, mention, person);
     setText(next.text);
-    setPicked((current) => [...current, person]);
-    setCaret(next.caret);
+    setPicked((current) => (current.some((p) => p.id === person.id) ? current : [...current, person]));
+    setMention(null);
     requestAnimationFrame(() => {
-      ref.current?.focus();
-      ref.current?.setSelectionRange(next.caret, next.caret);
+      areaRef.current?.focus();
+      areaRef.current?.setSelectionRange(next.caret, next.caret);
     });
   };
   const submit = async () => {
-    if (!trimmed || busy || trimmed.length > COMMENT_MAX_CHARS) return;
+    const body = text.trim();
+    if (!body || busy) return;
     setBusy(true);
-    const ok = await onSubmit(trimmed, mentionsInText(trimmed, picked));
+    const ok = await onSubmit(body, mentionsInText(body, picked));
     setBusy(false);
-    if (ok) {
-      setText("");
-      setPicked([]);
-    }
+    if (!ok) return;
+    setText("");
+    setPicked([]);
+    setMention(null);
   };
+  useImperativeHandle(ref, () => ({ submit: () => void submit() }));
+  useEffect(() => onCanSubmit?.(canSubmit), [canSubmit, onCanSubmit]);
+
+  useLayoutEffect(() => {
+    const area = areaRef.current;
+    if (!area) return;
+    area.style.height = "auto";
+    area.style.height = `${area.scrollHeight}px`;
+  }, [text]);
+  useLayoutEffect(() => {
+    const area = areaRef.current;
+    area?.focus({ preventScroll: true });
+    area?.setSelectionRange(area.value.length, area.value.length);
+  }, []);
 
   return (
-    <div className="relative mt-2">
+    <div className={`comments-box${inline ? " comments-box--inline" : ""}`}>
       <textarea
-        ref={ref}
-        autoFocus={autoFocus}
+        ref={areaRef}
         value={text}
+        rows={1}
+        maxLength={COMMENT_MAX_CHARS}
         placeholder={placeholder}
         aria-label={placeholder}
-        rows={2}
-        maxLength={COMMENT_MAX_CHARS}
         onChange={(event) => {
           setText(event.target.value);
-          setCaret(event.target.selectionStart ?? event.target.value.length);
+          readMention(event.target.value, event.target.selectionStart);
         }}
-        onSelect={(event) => setCaret(event.currentTarget.selectionStart ?? 0)}
+        onClick={(event) => readMention(event.currentTarget.value, event.currentTarget.selectionStart)}
         onKeyDown={(event) => {
           event.stopPropagation();
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void submit();
-          if (event.key === "Escape") onCancel?.();
+          if (matches.length > 0) {
+            const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? matches.length - 1 : 0;
+            if (step) {
+              event.preventDefault();
+              setActive((index) => (index + step) % matches.length);
+              return;
+            }
+            if (event.key === "Enter" || event.key === "Tab") {
+              event.preventDefault();
+              pick(matches[active]!);
+              return;
+            }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              setMention(null);
+              return;
+            }
+          }
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            void submit();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            onCancel();
+          }
         }}
-        className={`w-full resize-y rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px] text-[13px] text-[var(--text-primary)] outline-none ${FIELD_FOCUS}`}
       />
       {matches.length > 0 ? (
-        <div ref={mentionExitRef} role="listbox" aria-label="People on this walkthrough" data-popover="" className="absolute left-0 right-0 z-10 rounded-[var(--radius-md)] border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] py-1 shadow-[var(--shadow-popover)]">
-          {matches.map((person) => (
+        <div className="comments-mentions" role="listbox" aria-label="People on this walkthrough">
+          {matches.map((person, index) => (
             <button
               key={person.id}
               type="button"
               role="option"
-              aria-selected={false}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => pick(person)}
-              className="menu-row flex w-full flex-col items-start py-1.5 text-left hover:bg-[var(--bg-elev-2)]"
+              aria-selected={index === active}
+              className={`comments-mentions__item${index === active ? " is-active" : ""}`}
+              onMouseDown={(event) => {
+                event.preventDefault();
+                pick(person);
+              }}
             >
-              <span className="text-[var(--text-primary)]">{personLabel(person)}</span>
-              {person.email ? <span className="text-[11px] text-[var(--text-muted)]">{person.email}</span> : null}
+              <span>{personLabel(person)}</span>
+              {person.email ? <span className="comments-mentions__email">{person.email}</span> : null}
             </button>
           ))}
         </div>
       ) : null}
-      <div className="mt-1 flex justify-end gap-1">
-        {onCancel ? (
-          <button type="button" onClick={onCancel} className="rounded-md px-2 py-1 text-[12px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]">
+      {inline ? null : (
+        <div className="comments-box__actions">
+          <button type="button" className="comments-text-btn" onClick={onCancel}>
             Cancel
           </button>
-        ) : null}
-        <button
-          type="button"
-          disabled={!trimmed || busy}
-          onClick={() => void submit()}
-          className="rounded-md px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-50"
-          style={{ background: "var(--accent)" }}
-        >
-          {submitLabel}
-        </button>
-      </div>
+          <button type="button" className="comments-text-btn comments-text-btn--primary" disabled={!canSubmit} onClick={() => void submit()}>
+            {submitLabel}
+          </button>
+        </div>
+      )}
     </div>
   );
-}
+});
 
-function CommentItem({
-  comment,
-  peopleById,
-  people,
-  mine,
-  canWrite,
-  canManage,
-  onError,
-}: {
+function CommentItem({ comment, people, peopleById, mine, canWrite, onReply, onResolve }: {
   comment: AnnotationComment;
-  peopleById: ReadonlyMap<string, CommentPerson>;
   people: CommentPerson[];
+  peopleById: ReadonlyMap<string, CommentPerson>;
   mine: boolean;
   canWrite: boolean;
-  canManage: boolean;
-  onError: (message: string) => void;
+  onReply?: () => void;
+  /** A thread's first comment also carries Resolve or Reopen. */
+  onResolve?: () => void;
 }) {
+  const tip = useTooltip();
+  const { confirm, dialog } = useConfirmDialog();
+  const boxRef = useRef<{ submit: () => void }>(null);
   const [editing, setEditing] = useState(false);
-  const { confirm, dialog: confirmDialog } = useConfirmDialog();
-  const author = comment.authorId ? peopleById.get(comment.authorId) : null;
+  const [canSave, setCanSave] = useState(true);
+  const [menuPoint, setMenuPoint] = useState<{ x: number; y: number } | null>(null);
   if (comment.deletedAt) {
     return (
-      <div data-comment-id={comment.id} className="py-1 text-[12px] italic text-[var(--text-muted)]">
-        Comment deleted
+      <div className="comments-item comments-item--deleted" data-comment-id={comment.id}>
+        <span>Comment deleted</span>
       </div>
     );
   }
+  const { walkthroughId, id } = comment;
+  const face = commentFace(comment.authorId, comment.authorId ? peopleById.get(comment.authorId) : null);
+  const canChange = canWrite && !comment.pending;
+  const remove = async () => {
+    const sure = await confirm({
+      title: "Delete this comment?",
+      message: "It is removed for everyone. Replies stay.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!sure) return;
+    const refused = await deleteComment(walkthroughId, id);
+    if (refused) showToast(refused);
+  };
+  const copyLink = () => void copyCommentLink(walkthroughId, id);
   return (
-    <div data-comment-id={comment.id} className="group py-1">
-      {confirmDialog}
-      <div className="flex items-center gap-1 text-[12px]">
-        <span className="font-medium text-[var(--text-primary)]">{mine ? "You" : personLabel(author)}</span>
-        <span className="text-[var(--text-muted)]">
+    <div
+      className={`comments-item${editing ? " is-editing" : ""}`}
+      data-comment-id={id}
+      onContextMenu={(event) => {
+        const point = editing ? null : listMenuPointFrom(event);
+        if (point) setMenuPoint(point);
+      }}
+    >
+      {menuPoint ? (
+        // The menu sits on the page's body, but React still sends its clicks
+        // up here: they must not open the thread too.
+        <span className="contents" onClick={(event) => event.stopPropagation()}>
+          <ListItemContextMenu
+            point={menuPoint}
+            onClose={() => setMenuPoint(null)}
+            items={[
+              !comment.pending && { label: "Copy link", onClick: copyLink },
+              {
+                label: "Copy text",
+                icon: "copy",
+                onClick: () =>
+                  void copyText(comment.body).then((ok) => {
+                    if (ok) showToast("Comment copied", "success");
+                  }),
+              },
+              canChange && onReply && { label: "Reply", icon: "comment", onClick: onReply },
+              canChange && onResolve && { label: comment.resolvedAt ? "Reopen" : "Resolve", onClick: onResolve },
+              canChange && mine && { label: "Edit", icon: "edit", onClick: () => setEditing(true) },
+              canChange && { label: "Delete", danger: true, onClick: () => void remove() },
+            ]}
+          />
+        </span>
+      ) : null}
+      {dialog}
+      <div className="comments-item__head">
+        <span className="comments-avatar" aria-hidden="true" style={{ background: face.fill, color: face.ink }}>
+          {face.initials}
+        </span>
+        <span className="comments-item__author">
+          {comment.authorId ? personLabel(peopleById.get(comment.authorId)) : "Former member"}
+        </span>
+        <span className="comments-item__time">
           {comment.pending ? "Waiting to send" : commentTimeLabel(comment.createdAt)}
           {comment.editedAt ? " · edited" : ""}
         </span>
-        {!comment.pending && canWrite && (mine || canManage) && !editing ? (
-          <span className="ml-auto flex opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100">
-            {mine ? (
-              <button type="button" aria-label="Edit comment" title="Edit" onClick={() => setEditing(true)} className="flex h-6 w-6 items-center justify-center rounded hover:bg-[var(--bg-elev-2)]">
-                <RailIcon name="edit" size={12} color="var(--text-muted)" />
-              </button>
-            ) : null}
-            <button
-              type="button"
-              aria-label="Delete comment"
-              title="Delete"
-              onClick={async () => {
-                const ok = await confirm({
-                  title: "Delete this comment?",
-                  message: "It is removed for everyone. Replies stay.",
-                  confirmLabel: "Delete",
-                  danger: true,
-                });
-                if (!ok) return;
-                const error = await deleteComment(comment.walkthroughId, comment.id);
-                if (error) onError(error);
-              }}
-              className="flex h-6 w-6 items-center justify-center rounded hover:bg-[var(--bg-elev-2)]"
-            >
-              <RailIcon name="trash" size={12} color="var(--text-muted)" />
+        {editing ? (
+          <span className="comments-item__tools">
+            <button type="button" className="comments-text-btn" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+            <button type="button" className="comments-text-btn comments-text-btn--primary" disabled={!canSave} onClick={() => boxRef.current?.submit()}>
+              Save
             </button>
           </span>
-        ) : null}
+        ) : comment.pending ? null : (
+          <span className="comments-item__tools">
+            <button type="button" className="comments-icon" aria-label="Copy link to comment" {...tip("Copy link")} onClick={copyLink}>
+              <Glyph name="formatHyperlink" size={14} />
+            </button>
+            {canWrite && mine ? (
+              <button type="button" className="comments-icon" aria-label="Edit comment" {...tip("Edit")} onClick={() => setEditing(true)}>
+                <Glyph name="edit" size={14} />
+              </button>
+            ) : null}
+            {/* The walkthrough's owner or a manager can delete anyone's comment.
+                The database checks it, so an editor who can't is told so. */}
+            {canWrite ? (
+              <button type="button" className="comments-icon" aria-label="Delete comment" {...tip("Delete")} onClick={() => void remove()}>
+                <Glyph name="trash" size={14} />
+              </button>
+            ) : null}
+          </span>
+        )}
       </div>
       {editing ? (
         <CommentBox
+          ref={boxRef}
+          inline
           people={people}
           placeholder="Edit comment"
           initial={comment.body}
           initialMentions={comment.mentions}
-          submitLabel="Save"
-          autoFocus
+          onCanSubmit={setCanSave}
           onCancel={() => setEditing(false)}
           onSubmit={async (body, mentions) => {
-            const error = await editComment(comment.walkthroughId, comment.id, body, mentions);
-            if (error) {
-              onError(error);
-              return false;
-            }
-            setEditing(false);
-            return true;
+            const refused = await editComment(walkthroughId, id, body, mentions);
+            if (refused) showToast(refused);
+            else setEditing(false);
+            return !refused;
           }}
         />
       ) : (
-        <p className="m-0 whitespace-pre-wrap break-words text-[13px] text-[var(--text-primary)]">
-          {commentPieces(comment.body, comment.mentions, peopleById).map((piece, index) =>
-            piece.mention ? (
-              <span key={index} className="font-medium text-[var(--accent)]">
-                {piece.text}
-              </span>
-            ) : (
-              <span key={index}>{piece.text}</span>
-            ),
-          )}
-        </p>
+        <div className="comments-item__body">
+          {commentPieces(comment.body, comment.mentions, peopleById).map((piece, index) => (
+            <span key={index} className={piece.mention ? "comments-mention" : undefined}>
+              {piece.text}
+            </span>
+          ))}
+        </div>
       )}
     </div>
   );
 }
 
+const Glyph = ({ name, size }: { name: string; size: number }) => (
+  <Icon name={name} size={size} color="currentColor" className={undefined} style={undefined} />
+);
+
+const inThread = (thread: CommentThread, id: string | null) =>
+  Boolean(id) && (thread.root.id === id || thread.replies.some((reply) => reply.id === id));
+
+/** Survey's Comments panel (src/sidebar/CommentsPanel.jsx) and its own stylesheet over Walkthru's comments. */
 export function CommentsPanel({
   walkthroughId,
   entries,
@@ -264,6 +362,7 @@ export function CommentsPanel({
   onOpenImportedComment,
   onJump,
   onRequestShow,
+  onLeaveForPage,
 }: {
   walkthroughId: string;
   entries: SheetEntry[];
@@ -275,8 +374,13 @@ export function CommentsPanel({
   onJump: (floorId: string, pageIndex: number) => void;
   /** Opens the rail on this tab (a request from the mark menu). */
   onRequestShow: () => void;
+  /** The next press goes to the page: on a phone the panel steps aside. */
+  onLeaveForPage?: () => void;
 }) {
-  // A link from a mention email (?comment=<id>) opens this tab on that comment.
+  const tip = useTooltip();
+  const phone = usePhoneWidth();
+  const headActionsHost = useSidePanelActionsHost();
+  // A link to a comment (?comment=<id>, from an email or Copy link) opens this tab on it.
   const [linkedId] = useState(() => {
     if (typeof window === "undefined") return null;
     const id = new URL(window.location.href).searchParams.get("comment");
@@ -291,15 +395,13 @@ export function CommentsPanel({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // The thread last shown on the page stays marked.
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [pendingRequest, setPendingRequest] = useState<OpenCommentsRequest | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const shown = view === "resolved" ? lists.resolved : lists.open;
   const sheetByKey = useMemo(() => new Map(entries.map((entry) => [entry.key, entry])), [entries]);
-  const activeEntry = activePageKey ? sheetByKey.get(activePageKey) ?? null : null;
-  // The walkthrough's owner or a manager can delete anyone's comment; the
-  // database checks it, so offering it to every editor only costs a refusal.
-  const canManage = canWrite;
+  const activeEntry = (activePageKey ? sheetByKey.get(activePageKey) : null) ?? entries[0] ?? null;
 
   useEffect(() => {
     const onRequest = (event: Event) => {
@@ -312,49 +414,53 @@ export function CommentsPanel({
     return () => window.removeEventListener(OPEN_COMMENTS_EVENT, onRequest);
   }, [onRequestShow, walkthroughId]);
 
+  const showInList = useCallback((thread: CommentThread, commentId: string) => {
+    setDraft(null);
+    setView(thread.root.resolvedAt ? "resolved" : "open");
+    setActiveThreadId(thread.id);
+    setHighlightId(commentId);
+  }, []);
+
   const linkDone = useRef(false);
   useEffect(() => {
     if (!linkedId || linkDone.current || status !== "ready") return;
-    const thread = threads.find((t) => t.root.id === linkedId || t.replies.some((r) => r.id === linkedId));
+    const thread = threads.find((t) => inThread(t, linkedId));
     if (!thread) return;
     linkDone.current = true;
     queueMicrotask(() => {
       onRequestShow();
-      setView(thread.root.resolvedAt ? "resolved" : "open");
-      setHighlightId(linkedId);
+      showInList(thread, linkedId);
     });
-  }, [linkedId, onRequestShow, status, threads]);
+  }, [linkedId, onRequestShow, showInList, status, threads]);
 
   // A mark that already has a thread opens that thread (reply box ready)
-  // instead of a second one, as in Survey; the request waits for the list.
+  // instead of a second one; the request waits for the list.
   useEffect(() => {
     if (!pendingRequest || status === "loading" || status === "idle") return;
     queueMicrotask(() => {
       setPendingRequest(null);
-      const existing = threads.find((thread) => {
-        if (thread.floorId !== pendingRequest.floorId || thread.pageIndex !== pendingRequest.pageIndex) return false;
-        const mark = pendingRequest.importedMark;
-        if (!mark) return Boolean(pendingRequest.annotationId) && thread.annotationId === pendingRequest.annotationId;
-        const saved = thread.root.importedMark;
-        return saved?.assetId === mark.assetId && saved.sourceAssetId === mark.sourceAssetId && saved.sourceId === mark.sourceId;
-      });
+      const { annotationId, commentId, floorId, importedMark, pageIndex } = pendingRequest;
       setReplyingTo(null);
+      if (commentId) {
+        const thread = threads.find((t) => inThread(t, commentId));
+        if (thread) showInList(thread, commentId);
+        return;
+      }
+      const existing = threads.find((thread) => {
+        if (thread.floorId !== floorId || thread.pageIndex !== pageIndex) return false;
+        if (!importedMark) return Boolean(annotationId) && thread.annotationId === annotationId;
+        const saved = thread.root.importedMark;
+        return saved?.assetId === importedMark.assetId && saved.sourceAssetId === importedMark.sourceAssetId && saved.sourceId === importedMark.sourceId;
+      });
       if (existing) {
-        setDraft(null);
-        setView(existing.root.resolvedAt ? "resolved" : "open");
+        showInList(existing, existing.root.id);
         if (canWrite && !existing.root.resolvedAt) setReplyingTo(existing.id);
-        setHighlightId(existing.root.id);
       } else if (canWrite) {
         setView("open");
-        setDraft({
-          annotationId: pendingRequest.annotationId,
-          importedMark: pendingRequest.importedMark,
-          floorId: pendingRequest.floorId,
-          pageIndex: pendingRequest.pageIndex,
-        });
+        setDraft({ annotationId, importedMark, floorId, pageIndex });
       }
     });
-  }, [canWrite, pendingRequest, status, threads]);
+  }, [canWrite, pendingRequest, showInList, status, threads]);
 
   useEffect(() => {
     if (!highlightId || !isActive) return;
@@ -369,26 +475,27 @@ export function CommentsPanel({
     const pageKey = `${floorId}:${pageIndex}`;
     const annotation = markups.annotationsByPage[pageKey]?.find((a) => a.id === annotationId);
     if (!annotation) return null;
-    const sheet = sheetByKey.get(pageKey);
     return (
       buildMarkupRows(
         { [pageKey]: [annotation] },
-        { sheetNumbers: new Map([[pageKey, sheet?.sheetNumber ?? 0]]), pageSizes: markups.pageSizes },
+        { sheetNumbers: new Map([[pageKey, sheetByKey.get(pageKey)?.sheetNumber ?? 0]]), pageSizes: markups.pageSizes },
       )[0] ?? null
     );
   };
-  const targetLabel = (annotationId: string | null, floorId: string, pageIndex: number, importedMark?: ImportedCommentMark | null) => {
-    const sheet = sheetByKey.get(`${floorId}:${pageIndex}`);
-    if (importedMark) {
-      const kind = IMPORTED_COMMENT_KINDS[importedMark.subtype];
-      return sheet ? `${kind} · page ${sheet.sheetNumber}` : `${kind} · deleted page`;
+  /** What a thread hangs off: its words and the glyph of that kind of mark. */
+  const targetOf = ({ annotationId, floorId, pageIndex, importedMark, pinned }: Draft & { pinned?: boolean }) => {
+    const number = sheetByKey.get(`${floorId}:${pageIndex}`)?.sheetNumber;
+    const page = number ? `page ${number}` : "a deleted page";
+    if (importedMark) return { label: `${IMPORTED_COMMENT_KINDS[importedMark.subtype]} · ${page}`, icon: importedIcon(importedMark) };
+    if (annotationId) {
+      const row = markFor(annotationId, floorId, pageIndex);
+      return row ? { label: `${row.kindLabel} · ${page}`, icon: markupIcon(row.kind) } : { label: `Removed mark · ${page}`, icon: "shapes" };
     }
-    const where = sheet ? `Page ${sheet.sheetNumber}` : "A deleted page";
-    if (!annotationId) return where;
-    const row = markFor(annotationId, floorId, pageIndex);
-    return row ? `${row.kindLabel} · ${where}` : `Removed annotation · ${where}`;
+    if (pinned) return { label: `Comment on ${page}`, icon: null };
+    return { label: page.charAt(0).toUpperCase() + page.slice(1), icon: "pages" };
   };
-  const goTo = (thread: CommentThread) => {
+  const showThread = (thread: CommentThread) => {
+    setActiveThreadId(thread.id);
     if (thread.root.importedMark && onOpenImportedComment) {
       onOpenImportedComment({ floorId: thread.floorId, pageIndex: thread.pageIndex, importedMark: thread.root.importedMark });
       return;
@@ -396,82 +503,171 @@ export function CommentsPanel({
     const row = markFor(thread.annotationId, thread.floorId, thread.pageIndex);
     if (row && onOpenMarkup) onOpenMarkup(row);
     else onJump(thread.floorId, thread.pageIndex);
-  };
-  const report = (message: string) => {
-    setError(message);
-    // An error stays the shared error time (lib/motion.ts TOAST_DURATION_MS).
-    window.setTimeout(() => setError((current) => (current === message ? null : current)), TOAST_DURATION_MS.error);
+    if (thread.root.pin && !thread.root.resolvedAt) setPagePins({ openId: thread.id });
   };
   const post = async (input: Draft & { body: string; mentions: string[]; threadId: string | null }) => {
     const refused = await postComment({ walkthroughId, ...input });
+    if (refused) showToast(refused);
+    return !refused;
+  };
+  // Acts first, with an Undo on the toast.
+  const setResolved = async (thread: CommentThread, resolved: boolean, quiet = false) => {
+    const refused = await setCommentResolved(walkthroughId, thread.root.id, resolved);
     if (refused) {
-      report(refused);
-      return false;
+      showToast(refused);
+      return;
     }
-    return true;
+    setReplyingTo((current) => (current === thread.id ? null : current));
+    if (quiet) return;
+    showToast(resolved ? "Thread resolved" : "Thread reopened", "success", {
+      duration: 6000,
+      action: { label: "Undo", id: `thread:${thread.id}`, onClick: () => void setResolved(thread, !resolved, true) },
+    });
+  };
+  // The page takes the comment on a spot; where it can't, the words are
+  // written here and belong to the page.
+  const newPageComment = () => {
+    if (placePageComment(walkthroughId)) {
+      onLeaveForPage?.();
+      return;
+    }
+    if (!activeEntry) return;
+    setView("open");
+    setHighlightId(null);
+    setDraft({ annotationId: null, floorId: activeEntry.floorId, pageIndex: activeEntry.pageIndex });
   };
 
-  return (
-    <div data-testid="comments-panel" className="flex h-full flex-col bg-[var(--bg-chrome)]" style={{ fontFamily: "var(--font-geist-sans), system-ui, sans-serif" }}>
-      {canWrite && !draft && activeEntry ? (
-        <SidePanelActions>
-          <button
-            type="button"
-            data-comment-new
-            onClick={() => {
-              setView("open");
-              setDraft({ annotationId: null, floorId: activeEntry.floorId, pageIndex: activeEntry.pageIndex });
-            }}
-            className={SIDE_HEAD_BUTTON}
-          >
-            <RailIcon name="plus" size={12} color="currentColor" />
-            Comment on page {activeEntry.sheetNumber}
-          </button>
-        </SidePanelActions>
-      ) : null}
+  const newButton = !canWrite || draft || !activeEntry ? null : headActionsHost && !phone ? (
+    createPortal(<SectionIconButton action="add" icon={undefined} word={undefined} tooltip={undefined} label="Page comment" data-comment-new="" onClick={newPageComment} />, headActionsHost)
+  ) : (
+    <button type="button" className="comments-text-btn comments-new" data-comment-new="" onClick={newPageComment}>
+      <Glyph name="plus" size={14} /> Page comment
+    </button>
+  );
 
-      {threads.length > 0 ? (
-        <div role="group" aria-label="Show threads" className="flex gap-1 px-3 pt-2">
-          {(
-            [
-              ["open", "Open", lists.open.length],
-              ["resolved", "Resolved", lists.resolved.length],
-            ] as const
-          ).map(([key, label, count]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={view === key}
-              data-comment-filter={key}
-              onClick={() => setView(key)}
-              className="rounded-md px-2 py-1 text-[12px]"
-              style={{
-                background: view === key ? "var(--bg-elev-2)" : "transparent",
-                color: view === key ? "var(--text-primary)" : "var(--text-muted)",
-              }}
-            >
-              {label} <span className="text-[var(--text-muted)]">{count}</span>
+  const threadRow = (thread: CommentThread) => {
+    const { root } = thread;
+    const pinned = Boolean(root.pin);
+    const target = targetOf({ ...thread, importedMark: root.importedMark, pinned });
+    const resolver = root.resolvedBy ? personLabel(peopleById.get(root.resolvedBy)) : "";
+    const canReply = canWrite && !root.pending && !root.resolvedAt;
+    const reply = canReply ? () => setReplyingTo(thread.id) : undefined;
+    const item = (comment: AnnotationComment) => ({
+      comment,
+      people,
+      peopleById,
+      canWrite,
+      mine: Boolean(userId) && comment.authorId === userId,
+      onReply: reply,
+    });
+    return (
+      <div
+        key={thread.id}
+        data-thread-id={thread.id}
+        className={`comments-thread${inThread(thread, highlightId) ? " is-highlighted" : ""}${activeThreadId === thread.id ? " is-active" : ""}${root.resolvedAt ? " is-resolved" : ""}`}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("button, textarea, input, a, [role='listbox'], [role='alertdialog']")) return;
+          if (String(window.getSelection?.() ?? "")) return;
+          showThread(thread);
+        }}
+      >
+        <button
+          type="button"
+          className="comments-thread__target comments-thread__target--link"
+          {...tip(target.icon === "pages" ? `Go to ${target.label.toLowerCase()}` : "Show on the page")}
+          onClick={() => showThread(thread)}
+        >
+          {target.icon ? <Glyph name={target.icon} size={13} /> : <PinKindGlyph kind="comment" size={13} />}
+          <span>{target.label}</span>
+        </button>
+        {root.resolvedAt ? (
+          <div className="comments-resolved-note">
+            <Glyph name="check" size={12} />
+            <span>{resolvedWords(root, userId, resolver)}</span>
+          </div>
+        ) : null}
+        <CommentItem {...item(root)} onResolve={() => void setResolved(thread, !root.resolvedAt)} />
+        {thread.replies.map((one) => (
+          <div key={one.id} className="comments-reply">
+            <CommentItem {...item(one)} />
+          </div>
+        ))}
+        {canWrite && root.resolvedAt ? (
+          <div className="comments-thread__actions">
+            <button type="button" className="comments-text-btn comments-reply-btn" onClick={() => void setResolved(thread, false)}>
+              Reopen
             </button>
-          ))}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+        {canReply && replyingTo === thread.id ? (
+          <div className="comments-reply">
+            <CommentBox
+              people={people}
+              placeholder="Reply. Type @ to mention someone."
+              submitLabel="Reply"
+              onCancel={() => setReplyingTo(null)}
+              onSubmit={async (body, mentions) => {
+                const { annotationId, floorId, pageIndex } = thread;
+                const ok = await post({ body, mentions, annotationId, floorId, pageIndex, threadId: thread.id });
+                if (ok) setReplyingTo(null);
+                return ok;
+              }}
+            />
+          </div>
+        ) : canReply ? (
+          <div className="comments-thread__actions">
+            <button type="button" className="comments-text-btn comments-reply-btn" onClick={reply}>
+              Reply
+            </button>
+            <button type="button" className="comments-text-btn" data-comment-resolve="" onClick={() => void setResolved(thread, true)}>
+              Resolve
+            </button>
+          </div>
+        ) : null}
+      </div>
+    );
+  };
 
-      {error ? (
-        <div role="alert" className="mx-3 mt-2 rounded-md bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)]">
-          {error}
-        </div>
-      ) : null}
-
-      <div ref={listRef} className="flex-1 overflow-y-auto p-3 app-scrollbar">
-        {draft ? (
-          <div className="mb-3 rounded-md border border-[var(--accent)] p-2">
-            <div className="text-[12px] text-[var(--text-muted)]">{targetLabel(draft.annotationId, draft.floorId, draft.pageIndex, draft.importedMark)}</div>
+  const draftTarget = draft ? targetOf(draft) : null;
+  return (
+    <div className="survey-panel contents">
+      <div className="comments-panel app-scrollbar" data-testid="comments-panel" ref={listRef}>
+        {newButton}
+        {threads.length > 0 ? (
+          <div className="comments-filter" role="group" aria-label="Show threads">
+            {(
+              [
+                ["open", "Open", lists.open.length],
+                ["resolved", "Resolved", lists.resolved.length],
+              ] as const
+            ).map(([key, label, count]) => (
+              <button
+                key={key}
+                type="button"
+                className={`comments-filter__btn${view === key ? " is-on" : ""}`}
+                aria-pressed={view === key}
+                data-comment-filter={key}
+                onClick={() => {
+                  setView(key);
+                  setHighlightId(null);
+                }}
+              >
+                {label} <span className="comments-filter__count">{count}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {draft && draftTarget ? (
+          <div className="comments-thread comments-thread--draft">
+            <div className="comments-thread__target">
+              <Glyph name={draftTarget.icon ?? "pages"} size={13} />
+              <span>{draftTarget.label}</span>
+            </div>
             <CommentBox
               key={JSON.stringify(draft)}
               people={people}
               placeholder="Add a comment. Type @ to mention someone."
               submitLabel="Post"
-              autoFocus
               onCancel={() => setDraft(null)}
               onSubmit={async (body, mentions) => {
                 const ok = await post({ body, mentions, ...draft, threadId: null });
@@ -481,112 +677,26 @@ export function CommentsPanel({
             />
           </div>
         ) : null}
-
         {status === "loading" && threads.length === 0 ? (
-          // Survey's still panel rows while the first threads load (KAL-850).
           <PanelRowsSkeleton label="Loading comments…" />
         ) : status === "error" && threads.length === 0 ? (
-          <p className="text-[13px] text-[var(--text-muted)]">Could not load comments. They show again when you are back online.</p>
-        ) : shown.length === 0 && !draft ? (
-          <p className="px-2 py-8 text-center text-[13px] leading-[1.4] text-[var(--text-muted)]">
-            {view === "resolved"
-              ? "No resolved threads."
-              : !canWrite
-                ? "No comments yet."
-                : "No comments yet. Pick a mark and press Comment, or comment on this page."}
-          </p>
-        ) : null}
-
-        {shown.map((thread) => (
-          <div
-            key={thread.id}
-            data-thread-id={thread.id}
-            onClick={(event) => {
-              if ((event.target as HTMLElement).closest("button, textarea, input, a, [role='listbox']")) return;
-              goTo(thread);
-            }}
-            className="mb-2 cursor-pointer rounded-md border p-2 transition-colors"
-            style={{
-              borderColor:
-                highlightId && (thread.root.id === highlightId || thread.replies.some((r) => r.id === highlightId))
-                  ? "var(--accent)"
-                  : "var(--border-1)",
-            }}
-          >
-            <div className="mb-1 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-              <span className="truncate">{targetLabel(thread.annotationId, thread.floorId, thread.pageIndex, thread.root.importedMark)}</span>
-              {thread.root.resolvedAt ? <span className="ml-auto">Resolved</span> : null}
-            </div>
-            <CommentItem
-              comment={thread.root}
-              peopleById={peopleById}
-              people={people}
-              mine={Boolean(userId) && thread.root.authorId === userId}
-              canWrite={canWrite}
-              canManage={canManage}
-              onError={report}
-            />
-            {thread.replies.length > 0 ? (
-              <div className="ml-3 border-l border-[var(--border-1)] pl-2">
-                {thread.replies.map((reply) => (
-                  <CommentItem
-                    key={reply.id}
-                    comment={reply}
-                    peopleById={peopleById}
-                    people={people}
-                    mine={Boolean(userId) && reply.authorId === userId}
-                    canWrite={canWrite}
-                    canManage={canManage}
-                    onError={report}
-                  />
-                ))}
-              </div>
-            ) : null}
-            {canWrite && !thread.root.pending ? (
-              replyingTo === thread.id && !thread.root.resolvedAt ? (
-                <CommentBox
-                  people={people}
-                  placeholder="Reply. Type @ to mention someone."
-                  submitLabel="Reply"
-                  autoFocus
-                  onCancel={() => setReplyingTo(null)}
-                  onSubmit={(body, mentions) =>
-                    post({
-                      body,
-                      mentions,
-                      annotationId: thread.annotationId,
-                      floorId: thread.floorId,
-                      pageIndex: thread.pageIndex,
-                      threadId: thread.id,
-                    })
-                  }
-                />
-              ) : (
-                <div className="mt-1 flex gap-1">
-                  {!thread.root.resolvedAt ? (
-                    <button type="button" onClick={() => setReplyingTo(thread.id)} className="rounded-md px-2 py-1 text-[12px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]">
-                      Reply
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    data-comment-resolve
-                    onClick={async () => {
-                      const resolved = !thread.root.resolvedAt;
-                      const failed = await setCommentResolved(walkthroughId, thread.root.id, resolved);
-                      if (failed) report(failed);
-                      else if (replyingTo === thread.id) setReplyingTo(null);
-                    }}
-                    className="rounded-md px-2 py-1 text-[12px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
-                  >
-                    {thread.root.resolvedAt ? "Reopen" : "Resolve"}
-                  </button>
-                </div>
-              )
-            ) : null}
+          <div className="comments-empty">Could not load comments. They show again when you are back online.</div>
+        ) : threads.length === 0 && !draft ? (
+          <div className="comments-empty">
+            No comments yet.{canWrite ? " Pick a mark and press Comment, or comment on this page." : ""}
           </div>
-        ))}
+        ) : shown.length === 0 && !draft ? (
+          <div className="comments-empty">
+            {view === "resolved" ? "No resolved threads." : "No open threads. Resolved ones are under Resolved."}
+          </div>
+        ) : null}
+        {shown.map(threadRow)}
       </div>
     </div>
   );
+}
+
+function importedIcon(mark: ImportedCommentMark): string {
+  const kind = importedMarkKind(mark.subtype);
+  return kind ? markupIcon(kind) : "shapes";
 }

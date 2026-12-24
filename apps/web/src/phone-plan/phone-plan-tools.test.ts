@@ -141,7 +141,7 @@ describe("Stylus only, tools and page looks", () => {
     expect(html.dataset.darkPages).toBe("on");
     expect(html.getAttribute("data-thin-lines")).toBe("medium");
     expect(html.getAttribute("data-paper-overlay")).toBe("notebook");
-    expect(document.getElementById("walkthrough-thin-lines-defs")).not.toBeNull();
+    expect(document.getElementById("survey-thin-lines-defs")).not.toBeNull();
 
     applyPhonePlanLook({ darkPages: false });
     expect(html.dataset.darkPages).toBeUndefined();
