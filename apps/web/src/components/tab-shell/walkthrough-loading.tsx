@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useLayoutEffect } from "react";
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import { PhoneBackBar, usePhoneWalkFrame } from "@/components/viewer/phone-walk-frame";
 
@@ -19,6 +19,10 @@ export function WalkthroughLoading({
   const known = useContext(OpeningNameContext);
   // No name yet (a link opened before anything is known) says "Opening…".
   const name = nameProp || known || "";
+  // The rails stand as they last looked until the walk's own are up (public/rail-paint.js).
+  useLayoutEffect(() => {
+    (window as { railPaint?: { show(page: string): void } }).railPaint?.show("walk");
+  }, []);
   return (
     <div
       data-testid="walkthrough-viewer"

@@ -169,3 +169,20 @@ describe("markup style editing", () => {
     expect(store.getState().shapes["shape-polyline"].curved).toBeFalsy();
   });
 });
+
+describe("Style > Cloud on a Rectangle (KAL-1001)", () => {
+  it("picks the Cloud tool, and Solid goes back to Rectangle, as Survey's", async () => {
+    const onPickTool = vi.fn();
+    const { rerender } = render(<AnnotationToolDock activeTool="shape-rect" placement="command-bar" onPickTool={onPickTool} />);
+    const pick = async (name: string) => {
+      fireEvent.click(screen.getByRole("button", { name: /^Style/ }));
+      fireEvent.click(await screen.findByRole("option", { name }));
+    };
+    await pick("Cloud");
+    expect(onPickTool).toHaveBeenLastCalledWith("shape-cloud");
+    rerender(<AnnotationToolDock activeTool="shape-cloud" placement="command-bar" onPickTool={onPickTool} />);
+    await pick("Dashed");
+    expect(onPickTool).toHaveBeenLastCalledWith("shape-rect");
+    expect(getStrokeStyleStore().getState().shapes["shape-rect"].lineStyle).toBe("dashed");
+  });
+});
