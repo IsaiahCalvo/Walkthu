@@ -30,6 +30,7 @@ import {
 import { DriveViews, placeInView, type DriveView } from "./drive-views";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
 import { MicrosoftConnectStep } from "./microsoft-connect-step";
+import { ClearSearch } from "@/components/clear-search";
 
 type View =
   | { kind: "checking" }
@@ -355,9 +356,10 @@ export function OneDrivePicker({ onPicked, onClose, connectLabel = "Connect Micr
                 </p>
               ) : null}
               {!places.length && !folders.length && !files.length && !showRecent ? (
-                <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+                <div className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
                   {scope === "sites" && atTop && !filter ? "Paste a SharePoint or Teams link to browse its files." : filter ? "No matches in this location." : "No folders or PDFs here."}
-                </p>
+                  <ClearSearch query={filter} onClear={() => setFilter("")} center />
+                </div>
               ) : null}
             </div>
 

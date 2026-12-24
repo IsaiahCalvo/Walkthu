@@ -38,6 +38,7 @@ import { NAME_BLANK_HINT } from "./template-panel-model";
 import { GHOST } from "../home/home-control-classes";
 import { SECTION_ICON_BUTTON, SelectCheckbox, SelectModeBar, SelectToggle } from "../home/select-mode-bar";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
+import { ClearSearch } from "@/components/clear-search";
 
 export function TemplateCategoryGrid({
   nodeTypes,
@@ -74,6 +75,8 @@ export function TemplateCategoryGrid({
   menuOpenId = null,
   renameProblem,
   filtered = false,
+  query = "",
+  onClearSearch,
   swipeActions,
   onExplain,
 }: {
@@ -120,6 +123,8 @@ export function TemplateCategoryGrid({
   renameProblem?: (id: string, draft: string) => string | null;
   /** A search narrows the list: no reordering a part of it. */
   filtered?: boolean;
+  query?: string;
+  onClearSearch?: () => void;
   /** A phone tile slides left to show these (Survey's SwipeActionsRow). */
   swipeActions?: (nodeType: NodeTypeRecord) => SwipeAction[];
   /** Says why something can't be done, where a finger can read it. */
@@ -280,13 +285,14 @@ export function TemplateCategoryGrid({
       </div>
 
       {nodeTypes.length === 0 && !creating ? (
-        <p className="mb-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+        <div className="mb-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
           {filtered
             ? "No categories match your search."
             : readOnly
             ? "No categories in this template."
             : "No categories yet. Add one to set how its Nodes look."}
-        </p>
+          {filtered && onClearSearch ? <ClearSearch query={query} onClear={onClearSearch} /> : null}
+        </div>
       ) : null}
 
       {/* Add puts a new tile at the end with its name open to type. */}

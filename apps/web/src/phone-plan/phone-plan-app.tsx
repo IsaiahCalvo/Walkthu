@@ -70,6 +70,7 @@ import {
   pageToolOf,
   tapSizeAtFit,
 } from "./phone-plan-tools";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export type PhonePlanEngine = {
   pdfjs: {
@@ -423,7 +424,7 @@ export function PhonePlanApp({
         (image) => {
           if (!cancelled) setSource({ floorId, doc: null, image, failed: null });
         },
-        (error: unknown) => fail(error instanceof Error ? error.message : "The plan picture could not be read."),
+        (error: unknown) => fail(failureWords("Couldn’t open the plan picture", error)),
       );
       return () => {
         cancelled = true;
@@ -459,7 +460,7 @@ export function PhonePlanApp({
           }
           setSource({ floorId, doc, image: null, failed: null });
         },
-        (error: unknown) => fail(error instanceof Error ? error.message : "The plan's PDF could not be opened."),
+        (error: unknown) => fail(failureWords("Couldn’t open the plan’s PDF", error)),
       );
     });
     return () => {

@@ -56,6 +56,7 @@ import {
   type SummaryRetryState,
 } from "./use-global-workspace-summary-retry";
 import { useGlobalWorkspaceTranscription } from "./use-global-workspace-transcription";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 type CopyState = "idle" | "copied" | "failed";
 type ActiveWorkspaceAudioTab = "audio" | "actions" | null;
@@ -660,9 +661,7 @@ export function useGlobalWorkspaceAudio({
         setTranscriptTextErrors((prev) => ({
           ...prev,
           [transcriptId]:
-            error instanceof Error
-              ? error.message
-              : "Transcript text could not be loaded.",
+            failureWords("Could not load the transcript", error),
         }));
       })
       .finally(() => {
