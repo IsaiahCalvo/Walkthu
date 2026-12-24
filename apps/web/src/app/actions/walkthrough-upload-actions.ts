@@ -346,7 +346,9 @@ export async function createSignedUploadUrlAction(
       reason: scaffoldErr?.message ?? "scaffold was not created",
       fileName: input.fileName,
     });
-    return { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
+    // A browser may send a request twice by itself: the other one made it.
+    const made = ids && (await resumeNewWalkthroughUpload({ supabase, userId: user.id, ids, preview }));
+    return made || { ok: false, reason: UPLOAD_SAVE_FAILED_REASON };
   }
 
   // The exact reference now exists, so Storage can mint the upload capability.
@@ -774,7 +776,13 @@ export async function registerFloorAssetAction(
     keepWhenRefused?: boolean;
   },
 ): Promise<RegisterFloorAssetResult> {
-  return registerUploadedFloorAsset(input, "new-walkthrough", input.keepWhenRefused === true);
+  const { keepWhenRefused = false } = input;
+  const result = await registerUploadedFloorAsset(input, "new-walkthrough", keepWhenRefused);
+  if (result.ok || !keepWhenRefused) return result;
+  // Refused a second time because the first one worked, and only its answer got lost.
+  const supabase = await createClient();
+  const { data: floor } = await supabase.from("floors").select("active_asset_id").eq("id", input.floorId).maybeSingle();
+  return floor?.active_asset_id === input.assetId ? { ok: true } : result;
 }
 
 export async function registerExistingFloorAssetAction(

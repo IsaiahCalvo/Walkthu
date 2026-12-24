@@ -7,6 +7,7 @@ import { floorAssetFormatForFile, storagePathForFloorUpload } from "@/lib/floor-
 import { announceLocalRowAdded } from "@/lib/local-rows";
 import { linkProjectWalk } from "@/lib/suite/project-client";
 import { readyPlan, saveNewWalkPages, sendNewWalkthrough, type ReadyPlan, type UploadResult } from "@/lib/upload-flow";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import type { WalkthroughDetails } from "@/lib/walkthrough-read-model/types";
 import { gotNoAnswer, type NewWalkLinks, type StartedWalk } from "./desktop-app";
 import { answerKey, fileKey, keepJson, newWalkKey, openKept } from "./kept-store";
@@ -242,7 +243,9 @@ export function createNewWalks(userId: string, kept: KeptWalks, given: Partial<N
   async function sendDelete(walk: NewWalk): Promise<boolean> {
     try {
       await cancelFloorAssetUploadAction({ ...walk.ids });
-      if (!(await deleteWalkthroughsAction([walk.id])).ok) return false;
+      const result = await deleteWalkthroughsAction([walk.id]);
+      // "Not allowed" about an id made here: the walk never got to the server.
+      if (!result.ok && result.reason !== WALKTHROUGH_DELETE_NOT_ALLOWED) return false;
     } catch {
       return false;
     }

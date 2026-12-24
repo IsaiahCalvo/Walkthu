@@ -3,6 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
+import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import type { Walkthrough } from "./home-types";
 import { useHomeToast } from "./home-toast";
 import { MoveToProjectDialog, type ProjectChangeMode } from "./move-to-project-dialog";
@@ -20,13 +21,17 @@ import { DIALOG_EXIT_MS } from "@/components/dialog-look";
  * Archive. A company document a company admin may delete but doesn't own
  * can't go to Archive (Archive is the owner's), so there Delete… still asks
  * and deletes for good. A pick of both ("mixed") sends your own to Archive
- * and asks only about the rest. Anything else is off.
+ * and asks only about the rest. Anything else is off. A walk that is only on
+ * this computer yet (KAL-997) has no Archive to go to, so it asks too.
  */
+const goesToArchive = (doc: Walkthrough, userId?: string) =>
+  Boolean(userId) && doc.owner_id === userId && !isNewWalk(doc.id);
+
 export function deleteModeFor(docs: readonly Walkthrough[], userId?: string): "archive" | "forever" | "mixed" | "off" {
   if (!docs.length) return "off";
-  if (userId && docs.every((doc) => doc.owner_id === userId)) return "archive";
+  if (docs.every((doc) => goesToArchive(doc, userId))) return "archive";
   if (!docs.every((doc) => (userId && doc.owner_id === userId) || doc.can_delete !== false)) return "off";
-  if (userId && docs.some((doc) => doc.owner_id === userId)) return "mixed";
+  if (docs.some((doc) => goesToArchive(doc, userId))) return "mixed";
   return "forever";
 }
 
@@ -92,10 +97,10 @@ export function useDocumentsBulk({
     if (mode === "archive") void docActions.archive(docs.map(toDocumentRef));
     else if (mode === "mixed") {
       // Yours go to Archive at once (Undo); only the rest are asked about.
-      const own = docs.filter((doc) => doc.owner_id === userId);
-      const rest = docs.filter((doc) => doc.owner_id !== userId);
+      const own = docs.filter((doc) => goesToArchive(doc, userId));
+      const rest = docs.filter((doc) => !goesToArchive(doc, userId));
       void docActions.archive(own.map(toDocumentRef));
-      onDeleteSelected?.({ ids: rest.map(({ id }) => id), notOwned: true });
+      onDeleteSelected?.({ ids: rest.map(({ id }) => id), notOwned: rest.every((doc) => doc.owner_id !== userId) });
     } else if (mode === "forever") {
       if (docs.length === 1 && onWalkthroughAction) onWalkthroughAction("delete", docs[0]);
       else if (fromSelection) onDeleteSelected?.();

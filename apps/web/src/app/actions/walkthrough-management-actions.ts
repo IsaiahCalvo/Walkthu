@@ -107,9 +107,12 @@ export async function deleteWalkthroughsAction(
         userId: user.id,
         walkthroughId,
         permission: "manage",
+        failOnTrouble: true,
       }),
     ),
-  );
+  ).catch(() => null);
+  // Not "not allowed": the desktop app takes that as final (KAL-997).
+  if (!access) return { ok: false, reason: "Walkthrough deletion could not be scheduled." };
   // A walkthrough that is already deleted no longer passes the access check.
   // When this person could have deleted it, a second Delete (a reload while
   // the first one was still running, a second tab) is done, not "not

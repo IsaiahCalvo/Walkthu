@@ -310,6 +310,31 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
       expect(adminMocks.rpc.mock.calls[0][1]).toMatchObject({ p_walkthrough_id: ids.walkthroughId, p_floor_id: ids.floorId, p_asset_id: ids.assetId });
     });
 
+    it("goes on when the same request came in twice at once", async () => {
+      known({});
+      adminMocks.rpc.mockImplementation(async () => {
+        known({ walk: { owner_id: "user-1", deleted_at: null }, floor: { active_asset_id: null }, assets });
+        return { data: null, error: { message: "duplicate key" } };
+      });
+      sign.mockResolvedValue({ data: { signedUrl: "https://storage.example/again" }, error: null });
+      expect(await send()).toMatchObject({ ok: true, uploadUrl: "https://storage.example/again" });
+    });
+
+    it("takes a second register of a whole walk for done, and only then", async () => {
+      const register = (activeAssetId: string | null, keepWhenRefused?: boolean) => {
+        const row = (table: string) => (table === "floors" ? { active_asset_id: activeAssetId } : null);
+        const from = (table: string) => {
+          const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: row(table), error: null }) };
+          return query;
+        };
+        createClientMock.mockResolvedValue({ from } as never);
+        return registerFloorAssetAction({ ...ids, ...(keepWhenRefused ? { keepWhenRefused } : {}) });
+      };
+      expect(await register(ids.assetId, true)).toEqual({ ok: true });
+      expect((await register(null, true)).ok).toBe(false);
+      expect((await register(ids.assetId)).ok).toBe(false);
+    });
+
     it("goes on with a started walk, without the file that got through", async () => {
       known({ walk: { owner_id: "user-1", deleted_at: null }, floor: { active_asset_id: null }, assets });
       sign.mockImplementation(async (path: string) =>

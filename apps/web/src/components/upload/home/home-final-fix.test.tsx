@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeIndex } from "./home-index";
+import { setNewWalks } from "@/lib/desktop/new-walk-list";
 import { deleteModeFor } from "./documents-bulk";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { useHomeToast } from "./home-toast";
@@ -148,6 +149,11 @@ describe("a pick of your own and company documents (D12)", () => {
     expect(deleteModeFor([other], USER)).toBe("forever");
     expect(deleteModeFor([own, other], USER)).toBe("mixed");
     expect(deleteModeFor([own, locked], USER)).toBe("off");
+    // Started in the desktop app, not on the server yet (KAL-997).
+    setNewWalks([own]);
+    expect(deleteModeFor([own], USER)).toBe("forever");
+    expect(deleteModeFor([own, { ...own, id: "sent" }], USER)).toBe("mixed");
+    setNewWalks([]);
   });
 });
 

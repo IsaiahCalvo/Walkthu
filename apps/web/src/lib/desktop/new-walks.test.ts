@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const server = vi.hoisted(() => ({
   cancel: vi.fn(async () => ({ ok: true })),
-  remove: vi.fn(async () => ({ ok: true })),
+  remove: vi.fn(async (): Promise<{ ok: boolean; reason?: string }> => ({ ok: true })),
   linkProject: vi.fn(async () => {}),
   linkDrive: vi.fn(async () => ({ ok: true })),
 }));
@@ -16,6 +16,7 @@ vi.mock("@/lib/upload-flow", () => ({ readyPlan: vi.fn(), sendNewWalkthrough: vi
 vi.mock("./server-answers", () => ({ serverAnswers: async () => false, wasSilent: () => false }));
 
 import type { UploadResult } from "@/lib/upload-flow";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { answerKey, fileKey, newWalkKey, openKept, readKeptJson } from "./kept-store";
 import type { KeptWalks } from "./kept-walks";
 import { NEW_WALK_REFUSED_EVENT, isNewWalk, listNewWalks, setNewWalks, type NewWalkRefusal } from "./new-walk-list";
@@ -172,6 +173,19 @@ describe("deleting a walk the server may not have", () => {
     expect(await walks.send(id)).toBe(true);
     expect(server.remove).toHaveBeenCalledWith([id]);
     expect(send).toHaveBeenCalledOnce();
+    expect(await walks.waiting()).toEqual([]);
+  });
+
+  it("stops asking when the server never got it, and only then", async () => {
+    const { walks, send } = setUp();
+    const id = await startOffline(walks);
+    send.mockResolvedValueOnce(NO_ANSWER);
+    await walks.send(id);
+    await walks.drop(id);
+    server.remove.mockResolvedValueOnce({ ok: false, reason: "Walkthrough deletion could not be scheduled." });
+    expect(await walks.send(id)).toBe(false);
+    server.remove.mockResolvedValueOnce({ ok: false, reason: WALKTHROUGH_DELETE_NOT_ALLOWED });
+    expect(await walks.send(id)).toBe(true);
     expect(await walks.waiting()).toEqual([]);
   });
 
