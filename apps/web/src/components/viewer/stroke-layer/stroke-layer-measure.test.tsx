@@ -211,7 +211,7 @@ describe("StrokeLayer measure tools", () => {
     fireEvent.pointerUp(svg, { ...touch, clientX: 500, clientY: 100 });
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
-    expect(stroke.measure).toEqual({ kind: "length", scale: quarter });
+    expect(stroke.measure).toEqual({ kind: "length", scale: quarter, dim: { leader: 15.31 } });
     expect(stroke.points).toHaveLength(2);
     expect(stroke.points[1].xPct).toBeCloseTo(0.5);
   });

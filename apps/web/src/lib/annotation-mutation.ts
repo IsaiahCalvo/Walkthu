@@ -6,6 +6,18 @@ import { isMarkNote, isMarkSubject } from "@/lib/mark-words";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { isPenType, type PenType } from "@/lib/markup-geometry/pen-types";
 import {
+  copyMarkAudio,
+  copyMarkCounter,
+  copyMarkLink,
+  isMarkAudio,
+  isMarkCounter,
+  isMarkLink,
+  type MarkAudio,
+  type MarkCounter,
+  type MarkLink,
+} from "@/lib/survey-tool-marks";
+import {
+  copyAnnotationMeasure,
   isValidAnnotationMeasure,
   type AnnotationMeasure,
   type MeasureScale,
@@ -21,7 +33,8 @@ export const ANNOTATION_MUTATION_LIMITS = {
   maxRingsPerStroke: 128,
   maxPointsPerStroke: 10_000,
   maxPointsPerBatch: 20_000,
-  maxJsonBytes: 512 * 1024,
+  /** A picture and its recording can fill one save; the database holds the same limit. */
+  maxJsonBytes: 1024 * 1024,
   maxColorLength: 16,
   maxWidthPx: 200,
   /** Text and callout boxes; the database holds the same limit. */
@@ -88,6 +101,12 @@ export type CanonicalAnnotationStroke = {
   layerId?: string;
   /** Survey's Images on a page: a picture drawn inside a rect mark. */
   image?: StrokeImage;
+  /** Survey's Hyperlink: a box on the page that opens a web address, a page or a spot on one. */
+  link?: MarkLink;
+  /** Survey's Audio note: the recording a speaker picture plays. */
+  audio?: MarkAudio;
+  /** Survey's Counter: a numbered pin of a series, held on an ellipse. */
+  counter?: MarkCounter;
   /** Its own Subject and Note, as Survey's (mark-words.ts). Left out when blank. */
   subject?: string;
   note?: string;
@@ -367,13 +386,6 @@ function samePoint(
   );
 }
 
-function copyMeasure(measure: AnnotationMeasure): AnnotationMeasure {
-  return {
-    kind: measure.kind,
-    ...(measure.scale ? { scale: copyMeasureScale(measure.scale) } : {}),
-  };
-}
-
 /** Shoelace sum over a closed ring, as the database validator computes it. */
 function ringArea(ring: AnnotationPoint[]) {
   let area = 0;
@@ -550,6 +562,9 @@ export function normalizeAnnotationStroke(
       "groupId",
       "layerId",
       "image",
+      "link",
+      "audio",
+      "counter",
       "subject",
       "note",
     ]) ||
@@ -747,6 +762,22 @@ export function normalizeAnnotationStroke(
   ) {
     return { ok: false };
   }
+  if ([value.link, value.audio, value.counter].filter((part) => part !== undefined).length > 1) return { ok: false };
+  if (value.link !== undefined || value.counter !== undefined) {
+    const wanted = value.link !== undefined ? "rect" : "ellipse";
+    if (
+      !(value.link !== undefined ? isMarkLink(value.link) : isMarkCounter(value.counter)) ||
+      !isRecord(value.shape) ||
+      value.shape.kind !== wanted ||
+      value.text !== undefined ||
+      value.measure !== undefined ||
+      value.textMarkup !== undefined ||
+      value.image !== undefined
+    ) {
+      return { ok: false };
+    }
+  }
+  if (value.audio !== undefined && (!isMarkAudio(value.audio) || value.image === undefined)) return { ok: false };
   if (isRecord(value.shape) && (value.shape.hatch !== undefined || value.shape.midpoint !== undefined) && value.measure !== undefined) {
     return { ok: false };
   }
@@ -826,7 +857,7 @@ export function normalizeAnnotationStroke(
       ...(value.pageScale === undefined ? {} : { pageScale: copyMeasureScale(value.pageScale as MeasureScale) }),
       ...(value.measure === undefined
         ? {}
-        : { measure: copyMeasure(value.measure as AnnotationMeasure) }),
+        : { measure: copyAnnotationMeasure(value.measure as AnnotationMeasure) }),
       ...(textMarkup ? { textMarkup } : {}),
       ...(typeof value.rotationDeg === "number" && value.rotationDeg !== 0 ? {rotationDeg:value.rotationDeg} : {}),
       ...(typeof value.stackOrder === "number" && value.stackOrder !== 0
@@ -848,6 +879,9 @@ export function normalizeAnnotationStroke(
               height: (value.image as StrokeImage).height,
             },
           }),
+      ...(value.link === undefined ? {} : { link: copyMarkLink(value.link as MarkLink) }),
+      ...(value.audio === undefined ? {} : { audio: copyMarkAudio(value.audio as MarkAudio) }),
+      ...(value.counter === undefined ? {} : { counter: copyMarkCounter(value.counter as MarkCounter) }),
     },
     points: pointCount,
   };

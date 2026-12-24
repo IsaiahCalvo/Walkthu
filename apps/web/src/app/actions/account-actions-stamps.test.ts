@@ -44,7 +44,7 @@ describe("saveCustomStampsAction", () => {
 
   it("reports a failed save", async () => {
     mocks.updateUser.mockResolvedValue({ data: null, error: { message: "nope" } });
-    expect(await saveCustomStampsAction(["A"])).toEqual({ ok: false, reason: "nope" });
+    expect(await saveCustomStampsAction(["A"])).toEqual({ ok: false, reason: "Could not save your stamps. Try again." });
   });
 });
 

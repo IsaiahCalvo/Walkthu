@@ -27,6 +27,9 @@ const SNAPPING_TOOLS = new Set([
   "measure-area",
   "measure-perimeter",
   "measure-angle",
+  "measure-polylength",
+  "measure-wall-area",
+  "measure-volume",
 ]);
 
 export function snapsWhileDrawing(tool: string) {

@@ -1504,3 +1504,23 @@
     white-space: nowrap;
   }
 }
+
+/* A pill in a form takes the height and words of the fields beside it (Survey's
+   ValueSelect.css, look="field" and size="sm"). */
+.pill-select {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+.pill-select--field .chrome-pill {
+  height: 32px;
+  padding: 0 10px;
+  gap: 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pill-select--field.pill-select--sm .chrome-pill {
+  height: 30px;
+  font-size: 12px;
+}

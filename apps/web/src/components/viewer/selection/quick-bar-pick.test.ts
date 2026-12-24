@@ -29,6 +29,13 @@ describe("quickBarMark", () => {
     expect(mark.text).toMatchObject({ color: "#000000", bold: true, align: "left" });
   });
 
+  it("leaves Line and Start and end to the Measurement card", () => {
+    const area = pen({ shape: { kind: "polygon" }, measure: { kind: "area" } });
+    expect(quickBarMark(area)).toMatchObject({ lineCard: false, fillEach: false, ends: undefined, fillable: true });
+    const length = pen({ shape: { kind: "line" }, measure: { kind: "length" } });
+    expect(quickBarMark(length)).toMatchObject({ lineCard: false, ends: undefined, fillable: false });
+  });
+
   it("has no paint for a picture", () => {
     expect(quickBarMark(pen({ image: { path: "a.png" } }))).toBeUndefined();
   });

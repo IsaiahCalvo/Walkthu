@@ -1,5 +1,4 @@
 import { isClosedShape } from "@/lib/line-dash";
-import { isDimensionLine } from "@/lib/measure/measure-marks";
 // Map Walkthrough's stored annotation shapes into the normalized
 // ExportAnnotation model the adapters consume. This is the ONLY module that
 // knows about AnnotationStroke's storage layout (freehand centerline, post-
@@ -308,12 +307,12 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
   const shapeKind = stroke.shape?.kind;
   if (shapeKind) {
     const measured = stroke.geometry.type === "centerline" ? toPctPoints(stroke.geometry.segments[0] ?? []) : [];
-    if (stroke.measure && isDimensionLine(stroke.measure.kind, measured)) {
+    if (stroke.measure?.kind === "length" && measured.length === 2) {
       return [{
         type: "dimension",
         id: source.id,
         points: [measured[0]!, measured[1]!],
-        ...(stroke.measure.scale ? { scale: { ...stroke.measure.scale } } : {}),
+        measure: stroke.measure,
         color: stroke.color,
         opacity: stroke.opacity,
         strokeWidthPx: stroke.widthPx,
@@ -351,10 +350,11 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
         mapped.push({
           type: "measure-label",
           id: `${source.id}:measure-label`,
-          kind: stroke.measure.kind,
+          measure: stroke.measure,
           points,
-          ...(stroke.measure.scale ? { scale: { ...stroke.measure.scale } } : {}),
+          ...(stroke.shape?.spline ? { splineStep: stroke.shape.spline.step } : {}),
           color: stroke.color,
+          strokeWidthPx: stroke.widthPx,
         });
       }
     }

@@ -13,7 +13,7 @@ import { StampPickerCard } from "./stamp-picker-card";
 import { useStampPageTool } from "./stroke-layer/stamp-tool";
 import { useToolHint } from "./tool-key-bindings";
 import { PenTypeMenu } from "./pen-type-picker";
-import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -56,7 +56,15 @@ import { CloudBumpControl, ColourCluster, type ColourChangeMeta, EndsPill, Opaci
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
-import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
+import { isDepthMeasureKind } from "@/lib/measure/measure-scale";
+import {
+  MEASURE_SET_SCALE_EVENT,
+  OPEN_TOOL_ROW_EVENT,
+  isMeasureTool,
+  measureKindForTool,
+  measureToolForKind,
+  type MeasureToolId,
+} from "./stroke-layer/measure-tool";
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "./markups/markups-store";
@@ -184,6 +192,9 @@ export const VIEWER_TOOLS: Array<{
   },
   { id: "measure-perimeter", icon: "measure-perimeter", label: "Perimeter", ariaLabel: "Measure perimeter tool" },
   { id: "measure-angle", icon: "measure-angle", label: "Angle", ariaLabel: "Measure angle tool" },
+  { id: "measure-polylength", icon: "measure-polylength", label: "Polylength", ariaLabel: "Measure polylength tool" },
+  { id: "measure-wall-area", icon: "measure-wall-area", label: "Wall area", ariaLabel: "Measure wall area tool" },
+  { id: "measure-volume", icon: "measure-volume", label: "Volume", ariaLabel: "Measure volume tool" },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -251,6 +262,10 @@ const SURVEY_TOOL_ICON: Partial<Record<IconName | GroupIconName, string>> = {
   "measure-length": "measure-length",
   "measure-area": "measure-area",
   "measure-perimeter": "measure-perimeter",
+  "measure-angle": "measure-angle",
+  "measure-polylength": "measure-polylength",
+  "measure-wall-area": "measure-wall-area",
+  "measure-volume": "measure-volume",
   "survey-text": "text-box",
   "survey-callout": "callout",
   stamp: "stamp",
@@ -279,12 +294,6 @@ export function ViewerToolIcon({
           <circle cx="12" cy="12" r="3.6" fill="currentColor" />
         </svg>
       );
-    case "measure-angle":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-          <path d="M3 3v16a2 2 0 0 0 2 2h16M3 11a10 10 0 0 1 10 10" {...lineAttrs()} />
-        </svg>
-      );
     default:
       return null;
   }
@@ -307,7 +316,15 @@ const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["text", "callout", "text-highlight"] as ToolId[]).includes(tool.id),
 );
 /** Survey's Measure row, in its order. */
-const MEASURE_ROW: readonly ToolId[] = ["measure-length", "measure-perimeter", "measure-area", "measure-angle"];
+const MEASURE_ROW: readonly ToolId[] = [
+  "measure-length",
+  "measure-polylength",
+  "measure-perimeter",
+  "measure-area",
+  "measure-wall-area",
+  "measure-volume",
+  "measure-angle",
+];
 const MEASURE_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureTool(tool.id));
 const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["stamp"] as ToolId[]).includes(tool.id),
@@ -481,9 +498,9 @@ export function ViewerToolbar({
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
   const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
-  // Insert's row stays open on Pan until another tool is picked.
-  const [insertRowOpen, setInsertRowOpen] = useState(false);
-  if (insertRowOpen && activeTool !== "pan" && activeTool !== "stamp") setInsertRowOpen(false);
+  // A group's row held open on Pan until a tool is picked (Survey's toolRowHold).
+  const [heldRow, setHeldRow] = useState<"insert" | "measure" | null>(null);
+  if (heldRow && activeTool !== "pan" && !(heldRow === "insert" && activeTool === "stamp")) setHeldRow(null);
   // Phone with the rail's column: the tools scroll up and down there.
   const isPhone = usePhoneWidth();
   const railColumn = isPhone && Boolean(phoneToolRail);
@@ -523,11 +540,7 @@ export function ViewerToolbar({
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
     ? selectedStrokeStyle.measure
-      ? selectedStrokeStyle.shapeKind === "polygon"
-        ? "measure-area"
-        : selectedStrokeStyle.shapeKind === "polyline"
-          ? "measure-perimeter"
-          : "measure-length"
+      ? measureToolForKind(selectedStrokeStyle.measureKind ?? "length")
       : pickedMarks.length === 1 && pickedMarks[0]!.stroke.text?.kind === "stamp"
         ? // Survey shows the Text tools for a picked stamp.
           "text"
@@ -538,9 +551,10 @@ export function ViewerToolbar({
       : importedShapeTool;
   // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
   const contextTool = (railColumn ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
-  const activeGroup = isMeasureTool(contextTool)
+  const rowHeld = contextTool === "pan" ? heldRow : null;
+  const activeGroup = isMeasureTool(contextTool) || rowHeld === "measure"
     ? "measure"
-    : INSERT_TOOLS.some((tool) => tool.id === contextTool) || (insertRowOpen && contextTool === "pan")
+    : INSERT_TOOLS.some((tool) => tool.id === contextTool) || rowHeld === "insert"
       ? "insert"
       : isShapeGroupTool(contextTool)
         ? "shapes"
@@ -581,17 +595,28 @@ export function ViewerToolbar({
       openInsertRow();
       return;
     }
-    setInsertRowOpen(toolId === "stamp");
+    setHeldRow(toolId === "stamp" ? "insert" : null);
     onToolChange(toolId);
   }
 
-  /** The Insert row with nothing armed, as Survey's: the page pans. */
-  function openInsertRow() {
+  /** A group's row with nothing armed, as Survey's: the page pans. */
+  function holdRow(row: "insert" | "measure") {
     if (isReadonly) return;
     setLaserOn(false);
-    setInsertRowOpen(true);
+    setHeldRow(row);
     onToolChange("pan");
   }
+  const openInsertRow = () => holdRow("insert");
+  const holdRowRef = useRef(holdRow);
+  useLayoutEffect(() => {
+    holdRowRef.current = holdRow;
+  });
+  useEffect(() => {
+    if (!activeViewer.isActive) return;
+    const onOpen = (event: Event) => holdRowRef.current((event as CustomEvent<{ row: "insert" | "measure" }>).detail.row);
+    window.addEventListener(OPEN_TOOL_ROW_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_TOOL_ROW_EVENT, onOpen);
+  }, [activeViewer.isActive]);
 
   function handleTextMarkupPick(kind: "highlight" | "underline" | "squiggly" | "strikeout") {
     if (isReadonly) return;
@@ -827,7 +852,8 @@ export function ViewerToolbar({
           >
             <ToolbarToolButton
               tool={panTool}
-              activeTool={pageTool}
+              // With a row held open its group is lit, as in Survey, and Pan is not.
+              activeTool={rowHeld ? null : pageTool}
               onClick={handleClick}
             />
             <ToolbarToolButton
@@ -888,7 +914,15 @@ export function ViewerToolbar({
                     type="button"
                     aria-label="Measure tools"
                     aria-pressed={groupLit && activeGroup === "measure"}
-                    onClick={(event) => openGroup(measureTool.id, event.currentTarget, event.detail === 0)}
+                    onClick={(event) => {
+                      if (isDepthMeasureKind(measureKindForTool(measureTool.id as MeasureToolId))) {
+                        // Survey never starts a tool that asks a size first: its card
+                        // opens when the tool itself is picked.
+                        if (activeGroup === "measure" && groupLit) return;
+                        holdRow("measure");
+                        revealGroup(event.currentTarget, event.detail === 0);
+                      } else openGroup(measureTool.id, event.currentTarget, event.detail === 0);
+                    }}
                     className={TOOL_BUTTON}
                   >
                     <ViewerToolIcon icon="measure-group" />
@@ -1398,7 +1432,7 @@ function StrokeStyleFlyout({
               onChange={(hatch) => applyInk({ hatch })}
             />
           ) : null}
-          {selectedStyle.shapeKind === "polyline" && !selectedStyle.measure && curveOn ? (
+          {selectedStyle.shapeKind === "polyline" && (!selectedStyle.measure || selectedStyle.measureKind === "polylength") && curveOn ? (
             <CurveControl
               value={selectedStyle.curved === true}
               onChange={(curved) => applyInk({ curved })}

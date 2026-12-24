@@ -28,6 +28,9 @@ const SURVEY_TOOL: Readonly<Record<string, string>> = {
   "measure-perimeter": "polyline",
   "measure-angle": "polyline",
   "measure-area": "polygon",
+  "measure-polylength": "polyline",
+  "measure-wall-area": "polygon",
+  "measure-volume": "polygon",
 };
 
 const surveyTool = (tool: string) => SURVEY_TOOL[tool] ?? tool;

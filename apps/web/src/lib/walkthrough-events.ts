@@ -1,3 +1,4 @@
+import type { MeasureKind } from "@/lib/measure/measure-scale";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
@@ -107,6 +108,7 @@ export type WalkthroughStrokeSelectionStyle = {
   curved?: boolean;
   /** Measurements keep a plain line: no cloud. */
   measure?: boolean;
+  measureKind?: MeasureKind;
   /** Set for a text box or callout, whose words can be formatted. */
   textKind?: "text" | "callout";
   /** Text box or callout font size in page px (converted to pt in the bar). */

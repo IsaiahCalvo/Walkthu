@@ -8,6 +8,7 @@ import { archivedMessage, batchResultMessage } from "./document-selection";
 import type { HomeToastInput } from "./home-toast";
 import { forgetDropProjects } from "./document-drag";
 import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
+import { failureReason, failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export const PROJECT_OWNER_ONLY = "Only the project’s owner can delete it.";
 export const PROJECT_EDIT_ONLY = "You need edit access to rename this project.";
@@ -147,7 +148,7 @@ export function useProjectListActions({
         await archiveSuiteProject(entry.id);
         done.push(entry);
       } catch (error) {
-        firstError ||= error instanceof Error ? error.message : "";
+        firstError ||= failureReason(error);
       }
     }
     const doneIds = new Set(done.map(({ id }) => id));
@@ -204,7 +205,7 @@ export function useProjectListActions({
         else next.set(id, before);
         return next;
       });
-      showToast({ kind: "error", text: error instanceof Error ? error.message : "Could not rename the project." });
+      showToast({ kind: "error", text: failureWords("Could not rename the project.", error) });
     });
   }, [names, saveName, showToast]);
 
@@ -219,7 +220,7 @@ export function useProjectListActions({
         try {
           await saveName(renaming.id, name);
         } catch (error) {
-          return error instanceof Error ? error.message : "Could not rename the project.";
+          return failureWords("Could not rename the project.", error);
         }
         return null;
       }}

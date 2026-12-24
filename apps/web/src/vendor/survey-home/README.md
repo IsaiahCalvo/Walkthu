@@ -9,6 +9,8 @@ follows the same rules as Survey's and Plot's:
   or a Cmd/Ctrl-click picks in a list.
 - `fileNameDisplay.js` (Survey `src/home/`): cuts a long file name in the
   middle so its end (a sheet's suffix) stays in view.
+- `failureWords.js` (Survey `src/utils/`): the words for something that failed:
+  what failed, why, and what to do (KAL-1003).
 - `userColors.js` (Survey `src/utils/`): each person's chip colour.
 
 Never edit the `.js` files here. Change them in Survey, then copy them:

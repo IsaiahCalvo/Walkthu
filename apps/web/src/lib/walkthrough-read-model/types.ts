@@ -166,6 +166,9 @@ export type AnnotationStrokeShape = {
   layerId?: string;
   /** Images on a page (Nightly): the picture inside a rect mark. */
   image?: CanonicalAnnotationStroke["image"];
+  link?: CanonicalAnnotationStroke["link"];
+  audio?: CanonicalAnnotationStroke["audio"];
+  counter?: CanonicalAnnotationStroke["counter"];
   subject?: string;
   note?: string;
 };

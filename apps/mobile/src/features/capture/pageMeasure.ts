@@ -1,7 +1,8 @@
 import { makeStroke, type MarkPoint, type MarkStroke, type PlanMark } from "./marks";
 import { validVertices } from "./vertexPath";
-import { isValidAnnotationMeasure, isValidMeasureScale, measureAngleDegrees, measureLabelPt, polylineLengthPt, scaleFromCalibration,
+import { isValidAnnotationMeasure, isValidMeasureScale, measureAngleDegrees, polylineLengthPt, scaleFromCalibration,
   type MeasureScale, type MeasureUnit } from "../../../../web/src/lib/measure/measure-scale";
+import { currentMeasure, measureReading, surveyMeasureMark } from "../../../../web/src/lib/measure/survey-measure";
 
 export type MeasureKind = "Page scale" | "Length" | "Polylength" | "Angle" | "Perimeter" | "Area";
 export type PageScale = { unitsPerWidth: number; unit: MeasureUnit; calibration?: { points: MarkPoint[]; dimension: number } };
@@ -63,19 +64,24 @@ export function measurementStroke(kind: MeasureKind, points: MarkPoint[], scale?
     if (!validVertices("polyline", points)) return null;
     if (kind === "Angle" ? measurePage(kind, points, 1) === null : !isValidMeasureScale(scale)) return null;
     const stroke = makeStroke("polyline", points);
-    stroke.measure = kind === "Angle" ? { kind: "angle" } : { kind: "length", scale };
+    stroke.measure = kind === "Angle" ? { kind: "angle" } : { kind: "polylength", scale };
     return stroke;
   }
   if (kind === "Page scale" || !isValidMeasureScale(scale)) return null;
   const shape = kind === "Length" ? "line" : "polygon";
   if (shape === "line" ? points.length !== 2 || !validVertices("polyline", points) : !validVertices("polygon", points)) return null;
   const stroke = makeStroke(shape, points);
-  stroke.measure = { kind: kind === "Length" ? "length" : kind === "Area" ? "area" : "perimeter", scale };
+  stroke.measure = currentMeasure(
+    { kind: kind === "Length" ? "length" : kind === "Area" ? "area" : "perimeter", scale },
+    stroke.points.length,
+  );
   return stroke;
 }
 
 export function measurementLabel(stroke: MarkStroke, paper: PaperSize) {
   const data = stroke.measure;
   if (!isValidAnnotationMeasure(data, stroke.shape?.kind)) return null;
-  return measureLabelPt(data.kind, pagePoints(stroke.points, paper), data.scale);
+  const spline = stroke.shape && "spline" in stroke.shape ? (stroke.shape.spline as { step: number }) : undefined;
+  const mark = surveyMeasureMark({ measure: data, points: pagePoints(stroke.points, paper), splineStep: spline?.step });
+  return mark && measureReading(mark);
 }

@@ -136,7 +136,7 @@ export type ToolSheetTab = "shape" | "text";
 /** The sheet's layout family for a tool. */
 export type ToolSheetKind = "eraser" | "text" | "text-highlight" | "stroke" | "line" | "polyline" | "shape";
 
-const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "measure-area", "measure-perimeter"]);
+const FILLABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "measure-area", "measure-perimeter", "measure-wall-area", "measure-volume"]);
 const CLOUDABLE = new Set(["shape-rect", "shape-ellipse", "shape-polygon", "shape-cloud", "shape-polyline"]);
 const ENDS_TOOLS = new Set(["shape-line", "shape-arrow", "shape-polyline"]);
 export const ERASER_SIZES = [1, 4, 8, 12, 16, 24, 32, 48, 64, 80, 100] as const;
@@ -147,7 +147,7 @@ export function toolSheetKind(tool: string): ToolSheetKind {
   if (tool === "text" || tool === "callout") return "text";
   if (tool === "text-highlight") return "text-highlight";
   if (tool === "pen" || tool === "highlighter") return "stroke";
-  if (tool === "shape-polyline" || tool === "measure-perimeter") return "polyline";
+  if (tool === "shape-polyline" || tool === "measure-perimeter" || tool === "measure-polylength") return "polyline";
   if (tool === "shape-line" || tool === "shape-arrow" || tool === "measure-length" || tool === "measure-angle") return "line";
   return "shape";
 }
@@ -200,7 +200,7 @@ export function sheetPreviewFor(values: ToolSheetValues, tab: ToolSheetTab): She
     return { kind: "stroke", stroke: values.color, opacity: values.opacity, width: 14 };
   }
   if (kind === "shape") {
-    const shape = values.tool === "shape-ellipse" ? "ellipse" : values.tool === "shape-polygon" || values.tool === "measure-area" ? "polygon" : "rect";
+    const shape = values.tool === "shape-ellipse" ? "ellipse" : values.tool === "shape-polygon" || ["measure-area", "measure-wall-area", "measure-volume"].includes(values.tool) ? "polygon" : "rect";
     const filled = values.fillColor && values.fillColor !== "none" && values.fillColor !== "transparent";
     return {
       kind: "shape",
@@ -643,7 +643,7 @@ export function ToolSheetBody({
           {showStyle && lineStyle === "cloud" && styles.includes("cloud") && !values.mixed?.lineStyle ? (
             <BumpRow value={values.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY} onChange={(cloudIntensity) => set({ cloudIntensity })} />
           ) : null}
-          {values.tool === "shape-polyline" && curveOn && !values.mixed ? (
+          {(values.tool === "shape-polyline" || values.tool === "measure-polylength") && curveOn && !values.mixed ? (
             <SheetRow label="Curve">
               <SheetSegmented
                 ariaLabel="Polyline curve"

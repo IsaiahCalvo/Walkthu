@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "./lib/annotation-mutation";
-import { measurementLabel as webLabel } from "./components/viewer/stroke-layer/measure-tool";
+import { strokeMeasureMark } from "./components/viewer/stroke-layer/measure-tool";
+import { measureReading } from "./lib/measure/survey-measure";
 import { calibratedScale, measurementLabel, measurementStroke } from "../../mobile/src/features/capture/pageMeasure";
 
 it.each(["Length", "Area", "Perimeter"] as const)("accepts mobile %s with the same units and label on web", mode => {
@@ -13,8 +14,7 @@ it.each(["Length", "Area", "Perimeter"] as const)("accepts mobile %s with the sa
   expect(normalized.ok).toBe(true);
   if (!normalized.ok) throw new Error("Invalid mobile measurement");
   expect(normalized.value.measure).toEqual(stroke.measure);
-  const { kind } = normalized.value.measure!;
-  const web = webLabel(kind, normalized.value.points, scale, size);
+  const web = measureReading(strokeMeasureMark(normalized.value, normalized.value.points, size, 1)!);
   expect(measurementLabel(stroke, size)?.text).toBe(web?.text);
   if (mode === "Length") expect(web?.text).toBe("20' 0\"");
 });

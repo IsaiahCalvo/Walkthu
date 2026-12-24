@@ -38,8 +38,17 @@ import {
   unicodePinBadgeImage,
 } from "./unicode-text-appearance";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
-import { DIMENSION_EXTENSION_PT, dimensionLine, runTotalOffset, sideCaptions } from "@/lib/measure/measure-marks";
-import { measureLabelPt } from "@/lib/measure/measure-scale";
+import {
+  measureDimension,
+  measureReading,
+  measureSides,
+  surveyMeasureMark,
+} from "@/lib/measure/survey-measure";
+import {
+  DIMENSION_CAPTION_BG_PAD_PT,
+  DIMENSION_EXTENSION_PT,
+} from "@/vendor/survey-viewer/src/utils/measure/dimensionLine";
+import { layoutMeasureLabel } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
 import {
   displaySizeForPage,
@@ -1384,11 +1393,13 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
 };
 
 // --- Measurement reading -----------------------------------------------------
-// Drawn as the viewer draws it: 12 CSS px (9 pt) Helvetica on a white halo,
-// turned with the segment it sits on. Helvetica is one of the standard 14
-// fonts, so the appearance names it without embedding anything.
-const MEASURE_LABEL_FONT_PT = 9;
-const MEASURE_LABEL_PAD_PT = 1.5;
+// Drawn as the viewer draws it. Helvetica is one of the standard 14 fonts, so
+// the appearance names it without embedding anything.
+const MEASURE_PILL = {
+  fill: cssColorToRgbTriplet("#ffffff"),
+  edge: cssColorToRgbTriplet("#d1d5db"),
+  words: cssColorToRgbTriplet("#1f2937"),
+};
 // Helvetica advance widths (per 1000 em) for readings and Node labels.
 const HELVETICA_WIDTHS: Record<string, number> = {
   " ": 278, "'": 191, '"': 355, ".": 278, ",": 278, ":": 278, "(": 333, ")": 333, "-": 333,
@@ -1405,11 +1416,17 @@ function printMarks(text: string) {
   return text.replace(/′/g, "'").replace(/″/g, '"');
 }
 
-function helveticaWidth(text: string, sizePt: number): number {
+/** Where Helvetica-Bold is wider than Helvetica, for the letters readings use. */
+const BOLD_WIDTHS: Record<string, number> = {
+  "'": 238, '"': 474, ":": 333, f: 333, t: 333, i: 278, j: 278, r: 389, n: 611, m: 889, c: 556, q: 611,
+  s: 556, y: 556, d: 611, o: 611, l: 278, u: 611, h: 611, p: 611, g: 611,
+};
+
+function helveticaWidth(text: string, sizePt: number, bold = false): number {
   let units = 0;
   for (const char of text) {
     const code = char.codePointAt(0) ?? 0;
-    units += HELVETICA_WIDTHS[char] ?? (code > 0xff ? 1100 : 556);
+    units += (bold ? BOLD_WIDTHS[char] : undefined) ?? HELVETICA_WIDTHS[char] ?? (code > 0xff ? 1100 : 556);
   }
   return (units * sizePt) / 1000;
 }
@@ -1431,123 +1448,176 @@ function winAnsiHex(text: string): string {
 
 const HELVETICA_RESOURCE = {
   Helv: { Type: "Font", Subtype: "Type1", BaseFont: "Helvetica", Encoding: "WinAnsiEncoding" },
+  HeBo: { Type: "Font", Subtype: "Type1", BaseFont: "Helvetica-Bold", Encoding: "WinAnsiEncoding" },
 };
 
 type MeasureContext = Parameters<Adapter<ExportMeasureLabel>>[1];
+type PdfRect = { x1: number; y1: number; x2: number; y2: number };
 
-/** A line of words centred on a spot of the shown page (points, Y down). */
-function centredWords(
+/** The measured run in points of the shown page, Y down, as the viewer reads it. */
+function measuredMark(annotation: ExportMeasureLabel | ExportDimension, ctx: MeasureContext) {
+  const display = displaySizeForPage(ctx.media, ctx.rotation);
+  if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+  const mark = surveyMeasureMark({
+    measure: annotation.measure,
+    points: annotation.points.map((point) => ({ x: point.xPct * display.widthPt, y: point.yPct * display.heightPt })),
+    strokeWidthPt: cssPixelsToPdfPoints(annotation.strokeWidthPx, ctx.userUnit),
+    splineStep: annotation.type === "measure-label" ? annotation.splineStep : undefined,
+  });
+  return mark && { mark, display };
+}
+
+/**
+ * A spot of the shown page (points, Y down) with its own turned axes: boxes and
+ * words are placed from it, and the percent mapping handles the Y-flip and the
+ * page's /Rotate.
+ */
+function turnedSpot(
   ctx: MeasureContext,
   display: { widthPt: number; heightPt: number },
   at: { x: number; y: number; angle: number },
-  text: string,
-  size: number,
 ) {
-  // Going through the percent mapping handles the Y-flip and the page's /Rotate.
   const toPdf = (x: number, y: number) =>
     pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, ctx.media, ctx.rotation);
   const radians = (at.angle * Math.PI) / 180;
   const centre = toPdf(at.x, at.y);
-  const along = toPdf(at.x + Math.cos(radians), at.y + Math.sin(radians));
+  const right = toPdf(at.x + Math.cos(radians), at.y + Math.sin(radians));
   const above = toPdf(at.x + Math.sin(radians), at.y - Math.cos(radians));
-  const u = { x: along.x - centre.x, y: along.y - centre.y };
+  const u = { x: right.x - centre.x, y: right.y - centre.y };
   const v = { x: above.x - centre.x, y: above.y - centre.y };
-  const halfW = helveticaWidth(text, size) / 2 + MEASURE_LABEL_PAD_PT;
-  const halfH = (size * 1.2) / 2 + MEASURE_LABEL_PAD_PT * 0.5;
-  const corner = (su: number, sv: number) => ({
-    x: centre.x + u.x * halfW * su + v.x * halfH * sv,
-    y: centre.y + u.y * halfW * su + v.y * halfH * sv,
+  const point = (along: number, up: number) => ({
+    x: centre.x + u.x * along + v.x * up,
+    y: centre.y + u.y * along + v.y * up,
   });
-  const origin = {
-    x: centre.x - u.x * (halfW - MEASURE_LABEL_PAD_PT) - v.x * size * 0.35,
-    y: centre.y - u.y * (halfW - MEASURE_LABEL_PAD_PT) - v.y * size * 0.35,
-  };
   return {
-    corners: [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)],
-    commands: (rect: { x1: number; y1: number }, color: readonly number[], halo = false) => {
-      const matrix = `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${appearancePoint(origin, rect)} Tm`;
+    corners: (width: number, height: number) => [
+      point(-width / 2, -height / 2),
+      point(width / 2, -height / 2),
+      point(width / 2, height / 2),
+      point(-width / 2, height / 2),
+    ],
+    /** A box with round corners, as path operators. */
+    box: (rect: PdfRect, width: number, height: number, radius = 0) => {
+      const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+      const [w, h] = [width / 2, height / 2];
+      const at = (along: number, up: number) => appearancePoint(point(along, up), rect);
+      if (r === 0) return [`${at(-w, -h)} m`, `${at(w, -h)} l`, `${at(w, h)} l`, `${at(-w, h)} l`, "h"];
+      const c = r * 0.5523;
       return [
-        "BT",
-        `/Helv ${pdfNumberToken(size)} Tf`,
-        // White round the letters, so the line under them breaks.
-        ...(halo ? ["1 1 1 RG", `${pdfNumberToken(size * 0.4)} w`, "1 j", "1 Tr", matrix, `${winAnsiHex(text)} Tj`, "0 Tr"] : []),
-        `${color.map(pdfNumberToken).join(" ")} rg`,
-        matrix,
-        `${winAnsiHex(text)} Tj`,
-        "ET",
+        `${at(-w + r, -h)} m`,
+        `${at(w - r, -h)} l`,
+        `${at(w - r + c, -h)} ${at(w, -h + r - c)} ${at(w, -h + r)} c`,
+        `${at(w, h - r)} l`,
+        `${at(w, h - r + c)} ${at(w - r + c, h)} ${at(w - r, h)} c`,
+        `${at(-w + r, h)} l`,
+        `${at(-w + r - c, h)} ${at(-w, h - r + c)} ${at(-w, h - r)} c`,
+        `${at(-w, -h + r)} l`,
+        `${at(-w, -h + r - c)} ${at(-w + r - c, -h)} ${at(-w + r, -h)} c`,
+        "h",
       ];
     },
+    /** Lines of words, centred, each a line height under the one before. */
+    words: (
+      rect: PdfRect,
+      lines: readonly string[],
+      { size, lineHeight = 0, color, bold = false, halo = 0 }: {
+        size: number; lineHeight?: number; color: readonly number[]; bold?: boolean; halo?: number;
+      },
+    ) =>
+      lines.flatMap((line, index) => {
+        const text = printMarks(line);
+        const down = (index - (lines.length - 1) / 2) * lineHeight + size * 0.35;
+        const origin = point(-helveticaWidth(text, size, bold) / 2, -down);
+        const matrix = `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${appearancePoint(origin, rect)} Tm`;
+        const show = `${winAnsiHex(text)} Tj`;
+        return [
+          "BT",
+          `/${bold ? "HeBo" : "Helv"} ${pdfNumberToken(size)} Tf`,
+          // White round the letters, so the line under them breaks.
+          ...(halo ? ["1 1 1 RG", `${pdfNumberToken(halo)} w`, "1 j", "1 Tr", matrix, show, "0 Tr"] : []),
+          `${color.map(pdfNumberToken).join(" ")} rg`,
+          matrix,
+          show,
+          "ET",
+        ];
+      }),
   };
 }
 
-export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) => {
-  const { media, rotation, pdfDoc, page } = ctx;
-  const display = displaySizeForPage(media, rotation);
-  if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
-  const points = annotation.points.map((point) => ({
-    x: point.xPct * display.widthPt,
-    y: point.yPct * display.heightPt,
-  }));
-  const measured = measureLabelPt(annotation.kind, points, annotation.scale);
-  if (!measured) return null;
-  const label = { ...measured, text: printMarks(measured.text) };
-
-  const size = MEASURE_LABEL_FONT_PT;
-  const at = { x: label.x, y: label.y, angle: label.angle };
-  // A run of several sides: each side's own words, and the total beside the last.
-  const sides = label.above
-    ? sideCaptions(points, annotation.scale).map((side) => centredWords(ctx, display, side, printMarks(side.text), side.fontPt))
-    : [];
-  if (label.above) {
-    const { dx, dy } = runTotalOffset(
-      label.above,
-      { width: helveticaWidth(label.text, size) + 9, height: 13.5 },
-      6,
-    );
-    at.x += dx;
-    at.y += dy;
-  }
-  const words = centredWords(ctx, display, at, label.text, size);
-  const { minX, minY, maxX, maxY } = boundsFromPdfPoints([...words.corners, ...sides.flatMap((side) => side.corners)]);
-  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
-  if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
-
-  const color = cssColorToRgbTriplet(annotation.color);
-  const corners = words.corners.map((corner) => appearancePoint(corner, rect));
-  const commands = [
-    "1 1 1 rg",
-    `${corners[0]} m`,
-    `${corners[1]} l`,
-    `${corners[2]} l`,
-    `${corners[3]} l`,
-    "h",
-    "f",
-    ...words.commands(rect, color),
-    ...sides.flatMap((side) => side.commands(rect, color, true)),
-  ].join("\n");
-  const appearance = pdfDoc.context.register(
-    pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
+function measureAppearance(pdfDoc: PDFDocument, rect: PdfRect, commands: readonly string[], states: Record<string, number>) {
+  return pdfDoc.context.register(
+    pdfDoc.context.flateStream(`q\n${commands.join("\n")}\nQ\n`, {
       Type: "XObject",
       Subtype: "Form",
       FormType: 1,
       BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
       Matrix: [1, 0, 0, 1, 0, 0],
-      Resources: { Font: HELVETICA_RESOURCE },
+      Resources: {
+        Font: HELVETICA_RESOURCE,
+        ExtGState: Object.fromEntries(
+          Object.entries(states).map(([name, alpha]) => [name, { Type: "ExtGState", CA: alpha, ca: alpha }]),
+        ),
+      },
     }),
   );
+}
 
+// The viewer's white pill at 100% zoom, and each side's own words in the
+// mark's colour (measure-marks.tsx).
+export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) => {
+  const { pdfDoc, page } = ctx;
+  const measured = measuredMark(annotation, ctx);
+  if (!measured) return null;
+  const { mark, display } = measured;
+  const label = measureReading(mark);
+  const pill = label ? layoutMeasureLabel(label, 1, { width: display.widthPt, height: display.heightPt }) : null;
+  const sides = measureSides(mark).map((side) => ({ ...side, spot: turnedSpot(ctx, display, side) }));
+  if (!pill && sides.length === 0) return null;
+  const pillSpot = pill && turnedSpot(ctx, display, { x: pill.cx, y: pill.cy, angle: pill.angle });
+  const edge = pill ? pill.fontSize / 12 : 0;
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints([
+    ...(pill && pillSpot ? pillSpot.corners(pill.width + edge, pill.height + edge) : []),
+    ...sides.flatMap(({ spot, text, fontPt }) =>
+      spot.corners(helveticaWidth(printMarks(text), fontPt) + fontPt * 0.4, fontPt * 1.6),
+    ),
+  ]);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
+
+  const color = cssColorToRgbTriplet(annotation.color);
+  const commands = [
+    ...sides.flatMap(({ spot, text, fontPt }) => spot.words(rect, [text], { size: fontPt, color, halo: fontPt * 0.4 })),
+    ...(pill && pillSpot
+      ? [
+          "/Pill gs",
+          `${MEASURE_PILL.fill.map(pdfNumberToken).join(" ")} rg`,
+          `${MEASURE_PILL.edge.map(pdfNumberToken).join(" ")} RG`,
+          `${pdfNumberToken(edge)} w`,
+          ...pillSpot.box(rect, pill.width, pill.height, pill.radius),
+          "B",
+          "/Full gs",
+          ...pillSpot.words(rect, pill.lines, {
+            size: pill.fontSize,
+            lineHeight: pill.lineHeight,
+            color: MEASURE_PILL.words,
+            bold: true,
+          }),
+        ]
+      : []),
+  ];
+  const words = pill?.lines.join(" ") ?? sides.map((side) => side.text).join(", ");
   return registerAnnotationDict(pdfDoc, {
     Type: "Annot",
     Subtype: "FreeText",
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    Contents: pdfString(label.text),
-    DA: pdfString(`/Helv ${pdfNumberToken(size)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
+    Contents: pdfTextString(printMarks(words)),
+    DA: pdfString(`/Helv ${pdfNumberToken(pill?.fontSize ?? sides[0]!.fontPt)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
     Border: borderArray(0),
     Q: 1,
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
     F: 4,
-    AP: { N: appearance },
+    AP: { N: measureAppearance(pdfDoc, rect, commands, { Pill: 0.95, Full: 1 }) },
   });
 };
 
@@ -1556,26 +1626,25 @@ export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) 
 // an arrow at each end, and a thin line from each measured point.
 export const adaptDimension: Adapter<ExportDimension> = (annotation, ctx) => {
   const { media, rotation, pdfDoc, page, userUnit } = ctx;
-  const display = displaySizeForPage(media, rotation);
-  if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+  const measured = measuredMark(annotation, ctx);
+  const layout = measured && measureDimension(measured.mark, (text, size) => helveticaWidth(printMarks(text), size));
+  if (!measured || !layout) return null;
+  const { display } = measured;
+  const { geo, lines, style, fontPt, lineHeight } = layout;
   const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
-  const line = dimensionLine(
-    annotation.points.map((point) => ({ x: point.xPct * display.widthPt, y: point.yPct * display.heightPt })),
-    strokeWidth,
-    annotation.scale,
-    helveticaWidth,
-  );
-  if (!line) return null;
-  const { geo } = line;
   const toPdf = (point: { x: number; y: number }) =>
     pctPointToPdfPoint({ xPct: point.x / display.widthPt, yPct: point.y / display.heightPt }, media, rotation);
   const runs = (parts: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>) => parts.map((part) => part.map(toPdf));
   const segments = runs(geo.segments);
-  const extensions = runs(geo.extensions);
+  const thin = runs(geo.elbow ? [...geo.extensions, geo.elbow] : geo.extensions);
   const arrows = runs(geo.chevrons);
-  const words = centredWords(ctx, display, geo.caption, printMarks(line.text), line.fontPt);
+  const caption = lines.length > 0 ? turnedSpot(ctx, display, geo.caption) : null;
+  const box = {
+    width: layout.captionWidth + DIMENSION_CAPTION_BG_PAD_PT * 2,
+    height: layout.captionHeight + DIMENSION_CAPTION_BG_PAD_PT,
+  };
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints([
-    ...segments.flat(), ...extensions.flat(), ...arrows.flat(), ...words.corners,
+    ...segments.flat(), ...thin.flat(), ...arrows.flat(), ...(caption ? caption.corners(box.width, box.height) : []),
   ]);
   const rect = strokePaddedPdfRect({ x1: minX, y1: minY, x2: maxX, y2: maxY }, strokeWidth, media);
   const color = cssColorToRgbTriplet(annotation.color);
@@ -1589,7 +1658,7 @@ export const adaptDimension: Adapter<ExportDimension> = (annotation, ctx) => {
     "/GS gs",
     `${color.map(pdfNumberToken).join(" ")} RG`,
     `${pdfNumberToken(DIMENSION_EXTENSION_PT)} w`,
-    ...draw(extensions),
+    ...draw(thin),
     `${pdfNumberToken(strokeWidth)} w`,
     lineDashCommand(annotation.lineStyle, strokeWidth),
     ...draw(segments),
@@ -1597,21 +1666,23 @@ export const adaptDimension: Adapter<ExportDimension> = (annotation, ctx) => {
     "1 J",
     "1 j",
     ...draw(arrows),
-    ...words.commands(rect, color),
-  ].join("\n");
-  const appearance = pdfDoc.context.register(
-    pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
-      Type: "XObject",
-      Subtype: "Form",
-      FormType: 1,
-      BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
-      Matrix: [1, 0, 0, 1, 0, 0],
-      Resources: {
-        Font: HELVETICA_RESOURCE,
-        ExtGState: { GS: { Type: "ExtGState", CA: opacity, ca: opacity } },
-      },
-    }),
-  );
+    ...(caption && style.bg
+      ? [
+          "/Bg gs",
+          `${cssColorToRgbTriplet(style.bg).map(pdfNumberToken).join(" ")} rg`,
+          ...caption.box(rect, box.width, box.height),
+          "f",
+          "/GS gs",
+        ]
+      : []),
+    ...(caption
+      ? caption.words(rect, lines, {
+          size: fontPt,
+          lineHeight,
+          color: style.color ? cssColorToRgbTriplet(style.color) : color,
+        })
+      : []),
+  ];
   const [start, end] = [geo.a, geo.b].map(toPdf);
   return registerAnnotationDict(pdfDoc, {
     Type: "Annot",
@@ -1623,11 +1694,11 @@ export const adaptDimension: Adapter<ExportDimension> = (annotation, ctx) => {
     C: color,
     Border: borderArray(strokeWidth),
     CA: opacity,
-    Contents: pdfString(line.text),
+    Contents: pdfTextString(printMarks(layout.label?.reading ?? lines.join(" "))),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
     F: 4,
-    AP: { N: appearance },
+    AP: { N: measureAppearance(pdfDoc, rect, commands, { GS: opacity, Bg: opacity * style.bgOpacity }) },
   });
 };
 

@@ -9,6 +9,7 @@ import { GOOGLE_SAVE_FOLDER, GoogleDriveSaveError, saveToGoogleDrive } from "@/l
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
 import { openSignInTab } from "@/lib/sign-in-tab";
 import { usePdfExport } from "./use-pdf-export";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 type State =
   | { kind: "idle" }
@@ -104,7 +105,7 @@ export function SavePdfToGoogleDrive({
       setState({ kind: "done", name: saved.name, webUrl: saved.webViewLink });
     } catch (error) {
       tab?.close();
-      setState({ kind: "error", text: error instanceof Error ? error.message : "Could not save to Google Drive. Try again." });
+      setState({ kind: "error", text: failureWords("Could not save to Google Drive. Try again.", error) });
     } finally {
       running.current = false;
     }

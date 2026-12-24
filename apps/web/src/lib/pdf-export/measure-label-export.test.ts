@@ -106,7 +106,7 @@ describe("measurement readings in exported PDFs", () => {
     expect((area!.rect[0]! + area!.rect[2]!) / 2).toBeCloseTo(centre.x, 3);
     expect((area!.rect[1]! + area!.rect[3]!) / 2).toBeCloseTo(centre.y, 3);
     // On a page turned 90°, the text runs up the paper so it reads level on screen.
-    expect(area!.content).toMatch(/^q\n1 1 1 rg[\s\S]*\n0 1 -1 0 [\d.]+ [\d.]+ Tm/);
+    expect(area!.content).toMatch(/^q\n[\s\S]*1 1 1 rg[\s\S]*\n0 1 -1 0 [\d.]+ [\d.]+ Tm/);
   });
 
   it("writes a run's side lengths with its total", async () => {
