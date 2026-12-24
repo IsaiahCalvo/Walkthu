@@ -2507,7 +2507,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 }
 .dialog-choice:not(:disabled):active { background: var(--pressed); transition: none; }
 .dialog-choice[aria-checked="true"]:not(:disabled):active { background: var(--pressed-2); }
-.dialog-choice:disabled { cursor: not-allowed; }
+.dialog-choice:disabled { color: var(--text-off); cursor: not-allowed; }
 @media (pointer: coarse) { .dialog-choice { min-height: 44px; } }
 
 /* Sign out's confirm inside the menu (Survey's .profile-signout-confirm). */
