@@ -47,6 +47,7 @@ function renderTabStrip({
     <TabStrip
       state={{ tabs: makeTabs(tabCount), activeIndex: tabCount > 0 ? 1 : 0 }}
       actions={NOOP_ACTIONS}
+      onCloseTabs={vi.fn()}
       user={TEST_USER}
       isNightly={isNightly}
       onActivateHome={vi.fn()}

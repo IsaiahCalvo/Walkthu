@@ -1,8 +1,13 @@
+import { createContext, useContext } from "react";
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import { PhoneBackBar, usePhoneWalkFrame } from "@/components/viewer/phone-walk-frame";
 
+/** The walk that is opening, for the loading steps that are not told its name. */
+const OpeningNameContext = createContext<string | undefined>(undefined);
+export const OpeningNameProvider = OpeningNameContext.Provider;
+
 export function WalkthroughLoading({
-  name = "Walkthrough",
+  name: nameProp,
   previewUrl,
   onPreviewError,
 }: {
@@ -11,6 +16,9 @@ export function WalkthroughLoading({
   onPreviewError?: () => void;
 }) {
   const phoneFrame = usePhoneWalkFrame();
+  const known = useContext(OpeningNameContext);
+  // No name yet (a link opened before anything is known) says "Opening…".
+  const name = nameProp || known || "";
   return (
     <div
       data-testid="walkthrough-viewer"

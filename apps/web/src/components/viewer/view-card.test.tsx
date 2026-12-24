@@ -85,9 +85,10 @@ describe("Page fit View card (Nightly view-strip)", () => {
     expect(window.localStorage.getItem("walkthrough.darkPages")).toBe("1");
 
     fireEvent.click(screen.getByRole("button", { name: "Page grid" }));
-    fireEvent.click(screen.getByRole("menuitemradio", { name: /Fine/ }));
+    fireEvent.click(screen.getByRole("switch", { name: "Show grid" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Fine/ }));
     expect(document.documentElement.dataset.pageGrid).toBe("on");
-    expect(window.localStorage.getItem("walkthrough.pageGrid")).toBe("fine");
+    expect(document.documentElement.style.getPropertyValue("--page-grid-base-pt")).toBe("18");
   });
 
   it("Escape closes the grid menu first, then the card; a click outside closes the card", async () => {
@@ -96,10 +97,10 @@ describe("Page fit View card (Nightly view-strip)", () => {
     const view = screen.getByRole("button", { name: "View" });
     await openView();
     fireEvent.click(screen.getByRole("button", { name: "Page grid" }));
-    expect(screen.getByRole("menu", { name: "Page grid" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Page grid" })).toBeTruthy();
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("menu", { name: "Page grid" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Page grid" })).toBeNull();
     expect(view.getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.keyDown(document, { key: "Escape" });

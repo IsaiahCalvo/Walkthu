@@ -56,6 +56,7 @@ function renderStrip(overrides?: {
     <TabStrip
       state={{ tabs: makeTabs(tabCount), activeIndex }}
       actions={actions}
+      onCloseTabs={vi.fn()}
       user={TEST_USER}
       isNightly={overrides?.isNightly ?? true}
       onActivateHome={onActivateHome}

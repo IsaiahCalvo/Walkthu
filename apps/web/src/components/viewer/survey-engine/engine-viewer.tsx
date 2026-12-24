@@ -177,24 +177,6 @@ const SheetPageHost = memo(function SheetPageHost({
             activeSearchResultId={activeSearchResultId}
           />
         ) : null}
-        {isImage ? null : (
-          <>
-            {/* Paper and Page grid (paper-overlays.ts, page-grid.ts): hidden
-                unless <html> turns them on, as on the react-pdf pages. */}
-            <div
-              data-pdf-page-paper
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{ zIndex: 4, "--page-paper-px-per-pt": CSS_PX_PER_PT } as CSSProperties}
-            />
-            <div
-              data-pdf-page-grid
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{ zIndex: 4, "--page-grid-px-per-pt": CSS_PX_PER_PT } as CSSProperties}
-            />
-          </>
-        )}
       </div>
     </div>
   );

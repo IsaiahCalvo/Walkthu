@@ -33,6 +33,9 @@ import { PhoneViewerDock } from "./phone-viewer-dock";
 import { publishPhoneDockHub, readPhoneDockWorkspace } from "./phone-dock-store";
 import { phoneKeepsSheetOpen } from "./floor-rail-model";
 import { useViewerMode } from "./viewer-mode";
+import { isCommandKey } from "./document-keys";
+import { modalOpen } from "./fit-shortcut-keys";
+import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import { SurveyToasts } from "./survey-toasts";
@@ -79,6 +82,8 @@ type Props = {
   pageOrder?: readonly PageOrderReference[];
   pageActions?: SheetPageActions;
 };
+
+const SEARCH_FIELD = ".search-text-panel__input";
 
 type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments";
 
@@ -259,6 +264,34 @@ export function FloorRail({
       scope.style.removeProperty("--left-panel-width");
     };
   }, [panelRoom]);
+  // Ctrl/⌘ + F searches the drawing's words, not the browser's page (Survey's
+  // openSearchPanel): the panel opens with its field focused and its words picked.
+  useEffect(() => {
+    if (!onScreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isCommandKey(event, "f") || modalOpen()) return;
+      const inField = event.target instanceof Element && event.target.matches(SEARCH_FIELD);
+      if (!inField && shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      event.preventDefault();
+      setSearchNodes(false);
+      setActiveTab("search");
+      setIsCollapsed(false);
+      let tries = 0;
+      const focusField = () => {
+        // A walk kept open in another tab has its own field, out of sight.
+        const input = [...document.querySelectorAll<HTMLInputElement>(SEARCH_FIELD)].find((one) =>
+          one.checkVisibility({ visibilityProperty: true }),
+        );
+        if (input) {
+          input.focus({ preventScroll: true });
+          input.select();
+        } else if ((tries += 1) < 20) requestAnimationFrame(focusField);
+      };
+      requestAnimationFrame(focusField);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onScreen]);
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;

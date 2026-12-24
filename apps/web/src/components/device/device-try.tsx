@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
-import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
+import { OpeningNameProvider, WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 import { looksLikePdf } from "@/lib/device-cache/pdf-byte-cache";
 import { ACCOUNT_NEEDED_EVENT } from "@/lib/device-walkthrough/account-needed";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
@@ -323,7 +323,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
   if (open.status === "loading") {
     return (
       <PhoneWalkFrameProvider value={phoneFrame}>
-        <WalkthroughLoading />
+        <WalkthroughLoading name={files?.find((file) => file.id === fileIdFromLocation())?.name} />
       </PhoneWalkFrameProvider>
     );
   }
@@ -352,7 +352,9 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             message="The viewer failed to load. Try it again."
             logTag="[device:viewer-load-failed]"
           >
-            <Viewer key={open.id} initialData={open.details} mode="edit" />
+            <OpeningNameProvider value={open.details.name}>
+              <Viewer key={open.id} initialData={open.details} mode="edit" />
+            </OpeningNameProvider>
           </DynamicLoadErrorBoundary>
         </div>
         {notice ? (

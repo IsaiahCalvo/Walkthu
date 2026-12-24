@@ -22,6 +22,8 @@ import { useSyncStatus } from "./use-sync-status";
 
 type PhoneWalkFrame = {
   onBack: () => void;
+  /** Leaves the walk for good: its tab closes too. Without it, onBack leaves it. */
+  onCloseWalk?: (walkthroughId: string) => void;
   onRename: (walkthroughId: string, name: string) => void;
   /** Whose picture stands on the rail. None for a file kept on this device. */
   user: { id: string; email: string | null; displayName: string | null } | null;
@@ -30,6 +32,11 @@ type PhoneWalkFrame = {
 const FrameContext = createContext<PhoneWalkFrame | null>(null);
 
 export const PhoneWalkFrameProvider = FrameContext.Provider;
+
+/** The walk's holder on any screen, for a way out of a file that did not open. */
+export function useWalkFrame(): PhoneWalkFrame | null {
+  return useContext(FrameContext);
+}
 
 /** The walk's holder, on a phone only. */
 export function usePhoneWalkFrame(): PhoneWalkFrame | null {
