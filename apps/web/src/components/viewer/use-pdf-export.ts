@@ -25,6 +25,8 @@ import {
 } from "@/lib/pdf-export/errors";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import { useViewerActiveState } from "./viewer-active-state";
+import { useViewerMode } from "./viewer-mode";
+import { sharedLinkExportSource, sharedLinkPhotoClient, sharedPlanUrl } from "@/lib/pdf-export/shared-link-source";
 import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
@@ -283,6 +285,7 @@ export function usePdfExport({
   title: string;
 }) {
   const activeViewer = useViewerActiveState();
+  const sharedLink = useViewerMode().sharedLink;
   const { order: pageOrder } = usePageOrderDisplay();
   const [state, setState] = useState<{
     scopeKey: string | null;
@@ -387,10 +390,22 @@ export function usePdfExport({
             : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
           return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
         };
+        const sharedSnapshot = async (shared: NonNullable<typeof sharedLink>) => {
+          const source = sharedLinkExportSource(shared, target);
+          if (mode !== "build") await addNodePhotos(sharedLinkPhotoClient(shared), walkthroughId, source.nodes, signal);
+          return {
+            snapshot: source.annotations,
+            importedEdits: source.importedEdits,
+            nodes: source.nodes,
+            walkNote: mode === "build" || choice?.pages ? "" : source.walkNote,
+          };
+        };
         const { snapshot, importedEdits, nodes, walkNote } = plain
           ? { snapshot: [], importedEdits: [], nodes: [], walkNote: "" }
           : deviceSource
           ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "" }
+          : sharedLink
+          ? await sharedSnapshot(sharedLink)
           : await serverSnapshot();
         if (runRef.current !== run || signal.aborted) return;
         const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
@@ -420,6 +435,7 @@ export function usePdfExport({
         const result = await deliver({
           sourceUrl:
             deviceSource?.sourceUrl ??
+            (sharedLink ? sharedPlanUrl(sharedLink, target.assetId) : null) ??
             floorAssetFileProxyUrl({
               id: target.assetId,
               storage_path: target.storagePath,
@@ -471,7 +487,7 @@ export function usePdfExport({
       deviceLink.release?.();
       if (abortRef.current === controller) abortRef.current = null;
     }
-  }, [activeFloorId, floors, ownsViewer, pageOrder, scopeKey, title, walkthroughId]);
+  }, [activeFloorId, floors, ownsViewer, pageOrder, scopeKey, sharedLink, title, walkthroughId]);
 
   return {
     status: visibleState.status,

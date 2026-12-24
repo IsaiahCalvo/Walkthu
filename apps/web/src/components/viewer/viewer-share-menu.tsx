@@ -107,7 +107,13 @@ export function ViewerShareMenu({
   // A guest from a guest edit link edits but never shares.
   const guestSession = useGuestSession();
   // So does someone here through an Editor invite (#645).
-  const editInvite = useViewerMode().editInvite === true;
+  const viewer = useViewerMode();
+  const editInvite = viewer.editInvite === true;
+  // View only, by invite or by a public link: a file to keep or print, and
+  // nothing that shares, sends, copies the walk or saves back over it.
+  const viewOnly = viewer.mode === "readonly" && viewer.locked !== true;
+  // With no account there is nothing the server would answer.
+  const publicLink = viewer.sharedLink !== undefined;
   // A PDF opened with no account: Export PDF and Print work, sharing asks
   // for an account, and there are no nodes to list.
   const deviceFile = useIsDeviceFile();
@@ -148,8 +154,8 @@ export function ViewerShareMenu({
   // (viewer-save-back.tsx), so they keep going wherever Share is drawn, or
   // when it is not. A menu used alone, with no viewer round it, runs its own.
   const viewerSaveBack = useViewerSaveBack();
-  const ownSaveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !viewerSaveBack && !deviceFile });
-  const ownSheet = useNodeSheetSync({ walkthroughId, enabled: !viewerSaveBack && !deviceFile });
+  const ownSaveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !viewerSaveBack && !deviceFile && !viewOnly });
+  const ownSheet = useNodeSheetSync({ walkthroughId, enabled: !viewerSaveBack && !deviceFile && !viewOnly });
   const saveBack = viewerSaveBack?.saveBack ?? ownSaveBack;
   const sheet = viewerSaveBack?.sheet ?? ownSheet;
   const attention = saveBack.needsAttention || sheet.needsAttention;
@@ -192,7 +198,7 @@ export function ViewerShareMenu({
     });
   }, [menuOpen]);
 
-  const canShare = !guestSession && !editInvite;
+  const canShare = !guestSession && !editInvite && !viewOnly;
   const shareRow = (
     <button
       type="button"
@@ -260,7 +266,7 @@ export function ViewerShareMenu({
             ) : null}
             <PdfPrintItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
               startNow={printNow} onDone={() => setMenuOpen(false)} />
-            {deviceFile ? null : (
+            {deviceFile || publicLink ? null : (
               <>
                 <ExportPowerPointItem walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId}
                   onDone={(fileName) => {
@@ -299,8 +305,8 @@ export function ViewerShareMenu({
                 <div data-share-menu-group="">
                   <SaveToOneDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
                   <SaveToGoogleDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
-                  <SaveBackToOneDrive saveBack={saveBack} />
-                  <SyncNodeListWithExcel sheet={sheet} title={title} />
+                  {viewOnly ? null : <SaveBackToOneDrive saveBack={saveBack} />}
+                  {viewOnly ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
                 </div>
                 {canShare ? <ShareMenuSeparator /> : null}
                 {canShare ? <JobFileMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} /> : null}
