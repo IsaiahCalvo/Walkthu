@@ -35,6 +35,7 @@ import {
 } from "./details-mappers";
 import { createStorageUrlSigner } from "./storage-urls";
 import { loadSuiteFields, withSuiteFields } from "./suite-fields";
+import { loadNodeOffsets, nodeDroppedAtMs } from "@/lib/node-drop";
 import { loadRecordingDeviceFields } from "@/lib/device-recordings";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import type {
@@ -276,6 +277,7 @@ export async function getWalkthroughDetails(
     { nodeTypes: nodeTypeRows, errors: nodeTypeErrors },
     importedPdfAnnotationEditsByAssetPage,
     suiteFields,
+    nodeOffsets,
   ] = await Promise.all([
     walkthroughPromise,
     supabase
@@ -294,7 +296,7 @@ export async function getWalkthroughDetails(
       supabase
         .from("nodes")
         .select(
-          "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id",
+          "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_at,created_during_recording_id",
         )
         .eq("walkthrough_id", walkthroughId)
         .is("deleted_at", null)
@@ -313,6 +315,7 @@ export async function getWalkthroughDetails(
     isWebFeatureOn("suite")
       ? loadSuiteFields({ supabase, walkthroughId })
       : Promise.resolve(null),
+    loadNodeOffsets(supabase, walkthroughId),
   ]);
 
   if (error || !walkthrough) {
@@ -426,10 +429,22 @@ export async function getWalkthroughDetails(
     (audioRecordings as AudioRecordingRecord[] | null) ?? [],
   );
 
+  const recordingById = new Map(
+    ((audioRecordings as AudioRecordingRecord[] | null) ?? []).map((item) => [item.id, item]),
+  );
+  const rawNodeById = new Map(((nodes as RawNode[] | null) ?? []).map((row) => [row.id, row]));
   const baseNodes = mapNodes(
     nodes as RawNode[] | null,
     recordingStartedAtById,
-  );
+  ).map((node) => {
+    if (!node.created_during_recording_id) return node;
+    const droppedAtMs = nodeDroppedAtMs({
+      offsetMs: nodeOffsets.get(node.id),
+      createdAt: rawNodeById.get(node.id)?.created_at,
+      recording: recordingById.get(node.created_during_recording_id),
+    });
+    return droppedAtMs === null ? node : { ...node, droppedAtMs };
+  });
   const mappedNodes = suiteFields
     ? withSuiteFields(baseNodes, suiteFields.nodeFields)
     : baseNodes;

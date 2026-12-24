@@ -256,6 +256,8 @@ export type NodeRecord = {
   updated_at: string;
   created_during_recording_id?: string | null;
   createdDuringRecordingStartedAt?: string | null;
+  /** How far into that recording it was dropped; null when it can't be known. */
+  droppedAtMs?: number | null;
   /** Suite fields (KAL-587); present only when the `suite` flag is on. */
   suiteDeviceId?: string | null;
   building?: string | null;

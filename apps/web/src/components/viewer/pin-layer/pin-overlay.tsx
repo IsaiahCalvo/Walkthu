@@ -69,7 +69,8 @@ import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { BUSY } from "@/lib/one-sender";
 import { createNodeInTurn } from "./send-in-turn";
-import { dropPendingNode, keepPendingNode, removePendingNodeRecord, sendPendingNode } from "./node-outbox";
+import { liveTakeAt } from "../live-take-clock";
+import { dropPendingNode, keepPendingNode, nodeDropFields, removePendingNodeRecord, sendPendingNode } from "./node-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { shouldGuardPlacedNodeTap, swallowTapClickOnPlacedNode } from "./placed-node-tap-click";
 import type { PageLocationFields } from "./page-location-fields";
@@ -441,6 +442,11 @@ function PinOverlayComponent({
     }
 
     const tempId = createTempNodeId();
+    const take = liveTakeAt(walkthroughId);
+    const drop = {
+      placedAt: new Date().toISOString(),
+      ...(take ? { recordingId: take.recordingId, recordingOffsetMs: take.offsetMs } : {}),
+    };
     const selectedNodeType = selectedNodeTypeId
       ? nodeTypeById?.get(selectedNodeTypeId)
       : undefined;
@@ -463,8 +469,9 @@ function PinOverlayComponent({
         pageIndex: coord.pageIndex,
         xPct: coord.xPct,
         yPct: coord.yPct,
-        updated_at: new Date().toISOString(),
-        created_during_recording_id: null,
+        updated_at: drop.placedAt,
+        created_during_recording_id: take?.recordingId ?? null,
+        droppedAtMs: take?.offsetMs ?? null,
         building: pageLocation?.building ?? null,
         wing: pageLocation?.wing ?? null,
         floorLabel: pageLocation?.floorLabel ?? null,
@@ -497,11 +504,11 @@ function PinOverlayComponent({
         ...input,
         nodeTypeId: selectedNodeTypeId ?? null,
         title: nextNodeTitle,
-        placedAt: new Date().toISOString(),
+        ...drop,
       });
     startTransition(() => trackNodeStep(async () => {
       const result = await sendPendingNode(clientId, () =>
-        orUnreachable(createNodeInTurn(walkthroughId, () => createNodeAction(input))),
+        orUnreachable(createNodeInTurn(walkthroughId, () => createNodeAction({ ...input, ...nodeDropFields(drop) }))),
       );
       // The retry sends it already, and confirms it.
       if (result === BUSY) return null;
@@ -522,7 +529,7 @@ function PinOverlayComponent({
             ...input,
             nodeTypeId: selectedNodeTypeId ?? null,
             title: nextNodeTitle,
-            placedAt: new Date().toISOString(),
+            ...drop,
           }))
       ) {
         return nodeCreateCommand(walkthroughId, tempId);

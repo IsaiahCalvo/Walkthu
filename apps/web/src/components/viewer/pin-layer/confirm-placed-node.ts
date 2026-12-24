@@ -37,6 +37,7 @@ export function confirmPlacedNode({
       yPct: node.yPct,
       updated_at: node.updatedAt,
       created_during_recording_id: node.createdDuringRecordingId,
+      droppedAtMs: node.droppedAtMs ?? null,
       suiteDeviceId: node.suiteDeviceId,
       building: node.building,
       wing: node.wing,

@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
+import { saveNodeDrop, type NodeDrop } from "@/lib/node-drop";
 import {
   NODE_CHANGED_SINCE_DELETE_REASON,
   NODE_MOVED_ELSEWHERE_REASON,
@@ -37,7 +38,7 @@ export type CreateNodeInput = {
    * first send made instead of making a second one.
    */
   clientId?: string;
-};
+} & NodeDrop;
 export type CreateNodeResult =
   | {
       ok: true;
@@ -52,6 +53,8 @@ export type CreateNodeResult =
         nodeTypeId: string | null;
         updatedAt: string;
         createdDuringRecordingId: string | null;
+        /** Where in that recording it was dropped, when the device knew. */
+        droppedAtMs?: number | null;
         // Left out when they could not be read back; see the select below.
       } & Partial<NodeSuiteFields>;
     }
@@ -212,17 +215,13 @@ export async function createNodeAction(
     return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   }
   const row = Array.isArray(data) ? data[0] : data;
-  const activeRecording = await findActiveWalkthroughRecording(
+  const drop = await saveNodeDrop({
     supabase,
-    row.walkthrough_id,
-  );
-  if (activeRecording) {
-    await supabase
-      .from("nodes")
-      .update({ created_during_recording_id: activeRecording.id })
-      .eq("id", row.id)
-      .eq("walkthrough_id", access.walkthroughId);
-  }
+    userId: user.id,
+    walkthroughId: access.walkthroughId,
+    nodeId: row.id,
+    drop: input,
+  });
 
   // Best effort: the Node is saved, and a reload shows the values anyway.
   let suiteRow: NodeSuiteRow | null = null;
@@ -252,7 +251,8 @@ export async function createNodeAction(
       walkthroughId: row.walkthrough_id,
       nodeTypeId: row.node_type_id ?? null,
       updatedAt: row.updated_at,
-      createdDuringRecordingId: activeRecording?.id ?? null,
+      createdDuringRecordingId: drop.recordingId,
+      droppedAtMs: drop.droppedAtMs,
       // Unread values are left out, not sent as empty: the placing device
       // keeps the page's values it already showed (#362).
       ...(suiteRow ? nodeSuiteFields(suiteRow) : {}),
