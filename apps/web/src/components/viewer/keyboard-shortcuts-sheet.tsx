@@ -13,6 +13,7 @@ import {
   keyboardShortcutSections,
   keycapText,
   resetShortcut,
+  rowKeys,
   shortcutSlots,
   slotCanChange,
   slotChanged,
@@ -20,7 +21,7 @@ import {
   type ShortcutRow,
   type ShortcutSlot,
 } from "./keyboard-shortcuts";
-import { chordKeycaps, eventChord, useShortcutsVersion } from "./shortcut-remap";
+import { DRAG_CHORDS, chordKeycaps, eventChord, useShortcutsVersion } from "./shortcut-remap";
 import { TOOL_KEYS_EVENT } from "./tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useScrollEdges } from "./scroll-more-hint";
@@ -56,7 +57,9 @@ function KeyBox({
     );
   }
   const chord = slotChord(slot);
-  const shown = listening ? LISTENING : chord ? words(chordKeycaps(chord)) : "Add key";
+  // A drag's own key is held through it: "Z + Drag".
+  const held = slot.chord !== chord && DRAG_CHORDS.includes(slot.chord) ? ["Drag"] : [];
+  const shown = listening ? LISTENING : chord ? words([...chordKeycaps(chord), ...held]) : "Add key";
   return (
     <>
       <input
@@ -107,7 +110,7 @@ function KeyBox({
 
 /** Survey's row: 40px, 13px words, the keys at the right. */
 function Row({ row, onError }: { row: ShortcutRow; onError: (message: string) => void }) {
-  const caps = [row.keys, row.orKeys ?? []];
+  const caps = rowKeys(row);
   return (
     <li className="flex min-h-10 items-center justify-between gap-3 px-0.5 py-1">
       <span className="select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>

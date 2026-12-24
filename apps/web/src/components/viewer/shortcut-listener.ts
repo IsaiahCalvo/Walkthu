@@ -1,4 +1,4 @@
-import { KEY_CODES, VARIANT_CHORDS, changedShortcuts, eventChord, toolPresses } from "./shortcut-remap";
+import { DRAG_CHORDS, KEY_CODES, VARIANT_CHORDS, changedShortcut, changedShortcuts, eventChord, toolPresses } from "./shortcut-remap";
 import { toolKeyTable, variantChord } from "./tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 
@@ -46,10 +46,65 @@ function takenByTool(chord: string): boolean {
   return Boolean(toolKeyTable()[chord]) || VARIANT_CHORDS.some((variant) => variantChord(variant) === chord);
 }
 
+/** The drag whose own key is down now, and that key's place on the keyboard. */
+let heldDrag: { chord: string; code: string } | null = null;
+
+/** A key the person gave a drag (Zoom to an area, Drag a copy, Move without snapping) only holds. */
+function holdsDrag(event: KeyboardEvent): boolean {
+  if (event.type === "keyup") {
+    if (!heldDrag || event.code !== heldDrag.code) return false;
+    heldDrag = null;
+    return true;
+  }
+  if (shouldIgnoreViewerHotkeyTarget(event.target)) return false;
+  const pressed = eventChord(event);
+  const chord = pressed && DRAG_CHORDS.find((one) => changedShortcut(one) === pressed);
+  if (!chord) return false;
+  heldDrag = { chord, code: event.code };
+  return true;
+}
+
+type Held = { mod: boolean; shift: boolean; alt: boolean };
+const heldFor = (chord: string): Held => ({
+  mod: chord.includes("mod"), shift: chord.includes("shift"), alt: chord.includes("alt"),
+});
+
+/** Makes a pointer event read as if just these keys were down, for every handler after this one. */
+function readAs(event: MouseEvent, held: Held) {
+  const flags = {
+    ctrlKey: held.mod && !appleKeys(), metaKey: held.mod && appleKeys(), shiftKey: held.shift, altKey: held.alt,
+  };
+  for (const [flag, value] of Object.entries(flags)) Object.defineProperty(event, flag, { value, configurable: true });
+}
+
+function remapDrag(event: PointerEvent) {
+  if (heldDrag) {
+    readAs(event, heldFor(heldDrag.chord));
+    return;
+  }
+  // The old keys of a changed drag do nothing on the page. A press with Ctrl
+  // or Alt alone may still be a click, which keeps its own job.
+  const pressing = event.type !== "pointerdown";
+  if (pressing && event.type === "pointermove" && event.buttons === 0) return;
+  const mod = event.ctrlKey || event.metaKey;
+  const old = DRAG_CHORDS.find((chord) => {
+    const keys = heldFor(chord);
+    return keys.mod === mod && keys.shift === event.shiftKey && keys.alt === event.altKey;
+  });
+  if (!old || changedShortcut(old) === null || (!pressing && old !== "mod+shift+drag")) return;
+  if (!(event.target instanceof Element) || !event.target.closest('[data-testid="viewer-viewport"]')) return;
+  readAs(event, { mod: false, shift: false, alt: false });
+}
+
 function remap(event: KeyboardEvent) {
   if (forwarded.has(event)) return;
+  if (holdsDrag(event)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
   const changed = Object.entries(changedShortcuts()).filter(
-    ([chord]) => !(VARIANT_CHORDS as readonly string[]).includes(chord),
+    ([chord]) => !(VARIANT_CHORDS as readonly string[]).includes(chord) && !DRAG_CHORDS.includes(chord),
   );
   if (changed.length === 0 || shouldIgnoreViewerHotkeyTarget(event.target)) return;
   const pressed = eventChord(event);
@@ -73,4 +128,10 @@ function remap(event: KeyboardEvent) {
 if (typeof window !== "undefined") {
   window.addEventListener("keydown", remap, true);
   window.addEventListener("keyup", remap, true);
+  window.addEventListener("blur", () => {
+    heldDrag = null;
+  });
+  for (const type of ["pointerdown", "pointermove", "pointerup"] as const) {
+    window.addEventListener(type, remapDrag, true);
+  }
 }

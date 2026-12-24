@@ -19,9 +19,12 @@ export const PARTIAL_ERASE_CHORD = "shift+e";
 export const PAGE_COMMENT_CHORD = "shift+n";
 export const VARIANT_CHORDS = [LASSO_CHORD, TEXT_SELECT_CHORD, PARTIAL_ERASE_CHORD] as const;
 
-/** Keys the app owns: they keep their job (Survey's list, with Drag, Scroll and F3). */
+/** Keys held through a drag. The person's own key is held instead (shortcut-listener.ts). */
+export const DRAG_CHORDS: readonly string[] = ["mod+shift+drag", "mod+drag", "alt+drag"];
+
+/** Keys the app owns: they keep their job (Survey's list, with Scroll and F3). */
 export function canChangeShortcut(chord: string): boolean {
-  return !/(click|drag|scroll|arrow|←|→|↑|↓|space|esc|enter|delete|backspace|page up|page down|f3|\?)/.test(chord);
+  return DRAG_CHORDS.includes(chord) || !/(click|drag|scroll|arrow|←|→|↑|↓|space|esc|enter|delete|backspace|page up|page down|f3|\?)/.test(chord);
 }
 
 const ORDER = ["mod", "alt", "shift"];
