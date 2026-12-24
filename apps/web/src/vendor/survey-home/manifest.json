@@ -1,11 +1,11 @@
 {
-  "surveyCommit": "6a05540eb162350ce250e72a2c466bdbd526e962",
+  "surveyCommit": "b1e0d13ebcb5c243a496824518230ad06ffca56c",
   "files": {
     "src/home/accountName.js": "be4ac479442a804dd46285ce2a6a4b8dde60889bc71ff4e4e433b706b89347de",
     "src/home/countLabel.js": "ebd727fdd5988f249c9d8266fe58f281261f67147d6435c4cc297bb47d87aec6",
     "src/home/documentSelection.js": "66c7b0de878b17a97e0458316f1b0e447504b449311cae049282e0466920b507",
     "src/home/fileNameDisplay.js": "40b132175314d11f34e578f85690baceaefeccc3a2047188c79609d5fe9bf296",
-    "src/utils/failureWords.js": "1368ad0fc65e08a6b2a1fbf47becaf4b126a84ef82f5f695674b673f2d9da535",
+    "src/utils/failureWords.js": "8997c6f12341f561938794b7567e2f0d0597d951ac640729edf23d4c88e03b5a",
     "src/utils/userColors.js": "8ffe31b58b1d3addebbedfc9bdc0b10b4cde46790ddcfdb84263c0805676f1f6"
   }
 }
