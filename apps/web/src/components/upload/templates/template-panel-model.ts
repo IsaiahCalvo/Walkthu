@@ -24,41 +24,28 @@ export const READ_ONLY_REASONS = {
   delete: "Only the template owner can delete this template.",
 } as const;
 
-/** The phone app's words at the limit: it says so and sells nothing. */
-export const TEMPLATE_LIMIT_REASON = "Free plan limit reached.";
-export const TEMPLATE_LIMIT_DUPLICATE_REASON = "Free plan limit reached. Upgrade to Pro to duplicate.";
-export const TEMPLATE_LIMIT_COPY_REASON = "Free plan limit reached. Upgrade to Pro to copy.";
+/** At the Free plan's limit, with See plans beside it (as a project's); the
+ * phone app drops the Upgrade sentence and sells nothing. */
+export const templateLimitWords = (limit: number): string => planLimitWords(
+  `You\u2019ve reached the limit of ${limit} template${limit === 1 ? "" : "s"} on the Free plan. Upgrade to Pro for unlimited templates.`,
+);
 
-/**
- * A template row's menu, in Survey's order: Rename, Duplicate, Copy, Share,
- * Delete. A template has nowhere to be copied to, so Copy makes a copy of it,
- * as Survey's row menu does (TemplatesEditor duplicateTemplates).
- */
-export function templateMenuItems({
-  readOnly,
-  atTemplateLimit,
-}: {
-  readOnly: boolean;
-  atTemplateLimit: boolean;
-}): TemplateItemMenuItem[] {
+/** A template row's menu: Rename, Duplicate, Share, Delete, as Survey's.
+ * Delete moves it to Archive. */
+export function templateMenuItems({ readOnly }: { readOnly: boolean }): TemplateItemMenuItem[] {
   return [
     { action: "rename", label: "Rename", disabledReason: readOnly ? READ_ONLY_REASONS.rename : undefined },
-    {
-      // A shared template can be duplicated into one's own (Survey allows it).
-      action: "duplicate",
-      label: "Duplicate",
-      disabledReason: atTemplateLimit ? planLimitWords(TEMPLATE_LIMIT_DUPLICATE_REASON) : undefined,
-    },
-    { action: "copy", label: "Copy", disabledReason: atTemplateLimit ? planLimitWords(TEMPLATE_LIMIT_COPY_REASON) : undefined },
+    // A shared template can be duplicated into one's own (Survey allows it).
+    { action: "duplicate", label: "Duplicate" },
     { action: "share", label: "Share", disabledReason: readOnly ? READ_ONLY_REASONS.share : undefined },
-    { action: "delete", label: "Delete forever", disabledReason: readOnly ? READ_ONLY_REASONS.delete : undefined },
+    { action: "delete", label: "Delete", disabledReason: readOnly ? READ_ONLY_REASONS.delete : undefined },
   ];
 }
 
 /** Why Move and Copy can't act: there is no other template of one's own. */
 export const NO_OTHER_TEMPLATE_REASON = "Make another template first.";
 
-/** A Category tile's menu: Rename, Duplicate, Move, Copy, Share, Delete
+/** A Category row's menu: Rename, Duplicate, Move, Copy, Share, Delete
  * (Survey's SELECT_MODE_ACTIONS order, Move and Copy apart). */
 export function categoryMenuItems({
   pendingSave,
@@ -77,7 +64,7 @@ export function categoryMenuItems({
     { action: "move", label: "Move", disabledReason: nowhere },
     { action: "copy", label: "Copy", disabledReason: nowhere },
     { action: "share", label: "Share", disabledReason: waiting },
-    { action: "delete", label: "Delete forever", disabledReason: waiting },
+    { action: "delete", label: "Delete", disabledReason: waiting },
   ];
 }
 

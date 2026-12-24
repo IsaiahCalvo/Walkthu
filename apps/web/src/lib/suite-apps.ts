@@ -12,12 +12,12 @@ export function surveyAppUrl(channel: ReleaseChannel): string {
 }
 
 // Plot remembers its Nightly setting on this device, so set it in both directions.
-export function plotAppUrl(channel: ReleaseChannel, target?: { project: string; job: string }): string {
+export function plotAppUrl(channel: ReleaseChannel, target?: { project: string; job?: string }): string {
   const url = new URL("https://plot.kalvoe.com/");
   url.searchParams.set("nightly", channel === "nightly" ? "1" : "0");
   if (target) {
     url.searchParams.set("project", target.project);
-    url.searchParams.set("job", target.job);
+    if (target.job) url.searchParams.set("job", target.job);
   }
   return url.href;
 }

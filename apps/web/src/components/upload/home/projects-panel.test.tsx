@@ -39,8 +39,6 @@ it.each(["stable", "nightly"] as const)("opens project documents from the %s cha
   // A click opens a project's document, as Survey's; Ctrl or Cmd picks it.
   const walk = await screen.findByRole("button", { name: "Level one site walk" });
   const detail = within(screen.getByTestId("project-detail"));
-  expect(detail.getByRole("link", { name: "Project details" }).getAttribute("href"))
-    .toBe(`/survey-projects/${projectId}`);
   expect(detail.getByRole("button", { name: "New / Import in project" })).toBeTruthy();
   expect(detail.getByRole("button", { name: "Manage team" })).toBeTruthy();
   const plotRow = within(screen.getByText("Plot plan").closest("li")!);
@@ -56,13 +54,14 @@ it.each(["stable", "nightly"] as const)("opens project documents from the %s cha
   expect(plot.getAttribute("href")).toBe(`https://plot.kalvoe.com/?nightly=${nightly ? "1" : "0"}&project=${projectId}&job=${walkId}`);
   expect(screen.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
     .toBe(`https://${nightly ? "survey-nightly" : "survey"}.kalvoe.com/?project=${projectId}&doc=${walkId}`);
-  expect(within(screen.getByRole("region", { name: "Survey documents" })).getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
+  expect(within(screen.getByRole("region", { name: "Survey documents" })).getByRole("link", { name: "Import" }).getAttribute("href"))
     .toBe(`/import?project=${projectId}&transfer=${walkId}`);
-  expect(plotRow.getByRole("link", { name: "Import into Walkthru" }).getAttribute("href"))
+  expect(plotRow.getByRole("link", { name: "Import" }).getAttribute("href"))
     .toBe(`/import?project=${projectId}&plotJob=${walkId}`);
   const local = within(screen.getByText("Local plan").closest("li")!);
-  expect(local.getByText("Saved locally in Plot — open in Plot to sync")).toBeTruthy();
-  expect(local.queryByRole("link", { name: "Import into Walkthru" })).toBeNull();
+  const off = local.getByRole("button", { name: "Import" });
+  expect(off.getAttribute("aria-disabled")).toBe("true");
+  expect(off.getAttribute("data-tip")).toBe("This job’s file is not online. Open it in Plot to export it.");
   expect(fetch.mock.calls[1][0]).toBe(`/api/suite/projects?project=${projectId}`);
 
   fireEvent.change(detail.getByRole("searchbox", { name: "Search documents" }), { target: { value: "Plot plan" } });
@@ -100,7 +99,7 @@ describe("Projects in two panes, as Survey's (KAL-907)", () => {
     expect(screen.getByTestId("projects-count").textContent).toBe("2 projects");
     expect(within(detail).getByRole("button", { name: "New / Import in project" })).toBeTruthy();
     expect(await within(detail).findByRole("button", { name: "Level one walk" })).toBeTruthy();
-    for (const title of ["Documents", "Survey documents", "Plot drawings"]) {
+    for (const title of ["Files", "Survey documents", "Plot drawings"]) {
       expect(within(detail).getByRole("region", { name: title })).toBeTruthy();
     }
   });
@@ -212,7 +211,7 @@ it("leads with your Survey documents in no project, opened by their own link", a
       projects: [], nextOffset: null, previousOffset: null, looseSurveyCount: 1,
     }))
     .mockResolvedValueOnce(Response.json({
-      project: { id: "survey-documents", name: "Survey documents", role: "loose" },
+      project: { id: "survey-documents", name: "No project", role: "loose" },
       walks: [], documents: [{ id: docId, name: "Loose plan" }], drawings: [],
     }));
   vi.stubGlobal("fetch", fetch);
@@ -220,18 +219,19 @@ it("leads with your Survey documents in no project, opened by their own link", a
 
   expect(fetch.mock.calls[0][0]).toBe("/api/suite/projects?offset=0&survey=1");
   expect(screen.queryByText("No projects yet.")).toBeNull();
-  fireEvent.click(await screen.findByRole("button", { name: "Survey documents" }));
+  fireEvent.click(await screen.findByRole("button", { name: "No project" }));
   const detail = within(screen.getByTestId("project-detail"));
   expect(await detail.findByText("Loose plan")).toBeTruthy();
   expect(fetch.mock.calls[1][0]).toBe("/api/suite/projects?project=survey-documents");
   expect(detail.getByRole("link", { name: "Open in Survey" }).getAttribute("href"))
     .toBe(`https://survey.kalvoe.com/?docId=${docId}`);
-  expect(detail.getByRole("button", { name: "Import PDF into Walkthru" })).toBeTruthy();
-  expect(detail.queryByRole("region", { name: "Documents" })).toBeNull();
+  expect(detail.getByRole("button", { name: "Import" })).toBeTruthy();
+  expect(detail.queryByRole("region", { name: "Files" })).toBeNull();
   expect(detail.queryByRole("region", { name: "Plot drawings" })).toBeNull();
   expect(detail.queryByRole("button", { name: "Manage team" })).toBeNull();
   expect(detail.queryByRole("button", { name: "New / Import in project" })).toBeNull();
-  expect(detail.queryByRole("link", { name: "Project details" })).toBeNull();
+  expect(detail.queryByRole("button", { name: "Project settings" })).toBeNull();
+  expect(detail.queryByRole("tab", { name: "Photos" })).toBeNull();
 });
 
 describe("project name search", () => {

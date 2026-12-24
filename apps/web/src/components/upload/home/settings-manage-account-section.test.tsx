@@ -8,7 +8,7 @@ import { PHONE_WEB_SHELL_GLOBAL } from "@walkthrough/shared";
 import { ManageAccountSection } from "./settings-manage-account-section";
 import { TemplateMainAction } from "../templates/template-navigation";
 import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
-import { planLimitWords } from "@/lib/purchase-ui";
+import { templateLimitWords } from "../templates/template-panel-model";
 
 const ACCOUNT_CASES: Array<{
   accountPlan: AccountPlan;
@@ -79,13 +79,13 @@ describe("ManageAccountSection", () => {
             }}
             workspace={null}
           />
-          <TemplateMainAction atTemplateLimit onUpgradeClick={() => {}} onCreateClick={() => {}} />
+          <TemplateMainAction onCreateClick={() => {}} />
           <AuthTrustFooter />
-          <p>{planLimitWords("Free accounts are limited to 1 template. Upgrade to Pro for unlimited templates.")}</p>
+          <p>{templateLimitWords(1)}</p>
         </>,
       );
       expect(screen.getByTestId("native-plan-status")).not.toBeNull();
-      expect(screen.getByText("Free accounts are limited to 1 template.")).not.toBeNull();
+      expect(screen.getByText("You\u2019ve reached the limit of 1 template on the Free plan.")).not.toBeNull();
       expect(container.textContent).not.toMatch(/\$|upgrade|billing|pricing|checkout|per month|\/mo/i);
     } finally {
       delete shell[PHONE_WEB_SHELL_GLOBAL];

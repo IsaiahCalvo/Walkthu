@@ -4,6 +4,7 @@ import { loadWalkthroughDeletePermissions } from "./delete-permissions";
 import { pgrErrorFields } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { loadHomeExtras } from "./home-extras";
+import { loadPageCounts } from "./page-counts";
 import { readHomeWalkthroughRows, type HomeWalkthroughRows } from "./home-walkthrough-rows";
 import { createStorageUrlSigner, type StorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
@@ -134,7 +135,7 @@ export async function getWalkthroughsPage(
     supabase,
     pageRows.map(({ id }) => id),
   );
-  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations, extras, locks] =
+  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations, extras, locks, pageCounts] =
     await Promise.all([
       loadPdfRasterThumbnails(supabase, pageRows),
       loadWalkthroughDeletePermissions(supabase, pageRows, walkthroughRows),
@@ -147,6 +148,7 @@ export async function getWalkthroughsPage(
         walkthroughRows,
       ),
       loadLocks(walkthroughRows),
+      loadPageCounts(supabase, pageRows.map(({ id }) => id), walkthroughRows),
     ]);
 
   const walkthroughs = await Promise.all(
@@ -178,6 +180,7 @@ export async function getWalkthroughsPage(
         thumbnail: await thumbnailFrom(w, thumbnailAsset, rasterThumbnail, storageUrlSigner, rotation),
         stats: {
           floors: numberOrZero(w.floors_count),
+          ...(pageCounts.has(w.id) ? { pages: pageCounts.get(w.id) } : {}),
           nodes: numberOrZero(w.nodes_count),
           notes: numberOrZero(w.notes_count),
           photos: numberOrZero(w.photos_count),

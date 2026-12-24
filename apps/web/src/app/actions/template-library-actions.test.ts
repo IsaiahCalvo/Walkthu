@@ -30,6 +30,7 @@ const mockState = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth", () => ({
   requireUser: vi.fn(async () => mockState.user),
+  getCurrentUser: vi.fn(async () => mockState.user),
 }));
 
 function matches(row: DbRow, filters: Array<(row: DbRow) => boolean>) {
@@ -113,6 +114,10 @@ function createQuery(table: keyof TestDb) {
       filters.push((row) => values.includes(row[column]));
       return query;
     }),
+    gte: vi.fn((column: string, value: string) => {
+      filters.push((row) => typeof row[column] === "string" && (row[column] as string) >= value);
+      return query;
+    }),
     is: vi.fn((column: string, value: unknown) => {
       filters.push((row) => row[column] === value);
       return query;
@@ -174,6 +179,12 @@ import {
   updateTemplateAction,
   updateTemplateNodeTypeAction,
 } from "./template-actions";
+import {
+  deleteTemplateForeverAction,
+  listArchivedTemplatesAction,
+  restoreTemplateCategoriesAction,
+  restoreTemplatesAction,
+} from "./template-archive-actions";
 
 function seedTemplateLibrary() {
   mockState.db.templates.push(
@@ -332,7 +343,7 @@ describe("template library server actions", () => {
     });
   });
 
-  it("soft-deletes templates and detaches their categories for existing pins", async () => {
+  it("moves templates to Archive with their Categories still on them (KAL-1001)", async () => {
     const result = await deleteTemplatesAction(["template-1"]);
 
     expect(result).toEqual({ ok: true, deleted: 1, deletedIds: ["template-1"] });
@@ -340,9 +351,35 @@ describe("template library server actions", () => {
       .toEqual(expect.any(String));
     expect(mockState.db.node_types.filter((row) => row.id === "type-1" || row.id === "type-2"))
       .toEqual([
-        expect.objectContaining({ id: "type-1", template_id: null, deleted_at: null }),
-        expect.objectContaining({ id: "type-2", template_id: null, deleted_at: null }),
+        expect.objectContaining({ id: "type-1", template_id: "template-1", deleted_at: null }),
+        expect.objectContaining({ id: "type-2", template_id: "template-1", deleted_at: null }),
       ]);
+  });
+
+  it("lists, restores and deletes forever from Archive without losing a Category (KAL-1001)", async () => {
+    await deleteTemplatesAction(["template-1"]);
+    const listed = await listArchivedTemplatesAction();
+    expect(listed.map(({ id }) => id)).toEqual(["template-1"]);
+    expect(listed[0]!.categories.length).toBeGreaterThan(0);
+    // Another account's template never comes back through one's own Archive.
+    expect((await restoreTemplatesAction(["someone-elses"])).ok).toBe(false);
+
+    expect(await restoreTemplatesAction(["template-1"])).toEqual({ ok: true });
+    expect(mockState.db.templates.find((row) => row.id === "template-1")?.deleted_at).toBeNull();
+    expect(await listArchivedTemplatesAction()).toEqual([]);
+
+    await deleteTemplatesAction(["template-1"]);
+    expect(await deleteTemplateForeverAction("template-1")).toEqual({ ok: true });
+    expect(await listArchivedTemplatesAction()).toEqual([]);
+    // The rows stay, so Nodes already placed keep their look.
+    expect(mockState.db.templates.some((row) => row.id === "template-1")).toBe(true);
+    expect(mockState.db.node_types.find((row) => row.id === "type-1")).toMatchObject({ template_id: null, deleted_at: null });
+  });
+
+  it("puts a deleted Category back in its template (Undo)", async () => {
+    await deleteTemplateNodeTypesAction(["type-1"]);
+    expect(await restoreTemplateCategoriesAction({ templateId: "template-1", ids: ["type-1"] })).toEqual({ ok: true });
+    expect(mockState.db.node_types.find((row) => row.id === "type-1")?.template_id).toBe("template-1");
   });
 
   it("duplicates, copies, moves, and deletes categories without template move/copy semantics", async () => {

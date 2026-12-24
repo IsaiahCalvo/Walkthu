@@ -94,7 +94,7 @@ describe("Templates' Select bars are Home's, behind Survey's section toggle", ()
     expect(done.getAttribute("aria-pressed")).toBe("true");
     expect(done.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Icon actions: their words are their names, none written out.
-    for (const name of ["Duplicate", "Share", "Delete forever"]) {
+    for (const name of ["Duplicate", "Share", "Delete"]) {
       expect(within(bar).getByRole("button", { name }).textContent).toBe("");
     }
   });
@@ -125,7 +125,7 @@ describe("Templates' Select bars are Home's, behind Survey's section toggle", ()
     expect(done.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(bar).getByTestId("select-count").textContent).toBe("1 selected");
     expect(within(bar).getByRole("button", { name: "More actions" })).toBeTruthy();
-    expect(within(bar).queryByRole("button", { name: "Delete forever" })).toBeNull();
+    expect(within(bar).queryByRole("button", { name: "Delete" })).toBeNull();
   });
 
   it("says why an action can't run instead of running it", () => {
@@ -166,7 +166,7 @@ const ITEMS: TemplateItemMenuItem[] = [
   { action: "rename", label: "Rename" },
   { action: "duplicate", label: "Duplicate", disabledReason: "Free plan limit reached." },
   { action: "share", label: "Share" },
-  { action: "delete", label: "Delete forever" },
+  { action: "delete", label: "Delete" },
 ];
 
 function MenuHarness({ onAction, onExplain }: { onAction: (a: string) => void; onExplain: (r: string) => void }) {
@@ -236,7 +236,7 @@ describe("Templates' row menu is Home's", () => {
     fireEvent.click(duplicate);
     expect(onExplain).toHaveBeenCalledWith("Free plan limit reached.");
     expect(onAction).not.toHaveBeenCalled();
-    const remove = screen.getByRole("menuitem", { name: "Delete forever" });
+    const remove = screen.getByRole("menuitem", { name: "Delete" });
     expect(remove.getAttribute("data-danger")).toBe("true");
     act(() => {
       fireEvent.click(remove);

@@ -2,6 +2,8 @@
 
 export type WalkthroughStats = {
   floors: number;
+  /** Every page of those plans. Left out when it can't be counted. */
+  pages?: number;
   nodes: number;
   notes: number;
   photos: number;

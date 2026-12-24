@@ -18,6 +18,7 @@ import {
   type RawTranscriptRow,
 } from "./details-transcripts";
 import {
+  leaveArchivedTemplates,
   loadScopedNodeTypes,
   loadTemplatesForNodeTypes,
 } from "./details-templates";
@@ -402,7 +403,7 @@ export async function getWalkthroughDetails(
     supabase,
     nodeTypes: nodeTypeRows,
   });
-  const [floorsWithUrls, , { templates: templateRows, templatesErr }] =
+  const [floorsWithUrls, , { templates: templateRows, archivedTemplateIds, templatesErr }] =
     await Promise.all([
       floorsWithUrlsPromise,
       nodeTypeIconUrlsPromise,
@@ -527,7 +528,7 @@ export async function getWalkthroughDetails(
     floors: floorsWithUrls,
     shares: (shares as ShareRecord[] | null) ?? [],
     nodes: mappedNodes,
-    nodeTypes: nodeTypeRows,
+    nodeTypes: leaveArchivedTemplates(nodeTypeRows, archivedTemplateIds),
     templates: templateRows,
     mediaAssets: allMedia,
     notes: allNotes,

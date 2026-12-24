@@ -52,7 +52,7 @@ describe("a phone's header row", () => {
     expect(within(row).getByTestId("projects-count").textContent).toBe("2 projects");
     expect(screen.queryByRole("heading", { name: "Projects" })).toBeNull();
     fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "New project" }));
-    expect(screen.getByRole("textbox", { name: "Project name" })).toBeTruthy();
+    expect(await screen.findByRole("textbox", { name: "Project name" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
   });
 

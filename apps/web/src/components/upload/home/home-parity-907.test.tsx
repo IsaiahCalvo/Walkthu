@@ -238,11 +238,13 @@ describe("Home list row picture, as Survey's", () => {
 
 describe("Preview pane line under the name", () => {
   it("says where it is, its size and its pages, each when known", () => {
-    expect(previewMeta(walk({ project: { id: "p", name: "Hospital wing" }, size_bytes: 3174, stats: { floors: 24 } as never })))
+    expect(previewMeta(walk({ project: { id: "p", name: "Hospital wing" }, size_bytes: 3174, stats: { floors: 1, pages: 24 } as never })))
       .toBe("Hospital wing · 3.2 KB · 24 pages");
     // No project: the site address is where it is.
     expect(previewMeta(walk({ address: "12 Main St", size_bytes: 353_900 }))).toBe("12 Main St · 353.9 KB");
-    expect(previewMeta(walk({ stats: { floors: 1 } as never }))).toBe("1 page");
+    expect(previewMeta(walk({ stats: { floors: 1, pages: 1 } as never }))).toBe("1 page");
+    // One plan can hold many pages: with no page count it says none (KAL-1001).
+    expect(previewMeta(walk({ size_bytes: 3174, stats: { floors: 1 } as never }))).toBe("3.2 KB");
     // Never an empty line.
     expect(previewMeta(walk())).toBe("No details");
   });
