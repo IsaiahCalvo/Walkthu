@@ -28,7 +28,8 @@ import { isUnreachable } from "@/lib/server-reach";
 import { saveNodeChange } from "./node-change-outbox";
 import { uploadOrKeepMedia } from "./media-upload-or-keep";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { isNotesEmpty } from "./smart-delete-behavior";
+import { savedNodeId } from "./saved-node-ids";
+import { isNotesEmpty, isUnsavedNodeId } from "./smart-delete-behavior";
 import { nodeUpdateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
 import { useTitleEditBaseline } from "./use-title-edit-baseline";
@@ -102,7 +103,7 @@ export function PinSidebar({
   const phone = usePhoneLayout();
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
   const trackNodeStep = useTrackNodeStep();
-  const titleBaseline = useTitleEditBaseline(node?.title ?? "");
+  const titleBaseline = useTitleEditBaseline(node?.title ?? "", node?.id ?? "");
   const titleEdited = useRef(false);
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
@@ -359,23 +360,30 @@ export function PinSidebar({
     const save = () => {
       debounceTimer.current = null;
       pendingNotesSave.current = null;
-      void enqueueNoteSave(notesKey, async () => {
-        if (getNoteConflict(notesKey)) return;
+      // Its Node may have been saved since: the draft moved to the saved id.
+      const savedId = savedNodeId(nodeId);
+      // Not saved yet: the note goes up after its Node (confirm-placed-node).
+      if (isUnsavedNodeId(savedId)) return;
+      const saveKey = draftKey.node(walkthroughId, savedId, "notes");
+      void enqueueNoteSave(saveKey, async () => {
+        if (getNoteConflict(saveKey)) return;
+        // Already sent with its Node.
+        if (saveKey !== notesKey && readDraft(saveKey) !== json) return;
         const expectedVersion =
-          readDraftBaseVersion(notesKey) ??
+          readDraftBaseVersion(saveKey) ??
           resolveNoteBaseVersion(
-            notesKey,
+            saveKey,
             noteVersionRef.current,
             notesLoadedRef.current,
           );
         try {
           const result = await upsertNodeNotesAction({
-            nodeId,
+            nodeId: savedId,
             text: json,
             ...(expectedVersion !== undefined ? { expectedVersion } : {}),
           });
           const outcome = applyNoteSaveResult({
-            key: notesKey,
+            key: saveKey,
             sentText: json,
             sentExpectedVersion: expectedVersion,
             result,

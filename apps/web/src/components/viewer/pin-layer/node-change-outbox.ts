@@ -13,6 +13,7 @@ import { createLocalRows } from "@/lib/local-rows";
 import { isUnreachable, orUnreachable, type Unreachable } from "@/lib/server-reach";
 import { announceNewerWork, announceNodeChangeRefused } from "./node-change-refusals";
 import { answerInTime, inLine } from "./send-in-turn";
+import { savedNodeId } from "./saved-node-ids";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 /**
@@ -253,11 +254,13 @@ function keepsOffline(walkthroughId: string | null | undefined): walkthroughId i
  */
 export async function saveNodeChange(
   walkthroughId: string | null | undefined,
-  nodeId: string,
+  /** Its stand-in id works too, also once the Node is saved. */
+  changedNodeId: string,
   fields: NodeChangeFields,
   /** The Node's spot or Tag before this change (#610, #1026). */
   base?: NodeBefore,
 ): Promise<UpdateNodeResult | QueuedResult | Unreachable> {
+  const nodeId = savedNodeId(changedNodeId);
   const queued = (): QueuedResult => ({ ok: true, updatedAt: new Date().toISOString(), queued: true });
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   if (

@@ -19,7 +19,7 @@ import { isUnreachable } from "@/lib/server-reach";
 import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
-import { useTitleEditBaseline } from "./use-title-edit-baseline";
+import { useKeepTagSelected, useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 
@@ -48,7 +48,8 @@ export function PopupHeader({
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
   const trackNodeStep = useTrackNodeStep();
-  const titleBaseline = useTitleEditBaseline(initialTitle);
+  const titleBaseline = useTitleEditBaseline(initialTitle, nodeId);
+  useKeepTagSelected(inputRef, titleKey);
 
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => {
@@ -68,17 +69,15 @@ export function PopupHeader({
     titleKey !== titleState.titleKey
   ) {
     const sameTitleDraft = titleKey === titleState.titleKey;
-    if (!sameTitleDraft && titleFocused) {
-      writeDraft(titleKey, titleState.name);
-      clearDraft(titleState.titleKey);
-    }
     const draft = readDraft(titleKey);
+    // Focused but not typed in yet: the name the save gave the Node shows.
+    const typing = titleFocused && (sameTitleDraft || draft !== null);
     setTitleState({
       titleKey,
       lastSeenInitial: initialTitle,
       // A new Node gets its real id while its Tag is being typed: keep what
-      // is in the box, as the stand-in's draft holds it, not the new id's.
-      name: titleFocused ? titleState.name : sameTitleDraft ? initialTitle : draft ?? initialTitle,
+      // is in the box (confirm-placed-node.ts moved its draft along).
+      name: typing ? titleState.name : sameTitleDraft ? initialTitle : draft ?? initialTitle,
       focusedPreviousTitle:
         titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
       showDraftIndicator: !sameTitleDraft && draft !== null && isRestoredDraft(titleKey),

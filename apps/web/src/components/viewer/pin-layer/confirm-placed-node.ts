@@ -1,9 +1,11 @@
 import type { Dispatch } from "react";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import type { ConfirmedNode } from "./node-outbox";
+import { resendNodeNote } from "./draft-resend";
+import { moveNodeDrafts, type ConfirmedNode } from "./node-outbox";
 import { flushPendingNodeChanges, renamePendingNodeChange } from "./node-change-outbox";
 import { renamePendingMediaNode } from "@/lib/pending-media";
 import { flushPendingMedia } from "./media-upload-or-keep";
+import { renameSavedLocation } from "./node-location-overrides";
 import type { PinLayerAction } from "./pin-state";
 import { noteSavedNode } from "./stand-in-nodes";
 
@@ -19,7 +21,9 @@ export function confirmPlacedNode({
   tempId: string;
   node: ConfirmedNode;
 }) {
-  noteSavedNode(tempId, node.id);
+  noteSavedNode(tempId, node.id, node.title);
+  // First, so the open card finds what is being typed under the saved id.
+  moveNodeDrafts(walkthroughId, tempId, node.id);
   dispatch({
     type: "OPTIMISTIC_NODE_CONFIRMED",
     tempId,
@@ -40,9 +44,11 @@ export function confirmPlacedNode({
       location: node.location,
     },
   });
+  renameSavedLocation(walkthroughId, tempId, node.id);
   // Moves or a Category picked while it waited now go to its saved id.
   renamePendingNodeChange(walkthroughId, tempId, node.id);
   void flushPendingNodeChanges(walkthroughId).catch(() => 0);
+  void resendNodeNote(walkthroughId, node.id).catch(() => 0);
   void renamePendingMediaNode(walkthroughId, tempId, node.id)
     .then(() => flushPendingMedia(walkthroughId, dispatch))
     .catch(() => 0);

@@ -6,11 +6,13 @@ import {
 } from "@/app/actions/node-actions";
 import {
   clearDraft,
+  draftKey,
   readDraft,
   readDraftBaseVersion,
 } from "./pin-draft-persistence";
 import { applyNoteSaveResult, getNoteConflict } from "./note-conflict-store";
 import { enqueueNoteSave } from "./note-save-queue";
+import { isTitleBeingTyped } from "./saved-node-ids";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 /**
@@ -36,9 +38,9 @@ type ResendActions = {
 };
 
 const DEFAULT_ACTIONS: ResendActions = {
-  upsertWalkthroughNotes: upsertWalkthroughNotesAction,
-  upsertNodeNotes: upsertNodeNotesAction,
-  updateNode: updateNodeAction,
+  upsertWalkthroughNotes: (input) => upsertWalkthroughNotesAction(input),
+  upsertNodeNotes: (input) => upsertNodeNotesAction(input),
+  updateNode: (input) => updateNodeAction(input),
 };
 
 type DraftTarget =
@@ -111,6 +113,16 @@ export async function resendStuckNotes(
   return startResend(walkthroughId, actions, stuck);
 }
 
+/** Sends the note typed into a Node before its save landed. */
+export async function resendNodeNote(
+  walkthroughId: string,
+  nodeId: string,
+  actions: ResendActions = DEFAULT_ACTIONS,
+): Promise<number> {
+  const key = draftKey.node(walkthroughId, nodeId, "notes");
+  return readDraft(key) === null ? 0 : resendOnce(walkthroughId, actions, [key]);
+}
+
 /** Sends every draft left for one walkthrough. Resolves with how many landed. */
 export function resendDrafts(
   walkthroughId: string,
@@ -135,6 +147,8 @@ async function resendOnce(walkthroughId: string, actions: ResendActions, keys: s
     const target = draftTarget(walkthroughId, key);
     const value = readDraft(key);
     if (!target || value === null) continue;
+    // Half typed: the field saves it on blur.
+    if (target.kind === "node-title" && isTitleBeingTyped(target.nodeId)) continue;
 
     let outcome: "sent" | "refused" | "offline" = "offline";
     const save = async () => {

@@ -409,7 +409,12 @@ export function PinLayer({
       {Array.from(state.openPopupIds).map((pinId) => {
         const node = nodeById.get(pinId);
         if (!node) return null;
-        const pinElement = pinElements.get(pinId) ?? null;
+        // A placed Node that was just saved is drawn as a new pin under its
+        // saved id, registered one draw later. Its stand-in's pin holds the
+        // card for that draw: unmounting it lost the cursor and the letters
+        // typed next.
+        const popupKey = state.popupKeys?.get(pinId) ?? pinId;
+        const pinElement = pinElements.get(pinId) ?? pinElements.get(popupKey) ?? null;
         // Don't mount the popup until the pin's DOM element has been registered.
         // useFloating with a null reference renders the popup at the viewport's
         // top-left for one frame before the pin mounts and re-anchors — visible
@@ -425,7 +430,7 @@ export function PinLayer({
         const recentText = state.recentNoteText.get(pinId);
         return (
           <Popup
-            key={state.popupKeys?.get(pinId) ?? pinId}
+            key={popupKey}
             walkthroughId={walkthroughId}
             node={node}
             pinElement={pinElement}
@@ -499,7 +504,15 @@ export function PinLayer({
                 templates={templates}
                 dispatch={dispatch}
               />
-              {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={sidebarNode} /> : null}
+              {suiteOn ? (
+                // Keyed so one Node's Location never shows on the next, but
+                // stays put when a new Node gets its saved id.
+                <NodeSuiteRow
+                  key={state.popupKeys?.get(sidebarNode.id) ?? sidebarNode.id}
+                  walkthroughId={walkthroughId}
+                  node={sidebarNode}
+                />
+              ) : null}
             </>
           ) : null
         }

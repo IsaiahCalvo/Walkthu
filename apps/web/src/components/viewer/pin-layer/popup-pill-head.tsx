@@ -12,7 +12,7 @@ import { isUnreachable } from "@/lib/server-reach";
 import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
-import { useTitleEditBaseline } from "./use-title-edit-baseline";
+import { useKeepTagSelected, useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
@@ -42,7 +42,8 @@ export function PopupPillHead({
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
   const trackNodeStep = useTrackNodeStep();
-  const titleBaseline = useTitleEditBaseline(initialTitle);
+  const titleBaseline = useTitleEditBaseline(initialTitle, nodeId);
+  useKeepTagSelected(inputRef, titleKey);
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => ({
     titleKey,

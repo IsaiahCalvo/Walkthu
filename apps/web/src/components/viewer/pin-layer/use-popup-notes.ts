@@ -23,7 +23,8 @@ import {
 } from "./note-conflict-store";
 import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import type { PinLayerAction } from "./pin-state";
-import { isNotesEmpty } from "./smart-delete-behavior";
+import { savedNodeId } from "./saved-node-ids";
+import { isNotesEmpty, isUnsavedNodeId } from "./smart-delete-behavior";
 
 export const POPUP_NOTES_DEBOUNCE_MS = 750;
 
@@ -164,23 +165,30 @@ export function usePopupNotes({
         return;
       }
       debounceTimer.current = setTimeout(() => {
-        void enqueueNoteSave(notesKey, async () => {
-          if (getNoteConflict(notesKey)) return;
+        // Its Node may have been saved since: the draft moved to the saved id.
+        const savedId = savedNodeId(nodeId);
+        // Not saved yet: the note goes up after its Node (confirm-placed-node).
+        if (isUnsavedNodeId(savedId)) return;
+        const saveKey = draftKey.node(walkthroughId, savedId, "notes");
+        void enqueueNoteSave(saveKey, async () => {
+          if (getNoteConflict(saveKey)) return;
+          // Already sent with its Node.
+          if (saveKey !== notesKey && readDraft(saveKey) !== json) return;
           const expectedVersion =
-            readDraftBaseVersion(notesKey) ??
+            readDraftBaseVersion(saveKey) ??
             resolveNoteBaseVersion(
-              notesKey,
+              saveKey,
               noteVersionRef.current,
               notesLoadedRef.current,
             );
           try {
             const result = await upsertNodeNotesAction({
-              nodeId,
+              nodeId: savedId,
               text: json,
               ...(expectedVersion !== undefined ? { expectedVersion } : {}),
             });
             const outcome = applyNoteSaveResult({
-              key: notesKey,
+              key: saveKey,
               sentText: json,
               sentExpectedVersion: expectedVersion,
               result,
@@ -201,6 +209,7 @@ export function usePopupNotes({
       nodeId,
       notesKey,
       syncNoteCount,
+      walkthroughId,
     ],
   );
 
