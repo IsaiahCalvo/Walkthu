@@ -217,7 +217,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { background: var(--tex
      Survey's suite look (KAL-851): the dialog scrim is --overlay-scrim under
      an 8px blur, a dialog lifts on --shadow-dialog, and a menu or popover
      keeps a 1px --border edge. */
-  --scrim: rgba(10, 10, 11, 0.6);
+  --scrim: rgba(10, 10, 11, 0.72);
   --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.55);
   /* A bottom sheet's shadow falls up over the page, not off the screen
@@ -431,7 +431,7 @@ html[data-theme="light"] {
   --ok: var(--kv-light-ok);
   --warn: var(--kv-light-warn);
 
-  --scrim: rgba(19, 19, 21, 0.32);
+  --scrim: rgba(19, 19, 21, 0.45);
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 1px #ececec;
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.16), 0 0 0 1px #ececec;
   --shadow-sheet: 0 -10px 30px rgba(0, 0, 0, 0.1);

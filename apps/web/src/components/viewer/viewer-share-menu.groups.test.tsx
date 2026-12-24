@@ -51,7 +51,7 @@ describe("the Share menu's groups", () => {
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
     expect(rows(screen.getByRole("menu", { name: "Share or export" }))).toEqual([
       "Share…", "|",
-      "Send to Plot", "Send to Survey", "|",
+      "Send to Survey", "Send to Plot", "|",
       "Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)", "|",
       "Save to OneDrive…", "Save to Google Drive…", "|",
       "Download job file (.kvjob)",

@@ -123,14 +123,12 @@ export async function updateAccountSettingsAction(
   input: UpdateAccountSettingsInput,
 ): Promise<UpdateAccountSettingsResult> {
   const user = await requireUser();
-  const { parseUserPreferences } = await import("@/lib/user-preferences");
+  const { parseUserPreferences, preferencesFromMetadata } = await import("@/lib/user-preferences");
   const supabase = await createClient();
   const trimmedName =
     typeof input.displayName === "string" ? input.displayName.trim().slice(0, 80) : null;
   const current = await supabase.auth.getUser();
-  const savedPrefs = parseUserPreferences(
-    (current.data.user?.user_metadata as Record<string, unknown> | undefined)?.preferences,
-  );
+  const savedPrefs = preferencesFromMetadata(current.data.user?.user_metadata);
   // Re-parse prefs server-side so a tampered client can't write garbage into
   // user_metadata (defensive — RLS doesn't apply to auth.user_metadata).
   const cleanPrefs = parseUserPreferences({ ...savedPrefs, ...(input.preferences ?? {}) });
@@ -144,15 +142,17 @@ export async function updateAccountSettingsAction(
   // saved list so a settings page opened earlier cannot wipe new words.
   cleanPrefs.customStamps = savedPrefs.customStamps;
   const { data, error } = await supabase.auth.updateUser({
-    data:
-      trimmedName === null
-        ? { preferences: cleanPrefs }
-        : { ...accountNameMetadata(trimmedName), preferences: cleanPrefs },
+    data: {
+      ...(trimmedName === null ? {} : accountNameMetadata(trimmedName)),
+      preferences: cleanPrefs,
+      // Survey reads this one too, so it has its own place on the account.
+      ...(input.preferences?.shareExpiry ? { guest_link_expiry: cleanPrefs.shareExpiry } : {}),
+    },
   });
   if (error) return { ok: false, reason: dbErrorReason(error, "Could not save your settings. Try again.") };
   const meta = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
   const savedName = accountNameFromMetadata(meta) ?? trimmedName ?? "";
-  return { ok: true, displayName: savedName, preferences: parseUserPreferences(meta.preferences) };
+  return { ok: true, displayName: savedName, preferences: preferencesFromMetadata(meta) };
 }
 
 export type SaveCustomStampsResult =
@@ -162,19 +162,19 @@ export type SaveCustomStampsResult =
 /** Saves the user's own stamp words, keeping every other preference. */
 export async function saveCustomStampsAction(words: unknown): Promise<SaveCustomStampsResult> {
   await requireUser();
-  const { normalizeCustomStamps, parseUserPreferences } = await import("@/lib/user-preferences");
+  const { normalizeCustomStamps, preferencesFromMetadata } = await import("@/lib/user-preferences");
   const supabase = await createClient();
   const current = await supabase.auth.getUser();
   if (current.error || !current.data.user) return { ok: false, reason: "Sign in again to save stamps." };
   const meta = (current.data.user.user_metadata ?? {}) as Record<string, unknown>;
   const preferences = {
-    ...parseUserPreferences(meta.preferences),
+    ...preferencesFromMetadata(meta),
     customStamps: normalizeCustomStamps(words),
   };
   const { data, error } = await supabase.auth.updateUser({ data: { preferences } });
   if (error) return { ok: false, reason: dbErrorReason(error, "Could not save your stamps. Try again.") };
   const saved = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
-  return { ok: true, preferences: parseUserPreferences(saved.preferences) };
+  return { ok: true, preferences: preferencesFromMetadata(saved) };
 }
 
 export async function deleteAccountAction(input: {

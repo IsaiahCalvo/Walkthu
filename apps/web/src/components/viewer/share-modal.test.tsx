@@ -28,6 +28,10 @@ vi.mock("@/lib/guest-sign-in", () => ({ useGuestNeedsAccount: () => false }));
 const flag = vi.hoisted(() => ({ guestEdit: true }));
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => flag.guestEdit }));
 
+const account = vi.hoisted(() => ({ getUser: vi.fn() }));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth: account }) }));
+
+import { setDefaultLinkExpiry } from "@/lib/user-preferences";
 import { ShareModal } from "./share-modal";
 
 const DAY = 864e5;
@@ -45,7 +49,7 @@ const invite = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 const joined = (over: Record<string, unknown> = {}) =>
-  invite({ id: "inv-2", email: "pal@example.com", state: "joined", role: "editor", ...over });
+  invite({ id: "inv-2", email: "pal@example.com", state: "joined", role: "editor", lastOpenedAt: new Date().toISOString(), ...over });
 const viewLink = (over: Record<string, unknown> = {}) => ({
   id: "v1", walkthroughId: "w-1", token: null, tokenPrefix: "abc", url: null, expiresAt: later(3),
   revokedAt: null, viewCount: 2, lastViewedAt: null, createdAt: later(-1), ...over,
@@ -53,7 +57,7 @@ const viewLink = (over: Record<string, unknown> = {}) => ({
 const editLink = (over: Record<string, unknown> = {}) => ({
   id: "e1", createdAt: later(-2), expiresAt: later(5), revokedAt: null, lastUsedAt: null, useCount: 1, guests: ["Gus", "Ann"], ...over,
 });
-const owner = { id: "me", name: "Pat Lee", email: "pat@example.com", you: true };
+const owner = { id: "me", name: "Pat Lee", email: "pat@example.com", you: true, lastOpenedAt: null };
 const clipboard = vi.fn(async () => {});
 
 beforeEach(() => {
@@ -61,6 +65,7 @@ beforeEach(() => {
   clipboard.mockReset().mockResolvedValue(undefined);
   Object.assign(navigator, { clipboard: { writeText: clipboard } });
   for (const fn of Object.values(actions)) fn.mockReset();
+  account.getUser.mockReset().mockRejectedValue(new Error("offline"));
   actions.listWalkthroughInvitesAction.mockResolvedValue({ ok: true, owner, invites: [invite(), joined()] });
   actions.listShareLinksAction.mockResolvedValue({ ok: true, active: [viewLink()], revoked: [] });
   actions.listGuestEditLinksAction.mockResolvedValue({ ok: true, links: [editLink(), editLink({ id: "e2", revokedAt: later(-1) })] });
@@ -80,6 +85,29 @@ function rowMenu(name: string) {
 }
 
 describe("Document access", () => {
+  it("sorts by who opened it last, and says so when it couldn't be read", async () => {
+    const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+    actions.listWalkthroughInvitesAction.mockResolvedValue({
+      ok: true,
+      owner,
+      invites: [
+        invite(),
+        joined({ id: "a", email: "ann@example.com", lastOpenedAt: ago(9) }),
+        joined({ id: "b", email: "bob@example.com", lastOpenedAt: ago(2) }),
+        joined({ id: "c", email: "cat@example.com", lastOpenedAt: undefined }),
+      ],
+    });
+    await openShare();
+    expect(screen.getByText("Last opened")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Sort people by/ }));
+    fireEvent.click(screen.getByText("Activity"));
+    const rows = screen.getAllByTestId("access-row").map((el) => el.textContent);
+    expect(rows[1]).toContain("bob@example.comEditorOpened 2 days ago");
+    expect(rows[2]).toContain("ann@example.comEditorOpened 9 days ago");
+    expect(rows[3]).toContain("cat@example.comEditorCouldn't check");
+    expect(rows[4]).toContain("Pending");
+  });
+
   it("lists the owner first, then who joined, then who is still invited", async () => {
     await openShare();
     expect(screen.getByRole("dialog", { name: "Document access: Site plan" })).toBeTruthy();
@@ -87,8 +115,8 @@ describe("Document access", () => {
     expect(rows).toHaveLength(3);
     expect(rows[0]).toContain("Pat Lee (you)");
     expect(rows[0]).toContain("pat@example.com");
-    expect(rows[0]).toContain("OwnerActive");
-    expect(rows[1]).toContain("pal@example.comEditorActive");
+    expect(rows[0]).toContain("OwnerNot opened yet");
+    expect(rows[1]).toContain("pal@example.comEditorOpened just now");
     expect(rows[2]).toContain("ViewerPending");
     expect(rows[2]).toContain("Expires");
     expect(screen.getByText("People (2)")).toBeTruthy();
@@ -229,6 +257,36 @@ describe("Guest links", () => {
     fireEvent.click(screen.getByRole("button", { name: "Guests" }));
     fireEvent.click(screen.getByRole("option", { name: "Can view" }));
     expect(screen.getByRole("button", { name: "Link works" }).textContent).toBe("For 1 month");
+  });
+
+  it("starts a new link from the time picked in Settings, as Survey", async () => {
+    setDefaultLinkExpiry("2 months");
+    try {
+      await openShare();
+      const time = () => screen.getByRole("button", { name: "Link works" }).textContent;
+      expect(time()).toBe("For 1 month");
+      fireEvent.click(screen.getByRole("button", { name: "Guests" }));
+      fireEvent.click(screen.getByRole("option", { name: "Can edit" }));
+      expect(time()).toBe("For 2 months");
+    } finally {
+      setDefaultLinkExpiry("1 week");
+    }
+  });
+
+  it("asks the account for that time, so an old sign-in token cannot bring back the last one", async () => {
+    account.getUser.mockResolvedValue({ data: { user: { user_metadata: { guest_link_expiry: "1 day" } } }, error: null });
+    actions.createShareLinkAction.mockResolvedValue({ ok: true, link: viewLink({ id: "v9", url: "https://walkthru.test/s/v9" }) });
+    try {
+      await openShare();
+      await waitFor(() => expect(screen.getByRole("button", { name: "Link works" }).textContent).toBe("For 1 day"));
+      fireEvent.click(screen.getByRole("button", { name: "Invite" }));
+      expect(await screen.findByText(/can view the document for 1 day/)).toBeTruthy();
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Copy link" })));
+      const { expiryPolicy } = actions.createShareLinkAction.mock.calls[0]![0];
+      expect(Math.round((Date.parse(expiryPolicy.customExpiresAt) - Date.now()) / DAY)).toBe(1);
+    } finally {
+      setDefaultLinkExpiry("1 week");
+    }
   });
 
   it("offers only view links while edit links are off", async () => {

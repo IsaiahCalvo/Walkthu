@@ -424,7 +424,7 @@ export function AuthForms({
                   aria-busy={busyWith === provider || undefined}
                   className={`${AUTH_PROVIDER} disabled:cursor-not-allowed aria-busy:!cursor-progress`}
                 >
-                  {busyWith === provider ? <Spinner size={16} /> : <OAuthProviderIcon provider={provider} />}
+                  {busyWith === provider ? <Spinner size={18} /> : <OAuthProviderIcon provider={provider} />}
                   {OAUTH_PROVIDER_LABELS[provider]}
                 </button>
               ))}

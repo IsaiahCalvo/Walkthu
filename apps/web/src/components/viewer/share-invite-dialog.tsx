@@ -17,7 +17,9 @@ import { DialogCloseButton } from "../dialog-close-button";
 import { DIALOG_CARD, DIALOG_FOOT, DIALOG_INPUT, buttonClass } from "../dialog-look";
 import { parseInviteEmails, summarizeInviteSend, type InviteSend } from "./invite-send-summary";
 import { makeShareLink } from "./make-share-link";
+import { clampLinkExpiry } from "./share-link-kinds";
 import { SHARE_HEAD, SHARE_KICKER, SHARE_NAME } from "./share-modal-styles";
+import { useDefaultLinkExpiry } from "./use-default-link-expiry";
 
 const ROLES: readonly { value: WalkthroughInviteRole; label: string }[] = [
   { value: "viewer", label: "Viewer" },
@@ -61,12 +63,14 @@ export function ShareInviteDialog({
 
   // A link made for the other permission is not this one's.
   const shownLink = link?.role === role ? link : null;
+  // As every new guest link, it lasts the time picked in Settings.
+  const expiresIn = clampLinkExpiry(role, useDefaultLinkExpiry());
   const linkBlocked = role === "editor" && !editLinksOn;
   const linkWords = linkBlocked
     ? "An editor needs an invite by email."
     : role === "editor"
-      ? `Anyone with this link can change the document for 1 week${needsAccount ? ", once they sign in" : ""}.`
-      : "Anyone with this link can view the document for 1 week. No account needed.";
+      ? `Anyone with this link can change the document for ${expiresIn}${needsAccount ? ", once they sign in" : ""}.`
+      : `Anyone with this link can view the document for ${expiresIn}. No account needed.`;
 
   function clear() {
     setError(null);
@@ -76,7 +80,7 @@ export function ShareInviteDialog({
   async function copyLink() {
     clear();
     setBusy("link");
-    const made = await makeShareLink({ walkthroughId, role, expiresIn: "1 week" });
+    const made = await makeShareLink({ walkthroughId, role, expiresIn });
     setBusy(null);
     if (!made.ok) {
       setError(made.reason);

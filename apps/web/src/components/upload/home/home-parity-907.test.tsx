@@ -180,8 +180,9 @@ describe("Settings > General, as Survey's", () => {
     render(<AccountSection user={user} />);
     const sharing = screen.getByRole("heading", { name: "Sharing defaults" }).closest("section")!;
     const titles = Array.from(sharing.querySelectorAll<HTMLElement>("[data-pref-row]")).map((row) => row.getAttribute("data-pref-row"));
-    expect(titles).toEqual(["Default expiry", "Watermark", "Download"]);
-    expect(within(sharing).getByRole("switch", { name: "Watermark" })).toBeTruthy();
+    expect(titles).toEqual(["Default expiry"]);
+    // Survey's own times (KAL-1001).
+    expect(within(sharing).getAllByRole("radio").map((pick) => pick.textContent)).toEqual(["4h", "1d", "1w", "1mo", "2mo", "6mo"]);
     expect(within(sharing).getByRole("radiogroup", { name: "Default expiry" }).getAttribute("data-segment-size")).toBe("sm");
   });
 

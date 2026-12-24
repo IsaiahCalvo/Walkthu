@@ -18,11 +18,13 @@ export type WalkthroughInvite = {
   joinedAt: string | null;
   expiresAt: string | null;
   createdAt: string;
+  /** When someone who joined last opened the walk. Left out when it couldn't be read. */
+  lastOpenedAt?: string | null;
 };
 
 /** Who owns the walk, for the first row of Document access. Name and email are
  * known only when it is you; a teammate's walk says "Owner". */
-export type WalkthroughOwner = { id: string; name: string | null; email: string | null; you: boolean };
+export type WalkthroughOwner = { id: string; name: string | null; email: string | null; you: boolean; lastOpenedAt?: string | null };
 
 export type WalkthroughInviteRow = {
   id: string;
@@ -84,6 +86,23 @@ export function inviteFromRow(row: WalkthroughInviteRow, now = Date.now()): Walk
     expiresAt,
     createdAt: row.created_at,
   };
+}
+
+/** "Opened 5 mins ago", in Survey's words (openedLabel in home/accessRows.js). */
+export function openedLabel(iso: string | null | undefined, now = Date.now()): string {
+  if (iso === undefined) return "Couldn't check";
+  const ms = iso ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(ms)) return "Not opened yet";
+  const count = (n: number, word: string) => `Opened ${n} ${word}${n === 1 ? "" : "s"} ago`;
+  const mins = Math.floor(Math.max(0, now - ms) / 60_000);
+  if (mins < 1) return "Opened just now";
+  if (mins < 60) return count(mins, "min");
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return count(hours, "hour");
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "Opened yesterday";
+  if (days < 30) return count(days, "day");
+  return `Opened ${new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
 }
 
 export function resendWaitMs(lastSentAt: string | null, now = Date.now()): number {
