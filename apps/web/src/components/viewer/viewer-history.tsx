@@ -44,7 +44,8 @@ export type ViewerHistoryKind =
   | "media"
   | "importedPdf"
   | "audioRange"
-  | "pageOrder";
+  | "pageOrder"
+  | "measureDefault";
 
 export type ViewerHistoryPart = {
   kind: ViewerHistoryKind;

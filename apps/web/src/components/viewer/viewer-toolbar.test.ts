@@ -39,6 +39,7 @@ describe("viewer toolbar icon contract", () => {
       ["snapshot", "Copy area as image", "snapshot"],
       ["stamp", "Stamp", "stamp"],
       ["text-highlight", "Highlight text", "text-highlight"],
+      ["area-redact", "Redact area", "area-redact"],
     ]);
   });
 

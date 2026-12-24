@@ -16,7 +16,7 @@ describe("stroke style store", () => {
     expect(store.getState()).toEqual({
       pen: { color: "#ef4444", widthPx: 8, opacity: 0.75, lineStyle: "solid" },
       highlighter: { color: "#93c5fd", widthPx: 20, opacity: 0.6, lineStyle: "solid" },
-      textLineColors: DEFAULT_STROKE_STYLE_STATE.textLineColors,
+      textMarks: DEFAULT_STROKE_STYLE_STATE.textMarks,
       text: DEFAULT_STROKE_STYLE_STATE.text,
       callout: DEFAULT_STROKE_STYLE_STATE.callout,
       shapes: DEFAULT_STROKE_STYLE_STATE.shapes,
@@ -25,30 +25,34 @@ describe("stroke style store", () => {
     expect(persist).toHaveBeenCalledTimes(3);
   });
 
-  it("starts each sheet-words line in Survey's red and remembers its own colour", () => {
-    // Settings saved before the lines had their own colour.
+  it("starts each mark on words in Survey's paint and remembers its own", () => {
+    // Settings saved when a line held only a colour, red until picked.
     const saved = sanitizeStrokeStyleState({
       highlighter: { color: "#fde047", widthPx: 12, opacity: 0.4, textMarkupKind: "underline" },
+      textLineColors: { underline: "#ff0000", strikeout: "#00ff00" },
     });
     const store = createStrokeStyleStore(saved);
     const mark = () => styleForTool(store.getState(), "text-highlight");
-    expect(mark()).toMatchObject({ textMarkupKind: "underline", color: "#ff0000", opacity: 1 });
+    expect(mark()).toMatchObject({ textMarkupKind: "underline", color: "#ef3029", opacity: 1 });
 
     store.setToolStyle("text-highlight", { color: "#3b82f6" });
     store.setToolStyle("text-highlight", { textMarkupKind: "squiggly" });
-    expect(mark().color).toBe("#ff0000");
+    expect(mark().color).toBe("#15803d");
     store.setToolStyle("text-highlight", { textMarkupKind: "underline" });
     expect(mark().color).toBe("#3b82f6");
 
-    // Highlight, and the Highlighter tool, keep their yellow throughout.
+    // Highlight and the Highlighter tool each keep their own yellow throughout.
     expect(styleForTool(store.getState(), "highlighter")).toMatchObject({ color: "#fde047", opacity: 0.4 });
     store.setToolStyle("text-highlight", { textMarkupKind: undefined });
-    expect(mark()).toMatchObject({ color: "#fde047", opacity: 0.4 });
+    expect(mark()).toMatchObject({ color: "#f5c229", opacity: 0.4 });
     store.setToolStyle("text-highlight", { color: "#86efac" });
     expect(mark().color).toBe("#86efac");
+    expect(styleForTool(store.getState(), "highlighter").color).toBe("#fde047");
 
     const reopened = sanitizeStrokeStyleState(JSON.parse(JSON.stringify(store.getState())));
-    expect(reopened.textLineColors).toEqual({ underline: "#3b82f6", strikeout: "#ff0000", squiggly: "#ff0000" });
+    expect(Object.fromEntries(Object.entries(reopened.textMarks).map(([kind, { color }]) => [kind, color]))).toEqual({
+      highlight: "#86efac", underline: "#3b82f6", strikeout: "#00ff00", squiggly: "#15803d",
+    });
   });
 
   it("keeps each shape tool's own style, apart from the pen's", () => {
@@ -76,7 +80,7 @@ describe("stroke style store", () => {
         ...DEFAULT_STROKE_STYLE_STATE.highlighter,
         color: "#abc",
       },
-      textLineColors: DEFAULT_STROKE_STYLE_STATE.textLineColors,
+      textMarks: DEFAULT_STROKE_STYLE_STATE.textMarks,
       text: DEFAULT_STROKE_STYLE_STATE.text,
       callout: DEFAULT_STROKE_STYLE_STATE.callout,
       shapes: DEFAULT_STROKE_STYLE_STATE.shapes,

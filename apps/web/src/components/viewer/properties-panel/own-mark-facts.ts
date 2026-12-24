@@ -7,6 +7,7 @@ import type { PickedMarkFacts, PickEdit } from "../selection/pick-move";
 import { restyledMark } from "../selection/quick-bar-pick";
 import { selectionBBox, transformStroke } from "../selection/stroke-selection-model";
 import { withMarkWords } from "@/lib/mark-words";
+import { textBoxFrame } from "@/lib/text-format";
 import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { markBounds } from "../stroke-layer/mark-clipboard";
 import type { PageSizePt } from "../stroke-layer/measure-tool";
@@ -29,6 +30,10 @@ function ownBox(stroke: CanonicalAnnotationStroke, page: PageSizePt) {
 function coloursOf(stroke: CanonicalAnnotationStroke): string[] {
   if (stroke.image || isCallout(stroke)) return [];
   if (stroke.counter) return [counterPinColor(stroke)];
+  if (stroke.text?.format) {
+    const { border, fill } = textBoxFrame(stroke.text.kind, stroke.color, stroke.text.format);
+    return [stroke.color, ...(border ? [border.color] : []), ...paintColours({ fillColor: fill?.color, fillOpacity: fill?.opacity })];
+  }
   return paintColours(stroke.shape && !stroke.measure ? { ...stroke.shape, color: stroke.color } : { color: stroke.color });
 }
 
@@ -85,6 +90,18 @@ export function editedOwnMark(
     case "recolour": {
       const listed = new Set(coloursOf(stroke).map(colourKey));
       if (!listed.has(colourKey(change.from))) return null;
+      if (stroke.text?.format) {
+        const { border, fill } = textBoxFrame(stroke.text.kind, stroke.color, stroke.text.format);
+        const words = recolourPatch({ color: stroke.color }, change.from, change.to);
+        const box = recolourPatch({ color: border?.color, fillColor: fill?.color }, change.from, change.to);
+        return restyledMark(stroke, {
+          ...words,
+          textFormat: {
+            ...(box?.color ? { borderColor: box.color, borderOpacity: border!.opacity } : {}),
+            ...(box?.fillColor ? { fillColor: box.fillColor } : {}),
+          },
+        }, undefined) as CanonicalAnnotationStroke;
+      }
       const patch = recolourPatch({ color: stroke.color, fillColor: stroke.shape?.fillColor }, change.from, change.to);
       return patch && (restyledMark(stroke, patch, undefined) as CanonicalAnnotationStroke);
     }

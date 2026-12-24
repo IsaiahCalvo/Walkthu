@@ -6,7 +6,6 @@ import {
   calloutLeaderPx,
   calloutKnee,
   calloutTip,
-  defaultCalloutBoxOrigin,
   withCalloutLeader,
 } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
@@ -89,11 +88,5 @@ describe("callout leader", () => {
     expect(regions[0]).toMatchObject({ fill: "nonzero", bounds: { left: 500, top: 100, right: 700, bottom: 150 } });
     expect(regions).toHaveLength(3);
     expect(strokeHitPaths(box, W, H, 1)).toHaveLength(1);
-  });
-
-  it("puts a new box beside the tip and on the page", () => {
-    expect(defaultCalloutBoxOrigin({ xPct: 0.2, yPct: 0.6 }, 0.22, 0.07, W, H)).toEqual({ xPct: 0.248, yPct: 0.418 });
-    // Near the top right corner it flips left and below.
-    expect(defaultCalloutBoxOrigin({ xPct: 0.95, yPct: 0.02 }, 0.22, 0.07, W, H)).toEqual({ xPct: 0.682, yPct: 0.132 });
   });
 });

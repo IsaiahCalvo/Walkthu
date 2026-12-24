@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, degrees } from "pdf-lib";
 import { assembleFloorExportAnnotations, type FloorExportAnnotationRecord } from "./assemble-floor-export";
+import { withStampFormat } from "@/lib/stamp-layout";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 
 const walkthroughId = "00000000-0000-4000-8000-000000000010";
@@ -107,5 +108,29 @@ describe("stamps in exported PDFs", () => {
     const [onTurned] = await freeTexts(result.bytes, 1);
     expect(onTurned!.contents).toBe("REMOVE");
     expect(onTurned!.content).toMatch(/0 1 -1 0 [\d.]+ [\d.]+ Tm/);
+  });
+
+  it("prints a stamp with a look of its own: its lines 18 pt apart in the middle of the box, its fill and its dashes", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    // 120 x 60 pt, the size a stamp is placed at.
+    const record = stamp(9, 0, "REVISE AND RESUBMIT", [0.1, 0.1, 0.1 + 120 / 720, 0.1 + 60 / 720]);
+    const placed = withStampFormat({ ...record.stroke, widthPx: 8 / 3, text: { ...record.stroke.text!, fontSizePx: 44 / 3 } });
+    expect(placed.text!.value).toBe("REVISE\nAND RESUBMIT");
+    record.stroke = { ...placed, text: { ...placed.text!, format: { ...placed.text!.format, fillColor: "#ffff00", lineStyle: "dashed" } } };
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    const [printed] = await freeTexts(result.bytes, 0);
+    expect(printed!.contents.replace(/\r/g, "\n")).toBe("REVISE\nAND RESUBMIT");
+    expect(printed!.content).toMatch(/1 1 0 rg/);
+    expect(printed!.content).toMatch(/\[[\d. ]+\] 0 d/);
+    const baselines = [...printed!.content.matchAll(/([\d.]+) Tm <[^>]+> Tj/g)].map((match) => Number(match[1]));
+    expect(baselines).toHaveLength(2);
+    expect(baselines[0]! - baselines[1]!).toBeCloseTo(18, 2);
+    // Capitals 0.72 em tall: the middle of the two lines is the middle of the box.
+    expect((baselines[0]! + baselines[1]!) / 2 + 11 * 0.36).toBeCloseTo(30, 1);
   });
 });

@@ -20,7 +20,7 @@ const stamp = mark({ text: { kind: "stamp", value: "OK", fontSizePx: 16 } });
 
 describe("which marks a tool picks (Survey's table)", () => {
   it("names the group that makes a mark", () => {
-    expect([rect, pen, text, stamp].map(markGroup)).toEqual(["shape", "draw", "review", null]);
+    expect([rect, pen, text, stamp].map(markGroup)).toEqual(["shape", "draw", "review", "review"]);
   });
 
   it("lets a shape tool pick shapes, not ink or text", () => {

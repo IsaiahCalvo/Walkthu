@@ -160,7 +160,8 @@ export function HomeRoute({
   useReadAgainOnReturn(() => setAttempt((value) => value + 1), Boolean(user));
 
   // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
-  if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
+  // With no account the next screen is the welcome page, so no Home first.
+  if (!state) return bootstrapped && user ? <HomeSkeleton /> : <LoadingScreen />;
 
   // The phone app has no welcome page: with no account Home is /try.
   if (state.kind === "signed-out" && inGuestShell()) return <ShellGuestHome />;

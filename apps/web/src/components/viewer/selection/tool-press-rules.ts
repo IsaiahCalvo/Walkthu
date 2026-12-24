@@ -37,11 +37,11 @@ const surveyTool = (tool: string) => SURVEY_TOOL[tool] ?? tool;
 
 type Mark = { stroke: Pick<CanonicalAnnotationStroke, "text" | "textMarkup" | "image" | "shape" | "measure" | "link"> };
 
-/** The tool group that makes a mark; null when no group's tool does (a stamp, a picture, a text highlight). */
+/** The tool group that makes a mark; null when no group's tool does (a picture, a text highlight). */
 export function markGroup({ stroke }: Mark): "draw" | "shape" | "review" | "link" | null {
   if (stroke.link) return "link";
   if (stroke.textMarkup || stroke.image) return null;
-  if (stroke.text) return stroke.text.kind === "stamp" ? null : "review";
+  if (stroke.text) return "review";
   return stroke.shape || stroke.measure ? "shape" : "draw";
 }
 

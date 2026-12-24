@@ -132,7 +132,12 @@ import { CounterPin } from "../counter/counter-pin";
 import { CounterTurnHandle, useCounterPlacement } from "../counter/counter-placement";
 import { COUNTER_MIN_SIZE_PT, counterBoxStroke, counterFromBox } from "@/lib/counter-marks";
 import { useCounterEdits, useNumberedCounters } from "../counter/use-counter-edits";
-import { linkRequests } from "../insert-tools/insert-requests";
+import { deviceCanHover } from "@/vendor/survey-viewer/src/utils/panTextSelect.js";
+import { liveDragPaint, useTextHighlightMode } from "@/vendor/survey-viewer/src/hooks/useTextHighlightMode.js";
+import { AREA_REDACT_MIN_PX, AreaRedactBox } from "../insert-tools/area-redact-box";
+import { linkRequests, redactionRequests } from "../insert-tools/insert-requests";
+import { MarkLinks } from "../insert-tools/mark-links";
+import { isTextLink } from "@/lib/link-marks";
 import { LinkBox, linkPreviewLook } from "../insert-tools/link-box";
 import { useMarkRequests } from "../insert-tools/use-mark-requests";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
@@ -226,7 +231,6 @@ import {
   draggedCalloutOrigin,
   newCalloutKnee,
   calloutTip,
-  defaultCalloutBoxOrigin,
   withCalloutLeader,
 } from "./callout-leader";
 import {
@@ -269,7 +273,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { hiddenLayerIds, isOnHiddenLayer, resolveLayerId, setLayerVisible } from "@/lib/annotation-layers";
 import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
-import { styleForTool, useStrokeStyles, type StrokeToolStyle, type TextLineKind } from "./stroke-style-store";
+import { styleForTool, textLineKind, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import { turnPoint } from "../selection/rotation";
 import { RotationHandle } from "../selection/rotation-handle";
 import {
@@ -336,14 +340,13 @@ import { groupChanges, groupMates, groupMenuPlan, isOneGroup, regroupedCopies } 
 import {
   markFontVars,
   textBoxFrame,
-  textBoxPaddingPx,
+  textLineHeight,
   type TextBoxFrame,
   textFormatStyle,
   type TextFormat,
 } from "@/lib/text-format";
 import { readTextboxAutoFit } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 import {
-  TEXT_BOX_LINE_HEIGHT,
   TEXT_BOX_MAX_HEIGHT_PCT,
   measureTextBoxHeightPx,
   NEW_CALLOUT_HEIGHT_PX,
@@ -351,6 +354,7 @@ import {
   boxRing,
   huggedTextBoxSizePx,
   newTextBoxSizePx,
+  typedTextPadding,
   withHuggedTextBox,
   textBoxRingFrame,
   withFittedTextBoxHeight,
@@ -393,6 +397,8 @@ import {
   saveDefaultMeasureScale,
 } from "@/vendor/survey-viewer/src/utils/measure/measureFormat";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
+import { withStampFormat } from "@/lib/stamp-layout";
+import { stampBoxPx } from "./text-box-layout";
 import { PLACE_STAMP_EVENT, stampStroke, type PlaceStampRequest } from "./stamp-tool";
 import { holdImage, libraryMark, type HeldMark, type LibraryItem } from "./held-mark";
 import { HeldMarkLayer, type HeldMarkSize } from "./held-mark-layer";
@@ -409,7 +415,6 @@ import {
   requestInsertImage,
   type InsertImageRequest,
 } from "@/lib/inserted-image";
-import { type PctRect } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
 import {
   DimensionMark,
@@ -425,7 +430,7 @@ import { MeasureDepthDialog } from "./measure-depth-dialog";
 import { planSnapIndex } from "@/lib/plan-snap";
 import type { DrawSnapTarget } from "@/vendor/survey-viewer/src/utils/drawSnap.js";
 import { markSnapPoints, snapDrawnPoint, snapsWhileDrawing } from "./draw-snap";
-import { CalloutLeader, DrawnMark, TextMarkupBand, svgStrokeDasharray } from "./drawn-mark";
+import { CalloutLeader, DrawnMark, SolidHighlights, TextMarkupShape, svgStrokeDasharray } from "./drawn-mark";
 import { DrawSnapMark } from "./draw-snap-mark";
 import { surveyMeasureMark } from "@/lib/measure/survey-measure";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
@@ -433,11 +438,30 @@ import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from ".
 import {
   TEXT_HIGHLIGHT_OPACITY,
   pickTextBetween,
-  textHighlightStroke,
 } from "../text-highlight/text-highlight-tool";
-import { TEXT_MARKUP_KINDS, type TextMarkupKind } from "@/lib/text-markup";
-import { markCoversPick, markWithoutPick, type PageTextPick } from "../selection/text-selection-marks";
-import { TextSelectionQuickMenu } from "../selection/text-selection-quick-menu";
+import {
+  REDACTION_OUTLINE,
+  SAVED_TEXT_MARKUP_KINDS,
+  TEXT_MARKUP_KINDS,
+  quadFromRect,
+  rectFromQuad,
+  textHighlightStroke,
+  textMarkupBoxes,
+  type PctRect,
+  type SavedTextMarkupKind,
+  type TextDragKind,
+  type TextMarkupKind,
+} from "@/lib/text-markup";
+import {
+  boxesPickedLine,
+  markCoversPick,
+  markTouchesPick,
+  markWithoutPick,
+  pickedTextByPage,
+  type PageTextPick,
+} from "../selection/text-selection-marks";
+import { TextRangeHandles } from "../selection/text-range-handles";
+import { TextWordTools } from "../selection/text-action-row";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
@@ -482,7 +506,6 @@ function isEditableTextAnnotation(annotation: AnnotationRecord): boolean {
   const text = annotation.stroke.text;
   return Boolean(
     text &&
-      text.kind !== "stamp" &&
       !annotation.stroke.locked &&
       !annotation.id.startsWith("optimistic-"),
   );
@@ -494,16 +517,17 @@ function textBoxDragged(press: { clientX: number; clientY: number }, at: { clien
   return Math.abs(at.clientX - press.clientX) > 10 || Math.abs(at.clientY - press.clientY) > 10;
 }
 
+/** A press that moves this far draws a callout; a plain click makes none, as in Survey. */
+function calloutDragged(tip: StrokePoint, end: StrokePoint, page: { w: number; h: number }) {
+  return Math.hypot((end.xPct - tip.xPct) * page.w, (end.yPct - tip.yPct) * page.h) > 10;
+}
+
 /** The box and leader of a callout dragged from `tip` to `end`, in page px. */
 function newCalloutPlace(tip: StrokePoint, end: StrokePoint, page: { w: number; h: number }) {
   const size = { w: NEW_CALLOUT_WIDTH_PX, h: NEW_CALLOUT_HEIGHT_PX };
   const tipPx = { x: tip.xPct * page.w, y: tip.yPct * page.h };
   const endPx = { x: end.xPct * page.w, y: end.yPct * page.h };
-  const beside = defaultCalloutBoxOrigin(tip, size.w / page.w, size.h / page.h, page.w, page.h);
-  const origin = Math.hypot(endPx.x - tipPx.x, endPx.y - tipPx.y) > 10
-    ? draggedCalloutOrigin(tipPx, endPx, size, page)
-    : { x: beside.xPct * page.w, y: beside.yPct * page.h };
-  const box = { ...origin, ...size };
+  const box = { ...draggedCalloutOrigin(tipPx, endPx, size, page), ...size };
   const knee = newCalloutKnee(tipPx, box);
   return { box, knee, points: newCalloutLeaderPx(tip, { xPct: knee.x / page.w, yPct: knee.y / page.h }, box, page) };
 }
@@ -1060,6 +1084,7 @@ export function StrokeLayer({
           .flat()
           .find((candidate) => candidate.id === annotationId)
       : undefined;
+    const words = annotation && withStampFormat(annotation.stroke).text;
     dispatchWalkthroughEvent("walkthrough.stroke.selectionStyle.changed", {
       walkthroughId,
       selection:
@@ -1075,6 +1100,14 @@ export function StrokeLayer({
               color: annotation.stroke.color,
               widthPx: annotation.stroke.widthPx,
               opacity: annotation.stroke.opacity,
+              ...(annotation.stroke.textMarkup
+                ? {
+                    textMark: {
+                      kind: annotation.stroke.textMarkup.kind,
+                      overlapMode: annotation.stroke.textMarkup.overlapMode,
+                    },
+                  }
+                : {}),
               ...(annotation.kind === "pen" &&
               !annotation.stroke.shape &&
               !annotation.stroke.text &&
@@ -1099,11 +1132,12 @@ export function StrokeLayer({
                     link: Boolean(annotation.stroke.link),
                   }
                 : {}),
-              ...(annotation.stroke.text && annotation.stroke.text.kind !== "stamp"
+              ...(words
                 ? {
-                    textKind: annotation.stroke.text.kind,
-                    fontSizePx: annotation.stroke.text.fontSizePx,
-                    textFormat: annotation.stroke.text.format ?? {},
+                    // A stamp takes a text box's settings, as in Survey.
+                    textKind: words.kind === "callout" ? "callout" : "text",
+                    fontSizePx: words.fontSizePx,
+                    textFormat: words.format ?? {},
                     ...(annotation.id === editingTextId ? { editing: true } : {}),
                   }
                 : {}),
@@ -1915,6 +1949,16 @@ export function StrokeLayer({
       if (isValidMeasureScale(saved)) setDefaultScale(saved);
     });
   }, []);
+  // Undo of a scale set with "Set as default" puts the old default back too.
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return registerViewerHistory("measureDefault", async (direction, command) => {
+      const scale = command[direction] as MeasureScale | null;
+      saveDefaultMeasureScale(scale);
+      setDefaultScale(scale);
+      return { ok: true, command: null };
+    });
+  }, [ownsActiveViewer, registerViewerHistory]);
   // Wall area and Volume ask their height or depth when picked, and draw with it.
   const [measureDepth, setMeasureDepth] = useState(1);
   useEffect(() => {
@@ -1932,6 +1976,7 @@ export function StrokeLayer({
     resetOwn: boolean;
     pageKeys: ReadonlySet<string>;
     line: LiveStroke | null;
+    groupId: string;
   } | null>(null);
   const appliedScaleStepRef = useRef<typeof scaleStep>(null);
   const scaleOfPageRef = useRef(scaleOfPage);
@@ -1943,9 +1988,11 @@ export function StrokeLayer({
       const before = scaleOfPageRef.current(pageKey);
       // The depth the tool draws with stays the same real size.
       setMeasureDepth((depth) => convertMeasureDepth(depth, before, scale));
+      const groupId = crypto.randomUUID();
       if (setDefault) {
         saveDefaultMeasureScale(scale);
         setDefaultScale(scale);
+        commitViewerHistory("measureDefault", { walkthroughId, undo: defaultScale, redo: scale }, { groupId });
       }
       let everyPage = allPages;
       if (allPages) {
@@ -1960,15 +2007,14 @@ export function StrokeLayer({
         }
       }
       // A step of its own, so it reads the marks that just loaded.
-      setScaleStep({ scale, resetOwn, pageKeys: new Set(everyPage ? pages.map((page) => page.pageKey) : [pageKey]), line });
+      setScaleStep({ scale, resetOwn, pageKeys: new Set(everyPage ? pages.map((page) => page.pageKey) : [pageKey]), line, groupId });
     },
-    [loadAllAnnotations, pages, setHistoryError],
+    [commitViewerHistory, defaultScale, loadAllAnnotations, pages, setHistoryError, walkthroughId],
   );
   useEffect(() => {
     if (!scaleStep || appliedScaleStepRef.current === scaleStep) return;
     appliedScaleStepRef.current = scaleStep;
-    const { scale, resetOwn, pageKeys, line } = scaleStep;
-    const groupId = crypto.randomUUID();
+    const { scale, resetOwn, pageKeys, line, groupId } = scaleStep;
     const changes: SavedStrokeMutation[] = [];
     const bare: typeof pages = [];
     for (const page of pages) {
@@ -2037,67 +2083,186 @@ export function StrokeLayer({
   // The menu over words picked with Text Select (Survey's quick menu): a mark
   // goes on every page the words are on, as one step to undo. Pressed again on
   // words that have the mark, it comes off them.
-  const { textSelect } = useSelectionMode();
-  const textMarksOnPick = useCallback(
-    (kind: TextMarkupKind, pick: PageTextPick) =>
-      (effectiveByPage[pick.pageKey] ?? []).filter(
-        ({ id, stroke }) =>
-          stroke.textMarkup?.kind === kind &&
-          !stroke.locked &&
-          !id.startsWith("optimistic-") &&
-          markCoversPick(stroke.textMarkup, pick.rects),
-      ),
+  const { textSelect, textDrag } = useSelectionMode();
+  const marksOnPick = useCallback(
+    (kind: SavedTextMarkupKind | "link", pick: PageTextPick) =>
+      (effectiveByPage[pick.pageKey] ?? []).filter(({ stroke }) => {
+        if (stroke.locked) return false;
+        if (kind === "link") return Boolean(stroke.link) && boxesPickedLine(stroke.points, pick.rects);
+        return stroke.textMarkup?.kind === kind && markCoversPick(stroke.textMarkup, pick.rects);
+      }),
     [effectiveByPage],
+  );
+  const textMarksOnPick = useCallback(
+    (kind: TextMarkupKind, pick: PageTextPick) => marksOnPick(kind, pick).filter(({ id }) => !id.startsWith("optimistic-")),
+    [marksOnPick],
   );
   const textKindsOnPick = useCallback(
     (picks: readonly PageTextPick[]) =>
       TEXT_MARKUP_KINDS.filter((kind) => picks.every((pick) => textMarksOnPick(kind, pick).length > 0)),
     [textMarksOnPick],
   );
+  /** Saves marks on the words as one step to undo; with `pick` they are the pick. */
+  const placeOnWords = useCallback(
+    (marks: ReadonlyArray<{ pageKey: string; stroke: AnnotationStroke }>, pick: boolean, stepId?: string) => {
+      const historyGroupId = stepId ?? (marks.length > 1 ? crypto.randomUUID() : null);
+      const shown: string[] = [];
+      const saves = marks.flatMap(({ pageKey, stroke }) => {
+        const page = pages.find((entry) => entry.pageKey === pageKey);
+        if (!page) return [];
+        return [
+          handleStrokeFinalized(
+            { ...page, kind: stroke.textMarkup ? "highlighter" : "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke },
+            { historyGroupId, onShown: (id) => shown.push(id) },
+          ),
+        ];
+      });
+      if (pick) void pickNewMarks(shown, saves);
+    },
+    [handleStrokeFinalized, pages, pickNewMarks],
+  );
+  const addTextMarks = useCallback(
+    (kind: TextMarkupKind, picks: readonly PageTextPick[], pick = false, overlapMode = strokeStyles.highlighter.blendMode) => {
+      const { color, opacity } = strokeStyles.textMarks[kind];
+      placeOnWords(
+        picks
+          .filter((words) => textMarksOnPick(kind, words).length === 0)
+          .map((words) => ({ pageKey: words.pageKey, stroke: textHighlightStroke(words, color, kind, opacity, overlapMode) })),
+        pick,
+      );
+    },
+    [placeOnWords, strokeStyles, textMarksOnPick],
+  );
+  // The picked text mark, whose words the row of marks works on.
+  const pickedTextMark = useMemo(() => {
+    if (!ownsActiveViewer || activeTool !== "select" || selectedAnnotationIds.size !== 1) return null;
+    const [id] = selectedAnnotationIds;
+    return Object.values(effectiveByPage).flat().find((mark) => mark.id === id && mark.stroke.textMarkup && !mark.stroke.locked) ?? null;
+  }, [activeTool, effectiveByPage, ownsActiveViewer, selectedAnnotationIds]);
+  /** Takes marks off the page; the pick goes to the oldest mark left on the same words, as in Survey. */
+  const removeFromWords = useCallback(
+    (changes: Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke | null }>) => {
+      if (changes.length === 0) return;
+      const gone = new Set(changes.map(({ annotation }) => annotation.id));
+      if (pickedTextMark?.stroke.textMarkup && walkthroughId) {
+        const pageKey = annotationPageKey(pickedTextMark);
+        const { text, quads } = pickedTextMark.stroke.textMarkup;
+        const words = { pageKey, text, rects: quads.map(rectFromQuad) };
+        const left = new Set(SAVED_TEXT_MARKUP_KINDS.flatMap((kind) => marksOnPick(kind, words)).map(({ id }) => id));
+        const next = effectiveByPage[pageKey]?.find(({ id }) => left.has(id) && !gone.has(id));
+        replaceMarkSelection(walkthroughId, { nativeIds: next ? [next.id] : [] });
+      }
+      void handlePartialErase(changes);
+    },
+    [effectiveByPage, handlePartialErase, marksOnPick, pickedTextMark, walkthroughId],
+  );
   const markPickedText = useCallback(
     (kind: TextMarkupKind, picks: readonly PageTextPick[]) => {
-      if (textKindsOnPick(picks).includes(kind)) {
-        void handlePartialErase(
-          picks.flatMap((pick) =>
-            textMarksOnPick(kind, pick).map((annotation) => ({
-              annotation,
-              stroke: markWithoutPick({ ...annotation.stroke, textMarkup: annotation.stroke.textMarkup! }, pick),
-            })),
-          ),
-        );
+      if (!textKindsOnPick(picks).includes(kind)) {
+        const source = pickedTextMark?.stroke.textMarkup;
+        addTextMarks(kind, picks, Boolean(source), source?.kind === "highlight" ? source.overlapMode : undefined);
         return;
       }
-      const style = kind === "highlight" ? strokeStyles.highlighter : null;
-      const historyGroupId = picks.length > 1 ? crypto.randomUUID() : null;
-      for (const pick of picks) {
-        const page = pages.find((entry) => entry.pageKey === pick.pageKey);
-        if (!page || textMarksOnPick(kind, pick).length > 0) continue;
-        const stroke = textHighlightStroke(
-          pick,
-          style?.color ?? strokeStyles.textLineColors[kind as TextLineKind],
-          kind,
-          style?.opacity,
-        );
-        void handleStrokeFinalized(
-          { ...page, kind: "highlighter", points: stroke.points, pointerId: -1, shapeStroke: stroke },
-          { historyGroupId },
-        );
-      }
+      removeFromWords(
+        picks.flatMap((pick) =>
+          textMarksOnPick(kind, pick).map((annotation) => ({
+            annotation,
+            stroke: markWithoutPick({ ...annotation.stroke, textMarkup: annotation.stroke.textMarkup! }, pick),
+          })),
+        ),
+      );
     },
-    [handlePartialErase, handleStrokeFinalized, pages, strokeStyles, textKindsOnPick, textMarksOnPick],
+    [addTextMarks, pickedTextMark, removeFromWords, textKindsOnPick, textMarksOnPick],
   );
+  const linkPages = useMemo(
+    () => ({
+      numberOf: (floorId: string, pageIndex: number) => pageNumberOf(`${floorId}:${pageIndex}`),
+      placeAt: (number: number) => pages.find(({ pageKey }) => pageNumberOf(pageKey) === number) ?? null,
+      sizeOf: () => null,
+    }),
+    [pageNumberOf, pages],
+  );
+
+  // A Text tool that rides the words: letting go of the drag does its work.
+  const textDragKind: TextDragKind = strokeStyles.highlighter.textMarkupKind ?? "highlight";
+  const finishTextDrag = useCallback(
+    (picks: readonly PageTextPick[]) => {
+      if (picks.length === 0) return;
+      if (textDragKind === "redact") {
+        if (!walkthroughId) return;
+        // Nothing is saved: the card asks first, and the words stay picked.
+        redactionRequests.send({
+          walkthroughId,
+          marks: picks.map(({ pageKey, rects }) => ({ id: crypto.randomUUID(), pageKey, rects })),
+        });
+        return;
+      }
+      if (textDragKind === "remove") {
+        const changes = picks.flatMap((pick) =>
+          (effectiveByPage[pick.pageKey] ?? []).flatMap((annotation) => {
+            const { id, stroke } = annotation;
+            const markup = stroke.textMarkup;
+            if (!markup || markup.kind === "redact" || stroke.locked || id.startsWith("optimistic-")) return [];
+            if (!markTouchesPick(markup, pick.rects)) return [];
+            return [{ annotation, stroke: markWithoutPick({ ...stroke, textMarkup: markup }, pick) }];
+          }),
+        );
+        if (changes.length > 0) void handlePartialErase(changes);
+      } else {
+        addTextMarks(textDragKind, picks);
+      }
+      window.getSelection()?.removeAllRanges();
+    },
+    [addTextMarks, effectiveByPage, handlePartialErase, textDragKind, walkthroughId],
+  );
+  const pickedWords = () => {
+    const words = window.getSelection();
+    return walkthroughId && words && words.rangeCount > 0 && !words.isCollapsed
+      ? pickedTextByPage(words.getRangeAt(0), walkthroughId)
+      : [];
+  };
+  const wordsHost = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    wordsHost.current = document.body;
+  }, []);
+  const dragPaint = styleForTool(strokeStyles, "text-highlight");
+  useTextHighlightMode({
+    on: ownsActiveViewer && textDrag,
+    wrapperRef: wordsHost,
+    kind: textDragKind,
+    paint: { color: dragPaint.color, opacity: dragPaint.opacity * 100 },
+    getSelection: () => ({ activeMarkupTypes: textKindsOnPick(pickedWords()) }),
+    apply: () => finishTextDrag(pickedWords()),
+  });
 
   return (
     <>
       {propertiesEnabled && ownsActiveViewer ? (
         <PropertiesPanel walkthroughId={walkthroughId} />
       ) : null}
-      {ownsActiveViewer && textSelect && walkthroughId ? (
-        <TextSelectionQuickMenu
-          owner={walkthroughId}
-          colors={{ highlight: strokeStyles.highlighter.color, ...strokeStyles.textLineColors }}
-          activeKinds={textKindsOnPick}
+      {ownsActiveViewer && walkthroughId && (textSelect || pickedTextMark) ? (
+        <TextWordTools
+          walkthroughId={walkthroughId}
+          words={textSelect}
+          dragging={textDrag}
+          picked={pickedTextMark}
+          paints={strokeStyles.textMarks}
+          marksOn={marksOnPick}
+          linkPages={linkPages}
+          numPages={pages.length}
           onMark={markPickedText}
+          onRemove={(marks) =>
+            removeFromWords(
+              marks.filter(({ id }) => !id.startsWith("optimistic-")).map((annotation) => ({ annotation, stroke: null })),
+            )
+          }
+          onLink={(strokes, replaced) => {
+            const saved = replaced.filter(({ id }) => !id.startsWith("optimistic-"));
+            const stepId = saved.length > 0 ? crypto.randomUUID() : undefined;
+            if (stepId) void handlePartialErase(saved.map((annotation) => ({ annotation, stroke: null })), stepId);
+            placeOnWords(strokes, false, stepId);
+          }}
+          onPick={({ id }) => replaceMarkSelection(walkthroughId, { nativeIds: [id] })}
         />
       ) : null}
       {ownsActiveViewer ? <HeldMarkLayer sizeAt={heldMarkSizeAt} place={placeHeldMarkAt} onLetGo={dropPick} /> : null}
@@ -2181,6 +2346,7 @@ export function StrokeLayer({
             onStrokeEnd={handleStrokeEnd}
             onStrokeCancel={handleStrokeCancel}
             onTextCreate={(stroke) => void finishDrawnMark(stroke)}
+            onTextDrag={finishTextDrag}
             nextCounterPin={nextCounterPin}
             onEraseAnnotation={handleEraseAnnotation}
             onUpdateAnnotation={handleStrokeUpdated}
@@ -2275,7 +2441,7 @@ type PageStrokeOverlayProps = {
     | "hatch"
     | "curved"
   > & { opacity?: number };
-  highlighterStyle: { color: string; widthPx: number; opacity?: number; textMarkupKind?: "underline" | "strikeout" | "squiggly" };
+  highlighterStyle: { color: string; widthPx: number; opacity?: number; textMarkupKind?: Exclude<TextDragKind, "highlight"> };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
@@ -2295,6 +2461,8 @@ type PageStrokeOverlayProps = {
   ) => void;
   onStrokeCancel: (pointerId: number) => void;
   onTextCreate: (stroke: LiveStroke) => void;
+  /** A finger let go of the sheet's words under a Text tool that marks them. */
+  onTextDrag: (picks: readonly PageTextPick[]) => void;
   nextCounterPin: ReturnType<typeof useCounterEdits>["nextCounterPin"];
   onEraseAnnotation: (annotation: ServerAnnotationRecord) => void;
   onUpdateAnnotation: (
@@ -2402,6 +2570,7 @@ function PageStrokeOverlay({
   onStrokeEnd,
   onStrokeCancel,
   onTextCreate,
+  onTextDrag,
   nextCounterPin,
   onEraseAnnotation,
   onUpdateAnnotation,
@@ -2615,7 +2784,6 @@ function PageStrokeOverlay({
       if (
         !canMutate ||
         !text ||
-        text.kind === "stamp" ||
         annotation.stroke.locked ||
         annotation.id.startsWith("optimistic-")
       ) {
@@ -2623,7 +2791,7 @@ function PageStrokeOverlay({
       }
       onSelectAnnotation(annotation.id);
       textEditCaretRef.current = caretAt;
-      setTextEdit({ annotationId: annotation.id, value: text.value });
+      setTextEdit({ annotationId: annotation.id, value: withStampFormat(annotation.stroke).text!.value });
     },
     [canMutate, onSelectAnnotation, setTextEdit],
   );
@@ -2689,7 +2857,7 @@ function PageStrokeOverlay({
   } | null>(null);
 
   const isDrawingToolActive = isDrawingTool(activeTool);
-  const isShapeToolActive = isShapeTool(activeTool) || activeTool === "hyperlink";
+  const isShapeToolActive = isShapeTool(activeTool) || activeTool === "hyperlink" || activeTool === "area-redact";
   const isPathToolActive = isClickPathTool(activeTool);
   const isCounterToolActive = activeTool === "counter";
   // Nightly tools read the release channel only after hydration.
@@ -2712,13 +2880,15 @@ function PageStrokeOverlay({
   );
   usePageGridStep(svgRef, pageScale);
   const isStampToolActive = activeTool === "stamp";
-  const isTextHighlightActive = activeTool === "text-highlight";
+  // A mouse or pen picks the words themselves (finishTextDrag); a finger drags over them here.
+  const isTextHighlightActive = activeTool === "text-highlight" && !deviceCanHover();
   const pageTextRef = useRef<PageTextData | null>(null);
   const highlightDragRef = useRef<{
     start: StrokePoint;
     end: StrokePoint;
     pointerId: number;
   } | null>(null);
+  const washesWords = highlighterStyle.textMarkupKind === "redact" || highlighterStyle.textMarkupKind === "remove";
   const [highlightPreview, setHighlightPreview] = useState<PctRect[] | null>(null);
   const isTextToolActive =
     activeTool === "text" ||
@@ -2778,6 +2948,7 @@ function PageStrokeOverlay({
   // phone look, as Survey's does: a blue wash, big white grabbers, rotate below.
   const phoneLook = usePhoneLayout();
   const { textSelect: isTextSelectMode, choose: chooseSelectMode, armTool } = useSelectionMode();
+  const readonly = useIsReadonly();
   const partialEraserActive = isEraserTool && eraserMode === "partial";
   const fullEraserActive = isEraserTool && eraserMode === "entire";
   const [eraserTrail, setEraserTrail] = useState<StrokePoint[] | null>(null);
@@ -4245,7 +4416,7 @@ function PageStrokeOverlay({
       const calloutPress = calloutPressRef.current;
       if (calloutPress && calloutPress.pointerId === e.pointerId) {
         const point = eventToPercent(e);
-        if (point) setCalloutPreview({ tip: calloutPress.tip, end: point });
+        if (point) setCalloutPreview(calloutDragged(calloutPress.tip, point, pageRect) ? { tip: calloutPress.tip, end: point } : null);
         return;
       }
       const highlightDrag = highlightDragRef.current;
@@ -4688,13 +4859,8 @@ function PageStrokeOverlay({
         setCalloutPreview(null);
         if (pageRect.w <= 0 || pageRect.h <= 0) return;
         const end = eventToPercent(e) ?? calloutPress.tip;
-        const dragged =
-          Math.hypot(
-            (end.xPct - calloutPress.tip.xPct) * pageRect.w,
-            (end.yPct - calloutPress.tip.yPct) * pageRect.h,
-          ) > 10;
-        if (!dragged && drawPress) {
-          applyDrawPress(drawPress);
+        if (!calloutDragged(calloutPress.tip, end, pageRect)) {
+          if (drawPress) applyDrawPress(drawPress);
           return;
         }
         const { box, knee } = newCalloutPlace(calloutPress.tip, end, pageRect);
@@ -4718,21 +4884,7 @@ function PageStrokeOverlay({
           pageTextRef.current = data;
           const pick = pickTextBetween(data, highlightDrag.start, end);
           if (!pick) return;
-          const stroke = textHighlightStroke(
-            pick,
-            highlighterStyle.color,
-            highlighterStyle.textMarkupKind ?? "highlight",
-            highlighterStyle.opacity,
-          );
-          onTextCreate({
-            pageKey,
-            floorId,
-            pageIndex,
-            kind: "highlighter",
-            points: stroke.points,
-            pointerId: -1,
-            shapeStroke: stroke,
-          });
+          onTextDrag([{ pageKey, text: pick.text, rects: pick.rects }]);
         });
         return;
       }
@@ -4935,12 +5087,27 @@ function PageStrokeOverlay({
             linkRequests.send({ walkthroughId, kind: "box", pageKey, box });
             return null;
           }
+          if (stroke.shapeTool === "area-redact") {
+            const rects = [{
+              left: Math.min(start.xPct, end.xPct),
+              top: Math.min(start.yPct, end.yPct),
+              right: Math.max(start.xPct, end.xPct),
+              bottom: Math.max(start.yPct, end.yPct),
+            }];
+            const [{ left, top, right, bottom }] = rects;
+            if ((right - left) * pageRect.w < AREA_REDACT_MIN_PX || (bottom - top) * pageRect.h < AREA_REDACT_MIN_PX) return null;
+            // The mark is saved, then the card asks whether to cut it out.
+            if (walkthroughId) redactionRequests.send({ walkthroughId, marks: [{ id: crypto.randomUUID(), pageKey, rects }] });
+            const mark = textHighlightStroke({ text: "", rects }, REDACTION_OUTLINE.color, "redact");
+            return { ...stroke, points: mark.points, shapeStroke: mark };
+          }
           if (!bigEnoughShape(drawnShapeKindTool(stroke.shapeTool!), start, end, pageRect, pageSizePt ?? undefined)) return null;
           const shapeStroke = shapeDraftStroke({
             tool: drawnShapeKindTool(stroke.shapeTool!),
             start,
             end,
             constrain: !snapsNow && e.shiftKey,
+            lineInside: true,
             pageWidth: pageRect.w,
             pageHeight: pageRect.h,
             color: penStyle.color,
@@ -5186,6 +5353,7 @@ function PageStrokeOverlay({
           start: liveStroke.points[0],
           end: liveStroke.points[liveStroke.points.length - 1]!,
           constrain: shapeConstrain,
+          lineInside: true,
           pageWidth: pageRect.w,
           pageHeight: pageRect.h,
           color: penStyle.color,
@@ -5227,6 +5395,8 @@ function PageStrokeOverlay({
       const before = pickedBeforePressRef.current;
       const wasPicked = before.length < 2 || before[0]!.has(annotation.id);
       if (doubleClickEditsText(activeTool, wasPicked, pointerType)) beginTextEdit(annotation, { x: event.clientX, y: event.clientY });
+    } else if (stroke.link && walkthroughId && isTextLink(stroke)) {
+      linkRequests.send({ walkthroughId, kind: "follow", link: stroke.link });
     } else if (addCornerAt(annotation.id, event)) {
       return;
     } else if (
@@ -5413,7 +5583,8 @@ function PageStrokeOverlay({
         : 0;
     setTextEdit(null);
     const annotation = annotations.find((candidate) => candidate.id === activeEdit.annotationId);
-    const stroke = annotation?.stroke as CanonicalAnnotationStroke | undefined;
+    const saved = annotation?.stroke as CanonicalAnnotationStroke | undefined;
+    const stroke = saved && withStampFormat(saved, stampBoxPx(saved, pageRect.w, pageRect.h));
     const value = activeEdit.value.trim();
     if (!annotation || !stroke?.text) return;
     // Every word taken out: the box goes (one undo brings it back), as
@@ -5457,9 +5628,13 @@ function PageStrokeOverlay({
     return () => window.removeEventListener("pointerdown", onOutsidePointerDown, true);
   }, [textEditAnnotationId]);
 
-  const editedAnnotation = textEdit
+  const savedEdited = textEdit
     ? annotations.find((candidate) => candidate.id === textEdit.annotationId) ?? null
     : null;
+  const editedAnnotation = savedEdited && {
+    ...savedEdited,
+    stroke: withStampFormat(savedEdited.stroke, stampBoxPx(savedEdited.stroke, pageRect.w, pageRect.h)),
+  };
   const fittedEditedStroke = editedAnnotation
     ? withFittedTextBoxHeight(
         editedAnnotation.stroke as CanonicalAnnotationStroke,
@@ -6183,7 +6358,8 @@ function PageStrokeOverlay({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [heldPointerId]);
-  const selectionGesture = (transformSession !== null && transformDragging) || movedWithNodes || pdfPick.dragging;
+  const [textRangeHeld, setTextRangeHeld] = useState(false);
+  const selectionGesture = (transformSession !== null && transformDragging) || movedWithNodes || pdfPick.dragging || textRangeHeld;
   // Survey w58: Cmd / Ctrl held hides the resize grabbers (rotate stays),
   // never pulling one out from under a resize already in progress.
   const modifierMove =
@@ -6217,6 +6393,9 @@ function PageStrokeOverlay({
   const resizeHandlesAllowed = Boolean(
     selectedBBox && !pinDotOnly && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine,
   );
+  // Words marked on the sheet show a wash and their two ends, no frame.
+  const wordsPicked = Boolean(selectedStroke?.textMarkup && selectedStroke.textMarkup.kind !== "redact");
+  const textRangePicked = wordsPicked && showsPick && canEditSelected && !selectedLocked && !suiteGroup;
   // Survey's turn and scale keys (Drawboard's Ctrl + arrows) for the one
   // picked mark on this page: Cmd/Ctrl + Left / Right turn it, Up / Down
   // scale it about its centre. Each press is one save and one Undo step.
@@ -6236,7 +6415,7 @@ function PageStrokeOverlay({
           center,
           // The same marks the rotate grabber and the resize grabbers serve.
           canTurn: !selectedAnnotation.stroke.locked && !(
-            selectedStroke.textMarkup || selectedStroke.counter || (selectedStroke.text && selectedStroke.text.kind !== "text") ||
+            selectedStroke.textMarkup || selectedStroke.counter || selectedStroke.text?.kind === "callout" ||
             selectedPoly || selectedLine
           ),
           canScale: !selectedAnnotation.stroke.locked && resizeHandlesAllowed,
@@ -6396,7 +6575,7 @@ function PageStrokeOverlay({
   // and on every member of a pick of more than one. It lies over the ink; a
   // cloud's lies under it, so only its rim shows.
   const hoverGlow = (underInk: boolean) =>
-    shouldPaintAnnotations && (glowsOnHover || showsPick) && !selectionGesture
+    shouldPaintAnnotations && (glowsOnHover || showsPick) && (!selectionGesture || textRangeHeld)
       ? annotations.flatMap((a) => {
           const isPicked = selectedAnnotationIds.has(a.id);
           const isTextMarkup = Boolean(a.stroke.textMarkup);
@@ -6494,22 +6673,20 @@ function PageStrokeOverlay({
       >
         {highlightPreview ? (
           <g data-text-highlight-preview="" pointerEvents="none" style={highlighterStyle.textMarkupKind ? undefined : { mixBlendMode: "multiply" }}>
-            {highlightPreview.map((rect, index) => (
-              <TextMarkupBand
-                key={index}
-                kind={highlighterStyle.textMarkupKind ?? "highlight"}
-                left={rect.left * pageRect.w}
-                top={rect.top * pageRect.h}
-                width={(rect.right - rect.left) * pageRect.w}
-                height={(rect.bottom - rect.top) * pageRect.h}
-                color={highlighterStyle.color}
-                opacity={highlighterStyle.textMarkupKind ? 1 : (highlighterStyle.opacity ?? TEXT_HIGHLIGHT_OPACITY)}
-              />
-            ))}
+            <TextMarkupShape
+              kind={textLineKind(highlighterStyle.textMarkupKind) ?? "highlight"}
+              boxes={textMarkupBoxes(highlightPreview.map(quadFromRect), pageRect.w, pageRect.h)}
+              color={washesWords ? liveDragPaint(highlighterStyle.textMarkupKind) : highlighterStyle.color}
+              opacity={washesWords ? 1 : (highlighterStyle.opacity ?? TEXT_HIGHLIGHT_OPACITY)}
+              unitScale={cloudUnitScale}
+            />
           </g>
         ) : null}
         {hoverGlow(true)}
         {/* Saved and preview ink. The SVG hit paths are above the pin layer. */}
+        {shouldPaintAnnotations ? (
+          <SolidHighlights marks={annotations} pageRect={pageRect} unitScale={cloudUnitScale} />
+        ) : null}
         {shouldPaintAnnotations
           ? [...copyOrigins, ...annotations].map((a) => {
               return (
@@ -6568,10 +6745,11 @@ function PageStrokeOverlay({
               y={paddedSelectedBBox.top}
               width={paddedSelectedBBox.width}
               height={paddedSelectedBBox.height}
-              fill={suiteMatch && !suiteGroup && resizeHandlesAllowed ? PICK_FRAME_FILL : "none"}
+              fill={suiteMatch && !suiteGroup && (resizeHandlesAllowed || wordsPicked) ? PICK_FRAME_FILL : "none"}
               stroke={
                 suiteMatch
                   ? suiteGroup ||
+                    wordsPicked ||
                     !suiteFrame?.frame ||
                     (selectedLine && !selectedLocked && !modifierMove) ||
                     // A cloud polyline keeps its frame beside its corners.
@@ -6627,7 +6805,8 @@ function PageStrokeOverlay({
         {liveStroke?.shapeTool === "hyperlink" && liveShapeStroke ? (
           <LinkBox stroke={{ ...liveShapeStroke, ...linkPreviewLook() }} width={pageRect.w} height={pageRect.h} />
         ) : null}
-        {liveStroke && liveStroke.shapeTool !== "hyperlink" && pageRect.w > 0 ? (() => {
+        {liveStroke?.shapeTool === "area-redact" && liveShapeStroke ? <AreaRedactBox points={liveShapeStroke.points} width={pageRect.w} height={pageRect.h} /> : null}
+        {liveStroke && liveStroke.shapeTool !== "hyperlink" && liveStroke.shapeTool !== "area-redact" && pageRect.w > 0 ? (() => {
           const liveVariablePath =
             !liveStroke.shapeTool &&
             liveStroke.kind === "pen" &&
@@ -6951,7 +7130,7 @@ function PageStrokeOverlay({
                 Math.min(...editedRing.map((point) => point.yPct))) *
                 pageRect.h,
             );
-          const editKind = editedAnnotation.stroke.text.kind === "callout" ? "callout" : "text";
+          const editKind = editedAnnotation.stroke.text.kind;
           const editMeasuredHeight = measureTextBoxHeightPx({
             value: textEdit.value,
             boxWidthPx: editWidth,
@@ -7034,10 +7213,17 @@ function PageStrokeOverlay({
                 wordBreak: "break-word",
                 ...typedBoxLook(textBoxFrame(editKind, editedAnnotation.stroke.color, editedAnnotation.stroke.text.format)),
                 color: editedAnnotation.stroke.color,
-                padding: textBoxPaddingPx(editKind, editedAnnotation.stroke.text.format),
+                padding: typedTextPadding({
+                  value: textEdit.value,
+                  boxWidthPx: editWidth,
+                  boxHeightPx: editHeight,
+                  fontSizePx: editedAnnotation.stroke.text.fontSizePx,
+                  kind: editKind,
+                  format: editedAnnotation.stroke.text.format,
+                }),
                 fontFamily: "Helvetica, Arial, sans-serif",
                 fontSize: `${editedAnnotation.stroke.text.fontSizePx}px`,
-                lineHeight: TEXT_BOX_LINE_HEIGHT,
+                lineHeight: textLineHeight(editKind),
                 ...textFormatStyle(editedAnnotation.stroke.text.format),
               }}
             />
@@ -7113,10 +7299,17 @@ function PageStrokeOverlay({
               wordBreak: "break-word",
               ...typedBoxLook(draftFrame),
               color: textStyle.color,
-              padding: textBoxPaddingPx(textDraft.kind, textStyle.textFormat),
+              padding: typedTextPadding({
+                value: textDraft.value,
+                boxWidthPx: draftBox.w,
+                boxHeightPx: draftBox.h,
+                fontSizePx: textStyle.widthPx,
+                kind: textDraft.kind,
+                format: textStyle.textFormat,
+              }),
               fontFamily: "Helvetica, Arial, sans-serif",
               fontSize: `${textStyle.widthPx}px`,
-              lineHeight: TEXT_BOX_LINE_HEIGHT,
+              lineHeight: textLineHeight(textDraft.kind),
               ...textFormatStyle(textStyle.textFormat),
             }}
           />
@@ -7211,6 +7404,10 @@ function PageStrokeOverlay({
             setCalibrating(false);
           }}
         />
+      ) : null}
+
+      {shouldPaintAnnotations && walkthroughId ? (
+        <MarkLinks walkthroughId={walkthroughId} annotations={annotations} readonly={readonly} pan={isPanTool} pageNumberOf={pageNumberOf} />
       ) : null}
 
       {shouldPaintAnnotations &&
@@ -7370,6 +7567,22 @@ function PageStrokeOverlay({
           />
         ) : null}
         </>
+      ) : null}
+      {textRangePicked && selectedAnnotation && !modifierMove ? (
+        <TextRangeHandles
+          key={selectedAnnotation.id}
+          stroke={selectedAnnotation.stroke}
+          pageKey={pageKey}
+          width={pageRect.w}
+          height={pageRect.h}
+          scale={handleScale}
+          look={frameLook}
+          hidden={selectionGesture}
+          onHold={setTextRangeHeld}
+          toPage={(clientX, clientY) => (svgRef.current ? clientPointInSvg(svgRef.current, clientX, clientY) : null)}
+          onPreview={(stroke) => onPreviewStrokes(stroke ? new Map([[selectedAnnotation.id, stroke]]) : null)}
+          onCommit={(stroke) => onUpdateAnnotation(savedAnnotation(selectedAnnotation), stroke)}
+        />
       ) : null}
       {showsPick && canEditSelected && selectedAnnotation && selectedStroke?.counter && pinDotOnly && !selectedLocked && !suiteGroup ? (
         <CounterTurnHandle
@@ -7726,8 +7939,7 @@ function PageStrokeOverlay({
       selectedAnnotation &&
       selectedStroke &&
       selectedBBox &&
-      pickedInAll === 1 &&
-      !selectedStroke.textMarkup ? (
+      pickedInAll === 1 ? (
         <OwnMarksQuickBar
           walkthroughId={walkthroughId}
           marks={[selectedAnnotation]}
@@ -7951,6 +8163,6 @@ function arrangeMenuItems(
  * Ends pill can change both heads. Arrows drawn before keep their own kind.
  */
 function drawnShapeKindTool(tool: NonNullable<LiveStroke["shapeTool"]>): ShapeToolId {
-  if (tool === "hyperlink") return "shape-rect";
+  if (tool === "hyperlink" || tool === "area-redact") return "shape-rect";
   return tool === "shape-arrow" ? "shape-line" : tool;
 }

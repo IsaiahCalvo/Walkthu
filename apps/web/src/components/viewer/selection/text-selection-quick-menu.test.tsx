@@ -2,8 +2,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { TextSelectionQuickMenu } from "./text-selection-quick-menu";
+import { useLiveTextPick } from "./use-live-text-pick";
 
-const colors = { highlight: "#ffff00", underline: "#ff0000", squiggly: "#ff0000", strikeout: "#ff0000" };
+const paints = { highlight: { color: "#ffff00" }, underline: { color: "#ff0000" }, squiggly: { color: "#ff0000" }, strikeout: { color: "#ff0000" } };
 const onMark = vi.fn();
 
 beforeEach(() => {
@@ -30,8 +31,17 @@ function pick() {
   });
 }
 const menu = () => screen.queryByRole("toolbar", { name: "Text selection actions" });
-const mount = (active: Parameters<typeof TextSelectionQuickMenu>[0]["activeKinds"] = () => []) =>
-  render(<TextSelectionQuickMenu owner="walk" colors={colors} activeKinds={active} onMark={onMark} />);
+type Props = Parameters<typeof TextSelectionQuickMenu>[0];
+function Menu({ activeKinds, quiet }: Pick<Props, "activeKinds" | "quiet">) {
+  return <TextSelectionQuickMenu owner="walk" live={useLiveTextPick("walk")} quiet={quiet} paints={paints} activeKinds={activeKinds} onMark={onMark} />;
+}
+const mount = (active: Props["activeKinds"] = () => [], quiet = false) => render(<Menu activeKinds={active} quiet={quiet} />);
+
+it("stays away while the hyperlink box is open on the same words", () => {
+  mount(() => [], true);
+  pick();
+  expect(menu()).toBeNull();
+});
 
 it("offers the marks over picked words, and lets the words go after one", () => {
   mount();

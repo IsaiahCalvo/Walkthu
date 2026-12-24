@@ -1,12 +1,11 @@
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
-import { textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
+import { textBoxPaddingPx, textBoxPaddingYPx, textFont, textLineHeight, type TextFormat } from "@/lib/text-format";
 import { calloutTip, withCalloutLeader } from "./callout-leader";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import type { StrokePoint } from "./stroke-path";
 
-export const TEXT_BOX_LINE_HEIGHT = 1.25;
-/** Survey gives each line of a text box 1.16 x 1.13 of its size; the box is that tall. */
-const TEXT_BOX_LINE_ROOM = 1.16 * 1.13;
+/** A callout's box is this much taller than its lines, times the font size, so a g or a y clears its border. */
+const CALLOUT_DESCENDER_ROOM = 0.35;
 export const TEXT_BOX_MIN_WIDTH_PX = 120;
 export const TEXT_BOX_DEFAULT_WIDTH_PCT = 0.22;
 export const TEXT_BOX_MAX_WIDTH_PCT = 0.42;
@@ -164,7 +163,7 @@ export function textWordRects(
   text: NonNullable<CanonicalAnnotationStroke["text"]>,
 ): TextRingFrame[] {
   const { kind, value, format, fontSizePx } = text;
-  if (kind === "stamp") {
+  if (kind === "stamp" && !format) {
     const { lines, fontSize, lineStep, bold } = stampLayout(value, box.w, box.h, fontSizePx);
     const first = box.y + (box.h - (lines.length - 1) * lineStep - fontSize) / 2;
     return lines.map((line, index) => {
@@ -177,9 +176,10 @@ export function textWordRects(
   const measure = (str: string) => measureBrowserTextWidthPx(str, fontSizePx, format)
     ?? estimateTextWidthPx(str, fontSizePx, format);
   const lines = wrappedLinesWithMeasurer(value, width, measure);
-  const height = fontSizePx * TEXT_BOX_LINE_HEIGHT;
-  const spare = box.h - pad * 2 - height * lines.length;
-  const top = box.y + pad + (format?.verticalAlign === "middle" ? spare / 2 : format?.verticalAlign === "bottom" ? spare : 0);
+  const height = fontSizePx * textLineHeight(kind);
+  const padY = textBoxPaddingYPx(kind, format);
+  const spare = box.h - padY * 2 - height * lines.length;
+  const top = box.y + padY + (format?.verticalAlign === "middle" ? spare / 2 : format?.verticalAlign === "bottom" ? spare : 0);
   const words: TextRingFrame[] = [];
   lines.forEach((line, i) => {
     const y = top + height * i + (height - fontSizePx) / 2;
@@ -239,7 +239,7 @@ export function measureTextBoxHeightPx(options: {
   value: string;
   boxWidthPx: number;
   fontSizePx: number;
-  kind: "text" | "callout";
+  kind: "text" | "callout" | "stamp";
   format?: TextFormat;
 }): number {
   const { value, boxWidthPx, fontSizePx, kind, format } = options;
@@ -247,9 +247,26 @@ export function measureTextBoxHeightPx(options: {
   // Reserve 2px horizontally for subpixel rounding / kerning variance between textarea and SVG div.
   const innerWidthPx = Math.max(1, boxWidthPx - pad * 2 - 2);
   const lines = countWrappedLines(value, innerWidthPx, fontSizePx, format);
-  if (kind === "text") return lines * fontSizePx * TEXT_BOX_LINE_ROOM + pad * 2;
-  const bottomSafetyPx = Math.max(6, Math.ceil(fontSizePx * 0.35));
-  return Math.ceil(lines * fontSizePx * TEXT_BOX_LINE_HEIGHT + pad * 2 + bottomSafetyPx);
+  const room = lines * textLineHeight(kind) + (kind === "callout" ? CALLOUT_DESCENDER_ROOM : 0);
+  return room * fontSizePx + textBoxPaddingYPx(kind, format) * 2;
+}
+
+/** The padding that holds words where they are drawn while they are typed: a textarea has no middle or foot of its own. */
+export function typedTextPadding(options: {
+  value: string;
+  boxWidthPx: number;
+  boxHeightPx: number;
+  fontSizePx: number;
+  kind: "text" | "callout" | "stamp";
+  format?: TextFormat;
+}): string {
+  const { value, boxWidthPx, boxHeightPx, fontSizePx, kind, format } = options;
+  const pad = textBoxPaddingPx(kind, format);
+  const padY = textBoxPaddingYPx(kind, format);
+  const share = format?.verticalAlign === "middle" ? 0.5 : format?.verticalAlign === "bottom" ? 1 : 0;
+  const words = share && countWrappedLines(value, boxWidthPx - pad * 2, fontSizePx, format) * fontSizePx * textLineHeight(kind);
+  const spare = Math.max(0, boxHeightPx - padY * 2 - words) * share;
+  return `${padY + spare}px ${pad}px ${padY}px`;
 }
 
 /**
@@ -403,6 +420,18 @@ export function textBoxRingFrame(
   };
 }
 
+/** A stamp's box in page px; undefined for any other mark. */
+export function stampBoxPx(
+  stroke: { points: StrokePoint[]; geometry?: CanonicalAnnotationStroke["geometry"]; text?: { kind: string } },
+  pageWidth: number,
+  pageHeight: number,
+): { width: number; height: number } | undefined {
+  if (stroke.text?.kind !== "stamp") return undefined;
+  const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : stroke.points;
+  const frame = ring && textBoxRingFrame(ring, pageWidth, pageHeight);
+  return frame ? { width: frame.w, height: frame.h } : undefined;
+}
+
 function round6(value: number): number {
   return Math.round(value * 1_000_000) / 1_000_000;
 }
@@ -423,7 +452,7 @@ export function fitTextBoxRingToContent(options: {
   pageHeight: number;
   value: string;
   fontSizePx: number;
-  kind: "text" | "callout";
+  kind: "text" | "callout" | "stamp";
   format?: TextFormat;
   extraMinHeightPx?: number;
 }): StrokePoint[] {
@@ -542,8 +571,8 @@ function clearNewlyCoveredTip(
 
 /**
  * Returns a text or callout stroke whose box ring (and callout leader) is at
- * least tall enough to fit all wrapped lines without clipping. Stamps,
- * non-text strokes, and already-tall-enough boxes are returned unchanged
+ * least tall enough to fit all wrapped lines without clipping. Stamps saved
+ * without a format, non-text strokes, and already-tall-enough boxes are returned unchanged
  * (preserving object identity).
  */
 export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
@@ -553,7 +582,7 @@ export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
   options?: { extraMinHeightPx?: number; value?: string },
 ): T {
   const text = stroke.text;
-  if (!text || text.kind === "stamp" || !(pageWidth > 0) || !(pageHeight > 0)) {
+  if (!text || (text.kind === "stamp" && !text.format) || !(pageWidth > 0) || !(pageHeight > 0)) {
     return stroke;
   }
   const geometry =
@@ -573,7 +602,7 @@ export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
     pageHeight,
     value,
     fontSizePx: text.fontSizePx,
-    kind: text.kind === "callout" ? "callout" : "text",
+    kind: text.kind,
     format: text.format,
     extraMinHeightPx: options?.extraMinHeightPx,
   });
