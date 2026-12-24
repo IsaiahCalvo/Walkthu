@@ -47,7 +47,7 @@ export function ProjectAppFiles({
   const plural = title.toLowerCase().replace(app.toLowerCase(), app);
   return (
     <section aria-label={title} className="min-w-0">
-      <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
+      <h3 className={`mb-1 flex h-7 items-center gap-1.5 ${LABEL}`}>
         {title}
         <span className="font-normal tabular-nums">{files.length}</span>
       </h3>
@@ -69,7 +69,7 @@ export function ProjectAppFiles({
           ))}
         </ul>
       ) : (
-        <p className={`px-2.5 py-2 ${PAGE_COUNT}`}>
+        <p className={`flex min-h-11 items-center px-2.5 py-1 ${PAGE_COUNT}`}>
           {searching && total ? `No ${plural} match your search.` : nothing ?? `No ${plural} in this project yet.`}
         </p>
       )}
@@ -106,12 +106,12 @@ function AppFileRow({ app, file, project, selected, busy, importing, error, onIm
       id={selected ? `project-doc-${file.id}` : undefined}
       aria-current={selected ? "true" : undefined}
       data-app-file={file.id}
-      className={`border-b border-[var(--rule)] last:border-b-0 ${selected ? "bg-[var(--bg-elev-3)]" : ""}`}
+      className={`home-file-row relative ${selected ? "bg-[var(--bg-elev-3)]" : ""}`}
     >
-      <div className="flex min-h-11 min-w-0 items-center gap-2.5 px-2.5 py-1 phone:flex-wrap phone:gap-y-1.5 phone:py-2">
+      <div className="flex min-h-11 min-w-0 items-center gap-3 pl-[46px] pr-2.5 phone:flex-wrap phone:gap-x-2.5 phone:pl-2.5 phone:gap-y-1.5 phone:py-2">
         <span aria-hidden="true" className="grid w-10 flex-none place-items-center text-[var(--ink-muted)] phone:w-6"><HomeIcon name="document" size={16} /></span>
         <span className="min-w-0 flex-1 truncate text-[12px] leading-[16px] text-[var(--ink)] phone:text-[13px] phone:font-semibold" data-tip={file.name}>{file.name}</span>
-        <span className="flex flex-none items-center gap-2 phone:w-full phone:pl-[34px]">
+        <span className="flex flex-none items-center gap-1.5 phone:w-full phone:pl-[34px]">
           <a className={BUTTON} href={openHref(app, file, project.id)} target="_blank" rel="noreferrer">Open in {app}</a>
           {href ? <Link className={`${BUTTON} min-w-[76px]`} href={href}>Import</Link> : (
             <button
@@ -126,7 +126,7 @@ function AppFileRow({ app, file, project, selected, busy, importing, error, onIm
           )}
         </span>
       </div>
-      {error ? <p role="alert" className="px-2.5 pb-2 pl-[60px] text-[12px] leading-[1.4] text-[var(--danger-text)] phone:pl-11">{failureWords("Could not import this Survey document", error)}</p> : null}
+      {error ? <p role="alert" className="px-2.5 pb-2 pl-[98px] text-[12px] leading-[1.4] text-[var(--danger-text)] phone:pl-11">{failureWords("Could not import this Survey document", error)}</p> : null}
     </li>
   );
 }

@@ -6,7 +6,7 @@
 .project-page { container: project-page / inline-size; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .project-page__body { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 184px; }
 .project-page__panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
-.project-page-team { min-width: 0; background: var(--bg-canvas-deep); min-height: 0; overflow-y: auto; padding: 10px 14px; border-left: 1px solid var(--border); }
+.project-page-team { min-width: 0; background: var(--bg-canvas-deep); min-height: 0; overflow-y: auto; padding: 12px; border-left: 1px solid var(--border); }
 @container project-page (max-width: 600px) {
   .project-page__body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .project-page-team { max-height: 240px; border-left: 0; border-top: 1px solid var(--border); }
