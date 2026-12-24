@@ -1,0 +1,35 @@
+/* The page's form fields look as Survey's layer draws them. The older plan
+   viewer brings pdf.js's own stylesheet along, which would add a second tick,
+   its own sizes, blue fills, hover borders and red outlines on top. */
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :is(input, textarea, select) {
+  background-image: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  /* Page units: the layer scales the control onto the page. */
+  width: calc(var(--pdf-widget-page-w, 0) * 1px);
+  height: calc(var(--pdf-widget-page-h, 0) * 1px);
+}
+
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  background-color: rgba(60, 130, 255, 0.06);
+}
+
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > input:is([type="checkbox"], [type="radio"]) {
+  background-color: #fff;
+}
+
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > input:checked::before,
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > input:checked::after {
+  content: none;
+}
+
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > select {
+  appearance: auto;
+}
+
+/* People who can only look: the words read as on paper, and the page takes the press. */
+[data-form-fields][data-form-fields] .pdfjsFormLayer.annotationLayer section > :disabled {
+  color: #111;
+  opacity: 1;
+}

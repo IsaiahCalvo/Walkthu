@@ -1,4 +1,5 @@
 import { createNodeAction } from "@/app/actions/node-actions";
+import { sendFormValues } from "@/components/viewer/form-fields/form-values-store";
 import { getLayersSnapshot, layersWaiting, startLayers } from "@/components/viewer/layers/layers-store";
 import { startComments, stopComments } from "@/components/viewer/comments/comments-store";
 import { confirmPlacedNode } from "@/components/viewer/pin-layer/confirm-placed-node";
@@ -118,6 +119,7 @@ export async function sendWaiting(walkthroughId: string): Promise<number> {
     await flushPendingGlobalMedia(walkthroughId);
     await flushPendingRecordings(walkthroughId);
     if (layersWaiting(walkthroughId)) startLayers(walkthroughId);
+    await sendFormValues(walkthroughId);
     if (commentsWait(walkthroughId)) await sendComments(walkthroughId);
   }
   const left = await countUnsent(walkthroughId);

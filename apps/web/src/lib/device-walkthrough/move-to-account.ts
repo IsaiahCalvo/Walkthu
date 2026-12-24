@@ -8,6 +8,7 @@
 
 import { normalizeAnnotationStroke, type AnnotationMutationResult } from "@/lib/annotation-mutation";
 import type { AnnotationLayerState } from "@/lib/annotation-layers";
+import type { FormValueRow } from "@/lib/form-values";
 import type { PageOrderReference } from "@/lib/page-order";
 import type { ImportedPdfAnnotationEditProposal } from "@/lib/imported-pdf-annotation-edit-contract";
 import type { DeviceAnnotation, DeviceMove, DeviceWalkthrough } from "./model";
@@ -37,6 +38,8 @@ export type MoveDeps = {
     mutationId: string;
     edits: ImportedPdfAnnotationEditProposal[];
   }) => Promise<{ ok: boolean }>;
+  /** Hands typed form fields to the account's walk. True once they can't be lost. */
+  saveFormValues: (walkthroughId: string, rows: FormValueRow[]) => Promise<boolean>;
   readFile: (id: string) => Promise<DeviceWalkthrough | null>;
   readBytes: (id: string) => Promise<ArrayBuffer | null>;
   saveProgress: (id: string, move: DeviceMove) => Promise<boolean>;
@@ -228,6 +231,14 @@ export async function moveDeviceWalkthroughToAccount(id: string, deps: MoveDeps)
     });
     if (!result.ok) return failed();
     if (!(await keep({ ...current(), editPagesSaved: [...current().editPagesSaved, pageIndex] }))) return failed();
+  }
+
+  // What was typed into the PDF's own form fields. The file was read when the
+  // move began, so ask again for anything typed since.
+  const formValues = (await deps.readFile(id))?.formValues ?? file.formValues ?? [];
+  if (formValues.length) {
+    const rows = formValues.map((row) => ({ ...row, assetId: current().assetId }));
+    if (!(await deps.saveFormValues(walkthroughId, rows))) return failed();
   }
 
   // Everything is in the account. A copy left here would only confuse.

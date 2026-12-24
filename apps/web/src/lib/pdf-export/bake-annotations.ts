@@ -42,6 +42,7 @@ import {
   resolveExportPageRotations,
   type ExportPageLayout,
 } from "./page-layout-export";
+import type { FormValueRow } from "@/lib/form-values";
 
 export type BakeAudit = {
   totalConsidered: number;
@@ -60,6 +61,8 @@ export type BakeOptions = {
   pageLayout?: ExportPageLayout;
   /** The walk's own note (the Notes panel), printed before the Node notes (KAL-960). */
   walkNote?: string;
+  /** What was typed into the PDF's own form fields. */
+  formValues?: readonly FormValueRow[];
 };
 
 export type BakeResult = { bytes: Uint8Array; audit: BakeAudit };
@@ -302,6 +305,10 @@ export async function bakeAnnotationsIntoPdf(
   // are rejected even when the saved-annotation snapshot is empty or touches
   // only a different page.
   enforceSourceNativeAnnotationLimit(pdfDoc);
+  // First, so a copied page carries the filled-in fields too.
+  if (options.formValues?.length) {
+    (await import("./form-values-export")).writeFormValues(pdfDoc, options.formValues);
+  }
   const images = await embedImages(pdfDoc, allAnnotations);
   throwIfPdfExportAborted(options.signal);
   const pageLayout = resolveExportPageLayout(options.pageLayout, pageCount);

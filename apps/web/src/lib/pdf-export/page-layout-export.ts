@@ -1,5 +1,6 @@
-import { PDFArray, PDFDict, PDFName, PDFRef, degrees } from "pdf-lib";
-import type { PDFDocument } from "pdf-lib";
+import { LineCapStyle, PDFArray, PDFDict, PDFName, PDFRef, degrees, rgb } from "pdf-lib";
+import type { PDFDocument, PDFPage } from "pdf-lib";
+import { drawPaperOnPdfPage, pagePaperMarks } from "@/vendor/survey-viewer/src/utils/blankPagePaper.js";
 import {
   addedPages,
   blankPageSizePt,
@@ -56,6 +57,11 @@ export function resolveExportPageRotations(
 /** Where each added page landed, and which file page a copy was copied from. */
 export type PlacedExportPages = Map<number, { at: number; copyOf?: number }>;
 
+/** A Template page's lines, as its page shows them. */
+export function drawPagePaper(page: PDFPage, paper: string | undefined) {
+  if (paper) drawPaperOnPdfPage(page, pagePaperMarks(paper, page.getSize()), { rgb, LineCapStyle });
+}
+
 /**
  * Adds the added pages the layout shows to the end of the file and returns
  * where each one landed. A blank page is empty and sized like the page its
@@ -80,13 +86,13 @@ export async function appendAddedExportPages(
     if (added.blank) {
       const picked = blankPageSizePt(added);
       if (picked) {
-        pdfDoc.addPage([picked.widthPt, picked.heightPt]);
+        drawPagePaper(pdfDoc.addPage([picked.widthPt, picked.heightPt]), added.paper);
         placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1 });
         continue;
       }
       const { width, height } = source.getSize();
       const turned = source.getRotation().angle % 180 !== 0;
-      pdfDoc.addPage(turned ? [height, width] : [width, height]);
+      drawPagePaper(pdfDoc.addPage(turned ? [height, width] : [width, height]), added.paper);
       placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1 });
     } else {
       const [copy] = await pdfDoc.copyPages(pdfDoc, [added.sourcePageIndex]);

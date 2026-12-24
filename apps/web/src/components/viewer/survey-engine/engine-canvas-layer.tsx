@@ -22,6 +22,7 @@ import { useSelectionMode } from "../selection/selection-mode";
 import { InsertTools } from "../insert-tools/insert-tools";
 import { getMarkupPageSize } from "../markups/markups-store";
 import { StrokeLayer } from "../stroke-layer/stroke-layer";
+import { FormFieldsProvider } from "../form-fields/form-fields-provider";
 import { useIsReadonly } from "../viewer-mode";
 import type { ToolId } from "../viewer-toolbar";
 import { engineScaleToWalkthruScale } from "./coords";
@@ -155,25 +156,27 @@ export function EngineCanvasLayer({
       floors={initialData.floors}
       editsByAssetPage={initialData.importedPdfAnnotationEditsByAssetPage}
     >
-      <EngineViewer
-        viewerId={viewerId}
-        document={sheet}
-        pages={pages}
-        tabActive={isActive}
-        activeTool={activeTool}
-        textSelect={textSelect}
-        selectionOwner={owner}
-        engineRef={engineRef}
-        searchResultsByPage={searchResultsByPage}
-        activeSearchResultId={activeSearchResultId}
-        onDocumentLoaded={() => {
-          onFirstLayout?.();
-          nav.onEngineDocumentLoaded();
-        }}
-        onPageChanged={nav.onEnginePageChanged}
-        onZoomChanged={nav.onEngineZoomChanged}
-        onZoomPhase={nav.onEngineZoomPhase}
-      />
+      <FormFieldsProvider walkthroughId={initialData.id}>
+        <EngineViewer
+          viewerId={viewerId}
+          document={sheet}
+          pages={pages}
+          tabActive={isActive}
+          activeTool={activeTool}
+          textSelect={textSelect}
+          selectionOwner={owner}
+          engineRef={engineRef}
+          searchResultsByPage={searchResultsByPage}
+          activeSearchResultId={activeSearchResultId}
+          onDocumentLoaded={() => {
+            onFirstLayout?.();
+            nav.onEngineDocumentLoaded();
+          }}
+          onPageChanged={nav.onEnginePageChanged}
+          onZoomChanged={nav.onEngineZoomChanged}
+          onZoomPhase={nav.onEngineZoomPhase}
+        />
+      </FormFieldsProvider>
       <PinLayer
         walkthroughId={initialData.id}
         floors={initialData.floors}
