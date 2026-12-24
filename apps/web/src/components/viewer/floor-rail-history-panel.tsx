@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import { AccountNeededNote } from "./account-needed-note";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import Icon from "@/vendor/survey-viewer/src/Icons.jsx";
 import { ensureHistoryPanelStyle } from "@/vendor/survey-viewer/src/components/revisions/historyPanelStyle.js";
@@ -258,9 +259,9 @@ export function HistoryPanel({
   if (deviceFile) {
     return (
       <div className="dh-panel" data-testid="history-panel">
-        <div className="dh-empty">
+        <AccountNeededNote name="history">
           History starts once this file is in an account. Until then, Undo and Redo step through your changes.
-        </div>
+        </AccountNeededNote>
       </div>
     );
   }

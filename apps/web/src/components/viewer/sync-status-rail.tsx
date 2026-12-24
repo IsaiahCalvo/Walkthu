@@ -4,6 +4,7 @@ import { autoUpdate, FloatingPortal, offset, shift, useFloating } from "@floatin
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { SyncStatusView } from "@/lib/sync-status";
+import { signInHereHref } from "@/lib/sign-in-here";
 import { BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
 import { Spinner } from "@/components/spinner";
 import { SIDE_STRIP_BUTTON } from "./side-rail-look";
@@ -51,7 +52,7 @@ export function SyncStatusMenuRow({ walkthroughId }: { walkthroughId: string }) 
         <span className="block text-[var(--text-2)]">{status.message}</span>
       </span>
       {status.signIn ? (
-        <a href={syncSignInHref()} className={BUTTON_PRIMARY} data-state-control>Sign in</a>
+        <a href={signInHereHref()} className={BUTTON_PRIMARY} data-state-control>Sign in</a>
       ) : status.state === "synced" ? null : (
         <button
           type="button"
@@ -167,11 +168,6 @@ export function SyncStatusControl({
   );
 }
 
-/** Sign in, then back to this very page. */
-export function syncSignInHref() {
-  return `/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`;
-}
-
 /** Survey's details card: status summary that wraps, and a round Retry now button. */
 function DetailsCard({
   status,
@@ -213,7 +209,7 @@ function DetailsCard({
         <span className="block text-[var(--text-2)]">{status.message}</span>
       </span>
       {status.signIn ? (
-        <a href={syncSignInHref()} className={BUTTON_PRIMARY} data-state-control>
+        <a href={signInHereHref()} className={BUTTON_PRIMARY} data-state-control>
           Sign in
         </a>
       ) : onRetry ? (

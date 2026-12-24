@@ -10,7 +10,8 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 import { useSyncTracked } from "@/lib/sync-badge-target";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { PHONE_RAIL_BUTTON } from "./phone-rail-look";
-import { RetryIcon, syncSignInHref } from "./sync-status-rail";
+import { signInHereHref } from "@/lib/sign-in-here";
+import { RetryIcon } from "./sync-status-rail";
 import { useSyncStatus } from "./use-sync-status";
 
 // Survey's phone has no tab strip over an open document (AppShell: "The phone
@@ -156,7 +157,7 @@ function RailAccount({ walkthroughId, user }: { walkthroughId: string; user: Non
               {status.state === "synced" ? null : <span className="block">{status.message}</span>}
             </p>
             {status.signIn ? (
-              <a href={syncSignInHref()} className={BUTTON_PRIMARY} data-state-control>
+              <a href={signInHereHref()} className={BUTTON_PRIMARY} data-state-control>
                 Sign in
               </a>
             ) : status.state === "synced" ? null : (

@@ -12,6 +12,7 @@ import {
 } from "./floor-rail-model";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
 import { LayersPanel } from "./floor-rail-layers-panel";
+import { AccountNeededNote } from "./account-needed-note";
 import { CommentsPanel } from "./floor-rail-comments-panel";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -151,9 +152,10 @@ export function FloorRail({
     [floors, nodes, pdfPageCounts, pageOrder],
   );
   const layersOn = useWebFeatureOn("layers");
-  // Comments live in an account; a PDF kept on this device has none.
+  // Comments live in an account; on a PDF kept on this device the button
+  // stays, as in Survey, and its panel says what an account brings (KAL-1001).
   const { deviceFile, mode } = useViewerMode();
-  const commentsOn = !deviceFile && mode === "edit";
+  const commentsOn = mode === "edit";
   // Owner 2026-12-08: the sync status shows as the dot on your picture
   // (floor-rail-foot.tsx). Here the rail says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
@@ -422,7 +424,11 @@ export function FloorRail({
       {commentsOn ? (
         <div className={activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
           <SidePanelActionsProvider value={actionsFor("comments")}>
-          <CommentsPanel
+          {deviceFile ? (
+            <AccountNeededNote name="comments">
+              Comments are for files in an account, where other people can read and answer them.
+            </AccountNeededNote>
+          ) : <CommentsPanel
             walkthroughId={walkthroughId}
             entries={entries}
             activePageKey={activePageKey}
@@ -440,7 +446,7 @@ export function FloorRail({
             }}
             onJump={jump}
             onRequestShow={showComments}
-          />
+          />}
           </SidePanelActionsProvider>
         </div>
       ) : null}
