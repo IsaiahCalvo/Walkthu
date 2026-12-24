@@ -34,6 +34,7 @@ vi.mock("@/app/actions/node-actions", () => ({
   deleteNodeAction: vi.fn(),
   updateNodeAction: vi.fn(async () => ({ ok: true })),
   upsertNodeNotesAction: vi.fn(async () => ({ ok: true })),
+  upsertWalkthroughNotesAction: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock("@/app/actions/media-actions", () => ({
   getSignedReadUrlForMediaAssetAction: vi.fn(async () => ({ ok: true, signedReadUrl: "/m" })),
