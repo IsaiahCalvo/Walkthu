@@ -89,3 +89,23 @@ it("waits for the old channel to close before it joins the same topic again", as
   await flush();
   expect(channels).toHaveLength(2);
 });
+
+it("shares one channel between two tables, and leaves only when both have stopped", () => {
+  const c = client();
+  const comments = vi.fn(), nodes = vi.fn(), joined = vi.fn();
+  const stopComments = listenToRowNotes(c, { ...spec, onNote: comments });
+  channels[0]!.status("SUBSCRIBED");
+  const stopNodes = listenToRowNotes(c, { ...spec, table: "nodes", onNote: nodes, onJoined: joined });
+  expect(channels).toHaveLength(1);
+  channels[0]!.hear({ payload: { table: "nodes", op: "UPDATE", rows: [{ id: "n1" }] } });
+  expect([comments.mock.calls.length, nodes.mock.calls.length]).toEqual([0, 1]);
+  stopComments();
+  expect(close).toHaveLength(0);
+  channels[0]!.hear({ payload: { table: "nodes", op: "UPDATE", rows: [{ id: "n1" }] } });
+  expect(nodes).toHaveBeenCalledTimes(2);
+  stopNodes();
+  return flush().then(() => {
+    expect(joined).toHaveBeenCalledTimes(0);
+    expect(close).toHaveLength(1);
+  });
+});

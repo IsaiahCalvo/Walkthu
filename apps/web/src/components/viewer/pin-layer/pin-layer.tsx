@@ -38,8 +38,10 @@ import {
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 import { usePendingNodes } from "./use-pending-nodes";
+import { useLiveNodes } from "./use-live-nodes";
+import { withLiveNodes } from "./live-nodes";
 import { mapPageLocationFields, pageLocationFieldsFor } from "./page-location-fields";
-import { useIsReadonly } from "../viewer-mode";
+import { useIsReadonly, useViewerMode } from "../viewer-mode";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useNodeHistoryHandler } from "./use-node-history";
 import { useMediaHistoryHandler } from "./use-media-history";
@@ -191,6 +193,15 @@ export function PinLayer({
   useMediaHistoryHandler({ walkthroughId, dispatch });
   useAudioRangeHistoryHandler(walkthroughId);
   const readonly = useIsReadonly();
+  // Signed-in people only: a public link has no account to ask as.
+  const { invite } = useViewerMode();
+  useLiveNodes({
+    walkthroughId,
+    nodes,
+    dispatch,
+    enabled: (!readonly || invite === true) && !isDeviceWalkthrough(walkthroughId),
+  });
+  const currentNodes = useMemo(() => withLiveNodes(nodes, state.liveNodes), [nodes, state.liveNodes]);
   usePendingNodes({ walkthroughId, dispatch, enabled: !readonly && !isDeviceWalkthrough(walkthroughId) });
   const audioRanges = useLiveAudioRanges(walkthroughId, serverAudioRanges);
 
@@ -214,14 +225,14 @@ export function PinLayer({
   const effectiveNodes = useMemo(
     () =>
       mergeEffectiveNodes({
-        nodes,
+        nodes: currentNodes,
         optimisticNodes: state.optimisticNodes,
         optimisticTitles: state.optimisticTitles,
         optimisticNodeTypeIds: state.optimisticNodeTypeIds,
         deletedNodeIds: state.deletedNodeIds,
       }),
     [
-      nodes,
+      currentNodes,
       state.optimisticNodes,
       state.optimisticTitles,
       state.optimisticNodeTypeIds,

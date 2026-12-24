@@ -24,31 +24,62 @@ const leaving = new WeakMap<Client, Map<string, Promise<unknown>>>();
 const isRefused = (error: unknown) =>
   /unauthori|permission|forbidden|denied|not allowed/i.test(String((error as Error | undefined)?.message ?? error ?? ""));
 
+type Listener = {
+  table: string;
+  onNote: (note: RowNote) => void;
+  onRejoined?: () => void;
+  onJoined?: () => void;
+  missedSome: boolean;
+};
+type SharedTopic = { listeners: Set<Listener>; add: (listener: Listener) => void; remove: (listener: Listener) => void };
+
+// client -> topic -> its one channel, shared by everyone on this page who
+// listens to it (an open walk's comments and its Nodes).
+const shared = new WeakMap<Client, Map<string, SharedTopic>>();
+
 /**
  * Hears every note about `table` on one topic. `onRejoined` runs when the
  * channel comes back after a break, because notes sent meanwhile are gone.
- * One listener per topic. Returns a stop function.
+ * `onJoined` runs each time the channel is up, the first time too. Returns a
+ * stop function.
  */
 export function listenToRowNotes(
   client: Client,
-  { scope, id, table, onNote, onRejoined }: {
+  { scope, id, table, onNote, onRejoined, onJoined }: {
     scope: "walkthrough";
     id: string;
     table: string;
     onNote: (note: RowNote) => void;
     onRejoined?: () => void;
+    onJoined?: () => void;
   },
 ): () => void {
   const topic = `rows:${scope}:${id}`;
+  const topics = shared.get(client) ?? new Map<string, SharedTopic>();
+  shared.set(client, topics);
+  let entry = topics.get(topic);
+  if (!entry) {
+    const mine: SharedTopic = openTopic(client, topic, () => { if (topics.get(topic) === mine) topics.delete(topic); });
+    entry = mine;
+    topics.set(topic, mine);
+  }
+  const listener: Listener = { table, onNote, onRejoined, onJoined, missedSome: false };
+  entry.add(listener);
+  return () => entry.remove(listener);
+}
+
+function openTopic(client: Client, topic: string, onEmpty: () => void): SharedTopic {
+  const listeners = new Set<Listener>();
   let channel: RealtimeChannel | null = null;
+  let joined = false;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let refusals = 0;
-  let missedSome = false;
   let stopped = false;
 
   const leave = () => {
     const old = channel;
     channel = null;
+    joined = false;
     if (!old) return;
     const byTopic = leaving.get(client) ?? new Map<string, Promise<unknown>>();
     leaving.set(client, byTopic);
@@ -71,17 +102,23 @@ export function listenToRowNotes(
     mine
       .on("broadcast", { event: ROW_NOTES_EVENT }, (message: { payload?: Partial<RowNote> }) => {
         const note = message.payload;
-        if (channel === mine && note?.table === table && Array.isArray(note.rows)) onNote(note as RowNote);
+        if (channel !== mine || !note || !Array.isArray(note.rows)) return;
+        for (const listener of [...listeners]) if (listener.table === note.table) listener.onNote(note as RowNote);
       })
       .subscribe((status, error) => {
         if (channel !== mine) return;
         if (status === "SUBSCRIBED") {
           refusals = 0;
-          if (missedSome) onRejoined?.();
-          missedSome = false;
+          joined = true;
+          for (const listener of [...listeners]) {
+            if (listener.missedSome) listener.onRejoined?.();
+            listener.missedSome = false;
+            listener.onJoined?.();
+          }
           return;
         }
-        missedSome = true;
+        joined = false;
+        for (const listener of listeners) listener.missedSome = true;
         if (status !== "CHANNEL_ERROR" || !isRefused(error)) return;
         // Realtime would ask again within seconds, each time at the database's cost.
         leave();
@@ -90,10 +127,27 @@ export function listenToRowNotes(
       });
   };
 
-  join();
-  return () => {
-    stopped = true;
-    clearTimeout(retryTimer);
-    leave();
+  return {
+    listeners,
+    add(listener) {
+      listeners.add(listener);
+      if (joined) {
+        queueMicrotask(() => { if (joined && listeners.has(listener)) listener.onJoined?.(); });
+        return;
+      }
+      // A new listener may come with a new sign-in: ask now, not at the next retry.
+      if (!channel) {
+        clearTimeout(retryTimer);
+        refusals = 0;
+        join();
+      }
+    },
+    remove(listener) {
+      if (!listeners.delete(listener) || listeners.size > 0) return;
+      stopped = true;
+      clearTimeout(retryTimer);
+      leave();
+      onEmpty();
+    },
   };
 }

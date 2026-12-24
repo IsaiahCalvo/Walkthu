@@ -1,4 +1,5 @@
 "use client";
+import { applyLiveNodes, type LiveNode } from "./live-nodes";
 import { useReducer, type Dispatch } from "react";
 import type { ToolId } from "../viewer-toolbar";
 import type { NodeRecord, MediaRecord } from "@/lib/walkthroughs";
@@ -83,6 +84,8 @@ export type PinLayerState = {
   // immediately at the click coords with no route restream. Cleared by full
   // page reload (state resets) — matches the optimisticPositions pattern.
   optimisticNodes: ReadonlyMap<string, NodeRecord>;
+  /** Nodes read again since the walk was opened: other people's changes (#827). */
+  liveNodes: ReadonlyMap<string, LiveNode>;
   // 03.5-09 polish: per-pin optimistic title. Set on every keystroke in
   // popup-header / pin-sidebar title inputs; merged into effectiveNodes
   // by pin-layer.tsx so popup ↔ sidebar ↔ reopen all see fresh titles
@@ -168,6 +171,7 @@ export type PinLayerAction =
   | { type: "OPTIMISTIC_NODE_REMOVED"; nodeId: string }
   // Undo of a node delete: lift the client tombstone.
   | { type: "NODE_RESTORED"; nodeId: string }
+  | { type: "NODES_READ_LIVE"; nodes: readonly LiveNode[] }
   // 03.5-09 polish: optimistic title update — fires on every title-input
   // keystroke so popup-close + reopen, popup → sidebar expand, and
   // sidebar → close + popup reopen all reflect the latest typed title
@@ -239,6 +243,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   recentNoteText: new Map<string, string>(),
   recentWalkthroughNoteText: null,
   optimisticNodes: new Map<string, NodeRecord>(),
+  liveNodes: new Map<string, LiveNode>(),
   optimisticTitles: new Map<string, string>(),
   optimisticNodeTypeIds: new Map<string, string | null>(),
   // Phase 03.5-03 (D-11): start in default loadout; no user lock.
@@ -602,11 +607,19 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       };
     }
     case "NODE_RESTORED": {
-      if (!state.deletedNodeIds.has(action.nodeId)) return state;
+      const read = state.liveNodes.get(action.nodeId);
+      if (!state.deletedNodeIds.has(action.nodeId) && !read?.deleted) return state;
       const next = new Set(state.deletedNodeIds);
       next.delete(action.nodeId);
-      return { ...state, deletedNodeIds: next };
+      return {
+        ...state,
+        deletedNodeIds: next,
+        // It shows at once, also when the database's "deleted" was already read.
+        liveNodes: read?.deleted ? new Map(state.liveNodes).set(action.nodeId, { ...read, deleted: false }) : state.liveNodes,
+      };
     }
+    case "NODES_READ_LIVE":
+      return applyLiveNodes(state, action.nodes);
     case "ANNOTATION_DELETED": {
       const selectedNext = new Set(state.selectedAnnotationIds);
       selectedNext.delete(action.annotationId);
