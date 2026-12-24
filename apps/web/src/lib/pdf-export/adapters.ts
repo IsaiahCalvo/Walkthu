@@ -4,7 +4,7 @@
 import { counterDrawing, counterOutline } from "@/lib/counter-marks";
 import type { LinkRect } from "@/lib/survey-tool-marks";
 import { dashCap, lineDash } from "@/lib/line-dash";
-import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
+import { REDACTION_OUTLINE, textMarkupDrawing, textMarkupSubtype } from "@/lib/text-markup";
 import { textBoxFrame, textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
 import {
   cloudCommands,
@@ -854,73 +854,53 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     bl.x, bl.y,
     br.x, br.y,
   ]);
-  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(
-    corners.flatMap(({ tl, tr, bl, br }) => [tl, tr, bl, br]),
+  // Drawn by the viewer's own rules on the page as it is shown, then placed in the PDF.
+  const display = displaySizeForPage(media, rotation);
+  const drawing = textMarkupDrawing(
+    annotation.markupKind ?? "highlight",
+    bands.map((band) => ({
+      left: band.leftPct * display.widthPt,
+      top: band.topPct * display.heightPt,
+      width: band.widthPct * display.widthPt,
+      height: band.heightPct * display.heightPt,
+    })),
+    1,
   );
-  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
-  const line = annotation.markupKind ? markupLinePlacement(annotation.markupKind) : null;
-  const color = cssColorToRgbTriplet(annotation.color, line ? "#FF0000" : "#FFFF00");
+  const runs = drawing.runs.map((run) =>
+    run.map(({ x, y }) => pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, media, rotation)),
+  );
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints([
+    ...corners.flatMap(({ tl, tr, bl, br }) => [tl, tr, bl, br]),
+    ...runs.flat(),
+  ]);
+  const ink = (drawing.lineWidth ?? 0) / 2;
+  const rect = { x1: minX - ink, y1: minY - ink, x2: maxX + ink, y2: maxY + ink };
+  const isLine = drawing.lineWidth !== null;
+  // A redaction that has not been applied covers nothing, and shows as Survey's outline.
+  const color = annotation.markupKind === "redact"
+    ? cssColorToRgbTriplet(REDACTION_OUTLINE.color, "#FF0000")
+    : cssColorToRgbTriplet(annotation.color, isLine ? "#FF0000" : "#FFFF00");
   const opacity = clampOpacity(annotation.opacity);
-  const mix = (a: { x: number; y: number }, b: { x: number; y: number }, t: number) => ({
-    x: a.x + (b.x - a.x) * t,
-    y: a.y + (b.y - a.y) * t,
-  });
-  const commands = line
-    ? [
-        `${color.map(pdfNumberToken).join(" ")} RG`,
-        ...corners.flatMap(({ tl, tr, bl, br }) => {
-          const lineHeight = Math.hypot(bl.x - tl.x, bl.y - tl.y);
-          const width = `${pdfNumberToken(Math.max(0.5, lineHeight * line.thickness))} w`;
-          const from = mix(tl, bl, line.at);
-          const to = mix(tr, br, line.at);
-          if (annotation.markupKind === "squiggly") {
-            // The same wave the viewer draws, across the line toward its bottom.
-            const down = lineHeight > 0 ? 0.12 : 0;
-            const wave = squigglyPoints(
-              from,
-              to,
-              { x: (bl.x - tl.x) * down, y: (bl.y - tl.y) * down },
-              Math.max(1, lineHeight * 0.18),
-            );
-            return [
-              width,
-              "1 j",
-              ...wave.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
-              "S",
-            ];
-          }
-          return [width, `${appearancePoint(from, rect)} m`, `${appearancePoint(to, rect)} l`, "S"];
-        }),
-      ]
-    : [
-        `${color.map(pdfNumberToken).join(" ")} rg`,
-        ...corners.flatMap(({ tl, tr, bl, br }) => [
-          `${appearancePoint(tl, rect)} m`,
-          `${appearancePoint(tr, rect)} l`,
-          `${appearancePoint(br, rect)} l`,
-          `${appearancePoint(bl, rect)} l`,
-          "h",
-        ]),
-        "f",
-      ];
+  const commands = [
+    `${color.map(pdfNumberToken).join(" ")} ${isLine ? "RG" : "rg"}`,
+    ...(isLine ? [`${pdfNumberToken(drawing.lineWidth!)} w`, "1 J", "1 j"] : []),
+    ...runs.flatMap((run) => [
+      ...run.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
+      ...(drawing.closed ? ["h"] : []),
+    ]),
+    isLine ? "S" : "f",
+  ];
   const appearance = registerNormalAppearance({
     pdfDoc,
     rect,
     opacity,
-    ...(!line && annotation.blendMode !== "Normal" ? { blendMode: "Multiply" as const } : {}),
+    ...(!annotation.markupKind && annotation.blendMode !== "Normal" ? { blendMode: "Multiply" as const } : {}),
     commands: commands.join("\n"),
   });
 
   const dict = {
     Type: "Annot",
-    Subtype:
-      annotation.markupKind === "underline"
-        ? "Underline"
-        : annotation.markupKind === "strikeout"
-          ? "StrikeOut"
-          : annotation.markupKind === "squiggly"
-            ? "Squiggly"
-            : "Highlight",
+    Subtype: textMarkupSubtype(annotation.markupKind),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     QuadPoints: quadPoints,
     C: color,

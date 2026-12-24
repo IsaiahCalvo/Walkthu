@@ -1,3 +1,5 @@
+import { STAMP_LINE_HEIGHT } from "./stamp-layout";
+
 /**
  * Formatting on a text box or callout, stored as `stroke.text.format`.
  * The database accepts the same keys as Survey's text format (migration
@@ -273,7 +275,7 @@ export type TextBoxFrame = {
  * mark's color; a plain text box starts bare. The format can change either.
  */
 export function textBoxFrame(
-  kind: "text" | "callout",
+  kind: "text" | "callout" | "stamp",
   markColor: string,
   format: TextFormat | undefined,
 ): TextBoxFrame {
@@ -304,8 +306,18 @@ export function textBoxFrame(
  * room. A callout saved with no box colours of its own keeps its older 6px, so
  * its lines still break where they did.
  */
-export function textBoxPaddingPx(kind: "text" | "callout", format?: TextFormat): number {
+export function textBoxPaddingPx(kind: "text" | "callout" | "stamp", format?: TextFormat): number {
   if (kind === "callout") return format?.borderColor || format?.borderWidth ? 8 : 6;
   const { fill, border } = textBoxFrame(kind, "#000000", format);
   return fill || border ? 8 : 2;
+}
+
+/** The room over and under the words: none in a callout with its words in the middle, as Survey's. */
+export function textBoxPaddingYPx(kind: "text" | "callout" | "stamp", format?: TextFormat): number {
+  return kind === "callout" && format?.verticalAlign === "middle" ? 0 : textBoxPaddingPx(kind, format);
+}
+
+/** How far one line is from the next, times the font size. Survey's own steps. */
+export function textLineHeight(kind: "text" | "callout" | "stamp"): number {
+  return kind === "stamp" ? STAMP_LINE_HEIGHT : kind === "callout" ? 1.13 : 1.16 * 1.13;
 }

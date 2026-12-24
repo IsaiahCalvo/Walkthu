@@ -1,6 +1,6 @@
 import type { PDFDocument, PDFRef } from "pdf-lib";
 import type { ExportText } from "./export-annotation";
-import { textFont } from "@/lib/text-format";
+import { textBoxPaddingYPx, textFont } from "@/lib/text-format";
 
 const EMOJI_FALLBACK_FONTS =
   '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
@@ -149,6 +149,11 @@ export function unicodePinBadgeImage(
   return registerCanvasImage(doc, paint, sizePx, sizePx);
 }
 
+/** `pad` over and under the words, or none in a callout with its words in the middle, as on the page. */
+export function verticalPad(a: ExportText, pad: number): number {
+  return a.callout && textBoxPaddingYPx("callout", a.format) === 0 ? 0 : pad;
+}
+
 /** Standard PDF fonts cover WinAnsi. The worker paints other scripts with
  * the browser's fonts while the editable FreeText retains its Unicode text. */
 export function unicodeTextImage(
@@ -196,10 +201,13 @@ export function unicodeTextImage(
     }
     lines.push(line.trimEnd());
   }
-  const step = size * 1.25,
-    slack = Math.max(0, h - pad * 2 - lines.length * step);
+  const step = size * (a.lineHeight ?? 1.25),
+    padY = verticalPad(a, pad),
+    slack = Math.max(0, h - padY * 2 - lines.length * step);
   let y =
-    pad +
+    padY +
+    // The letters sit in the middle of their line, as on the page.
+    (a.lineHeight ? (step - size) / 2 : 0) +
     (f?.verticalAlign === "middle"
       ? slack / 2
       : f?.verticalAlign === "bottom"

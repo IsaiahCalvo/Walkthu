@@ -429,7 +429,7 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     expect((editorFromMenu as HTMLTextAreaElement).value).toBe("Check door frame");
   });
 
-  it("does not open text edit on a touch drag or for stamps, locked text, or shapes", async () => {
+  it("does not open text edit on a touch drag or for locked text or shapes, and opens it for a stamp", async () => {
     renderLayer([
       savedTextAnnotation(TEXT_ID, "Movable text"),
       savedTextAnnotation(LOCKED_TEXT_ID, "Locked text", { locked: true }),
@@ -481,17 +481,14 @@ describe("Touch text editing and quick bar Edit text (#575)", () => {
     });
     expect(within(lockedQuickBar).queryByRole("button", { name: "Edit text" })).toBeNull();
 
-    // Stamp: touch double-tap does not open editor and quick bar has no Edit text.
+    // Stamp: its words can be changed, as Survey's.
     const stampHit = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${STAMP_ID}:0"]`)!;
     touchTap(stampHit, { pointerId: 5 });
     touchTap(stampHit, { pointerId: 6 });
-    expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull();
-    const stampQuickBar = await waitFor(() => {
-      const el = document.querySelector<HTMLElement>("[data-selection-quick-bar]");
-      expect(el).not.toBeNull();
-      return el!;
-    });
-    expect(within(stampQuickBar).queryByRole("button", { name: "Edit text" })).toBeNull();
+    const stampEditor = await screen.findByRole("textbox", { name: "Edit text" });
+    expect((stampEditor as HTMLTextAreaElement).value).toBe("APPROVED");
+    fireEvent.keyDown(stampEditor, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
 
     // Shape: quick bar has no Edit text.
     const rectHit = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${RECT_ID}:0"]`)!;

@@ -76,7 +76,7 @@ describe("Full eraser ink", () => {
     const note = { ...line, points, text: { ...text, format: { borderOpacity: 0 } } };
     expect(hit(115, 118)(note)).toBe(true);
     expect(hit(122, 150)(note)).toBe(true);
-    expect(hit(122, 181)(note)).toBe(false);
+    expect(hit(122, 176)(note)).toBe(false);
     expect(hit(115, 210)(note)).toBe(true);
     expect(hit(300, 240)(note)).toBe(false);
     expect(hit(300, 240)({ ...note, text })).toBe(true);

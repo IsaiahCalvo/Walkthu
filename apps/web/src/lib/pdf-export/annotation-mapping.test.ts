@@ -93,6 +93,7 @@ describe("mapSourceAnnotation", () => {
       color: "#ef4444",
       opacity: 0.8,
       callout: true,
+      lineHeight: 1.13,
     });
   });
 

@@ -4,10 +4,11 @@ import type { QuickBarMark } from "./selection-quick-bar";
 
 type PickedMark = { kind: "pen" | "highlighter"; stroke: AnnotationStroke };
 
-/** The tool that makes a mark, or null for a picture, stamp, Counter pin or text highlight. */
+/** The tool whose row a mark takes, or null for a picture, Counter pin or text highlight. */
 function toolOfMark({ kind, stroke }: PickedMark): string | null {
-  if (stroke.image || stroke.counter || stroke.textMarkup || stroke.text?.kind === "stamp") return null;
-  if (stroke.text) return stroke.text.kind;
+  if (stroke.image || stroke.counter || stroke.textMarkup) return null;
+  // Survey shows the Text tools for a stamp.
+  if (stroke.text) return stroke.text.kind === "callout" ? "callout" : "text";
   const shape = stroke.shape?.kind;
   if (stroke.measure) return measureToolForKind(stroke.measure.kind);
   return shape ? `shape-${shape}` : kind;

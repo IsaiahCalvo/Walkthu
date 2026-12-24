@@ -74,8 +74,7 @@ export function useGroupSheetBinding(group: GroupStyle | null, onStyle: OnStyle)
       measure: !group.cloud && !ends,
       mixed: { paint: paintsDiffer(group), lineStyle: look.mixed?.lineStyle },
     },
-    set: ({ color, opacity, fillColor, fillOpacity, textMarkupKind: _kind, ...rest }, meta) => {
-      void _kind;
+    set: ({ color, opacity, fillColor, fillOpacity, ...rest }, meta) => {
       if (Object.keys(rest).length > 0) onStyle(rest, { phase: meta?.phase, several: "box" });
       else paint({ color, opacity, fillColor, fillOpacity }, meta);
     },

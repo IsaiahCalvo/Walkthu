@@ -1,24 +1,17 @@
-import { markupLinePlacement, normalizeTextMarkup, squigglyPoints } from "../../../../web/src/lib/text-markup";
+import { normalizeTextMarkup, textMarkupBoxes, textMarkupDrawing } from "../../../../web/src/lib/text-markup";
 import type { MarkPoint } from "./marks";
+
+/** The width of a Letter page in points, for a page whose size isn't known. */
+const LETTER_WIDTH_PT = 612;
 
 // The five outer points saved by web describe the selection bounds only.
 // Draw and hit-test individual runs, including gaps between columns.
-export function markupBands(value: unknown, width: number, height: number) {
+export function markupBands(value: unknown, width: number, height: number, unit = width / LETTER_WIDTH_PT) {
   const markup = normalizeTextMarkup(value);
   if (!markup || width <= 0 || height <= 0) return [];
-  const line = markupLinePlacement(markup.kind);
-  return markup.quads.map(([tl, tr, bl, br]) => {
-    if (!line) return { points: [tl, tr, br, bl, tl], thickness: 0 };
-    const h = (bl.yPct - tl.yPct) * height;
-    const y = tl.yPct * height + h * line.at;
-    const a = { x: tl.xPct * width, y };
-    const b = { x: tr.xPct * width, y };
-    const path = markup.kind === "squiggly"
-      ? squigglyPoints(a, b, { x: 0, y: Math.max(2, h * 0.12) }, Math.max(2, h * 0.18))
-      : [a, b];
-    return {
-      points: path.map(({ x, y }): MarkPoint => ({ xPct: x / width, yPct: y / height })),
-      thickness: Math.max(1, h * line.thickness),
-    };
+  const { runs, lineWidth, closed } = textMarkupDrawing(markup.kind, textMarkupBoxes(markup.quads, width, height), unit);
+  return runs.map((run) => {
+    const points = run.map(({ x, y }): MarkPoint => ({ xPct: x / width, yPct: y / height }));
+    return { points: closed ? [...points, points[0]!] : points, thickness: lineWidth ?? 0 };
   });
 }

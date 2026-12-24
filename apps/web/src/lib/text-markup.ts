@@ -1,3 +1,5 @@
+import { buildTextMarkupRenderSpec, screenHighlightOpacity } from "../vendor/survey-viewer/src/utils/textMarkupRenderSpec";
+
 /**
  * Text highlights: marks laid over a sheet's own text, after Survey's text
  * markups. Each covers up to 32 boxes ("quads", one per line run) and keeps
@@ -9,41 +11,89 @@ export type TextMarkupPoint = { xPct: number; yPct: number };
 export type TextMarkupQuad = [TextMarkupPoint, TextMarkupPoint, TextMarkupPoint, TextMarkupPoint];
 export const TEXT_MARKUP_KINDS = ["highlight", "underline", "strikeout", "squiggly"] as const;
 export type TextMarkupKind = (typeof TEXT_MARKUP_KINDS)[number];
-export type TextMarkup = { kind: TextMarkupKind; text: string; quads: TextMarkupQuad[] };
+/** What a saved text mark can be: also part of a page marked for redaction (Redact area). */
+export const SAVED_TEXT_MARKUP_KINDS = [...TEXT_MARKUP_KINDS, "redact"] as const;
+export type SavedTextMarkupKind = (typeof SAVED_TEXT_MARKUP_KINDS)[number];
+export type TextMarkup = {
+  kind: SavedTextMarkupKind;
+  text: string;
+  quads: TextMarkupQuad[];
+  /** Survey's Blend "Solid": highlights that cross stay one strength. Absent = "See-through". */
+  overlapMode?: "uniform";
+};
+/** What a drag over the words does: puts a mark on them, takes theirs off, or redacts them. */
+export type TextDragKind = SavedTextMarkupKind | "remove";
+/** A pending redaction's outline, as Survey draws it: colour, and width in points. */
+export const REDACTION_OUTLINE = { color: "#d0021b", widthPt: 1.2 } as const;
 
-/**
- * Where an underline or strikeout line sits in a line box, from its top
- * (0) to its bottom (1), and how thick it is as a share of the box height.
- * Text boxes span ascender to descender, so the baseline is near 0.82.
- */
-export function markupLinePlacement(kind: TextMarkupKind): { at: number; thickness: number } | null {
-  if (kind === "underline") return { at: 0.86, thickness: 0.07 };
-  if (kind === "strikeout") return { at: 0.55, thickness: 0.07 };
-  if (kind === "squiggly") return { at: 0.86, thickness: 0.06 };
-  return null;
+/** What the annotation is called inside a PDF. */
+export function textMarkupSubtype(kind: SavedTextMarkupKind | undefined) {
+  switch (kind) {
+    case "underline":
+      return "Underline";
+    case "strikeout":
+      return "StrikeOut";
+    case "squiggly":
+      return "Squiggly";
+    case "redact":
+      return "Redact";
+    default:
+      return "Highlight";
+  }
 }
 
-type Xy = { x: number; y: number };
+/** Where a text mark's words sit, in any units whose y runs down the page. */
+export type TextMarkupBox = { left: number; top: number; width: number; height: number };
+export type TextMarkupDrawing = {
+  /** One shape or line per box. */
+  runs: { x: number; y: number }[][];
+  /** Its width when it is a line, or null when the shape is filled. */
+  lineWidth: number | null;
+  closed: boolean;
+};
 
 /**
- * A squiggly line's zigzag from a to b. `across` points from the line to one
- * side (down the words) with the wave's height as its length; the wave
- * steps about every `step` along the line. Works in any 2-D space, so the
- * viewer and the PDF export draw the same wave.
+ * What to draw for a text mark, by Survey's own rules (textMarkupRenderSpec.js):
+ * a highlight reaches a little past its words, and lines are 1.2 pt whatever
+ * the size of the words. `unit` is the length of one point in the boxes' units.
  */
-export function squigglyPoints(a: Xy, b: Xy, across: Xy, step: number): Xy[] {
-  const length = Math.hypot(b.x - a.x, b.y - a.y);
-  const count = Math.max(2, Math.round(length / Math.max(step, 0.01)));
-  const points: Xy[] = [];
-  for (let index = 0; index <= count; index += 1) {
-    const t = index / count;
-    const side = index % 2 === 0 ? -0.5 : 0.5;
-    points.push({
-      x: a.x + (b.x - a.x) * t + across.x * side,
-      y: a.y + (b.y - a.y) * t + across.y * side,
-    });
+export function textMarkupDrawing(
+  kind: SavedTextMarkupKind,
+  boxes: readonly TextMarkupBox[],
+  unit: number,
+): TextMarkupDrawing {
+  const quads = boxes.map(({ left, top, width, height }) => {
+    const [x1, x2, y1, y2] = [left / unit, (left + width) / unit, top / unit, (top + height) / unit];
+    return { x1, y1, x2, y2: y1, x3: x1, y3: y2, x4: x2, y4: y2 };
+  });
+  const spec = buildTextMarkupRenderSpec({ data: { type: "text-markup", markupType: kind, quads } });
+  if (!spec) return { runs: [], lineWidth: null, closed: false };
+  return {
+    runs: spec.runs.map((run) => run.map(([x, y]) => ({ x: x * unit, y: y * unit }))),
+    lineWidth: spec.mode === "stroke" || spec.stroke ? (spec.strokeWidth ?? 0) * unit : null,
+    closed: spec.closed,
+  };
+}
+
+/** The highlights with Blend set to Solid, joined by paint: each paint is laid once. */
+export function solidHighlightGroups(
+  marks: readonly { color: string; opacity: number; textMarkup?: TextMarkup }[],
+): { color: string; opacity: number; quads: TextMarkupQuad[] }[] {
+  const groups = new Map<string, { color: string; opacity: number; quads: TextMarkupQuad[] }>();
+  for (const { color, opacity, textMarkup } of marks) {
+    if (textMarkup?.kind !== "highlight" || textMarkup.overlapMode !== "uniform") continue;
+    const key = `${color.toLowerCase()}:${opacity}`;
+    const group = groups.get(key) ?? { color, opacity, quads: [] };
+    group.quads.push(...textMarkup.quads);
+    groups.set(key, group);
   }
-  return points;
+  return [...groups.values()];
+}
+
+export function textMarkupPathData({ runs, closed }: Pick<TextMarkupDrawing, "runs" | "closed">): string {
+  return runs
+    .map((run) => `M ${run.map(({ x, y }) => `${x} ${y}`).join(" L ")}${closed ? " Z" : ""}`)
+    .join(" ");
 }
 
 export const TEXT_MARKUP_MAX_QUADS = 32;
@@ -64,6 +114,22 @@ export function rectFromQuad(quad: TextMarkupQuad): PctRect {
   return { left: quad[0].xPct, top: quad[0].yPct, right: quad[1].xPct, bottom: quad[2].yPct };
 }
 
+/** The mark's boxes on a page drawn `width` by `height`. */
+export function textMarkupBoxes(quads: readonly TextMarkupQuad[], width: number, height: number): TextMarkupBox[] {
+  return quads.map((quad) => {
+    const { left, top, right, bottom } = rectFromQuad(quad);
+    return {
+      left: left * width,
+      top: top * height,
+      width: Math.max(1, (right - left) * width),
+      height: Math.max(1, (bottom - top) * height),
+    };
+  });
+}
+
+/** A highlight on screen stops at half strength, so its words always read. */
+export { screenHighlightOpacity };
+
 function validUnit(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
 }
@@ -79,8 +145,9 @@ function validPoint(value: unknown): value is TextMarkupPoint {
 export function normalizeTextMarkup(value: unknown): TextMarkup | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
-  if (Object.keys(raw).some((key) => key !== "kind" && key !== "text" && key !== "quads")) return null;
-  if (!(TEXT_MARKUP_KINDS as readonly unknown[]).includes(raw.kind)) return null;
+  if (Object.keys(raw).some((key) => !["kind", "text", "quads", "overlapMode"].includes(key))) return null;
+  if (!(SAVED_TEXT_MARKUP_KINDS as readonly unknown[]).includes(raw.kind)) return null;
+  if (raw.overlapMode !== undefined && (raw.overlapMode !== "uniform" || raw.kind !== "highlight")) return null;
   if (typeof raw.text !== "string" || raw.text.length > TEXT_MARKUP_MAX_TEXT) return null;
   if (!Array.isArray(raw.quads) || raw.quads.length < 1 || raw.quads.length > TEXT_MARKUP_MAX_QUADS) return null;
   const quads: TextMarkupQuad[] = [];
@@ -99,7 +166,12 @@ export function normalizeTextMarkup(value: unknown): TextMarkup | null {
     }
     quads.push([{ ...tl }, { ...tr }, { ...bl }, { ...br }]);
   }
-  return { kind: raw.kind as TextMarkupKind, text: raw.text, quads };
+  return {
+    kind: raw.kind as SavedTextMarkupKind,
+    text: raw.text,
+    quads,
+    ...(raw.overlapMode ? { overlapMode: "uniform" as const } : {}),
+  };
 }
 
 /**
@@ -151,8 +223,9 @@ export const TEXT_HIGHLIGHT_OPACITY = 0.4;
 export function textHighlightStroke(
   pick: { text: string; rects: PctRect[] },
   color: string,
-  kind: TextMarkupKind = "highlight",
+  kind: SavedTextMarkupKind = "highlight",
   opacity?: number,
+  overlapMode?: TextMarkup["overlapMode"],
 ) {
   const left = Math.min(...pick.rects.map((rect) => rect.left));
   const top = Math.min(...pick.rects.map((rect) => rect.top));
@@ -166,22 +239,20 @@ export function textHighlightStroke(
     { xPct: left, yPct: top },
   ];
   const resolvedOpacity =
-    kind === "highlight"
-      ? typeof opacity === "number" && Number.isFinite(opacity) && opacity >= 0.1 && opacity <= 1
-        ? opacity
-        : TEXT_HIGHLIGHT_OPACITY
-      : 1;
+    typeof opacity === "number" && opacity >= 0.05 && opacity <= 1
+      ? opacity
+      : kind === "highlight" ? TEXT_HIGHLIGHT_OPACITY : 1;
   return {
     points,
     geometry: { type: "centerline" as const, segments: [points] },
     color,
-    // Lines are drawn solid; only the highlight band is see-through.
     opacity: resolvedOpacity,
     widthPx: 1,
     textMarkup: {
       kind,
       text: pick.text.slice(0, 16_000),
       quads: pick.rects.map(quadFromRect),
+      ...(overlapMode && kind === "highlight" ? { overlapMode } : {}),
     },
   };
 }

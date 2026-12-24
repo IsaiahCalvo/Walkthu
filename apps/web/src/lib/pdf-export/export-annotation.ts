@@ -133,8 +133,8 @@ export type ExportHighlight = {
   opacity: number;
   /** One band per line for a text highlight; the box above when absent. */
   bands?: Array<{ leftPct: number; topPct: number; widthPct: number; heightPct: number }>;
-  /** A line under or through the words instead of a colour band. */
-  markupKind?: "underline" | "strikeout" | "squiggly";
+  /** A line under or through the words, or a redaction's outline, instead of a colour band. */
+  markupKind?: "underline" | "strikeout" | "squiggly" | "redact";
   /** The highlighted words, written as the annotation's contents. */
   contents?: string;
   /** Override the default "Multiply" blend mode for quad highlights (e.g. "Normal" for uniform mode). */
@@ -154,6 +154,8 @@ export type ExportText = {
   color: string;
   opacity: number;
   callout: boolean;
+  /** From one line to the next, times the font size (textLineHeight). */
+  lineHeight?: number;
   /** A callout's leader: [arrow tip, knee, box anchor]. */
   leader?: Array<{ xPct: number; yPct: number }>;
   format?: TextFormat;

@@ -4,7 +4,8 @@ import type { AnnotationRecord } from "@/lib/walkthroughs";
 // as Survey has it (Survey: src/utils/suiteOpacity.js suiteOpacityPills).
 // Pure rules, so they are unit tested apart from the bars.
 
-export const MIN_STROKE_OPACITY = 0.05;
+/** Survey's line and border go down to 0%: a filled shape with no border. */
+export const MIN_STROKE_OPACITY = 0;
 
 export type OpacityChannel = "opacity" | "fillOpacity";
 
@@ -71,7 +72,7 @@ export function showsFillOpacity(fillColor: string | undefined | null, fillOpaci
 /**
  * The stroke opacity a newly drawn mark takes from its tool's style, or the
  * mark unchanged: only with the flag, only for DRAWN_OPACITY_TOOLS, and only
- * for an opacity the save accepts (0.05-1). Flag off, every mark is drawn as
+ * for an opacity the save accepts (0-1). Flag off, every mark is drawn as
  * before (at 100%).
  */
 export function withDrawnOpacity<T extends { opacity: number }>(
