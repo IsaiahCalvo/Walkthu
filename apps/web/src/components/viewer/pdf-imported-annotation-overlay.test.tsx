@@ -1245,6 +1245,19 @@ describe("PdfImportedAnnotationOverlay", () => {
     ).toBe("none");
   });
 
+  it("shows a place marked for redaction, with or without a picture in the file, and lets you pick it", async () => {
+    const page = editablePdfPageFixture();
+    page.pdfPage.getAnnotations = vi.fn(async () => [
+      { id: "waiting", rect: [10, 20, 90, 40], subtype: "Redact" },
+    ]);
+    const { container } = renderEditable(<LoadedEditableOverlay pdfPage={page.pdfPage} />);
+    await waitFor(() => expect(container.querySelector("[data-waiting-redaction]")).not.toBeNull());
+    fireEvent.click(screen.getByText("Load appearances"));
+    expect((container.querySelector("[data-waiting-redaction]") as HTMLElement).style.border).toContain("solid");
+    expect(container.querySelector('[data-pdf-imported-annotation-id="waiting"]')).not.toBeNull();
+    expect(screen.getByTestId("appearance-width").textContent).toBe("none");
+  });
+
   it("removes hidden source appearances instead of leaving stale pixels", () => {
     const canvas = document.createElement("canvas");
     render(

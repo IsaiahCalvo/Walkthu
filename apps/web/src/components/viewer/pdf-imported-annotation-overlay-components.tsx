@@ -13,6 +13,8 @@ import {
   PICK_FRAME_FILL,
 } from "./selection/selection-handle-look";
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
+import { REDACTION_OUTLINE } from "@/lib/text-markup";
+import { ptToPagePx } from "./markup-units";
 import { useInputKind } from "@/lib/input-kind";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { boxDragMoveKind } from "@/vendor/survey-viewer/src/utils/boxDragMove.js";
@@ -33,7 +35,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from "react";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
-import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
+import { isWaitingRedaction, type PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
 import { PdfRasterCanvasHost } from "./pdf-raster-canvas";
 import {
   importedAnnotationEditSupport,
@@ -305,6 +307,18 @@ export function PdfImportedAnnotationItem({
             inset: 0,
             width: "100%",
             height: "100%",
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
+      {isWaitingRedaction(annotation.subtype) && !paintedByPage ? (
+        <div
+          data-waiting-redaction
+          style={{
+            position: "absolute",
+            inset: 0,
+            boxSizing: "border-box",
+            border: `${ptToPagePx(REDACTION_OUTLINE.widthPt) * userScale}px solid ${REDACTION_OUTLINE.color}`,
             pointerEvents: "none",
           }}
         />

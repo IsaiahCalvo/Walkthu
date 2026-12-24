@@ -1,14 +1,17 @@
 import type { PersistedImportedPdfAnnotationEdit } from "@/lib/imported-pdf-annotation-edit-contract";
 import { sortedImportedMarks } from "@/lib/imported-shape-order";
+import { REDACTION_OUTLINE } from "@/lib/text-markup";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
 import {
   annotationOperationRanges,
   isControlledImportedPdfAnnotation,
+  isWaitingRedaction,
   PDF_ANNOTATION_MODE_ENABLE,
   PDF_OP_DEPENDENCY,
   renderImportedPdfAnnotationAppearances,
   type PdfImportedAnnotationAppearance,
 } from "./pdf-imported-annotation-rendering";
+import { ptToPagePx } from "./markup-units";
 import { mapPdfAnnotation, type PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { hasImportedPaint, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { atImportedMark, paintImportedMark } from "./selection/paint-imported-mark";
@@ -61,7 +64,14 @@ export function paintPagePdfMarks(ctx: CanvasRenderingContext2D, page: PagePdfMa
     const picture = appearance?.canvas.width && appearance.canvas.height ? appearance.canvas : null;
     // The words under a highlight stay readable.
     ctx.globalCompositeOperation = /^highlight$/i.test(mark.subtype) ? "multiply" : "source-over";
-    if (supportsImportedPaint(mark) && (!picture || hasImportedPaint(mark.style))) {
+    if (isWaitingRedaction(mark.subtype)) {
+      atImportedMark(ctx, mark, () => {
+        const line = ptToPagePx(REDACTION_OUTLINE.widthPt);
+        ctx.strokeStyle = REDACTION_OUTLINE.color;
+        ctx.lineWidth = line;
+        ctx.strokeRect(line / 2, line / 2, mark.width - line, mark.height - line);
+      });
+    } else if (supportsImportedPaint(mark) && (!picture || hasImportedPaint(mark.style))) {
       paintImportedMark(ctx, mark, resolveImportedPaint(mark, appearance?.originalPaint));
     } else if (picture) {
       atImportedMark(ctx, mark, () => ctx.drawImage(picture, 0, 0, mark.width, mark.height));
@@ -83,7 +93,9 @@ export async function loadPagePdfMarks(
   const { width = 0, height = 0 } = viewport;
   const raw = (await page.getAnnotations({ intent: "display" })).filter((mark) => isControlledImportedPdfAnnotation(mark.subtype));
   const mapped = raw.flatMap((mark, index) => mapPdfAnnotation(mark, index, page, pageKey, viewportScale) ?? []);
-  const { appearances } = await renderImportedPdfAnnotationAppearances({ page, annotations: mapped });
+  const { appearances } = await renderImportedPdfAnnotationAppearances({
+    page, annotations: mapped.filter((mark) => !isWaitingRedaction(mark.subtype)),
+  });
   const marks = applyImportedPdfAnnotationEdits(mapped, edits, width, height).map((mark) => {
     const appearance = appearances.get(mark.copySourceId ?? mark.id);
     return asPictured({ ...mark, metadata: { ...mark.metadata, viewportScale } }, appearance?.reading, appearance?.sourceFrame);
