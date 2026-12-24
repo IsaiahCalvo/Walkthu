@@ -69,15 +69,15 @@ describe("ViewerToolbar Survey layout", () => {
       const row = screen.getByTestId("viewer-tool-row").parentElement!;
       Object.defineProperties(row, { scrollWidth: { value: 816 }, clientWidth: { value: 286 } });
       row.getBoundingClientRect = () => new DOMRect(98, 0, 286, 44);
-      const shapes = screen.getByRole("button", { name: "Shape tools" });
+      const shapes = screen.getByRole("button", { name: "Shapes" });
       fireEvent.click(shapes);
       const slot = screen.getByTestId("viewer-set-tools").parentElement!;
       slot.getBoundingClientRect = () => new DOMRect(520 - row.scrollLeft, 0, 394, 44);
       const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       await nextFrame();
       expect(row.scrollLeft).toBe(386);
-      expect(document.activeElement?.getAttribute("aria-label")).toBe("Rectangle tool");
-      const arrow = screen.getByRole("button", { name: "Arrow tool" });
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Rectangle");
+      const arrow = screen.getByRole("button", { name: "Arrow" });
       arrow.getBoundingClientRect = () => new DOMRect(870 - row.scrollLeft, 0, 44, 44);
       fireEvent.click(arrow);
       fireEvent.click(screen.getByRole("button", { name: "Back to tool groups" }));
@@ -102,8 +102,8 @@ describe("ViewerToolbar Survey layout", () => {
       </SelectionModeProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Pick circle" }));
-    expect(screen.getByRole("button", { name: "Ellipse tool" }).getAttribute("aria-pressed")).toBe("false");
-    expect(screen.getByRole("button", { name: "Select tool" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Ellipse" }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: "Rectangle Select" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("group", { name: "Selection mode" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Clear picked mark" }));
     expect(screen.getByRole("group", { name: "Selection mode" })).toBeTruthy();
@@ -129,17 +129,17 @@ describe("ViewerToolbar Survey layout", () => {
 
   it("opens Measure tools inline from the Measure group and arms each measure kind plus Page scale", () => {
     render(<ToolbarHarness />);
-    fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
-    expect(screen.queryByRole("button", { name: "Measure length tool" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Measure area tool" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Shapes" }));
+    expect(screen.queryByRole("button", { name: "Length" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Area" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     const measureRow = screen.getByTestId("viewer-set-tools");
     expect(within(measureRow).getByRole("button", { name: "Page scale" })).toBeTruthy();
     for (const label of [
-      "Measure length tool",
-      "Measure area tool",
-      "Measure perimeter tool",
+      "Length",
+      "Area",
+      "Perimeter",
     ]) {
       const button = within(measureRow).getByRole("button", { name: label });
       fireEvent.click(button);
@@ -149,12 +149,12 @@ describe("ViewerToolbar Survey layout", () => {
 
   it("keeps tool names in the shared tooltip instead of the buttons", () => {
     render(<ToolbarHarness />);
-    const shapeButton = screen.getByRole("button", { name: "Shape tools" });
+    const shapeButton = screen.getByRole("button", { name: "Shapes" });
     expect(shapeButton.textContent).toBe("");
     expect(shapeButton.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Shapes");
 
-    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
-    const penButton = screen.getByRole("button", { name: "Pen tool" });
+    fireEvent.click(screen.getByRole("button", { name: "Draw" }));
+    const penButton = screen.getByRole("button", { name: "Pen" });
     expect(penButton.textContent).toBe("");
     expect(penButton.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen  P");
     expect(penButton.hasAttribute("title")).toBe(false);
@@ -163,7 +163,7 @@ describe("ViewerToolbar Survey layout", () => {
   it("uses Survey's live tool icons and fixed five-group icons", () => {
     render(<ToolbarHarness />);
     const selectIcon = screen
-      .getByRole("button", { name: "Select tool" })
+      .getByRole("button", { name: "Rectangle Select" })
       .querySelector<HTMLElement>("span[aria-hidden='true']");
     const panIcon = screen
       .getByRole("button", { name: "Pan" })
@@ -171,11 +171,11 @@ describe("ViewerToolbar Survey layout", () => {
     expect(selectIcon?.style.mask).toBe(glyph("/survey-icons/tools/select.svg"));
     expect(panIcon?.style.mask).toBe(glyph("/survey-icons/tools/pan.svg"));
     for (const [name, file] of [
-      ["Draw tools", "draw-group"],
-      ["Shape tools", "shapes-group"],
-      ["Text tools", "text-group"],
-      ["Measure tools", "measure-group"],
-      ["Insert tools", "insert-group"],
+      ["Draw", "draw-group"],
+      ["Shapes", "shapes-group"],
+      ["Text", "text-group"],
+      ["Measure", "measure-group"],
+      ["Insert", "insert-group"],
     ]) {
       expect(
         screen
@@ -193,13 +193,13 @@ describe("ViewerToolbar Survey layout", () => {
     const toolbar = screen.getByTestId("viewer-toolbar");
     const orderedLabels = [
       "Pan",
-      "Select tool",
-      "Node tool",
-      "Draw tools",
-      "Shape tools",
-      "Text tools",
-      "Measure tools",
-      "Insert tools",
+      "Rectangle Select",
+      "Node",
+      "Draw",
+      "Shapes",
+      "Text",
+      "Measure",
+      "Insert",
     ];
     const buttons = orderedLabels.map((label) =>
       within(toolbar).getByRole("button", { name: label }),
@@ -211,63 +211,63 @@ describe("ViewerToolbar Survey layout", () => {
       ).toBeTruthy();
     }
 
-    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Draw" }));
     const drawRow = screen.getByTestId("viewer-set-tools");
     expect(
-      within(drawRow).getByRole("button", { name: "Pen tool" }),
+      within(drawRow).getByRole("button", { name: "Pen" }),
     ).toBeTruthy();
     expect(
-      within(drawRow).getByRole("button", { name: "Highlighter tool" }),
+      within(drawRow).getByRole("button", { name: "Highlighter" }),
     ).toBeTruthy();
     expect(
-      within(drawRow).getByRole("button", { name: "Eraser tool" }),
+      within(drawRow).getByRole("button", { name: "Eraser" }),
     ).toBeTruthy();
     expect(screen.getByTestId("annotation-tool-dock")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Shapes" }));
     const shapeRow = screen.getByTestId("viewer-set-tools");
     expect(
-      within(shapeRow).getByRole("button", { name: "Line tool" }),
+      within(shapeRow).getByRole("button", { name: "Line" }),
     ).toBeTruthy();
     expect(
-      within(shapeRow).getByRole("button", { name: "Arrow tool" }),
+      within(shapeRow).getByRole("button", { name: "Arrow" }),
     ).toBeTruthy();
     expect(
-      within(shapeRow).getByRole("button", { name: "Rectangle tool" }),
+      within(shapeRow).getByRole("button", { name: "Rectangle" }),
     ).toBeTruthy();
     expect(
-      within(shapeRow).getByRole("button", { name: "Ellipse tool" }),
+      within(shapeRow).getByRole("button", { name: "Ellipse" }),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Text tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Text" }));
     const textRow = screen.getByTestId("viewer-set-tools");
     expect(
-      within(textRow).getByRole("button", { name: "Text tool" }),
+      within(textRow).getByRole("button", { name: "Text" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Callout tool" }),
+      within(textRow).getByRole("button", { name: "Callout" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Highlight text tool" }),
+      within(textRow).getByRole("button", { name: "Highlight text" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Underline text tool" }),
+      within(textRow).getByRole("button", { name: "Underline text" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Squiggly text tool" }),
+      within(textRow).getByRole("button", { name: "Squiggle text" }),
     ).toBeTruthy();
     expect(
-      within(textRow).getByRole("button", { name: "Strikethrough text tool" }),
+      within(textRow).getByRole("button", { name: "Strike through text" }),
     ).toBeTruthy();
-    expect(within(textRow).queryByRole("button", { name: "Stamp tool" })).toBeNull();
+    expect(within(textRow).queryByRole("button", { name: "Stamp" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Insert tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert" }));
     const insertRow = screen.getByTestId("viewer-set-tools");
     expect(
-      within(insertRow).getByRole("button", { name: "Stamp tool" }),
+      within(insertRow).getByRole("button", { name: "Stamp" }),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Node tool" }));
+    fireEvent.click(screen.getByRole("button", { name: "Node" }));
     expect(screen.getByTestId("node-tool-row")).toBeTruthy();
   });
 
@@ -415,7 +415,7 @@ describe("ViewerToolbar Survey layout", () => {
     expect(rectBtn.getAttribute("aria-pressed")).toBe("false");
 
     // Clicking the top-row Select arrow exits Text Select back to Rectangle Select.
-    fireEvent.click(screen.getByRole("button", { name: "Select tool" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rectangle Select" }));
     expect(rectBtn.getAttribute("aria-pressed")).toBe("true");
     expect(rectBtn.getAttribute("data-active")).toBe("true");
     expect(textBtn.getAttribute("aria-pressed")).toBe("false");

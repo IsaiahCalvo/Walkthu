@@ -23,10 +23,10 @@ afterEach(cleanup);
 describe("ViewerToolbar Insert row", () => {
   it("puts Image before Stamp, as Survey's Insert row does", () => {
     render(<ToolbarHarness />);
-    fireEvent.click(screen.getByRole("button", { name: "Insert tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert" }));
     const insertRow = screen.getByTestId("viewer-set-tools");
-    const image = within(insertRow).getByRole("button", { name: "Add an image" });
-    const stamp = within(insertRow).getByRole("button", { name: "Stamp tool" });
+    const image = within(insertRow).getByRole("button", { name: "Image" });
+    const stamp = within(insertRow).getByRole("button", { name: "Stamp" });
     expect(image.compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

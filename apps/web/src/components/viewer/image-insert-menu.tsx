@@ -99,7 +99,7 @@ export function ImageInsertButton({
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Add an image"
+        aria-label="Image"
         aria-haspopup="menu"
         aria-expanded={open}
         data-tip="Image"
