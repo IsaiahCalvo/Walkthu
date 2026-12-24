@@ -46,6 +46,18 @@ async function fetchPageAnnotations(url: string): Promise<AnnotationRecord[]> {
   }
 }
 
+/** The same marks in new objects are no change: taking those would render for ever. */
+function sameMarks(a: Record<string, AnnotationRecord[]>, b: Record<string, AnnotationRecord[]>) {
+  const pages = Object.keys(a);
+  return pages.length === Object.keys(b).length && pages.every((page) => a[page] === b[page] || (
+    a[page]!.length === b[page]?.length && a[page]!.every((mark, index) => {
+      const other = b[page]![index]!;
+      return mark === other
+        || (mark.id === other.id && mark.revision === other.revision && mark.updated_at === other.updated_at);
+    })
+  ));
+}
+
 export function useStrokeAnnotationState(
   annotationsByPage: Record<string, AnnotationRecord[]>,
   options: {
@@ -63,13 +75,18 @@ export function useStrokeAnnotationState(
     new Map(),
   );
   const previousWalkthroughIdRef = useRef(walkthroughId);
+  const givenRef = useRef(annotationsByPage);
 
   useEffect(() => {
-    if (previousWalkthroughIdRef.current === walkthroughId) return;
+    // Read whole, the marks change only when the file is read again (a copied
+    // page brings its marks). Loaded page by page, this starting set is stale.
+    const unchanged = lazyLoad || sameMarks(givenRef.current, annotationsByPage);
+    if (previousWalkthroughIdRef.current === walkthroughId && unchanged) return;
     previousWalkthroughIdRef.current = walkthroughId;
+    givenRef.current = annotationsByPage;
     pageRequestCacheRef.current = new Map();
     setLoadedAnnotationsByPage(annotationsByPage);
-  }, [annotationsByPage, walkthroughId]);
+  }, [annotationsByPage, lazyLoad, walkthroughId]);
 
   // Optimistic state stays local to this mounted walkthrough and clears on a
   // full reload, when the authoritative annotation payload is read again.

@@ -33,6 +33,7 @@ import { MaskedToolIcon } from "../masked-tool-icon";
 import { usePropertiesPanelOpen } from "../properties-panel/properties-panel-store";
 import { FILL_QUICK_COLOURS, FILL_QUICK_COLOUR_NAMES } from "@/vendor/survey-viewer/src/utils/quickStylePresets";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import { TEXT_FONTS, type TextAlign } from "@/lib/text-format";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
@@ -73,6 +74,8 @@ export type QuickBarMark<S extends ImportedLineStyle = NativeLineStyle> = {
   fillOpacity?: number;
   /** False on a pick of several when only some of them can be filled. */
   fillEach?: boolean;
+  /** The line pattern over its fill; left out on a mark that can't hold one. */
+  hatch?: HatchPattern | "none";
   /** The least the line's opacity can go to; 0 for a text box's line. */
   minOpacity?: number;
   /** The two ends of an open line. */
@@ -80,7 +83,7 @@ export type QuickBarMark<S extends ImportedLineStyle = NativeLineStyle> = {
   /** The words of a text box or a callout. */
   text?: { color: string; sizePt: number; fontFamily: string; bold: boolean; align: TextAlign };
   /** On a pick of several: what the marks don't agree on. */
-  mixed?: { color?: boolean; opacity?: boolean; width?: boolean; lineStyle?: boolean; fill?: boolean };
+  mixed?: { color?: boolean; opacity?: boolean; width?: boolean; lineStyle?: boolean; fill?: boolean; hatch?: boolean };
   /** Line styles this mark can take; none hides the style rows. */
   lineStyles: readonly S[];
   /** A mark on a PDF's own words takes a colour and no line. */

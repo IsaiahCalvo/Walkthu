@@ -21,6 +21,7 @@ import { PhoneSheet } from "@/components/phone-sheet";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { HatchIcon } from "./hatch-icon";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import {
   TEXT_FONTS,
@@ -218,37 +219,6 @@ export function sheetPreviewFor(values: ToolSheetValues, tab: ToolSheetTab): She
     lineStyle: values.lineStyle,
     arrowhead: kind === "line" && (values.tool === "shape-arrow" || (values.endArrowhead ?? "none") !== "none"),
   };
-}
-
-function HatchSample({ pattern }: { pattern: HatchPattern | "none" }) {
-  const spec = HATCH_PATTERNS.find((p) => p.id === pattern);
-  const clip = `sheet-hatch-${pattern}`;
-  return (
-    <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
-      <defs>
-        <clipPath id={clip}>
-          <rect x={2} y={2} width={12} height={12} />
-        </clipPath>
-      </defs>
-      <rect x={2} y={2} width={12} height={12} fill="none" stroke="currentColor" strokeOpacity={0.6} />
-      {spec ? (
-        <g clipPath={`url(#${clip})`} stroke="currentColor" strokeWidth={1}>
-          {spec.angles.flatMap((angle) =>
-            [-9, -4.5, 0, 4.5, 9].map((offset) => {
-              const rad = (angle * Math.PI) / 180;
-              const dx = Math.cos(rad);
-              const dy = Math.sin(rad);
-              const cx = 8 - dy * offset;
-              const cy = 8 + dx * offset;
-              return <line key={`${angle}:${offset}`} x1={cx - dx * 12} y1={cy - dy * 12} x2={cx + dx * 12} y2={cy + dy * 12} />;
-            }),
-          )}
-        </g>
-      ) : (
-        <line x1={3} y1={13} x2={13} y2={3} stroke="#ff3737" strokeWidth={1.2} />
-      )}
-    </svg>
-  );
 }
 
 /** Which paint the colour picker is on: the ink (or a shape's border), a shape's fill, or a text box's own. */
@@ -690,8 +660,8 @@ export function ToolSheetBody({
                 ariaLabel="Hatch"
                 value={values.hatch ?? "none"}
                 options={[
-                  { value: "none" as const, ariaLabel: "No hatch", preview: <HatchSample pattern="none" /> },
-                  ...HATCH_PATTERNS.map((pattern) => ({ value: pattern.id, ariaLabel: pattern.label, preview: <HatchSample pattern={pattern.id} /> })),
+                  { value: "none" as const, ariaLabel: "No hatch", preview: <HatchIcon pattern="none" /> },
+                  ...HATCH_PATTERNS.map((pattern) => ({ value: pattern.id, ariaLabel: pattern.label, preview: <HatchIcon pattern={pattern.id} /> })),
                 ]}
                 onChange={(hatch) => set({ hatch })}
               />

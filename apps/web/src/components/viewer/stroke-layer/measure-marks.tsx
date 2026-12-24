@@ -88,7 +88,7 @@ export function DimensionMark({
   color: string;
   opacity: number;
   widthPx: number;
-  id: string;
+  id?: string;
   line: ReactNode;
 }) {
   return (
@@ -127,7 +127,7 @@ export function SideCaptions({
   pageRect: PageRect;
   scale: MeasureScale | undefined;
   color: string;
-  id: string;
+  id?: string;
 }) {
   const k = pageRect.w / size.width;
   return (

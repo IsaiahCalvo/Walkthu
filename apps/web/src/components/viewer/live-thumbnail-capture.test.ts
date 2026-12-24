@@ -125,6 +125,19 @@ describe("pageThumbnailSignature", () => {
     );
   });
 
+  it("changes when one of the PDF's own marks is moved, recoloured or hidden", () => {
+    const mark = { id: "8R", left: 10, top: 10, width: 20, height: 20, rotation: 0, hidden: false };
+    const sign = (changed: object) =>
+      pageThumbnailSignature("asset", {
+        strokesSvg: null,
+        pins: [],
+        pdfMarks: { marks: { marks: [{ ...mark, ...changed } as never], appearances: new Map(), width: 100, height: 100 } },
+      });
+    const signs = [{}, { left: 30 }, { style: { stroke: "#0000ff" } }, { hidden: true }].map(sign);
+    expect(new Set(signs).size).toBe(4);
+    expect(sign({})).toBe(signs[0]);
+  });
+
   it("hashes deterministically", () => {
     expect(hashString("abc")).toBe(hashString("abc"));
     expect(hashString("abc")).toMatch(/^[0-9a-f]{8}$/);

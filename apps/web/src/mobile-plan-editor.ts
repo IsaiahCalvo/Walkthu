@@ -9,10 +9,8 @@ import { createSnippet } from "./components/viewer/floor-rail-model";
 import { searchMatchStarts } from "./components/viewer/search-match-options";
 import { annotationOperationRanges, PDF_OP_DEPENDENCY } from "./components/viewer/pdf-imported-annotation-rendering";
 import { mapPdfAnnotation, type PdfImportedAnnotation as Shape } from "./components/viewer/pdf-imported-annotations";
-import { importedPaintPaths, resolveImportedPaint, savedImportedPaint } from "./components/viewer/selection/imported-mark-paint";
-import { importedDashArray } from "./lib/imported-shape-line-style";
-import { importedPathKind } from "./lib/imported-mark-shape";
-import { dashCap } from "./lib/line-dash";
+import { resolveImportedPaint, savedImportedPaint } from "./components/viewer/selection/imported-mark-paint";
+import { paintImportedMark } from "./components/viewer/selection/paint-imported-mark";
 import { applyImportedPdfAnnotationEdits, importedPdfAnnotationProposal } from "./components/viewer/pdf-imported-annotation-edits";
 import { clampImportedAnnotationToPage } from "./components/viewer/pdf-imported-annotation-overlay-model";
 import { movedImportedOrder, sortedImportedMarks, type ImportedShapeMove } from "./lib/imported-shape-order";
@@ -191,36 +189,7 @@ bridge.openSheet = async ({ url, sheet, rows, previewOnly, sizeOnly, detail, liv
       ctx.scale(ratio, ratio);
       for (const { annotation: item } of stack()) {
         const mark = { ...item, metadata: { ...item.metadata, viewportScale: scale } };
-        const paint = resolveImportedPaint(mark);
-        const paths = importedPaintPaths(mark, paint);
-        ctx.save();
-        ctx.translate(mark.left + mark.width / 2, mark.top + mark.height / 2);
-        ctx.rotate(mark.rotation * Math.PI / 180);
-        ctx.translate(-mark.width / 2, -mark.height / 2);
-        if (paint.fillColor !== "none") {
-          ctx.fillStyle = paint.fillColor;
-          ctx.globalAlpha = paint.fillOpacity;
-          ctx.fill(new Path2D(paths.fill));
-        }
-        ctx.strokeStyle = paint.color;
-        ctx.globalAlpha = paint.opacity;
-        ctx.lineWidth = paths.strokeWidth;
-        ctx.setLineDash(importedDashArray(paint.lineStyle, paths.strokeWidth, scale));
-        const kind = importedPathKind(mark.subtype);
-        if (kind) {
-          ctx.lineJoin = "round";
-          ctx.lineCap = dashCap(paint.lineStyle, kind === "polygon");
-        }
-        ctx.stroke(new Path2D(paths.outline));
-        ctx.setLineDash([]);
-        ctx.lineCap = "butt";
-        ctx.lineJoin = "miter";
-        if (paths.heads) ctx.stroke(new Path2D(paths.heads));
-        if (paths.solid) {
-          ctx.fillStyle = paint.color;
-          ctx.fill(new Path2D(paths.solid));
-        }
-        ctx.restore();
+        paintImportedMark(ctx, mark, resolveImportedPaint(mark));
       }
     }
     function report() {

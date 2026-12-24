@@ -91,6 +91,8 @@ export type RawAnnotation = {
   stroke: unknown;
   version: number;
   updated_at: string;
+  created_at?: string | null;
+  owner_id?: string | null;
 };
 
 export function recordingStartedAtMap(
@@ -423,6 +425,8 @@ export function mapAnnotationsByPage(
       stroke,
       revision: row.version,
       updated_at: row.updated_at,
+      ...(row.owner_id ? { authorId: row.owner_id } : {}),
+      ...(row.created_at ? { createdAt: row.created_at } : {}),
     };
     const key = `${row.floor_id ?? "all"}:${row.page_index}`;
     (annotationsByPage[key] ??= []).push(record);

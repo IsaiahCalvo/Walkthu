@@ -2,6 +2,7 @@ import { normalizeTextMarkup, type TextMarkup } from "@/lib/text-markup";
 import { DEFAULT_LAYER_ID, LAYER_ID_PATTERN } from "@/lib/annotation-layers";
 import { isStrokeImage, type StrokeImage } from "@/lib/inserted-image";
 import { normalizeTextFormat, type TextFormat } from "@/lib/text-format";
+import { isMarkNote, isMarkSubject } from "@/lib/mark-words";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { isPenType, type PenType } from "@/lib/markup-geometry/pen-types";
 import {
@@ -87,6 +88,9 @@ export type CanonicalAnnotationStroke = {
   layerId?: string;
   /** Survey's Images on a page: a picture drawn inside a rect mark. */
   image?: StrokeImage;
+  /** Its own Subject and Note, as Survey's (mark-words.ts). Left out when blank. */
+  subject?: string;
+  note?: string;
 };
 
 /**
@@ -546,6 +550,8 @@ export function normalizeAnnotationStroke(
       "groupId",
       "layerId",
       "image",
+      "subject",
+      "note",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -718,6 +724,8 @@ export function normalizeAnnotationStroke(
     return { ok: false };
   }
   if (value.locked !== undefined && typeof value.locked !== "boolean") return { ok: false };
+  if (value.subject !== undefined && !isMarkSubject(value.subject)) return { ok: false };
+  if (value.note !== undefined && !isMarkNote(value.note)) return { ok: false };
   if (value.groupId !== undefined && !isUuid(value.groupId)) return { ok: false };
   if (
     value.layerId !== undefined &&
@@ -829,6 +837,8 @@ export function normalizeAnnotationStroke(
       ...(typeof value.layerId === "string" && value.layerId !== DEFAULT_LAYER_ID
         ? { layerId: value.layerId }
         : {}),
+      ...(typeof value.subject === "string" ? { subject: value.subject } : {}),
+      ...(typeof value.note === "string" ? { note: value.note } : {}),
       ...(value.image === undefined
         ? {}
         : {

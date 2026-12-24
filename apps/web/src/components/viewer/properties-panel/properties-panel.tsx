@@ -1,20 +1,26 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PhoneSheet } from "@/components/phone-sheet";
+import Icon from "@/vendor/survey-viewer/src/Icons";
+import "@/vendor/survey-viewer/src/components/SelectionPropertiesPanel.css";
 import { glidePanelChange } from "@/lib/panel-glide";
 import { MOTION_MS } from "@/lib/motion";
-import { PinIcon } from "../pinned-tools-toggle";
 import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { viewerScopeFor } from "../viewer-scope";
 import { useMarkupsSnapshot } from "../markups/markups-store";
-import { holdPickedPdfMarks, usePickedPdfMarks } from "../selection/pick-move";
+import { useComments } from "../comments/comments-store";
+import { groupStyle } from "../selection/group-style";
+import { holdPickedPdfMarks, unionPickBox, usePickedPdfMarks } from "../selection/pick-move";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
+import { ownMarkFacts } from "./own-mark-facts";
 import {
+  authorLabel,
   changeableMarks,
+  formatMarkDate,
   formatPt,
   headerCountText,
   joinTransform,
@@ -34,6 +40,8 @@ import {
   usePropertiesPanelOpen,
   usePropertiesPanelPinned,
 } from "./properties-panel-store";
+import { PropertiesPanelSections } from "./properties-panel-sections";
+import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
 
 // Properties panel (Nightly, flag "properties-panel"), after Survey's
 // SelectionPropertiesPanel: a card on the right of the viewer for the picked
@@ -43,12 +51,12 @@ import {
 // gliding aside for it, and pinned it stays with nothing picked. The card
 // slides 8px in from the right as it fades in on the panel time and leaves
 // in 150ms on the ease-in curve (Survey SelectionPropertiesPanel.css).
-// It holds the Transform boxes (X Y W H in page points, and Turn); colour,
-// width and fill stay in the tool bar's style row, as now. Every change is
-// the stroke layer's own save, so it syncs and undoes like a drag.
-// On a phone (lib/phone-layout.ts) the same fields open in the phone's
-// bottom sheet (../phone-sheet.tsx): a grab handle, drag or flick down to
-// close, a backdrop, focus kept inside, and the back gesture closes it.
+// Its sections (properties-panel-sections.tsx) are Survey's: Subject, Note,
+// Transform, Selected colors, Stroke, Border styles, Fill and Text. Every
+// change is the mark layer's own save, so it syncs and undoes like a drag.
+// On a phone (lib/phone-layout.ts) the Transform boxes and Turn open in the
+// phone's bottom sheet (../phone-sheet.tsx): a grab handle, drag or flick down
+// to close, a backdrop, focus kept inside, and the back gesture closes it.
 
 const FIELDS: ReadonlyArray<{ field: keyof TransformRead; label: string; title: string }> = [
   { field: "x", label: "X", title: "Left edge, points from the page's left" },
@@ -97,6 +105,19 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
   // what it last showed while it leaves.
   const lastBody = useRef<{ title: string; subtitle: string; body: ReactNode } | null>(null);
   const close = useCallback(() => setPropertiesPanelOpen(false), []);
+  const deskRef = useRef<HTMLElement | null>(null);
+  // A press on the page picks another mark before the box it leaves can save.
+  // So the box is left first: what was typed goes to the mark it was typed for.
+  useEffect(() => {
+    if (!deskMounted) return;
+    const leaveBox = (event: PointerEvent) => {
+      const box = document.activeElement;
+      const panel = deskRef.current;
+      if (box instanceof HTMLElement && panel?.contains(box) && !panel.contains(event.target as Node)) box.blur();
+    };
+    window.addEventListener("pointerdown", leaveBox, true);
+    return () => window.removeEventListener("pointerdown", leaveBox, true);
+  }, [deskMounted]);
 
   // Pinned, the drawing makes room beside the rail and glides over to it
   // (lib/panel-glide.ts), as it does for the Node side panel.
@@ -112,14 +133,51 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
     });
   }, [docked, portalTarget]);
 
+  const pdfPage = pdf.panel?.pageKey;
+  const pageKey = picked[0] ? annotationPageKey(picked[0]) : pdfPage;
+  const samePage = onePage(picked) && (!pdfPage || pageKey === pdfPage);
+  const page = samePage && pageKey ? snapshot.pageSizes.get(pageKey) : undefined;
+  const facts = useMemo(() => {
+    const own = picked.map((annotation) => ownMarkFacts(annotation, page));
+    return own.every((mark) => mark !== null) ? [...own, ...(pdf.panel?.marks ?? [])] : null;
+  }, [page, pdf.panel, picked]);
+  const kind = selectionKindLabel(picked, pdf.panel?.marks.map((mark) => mark.kind));
+  // Who made the one picked mark: a PDF names its own, yours have an account.
+  const lone = count === 1 ? facts?.[0] : undefined;
+  const makerId = lone && picked.length === 1 ? lone.author : null;
+  const { people, userId } = useComments(walkthroughId, deskShown && Boolean(makerId) && makerId !== OWN_AUTHOR);
+  const maker = picked.length === 1 ? authorLabel(makerId, userId, people) : lone?.author || "Unknown";
+  const about = lone ? [maker, formatMarkDate(lone.created)].filter(Boolean).join(" · ") : null;
+  const group = useMemo(() => {
+    const locked = facts?.every((mark) => mark.locked);
+    // A locked pick still shows its paint, turned off.
+    const marks = locked ? picked.map((mark) => ({ ...mark, stroke: { ...mark.stroke, locked: undefined } })) : picked;
+    const paint = locked ? pdf.paint.map((mark) => ({ ...mark, locked: false })) : pdf.paint;
+    return paint.length < pdf.count ? null : groupStyle(marks, paint);
+  }, [facts, pdf.count, pdf.paint, picked]);
+
   let current: { title: string; subtitle: string; body: ReactNode } | null = null;
-  if (visible) {
-    const pdfPage = pdf.panel?.pageKey;
-    const pageKey = picked[0] ? annotationPageKey(picked[0]) : pdfPage;
-    const samePage = onePage(picked) && (!pdfPage || pageKey === pdfPage);
-    const page = samePage && pageKey ? snapshot.pageSizes.get(pageKey) : undefined;
+  if (visible && !phone) {
+    current = {
+      title: headerCountText(count),
+      subtitle: kind,
+      body: facts && page ? (
+        <PropertiesPanelSections
+          walkthroughId={walkthroughId}
+          picked={picked}
+          hasPdfMarks={pdf.count > 0}
+          marks={facts}
+          group={group}
+          page={page}
+          kind={kind}
+        />
+      ) : (
+        <div className="props-panel__body props-panel__empty">Scroll to the page to see its settings.</div>
+      ),
+    };
+  } else if (visible) {
     const marks = changeableMarks(picked);
-    const pdfBox = pdf.panel?.box ?? null;
+    const pdfBox = unionPickBox((pdf.panel?.marks ?? []).filter((mark) => mark.movable).map((mark) => mark.box));
     const pdfRead = pdfBox && page ? {
       x: pdfBox.left * page.width,
       y: pdfBox.top * page.height,
@@ -144,7 +202,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
 
     current = {
       title: headerCountText(count),
-      subtitle: selectionKindLabel(picked, pdf.panel?.kinds),
+      subtitle: kind,
       body: (
         <section aria-label="Transform">
           <div className="mb-1.5 font-medium text-[var(--text-primary)] phone:mb-2 phone:text-[12px] phone:leading-4 phone:text-[var(--text-muted)]">Transform</div>
@@ -181,8 +239,8 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
         </section>
       ),
     };
-    lastBody.current = current;
   }
+  if (current) lastBody.current = current;
 
   let panel: ReactNode = null;
   if (phone) {
@@ -201,10 +259,9 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
     ) : null;
   } else if (deskMounted) {
     const shown = current ?? (deskLeaving ? lastBody.current : null);
-    const headButton =
-      "grid size-6 shrink-0 place-items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-[6px] text-[var(--text-muted)] hover:text-[var(--text-primary)]";
     panel = (
       <aside
+        ref={deskRef}
         role="complementary"
         aria-label="Properties"
         data-testid="properties-panel"
@@ -213,53 +270,46 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
         // opens or closes and slides over on the panel time (lib/panel-glide.ts).
         data-panel-glide="move"
         {...leavingProps(deskLeaving)}
-        className={`properties-panel z-[85] overflow-y-auto border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-xs text-[var(--text-secondary)] ${
+        className={`properties-panel z-[85] flex flex-col overflow-hidden border border-[var(--border)] bg-[var(--panel-bg)] text-[13px] leading-[normal] text-[var(--text-1)] ${
           pinned
             ? "absolute inset-y-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] w-[260px] rounded-none border-y-0 border-r-0"
-            : "fixed right-[calc(var(--notes-rail-width,48px)+16px)] top-28 w-[260px] rounded-[10px] shadow-[var(--shadow-popover)]"
+            : "fixed bottom-[10px] right-[calc(var(--notes-rail-width,48px)+16px)] top-28 w-[260px] rounded-[10px] shadow-[var(--shadow-popover)]"
         }`}
       >
-        <header className="flex items-start justify-between gap-2 border-b border-[var(--border-1)] px-3 pb-2.5 pt-3">
-          <div className="min-w-0">
+        <header className="props-panel__header">
+          <div className="props-panel__heading">
             {/* Survey's (Drawboard's): with nothing picked it is titled "Select". */}
-            <div className="text-[13px] font-semibold text-[var(--text-primary)]">{shown ? shown.title : "Select"}</div>
-            {shown ? <div className="text-[var(--text-muted)]">{shown.subtitle}</div> : null}
+            <div className="props-panel__count">{shown ? shown.title : "Select"}</div>
+            {shown ? <div className="props-panel__kind">{shown.subtitle}</div> : null}
+            {shown && about ? <div className="props-panel__meta">{about}</div> : null}
           </div>
           {/* As Survey's: Collapse menu (the panel glyph, never Expand
               menu's), shown only while it floats, then the pin. */}
-          <div className="flex shrink-0 items-center gap-0.5">
-            {pinned ? null : (
-              <button
-                type="button"
-                aria-label="Collapse menu"
-                data-tip="Collapse menu"
-                data-tip-side="below"
-                onClick={close}
-                className={headButton}
-              >
-                <PanelRightIcon className="h-4 w-4" />
-              </button>
-            )}
+          {pinned ? null : (
             <button
               type="button"
-              aria-label={pinned ? "Unpin side panel" : "Pin to side panel"}
-              aria-pressed={pinned}
-              data-tip={pinned ? "Unpin side panel" : "Pin to side panel"}
+              className="props-panel__icon-button"
+              aria-label="Collapse menu"
+              data-tip="Collapse menu"
               data-tip-side="below"
-              onClick={() => setPropertiesPanelPinned(!pinned)}
-              className={`${headButton} aria-pressed:text-[var(--accent)]`}
+              onClick={close}
             >
-              <PinIcon className="h-3.5 w-3.5" />
+              <PanelRightIcon className="size-4" />
             </button>
-          </div>
-        </header>
-        <div className="px-3 py-2">
-          {shown ? (
-            shown.body
-          ) : (
-            <p className="text-[var(--text-muted)]">Pick a mark to see its settings here.</p>
           )}
-        </div>
+          <button
+            type="button"
+            className="props-panel__icon-button aria-pressed:text-[var(--accent)]"
+            aria-label={pinned ? "Unpin side panel" : "Pin to side panel"}
+            aria-pressed={pinned}
+            data-tip={pinned ? "Unpin side panel" : "Pin to side panel"}
+            data-tip-side="below"
+            onClick={() => setPropertiesPanelPinned(!pinned)}
+          >
+            <Icon name="pushPin" size={16} className={undefined} style={undefined} />
+          </button>
+        </header>
+        {shown ? shown.body : <div className="props-panel__body props-panel__empty">Pick a mark to see its settings here.</div>}
       </aside>
     );
   }

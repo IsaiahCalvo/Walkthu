@@ -62,6 +62,9 @@ export type MarkupRow = {
   sheetNumber: number;
   kind: MarkupKind;
   kindLabel: string;
+  /** The mark's own Subject and Note, empty when it has none. */
+  subject: string;
+  note: string;
   text: string;
   color: string | null;
   updatedAt: string;
@@ -222,6 +225,8 @@ export function buildMarkupRows(
         sheetNumber,
         kind,
         kindLabel: KIND_WORD[kind],
+        subject: annotation.stroke.subject ?? "",
+        note: annotation.stroke.note ?? "",
         text: (annotation.stroke.text?.value ?? annotation.stroke.textMarkup?.text ?? "")
           .replace(/\s+/g, " ")
           .trim(),
@@ -241,7 +246,7 @@ export function buildMarkupRows(
 }
 
 /**
- * Rows that match every search word (kind, text, reading, "p3" / "page 3")
+ * Rows that match every search word (kind, subject, note, text, reading, "p3" / "page 3")
  * and the picked kinds. Empty filters keep everything.
  */
 export function filterMarkupRows(
@@ -261,6 +266,8 @@ export function filterMarkupRows(
     if (words.length === 0) return true;
     const hay = [
       row.kindLabel,
+      row.subject,
+      row.note,
       row.text,
       row.measure?.name,
       row.measure?.text,
@@ -327,13 +334,15 @@ function csvCell(value: string | number | null | undefined) {
 
 /** Header plus one line per mark; Quantity is a plain number in Unit. */
 export function markupRowsToCsv(rows: ReadonlyArray<MarkupRow>): string {
-  const lines = [["Page", "Kind", "Text", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
+  const lines = [["Page", "Kind", "Subject", "Text", "Note", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
   for (const row of rows) {
     lines.push(
       [
         row.sheetNumber,
         row.kindLabel,
+        row.subject || row.kindLabel,
         row.text,
+        row.note,
         row.color ?? "",
         row.updatedAt,
         row.measure?.text ?? "",

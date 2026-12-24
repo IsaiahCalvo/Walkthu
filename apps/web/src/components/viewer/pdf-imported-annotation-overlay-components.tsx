@@ -338,6 +338,7 @@ export function PdfImportedAnnotationItem({
               {closed ? <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" /> : null}
               <path d={styled.outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth}
                 strokeLinecap={dashCap(paint.lineStyle, closed)} strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
+              {styled.hatch ? <path d={styled.hatch} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.hatchWidth} /> : null}
               {styled.heads ? <path d={styled.heads} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth} strokeLinecap="butt" strokeLinejoin="miter" /> : null}
               {styled.solid ? <path d={styled.solid} fill={paint.color} fillOpacity={paint.opacity} stroke="none" /> : null}
             </g>

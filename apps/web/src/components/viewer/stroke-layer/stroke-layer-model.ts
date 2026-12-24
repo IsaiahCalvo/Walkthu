@@ -1,5 +1,6 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
+import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import type { LivePenSample } from "@/lib/markup-geometry/pen-width";
 import type { ToolId } from "../viewer-toolbar";
@@ -251,9 +252,12 @@ export function optimisticAnnotationRecord({
     kind: stroke.kind,
     stroke: payload,
     updated_at: updatedAt,
+    authorId: OWN_AUTHOR,
+    createdAt: updatedAt,
   };
 }
 
+/** The saved copy of a mark just drawn here. */
 export function savedAnnotationToRecord(
   annotation: SavedAnnotation,
 ): AnnotationRecord {
@@ -266,6 +270,8 @@ export function savedAnnotationToRecord(
     stroke: annotation.stroke,
     revision: annotation.revision,
     updated_at: annotation.updatedAt,
+    authorId: OWN_AUTHOR,
+    createdAt: annotation.updatedAt,
   };
 }
 

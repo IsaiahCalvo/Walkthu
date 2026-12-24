@@ -15,6 +15,7 @@ import type { AnnotationHistoryCommand } from "./stroke-layer/annotation-history
 import { useViewerActiveState } from "./viewer-active-state";
 import { useViewerHistory } from "./viewer-history";
 import { useIsReadonly } from "./viewer-mode";
+import { publishPdfEdits } from "./markups/markups-store";
 import {
   isImportedPdfAnnotationEditUuid,
   parsePersistedImportedPdfAnnotationEdit,
@@ -263,6 +264,11 @@ export function ImportedPdfAnnotationEditProvider({
     });
   }, [ownsActiveViewer, recordAuthoritativeEdits, recordLocalRevision, register, walkthroughId]);
 
+  // The Pages panel, in another branch of the viewer, draws these on its pictures.
+  useEffect(() => {
+    publishPdfEdits(walkthroughId, editsByPage({ walkthroughId, floors, editsByAssetPage, authoritativeEditsByScope }));
+  }, [authoritativeEditsByScope, editsByAssetPage, floors, walkthroughId]);
+
   const value = useMemo(
     () => ({
       walkthroughId,
@@ -334,67 +340,103 @@ function parsePageKey(pageKey: string) {
   return { floorId, pageIndex };
 }
 
+type EditSource = Pick<
+  ImportedPdfAnnotationEditContextValue,
+  "walkthroughId" | "floors" | "editsByAssetPage" | "authoritativeEditsByScope"
+>;
+
+/** One page's place in the file and its saved edits, or null when they can't be trusted. */
+function pageEdits(context: EditSource, pageKey: string) {
+  const page = parsePageKey(pageKey);
+  if (
+    !page ||
+    !isImportedPdfAnnotationEditUuid(context.walkthroughId) ||
+    !isImportedPdfAnnotationEditUuid(page.floorId)
+  ) {
+    return null;
+  }
+  const floor = context.floors.find((candidate) => candidate.id === page.floorId);
+  if (!floor?.active_asset_id) return null;
+  const asset = floor.floor_assets.find(
+    (candidate) => candidate.id === floor.active_asset_id,
+  );
+  if (!asset || !isImportedPdfAnnotationEditUuid(asset.id)) return null;
+  const sourceAssetId = asset.source_asset_id ?? asset.id;
+  if (!isImportedPdfAnnotationEditUuid(sourceAssetId)) return null;
+  const records = context.editsByAssetPage[`${asset.id}:${page.pageIndex}`] ?? [];
+  const initialEdits: PersistedImportedPdfAnnotationEdit[] = [];
+  const sourceIds = new Set<string>();
+  for (const record of records) {
+    if (
+      record.walkthroughId !== context.walkthroughId ||
+      record.floorId !== page.floorId ||
+      record.assetId !== asset.id ||
+      record.sourceAssetId !== sourceAssetId ||
+      record.pageIndex !== page.pageIndex ||
+      sourceIds.has(record.sourceId)
+    ) {
+      return null;
+    }
+    const parsed = parsePersistedImportedPdfAnnotationEdit(record);
+    if (!parsed) return null;
+    sourceIds.add(parsed.sourceId);
+    initialEdits.push(parsed);
+  }
+  const scopeIdentity = {
+    walkthroughId: context.walkthroughId,
+    floorId: page.floorId,
+    assetId: asset.id,
+    sourceAssetId,
+    pageIndex: page.pageIndex,
+  };
+  const editsBySource = mergeImportedPdfAnnotationEditsBySource(
+    new Map(
+    initialEdits.map((edit) => [edit.sourceId, edit]),
+    ),
+    context.authoritativeEditsByScope.get(
+      importedPdfAnnotationEditScopeKey(scopeIdentity),
+    ) ?? [],
+  );
+  return {
+    scopeIdentity,
+    edits: Array.from(editsBySource.values()).filter(
+      (edit): edit is PersistedImportedPdfAnnotationEdit => edit !== null,
+    ),
+  };
+}
+
+/** Every page with saved edits of the PDF's own marks. */
+function editsByPage(context: EditSource) {
+  const pageKeys = new Set<string>();
+  for (const floor of context.floors) {
+    const prefix = `${floor.active_asset_id}:`;
+    for (const key of Object.keys(context.editsByAssetPage)) {
+      if (floor.active_asset_id && key.startsWith(prefix)) pageKeys.add(`${floor.id}:${key.slice(prefix.length)}`);
+    }
+  }
+  for (const key of context.authoritativeEditsByScope.keys()) {
+    const [, floorId, , , pageIndex] = key.split("\u0000");
+    pageKeys.add(`${floorId}:${pageIndex}`);
+  }
+  return new Map(
+    [...pageKeys].flatMap((pageKey) => {
+      const edits = pageEdits(context, pageKey)?.edits;
+      return edits?.length ? [[pageKey, edits] as const] : [];
+    }),
+  );
+}
+
 export function useImportedPdfAnnotationEditPageScope(
   pageKey: string,
 ): ImportedPdfAnnotationEditPageScope | null {
   const context = useContext(ImportedPdfAnnotationEditContext);
   return useMemo(() => {
-    const page = parsePageKey(pageKey);
-    if (
-      !context ||
-      !page ||
-      !isImportedPdfAnnotationEditUuid(context.walkthroughId) ||
-      !isImportedPdfAnnotationEditUuid(page.floorId)
-    ) {
-      return null;
-    }
-    const floor = context.floors.find((candidate) => candidate.id === page.floorId);
-    if (!floor?.active_asset_id) return null;
-    const asset = floor.floor_assets.find(
-      (candidate) => candidate.id === floor.active_asset_id,
-    );
-    if (!asset || !isImportedPdfAnnotationEditUuid(asset.id)) return null;
-    const sourceAssetId = asset.source_asset_id ?? asset.id;
-    if (!isImportedPdfAnnotationEditUuid(sourceAssetId)) return null;
-    const records = context.editsByAssetPage[`${asset.id}:${page.pageIndex}`] ?? [];
-    const initialEdits: PersistedImportedPdfAnnotationEdit[] = [];
-    const sourceIds = new Set<string>();
-    for (const record of records) {
-      if (
-        record.walkthroughId !== context.walkthroughId ||
-        record.floorId !== page.floorId ||
-        record.assetId !== asset.id ||
-        record.sourceAssetId !== sourceAssetId ||
-        record.pageIndex !== page.pageIndex ||
-        sourceIds.has(record.sourceId)
-      ) {
-        return null;
-      }
-      const parsed = parsePersistedImportedPdfAnnotationEdit(record);
-      if (!parsed) return null;
-      sourceIds.add(parsed.sourceId);
-      initialEdits.push(parsed);
-    }
-    const scopeIdentity = {
-      walkthroughId: context.walkthroughId,
-      floorId: page.floorId,
-      assetId: asset.id,
-      sourceAssetId,
-      pageIndex: page.pageIndex,
-    };
-    const editsBySource = mergeImportedPdfAnnotationEditsBySource(
-      new Map(
-      initialEdits.map((edit) => [edit.sourceId, edit]),
-      ),
-      context.authoritativeEditsByScope.get(
-        importedPdfAnnotationEditScopeKey(scopeIdentity),
-      ) ?? [],
-    );
+    const page = context && pageEdits(context, pageKey);
+    if (!page) return null;
+    const { scopeIdentity, edits: initialEdits } = page;
     return {
       ...scopeIdentity,
-      initialEdits: Array.from(editsBySource.values()).filter(
-        (edit): edit is PersistedImportedPdfAnnotationEdit => edit !== null,
-      ),
+      initialEdits,
       recordLocalRevision: (sourceId, from, to) => context.recordLocalRevision(scopeIdentity, sourceId, from, to),
       recordAuthoritativeEdits: (edits) =>
         context.recordAuthoritativeEdits(scopeIdentity, edits),

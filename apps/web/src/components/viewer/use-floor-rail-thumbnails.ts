@@ -6,11 +6,15 @@ import {
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { resolveActiveFloorAsset, type SheetEntry } from "./floor-rail-model";
 import {
+  loadRailPdfPage,
   renderPdfThumbnail,
   type PageTextData,
   type PdfDocumentLike,
 } from "./floor-rail-pdf";
 import type { SheetThumbnailRecord } from "./floor-rail-sheets-panel";
+import { drawEditedPdfPage } from "./floor-rail-edited-page";
+import type { PdfEditsByPage } from "./markups/markups-store";
+import type { PageSizePt } from "./stroke-layer/measure-tool";
 import { snapshotViewerPage } from "./viewer-page-snapshot";
 
 type ThumbnailRenderer = (
@@ -18,12 +22,17 @@ type ThumbnailRenderer = (
   cache: Map<string, Promise<PdfDocumentLike>>,
 ) => Promise<SheetThumbnailRecord | null>;
 
+/** Lets a burst of changes to one page's marks land in one picture. */
+const MARKS_SETTLE_MS = 150;
+
 export type FloorRailThumbnailCaches = {
   pdf: Map<string, Promise<PdfDocumentLike>>;
   pageText: Map<string, Promise<PageTextData | null>>;
 };
 
-type PreviewCache = {
+type EditedPage = { assetId: SheetEntry["assetId"]; picture: SheetThumbnailRecord };
+
+export type PreviewCache = {
   load: typeof loadCachedPagePreview;
   store: typeof storePagePreview;
 };
@@ -33,11 +42,28 @@ const DEVICE_PREVIEW_CACHE: PreviewCache = {
   store: storePagePreview,
 };
 
-function deviceKeyFor(entry: SheetEntry) {
+export function deviceKeyFor(entry: SheetEntry) {
   return entry.assetId && entry.assetStoragePath
     ? { assetId: entry.assetId, storagePath: entry.assetStoragePath }
     : null;
 }
+
+function sourceEntryOf(shown: SheetEntry): SheetEntry {
+  return shown.sourcePageIndex === undefined
+    ? shown
+    : {
+        ...shown,
+        blank: undefined,
+        key: `${shown.floorId}:${shown.sourcePageIndex}`,
+        pageIndex: shown.sourcePageIndex,
+      };
+}
+
+const NO_PDF_EDITS: PdfEditsByPage = new Map();
+
+/** Changes when any change on the page does. */
+const editsKey = (edits: NonNullable<ReturnType<PdfEditsByPage["get"]>>) =>
+  edits.map(({ sourceId, revision }) => `${sourceId}@${revision}`).join("|");
 
 /** Changes only when a floor's file changes, not on every data refresh. */
 function floorAssetSignature(floors: FloorRecord[]) {
@@ -63,11 +89,16 @@ function destroyCachedPdfDocuments(
 
 export function useFloorRailThumbnails({
   floors,
+  pdfEdits = NO_PDF_EDITS,
   renderThumbnail = renderPdfThumbnail,
+  drawEditedPage = drawEditedPdfPage,
   previewCache = DEVICE_PREVIEW_CACHE,
 }: {
   floors: FloorRecord[];
+  /** The changes made to the PDF's own marks: those pages are drawn again with the marks as they are now. */
+  pdfEdits?: PdfEditsByPage;
   renderThumbnail?: ThumbnailRenderer;
+  drawEditedPage?: typeof drawEditedPdfPage;
   previewCache?: PreviewCache;
 }) {
   const [thumbnails, setThumbnails] = useState<
@@ -106,20 +137,12 @@ export function useFloorRailThumbnails({
     queueMicrotask(() => setThumbnails({}));
   }, [caches, assetSignature]);
 
-  const handleThumbnailVisible = useCallback(
+  const showThumbnail = useCallback(
     (shown: SheetEntry) => {
       if (shown.assetFormat !== "pdf") return;
       // An added page uses its source page's thumbnail: a copy shows it, a
       // blank page takes only its shape.
-      const entry =
-        shown.sourcePageIndex !== undefined
-          ? {
-              ...shown,
-              blank: undefined,
-              key: `${shown.floorId}:${shown.sourcePageIndex}`,
-              pageIndex: shown.sourcePageIndex,
-            }
-          : shown;
+      const entry = sourceEntryOf(shown);
       if (
         thumbnailsRef.current[entry.key] ||
         loadingThumbsRef.current.has(entry.key)
@@ -163,9 +186,80 @@ export function useFloorRailThumbnails({
     [caches.pdf, previewCache, renderThumbnail],
   );
 
+  // A page whose own marks were changed is drawn again without them, and the
+  // marks go over it as they are now (Survey's PageMarksOverlay.jsx). Until
+  // that picture is there the page keeps the one it had.
+  const [editedPages, setEditedPages] = useState<Record<string, EditedPage>>({});
+  const seenRef = useRef(new Map<string, SheetEntry>());
+  const drawnRef = useRef(new Map<string, string>());
+  const pdfEditsRef = useRef(pdfEdits);
+  const drawEdited = useCallback(
+    (shown: SheetEntry) => {
+      const edits = pdfEditsRef.current.get(shown.key);
+      if (!edits?.length || shown.assetFormat !== "pdf" || shown.blank) return;
+      const wanted = `${shown.assetId}|${editsKey(edits)}`;
+      if (drawnRef.current.get(shown.key) === wanted) return;
+      drawnRef.current.set(shown.key, wanted);
+      const current = () => drawnRef.current.get(shown.key) === wanted;
+      drawEditedPage({ shown, source: sourceEntryOf(shown), edits, pdfCache: caches.pdf, previewCache, isCurrent: current })
+        .then((picture) => {
+          if (!picture || !current()) return;
+          setEditedPages((pages) => ({ ...pages, [shown.key]: { assetId: shown.assetId, picture } }));
+        })
+        .catch(() => {
+          // The page keeps the picture it has; the next change tries again.
+          if (current()) drawnRef.current.delete(shown.key);
+        });
+    },
+    [caches.pdf, drawEditedPage, previewCache],
+  );
+  useEffect(() => {
+    pdfEditsRef.current = pdfEdits;
+    if (!pdfEdits.size) return;
+    const timer = window.setTimeout(() => {
+      for (const shown of seenRef.current.values()) drawEdited(shown);
+    }, MARKS_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [drawEdited, pdfEdits]);
+
+  const handleThumbnailVisible = useCallback(
+    (shown: SheetEntry) => {
+      seenRef.current.set(shown.key, shown);
+      showThumbnail(shown);
+      drawEdited(shown);
+    },
+    [drawEdited, showThumbnail],
+  );
+
+  const editedThumbnails = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(editedPages).flatMap(([key, { assetId, picture }]) =>
+          pdfEdits.get(key)?.length && floors.some((floor) => resolveActiveFloorAsset(floor)?.id === assetId)
+            ? [[key, picture]]
+            : [],
+        ),
+      ),
+    [editedPages, floors, pdfEdits],
+  );
+
+  /** A page's paper size in points, read from the file for a page the viewer hasn't shown. */
+  const loadPaperSize = useCallback(
+    async (shown: SheetEntry): Promise<PageSizePt | null> => {
+      if (shown.blank && shown.widthPt && shown.heightPt) return { width: shown.widthPt, height: shown.heightPt };
+      const page = await loadRailPdfPage(sourceEntryOf(shown), caches.pdf);
+      if (!page) return null;
+      const { width, height } = page.getViewport({ scale: 1 });
+      return { width, height };
+    },
+    [caches],
+  );
+
   return {
     caches,
     thumbnails,
+    editedThumbnails,
+    loadPaperSize,
     handleThumbnailVisible,
   };
 }

@@ -12,7 +12,7 @@ export type PdfDocumentLike = {
   destroy?: () => Promise<void>;
 };
 
-type PdfPageLike = {
+export type PdfPageLike = {
   getTextContent: () => Promise<{ items?: unknown[]; styles?: unknown }>;
   getViewport: (input: { scale: number }) => {
     width: number;
@@ -23,6 +23,7 @@ type PdfPageLike = {
     canvasContext: CanvasRenderingContext2D;
     viewport: { width: number; height: number; transform: number[] };
     background?: string;
+    operationsFilter?: (index: number) => boolean;
   }) => { promise: Promise<void>; cancel?: () => void };
 };
 
@@ -48,7 +49,7 @@ export type PageTextData = {
 };
 
 const PDF_DPI_FACTOR = 96 / 72;
-const THUMBNAIL_JPEG_QUALITY = 0.72;
+export const THUMBNAIL_JPEG_QUALITY = 0.72;
 
 // These ratios pad measured glyph bounds enough to remain legible across
 // PDF fonts while scaling with the rendered text instead of CSS pixels.
@@ -748,13 +749,22 @@ export async function loadPageTextData(
   return promise;
 }
 
+/** The rail's own copy of a file's page, or null when the entry isn't a PDF's. */
+export async function loadRailPdfPage(entry: SheetEntry, pdfCache: Map<string, Promise<PdfDocumentLike>>) {
+  if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
+  const doc = await loadPdfDocument(entry, pdfCache);
+  return doc.getPage(entry.pageIndex + 1);
+}
+
 export async function renderPdfThumbnail(
   entry: SheetEntry,
   pdfCache: Map<string, Promise<PdfDocumentLike>>,
+  /** Says which drawing steps to run, to leave some of the page out. */
+  stepsFor?: (page: PdfPageLike) => Promise<((index: number) => boolean) | undefined>,
 ) {
-  if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
-  const doc = await loadPdfDocument(entry, pdfCache);
-  const page = await doc.getPage(entry.pageIndex + 1);
+  const page = await loadRailPdfPage(entry, pdfCache);
+  if (!page) return null;
+  const operationsFilter = await stepsFor?.(page);
   const viewport = page.getViewport({
     scale: pagePreviewScale(page.getViewport({ scale: 1 }).width),
   });
@@ -774,6 +784,7 @@ export async function renderPdfThumbnail(
       canvasContext: context,
       viewport,
       background: "rgb(255, 255, 255)",
+      ...(operationsFilter ? { operationsFilter } : {}),
     }).promise;
 
     return {

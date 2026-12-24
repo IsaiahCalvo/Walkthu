@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { BlankPageDialog } from "./blank-page-dialog";
 import { DRAWING_FILE_ACCEPT, DrawingVersionsDialog } from "./drawing-versions-dialog";
 import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
 import {
   PageLocationDialog,
   type PageLocationValues,
@@ -16,6 +17,9 @@ import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import { placeAnchoredMenu } from "@/vendor/survey-viewer/src/utils/floatingUiGeometry.js";
 import type { SheetEntry } from "./floor-rail-model";
+import { SheetMarks, useSheetMarks } from "./floor-rail-sheet-marks";
+import { PT_PER_PAGE_PX } from "./markup-units";
+import type { PageSizePt } from "./stroke-layer/measure-tool";
 import { useTouchLongPress, type LongPress } from "./touch-long-press";
 import { useDragCursor, useReorderGlide } from "@/lib/drag-motion";
 import { reopenRailAfterReload } from "./viewer-session";
@@ -69,14 +73,22 @@ function SheetThumbnail({
   entry,
   thumbnail,
   ratio,
+  marks,
+  paperSize,
   onVisible,
+  loadPaperSize,
 }: {
   entry: SheetEntry;
   /** Height over width. */
   ratio: number;
   thumbnail: SheetThumbnailRecord | undefined;
+  marks: readonly AnnotationRecord[] | undefined;
+  paperSize: PageSizePt | undefined;
   onVisible: (entry: SheetEntry) => void;
+  loadPaperSize: ((entry: SheetEntry) => Promise<PageSizePt | null>) | undefined;
 }) {
+  // An image plan's paper is the image itself.
+  const [imageSize, setImageSize] = useState<PageSizePt | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -114,36 +126,45 @@ function SheetThumbnail({
       className="relative w-full overflow-hidden rounded-[2px] bg-white"
       style={{ paddingBottom: `${ratio * 100}%` }}
     >
-      {imageSrc ? (
-        <img
-          src={imageSrc}
-          alt={entry.title}
-          data-thumbnail-rotation={rotation || undefined}
-          className={
-            rotation
-              ? "absolute left-1/2 top-1/2 block object-contain"
-              : "absolute inset-0 block h-full w-full object-contain"
-          }
-          style={
-            rotation
-              ? {
-                  // Before the turn the image is as wide as the box is tall.
-                  width: quarterTurn ? `${ratio}%` : "100%",
-                  height: quarterTurn ? `${10000 / ratio}%` : "100%",
-                  transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
-                }
-              : undefined
-          }
-          draggable={false}
-        />
-      ) : entry.blank ? (
-        <div data-blank-thumbnail className="absolute inset-0" />
-      ) : (
-        // Survey (owner 2026-10-01): no "Loading..." words. A page not drawn
-        // yet is the plain white paper in its own shape with a faint still
-        // tint (KAL-850); its picture lands in it a moment later.
-        <PaperSweep />
-      )}
+      <div
+        data-thumbnail-rotation={rotation || undefined}
+        className={rotation ? "absolute left-1/2 top-1/2" : "absolute inset-0"}
+        style={
+          rotation
+            ? {
+                // Before the turn the picture is as wide as the box is tall.
+                width: quarterTurn ? `${ratio * 100}%` : "100%",
+                height: quarterTurn ? `${100 / ratio}%` : "100%",
+                transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+              }
+            : undefined
+        }
+      >
+        {imageSrc ? (
+          <img
+            src={imageSrc}
+            alt={entry.title}
+            className="absolute inset-0 block h-full w-full object-contain"
+            onLoad={
+              entry.assetFormat === "pdf"
+                ? undefined
+                : ({ currentTarget: { naturalWidth, naturalHeight } }) =>
+                    setImageSize({ width: naturalWidth * PT_PER_PAGE_PX, height: naturalHeight * PT_PER_PAGE_PX })
+            }
+            draggable={false}
+          />
+        ) : entry.blank ? (
+          <div data-blank-thumbnail className="absolute inset-0" />
+        ) : (
+          // Survey (owner 2026-10-01): no "Loading..." words. A page not drawn
+          // yet is the plain white paper in its own shape with a faint still
+          // tint (KAL-850); its picture lands in it a moment later.
+          <PaperSweep />
+        )}
+        {marks?.length && (imageSrc || entry.blank) ? (
+          <SheetMarks entry={entry} marks={marks} size={paperSize ?? imageSize} loadSize={loadPaperSize} />
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -428,14 +449,24 @@ function SheetPageMenu({
 export function SheetsPanel({
   entries,
   activePageKey,
+  walkthroughId,
+  isActive = true,
   thumbnails,
+  editedThumbnails,
+  loadPaperSize,
   onThumbnailVisible,
   onJump,
   pageActions,
 }: {
   entries: SheetEntry[];
   activePageKey: string | null;
+  /** The walk whose marks the pictures show. */
+  walkthroughId?: string;
+  isActive?: boolean;
   thumbnails: Record<string, SheetThumbnailRecord>;
+  /** Pictures of pages whose PDF marks were changed, by the page shown. */
+  editedThumbnails?: Record<string, SheetThumbnailRecord>;
+  loadPaperSize?: (entry: SheetEntry) => Promise<PageSizePt | null>;
   onThumbnailVisible: (entry: SheetEntry) => void;
   onJump: (floorId: string, pageIndex: number) => void;
   pageActions?: SheetPageActions;
@@ -451,6 +482,7 @@ export function SheetsPanel({
   const [heldAfterDrop, setHeldAfterDrop] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const shapes = useRailPageShapes();
+  const { marksOf, pageSizes } = useSheetMarks(walkthroughId, isActive);
   // A preview belongs to the order and error it was made from. Once the
   // saved order arrives, or the save fails, it no longer applies.
   const previewBase = `${entries.map((entry) => entry.key).join(" ")}|${pageActions?.error ?? ""}`;
@@ -632,6 +664,7 @@ export function SheetsPanel({
         {shownEntries.map((entry) => {
           const isSelected = entry.key === activePageKey;
           const thumbnail =
+            editedThumbnails?.[entry.key] ??
             thumbnails[entry.key] ??
             (entry.sourcePageIndex !== undefined
               ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
@@ -725,7 +758,10 @@ export function SheetsPanel({
                 entry={entry}
                 thumbnail={thumbnail}
                 ratio={ratio}
+                marks={marksOf(entry.key)}
+                paperSize={pageSizes.get(entry.key)}
                 onVisible={onThumbnailVisible}
+                loadPaperSize={loadPaperSize}
               />
               </span>
             </button>

@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { publishMarkups, resetMarkupsStore, setMarkupPageSize } from "../markups/markups-store";
-import { publishPick, registerPickMover } from "../selection/pick-move";
+import { publishPick, registerPickMover, type PickedMarkFacts } from "../selection/pick-move";
 import { PropertiesPanel } from "./properties-panel";
 import {
   isPropertiesPanelOpen,
@@ -37,6 +37,12 @@ const mark = {
     shape: { kind: "rect" },
   },
 } as unknown as AnnotationRecord;
+
+const pdfPolygon: PickedMarkFacts = {
+  id: "12R", kind: "Polygon", locked: false, movable: true,
+  box: { left: 0.5, top: 0.5, right: 0.6, bottom: 0.75 }, width: 0.1, height: 0.25, turn: 0,
+  sizable: false, turnable: true, colours: ["#ff0000"], takesWords: true, author: "Dana", created: null,
+};
 
 afterEach(() => {
   cleanup();
@@ -98,7 +104,7 @@ describe("PropertiesPanel", () => {
     await waitFor(() => expect(screen.queryByTestId("properties-panel")).toBeNull());
   });
 
-  it("counts, moves and stretches the PDF's own marks with yours, in one Undo step", () => {
+  it("counts and moves the PDF's own marks with yours, in one Undo step", () => {
     const mover = {
       begin: () => ({ left: 0.5, top: 0.5, right: 0.6, bottom: 0.75 }),
       preview: vi.fn(), drop: vi.fn(), cancel: vi.fn(), dropFrame: vi.fn(),
@@ -109,12 +115,12 @@ describe("PropertiesPanel", () => {
       publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
       publishPick("w", "imported", "f:0", {
         count: 1, ids: ["12R"], box: mover.begin(), locked: false, transformable: true, slanted: false,
-        dragging: false, paint: [], copyable: true, panel: { pageKey: "f:0", kinds: ["Polygon"], box: mover.begin() },
+        dragging: false, paint: [], copyable: true, panel: { pageKey: "f:0", marks: [pdfPolygon] },
       });
     });
     render(<PropertiesPanel walkthroughId="w" />);
     expect(screen.getByText("2 annotations selected")).toBeTruthy();
-    expect(screen.getByText("Mixed")).toBeTruthy();
+    expect(screen.getByText("Mixed subjects")).toBeTruthy();
     const type = (label: string, value: string) => {
       const seen: PropertiesApplyDetail[] = [];
       const listener = (event: Event) => seen.push((event as CustomEvent).detail);
@@ -132,12 +138,46 @@ describe("PropertiesPanel", () => {
     expect(moved.before).toBe("60");
     expect(mover.drop).toHaveBeenCalledWith(0.1, 0, moved.seen[0]!.groupId);
     expect(moved.seen[0]!.groupId).toBeTruthy();
-    const wide = type("W", "600");
-    expect(wide.before).toBe("300");
-    expect(mover.dropFrame).toHaveBeenCalledWith(
-      { kind: "resize", anchorX: 60, anchorY: 100, scaleX: 2, scaleY: 1 }, { w: 600, h: 400 }, wide.seen[0]!.groupId);
+    // Survey sizes and turns one mark at a time.
+    for (const label of ["W", "H", "R"]) expect((screen.getByLabelText(label) as HTMLInputElement).disabled).toBe(true);
     act(() => publishPick("w", "imported", "f:0", null));
     forget();
+  });
+
+  it("has Survey's sections for the picked mark", () => {
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+    });
+    render(<PropertiesPanel walkthroughId="w" />);
+    expect([...document.querySelectorAll("[data-props-section]")].map((node) => node.getAttribute("data-props-section")))
+      .toEqual(["subject", "note", "transform", "colours", "stroke", "border", "fill"]);
+    expect(screen.getByRole("textbox", { name: "Subject" })).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Note" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Grid" })).toBeTruthy();
+  });
+
+  it("keeps typed words with the mark they were typed for when the next press picks another", () => {
+    const other = { ...mark, id: "b" };
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [mark, other] }, new Set(["a"]));
+    });
+    render(<><PropertiesPanel walkthroughId="w" /><div data-testid="page" /></>);
+    const seen: PropertiesApplyDetail[] = [];
+    const listener = (event: Event) => seen.push((event as CustomEvent).detail);
+    window.addEventListener(PROPERTIES_APPLY_EVENT, listener);
+    const page = screen.getByTestId("page");
+    // The page picks on the press, before the focus moves.
+    page.addEventListener("pointerdown", () => act(() => publishMarkups("w", { "f:0": [mark, other] }, new Set(["b"]))));
+    const subject = screen.getByRole<HTMLInputElement>("textbox", { name: "Subject" });
+    act(() => subject.focus());
+    fireEvent.change(subject, { target: { value: "  Fire   door " } });
+    fireEvent.pointerDown(page);
+    window.removeEventListener(PROPERTIES_APPLY_EVENT, listener);
+    expect(seen.flatMap(({ changes }) => changes.map(({ annotationId, stroke }) => [annotationId, (stroke as { subject?: string }).subject])))
+      .toEqual([["a", "Fire door"]]);
+    expect(subject.value).toBe("");
   });
 
   it("keeps phone Properties open when Escape cancels a field, then closes the sheet", async () => {

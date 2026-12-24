@@ -36,7 +36,7 @@ function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(Math.max(value, minimum), maximum);
 }
 
-function normalizedRotation(value: number): number {
+export function normalizedRotation(value: number): number {
   const finite = finiteOr(value, 0);
   return ((finite % 360) + 360) % 360;
 }

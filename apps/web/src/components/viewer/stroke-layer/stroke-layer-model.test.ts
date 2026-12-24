@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import {
   HIGHLIGHTER_DEFAULT,
@@ -217,6 +218,7 @@ describe("stroke layer model", () => {
       pointerId: 7,
     };
     const payload = strokePayloadForLiveStroke(liveStroke);
+    const drawnHere = { authorId: OWN_AUTHOR, createdAt: "2026-01-01T00:00:00.000Z" };
 
     expect(
       optimisticAnnotationRecord({
@@ -226,7 +228,7 @@ describe("stroke layer model", () => {
         payload,
         updatedAt: "2026-01-01T00:00:00.000Z",
       }),
-    ).toEqual(makeAnnotation({ id: "optimistic-1", stroke: payload }));
+    ).toEqual(makeAnnotation({ id: "optimistic-1", stroke: payload, ...drawnHere }));
 
     expect(
       savedAnnotationToRecord({
@@ -239,7 +241,7 @@ describe("stroke layer model", () => {
         revision: 1,
         updatedAt: "2026-01-01T00:00:00.000Z",
       }),
-    ).toEqual(makeAnnotation({ id: "saved-1", stroke: payload, revision: 1 }));
+    ).toEqual(makeAnnotation({ id: "saved-1", stroke: payload, revision: 1, ...drawnHere }));
   });
 
   it("keys null-floor annotations under all", () => {

@@ -140,9 +140,12 @@ describe("SheetsPanel", () => {
       />,
     );
     const image = screen.getByAltText("Sheet 1");
-    expect(image.style.transform).toBe("translate(-50%, -50%) rotate(90deg)");
+    // The picture and the marks over it turn together, as one sheet.
+    const turned = image.parentElement as HTMLElement;
+    expect(turned.style.transform).toBe("translate(-50%, -50%) rotate(90deg)");
+    expect(turned.dataset.thumbnailRotation).toBe("90");
     // A landscape page turned a quarter shows as a portrait box.
-    expect((image.parentElement as HTMLElement).style.paddingBottom).toBe("150%");
+    expect((turned.parentElement as HTMLElement).style.paddingBottom).toBe("150%");
   });
 
   it("shows a blank page as an empty card shaped like its source page", () => {
@@ -161,7 +164,7 @@ describe("SheetsPanel", () => {
     );
     expect(screen.queryByAltText("Sheet 1")).toBeNull();
     const card = document.querySelector<HTMLElement>("[data-blank-thumbnail]")!;
-    expect((card.parentElement as HTMLElement).style.paddingBottom).toBe("50%");
+    expect((card.parentElement!.parentElement as HTMLElement).style.paddingBottom).toBe("50%");
   });
 
   it("renders image sheets directly from their signed URL", () => {

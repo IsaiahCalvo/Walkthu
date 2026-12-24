@@ -1,7 +1,8 @@
 // Shared color, identity, and dictionary helpers for native PDF annotations.
 
-import { PDFName, PDFNumber, PDFString } from "pdf-lib";
-import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
+import { PDFHexString, PDFName, PDFNumber, PDFString } from "pdf-lib";
+import type { MarkWords } from "../mark-words";
+import type { PDFDict, PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 
 // pdf-lib's context.obj types its argument narrowly; annotation dicts hold
 // heterogeneous nested arrays (InkList, QuadPoints) so we pass through this
@@ -84,6 +85,18 @@ export function registerAnnotationDict(
   // stricter than the nested-array dicts annotations need, so cast the input.
   const obj = pdfDoc.context.obj(dict as never);
   return pdfDoc.context.register(obj);
+}
+
+/**
+ * A mark's own Subject and Note, for other PDF apps to list. A mark that
+ * already says something (a text box, a reading) keeps its own words (Survey).
+ */
+export function writeMarkWords(annotation: PDFDict, { subject, note }: MarkWords) {
+  if (subject) annotation.set(PDFName.of("Subj"), PDFHexString.fromText(subject));
+  if (!note) return;
+  const said = annotation.lookup(PDFName.of("Contents"));
+  const words = said instanceof PDFString || said instanceof PDFHexString ? said.decodeText().trim() : "";
+  if (!words) annotation.set(PDFName.of("Contents"), PDFHexString.fromText(note));
 }
 
 /** Ensure the page has an /Annots array, then push `ref` onto it. */

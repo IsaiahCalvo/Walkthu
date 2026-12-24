@@ -19,6 +19,7 @@ import {
   type ImportedPdfAnnotationEditProposal,
   type PersistedImportedPdfAnnotationEdit,
 } from "@/lib/imported-pdf-annotation-edit-contract";
+import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
 import type {
   AnnotationRecord,
   ImportedPdfAnnotationEditRecord,
@@ -142,6 +143,7 @@ export function deviceWalkthroughDetails(
       stroke: mark.stroke,
       revision: mark.revision,
       updated_at: mark.updatedAt,
+      authorId: OWN_AUTHOR,
     });
   }
   const importedPdfAnnotationEditsByAssetPage: Record<string, ImportedPdfAnnotationEditRecord[]> = {};
@@ -330,7 +332,7 @@ export function applyPageOrder(
 
 /**
  * Copy page: the new page shows the same sheet and gets its own copies of
- * the marks drawn on it.
+ * the marks drawn on it, and of the changes to the PDF's own.
  */
 export function applyPageCopy(
   file: DeviceWalkthrough,
@@ -364,8 +366,16 @@ export function applyPageCopy(
   const copies = file.annotations
     .filter((mark) => mark.deletedAt === null && mark.pageIndex === copy.contentPageIndex)
     .map((mark) => ({ ...mark, id: newId(), pageIndex: copy.pageIndex, revision: 1, updatedAt: now }));
+  // The PDF's own marks look as they do on the page that was copied.
+  const edits = (file.importedEdits ?? [])
+    .filter((edit) => edit.assetId === entry.assetId && edit.pageIndex === copy.contentPageIndex)
+    .map((edit) => ({ ...edit, pageIndex: copy.pageIndex, revision: 1, updatedAt: now }));
   return {
-    file: { ...saved.file, annotations: [...saved.file.annotations, ...copies] },
+    file: {
+      ...saved.file,
+      annotations: [...saved.file.annotations, ...copies],
+      importedEdits: [...(saved.file.importedEdits ?? []), ...edits],
+    },
     result: saved.result,
   };
 }
