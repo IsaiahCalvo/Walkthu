@@ -2,18 +2,19 @@
 
 import { useEffect, useMemo, type ComponentType, type RefObject } from "react";
 import type { LinkPages } from "@/lib/link-marks";
-import type { MarkAudio, MarkLink } from "@/lib/survey-tool-marks";
+import type { FloorRecord } from "@/lib/walkthroughs";
+import type { MarkAudio } from "@/lib/survey-tool-marks";
 import AudioNoteHostJsx from "@/vendor/survey-viewer/src/components/AudioNoteHost.jsx";
 import SignatureCardJsx, { setSignatureCardOpen } from "@/vendor/survey-viewer/src/components/SignatureCard.jsx";
 import SnapshotToolJsx from "@/vendor/survey-viewer/src/components/SnapshotTool.jsx";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip.jsx";
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import type { SheetDocument } from "../survey-engine/sheet-document";
-import type { useEngineNavigation } from "../survey-engine/use-engine-navigation";
 import { getDraggedMark, useHeldMark } from "../stroke-layer/held-mark";
 import { usePhoneWidth } from "../use-phone-width";
 import type { ToolId } from "../viewer-toolbar";
 import { LinkTool } from "./link-tool";
+import { RedactionCard } from "./redaction-card";
 import { snapshotPages, type SnapshotPages } from "./page-snapshot";
 import "./insert-tools.css";
 
@@ -30,26 +31,26 @@ const SnapshotTool = SnapshotToolJsx as unknown as ComponentType<{
   pdfDoc: SnapshotPages | null;
 }>;
 
-/** How much of the window a link's area fills when it opens, as Survey's. */
-const LINK_AREA_FILL = { fill: 0.92 };
-
 const placeOf = (pageKey: string) => {
   const at = pageKey.lastIndexOf(":");
   return { floorId: pageKey.slice(0, at), pageIndex: Number(pageKey.slice(at + 1)) };
 };
 
-/** The Insert row's tools that are more than a mark: Hyperlink, Audio note, Copy area as image and Signature. */
+/** The tools that are more than a mark: Hyperlink, Audio note, Copy area as image, Signature, and the two Redact tools' card. */
 export function InsertTools({
   walkthroughId,
+  title,
+  floors,
   isActive,
   activeTool,
   onToolChange,
   sheet,
   pageSizeOf,
   viewportRef,
-  nav,
 }: {
   walkthroughId: string;
+  title: string;
+  floors: readonly FloorRecord[];
   isActive: boolean;
   activeTool: ToolId;
   onToolChange: (tool: ToolId) => void;
@@ -57,7 +58,6 @@ export function InsertTools({
   /** A page's size in points, as the viewer boxes it. */
   pageSizeOf: (pageKey: string) => { width: number; height: number } | null;
   viewportRef: RefObject<HTMLElement | null>;
-  nav: Pick<ReturnType<typeof useEngineNavigation>, "handleGlideJump" | "handleJumpToMark">;
 }) {
   const phone = usePhoneWidth();
   const tip = useTooltip();
@@ -98,20 +98,6 @@ export function InsertTools({
     if (isActive) return () => setSignatureCardOpen(false);
   }, [isActive]);
 
-  const follow = (link: MarkLink) => {
-    if (link.kind === "url") {
-      window.open(link.href, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (!pages.numberOf(link.floorId, link.pageIndex)) return;
-    if (link.kind === "page") {
-      nav.handleGlideJump(link.floorId, link.pageIndex);
-      return;
-    }
-    const { x, y, width, height } = link.rect;
-    nav.handleJumpToMark(link.floorId, link.pageIndex, { xPct: x, yPct: y, wPct: width, hPct: height }, LINK_AREA_FILL);
-  };
-
   return (
     <>
       <LinkTool
@@ -121,10 +107,10 @@ export function InsertTools({
         onToolChange={onToolChange}
         numPages={sheet?.numPages ?? 0}
         pages={pages}
-        onFollow={follow}
       />
       <SnapshotTool active={isActive && activeTool === "snapshot"} wrapperRef={viewportRef} pdfDoc={pdfDoc} />
       <AudioNoteHost isActive={isActive} selectedAudio={selectedAudio} />
+      <RedactionCard walkthroughId={walkthroughId} isActive={isActive} floors={floors} title={title} />
       {isActive ? <SignatureCard enabled phone={phone} tip={tip} /> : null}
     </>
   );

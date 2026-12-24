@@ -13,7 +13,7 @@ import {
   cssColorToRgbTriplet,
 } from "./pdf-export-shared";
 import { pdfNumberToken as n } from "./appearance-stream";
-import { unicodeTextImage } from "./unicode-text-appearance";
+import { unicodeTextImage, verticalPad } from "./unicode-text-appearance";
 import { layoutMultilineTextFast } from "./multiline-text-layout";
 import { dashCap, lineDash } from "@/lib/line-dash";
 import { textBoxFrame, textBoxPaddingPx, textFont } from "@/lib/text-format";
@@ -131,6 +131,7 @@ export function measureFreeTextRequiredHeightPt(
   const { safeValue } = sanitizeForPdfFont(a.value, font);
   const prepared = breakOverlongWordsForPdfFont(safeValue, font, fontSize, availableWidth);
   const layout = layoutMultilineTextFast(prepared, {
+    lineStep: a.lineHeight && a.lineHeight * fontSize,
     font,
     fontSize,
     alignment: TextAlignment.Left,
@@ -145,6 +146,12 @@ export function measureFreeTextRequiredHeightPt(
   const fullGlyphHeight = font.heightAtSize(fontSize, { descender: true });
   const ascentHeight = font.heightAtSize(fontSize, { descender: false });
   const descenderPt = Math.max(fontSize * 0.25, fullGlyphHeight - ascentHeight);
+  const padY = verticalPad(a, pad);
+  if (a.lineHeight) {
+    // Letters sit in the middle of a line this tall, so part of the room under them is in it.
+    const under = layout.lineHeight / 2 - fontSize * 0.36;
+    return lineCount * layout.lineHeight + Math.max(0, descenderPt - under) + 2 * padY;
+  }
   const apRequired = lineCount * layout.lineHeight + descenderPt + 2 * pad;
   const viewerRequired = lineCount * (fontSize * 1.25) + 2 * pad + fontSize * 0.3;
   return Math.max(apRequired, viewerRequired);
@@ -178,21 +185,23 @@ export function layoutFreeTextCommands(
     };
   }
   const availableWidth = Math.max(1, w - 2 * pad);
+  const padY = verticalPad(a, pad);
   const prepared = breakOverlongWordsForPdfFont(safeValue, font, fontSize, availableWidth);
   const layout = layoutMultilineTextFast(prepared, {
+    lineStep: a.lineHeight && a.lineHeight * fontSize,
     font,
     fontSize,
     alignment,
     bounds: {
       x: pad,
-      y: pad,
+      y: padY,
       width: availableWidth,
-      height: Math.max(1, h - 2 * pad),
+      height: Math.max(1, h - 2 * padY),
     },
   });
   const spare = Math.max(
     0,
-    h - 2 * pad - layout.lines.length * layout.lineHeight,
+    h - 2 * padY - layout.lines.length * layout.lineHeight,
   );
   const dy =
     format?.verticalAlign === "middle"

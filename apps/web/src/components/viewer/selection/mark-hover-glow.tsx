@@ -1,6 +1,6 @@
 import { counterDrawing } from "@/lib/counter-marks";
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
-import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
+import { textMarkupBoxes, textMarkupDrawing, textMarkupPathData } from "@/lib/text-markup";
 import { measurePill, pillUnit } from "../stroke-layer/measure-marks";
 import { savedMeasureMark, strokeDimension } from "../stroke-layer/measured-mark";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
@@ -109,85 +109,20 @@ export function MarkHoverGlow({
   if (stroke.textMarkup) {
     const { kind, quads } = stroke.textMarkup;
     if (!quads.length) return null;
-    const line = markupLinePlacement(kind);
-    if (!line) {
-      return (
-        <g
-          data-mark-hover-glow=""
-          data-hover-glow={`text-markup-${kind}`}
-          pointerEvents="none"
-        >
-          {quads.map((quad, index) => {
-            const left = quad[0].xPct * pageWidth;
-            const top = quad[0].yPct * pageHeight;
-            const width = Math.max(1, (quad[1].xPct - quad[0].xPct) * pageWidth);
-            const height = Math.max(1, (quad[2].yPct - quad[0].yPct) * pageHeight);
-            return (
-              <rect
-                key={index}
-                x={left}
-                y={top}
-                width={width}
-                height={height}
-                fill="none"
-                stroke={HOVER_GLOW_COLOR}
-                strokeOpacity={selected ? 0.7 : 0.55}
-                strokeWidth={2.5}
-                strokeLinejoin="round"
-              />
-            );
-          })}
-        </g>
-      );
-    }
+    const drawing = textMarkupDrawing(kind, textMarkupBoxes(quads, pageWidth, pageHeight), cloudUnitScale);
+    // Round a highlight's edge, along a line.
+    const band = drawing.closed;
     return (
-      <g
-        data-mark-hover-glow=""
-        data-hover-glow={`text-markup-${kind}`}
-        pointerEvents="none"
-      >
-        {quads.map((quad, index) => {
-          const left = quad[0].xPct * pageWidth;
-          const top = quad[0].yPct * pageHeight;
-          const width = Math.max(1, (quad[1].xPct - quad[0].xPct) * pageWidth);
-          const height = Math.max(1, (quad[2].yPct - quad[0].yPct) * pageHeight);
-          const thickness = Math.max(1, height * line.thickness);
-          const y = top + height * line.at;
-          const glowWidth = Math.max(4.5, thickness + 3.5);
-          if (kind === "squiggly") {
-            const points = squigglyPoints(
-              { x: left, y },
-              { x: left + width, y },
-              { x: 0, y: Math.max(2, height * 0.12) },
-              Math.max(2, height * 0.18),
-            );
-            return (
-              <polyline
-                key={index}
-                points={points.map((point) => `${point.x},${point.y}`).join(" ")}
-                fill="none"
-                stroke={HOVER_GLOW_COLOR}
-                strokeOpacity={selected ? 0.6 : 0.45}
-                strokeWidth={glowWidth}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            );
-          }
-          return (
-            <line
-              key={index}
-              x1={left}
-              y1={y}
-              x2={left + width}
-              y2={y}
-              stroke={HOVER_GLOW_COLOR}
-              strokeOpacity={selected ? 0.6 : 0.45}
-              strokeWidth={glowWidth}
-              strokeLinecap="round"
-            />
-          );
-        })}
+      <g data-mark-hover-glow="" data-hover-glow={`text-markup-${kind}`} pointerEvents="none">
+        <path
+          d={textMarkupPathData(drawing)}
+          fill="none"
+          stroke={HOVER_GLOW_COLOR}
+          strokeOpacity={band ? (selected ? 0.7 : 0.55) : selected ? 0.6 : 0.45}
+          strokeWidth={band ? 2.5 : Math.max(4.5, (drawing.lineWidth ?? 0) + 3.5)}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </g>
     );
   }

@@ -21,11 +21,10 @@ import {
   unionClientRects,
 } from "@/vendor/survey-viewer/src/utils/textSelectionQuickMenu.js";
 import { MaskedToolIcon } from "../masked-tool-icon";
-import { pickedTextByPage, type PageTextPick } from "./text-selection-marks";
+import type { PageTextPick } from "./text-selection-marks";
+import { isCoarse, ownRange, type LiveTextPick } from "./use-live-text-pick";
 import "./text-selection-quick-menu.css";
 
-const SETTLE_MS_FINE = 120;
-const SETTLE_MS_COARSE = 320;
 const TAP_SLOP_PX = 10;
 
 const ICON: Record<TextMarkupKind, string> = {
@@ -35,75 +34,38 @@ const ICON: Record<TextMarkupKind, string> = {
   strikeout: "/survey-icons/tools/text-strikeout.svg",
 };
 
-const isCoarse = () => Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
-
-/** The live selection, when it is in this walk's own text layers. */
-function ownRange(owner: string): Range | null {
-  const selection = window.getSelection();
-  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
-  const range = selection.getRangeAt(0);
-  const layerOf = (node: Node) =>
-    (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>("[data-pdf-text-selection-layer]");
-  const layer = layerOf(range.startContainer) ?? layerOf(range.endContainer);
-  return layer?.dataset.pdfTextSelectionLayer === owner ? range : null;
-}
-
-const keyOf = (picks: readonly PageTextPick[]) =>
-  picks
-    .map(({ pageKey, rects }) => `${pageKey}:${rects.map((r) => [r.left, r.top, r.right, r.bottom].map((n) => n.toFixed(4))).join(";")}`)
-    .join("|");
-
 export function TextSelectionQuickMenu({
   owner,
-  colors,
+  live,
+  quiet = false,
+  paints,
   activeKinds,
   onMark,
 }: {
   owner: string;
+  live: LiveTextPick;
+  /** Another menu is open on the same words. */
+  quiet?: boolean;
   /** The colour each mark will paint. */
-  colors: Record<TextMarkupKind, string>;
+  paints: Record<TextMarkupKind, { color: string }>;
   /** The marks that already lie on all of the picked words. */
   activeKinds: (picks: readonly PageTextPick[]) => readonly TextMarkupKind[];
   /** Adds the mark, or takes it off words that have it. */
   onMark: (kind: TextMarkupKind, picks: readonly PageTextPick[]) => void;
 }) {
-  const [picks, setPicks] = useState<readonly PageTextPick[]>([]);
-  const [settled, setSettled] = useState("");
   const [dismissed, setDismissed] = useState("");
   const [pressing, setPressing] = useState(false);
   const [place, setPlace] = useState<ReturnType<typeof computeTextSelectionQuickMenuPosition>>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const tip = useTooltip();
-  const key = keyOf(picks);
+  const { picks, key, settled } = live;
   const keyRef = useRef(key);
   useLayoutEffect(() => {
     keyRef.current = key;
   }, [key]);
-  const visible = key !== "" && settled === key && !pressing && dismissed !== key;
-
-  // Reads the pick once it has stopped changing for a beat.
-  useEffect(() => {
-    let timer = 0;
-    const read = () => {
-      const range = ownRange(owner);
-      const next = range ? pickedTextByPage(range, owner) : [];
-      setPicks(next);
-      setSettled(keyOf(next));
-      // A dismissed menu stays away until the pick changes.
-      setDismissed((was) => (was && was !== keyOf(next) ? "" : was));
-    };
-    const onChange = () => {
-      window.clearTimeout(timer);
-      setSettled("");
-      timer = window.setTimeout(read, isCoarse() ? SETTLE_MS_COARSE : SETTLE_MS_FINE);
-    };
-    document.addEventListener("selectionchange", onChange);
-    onChange();
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("selectionchange", onChange);
-    };
-  }, [owner]);
+  // A dismissed menu stays away until the pick changes.
+  if (dismissed && dismissed !== key) setDismissed("");
+  const visible = settled && !quiet && !pressing && dismissed !== key;
 
   // A press elsewhere hides it. One that leaves the pick as it was (a click,
   // not a drag) dismisses it. A right click on the words brings it back.
@@ -234,7 +196,7 @@ export function TextSelectionQuickMenu({
             }
           >
             <MaskedToolIcon src={ICON[id]} className="h-[18px] w-[18px]" />
-            <span aria-hidden="true" className="text-selection-quick-menu__paint" style={{ background: colors[id] }} />
+            <span aria-hidden="true" className="text-selection-quick-menu__paint" style={{ background: paints[id].color }} />
           </button>
         );
       })}

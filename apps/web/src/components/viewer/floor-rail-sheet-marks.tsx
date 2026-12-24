@@ -8,7 +8,7 @@ import type { SheetEntry } from "./floor-rail-model";
 import { useLayers } from "./layers/layers-store";
 import { PT_PER_PAGE_PX } from "./markup-units";
 import { requestAllMarkups, useMarkupsSnapshot } from "./markups/markups-store";
-import { DrawnMark } from "./stroke-layer/drawn-mark";
+import { DrawnMark, SolidHighlights } from "./stroke-layer/drawn-mark";
 import type { PageSizePt } from "./stroke-layer/measure-tool";
 import { MeasuredReadings } from "./stroke-layer/measured-mark";
 import { useIsReadonly } from "./viewer-mode";
@@ -88,6 +88,9 @@ export const SheetMarks = memo(function SheetMarks({
       className="pointer-events-none absolute inset-0 block h-full w-full overflow-hidden"
       viewBox={`0 0 ${pageRect.w} ${pageRect.h}`}
     >
+      {inView && paper ? (
+        <SolidHighlights marks={marks} pageRect={pageRect} unitScale={printed ? 1 / PT_PER_PAGE_PX : 1} />
+      ) : null}
       {inView && paper
         ? marks.map((mark) => (
             <DrawnMark

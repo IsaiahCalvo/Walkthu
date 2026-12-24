@@ -67,7 +67,8 @@ describe("text highlights in exported PDFs", () => {
     expect(q).toHaveLength(16);
     // First band: 0.1..0.5 across, 0.1..0.12 down a 720 pt page → y 633.6..648.
     expect(q.slice(0, 8).map((n) => Math.round(n * 10) / 10)).toEqual([72, 648, 360, 648, 72, 633.6, 360, 633.6]);
-    expect(numbers(plain!, "Rect").map(Math.round)).toEqual([72, 576, 360, 648]);
+    // The mark reaches 3 pt past its words at each end, as on the page.
+    expect(numbers(plain!, "Rect").map(Math.round)).toEqual([69, 576, 363, 648]);
     expect(numbers(onTurned!, "QuadPoints")).toHaveLength(16);
   });
 
@@ -113,17 +114,16 @@ describe("text highlights in exported PDFs", () => {
       const ap = dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
       return new TextDecoder().decode(decodePDFRawStream(ap).decode());
     };
-    // Band is 72 pt tall: the underline sits 86% down (y 10.08 from the
-    // bottom of the box), the strikeout 55% down (y 32.4), both 5.04 pt wide.
-    expect(content(annots[0]!)).toContain("5.04 w\n0 10.08 m\n288 10.08 l\nS");
-    expect(content(annots[1]!)).toContain("0 32.4 m\n288 32.4 l\nS");
+    // Lines are 1.2 pt whatever the size of the words, as Survey's: the
+    // underline just off the box's foot, the strikeout through its middle.
+    expect(content(annots[0]!)).toContain("1.2 w\n1 J\n1 j\n0.6 1.2 m\n288.6 1.2 l\nS");
+    expect(content(annots[1]!)).toContain("0.6 36.6 m\n288.6 36.6 l\nS");
     expect(content(annots[0]!)).not.toContain(" f");
-    // The squiggly is a wave about the underline's spot: 22 steps of about
-    // 13 pt, alternating 4.32 pt above and below it.
+    // The squiggly is a wave along the foot of the box, in steps of about 2.5 pt.
     const wave = content(annots[2]!);
-    expect(wave).toContain("0 14.4 m");
-    expect(wave.match(/ l\n/g)).toHaveLength(22);
-    expect(wave).toMatch(/13\.09\d* 5\.76 l/);
+    expect(wave).toContain("0.6 2.4 m");
+    expect(wave.match(/ l\n/g)).toHaveLength(116);
+    expect(wave).toContain("3.082759 0.6 l\n5.565517 4.2 l");
     // Underline, strikeout, and squiggly are normal strokes, not multiply-blended.
     for (const dict of annots) {
       expect(extGStateBm(dict)).toBeUndefined();

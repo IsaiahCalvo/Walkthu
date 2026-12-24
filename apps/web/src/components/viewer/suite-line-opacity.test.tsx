@@ -89,7 +89,8 @@ describe("line and arrow opacity rules", () => {
     expect(withDrawnOpacity(line, "shape-line", 0.5, false)).toBe(line);
     // Other tools, and opacities the save would refuse, change nothing.
     expect(withDrawnOpacity(line, "shape-polyline", 0.5, true)).toBe(line);
-    expect(withDrawnOpacity(line, "shape-line", 0, true)).toBe(line);
+    expect(withDrawnOpacity(line, "shape-line", 0, true)).toEqual({ ...line, opacity: 0 });
+    expect(withDrawnOpacity(line, "shape-line", -0.1, true)).toBe(line);
     expect(withDrawnOpacity(line, "shape-line", Number.NaN, true)).toBe(line);
     expect(withDrawnOpacity(line, "shape-line", undefined, true)).toBe(line);
   });
@@ -156,10 +157,10 @@ describe("armed line and arrow opacity pill (suite-match)", () => {
       fireEvent.click(screen.getByRole("button", { name: /^Opacity: 100%$/ }));
       const slider = screen.getByRole("slider", { name: "Opacity" });
       expect(slider.getAttribute("aria-valuenow")).toBe("100");
-      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 95 } as DOMRect);
-      fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 20 });
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 100 } as DOMRect);
+      fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 25 });
       expect(getStrokeStyleStore().getState().shapes[tool].opacity).toBe(0.25);
-      fireEvent.pointerUp(slider, { pointerId: 1, clientX: 20 });
+      fireEvent.pointerUp(slider, { pointerId: 1, clientX: 25 });
       expect(getStrokeStyleStore().getState().shapes[tool].opacity).toBe(0.25);
     },
   );
@@ -240,9 +241,9 @@ describe("picked line and arrow opacity pill (suite-match)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /^Opacity: 100%$/ }));
     const slider = screen.getByRole("slider", { name: "Opacity" });
-    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 95 } as DOMRect);
-    fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 45 });
-    fireEvent.pointerUp(slider, { pointerId: 1, clientX: 45 });
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, width: 100 } as DOMRect);
+    fireEvent.pointerDown(slider, { pointerId: 1, button: 0, clientX: 50 });
+    fireEvent.pointerUp(slider, { pointerId: 1, clientX: 50 });
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith(expect.objectContaining({ walkthroughId: "walk-a", channel: "opacity", value: 0.5 }));
     remove();

@@ -92,6 +92,16 @@ describe("markups model", () => {
     expect(filterMarkupRows(rows, { query: "panel" })).toHaveLength(1);
   });
 
+  it("names the other marks on words, and a redaction, as Survey does", () => {
+    const quad = [{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.3, yPct: 0.1 }, { xPct: 0.1, yPct: 0.12 }, { xPct: 0.3, yPct: 0.12 }] as const;
+    const kinds = ["redact", "squiggly", "strikeout", "underline"] as const;
+    const rows = buildMarkupRows(
+      { "floor-1:0": kinds.map((kind) => annotation(kind, { textMarkup: { kind, text: "", quads: [[...quad]] } }, 0, "highlighter")) },
+      { sheetNumbers },
+    );
+    expect(groupMarkupRows(rows).map((group) => group.label)).toEqual(["Underlines", "Strikethroughs", "Squiggles", "Redactions"]);
+  });
+
   it("lists links, audio notes and signatures as their own kinds", () => {
     const image = { src: "data:image/png;base64,AA==", width: 10, height: 10 };
     const rows = buildMarkupRows(

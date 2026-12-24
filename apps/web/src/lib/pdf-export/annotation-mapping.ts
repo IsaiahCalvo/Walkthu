@@ -13,6 +13,7 @@ import { isClosedShape } from "@/lib/line-dash";
 // Walkthrough highlighter is freehand translucent ink over the plan, not a
 // text-markup quad, so /Ink with a CA opacity is the faithful representation.
 
+import { textLineHeight } from "@/lib/text-format";
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { counterPinColor } from "@/lib/counter-marks";
 import type { PctPoint } from "./coordinate-space";
@@ -265,8 +266,6 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
     }];
   }
 
-  const uniformBlend = (stroke as { blendMode?: string }).blendMode === "uniform";
-
   if (stroke.textMarkup) {
     const bands = stroke.textMarkup.quads.map((quad) => ({
       leftPct: quad[0].xPct,
@@ -287,7 +286,7 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
       opacity: stroke.opacity,
       bands,
       ...(stroke.textMarkup.kind === "highlight"
-        ? { blendMode: uniformBlend ? ("Normal" as const) : ("Multiply" as const) }
+        ? { blendMode: stroke.textMarkup.overlapMode ? ("Normal" as const) : ("Multiply" as const) }
         : { markupKind: stroke.textMarkup.kind }),
       contents: stroke.textMarkup.text,
     }];
@@ -302,7 +301,7 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
     }
     const leftPct = Math.min(...xs);
     const topPct = Math.min(...ys);
-    if (stroke.text.kind === "stamp") {
+    if (stroke.text.kind === "stamp" && !stroke.text.format) {
       return [{
         type: "stamp",
         borderPx: stroke.widthPx,
@@ -331,6 +330,7 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
       color: stroke.color,
       opacity: stroke.opacity,
       callout: stroke.text.kind === "callout",
+      lineHeight: textLineHeight(stroke.text.kind),
       ...(stroke.text.format ? { format: stroke.text.format } : {}),
       ...(stroke.text.kind === "callout" && stroke.geometry.segments[1]?.length === 3
         ? { leader: toPctPoints(stroke.geometry.segments[1]) }
@@ -396,7 +396,7 @@ function mapMark(source: ExportSourceAnnotation): ExportAnnotation[] {
     return mapped;
   }
 
-  const highlighterMultiply = source.kind === "highlighter" && !uniformBlend;
+  const highlighterMultiply = source.kind === "highlighter";
 
   // 2) Post-erase outline → filled polygon. The outline is already the edge
   // of the ink, so it gets no line of its own: one drew the mark twice as thick.

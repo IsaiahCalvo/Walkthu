@@ -7,7 +7,13 @@
  * on lines 18 pt apart, as Survey's (drawboardStamps.js). Stamps saved before
  * Dec 2026 were one bold line that filled a smaller box; their stored font
  * size tells them apart, and they keep that look.
+ *
+ * Since KAL-1000 a stamp carries a text format, as Survey's do, and is drawn,
+ * styled, typed in and exported as a text box with roomier lines. stampLayout
+ * draws the ones saved without a format; the first change gives them one.
  */
+import type { TextFormat } from "./text-format";
+
 // Advance widths per 1000 em for what a stamp holds.
 const REGULAR_WIDTHS: Record<string, number> = {
   A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278,
@@ -32,6 +38,9 @@ const STAMP_PAD_PT = 6;
 export const STAMP_BORDER_PX = (STAMP_BORDER_PT * 4) / 3;
 /** The font size a stamp is saved with, in page px (11 pt). */
 export const STAMP_FONT_PX = (STAMP_FONT_PT * 4) / 3;
+
+/** From one line of a stamp to the next, times its font size (18 on 11 pt). */
+export const STAMP_LINE_HEIGHT = STAMP_LINE_PT / STAMP_FONT_PT;
 
 /** Two-line presets that break somewhere a full first line would not. */
 const FIXED_LINES: Record<string, readonly string[]> = {
@@ -114,4 +123,32 @@ export function stampLayout(
     bold: false,
     letterSpacing: 0,
   };
+}
+
+type StampStroke = {
+  color: string;
+  opacity: number;
+  widthPx: number;
+  text?: { kind: string; value: string; fontSizePx: number; format?: TextFormat };
+};
+
+/**
+ * A stamp as the text box it is drawn as: its words broken into lines, its
+ * size and its border written out. `box` is its size on the page in page px;
+ * without one it is read at the size a stamp is placed.
+ */
+export function withStampFormat<T extends StampStroke>(stroke: T, box?: { width: number; height: number }): T {
+  const text = stroke.text;
+  if (text?.kind !== "stamp" || text.format) return stroke;
+  const { width, height } = box ?? { width: (STAMP_BOX_PT.width * 4) / 3, height: (STAMP_BOX_PT.height * 4) / 3 };
+  const layout = stampLayout(text.value, width, height, text.fontSizePx, stroke.widthPx);
+  const format: TextFormat = {
+    ...(layout.bold ? { bold: true } : {}),
+    borderColor: stroke.color,
+    ...(stroke.opacity < 1 ? { borderOpacity: stroke.opacity } : {}),
+    borderWidth: Math.max(1, layout.border),
+    textAlign: "center",
+    verticalAlign: "middle",
+  };
+  return { ...stroke, text: { ...text, value: layout.lines.join("\n"), fontSizePx: layout.fontSize, format } };
 }

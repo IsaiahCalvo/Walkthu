@@ -35,18 +35,20 @@ import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import type { FloorExportNodeRecord } from "@/lib/pdf-export/node-snapshot";
 import type { NodePhotoClient } from "@/lib/node-photo-export";
+import type { RedactionBoxes } from "@/lib/pdf-export/redacted-copy";
 import type { WalkNoteClient } from "@/lib/walk-note";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
 /**
- * "save" makes the same PDF as a download and hands it back, for a cloud folder.
+ * "save" makes the same PDF as a download and hands it back, for a cloud folder;
+ * "redact" does too, for the redaction card.
  * "build" is that for saving back over the plan's own file: no Node photos and
  * no walk note.
  * "slides" is that for PowerPoint, with no Node notes pages: it has slides of
  * its own for them.
  */
-export type PdfExportMode = "download" | "print" | "save" | "build" | "slides";
+export type PdfExportMode = "download" | "print" | "save" | "build" | "slides" | "redact";
 
 export type BuiltPdf = { blob: Blob; fileName: string };
 
@@ -338,6 +340,7 @@ export function usePdfExport({
   const exportActiveFloor = useCallback(async (
     mode: PdfExportMode = "download",
     floorId = activeFloorId,
+    redactions: readonly RedactionBoxes[] = [],
   ): Promise<BuiltPdf | null> => {
     const target = resolveActivePdfFloor(floors, floorId, title);
     if (!ownsViewer || !target) return null;
@@ -417,13 +420,16 @@ export function usePdfExport({
         if (runRef.current !== run || signal.aborted) return;
         const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
         const hidden = layers ? hiddenLayerIds(layers) : null;
-        const strokeAnnotationsByPage = assembleFloorExportAnnotations(
+        const allStrokesByPage = assembleFloorExportAnnotations(
           withShownNumbers(snapshot),
           target.floorId,
           layers && hidden
             ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)
             : undefined,
         );
+        const strokeAnnotationsByPage = mode === "redact"
+          ? (await import("@/lib/pdf-export/redacted-copy")).withOnlyTheseRedactions(allStrokesByPage, redactions)
+          : allStrokesByPage;
         const nodeAnnotationsByPage = mapFloorNodesToExportAnnotations(nodes, target.floorId);
         const annotationsByPage = mergeExportAnnotationsByPage(
           strokeAnnotationsByPage,
@@ -435,7 +441,7 @@ export function usePdfExport({
         const deliver =
           mode === "print"
             ? exportModule.exportAndPrintPdf
-            : mode === "save" || mode === "build" || mode === "slides"
+            : mode === "save" || mode === "build" || mode === "slides" || mode === "redact"
               ? (request: Parameters<typeof exportModule.buildAnnotatedPdfBlob>[0]) =>
                   exportModule.buildAnnotatedPdfBlob(request, fetch)
               : exportModule.exportAndDownloadPdf;
@@ -470,18 +476,20 @@ export function usePdfExport({
       }
       return null;
     } catch (caught) {
-      if (caught instanceof PdfExportTimeoutError && runRef.current === run) {
+      if (caught instanceof PdfExportTimeoutError && mode !== "redact" && runRef.current === run) {
         console.error("[pdf-export] Export timed out:", caught);
         fail(caught.message);
         return null;
       }
       if (
-        controller.signal.aborted ||
+        (controller.signal.aborted && !(caught instanceof PdfExportTimeoutError)) ||
         (caught instanceof DOMException && caught.name === "AbortError") ||
         runRef.current !== run
       ) {
         return null;
       }
+      // The redaction card shows its own failure.
+      if (mode === "redact") throw caught;
       console.error("[pdf-export] Export failed:", caught);
       fail(
         caught instanceof PdfExportError

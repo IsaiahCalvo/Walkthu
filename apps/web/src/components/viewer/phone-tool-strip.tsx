@@ -372,7 +372,7 @@ export function PhoneToolStrip({
     );
   } else {
     const hasFill = toolSheetHasFill(values.tool);
-    const marks = values.tool === "highlighter" || kind === "text-highlight";
+    const marks = values.tool === "highlighter";
     body = (
       <>
         <ColourCluster
@@ -393,7 +393,7 @@ export function PhoneToolStrip({
             }, meta)
           }
         />
-        {kind === "text-highlight" || values.showWidth === false ? null : (
+        {values.showWidth === false ? null : (
           <>
             <Divider />
             <StripWidth

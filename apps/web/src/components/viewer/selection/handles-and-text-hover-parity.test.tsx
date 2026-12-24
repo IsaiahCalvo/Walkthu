@@ -160,13 +160,10 @@ describe("Walkthru text-markup hover glow & Text Selection hit-testing", () => {
       );
       const glow = container.querySelector(`[data-hover-glow="text-markup-${kind}"]`);
       expect(glow).toBeTruthy();
-      if (kind === "highlight") {
-        expect(glow!.querySelectorAll("rect")).toHaveLength(2);
-      } else if (kind === "squiggly") {
-        expect(glow!.querySelectorAll("polyline")).toHaveLength(2);
-      } else {
-        expect(glow!.querySelectorAll("line")).toHaveLength(2);
-      }
+      // One run a line of words: closed round a highlight, open along a line.
+      const d = glow!.querySelector("path")!.getAttribute("d")!;
+      expect(d.match(/M /g)).toHaveLength(2);
+      expect(d.match(/ Z/g) ?? []).toHaveLength(kind === "highlight" ? 2 : 0);
       unmount();
     }
   });

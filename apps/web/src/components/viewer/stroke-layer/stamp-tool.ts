@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { AnnotationStrokeShape } from "@/lib/walkthroughs";
-import { STAMP_BORDER_PX, STAMP_BOX_PT, STAMP_FONT_PX } from "@/lib/stamp-layout";
+import { STAMP_BORDER_PX, STAMP_BOX_PT, STAMP_FONT_PX, withStampFormat } from "@/lib/stamp-layout";
 
 /**
  * Stamps, as Survey's Stamp card: pick a tile, click the page, and a boxed
@@ -73,14 +73,14 @@ export function stampStroke({
     { xPct: left, yPct: top + heightPct },
     { xPct: left, yPct: top },
   ];
-  return {
+  return withStampFormat<AnnotationStrokeShape>({
     points,
     geometry: { type: "centerline", segments: [points] },
     color: STAMP_COLOR,
     opacity: 1,
     widthPx: STAMP_BORDER_PX,
     text: { kind: "stamp", value, fontSizePx: STAMP_FONT_PX },
-  };
+  });
 }
 
 // --- Picked stamp -------------------------------------------------------------
@@ -88,7 +88,8 @@ export function stampStroke({
 
 let picked: string | null = null;
 // The page under an open Stamp card: it pans until a tile is picked, then it is
-// on Select, so the stamp just set down can be moved at once (Survey).
+// on Select, so the stamp just set down can be moved at once (Survey). A tile
+// dragged to the page changes nothing: it stays on Pan.
 let pageTool: "pan" | "select" = "pan";
 const listeners = new Set<() => void>();
 
@@ -103,10 +104,9 @@ export function setPickedStamp(next: string | null) {
   for (const listener of listeners) listener();
 }
 
-/** A tile is being dragged to the page: nothing stays picked, and the page is on Select. */
+/** A tile is being dragged to the page: nothing stays picked, and the page's own tool stays as it is (Survey). */
 export function startStampDrag() {
   picked = null;
-  pageTool = "select";
   for (const listener of listeners) listener();
 }
 

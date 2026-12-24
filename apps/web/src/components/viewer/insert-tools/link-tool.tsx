@@ -44,7 +44,6 @@ export function LinkTool({
   onToolChange,
   numPages,
   pages,
-  onFollow,
 }: {
   walkthroughId: string;
   isActive: boolean;
@@ -52,22 +51,18 @@ export function LinkTool({
   onToolChange: (tool: ToolId) => void;
   numPages: number;
   pages: LinkPages & { numberOfKey: (pageKey: string) => number };
-  onFollow: (link: MarkLink) => void;
 }) {
   const [editing, setEditing] = useState<{ annotationId: string; link: MarkLink; color: string } | null>(null);
-  const live = useRef({ pages, onFollow });
+  const live = useRef({ pages });
   useEffect(() => {
-    live.current = { pages, onFollow };
+    live.current = { pages };
   });
 
   useEffect(() => {
     if (!isActive) return;
     return linkRequests.listen(walkthroughId, (request) => {
-      const { pages: doc, onFollow: follow } = live.current;
-      if (request.kind === "follow") {
-        follow(request.link);
-        return;
-      }
+      const { pages: doc } = live.current;
+      if (request.kind === "follow") return;
       if (request.kind === "edit") {
         setEditing(request);
         return;

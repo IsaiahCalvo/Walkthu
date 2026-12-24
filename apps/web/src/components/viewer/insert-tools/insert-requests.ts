@@ -1,5 +1,6 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { MarkLink } from "@/lib/survey-tool-marks";
+import type { PctRect } from "@/lib/text-markup";
 
 /** A part of a page, as fractions of it. */
 export type PageBox = { x: number; y: number; width: number; height: number };
@@ -17,6 +18,12 @@ export type LinkRequest = { walkthroughId: string } & (
   | { kind: "edit"; annotationId: string; link: MarkLink; color: string }
 );
 
+/** Boxes the user wants cut out of a copy of the PDF for good, after the card says yes. */
+export type RedactionRequest = {
+  walkthroughId: string;
+  marks: readonly { id: string; pageKey: string; rects: readonly PctRect[] }[];
+};
+
 function channel<T extends { walkthroughId: string }>(name: string) {
   return {
     send: (detail: T) => void window.dispatchEvent(new CustomEvent(name, { detail })),
@@ -33,3 +40,4 @@ function channel<T extends { walkthroughId: string }>(name: string) {
 
 export const markRequests = channel<MarkRequest>("walkthru:mark-request");
 export const linkRequests = channel<LinkRequest>("walkthru:link-request");
+export const redactionRequests = channel<RedactionRequest>("walkthru:redaction-request");

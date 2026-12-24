@@ -400,7 +400,7 @@ function PinOverlayComponent({
   }, [selection.mode, overlayState.activeTool, ownsActiveViewer]);
 
   // Text select: the drag goes through to the page's words. Nodes still open.
-  const textSelect = overlayState.activeTool === "select" && selection.mode === "text";
+  const { textSelect } = selection;
   const lassoArmed = overlayState.activeTool === "select" && selection.mode === "lasso";
 
   // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.

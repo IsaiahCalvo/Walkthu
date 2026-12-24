@@ -149,16 +149,4 @@ describe("Walkthru Wave-2 annotation tool parity with Survey", () => {
     expect(container.querySelector('[data-hover-glow="callout"] polyline')).toBeTruthy();
     expect(container.querySelector('[data-hover-glow="callout"] rect')).toBeTruthy();
   });
-
-  it("allows adjusting text-highlight opacity from the tool dock", () => {
-    const store = getStrokeStyleStore();
-    store.setHighlighterStyle({ color: "#ffff00", opacity: 0.5 });
-    const spy = vi.spyOn(store, "setHighlighterStyle");
-
-    render(<AnnotationToolDock activeTool="text-highlight" />);
-    // ColorControl receives real highlighter opacity (not hardcoded 1)
-    expect(screen.getByRole("group", { name: "Color" })).toBeTruthy();
-    expect(store.getState().highlighter.opacity).toBe(0.5);
-    spy.mockRestore();
-  });
 });

@@ -8,6 +8,8 @@ import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { isPenType, type PenType } from "@/lib/markup-geometry/pen-types";
 import { patchTextFormat, type TextFormat } from "@/lib/text-format";
+import { TEXT_MARKUP_KINDS, type TextDragKind, type TextMarkupKind } from "@/lib/text-markup";
+import { TEXT_MARKUP_DEFAULT_PAINT } from "@/vendor/survey-viewer/src/utils/pdfTextMarkup";
 
 export type StrokeToolStyle = {
   color: string;
@@ -31,12 +33,19 @@ export type StrokeToolStyle = {
   curved?: boolean;
   /** Text tools: bold, italic, underline, strike and alignment. */
   textFormat?: TextFormat;
-  /** Sheet-words tool: highlight (default), underline or strikeout. */
-  textMarkupKind?: TextLineKind;
+  /** What a drag over the sheet's words does: absent = highlight. */
+  textMarkupKind?: Exclude<TextDragKind, "highlight">;
+  /** Survey's Blend "Solid": highlights that cross stay one strength. */
+  blendMode?: "uniform";
 };
+export type TextMarkPaint = { color: string; opacity: number };
 /** The sheet-words tool's marks that draw a line instead of a band. */
 export const TEXT_LINE_KINDS = ["underline", "strikeout", "squiggly"] as const;
 export type TextLineKind = (typeof TEXT_LINE_KINDS)[number];
+/** The kind when it draws a line of its own colour. */
+export function textLineKind(kind: string | undefined): TextLineKind | undefined {
+  return TEXT_LINE_KINDS.find((line) => line === kind);
+}
 export type EraserMode = "partial" | "entire";
 /** `radiusPx` is half of Survey's Size: points on the paper, whatever the zoom. */
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
@@ -61,8 +70,8 @@ export type ShapeStyleTool = (typeof SHAPE_STYLE_TOOLS)[number];
 export type StrokeStyleState = {
   pen: StrokeToolStyle;
   highlighter: StrokeToolStyle;
-  /** The last colour of each sheet-words line. Highlight uses the highlighter's. */
-  textLineColors: Record<TextLineKind, string>;
+  /** The last colour and strength of each mark on the sheet's words. */
+  textMarks: Record<TextMarkupKind, TextMarkPaint>;
   text: StrokeToolStyle;
   callout: StrokeToolStyle;
   shapes: Record<ShapeStyleTool, StrokeToolStyle>;
@@ -84,8 +93,12 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   // Survey's first quick colours and widths, so a new pen draws the same in both apps.
   pen: { ...annotationDefaults.pen, lineStyle: "solid" },
   highlighter: { ...annotationDefaults.highlighter, lineStyle: "solid" },
-  // Survey starts all three lines in the same red.
-  textLineColors: { underline: "#ff0000", strikeout: "#ff0000", squiggly: "#ff0000" },
+  textMarks: Object.fromEntries(
+    TEXT_MARKUP_KINDS.map((kind) => {
+      const { color, opacity } = TEXT_MARKUP_DEFAULT_PAINT[kind];
+      return [kind, { color, opacity: opacity / 100 }];
+    }),
+  ) as Record<TextMarkupKind, TextMarkPaint>,
   // Survey's text box: 16 pt words in a thin black box with no fill.
   text: {
     color: annotationDefaults.text.color,
@@ -135,11 +148,13 @@ export function styleForTool(state: StrokeStyleState, tool: string): StrokeToolS
   return state.pen;
 }
 
-/** Highlight wears the highlighter's paint; each line wears its own, solid. */
+/** Each mark on the sheet's words wears its own paint, as in Survey. */
 function textHighlightStyle(state: StrokeStyleState): StrokeToolStyle {
-  const kind = state.highlighter.textMarkupKind;
-  return kind ? { ...state.highlighter, color: state.textLineColors[kind], opacity: 1 } : state.highlighter;
+  return { ...state.highlighter, ...state.textMarks[textMarkOf(state.highlighter.textMarkupKind)] };
 }
+
+/** The mark whose paint a text tool shows: removing and redacting show Highlight's. */
+export const textMarkOf = (kind: StrokeToolStyle["textMarkupKind"]): TextMarkupKind => textLineKind(kind) ?? "highlight";
 
 const STORAGE_KEY = "walkthrough.viewer.strokeStyles.v1";
 
@@ -152,6 +167,7 @@ export type StrokeStyleStore = {
   setCalloutStyle: (patch: Partial<StrokeToolStyle>) => void;
   /** Sets the style of the tool styleForTool reads for it. */
   setToolStyle: (tool: string, patch: Partial<StrokeToolStyle>) => void;
+  setTextMarkPaints: (paints: Partial<Record<TextMarkupKind, Partial<TextMarkPaint>>>) => void;
   previewToolOpacity: (tool: string, patch: Pick<Partial<StrokeToolStyle>, "opacity" | "fillOpacity"> | null) => void;
   setEraserSettings: (patch: Partial<EraserSettings>) => void;
 };
@@ -170,8 +186,12 @@ export function createStrokeStyleStore(
       const { tool, patch } = preview;
       if (isShapeStyleTool(tool)) {
         snapshot = { ...state, shapes: { ...state.shapes, [tool]: { ...state.shapes[tool], ...patch } } };
+      } else if (tool === "text-highlight") {
+        const kind = textMarkOf(state.highlighter.textMarkupKind);
+        const opacity = patch.opacity ?? state.textMarks[kind].opacity;
+        snapshot = { ...state, textMarks: { ...state.textMarks, [kind]: { ...state.textMarks[kind], opacity } } };
       } else {
-        const key = tool === "highlighter" || tool === "text-highlight" ? "highlighter" : "pen";
+        const key = tool === "highlighter" ? "highlighter" : "pen";
         snapshot = { ...state, [key]: { ...state[key], ...patch } };
       }
     }
@@ -215,21 +235,11 @@ export function createStrokeStyleStore(
         });
       } else if (tool === "text-highlight") {
         const { color, opacity, ...rest } = patch;
-        const kind = "textMarkupKind" in patch ? patch.textMarkupKind : state.highlighter.textMarkupKind;
-        const paint = {
-          ...(color !== undefined ? { color } : {}),
-          ...(opacity !== undefined ? { opacity } : {}),
-        };
+        const kind = textMarkOf("textMarkupKind" in patch ? patch.textMarkupKind : state.highlighter.textMarkupKind);
         update({
           ...state,
-          highlighter: sanitizeToolStyle(
-            { ...state.highlighter, ...rest, ...(kind ? {} : paint) },
-            DEFAULT_STROKE_STYLE_STATE.highlighter,
-          ),
-          textLineColors:
-            kind && color !== undefined
-              ? sanitizeTextLineColors({ ...state.textLineColors, [kind]: color })
-              : state.textLineColors,
+          highlighter: sanitizeToolStyle({ ...state.highlighter, ...rest }, DEFAULT_STROKE_STYLE_STATE.highlighter),
+          textMarks: withTextMarkPaints(state.textMarks, { [kind]: { color, opacity } }),
         });
       } else if (tool === "highlighter") {
         store.setHighlighterStyle(patch);
@@ -240,6 +250,9 @@ export function createStrokeStyleStore(
       } else {
         store.setPenStyle(patch);
       }
+    },
+    setTextMarkPaints(paints) {
+      update({ ...state, textMarks: withTextMarkPaints(state.textMarks, paints) });
     },
     setEraserSettings(patch) {
       update({ ...state, eraser: sanitizeEraserSettings({ ...state.eraser, ...patch }) });
@@ -254,7 +267,7 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
   return {
     pen: sanitizeToolStyle(state.pen, DEFAULT_STROKE_STYLE_STATE.pen),
     highlighter: sanitizeToolStyle(state.highlighter, DEFAULT_STROKE_STYLE_STATE.highlighter),
-    textLineColors: sanitizeTextLineColors(state.textLineColors),
+    textMarks: sanitizeTextMarks(state),
     text: withBoxPaint(sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text), DEFAULT_STROKE_STYLE_STATE.text),
     callout: savedCalloutStyle(state.callout),
     shapes: Object.fromEntries(
@@ -330,18 +343,43 @@ function sanitizeToolStyle(
     ...(isHatchPattern(raw?.hatch) ? { hatch: raw.hatch } : {}),
     ...(raw?.curved === true ? { curved: true } : {}),
     ...sanitizeTextFormat(raw?.textFormat),
-    ...(raw?.textMarkupKind === "underline" || raw?.textMarkupKind === "strikeout" || raw?.textMarkupKind === "squiggly"
-      ? { textMarkupKind: raw.textMarkupKind }
+    ...(raw?.textMarkupKind === "redact" || raw?.textMarkupKind === "remove" || textLineKind(raw?.textMarkupKind)
+      ? { textMarkupKind: raw?.textMarkupKind }
       : {}),
+    ...(raw?.blendMode === "uniform" ? { blendMode: "uniform" as const } : {}),
   };
 }
 
-function sanitizeTextLineColors(raw: Partial<Record<TextLineKind, unknown>> | undefined): Record<TextLineKind, string> {
-  const color = (kind: TextLineKind) => {
-    const value = raw?.[kind];
-    return typeof value === "string" && HEX_COLOR.test(value) ? value : DEFAULT_STROKE_STYLE_STATE.textLineColors[kind];
+function sanitizeTextMarks(raw: Partial<StrokeStyleState> & { textLineColors?: Partial<Record<TextLineKind, unknown>> }) {
+  return Object.fromEntries(
+    TEXT_MARKUP_KINDS.map((kind) => {
+      // Styles saved before Dec 2026 hold only the lines' colours, red until picked.
+      const before = kind === "highlight" ? undefined : raw.textLineColors?.[kind];
+      const saved = raw.textMarks?.[kind] ?? (before === "#ff0000" ? undefined : { color: before });
+      return [kind, sanitizeTextMarkPaint(saved, kind)];
+    }),
+  ) as Record<TextMarkupKind, TextMarkPaint>;
+}
+
+function withTextMarkPaints(
+  textMarks: StrokeStyleState["textMarks"],
+  paints: Partial<Record<TextMarkupKind, Partial<TextMarkPaint>>>,
+) {
+  const next = { ...textMarks };
+  for (const kind of TEXT_MARKUP_KINDS) {
+    const { color = next[kind].color, opacity = next[kind].opacity } = paints[kind] ?? {};
+    next[kind] = sanitizeTextMarkPaint({ color, opacity }, kind);
+  }
+  return next;
+}
+
+function sanitizeTextMarkPaint(raw: { color?: unknown; opacity?: unknown } | undefined, kind: TextMarkupKind): TextMarkPaint {
+  const fallback = DEFAULT_STROKE_STYLE_STATE.textMarks[kind];
+  const opacity = Number(raw?.opacity ?? Number.NaN);
+  return {
+    color: typeof raw?.color === "string" && HEX_COLOR.test(raw.color) ? raw.color : fallback.color,
+    opacity: opacity >= MIN_STROKE_OPACITY && opacity <= 1 ? opacity : fallback.opacity,
   };
-  return { underline: color("underline"), strikeout: color("strikeout"), squiggly: color("squiggly") };
 }
 
 function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {

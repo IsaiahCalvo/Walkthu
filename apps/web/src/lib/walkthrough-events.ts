@@ -2,6 +2,7 @@ import type { MeasureKind } from "@/lib/measure/measure-scale";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
+import type { TextMarkup } from "@/lib/text-markup";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { AnnotationRecord, AudioRangeRecord, NodeRecord, NodeTypeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
@@ -90,6 +91,8 @@ export type WalkthroughStrokeSelectionStyle = {
   widthPx: number;
   /** 0–1. */
   opacity?: number;
+  /** Set for a mark on a sheet's words, which has a colour and Blend alone. */
+  textMark?: Pick<TextMarkup, "kind" | "overlapMode">;
   /** Freehand pen strokes: Basic, Pro, or Calligraphy (matches Survey). */
   penType?: PenType;
   /** Set for a saved shape, whose line style and endings can change too. */
@@ -123,8 +126,10 @@ export type WalkthroughStrokeSelectionStyle = {
 export type WalkthroughStrokeStylePatch = {
   color?: string;
   widthPx?: number;
-  /** 0.05–1. */
+  /** 0–1. */
   opacity?: number;
+  /** A text highlight's Blend: See-through or Solid. */
+  overlapMode?: "layered" | NonNullable<TextMarkup["overlapMode"]>;
   penType?: PenType;
   lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
   startArrowhead?: ArrowheadStyle;
