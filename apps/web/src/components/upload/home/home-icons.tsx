@@ -51,7 +51,10 @@ export type HomeIconName =
   | "duplicate"
   | "moveTo"
   | "sendToSurvey"
-  | "sendToPlot";
+  | "sendToPlot"
+  | "lock"
+  | "lockOpen"
+  | "availableOffline";
 
 const STROKE = {
   stroke: "currentColor",
@@ -223,6 +226,25 @@ const GLYPHS: Record<HomeIconName, ReactNode> = {
   ),
   duplicate: <g {...STROKE}>{ACTION_GLYPHS.duplicate}</g>,
   moveTo: <g {...STROKE}>{ACTION_GLYPHS.move}</g>,
+  lock: (
+    <g {...STROKE}>
+      <rect x="4" y="11" width="16" height="10" rx="1.11" />
+      <path d="M8 11V7A4 4 0 0 1 16 7V11" />
+    </g>
+  ),
+  lockOpen: (
+    <g {...STROKE}>
+      <rect x="4" y="11" width="16" height="10" rx="1.11" />
+      <path d="M8 11V7A4 4 0 0 1 15.75 5.6" />
+    </g>
+  ),
+  availableOffline: (
+    <g {...STROKE}>
+      <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+      <path d="M12 8v8" />
+      <path d="M8.5 12.5 12 16l3.5-3.5" />
+    </g>
+  ),
   openExternal: <path {...STROKE} d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />,
 };
 

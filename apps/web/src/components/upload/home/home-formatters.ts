@@ -65,6 +65,12 @@ export function cardFacts(stats: {
   return facts;
 }
 
+/** The line under a file's name on Home: "12 nodes, 30 photos". A count of
+ * zero, or one not known yet, is left out. */
+export function contentsLine(stats: { nodes?: number | null; photos?: number | null } | null | undefined): string {
+  return cardFacts({ nodes: stats?.nodes, photos: stats?.photos }).join(", ");
+}
+
 /** Survey's Size column (DocumentsLedger formatSize): "812 B", "3.1 KB",
  * "1.20 MB", "1.05 GB", counted in thousands. Empty when unknown. */
 export function fmtSize(bytes: number | null | undefined): string {

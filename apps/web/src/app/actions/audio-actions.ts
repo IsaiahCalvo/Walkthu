@@ -201,6 +201,7 @@ export async function pauseWalkthroughRecordingAction(
     userId: user.id,
     walkthroughId: row.walkthrough_id,
     permission: "write",
+    allowLocked: true,
   });
   if (!access) return { ok: false, reason: "Recording not found." };
   if (row.ended_at)
@@ -254,6 +255,7 @@ export async function resumeWalkthroughRecordingAction(
     userId: user.id,
     walkthroughId: row.walkthrough_id,
     permission: "write",
+    allowLocked: true,
   });
   if (!access) return { ok: false, reason: "Recording not found." };
   if (row.ended_at)
@@ -405,6 +407,7 @@ export async function createWalkthroughRecordingUploadUrlAction(
     userId: user.id,
     walkthroughId: rec.walkthrough_id,
     permission: "write",
+    allowLocked: true,
   });
   // The KAL-321 upload capability is bound to the capture actor's immutable
   // recording identity even though workspace members may edit its metadata.
@@ -561,6 +564,7 @@ export async function attachWalkthroughRecordingStoragePathAction(
     userId: user.id,
     walkthroughId: rec.walkthrough_id,
     permission: "write",
+    allowLocked: true,
   });
   if (!access || rec.owner_id !== user.id) {
     return { ok: false, reason: "Recording upload is not allowed." };

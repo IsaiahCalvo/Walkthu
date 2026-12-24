@@ -1,7 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
-import { documentListCsv } from "@walkthrough/shared";
 import { useConfirmDialog } from "@/components/confirm-dialog";
-import { saveBlob } from "@/components/viewer/export-download";
+import { saveDocumentList } from "./export-list";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
 import { useBackLayer } from "@/lib/back-layer";
 import { DOCUMENT_EXPORT } from "./home-control-classes";
@@ -51,13 +50,12 @@ export function DocumentListControl({ phone, rows, busy, partial, sort, onSort, 
       message: `Only ${count} ${rows.length === 1 ? "is" : "are"} loaded. To include more, cancel and load more documents first.`,
       confirmLabel: "Export list",
     })) return;
-    saveBlob(new Blob([documentListCsv(rows)], { type: "text/csv;charset=utf-8" }), "Walkthru documents.csv");
-    showToast({ text: `Exported ${count}` });
+    showToast({ text: saveDocumentList(rows) });
   };
   if (!phone) return (
     <>
     <button type="button" className={DOCUMENT_EXPORT} data-home-control="export" aria-label="Export list"
-      data-tip="Export the displayed documents as a CSV" disabled={disabled} onClick={() => void exportList()}>
+      data-tip="Export the list as a CSV" disabled={disabled} onClick={() => void exportList()}>
       <HomeIcon name="download" />
       <span className="[@media(max-width:1099px)]:hidden">Export list</span>
     </button>

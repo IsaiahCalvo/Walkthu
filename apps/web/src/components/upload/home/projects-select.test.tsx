@@ -204,7 +204,7 @@ describe("a project's files", () => {
       .toEqual(["Open", "Move to project…", "Copy to project…", "Remove from project", "Delete"]);
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Move to project…" }));
     const dialog = await screen.findByTestId("move-to-project-dialog");
-    expect((await within(dialog).findByRole("option", { name: "School fit-out (in it now)" })).getAttribute("aria-disabled")).toBe("true");
+    expect((await within(dialog).findByRole("option", { name: "School fit-out (it is here now)" })).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(within(dialog).getByRole("option", { name: "Hospital wing" }));
     await act(async () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Move here" }));

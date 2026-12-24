@@ -632,7 +632,12 @@ function ImageThumbnail({
   const remembered = useRememberedAspect(walkthroughId);
   const [natural, setNatural] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // The address that would not load (no connection, or it has expired).
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const aspect = knownAspect ?? natural ?? remembered ?? DEFAULT_ASPECT;
+  if (failedUrl === url) {
+    return <Frame variant={variant} aspect={aspect} loaded={false} blank hostRef={hostRef} />;
+  }
   return (
     <Frame variant={variant} aspect={aspect} loaded={loaded} rotation={rotation} hostRef={hostRef}>
       {/* Raw <img> is intentional: these are short-lived Supabase signed URLs.
@@ -651,6 +656,7 @@ function ImageThumbnail({
         className={isQuarterTurn(rotation) ? "object-contain" : IMAGE_CLASS[variant]}
         style={rotatedImageStyle(rotation)}
         draggable={false}
+        onError={() => setFailedUrl(url)}
         onLoad={(event) => {
           const img = event.currentTarget;
           setLoaded(true);

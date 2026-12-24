@@ -266,8 +266,13 @@ export function useEngineNavigation({
     let tries = 0;
     const land = () => {
       if (sheetRef.current !== doc || (tries += 1) > 120) return;
-      if (hasPagesLaidOut(engine)) engine.goToPage(landing);
-      else requestAnimationFrame(land);
+      if (!hasPagesLaidOut(engine)) {
+        requestAnimationFrame(land);
+        return;
+      }
+      // Asked again now that there is a page to centre between the panels.
+      if (zoomModeRef.current === "fit-page") engine.magnificationModule.fitToPage();
+      engine.goToPage(landing);
     };
     requestAnimationFrame(land);
   }, [engineRef, liveScale, returnToView, sheetRef]);
