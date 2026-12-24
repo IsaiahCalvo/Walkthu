@@ -32,6 +32,7 @@ import {
 import { DriveViews, placeInView, type DriveView } from "./drive-views";
 import { MicrosoftCodeBox } from "./microsoft-code-box";
 import { MicrosoftConnectStep } from "./microsoft-connect-step";
+import { ClearSearch } from "@/components/clear-search";
 
 /** A folder in OneDrive, SharePoint or Teams, and the name it shows. */
 export type DrivePlaceChoice = { folder: string; title: string };
@@ -400,9 +401,10 @@ export function OneDriveSaveDialog({
                 );
               })}
               {!places.length && !folders.length ? (
-                <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+                <div className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
                   {filter ? "No matches in this location." : canSaveHere ? `No folders here. The file goes in ${here.folder ? here.title : "OneDrive"}.` : scope === "sites" ? "Paste a SharePoint or Teams folder link to save there." : "No locations here."}
-                </p>
+                  <ClearSearch query={filter} onClear={() => setFilter("")} center />
+                </div>
               ) : null}
             </div>
 

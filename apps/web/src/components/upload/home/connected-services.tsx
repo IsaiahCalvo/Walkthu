@@ -6,6 +6,7 @@ import { connectDrive, driveCall, driveConnectionStatus, isDriveError, type Driv
 import { createClient } from "@/utils/supabase/client";
 import { useConfirmDialog, type ConfirmOptions } from "@/components/confirm-dialog";
 import { SETTINGS_BUTTON_PRIMARY, SETTINGS_BUTTON_SM } from "./settings-row-primitives";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 // Settings > Connected services, built as Survey's (KAL-917, Isaiah
 // 2026-12-08): one row per account, each with ONE state and ONE button.
@@ -158,7 +159,7 @@ export function ConnectedServices({ email }: { email: string }) {
       }
       await load();
     } catch (err) {
-      if (!stopped()) setError(err instanceof Error ? err.message : `Could not update ${row.label}.`);
+      if (!stopped()) setError(failureWords(`Could not update ${row.label}.`, err));
     } finally {
       if (!stopped()) {
         setBusy(null);

@@ -44,6 +44,7 @@ import { SwipeActionsRow } from "@/components/upload/home/swipe-actions-row";
 import { WalkthroughCard } from "@/components/upload/home/walkthrough-card";
 import { filterHomeWalkthroughs } from "@/components/upload/home/walkthrough-status";
 import { SignInLink, goSignIn } from "./sign-in-link";
+import { searchedFor } from "@/components/clear-search";
 
 /** Survey's cloudDocumentSelectionBlock for a visitor. */
 const NEEDS_ACCOUNT = "Sign in and save the files on this device to your account first.";
@@ -325,7 +326,7 @@ function DeviceDocuments({
           <HomeEmptyState icon="document" line="No documents yet" description="Upload a PDF to start marking it up."
             actionLabel="New / Import" onAction={openImport} actionDisabled={busy} />
         ) : shown.length === 0 ? (
-          <HomeEmptyState icon="search" line="No documents match your search" secondaryLabel="Clear search" onSecondary={() => setQuery("")} />
+          <HomeEmptyState icon="search" line="No documents match your search" description={searchedFor(query)} secondaryLabel="Clear search" onSecondary={() => setQuery("")} />
         ) : (
           <div className={density === "tiles" ? "home-tiles" : "grid"}>
             {shown.map((row) => {

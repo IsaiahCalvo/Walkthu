@@ -9,6 +9,7 @@ import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
 import { saveBlob } from "./export-download";
 import { usePdfExport } from "./use-pdf-export";
 import { CloudRowIcon, DownloadRowIcon } from "./share-menu-icons";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 const SaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((module) => module.OneDriveSaveDialog), { ssr: false });
 const item = "menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)]";
@@ -89,7 +90,7 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
         onDone();
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not export PowerPoint.");
+      setError(failureWords("Could not export PowerPoint.", caught));
     } finally {
       pending.current = false;
       setBusy(false);

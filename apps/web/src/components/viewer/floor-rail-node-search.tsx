@@ -10,6 +10,7 @@ import type { SheetEntry } from "./floor-rail-model";
 import { currentLocation } from "./pin-layer/node-location-overrides";
 import { useIsReadonly } from "./viewer-mode";
 import type { OptimisticPosition } from "./pin-layer/pin-state";
+import { ClearSearch } from "@/components/clear-search";
 
 type SearchData = {
   nodes: readonly NodeRecord[];
@@ -112,6 +113,7 @@ export function NodeSearchPanel({ walkthroughId, entries, nodes, nodeTypes, onJu
       <div role="status" className="px-3 pt-2 text-[12px] text-[var(--text-muted)]">
         {!rows.length ? "No nodes on these pages." : !results.length ? "No matching nodes." :
           `${results.length} ${results.length === 1 ? "node" : "nodes"}`}
+        {rows.length && !results.length ? <ClearSearch query={query} onClear={() => { setQuery(""); setLimit(PAGE_SIZE); }} /> : null}
       </div>
       <ul aria-label="Matching nodes" className="p-1">
         {results.slice(0, limit).map(({ node, name, location, page }) => (

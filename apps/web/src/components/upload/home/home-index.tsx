@@ -70,6 +70,7 @@ import { LedgerHead } from "./home-ledger-head";
 import { HomeEmptyState } from "./home-empty-state";
 import { PhoneDetailsSheet } from "./phone-details-sheet";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
+import { searchedFor } from "@/components/clear-search";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -830,6 +831,7 @@ export function HomeIndex({
                   : trimmedQuery || !labelOnly
                     ? "No documents match your search"
                     : `No documents with the label "${filter.labels[0]}"`)}
+                description={!searchWalkthroughsError && trimmedQuery ? searchedFor(trimmedQuery) : undefined}
                 secondaryLabel={filterOn && !labelOnly ? "Clear filters" : trimmedQuery ? "Clear search" : labelOnly ? "Show all files" : undefined}
                 onSecondary={() => {
                   if (filterOn && !labelOnly) setFilter(EMPTY_HOME_FILTER);

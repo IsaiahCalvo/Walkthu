@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getInFlightReservedCloudSeconds } from "./cloud-transcription-quota";
+import { dbErrorReason } from "@/lib/db-error-reason";
 
 export type PaidAiMode = "auto" | "offline" | "cloud";
 export type PaidAiFeature = "cloud_transcription" | "meeting_notes" | "tts";
@@ -153,7 +154,7 @@ export async function getDailyCloudTranscriptionQuota(
   if (usageResult.error) {
     return {
       ok: false,
-      reason: usageResult.error.message ?? "Could not check AI usage.",
+      reason: dbErrorReason(usageResult.error, "Could not check AI usage. Try again."),
     };
   }
   // Failed takes write no usage row, so a Transcribe that keeps failing would
@@ -168,7 +169,7 @@ export async function getDailyCloudTranscriptionQuota(
     .in("error_code", MAYBE_BILLED_FAILURE_CODES)
     .gte("created_at", dayStart);
   if (failed.error) {
-    return { ok: false, reason: failed.error.message ?? "Could not check AI usage." };
+    return { ok: false, reason: dbErrorReason(failed.error, "Could not check AI usage. Try again.") };
   }
   const usedSeconds =
     (usageResult.data ?? []).reduce((sum, row) => sum + Number(row.quantity ?? 0), 0) +
@@ -218,7 +219,7 @@ export async function assertPaidAiTextUsageAllowed(
   if (usageResult.error) {
     return {
       ok: false,
-      reason: usageResult.error.message ?? "Could not check AI usage.",
+      reason: dbErrorReason(usageResult.error, "Could not check AI usage. Try again."),
     };
   }
   const usedCharacters = (usageResult.data ?? []).reduce(
@@ -249,7 +250,7 @@ async function countRows(
 ): Promise<{ ok: true; count: number } | { ok: false; reason: string }> {
   const { error, count, data } = await query;
   if (error) {
-    return { ok: false, reason: error.message ?? "Could not check AI usage." };
+    return { ok: false, reason: dbErrorReason(error, "Could not check AI usage. Try again.") };
   }
   if (typeof count === "number") return { ok: true, count };
   return { ok: true, count: data?.length ?? 0 };

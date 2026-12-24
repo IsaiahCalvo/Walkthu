@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { companyInviteIsLive } from "./company-invite-state";
+import { dbErrorReason } from "@/lib/db-error-reason";
 
 export { companyInviteIsLive };
 
@@ -167,7 +168,7 @@ export async function createPendingEnterpriseOrganization(input: {
   });
   const { data, error } = await selectSingle<{ id: string }>(insert);
   if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Could not create workspace." };
+    return { ok: false, reason: dbErrorReason(error, "Could not create the workspace. Try again.") };
   }
   return { ok: true, organizationId: data.id, organizationName, slug };
 }

@@ -57,7 +57,7 @@ export function HomeEmptyState({
         {description ? (
           <div className="flex max-w-[320px] flex-col gap-1">
             <p className="text-[13px] font-semibold leading-[1.4] text-[var(--ink)]">{line}</p>
-            <p className="text-[12px] leading-[1.5] text-[var(--ink-muted)]">{description}</p>
+            <p className="text-[12px] leading-[1.5] [overflow-wrap:anywhere] text-[var(--ink-muted)]">{description}</p>
           </div>
         ) : (
           <p className="text-[13px] leading-[1.4] text-[var(--ink-muted)]">{line}</p>

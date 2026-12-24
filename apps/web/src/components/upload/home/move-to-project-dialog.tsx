@@ -17,6 +17,8 @@ import { isLooseSurveyDocuments, type ProjectEntry, type ProjectList } from "@/l
 import { useHomePhone } from "./home-pointer";
 import { Segment } from "./settings-controls-primitives";
 import { matchesSearch } from "@/lib/search-match";
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { ClearSearch } from "@/components/clear-search";
 
 /** Survey's MoveCopyModal: 11px words round the 13px rows. */
 const SMALL = "text-[11px] leading-[1.4] text-[var(--ink-muted)]";
@@ -164,7 +166,7 @@ export function MoveToProjectDialog({
       await onConfirm(destination, mode);
       onClose();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : `Could not ${mode} the documents.`);
+      setError(failureWords(`Could not ${mode} the documents.`, failure));
       setBusy(false);
     }
   }
@@ -211,9 +213,10 @@ export function MoveToProjectDialog({
           ) : projects === null ? (
             <p role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">Loading projects…</p>
           ) : shown.length === 0 ? (
-            <p className="p-3 text-[12px] text-[var(--ink-muted)]">
+            <div role="status" className="p-3 text-[12px] text-[var(--ink-muted)]">
               {projects.length === 0 ? "No projects you can add documents to." : "No projects match."}
-            </p>
+              {projects.length ? <ClearSearch query={query} onClear={() => setQuery("")} /> : null}
+            </div>
           ) : (
             shown.map((entry, index) => {
               const isHere = here(entry.id);
