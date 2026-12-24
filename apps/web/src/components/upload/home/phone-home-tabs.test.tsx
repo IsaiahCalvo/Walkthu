@@ -39,11 +39,11 @@ describe("Home's tab bar in Walkthru's phone app (Survey's mobileNav=tabs)", () 
     expect(screen.getByText("menu")).toBeTruthy();
   });
 
-  it("lists Documents, Projects and Templates, marks the open one, and switches", () => {
+  it("lists Documents, Projects, Templates and Library, marks the open one, and switches", () => {
     const onChange = vi.fn();
     render(<PhoneHomeTabs section="projects" onChange={onChange} />);
     const tabs = screen.getAllByRole("button");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Documents", "Projects", "Templates"]);
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Documents", "Projects", "Templates", "Library"]);
     expect(tabs[1].getAttribute("aria-current")).toBe("page");
     expect(tabs[0].getAttribute("aria-current")).toBeNull();
     fireEvent.click(tabs[1]);

@@ -123,7 +123,10 @@ export function placeSubmenu({
 }
 
 /** The area under the viewer's top bars: its clipped viewport, else the nearest scrolling box round the pages. */
-export function viewerBounds(target?: Element | null): { left: number; top: number; right: number; bottom: number } {
+export function viewerBounds(
+  target?: Element | null,
+  { underToolRow = true }: { underToolRow?: boolean } = {},
+): { left: number; top: number; right: number; bottom: number } {
   const whole = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
   // The viewer pans with its own camera inside this clipped box.
   const viewport = target
@@ -132,11 +135,15 @@ export function viewerBounds(target?: Element | null): { left: number; top: numb
   if (viewport) {
     const box = viewport.getBoundingClientRect();
     if (box.width > 0 && box.height > 0) {
+      const bottom = Math.min(window.innerHeight, box.bottom);
+      // The tool settings lie over the top of the page (Survey's viewerBounds).
+      const rows = underToolRow && document.getElementById("chrome-sub-toolbar-host")?.getBoundingClientRect();
+      const under = rows && rows.height > 0 && rows.bottom < bottom ? rows.bottom : 0;
       return {
         left: Math.max(0, box.left),
-        top: Math.max(0, box.top),
+        top: Math.max(0, box.top, under),
         right: Math.min(window.innerWidth, box.right),
-        bottom: Math.min(window.innerHeight, box.bottom),
+        bottom,
       };
     }
   }

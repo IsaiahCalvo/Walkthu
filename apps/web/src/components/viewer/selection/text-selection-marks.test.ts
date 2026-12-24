@@ -1,7 +1,8 @@
 import { expect, it } from "vitest";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { textHighlightStroke, type TextMarkup } from "@/lib/text-markup";
-import { markCoversPick, markWithoutPick } from "./text-selection-marks";
+import { fakePageText } from "../text-highlight/text-highlight-fixture";
+import { boxesPickedLine, endLinesOf, markCoversPick, markWithoutPick, stretchTextMark } from "./text-selection-marks";
 
 const row = (left: number, right: number, top = 0.1) => ({ left, right, top, bottom: top + 0.02 });
 const highlight = textHighlightStroke(
@@ -25,4 +26,40 @@ it("takes picked words out of a mark and keeps the words on each side", () => {
 it("removes the mark when all its words are picked", () => {
   const all = [row(0.1, 0.7), row(0.1, 0.4, 0.13)];
   expect(markWithoutPick(highlight, { pageKey: "p", text: "one two three", rects: all })).toBeNull();
+});
+
+it("stretches a mark over more words, or fewer, from either end", () => {
+  // "Room 201 Lobby" and "Panel A" on a 600 x 400 page, 6 px a letter from x 100.
+  const page = fakePageText();
+  const x = (letters: number) => (100 + letters * 6) / 600;
+  const mark = textHighlightStroke(
+    { text: "201", rects: [{ left: x(5), right: x(8), top: 0.23, bottom: 0.27 }] }, "#15803d", "squiggly",
+  ) as AnnotationStroke & { textMarkup: TextMarkup };
+  const line = mark.textMarkup.quads[0]![0].yPct + 0.02;
+
+  const longer = stretchTextMark(mark, "end", { xPct: x(14), yPct: line }, page)!;
+  expect(longer.textMarkup).toMatchObject({ kind: "squiggly", text: "201 Lobby" });
+  expect(longer.textMarkup!.quads[0]![0].xPct).toBeCloseTo(x(5));
+  expect(longer.textMarkup!.quads[0]![1].xPct).toBeCloseTo(x(14));
+  // The line keeps the height it had.
+  expect(longer.textMarkup!.quads[0]![2].yPct).toBe(0.27);
+  expect(longer.color).toBe("#15803d");
+
+  expect(stretchTextMark(mark, "start", { xPct: x(0), yPct: line }, page)!.textMarkup!.text).toBe("Room 201");
+  // Dragged past its own start, the mark covers the words on the other side.
+  expect(stretchTextMark(mark, "end", { xPct: x(0), yPct: line }, page)!.textMarkup!.text.trim()).toBe("Room");
+  // On to the next line.
+  const two = stretchTextMark(mark, "end", { xPct: x(5), yPct: line + 0.05 }, page)!;
+  expect(two.textMarkup!.quads).toHaveLength(2);
+  expect(endLinesOf(two.textMarkup!).last.right).toBeCloseTo(x(5));
+});
+
+it("finds a link that was put on the picked line", () => {
+  const box = row(0.3, 0.5);
+  const corners = [
+    { xPct: box.left, yPct: box.top }, { xPct: box.right, yPct: box.top },
+    { xPct: box.right, yPct: box.bottom }, { xPct: box.left, yPct: box.bottom },
+  ];
+  expect(boxesPickedLine(corners, [row(0.1, 0.2), box])).toBe(true);
+  expect(boxesPickedLine(corners, [row(0.3, 0.6)])).toBe(false);
 });

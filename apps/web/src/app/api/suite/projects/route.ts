@@ -272,6 +272,10 @@ export async function POST(request: Request): Promise<Response> {
     if (taken.data?.length) return NextResponse.json({ error: PROJECT_NAME_TAKEN }, { status: 409, headers });
     const { data, error } = await db.from("projects").insert({ name, user_id: user.id })
       .select("id,name").single();
+    // The row rule on projects counts them against the plan.
+    if (error?.code === "42501") {
+      return NextResponse.json({ error: "You've reached the limit of projects on your plan." }, { status: 403, headers });
+    }
     if (error) return fail(502);
     return NextResponse.json({ ...data, role: "owner" }, { headers });
   }

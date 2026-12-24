@@ -47,7 +47,7 @@ function splitOutLine(
  */
 export function layoutMultilineTextFast(
   text: string,
-  options: { font: PDFFont; fontSize: number; alignment: TextAlignment; bounds: Bounds },
+  options: { font: PDFFont; fontSize: number; alignment: TextAlignment; bounds: Bounds; lineStep?: number },
 ): MultilineTextLayout {
   const { font, fontSize, alignment, bounds } = options;
   const paragraphs = text
@@ -55,7 +55,9 @@ export function layoutMultilineTextFast(
     .replace(/[\b\v]/g, "")
     .split(/[\n\f\r\v]/);
   const height = font.heightAtSize(fontSize);
-  const lineHeight = height + height * 0.2;
+  // With a step of its own, each line's capitals sit in the middle of its band.
+  const lineHeight = options.lineStep ?? height + height * 0.2;
+  const lift = options.lineStep ? options.lineStep / 2 - fontSize * 0.36 : 0;
   const lines: MultilineTextLine[] = [];
   let y = bounds.y + bounds.height;
   for (const paragraph of paragraphs) {
@@ -70,7 +72,7 @@ export function layoutMultilineTextFast(
             ? bounds.x + bounds.width - width
             : bounds.x;
       y -= lineHeight;
-      lines.push({ text: line, encoded: font.encodeText(line), width, height, x, y });
+      lines.push({ text: line, encoded: font.encodeText(line), width, height, x, y: y + lift });
       remaining = remainder?.trim();
     }
   }

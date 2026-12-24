@@ -5,7 +5,7 @@ import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
 import { DIMENSION_EXTENSION_PT } from "@/vendor/survey-viewer/src/utils/measure/dimensionLine";
 import { stampLayout } from "@/lib/stamp-layout";
 import { textBoxFrame } from "@/lib/text-format";
-import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
+import { textMarkupBoxes, textMarkupDrawing } from "@/lib/text-markup";
 import { PX_PER_PT } from "../stroke-layer/callout-leader";
 import { outlineGeometryToSvgPath, visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { strokeDimension } from "../stroke-layer/measured-mark";
@@ -89,24 +89,15 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
   };
   if (stroke.textMarkup) {
     const { kind, quads } = stroke.textMarkup;
-    const line = markupLinePlacement(kind);
-    for (const quad of quads) {
-      const x = quad[0].xPct * w;
-      const y = quad[0].yPct * h;
-      const width = Math.max(1, (quad[1].xPct - quad[0].xPct) * w);
-      const height = (quad[2].yPct - quad[0].yPct) * h;
-      if (!line) {
-        addChain(rectangle(x, y, width, Math.max(1, height)), 0, true, "nonzero");
-      } else {
-        const thickness = Math.max(1, height * line.thickness);
-        const baseline = y + height * line.at;
-        if (kind === "squiggly") {
-          addChain(squigglyPoints({ x, y: baseline }, { x: x + width, y: baseline },
-            { x: 0, y: Math.max(2, height * 0.12) }, Math.max(2, height * 0.18)), thickness);
-        } else {
-          addChain(rectangle(x, baseline - thickness / 2, width, thickness), 0, true, "nonzero");
-        }
-      }
+    const boxes = textMarkupBoxes(quads, w, h);
+    const drawing = textMarkupDrawing(kind, boxes, cloudScale);
+    if (erase && drawing.lineWidth !== null && !drawing.closed) {
+      for (const run of drawing.runs) addChain(run, drawing.lineWidth);
+    } else if (drawing.lineWidth === null) {
+      for (const run of drawing.runs) addChain(run, 0, true, "nonzero");
+    } else {
+      // A line under or through words is picked anywhere on those words, as in Survey.
+      for (const box of boxes) addChain(rectangle(box.left, box.top, box.width, box.height), 0, true, "nonzero");
     }
     return paths;
   }
@@ -127,14 +118,15 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
   if (stroke.text && first) {
     const format = stroke.text.format;
     const box = textBoxRingFrame(first, w, h);
-    const frame = stroke.text.kind !== "stamp" ? textBoxFrame(stroke.text.kind, stroke.color, format) : null;
+    const plainStamp = stroke.text.kind === "stamp" && !format;
+    const frame = !plainStamp ? textBoxFrame(stroke.text.kind, stroke.color, format) : null;
     if (!erase) {
       addChain(project(first), 0, true, "nonzero");
     } else if (box) {
       // A box is a pick target, but the eraser hits words, frame and leader
       // separately. The foreignObject turns around its top-left corner.
       const rotate = (p: Point) => stroke.rotationDeg ? turnPoint(p, box, stroke.rotationDeg) : p;
-      const border = stroke.text.kind === "stamp"
+      const border = plainStamp
         ? stampLayout(stroke.text.value, box.w, box.h, stroke.text.fontSizePx, stroke.widthPx).border
         : frame?.border?.widthPx;
       if (border && format?.lineStyle !== "cloud") {
@@ -144,7 +136,7 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
         addChain(rectangle(word.x, word.y, word.w, word.h).map(rotate), 0, true, "nonzero");
       }
     }
-    if (stroke.text.kind !== "stamp" && format?.lineStyle === "cloud") {
+    if (format?.lineStyle === "cloud") {
       const border = frame?.border;
       if (box && border) {
         const cloud = textBoxCloudSvgPath(box, format.cloudIntensity, border.widthPx, cloudScale);

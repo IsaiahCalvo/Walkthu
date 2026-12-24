@@ -9,7 +9,7 @@ vi.mock("@/utils/supabase/server", () => ({
       const query: Record<string, unknown> = {
         then: (done: (value: unknown) => unknown) => Promise.resolve(db.tables[table] ?? { data: [], error: null }).then(done),
       };
-      for (const step of ["select", "eq", "is", "not", "in", "order", "limit"]) {
+      for (const step of ["select", "eq", "is", "not", "in", "like", "order", "limit"]) {
         query[step] = (...args: unknown[]) => { db.asked.push([table, step, ...args]); return query; };
       }
       return query;
@@ -39,7 +39,7 @@ it("gives each of the person's own archived walks its page count and its first p
   ], error: null };
   const rows = await getArchivedWalkthroughs("me");
   expect(db.asked).toContainEqual(["walkthroughs", "eq", "owner_id", "me"]);
-  expect(rows[0]).toMatchObject({ id: "w1", floors: 2, thumbnail: { format: "png", signedUrl: "signed:a1" } });
+  expect(rows[0]).toMatchObject({ id: "w1", pages: 2, thumbnail: { format: "png", signedUrl: "signed:a1" } });
   expect(rows[1]).toEqual(walks.data[1]);
 });
 

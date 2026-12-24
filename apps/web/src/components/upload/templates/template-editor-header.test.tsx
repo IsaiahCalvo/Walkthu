@@ -56,7 +56,7 @@ describe("TemplateEditorHeader", () => {
     expect(screen.getByText("2 categories")).toBeTruthy();
   });
 
-  it("starts rename from the title double-click", () => {
+  it("starts rename from a click on the title", () => {
     const onStartRename = vi.fn();
     render(
       <TemplateEditorHeader
@@ -70,7 +70,7 @@ describe("TemplateEditorHeader", () => {
       />,
     );
 
-    fireEvent.doubleClick(screen.getByText("Electrical"));
+    fireEvent.click(screen.getByRole("button", { name: "Electrical" }));
 
     expect(onStartRename).toHaveBeenCalledTimes(1);
   });
@@ -171,16 +171,12 @@ describe("TemplateEditorHeader", () => {
     // The desktop cuts a long name; the phone layout (useHomePhone, passed as
     // phone) wraps it instead.
     expect(heading.className).toContain("truncate");
-    expect(heading.getAttribute("data-tip")).toBe(`${longName} — Double-click to rename`);
+    expect(heading.getAttribute("data-tip")).toBe(`${longName} — Click to rename`);
     expect(heading.getAttribute("title")).toBeNull();
 
-    const renameButton = screen.getByRole("button", { name: "Rename template" });
-    expect(renameButton.getAttribute("data-tip")).toBe("Rename template");
-    expect(renameButton.getAttribute("title")).toBeNull();
-    expect(renameButton.className).toContain("pointer-coarse:min-h-[44px]");
-    expect(renameButton.className).toContain("pointer-coarse:min-w-[44px]");
-    expect(renameButton.className).toContain("phone:min-h-[44px]");
-    expect(renameButton.className).toContain("phone:min-w-[44px]");
+    // The name is its own rename button; there is no pencil beside it.
+    expect(screen.getByRole("button", { name: longName }).getAttribute("title")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Rename template" })).toBeNull();
   });
 
   it("does not silently truncate long template names and warns over 80 chars (#523)", () => {

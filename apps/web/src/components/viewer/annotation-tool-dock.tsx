@@ -63,7 +63,7 @@ export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
 ]);
 
 type AnnotationToolDockProps = {
-  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout" | "text-highlight"> | ShapeToolId | PathToolId | MeasureToolId;
+  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId | PathToolId | MeasureToolId;
   placement?: "floating" | "command-bar";
   /**
    * Which of the tool's settings to show. "all" (the default) is every one,
@@ -511,25 +511,6 @@ export function AnnotationToolDock({
           min={ERASER_MIN_RADIUS_PX * 2}
           max={ERASER_MAX_RADIUS_PX * 2}
           shape="dot"
-        />
-      </div>
-    );
-  }
-
-  if (activeTool === "text-highlight") {
-    const markStyle = styleForTool(styles, "text-highlight");
-    return (
-      <div data-testid="annotation-tool-dock" className={rootClass}>
-        <ColorControl
-          style={markStyle}
-          onChange={(patch) => {
-            const next: Partial<StrokeToolStyle> = {};
-            if (patch.color) next.color = patch.color;
-            if (patch.opacity !== undefined) next.opacity = patch.opacity;
-            if (Object.keys(next).length > 0) store.setToolStyle("text-highlight", next);
-          }}
-          placement={placement}
-          tool="highlighter"
         />
       </div>
     );

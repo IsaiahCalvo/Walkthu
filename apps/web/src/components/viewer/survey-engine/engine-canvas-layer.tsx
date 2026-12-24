@@ -20,6 +20,7 @@ import type { PinLayerAction } from "../pin-layer/pin-state";
 import { ImportedPdfAnnotationEditProvider } from "../pdf-imported-annotation-overlay-edit-context";
 import { useSelectionMode } from "../selection/selection-mode";
 import { InsertTools } from "../insert-tools/insert-tools";
+import { useFollowLinks } from "../insert-tools/use-follow-links";
 import { getMarkupPageSize } from "../markups/markups-store";
 import { StrokeLayer } from "../stroke-layer/stroke-layer";
 import { FormFieldsProvider } from "../form-fields/form-fields-provider";
@@ -132,6 +133,7 @@ export function EngineCanvasLayer({
   );
   const { onEngineLiveZoom } = nav;
   const readonly = useIsReadonly();
+  useFollowLinks(initialData.id, isActive, sheet, nav);
 
   // The zoom chip follows the engine's live zoom (a pinch, a wheel, a glide).
   useEffect(() => {
@@ -227,13 +229,14 @@ export function EngineCanvasLayer({
       {readonly ? null : (
         <InsertTools
           walkthroughId={initialData.id}
+          title={initialData.name}
+          floors={initialData.floors}
           isActive={isActive}
           activeTool={activeTool}
           onToolChange={onToolChange}
           sheet={sheet}
           pageSizeOf={pageSizeOf}
           viewportRef={viewportRef}
-          nav={nav}
         />
       )}
     </ImportedPdfAnnotationEditProvider>

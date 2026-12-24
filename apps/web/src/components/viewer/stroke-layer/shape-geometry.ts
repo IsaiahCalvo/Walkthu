@@ -18,6 +18,14 @@ import {
   splineStep,
 } from "./poly-spline";
 
+/**
+ * Whether a picked mark takes the Endings setting, as Survey's: any open line,
+ * but not a Length, which draws its own arrows.
+ */
+export function takesEndings(shapeKind: string | undefined, measureKind?: string): boolean {
+  return (shapeKind === "line" || shapeKind === "arrow" || shapeKind === "polyline") && measureKind !== "length";
+}
+
 /** A new fill lets the plan show through. */
 export const DEFAULT_FILL_OPACITY = 0.3;
 
@@ -99,6 +107,7 @@ export function shapeDraftStroke({
   start,
   end,
   constrain,
+  lineInside = false,
   pageWidth,
   pageHeight,
   color,
@@ -115,6 +124,11 @@ export function shapeDraftStroke({
   start: StrokePoint;
   end: StrokePoint;
   constrain: boolean;
+  /**
+   * Keep a box's or an oval's line inside the drag, its outer edge on the path
+   * the pointer took, as Survey's. A cloud keeps its corners on the drag.
+   */
+  lineInside?: boolean;
   pageWidth: number;
   pageHeight: number;
   color: string;
@@ -149,10 +163,13 @@ export function shapeDraftStroke({
     pageWidth,
     pageHeight,
   );
+  const inset = lineInside && (kind === "rect" || kind === "ellipse") && shapeLineStyle(kind, lineStyle) !== "cloud"
+    ? widthPx / 2
+    : 0;
   const segmentsPx = shapeSegments(
     kind,
-    startPx,
-    endPx,
+    movedToward(startPx, endPx, inset),
+    movedToward(endPx, startPx, inset),
     pageWidth,
     pageHeight,
   );
@@ -330,6 +347,13 @@ function shapeSegments(
   return [ellipse];
 }
 
+/** A corner moved this far toward the other one on each axis, never past the middle. */
+function movedToward(from: PixelPoint, to: PixelPoint, by: number): PixelPoint {
+  if (by <= 0) return from;
+  const step = (a: number, b: number) => a + Math.sign(b - a) * Math.min(by, Math.abs(b - a) * 0.49);
+  return { x: step(from.x, to.x), y: step(from.y, to.y) };
+}
+
 function constrainedEnd(
   kind: ShapeKind,
   start: PixelPoint,
@@ -493,6 +517,7 @@ export function restyledStroke<T extends AnnotationStroke>(
   stroke: T,
   patch: {
     penType?: PenType;
+    overlapMode?: "layered" | "uniform";
     lineStyle?: ShapeLineStyle;
     startArrowhead?: ArrowheadStyle;
     endArrowhead?: ArrowheadStyle;
@@ -510,6 +535,11 @@ export function restyledStroke<T extends AnnotationStroke>(
   frame?: { width: number; height: number },
 ): T {
   const shape = stroke.shape;
+  if (stroke.textMarkup?.kind === "highlight" && patch.overlapMode) {
+    const { overlapMode: _before, ...markup } = stroke.textMarkup;
+    void _before;
+    return { ...stroke, textMarkup: patch.overlapMode === "uniform" ? { ...markup, overlapMode: "uniform" } : markup };
+  }
   if (!shape) {
     if (
       patch.penType &&
@@ -550,8 +580,7 @@ export function restyledStroke<T extends AnnotationStroke>(
   }
   if (
     (patch.startArrowhead !== undefined || patch.endArrowhead !== undefined) &&
-    !stroke.measure &&
-    (shape.kind === "line" || shape.kind === "polyline" || shape.kind === "arrow")
+    takesEndings(shape.kind, stroke.measure?.kind)
   ) {
     const { arrowheadStyle, startArrowheadStyle, ...rest } = shape;
     next = {

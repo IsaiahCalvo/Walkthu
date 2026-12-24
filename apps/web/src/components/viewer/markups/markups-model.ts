@@ -16,14 +16,6 @@ export const MARKUP_KINDS = [
   ["cloud", "Cloud", "Clouds"],
   ["callout", "Callout", "Callouts"],
   ["text", "Text box", "Text boxes"],
-  ["stamp", "Stamp", "Stamps"],
-  ["image", "Image", "Images"],
-  ["audio", "Audio note", "Audio notes"],
-  ["signature", "Signature", "Signatures"],
-  ["text-highlight", "Text highlight", "Text highlights"],
-  ["text-underline", "Underline", "Underlines"],
-  ["text-strikeout", "Strikethrough", "Strikethroughs"],
-  ["text-squiggly", "Squiggle", "Squiggles"],
   ["rect", "Rectangle", "Rectangles"],
   ["ellipse", "Ellipse", "Ellipses"],
   ["polygon", "Polygon", "Polygons"],
@@ -32,9 +24,18 @@ export const MARKUP_KINDS = [
   ["arrow", "Arrow", "Arrows"],
   ["measure", "Measurement", "Measurements"],
   ["counter", "Counter", "Counters"],
-  ["link", "Hyperlink", "Hyperlinks"],
   ["pen", "Pen", "Pen strokes"],
   ["highlighter", "Highlighter", "Highlighter strokes"],
+  ["text-highlight", "Text highlight", "Text highlights"],
+  ["text-underline", "Underline", "Underlines"],
+  ["text-strikeout", "Strikethrough", "Strikethroughs"],
+  ["text-squiggly", "Squiggle", "Squiggles"],
+  ["redaction", "Redaction", "Redactions"],
+  ["link", "Hyperlink", "Hyperlinks"],
+  ["stamp", "Stamp", "Stamps"],
+  ["signature", "Signature", "Signatures"],
+  ["image", "Image", "Images"],
+  ["audio", "Audio note", "Audio notes"],
 ] as const;
 
 export type MarkupKind = (typeof MARKUP_KINDS)[number][0];
@@ -51,6 +52,7 @@ const KIND_ICON: Record<MarkupKind, string> = {
   "text-underline": "textUnderline",
   "text-strikeout": "textStrikeout",
   "text-squiggly": "textSquiggly",
+  redaction: "textRedactTool",
   rect: "rect",
   ellipse: "ellipse",
   polygon: "polygon",
@@ -141,7 +143,7 @@ export function markupKindLabel(annotation: AnnotationRecord): string {
 const IMPORTED_KIND: Record<string, MarkupKind> = {
   square: "rect", circle: "ellipse", line: "line", polyline: "polyline", polygon: "polygon", ink: "pen",
   freetext: "text", stamp: "stamp",
-  highlight: "text-highlight", underline: "text-underline", strikeout: "text-strikeout", squiggly: "text-squiggly",
+  highlight: "text-highlight", underline: "text-underline", strikeout: "text-strikeout", squiggly: "text-squiggly", redact: "redaction",
 };
 
 /** The kind one of the PDF's own marks is, by its PDF name. */
@@ -169,6 +171,7 @@ function rawMarkupKind(annotation: AnnotationRecord): string {
     if (stroke.textMarkup.kind === "underline") return "text-underline";
     if (stroke.textMarkup.kind === "strikeout") return "text-strikeout";
     if (stroke.textMarkup.kind === "squiggly") return "text-squiggly";
+    if (stroke.textMarkup.kind === "redact") return "redaction";
     return "text-highlight";
   }
   if (stroke.text) {

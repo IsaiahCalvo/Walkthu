@@ -59,7 +59,8 @@ export function StampPickerCard({
 
   useEffect(() => {
     const place = () => {
-      const bounds = viewerBounds();
+      // The card glides down for the tool row by itself (belowRow).
+      const bounds = viewerBounds(null, { underToolRow: false });
       setFrame((last) => {
         const next = { top: bounds.top + 10, right: Math.max(10, window.innerWidth - bounds.right + 10) };
         return last && last.top === next.top && last.right === next.right ? last : next;

@@ -18,6 +18,7 @@ import * as pageOrderActions from "@/app/actions/page-order-actions";
 import * as recordingDeletionActions from "@/app/actions/recording-deletion-actions";
 import * as shareActions from "@/app/actions/share-actions";
 import * as templateActions from "@/app/actions/template-actions";
+import * as templateArchiveActions from "@/app/actions/template-archive-actions";
 import * as transcriptActions from "@/app/actions/transcript-actions";
 import * as ttsActions from "@/app/actions/tts-actions";
 import * as walkthroughDuplicateActions from "@/app/actions/walkthrough-duplicate-actions";
@@ -51,6 +52,7 @@ export const SERVER_ACTION_MODULES: Record<string, ActionModule> = {
   "app/actions/recording-deletion-actions": recordingDeletionActions,
   "app/actions/share-actions": shareActions,
   "app/actions/template-actions": templateActions,
+  "app/actions/template-archive-actions": templateArchiveActions,
   "app/actions/transcript-actions": transcriptActions,
   "app/actions/tts-actions": ttsActions,
   "app/actions/walkthrough-duplicate-actions": walkthroughDuplicateActions,

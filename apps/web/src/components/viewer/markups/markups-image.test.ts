@@ -45,8 +45,8 @@ describe("pictures in the Annotations list", () => {
     expect(rows.find((row) => row.id === "img")?.kindLabel).toBe("Image");
     expect(filterMarkupRows(rows, { query: "image" }).map((row) => row.id)).toEqual(["img"]);
     expect(groupMarkupRows(rows).map((group) => [group.label, group.rows.map((row) => row.id)])).toEqual([
-      ["Images", ["img"]],
       ["Rectangles", ["box"]],
+      ["Images", ["img"]],
     ]);
   });
 });

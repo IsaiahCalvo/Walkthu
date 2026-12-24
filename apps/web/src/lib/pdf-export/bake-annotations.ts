@@ -9,6 +9,7 @@ import { isAddedPageIndex } from "@/lib/page-order";
 import { PDFArray, PDFDict, PDFName, PDFNumber, PDFRef, PDFStream, PDFWriter } from "pdf-lib";
 import type { PDFDocument, PDFObject, PDFPage } from "pdf-lib";
 import { imageBytes } from "@/lib/inserted-image";
+import { textMarkupSubtype } from "@/lib/text-markup";
 import { writeAndAttach, type AdapterContext } from "./adapters";
 import {
   displayedPageBox,
@@ -196,7 +197,7 @@ function subtypeOf(annotation: ExportAnnotation): string {
     case "measure-label":
       return "FreeText";
     case "highlight":
-      return "Highlight";
+      return textMarkupSubtype(annotation.markupKind);
     case "image":
       return "Stamp";
     case "link":

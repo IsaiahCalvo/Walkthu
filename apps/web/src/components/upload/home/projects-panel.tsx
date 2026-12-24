@@ -16,16 +16,30 @@ import { NewImportWords } from "./new-import-words";
 import { useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { HomeToastProvider, useHomeToast } from "./home-toast";
 import { useKeptWhileLeaving } from "./home-popover";
-import { HomeRowMenu, useRowMenu } from "./home-row-menu";
+import { HomeRowMenu, useRowMenu, type RowMenuItem } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
 import { SELECT_ICONS, SelectModeBar, SelectToggle } from "./select-mode-bar";
 import type { SwipeAction } from "./swipe-actions-row";
-import { projectActionReason, useProjectListActions } from "./use-project-list-actions";
+import { PROJECT_EDIT_ONLY, PROJECT_OWNER_ONLY, projectActionReason, useProjectListActions } from "./use-project-list-actions";
 import { NewDocumentDialog } from "./new-document-dialog";
 import { downloadSurveyPdf, NewDocumentPicker } from "./new-document-picker";
-import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, NewProjectDialog, ProjectListPane } from "./projects-panel-parts";
+import { DetailHeadPlaceholder, DetailPlaceholder, NewProjectButton, ProjectListPane } from "./projects-panel-parts";
+import { NewProjectDialog } from "./new-project-dialog";
+import { inStoredOrder } from "./home-sortable";
 import { HomeIcon } from "./home-icons";
-import { ManageTeamDialog } from "./manage-team-dialog";
+import { ManageTeamDialog, type HomeAccount } from "./manage-team-dialog";
+import { ProjectSettingsDialog } from "./project-settings-dialog";
+import { APP_NAMES, SendProjectDialog, sendWalkTo, type SendApp } from "./project-send";
+import { PLAN_LIMIT_MS, countOwnedProjects, projectLimitReason, readProjectWalks } from "./project-data";
+import { useProjectTeams } from "./project-people";
+import { ProjectTeamColumn } from "./project-team";
+import { ProjectTabs, type ProjectTab } from "./project-tabs";
+import { ProjectPhotos } from "./project-photos";
+import { ProjectActivity } from "./project-activity";
+import { ProjectViewSwitch, useProjectView } from "./project-view-switch";
+import { downloadWalkthroughs } from "./home-download";
+import type { AccountPlan } from "@/lib/account-plan";
+import { purchaseUiHidden } from "@/lib/purchase-ui";
 import { ProjectNameField, ProjectNameSaveRow, useProjectNameDraft } from "./project-name-field";
 import { CountWords } from "./count-words";
 import { PhoneHeaderRow } from "./phone-header";
@@ -44,6 +58,17 @@ type Loaded<T> = { path: string; data: T } | { path: string; error: true; status
 function keepProjectForBack(entry: ProjectEntry | null) {
   window.history.replaceState({ ...window.history.state, homeProject: entry }, "");
 }
+
+const ORDER_KEY = "walkthru.home.projects.order";
+function readOrder(): string[] {
+  try {
+    const kept: unknown = JSON.parse(window.localStorage.getItem(ORDER_KEY) ?? "[]");
+    return Array.isArray(kept) ? kept.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 
 let askedForProject = false;
 /** The project that was open when the person left this page; asked once a page load. */
@@ -78,6 +103,9 @@ function ProjectsPanelBody({
   onFile,
   uploading = false,
   userId = null,
+  account = null,
+  accountPlan,
+  onSeePlans,
   onChanged,
   phoneHeaderSlot = null,
   onPhoneTitle,
@@ -92,6 +120,11 @@ function ProjectsPanelBody({
   onChanged?: () => void;
   /** Whose kept copies to draw first; none kept without it. */
   userId?: string | null;
+  /** Who is signed in, by the name an invite says it is from. */
+  account?: HomeAccount | null;
+  accountPlan?: AccountPlan;
+  /** Opens the plans, from a plan-limit note. */
+  onSeePlans?: () => void;
   editableWalkIds?: string[];
   /** Home's own documents, for the project's rows' picture, date and size. */
   documents?: readonly Walkthrough[];
@@ -126,8 +159,13 @@ function ProjectsPanelBody({
   const shownPicker = useKeptWhileLeaving(picker, DIALOG_EXIT_MS);
   /** The project New blank document is open for. */
   const [makingIn, setMakingIn] = useState<string | null>(null);
-  const [sharedProjectId, setSharedProjectId] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [teamFor, setTeamFor] = useState<ProjectEntry | null>(null);
+  const [linkFor, setLinkFor] = useState(false);
+  const [settingsFor, setSettingsFor] = useState<ProjectEntry | null>(null);
+  const [sending, setSending] = useState<{ project: ProjectEntry; app: SendApp } | null>(null);
+  const [tab, setTab] = useState<ProjectTab>("files");
+  const [view, setView] = useProjectView();
+  const [order, setOrder] = useState<readonly string[]>(readOrder);
   const toast = useHomeToast();
   const phone = useHomePhone();
   const projectActions = useProjectListActions({
@@ -148,7 +186,7 @@ function ProjectsPanelBody({
     (remoteQuery ? `&q=${encodeURIComponent(remoteQuery)}` : "");
   const list = listResult?.path === listPath && "data" in listResult ? listResult.data : null;
   const listFailed = listResult?.path === listPath && "error" in listResult;
-  const matches = list?.projects
+  const matches = list && inStoredOrder(list.projects, order)
     .filter(({ id }) => !projectActions.hiddenIds.has(id))
     .map(projectActions.shownEntry)
     .filter((entry) => !needle || matchesSearch(entry.name, needle));
@@ -197,9 +235,9 @@ function ProjectsPanelBody({
     document.getElementById(`project-doc-${activeDocument}`)?.scrollIntoView?.({ block: "nearest" });
   }, [activeDocument]);
   const shownTransfers = project && transfers?.projectId === project.id ? transfers.list : [];
-  // "Survey documents" (yours, in no project) leads the first page's list.
+  // "No project" (your Survey documents outside one) leads the first page's list.
   const showLoose = Boolean(list?.looseSurveyCount) &&
-    (!needle || matchesSearch(`${LOOSE_SURVEY_DOCUMENTS.name} not in a project`, needle));
+    (!needle || matchesSearch(`${LOOSE_SURVEY_DOCUMENTS.name} Survey documents not in a project`, needle));
   const shownProjects = list
     ? [
       ...(showLoose ? [LOOSE_SURVEY_DOCUMENTS] : []),
@@ -226,7 +264,7 @@ function ProjectsPanelBody({
       line="No projects yet"
       description="Create a project to group related documents."
       actionLabel="New project"
-      onAction={() => setNamingProject(true)}
+      onAction={() => void newProject()}
     />
   ) : noMatch ? (
     <HomeEmptyState
@@ -245,24 +283,47 @@ function ProjectsPanelBody({
     setPicked(entry);
     setDrilled(true);
     setDocumentQuery("");
-    setSharedProjectId(null);
+    setTab("files");
   }
 
+  const limitToast = (text: string) => toast.show({
+    kind: "error", text, duration: PLAN_LIMIT_MS,
+    action: purchaseUiHidden() || !onSeePlans ? undefined : { label: "See plans", onClick: onSeePlans },
+  });
+  /** True when the plan has no room for one more project, and says so. */
+  async function atProjectLimit(): Promise<boolean> {
+    if (accountPlan !== "free" || !userId) return false;
+    const reason = projectLimitReason(accountPlan, await countOwnedProjects(userId).catch(() => null));
+    if (reason) limitToast(reason);
+    return Boolean(reason);
+  }
+  async function newProject() {
+    if (!await atProjectLimit()) setNamingProject(true);
+  }
+  async function duplicateProjects(entries: ProjectEntry[]) {
+    if (!await atProjectLimit()) await projectActions.duplicate(entries, (list?.projects ?? []).map(({ name }) => name));
+  }
+
+  /** The PDFs picked in Create project go in one after another. */
+  async function addFirstFiles(entry: ProjectEntry, files: File[]) {
+    toast.show({ text: `Created ${entry.name}` });
+    if (!onFile) return;
+    // Each upload says itself when it fails.
+    for (const file of files) await onFile(file, entry.id, () => false);
+    if (!files.length) return;
+    setDetailAttempt((value) => value + 1);
+    setListAttempt((value) => value + 1);
+  }
+
+  /** Throws when it can't, and the row says why. */
   async function importSurveyDocument(entry: ProjectAsset, projectId: string) {
-    if (!onFile || importing) return;
-    setImporting(true);
-    try {
-      const inProject = !isLooseSurveyDocuments(projectId);
-      const query = createClient().schema("public").from("documents").select("file_path")
-        .eq("id", entry.id).is("user_archived_at", null).eq("archived", false).is("superseded_by", null);
-      const { data, error } = await (inProject ? query.eq("project_id", projectId) : query.is("project_id", null)).maybeSingle();
-      if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
-      onFile(await downloadSurveyPdf(entry.name, data.file_path), inProject ? projectId : undefined);
-    } catch (error) {
-      toast.show({ kind: "error", text: failureWords("Could not import the Survey document.", error) });
-    } finally {
-      setImporting(false);
-    }
+    if (!onFile) return;
+    const inProject = !isLooseSurveyDocuments(projectId);
+    const query = createClient().schema("public").from("documents").select("file_path")
+      .eq("id", entry.id).is("user_archived_at", null).eq("archived", false).is("superseded_by", null);
+    const { data, error } = await (inProject ? query.eq("project_id", projectId) : query.is("project_id", null)).maybeSingle();
+    if (error || !data?.file_path) throw new Error("Could not find the Survey PDF.");
+    await onFile(await downloadSurveyPdf(entry.name, data.file_path), inProject ? projectId : undefined);
   }
 
   /** A link back to Projects clears the project and document from the address. */
@@ -271,7 +332,6 @@ function ProjectsPanelBody({
     keepProjectForBack(null);
     setPicked(null);
     setDocumentQuery("");
-    setSharedProjectId(null);
     if (!linkedProjectId) return;
     setLinkedProjectId(null);
     const url = new URL(window.location.href);
@@ -283,8 +343,7 @@ function ProjectsPanelBody({
     }
   }
 
-  // Projects' Select mode and row menus (KAL-932): Share one project's
-  // members, Rename, and Delete (Survey's project Archive, owner only).
+  // Projects' Select mode and row menus (KAL-932, KAL-1001).
   const selectableIds = (shownProjects ?? []).filter(({ id }) => !isLooseSurveyDocuments(id)).map(({ id }) => id);
   const pickedProjects = (shownProjects ?? []).filter(({ id }) => listSelected.has(id));
   useEffect(() => {
@@ -297,21 +356,69 @@ function ProjectsPanelBody({
   };
   // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
   useBackLayer(phone && listSelectMode, exitListSelect);
-  const shareProject = (entry: ProjectEntry) => {
-    pick(entry);
-    setSharedProjectId(entry.id);
+  const { teamOf, failed: teamFailed, reload: reloadTeams } = useProjectTeams(
+    [...(list?.projects.map(({ id }) => id) ?? []), ...(project && !loose ? [project.id] : [])], listAttempt);
+  const openTeam = (entry: ProjectEntry, link = false) => {
+    setLinkFor(link);
+    setTeamFor(entry);
+  };
+  const walksIn = (entry: ProjectEntry) => entry.id === project?.id && detail ? detail.walks : teamOf(entry.id)?.walks.map((id) => ({
+    id, name: documentsById.get(id)?.name ?? "Walkthrough",
+  })) ?? null;
+  const ownerReason = (entry: ProjectEntry) => entry.role === "owner" ? null : PROJECT_OWNER_ONLY;
+  const viewerReason = (entry: ProjectEntry) => entry.role === "viewer" ? PROJECT_EDIT_ONLY : null;
+  const sendReason = (entry: ProjectEntry) =>
+    viewerReason(entry) ?? (walksIn(entry)?.length === 0 ? "This project has no Walkthru documents to send" : null);
+  const send = (entry: ProjectEntry, app: SendApp) => {
+    const walks = walksIn(entry);
+    if (walks?.length === 1) {
+      toast.show({ text: `Sending to ${APP_NAMES[app]}…`, duration: 60_000 });
+      void sendWalkTo(app, entry.id, walks[0], toast.show);
+    } else setSending({ project: entry, app });
+  };
+  const exportProject = async (entry: ProjectEntry) => {
+    try {
+      const walks = await readProjectWalks(entry.id);
+      if (walks.length) await downloadWalkthroughs(walks, toast.show);
+      else toast.show({ text: "This project has no Walkthru documents to export." });
+    } catch (error) {
+      toast.show({ kind: "error", text: failureWords("Could not export the project.", error) });
+    }
   };
   const runProjectAction = (key: string, entries: ProjectEntry[]) => {
-    if (key === "share" && entries[0]) shareProject(entries[0]);
-    else if (key === "rename" && entries[0]) projectActions.rename(entries[0]);
+    const entry = entries[0];
+    if (!entry) return;
+    if (key === "open") pick(entry);
+    else if (key === "rename") projectActions.rename(entry);
+    else if (key === "settings") setSettingsFor(entry);
+    else if (key === "duplicate") void duplicateProjects(entries);
+    else if (key === "survey" || key === "plot") send(entry, key);
+    else if (key === "team") openTeam(entry);
+    else if (key === "link") openTeam(entry, true);
+    else if (key === "export") void exportProject(entry);
+    else if (key === "leave") projectActions.leave(entry);
     else if (key === "delete") void projectActions.archive(entries);
   };
   const deleteReason = (entries: ProjectEntry[]) =>
     entries.map((entry) => projectActionReason(entry, "delete")).find(Boolean) ?? null;
   const rowActions = (entry: ProjectEntry): SwipeAction[] => isLooseSurveyDocuments(entry.id) ? [] : [
-    { key: "share", label: "Share", title: "Share…", icon: SELECT_ICONS.share, run: () => runProjectAction("share", [entry]) },
+    { key: "link", label: "Share", title: "Share…", icon: SELECT_ICONS.share, reason: ownerReason(entry), run: () => runProjectAction("link", [entry]) },
     { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename"), run: () => runProjectAction("rename", [entry]) },
     { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete"), run: () => runProjectAction("delete", [entry]) },
+  ];
+  // The one project menu of all three apps, in its order (KAL-1001).
+  const projectMenu = (entry: ProjectEntry): RowMenuItem[] => [
+    { key: "open", label: "Open", icon: <HomeIcon name="document" /> },
+    { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(entry, "rename") },
+    { key: "settings", label: "Project settings", icon: <HomeIcon name="settings" /> },
+    { key: "duplicate", label: "Duplicate", icon: SELECT_ICONS.duplicate, reason: viewerReason(entry) },
+    { key: "survey", label: "Send to Survey", icon: <HomeIcon name="sendToSurvey" />, line: true, reason: sendReason(entry) },
+    { key: "plot", label: "Send to Plot", icon: <HomeIcon name="sendToPlot" />, reason: sendReason(entry) },
+    { key: "team", label: "Manage team", icon: <HomeIcon name="users" />, line: true },
+    { key: "link", label: "Get link", icon: <HomeIcon name="link" />, reason: ownerReason(entry) },
+    { key: "export", label: "Export", icon: SELECT_ICONS.download, line: true },
+    ...(projectActionReason(entry, "delete") && userId ? [{ key: "leave", label: "Leave project", icon: <HomeIcon name="signout" />, line: true }] : []),
+    { key: "delete", label: "Delete", icon: SELECT_ICONS.delete, danger: true, reason: projectActionReason(entry, "delete") },
   ];
   const onProjectRowClick = (entry: ProjectEntry, event: MouseEvent<HTMLButtonElement>) => {
     if (!listSelectMode) {
@@ -339,7 +446,9 @@ function ProjectsPanelBody({
   ) : null;
   const listSelectHead = (
     <>
+      {countInHeader ? null : listSelectToggle}
       <SelectModeBar
+        section={!phone}
         label="Project actions"
         phone={phone}
         rowBar={phone}
@@ -350,23 +459,25 @@ function ProjectsPanelBody({
         onExplain={(reason) => toast.show({ text: reason })}
         actions={[
           {
-            key: "share", label: "Share", verb: "share", icon: SELECT_ICONS.share,
-            can: pickedProjects.length > 1 ? "Share one project at a time" : true,
-            run: () => { runProjectAction("share", pickedProjects); exitListSelect(); },
+            key: "duplicate", label: "Duplicate", verb: "duplicate", icon: SELECT_ICONS.duplicate,
+            can: pickedProjects.map(viewerReason).find(Boolean) ?? true,
+            run: () => { runProjectAction("duplicate", pickedProjects); exitListSelect(); },
           },
           {
-            key: "delete", label: "Delete…", verb: "delete", icon: SELECT_ICONS.delete, danger: true,
+            key: "share", label: "Share", verb: "share", icon: SELECT_ICONS.share,
+            can: pickedProjects.length > 1 ? "Share one project at a time" : (pickedProjects[0] && ownerReason(pickedProjects[0])) ?? true,
+            run: () => { runProjectAction("link", pickedProjects); exitListSelect(); },
+          },
+          {
+            key: "delete", label: "Delete", verb: "delete", icon: SELECT_ICONS.delete, danger: true,
             can: deleteReason(pickedProjects) ?? true,
             run: () => { runProjectAction("delete", pickedProjects); exitListSelect(); },
           },
         ]}
       />
-      {countInHeader ? null : <span className="ml-auto">{listSelectToggle}</span>}
     </>
   );
   const menuEntry = rowMenu.menu?.row ?? null;
-  // Rows show no menu in Select mode, so a menu is always one project's.
-  const menuEntries = menuEntry ? [menuEntry] : [];
 
   const paging = list && (list.previousOffset !== null || list.nextOffset !== null) ? (
     <nav aria-label="Project pages" className="mt-2 flex shrink-0 gap-[5px] border-t pt-2" style={{ borderColor: "var(--rule)" }}>
@@ -415,7 +526,16 @@ function ProjectsPanelBody({
       <NewImportWords uploading={uploading} />
     </button>
   ) : null;
-  const teamOpen = project !== null && !loose && sharedProjectId === project.id;
+  const sendButton = (entry: ProjectEntry, app: SendApp) => {
+    const reason = sendReason(entry);
+    return (
+      <button key={app} type="button" className={`${BUTTON} ${reason ? "cursor-not-allowed! border-[var(--border-1)]! text-[var(--disabled-ink)]!" : ""}`} aria-disabled={reason ? true : undefined}
+        data-plain-states={reason ? "" : undefined} data-tip={reason ?? undefined} data-tip-side="below"
+        onClick={() => reason ? toast.show({ text: reason }) : send(entry, app)}>
+        Send to {APP_NAMES[app]}
+      </button>
+    );
+  };
   const canRename = project !== null && !loose && projectActionReason(project, "rename") === null;
   const nameDraft = useProjectNameDraft(canRename ? project : null, projectActions.renameTo);
 
@@ -467,16 +587,20 @@ function ProjectsPanelBody({
             }} />
             {/* On a desktop + New project opens the list card, and New /
                 Import sits on the picked project (KAL-917). */}
-            {countInHeader ? <NewProjectButton onClick={() => setNamingProject(true)} /> : null}
+            {countInHeader ? <NewProjectButton onClick={() => void newProject()} /> : null}
           </div>
         )}
       </header>
       {namingProject ? (
         <NewProjectDialog
           onClose={() => setNamingProject(false)}
-          onCreated={(entry) => {
+          onCreated={(entry, files) => {
             setNamingProject(false);
-            router.push(`/survey-projects/${entry.id}`);
+            setQuery("");
+            setOffset(0);
+            setListAttempt((value) => value + 1);
+            pick({ ...entry, creator: true });
+            void addFirstFiles(entry, files);
           }}
         />
       ) : null}
@@ -508,7 +632,18 @@ function ProjectsPanelBody({
             setListAttempt((value) => value + 1);
           }}
           footer={paging}
-          onNewProject={() => setNamingProject(true)}
+          onNewProject={() => void newProject()}
+          teamOf={teamOf}
+          looseCount={list?.looseSurveyCount}
+          onReorder={needle ? undefined : (ids) => {
+            const next = [...ids, ...order.filter((id) => !ids.includes(id))];
+            setOrder(next);
+            try {
+              window.localStorage.setItem(ORDER_KEY, JSON.stringify(next));
+            } catch {
+              // Storage blocked: the order lasts for this visit.
+            }
+          }}
           headless={countInHeader}
           selectMode={listSelectMode}
           selectedIds={listSelected}
@@ -544,50 +679,80 @@ function ProjectsPanelBody({
                     {linkedProjectId === project.id ? <span aria-current="page" className="sr-only">{project.name}</span> : null}
                   </nav>
                 )}
-                {/* On a phone the name has its own line, as Survey's, so the
-                    buttons never cut it short. */}
-                <div className="flex min-w-[160px] flex-1 items-center gap-2.5 phone:basis-full">
+                {/* The name keeps its whole width: where the buttons don't fit
+                    beside it, they wrap under it (KAL-1001). */}
+                <div className="flex min-w-0 max-w-full flex-[999_1_auto] items-center gap-2.5 phone:basis-full">
                   <h2 className={DETAIL_TITLE} aria-label={project.name}>
                     {canRename && !phone ? <ProjectNameField draft={nameDraft} /> : project.name}
                   </h2>
-                  {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Not in a project</span> : null}
+                  {loose ? <span className={`shrink-0 ${PAGE_COUNT}`}>Your Survey documents outside a project</span> : null}
                 </div>
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  {!loose && linkedProjectId !== project.id ? (
-                    <Link href={`/survey-projects/${project.id}`} aria-label="Project details" className={ICON_BUTTON}>
+                <div className="flex min-w-0 max-w-full flex-[1_1_auto] flex-wrap items-center gap-2">
+                  {loose ? null : (
+                    <button type="button" aria-label="Project settings" aria-haspopup="dialog" data-tip="Project settings" data-tip-side="below" className={ICON_BUTTON} onClick={() => setSettingsFor(project)}>
                       <HomeIcon name="settings" size={14} />
-                    </Link>
-                  ) : null}
+                    </button>
+                  )}
                   {countInHeader ? null : newInProject}
-                  {!loose && <button type="button" className={BUTTON} aria-haspopup="dialog" onClick={() => setSharedProjectId(project.id)}>
-                    <HomeIcon name="users" size={12} />
-                    Manage team
-                  </button>}
-                  {countInHeader ? null : documentSearch}
+                  {loose ? null : (
+                    <>
+                      {sendButton(project, "survey")}
+                      {sendButton(project, "plot")}
+                      <button type="button" className={BUTTON} aria-haspopup="dialog" onClick={() => openTeam(project)}>
+                        <HomeIcon name="users" size={12} />
+                        Manage team
+                      </button>
+                    </>
+                  )}
+                  {countInHeader ? null : (
+                    // Kept in place on the other tabs, so the heading never changes height.
+                    <div className={`ml-auto flex min-w-[220px] max-w-[320px] flex-[1_1_220px] items-center justify-end gap-2 ${tab !== "files" && !loose ? "invisible" : ""}`}>
+                      {documentSearch}
+                      {loose ? null : <ProjectViewSwitch view={view} onView={setView} />}
+                    </div>
+                  )}
                 </div>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-2.5">
-                <ProjectDetailBody
-                  project={project}
-                  detail={detail}
-                  failed={detailFailed}
-                  transfers={shownTransfers}
-                  editableWalkIds={editableWalkIds}
-                  documentsById={documentsById}
-                  selectedDocumentId={activeDocument}
-                  query={documentQuery}
-                  importing={importing}
-                  userId={userId}
-                  onChanged={() => {
-                    setDetailAttempt((value) => value + 1);
-                    onChanged?.();
-                  }}
-                  onImportPdf={onFile ? (entry) => void importSurveyDocument(entry, project.id) : undefined}
-                  onRetry={() => {
-                    setDetailResult(null);
-                    setDetailAttempt((value) => value + 1);
-                  }}
-                />
+              <div className="project-page">
+                {loose ? null : <ProjectTabs value={tab} onChange={setTab} />}
+                <div className={loose ? "flex min-h-0 flex-1 flex-col overflow-y-auto" : "project-page__body"}>
+                  <div id="project-tab-panel" role={loose ? undefined : "tabpanel"} aria-labelledby={loose ? undefined : `project-tab-${tab}`} className="project-page__panel">
+                    {tab === "photos" && !loose ? (
+                      <ProjectPhotos key={project.id} project={project} team={teamOf(project.id)} userId={userId} />
+                    ) : tab === "activity" && !loose ? (
+                      <ProjectActivity key={project.id} project={project} team={teamOf(project.id)} documents={detail?.walks ?? []} userId={userId} />
+                    ) : (
+                      <div className="flex flex-1 flex-col px-3.5 py-2.5">
+                        <ProjectDetailBody
+                          project={project}
+                          detail={detail}
+                          failed={detailFailed}
+                          transfers={shownTransfers}
+                          editableWalkIds={editableWalkIds}
+                          documentsById={documentsById}
+                          selectedDocumentId={activeDocument}
+                          query={documentQuery}
+                          onClearQuery={() => setDocumentQuery("")}
+                          view={view}
+                          uploading={uploading}
+                          onNew={project.role !== "viewer" && onFile ? () => setPicker({ project }) : undefined}
+                          userId={userId}
+                          onChanged={() => {
+                            setDetailAttempt((value) => value + 1);
+                            reloadTeams();
+                            onChanged?.();
+                          }}
+                          onImportPdf={onFile ? (entry) => importSurveyDocument(entry, project.id) : undefined}
+                          onRetry={() => {
+                            setDetailResult(null);
+                            setDetailAttempt((value) => value + 1);
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  {loose ? null : <ProjectTeamColumn team={teamOf(project.id)} userId={userId} failed={teamFailed} onRetry={reloadTeams} />}
+                </div>
               </div>
             </>
           ) : linkedProjectId && detailFailed ? (
@@ -613,7 +778,7 @@ function ProjectsPanelBody({
             emptyLook
           ) : !linkedProjectId && list && total === 0 ? (
             <p className={`px-4 py-10 text-center ${PAGE_COUNT}`}>
-              {showLoose ? "Select Survey documents to view your files." : "Try a different project name."}
+              {showLoose ? `Select ${LOOSE_SURVEY_DOCUMENTS.name} to see your Survey documents.` : "Try a different project name."}
             </p>
           ) : (!list && !listFailed) || linkedProjectId ? (
             <>
@@ -624,18 +789,35 @@ function ProjectsPanelBody({
         </section>
       </div>
       <HomeRowMenu
-        at={rowMenu.menu && menuEntries.length ? rowMenu.menu.at : null}
-        label={`Actions for ${menuEntries[0]?.name ?? "project"}`}
-        items={menuEntries[0] ? [
-          { key: "rename", label: "Rename", icon: SELECT_ICONS.rename, reason: projectActionReason(menuEntries[0], "rename") },
-          { key: "share", label: "Share", icon: SELECT_ICONS.share },
-          { key: "delete", label: "Delete…", icon: SELECT_ICONS.delete, danger: true, reason: deleteReason(menuEntries) },
-        ] : []}
+        at={rowMenu.menu?.at ?? null}
+        label={`Actions for ${menuEntry?.name ?? "project"}`}
+        items={menuEntry ? projectMenu(menuEntry) : []}
         onClose={rowMenu.close}
         onExplain={(reason) => toast.show({ text: reason })}
-        onPick={(key) => runProjectAction(key, menuEntries)}
+        onPick={(key) => runProjectAction(key, menuEntry ? [menuEntry] : [])}
       />
-      {teamOpen && project ? <ManageTeamDialog project={project} onClose={() => setSharedProjectId(null)} /> : null}
+      {teamFor && userId ? (
+        <ManageTeamDialog
+          project={teamFor}
+          user={account ?? { id: userId, name: null, email: null }}
+          plan={accountPlan}
+          openInvite={linkFor}
+          onChanged={reloadTeams}
+          onClose={() => setTeamFor(null)}
+        />
+      ) : null}
+      {settingsFor ? (
+        <ProjectSettingsDialog
+          project={settingsFor}
+          onClose={() => setSettingsFor(null)}
+          onSaved={() => {
+            setSettingsFor(null);
+            setListAttempt((value) => value + 1);
+            setDetailAttempt((value) => value + 1);
+          }}
+        />
+      ) : null}
+      {sending ? <SendProjectDialog project={sending.project} app={sending.app} toast={toast.show} onClose={() => setSending(null)} /> : null}
       {projectActions.dialog}
       {toast.node}
     </main>

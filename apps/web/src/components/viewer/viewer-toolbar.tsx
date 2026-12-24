@@ -1,6 +1,8 @@
 "use client";
 
 import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-viewer/src/hooks/useLoadoutTransition.js";
+import { deviceCanHover } from "@/vendor/survey-viewer/src/utils/panTextSelect.js";
+import type { TextDragKind } from "@/lib/text-markup";
 import { useSelectionMode } from "./selection/selection-mode";
 import { sharedPickTool } from "./selection/picked-tool";
 import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
@@ -27,7 +29,7 @@ import {
   type WalkthroughStrokeStylePatch,
 } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "./viewer-active-state";
-import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
+import { getStrokeStyleStore, textMarkOf, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
 import { revealRailTools, revealToolStrip, useScrollEdgeFade } from "./use-scroll-edge-fade";
 import { usePhoneHeaderFit } from "./use-phone-header-fit";
@@ -51,6 +53,8 @@ import {
   CurveControl,
   StyleControl,
 } from "./annotation-tool-dock";
+import { TextMarkSettings } from "./selection/text-mark-settings";
+import { focusTextMark, setTextMarkRowSlot, useTextMarkFocus } from "./selection/text-mark-focus";
 import { CounterSettings } from "./counter/counter-settings";
 import { TextToolSettings } from "./text-tool-settings";
 import { MoreDots, PhoneSelectStrip, PhoneToolStrip } from "./phone-tool-strip";
@@ -58,7 +62,7 @@ import { useTextTyping } from "./text-typing-store";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { CloudBumpControl, ColourCluster, type ColourChangeMeta, EndsPill, OpacityPill, WidthPill } from "./markup-style-controls";
-import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
+import { DEFAULT_FILL_OPACITY, takesEndings } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { isDepthMeasureKind } from "@/lib/measure/measure-scale";
@@ -95,6 +99,7 @@ export type ToolId =
   | "hyperlink"
   | "snapshot"
   | "text-highlight"
+  | "area-redact"
   | ShapeToolId
   | PathToolId
   | MeasureToolId;
@@ -115,6 +120,7 @@ export const VIEWER_TOOLS: Array<{
     | "hyperlink"
     | "snapshot"
     | "text-highlight"
+    | "area-redact"
     | ShapeToolId
     | PathToolId
     | MeasureToolId;
@@ -207,6 +213,7 @@ export const VIEWER_TOOLS: Array<{
     icon: "text-highlight",
     label: "Highlight text",
   },
+  { id: "area-redact", icon: "area-redact", label: "Redact area" },
 ];
 
 type Props = {
@@ -271,6 +278,7 @@ const SURVEY_TOOL_ICON: Partial<Record<IconName | GroupIconName, string>> = {
   hyperlink: "hyperlink",
   snapshot: "snapshot",
   "text-highlight": "highlight-text",
+  "area-redact": "area-redact",
   "draw-group": "draw-group",
   "shapes-group": "shapes-group",
   "text-group": "text-group",
@@ -314,8 +322,9 @@ function isShapeGroupTool(tool: ToolId) {
 }
 const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
-  (["text", "callout", "text-highlight"] as ToolId[]).includes(tool.id),
+  (["text", "callout", "text-highlight", "area-redact"] as ToolId[]).includes(tool.id),
 );
+const AREA_REDACT_TOOL = VIEWER_TOOLS.find((tool) => tool.id === "area-redact")!;
 /** Survey's Measure row, in its order. */
 const MEASURE_ROW: readonly ToolId[] = [
   "measure-length",
@@ -333,10 +342,15 @@ const MEASURE_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureGroupTool(tool.id))
 /** The Insert tools that stay in hand; Image, Audio note and Signature are buttons. */
 const INSERT_ARMED_TOOLS: readonly ToolId[] = ["hyperlink", "snapshot"];
 const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) => tool.id === "stamp" || INSERT_ARMED_TOOLS.includes(tool.id));
+/** What a group's button comes back to: never a tool that rides the words, nor the Counter (Survey). */
+const REMEMBERED_TEXT_TOOLS = TEXT_TOOLS.filter(({ id }) => id === "text" || id === "callout");
+const REMEMBERED_MEASURE_TOOLS = MEASURE_ROW.filter((id) => id !== "counter").map((id) => ({ id }));
+const REMEMBERED_INSERT_TOOLS = INSERT_ARMED_TOOLS.map((id) => ({ id }));
 const insertTool = (id: ToolId) => INSERT_TOOLS.find((tool) => tool.id === id)!;
 
+/** The Text tools that ride the page's words, in Survey's order. */
 const TEXT_MARKUP_BUTTONS: Array<{
-  kind: "highlight" | "underline" | "squiggly" | "strikeout";
+  kind: TextDragKind;
   label: string;
   icon: string;
 }> = [
@@ -359,6 +373,16 @@ const TEXT_MARKUP_BUTTONS: Array<{
     kind: "strikeout",
     label: "Strike through text",
     icon: "text-strikeout",
+  },
+  {
+    kind: "remove",
+    label: "Remove text marks",
+    icon: "text-remove",
+  },
+  {
+    kind: "redact",
+    label: "Redact text",
+    icon: "text-redact",
   },
 ];
 
@@ -523,9 +547,9 @@ export function ViewerToolbar({
   const strokeStyles = useStrokeStyles();
   const lastDrawTool = useLastGroupTool(activeTool, DRAW_TOOLS, "walkthru.last-draw-tool");
   const lastShapeTool = useLastGroupTool(activeTool, SHAPE_TOOLS, "walkthru.last-shape-tool");
-  const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
-  const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
-  const [lastInsertTool, setLastInsertTool] = useState<ToolId>("hyperlink");
+  const lastTextTool = useLastGroupTool(activeTool, REMEMBERED_TEXT_TOOLS, "walkthru.last-text-tool");
+  const lastMeasureTool = useLastGroupTool(activeTool, REMEMBERED_MEASURE_TOOLS, "walkthru.last-measure-tool");
+  const lastInsertTool = useLastGroupTool(activeTool, REMEMBERED_INSERT_TOOLS, "walkthru.last-insert-tool");
   const signatureOpen = useSignatureCardOpen();
   // A group's row held open on Pan until a tool is picked (Survey's toolRowHold).
   const [heldRow, setHeldRow] = useState<"insert" | "measure" | null>(null);
@@ -570,12 +594,12 @@ export function ViewerToolbar({
   const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
-    ? selectedStrokeStyle.measure
+    ? selectedStrokeStyle.textMark
+      ? // The marks on words have their own row, under the Select tools (Survey).
+        null
+      : selectedStrokeStyle.measure
       ? measureToolForKind(selectedStrokeStyle.measureKind ?? "length")
-      : pickedMarks.length === 1 && pickedMarks[0]!.stroke.text?.kind === "stamp"
-        ? // Survey shows the Text tools for a picked stamp.
-          "text"
-        : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
+      : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
     : pickedCounter && selecting
       ? "counter"
@@ -624,9 +648,6 @@ export function ViewerToolbar({
       });
       return;
     }
-    if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
-    if (isMeasureGroupTool(toolId)) setLastMeasureTool(toolId);
-    if (INSERT_ARMED_TOOLS.includes(toolId)) setLastInsertTool(toolId);
     setSignatureCardOpen(false);
     // The Stamp card closes on a second press of its button, back to its row.
     if (toolId === "stamp" && activeTool === "stamp") {
@@ -669,11 +690,17 @@ export function ViewerToolbar({
     window.dispatchEvent(new CustomEvent(AUDIO_NOTE_OPEN_EVENT));
   }
 
-  function handleTextMarkupPick(kind: "highlight" | "underline" | "squiggly" | "strikeout") {
+  function handleTextMarkupPick(kind: TextDragKind) {
     if (isReadonly) return;
-    getStrokeStyleStore().setToolStyle("text-highlight", {
-      textMarkupKind: kind === "highlight" ? undefined : kind,
-    });
+    // A second press lets go of the mark and keeps picking words, as Survey's.
+    if (activeTool === "text-highlight" && activeTextMarkupKind === kind && deviceCanHover()) {
+      setLaserOn(false);
+      selection.choose("text");
+      return;
+    }
+    const textMarkupKind = kind === "highlight" ? undefined : kind;
+    getStrokeStyleStore().setToolStyle("text-highlight", { textMarkupKind });
+    focusTextMark(textMarkOf(textMarkupKind));
     handleClick("text-highlight");
   }
 
@@ -712,14 +739,13 @@ export function ViewerToolbar({
     activeTool === "eraser" ||
     activeTool === "text" ||
     activeTool === "callout" ||
-    activeTool === "text-highlight" ||
     isShapeGroupTool(activeTool) ||
     isMeasureGroupTool(activeTool)
   );
   // Marks of more than one kind borrow no group's tools: Select's own stay (Survey).
   // So does a PDF's own mark on the page's words, which no tool here draws.
   const mixedPick = !railColumn && (pickCount > 1 || pdfPaint.length > 0) && !pickedTool && !editingText;
-  const selectOptionsOn = activeTool === "select" && ((!strokePicked && !pickedTool) || mixedPick);
+  const selectOptionsOn = activeTool === "select" && ((!strokePicked && !pickedTool) || mixedPick || Boolean(selectedStrokeStyle?.textMark));
   const selectionButtons = (
     <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
       {SELECT_MODE_OPTIONS.map((option) => (
@@ -779,8 +805,16 @@ export function ViewerToolbar({
   const [headerGrid, setHeaderGrid] = useState<HTMLDivElement | null>(null);
   usePhoneHeaderFit(headerGrid, toolsInRail);
   // Select's Box / Lasso / Text stand in the phone's strip, not the rail.
-  const phoneSelectOn = isPhone && selectOptionsOn && !nodePicked;
-  const hasSubRow = phoneSelectOn ||
+  const pickedTextMark = strokePicked ? selectedStrokeStyle?.textMark : undefined;
+  const { wordsPicked } = useTextMarkFocus();
+  const phoneSelectOn = isPhone && selectOptionsOn && !nodePicked && !pickedTextMark && !(selection.textSelect && wordsPicked);
+  // One place for a mark on the page's words, armed or picked, and for Text
+  // Select, so an open colour picker stays up from one to the next.
+  const textMarkRow = !isReadonly && !laserOn && !editingText &&
+    (activeTool === "text-highlight" || Boolean(pickedTextMark) || (selection.textSelect && selectOptionsOn && !phoneSelectOn));
+  // A phone has one strip: the marks for the picked words stand on it, over their settings (Survey).
+  const textActionsOnStrip = toolsInRail && textMarkRow && (Boolean(pickedTextMark) || wordsPicked);
+  const hasSubRow = phoneSelectOn || textMarkRow ||
     (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
   const motionEnabled = activeViewer.isActive && !isPhone;
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
@@ -815,7 +849,7 @@ export function ViewerToolbar({
     dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeViewer.walkthroughId, patch, ...meta });
   };
   const groupSheet = useGroupSheetBinding(isPhone && strokePicked && !selectedStrokeStyle ? several : null, requestGroupStyle);
-  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !annotationToolOn;
+  const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !pickedTextMark && !annotationToolOn;
   // The Counter's strip holds all it has, so it needs no sheet.
   const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn) && activeTool !== "counter";
   const sheetTool = phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
@@ -1051,7 +1085,7 @@ export function ViewerToolbar({
                           {activeGroup === "text" ? (
                             <>
                               {setTools
-                                .filter((tool) => tool.id !== "text-highlight")
+                                .filter((tool) => tool.id !== "text-highlight" && tool.id !== "area-redact")
                                 .map((tool) => (
                                   <ToolbarToolButton
                                     key={tool.id}
@@ -1060,7 +1094,8 @@ export function ViewerToolbar({
                                     onClick={handleClick}
                                   />
                                 ))}
-                              {TEXT_MARKUP_BUTTONS.map((button) => {
+                              {/* A phone marks words from Select's Text, as Survey's. */}
+                              {(toolsInRail ? [] : TEXT_MARKUP_BUTTONS).map((button) => {
                                 const isActive =
                                   activeTool === "text-highlight" &&
                                   activeTextMarkupKind === button.kind;
@@ -1083,6 +1118,7 @@ export function ViewerToolbar({
                                   </ToolButtonTooltip>
                                 );
                               })}
+                              <ToolbarToolButton tool={AREA_REDACT_TOOL} activeTool={activeTool} onClick={handleClick} />
                             </>
                           ) : activeGroup === "insert" || (suiteMatch && (activeGroup === "draw" || activeGroup === "measure")) ? null : (
                             setTools.map((tool) => (
@@ -1134,6 +1170,7 @@ export function ViewerToolbar({
     <div
       ref={setSettingsRowRef}
       style={settingsFadeStyle}
+      inert={textActionsOnStrip}
       // Its tools glide to the row's new middle when a side panel opens;
       // while they fit, the row lets them show past its new end meanwhile.
       data-panel-glide-unclip
@@ -1153,6 +1190,19 @@ export function ViewerToolbar({
             picked={pickedCounter}
             armed={activeTool === "counter"}
             onArm={() => handleClick("counter")}
+          />
+        ) : textMarkRow ? (
+          <TextMarkSettings
+            picked={
+              pickedTextMark && selectedStrokeStyle
+                ? {
+                    kind: pickedTextMark.kind,
+                    paint: { color: selectedStrokeStyle.color, opacity: selectedStrokeStyle.opacity ?? 1 },
+                    overlapMode: pickedTextMark.overlapMode,
+                    onChange: applyPickedInk,
+                  }
+                : null
+            }
           />
         ) : annotationToolOn ? (
           <AnnotationToolDock activeTool={dockTool} placement="command-bar" onPickTool={onToolChange} />
@@ -1201,13 +1251,15 @@ export function ViewerToolbar({
             </button>
           </ToolButtonTooltip>
         ) : null}
-        {strokePicked && selectedStrokeStyle && !phonePickedOn ? (
+        {strokePicked && selectedStrokeStyle && !pickedTextMark && !phonePickedOn ? (
           <StrokeStyleFlyout
             activeTool={activeTool}
             activeWalkthroughId={activeViewer.walkthroughId}
             ownsActiveViewer={activeViewer.isActive}
             selectedStyle={selectedStrokeStyle}
             opacityMarks={opacityMarks}
+            // A mark just drawn keeps its row when it gets its saved id.
+            pick={pickedMarks[0]?.id.replace(/^optimistic-/, "")}
           />
         ) : strokePicked && several && activeViewer.walkthroughId && !phonePickedOn ? (
           <GroupStyleRow
@@ -1220,6 +1272,20 @@ export function ViewerToolbar({
       <div ref={setSettingsLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center overflow-clip px-3" />
     </div>
   ) : null;
+
+  // Survey's second row, for the picked words, sits under the settings.
+  const belowBar = (
+    <>
+      {subRow}
+      {textMarkRow && activeViewer.isActive ? (
+        <div
+          ref={setTextMarkRowSlot}
+          data-testid="text-action-slot"
+          className={`survey-panel ${toolsInRail ? "mobile-pdf-work-area absolute inset-x-0 top-0" : ""}`}
+        />
+      ) : null}
+    </>
+  );
 
   return (
     // Above the canvas layers (pinned tools dock z-75, notes rail z-90): the bar
@@ -1252,9 +1318,9 @@ export function ViewerToolbar({
       </div>
 
       {subRowPortalTarget === undefined
-        ? subRow
-        : subRowPortalTarget && subRow
-          ? createPortal(subRow, subRowPortalTarget)
+        ? belowBar
+        : subRowPortalTarget
+          ? createPortal(belowBar, subRowPortalTarget)
           : null}
       {moreSheet}
       {activeTool === "stamp" && activeViewer.isActive ? (
@@ -1386,7 +1452,9 @@ function StrokeStyleFlyout({
   ownsActiveViewer,
   selectedStyle,
   opacityMarks,
+  pick,
 }: {
+  pick: string | undefined;
   activeTool: ToolId;
   activeWalkthroughId: string | null;
   ownsActiveViewer: boolean;
@@ -1419,6 +1487,7 @@ function StrokeStyleFlyout({
     return (
       <div data-testid="stroke-style-panel" data-panel-tool="select" className="flex items-center gap-1.5">
         <TextToolSettings
+          target={pick}
           kind={selectedStyle.textKind}
           color={selectedStyle.color}
           opacity={selectedStyle.opacity ?? 1}
@@ -1508,8 +1577,7 @@ function StrokeStyleFlyout({
               onChange={(curved) => applyInk({ curved })}
             />
           ) : null}
-          {!selectedStyle.measure &&
-          (selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "arrow" || selectedStyle.shapeKind === "polyline") ? (
+          {takesEndings(selectedStyle.shapeKind, selectedStyle.measureKind) ? (
             <EndsPill
               start={selectedStyle.startArrowhead ?? "none"}
               end={selectedStyle.endArrowhead ?? "none"}

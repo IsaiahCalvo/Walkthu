@@ -3,15 +3,17 @@
  * (src/utils/selectionRestyle.js summarizeSelectionRestyle): each control shows
  * when at least one mark takes it, starts from the first mark that does, and
  * reads "Mixed" where they differ. Marks with no paint of their own (a
- * picture, a stamp) and locked ones are left out.
+ * picture) and locked ones are left out.
  */
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
+import { withStampFormat } from "@/lib/stamp-layout";
 import type { TextFormat } from "@/lib/text-format";
 import type { PenType } from "@/lib/markup-geometry/pen-types";
 import { showsFillOpacity } from "../suite-opacity";
 import type { ColourChange, ColourChangeMeta } from "../markup-style-controls";
+import { takesEndings } from "../stroke-layer/shape-geometry";
 import { quickBarPick, type PickedMark } from "./quick-bar-pick";
 import type { QuickBarMark } from "./selection-quick-bar";
 
@@ -35,7 +37,7 @@ export type GroupStyle = {
 
 /** The marks of a pick that take a style change. */
 export function takesStyle(stroke: AnnotationStroke): boolean {
-  return !stroke.locked && !stroke.image && !stroke.counter && stroke.text?.kind !== "stamp";
+  return !stroke.locked && !stroke.image && !stroke.counter;
 }
 
 const differ = <T>(values: readonly T[]) => values.some((value) => value !== values[0]);
@@ -53,7 +55,7 @@ export function groupStyle(
     ...marks.map((mark) => ({ measure: Boolean(mark.stroke.measure), bar: quickBarPick([mark])! })),
     ...pdf.map((bar) => ({ measure: false, bar })),
   ];
-  const strokes = marks.map(({ stroke }) => stroke);
+  const strokes = marks.map(({ stroke }) => withStampFormat(stroke));
   const styled = bars.filter(({ bar }) => bar.lineStyles.length > 0);
   const filled = bars.filter(({ bar }) => bar.fillable);
   const inked = strokes.some((stroke) => !stroke.textMarkup) || pdf.some((mark) => !mark.colourOnly);
@@ -65,6 +67,11 @@ export function groupStyle(
     kind === "pen" && !stroke.shape && !stroke.text && !stroke.textMarkup && stroke.geometry?.type !== "outline");
   const penTypes = strokes.map((stroke) => stroke.penType ?? "basic");
   const ends = bars.flatMap(({ bar, measure }) => (measure || !bar.ends ? [] : [bar.ends]));
+  // One measurement alone shows its ends too, though the small bar leaves them out.
+  const only = bars.length === 1 ? strokes[0] : undefined;
+  if (only?.measure && takesEndings(only.shape?.kind, only.measure.kind)) {
+    ends.push({ start: only.shape?.startArrowheadStyle ?? "none", end: only.shape?.arrowheadStyle ?? "none" });
+  }
   const firstEnds = ends[0];
   const firstText = pdf.length === 0 ? strokes[0]!.text : undefined;
   const oneTool = !differ(bars.map(({ bar }) => bar.tool));
@@ -90,9 +97,9 @@ export function groupStyle(
         ? { ...firstEnds, mixed: differ(ends.map((end) => end.start)) || differ(ends.map((end) => end.end)) }
         : null,
     words:
-      oneTool && firstText && firstText.kind !== "stamp"
+      oneTool && firstText
         ? {
-            kind: firstText.kind,
+            kind: firstText.kind === "callout" ? "callout" : "text",
             color: strokes[0]!.color,
             opacity: strokes[0]!.opacity,
             fontSizePx: firstText.fontSizePx,

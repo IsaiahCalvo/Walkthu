@@ -100,8 +100,8 @@ export function sortHomeWalkthroughs<T extends Walkthrough>(list: readonly T[], 
       if ((sa === null) !== (sb === null)) return sa === null ? 1 : -1;
       result = sign * ((sa ?? 0) - (sb ?? 0));
     } else if (sort.key === "pages") {
-      const pa = typeof a.item.stats?.floors === "number" ? a.item.stats.floors : null;
-      const pb = typeof b.item.stats?.floors === "number" ? b.item.stats.floors : null;
+      const pa = a.item.stats?.pages ?? null;
+      const pb = b.item.stats?.pages ?? null;
       if ((pa === null) !== (pb === null)) return pa === null ? 1 : -1;
       result = sign * ((pa ?? 0) - (pb ?? 0));
     } else if (sort.key === "opened") {

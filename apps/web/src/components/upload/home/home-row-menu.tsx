@@ -31,6 +31,9 @@ export type RowMenuItem = {
   checked?: boolean;
   /** A quiet heading over this row, naming the group it starts ("Show"). */
   heading?: string;
+  /** A line above this row, which starts a group. A red row brings its own,
+   * unless the row before it (Leave project) already did. */
+  line?: boolean;
 };
 
 export type RowMenuAt = {
@@ -197,7 +200,7 @@ export function HomeRowMenu({
                 {item.heading}
               </div>
             ) : null}
-            {item.danger ? <div role="separator" className="my-1 h-px" style={{ background: "var(--border)" }} /> : null}
+            {item.line || (item.danger && view.items[index - 1]?.key !== "leave") ? <div role="separator" className="my-1 h-px" style={{ background: "var(--border)" }} /> : null}
             <button
               type="button"
               role={radio ? "menuitemradio" : "menuitem"}

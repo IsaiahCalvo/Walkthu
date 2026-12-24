@@ -132,23 +132,3 @@ export function draggedCalloutOrigin(
     y: Math.max(0, Math.min(page.h - box.h, y)),
   };
 }
-
-/** A box for a new callout: beside the tip, up and to the right, on the page. */
-export function defaultCalloutBoxOrigin(
-  tip: Pct,
-  boxWidthPct: number,
-  boxHeightPct: number,
-  pageWidth: number,
-  pageHeight: number,
-): Pct {
-  const gapX = 48 / pageWidth;
-  const gapY = 56 / pageHeight;
-  let left = tip.xPct + gapX;
-  if (left + boxWidthPct > 1) left = tip.xPct - gapX - boxWidthPct;
-  let top = tip.yPct - gapY - boxHeightPct;
-  if (top < 0) top = tip.yPct + gapY;
-  return {
-    xPct: round6(clampUnit(Math.min(left, 1 - boxWidthPct))),
-    yPct: round6(clampUnit(Math.min(top, 1 - boxHeightPct))),
-  };
-}

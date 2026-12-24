@@ -102,14 +102,12 @@ describe("the tool settings row on a phone (Survey's strip and sheet)", () => {
     expect(within(sheet).getByRole("slider", { name: "Eraser size" })).toBeTruthy();
   });
 
-  it("text highlight keeps only its colour on the strip; the mark kinds are in the sheet", async () => {
+  it("text highlight's strip has its colour and Blend, all there is to set, so no sheet", () => {
     renderToolbar("text-highlight");
-    const row = screen.getByTestId("viewer-tool-subrow");
-    expect(within(row).queryByRole("button", { name: "Mark: Underline" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "More settings for Highlight text" }));
-    const sheet = await screen.findByRole("dialog", { name: "Highlight text settings" });
-    const marks = within(sheet).getByRole("radiogroup", { name: "Text mark" });
-    expect(within(marks).getByRole("radio", { name: "Underline" })).toBeTruthy();
+    const settings = screen.getByTestId("text-mark-settings");
+    expect(within(settings).getByRole("button", { name: "Custom color" })).toBeTruthy();
+    expect(within(settings).getByRole("button", { name: /^Blend/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "More settings for Highlight text" })).toBeNull();
   });
 
   it("opens the text box's sheet on its Text side from Aa", async () => {

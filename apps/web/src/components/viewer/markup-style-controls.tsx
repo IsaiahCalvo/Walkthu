@@ -102,6 +102,7 @@ export function AnchoredLayer({
   className,
   style,
   dataAttrs,
+  settle,
 }: {
   anchorRef: RefObject<HTMLElement | null>;
   children: (side: Side) => ReactNode;
@@ -110,6 +111,8 @@ export function AnchoredLayer({
   className?: string;
   style?: CSSProperties;
   dataAttrs?: Record<string, string>;
+  /** Another place for the layer when this one won't do. */
+  settle?: (place: { left: number; top: number }, size: { width: number; height: number }) => { left: number; top: number };
 }) {
   const layerRef = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{ left: number; top: number; side: Side; maxHeight: number | null } | null>(null);
@@ -144,7 +147,7 @@ export function AnchoredLayer({
         extra: [bar.getBoundingClientRect()], scrollable: true,
       }) : null;
       if (frame && !clear) { setPlace(null); return; }
-      const { left, top } = clear ?? next;
+      const { left, top } = clear ?? settle?.(next, { width, height }) ?? next;
       const maxHeight = clear ? (clear.height < height ? clear.height : null) : next.maxHeight;
       setPlace((previous) =>
         previous && previous.left === left && previous.top === top && previous.side === side && previous.maxHeight === maxHeight
@@ -168,7 +171,7 @@ export function AnchoredLayer({
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [align, anchorRef, gap]);
+  }, [align, anchorRef, gap, settle]);
 
   if (typeof document === "undefined") return null;
   return createPortal(
@@ -290,7 +293,11 @@ export function PillMenu({
   const [shown, leaving] = useExitPresence(open);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const close = useCallback(() => setOpen(false), []);
+  // A pick or Escape hands the keyboard back to the pill, as in Survey.
+  const close = useCallback(() => {
+    setOpen(false);
+    buttonRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <>
       <ChromePill
@@ -310,7 +317,10 @@ export function PillMenu({
       />
       {shown ? (
         <>
-          {open ? <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={close} menu /> : null}
+          {open ? <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={(event) => {
+            if (event instanceof KeyboardEvent) close();
+            else setOpen(false);
+          }} menu /> : null}
           <AnchoredLayer anchorRef={buttonRef}>
             {(side) => (
               <div
@@ -772,7 +782,7 @@ export function OpacityPill({
   onChange: (value: number) => void;
 }) {
   const label = OPACITY_LABELS[kind];
-  const min = kind === "fill" ? 0 : percent(MIN_STROKE_OPACITY);
+  const min = kind === "fill" ? 1 : percent(MIN_STROKE_OPACITY);
   const current = percent(value);
   const [open, setOpen] = useState(false);
   // The card goes back the way it came on the menu exit time.
@@ -913,7 +923,7 @@ export type ColourChange = { color?: string; opacity?: number; fillColor?: strin
 export type ColourChangeMeta = { phase?: "preview" | "commit" };
 
 /** What a pick in the picker changes: the fill on the Fill tab (see-through
- * with no fill yet means none), else the border, never below its floor. */
+ * with no fill yet means none), else the border, no lower than `minOpacity`. */
 export function pickedColourChange(
   onFillTab: boolean,
   filled: boolean,
@@ -924,7 +934,6 @@ export function pickedColourChange(
   if (onFillTab) {
     return alpha <= 0 && !filled ? { fillColor: "none" } : { fillColor: hex, fillOpacity: alpha };
   }
-  // The see-through cell would hide the mark; a border keeps a floor.
   return { color: hex, opacity: Math.max(minOpacity ?? MIN_STROKE_OPACITY, alpha) };
 }
 
@@ -1008,6 +1017,7 @@ export function ColourPickerSheet({
       open={open}
       onClose={onClose}
       label={`${title} picker`}
+      undimmed
       head={
         <div className="phone-tool-sheet__header phone-tool-sheet__header--done">
           <strong>{title}</strong>
@@ -1046,6 +1056,10 @@ export function ColourCluster({
   lineStyle,
   widthPx,
   mixed = false,
+  openAt,
+  preview = true,
+  settle,
+  sheetTitle,
   onChange,
 }: {
   tool: string;
@@ -1065,6 +1079,13 @@ export function ColourCluster({
   widthPx?: number;
   /** Several picked marks that differ: no colour shows as the current one. */
   mixed?: boolean;
+  /** A button elsewhere that asked for the picker: each new object opens it there. */
+  openAt?: { anchor: HTMLElement } | null;
+  /** Shows a sample of the mark over the picker. */
+  preview?: boolean;
+  settle?: Parameters<typeof AnchoredLayer>[0]["settle"];
+  /** The phone sheet's title. */
+  sheetTitle?: string;
   onChange: (change: ColourChange, meta?: ColourChangeMeta) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -1074,6 +1095,11 @@ export function ColourCluster({
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   // The picker hangs under the disc that opens it, as Survey's.
   const pickerAnchorRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!openAt) return;
+    pickerAnchorRef.current = openAt.anchor;
+    setOpen(true);
+  }, [openAt]);
   const filled = Boolean(fillColor && fillColor !== "none");
   const onFillTab = hasFill && tab === "fill";
   // A Counter pin: its fill is the pin's colour and its ink is the number's.
@@ -1122,6 +1148,7 @@ export function ColourCluster({
             <ColourPickerSheet
               open={open}
               onClose={() => setOpen(false)}
+              title={sheetTitle}
               testId="colour-picker-sheet"
               color={color}
               opacity={opacity}
@@ -1140,6 +1167,7 @@ export function ColourCluster({
           anchorRef={pickerAnchorRef}
           align="center"
           gap={10}
+          settle={settle}
           dataAttrs={{
             "data-annotation-color-picker": "",
             "data-menu-motion": "",
@@ -1148,22 +1176,24 @@ export function ColourCluster({
         >
           {() => (
             <>
-              <ToolStylePreview
-                tool={tool}
-                color={color}
-                opacity={opacity}
-                fillColor={hasFill ? fillColor : undefined}
-                fillOpacity={fillOpacity}
-                widthPx={widthPx}
-                lineStyle={lineStyle}
-              />
+              {preview ? (
+                <ToolStylePreview
+                  tool={tool}
+                  color={color}
+                  opacity={opacity}
+                  fillColor={hasFill ? fillColor : undefined}
+                  fillOpacity={fillOpacity}
+                  widthPx={widthPx}
+                  lineStyle={lineStyle}
+                />
+              ) : null}
               <CompactColorPicker
                 color={pickerColour}
                 opacity={pickerOpacity}
                 showOpacity={showOpacity}
                 minOpacity={onFillTab ? 0 : minOpacity ?? MIN_STROKE_OPACITY}
                 firstPreset={onFillTab ? "transparent" : firstPreset ?? "transparent"}
-                dismissInsideSelector="[data-markup-colour], [data-annotation-color-picker]"
+                dismissInsideSelector="[data-markup-colour], [data-annotation-color-picker], [data-text-mark-control]"
                 tabs={
                   hasFill
                     ? {
