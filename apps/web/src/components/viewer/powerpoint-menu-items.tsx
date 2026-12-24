@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
@@ -7,6 +7,7 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
 import { saveBlob } from "./export-download";
+import { isExportRunning, startRunningExport, tellExportFailed, useIsExportRunning } from "./running-exports";
 import { usePdfExport } from "./use-pdf-export";
 import { CloudRowIcon, DownloadRowIcon } from "./share-menu-icons";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -48,17 +49,25 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
   onDone: () => void;
 }) {
   const cloud = useWebFeatureOn("onedrive");
-  const pdf = usePdfExport({ walkthroughId, title, floors, activeFloorId });
-  const pending = useRef(false);
-  const [busy, setBusy] = useState(false);
+  const pdf = usePdfExport({ walkthroughId, title, floors, activeFloorId, finishWhenClosed: true });
+  // Closing the menu unmounts this; the deck still arrives, and a menu opened
+  // again finds it still being made.
+  const runningKey = `pptx:${walkthroughId}`;
+  const busy = useIsExportRunning(runningKey);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [error, setError] = useState("");
   const [deck, setDeck] = useState<{ bytes: Uint8Array; name: string } | null>(null);
   const [saved, setSaved] = useState<{ name: string; webUrl: string | null } | null>(null);
 
   async function make(saveOnline: boolean) {
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
+    if (isExportRunning(runningKey)) return;
+    const over = startRunningExport(runningKey);
     setError("");
     setSaved(null);
     try {
@@ -84,16 +93,20 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
       const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut);
       // eslint-disable-next-line no-control-regex -- Remove characters Office filenames cannot contain.
       const name = `${title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").trim() || "Walkthrough"}.pptx`;
-      if (saveOnline) setDeck({ bytes, name });
-      else {
+      if (saveOnline) {
+        // The Save window belongs to this menu.
+        if (mounted.current) setDeck({ bytes, name });
+        else tellExportFailed("PowerPoint not saved. Keep the Share menu open until the Save window opens.");
+      } else {
         saveBlob(new Blob([new Uint8Array(bytes)], { type: PPTX_CONTENT_TYPE }), name);
-        onDone();
+        if (mounted.current) onDone();
       }
     } catch (caught) {
-      setError(failureWords("Could not export PowerPoint.", caught));
+      const message = failureWords("Could not export PowerPoint.", caught);
+      setError(message);
+      if (!mounted.current) tellExportFailed(message);
     } finally {
-      pending.current = false;
-      setBusy(false);
+      over();
     }
   }
 

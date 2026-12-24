@@ -24,6 +24,7 @@ import {
 } from "@/lib/pdf-export/errors";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import { useViewerActiveState } from "./viewer-active-state";
+import { tellExportFailed } from "./running-exports";
 import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
@@ -274,11 +275,14 @@ export function usePdfExport({
   floors,
   activeFloorId,
   title,
+  finishWhenClosed = false,
 }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
   title: string;
+  /** The file still arrives after the menu that asked for it has closed. */
+  finishWhenClosed?: boolean;
 }) {
   const activeViewer = useViewerActiveState();
   const { order: pageOrder } = usePageOrderDisplay();
@@ -307,12 +311,21 @@ export function usePdfExport({
     runRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
+  }, [scopeKey]);
+
+  // Closing the Share menu unmounts this. The person still waits for the
+  // file, so only an export nobody waits for stops here.
+  const closedRef = useRef(false);
+  useEffect(() => {
+    closedRef.current = false;
     return () => {
+      closedRef.current = true;
+      if (finishWhenClosed) return;
       runRef.current += 1;
       abortRef.current?.abort();
       abortRef.current = null;
     };
-  }, [scopeKey]);
+  }, [finishWhenClosed]);
 
   const exportActiveFloor = useCallback(async (
     mode: PdfExportMode = "download",
@@ -325,6 +338,11 @@ export function usePdfExport({
     abortRef.current = controller;
     const run = ++runRef.current;
     setState({ scopeKey, status: "working", error: null });
+    const fail = (error: string) => {
+      setState({ scopeKey, status: "error", error });
+      // PowerPoint ("build") says so itself.
+      if (closedRef.current && mode !== "build") tellExportFailed(error);
+    };
     const deviceLink: { release: (() => void) | null } = { release: null };
     let built: BuiltPdf | null = null;
     try {
@@ -437,7 +455,7 @@ export function usePdfExport({
     } catch (caught) {
       if (caught instanceof PdfExportTimeoutError && runRef.current === run) {
         console.error("[pdf-export] Export timed out:", caught);
-        setState({ scopeKey, status: "error", error: caught.message });
+        fail(caught.message);
         return null;
       }
       if (
@@ -448,14 +466,11 @@ export function usePdfExport({
         return null;
       }
       console.error("[pdf-export] Export failed:", caught);
-      setState({
-        scopeKey,
-        status: "error",
-        error:
-          caught instanceof PdfExportError
-            ? caught.message
-            : "Could not export this PDF. Try again.",
-      });
+      fail(
+        caught instanceof PdfExportError
+          ? caught.message
+          : "Could not export this PDF. Try again.",
+      );
       return null;
     } finally {
       deviceLink.release?.();
@@ -467,6 +482,7 @@ export function usePdfExport({
     status: visibleState.status,
     error: visibleState.error,
     canExport: ownsViewer && target !== null,
+    scopeKey,
     exportActiveFloor,
   };
 }

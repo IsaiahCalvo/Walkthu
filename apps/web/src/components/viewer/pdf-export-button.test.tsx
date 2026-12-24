@@ -395,6 +395,45 @@ describe("PdfExportButton", () => {
     );
   });
 
+  // KAL-1005: closing the Share menu, or the first file's end closing it,
+  // dropped the export without a word.
+  it("finishes a download whose menu closed, and says it is still going when opened again", async () => {
+    let answer!: (records: unknown[]) => void;
+    let signal: AbortSignal | null = null;
+    mocks.snapshot.mockImplementation((request: { signal: AbortSignal }) => {
+      signal = request.signal;
+      return new Promise((resolve) => { answer = resolve; });
+    });
+    mocks.exportPdf.mockResolvedValue({ blob: new Blob(), fileName: "a.pdf", written: 1, removed: 0, updated: 0 });
+
+    const first = render(view(true, floorA));
+    fireEvent.click(screen.getByTestId("pdf-export-button"));
+    await waitFor(() => expect(signal).not.toBeNull());
+    first.unmount();
+    expect((signal as AbortSignal | null)?.aborted).toBe(false);
+
+    render(view(true, floorA));
+    expect(screen.getByTestId("pdf-export-button").textContent).toContain("Exporting");
+    await act(async () => answer([confirmedRecord(floorA)]));
+    await waitFor(() => expect(mocks.exportPdf).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("pdf-export-button").textContent).toContain("Download PDF"));
+  });
+
+  it("says why when the file fails after its menu closed", async () => {
+    const toasts: string[] = [];
+    const onToast = (event: Event) => toasts.push((event as CustomEvent<{ message: string }>).detail.message);
+    window.addEventListener("app-toast", onToast);
+    let fail!: (error: Error) => void;
+    mocks.snapshot.mockImplementation(() => new Promise((_resolve, reject) => { fail = reject; }));
+    const { unmount } = render(view(true, floorA));
+    fireEvent.click(screen.getByTestId("pdf-export-button"));
+    await waitFor(() => expect(mocks.snapshot).toHaveBeenCalled());
+    unmount();
+    await act(async () => fail(new Error("no")));
+    await waitFor(() => expect(toasts).toEqual(["Could not export this PDF. Try again."]));
+    window.removeEventListener("app-toast", onToast);
+  });
+
   it("does not expose provider details on unexpected failure", async () => {
     mocks.snapshot.mockRejectedValue(new Error("Supabase provider secret"));
     render(view(true, floorA));

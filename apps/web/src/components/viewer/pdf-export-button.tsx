@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
+import { isExportRunning, startRunningExport, useIsExportRunning } from "./running-exports";
 import { usePdfExport } from "./use-pdf-export";
 
 export function PdfExportButton({
@@ -30,16 +31,29 @@ export function PdfExportButton({
   /** Runs as soon as it is drawn, as if pressed (Ctrl+P opens the menu so). */
   startNow?: boolean;
 }) {
-  const { status, error, canExport, exportActiveFloor } = usePdfExport({
+  const { status, error, canExport, exportActiveFloor, scopeKey } = usePdfExport({
     walkthroughId,
     floors,
     activeFloorId,
     title,
+    finishWhenClosed: true,
   });
+  const runningKey = `${mode}:${scopeKey}`;
+  const running = useIsExportRunning(runningKey);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const run = () => {
+    // Closed and opened again, the menu finds this file still on its way.
+    if (isExportRunning(runningKey)) return;
+    const over = startRunningExport(runningKey);
     void exportActiveFloor(mode).then((built) => {
-      if (built) onDone?.();
-    });
+      if (built && mounted.current) onDone?.();
+    }).finally(over);
   };
   const runRef = useRef(run);
   useEffect(() => {
@@ -49,7 +63,7 @@ export function PdfExportButton({
     if (startNow && canExport) runRef.current();
   }, [startNow, canExport]);
   if (!canExport) return null;
-  const working = status === "working";
+  const working = status === "working" || running;
   const printing = mode === "print";
   const label = printing
     ? working ? "Preparing to print" : "Print"
