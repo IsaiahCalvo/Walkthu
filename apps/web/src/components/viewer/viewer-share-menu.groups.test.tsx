@@ -1,27 +1,34 @@
 // @vitest-environment jsdom
 // #900 and #730: the Share menu was one flat list of 14 rows, some with an
 // icon and some without, in a 224px box that wrapped its longer labels. Its
-// groups now sit after a thin line, as in Survey's export menu, every row has
-// an icon so the words line up, and the menu is as wide as its longest row.
+// groups now sit after a thin line, in the one order all three apps share
+// (KAL-1001), every row has an icon so the words line up, and the menu is as
+// wide as its longest row.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { FloorRecord } from "@/lib/walkthroughs";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider } from "./viewer-mode";
 import { ViewerShareMenu } from "./viewer-share-menu";
 
-vi.mock("./pdf-export-button", () => ({
-  PdfExportButton: ({ mode }: { mode?: "download" | "print" }) => (
-    <button type="button" role="menuitem">
-      <svg aria-hidden="true" />
-      {mode === "print" ? "Print" : "Download PDF"}
-    </button>
-  ),
-}));
+vi.mock("./pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 
 vi.mock("./share-modal", () => ({
   ShareModal: () => null,
 }));
 
-afterEach(cleanup);
+let cloudsOn = true;
+vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => cloudsOn }));
+
+const pdfFloors = [{
+  id: "f1", name: "L1", level_index: 0, active_asset_id: "a1",
+  floor_assets: [{ id: "a1", format: "pdf", storage_path: "floors/a", original_filename: "a.pdf" }],
+}] as unknown as FloorRecord[];
+
+afterEach(() => {
+  cleanup();
+  cloudsOn = true;
+});
 
 function openMenu() {
   render(<ViewerShareMenu walkthroughId="w1" title="Plan" floors={[]} activeFloorId={null} />);
@@ -30,33 +37,42 @@ function openMenu() {
 }
 
 describe("the Share menu's groups", () => {
-  it("puts a line between share, the PDF, PowerPoint, the node list and Send to", () => {
-    const menu = openMenu();
-    const order = Array.from(menu.querySelectorAll('[role="menuitem"], [role="separator"]')).map((el) =>
+  const rows = (menu: HTMLElement) =>
+    Array.from(menu.querySelectorAll('[role="menuitem"], [role="separator"]')).map((el) =>
       el.getAttribute("role") === "separator" ? "|" : (el.textContent ?? "").trim(),
     );
-    const at = (name: string) => order.indexOf(name);
-    expect(order[0]).toBe("Share…");
-    expect(order[1]).toBe("|");
-    expect(order[at("Download PowerPoint (.pptx)") - 1]).toBe("|");
-    expect(order[at("Download Excel (.xlsx)") - 1]).toBe("|");
-    expect(order[at("Send to Plot") - 1]).toBe("|");
-    // Never two lines in a row, and never one at either end.
-    expect(order.join(",")).not.toContain("|,|");
-    expect(order[order.length - 1]).not.toBe("|");
+
+  it("has one order in all three apps: share, send, the files, the clouds, the job file", () => {
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "w1", isActive: true }}>
+        <ViewerShareMenu walkthroughId="w1" title="Plan" floors={pdfFloors} activeFloorId="f1" />
+      </ViewerActiveStateProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    expect(rows(screen.getByRole("menu", { name: "Share or export" }))).toEqual([
+      "Share…", "|",
+      "Send to Plot", "Send to Survey", "|",
+      "Export PDF…", "Print…", "Export PowerPoint (.pptx)", "Export Excel (.xlsx)", "Export node list (.csv)", "|",
+      "Save to OneDrive…", "Save to Google Drive…", "|",
+      "Download job file (.kvjob)",
+    ]);
   });
 
-  it("puts what works first for a file with no account, and says sharing needs one (#739)", () => {
+  it("says sharing needs an account for a file with none, over what works now", () => {
     render(
       <ViewerModeProvider value={{ mode: "edit", deviceFile: true }}>
         <ViewerShareMenu walkthroughId="w1" title="Plan" floors={[]} activeFloorId={null} />
       </ViewerModeProvider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-    const rows = Array.from(
-      screen.getByRole("menu").querySelectorAll('[role="menuitem"], [role="separator"]'),
-    ).map((el) => (el.getAttribute("role") === "separator" ? "|" : (el.textContent ?? "").trim()));
-    expect(rows).toEqual(["Download PDF", "Print", "|", "Share…Needs an account"]);
+    expect(rows(screen.getByRole("menu"))).toEqual(["Share…Needs an account", "|", "Print…"]);
+  });
+
+  it("hides the line over the clouds when they are off", () => {
+    cloudsOn = false;
+    const menu = openMenu();
+    expect(menu.querySelector("[data-share-menu-group]")!.childElementCount).toBe(0);
+    expect(menu.querySelector("[data-share-menu-group]")!.previousElementSibling!.className).toContain("has-[+[data-share-menu-group]:empty]:hidden");
   });
 
   it("gives every row an icon, so the words line up", () => {

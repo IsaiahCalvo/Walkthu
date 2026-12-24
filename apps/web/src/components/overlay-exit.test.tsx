@@ -11,9 +11,7 @@ import { MENU_EXIT_MS } from "./viewer/use-exit-presence";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
-vi.mock("./viewer/pdf-export-button", () => ({
-  PdfExportButton: () => <button type="button">Download PDF</button>,
-}));
+vi.mock("./viewer/pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 vi.mock("./viewer/share-modal", () => ({ ShareModal: () => null }));
 
 import { AvatarMenu } from "./tab-shell/avatar-menu";

@@ -11,6 +11,7 @@ import {
   mapFloorNodesToExportAnnotations,
   mergeExportAnnotationsByPage,
 } from "@/lib/pdf-export/node-snapshot";
+import { exportBaseName, type PdfExportChoice } from "@/lib/pdf-export/export-choice";
 import { withPdfExportDeadline } from "@/lib/pdf-export/deadline";
 import {
   assertCombinedPdfExportSnapshotBounds,
@@ -45,6 +46,7 @@ type ActivePdfFloor = {
   assetId: string;
   sourceAssetId: string;
   storagePath: string;
+  /** The plan's own name; the export adds "-annotated" (exportBaseName). */
   fileName: string;
 };
 
@@ -72,13 +74,13 @@ export function resolveActivePdfFloor(
   const baseName =
     descriptiveName ||
     asset.original_filename?.replace(/\.pdf$/i, "") ||
-    "annotated";
+    "document";
   return {
     floorId: floor.id,
     assetId: asset.id,
     sourceAssetId: asset.source_asset_id ?? asset.id,
     storagePath: asset.storage_path,
-    fileName: `${baseName} (annotated)`,
+    fileName: baseName,
   };
 }
 
@@ -286,6 +288,8 @@ export function usePdfExport({
     status: PdfExportStatus;
     error: string | null;
   }>({ scopeKey: null, status: "idle", error: null });
+  // Why the last run failed, for a caller that awaits it and shows it itself.
+  const failure = useRef<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const runRef = useRef(0);
   const target = useMemo(
@@ -316,6 +320,8 @@ export function usePdfExport({
   const exportActiveFloor = useCallback(async (
     mode: PdfExportMode = "download",
     floorId = activeFloorId,
+    /** Export PDF's dialog: marks or none, and which pages. */
+    choice?: PdfExportChoice,
   ): Promise<BuiltPdf | null> => {
     const target = resolveActivePdfFloor(floors, floorId, title);
     if (!ownsViewer || !target) return null;
@@ -323,6 +329,7 @@ export function usePdfExport({
     const controller = new AbortController();
     abortRef.current = controller;
     const run = ++runRef.current;
+    failure.current = null;
     setState({ scopeKey, status: "working", error: null });
     const deviceLink: { release: (() => void) | null } = { release: null };
     let built: BuiltPdf | null = null;
@@ -331,6 +338,7 @@ export function usePdfExport({
         // A no-account file has no server copy: its marks and bytes come
         // from this browser's storage.
         const deviceFile = isDeviceWalkthrough(walkthroughId);
+        const plain = choice?.marks === "plain";
         const deviceSource = deviceFile ? await readDeviceExportSource(walkthroughId) : null;
         if (deviceFile && !deviceSource) {
           throw new PdfExportError("This file is no longer on this device.");
@@ -372,12 +380,15 @@ export function usePdfExport({
           if (mode !== "build") await addNodePhotos(client, walkthroughId, nodes, signal);
           // The walk's own note goes before the Node notes (KAL-960).
           // PowerPoint's pages ("build") leave it out, as they do the photos.
-          const walkNote = mode === "build"
+          // It is about the whole walk, so a pick of pages leaves it out too.
+          const walkNote = mode === "build" || choice?.pages
             ? ""
             : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
           return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
         };
-        const { snapshot, importedEdits, nodes, walkNote } = deviceSource
+        const { snapshot, importedEdits, nodes, walkNote } = plain
+          ? { snapshot: [], importedEdits: [], nodes: [], walkNote: "" }
+          : deviceSource
           ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [], walkNote: "" }
           : await serverSnapshot();
         if (runRef.current !== run || signal.aborted) return;
@@ -421,9 +432,11 @@ export function usePdfExport({
             order: pageOrder.filter(
               (page) => page.floorId === target.floorId && page.assetId === target.assetId,
             ),
+            ...(choice?.pages ? { pages: choice.pages } : {}),
+            ...(plain ? { plain } : {}),
           },
           ...(walkNote ? { walkNote } : {}),
-          fileName: target.fileName,
+          fileName: exportBaseName(target.fileName, choice),
           signal,
         });
         built = { blob: result.blob, fileName: result.fileName };
@@ -436,6 +449,7 @@ export function usePdfExport({
     } catch (caught) {
       if (caught instanceof PdfExportTimeoutError && runRef.current === run) {
         console.error("[pdf-export] Export timed out:", caught);
+        failure.current = caught.message;
         setState({ scopeKey, status: "error", error: caught.message });
         return null;
       }
@@ -447,14 +461,10 @@ export function usePdfExport({
         return null;
       }
       console.error("[pdf-export] Export failed:", caught);
-      setState({
-        scopeKey,
-        status: "error",
-        error:
-          caught instanceof PdfExportError
-            ? caught.message
-            : "Could not export this PDF. Try again.",
-      });
+      failure.current = caught instanceof PdfExportError
+        ? caught.message
+        : "Could not export this PDF. Try again.";
+      setState({ scopeKey, status: "error", error: failure.current });
       return null;
     } finally {
       deviceLink.release?.();
@@ -467,5 +477,6 @@ export function usePdfExport({
     error: visibleState.error,
     canExport: ownsViewer && target !== null,
     exportActiveFloor,
+    lastFailure: useCallback(() => failure.current, []),
   };
 }

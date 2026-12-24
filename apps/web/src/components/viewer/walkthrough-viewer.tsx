@@ -23,6 +23,7 @@ import { ViewerTopBar } from "./viewer-top-bar";
 import { PhoneRailFoot } from "./phone-rail-foot";
 import { ViewerSaveBackProvider } from "./viewer-save-back";
 import { resolveActiveFloorAsset } from "./floor-rail-model";
+import { usePublishExportPages } from "./export-pages";
 import { PageOrderDisplayProvider } from "./page-order-display";
 import { PageOrderHistoryHandler } from "./page-order-history";
 import { usePageRasterBackfill } from "./use-page-raster-backfill";
@@ -268,6 +269,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
   });
 
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
+  usePublishExportPages(initialData.id, sheetEntries, activePageKey);
 
   // A row in the Markups list: go to the mark and pick it.
   const walkthroughId = initialData.id;

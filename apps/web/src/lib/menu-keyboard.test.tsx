@@ -9,13 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
-vi.mock("@/components/viewer/pdf-export-button", () => ({
-  PdfExportButton: ({ mode }: { mode?: "download" | "print" }) => (
-    <button type="button" role="menuitem">
-      {mode === "print" ? "Print" : "Download PDF"}
-    </button>
-  ),
-}));
+vi.mock("@/components/viewer/pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 vi.mock("@/components/viewer/share-modal", () => ({ ShareModal: () => null }));
 
 import { ViewerShareMenu } from "@/components/viewer/viewer-share-menu";

@@ -1,0 +1,70 @@
+/* Export PDF: Survey's dialog (its PdfToolsDialog.css and ExportPdfDialog.css),
+   the same sizes, spacing and rows. */
+.xpdf-card { width: 560px; max-width: 94vw; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); box-shadow: var(--shadow-dialog); color: var(--text-1); animation: wt-dialog-in var(--motion-dialog) var(--ease-out); }
+.xpdf-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 18px; border-bottom: 1px solid var(--border); }
+.xpdf-head-icon { flex: none; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.xpdf-head-icon svg { width: 16px; height: 16px; }
+.xpdf-title { flex: 1; min-width: 0; }
+.xpdf-h { margin: 0; font-size: 16px; font-weight: 700; line-height: normal; letter-spacing: -0.015em; }
+.xpdf-sub { margin-top: 2px; font-size: 12px; line-height: normal; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xpdf-body { display: flex; flex: 1; flex-direction: column; gap: 18px; min-height: 0; overflow: auto; padding: 16px 18px; }
+.xpdf-section { display: flex; flex-direction: column; gap: 8px; }
+.xpdf-label { font-size: 12px; font-weight: 600; line-height: normal; color: var(--text-2); }
+
+/* Survey's ButtonGroup: one outline round the row, a hairline between. */
+.xpdf-modes { display: flex; width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+.xpdf-modes > button { flex: 1 1 0; min-width: 0; min-height: 32px; padding: 0 12px; border: 0; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; line-height: 1.2; cursor: pointer; transition: color var(--motion-state) var(--ease-out), background-color var(--motion-state) var(--ease-out); }
+.xpdf-modes > button + button { border-left: 1px solid var(--border); }
+.xpdf-modes > button:first-child { border-radius: 5px 0 0 5px; }
+.xpdf-modes > button:last-child { border-radius: 0 5px 5px 0; }
+.xpdf-modes > button[aria-checked="true"] { background: var(--surface-3); color: var(--text-1); font-weight: 600; cursor: default; }
+.xpdf-modes > button:focus-visible { z-index: 1; outline: 2px solid var(--focus); outline-offset: -2px; }
+
+.xpdf-mode-detail { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+.xpdf-mode-detail p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-2); }
+.xpdf-preview { flex: none; width: 64px; height: 48px; border-radius: 6px; background: var(--surface-3); }
+.xpdf-preview__page { fill: #ffffff; stroke: rgba(0, 0, 0, 0.12); }
+.xpdf-preview__lines { fill: none; stroke: #c7cdd6; stroke-width: 1.6; stroke-linecap: round; }
+.xpdf-preview__mark { fill: rgba(239, 68, 68, 0.18); stroke: #ef4444; stroke-width: 1.4; }
+.xpdf-preview__handles rect { fill: #ffffff; stroke: #4a90e2; stroke-width: 1; }
+
+.xpdf-pages { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+.xpdf-page { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 12px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text-1); font-size: 13.5px; line-height: normal; text-align: left; cursor: pointer; transition: background-color var(--motion-state) var(--ease-out); }
+.xpdf-page:first-child { border-top: 0; }
+.xpdf-page:disabled { cursor: not-allowed; color: var(--text-disabled); }
+.xpdf-page:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.xpdf-page.is-on { background: var(--surface-3); cursor: default; }
+.xpdf-radio { flex: none; box-sizing: border-box; width: 16px; height: 16px; border: 1.5px solid var(--border-strong); border-radius: 50%; }
+.xpdf-page.is-on .xpdf-radio { border: 5px solid var(--accent); }
+.xpdf-page__label { flex: 1 1 auto; min-width: 0; }
+.xpdf-page__detail { font-size: 12px; color: var(--text-3); }
+.xpdf-page__count { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; }
+/* On a chosen row the pill sinks to the list's own well, or it would vanish. */
+.xpdf-page.is-on .xpdf-page__count { background: var(--surface-1); }
+.xpdf-custom { display: flex; flex-direction: column; gap: 2px; }
+.xpdf-input { min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-1); color: inherit; font-size: 14px; }
+.xpdf-input:focus { outline: 2px solid var(--focus); outline-offset: 0; }
+.xpdf-help { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-3); }
+.xpdf-help.is-error, .xpdf-error { color: var(--danger-text); }
+.xpdf-error { margin: 0; font-size: 13px; }
+
+.xpdf-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface-1); }
+.xpdf-summary { margin-right: auto; font-size: 12.5px; color: var(--text-3); }
+.xpdf-busy { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: 13px; color: var(--text-2); }
+
+@media (hover: hover) {
+  .xpdf-modes > button:not([aria-checked="true"]):hover { background: var(--hover); color: var(--text-1); }
+  .xpdf-page:not(:disabled):not(.is-on):hover { background: var(--hover); }
+}
+.xpdf-modes > button:active, .xpdf-page:not(:disabled):active { background: var(--pressed); transition: none; }
+@media (pointer: coarse) {
+  .xpdf-modes > button, .xpdf-page { min-height: 44px; }
+}
+/* A phone shows it over the whole screen, as Survey does. */
+@media (max-width: 640px) {
+  .xpdf-card { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; border-radius: 0; }
+  .xpdf-head { padding-top: max(12px, env(safe-area-inset-top)); }
+  .xpdf-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .xpdf-page, .xpdf-input { min-height: 44px; }
+  .xpdf-input { font-size: 16px; }
+}

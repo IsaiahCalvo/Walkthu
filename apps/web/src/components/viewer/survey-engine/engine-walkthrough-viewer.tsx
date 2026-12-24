@@ -20,6 +20,7 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import { ViewerTopBar } from "../viewer-top-bar";
 import { PhoneRailFoot } from "../phone-rail-foot";
 import { ViewerSaveBackProvider } from "../viewer-save-back";
+import { usePublishExportPages } from "../export-pages";
 import { PageOrderDisplayProvider } from "../page-order-display";
 import { PageOrderHistoryHandler } from "../page-order-history";
 import { usePageRasterBackfill } from "../use-page-raster-backfill";
@@ -232,6 +233,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   useEffect(() => (sheet ? registerPlanSnap(sheetSnapLookup(sheet)) : undefined), [sheet]);
 
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
+  usePublishExportPages(initialData.id, sheetEntries, activePageKey);
 
   const walkthroughId = initialData.id;
   const handleOpenMarkup = useCallback(

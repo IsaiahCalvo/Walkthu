@@ -1,19 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { BUTTON } from "@/components/upload/home/home-control-classes";
-import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
-import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "@/lib/suite/kvjob-nodes-left-out";
 import { createSuiteProject, linkProjectWalk } from "@/lib/suite/project-client";
 import type { ProjectList } from "@/lib/suite/project-types";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
-import { fileNameFrom, saveBlob } from "./export-download";
-import { DownloadRowIcon, SendToPlotIcon, SendToSurveyIcon } from "./share-menu-icons";
+import { makeJobFile } from "./job-file-menu-item";
+import { SendToPlotIcon, SendToSurveyIcon, SHARE_MENU_ROW as ROW } from "./share-menu-icons";
 
-export { fileNameFrom } from "./export-download";
-
-const ROW = "menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress";
 type Target = "plot" | "survey";
 
 export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget }: {
@@ -30,7 +25,6 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget
   const [error, setError] = useState("");
   const [warning, setWarning] = useState("");
   const [openUrl, setOpenUrl] = useState("");
-  const download = useRef<{ blob: Blob; name: string; warning: string } | null>(null);
   const editable = projects?.projects.filter(({ role }) => role === "editor" || role === "owner") ?? [];
 
   const loadProjects = useCallback(async (app: Target, offset = 0) => {
@@ -58,51 +52,32 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget
     if (initialTarget) void Promise.resolve().then(() => loadProjects(initialTarget));
   }, [initialTarget, loadProjects]);
 
-  async function send(app: Target | null) {
+  async function send(app: Target) {
     // Reserve the tab during the click so browsers allow navigation after the upload.
-    const tab = app ? window.open("about:blank", "_blank") : null;
+    const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
     setBusy(true);
     setError("");
     setWarning("");
     setOpenUrl("");
     try {
-      if (app || !download.current) {
-        const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/kvjob`, { cache: "no-store" });
-        if (!response.ok) throw new Error(response.status === 401 ? "Sign in, then try again." : "Could not make the job file.");
-        download.current = {
-          // Rebuild the bytes as this realm's Blob: some runtimes (Node 22 under
-          // jsdom) hand back a Blob from another realm that fails Blob checks.
-          blob: new Blob([await response.arrayBuffer()], { type: response.headers.get("content-type") ?? "" }),
-          name: fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`,
-          warning: [
-            nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
-            mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER)),
-          ].filter(Boolean).join(" "),
-        };
+      const { blob, warning } = await makeJobFile(walkthroughId, title);
+      let selectedId = projectId;
+      if (selectedId === "new") {
+        const project = await createSuiteProject(newName);
+        selectedId = project.id;
+        setProjects((current) => current && ({ ...current, projects: [project, ...current.projects] }));
+        setProjectId(project.id);
       }
-      const { blob, name, warning } = download.current;
-      if (app) {
-        let selectedId = projectId;
-        if (selectedId === "new") {
-          const project = await createSuiteProject(newName);
-          selectedId = project.id;
-          setProjects((current) => current && ({ ...current, projects: [project, ...current.projects] }));
-          setProjectId(project.id);
-        }
-        await linkProjectWalk(selectedId, walkthroughId);
-        const transfer = await uploadSuiteTransfer({
-          projectId: selectedId, targetApp: app, title: title.trim().slice(0, 200) || "Walkthrough",
-          blob, sourceId: walkthroughId,
-        });
-        const url = suiteTransferUrl(app, selectedId, transfer);
-        if (tab && !tab.closed) tab.location.href = url;
-        else setOpenUrl(url);
-        if (!warning && tab && !tab.closed) onDone?.();
-      } else {
-        saveBlob(blob, name);
-        if (!warning) onDone?.();
-      }
+      await linkProjectWalk(selectedId, walkthroughId);
+      const transfer = await uploadSuiteTransfer({
+        projectId: selectedId, targetApp: app, title: title.trim().slice(0, 200) || "Walkthrough",
+        blob, sourceId: walkthroughId,
+      });
+      const url = suiteTransferUrl(app, selectedId, transfer);
+      if (tab && !tab.closed) tab.location.href = url;
+      else setOpenUrl(url);
+      if (!warning && tab && !tab.closed) onDone?.();
       setWarning(warning);
     } catch (error) {
       tab?.close();
@@ -148,8 +123,6 @@ export function SendToPlotMenuItem({ walkthroughId, title, onDone, initialTarget
             onClick={() => void send(target)}>{target === "plot" ? "Send and open Plot" : "Send and open Survey"}</button>
         </div>
       ) : null}
-      <button type="button" role="menuitem" className={ROW} disabled={busy}
-        onClick={() => void send(null)}><DownloadRowIcon />Download job file (.kvjob)</button>
       {busy ? <p role="status" className="flex items-center gap-2 px-2.5"><Spinner />Working…</p> : null}
       {openUrl ? <a className={BUTTON} href={openUrl} target="_blank" rel="noreferrer">Open transferred job</a> : null}
       {error ? <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">{error}</p> : null}
