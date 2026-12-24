@@ -132,6 +132,10 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M20 11a8 8 0 0 0-13-5M4 13a8 8 0 0 0 13 5" />
     </g>
   ),
+  play: <path d="M8 5.5V18.5L18.5 12Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
+  stop: (
+    <rect x="7.5" y="7.5" width="9" height="9" rx="1" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+  ),
   trash: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       {ACTION_GLYPHS.delete}
@@ -199,6 +203,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   count = 1,
   measure,
   onMeasure,
+  link,
+  audio,
   onStyle,
   onComment,
   onDuplicate,
@@ -216,6 +222,10 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   /** The picked measurement, or the first of a pick of nothing else. */
   measure?: PickedMeasure | null;
   onMeasure?: (changes: MeasureChanges) => void;
+  /** The one picked hyperlink: where it goes, and its card. */
+  link?: { goTo: string; onFollow?: () => void; onEdit?: () => void };
+  /** The one picked audio note. */
+  audio?: { playing: boolean; onPlay: () => void };
   onStyle?: (patch: QuickBarStylePatch<S>, meta?: ColourChangeMeta) => void;
   onComment?: () => void;
   onDuplicate?: () => void;
@@ -245,7 +255,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   const showMore = Boolean(onMore);
   const actionsBefore = showComment || showRotate || showDuplicate || showDelete;
   const showMeasure = Boolean(measure && onMeasure && !mark?.locked);
-  const hasAny = showStyle || showMeasure || actionsBefore || showProperties || showMore;
+  const hasAny = showStyle || showMeasure || Boolean(link || audio) || actionsBefore || showProperties || showMore;
   const hasAnyRef = useRef(hasAny);
   hasAnyRef.current = hasAny;
   const touchPress = useRef(false);
@@ -613,6 +623,41 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           >
             <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className="h-[20px] w-[20px]" />
           </button>
+        </span>
+      ),
+    });
+  }
+  if (link) {
+    groups.push({
+      key: "link",
+      node: (
+        <span className="selection-quick-bar__group" data-selection-quick-link="">
+          {link.onFollow ? (
+            <button
+              type="button"
+              className="selection-quick-bar__button selection-quick-bar__button--text"
+              aria-label={link.goTo}
+              data-tip={link.goTo}
+              data-tip-side={tipSide}
+              data-selection-quick-goto=""
+              onClick={link.onFollow}
+            >
+              {link.goTo}
+            </button>
+          ) : null}
+          {link.onEdit
+            ? button("Link", <MaskedToolIcon src="/survey-icons/tools/hyperlink.svg" className="h-[20px] w-[20px]" />, link.onEdit)
+            : null}
+        </span>
+      ),
+    });
+  }
+  if (audio) {
+    groups.push({
+      key: "audio",
+      node: (
+        <span className="selection-quick-bar__group" data-selection-quick-audio="">
+          {button(audio.playing ? "Stop audio note" : "Play audio note", audio.playing ? "stop" : "play", audio.onPlay)}
         </span>
       ),
     });

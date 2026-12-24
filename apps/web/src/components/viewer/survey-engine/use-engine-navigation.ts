@@ -304,6 +304,7 @@ export function useEngineNavigation({
       floorId: string,
       pageIndex: number,
       mark: { xPct: number; yPct: number; wPct: number; hPct: number },
+      options: { fill: number; maxFitMultiple?: number } = LOCATE_FOCUS,
     ) => {
       const key = `${floorId}:${pageIndex}`;
       const n = pageNumberOf(floorId, pageIndex);
@@ -323,7 +324,7 @@ export function useEngineNavigation({
         y: Math.min(from.y, to.y),
         width: Math.abs(to.x - from.x),
         height: Math.abs(to.y - from.y),
-      }, LOCATE_FOCUS);
+      }, options);
     },
     [focusRect, handleJump, pageNumberOf, sheetRef],
   );

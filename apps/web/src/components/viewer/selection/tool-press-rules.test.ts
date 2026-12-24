@@ -6,6 +6,7 @@ import {
   markGroup,
   picksOwnGroup,
   picksWhenDrawn,
+  toolAfterPlacing,
   toolPress,
   toolSwitchDropsPick,
 } from "./tool-press-rules";
@@ -28,6 +29,24 @@ describe("which marks a tool picks (Survey's table)", () => {
     expect(canPickMark("shape-rect", pen)).toBe(false);
     expect(canPickMark("shape-rect", text)).toBe(false);
     expect(canPickMark("text", text)).toBe(true);
+  });
+
+  it("picks a hyperlink with its own tool only", () => {
+    const link = mark({ shape: { kind: "rect" }, link: { kind: "url", href: "https://example.com" } });
+    expect(markGroup(link)).toBe("link");
+    expect(canPickMark("hyperlink", link)).toBe(true);
+    expect(canPickMark("hyperlink", rect)).toBe(false);
+    expect(canPickMark("shape-rect", link)).toBe(false);
+  });
+
+  it("puts a tool that can't hold what was just placed down to Select", () => {
+    const picture = mark({ image: { src: "data:image/png;base64,AA==", width: 4, height: 4 } });
+    expect(toolAfterPlacing("pan", [picture])).toBe("pan");
+    expect(toolAfterPlacing("select", [picture])).toBe("select");
+    expect(toolAfterPlacing("pen", [pen])).toBe("select");
+    expect(toolAfterPlacing("hyperlink", [picture])).toBe("select");
+    expect(toolAfterPlacing("shape-rect", [rect])).toBe("shape-rect");
+    expect(toolAfterPlacing("shape-rect", [rect, text])).toBe("select");
   });
 
   it("lets a pen pick nothing", () => {

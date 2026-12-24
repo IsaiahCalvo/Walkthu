@@ -140,7 +140,9 @@ export function viewerBounds(target?: Element | null): { left: number; top: numb
       };
     }
   }
-  let node = (target ?? document.querySelector("[data-page-index]"))?.parentElement ?? null;
+  // Another open walk's pages are in the page too, hidden: take one on screen.
+  const shownPage = () => Array.from(document.querySelectorAll("[data-page-index]")).find((page) => page.getClientRects().length > 0);
+  let node = (target ?? shownPage())?.parentElement ?? null;
   while (node && node !== document.body) {
     const style = getComputedStyle(node);
     if (/(auto|scroll)/.test(`${style.overflowY}${style.overflow}`)) {

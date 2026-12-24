@@ -109,6 +109,8 @@ export type WalkthroughStrokeSelectionStyle = {
   /** Measurements keep a plain line: no cloud. */
   measure?: boolean;
   measureKind?: MeasureKind;
+  /** A hyperlink: a rectangle with no hatch. */
+  link?: boolean;
   /** Set for a text box or callout, whose words can be formatted. */
   textKind?: "text" | "callout";
   /** Text box or callout font size in page px (converted to pt in the bar). */
