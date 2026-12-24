@@ -252,19 +252,29 @@ export function useEngineNavigation({
       }, 0);
     }
     const n = activePageKeyRef.current ? doc.pageNumberOf(activePageKeyRef.current) : 0;
-    if (n > 1) {
-      engine.goToPage(n);
-      // The engine lays its pages out over the next frames. Until then there
-      // is nothing to scroll: the jump above only names the page, and the plan
-      // stayed on page 1 under a counter that said another.
-      let tries = 0;
-      const land = () => {
-        if (sheetRef.current !== doc || (tries += 1) > 120) return;
-        if (hasPagesLaidOut(engine)) engine.goToPage(n);
-        else requestAnimationFrame(land);
-      };
-      requestAnimationFrame(land);
-    } else if (doc.pageKeyAt(1)) setActivePageKey(doc.pageKeyAt(1));
+    if (n < 1) {
+      if (!doc.pageKeyAt(1)) return;
+      setActivePageKey(doc.pageKeyAt(1));
+    }
+    const landing = Math.max(1, n);
+    if (landing > 1) engine.goToPage(landing);
+    // The engine lays its pages out over the next frames. Until then there
+    // is nothing to scroll: the jump above only names the page, and the plan
+    // stayed on page 1 under a counter that said another. Page 1 lands here
+    // too: when the opening fit ran before the pages were laid out, it sat
+    // 19px too low, and half an open side panel's width too far over.
+    let tries = 0;
+    const land = () => {
+      if (sheetRef.current !== doc || (tries += 1) > 120) return;
+      if (!hasPagesLaidOut(engine)) {
+        requestAnimationFrame(land);
+        return;
+      }
+      // Asked again now that there is a page to centre between the panels.
+      if (zoomModeRef.current === "fit-page") engine.magnificationModule.fitToPage();
+      engine.goToPage(landing);
+    };
+    requestAnimationFrame(land);
   }, [engineRef, liveScale, returnToView, sheetRef]);
 
   // ---- Walkthru -> engine -------------------------------------------------

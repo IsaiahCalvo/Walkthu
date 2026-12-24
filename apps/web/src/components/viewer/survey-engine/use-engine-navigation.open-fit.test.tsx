@@ -76,6 +76,26 @@ describe("engine opening fit", () => {
     expect(magnificationModule.fitToPage).not.toHaveBeenCalled();
   });
 
+  it("fits and lands page 1 again once the engine has laid its pages out", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 16));
+    const { hook, engine, magnificationModule } = setup("fit-page");
+    const scroller = document.createElement("div");
+    Object.assign(engine, { element: scroller });
+    act(() => hook.result.current.onEngineDocumentLoaded());
+    act(() => vi.advanceTimersByTime(100));
+    expect(magnificationModule.fitToPage).toHaveBeenCalledTimes(1);
+    expect(engine.goToPage).not.toHaveBeenCalled();
+    const page = document.createElement("div");
+    page.className = "survey-pdfjs-page-div";
+    Object.defineProperty(page, "offsetHeight", { value: 700 });
+    scroller.appendChild(page);
+    act(() => vi.advanceTimersByTime(100));
+    expect(magnificationModule.fitToPage).toHaveBeenCalledTimes(2);
+    expect(engine.goToPage).toHaveBeenCalledExactlyOnceWith(1);
+    vi.unstubAllGlobals();
+  });
+
   it("jumps to the remembered page again once the engine has laid its pages out", () => {
     vi.useFakeTimers();
     vi.stubGlobal("requestAnimationFrame", (run: () => void) => window.setTimeout(run, 16));
