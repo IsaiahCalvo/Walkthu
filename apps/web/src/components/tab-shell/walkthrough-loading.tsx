@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import { PhoneBackBar, usePhoneWalkFrame } from "@/components/viewer/phone-walk-frame";
 
@@ -11,6 +12,10 @@ export function WalkthroughLoading({
   onPreviewError?: () => void;
 }) {
   const phoneFrame = usePhoneWalkFrame();
+  // The rails stand as they last looked until the walk's own are up (public/rail-paint.js).
+  useLayoutEffect(() => {
+    (window as { railPaint?: { show(page: string): void } }).railPaint?.show("walk");
+  }, []);
   return (
     <div
       data-testid="walkthrough-viewer"
