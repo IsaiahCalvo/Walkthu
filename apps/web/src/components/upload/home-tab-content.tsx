@@ -143,7 +143,10 @@ function parseSettingsSection(value: string | null | undefined): SettingsSection
     value === "nodes" ||
     value === "capture" ||
     value === "connected" ||
-    value === "subscription"
+    value === "subscription" ||
+    value === "company" ||
+    value === "crash-reports" ||
+    value === "privacy"
   ) {
     return value;
   }

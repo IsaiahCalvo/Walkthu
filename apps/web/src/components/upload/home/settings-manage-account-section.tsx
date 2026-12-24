@@ -6,7 +6,6 @@ import { PLAN_CONFIGS, type AccountPlan, type BillingPlanId } from "@/lib/accoun
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import type { SettingsUser } from "./home-types";
-import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
 import {
   PlanPickerSection,
   type PlanPickerView,
@@ -26,11 +25,9 @@ function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
 export function ManageAccountSection({
   user,
   workspace,
-  onWorkspaceChanged,
 }: {
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
-  onWorkspaceChanged?: () => Promise<void> | void;
 }) {
   const [pending, startBillingTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -86,13 +83,6 @@ export function ManageAccountSection({
         <p className="mb-[14px] text-[12px] text-[var(--text-3)]">
           Developer account. Every paid feature works, with nothing to pay.
         </p>
-      ) : null}
-
-      {workspace ? (
-        <EnterpriseWorkspaceSection
-          workspace={workspace}
-          onWorkspaceChanged={onWorkspaceChanged}
-        />
       ) : null}
 
       {canManageBilling && !hidesBuying ? (

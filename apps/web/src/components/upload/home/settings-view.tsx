@@ -9,7 +9,10 @@ import { AccountSection } from "./settings-account-section";
 import { AnnotationsSection } from "./settings-annotations-section";
 import { AppearanceSection } from "./settings-appearance-section";
 import { CaptureAudioSection } from "./settings-capture-section";
+import { CrashReportsSection } from "./settings-crash-section";
+import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
+import { PrivacySection } from "./settings-privacy-section";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { HomeIcon } from "./home-icons";
 
@@ -24,7 +27,11 @@ import { HomeIcon } from "./home-icons";
 // Appearance, then the account itself), the app's own tool settings next,
 // Subscription after them.
 // Connected services sits where Survey has it, before Subscription (KAL-917).
-export type SettingsSection = "general" | "annotations" | "nodes" | "capture" | "connected" | "subscription";
+// Company, Crash reports and Privacy follow it as in Survey (KAL-1001);
+// Company shows only to someone in one.
+export type SettingsSection =
+  | "general" | "annotations" | "nodes" | "capture" | "connected"
+  | "subscription" | "company" | "crash-reports" | "privacy";
 
 export function SettingsView({
   user: openedUser,
@@ -49,7 +56,9 @@ export function SettingsView({
   const [savedPreferences, setSavedPreferences] = useState<UserPreferences | null>(null);
   const user = savedPreferences ? { ...openedUser, preferences: savedPreferences } : openedUser;
   const [internalSection, setInternalSection] = useState<SettingsSection>("general");
-  const section = controlledSection ?? internalSection;
+  const asked = controlledSection ?? internalSection;
+  // Removed from the Company while its page was open: back to Subscription.
+  const section = asked === "company" && !workspace ? "subscription" : asked;
   const setSection = (next: SettingsSection) => {
     setInternalSection(next);
     onSectionChange?.(next);
@@ -62,6 +71,9 @@ export function SettingsView({
     { id: "capture", label: "Capture & Audio" },
     { id: "connected", label: "Connected services" },
     { id: "subscription", label: "Subscription" },
+    ...(workspace ? [{ id: "company" as const, label: "Company" }] : []),
+    { id: "crash-reports", label: "Crash reports" },
+    { id: "privacy", label: "Privacy" },
   ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
@@ -92,7 +104,7 @@ export function SettingsView({
       // so a StrictMode re-run (the dialog still up) leaves it on the ×.
       const active = document.activeElement;
       if (active && active !== document.body && !card?.contains(active)) return;
-      document.querySelector<HTMLElement>('button[aria-label="Account menu"]')?.focus({ preventScroll: true });
+      document.querySelector<HTMLElement>('button[aria-label="Open account menu"]')?.focus({ preventScroll: true });
     };
   }, [hasClose]);
   const pressedScrim = useRef(false);
@@ -196,8 +208,13 @@ export function SettingsView({
             <ManageAccountSection
               user={user}
               workspace={workspace}
-              onWorkspaceChanged={onWorkspaceChanged}
             />
+          ) : section === "company" && workspace ? (
+            <EnterpriseWorkspaceSection workspace={workspace} onWorkspaceChanged={onWorkspaceChanged} />
+          ) : section === "crash-reports" ? (
+            <CrashReportsSection />
+          ) : section === "privacy" ? (
+            <PrivacySection />
           ) : (
             <CaptureAudioSection user={user} onPreferences={setSavedPreferences} />
           )}

@@ -96,7 +96,7 @@ describe("Home's account menu from the keyboard (#952)", () => {
         user={{ id: "u1", email: "person@example.com", displayName: "Pat" } as never}
       />,
     );
-    const button = screen.getByRole("button", { name: "Account menu" });
+    const button = screen.getByRole("button", { name: "Open account menu" });
     button.focus();
     fireEvent.click(button);
     // jsdom has no layout, so the phone-only Archive row counts as shown.
