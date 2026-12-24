@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { createClient as createBrowserSupabase } from "@/utils/supabase/client";
 
 // A Walkthru Pro or Kal Voe Suite plan bought on kalvoe.com, or through
@@ -16,8 +16,32 @@ const TRIES_AFTER_CHECKOUT = 6;
 // Home and Settings can mount together; they share one check at a time.
 let inFlight: Promise<void> | null = null;
 
+// Whether this server sells Walkthru Pro through the Kal Voe checkout, which
+// is what offers a yearly price and the trial. null until the first answer.
+// Kept for the page's life, so Settings opens with it already known.
+let suiteCheckout: boolean | null = null;
+const suiteCheckoutListeners = new Set<() => void>();
+
+function setSuiteCheckout(next: boolean | null) {
+  if (next === suiteCheckout) return;
+  suiteCheckout = next;
+  suiteCheckoutListeners.forEach((listener) => listener());
+}
+
+function subscribeSuiteCheckout(listener: () => void) {
+  suiteCheckoutListeners.add(listener);
+  return () => {
+    suiteCheckoutListeners.delete(listener);
+  };
+}
+
+export function useSuiteCheckout(): boolean | null {
+  return useSyncExternalStore(subscribeSuiteCheckout, () => suiteCheckout, () => null);
+}
+
 export function resetSuitePlanSyncForTests() {
   inFlight = null;
+  suiteCheckout = null;
 }
 
 type SyncDeps = {
@@ -48,13 +72,15 @@ export async function runSuitePlanSync(deps: SyncDeps = {}): Promise<boolean> {
     if (attempt > 0) await wait(RETRY_DELAY_MS);
     try {
       const response = await fetchImpl("/api/billing/suite-sync", { method: "POST" });
-      const body = (await response.json().catch(() => null)) as { changed?: boolean } | null;
+      const body = (await response.json().catch(() => null)) as { changed?: boolean; configured?: boolean } | null;
+      setSuiteCheckout(body?.configured ?? suiteCheckout ?? false);
       if (isCancelled() || !body?.changed) continue;
       await refreshSession();
       if (!isCancelled()) reload();
       return true;
     } catch {
       // The plan check is best effort; the next visit tries again.
+      setSuiteCheckout(suiteCheckout ?? false);
     }
   }
   return false;

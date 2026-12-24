@@ -9,6 +9,10 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+// These links have no password; the check itself is share-link-password-server.test.ts.
+const openShareLink = vi.hoisted(() => vi.fn(async () => ({ status: "ok" as string })));
+vi.mock("@/lib/share-link-password-server", () => ({ openShareLink }));
+
 vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(),
 }));

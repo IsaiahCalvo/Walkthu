@@ -52,6 +52,7 @@ export function ViewerTopBar({
       <span className="sr-only">{title}</span>
 
       {isReadonly ? (
+        <>
         <div
           data-testid="viewer-readonly-banner"
           className="flex items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[12px] text-[var(--text-secondary)]"
@@ -92,6 +93,11 @@ export function ViewerTopBar({
           </span>
           )}
         </div>
+        {/* They can't change it or share it, but they can print it and take a copy, as in Survey (KAL-1001). */}
+        {isPhone ? null : (
+          <ViewerShareMenu walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId} />
+        )}
+        </>
       ) : (
         <div className="flex items-center gap-1">
           {/* Survey's right-hand cluster (SUITE-RULES, "Where things sit"):

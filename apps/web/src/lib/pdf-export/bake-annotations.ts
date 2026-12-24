@@ -23,6 +23,7 @@ import type {
   ExportAnnotationsByPage,
 } from "./export-annotation";
 import { createNodeLabelLayout } from "./node-label-layout";
+import { stripSourceMarks } from "./strip-source-marks";
 import { appendNodeNotes, type NodeKeyEntry, type NodeReportNote } from "./node-notes-appendix";
 import { removeNativePdfAnnotationsByExactNames } from "./native-annotation-dedupe";
 import { PdfExportError, UnsupportedPdfExportError, throwIfPdfExportAborted } from "./errors";
@@ -32,6 +33,7 @@ import {
 } from "./limits";
 import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
+import { sanitizeUnappliedRedactionsForExport } from "@/vendor/survey-viewer/src/utils/pdfRedactionSafety.js";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 import {
   appendAddedExportPages,
@@ -310,6 +312,9 @@ export async function bakeAnnotationsIntoPdf(
   if (options.formValues?.length) {
     (await import("./form-values-export")).writeFormValues(pdfDoc, options.formValues);
   }
+  // A place another app marked for redaction goes out as Survey's red outline:
+  // its own black box would hide words that the file still holds.
+  sanitizeUnappliedRedactionsForExport(pdfDoc);
   const images = await embedImages(pdfDoc, allAnnotations);
   throwIfPdfExportAborted(options.signal);
   const pageLayout = resolveExportPageLayout(options.pageLayout, pageCount);
@@ -324,6 +329,7 @@ export async function bakeAnnotationsIntoPdf(
     updated: 0,
     bySubtype: {},
   };
+  if (options.pageLayout?.plain) audit.removed += stripSourceMarks(pdfDoc);
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
     placeImportedEditsOnCopies(pdfDoc, importedEdits, addedPages),

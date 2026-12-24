@@ -68,6 +68,7 @@ export type GuestEditLinkRecord = {
   lastUsedAt: string | null;
   useCount: number;
   guests: string[];
+  hasPassword?: boolean;
 };
 
 export function isGuestLinkLive(link: Pick<GuestEditLinkRecord, "revokedAt" | "expiresAt">, now = Date.now()) {

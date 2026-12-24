@@ -9,6 +9,7 @@ import { ValueSelect } from "@/components/ui/value-select";
 import {
   BLANK_PAGE_SIZES, BLANK_PAPERS, MAX_BLANK_PAGES, buildBlankPdf, clampBlankPages, uniqueDocumentName, type BlankPaper,
 } from "@/lib/blank-pdf";
+import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 import { presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
 
 export const ORIENTATIONS = [
@@ -71,7 +72,7 @@ export function NewDocumentDialog({ existingNames, onCreate, onClose }: {
   onClose: () => void;
 }) {
   const [name, setName] = useState(() => uniqueDocumentName("Blank document", existingNames));
-  const [sizeId, setSizeId] = useState("letter");
+  const [sizeId, setSizeId] = useState(() => (readUnits() === "metric" ? "a4" : "letter"));
   const [orientation, setOrientation] = useState<PageOrientation>("portrait");
   const [pages, setPages] = useState("1");
   const [paper, setPaper] = useState<BlankPaper>("blank");

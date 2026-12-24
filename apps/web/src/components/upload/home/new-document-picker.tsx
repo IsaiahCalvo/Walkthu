@@ -382,14 +382,14 @@ export function NewDocumentPicker({ project, onClose, onFile, onNewDocument, onN
   );
 }
 
-/** A Kal Voe transfer link (any app's import address with ?project= and
- * ?transfer=), as Survey's readSuiteTransferLink reads it. */
+/** A Kal Voe transfer link (any app's import address with ?transfer= and, for
+ * one sent to a project, ?project=), as Survey's readSuiteTransferLink reads it. */
 export function readTransferLink(text: string): { project: string; transfer: string } | null {
   try {
     const url = new URL(text);
     const project = url.searchParams.get("project") ?? "";
     const transfer = url.searchParams.get("transfer") ?? "";
-    return SUITE_UUID.test(project) && SUITE_UUID.test(transfer) ? { project, transfer } : null;
+    return (!project || SUITE_UUID.test(project)) && SUITE_UUID.test(transfer) ? { project, transfer } : null;
   } catch {
     return null;
   }

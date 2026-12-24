@@ -78,6 +78,8 @@ export type DeviceWalkthrough = {
   size: number;
   createdAt: string;
   updatedAt: string;
+  /** When it was last opened, for Home's Last opened. */
+  openedAt?: string;
   pageOrder: PageOrderReference[];
   pageOrderRevision: number;
   annotations: DeviceAnnotation[];

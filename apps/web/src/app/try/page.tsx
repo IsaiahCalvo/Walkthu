@@ -6,9 +6,10 @@
 import type { Metadata } from "next";
 import { DeviceTry } from "@/components/device/device-try";
 import { getCurrentUser } from "@/lib/auth";
+import { enabledOAuthProviders } from "@/lib/auth-redirect";
 
 export const metadata: Metadata = { title: "Try Walkthru" };
 
 export default async function TryPage() {
-  return <DeviceTry signedIn={Boolean(await getCurrentUser())} />;
+  return <DeviceTry signedIn={Boolean(await getCurrentUser())} oauthProviders={enabledOAuthProviders()} />;
 }

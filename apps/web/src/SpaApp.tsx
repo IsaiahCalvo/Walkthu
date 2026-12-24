@@ -1,6 +1,7 @@
 "use client";
 
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { SharePasswordGate } from "@/components/viewer/share-password-gate";
 import { browserAuthCookies, usesSharedAuth, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
@@ -87,7 +88,7 @@ function RouteSwitch({
     return <GuestRoute />;
   }
   if (pathname === "/try") {
-    return <TryRoute signedIn={Boolean(user)} />;
+    return <TryRoute signedIn={Boolean(user)} oauthProviders={oauthProviders} />;
   }
   if (pathname === "/settings" || pathname === "/settings/") {
     return <SettingsAliasRoute />;
@@ -115,7 +116,12 @@ function RouteSwitch({
 
   const sharedMatch = /^\/shared\/([^/]+)\/?$/.exec(pathname);
   if (sharedMatch) {
-    return <SharedWalkthroughRoute token={decodeURIComponent(sharedMatch[1])} />;
+    const token = decodeURIComponent(sharedMatch[1]);
+    return (
+      <SharePasswordGate key={token} token={token}>
+        <SharedWalkthroughRoute token={token} />
+      </SharePasswordGate>
+    );
   }
 
   const inviteMatch = /^\/invites\/([^/]+)\/?$/.exec(pathname);

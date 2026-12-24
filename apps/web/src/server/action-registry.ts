@@ -15,6 +15,7 @@ import * as nodeActions from "@/app/actions/node-actions";
 import * as nodeSheetActions from "@/app/actions/node-sheet-actions";
 import * as pageLocationActions from "@/app/actions/page-location-actions";
 import * as pageOrderActions from "@/app/actions/page-order-actions";
+import * as passwordActions from "@/app/actions/password-actions";
 import * as recordingDeletionActions from "@/app/actions/recording-deletion-actions";
 import * as shareActions from "@/app/actions/share-actions";
 import * as templateActions from "@/app/actions/template-actions";
@@ -49,6 +50,7 @@ export const SERVER_ACTION_MODULES: Record<string, ActionModule> = {
   "app/actions/node-sheet-actions": nodeSheetActions,
   "app/actions/page-location-actions": pageLocationActions,
   "app/actions/page-order-actions": pageOrderActions,
+  "app/actions/password-actions": passwordActions,
   "app/actions/recording-deletion-actions": recordingDeletionActions,
   "app/actions/share-actions": shareActions,
   "app/actions/template-actions": templateActions,

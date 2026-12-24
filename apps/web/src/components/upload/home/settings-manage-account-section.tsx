@@ -6,12 +6,13 @@ import { PLAN_CONFIGS, type AccountPlan, type BillingPlanId } from "@/lib/accoun
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import { purchaseUiHidden } from "@/lib/purchase-ui";
 import type { SettingsUser } from "./home-types";
-import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
 import {
   PlanPickerSection,
+  type BillingCycle,
   type PlanPickerView,
 } from "./settings-plan-picker";
-import { useSuitePlanSync } from "./use-suite-plan-sync";
+import { UsagePanel } from "./settings-usage-panel";
+import { useSuiteCheckout, useSuitePlanSync } from "./use-suite-plan-sync";
 
 /** The plan by name, for the phone app (Survey's native-plan-status card). */
 function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
@@ -23,18 +24,50 @@ function PlanName({ plan, company }: { plan: AccountPlan; company?: string }) {
   );
 }
 
+type BillingAnswer = { ok: true; url?: string } | { ok: false; reason: string };
+
+const SUBSCRIPTION_TABS = [
+  { id: "manage", label: "Manage subscription" },
+  { id: "usage", label: "Usage" },
+] as const;
+type SubscriptionTab = (typeof SUBSCRIPTION_TABS)[number]["id"];
+
+/** Survey's .account-subscription-tabs: two pressed-or-not buttons on a line. */
+function SubscriptionTabs({ tab, onPick }: { tab: SubscriptionTab; onPick: (tab: SubscriptionTab) => void }) {
+  return (
+    <div className="mb-4 mt-1 flex gap-2 border-b border-[var(--border)]">
+      {SUBSCRIPTION_TABS.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={tab === id}
+          data-plain-states=""
+          onClick={() => onPick(id)}
+          className={`-mb-px border-b-2 px-4 py-2 text-[13px] font-medium transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:bg-[var(--hover-ground)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus)] active:bg-[var(--pressed-ground)] active:duration-0 pointer-coarse:min-h-[44px] ${
+            tab === id
+              ? "cursor-default border-b-[var(--accent)] text-[var(--ink)]"
+              : "cursor-pointer border-b-transparent text-[var(--text-3)]"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ManageAccountSection({
   user,
   workspace,
-  onWorkspaceChanged,
 }: {
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
-  onWorkspaceChanged?: () => Promise<void> | void;
 }) {
   const [pending, startBillingTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [planView, setPlanView] = useState<PlanPickerView>("tiers");
+  const [tab, setTab] = useState<SubscriptionTab>("manage");
+  const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const [companyName, setCompanyName] = useState(workspace?.name ?? "");
   // A Company's bill is its owner's: other members see no billing button.
   const canManageBilling = workspace
@@ -46,30 +79,38 @@ export function ManageAccountSection({
   // Opening Subscription checks the plan again (KAL-856); Home checks it
   // when Walkthru opens.
   useSuitePlanSync(!isDeveloper);
+  const suiteCheckout = useSuiteCheckout();
 
   async function openBillingEndpoint(
     endpoint: "checkout" | "portal",
     billingPlanId: BillingPlanId = "pro_50",
+    billingCycle?: BillingCycle,
   ) {
     setError(null);
     startBillingTransition(async () => {
-      const response = await fetch(`/api/billing/${endpoint}`, {
-        method: "POST",
-        headers:
-          endpoint === "checkout" || endpoint === "portal"
-            ? { "Content-Type": "application/json" }
-            : undefined,
-        body:
-          endpoint === "checkout"
-            ? JSON.stringify({
-                billingPlanId,
-                companyName: billingPlanId === "enterprise" ? companyName : undefined,
-              })
-            : JSON.stringify({ organizationId: workspace?.id }),
-      });
-      const body = (await response.json()) as
-        | { ok: true; url?: string }
-        | { ok: false; reason: string };
+      let body: BillingAnswer;
+      try {
+        const response = await fetch(`/api/billing/${endpoint}`, {
+          method: "POST",
+          headers:
+            endpoint === "checkout" || endpoint === "portal"
+              ? { "Content-Type": "application/json" }
+              : undefined,
+          body:
+            endpoint === "checkout"
+              ? JSON.stringify({
+                  billingPlanId,
+                  cycle: billingCycle,
+                  companyName: billingPlanId === "enterprise" ? companyName : undefined,
+                })
+              : JSON.stringify({ organizationId: workspace?.id }),
+        });
+        body = (await response.json()) as BillingAnswer;
+      } catch {
+        // Left uncaught, a lost connection takes the whole window down.
+        setError("Couldn’t reach billing. Check your connection and try again.");
+        return;
+      }
       if (!body.ok) {
         setError(body.reason);
         return;
@@ -79,20 +120,39 @@ export function ManageAccountSection({
     });
   }
 
+  if (tab === "usage") {
+    return (
+      <>
+        <SubscriptionTabs tab={tab} onPick={setTab} />
+        <UsagePanel />
+      </>
+    );
+  }
+
   return (
     <>
+      <SubscriptionTabs tab={tab} onPick={setTab} />
+
+      {error ? (
+        <div
+          role="alert"
+          className="mb-4 px-3 py-2 text-[13px]"
+          style={{
+            border: "1px solid var(--destructive)",
+            borderRadius: 8,
+            background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
+            color: "var(--ink)",
+          }}
+        >
+          {error}
+        </div>
+      ) : null}
+
       {/* Survey's one quiet line, only for a fact the cards can't carry. */}
       {isDeveloper ? (
         <p className="mb-[14px] text-[12px] text-[var(--text-3)]">
           Developer account. Every paid feature works, with nothing to pay.
         </p>
-      ) : null}
-
-      {workspace ? (
-        <EnterpriseWorkspaceSection
-          workspace={workspace}
-          onWorkspaceChanged={onWorkspaceChanged}
-        />
       ) : null}
 
       {canManageBilling && !hidesBuying ? (
@@ -117,6 +177,10 @@ export function ManageAccountSection({
         pending={pending}
         companyName={companyName}
         hasWorkspace={Boolean(workspace)}
+        cycle={cycle}
+        suiteCheckout={suiteCheckout}
+        onCycleChange={setCycle}
+        onStartTrial={() => openBillingEndpoint("checkout", "pro_50", cycle)}
         onViewChange={setPlanView}
         onCompanyNameChange={setCompanyName}
         onSelectProTier={(billingPlanId) =>
@@ -124,21 +188,6 @@ export function ManageAccountSection({
         }
         onStartEnterprise={() => openBillingEndpoint("checkout", "enterprise")}
       />}
-
-      {error ? (
-        <div
-          role="alert"
-          className="mt-6 px-3 py-2 text-[13px]"
-          style={{
-            border: "1px solid var(--destructive)",
-            borderRadius: 8,
-            background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
-            color: "var(--ink)",
-          }}
-        >
-          {error}
-        </div>
-      ) : null}
     </>
   );
 }

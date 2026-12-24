@@ -5,6 +5,10 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { readMarkSnapping } from "@/components/viewer/selection/mark-snapping";
 import { snapDrawnPoint } from "@/components/viewer/stroke-layer/draw-snap";
 import { snapRotationDegrees } from "@/components/viewer/selection/rotation";
+import { MeasureScaleDialog } from "@/components/viewer/stroke-layer/measure-scale-dialog";
+import { huggedTextBoxSizePx } from "@/components/viewer/stroke-layer/text-box-layout";
+import { readTextboxAutoFit } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
+import { NewDocumentDialog } from "./new-document-dialog";
 import { AnnotationsSection } from "./settings-annotations-section";
 
 beforeEach(() => localStorage.clear());
@@ -53,4 +57,32 @@ it("changes the step Shift holds a line and a turn to", () => {
   expect(screen.getByRole("radio", { name: "90°" }).getAttribute("aria-checked")).toBe("true");
   expect(angle()).toBe(0);
   expect(snapRotationDegrees(50, true)).toBe(90);
+});
+
+it("starts Set page scale and a new blank document in the units picked", () => {
+  render(<AnnotationsSection />);
+  expect(screen.getByRole("radio", { name: "Imperial" }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(screen.getByRole("radio", { name: "Metric" }));
+  cleanup();
+  render(<MeasureScaleDialog pageNumber={1} pageCount={1} lengthPt={null} currentScale={null} onApply={() => {}} onCalibrate={() => {}} onCancel={() => {}} />);
+  expect(screen.getByRole("radio", { name: "1:100" }).getAttribute("aria-checked")).toBe("true");
+  cleanup();
+  render(<NewDocumentDialog existingNames={[]} onCreate={async () => {}} onClose={() => {}} />);
+  expect(screen.getByRole("button", { name: /^Page size/ }).textContent).toContain("A4");
+});
+
+it("keeps a text box at the size drawn once Fit text boxes to their text is off", () => {
+  render(<AnnotationsSection />);
+  const row = screen.getByRole("switch", { name: "Fit text boxes to their text" });
+  expect(row.getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(row);
+  expect(readTextboxAutoFit()).toBe(false);
+  expect(screen.getByText("Boxes keep the size you draw them. They only grow when the text needs more room.")).toBeTruthy();
+  const drawn = { pageWidth: 800, pageHeight: 1000, fontSizePx: 16, value: "Hi", kind: "text" as const, widthPx: 300, heightPx: 200 };
+  expect(huggedTextBoxSizePx({ ...drawn, keepSize: true })).toEqual({ width: 300, height: 200 });
+  expect(huggedTextBoxSizePx(drawn).width).toBeLessThan(100);
+  // It still grows when the words need more room.
+  const long = huggedTextBoxSizePx({ ...drawn, value: "line\n".repeat(30), keepSize: true });
+  expect(long.width).toBe(300);
+  expect(long.height).toBeGreaterThan(200);
 });

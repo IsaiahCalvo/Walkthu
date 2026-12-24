@@ -13,6 +13,7 @@ import {
   buttonClass,
 } from "@/components/dialog-look";
 import { DialogScrim } from "@/components/dialog-presence";
+import { ValueSelect } from "@/components/ui/value-select";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
@@ -43,6 +44,7 @@ type View =
   | { kind: "connecting" }
   | { kind: "list"; listing: DriveListing }
   | { kind: "opening" }
+  | { kind: "making" }
   | { kind: "saving" }
   // `failed` is the folder that could not be opened or saved in, if any.
   | { kind: "error"; error: string; reconnect?: boolean; failed?: string };
@@ -99,6 +101,8 @@ export function OneDriveSaveDialog({
   heading,
   defaultName,
   bytes,
+  makeFile,
+  formats,
   saveFile,
   onSaved,
   onClose,
@@ -106,14 +110,20 @@ export function OneDriveSaveDialog({
   heading: string;
   defaultName: string;
   bytes?: Uint8Array;
+  /** The formats to pick from, each with the name its file starts as. */
+  formats?: ReadonlyArray<{ value: string; label: string; name: string }>;
+  /** Makes the picked format's bytes, once Save here is pressed. */
+  makeFile?: (format: string) => Promise<Uint8Array>;
   saveFile?: (destination: { name: string; folder: string }) => Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }>;
   onSaved: (saved: { name: string; webUrl: string | null; place: string }) => void;
   onClose: () => void;
 }) {
-  const ending = /\.[a-z0-9]+$/i.exec(defaultName)?.[0] ?? "";
+  const [format, setFormat] = useState(formats?.[0]?.value ?? "");
+  const [name, setName] = useState(defaultName);
+  const startName = formats?.find(({ value }) => value === format)?.name ?? defaultName;
+  const ending = /\.[a-z0-9]+$/i.exec(startName)?.[0] ?? "";
   const [view, setView] = useState<View>({ kind: "checking" });
   const [trail, setTrail] = useState<DrivePlaceChoice[]>(() => [readSavePlace()]);
-  const [name, setName] = useState(defaultName);
   const [scope, setScope] = useState<DriveView>("all");
   const [filter, setFilter] = useState("");
   const [link, setLink] = useState("");
@@ -208,15 +218,28 @@ export function OneDriveSaveDialog({
       return;
     }
     setNameError(null);
-    setView({ kind: "saving" });
     const controller = new AbortController();
     saveAbortRef.current = controller;
+    let file = bytes;
+    if (makeFile) {
+      setView({ kind: "making" });
+      try {
+        file = await makeFile(format);
+      } catch (caught) {
+        if (!controller.signal.aborted) {
+          setView({ kind: "error", error: caught instanceof Error ? caught.message : "Could not make the file. Try again." });
+        }
+        return;
+      }
+      if (controller.signal.aborted) return;
+    }
+    setView({ kind: "saving" });
     const destination = { name: fileName, folder: here.folder };
-    if (bytes) stopSaveWith(bytes, controller.signal);
+    if (file) stopSaveWith(file, controller.signal);
     const saved = saveFile
       ? await saveFile(destination)
-      : bytes
-        ? await saveToOneDrive(createClient(), { ...destination, bytes })
+      : file
+        ? await saveToOneDrive(createClient(), { ...destination, bytes: file })
         : { error: "There is no file to save." };
     // Cancelled (or the dialog closed) while saving: say nothing more.
     if (controller.signal.aborted) return;
@@ -275,6 +298,26 @@ export function OneDriveSaveDialog({
           {saveFile && view.kind === "saving" ? null : <DialogCloseButton onClick={onClose} touchTarget />}
         </div>
 
+        {formats && formats.length > 1 ? (
+          <div className="px-[18px] pb-3">
+            <span className={`${DIALOG_LABEL} mb-1.5 block`}>Format</span>
+            <ValueSelect
+              label="Format"
+              value={format}
+              options={formats}
+              disabled={view.kind === "making" || view.kind === "saving"}
+              onChange={(next) => {
+                // A name you typed stays, with the new format's ending.
+                const from = startName;
+                const to = formats.find(({ value }) => value === next)?.name ?? from;
+                const swap = (current: string) => current.replace(/\.[a-z0-9]+$/i, "") + (/\.[a-z0-9]+$/i.exec(to)?.[0] ?? "");
+                setFormat(next);
+                setName((current) => (current === from ? to : swap(current)));
+              }}
+              className="w-full"
+            />
+          </div>
+        ) : null}
         <label className="block border-b border-[var(--rule)] px-[18px] pb-3">
           <span className={`${DIALOG_LABEL} mb-1.5 block`}>Name</span>
           <input
@@ -291,9 +334,9 @@ export function OneDriveSaveDialog({
           </p>
         ) : null}
 
-        {view.kind === "checking" || view.kind === "opening" || view.kind === "saving" ? (
+        {view.kind === "checking" || view.kind === "opening" || view.kind === "making" || view.kind === "saving" ? (
           <p className="my-auto px-[18px] py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-            {view.kind === "saving" ? "Saving…" : view.kind === "opening" ? "Opening…" : "Checking your Microsoft sign-in…"}
+            {view.kind === "saving" ? "Saving…" : view.kind === "making" ? "Making the file…" : view.kind === "opening" ? "Opening…" : "Checking your Microsoft sign-in…"}
           </p>
         ) : null}
 

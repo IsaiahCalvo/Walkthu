@@ -23,6 +23,7 @@
 // memory/feedback_debug_when_asking_test.md.
 
 import { createContext, useContext } from "react";
+import type { SharedLinkData } from "@/lib/pdf-export/shared-link-source";
 
 export type ViewerMode = "edit" | "readonly";
 
@@ -43,6 +44,8 @@ export type ViewerModeContextValue = {
   locked?: boolean;
   /** Here through an Editor invite (#645): edits, but only the owner shares. */
   editInvite?: boolean;
+  /** A public view-only link: what the page was sent. Its exports are made from this. */
+  sharedLink?: SharedLinkData;
 };
 
 const ViewerModeContext = createContext<ViewerModeContextValue>({

@@ -11,10 +11,12 @@ import { useEffect, useState } from "react";
 import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash, guestLinkUrl, readGuestLink } from "@/lib/guest-links";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
 import { buttonClass } from "@/components/upload/home/home-control-classes";
+import { LinkPasswordForm } from "@/components/link-password-form";
+import { isLinkPasswordStatus, isMissingFunction, linkPasswordMessage, type LinkPasswordStatus } from "@/lib/link-password";
 import { createClient } from "@/utils/supabase/client";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
-type Redeemed = { walkthrough_id: string };
+type Redeemed = { status?: string; walkthrough_id?: string };
 
 // "Sign in instead" leaves for /auth and comes back to /guest. The secret
 // rides along in this tab's sessionStorage, never in a URL a server sees.
@@ -45,6 +47,8 @@ export function GuestJoin() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set once the link has asked for its password.
+  const [asked, setAsked] = useState<Exclude<LinkPasswordStatus, "ok"> | null>(null);
   const needsAccount = useGuestNeedsAccount();
 
   useEffect(() => {
@@ -76,6 +80,26 @@ export function GuestJoin() {
     };
   }, []);
 
+  /** Joins and opens the walkthrough, or says what the link's password still needs. */
+  async function redeem(as: string, password: string | null): Promise<LinkPasswordStatus> {
+    const supabase = createClient();
+    let { data, error: redeemError } = await supabase.rpc("redeem_walkthrough_guest_link_checked", {
+      p_token: token,
+      p_name: as,
+      p_password: password,
+    });
+    if (isMissingFunction(redeemError)) {
+      ({ data, error: redeemError } = await supabase.rpc("redeem_walkthrough_guest_link", { p_token: token, p_name: as }));
+    }
+    const row = (Array.isArray(data) ? data[0] : data) as Redeemed | null | undefined;
+    if (!redeemError && isLinkPasswordStatus(row?.status) && row.status !== "ok") return row.status;
+    if (redeemError || !row?.walkthrough_id) {
+      throw new Error(redeemError?.message || "This guest link has ended or was turned off.");
+    }
+    window.location.replace(`/walkthroughs/${encodeURIComponent(row.walkthrough_id)}`);
+    return "ok";
+  }
+
   async function join(event: React.FormEvent) {
     event.preventDefault();
     if (!token) return;
@@ -102,15 +126,11 @@ export function GuestJoin() {
         }
         setSignedIn(true);
       }
-      const { data, error: redeemError } = await supabase.rpc("redeem_walkthrough_guest_link", {
-        p_token: token,
-        p_name: clean,
-      });
-      const row = (Array.isArray(data) ? data[0] : data) as Redeemed | null | undefined;
-      if (redeemError || !row?.walkthrough_id) {
-        throw new Error(redeemError?.message || "This guest link has ended or was turned off.");
-      }
-      window.location.replace(`/walkthroughs/${encodeURIComponent(row.walkthrough_id)}`);
+      const status = await redeem(clean, null);
+      if (status === "ok") return;
+      // Signed in now; the link wants its password next.
+      setAsked(status);
+      setBusy(false);
     } catch (err) {
       setError(failureWords("Could not open the guest link.", err));
       setBusy(false);
@@ -128,6 +148,10 @@ export function GuestJoin() {
         </p>
       </section>
     );
+  }
+
+  if (asked) {
+    return <LinkPasswordForm startError={linkPasswordMessage(asked)} send={(password) => redeem(cleanGuestName(name), password)} />;
   }
 
   // No guests without an account right now: ask for the sign-in at once, not

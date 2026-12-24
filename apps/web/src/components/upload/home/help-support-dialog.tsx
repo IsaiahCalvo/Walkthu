@@ -45,6 +45,18 @@ const TROUBLE_TIPS = [
   "Can't sign in? Close other Walkthru tabs, then sign in again.",
 ] as const;
 
+/** More help: the same rows, words and order in Survey, Walkthru and Plot
+ * (KAL-1001, Survey's src/help/helpSupport.js). */
+const HELP_LINKS = [
+  { id: "docs", label: "Docs", note: "How each part of Walkthru works", url: "https://kalvoe.com/docs/walkthru" },
+  { id: "faq", label: "Questions and answers", note: "Answers to common questions", url: "https://survey.kalvoe.com/faq/" },
+  { id: "email", label: "Email us", note: LEGAL_CONTACT_EMAIL, url: `mailto:${LEGAL_CONTACT_EMAIL}` },
+  { id: "status", label: "Service status", note: "Is everything up right now?", url: "https://survey.kalvoe.com/status/" },
+  { id: "whats-new", label: "What's new", note: "Recent changes", url: "https://survey.kalvoe.com/whats-new/" },
+  { id: "privacy", label: "Privacy", note: "What we keep and why", url: "https://kalvoe.com/privacy" },
+  { id: "terms", label: "Terms", note: "The terms of use", url: "https://kalvoe.com/terms" },
+] as const;
+
 /**
  * Help & support from the account menu, Survey's (src/help/HelpSupportDialog):
  * a 420px card with Getting started, Something not working? (and Reload),
@@ -63,6 +75,14 @@ function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void 
   const keepFocus = useDialogFocus(card);
   // The first control, the x, takes focus, as in every Survey dialog.
   useLayoutEffect(() => card.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true }), []);
+  // Closed: the menu row that opened it is gone, so focus goes back to your
+  // picture, as Settings gives it back.
+  useEffect(() => {
+    if (!leaving) return;
+    const at = document.activeElement;
+    if (at && at !== document.body && !card.current?.contains(at)) return;
+    document.querySelector<HTMLElement>('button[aria-label="Open account menu"]')?.focus({ preventScroll: true });
+  }, [leaving]);
   const pressedGround = useRef(false);
   return (
     <div
@@ -115,14 +135,21 @@ function HelpCard({ leaving, onClose }: { leaving: boolean; onClose: () => void 
             Reload Walkthru
           </button>
           <h3 className="mb-1.5 mt-3.5 text-[12px] font-semibold text-[var(--ink)]">More help</h3>
-          <a
-            href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=${encodeURIComponent("Walkthru help")}`}
-            data-help-link="email"
-            className="flex items-baseline justify-between gap-2.5 rounded-[6px] border border-[var(--rule)] px-2.5 py-[7px] text-[var(--ink)] no-underline"
-          >
-            <span className="font-semibold">Email us</span>
-            <span className="text-[11px] text-[var(--ink-muted)]">Questions, problems and ideas</span>
-          </a>
+          <div className="grid gap-1.5">
+            {HELP_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-help-link={link.id}
+                className="flex items-baseline justify-between gap-2.5 rounded-[6px] border border-[var(--rule)] px-2.5 py-[7px] text-[var(--ink)] no-underline transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+              >
+                <span className="font-semibold">{link.label}</span>
+                <span className="text-[11px] text-[var(--ink-muted)]">{link.note}</span>
+              </a>
+            ))}
+          </div>
           <p className="mt-3.5 text-[11px] text-[var(--ink-muted)]" data-help-version="">{accountMenuFooterLine()}</p>
         </div>
         <div className={DIALOG_FOOT}>

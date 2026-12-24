@@ -9,6 +9,10 @@ import {
 import type { RawAnnotation } from "./details-mappers";
 import type { StorageUrlSigner } from "./storage-urls";
 
+// These links have no password; the check itself is share-link-password-server.test.ts.
+const openShareLink = vi.hoisted(() => vi.fn(async () => ({ status: "ok" as string })));
+vi.mock("@/lib/share-link-password-server", () => ({ openShareLink }));
+
 vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(),
 }));
@@ -244,6 +248,15 @@ describe("public share saved annotations (#574)", () => {
     const revokedRes = await handleSharedWalkthroughDataRequest("revoked-share-token");
     expect(revokedRes.status).toBe(404);
     expect(revokedFrom).not.toHaveBeenCalled();
+  });
+
+  it("reads nothing before the link's password is typed", async () => {
+    createSupabaseAdminClientMock.mockClear();
+    openShareLink.mockResolvedValueOnce({ status: "password" });
+    expect((await handleSharedWalkthroughDataRequest("locked-token")).status).toBe(401);
+    openShareLink.mockResolvedValueOnce({ status: "unknown" });
+    expect((await handleSharedWalkthroughDataRequest("locked-token")).status).toBe(503);
+    expect(createSupabaseAdminClientMock).not.toHaveBeenCalled();
   });
 
   it("fails closed with no annotations when the RPC does not return the annotations column", async () => {

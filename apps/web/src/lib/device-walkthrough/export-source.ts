@@ -1,4 +1,4 @@
-// What Download PDF and Print need for a no-account file (KAL-666): the
+// What Export PDF and Print need for a no-account file (KAL-666): the
 // marks and the file's bytes, read from this browser's storage instead of
 // the server.
 

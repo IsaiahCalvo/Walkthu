@@ -1,6 +1,6 @@
 import PowerPoint from "pptxgenjs";
 
-export const PPTX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+export { PPTX_FILE_TYPE as PPTX_CONTENT_TYPE } from "./walk-file-formats";
 
 export type PlanSlide = { title: string; data: string; width: number; height: number };
 export type NodeSlide = { id?: string; name: string; category: string; plan: string; page: string; notes: string };

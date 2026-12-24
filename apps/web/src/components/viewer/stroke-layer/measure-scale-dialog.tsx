@@ -17,6 +17,7 @@ import {
   type MeasureUnit,
   type PaperUnit,
 } from "@/lib/measure/measure-scale";
+import { readUnits } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 import {
   CUSTOM_SCALE_TITLE_MAX,
   DECIMAL_PRECISIONS,
@@ -88,9 +89,12 @@ export function MeasureScaleDialog({
 }) {
   const calibrating = lengthPt !== null && lengthPt > 0;
   const [real, setReal] = useState("");
-  const [unit, setUnit] = useState<MeasureUnit>(currentScale?.unit ?? "ft");
+  // With no scale yet, it starts from the Units picked in Settings > Annotations.
+  const [metric] = useState(() => readUnits() === "metric");
+  const startUnit = currentScale?.unit ?? (metric ? "m" : "ft");
+  const [unit, setUnit] = useState<MeasureUnit>(startUnit);
   const [preset, setPreset] = useState<string>(
-    () => MEASURE_PRESETS.find((each) => each.label === currentScale?.label)?.id ?? "1/4",
+    () => MEASURE_PRESETS.find((each) => each.label === currentScale?.label)?.id ?? (metric ? "1:100" : "1/4"),
   );
   const [recent] = useState(() => loadRecentMeasureScales());
   const [recentPick, setRecentPick] = useState<number | null>(null);
@@ -105,7 +109,7 @@ export function MeasureScaleDialog({
         !MEASURE_PRESETS.some((each) => each.label === currentScale?.label)),
   );
   const [display, setDisplay] = useState<MeasureDisplay>(
-    () => currentScale?.display ?? displayForScaleUnit(currentScale?.unit ?? "ft"),
+    () => currentScale?.display ?? displayForScaleUnit(startUnit),
   );
   const [precision, setPrecision] = useState(() => normalizeMeasurePrecision(display, currentScale?.precision));
   const [typed] = useState(() => (custom ? customScaleInputs(currentScale) : null));

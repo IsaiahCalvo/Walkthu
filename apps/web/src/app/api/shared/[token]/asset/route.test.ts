@@ -3,6 +3,11 @@ import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { GET, HEAD } from "./route";
 
+// These links have no password unless a test says so; the check itself is
+// share-link-password-server.test.ts.
+const openShareLink = vi.hoisted(() => vi.fn(async () => ({ status: "ok" as string })));
+vi.mock("@/lib/share-link-password-server", () => ({ openShareLink }));
+
 vi.mock("@/lib/r2/r2-reads", () => ({
   resolveR2ProxyReadUrl: vi.fn(async () => null),
 }));
@@ -65,6 +70,18 @@ describe("public shared asset proxy", () => {
       "https://storage.example/signed",
       expect.objectContaining({ method: "GET", cache: "no-store" }),
     );
+  });
+
+  it("gives no file of a link whose password was not typed", async () => {
+    mockStorageSigning(STORAGE_PATH, "media-1.jpg");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    for (const status of ["password", "unknown"]) {
+      openShareLink.mockResolvedValueOnce({ status });
+      const response = await GET(assetRequest(undefined, STORAGE_PATH), shareContext());
+      expect(response.status).toBe(404);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("streams an authorized PDF whose storage path contains spaces", async () => {

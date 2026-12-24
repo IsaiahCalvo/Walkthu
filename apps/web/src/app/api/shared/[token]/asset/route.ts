@@ -1,4 +1,5 @@
 import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
+import { openShareLink } from "@/lib/share-link-password-server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import {
   rowsFromPublicShareBundle,
@@ -71,8 +72,12 @@ async function serveSharedAsset(
     return new Response(headOnly ? null : "Bad asset path", { status: 400 });
   }
 
-  const asset = await resolvePublicShareAsset(token, storagePath);
-  if (!asset) {
+  const [asset, link] = await Promise.all([
+    resolvePublicShareAsset(token, storagePath),
+    openShareLink(token, { cookieHeader: request.headers.get("cookie") }),
+  ]);
+  // A link with a password gives nothing before it, not even whether a file is there.
+  if (!asset || link.status !== "ok") {
     return new Response(headOnly ? null : "Asset not found", { status: 404 });
   }
 

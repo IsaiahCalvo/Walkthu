@@ -5,9 +5,9 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { ViewerShareMenu } from "./viewer-share-menu";
 
 const starts = vi.fn();
-vi.mock("./pdf-export-button", () => ({
-  PdfExportButton: ({ mode = "download", startNow }: { mode?: string; startNow?: boolean }) => {
-    if (startNow) starts(mode);
+vi.mock("./pdf-print-item", () => ({
+  PdfPrintItem: ({ startNow }: { startNow?: boolean }) => {
+    if (startNow) starts("print");
     return null;
   },
 }));

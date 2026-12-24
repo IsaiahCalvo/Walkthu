@@ -22,7 +22,7 @@ it("Escape on an open role list closes the list, not Settings", () => {
         preferences: DEFAULT_USER_PREFERENCES, accountPlan: "enterprise", billingPlanId: "enterprise",
       }}
       workspace={workspace}
-      section="subscription"
+      section="company"
       onClose={onClose}
     />,
   );

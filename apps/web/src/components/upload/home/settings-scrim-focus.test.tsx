@@ -28,7 +28,7 @@ function Home() {
   const [open, setOpen] = useState(true);
   return (
     <>
-      <button type="button" aria-label="Account menu">O</button>
+      <button type="button" aria-label="Open account menu">O</button>
       {open ? <SettingsView user={user} workspace={null} onClose={() => setOpen(false)} /> : null}
     </>
   );
@@ -47,7 +47,7 @@ describe("A click outside a dialog keeps the focus hand-back (tester on 994)", (
     expect(screen.queryByRole("dialog")).not.toBeNull();
     fireEvent.click(scrim);
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Account menu" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open account menu" }));
   });
 
   it("New template: the scrim's mousedown is held back too", () => {

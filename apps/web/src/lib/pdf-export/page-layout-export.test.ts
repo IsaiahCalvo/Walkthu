@@ -252,3 +252,31 @@ describe("page order in exported PDFs", () => {
     expect(pages.slice(1, 4).map((page) => Boolean(page.node.Contents()))).toEqual([true, false, false]);
   });
 });
+
+describe("Export PDF's pages and Plain (KAL-1001)", () => {
+  it("keeps only the picked pages, counted as shown, and takes the PDF's own marks off a plain copy", async () => {
+    const doc = await PDFDocument.load(await threePagePdf());
+    const mark = (Subtype: string) => doc.context.register(doc.context.obj({ Type: "Annot", Subtype, Rect: [0, 0, 9, 9] }));
+    for (const page of doc.getPages()) page.node.set(PDFName.of("Annots"), doc.context.obj([mark("Square"), mark("Link")]));
+    const source = await doc.save({ useObjectStreams: false });
+    const layout = {
+      floorId,
+      assetId,
+      // Shown: CHARLIE, ALPHA. Page 1 is CHARLIE.
+      order: [
+        { floorId, assetId, pageIndex: 2 },
+        { floorId, assetId, pageIndex: 0 },
+        { floorId, assetId, pageIndex: 1, hidden: true as const },
+      ],
+      pages: [1],
+    };
+    const subtypes = async (plain: boolean) => {
+      const result = (await bakeAnnotationsIntoPdf(source, {}, { returnAudit: true, pageLayout: { ...layout, plain } })) as BakeResult;
+      expect(await pageWidths(result.bytes)).toEqual([207]);
+      const annots = (await PDFDocument.load(result.bytes)).getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+      return Array.from({ length: annots.size() }, (_, i) => annots.lookup(i, PDFDict).get(PDFName.of("Subtype"))?.toString());
+    };
+    expect(await subtypes(false)).toEqual(["/Square", "/Link"]);
+    expect(await subtypes(true)).toEqual(["/Link"]);
+  });
+});

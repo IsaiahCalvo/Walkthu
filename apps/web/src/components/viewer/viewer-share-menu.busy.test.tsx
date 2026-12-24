@@ -3,18 +3,18 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 
-vi.mock("./pdf-export-button", () => ({ PdfExportButton: () => null }));
+vi.mock("./pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 vi.mock("./share-modal", () => ({ ShareModal: () => null }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-it.each(["Download Excel (.xlsx)", "Download node list"])("guards both formats while %s is in progress", async (name) => {
+it.each(["Export Excel (.xlsx)", "Export node list (.csv)"])("guards both formats while %s is in progress", async (name) => {
   let resolve!: (value: Response) => void;
   const pending = new Promise<Response>((finish) => { resolve = finish; });
   const request = vi.fn(() => pending);
   vi.stubGlobal("fetch", request);
   render(<ViewerShareMenu walkthroughId="walk" title="Test" floors={[]} activeFloorId={null} />);
   fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-  const rows = ["Download Excel (.xlsx)", "Download node list"].map(label => screen.getByRole("menuitem", { name: label }));
+  const rows = ["Export Excel (.xlsx)", "Export node list (.csv)"].map(label => screen.getByRole("menuitem", { name: label }));
   fireEvent.click(screen.getByRole("menuitem", { name }));
   for (const row of rows) {
     expect(row.getAttribute("aria-disabled")).toBe("true");

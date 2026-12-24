@@ -1,7 +1,7 @@
 "use client";
 
 import { useBackLayer } from "@/lib/back-layer";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
@@ -44,8 +44,8 @@ import { deleteModeFor, deleteReasonFor, useDocumentsBulk } from "./documents-bu
 import { useDocumentLock } from "./use-document-lock";
 import { useOfflineCopy } from "./use-offline-copy";
 import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage, type RowDrag } from "./document-drag";
-import type { RowMenuAt } from "./home-row-menu";
-import { SelectModeBar, SelectToggle } from "./select-mode-bar";
+import { HomeRowMenu, type RowMenuAt, type RowMenuItem } from "./home-row-menu";
+import { SelectModeBar, SelectToggle, type SelectAction } from "./select-mode-bar";
 import { FileDropVeil } from "./file-drop-veil";
 import { SelectionPane } from "./selection-pane";
 import { SwipeActionsRow } from "./swipe-actions-row";
@@ -81,6 +81,20 @@ const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.
 export const PLAN_FILE_ACCEPT =
   ".vsdx,.pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";
 
+/** Documents with no account (KAL-1001): the same page over the files kept on
+ * this device, with what needs an account saying so (device/guest-home.tsx). */
+export type HomeDevice = {
+  /** Over the rows: where these files live. */
+  notice: ReactNode;
+  /** The empty page's second button. */
+  sample: { busy: boolean; open: () => void };
+  selectActions: (docs: Walkthrough[]) => SelectAction[];
+  menuItems: (walkthrough: Walkthrough) => RowMenuItem[];
+  onMenu: (key: string, walkthrough: Walkthrough) => void;
+  onShare: () => void;
+  onLabels: () => void;
+  onDownload: (docs: Walkthrough[]) => void;
+};
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
@@ -119,6 +133,7 @@ export function HomeIndex({
   onUploadMany,
   onNewImport,
   uploading = false,
+  device,
 }: {
   initialUpdatedAtReferenceTimeMs: number;
   /** The phone header's first row (the rail's), where the count and
@@ -170,6 +185,7 @@ export function HomeIndex({
   onNewImport?: () => void;
   /** A file is going up: New / Import says so and waits. */
   uploading?: boolean;
+  device?: HomeDevice;
 }) {
   const [density, setDensity] = useHomeDensity();
   const [columns, setColumns] = useHomeColumns();
@@ -228,7 +244,7 @@ export function HomeIndex({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [over]);
-  const openCardMenu = onWalkthroughAction
+  const openCardMenu = onWalkthroughAction || device
     ? (walkthroughId: string) =>
         (at: RowMenuAt) => {
           // A right-click (not a finger's hold) picks and previews its row
@@ -274,8 +290,9 @@ export function HomeIndex({
   const openLabels = useCallback((docs: readonly Walkthrough[], anchor: AnchorRect, opener: HTMLElement | null = null) => {
     if (!docs.length) return;
     setCardMenu(null);
-    setLabelPopover({ ids: docs.map(({ id }) => id), anchor, opener });
-  }, []);
+    if (device) device.onLabels();
+    else setLabelPopover({ ids: docs.map(({ id }) => id), anchor, opener });
+  }, [device]);
   const bulk = useDocumentsBulk({
     userId,
     listedIds,
@@ -502,6 +519,10 @@ export function HomeIndex({
       onColumns={setColumns}
     />
   );
+  const selectActions = (docs: Walkthrough[]) =>
+    device ? device.selectActions(docs) : bulk.selectActions(docs, { onDuplicated: () => setSelection(new Set()) });
+  // Files on this device have nothing on the server to fetch ahead.
+  const openIntent = (w: Walkthrough) => (selectMode || device ? undefined : () => warmWalkthroughOpen(w.id));
   const onToggleAll = () => setSelection(toggleAll(selectedIds, visibleIds));
 
   // A phone lists rows only, as Survey's phone does; the grid is a wider pick.
@@ -514,7 +535,7 @@ export function HomeIndex({
       total={visibleIds.length}
       allSelected={everyPicked}
       onToggleAll={onToggleAll}
-      actions={bulk.selectActions(selectedDocs, { onDuplicated: () => setSelection(new Set()) }).map((action) => ({
+      actions={selectActions(selectedDocs).map((action) => ({
         ...action,
         testId: action.key === "share" ? "share-selected-button" : action.key === "delete" ? "delete-selected-button" : undefined,
       }))}
@@ -613,7 +634,7 @@ export function HomeIndex({
   const paneNode = showSelectionPane ? (
           <SelectionPane
             docs={selectedDocs}
-            actions={bulk.selectActions(selectedDocs, { onDuplicated: () => setSelection(new Set()) })}
+            actions={selectActions(selectedDocs)}
             onClear={() => setSelection(new Set())}
             onExplain={bulk.explain}
             onLeaveFocus={() => {
@@ -630,8 +651,8 @@ export function HomeIndex({
             updatedAtReferenceTimeMs={updatedAtReferenceTimeMs}
             onClose={() => setPreviewOpen(false)}
             onOpen={() => onOpenWalkthrough(previewWalkthrough.id, previewWalkthrough.name)}
-            onShare={onWalkthroughAction ? () => onWalkthroughAction("share", previewWalkthrough) : undefined}
-            onDownload={() => bulk.download([previewWalkthrough])}
+            onShare={device ? device.onShare : onWalkthroughAction ? () => onWalkthroughAction("share", previewWalkthrough) : undefined}
+            onDownload={() => (device ?? { onDownload: bulk.download }).onDownload([previewWalkthrough])}
             labels={labels.of(previewWalkthrough.id)}
             onLabels={(rect, opener) => openLabels([previewWalkthrough], rect, opener)}
             nowMs={updatedAtReferenceTimeMs}
@@ -799,6 +820,7 @@ export function HomeIndex({
           className={`home-ledger-scroll min-h-0 min-w-0 overflow-y-auto ${paneShown ? "border-r border-r-[var(--rule)]" : ""}`}
           data-testid="home-results"
         >
+          {device && !isEmpty ? device.notice : null}
           {showListHeader ? (
             <LedgerHead
               density={density}
@@ -817,6 +839,7 @@ export function HomeIndex({
               onUpload={onNewImport ?? (() => fileInputRef.current?.click())}
               onOneDrive={() => setDriveOpen(true)}
               onJumpToTemplates={onJumpToTemplates}
+              sample={device?.sample}
             />
           ) : viewEmpty ? (
             <SharedViewEmpty view={view} onShowAll={onViewChange ? () => onViewChange("all") : undefined} />
@@ -868,9 +891,7 @@ export function HomeIndex({
                   drag={rowDrag(w)}
                   onClick={onCardClick(w)}
                   onOpen={() => onOpenWalkthrough(w.id, w.name)}
-                  onOpenIntent={
-                    selectMode ? undefined : () => warmWalkthroughOpen(w.id)
-                  }
+                  onOpenIntent={openIntent(w)}
                 />
               ))}
             </div>
@@ -906,9 +927,7 @@ export function HomeIndex({
                     drag={rowDrag(w)}
                     onClick={onCardClick(w)}
                     onOpen={() => onOpenWalkthrough(w.id, w.name)}
-                    onOpenIntent={
-                      selectMode ? undefined : () => warmWalkthroughOpen(w.id)
-                    }
+                    onOpenIntent={openIntent(w)}
                   />
                 </SwipeActionsRow>
               ))}
@@ -945,7 +964,17 @@ export function HomeIndex({
         ) : paneNode}
         {over ? <FileDropVeil label="Drop files to upload" hint="They’ll be added to Documents" /> : null}
       </section>
-      {onWalkthroughAction ? (
+      {device ? (
+        <HomeRowMenu
+          at={cardMenu && menuRow ? cardMenu : null}
+          label={menuRow ? `Actions for ${menuRow.name}` : ""}
+          items={menuRow ? device.menuItems(menuRow) : []}
+          onClose={closeCardMenu}
+          onPick={(key) => {
+            if (menuRow) device.onMenu(key, menuRow);
+          }}
+        />
+      ) : onWalkthroughAction ? (
         <WalkthroughCardMenu
           menu={cardMenu && menuDocs.length ? cardMenu : null}
           count={Math.max(1, menuDocs.length)}
@@ -1082,6 +1111,7 @@ function FirstWalkthrough({
   uploadDisabled,
   onUpload,
   onJumpToTemplates,
+  sample,
 }: {
   templateCount: number;
   uploadDisabled: boolean;
@@ -1089,6 +1119,8 @@ function FirstWalkthrough({
   onUpload: () => void;
   onOneDrive?: () => void;
   onJumpToTemplates: () => void;
+  /** With no account: a drawing to try, as Survey's empty page has. */
+  sample?: HomeDevice["sample"];
 }) {
   return (
     <HomeEmptyState
@@ -1100,8 +1132,10 @@ function FirstWalkthrough({
       actionLabel="New / Import"
       onAction={onUpload}
       actionDisabled={uploadDisabled}
-      secondaryLabel={templateCount > 0 ? `Templates (${templateCount})` : "Set up a template"}
-      onSecondary={onJumpToTemplates}
+      secondaryLabel={sample
+        ? sample.busy ? "Opening sample…" : "Try a sample drawing"
+        : templateCount > 0 ? `Templates (${templateCount})` : "Set up a template"}
+      onSecondary={sample ? sample.open : onJumpToTemplates}
     />
   );
 }

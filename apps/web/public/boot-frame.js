@@ -1,10 +1,11 @@
 // Runs before the first paint, from index.html's head (#954). An inline
 // script would need its own CSP hash, so it lives here under 'self'.
-// Only where the tab strip will show: Home or a walk, for someone
-// signed in (the sign-in cookie, kalvoe-shared-auth-storage.ts). Anyone
-// else sees the ground, never a strip that then goes away. The page for no
-// account (/try) has no strip: it only names itself, so rail-paint.js can draw
-// its side menu as it last stood (KAL-999).
+// Only where the tab strip will show: Home or a walk for someone signed in
+// (the sign-in cookie, kalvoe-shared-auth-storage.ts), and Home over this
+// device's files for a visitor with no account (/ and /try, KAL-1001).
+// Anywhere else shows the ground, never a strip that then goes away. The
+// visitor's Home is named "try", so rail-paint.js keeps its drawing apart from
+// an account's (KAL-999).
 (function () {
   try {
     var bootPath = location.pathname;
@@ -22,7 +23,10 @@
       Object.keys(window.localStorage).forEach(function (key) {
         if (key.indexOf("kalvoe.railPaint.") === 0 && key.indexOf(":try:") < 0) window.localStorage.removeItem(key);
       });
-      if (/^\/try\/?$/.test(bootPath) && !/[?&]file=/.test(location.search)) document.documentElement.setAttribute("data-boot-page", "try");
+      if (/^\/(?:try\/?)?$/.test(bootPath) && !/[?&]file=/.test(location.search)) {
+        document.documentElement.setAttribute("data-boot-frame", "shell");
+        document.documentElement.setAttribute("data-boot-page", "try");
+      }
     }
   } catch (error) {}
 })();

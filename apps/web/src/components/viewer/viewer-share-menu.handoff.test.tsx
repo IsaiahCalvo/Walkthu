@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 
-vi.mock("./pdf-export-button", () => ({ PdfExportButton: () => <button role="menuitem">Download PDF</button> }));
+vi.mock("./pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 vi.mock("./share-modal", () => ({ ShareModal: ({ open }: { open: boolean }) => open ? <div>Sharing</div> : null }));
 
 afterEach(() => {
@@ -21,8 +21,8 @@ it("opens the exact requested document's menu once, keeping other URL state and 
   expect(window.location.hash).toBe("#page-3");
   expect(window.history.state).toEqual({ index: 42 });
   expect(screen.queryByText("Sharing")).toBeNull();
-  expect(screen.getByRole("menuitem", { name: "Download Excel (.xlsx)" })).toBeTruthy();
-  expect(screen.getByRole("menuitem", { name: "Download PowerPoint (.pptx)" })).toBeTruthy();
+  expect(screen.getByRole("menuitem", { name: "Export Excel (.xlsx)" })).toBeTruthy();
+  expect(screen.getByRole("menuitem", { name: "Export PowerPoint (.pptx)" })).toBeTruthy();
   fireEvent.keyDown(document, { key: "Escape" });
   first.unmount();
   render(viewer);

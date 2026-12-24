@@ -31,7 +31,7 @@ function Home() {
   bump = () => setTick((n) => n + 1);
   return (
     <>
-      <button type="button" aria-label="Account menu">O</button>
+      <button type="button" aria-label="Open account menu">O</button>
       {/* A fresh onClose each render, as Home passes it. */}
       {open ? <SettingsView user={user} workspace={null} onClose={() => setOpen(false)} /> : null}
     </>
@@ -52,12 +52,12 @@ describe("Settings focus (KAL-917, as Survey)", () => {
     expect(document.activeElement).toBe(field);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Account menu" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open account menu" }));
   });
 
   it("gives focus back to your picture when × closes it", () => {
     render(<StrictMode><Home /></StrictMode>);
     fireEvent.click(screen.getByRole("button", { name: "Close settings" }));
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Account menu" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open account menu" }));
   });
 });

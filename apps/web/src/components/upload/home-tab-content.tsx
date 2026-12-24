@@ -79,8 +79,8 @@ import { labelCounts, useHomeLabels } from "./home/home-labels";
 import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
 import { linkProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
+import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
 import { LibraryPanel } from "./home/library-panel";
-import { DocumentSendDialog } from "./home/document-send-dialog";
 import { importSource, type ImportSource } from "./home/import-source";
 import { NewDocumentDialog } from "./home/new-document-dialog";
 import { NewDocumentPicker } from "./home/new-document-picker";
@@ -90,6 +90,7 @@ import { ProjectsPanel } from "./home/projects-panel";
 import { TemplatesSkeleton } from "./templates/templates-skeleton";
 import { SettingsView, type SettingsSection } from "./home/settings-view";
 import { DialogExitHost } from "@/components/dialog-presence";
+import { OverWalk, useHomeWindowAsked, type HomeWindow } from "@/components/home-over-walk";
 import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -146,7 +147,10 @@ function parseSettingsSection(value: string | null | undefined): SettingsSection
     value === "nodes" ||
     value === "capture" ||
     value === "connected" ||
-    value === "subscription"
+    value === "subscription" ||
+    value === "company" ||
+    value === "crash-reports" ||
+    value === "privacy"
   ) {
     return value;
   }
@@ -262,6 +266,16 @@ function HomeTab({
     if (homeSection !== "settings") setListSection(homeSection);
   }, [homeSection]);
   const shownSection = homeSection === "settings" ? listSection : homeSection;
+  // Asked for from an open walk: drawn over the walk, not over Home.
+  const [overWalk, setOverWalk] = useState<{ which: HomeWindow; open: boolean } | null>(null);
+  useHomeWindowAsked((which) => {
+    setOverWalk({ which, open: true });
+    if (which === "storage") setPicker("storage");
+    else setSettingsSection("general");
+  });
+  if (homeSection === "settings" && overWalk) setOverWalk(null);
+  const settingsOverWalk = homeSection !== "settings" && overWalk?.which === "settings";
+  const settingsOpen = homeSection === "settings" || (settingsOverWalk && overWalk.open);
   const [settingsSection, setSettingsSection] = useState<SettingsSection>(() => {
     return parseSettingsSection(searchParams?.get("tab")) ?? "general";
   });
@@ -320,6 +334,11 @@ function HomeTab({
     }
     const query = params.toString();
     router.replace?.(query ? `/?${query}` : "/", { scroll: false });
+  }
+
+  function closeSettings() {
+    if (homeSection === "settings") selectHomeSection(listSection);
+    else setOverWalk({ which: "settings", open: false });
   }
 
   function openUpgradeSettings() {
@@ -1003,7 +1022,7 @@ function HomeTab({
   );
 
   // Settings fades out over the dialog exit time, as Survey's (KAL-907 round 5).
-  const [settingsShown] = useExitPresence(homeSection === "settings", 120);
+  const [settingsShown] = useExitPresence(settingsOpen, 120);
   // Rename stays for its fade out too (Survey's DialogCard exit).
   const shownRename = useKeptWhileLeaving(renameTarget, DIALOG_EXIT_MS);
   // New / Import stays for its fade out too, showing what it showed.
@@ -1080,7 +1099,7 @@ function HomeTab({
 
       {shownSection === "library" ? <LibraryPanel userId={user.id} phoneHeaderSlot={phoneHeaderSlot} /> : null}
       {shownSection === "archive" && <ArchivePanel phoneHeaderSlot={phoneHeaderSlot} onRestore={() => router.refresh()} onOpenDocuments={() => selectHomeSection("home")} />}
-      {shownPicker && <NewDocumentPicker
+      {shownPicker && <OverWalk on={overWalk?.which === "storage"}><NewDocumentPicker
         open={picker !== null}
         storageOnly={shownPicker === "storage"}
         initialSource={importSource(shownPicker)}
@@ -1099,7 +1118,7 @@ function HomeTab({
           else setMaking("project");
         })()}
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
-      />}
+      /></OverWalk>}
       {making === "document" ? <NewDocumentDialog
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
         onClose={() => setMaking(null)}
@@ -1143,19 +1162,21 @@ function HomeTab({
         </div>
       ) : null}
       {settingsShown ? (
-        // It stays while it fades (leaving); on a phone Back closes it
-        // (components/dialog-presence.tsx).
-        <DialogExitHost onBack={homeSection === "settings" ? () => selectHomeSection(listSection) : undefined}>
+        <OverWalk on={settingsOverWalk}>
+        {/* It stays while it fades (leaving); on a phone Back closes it
+            (components/dialog-presence.tsx). */}
+        <DialogExitHost onBack={settingsOpen ? closeSettings : undefined}>
           <SettingsView
-            leaving={homeSection !== "settings"}
+            leaving={!settingsOpen}
             user={user}
             workspace={workspace}
             section={settingsSection}
             onSectionChange={setSettingsSection}
             onWorkspaceChanged={refreshWorkspace}
-            onClose={() => selectHomeSection(listSection)}
+            onClose={closeSettings}
           />
         </DialogExitHost>
+        </OverWalk>
       ) : null}
       <div
         className="min-h-0 flex-1"
@@ -1228,7 +1249,8 @@ function HomeTab({
       </div>
       {tabsNav ? <PhoneHomeTabs section={shownSection} onChange={selectHomeSection} /> : null}
 
-      {sendTarget && <DocumentSendDialog document={sendTarget.document} app={sendTarget.app} onClose={() => setSendTarget(null)} />}
+      {sendTarget && <SendToAppDialog walkthroughId={sendTarget.document.id} title={sendTarget.document.name} target={sendTarget.app}
+        onClose={() => setSendTarget(null)} onLateNews={(text, kind) => showToast({ text, kind: kind === "error" ? "error" : "warn" })} />}
       {confirmDialog}
       {shownRename ? (
         // It stays while it fades (leaving); on a phone Back closes it

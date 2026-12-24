@@ -54,3 +54,7 @@ export const AUTH_ERROR =
  */
 export const AUTH_NOTE =
   "mt-4 rounded-[6px] border border-[var(--rule)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12.5px] leading-[1.5] text-[var(--ink)]";
+
+/** "Continue without an account": the quietest thing on the card. */
+export const AUTH_NO_ACCOUNT =
+  "cursor-pointer p-2 text-[12px] text-[var(--ink-muted)] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] hover:text-[var(--ink-soft)]";

@@ -10,16 +10,18 @@ import { nodeListFileName } from "@/lib/node-list-export";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { Spinner } from "@/components/spinner";
 import { fileNameFrom, saveBlob } from "./export-download";
-import { PowerPointMenuItems } from "./powerpoint-menu-items";
-import { PdfExportButton } from "./pdf-export-button";
+import { ExportPdfDialog } from "./export-pdf-dialog";
+import { ExportPowerPointItem } from "./export-powerpoint-item";
+import { PdfPrintItem } from "./pdf-print-item";
 import { modalOpen } from "./fit-shortcut-keys";
-import { resolveActivePdfFloor } from "./use-pdf-export";
+import { resolveActivePdfFloor, usePdfExport } from "./use-pdf-export";
 import { ShareModal } from "./share-modal";
 import { useGuestSession } from "@/lib/use-guest-session";
-import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
-import { SavePdfToOneDrive } from "./save-pdf-to-onedrive";
-import { SavePdfToGoogleDrive } from "./save-pdf-to-google-drive";
-import { SendToPlotMenuItem } from "./send-to-plot-menu-item";
+import { JobFileMenuItem } from "./job-file-menu-item";
+import { SaveToOneDriveItem } from "./save-to-onedrive-item";
+import { SaveToGoogleDriveItem } from "./save-to-google-drive-item";
+import { SendToAppDialog, type SendTarget } from "./send-to-app-dialog";
+import { SendToAppRows } from "./send-to-app-rows";
 import { SaveBackToOneDrive } from "./save-back-to-onedrive";
 import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
@@ -31,7 +33,8 @@ import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { PHONE_RAIL_BUTTON, RAIL_MENU_LEFT, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
 import "./phone-rail.css";
 import { useScrollEdges } from "./scroll-more-hint";
-import { DownloadRowIcon, ShareMenuSeparator } from "./share-menu-icons";
+import { FilePdfRowIcon, ListRowIcon, SHARE_MENU_ROW, ShareMenuSeparator, ShareRowIcon, SpreadsheetRowIcon } from "./share-menu-icons";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 
 type Props = {
   walkthroughId: string;
@@ -64,13 +67,16 @@ export function ViewerShareMenu({
   // The menu slides back up and fades on the menu exit time when it closes.
   const [menuShown, menuLeaving] = useExitPresence(menuOpen);
   const [shareOpen, setShareOpen] = useState(false);
+  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
+  const [exportOpen, setExportOpen] = useState(false);
+  const [sendTo, setSendTo] = useState<SendTarget | null>(null);
   const csvPending = useRef(false);
   const [pendingFormat, setPendingFormat] = useState<"xlsx" | "csv" | null>(null);
   const csvBusy = pendingFormat !== null;
   const [csvError, setCsvError] = useState<string | null>(null);
   const csvUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`;
 
-  async function downloadNodeList(event: MouseEvent<HTMLAnchorElement>) {
+  async function exportNodeList(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     if (!menuOpen || csvPending.current || !event.currentTarget.href) return;
     const excel = new URL(event.currentTarget.href).searchParams.get("format") === "xlsx";
@@ -80,17 +86,19 @@ export function ViewerShareMenu({
     try {
       const response = await fetch(excel ? `${csvUrl}?format=xlsx` : csvUrl, { cache: "no-store" });
       if (response.status === 401) {
-        setCsvError("Sign in to download the node list.");
+        setCsvError("Sign in to export the node list.");
         return;
       }
       if (!response.ok || !response.headers.get("content-type")?.startsWith(excel ? XLSX_CONTENT_TYPE : "text/csv")) {
         throw new Error("Node list download failed");
       }
-      const filename = fileNameFrom(response.headers.get("content-disposition"));
-      saveBlob(await response.blob(), filename ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv"));
+      const filename = fileNameFrom(response.headers.get("content-disposition"))
+        ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv");
+      saveBlob(await response.blob(), filename);
+      showToast(`Exported ${filename}`, "success");
       setMenuOpen(false);
     } catch {
-      setCsvError("Could not download the node list. Try again.");
+      setCsvError("Could not export the node list. Try again.");
     } finally {
       csvPending.current = false;
       setPendingFormat(null);
@@ -99,8 +107,14 @@ export function ViewerShareMenu({
   // A guest from a guest edit link edits but never shares.
   const guestSession = useGuestSession();
   // So does someone here through an Editor invite (#645).
-  const editInvite = useViewerMode().editInvite === true;
-  // A PDF opened with no account: Download and Print work, sharing asks
+  const viewer = useViewerMode();
+  const editInvite = viewer.editInvite === true;
+  // View only, by invite or by a public link: a file to keep or print, and
+  // nothing that shares, sends, copies the walk or saves back over it.
+  const viewOnly = viewer.mode === "readonly" && viewer.locked !== true;
+  // With no account there is nothing the server would answer.
+  const publicLink = viewer.sharedLink !== undefined;
+  // A PDF opened with no account: Export PDF and Print work, sharing asks
   // for an account, and there are no nodes to list.
   const deviceFile = useIsDeviceFile();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -142,8 +156,8 @@ export function ViewerShareMenu({
   // (viewer-save-back.tsx), so they keep going wherever Share is drawn, or
   // when it is not. A menu used alone, with no viewer round it, runs its own.
   const viewerSaveBack = useViewerSaveBack();
-  const ownSaveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !viewerSaveBack && !deviceFile });
-  const ownSheet = useNodeSheetSync({ walkthroughId, enabled: !viewerSaveBack && !deviceFile });
+  const ownSaveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !viewerSaveBack && !deviceFile && !viewOnly });
+  const ownSheet = useNodeSheetSync({ walkthroughId, enabled: !viewerSaveBack && !deviceFile && !viewOnly });
   const saveBack = viewerSaveBack?.saveBack ?? ownSaveBack;
   const sheet = viewerSaveBack?.sheet ?? ownSheet;
   const attention = saveBack.needsAttention || sheet.needsAttention;
@@ -174,10 +188,11 @@ export function ViewerShareMenu({
   useEffect(() => {
     if (!menuOpen) return undefined;
     return watchLightPopover({
-      // A dialog a menu item opened (Save to OneDrive) sits outside the menu
-      // but belongs to it: closing the menu would close the dialog too.
+      // A dialog a menu item opened (Save to OneDrive), and the list its
+      // Format opens, sit outside the menu but belong to it: closing the menu
+      // would close the dialog too.
       contains: (target) =>
-        Boolean(rootRef.current?.contains(target) || target.closest("[data-share-menu-dialog]")),
+        Boolean(rootRef.current?.contains(target) || target.closest("[data-share-menu-dialog], .value-select-menu")),
       close: (_event, reason) => {
         setMenuOpen(false);
         if (reason === "escape") triggerRef.current?.focus({ preventScroll: true });
@@ -185,7 +200,7 @@ export function ViewerShareMenu({
     });
   }, [menuOpen]);
 
-  const canShare = !guestSession && !editInvite;
+  const canShare = !guestSession && !editInvite && !viewOnly;
   const shareRow = (
     <button
       type="button"
@@ -195,9 +210,9 @@ export function ViewerShareMenu({
         if (deviceFile) askForAccount("sharing");
         else setShareOpen(true);
       }}
-      className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+      className={SHARE_MENU_ROW}
     >
-      <ShareIcon className="h-4 w-4 shrink-0" />
+      <ShareRowIcon />
       Share…
       {deviceFile ? (
         <span className="ml-auto pl-3 text-[11px] text-[var(--ink-muted)]">Needs an account</span>
@@ -230,54 +245,36 @@ export function ViewerShareMenu({
               : "absolute right-0 top-full mt-2 max-h-[calc(100dvh-64px)] max-w-[min(22rem,calc(100vw-16px))] [&_.menu-row>svg]:h-3.5 [&_.menu-row>svg]:w-3.5 [&_.menu-row>svg]:text-[var(--text-3)]"
             }${rail ? " phone-rail-menu" : ""} z-[90] w-max min-w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]`}
           >
-            {canShare && !deviceFile ? shareRow : null}
-            {/* Groups, each after a line as in Survey's export menu (#900):
-                share, the PDF, PowerPoint, the plan saved back, the node
-                list, then sending to another app. */}
+            {/* One order in all three apps, a thin line between groups: share,
+                send to another app, the files, the clouds, the job file. */}
+            {canShare ? shareRow : null}
+            {canShare ? <ShareMenuSeparator /> : null}
+            {canShare && !deviceFile ? <SendToAppRows onPick={(app) => { setMenuOpen(false); setSendTo(app); }} /> : null}
             {canShare && !deviceFile ? <ShareMenuSeparator /> : null}
-            <PdfExportButton
-              walkthroughId={walkthroughId}
-              floors={floors}
-              activeFloorId={activeFloorId}
-              title={title}
-              inMenu
-              onDone={() => setMenuOpen(false)}
-            />
-            <PdfExportButton
-              walkthroughId={walkthroughId}
-              floors={floors}
-              activeFloorId={activeFloorId}
-              title={title}
-              mode="print"
-              startNow={printNow}
-              inMenu
-              onDone={() => setMenuOpen(false)}
-            />
-            {/* A file with no account: what works now comes first (#739). */}
-            {canShare && deviceFile ? <ShareMenuSeparator /> : null}
-            {canShare && deviceFile ? shareRow : null}
-            {deviceFile ? null : (
-              <SavePdfToOneDrive
-                walkthroughId={walkthroughId}
-                floors={floors}
-                activeFloorId={activeFloorId}
-                title={title}
-              />
-            )}
-            {deviceFile ? null : (
-              <SavePdfToGoogleDrive
-                walkthroughId={walkthroughId}
-                floors={floors}
-                activeFloorId={activeFloorId}
-                title={title}
-              />
-            )}
-            {deviceFile ? null : <ShareMenuSeparator />}
-            {deviceFile ? null : <PowerPointMenuItems walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId} onDone={() => setMenuOpen(false)} />}
-            {deviceFile ? null : <SaveBackToOneDrive saveBack={saveBack} />}
-            {deviceFile ? null : <ShareMenuSeparator />}
-            {deviceFile ? null : (
-              <div>
+            {pdf.canExport ? (
+              <button
+                type="button"
+                role="menuitem"
+                data-testid="pdf-export-button"
+                className={SHARE_MENU_ROW}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setExportOpen(true);
+                }}
+              >
+                <FilePdfRowIcon />
+                Export PDF…
+              </button>
+            ) : null}
+            <PdfPrintItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
+              startNow={printNow} onDone={() => setMenuOpen(false)} />
+            {deviceFile || publicLink ? null : (
+              <>
+                <ExportPowerPointItem walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId}
+                  onDone={(fileName) => {
+                    showToast(`Exported ${fileName}`, "success");
+                    setMenuOpen(false);
+                  }} />
                 <a
                   role="menuitem"
                   href={csvBusy ? undefined : `${csvUrl}?format=xlsx`}
@@ -285,11 +282,11 @@ export function ViewerShareMenu({
                   tabIndex={csvBusy ? -1 : 0}
                   aria-disabled={csvBusy}
                   aria-busy={pendingFormat === "xlsx"}
-                  onClick={downloadNodeList}
-                  className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)]"
+                  onClick={exportNodeList}
+                  className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
                 >
-                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <DownloadRowIcon />}
-                  Download Excel (.xlsx)
+                  {pendingFormat === "xlsx" ? <Spinner className="shrink-0" /> : <SpreadsheetRowIcon />}
+                  Export Excel (.xlsx)
                 </a>
                 <a
                   role="menuitem"
@@ -298,24 +295,30 @@ export function ViewerShareMenu({
                   tabIndex={csvBusy ? -1 : 0}
                   aria-disabled={csvBusy}
                   aria-busy={pendingFormat === "csv"}
-                  onClick={downloadNodeList}
-                  className="menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] aria-disabled:cursor-progress"
+                  onClick={exportNodeList}
+                  className={`${SHARE_MENU_ROW} aria-disabled:cursor-progress`}
                 >
-                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListIcon className="h-4 w-4 shrink-0" />}
-                  Download node list
+                  {pendingFormat === "csv" ? <Spinner className="shrink-0" /> : <ListRowIcon />}
+                  Export node list (.csv)
                 </a>
                 {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}
-              </div>
+                {/* Empty with the clouds off: its line goes with it. */}
+                <ShareMenuSeparator />
+                <div data-share-menu-group="">
+                  <SaveToOneDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
+                  <SaveToGoogleDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
+                  {viewOnly ? null : <SaveBackToOneDrive saveBack={saveBack} />}
+                  {viewOnly ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
+                </div>
+                {canShare ? <ShareMenuSeparator /> : null}
+                {canShare ? <JobFileMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} /> : null}
+              </>
             )}
-            {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
-            {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
-            {deviceFile || guestSession || editInvite ? null : <ShareMenuSeparator />}
-            {deviceFile || guestSession || editInvite ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} onDone={() => setMenuOpen(false)} />}
             <div aria-hidden="true" className="pointer-events-none sticky bottom-0 z-[1] h-0">
               <div
                 data-testid="share-menu-more-below"
                 data-shown={edges.below ? "true" : "false"}
-                className={`absolute inset-x-0 -bottom-1.5 h-10 bg-gradient-to-t from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.below ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-x-0 -bottom-1 h-10 bg-gradient-to-t from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.below ? "opacity-100" : "opacity-0"}`}
               />
             </div>
           </div>
@@ -328,12 +331,12 @@ export function ViewerShareMenu({
             aria-label={attention ? "Share or export: OneDrive needs you" : "Share or export"}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            onClick={(event) => {
+            onClick={(_event) => {
               setMenuOpen((open) => !open);
             }}
             className={`${rail ? PHONE_RAIL_BUTTON : TOP_BAR_BUTTON} relative`}
           >
-            <ShareIcon className="h-4 w-4" />
+            <ShareRowIcon />
             {attention ? (
               // Saving back or the Excel node list stopped on its own to ask
               // something (a file changed in OneDrive, Microsoft needs
@@ -347,6 +350,32 @@ export function ViewerShareMenu({
           </button>
         </span>
       </div>
+      {exportOpen ? (
+        <ExportPdfDialog
+          walkthroughId={walkthroughId}
+          floorId={activeFloorId}
+          fileName={resolveActivePdfFloor(floors, activeFloorId, title)?.fileName ?? title}
+          busy={pdf.status === "working"}
+          error={pdf.status === "error" ? pdf.error : null}
+          onExport={(choice) => pdf.exportActiveFloor("download", activeFloorId, choice)}
+          onClose={() => {
+            setExportOpen(false);
+            triggerRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      ) : null}
+      {sendTo ? (
+        <SendToAppDialog
+          walkthroughId={walkthroughId}
+          title={title}
+          target={sendTo}
+          onLateNews={showToast}
+          onClose={() => {
+            setSendTo(null);
+            triggerRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      ) : null}
       {deviceFile ? null : (
         <ShareModal
           walkthroughId={walkthroughId}
@@ -357,36 +386,5 @@ export function ViewerShareMenu({
         />
       )}
     </>
-  );
-}
-
-function ShareIcon({ className }: { className: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
-    </svg>
-  );
-}
-
-function ListIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 6h11M9 12h11M9 18h11" />
-      <circle cx="4.5" cy="6" r="1" />
-      <circle cx="4.5" cy="12" r="1" />
-      <circle cx="4.5" cy="18" r="1" />
-    </svg>
   );
 }

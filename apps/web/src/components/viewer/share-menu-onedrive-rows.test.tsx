@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 // Stable polish pass (Dec 8): "Make a live Excel node list" and "Choose a
 // location for live Excel" wore one icon, and the OneDrive rows used uneven
-// words. One icon for one thing: choosing a place wears a folder. The words
-// copy Survey's export menu ("Save PowerPoint to OneDrive / SharePoint").
+// words. One icon for one thing: choosing a place wears a folder.
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
@@ -32,13 +31,5 @@ describe("the Share menu's live Excel rows (#949)", () => {
     const choose = screen.getByRole("menuitem", { name: "Choose a location for live Excel" }).querySelector("svg")!;
     expect(make.getAttribute("data-icon")).toBe("sheet");
     expect(choose.getAttribute("data-icon")).toBe("folder-open");
-  });
-});
-
-describe("the Save Excel row (#950)", () => {
-  it("uses Survey's words for a save to OneDrive", async () => {
-    const { SaveNodeListToOneDrive } = await import("./save-node-list-to-onedrive");
-    render(<SaveNodeListToOneDrive walkthroughId="w1" />);
-    expect(screen.getByRole("menuitem", { name: /Save Excel to OneDrive \/ SharePoint/ })).toBeTruthy();
   });
 });

@@ -7,12 +7,15 @@ export function SettingsBlock({
   title,
   sub,
   tone,
+  quietTitle = false,
   showTopBorder: _showTopBorder = true,
   children,
 }: {
   title: string;
   sub?: string;
   tone?: "danger";
+  /** Read out, not drawn: a section whose tab already names it. */
+  quietTitle?: boolean;
   showTopBorder?: boolean;
   children: ReactNode;
 }) {
@@ -24,7 +27,7 @@ export function SettingsBlock({
       style={{ borderColor: "var(--rule)" }}
     >
       <h3
-        className="mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]"
+        className={quietTitle ? "sr-only" : "mb-4 text-[15px] font-bold [line-height:normal] tracking-[-0.02em]"}
         style={{ color: tone === "danger" ? "var(--danger-text)" : "var(--ink)" }}
       >
         {title}
@@ -137,7 +140,7 @@ export function Segment<T extends string>({
 }: {
   value: T;
   onChange: (v: T) => void;
-  options: ReadonlyArray<{ id: T; label: string; disabled?: boolean }>;
+  options: ReadonlyArray<{ id: T; label: ReactNode; disabled?: boolean }>;
   /** sm: Survey's ButtonGroup size="sm" (26px picks of 11px words), the
    * compact control at the right of a Settings row. */
   size?: "sm" | "md";

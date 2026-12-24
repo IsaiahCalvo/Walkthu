@@ -3,9 +3,11 @@
 
 import { cache } from "react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { shareTitle } from "@/lib/share-links";
+import { openShareLink } from "@/lib/share-link-password-server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { PublicShareViewer } from "@/components/viewer/public-share-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -75,6 +77,8 @@ export default async function SharedWalkthroughPage({
 async function fetchWalkthroughForShare(
   token: string,
 ): Promise<{ details: WalkthroughDetails; linkMeta: PublicShareLinkMeta } | null> {
+  const { status } = await openShareLink(token, { cookieHeader: (await headers()).get("cookie") });
+  if (status !== "ok") return null;
   const supabase = createSupabaseAdminClient();
 
   const { data, error } = await supabase.rpc(

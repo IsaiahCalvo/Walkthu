@@ -28,6 +28,7 @@ export type HomeIconName =
   | "keyboard"
   | "monitorDown"
   | "infoCircle"
+  | "login"
   | "signout"
   | "document"
   | "folder"
@@ -139,6 +140,13 @@ const GLYPHS: Record<HomeIconName, ReactNode> = {
       <circle {...STROKE} cx="12" cy="12" r="9" />
       <circle cx="12" cy="8" r="1" fill="currentColor" />
       <path {...STROKE} d="M12 11V16" />
+    </g>
+  ),
+  login: (
+    <g {...STROKE}>
+      <path d="m10 17 5-5-5-5" />
+      <path d="M15 12H3" />
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
     </g>
   ),
   signout: <path {...STROKE} d="M9 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H9M16 17L21 12L16 7M21 12H9" />,

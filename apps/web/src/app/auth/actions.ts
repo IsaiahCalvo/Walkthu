@@ -27,6 +27,7 @@ import {
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
 import { termsAcceptance } from "@/lib/legal-info";
+import { askToChangePassword } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
 import {
   SIGN_IN_EMAIL_COOKIE,
@@ -323,7 +324,8 @@ export async function updatePasswordAction(formData: FormData) {
     );
   }
 
-  const { error } = await supabase.auth.updateUser({ password });
+  // The database refuses a new password unless the person's own session asked first.
+  const error = (await askToChangePassword(supabase)) ?? (await supabase.auth.updateUser({ password })).error;
   if (error) {
     const message = authErrorCode(error) === "weak_password"
       ? PASSWORD_REFUSED_MESSAGE
