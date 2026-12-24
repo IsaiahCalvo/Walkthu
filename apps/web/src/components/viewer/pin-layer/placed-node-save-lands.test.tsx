@@ -25,6 +25,7 @@ import { confirmPlacedNode } from "./confirm-placed-node";
 import { PinLayer } from "./pin-layer";
 import type { PinLayerAction } from "./pin-state";
 import { queueNodeChange } from "./node-change-outbox";
+import { TYPING_PAUSE_MS } from "./typed-saves";
 
 const dispatchRef = createRef<Dispatch<PinLayerAction>>() as { current: Dispatch<PinLayerAction> | null };
 const send = (action: PinLayerAction) => act(() => dispatchRef.current!(action));
@@ -105,6 +106,10 @@ describe("a new Node whose save lands while its card is being filled in", () => 
       nodeId: "real-a", title: "CAM-LIBRARY", expected: { title: "Node 11" },
     }));
     expect(screen.getByRole("button", { name: "Node CAM-LIBRARY" })).toBeTruthy();
+
+    // KAL-1005: the save that waited under the stand-in id sent "CAM-LIB" later.
+    await act(() => new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS + 100)));
+    expect(actions.updateNodeAction).toHaveBeenCalledTimes(1);
   });
 
   it("shows the saved name, selected, when nothing was typed yet", async () => {

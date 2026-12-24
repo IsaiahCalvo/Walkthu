@@ -5,6 +5,7 @@ import { isUnreachable } from "@/lib/server-reach";
 import { clearDraft, draftKey, readDraft } from "./pin-draft-persistence";
 import { savedNodeId } from "./saved-node-ids";
 import { finishTag, forgetTag, saveTagSoon } from "./tag-saves";
+import { dropTyped } from "./typed-saves";
 import type { useTitleEditBaseline } from "./use-title-edit-baseline";
 
 /** One Tag box's saves (tag-saves.ts), for the pop-up, the pill and the side panel. */
@@ -20,6 +21,8 @@ export function useTagSaves(
   useEffect(() => {
     const now = typing.current;
     if (!now || now.nodeId === nodeId || savedNodeId(now.nodeId) !== nodeId) return;
+    // The save waiting under the stand-in id would send an older Tag later.
+    dropTyped(draftKey.node(walkthroughId, now.nodeId, "title"));
     typing.current = { ...now, nodeId, baseline: baseline.peek() ?? now.baseline };
     saveTagSoon(walkthroughId, nodeId, now.value, typing.current.baseline);
   }, [baseline, nodeId, walkthroughId]);
