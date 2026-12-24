@@ -317,6 +317,7 @@ import {
   textFormatStyle,
   type TextFormat,
 } from "@/lib/text-format";
+import { readTextboxAutoFit } from "@/vendor/survey-viewer/src/utils/annotationPreferences.js";
 import {
   TEXT_BOX_LINE_HEIGHT,
   TEXT_BOX_MAX_HEIGHT_PCT,
@@ -2199,6 +2200,9 @@ function PageStrokeOverlay({
     value: string;
     /** The width a text box was dragged to, in page px. */
     widthPx?: number;
+    /** Settings > Annotations, "Fit text boxes to their text" is off: the size drawn stays. */
+    keepSize?: boolean;
+    heightPx?: number;
     /** Where a callout's arrow points, and its bend. */
     tip?: StrokePoint;
     knee?: StrokePoint;
@@ -4283,7 +4287,11 @@ function PageStrokeOverlay({
           xPct: Math.min(end.xPct, textPress.at.xPct),
           yPct: Math.min(end.yPct, textPress.at.yPct),
           value: "",
-          ...(dragged ? { widthPx: Math.abs(end.xPct - textPress.at.xPct) * pageRect.w } : {}),
+          ...(dragged ? {
+            widthPx: Math.abs(end.xPct - textPress.at.xPct) * pageRect.w,
+            heightPx: Math.abs(end.yPct - textPress.at.yPct) * pageRect.h,
+          } : {}),
+          keepSize: !readTextboxAutoFit(),
         });
         return;
       }
@@ -4858,6 +4866,8 @@ function PageStrokeOverlay({
       kind: draft.kind,
       format: textStyle.textFormat,
       widthPx: draft.widthPx,
+      heightPx: draft.heightPx,
+      keepSize: draft.keepSize,
     });
     const points = boxRing(draft.xPct * width, draft.yPct * height, sized.width, sized.height, width, height);
     const boxStroke: CanonicalAnnotationStroke = {
@@ -4993,7 +5003,7 @@ function PageStrokeOverlay({
     // Grow the box downward if the stored height is shorter than needed for the
     // wrapped lines — including when re-committing a pre-#507 box with unchanged text.
     const fitted =
-      withHuggedTextBox(stroke, value, pageRect.w, pageRect.h) ??
+      (readTextboxAutoFit() ? withHuggedTextBox(stroke, value, pageRect.w, pageRect.h) : null) ??
       withFittedTextBoxHeight(stroke, pageRect.w, pageRect.h, { value, extraMinHeightPx: editOverflowHeightPx });
     const textChanged = value !== stroke.text.value;
     const heightHealed = JSON.stringify(fitted.points) !== JSON.stringify(stroke.points);
@@ -5051,6 +5061,8 @@ function PageStrokeOverlay({
         kind: textDraft.kind,
         format: textStyle.textFormat,
         widthPx: textDraft.widthPx,
+        heightPx: textDraft.heightPx,
+        keepSize: textDraft.keepSize,
       })
     : null;
   /** The open new box, kept on the page as it grows. */
