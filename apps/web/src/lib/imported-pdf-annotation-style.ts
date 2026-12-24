@@ -1,4 +1,5 @@
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "./annotation-mutation";
+import { validMarkPoints } from "./imported-mark-points";
 import { importedLineLabels, type ImportedLineStyle } from "./imported-shape-line-style";
 import { normalizeTextFormat, type TextFormat } from "./text-format";
 
@@ -20,6 +21,8 @@ export type ImportedPdfAnnotationStyle = {
   /** The far end of an open line, and its near end. */
   arrowheadStyle?: ArrowheadStyle;
   startArrowheadStyle?: ArrowheadStyle;
+  /** The dragged points of a line, polyline or polygon (imported-mark-points.ts). */
+  points?: number[];
   locked?: boolean;
   order?: number;
   text?: ImportedTextStyle;
@@ -63,6 +66,7 @@ export function validImportedPdfAnnotationStyle(raw: unknown): raw is ImportedPd
       case "lineStyle": return typeof value === "string" && Object.prototype.hasOwnProperty.call(importedLineLabels, value);
       case "arrowheadStyle":
       case "startArrowheadStyle": return (ARROWHEAD_STYLES as readonly unknown[]).includes(value);
+      case "points": return validMarkPoints(value);
       case "locked": return typeof value === "boolean";
       case "text": return validImportedTextStyle(value);
       default: return false;

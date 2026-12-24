@@ -133,6 +133,19 @@ describe("a PDF's own pen marks and lines in the saved PDF", () => {
     expect(moved.painted).toHaveLength(1);
   });
 
+  it("writes dragged points into the file, for a line and for a polygon", async () => {
+    // The page is 200 by 400: this box is 80 by 40 with its foot at 210.
+    const box = { leftPct: 0.15, topPct: 0.375, widthPct: 0.4, heightPct: 0.1 };
+    const moved = await edited(line, { box, style: { points: [0, 1, 1, 0] } });
+    expect(moved.list("L")).toEqual([30, 210, 110, 250]);
+    expect(moved.dict.lookup(name("LE"))?.toString()).toBe("[ /None /OpenArrow ]");
+    const grown = await edited({
+      rect: [20, 100, 80, 160], content: null,
+      values: { Subtype: "Polygon", Vertices: [22, 102, 78, 102, 50, 158], C: [0, 0, 0], BS: { W: 2 } },
+    }, { box, style: { points: [0, 1, 1, 1, 1, 0, 0, 0] } });
+    expect(grown.list("Vertices")).toEqual([30, 210, 110, 210, 110, 250, 30, 250]);
+  });
+
   it("gives a highlight a new colour that still lets the words show", async () => {
     const out = await edited({
       rect: [20, 300, 120, 320], content: "/G gs 1 1 0 rg 20 300 100 20 re f",

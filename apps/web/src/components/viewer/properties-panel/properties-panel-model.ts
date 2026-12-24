@@ -11,7 +11,7 @@ import { markupKindLabel } from "../markups/markups-model";
 import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { marksBounds, shiftMark } from "../stroke-layer/mark-clipboard";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
-import { transformStroke } from "../selection/stroke-selection-model";
+import { transformStroke, type StrokeTransform } from "../selection/stroke-selection-model";
 import type { PageSizePt } from "../stroke-layer/measure-tool";
 
 export const MIN_TYPED_SIZE = 1;
@@ -40,8 +40,8 @@ export function headerCountText(count: number): string {
 }
 
 /** One kind for several marks, or "Mixed", in the Annotations panel's words. */
-export function selectionKindLabel(annotations: readonly AnnotationRecord[]): string {
-  const kinds = new Set(annotations.map(markupKindLabel));
+export function selectionKindLabel(annotations: readonly AnnotationRecord[], pdfKinds: readonly string[] = []): string {
+  const kinds = new Set([...annotations.map(markupKindLabel), ...pdfKinds]);
   if (kinds.size === 0) return "";
   return kinds.size === 1 ? [...kinds][0]! : "Mixed";
 }
@@ -67,76 +67,66 @@ export function readTransform(
   };
 }
 
+/** The box round your own picked marks and the PDF's own ones, in page points. */
+export function joinTransform(a: TransformRead | null, b: TransformRead | null): TransformRead | null {
+  if (!a || !b) return a ?? b;
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+}
+
+/** What a typed value does to the box, in page points, or null when it does nothing. */
+export function typedTransform(read: TransformRead, field: TransformField, value: number): StrokeTransform | null {
+  if (!Number.isFinite(value)) return null;
+  if (field === "x" || field === "y") {
+    const delta = value - read[field];
+    if (Math.abs(delta) < 0.005) return null;
+    return { kind: "move", dx: field === "x" ? delta : 0, dy: field === "y" ? delta : 0 };
+  }
+  if (field === "w" || field === "h") {
+    const size = Math.max(MIN_TYPED_SIZE, value);
+    // A flat line has no width (or height) to stretch.
+    if (read[field] < 0.01 || Math.abs(size - read[field]) < 0.005) return null;
+    const scale = size / read[field];
+    return {
+      kind: "resize",
+      anchorX: read.x,
+      anchorY: read.y,
+      scaleX: field === "w" ? scale : 1,
+      scaleY: field === "h" ? scale : 1,
+    };
+  }
+  const turn = ((value % 360) + 360) % 360;
+  if (turn < 0.005) return null;
+  return { kind: "rotate", angleDeg: turn, cx: read.x + read.w / 2, cy: read.y + read.h / 2 };
+}
+
 /**
  * The marks after a typed value: X / Y move the box, W / H stretch it from
  * its top-left corner, Turn turns it round its middle. Returns no change
- * when the value would do nothing or cannot apply.
+ * when the value would do nothing or cannot apply. `whole` is the box when
+ * the PDF's own marks are picked too.
  */
 export function planTypedChange(
   annotations: readonly AnnotationRecord[],
   page: PageSizePt | null | undefined,
   field: TransformField,
   value: number,
+  whole?: TransformRead,
 ): PlannedChange[] {
-  if (!Number.isFinite(value) || !page) return [];
+  if (!page) return [];
   const marks = changeableMarks(annotations);
-  const read = readTransform(marks, page);
-  if (!read) return [];
-  const out: PlannedChange[] = [];
-  const push = (annotation: AnnotationRecord, stroke: CanonicalAnnotationStroke | null) => {
-    if (stroke) out.push({ annotationId: annotation.id, stroke });
-  };
-  if (field === "x" || field === "y") {
-    const delta = field === "x" ? value - read.x : value - read.y;
-    if (Math.abs(delta) < 0.005) return [];
-    const dx = field === "x" ? delta / page.width : 0;
-    const dy = field === "y" ? delta / page.height : 0;
-    for (const a of marks) push(a, shiftMark(a.stroke as CanonicalAnnotationStroke, dx, dy));
-    return out;
-  }
-  if (field === "w" || field === "h") {
-    const size = Math.max(MIN_TYPED_SIZE, value);
-    const current = field === "w" ? read.w : read.h;
-    // A flat line has no width (or height) to stretch.
-    if (current < 0.01 || Math.abs(size - current) < 0.005) return [];
-    const scale = size / current;
-    for (const a of marks) {
-      push(
-        a,
-        transformStroke(
-          a.stroke as CanonicalAnnotationStroke,
-          {
-            kind: "resize",
-            anchorX: read.x,
-            anchorY: read.y,
-            scaleX: field === "w" ? scale : 1,
-            scaleY: field === "h" ? scale : 1,
-          },
-          page.width,
-          page.height,
-        ),
-      );
-    }
-    return out;
-  }
+  const read = whole ?? readTransform(marks, page);
+  const change = read && typedTransform(read, field, value);
   // Turn: text boxes stay level, as with the turn handle.
-  if (marks.some((a) => a.stroke.text)) return [];
-  const turn = ((value % 360) + 360) % 360;
-  if (turn < 0.005) return [];
-  const cx = read.x + read.w / 2;
-  const cy = read.y + read.h / 2;
-  for (const a of marks) {
-    push(
-      a,
-      transformStroke(
-        a.stroke as CanonicalAnnotationStroke,
-        { kind: "rotate", angleDeg: turn, cx, cy },
-        page.width,
-        page.height,
-      ),
-    );
-  }
-  return out;
+  if (!change || (change.kind === "rotate" && marks.some((a) => a.stroke.text))) return [];
+  return marks.flatMap((a) => {
+    const stroke = a.stroke as CanonicalAnnotationStroke;
+    const next = change.kind === "move"
+      ? shiftMark(stroke, change.dx / page.width, change.dy / page.height)
+      : transformStroke(stroke, change, page.width, page.height);
+    return next ? [{ annotationId: a.id, stroke: next }] : [];
+  });
 }
 
 /** True when every picked mark sits on the same page. */

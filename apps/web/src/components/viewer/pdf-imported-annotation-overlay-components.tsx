@@ -21,6 +21,7 @@ import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImp
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
 import type { ColourChangeMeta } from "./markup-style-controls";
 import { RotationHandle } from "./selection/rotation-handle";
+import { ImportedMarkPointHandles, type MarkPointEdits } from "./imported-mark-point-handles";
 import type {
   CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
@@ -154,6 +155,7 @@ export function PdfImportedAnnotationItem({
   userScale,
   pageKey,
   onSelect,
+  onDoubleClick,
   startDrag,
   moveDrag,
   stopDrag,
@@ -175,6 +177,7 @@ export function PdfImportedAnnotationItem({
     id: string | null,
     selectionMode?: PdfImportedAnnotationSelectionMode,
   ) => void;
+  onDoubleClick?: (event: AnnotationMouseEvent) => void;
   startDrag: StartDrag;
   moveDrag: DragHandler;
   stopDrag: DragHandler;
@@ -301,6 +304,7 @@ export function PdfImportedAnnotationItem({
             inkPoints ? inkStrokeWidth : undefined
           }
           aria-label={`Select imported PDF annotation: ${annotation.label}`}
+          data-tip=""
           viewBox={`0 0 ${coordinateWidth} ${coordinateHeight}`}
           preserveAspectRatio="none"
           style={{
@@ -321,6 +325,7 @@ export function PdfImportedAnnotationItem({
           onPointerUp={stopDrag}
           onPointerCancel={stopDrag}
           onClick={onItemClick}
+          onDoubleClick={onDoubleClick}
           onKeyDown={(e) => {
             if (!interactive || (e.key !== "Enter" && e.key !== " ")) return;
             e.preventDefault();
@@ -328,7 +333,6 @@ export function PdfImportedAnnotationItem({
             selectFromInteraction(e);
           }}
         >
-          <title>{annotation.label}</title>
           {paint && styled && !paintedByPage ? (
             <g data-pdf-imported-annotation-styled pointerEvents="none">
               {closed ? <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" /> : null}
@@ -396,7 +400,7 @@ export function PdfImportedAnnotationItem({
             support.canEditText ? "true" : "false"
           }
           aria-label={`Select imported PDF annotation: ${annotation.label}`}
-          title={annotation.label}
+          data-tip=""
           style={{
             position: "absolute",
             inset: 0,
@@ -433,8 +437,11 @@ export function PdfImportedAnnotationSelectionBox({
   onComment,
   onDuplicate,
   onMore,
+  onProperties,
   mark,
   onStyle,
+  pointEdits,
+  userScale = 1,
   showQuickBar = false,
   capturedHandle,
   startDrag,
@@ -450,16 +457,19 @@ export function PdfImportedAnnotationSelectionBox({
   onComment?: () => void;
   onDuplicate?: () => void;
   onMore?: (point: {x: number; y: number; touch: boolean}) => void;
+  onProperties?: () => void;
   mark?: QuickBarMark<ImportedLineStyle>;
   onStyle?: (patch: QuickBarStylePatch<ImportedLineStyle>, meta?: ColourChangeMeta) => void;
+  /** A line, polyline or polygon: dots on its points, and no box to resize or turn. */
+  pointEdits?: MarkPointEdits;
+  userScale?: number;
   showQuickBar?: boolean;
-  capturedHandle?: ImportedAnnotationDragMode;
+  capturedHandle?: ImportedAnnotationDragMode | "point";
   startDrag: StartDrag;
   moveDrag: DragHandler;
   stopDrag: DragHandler;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const openRotationEditor = useRef<(() => void) | null>(null);
   const [inverseScale,setInverseScale] = useState(1);
   const phone = usePhoneLayout();
   useLayoutEffect(() => {
@@ -477,8 +487,14 @@ export function PdfImportedAnnotationSelectionBox({
     return () => {observer.disconnect();window.removeEventListener("resize",measure);};
   },[]);
   const visualScale = clampHandleScale(inverseScale);
-  const pad = 2 * visualScale;
   const isCloud = mark?.lineStyle === "cloud";
+  // Survey: a box, words and a stamp have grabbers on their own edge and no
+  // dashed frame; everything else has the frame 2px clear.
+  const flush = !isCloud && /^(square|freetext|stamp)$/i.test(selectedAnnotation.subtype);
+  const pad = flush ? 0 : 2 * visualScale;
+  // A cloud polygon keeps its frame beside its dots.
+  const framed = !flush && (!pointEdits || isCloud);
+  const boxed = !fixed && !mark?.locked && !pointEdits;
   const handleSpec = getAdaptiveSelectionHandleSpec({
     bboxWidth: selectedBox.width,
     bboxHeight: selectedBox.height,
@@ -551,7 +567,7 @@ export function PdfImportedAnnotationSelectionBox({
         transformOrigin: "50% 50%",
       }}
     >
-      {/* Survey's exact 2px blue dashed selection frame (4 4), 2px clear of the mark. */}
+      {/* Survey's 2px blue dashed selection frame (4 4). */}
       <svg
         aria-hidden="true"
         overflow="visible"
@@ -572,8 +588,8 @@ export function PdfImportedAnnotationSelectionBox({
           y={0}
           width={frameW}
           height={frameH}
-          fill={PICK_FRAME_FILL}
-          stroke={HANDLE_RING}
+          fill={pointEdits ? "none" : PICK_FRAME_FILL}
+          stroke={framed ? HANDLE_RING : "none"}
           strokeWidth={2}
           strokeDasharray="4 4"
           vectorEffect="non-scaling-stroke"
@@ -582,7 +598,21 @@ export function PdfImportedAnnotationSelectionBox({
       {mark?.locked ? (
         <LockBadgeOverlay x={frameRight} y={frameTop} scale={visualScale} />
       ) : null}
-      {!fixed && !mark?.locked && handles.map((handle) => {
+      {pointEdits ? (
+        <ImportedMarkPointHandles
+          edits={pointEdits}
+          markId={selectedAnnotation.id}
+          box={selectedBox}
+          rotation={selectedAnnotation.rotation}
+          userScale={userScale}
+          inverseScale={inverseScale}
+          dragging={held}
+          onPointerMove={moveDrag}
+          onPointerUp={stopDrag}
+          onPointerCancel={stopDrag}
+        />
+      ) : null}
+      {boxed && handles.map((handle) => {
         const isCorner = handle.mode.length === 9;
         const isHorizontalEdge = !isCorner && /[ns]$/.test(handle.mode);
         const point = handlePoints[handle.mode];
@@ -599,6 +629,8 @@ export function PdfImportedAnnotationSelectionBox({
             data-pdf-imported-annotation-handle={handle.mode}
             data-edge-handle-shape={!isCorner && edgeAsDot ? "dot" : undefined}
             data-suite-handle=""
+            // Survey: no words on hover.
+            data-tip=""
             className="selection-handle-hit"
             style={{
               ...style,
@@ -612,13 +644,13 @@ export function PdfImportedAnnotationSelectionBox({
           />
         );
       })}
-      {!fixed && !mark?.locked && <RotationHandle
-        openEditorRef={openRotationEditor}
+      {boxed && <RotationHandle
         angle={selectedAnnotation.rotation}
         onAngle={onAngle}
         aria-label="Rotate imported PDF annotation"
         data-pdf-imported-annotation-rotation-handle
         data-suite-handle=""
+        data-tip=""
         className="selection-handle-hit"
         placeKey={[selectedBox.left, selectedBox.top, frameW, frameH, selectedAnnotation.rotation, visualScale, held].join()}
         styleAt={(above) => ({
@@ -644,7 +676,7 @@ export function PdfImportedAnnotationSelectionBox({
       {(onDelete || onMore) && (
         <SelectionQuickBar frameRef={ref} visible={showQuickBar} mark={mark} onStyle={onStyle}
           onComment={onComment} onDuplicate={onDuplicate} onMore={onMore}
-          onRotate={fixed || mark?.locked ? undefined : () => openRotationEditor.current?.()} onDelete={onDelete} />
+          onDelete={onDelete} onProperties={onProperties} />
       )}
     </div>
   );

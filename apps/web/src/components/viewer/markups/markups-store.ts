@@ -116,6 +116,9 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** What the stroke layer has published for a walk now. */
+export const readMarkups = (walkthroughId: string): MarkupsSnapshot => entryFor(walkthroughId).snapshot;
+
 export function useMarkupsSnapshot(walkthroughId: string): MarkupsSnapshot {
   return useSyncExternalStore(
     subscribe,

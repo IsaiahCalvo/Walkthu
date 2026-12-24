@@ -128,6 +128,23 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(handle("rotate")!.style.width).toBe("21px");
   });
 
+  it("adds a corner to the picked polygon with a double click on its side, and lets a click elsewhere go of it", async () => {
+    await pick([mark(A, ring(0.1, 0.1, 0.3, 0.3), { shape: { kind: "polygon" } })], A);
+    const corners = () => [...document.querySelectorAll<HTMLElement>("[data-poly-vertex]")];
+    expect(corners()).toHaveLength(4);
+    fireEvent.doubleClick(hitOf(A), { clientX: 180, clientY: 50 });
+    await waitFor(() => expect(corners()).toHaveLength(5));
+    const added = corners()[1]!;
+    expect(px(added.style.left) + px(added.style.width) / 2).toBeCloseTo(180);
+    expect(added.dataset.focused).toBe("true");
+    fireEvent.pointerDown(document.body, { pointerId: 1, button: 0 });
+    expect(document.querySelector("[data-focused]")).toBeNull();
+    // Away from its sides a double click puts the box round it.
+    fireEvent.doubleClick(hitOf(A), { clientX: 200, clientY: 100 });
+    await waitFor(() => expect(handle("tl")).not.toBeNull());
+    expect(corners()).toHaveLength(0);
+  });
+
   it("wears Drawboard's pick look on the web too: blue wash, soft-edged grabbers, rotate below (KAL-968)", async () => {
     await pick([rectMark(A, 0.1, 0.1, 0.3, 0.3)], A);
     expect(frameRect().getAttribute("fill")).toBe("rgba(74, 144, 226, 0.16)");

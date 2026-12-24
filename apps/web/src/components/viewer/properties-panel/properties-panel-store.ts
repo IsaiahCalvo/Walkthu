@@ -119,6 +119,8 @@ export type PropertiesApplyDetail = {
    * (mergeMarkPaint), for a change built from an older read of the mark.
    */
   changes: Array<{ annotationId: string; stroke: unknown; paintOnly?: boolean }>;
+  /** The Undo step it shares with the PDF's own marks. */
+  groupId?: string;
 };
 
 export function requestPropertiesApply(detail: PropertiesApplyDetail) {
