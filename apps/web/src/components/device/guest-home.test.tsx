@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { newDeviceWalkthrough, type DeviceWalkthrough } from "@/lib/device-walkthrough/model";
 
+let frame: ReturnType<typeof useWalkAccount> = null;
 const kept = new Map<string, DeviceWalkthrough>();
 vi.mock("@/lib/device-walkthrough/store", async (original) => ({
   ...(await original<typeof import("@/lib/device-walkthrough/store")>()),
@@ -24,6 +25,8 @@ vi.mock("@/lib/device-cache/live-thumbnail-cache", async (original) => ({
 }));
 vi.mock("next/dynamic", () => ({
   default: () => function OpenViewer({ initialData, isActive }: { initialData?: { name: string }; isActive?: boolean }) {
+    const held = useWalkAccount();
+    if (initialData) frame = held;
     return initialData ? <div data-testid="viewer" data-active={String(isActive)}>{initialData.name}</div> : null;
   },
 }));
@@ -35,6 +38,7 @@ vi.mock("react-pdf", () => ({
 }));
 
 import { ACCOUNT_NEEDED_EVENT } from "@/lib/device-walkthrough/account-needed";
+import { useWalkAccount } from "@/components/viewer/phone-walk-frame";
 import { GuestHome } from "./guest-home";
 
 const A = "11111111-1111-4111-8111-111111111111";
@@ -89,8 +93,10 @@ it("opens files as tabs, keeps them open side by side, and names the open one in
   window.history.replaceState(null, "", `/?file=${A}`);
   render(<GuestHome />);
   await waitFor(() => expect(screen.getByTestId("viewer").textContent).toBe("Level 1"));
+  await waitFor(() => expect(kept.get(A)?.openedAt).toBeTruthy());
   fireEvent.click(homeTab());
   expect(window.location.search).toBe("");
+  expect((await screen.findAllByText(/just now/i)).length).toBeGreaterThan(0);
   fireEvent.doubleClick(row("Level 2"));
   await waitFor(() => expect(screen.getAllByTestId("viewer")).toHaveLength(2));
   expect(window.location.search).toBe(`?file=${B}`);
@@ -148,4 +154,18 @@ it("says what needs an account, with the way to sign in", async () => {
   const note = screen.getByText("Nodes need an account.");
   fireEvent.click(within(note.closest("[role]") as HTMLElement).getByRole("button", { name: "Sign in" }));
   expect(await screen.findByTestId("auth-dialog")).toBeTruthy();
+});
+
+it("opens Settings over the file you are in, and closes back to it", async () => {
+  keep(A, "Level 1.pdf");
+  window.history.replaceState(null, "", `/?file=${A}`);
+  render(<GuestHome oauthProviders={[]} />);
+  await screen.findByTestId("viewer");
+  act(() => frame!.onOpenHome("section=settings"));
+  const settings = await screen.findByRole("dialog", { name: "Settings" });
+  expect(settings.closest("[data-tab-layer]")).toBeNull();
+  expect(screen.getByTestId("viewer").dataset.active).toBe("true");
+  fireEvent.click(within(settings).getByRole("button", { name: /close/i }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
+  expect(window.location.search).toBe(`?file=${A}`);
 });

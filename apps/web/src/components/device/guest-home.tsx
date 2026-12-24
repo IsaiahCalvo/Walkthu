@@ -26,6 +26,7 @@ import { HomeToastProvider, useHomeToast } from "@/components/upload/home/home-t
 import type { HomeSection, Walkthrough } from "@/components/upload/home/home-types";
 import { NewDocumentDialog } from "@/components/upload/home/new-document-dialog";
 import { NewDocumentPicker } from "@/components/upload/home/new-document-picker";
+import { OverWalk, homeWindowOf } from "@/components/home-over-walk";
 import { SettingsView } from "@/components/upload/home/settings-view";
 import { saveBlob } from "@/components/viewer/export-download";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
@@ -233,6 +234,22 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
     };
   }, [activeId, activeIsRead, closeFile, refreshFiles, showToast]);
 
+  // Home's Last opened, as an account's (tab-shell.tsx): going between open
+  // tabs is not a new opening; going back Home and opening one again is.
+  const openedSinceHome = useRef(new Set<string>());
+  useEffect(() => {
+    if (activeId === null) {
+      openedSinceHome.current.clear();
+      return;
+    }
+    if (!activeIsRead || openedSinceHome.current.has(activeId)) return;
+    openedSinceHome.current.add(activeId);
+    void updateDeviceWalkthrough(activeId, (file) => ({
+      file: { ...file, openedAt: new Date().toISOString() },
+      result: true,
+    })).then(refreshFiles);
+  }, [activeId, activeIsRead, refreshFiles]);
+
   // Back and forward. A sheet or menu that closes takes its own history entry
   // off with a quiet back (lib/back-layer.ts) and lands on the file that is
   // open already, so only a different file moves anything.
@@ -352,9 +369,9 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
     user: null,
     onBack: goHome,
     onRename: askRename,
+    // Both open over the walk you are in (home-over-walk.tsx).
     onOpenHome: (query: string) => {
-      goHome();
-      if (query.startsWith("section=settings")) setSection("settings");
+      if (homeWindowOf(query) === "settings") setSection("settings");
       else setStorageAsked(true);
     },
   }), [askRename, goHome]);
@@ -396,6 +413,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
               />
             ) : files ? (
               <GuestPages
+                overWalk={activeId !== null}
                 files={files}
                 busy={busy}
                 section={section}
@@ -449,6 +467,7 @@ function GuestShell({ startWithSignIn = false, returnTo = null, oauthProviders, 
 
 /** Home on a computer or a tablet: the signed-in pages over this device's files. */
 function GuestPages({
+  overWalk,
   files,
   busy,
   section,
@@ -462,6 +481,8 @@ function GuestPages({
   onDelete,
   onDownload,
 }: {
+  /** A walk is on screen: Settings and Connected Storage open over it. */
+  overWalk: boolean;
   files: DeviceWalkthrough[];
   busy: boolean;
   section: HomeSection;
@@ -571,6 +592,7 @@ function GuestPages({
         />
       </div>
       {settingsShown ? (
+        <OverWalk on={overWalk}>
         <DialogExitHost onBack={section === "settings" ? () => onSection(listSection) : undefined}>
           <SettingsView
             leaving={section !== "settings"}
@@ -580,8 +602,10 @@ function GuestPages({
             onClose={() => onSection(listSection)}
           />
         </DialogExitHost>
+        </OverWalk>
       ) : null}
       {pickerShown || picker ? (
+        <OverWalk on={overWalk}>
         <NewDocumentPicker
           open={picker !== null}
           storageOnly={(picker ?? lastPicker) === "storage"}
@@ -594,6 +618,7 @@ function GuestPages({
           onNewProject={() => ask(PROJECTS_NEED_ACCOUNT)}
           onSignIn={goSignIn}
         />
+        </OverWalk>
       ) : null}
       {making ? (
         <NewDocumentDialog

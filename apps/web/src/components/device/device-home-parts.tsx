@@ -46,6 +46,7 @@ export function deviceRow(file: DeviceWalkthrough): Walkthrough {
     status: "draft",
     created_at: file.createdAt,
     updated_at: file.updatedAt,
+    opened_at: file.openedAt,
     size_bytes: file.size,
     project: { id: "device", name: "On this device" },
   };

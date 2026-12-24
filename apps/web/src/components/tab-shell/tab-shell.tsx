@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTabState } from "./tab-state";
 import { TabStrip } from "./tab-strip";
+import { homeWindowOf, openHomeWindow } from "@/components/home-over-walk";
 import { DeferredWalkthroughViewer } from "./deferred-walkthrough-viewer";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
@@ -175,6 +176,8 @@ export function TabShell({ user, isNightly, children }: Props) {
       activateHome();
     };
     openHomeRef.current = (query) => {
+      const which = homeWindowOf(query);
+      if (which && openHomeWindow(which)) return;
       tab.setActive(0);
       router.push(`/?${query}`);
     };

@@ -7,10 +7,11 @@ describe("Walkthru Vite SPA auth footer and bootstrap parity", () => {
     const pagesSrc = readFileSync(resolve(process.cwd(), "src/spa/pages.tsx"), "utf8");
     const matches = pagesSrc.match(/<AuthTrustFooter\s*\/>/g) ?? [];
     expect(matches.length).toBeGreaterThanOrEqual(1);
-    // Signed out, Home stands under the sign-in dialog, which carries them.
+    // Signed out, Home stands under the sign-in dialog, whose card names the
+    // Terms and the Privacy Policy, as Survey's does.
     expect(pagesSrc).toMatch(/<DeviceTry\s+startWithSignIn=/);
-    const dialogSrc = readFileSync(resolve(process.cwd(), "src/components/auth/auth-dialog.tsx"), "utf8");
-    expect(dialogSrc).toMatch(/<SuiteAuthTrustFooter\s*\/>/);
+    const cardSrc = readFileSync(resolve(process.cwd(), "src/components/auth/auth-card.tsx"), "utf8");
+    expect(cardSrc).toMatch(/<AuthTermsNote \/>/);
   });
 
   it("waits for bootstrap before showing the signed-out landing page and refreshes bootstrap on router.refresh()", () => {
