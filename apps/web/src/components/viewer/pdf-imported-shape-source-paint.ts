@@ -1,5 +1,6 @@
 import { importedStyleForDash } from "@/lib/imported-shape-line-style";
 import type { ImportedPdfAnnotationStyle } from "@/lib/imported-pdf-annotation-edit-contract";
+import type { LineEnds } from "@/lib/imported-mark-shape";
 export const paintKeys = [
   "color",
   "widthPx",
@@ -10,7 +11,10 @@ export const paintKeys = [
 ] as const;
 export type BoxPaint = Required<
   Pick<ImportedPdfAnnotationStyle, (typeof paintKeys)[number]>
->;
+> & {
+  /** The two ends of an open line. */
+  ends?: LineEnds;
+};
 
 export function rgbHex(rgb: ArrayLike<number>) {
   return (

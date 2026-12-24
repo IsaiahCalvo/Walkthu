@@ -28,7 +28,7 @@ import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
 import { copyOrigin, samePdf } from "@/lib/imported-copy-origin";
-import { importedQuickBarMark, patchImportedPaint, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
+import { importedQuickBarMark, importedToolFor, patchImportedPaint, resolveImportedPaint, savedImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
 import {
   importedPdfAnnotationEditScopeKey,
@@ -76,6 +76,7 @@ import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit
 
 import { sortedImportedMarks, movedImportedOrder, zOrderDirectionForKey, type ImportedShapeMove } from "@/lib/imported-shape-order";
 import { MARK_COPY_STEP_PT, markClipboardCommand, pasteRepeatPt, copyImportedMark, readCopiedImportedMark, subscribeCopiedMarks } from "./stroke-layer/mark-clipboard";
+import { usePanClicks } from "./selection/use-pan-clicks";
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
 import { ImportedShapeColourSheet } from "./selection/imported-shape-colour-sheet";
 import type { QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -159,6 +160,7 @@ export function PdfImportedAnnotationOverlay({
   annotations,
   annotationAppearances = new Map(),
   unsupportedAppearanceIds = NO_IDS,
+  paintedByPageIds = NO_IDS,
   selectedAnnotationId,
   selectedAnnotationIds,
   onSelect,
@@ -177,6 +179,8 @@ export function PdfImportedAnnotationOverlay({
     PdfImportedAnnotationAppearance
   >;
   unsupportedAppearanceIds?: ReadonlySet<string>;
+  /** Marks the page itself draws, such as highlights: here they are only picked. */
+  paintedByPageIds?: ReadonlySet<string>;
   selectedAnnotationId?: string | null;
   selectedAnnotationIds?: ReadonlySet<string>;
   onSelect?: (id: string | null) => void;
@@ -215,7 +219,9 @@ export function PdfImportedAnnotationOverlay({
     annotationsRef.current = annotations;
   }, [annotations]);
 
-  const interactive = ownsActiveViewer && activeTool === "select";
+  // Pan picks with a click too, and moves what is picked, as for drawings.
+  const panning = ownsActiveViewer && activeTool === "pan";
+  const interactive = panning || (ownsActiveViewer && activeTool === "select");
   const safeUserScale = Number.isFinite(userScale) && userScale > 0 ? userScale : 1;
   const pageWidth = width / safeUserScale;
   const pageHeight = height / safeUserScale;
@@ -466,6 +472,7 @@ export function PdfImportedAnnotationOverlay({
   const summary = picksHere
     ? {
         count: selectedAnnotations.length,
+        ids: selectedAnnotations.map(({ id }) => id),
         box: unionPickBox(selectedAnnotations.map((annotation) => importedAnnotationPickBox(annotation, pageWidth, pageHeight))),
         locked: selectedAnnotations.some((annotation) => Boolean(annotation.style?.locked)),
         transformable: selectedAnnotations.every((annotation) =>
@@ -474,7 +481,7 @@ export function PdfImportedAnnotationOverlay({
         slanted: selectedAnnotations.some((annotation) => !isRightAngle(annotation.rotation)),
         dragging: capturedHandle !== null,
         paint: selectedAnnotations.flatMap((annotation) => importedQuickBarMark(annotation, originalPaintOf(annotation)) ?? []),
-        copyable: selectedAnnotations.every(supportsImportedPaint),
+        copyable: true,
       }
     : null;
   useLayoutEffect(() => {
@@ -580,7 +587,7 @@ export function PdfImportedAnnotationOverlay({
         replaceMarkSelection(walkId, { importedIds: [], pageKey });
       },
       restyle(patch, groupId) {
-        held = patch ? pickedRef.current.filter(supportsImportedPaint) : [];
+        held = patch ? pickedRef.current.filter((mark) => supportsImportedPaint(mark) && !mark.style?.locked) : [];
         const apply: ImportedChange | null = patch
           ? (annotation) => patchImportedPaint(annotation, paintSourceRef.current(annotation), patch)
           : null;
@@ -592,7 +599,7 @@ export function PdfImportedAnnotationOverlay({
       },
       duplicate(dx, dy, groupId) {
         const top = sortedImportedMarks(annotationsRef.current).at(-1)?.rank ?? 0;
-        const copies = pickedRef.current.filter(supportsImportedPaint).map((annotation, index) =>
+        const copies = pickedRef.current.map((annotation, index) =>
           clampImportedAnnotationToPage({
             ...annotation,
             id: `copy:${cryptoRandomUuid()}`,
@@ -623,7 +630,7 @@ export function PdfImportedAnnotationOverlay({
   const pickedSubtype = interactive && !isReadonly && selectedAnnotations.length === 1
     ? selectedAnnotations[0]?.subtype.toLowerCase()
     : null;
-  const pickedShape = pickedSubtype === "square" ? "shape-rect" : pickedSubtype === "circle" ? "shape-ellipse" : null;
+  const pickedShape = pickedSubtype ? importedToolFor(pickedSubtype) : null;
   useLayoutEffect(() => {
     if (!pickedShape) return;
     showImportedShape(pageKey, pickedShape);
@@ -670,7 +677,7 @@ export function PdfImportedAnnotationOverlay({
   );
 
   // iOS Safari sends no contextmenu for a held finger, so a still hold on a
-  // PDF's own rectangle or ellipse opens the same menu the right click does
+  // PDF's own mark opens the same menu the right click does
   // (Survey's long press, touch-long-press.ts).
   const pressedShapeRef = useRef<{ id: string; subtype: string } | null>(null);
   const shapeLongPress = useTouchLongPress(
@@ -684,6 +691,15 @@ export function PdfImportedAnnotationOverlay({
       [selectImportedAnnotations],
     ),
   );
+
+  usePanClicks(panning, layerRef, (id, event) => {
+    if (id) {
+      const subtype = annotationsRef.current.find((annotation) => annotation.id === id)?.subtype ?? null;
+      selectImportedAnnotations([id], { subtype, selectionMode: event.altKey ? "subtract" : event.shiftKey ? "add" : "replace" });
+    } else if (selectedAnnotations.length > 0 && !event.shiftKey && !event.altKey) {
+      selectImportedAnnotations([]);
+    }
+  });
 
   const arrange = useCallback((id: string, direction: ImportedShapeMove) => {
     keyboardEditQueueRef.current.push({ annotationId: id, apply: current => {
@@ -703,11 +719,12 @@ export function PdfImportedAnnotationOverlay({
     const source = command === "paste"
       ? (accepts(clip) ? clip?.annotation : undefined)
       : annotation;
-    if (!source || !/^(square|circle)$/i.test(source.subtype)) return;
+    if (!source) return;
+    const pageIndex = sourcePageIndex ?? editScope.pageIndex;
     const copy = (annotation: PdfImportedAnnotation) => copyImportedMark({
       scope: keyboardEditOwnershipKey, walkthroughId: editScope.walkthroughId, pageKey, annotation,
-      ...(annotation.copyOrigin || (sourcePageIndex ?? editScope.pageIndex) <= 9999 ? { origin: copyOrigin({ ...editScope, pageIndex: sourcePageIndex ?? editScope.pageIndex }, annotation) } : {}),
-      paint: resolveImportedPaint(annotation, annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.originalPaint),
+      origin: annotation.copyOrigin || pageIndex <= 9999 ? copyOrigin({ ...editScope, pageIndex }, annotation) : undefined,
+      paint: savedImportedPaint(resolveImportedPaint(annotation, annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.originalPaint)),
       explicit: command === "copy" || command === "cut",
     });
     if (command === "copy" || command === "cut") {
@@ -794,7 +811,7 @@ export function PdfImportedAnnotationOverlay({
         const pickedText = window.getSelection();
         if ((command === "cut" || command === "copy") && pickedText && !pickedText.isCollapsed) return;
         if (command === "paste" ? canPasteHere
-          : selected && /^(square|circle)$/i.test(selected.subtype)) {
+          : selected) {
           e.preventDefault();
           e.stopImmediatePropagation();
           runShapeCommand(command, selected);
@@ -809,7 +826,7 @@ export function PdfImportedAnnotationOverlay({
         return;
       }
       if (!selected || selected.style?.locked) return;
-      if (direction && keyboardEditOwnershipKey && /^(square|circle)$/i.test(selected.subtype)) {
+      if (direction && keyboardEditOwnershipKey) {
         e.preventDefault();
         e.stopImmediatePropagation();
         arrange(selected.id, direction);
@@ -1083,7 +1100,7 @@ export function PdfImportedAnnotationOverlay({
         if (!canEdit || !(event.target instanceof Element)) return;
         const id = event.target.closest("[data-pdf-imported-annotation-id]")?.getAttribute("data-pdf-imported-annotation-id");
         const hit = visibleAnnotations.find(annotation => annotation.id === id);
-        if (!hit || !/^(square|circle)$/i.test(hit.subtype) || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
+        if (!hit || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
         pressedShapeRef.current = { id: hit.id, subtype: hit.subtype };
         shapeLongPress.onPointerDown(event);
       }}
@@ -1100,16 +1117,18 @@ export function PdfImportedAnnotationOverlay({
         if (!canEdit || !(event.target instanceof Element)) return;
         const id = event.target.closest("[data-pdf-imported-annotation-id]")?.getAttribute("data-pdf-imported-annotation-id");
         const hit = visibleAnnotations.find(annotation => annotation.id === id);
-        if (!hit || !/^(square|circle)$/i.test(hit.subtype) || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
+        if (!hit || unsupportedAppearanceIds.has(hit.copySourceId ?? hit.id)) return;
         // The browser's own long-press menu (Android) wins over ours.
         shapeLongPress.cancelForNativeMenu();
         event.preventDefault();
         event.stopPropagation();
-        selectImportedAnnotations([hit.id], {subtype: hit.subtype});
-        setMenu({id: hit.id, x: event.clientX, y: event.clientY, touch: longPressMayArm((event.nativeEvent as PointerEvent).pointerType)});
+        const touch = longPressMayArm((event.nativeEvent as PointerEvent).pointerType);
+        // Under Pan a right click opens the mark's menu and leaves the pick alone (Survey).
+        if (!panning || touch) selectImportedAnnotations([hit.id], {subtype: hit.subtype});
+        setMenu({id: hit.id, x: event.clientX, y: event.clientY, touch});
       }}
       onClick={
-        interactive
+        interactive && !panning
           ? (e) => {
               if (e.target instanceof Node && !e.currentTarget.contains(e.target)) return;
               if (suppressNextLayerClickRef.current) {
@@ -1131,8 +1150,10 @@ export function PdfImportedAnnotationOverlay({
           interactive={
             interactive && !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id)
           }
+          paintedByPage={paintedByPageIds.has(annotation.id)}
           washed={pickedTogether && effectiveSelectedAnnotationIds.has(annotation.id)}
-          canTransform={canEdit && !annotation.style?.locked && !isImportedTextMarkup(annotation.subtype) && !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id)}
+          panning={panning}
+          canTransform={canEdit && (!panning || effectiveSelectedAnnotationIds.has(annotation.id)) && !annotation.style?.locked && !isImportedTextMarkup(annotation.subtype) && !unsupportedAppearanceIds.has(annotation.copySourceId ?? annotation.id)}
           userScale={userScale}
           pageKey={pageKey}
           onSelect={(id, selectionMode = "replace") => {
@@ -1162,11 +1183,11 @@ export function PdfImportedAnnotationOverlay({
               )}
               mark={importedQuickBarMark(selectedAnnotation,annotationAppearances.get(selectedAnnotation.copySourceId ?? selectedAnnotation.id)?.originalPaint)}
               onStyle={(patch, meta) => restyle(selectedAnnotation, patch, meta)}
-              onMore={selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
+              onMore={selectedAnnotations.length === 1
                 ? point => setMenu({...point, id: selectedAnnotation.id}) : undefined}
-              onComment={canEdit && selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
+              onComment={canEdit && selectedAnnotations.length === 1
                 ? () => requestImportedShapeComments(editScope, selectedAnnotation) : undefined}
-              onDuplicate={selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
+              onDuplicate={selectedAnnotations.length === 1
                 ? () => runShapeCommand("duplicate", selectedAnnotation) : undefined}
               capturedHandle={capturedHandle ?? undefined}
               showQuickBar={!capturedHandle}
@@ -1192,12 +1213,13 @@ export function PdfImportedAnnotationOverlay({
           ))
         : null}
       {canEdit && menu && menuAnnotation && <ImportedShapeMenu {...menu} locked={Boolean(menuAnnotation.style?.locked)}
-        selectionTarget={() => layerRef.current?.querySelector("[data-pdf-imported-annotation-selection-box]") ?? null}
+        selectionTarget={() => effectiveSelectedAnnotationIds.has(menuAnnotation.id)
+          ? layerRef.current?.querySelector("[data-pdf-imported-annotation-selection-box]") ?? null : null}
         canPaste={canPasteHere}
         stack={orderedAnnotations} index={visibleAnnotations.indexOf(menuAnnotation)}
         onCommand={command => runShapeCommand(command, menuAnnotation)}
-        onColour={phone && /^(square|circle)$/i.test(menuAnnotation.subtype) ? () => setColourFor(menuAnnotation.id) : undefined}
-        onComment={editScope && /^(square|circle)$/i.test(menuAnnotation.subtype)
+        onColour={phone && supportsImportedPaint(menuAnnotation) ? () => setColourFor(menuAnnotation.id) : undefined}
+        onComment={editScope
           ? () => requestImportedShapeComments(editScope, menuAnnotation) : undefined}
         onArrange={direction => arrange(menuAnnotation.id, direction)} onClose={() => setMenu(null)} />}
       {canEdit && phone ? (

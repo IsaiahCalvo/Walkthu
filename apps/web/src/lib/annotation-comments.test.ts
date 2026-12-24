@@ -9,6 +9,7 @@ import {
   mentionsInText,
   mergeComment,
   personLabel,
+  readImportedCommentMark,
   splitResolvedThreads,
   type AnnotationComment,
 } from "./annotation-comments";
@@ -32,6 +33,14 @@ const comment = (id: string, createdAt: string, extra: Partial<AnnotationComment
 });
 
 describe("annotation comments", () => {
+  it("takes a comment on a PDF's own pen marks and lines, and on no other kind", () => {
+    const mark = (subtype: string) => ({ assetId: "a", sourceAssetId: "s", sourceId: "8R", subtype });
+    for (const subtype of ["Square", "Ink", "Line", "PolyLine", "Highlight"]) {
+      expect(readImportedCommentMark(mark(subtype))).toEqual(mark(subtype));
+    }
+    for (const subtype of ["Widget", "ink", "toString"]) expect(readImportedCommentMark(mark(subtype))).toBeNull();
+  });
+
   it("maps database rows", () => {
     expect(
       mapCommentRow({ id: "1", walkthrough_id: "w", floor_id: "f", page_index: 2, body: "Hi", mentions: ["p"], created_at: "t", thread_id: null }),

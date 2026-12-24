@@ -982,7 +982,8 @@ describe("PdfImportedAnnotationOverlay", () => {
     if (source === "keyboard") {
       fireEvent.keyDown(window, { key: "Delete" });
     } else {
-      expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
+      // The words' own paint can't be changed, but the note can be copied.
+      expect(screen.getByRole("button", { name: "Duplicate" })).toBeTruthy();
       expect(screen.queryByRole("button", { name: "Line" })).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     }
@@ -1692,6 +1693,60 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelect).toHaveBeenCalledWith(null);
   });
 
+  describe("under Pan (KAL-987)", () => {
+    function PanPage({ onPick }: { onPick: (ids: string[]) => void }) {
+      const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+      return (
+        <PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={PAGE_KEY} activeTool="pan"
+          annotations={[annotation({ id: "a", subtype: "Square", left: 20, top: 20, width: 40, height: 20 })]}
+          selectedAnnotationIds={picked}
+          onSelectionChange={(ids) => { onPick(ids); setPicked(new Set(ids)); }}
+          onAnnotationsChange={vi.fn()} />
+      );
+    }
+    const mark = () => document.querySelector('[data-pdf-imported-annotation-id="a"]')!;
+    const press = (to: { x: number; y: number }) => {
+      const at = { pointerId: 1, button: 0, pointerType: "mouse" };
+      fireEvent.pointerDown(mark(), { ...at, clientX: 30, clientY: 30 });
+      fireEvent.pointerMove(window, { ...at, clientX: to.x, clientY: to.y });
+      fireEvent.pointerUp(window, { ...at, clientX: to.x, clientY: to.y });
+    };
+
+    it("a click picks the mark, and a drag moves the page and picks nothing", () => {
+      const onPick = vi.fn();
+      renderEditable(<PanPage onPick={onPick} />);
+      press({ x: 90, y: 90 });
+      expect(onPick).not.toHaveBeenCalled();
+      expect(mark().hasAttribute("data-pan-interactive")).toBe(false);
+      press({ x: 31, y: 30 });
+      expect(onPick).toHaveBeenCalledWith(["a"]);
+      // Picked, it takes its own press.
+      expect(mark().getAttribute("data-pan-interactive")).toBe("true");
+    });
+
+    it("a right click opens the mark's menu without picking it", () => {
+      const onPick = vi.fn();
+      renderEditable(<PanPage onPick={onPick} />);
+      fireEvent.contextMenu(mark(), { clientX: 30, clientY: 30 });
+      expect(screen.getByRole("menuitem", { name: /Duplicate/ })).toBeTruthy();
+      expect(onPick).not.toHaveBeenCalled();
+    });
+  });
+
+  it("leaves a mark the page draws to the page, and still lets you pick it", () => {
+    const styled = () => document.querySelectorAll("[data-pdf-imported-annotation-styled]").length;
+    const overlay = (byPage: string[]) => (
+      <PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={PAGE_KEY} activeTool="select"
+        annotations={[annotation({ id: "a", subtype: "Square", style: { color: "#0000ff" } })]}
+        paintedByPageIds={new Set(byPage)} onAnnotationsChange={vi.fn()} />
+    );
+    const { rerender } = render(overlay([]));
+    expect(styled()).toBe(1);
+    rerender(overlay(["a"]));
+    expect(styled()).toBe(0);
+    expect(document.querySelector('[data-pdf-imported-annotation-id="a"]')).toBeTruthy();
+  });
+
   describe("several picked marks act as one (KAL-987)", () => {
     const saveAll = () => mocks.commit.mockImplementation(async ({ edits }) => ({
       ok: true,
@@ -1699,13 +1754,14 @@ describe("PdfImportedAnnotationOverlay", () => {
         ...edit, revision: edit.expectedRevision + 1, updatedAt: "2026-12-23T00:00:00Z",
       })),
     }));
-    function Page({ first = "a" }: { first?: string }) {
+    const penPath = [[{ x: 0, y: 0 }, { x: 40, y: 20 }]];
+    function Page({ first = "a", second = "b" }: { first?: string; second?: string }) {
       const [items, setItems] = useState([
         annotation({ id: first, subtype: "Square", left: 20, top: 20, width: 40, height: 20 }),
-        annotation({ id: "b", subtype: "Ink", left: 100, top: 60, width: 40, height: 20 }),
+        annotation({ id: second, subtype: "Ink", left: 100, top: 60, width: 40, height: 20, geometryPaths: penPath }),
         annotation({ id: "c", subtype: "Square", left: 20, top: 150, width: 20, height: 20 }),
       ]);
-      const [picked, setPicked] = useState<ReadonlySet<string>>(new Set([first, "b"]));
+      const [picked, setPicked] = useState<ReadonlySet<string>>(new Set([first, second]));
       return <PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={PAGE_KEY}
         activeTool="select" annotations={items} selectedAnnotationIds={picked}
         onSelectionChange={(ids) => setPicked(new Set(ids))} onAnnotationsChange={setItems} />;
@@ -1765,30 +1821,33 @@ describe("PdfImportedAnnotationOverlay", () => {
       saveAll();
       renderEditable(<Page />);
       const line = (id: string) =>
-        mark(id)?.querySelector("[data-pdf-imported-annotation-styled] path:nth-child(2)")?.getAttribute("stroke");
+        mark(id)?.querySelector("[data-pdf-imported-annotation-styled] path[stroke^='#']")?.getAttribute("stroke");
       act(() => restylePickedPdfMarks(WALKTHROUGH_ID, { color: "#00ff00" }));
-      expect(line("a")).toBe("#00ff00");
+      expect([line("a"), line("b")]).toEqual(["#00ff00", "#00ff00"]);
       act(() => restylePickedPdfMarks(WALKTHROUGH_ID, null));
       expect(line("a")).toBeUndefined();
       expect(mocks.commit).not.toHaveBeenCalled();
       act(() => restylePickedPdfMarks(WALKTHROUGH_ID, { color: "#0000ff" }, "step"));
       await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
-      // Ink from a PDF takes no paint.
-      expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([{ sourceId: "a", style: { color: "#0000ff" } }]);
-      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY)).toMatchObject({ copyable: false, paint: [{ color: "#0000ff" }] });
+      expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([
+        { sourceId: "a", style: { color: "#0000ff" } }, { sourceId: "b", style: { color: "#0000ff" } },
+      ]);
+      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY))
+        .toMatchObject({ copyable: true, paint: [{ color: "#0000ff" }, { color: "#0000ff" }] });
     });
 
     it("copies the shapes and picks the copies", async () => {
       saveAll();
-      renderEditable(<Page first="8R" />);
+      renderEditable(<Page first="8R" second="9R" />);
       act(() => duplicatePickedPdfMarks(WALKTHROUGH_ID, () => ({ dx: 0.05, dy: 0.1 }), "step")());
       await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
       expect(mocks.commit.mock.calls[0]?.[0].edits).toMatchObject([
         { copySourceId: "8R", expectedRevision: 0, hidden: false, box: { leftPct: 0.15, topPct: 0.2 } },
+        { copySourceId: "9R", expectedRevision: 0, hidden: false, box: { leftPct: 0.55, topPct: 0.4 } },
       ]);
       const copy = document.querySelector("[data-pdf-imported-annotation-id^='copy:']");
       expect(copy?.getAttribute("data-pdf-imported-annotation-selected")).toBe("true");
-      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY).count).toBe(1);
+      expect(pickedOn(WALKTHROUGH_ID, "imported", PAGE_KEY).count).toBe(2);
     });
 
     it("puts every mark back when the save fails", async () => {

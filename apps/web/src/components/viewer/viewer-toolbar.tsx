@@ -61,6 +61,7 @@ import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "./markups/markups-store";
 import { groupStyle } from "./selection/group-style";
+import { usePickedPdfMarks, type PickSummary } from "./selection/pick-move";
 import { GroupStyleRow, useGroupSheetBinding } from "./group-style-row";
 import { isPickedLine, showsFillOpacity, type OpacityChannel } from "./suite-opacity";
 import { setLaserOn, toggleLaser, useLaserOn } from "./laser-switch";
@@ -450,6 +451,8 @@ function SuiteSwitchButton({ id, on }: { id: SuiteSwitchId; on: boolean }) {
   );
 }
 
+const NO_PAINT: PickSummary["paint"] = [];
+
 type SetRowEntry =
   | { id: string; kind: "tool"; tool: (typeof VIEWER_TOOLS)[number] }
   | { id: SuiteSwitchId; kind: "switch" }
@@ -482,9 +485,10 @@ export function ViewerToolbar({
   const [insertRowOpen, setInsertRowOpen] = useState(false);
   if (insertRowOpen && activeTool !== "pan" && activeTool !== "stamp") setInsertRowOpen(false);
   // Phone with the rail's column: the tools scroll up and down there.
-  const railColumn = usePhoneWidth() && Boolean(phoneToolRail);
+  const isPhone = usePhoneWidth();
+  const railColumn = isPhone && Boolean(phoneToolRail);
   const { ref: toolRowRef, style: toolRowStyle } = useScrollEdgeFade(railColumn ? "y" : "x");
-  const selectedStrokeStyle = useSelectedStrokeStyle(
+  const onlyStrokeStyle = useSelectedStrokeStyle(
     activeViewer.walkthroughId,
     activeViewer.isActive,
   );
@@ -495,7 +499,16 @@ export function ViewerToolbar({
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
     !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image);
-  const several = useMemo(() => (pickedMarks.length > 1 ? groupStyle(pickedMarks) : null), [pickedMarks]);
+  // The PDF's own marks take the row's settings too, alone or with yours, as in
+  // Survey. A phone restyles them from their menu (pdf-imported-annotation-overlay.tsx).
+  const pickedPdf = usePickedPdfMarks(activeViewer.walkthroughId ?? "");
+  const pdfPaint = suiteMatch && !isPhone ? pickedPdf.paint : NO_PAINT;
+  const selectedStrokeStyle = pdfPaint.length > 0 && !onlyStrokeStyle?.editing ? null : onlyStrokeStyle;
+  const pickCount = pickedMarks.length + (isPhone ? 0 : pickedPdf.count);
+  const several = useMemo(
+    () => (pickedMarks.length > 1 || pdfPaint.length > 0 ? groupStyle(pickedMarks, pdfPaint) : null),
+    [pdfPaint, pickedMarks],
+  );
   const selection = useSelectionMode();
   const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
   // With the Stamp card open the page is on Pan or Select, and that button lights too.
@@ -520,7 +533,9 @@ export function ViewerToolbar({
           "text"
         : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
-    : (selecting && !railColumn && pickedMarks.length > 1 ? sharedPickTool(pickedMarks) : null) ?? importedShapeTool;
+    : pickCount > 1
+      ? (selecting && !railColumn ? sharedPickTool(pickedMarks, pdfPaint) : null)
+      : importedShapeTool;
   // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
   const contextTool = (railColumn ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
   const activeGroup = isMeasureTool(contextTool)
@@ -626,7 +641,8 @@ export function ViewerToolbar({
     isMeasureTool(activeTool)
   );
   // Marks of more than one kind borrow no group's tools: Select's own stay (Survey).
-  const mixedPick = !railColumn && pickedMarks.length > 1 && !pickedTool && !editingText;
+  // So does a PDF's own mark on the page's words, which no tool here draws.
+  const mixedPick = !railColumn && (pickCount > 1 || pdfPaint.length > 0) && !pickedTool && !editingText;
   const selectOptionsOn = activeTool === "select" && ((!strokePicked && !pickedTool) || mixedPick);
   const selectionButtons = (
     <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
@@ -680,7 +696,6 @@ export function ViewerToolbar({
     );
   // Survey's second bar: the settings of the armed tool or the picked mark.
   // It only shows when it has something to say.
-  const isPhone = usePhoneWidth();
   // Phone: the tools stand in a column in the left rail (Survey's rail).
   const toolsInRail = isPhone && Boolean(phoneToolRail);
   // Survey's one-row phone header: the pages move to their own row only
@@ -1087,7 +1102,7 @@ export function ViewerToolbar({
           />
         ) : strokePicked && several && activeViewer.walkthroughId && !phonePickedOn ? (
           <GroupStyleRow
-            key={pickedMarks.map((mark) => mark.id).join(",")}
+            key={[...pickedMarks.map((mark) => mark.id), ...pickedPdf.ids].join(",")}
             group={several}
             onStyle={requestGroupStyle}
           />

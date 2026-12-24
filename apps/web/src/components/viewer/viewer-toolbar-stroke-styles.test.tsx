@@ -14,6 +14,7 @@ import {
 } from "@/lib/walkthrough-events";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider } from "./viewer-mode";
+import { publishPick, registerPickMover } from "./selection/pick-move";
 import { ViewerToolbar } from "./viewer-toolbar";
 
 afterEach(cleanup);
@@ -133,6 +134,38 @@ describe("viewer saved-stroke style controls", () => {
       </ViewerModeProvider>,
     );
     expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
+  });
+
+  it("opens the settings row for a PDF's own picked mark, and asks for its change (KAL-987)", () => {
+    const listener = vi.fn();
+    const remove = addWalkthroughEventListener("walkthrough.stroke.style.requested", ({ detail }) => listener(detail));
+    const forget = registerPickMover("walk-a", "imported", "f:0", {
+      begin: () => null, preview() {}, drop() {}, cancel() {},
+    });
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}>
+        <ViewerToolbar activeTool="select" onToolChange={() => {}} />
+      </ViewerActiveStateProvider>,
+    );
+    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
+    const line = {
+      tool: "shape-line", color: "#0000ff", opacity: 1, widthPx: 4, lineStyle: "solid" as const, fillable: false,
+      lineStyles: ["solid" as const, "dashed" as const], ends: { start: "none" as const, end: "none" as const },
+    };
+    act(() => publishPick("walk-a", "imported", "f:0", {
+      count: 1, ids: ["8R"], box: null, locked: false, transformable: true, slanted: false, dragging: false,
+      paint: [{ ...line, locked: false }], copyable: true,
+    }));
+    expect(screen.getByTestId("stroke-style-panel")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Blue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Red" }));
+    expect(listener).toHaveBeenLastCalledWith(
+      expect.objectContaining({ walkthroughId: "walk-a", several: "box", patch: expect.objectContaining({ color: "#ff0000" }) }),
+    );
+    act(() => publishPick("walk-a", "imported", "f:0", null));
+    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
+    forget();
+    remove();
   });
 
   it("shows fontSizePx (16 pt, not 0.8 pt) for selected text and callout marks and patches fontSizePx on resize (#499)", () => {

@@ -990,14 +990,14 @@ export function StrokeLayer({
         const { walkthroughId: eventWalkthroughId, patch, phase, several } = detail;
         if (eventWalkthroughId !== walkthroughId) return;
         // The PDF's own marks in the pick take the change too, in one Undo step.
-        const withPdf = selectedAnnotationIds.size > 0 && pdfMarksPicked(walkthroughId) > 0;
+        const withPdf = pdfMarksPicked(walkthroughId) > 0;
         const stepId = withPdf && phase !== "preview" && phase !== "cancel" ? crypto.randomUUID() : null;
         if (withPdf) restylePickedPdfMarks(walkthroughId, phase === "cancel" ? null : patch, stepId ?? undefined);
         if (phase === "cancel") {
           previewStrokes(null);
           return;
         }
-        if (several && selectedAnnotationIds.size > 1) {
+        if (several && (selectedAnnotationIds.size > 1 || withPdf)) {
           const changes = Object.entries(effectiveByPage).flatMap(([pageKey, list]) =>
             list
               .filter(({ id, stroke }) =>
@@ -5292,8 +5292,9 @@ function PageStrokeOverlay({
   }, []);
   const openCanvasMenu = useCallback(
     (point: { x: number; y: number; touch: boolean }, annotationId: string | null) => {
-      // A press on one of the picked marks keeps the others picked.
-      if (annotationId && !selectedAnnotationIds.has(annotationId)) onSelectAnnotation(annotationId);
+      // A press on one of the picked marks keeps the others picked. Under Pan a
+      // right click opens the mark's menu and leaves the pick alone (Survey).
+      if (annotationId && !selectedAnnotationIds.has(annotationId) && (point.touch || !isPanTool)) onSelectAnnotation(annotationId);
       // Under Select a press on bare page lets go of the pick, as a click does.
       if (!annotationId && isSelectTool) onClearSelection();
       setVertexMenu(null);
@@ -5303,7 +5304,7 @@ function PageStrokeOverlay({
         at: clientToPagePoint(point.x, point.y),
       });
     },
-    [clientToPagePoint, isSelectTool, onClearSelection, onSelectAnnotation, selectedAnnotationIds],
+    [clientToPagePoint, isPanTool, isSelectTool, onClearSelection, onSelectAnnotation, selectedAnnotationIds],
   );
   // iPad Safari sends no contextmenu for a held finger: a still hold opens
   // the same menu (Survey's long press on a mark or the page).
@@ -5469,7 +5470,7 @@ function PageStrokeOverlay({
     return annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id));
   }, [annotations, menuAnnotation, selectedAnnotationIds]);
   const sameDocument = importedPastePage && importedPastePage.slice(0, importedPastePage.lastIndexOf(":")) === pageKey.slice(0, pageKey.lastIndexOf(":"));
-  const hasImportedClipboard = !!sameDocument && activeTool === "select";
+  const hasImportedClipboard = !!sameDocument && (isSelectTool || isPanTool);
   const importedPasteHint = !importedPastePage || hasImportedClipboard ? undefined :
     !sameDocument ? IMPORTED_PASTE_HINT : "Choose Select to paste this shape.";
   const [copiedFormatVersion, setCopiedFormatVersion] = useState(0);
@@ -7761,7 +7762,7 @@ function PageStrokeOverlay({
           y={canvasMenu.y}
           touch={canvasMenu.touch}
           selectionTarget={
-            canvasMenu.annotationId ? () => groupFrameRef.current ?? selectionFrameRef.current : undefined
+            canvasMenu.annotationId && selectedAnnotationIds.has(canvasMenu.annotationId) ? () => groupFrameRef.current ?? selectionFrameRef.current : undefined
           }
           label={
             canvasMenu.annotationId

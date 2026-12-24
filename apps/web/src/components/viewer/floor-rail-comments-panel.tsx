@@ -20,6 +20,7 @@ import {
   type CommentThread,
   type ImportedCommentMark,
   type ImportedCommentTarget,
+  IMPORTED_COMMENT_KINDS,
 } from "@/lib/annotation-comments";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { SIDE_HEAD_BUTTON, SidePanelActions } from "./side-panel-head";
@@ -379,7 +380,7 @@ export function CommentsPanel({
   const targetLabel = (annotationId: string | null, floorId: string, pageIndex: number, importedMark?: ImportedCommentMark | null) => {
     const sheet = sheetByKey.get(`${floorId}:${pageIndex}`);
     if (importedMark) {
-      const kind = importedMark.subtype === "Square" ? "Rectangle" : "Ellipse";
+      const kind = IMPORTED_COMMENT_KINDS[importedMark.subtype];
       return sheet ? `${kind} · page ${sheet.sheetNumber}` : `${kind} · deleted page`;
     }
     const where = sheet ? `Page ${sheet.sheetNumber}` : "A deleted page";

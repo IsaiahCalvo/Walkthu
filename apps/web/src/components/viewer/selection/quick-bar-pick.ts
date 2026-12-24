@@ -143,6 +143,7 @@ export function quickBarPick(
       lineStyle: !allSame(styled.map((mark) => mark.lineStyle ?? "solid")),
       fill: !allSame(filled.map(fillOf)),
     },
+    colourOnly: marks.some((mark) => mark.colourOnly) || undefined,
     locked: marks.some((mark) => mark.locked),
   };
 }

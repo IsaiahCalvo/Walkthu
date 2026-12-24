@@ -299,7 +299,8 @@ describe("StrokeLayer picking keys (Survey's)", () => {
 
     fireEvent.contextMenu(pageEl, { clientX: 200, clientY: 50 });
     await waitFor(() => expect(document.querySelector('[role="menu"][aria-label="Annotation"]')).not.toBeNull());
-    expect(picks.current.selectedIds).toEqual(new Set([A]));
+    // Survey: a right click under Pan leaves the pick alone.
+    expect(picks.current.selectedIds).toEqual(new Set());
   });
 
   it("gives the pick's menu in the gap between two picked marks, and lets go of them on bare page", async () => {

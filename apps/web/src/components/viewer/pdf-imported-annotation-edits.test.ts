@@ -49,7 +49,7 @@ describe("persisted imported PDF annotation edits", () => {
   it("restores a cross-sheet copy without a local PDF reference and validates its immutable origin", () => {
     const id = "55555555-5555-4555-8555-555555555555";
     const original = annotation({ id: "8R", subtype: "Square" });
-    const origin = copyOrigin({ walkthroughId: id, assetId: id, floorId: id, sourceAssetId: id, pageIndex: 0 }, original);
+    const origin = copyOrigin({ walkthroughId: id, assetId: id, floorId: id, sourceAssetId: id, pageIndex: 0 }, original)!;
     const copy = {
       sourceId: "copy:" + id, copySourceId: original.id, copyOrigin: origin,
       box: { leftPct: 0.25, topPct: 0.2, widthPct: 0.05, heightPct: 0.1 }, style: { color: "#aa0000" },
@@ -74,6 +74,7 @@ describe("persisted imported PDF annotation edits", () => {
         widthPct: 0.2,
         heightPct: 0.2,
       },
+      style: {},
       rotationDeg: 0,
       hidden: false,
       expectedRevision: 4,

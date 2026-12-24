@@ -1,3 +1,4 @@
+import { ARROWHEAD_STYLES, type ArrowheadStyle } from "./annotation-mutation";
 import { importedLineLabels, type ImportedLineStyle } from "./imported-shape-line-style";
 import { normalizeTextFormat, type TextFormat } from "./text-format";
 
@@ -16,6 +17,9 @@ export type ImportedPdfAnnotationStyle = {
   borderOpacity?: number;
   lineStyle?: ImportedLineStyle;
   cloudIntensity?: number;
+  /** The far end of an open line, and its near end. */
+  arrowheadStyle?: ArrowheadStyle;
+  startArrowheadStyle?: ArrowheadStyle;
   locked?: boolean;
   order?: number;
   text?: ImportedTextStyle;
@@ -57,6 +61,8 @@ export function validImportedPdfAnnotationStyle(raw: unknown): raw is ImportedPd
       case "widthPx": return inRange(value, Number.MIN_VALUE, 200);
       case "order": return inRange(value, -1e12, 1e12);
       case "lineStyle": return typeof value === "string" && Object.prototype.hasOwnProperty.call(importedLineLabels, value);
+      case "arrowheadStyle":
+      case "startArrowheadStyle": return (ARROWHEAD_STYLES as readonly unknown[]).includes(value);
       case "locked": return typeof value === "boolean";
       case "text": return validImportedTextStyle(value);
       default: return false;

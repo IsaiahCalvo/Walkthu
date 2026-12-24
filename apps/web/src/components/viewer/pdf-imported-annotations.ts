@@ -1,6 +1,7 @@
 import { importedStyleForDash, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { rgbHex } from "./pdf-imported-shape-source-paint";
 import type { ImportedShapeFrame } from "@/lib/imported-shape-frame";
+import { importedPathKind, type DrawnMark } from "@/lib/imported-mark-shape";
 
 export type RawPdfAnnotation = {
   id?: string;
@@ -21,6 +22,8 @@ export type RawPdfAnnotation = {
   modificationDate?: string;
   inkLists?: unknown;
   vertices?: unknown;
+  lineCoordinates?: unknown;
+  lineEndings?: unknown;
 };
 
 export const PDF_FORM_NOTICE = "PDF form fields are read-only in Walkthru.";
@@ -66,6 +69,10 @@ export type PdfImportedAnnotation = {
   editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
   geometryPaths?: Array<Array<{ x: number; y: number }>>;
+  /** Its own picture, in the sourceBox's units (imported-mark-shape.ts). */
+  drawn?: DrawnMark;
+  /** Two corners of a Line. PDF.js doesn't say which way it runs. */
+  lineCorners?: [{ x: number; y: number }, { x: number; y: number }];
   originalRect: number[];
   metadata: {
     title?: string;
@@ -78,6 +85,8 @@ export type PdfImportedAnnotation = {
     viewportScale?: number;
     opacity?: number;
     lineStyle?: ImportedLineStyle;
+    /** The PDF's names for a line's two ends. */
+    lineEndings?: string[];
     modificationDate?: string;
   };
 };
@@ -216,6 +225,14 @@ export function mapVertexPath(
   return [points];
 }
 
+/** The marks the app can lock, recolour and copy as shapes of its own. */
+export const isEditableImportedMark = (subtype: string) =>
+  /^(square|circle)$/i.test(subtype) || importedPathKind(subtype) !== null;
+
+export function isLockedInPdf(subtype: string, flags: number | undefined) {
+  return isEditableImportedMark(subtype) && Boolean((flags ?? 0) & 128);
+}
+
 export function mapPdfAnnotation(
   annotation: RawPdfAnnotation,
   index: number,
@@ -242,6 +259,14 @@ export function mapPdfAnnotation(
   const contents = annotationText(annotation);
   const inkPaths = mapInkPaths(annotation, viewport, left, top);
   const vertexPaths = mapVertexPath(annotation, viewport, left, top);
+  const ends = numericList(annotation.lineCoordinates);
+  const corner = (at: number) => {
+    const point = viewport.convertToViewportPoint?.(ends![at]!, ends![at + 1]!) ?? [ends![at]!, ends![at + 1]!];
+    return { x: point[0]! - left, y: point[1]! - top };
+  };
+  const lineEndings = Array.isArray(annotation.lineEndings)
+    ? annotation.lineEndings.filter((name): name is string => typeof name === "string")
+    : [];
   return {
     id: annotation.id ?? `${pageKey}:pdf-annotation:${index}`,
     subtype,
@@ -252,12 +277,12 @@ export function mapPdfAnnotation(
     width,
     height,
     rotation: 0,
-    ...(/^(square|circle)$/i.test(subtype) && ((annotation.annotationFlags ?? 0) & 128)
-      ? { style: { locked: true } } : {}),
+    ...(isLockedInPdf(subtype, annotation.annotationFlags) ? { style: { locked: true } } : {}),
     sourceBox: { left, top, width, height },
     editRevision: 0,
     inkPaths,
     geometryPaths: inkPaths ?? vertexPaths,
+    ...(subtype.toLowerCase() === "line" && ends?.length === 4 ? { lineCorners: [corner(0), corner(2)] as [{ x: number; y: number }, { x: number; y: number }] } : {}),
     originalRect: [...annotation.rect],
     metadata: {
       title: annotation.titleObj?.str,
@@ -265,7 +290,8 @@ export function mapPdfAnnotation(
       borderWidth: annotation.borderStyle?.width,
       annotationFlags: annotation.annotationFlags,
       hasAppearance: annotation.hasAppearance,
-      ...(/^(square|circle)$/i.test(subtype) ? {viewportScale} : {}),
+      ...(isEditableImportedMark(subtype) ? { viewportScale } : {}),
+      ...(lineEndings.length === 2 ? { lineEndings } : {}),
       ...(annotation.opacity !== undefined ? {opacity:annotation.opacity} : {}),
       ...(annotation.borderStyle?.style===2 ? {lineStyle: importedStyleForDash(annotation.borderStyle.dashArray?.length ? annotation.borderStyle.dashArray : [3])} as const : {}),
       ...(annotation.interiorColor && annotation.interiorColor.length >= 3 ? {

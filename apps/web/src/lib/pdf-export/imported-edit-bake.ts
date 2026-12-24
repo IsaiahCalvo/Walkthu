@@ -14,10 +14,14 @@ import {
   pctRectToPdfRect,
 } from "./coordinate-space";
 import { frameRotatedImportedAppearance, framedImportedContent } from "./imported-appearance-frame";
+import { pdfNumbers } from "./appearance-content";
+import { cssColorToRgbTriplet } from "./pdf-export-shared";
 import { samePdf } from "../imported-copy-origin";
 import { importedShapeOrder } from "../imported-shape-order";
 import { PdfExportError } from "./errors";
 import { hasImportedShapePaint, importedEditAppearance } from "./imported-edit-appearance";
+import { moveImportedPoints, placeImportedMark, repaintImportedMark } from "./imported-mark-appearance";
+import { importedPathKind } from "../imported-mark-shape";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 const PDFJS_REF_PATTERN = /^([1-9]\d*)R(\d*)$/;
@@ -63,6 +67,16 @@ function isValidNormalFormAppearance(
     (coordinate as PDFNumber).asNumber(),
   );
   return x2! > x1! && y2! > y1!;
+}
+
+/** The old inset no longer fits the new box, and the mark prints and locks as the app says. */
+function finish(annotation: PDFDict, style: ConfirmedImportedPdfAnnotationEdit["style"]) {
+  annotation.delete(PDFName.of("RD"));
+  const sourceFlags = annotation.lookup(PDFName.of("F"));
+  const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;
+  const lock = style?.locked;
+  const finalFlags = lock === undefined ? flags : lock ? flags | 128 : flags & ~128;
+  annotation.set(PDFName.of("F"), PDFNumber.of((finalFlags | 4) >>> 0));
 }
 
 export function applyImportedPdfAnnotationEdits(
@@ -178,22 +192,24 @@ export function applyImportedPdfAnnotationEdits(
     if (
       !(annotation instanceof PDFDict) ||
       !(subtype instanceof PDFName) ||
-      (subtype.decodeText() !== "Square" && subtype.decodeText() !== "Circle") ||
       !Number.isFinite(edit.rotationDeg)
     ) {
       throw new PdfExportError(
         "A transformed imported PDF annotation is not supported by this export.",
       );
     }
-    // Square and Circle annotations may omit /AP. PDF.js draws them from their
-    // border and fill; an explicit paint edit can build the same standalone form.
+    const isBox = subtype.decodeText() === "Square" || subtype.decodeText() === "Circle";
+    // A shape, a pen mark and a line may omit /AP. PDF.js draws them from their
+    // own values; an edit can build the same standalone form.
     const appearance = annotation.lookup(PDFName.of("AP")) ?? pdfDoc.context.obj({});
     const sourceNormal = appearance instanceof PDFDict ? appearance.lookup(PDFName.of("N")) : undefined;
     const normalAppearance = isValidNormalFormAppearance(sourceNormal) ? sourceNormal : undefined;
     const style = edit.style;
     const needsPaint = hasImportedShapePaint(style);
+    const pathKind = importedPathKind(subtype.decodeText());
     const buildMissingForm = sourceNormal === undefined &&
-      (needsPaint || !!edit.copySourceId || style?.locked !== undefined || style?.order !== undefined);
+      (needsPaint || !!edit.copySourceId || style?.locked !== undefined || style?.order !== undefined ||
+        (pathKind !== null && pathKind !== "markup"));
     if (!(appearance instanceof PDFDict) || (!normalAppearance && !buildMissingForm)) {
       throw new PdfExportError(
         "A transformed imported PDF annotation has no supported normal appearance.",
@@ -204,6 +220,42 @@ export function applyImportedPdfAnnotationEdits(
     const rect = pctRectToPdfRect(edit.box, media, rotation);
     const sourceRect = annotation.lookup(PDFName.of("Rect"));
     let paintedAppearance = appearance;
+    if (!isBox) {
+      const corners = pdfNumbers(sourceRect);
+      if (corners.length !== 4) {
+        throw new PdfExportError("A transformed imported PDF annotation is not supported by this export.");
+      }
+      const [ax, ay, bx, by] = corners as [number, number, number, number];
+      const from = { x1: Math.min(ax, bx), y1: Math.min(ay, by), x2: Math.max(ax, bx), y2: Math.max(ay, by) };
+      const sourcePage = edit.copyOrigin ? pdfDoc.getPage(edit.copyOrigin.sourcePageIndex) : page;
+      const place = placeImportedMark(sourcePage, from, page, edit.box, edit.rotationDeg);
+      const repainted = needsPaint || buildMissingForm
+        ? repaintImportedMark({ doc: pdfDoc, page, annotation, form: normalAppearance, sourceRect: from, place, style: style ?? {} })
+        : null;
+      if (repainted) {
+        const { x1, y1, x2, y2 } = repainted.rect;
+        annotation.set(PDFName.of("AP"), pdfDoc.context.obj({ N: repainted.normal }));
+        annotation.set(PDFName.of("Rect"), pdfDoc.context.obj([x1, y1, x2, y2]));
+      } else {
+        // Its own picture, or none: then readers draw it from the points and the colour it lists.
+        moveImportedPoints(pdfDoc, annotation, place);
+        if (!normalAppearance && edit.rotationDeg !== 0) {
+          throw new PdfExportError("A transformed imported PDF annotation has no supported normal appearance.");
+        }
+        if (normalAppearance && (edit.rotationDeg !== 0 || framedImportedContent(normalAppearance, sourceRect))) {
+          const frame = frameRotatedImportedAppearance(pdfDoc, appearance, rect, edit.rotationDeg, sourceRect);
+          annotation.set(PDFName.of("AP"), frame.appearance);
+          annotation.set(PDFName.of("Rect"), pdfDoc.context.obj(frame.rect));
+        } else {
+          annotation.set(PDFName.of("Rect"), pdfDoc.context.obj([rect.x1, rect.y1, rect.x2, rect.y2]));
+        }
+        if (needsPaint && style?.color) annotation.set(PDFName.of("C"), pdfDoc.context.obj(cssColorToRgbTriplet(style.color.slice(0, 7))));
+        if (needsPaint && style?.opacity !== undefined) annotation.set(PDFName.of("CA"), PDFNumber.of(style.opacity));
+      }
+      finish(annotation, style);
+      updated += 1;
+      continue;
+    }
     if (needsPaint || buildMissingForm) {
       const normal = importedEditAppearance(pdfDoc, page, annotation, style ?? {}, subtype.decodeText(), rect);
       paintedAppearance = appearance.clone(pdfDoc.context);
@@ -223,12 +275,7 @@ export function applyImportedPdfAnnotationEdits(
     } else {
       annotation.set(PDFName.of("Rect"), pdfDoc.context.obj([rect.x1, rect.y1, rect.x2, rect.y2]));
     }
-    annotation.delete(PDFName.of("RD"));
-    const sourceFlags = annotation.lookup(PDFName.of("F"));
-    const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;
-    const lock = edit.style?.locked;
-    const finalFlags = lock === undefined ? flags : lock ? flags | 128 : flags & ~128;
-    annotation.set(PDFName.of("F"), PDFNumber.of((finalFlags | 4) >>> 0));
+    finish(annotation, style);
     updated += 1;
   }
   for (const [pageIndex, pageRanks] of ranks) {

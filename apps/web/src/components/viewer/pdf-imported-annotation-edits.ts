@@ -3,8 +3,9 @@ import type {
   ImportedPdfAnnotationEditProposal,
   PersistedImportedPdfAnnotationEdit,
 } from "@/lib/imported-pdf-annotation-edit-contract";
+import { copiedShape } from "@/lib/imported-copy-origin";
 import { parsePersistedImportedPdfAnnotationEdit } from "@/lib/imported-pdf-annotation-edit-contract";
-import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
+import { isEditableImportedMark, isLockedInPdf, type PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { clampImportedAnnotationToPage } from "./pdf-imported-annotation-overlay-model";
 
 const MIN_GEOMETRY_SIZE = 0.000001;
@@ -65,7 +66,7 @@ export function importedPdfAnnotationProposal(
   );
   // An empty style requests the original PDF paint. Using the style-aware
   // RPC for shapes also recovers a concurrent paint change on a geometry save.
-  const style = annotation.style ?? (/^(square|circle)$/i.test(annotation.subtype) ? {} : undefined);
+  const style = annotation.style ?? (isEditableImportedMark(annotation.subtype) ? {} : undefined);
   return {
     sourceId: annotation.id,
     ...(annotation.copyOrigin ? { copyOrigin: annotation.copyOrigin } : {}), ...(annotation.copySourceId ? {copySourceId: annotation.copySourceId} : {}),
@@ -129,7 +130,7 @@ export function applyImportedPdfAnnotationEdits(
   for (const edit of edits) {
     if (!edit.copySourceId || sources.has(edit.sourceId)) continue;
     if (!parsePersistedImportedPdfAnnotationEdit(edit)) continue;
-    const original = edit.copyOrigin?.annotation ?? sources.get(edit.copySourceId);
+    const original = edit.copyOrigin ? copiedShape(edit.copyOrigin) : sources.get(edit.copySourceId);
     if (original) copies.push({...original, ...(edit.copyOrigin ? { copyOrigin: edit.copyOrigin } : {}), id: edit.sourceId, copySourceId: edit.copySourceId, editRevision: 0});
   }
   return [...annotations, ...copies].map((annotation) => {
@@ -153,7 +154,6 @@ export function restoreImportedPdfAnnotationSource(
     ...annotation.sourceFrame,
     hidden: false,
     editRevision: 0,
-    style: ((annotation.metadata.annotationFlags ?? 0) & 128) && /^(square|circle)$/i.test(annotation.subtype)
-      ? { locked: true } : undefined,
+    style: isLockedInPdf(annotation.subtype, annotation.metadata.annotationFlags) ? { locked: true } : undefined,
   };
 }

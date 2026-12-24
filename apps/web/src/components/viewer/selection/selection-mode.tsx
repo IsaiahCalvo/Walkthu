@@ -11,7 +11,8 @@ import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
 
 type Operation = "replace" | "add" | "subtract";
-type ImportedShapeTool = "shape-rect" | "shape-ellipse";
+/** The tool whose row a picked PDF mark opens. */
+export type ImportedShapeTool = "pen" | "shape-rect" | "shape-ellipse" | "shape-line" | "shape-polyline" | "shape-polygon";
 type Settings = {
   importedShapeTool: ImportedShapeTool | null;
   showImportedShape: (pageKey: string, tool: ImportedShapeTool | null) => void;

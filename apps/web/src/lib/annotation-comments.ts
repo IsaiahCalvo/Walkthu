@@ -1,11 +1,34 @@
 export const COMMENT_MAX_CHARS = 4000;
 export const COMMENT_MAX_MENTIONS = 20;
 
+/** The PDF's own marks that take a comment, and what the app calls each. */
+export const IMPORTED_COMMENT_KINDS = {
+  Square: "Rectangle",
+  Circle: "Ellipse",
+  Ink: "Pen",
+  Line: "Line",
+  PolyLine: "Polyline",
+  Polygon: "Polygon",
+  Highlight: "Highlight",
+  Underline: "Underline",
+  StrikeOut: "Strikethrough",
+  Squiggly: "Squiggly",
+  FreeText: "Text",
+  Stamp: "Stamp",
+} as const;
+export type ImportedCommentSubtype = keyof typeof IMPORTED_COMMENT_KINDS;
+
+export function importedCommentSubtype(value: unknown): ImportedCommentSubtype | null {
+  return typeof value === "string" && Object.prototype.hasOwnProperty.call(IMPORTED_COMMENT_KINDS, value)
+    ? (value as ImportedCommentSubtype)
+    : null;
+}
+
 export type ImportedCommentMark = {
   assetId: string;
   sourceAssetId: string;
   sourceId: string;
-  subtype: "Square" | "Circle";
+  subtype: ImportedCommentSubtype;
 };
 
 export type ImportedCommentTarget = { floorId: string; pageIndex: number; importedMark: ImportedCommentMark };
@@ -13,9 +36,10 @@ export type ImportedCommentTarget = { floorId: string; pageIndex: number; import
 export function readImportedCommentMark(value: unknown): ImportedCommentMark | null {
   if (!value || typeof value !== "object") return null;
   const mark = value as Partial<ImportedCommentMark>;
-  const { assetId, sourceAssetId, sourceId, subtype } = mark;
+  const { assetId, sourceAssetId, sourceId } = mark;
+  const subtype = importedCommentSubtype(mark.subtype);
   if (typeof assetId !== "string" || typeof sourceAssetId !== "string" || typeof sourceId !== "string"
-    || (subtype !== "Square" && subtype !== "Circle")) return null;
+    || !subtype) return null;
   return { assetId, sourceAssetId, sourceId, subtype };
 }
 

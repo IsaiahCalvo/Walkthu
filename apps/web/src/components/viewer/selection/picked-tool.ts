@@ -1,4 +1,5 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
+import type { QuickBarMark } from "./selection-quick-bar";
 
 type PickedMark = { kind: "pen" | "highlighter"; stroke: AnnotationStroke };
 
@@ -28,8 +29,12 @@ const SAME_KIND: Record<string, string> = {
  * summarizeSelectionRestyle, mixedKinds): their own when they are all of one
  * kind, or null, and then the bar keeps Select's Box, Lasso and Text.
  */
-export function sharedPickTool(marks: readonly PickedMark[]): string | null {
-  const tools = marks.filter(({ stroke }) => !stroke.locked).flatMap((mark) => toolOfMark(mark) ?? []);
+export function sharedPickTool(marks: readonly PickedMark[], pdfPaint: readonly QuickBarMark[] = []): string | null {
+  const tools = [
+    ...marks.filter(({ stroke }) => !stroke.locked).flatMap((mark) => toolOfMark(mark) ?? []),
+    // The PDF's own marks; one on the page's words has no tool of its own.
+    ...pdfPaint.filter((mark) => !mark.locked).map((mark) => (mark.colourOnly ? "text-markup" : mark.tool)),
+  ];
   const kinds = new Set(tools.map((tool) => SAME_KIND[tool] ?? tool));
-  return kinds.size === 1 ? tools[0]! : null;
+  return kinds.size === 1 && tools[0] !== "text-markup" ? tools[0]! : null;
 }

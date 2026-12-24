@@ -149,6 +149,8 @@ export function PdfImportedAnnotationItem({
   washed = false,
   interactive,
   canTransform = interactive,
+  panning = false,
+  paintedByPage = false,
   userScale,
   pageKey,
   onSelect,
@@ -163,6 +165,10 @@ export function PdfImportedAnnotationItem({
   washed?: boolean;
   interactive: boolean;
   canTransform?: boolean;
+  /** Under Pan a press moves the page, unless it is on what is picked. */
+  panning?: boolean;
+  /** The page draws its picture; here it is only picked. */
+  paintedByPage?: boolean;
   userScale: number;
   pageKey: string;
   onSelect: (
@@ -178,6 +184,9 @@ export function PdfImportedAnnotationItem({
   const paint = supportsImportedPaint(annotation) && hasImportedPaint(annotation.style)
     ? resolveImportedPaint(annotation, appearance?.originalPaint) : null;
   const styled = paint ? importedPaintPaths(annotation,paint) : null;
+  const box = /^(square|circle)$/i.test(annotation.subtype);
+  const onWords = /^(highlight|underline|strikeout|squiggly)$/i.test(annotation.subtype);
+  const closed = box || /^polygon$/i.test(annotation.subtype);
   const inkStrokeWidth = styled?.strokeWidth ?? Math.max(annotation.metadata.borderWidth ?? 2, 1);
   const coordinateWidth = styled ? annotation.width :
     annotation.sourceBox && annotation.sourceBox.width > 0
@@ -197,7 +206,7 @@ export function PdfImportedAnnotationItem({
       : [Array.from({length:49}, (_,i) => ({x:w*(1+Math.cos(i*Math.PI/24))/2,y:h*(1+Math.sin(i*Math.PI/24))/2}))];
   }
   // A box's line lies just inside its edge, and the wash goes over the line.
-  const boxed = !styled && (subtype === "square" || subtype === "circle");
+  const boxed = !styled && box;
   const inset = boxed ? Math.min(inkStrokeWidth, coordinateWidth, coordinateHeight) / 2 : 0;
   const washPaths = !washed ? [] : (geometryPaths ?? []).map((path) => inset === 0 ? path : path.map((point) => ({
     x: inset + (point.x * (coordinateWidth - 2 * inset)) / coordinateWidth,
@@ -224,7 +233,7 @@ export function PdfImportedAnnotationItem({
   }
 
   function onMovePointerDown(e: AnnotationPointerEvent) {
-    if (!interactive) return;
+    if (!interactive || (panning && !selected)) return;
     const selectionMode = selectionModeForModifiers(e, selected);
     if (selectionMode !== "replace") {
       // The click applies the modifier once. Selecting on pointer-down too
@@ -236,6 +245,15 @@ export function PdfImportedAnnotationItem({
     if (!canTransform) return;
     startDrag(e, annotation, "move");
   }
+
+  function onItemClick(e: AnnotationMouseEvent) {
+    e.stopPropagation();
+    // Under Pan the page reads the click (use-pan-clicks.ts).
+    if (!panning) selectFromInteraction(e);
+  }
+
+  // What is picked takes the press; under Pan the page keeps every other one.
+  const holdsPress = !panning || selected;
 
   return (
     <div
@@ -251,7 +269,7 @@ export function PdfImportedAnnotationItem({
         pointerEvents: "none",
       }}
     >
-      {appearance && !styled ? (
+      {appearance && !styled && !paintedByPage ? (
         <PdfRasterCanvasHost
           copy={Boolean(annotation.copySourceId)}
           canvas={appearance.canvas}
@@ -272,6 +290,7 @@ export function PdfImportedAnnotationItem({
           role="button"
           tabIndex={interactive ? 0 : undefined}
           data-pdf-imported-annotation-id={annotation.id}
+          data-pan-interactive={panning && selected ? "true" : undefined}
           data-pdf-imported-annotation-subtype={annotation.subtype}
           data-pdf-imported-annotation-selected={selected ? "true" : "false"}
           data-pdf-imported-annotation-editable-text={
@@ -289,21 +308,19 @@ export function PdfImportedAnnotationItem({
             inset: 0,
             width: "100%",
             height: "100%",
-            overflow: styled ? "hidden" : "visible",
+            // A box's line lies inside its edge. A line's heads and a cloud's crowns reach past theirs.
+            overflow: styled && box ? "hidden" : "visible",
             pointerEvents: "none",
             cursor: canTransform ? "grab" : interactive ? "pointer" : "default",
             // The pick's own frame says where the keyboard is.
             outline: selected ? "none" : undefined,
-            touchAction: "none",
+            touchAction: holdsPress ? "none" : undefined,
           }}
           onPointerDown={onMovePointerDown}
           onPointerMove={moveDrag}
           onPointerUp={stopDrag}
           onPointerCancel={stopDrag}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectFromInteraction(e);
-          }}
+          onClick={onItemClick}
           onKeyDown={(e) => {
             if (!interactive || (e.key !== "Enter" && e.key !== " ")) return;
             e.preventDefault();
@@ -312,15 +329,17 @@ export function PdfImportedAnnotationItem({
           }}
         >
           <title>{annotation.label}</title>
-          {paint && styled ? (
+          {paint && styled && !paintedByPage ? (
             <g data-pdf-imported-annotation-styled pointerEvents="none">
-              <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" />
+              {closed ? <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" /> : null}
               <path d={styled.outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth}
-                strokeLinecap={dashCap(paint.lineStyle, true)} strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
+                strokeLinecap={dashCap(paint.lineStyle, closed)} strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
+              {styled.heads ? <path d={styled.heads} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth} strokeLinecap="butt" strokeLinejoin="miter" /> : null}
+              {styled.solid ? <path d={styled.solid} fill={paint.color} fillOpacity={paint.opacity} stroke="none" /> : null}
             </g>
           ) : null}
-          {styled && filled ? <path data-pdf-imported-annotation-hit-target d={styled.fill} fill="transparent" stroke="none" pointerEvents={interactive ? "fill" : "none"} /> : null}
-          {!appearance && !styled
+          {styled && (filled || onWords) ? <path data-pdf-imported-annotation-hit-target d={onWords ? `M 0,0 H ${coordinateWidth} V ${coordinateHeight} H 0 Z` : styled.fill} fill="transparent" stroke="none" pointerEvents={interactive ? "fill" : "none"} /> : null}
+          {!appearance && !styled && !paintedByPage
             ? (geometryPaths ?? []).map((path, index) => (
                 <polyline
                   key={`visual-${index}`}
@@ -370,6 +389,7 @@ export function PdfImportedAnnotationItem({
         <button
           type="button"
           data-pdf-imported-annotation-id={annotation.id}
+          data-pan-interactive={panning && selected ? "true" : undefined}
           data-pdf-imported-annotation-subtype={annotation.subtype}
           data-pdf-imported-annotation-selected={selected ? "true" : "false"}
           data-pdf-imported-annotation-editable-text={
@@ -391,16 +411,13 @@ export function PdfImportedAnnotationItem({
             outline: selected ? "none" : undefined,
             opacity: 1,
             pointerEvents: interactive ? "auto" : "none",
-            touchAction: "none",
+            touchAction: holdsPress ? "none" : undefined,
           }}
           onPointerDown={onMovePointerDown}
           onPointerMove={moveDrag}
           onPointerUp={stopDrag}
           onPointerCancel={stopDrag}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectFromInteraction(e);
-          }}
+          onClick={onItemClick}
         />
       )}
     </div>
