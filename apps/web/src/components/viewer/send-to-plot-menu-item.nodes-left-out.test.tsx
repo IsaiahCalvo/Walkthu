@@ -5,6 +5,8 @@ import { SendToPlotMenuItem } from "./send-to-plot-menu-item";
 import { saveBlob } from "./export-download";
 
 vi.mock("@/lib/use-web-feature", () => ({ useWebFeatureOn: () => true }));
+// Nothing waits on this device here (send-to-plot-menu-item.waits.test.tsx).
+vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
 vi.mock("./export-download", () => ({ fileNameFrom: () => null, saveBlob: vi.fn() }));
 
 afterEach(() => {

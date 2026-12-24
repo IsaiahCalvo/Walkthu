@@ -29,6 +29,8 @@ import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
 import { getLayersSnapshot } from "./layers/layers-store";
+import { sendWorkFirst } from "@/lib/send-work-first";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import type { FloorExportNodeRecord } from "@/lib/pdf-export/node-snapshot";
@@ -351,7 +353,12 @@ export function usePdfExport({
     };
     const deviceLink: { release: (() => void) | null } = { release: null };
     let built: BuiltPdf | null = null;
+    let notSent = "";
     try {
+      // The file is made from what the server has. This waits for uploads,
+      // so it stays outside the export's own deadline.
+      notSent = await sendWorkFirst(walkthroughId);
+      if (runRef.current !== run || controller.signal.aborted) return null;
       await withPdfExportDeadline(controller, async (signal) => {
         // A no-account file has no server copy: its marks and bytes come
         // from this browser's storage.
@@ -386,6 +393,7 @@ export function usePdfExport({
           });
           const nodes = await fetchConfirmedFloorNodeSnapshot({
             includeNotes: mode !== "slides",
+            knownCategories: window.__walkthroughPayloadRegistry?.get(walkthroughId)?.nodeTypes,
             transport,
             walkthroughId,
             floorId: target.floorId,
@@ -456,6 +464,8 @@ export function usePdfExport({
       });
       if (runRef.current === run && !controller.signal.aborted) {
         setState({ scopeKey, status: "success", error: null });
+        // PowerPoint ("slides") says so itself, once for all its plans.
+        if (notSent && mode !== "slides") showToast(notSent, "warn");
         return built;
       }
       return null;

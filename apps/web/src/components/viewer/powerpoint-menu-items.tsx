@@ -7,6 +7,8 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
 import type { WalkNoteClient } from "@/lib/walk-note";
+import { sendWorkFirst } from "@/lib/send-work-first";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { saveBlob } from "./export-download";
 import { isExportRunning, startRunningExport, tellExportFailed, useIsExportRunning } from "./running-exports";
 import { usePdfExport } from "./use-pdf-export";
@@ -86,6 +88,7 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
     setError("");
     setSaved(null);
     try {
+      const notSent = await sendWorkFirst(walkthroughId);
       const { buildPowerPoint, renderPowerPointPlan, renderPowerPointImage, photoSlideImage, PPTX_CONTENT_TYPE } = await import("@/lib/pptx-export");
       const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=summary`, { cache: "no-store" });
       if (!response.ok) throw new Error("Could not load the node summary.");
@@ -109,6 +112,7 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
       const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut, walkNote);
       // eslint-disable-next-line no-control-regex -- Remove characters Office filenames cannot contain.
       const name = `${title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").trim() || "Walkthrough"}.pptx`;
+      if (notSent) showToast(notSent, "warn");
       if (saveOnline) {
         // The Save window belongs to this menu.
         if (mounted.current) setDeck({ bytes, name });

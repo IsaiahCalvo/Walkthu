@@ -15,6 +15,8 @@ import { PdfExportButton } from "./pdf-export-button";
 import { modalOpen } from "./fit-shortcut-keys";
 import { resolveActivePdfFloor } from "./use-pdf-export";
 import { ShareModal } from "./share-modal";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import { sendWorkFirst } from "@/lib/send-work-first";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
 import { SavePdfToOneDrive } from "./save-pdf-to-onedrive";
@@ -78,6 +80,7 @@ export function ViewerShareMenu({
     setPendingFormat(excel ? "xlsx" : "csv");
     setCsvError(null);
     try {
+      const notSent = await sendWorkFirst(walkthroughId);
       const response = await fetch(excel ? `${csvUrl}?format=xlsx` : csvUrl, { cache: "no-store" });
       if (response.status === 401) {
         setCsvError("Sign in to download the node list.");
@@ -88,6 +91,7 @@ export function ViewerShareMenu({
       }
       const filename = fileNameFrom(response.headers.get("content-disposition"));
       saveBlob(await response.blob(), filename ?? nodeListFileName(title).replace(/\.csv$/, excel ? ".xlsx" : ".csv"));
+      if (notSent) showToast(notSent, "warn");
       setMenuOpen(false);
     } catch {
       setCsvError("Could not download the node list. Try again.");

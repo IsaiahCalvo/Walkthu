@@ -2,6 +2,8 @@
 
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useState } from "react";
+import { sendWorkFirst } from "@/lib/send-work-first";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { fileNameFrom } from "./export-download";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import dynamic from "next/dynamic";
@@ -25,11 +27,13 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
   async function save() {
     setState({ kind: "busy", text: "Making the node list…" });
     try {
+      const notSent = await sendWorkFirst(walkthroughId);
       const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=xlsx`);
       if (!response.ok || !response.headers.get("Content-Type")?.startsWith(XLSX_CONTENT_TYPE)) {
         throw new Error("Excel export failed");
       }
       const name = fileNameFrom(response.headers.get("Content-Disposition")) ?? "Node list.xlsx";
+      if (notSent) showToast(notSent, "warn");
       setState({ kind: "picking", bytes: new Uint8Array(await response.arrayBuffer()), name });
     } catch {
       setState({ kind: "error", text: "Could not make the Excel file. Try again." });

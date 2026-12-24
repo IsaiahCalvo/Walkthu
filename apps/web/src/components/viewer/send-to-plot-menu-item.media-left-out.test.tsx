@@ -8,6 +8,9 @@ import { mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
 const suiteOn = vi.fn(() => true);
 vi.mock("@/lib/release-channel", () => ({ isWebFeatureOn: () => suiteOn() }));
 
+// Nothing waits on this device here (send-to-plot-menu-item.waits.test.tsx).
+vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
+
 const fetchMock = vi.fn();
 let click: ReturnType<typeof vi.spyOn>;
 

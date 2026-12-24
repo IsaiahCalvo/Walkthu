@@ -5,6 +5,8 @@ import { ViewerShareMenu } from "./viewer-share-menu";
 import { saveBlob } from "./export-download";
 
 vi.mock("./pdf-export-button", () => ({ PdfExportButton: () => null }));
+// Nothing waits on this device here (send-to-plot-menu-item.waits.test.tsx).
+vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
 vi.mock("./share-modal", () => ({ ShareModal: () => null }));
 vi.mock("./export-download", async (load) => ({
   ...(await load<typeof import("./export-download")>()),
@@ -44,6 +46,7 @@ describe("Download node list (#657)", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(open());
 
+    await act(async () => {});
     expect(fetchCsv).toHaveBeenCalledExactlyOnceWith("/api/walkthroughs/walk%201/node-list", { cache: "no-store" });
     await act(async () => finish(csvResponse()));
     expect(saveBlob).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ size: 12 }), "Café - nodes.csv");
