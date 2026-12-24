@@ -1076,6 +1076,7 @@ export function ColourCluster({
 
   // A phone opens the picker as a bottom sheet, as Survey's strip does.
   const phone = usePhoneWidth();
+  const seeThroughFill = phone || tool === "hyperlink";
 
   return (
     <span ref={anchorRef} className="inline-flex items-center" data-survey-part="" data-markup-colour="">
@@ -1084,7 +1085,7 @@ export function ColourCluster({
           {...(isCounter ? { variant: "counter" as const } : null)}
           // A phone strip's swatch shows how see-through each paint is, as Survey's.
           ring={isCounter ? fillColor ?? color : phone ? swatchPaint(color, opacity) : color}
-          center={isCounter ? color : hasFill ? (filled ? (phone ? swatchPaint(fillColor!, fillOpacity ?? 1) : fillColor) : "transparent") : color}
+          center={isCounter ? color : hasFill ? (filled ? (seeThroughFill ? swatchPaint(fillColor!, fillOpacity ?? 1) : fillColor) : "transparent") : color}
           label={isCounter ? "Pin and number colors" : hasFill ? "Border and fill colors" : "Color"}
           mixed={mixed}
           onOpen={() => {

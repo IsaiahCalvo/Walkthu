@@ -92,6 +92,22 @@ describe("markups model", () => {
     expect(filterMarkupRows(rows, { query: "panel" })).toHaveLength(1);
   });
 
+  it("lists links, audio notes and signatures as their own kinds", () => {
+    const image = { src: "data:image/png;base64,AA==", width: 10, height: 10 };
+    const rows = buildMarkupRows(
+      {
+        "floor-1:0": [
+          annotation("l", { shape: { kind: "rect" }, link: { kind: "url", href: "https://example.com" } }),
+          annotation("a", { image, audio: { src: "data:audio/wav;base64,AA==", durationMs: 1000, name: "memo.wav" } }),
+          annotation("g", { image, subject: "Signature" }),
+          annotation("i", { image }),
+        ],
+      },
+      { sheetNumbers: new Map([["floor-1:0", 1]]) },
+    );
+    expect(Object.fromEntries(rows.map((row) => [row.id, row.kind]))).toEqual({ l: "link", a: "audio", g: "signature", i: "image" });
+  });
+
   it("lists stamps as their own kind, searchable by their words", () => {
     const rows = buildMarkupRows(
       {

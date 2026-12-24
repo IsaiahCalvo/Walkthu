@@ -35,6 +35,8 @@ export const PINNED_FLAGS = Object.freeze({
   // works in both.
   'survey-mode-tools': false,
   'insert-image': true,
+  // Sign on a phone by its camera, on for everyone in Survey.
+  'phone-sign': true,
 });
 
 export function isFeatureOn(key) {

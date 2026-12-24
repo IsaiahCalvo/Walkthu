@@ -15,7 +15,7 @@ import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { MarkWords } from "@/lib/mark-words";
-import type { MarkCounter } from "@/lib/survey-tool-marks";
+import type { LinkRect, LinkStyle, MarkCounter } from "@/lib/survey-tool-marks";
 
 export type ExportLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
 
@@ -238,11 +238,25 @@ export type ExportCounter = {
   numberColor: string;
 };
 
+/** A Hyperlink mark: a link a PDF reader follows. Its fill is only for the screen. */
+export type ExportLink = {
+  type: "link";
+  id: string;
+  /** Top left, top right, bottom right, bottom left. */
+  corners: [PctPoint, PctPoint, PctPoint, PctPoint];
+  color: string;
+  strokeWidthPx: number;
+  style: LinkStyle;
+  /** Null when it opens a page of another plan, which this file doesn't hold. */
+  target: { href: string } | { pageIndex: number; rect?: LinkRect } | null;
+};
+
 export type ExportAnnotation = (
   | ExportInk
   | ExportImage
   | ExportStamp
   | ExportCounter
+  | ExportLink
   | ExportMeasureLabel
   | ExportDimension
   | ExportPolygon

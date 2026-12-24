@@ -188,7 +188,7 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
     }
   }
   const cloud = cloudSvgPath(stroke, w, h, cloudScale);
-  const fill = (shapeFill(stroke)?.fillOpacity ?? 0) > 0 || Boolean(stroke.image);
+  const fill = (shapeFill(stroke)?.fillOpacity ?? 0) > 0 || Boolean(stroke.image || stroke.link);
   if (cloud) {
     add(cloud, stroke.widthPx);
     if (fill) add(cloudFillSvgPath(stroke, w, h, cloudScale), 0, "nonzero");

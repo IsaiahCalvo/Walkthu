@@ -2,6 +2,7 @@
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
 import { counterDrawing, counterOutline } from "@/lib/counter-marks";
+import type { LinkRect } from "@/lib/survey-tool-marks";
 import { dashCap, lineDash } from "@/lib/line-dash";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { textBoxFrame, textBoxPaddingPx, textFont, type TextFormat } from "@/lib/text-format";
@@ -68,6 +69,7 @@ import type {
   ExportLine,
   ExportLineStyle,
   ExportCounter,
+  ExportLink,
   ExportDimension,
   ExportMeasureLabel,
   ExportStamp,
@@ -101,6 +103,8 @@ export type AdapterContext = {
   userUnit: number;
   /** Embedded pictures, by annotation id (Images on a page). */
   images?: ReadonlyMap<string, PDFRef>;
+  /** The page of this file a link opens; null for one that isn't in it. */
+  linkPage?: (pageIndex: number) => { page: PDFPage; media: MediaBoxSize; rotation: PageRotation } | null;
   placeNodeLabel?: ReturnType<typeof createNodeLabelLayout>;
   /** Puts a label that has no room on the plan in the Node key, and gives its number there. */
   listNodeLabel?: (label: string) => number;
@@ -1671,6 +1675,92 @@ export const adaptCounter: Adapter<ExportCounter> = (annotation, ctx) => {
   });
 };
 
+// --- Hyperlink ---------------------------------------------------------------
+// A real /Link, as Survey writes it: its border and where it goes, never the
+// fill the screen shows.
+const LINK_BORDER_STYLE = { box: "S", none: "S", dashed: "D", underline: "U" } as const;
+
+/** A web address as a PDF string: plain ASCII, with its brackets escaped. */
+const linkAddress = (href: string) =>
+  pdfString(href.replace(/[^\x21-\x7e]+/g, encodeURIComponent).replace(/[\\()]/g, "\\$&"));
+
+function linkDestination(target: { pageIndex: number; rect?: LinkRect }, ctx: AdapterContext) {
+  const opened = ctx.linkPage?.(target.pageIndex);
+  if (!opened) return null;
+  const { page, media, rotation } = opened;
+  if (!target.rect) return [page.ref, "Fit"];
+  const { x, y, width, height } = target.rect;
+  const [a, b] = [{ xPct: x, yPct: y }, { xPct: x + width, yPct: y + height }].map((point) =>
+    pctPointToPdfPoint(point, media, rotation),
+  );
+  return [page.ref, "FitR", Math.min(a!.x, b!.x), Math.min(a!.y, b!.y), Math.max(a!.x, b!.x), Math.max(a!.y, b!.y)];
+}
+
+export const adaptLink: Adapter<ExportLink> = (annotation, ctx) => {
+  const { media, rotation, pdfDoc, page, userUnit } = ctx;
+  const corners = annotation.corners.map((corner) => pctPointToPdfPoint(corner, media, rotation));
+  const [topLeft, topRight, bottomRight, bottomLeft] = corners;
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(corners);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  const width = annotation.style === "none" ? 0 : cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const color = cssColorToRgbTriplet(annotation.color);
+  const dash = annotation.style === "dashed" ? [width * 4, width * 2] : null;
+  // The line runs inside the box, half its width in from the edge.
+  const middle = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+  const along = Math.hypot(topRight!.x - topLeft!.x, topRight!.y - topLeft!.y);
+  const down = Math.hypot(bottomLeft!.x - topLeft!.x, bottomLeft!.y - topLeft!.y);
+  const inward = (corner: { x: number; y: number }, sideways: boolean) => {
+    const across = sideways ? 1 - width / Math.max(along, width) : 1;
+    const upright = 1 - width / Math.max(down, width);
+    const u = { x: (topRight!.x - topLeft!.x) / 2, y: (topRight!.y - topLeft!.y) / 2 };
+    const v = { x: (bottomLeft!.x - topLeft!.x) / 2, y: (bottomLeft!.y - topLeft!.y) / 2 };
+    const right = corner === topRight || corner === bottomRight ? across : -across;
+    const low = corner === bottomLeft || corner === bottomRight ? upright : -upright;
+    return { x: middle.x + u.x * right + v.x * low, y: middle.y + u.y * right + v.y * low };
+  };
+  const underline = annotation.style === "underline";
+  const line = (underline ? [bottomLeft!, bottomRight!] : corners).map((corner) => inward(corner, !underline));
+  const { target } = annotation;
+  const destination = target && "pageIndex" in target ? linkDestination(target, ctx) : null;
+  return registerAnnotationDict(pdfDoc, {
+    Type: "Annot",
+    Subtype: "Link",
+    Rect: [minX, minY, maxX, maxY],
+    QuadPoints: [topLeft!, topRight!, bottomLeft!, bottomRight!].flatMap(({ x, y }) => [x, y]),
+    C: color,
+    Border: borderArray(width),
+    BS: { Type: "Border", S: LINK_BORDER_STYLE[annotation.style], W: width, ...(dash ? { D: dash } : {}) },
+    H: "N",
+    Subj: pdfTextString("Hyperlink"),
+    NM: pdfString(annotationName(annotation.id)),
+    P: page.ref,
+    F: 4,
+    ...(target && "href" in target
+      ? { A: { S: "URI", URI: linkAddress(target.href) } }
+      : destination
+        ? { A: { S: "GoTo", D: destination } }
+        : {}),
+    ...(width > 0
+      ? {
+          AP: {
+            N: measureAppearance(
+              pdfDoc,
+              rect,
+              [
+                `${color.map(pdfNumberToken).join(" ")} RG`,
+                `${pdfNumberToken(width)} w`,
+                dash ? `[${dash.map(pdfNumberToken).join(" ")}] 0 d` : "[] 0 d",
+                ...line.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
+                underline ? "S" : "s",
+              ],
+              {},
+            ),
+          },
+        }
+      : {}),
+  });
+};
+
 // --- Dimension line ----------------------------------------------------------
 // A straight Length as the viewer draws it: the line broken round its words,
 // an arrow at each end, and a thin line from each measured point.
@@ -1944,6 +2034,8 @@ export function writeAnnotation(
       return adaptStamp(annotation, context);
     case "counter":
       return adaptCounter(annotation, context);
+    case "link":
+      return adaptLink(annotation, context);
     case "image":
       return adaptImage(annotation, context);
     default: {

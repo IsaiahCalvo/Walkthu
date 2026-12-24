@@ -36,6 +36,11 @@ describe("quickBarMark", () => {
     expect(quickBarMark(length)).toMatchObject({ lineCard: false, ends: undefined, fillable: false });
   });
 
+  it("leaves a hyperlink's line and fill to its own card", () => {
+    const link = pen({ shape: { kind: "rect", fillColor: "#0078d7" }, link: { kind: "url", href: "https://example.com" } });
+    expect(quickBarMark(link)).toMatchObject({ tool: "hyperlink", lineCard: false, fillEach: false });
+  });
+
   it("has no paint for a picture", () => {
     expect(quickBarMark(pen({ image: { path: "a.png" } }))).toBeUndefined();
   });

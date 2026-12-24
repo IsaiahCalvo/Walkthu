@@ -502,6 +502,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       pageLocations={pageLocations}
                       isActive={isActive}
                       activeTool={activeTool}
+                      onToolChange={setActiveTool}
                       viewportRef={viewportRef}
                       engineRef={engineRef}
                       sheet={sheet}

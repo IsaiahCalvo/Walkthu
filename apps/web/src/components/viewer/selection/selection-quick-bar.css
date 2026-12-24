@@ -341,6 +341,16 @@ button.selection-quick-bar__fill:focus-visible {
 .selection-quick-bar__popover[data-card="Text color"] {
   min-width: 0;
 }
+/* "Go to example.com" on a picked hyperlink, as Survey's. */
+.selection-quick-bar__button--text {
+  width: auto;
+  max-width: 220px;
+  padding: 0 8px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .selection-quick-bar__button--font {
   width: auto;
   max-width: 132px;
