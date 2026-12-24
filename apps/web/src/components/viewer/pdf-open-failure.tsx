@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import { FIELD } from "@/components/upload/home/home-control-classes";
+import { useEffect, useId, useRef, useState } from "react";
+import { Spinner } from "@/components/spinner";
+import { FIELD, buttonClass } from "@/components/upload/home/home-control-classes";
 import { useWalkFrame } from "./phone-walk-frame";
 import type { FloorOpenFailure } from "./survey-engine/use-sheet-document";
 
@@ -16,9 +17,8 @@ const SECOND =
 function words(why: FloorOpenFailure): string {
   switch (why) {
     case "locked":
-      return "This PDF is locked with a password. Type the password to open it.";
     case "wrong-password":
-      return "That password didn’t open this PDF. Check it and try again.";
+      return "Type its password to open it. The file keeps its password.";
     case "offline":
       return "This document isn’t kept on this device, so it needs a connection to open. Try again when you’re back online.";
     case "missing":
@@ -30,7 +30,8 @@ function words(why: FloorOpenFailure): string {
 
 /**
  * A PDF that did not open: Survey's card, words and two buttons (its
- * PDFViewer.jsx pdfLoadError), with a box for the password of a locked file.
+ * PDFViewer.jsx pdfLoadError), with a box for the password of a locked file
+ * (its LockedPdfForm.jsx): a wrong one stays typed under a red line.
  * When other files of the walk did open, it stands in the corner instead, so
  * the pages that work can still be used.
  */
@@ -38,11 +39,14 @@ export function PdfOpenFailure({
   walkthroughId,
   failed,
   corner,
+  busy = false,
   onRetry,
 }: {
   walkthroughId: string;
   failed: FailedPdf;
   corner: boolean;
+  /** The typed password is being tried. */
+  busy?: boolean;
   onRetry: (floorId: string, password?: string) => void;
 }) {
   const [password, setPassword] = useState("");
@@ -50,6 +54,19 @@ export function PdfOpenFailure({
   const textId = useId();
   const locked = failed.why === "locked" || failed.why === "wrong-password";
   const offline = failed.why === "offline";
+  // Typing again takes the red line away.
+  const [retyped, setRetyped] = useState(false);
+  const wrong = failed.why === "wrong-password" && !retyped && !busy;
+  const boxRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (!corner) boxRef.current?.focus({ preventScroll: true });
+  }, [corner]);
+  const back = (look: string) =>
+    !corner && frame ? (
+      <button type="button" onClick={() => (frame.onCloseWalk ? frame.onCloseWalk(walkthroughId) : frame.onBack())} className={look}>
+        Back to documents
+      </button>
+    ) : null;
   return (
     <div
       data-testid="pdf-open-failure"
@@ -57,17 +74,18 @@ export function PdfOpenFailure({
       className={
         corner
           ? "absolute right-3 top-12 z-50 w-[320px] max-w-[calc(100%-24px)]"
-          : "absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[var(--bg-canvas)] p-6"
+          : "absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[var(--bg-canvas-deep)] p-6"
       }
     >
       <form
-        role="alert"
+        role={locked ? undefined : "alert"}
         onSubmit={(event) => {
           event.preventDefault();
-          if (locked && !password) return;
+          if (locked && (busy || !password)) return;
+          setRetyped(false);
           onRetry(failed.floorId, locked ? password : undefined);
         }}
-        className={`w-full max-w-[480px] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-canvas-deep)] text-center shadow-[var(--shadow-float)] ${
+        className={`${locked || corner ? "w-full" : ""} max-w-[480px] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-center shadow-[var(--shadow-float)] ${
           corner ? "p-4" : "p-8 phone:p-5"
         }`}
       >
@@ -78,33 +96,56 @@ export function PdfOpenFailure({
           </svg>
         )}
         <h2 className={`font-medium text-[var(--text-secondary)] ${corner ? "text-[14px]" : "text-[18px]"}`}>
-          {offline ? "You’re offline" : "Couldn’t open this PDF"}
+          {offline ? "You’re offline" : locked ? "This PDF is locked" : "Couldn’t open this PDF"}
         </h2>
         <p className="mt-2 break-words text-[13px] text-[var(--text-muted)]">{failed.name}</p>
         <p id={textId} className="mt-2 text-[13px] leading-[1.5] text-[var(--text-muted)]">{words(failed.why)}</p>
         {locked ? (
-          <input
-            type="password"
-            // This is the file's password, not the person's own.
-            autoComplete="off"
-            aria-label="PDF password"
-            aria-describedby={textId}
-            aria-invalid={failed.why === "wrong-password" || undefined}
-            placeholder="Password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className={`${FIELD} mx-auto mt-4 block h-9 w-full max-w-[280px] rounded-md bg-[var(--bg-canvas)] px-2.5 text-[13px] text-[var(--ink)] phone:h-11 phone:text-[16px]`}
-          />
+          <>
+            <input
+              ref={boxRef}
+              type="password"
+              // This is the file's password, not the person's own.
+              autoComplete="off"
+              aria-label="Password for this PDF"
+              aria-describedby={textId}
+              aria-invalid={wrong || undefined}
+              placeholder="Password"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setRetyped(true);
+              }}
+              className={`${FIELD} mx-auto ${corner ? "mt-3" : "mt-6"} block h-8 w-full max-w-[280px] rounded-[6px] bg-[var(--bg-canvas-deep)] px-2.5 text-[13px] text-[var(--ink)] phone:h-11 phone:text-[16px]`}
+            />
+            <p role="alert" className="mb-3 mt-2 min-h-[18px] text-[12px] leading-[18px] text-[var(--danger-text)]">
+              {wrong ? "That password isn’t right. Check it and try again." : ""}
+            </p>
+          </>
         ) : null}
-        <div className={`${corner ? "mt-3" : locked ? "mt-4" : "mt-6"} flex flex-wrap justify-center gap-3`}>
-          <button type="submit" disabled={locked && !password} className={PRIMARY}>
-            {locked ? "Open" : "Try again"}
-          </button>
-          {!corner && frame ? (
-            <button type="button" onClick={() => (frame.onCloseWalk ? frame.onCloseWalk(walkthroughId) : frame.onBack())} className={SECOND}>
-              Back to documents
-            </button>
-          ) : null}
+        <div className={`${corner ? "mt-3" : locked ? "" : "mt-6"} flex flex-wrap justify-center gap-3`}>
+          {locked ? (
+            <>
+              {back(buttonClass("ghost"))}
+              <button type="submit" disabled={busy || !password} className={buttonClass("primary")}>
+                {busy ? (
+                  <>
+                    <Spinner size={12} color="currentColor" />
+                    Opening…
+                  </>
+                ) : (
+                  "Open"
+                )}
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="submit" className={PRIMARY}>
+                Try again
+              </button>
+              {back(SECOND)}
+            </>
+          )}
         </div>
       </form>
     </div>
