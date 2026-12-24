@@ -88,7 +88,8 @@ describe("the Pages panel slides on translate, in step with the drawing (#958)",
     render(leftRail());
     await act(async () => {});
     const rail = screen.getByTestId("floor-rail");
-    const strip = rail.firstElementChild as HTMLElement;
+    // The strip and the panel stand side by side over the rail's foot band.
+    const strip = rail.firstElementChild?.firstElementChild as HTMLElement;
     expect(strip.className).toMatch(/(^| )relative( |$)/);
     expect(strip.className).toContain("z-[1]");
     // Only the left side is cut; the others reach far out, so menus never are.

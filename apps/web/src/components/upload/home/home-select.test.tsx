@@ -236,7 +236,7 @@ describe("bulk actions", () => {
     fireEvent.contextMenu(card("b"), { clientX: 10, clientY: 10 });
     const menu = screen.getByRole("menu", { name: "Actions for 2 documents" });
     expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent))
-      .toEqual(["Download", "Move to project…", "Copy to project…", "Duplicate", "Add labels…", "Share", "Delete 2 documents"]);
+      .toEqual(["Duplicate", "Add labels…", "Download", "Share", "Move to project…", "Copy to project…", "Delete 2 documents"]);
     expect(within(menu).getByRole("menuitem", { name: "Share" }).getAttribute("aria-disabled")).toBe("true");
     cleanup();
     render(<Home />);

@@ -20,7 +20,7 @@ export const CHROME_BUTTON_STATES =
   "transition-[color,background-color] duration-[var(--motion-state)] ease-[var(--ease-state)] enabled:not-aria-pressed:not-aria-selected:not-data-[active=true]:hover:bg-[var(--bg-elev-2)] enabled:active:bg-[var(--pressed)]! active:transition-none";
 
 export const SIDE_STRIP_BUTTON =
-  `${CHROME_BUTTON_STATES} flex h-10 w-full text-[var(--text-2)] hover:text-[var(--text-1)] aria-pressed:text-[var(--accent)] cursor-pointer items-center justify-center rounded-[6px] p-0 phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]`;
+  `${CHROME_BUTTON_STATES} flex h-10 w-full text-[var(--text-2)] enabled:hover:text-[var(--text-1)] aria-pressed:text-[var(--accent)] cursor-pointer disabled:cursor-not-allowed disabled:text-[var(--text-off)] items-center justify-center rounded-[6px] p-0 phone:h-11 phone:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]`;
 
 export const SIDE_PANEL_HEAD =
   "flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--rule)] bg-[var(--bg-chrome)] pl-3 pr-1.5 phone:h-12 pointer-coarse:h-12";
@@ -34,3 +34,13 @@ export const SIDE_PANEL_CLOSE =
 /** A short screen (a small phone, or one held sideways) scrolls the strip. */
 export const SIDE_STRIP_SHORT_SCREEN =
   "min-h-0 max-h-full [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overflow-x-hidden [@media(max-height:640px)]:overscroll-y-contain [@media(max-height:640px)]:touch-pan-y";
+
+/**
+ * The left strip on a desk: only its tabs scroll on a short screen, so its
+ * foot stays in reach and the Toolbars card beside it is not cut. In a very
+ * short window (a page zoomed to 400%) the whole strip scrolls.
+ */
+export const SIDE_STRIP_SHORT_TABS =
+  "min-h-0 flex-1 [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overscroll-y-contain [@media(max-height:400px)]:flex-none [@media(max-height:400px)]:overflow-visible";
+export const SIDE_STRIP_VERY_SHORT =
+  "min-h-0 [@media(max-height:400px)]:overflow-y-auto [@media(max-height:400px)]:overflow-x-hidden";

@@ -16,7 +16,7 @@ vi.mock("./viewer/pdf-export-button", () => ({
 }));
 vi.mock("./viewer/share-modal", () => ({ ShareModal: () => null }));
 
-import { AvatarMenu } from "./tab-shell/avatar-menu";
+import { AccountMenu } from "./account-menu";
 
 const globals = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8");
 const chromeCss = readFileSync(path.resolve(__dirname, "viewer/markup-chrome.css"), "utf8");
@@ -116,13 +116,21 @@ describe("menus slide back and fade when they close (KAL-865)", () => {
   });
 
   it("gives the account menu the same entrance and exit", () => {
-    render(<AvatarMenu user={{ id: "u", email: "a@example.com", displayName: "Pat" }} />);
-    const button = screen.getByRole("button", { name: "User menu" });
+    render(
+      <AccountMenu
+        user={{ id: "u", email: "a@example.com", displayName: "Pat" }}
+        beside="rail"
+        onSettings={vi.fn()}
+        onShortcuts={vi.fn()}
+        renderFace={({ ref, onClick }) => <button ref={ref} type="button" onClick={onClick}>P</button>}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "P" });
     fireEvent.click(button);
-    const panel = screen.getByTestId("avatar-menu-panel");
+    const panel = screen.getByTestId("account-menu");
     expect(panel.hasAttribute("data-menu-motion")).toBe(true);
     fireEvent.click(button);
-    expect(screen.queryByTestId("avatar-menu-panel")).toBeNull();
+    expect(screen.queryByTestId("account-menu")).toBeNull();
     expect(panel.hasAttribute("data-leaving")).toBe(true);
     act(() => {
       vi.advanceTimersByTime(MENU_EXIT_MS);

@@ -6,12 +6,6 @@ import { NightlyBrand, NightlyTabBadge } from "./nightly-brand";
 import { TabStrip } from "@/components/tab-shell/tab-strip";
 import type { TabActions, TabId } from "@/components/tab-shell/tab-state";
 
-const TEST_USER = {
-  id: "user-1",
-  email: "tester@example.com",
-  displayName: "QA Tester",
-};
-
 const NOOP_ACTIONS: TabActions = {
   openWalkthrough: vi.fn(),
   closeTab: vi.fn(),
@@ -47,7 +41,6 @@ function renderTabStrip({
     <TabStrip
       state={{ tabs: makeTabs(tabCount), activeIndex: tabCount > 0 ? 1 : 0 }}
       actions={NOOP_ACTIONS}
-      user={TEST_USER}
       isNightly={isNightly}
       onActivateHome={vi.fn()}
       onActivateWalkthrough={vi.fn()}
@@ -120,15 +113,14 @@ describe("TabStrip Nightly badge slot (#534)", () => {
     vi.unstubAllEnvs();
   });
 
-  it("places the fixed Nightly slot between the scrollable tab strip and avatar on Nightly", () => {
+  it("places the fixed Nightly slot at the end of the tab strip on Nightly", () => {
     renderTabStrip({ tabCount: 2, isNightly: true });
 
     const strip = screen.getByTestId("tab-strip");
     const scroller = strip.children[0] as HTMLElement;
     const badge = screen.getByTestId("nightly-tab-badge");
-    const avatar = screen.getByTestId("avatar-menu");
 
-    expect(Array.from(strip.children)).toEqual([scroller, badge, avatar]);
+    expect(Array.from(strip.children)).toEqual([scroller, badge]);
     expect(scroller.className).toContain("min-w-0");
     expect(scroller.className).toContain("flex-1");
     expect(scroller.className).toContain("overflow-x-auto");
@@ -141,10 +133,9 @@ describe("TabStrip Nightly badge slot (#534)", () => {
 
     const strip = screen.getByTestId("tab-strip");
     const scroller = strip.children[0] as HTMLElement;
-    const avatar = screen.getByTestId("avatar-menu");
 
     expect(screen.queryByTestId("nightly-tab-badge")).toBeNull();
-    expect(Array.from(strip.children)).toEqual([scroller, avatar]);
+    expect(Array.from(strip.children)).toEqual([scroller]);
   });
 
   it("defaults the Nightly slot from NEXT_PUBLIC_RELEASE_CHANNEL when isNightly prop is omitted", () => {
@@ -158,7 +149,7 @@ describe("TabStrip Nightly badge slot (#534)", () => {
     expect(screen.queryByTestId("nightly-tab-badge")).toBeNull();
   });
 
-  it("keeps the badge visible beside the avatar with 4 tabs at 1280px and 1024px", () => {
+  it("keeps the badge visible with 4 tabs at 1280px and 1024px", () => {
     for (const width of [1280, 1024]) {
       Object.defineProperty(window, "innerWidth", {
         configurable: true,
@@ -168,13 +159,11 @@ describe("TabStrip Nightly badge slot (#534)", () => {
       const strip = screen.getByTestId("tab-strip");
       const scroller = strip.children[0] as HTMLElement;
       const badge = screen.getByTestId("nightly-tab-badge");
-      const avatar = screen.getByTestId("avatar-menu");
 
       expect(screen.getAllByTestId("tab-pill-walkthrough")).toHaveLength(4);
       expect(badge.classList.contains("hidden")).toBe(false);
       expect(scroller.contains(badge)).toBe(false);
-      expect(avatar.contains(badge)).toBe(false);
-      expect(Array.from(strip.children)).toEqual([scroller, badge, avatar]);
+      expect(Array.from(strip.children)).toEqual([scroller, badge]);
       unmount();
     }
   });
@@ -189,10 +178,9 @@ describe("TabStrip Nightly badge slot (#534)", () => {
     const strip = screen.getByTestId("tab-strip");
     const scroller = strip.children[0] as HTMLElement;
     const badge = screen.getByTestId("nightly-tab-badge");
-    const avatar = screen.getByTestId("avatar-menu");
 
     // All 4 walkthrough tabs stay inside the horizontally scrollable region
-    // while the badge stays visible in its own non-shrinking slot before avatar.
+    // while the badge stays visible in its own non-shrinking slot.
     expect(screen.getAllByTestId("tab-pill-walkthrough")).toHaveLength(4);
     expect(scroller.className).toContain("overflow-x-auto");
     expect(scroller.className).toContain("min-w-0");
@@ -202,6 +190,6 @@ describe("TabStrip Nightly badge slot (#534)", () => {
     expect(badge.className).not.toContain("max-md:hidden");
     expect(badge.className).toContain("shrink-0");
     expect(scroller.contains(badge)).toBe(false);
-    expect(Array.from(strip.children)).toEqual([scroller, badge, avatar]);
+    expect(Array.from(strip.children)).toEqual([scroller, badge]);
   });
 });
