@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { PdfExportButton } from "./pdf-export-button";
-import { resolveActivePdfFloor } from "./use-pdf-export";
+import { resolveActivePdfFloor, usePdfExport } from "./use-pdf-export";
 import { PDF_EXPORT_LIMITS } from "@/lib/pdf-export/limits";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 
@@ -42,6 +42,7 @@ vi.mock("@/lib/pdf-export/node-snapshot", async (importOriginal) => {
 vi.mock("@/lib/pdf-export/download-export", () => ({
   exportAndDownloadPdf: (...args: unknown[]) => mocks.exportPdf(...args),
   exportAndPrintPdf: (...args: unknown[]) => mocks.printPdf(...args),
+  buildAnnotatedPdfBlob: (...args: unknown[]) => mocks.exportPdf(...args),
 }));
 vi.mock("@/lib/pdf-export/snapshot-stream", () => ({
   createPdfExportSnapshotTransport: (...args: unknown[]) =>
@@ -432,6 +433,21 @@ describe("PdfExportButton", () => {
     await act(async () => fail(new Error("no")));
     await waitFor(() => expect(toasts).toEqual(["Could not export this PDF. Try again."]));
     window.removeEventListener("app-toast", onToast);
+  });
+
+  // KAL-1005: PowerPoint has slides for the notes, so its plan pages carry none.
+  it("leaves the Node notes pages out of PowerPoint's plan", async () => {
+    mocks.snapshot.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => usePdfExport({ walkthroughId, floors: [pdfFloor(floorA, "asset-a")], activeFloorId: floorA, title: "Walk" }),
+      { wrapper: ({ children }) => (
+        <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>{children}</ViewerActiveStateProvider>
+      ) },
+    );
+    for (const mode of ["build", "slides"] as const) {
+      await act(async () => void (await result.current.exportActiveFloor(mode)));
+    }
+    expect(mocks.nodeSnapshot.mock.calls.map(([request]) => request.includeNotes)).toEqual([true, false]);
   });
 
   it("does not expose provider details on unexpected failure", async () => {

@@ -6,6 +6,7 @@ import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
+import type { WalkNoteClient } from "@/lib/walk-note";
 import { saveBlob } from "./export-download";
 import { isExportRunning, startRunningExport, tellExportFailed, useIsExportRunning } from "./running-exports";
 import { usePdfExport } from "./use-pdf-export";
@@ -38,6 +39,20 @@ async function loadSlidePhotos<T>(
   } catch (caught) {
     console.warn("[pptx-export] Node photos left out:", caught);
     return { photos: new Map(), leftOut: new Map() };
+  }
+}
+
+/** The walk's own note. A note that can't be read is left out, as in the PDF. */
+async function loadSlideWalkNote(walkthroughId: string) {
+  try {
+    const [{ loadWalkNote }, { createClient }] = await Promise.all([
+      import("@/lib/walk-note"),
+      import("@/utils/supabase/client"),
+    ]);
+    return await loadWalkNote(createClient() as unknown as WalkNoteClient, walkthroughId);
+  } catch (caught) {
+    console.warn("[pptx-export] Walk note left out:", caught);
+    return "";
   }
 }
 
@@ -76,13 +91,14 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
       if (!response.ok) throw new Error("Could not load the node summary.");
       const nodes: Parameters<typeof buildPowerPoint>[2] = await response.json();
       const nodePhotos = await loadSlidePhotos(walkthroughId, nodes.flatMap((node) => (node.id ? [node.id] : [])), photoSlideImage);
+      const walkNote = await loadSlideWalkNote(walkthroughId);
       const plans: Awaited<ReturnType<typeof renderPowerPointPlan>> = [];
       for (const floor of floors) {
         const asset = floor.floor_assets.find((candidate) => candidate.id === floor.active_asset_id);
         if (!asset) continue;
         const planName = planDisplayName(title, floors, floor);
         if (asset.format === "pdf") {
-          const built = await pdf.exportActiveFloor("build", floor.id);
+          const built = await pdf.exportActiveFloor("slides", floor.id);
           if (!built) throw new Error(`Could not export ${floor.name}.`);
           plans.push(...await renderPowerPointPlan(built.blob, planName));
         } else {
@@ -90,7 +106,7 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
           plans.push(await renderPowerPointImage(floorAssetFileProxyUrl(asset), planName, heic));
         }
       }
-      const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut);
+      const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut, walkNote);
       // eslint-disable-next-line no-control-regex -- Remove characters Office filenames cannot contain.
       const name = `${title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").trim() || "Walkthrough"}.pptx`;
       if (saveOnline) {

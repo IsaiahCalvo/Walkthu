@@ -37,8 +37,12 @@ import type { WalkNoteClient } from "@/lib/walk-note";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
-/** "build" makes the marked-up PDF and hands it back without saving it anywhere. */
-export type PdfExportMode = "download" | "print" | "build";
+/**
+ * "build" makes the marked-up PDF and hands it back without saving it anywhere.
+ * "slides" is that for PowerPoint, with no Node notes pages: it has slides of
+ * its own for them.
+ */
+export type PdfExportMode = "download" | "print" | "build" | "slides";
 
 export type BuiltPdf = { blob: Blob; fileName: string };
 
@@ -340,8 +344,8 @@ export function usePdfExport({
     setState({ scopeKey, status: "working", error: null });
     const fail = (error: string) => {
       setState({ scopeKey, status: "error", error });
-      // PowerPoint ("build") says so itself.
-      if (closedRef.current && mode !== "build") tellExportFailed(error);
+      // PowerPoint ("slides") says so itself.
+      if (closedRef.current && mode !== "slides") tellExportFailed(error);
     };
     const deviceLink: { release: (() => void) | null } = { release: null };
     let built: BuiltPdf | null = null;
@@ -379,7 +383,7 @@ export function usePdfExport({
             byteBudget,
           });
           const nodes = await fetchConfirmedFloorNodeSnapshot({
-            includeNotes: true,
+            includeNotes: mode !== "slides",
             transport,
             walkthroughId,
             floorId: target.floorId,
@@ -388,10 +392,11 @@ export function usePdfExport({
           });
           // Node photos go under their notes (#844). PowerPoint gives them
           // slides of their own, so its pages leave them out.
-          if (mode !== "build") await addNodePhotos(client, walkthroughId, nodes, signal);
+          const handsBack = mode === "build" || mode === "slides";
+          if (!handsBack) await addNodePhotos(client, walkthroughId, nodes, signal);
           // The walk's own note goes before the Node notes (KAL-960).
-          // PowerPoint's pages ("build") leave it out, as they do the photos.
-          const walkNote = mode === "build"
+          // PowerPoint gives it a slide; saved to a cloud folder ("build") it is left out.
+          const walkNote = handsBack
             ? ""
             : await (await import("@/lib/walk-note")).loadWalkNote(client as unknown as WalkNoteClient, walkthroughId);
           return { snapshot: annotations, importedEdits: edits, nodes, walkNote };
@@ -420,7 +425,7 @@ export function usePdfExport({
         const deliver =
           mode === "print"
             ? exportModule.exportAndPrintPdf
-            : mode === "build"
+            : mode === "build" || mode === "slides"
               ? (request: Parameters<typeof exportModule.buildAnnotatedPdfBlob>[0]) =>
                   exportModule.buildAnnotatedPdfBlob(request, fetch)
               : exportModule.exportAndDownloadPdf;

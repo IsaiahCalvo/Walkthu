@@ -52,3 +52,23 @@ it("puts every photo of a Node on slides that carry its name", async () => {
   expect(slides[2]).toContain("Door 1, continued — Photos");
   expect(parts["ppt/slides/slide5.xml"]).toBeUndefined();
 });
+
+// KAL-1005: the deck left out the walk's note and each Node's place.
+it("carries the walk's note, each Node's place, and the whole of a long note", async () => {
+  const long = Array.from({ length: 60 }, (_, index) => `Step ${index + 1}.`).join("\n");
+  const bytes = await buildPowerPoint("Alpine", [], [
+    { id: "a", name: "Door 1", category: "Door", plan: "Alpine", page: "1", notes: "Check the lock",
+      building: "Main", wing: "East", floor: "1", location: "Lobby" },
+    { id: "b", name: "Door 2", category: "", plan: "Alpine", page: "1", notes: long },
+  ], new Map(), new Map(), "Park at the back gate.");
+  const parts = unzipSync(bytes);
+  const slides = Object.keys(parts).filter((name) => /^ppt\/slides\/slide\d+\.xml$/.test(name)).sort()
+    .map((name) => strFromU8(parts[name]!));
+  expect(slides[0]).toContain("Alpine — Walk notes");
+  expect(slides[0]).toContain("Park at the back gate.");
+  expect(slides[1]).toContain("Main · East · 1 · Lobby");
+  expect(slides[1]).toContain("Check the lock");
+  const all = slides.join("");
+  for (let step = 1; step <= 60; step += 1) expect(all.split(`Step ${step}.`)).toHaveLength(2);
+  expect(all).toContain("Door 2, continued");
+});
