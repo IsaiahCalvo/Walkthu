@@ -2,7 +2,8 @@
 // Puts a copy of the live site into site/, for the installer:
 //   node desktop/copy-site.mjs [address]
 // The list of files is the one in the site's own desktop-sw.js, so the copy is
-// one whole build. A missing file, or the page in place of one, stops it.
+// one whole build. A missing file, or the page in place of one, stops it, and
+// it starts over a little later: a release takes a minute to reach every file.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +35,21 @@ export async function copySite(origin, dir, get = fetch) {
   return files.length;
 }
 
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+export async function copySiteWhenStill(origin, dir, { get = fetch, wait = pause, tries = 6 } = {}) {
+  for (let left = tries - 1; ; left -= 1) {
+    try {
+      return await copySite(origin, dir, get);
+    } catch (error) {
+      if (!left) throw error;
+      console.log(`${error.message}. Trying again in 30 seconds, ${left} left.`);
+      await wait(30_000);
+    }
+  }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const origin = process.argv[2] ?? config.origin;
-  console.log(`${await copySite(origin, fileURLToPath(new URL("./site", import.meta.url)))} files copied from ${origin}`);
+  console.log(`${await copySiteWhenStill(origin, fileURLToPath(new URL("./site", import.meta.url)))} files copied from ${origin}`);
 }

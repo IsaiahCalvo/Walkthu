@@ -9,6 +9,10 @@ on:
   push:
     tags: ["v*"]
   pull_request:
+    # Plot keeps a pull request open from its live branch into the stale main
+    # (33). Every merge ran the installers on it, and most lost the wait for
+    # one of GitHub's few free Macs. Walkthru has no main.
+    branches-ignore: [main]
     paths:
       - "desktop/**"
       - ".github/workflows/desktop.yml"
