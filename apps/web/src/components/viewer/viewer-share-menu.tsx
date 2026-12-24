@@ -111,13 +111,15 @@ export function ViewerShareMenu({
   // Ctrl+P (Cmd+P on a Mac) is Print here, as in Survey: the marked-up plan,
   // not the browser's picture of the app round it (#1059). It opens this menu
   // with Print running, so its progress and any error show where they always
-  // do. A page with no PDF keeps the browser's own print.
+  // do. A page with no PDF keeps the browser's own print. With Shift it is
+  // Survey's Print a flattened copy: Print here always is one, from the PDF
+  // the marks are drawn into.
   const [printNow, setPrintNow] = useState(false);
   const canPrint = !rail && resolveActivePdfFloor(floors, activeFloorId, title) !== null;
   useEffect(() => {
     if (!canPrint) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "p" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      if (event.key.toLowerCase() !== "p" || !(event.ctrlKey || event.metaKey) || event.altKey) return;
       const root = rootRef.current;
       // Another open walk stays mounted behind this one.
       if (!root || root.closest("[hidden], [inert]")) return;

@@ -14,6 +14,7 @@ import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
 import { LayersPanel } from "./floor-rail-layers-panel";
 import { AccountNeededNote } from "./account-needed-note";
 import { CommentsPanel } from "./floor-rail-comments-panel";
+import { OPEN_COMMENTS_EVENT, type OpenCommentsRequest } from "./comments/comments-store";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { ImportedCommentTarget } from "@/lib/annotation-comments";
@@ -247,6 +248,16 @@ export function FloorRail({
     setIsCollapsed(false);
     setActiveTab("comments");
   }, [isPhone, onScreen, walkthroughId]);
+  // With no account there is no CommentsPanel to hear a mark's Comment button:
+  // the panel opens on its Sign in, as Survey's does.
+  useEffect(() => {
+    if (!deviceFile) return;
+    const onRequest = (event: Event) => {
+      if ((event as CustomEvent<OpenCommentsRequest>).detail?.walkthroughId === walkthroughId) showComments();
+    };
+    window.addEventListener(OPEN_COMMENTS_EVENT, onRequest);
+    return () => window.removeEventListener(OPEN_COMMENTS_EVENT, onRequest);
+  }, [deviceFile, showComments, walkthroughId]);
   // On a phone the hub tells the store it is there, so the workspace,
   // opened from elsewhere (a node's media), can shut it first.
   useEffect(() => {

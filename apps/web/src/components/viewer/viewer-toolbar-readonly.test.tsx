@@ -23,12 +23,12 @@ describe("ViewerToolbar — readonly mode contract", () => {
   it("renders all edit-mode tools by default", () => {
     render(<ViewerToolbar activeTool="select" onToolChange={() => {}} />);
     // Default mode is edit — all tools visible.
-    expect(screen.getByRole("button", { name: "Select tool" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Rectangle Select" })[0]).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Node tool" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Draw tools" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Shape tools" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Text tools" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Node" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Draw" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Shapes" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Text" })).toBeTruthy();
   });
 
   it("renders ONLY select + pan when wrapped in readonly ViewerModeProvider", () => {
@@ -37,14 +37,14 @@ describe("ViewerToolbar — readonly mode contract", () => {
         <ViewerToolbar activeTool="select" onToolChange={() => {}} />
       </ViewerModeProvider>,
     );
-    expect(screen.getByRole("button", { name: "Select tool" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Rectangle Select" })[0]).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
     // Mutation tools must be ABSENT.
-    expect(screen.queryByRole("button", { name: "Node tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Node" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Notes tool" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Pen tool" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Highlighter tool" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Eraser tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Highlighter" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Eraser" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add photo tool" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Recording tool" })).toBeNull();
     // Toolbar itself flags its mode for downstream consumers / E2E.

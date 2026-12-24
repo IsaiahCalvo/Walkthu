@@ -11,7 +11,7 @@ import {
 } from "@/lib/blank-pdf";
 import { presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
 
-const ORIENTATIONS = [
+export const ORIENTATIONS = [
   { id: "portrait", label: "Portrait" },
   { id: "landscape", label: "Landscape" },
 ] as const;
@@ -27,12 +27,14 @@ const SKETCH: Record<BlankPaper, { backgroundImage?: string; backgroundSize?: st
   dots: { backgroundImage: `radial-gradient(${INK} 0.8px, transparent 1px)`, backgroundSize: "5px 5px" },
 };
 
-function ChoiceRow<T extends string>({ label, options, value, onChange, disabled }: {
+/** One pick of a few, in a row. Survey's; the blank page window uses it too. */
+export function ChoiceRow<T extends string>({ label, options, value, onChange, disabled }: {
   label: string;
   options: readonly { id: T; label: string }[];
-  value: T;
+  /** null: none is picked. */
+  value: T | null;
   onChange: (value: T) => void;
-  disabled: boolean;
+  disabled?: boolean;
 }) {
   return (
     <div>

@@ -10,6 +10,7 @@ import { selectModeForKeyEvent } from "../tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
+import { replaceMarkSelection } from "./replace-mark-selection";
 
 type Operation = "replace" | "add" | "subtract";
 /** The tool whose row a picked PDF mark opens. */
@@ -161,6 +162,10 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
     };
   }, [activeMode, activeTool, choose, isActive, walkthroughId]);
   const textSelect = isActive && activeTool === "select" && activeMode === "text";
+  // Words and marks are never picked at once (Survey): Text Select drops the pick.
+  useEffect(() => {
+    if (textSelect && walkthroughId) replaceMarkSelection(walkthroughId, { nativeIds: [] });
+  }, [textSelect, walkthroughId]);
   const settings = useMemo(() => ({
     importedShapeTool, showImportedShape,
     owner: walkthroughId, textSelect, mode: activeMode, choose, chooseForNow, lassoMode, setLassoMode, operation, setOperation, armTool,

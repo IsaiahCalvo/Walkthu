@@ -429,7 +429,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         align: card === "Who made these marks" ? "start" : "centre",
         bounds: phoneRef.current ? occludedViewerBounds(target) : viewerBounds(target),
       });
-      const clear = placeSelectionMenu(target, { width, height }, next, { extra: [barRect], scrollable: true });
+      // Clear of the turn grabber and its degree box too, as Survey: beside the mark, not under it.
+      const { keepOut } = selectionKeepOut(turnGrabbers(target, selectionParts(target)));
+      const clear = placeSelectionMenu(target, { width, height }, next, { extra: [barRect, ...keepOut], scrollable: true });
       if (!clear) {
         setCardPlace(p => p.hidden ? p : { ...p, hidden: true });
         return;

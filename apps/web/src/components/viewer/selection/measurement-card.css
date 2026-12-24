@@ -4,7 +4,7 @@
  */
 .measurement-card-host {
   position: fixed;
-  z-index: 1000;
+  z-index: 101;
   pointer-events: none;
 }
 

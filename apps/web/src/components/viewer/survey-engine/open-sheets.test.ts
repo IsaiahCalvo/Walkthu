@@ -59,8 +59,8 @@ describe("pictures of the open sheets", () => {
     open(openSheet(90), draws);
     const scaleFor = vi.fn(() => 0.5);
     expect(await drawPagePicture("a:0", { scaleFor, dpr: 1.5, isFirst: true })).toBeNull();
-    // The width of the page as the file has it, not as the view shows it.
-    expect(scaleFor).toHaveBeenCalledWith(600);
+    // The size of the page as the file has it, not as the view shows it.
+    expect(scaleFor).toHaveBeenCalledWith(600, 400);
     expect(vi.mocked(draws.draw).mock.calls[0]?.[2]).toMatchObject({ scale: 0.75, rotation: -90, kind: "fill", annotations: true });
   });
 

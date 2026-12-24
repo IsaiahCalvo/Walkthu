@@ -52,7 +52,6 @@ import { hasPassedShapeDragThreshold } from "@/vendor/survey-viewer/src/utils/dr
 import { groupResizeMinimumScale } from "@/vendor/survey-viewer/src/utils/groupResize.js";
 import { MIN_RESIZE_PAGE_UNITS } from "@/vendor/survey-viewer/src/utils/resizeMinimum.js";
 import { isSelectionBarDocked, setSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock.js";
-import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { focusPanelBox } from "../properties-panel/focus-panel-box";
 import { canFlipMark, flipMarks } from "../selection/flip-marks";
 import { ApplyToPagesDialog } from "./apply-to-pages-dialog";
@@ -7765,7 +7764,6 @@ function PageStrokeOverlay({
       ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (
         <BlankPageDialog
-          pageLabel="this page"
           onClose={closeBlankPicker}
           onAdd={(position, size) => pageActions.onInsertBlankPage?.(pageKey, position, size)}
         />
@@ -7873,9 +7871,9 @@ function bigEnoughShape(
 
 function openMarkComment(annotation: AnnotationRecord): (() => void) | undefined {
   const floorId = annotation.floor_id;
-  // With no account the button is there and says what it needs, as Nodes do.
-  if (isDeviceWalkthrough(annotation.walkthrough_id)) return () => askForAccount("comments");
-  if (!floorId || annotation.id.startsWith("optimistic-")) return undefined;
+  if (!floorId) return undefined;
+  // With no account the Comments panel opens and says what it needs, as Survey's.
+  if (annotation.id.startsWith("optimistic-") && !isDeviceWalkthrough(annotation.walkthrough_id)) return undefined;
   return () => requestOpenComments({
     walkthroughId: annotation.walkthrough_id,
     annotationId: annotation.id,

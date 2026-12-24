@@ -22,6 +22,8 @@ export type ShortcutRow = {
   keys: string[];
   /** Another way to do the same, shown beside the first. */
   orKeys?: string[];
+  /** Still more ways. */
+  moreKeys?: string[][];
   label: string;
   /** A tool row: a tool may have no key yet. */
   tool?: ToolId;
@@ -110,8 +112,7 @@ export function keyboardShortcutSections({
               { keys: ["Page Down"], label: "Scroll down one screen" },
               { keys: ["Home"], label: "First page" },
               { keys: ["End"], label: "Last page" },
-              { keys: ["←"], orKeys: ["→"], label: "Previous or next page, with nothing selected" },
-              { keys: ["Shift", "↑"], orKeys: ["Shift", "↓"], label: "Previous or next page, with nothing selected" },
+              { keys: ["←"], orKeys: ["→"], moreKeys: [["Shift", "↑"], ["Shift", "↓"]], label: "Previous or next page, with nothing selected" },
             ]
           : []),
         { keys: ["Shift", "S"], label: "Turn snapping on or off" },
@@ -130,20 +131,19 @@ export function keyboardShortcutSections({
       rows: [
         { keys: ["Mod", "Z"], label: "Undo" },
         { keys: ["Mod", "Shift", "Z"], orKeys: ["Mod", "Y"], label: "Redo" },
-        { keys: ["Mod", "A"], label: "Select every Node and mark" },
         { keys: ["Mod", "C"], label: "Copy" },
         { keys: ["Mod", "X"], label: "Cut" },
         { keys: ["Mod", "V"], label: "Paste at the pointer" },
         { keys: ["Mod", "Shift", "V"], label: "Paste in place" },
+        { keys: ["Mod", "A"], label: "Select all on page" },
         { keys: ["Mod", "D"], label: "Duplicate" },
         { keys: ["Mod", "Drag"], label: "Drag a copy" },
         { keys: ["Delete"], orKeys: ["Backspace"], label: "Delete" },
         { keys: ["Arrow keys"], label: "Nudge" },
         { keys: ["Shift", "Arrow keys"], label: "Nudge 10×" },
-        { keys: ["Mod", "←"], orKeys: ["Mod", "→"], label: "Turn 1° left or right" },
-        { keys: ["Mod", "Shift", "←"], orKeys: ["Mod", "Shift", "→"], label: "Turn 5° left or right" },
-        { keys: ["Mod", "↑"], label: "Make 10% bigger" },
-        { keys: ["Mod", "↓"], label: "Make 10% smaller" },
+        { keys: ["Mod", "←"], orKeys: ["Mod", "→"], label: "Turn 1°" },
+        { keys: ["Mod", "Shift", "←"], orKeys: ["Mod", "Shift", "→"], label: "Turn 5°" },
+        { keys: ["Mod", "↑"], orKeys: ["Mod", "↓"], label: "Bigger or smaller" },
         { keys: ["Mod", "]"], label: "Bring forward" },
         { keys: ["Mod", "Shift", "]"], label: "Bring to front" },
         { keys: ["Mod", "["], label: "Send backward" },
@@ -178,11 +178,14 @@ export function keyboardShortcutSections({
         { keys: ["Esc"], label: "Discard the unfinished shape" },
       ],
     },
+    // While the Pages panel is the last thing clicked.
+    { title: "Pages panel", rows: [{ keys: ["Mod", "A"], label: "Select every page" }] },
     {
       title: "Document",
       rows: [
         { keys: ["Mod", "S"], label: "Save" },
         { keys: ["Mod", "P"], label: "Print" },
+        { keys: ["Mod", "Shift", "P"], label: "Print a flattened copy" },
         { keys: ["Alt", "Shift", "]"], label: "Next open document" },
         { keys: ["Alt", "Shift", "["], label: "Previous open document" },
       ],
@@ -194,10 +197,13 @@ export function keyboardShortcutSections({
 /** One key box in the list: the app's own chord, or a tool that may have none. */
 export type ShortcutSlot = { chord: string; tool?: ToolId };
 
+/** Every way a row can be pressed. */
+export const rowKeys = ({ keys, orKeys, moreKeys = [] }: ShortcutRow) => [keys, ...(orKeys ? [orKeys] : []), ...moreKeys];
+
 /** The key boxes a row shows. */
 export function shortcutSlots(row: ShortcutRow): ShortcutSlot[] {
   if (row.tool) return [{ chord: chordOf(row.keys), tool: row.tool }];
-  return [row.keys, ...(row.orKeys ? [row.orKeys] : [])].map((keys) => ({ chord: chordOf(keys) }));
+  return rowKeys(row).map((keys) => ({ chord: chordOf(keys) }));
 }
 
 export function slotCanChange(slot: ShortcutSlot): boolean {

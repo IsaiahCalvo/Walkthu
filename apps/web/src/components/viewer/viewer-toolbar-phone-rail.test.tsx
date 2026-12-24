@@ -54,7 +54,7 @@ describe("on a phone with the rail's tool column", () => {
     expect(toolbar.hasAttribute("data-tools-in-rail")).toBe(true);
     expect(within(toolbar).queryByTestId("viewer-tool-row")).toBeNull();
     const row = within(railBox).getByTestId("viewer-tool-row");
-    for (const name of ["Draw tools", "Shape tools", "Text tools", "Measure tools", "Insert tools"]) {
+    for (const name of ["Draw", "Shapes", "Text", "Measure", "Insert"]) {
       expect(within(row).getByRole("button", { name })).toBeTruthy();
     }
     // One column: the groups stand one under the next.
@@ -73,7 +73,7 @@ describe("on a phone with the rail's tool column", () => {
     const strip = within(railBox).getByTestId("viewer-set-tools");
     expect(within(strip).getByRole("button", { name: /pen/i })).toBeTruthy();
     expect(within(railBox).queryByRole("button", { name: "Back to tool groups" })).toBeNull();
-    fireEvent.click(within(railBox).getByRole("button", { name: "Shape tools" }));
+    fireEvent.click(within(railBox).getByRole("button", { name: "Shapes" }));
     expect(within(railBox).getByTestId("viewer-set-tools")).toBeTruthy();
   });
 
@@ -81,7 +81,7 @@ describe("on a phone with the rail's tool column", () => {
     renderToolbar("pan");
     const tipOf = (name: string, root: HTMLElement) =>
       within(root).getByRole("button", { name }).closest("[data-tip]")?.getAttribute("data-tip-side");
-    expect(tipOf("Draw tools", railBox)).toBe("right");
+    expect(tipOf("Draw", railBox)).toBe("right");
     expect(tipOf("Undo", screen.getByTestId("viewer-toolbar"))).toBe("below");
   });
 
