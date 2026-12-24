@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "18b6efe94bc5e547c5508fbcd16f2e645d35e006",
+  "surveyCommit": "ee30a6228e5f3c44877ae300cb151a4c1c92dad1",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -285,7 +285,7 @@
     "src/utils/pageFarDraws.js": "3ddc9c00089f2d12ef5659a6cfee1145ef112f6cd36df7b9631dd55013c08a38",
     "src/utils/pageGrid.js": "52b63fd1e2f01f8b623bc8edc8063483671d44d6775c9d7a8ddccc983c3da8d4",
     "src/utils/pageNavigationMath.js": "05031309bcb40cb027eaeda7e4d4b19cd96fbd4b64abe4dafb85d2513e1f5b35",
-    "src/utils/pagePins.js": "06f49a03967fcfa8704307e402c5e47c1709a70867d1d24b4f665f7f1f84ba3f",
+    "src/utils/pagePins.js": "97c20b89819a32008638fd56689b85c63ce2262535e2b77abf809dd1542a7e1d",
     "src/utils/pagePresentation.js": "ac2dd30d9372f5787c470ecfaf885db35235809099b88d4e6b256b9eed080f3d",
     "src/utils/pagePreviewSession.js": "5d084e719dbde2f8e101b4b5fff09fe17d50a6fcb0c80af684ff6e9ca7c06c76",
     "src/utils/pagePreviewSource.js": "13261fd17237154576113993c34181a9f6534da8cf41e74153c8a774ea9d2cf0",
