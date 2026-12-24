@@ -169,3 +169,11 @@ it("opens Settings over the file you are in, and closes back to it", async () =>
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull());
   expect(window.location.search).toBe(`?file=${A}`);
 });
+
+it("shows Library as its own empty page, and asks for an account to add to it", async () => {
+  render(<GuestHome />);
+  fireEvent.click(await screen.findByRole("button", { name: "Library" }));
+  expect(await screen.findByRole("heading", { name: "My library" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Add Category" }));
+  expect(await screen.findByText(/library needs a free account/)).toBeTruthy();
+});
