@@ -1,5 +1,6 @@
 import {
   addedPages,
+  blankPagePaper,
   blankPageSizePt,
   orderPages,
   pageRotations,
@@ -30,6 +31,8 @@ export type SheetEntry = {
   /** A blank page's picked size in PDF points (else its source's size). */
   widthPt?: number;
   heightPt?: number;
+  /** A blank page's printed lines (Survey's Template page). */
+  paper?: string;
 };
 
 export type RailBookmark = {
@@ -201,6 +204,7 @@ export function deriveSheetEntries(
         assetStoragePath: activeAsset.storage_path,
         ...(added.blank ? { blank: true as const } : {}),
         ...(blankPageSizePt(added) ?? {}),
+        ...(blankPagePaper(added) ?? {}),
         sourcePageIndex: added.sourcePageIndex,
       });
       sheetNumber += 1;

@@ -27,7 +27,16 @@ export type PageOrderReference = {
    */
   widthPt?: number;
   heightPt?: number;
+  /** A blank page's printed lines (Survey's Template page below): a paper id. */
+  paper?: string;
 };
+
+const PAPER_ID = /^[a-z0-9-]{1,40}$/;
+
+/** A blank page's paper id, or nothing: only added blank pages have one. */
+export function blankPagePaper(page: { blank?: boolean; paper?: unknown }): { paper: string } | undefined {
+  return page.blank && typeof page.paper === "string" && PAPER_ID.test(page.paper) ? { paper: page.paper } : undefined;
+}
 
 /** Smallest and largest blank page side, in PDF points (1 in to 200 in). */
 export const MIN_PAGE_SIDE_PT = 72;
@@ -95,6 +104,7 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
       ("widthPt" in record) !== ("heightPt" in record) ||
       ("widthPt" in record &&
         (record.blank !== true || !isPageSidePt(record.widthPt) || !isPageSidePt(record.heightPt))) ||
+      ("paper" in record && !blankPagePaper(record as { blank?: boolean; paper?: unknown })) ||
       (record.pageIndex > MAX_SOURCE_PAGE_INDEX) !== ("sourcePageIndex" in record) ||
       ("sourcePageIndex" in record &&
         (typeof record.sourcePageIndex !== "number" ||
@@ -117,6 +127,7 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
         : {}),
       ...(record.blank === true ? { blank: true as const } : {}),
       ...(blankPageSizePt(record as { blank?: boolean; widthPt?: number; heightPt?: number }) ?? {}),
+      ...(blankPagePaper(record as { blank?: boolean; paper?: unknown }) ?? {}),
     };
     const key = pageOrderKey(page);
     if (seen.has(key)) return null;
@@ -134,6 +145,7 @@ type OrderablePage = {
   blank?: boolean;
   widthPt?: number;
   heightPt?: number;
+  paper?: string;
 };
 
 function addedFields(page: OrderablePage) {
@@ -142,6 +154,7 @@ function addedFields(page: OrderablePage) {
     sourcePageIndex: page.sourcePageIndex,
     ...(page.blank ? { blank: true as const } : {}),
     ...(blankPageSizePt(page) ?? {}),
+    ...(blankPagePaper(page) ?? {}),
   };
 }
 

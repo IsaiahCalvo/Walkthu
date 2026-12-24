@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LOCAL_ROWS_ADDED_EVENT } from "@/lib/local-rows";
 import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import { SAVES_IN_FLIGHT_EVENT, savesInFlight } from "@/lib/saves-in-flight";
+import { formValuesWaiting } from "./form-fields/form-values-store";
 import { layersWaiting } from "./layers/layers-store";
 import { countPendingMedia } from "@/lib/pending-media";
 import {
@@ -43,6 +44,7 @@ export async function countWaitingChanges(walkthroughId: string): Promise<number
     countDrafts(walkthroughId) +
     pendingWalkthroughRenameCount(walkthroughId) +
     (layersWaiting(walkthroughId) ? 1 : 0) +
+    formValuesWaiting(walkthroughId) +
     (isNewWalk(walkthroughId) ? 1 : 0);
   const [media, recordings] = await Promise.all([
     countPendingMedia(walkthroughId),

@@ -117,6 +117,13 @@ function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw abortError();
 }
 
+/**
+ * A place another app marked for redaction. Nothing is covered yet, so it always
+ * shows as our own redactions do. Its own picture may be missing, or a black box
+ * that hides words the file still holds (Survey, pdfRedactionSafety.js).
+ */
+export const isWaitingRedaction = (subtype: string | undefined) => subtype?.toLowerCase() === "redact";
+
 export function isControlledImportedPdfAnnotation(subtype: string | undefined) {
   return controlledAnnotationSubtypes.has(subtype?.toLowerCase() ?? "");
 }

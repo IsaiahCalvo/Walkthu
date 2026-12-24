@@ -37,6 +37,8 @@ export const PINNED_FLAGS = Object.freeze({
   'insert-image': true,
   // Sign on a phone by its camera, on for everyone in Survey.
   'phone-sign': true,
+  // The Library panel's review stamps, on for everyone in Survey.
+  'review-stamps': true,
 });
 
 export function isFeatureOn(key) {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { clearPosition, placeSelectionMenu } from "./clear-menu-placement";
+import { bindSelectionToolbar, clearPosition, placeClearOfPicked, placeSelectionMenu } from "./clear-menu-placement";
 
 const canvas = { left: 100, top: 80, right: 700, bottom: 480 };
 const size = { width: 160, height: 36 };
@@ -53,5 +53,29 @@ describe("selection menu placement", () => {
     expect(kept!.top).toBeGreaterThanOrEqual(plan.top);
     expect(kept!.top + kept!.height).toBeLessThanOrEqual(mark.top);
     expect(kept!.height).toBeGreaterThan(200);
+  });
+
+  it("hangs a card from the strip beside the picked mark, never over it (Survey)", () => {
+    Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
+    Object.defineProperty(window, "innerHeight", { value: 900, configurable: true });
+    const boxed = (box: { left: number; top: number; right: number; bottom: number }) => {
+      const el = document.body.appendChild(document.createElement("div"));
+      el.getBoundingClientRect = () => ({ ...box, width: box.right - box.left, height: box.bottom - box.top, x: box.left, y: box.top, toJSON: () => box });
+      return el;
+    };
+    const swatch = boxed({ left: 567, top: 84, right: 589, bottom: 106 });
+    const mark = { left: 556, top: 330, right: 764, bottom: 440 };
+    const card = { width: 209, height: 350 };
+    const under = { left: 473, top: 116 };
+    expect(placeClearOfPicked(swatch, card, under)).toBeNull();
+
+    const bar = boxed({ left: 500, top: 280, right: 800, bottom: 316 });
+    bar.setAttribute("data-selection-quick-bar", "");
+    bindSelectionToolbar(bar, boxed(mark));
+    const placed = placeClearOfPicked(swatch, card, under)!;
+    const covers = placed.left < mark.right && placed.left + card.width > mark.left && placed.top < mark.bottom && placed.top + card.height > mark.top;
+    expect(covers).toBe(false);
+    expect(placed.left + card.width).toBeLessThanOrEqual(mark.left);
+    document.body.replaceChildren();
   });
 });

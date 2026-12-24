@@ -13,6 +13,7 @@ import {
   keyboardShortcutSections,
   keycapText,
   resetShortcut,
+  rowKeys,
   shortcutSlots,
   slotCanChange,
   slotChanged,
@@ -107,7 +108,7 @@ function KeyBox({
 
 /** Survey's row: 40px, 13px words, the keys at the right. */
 function Row({ row, onError }: { row: ShortcutRow; onError: (message: string) => void }) {
-  const caps = [row.keys, row.orKeys ?? []];
+  const caps = rowKeys(row);
   return (
     <li className="flex min-h-10 items-center justify-between gap-3 px-0.5 py-1">
       <span className="select-none text-[13px] text-[var(--text-secondary)]">{row.label}</span>
@@ -193,7 +194,7 @@ export function KeyboardShortcutsSheet({
         data-testid="keyboard-shortcuts-sheet"
         className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[620px] flex-col outline-none`}
       >
-        <div className="flex items-center justify-between px-[clamp(14px,4vw,24px)] pb-6 pt-[clamp(14px,4vw,24px)]">
+        <div className="flex items-center justify-between px-[clamp(14px,4vw,24px)] pb-4 pt-[clamp(14px,4vw,24px)]">
           <h2 id="keyboard-shortcuts-title" className="select-none text-[18px] font-bold leading-[1.4] tracking-[-0.03em] text-[var(--ink)]">
             Keyboard shortcuts
           </h2>

@@ -226,7 +226,7 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     // Survey's rows, in its order; the first five are the icon row.
     expect(rows.slice(0, 5).map((row) => row.getAttribute("aria-label"))).toEqual(["Duplicate", "Cut", "Copy", "Paste", "Delete"]);
     expect(rows.slice(5).map((row) => row.textContent)).toEqual([
-      "Copy format", "Paste format", "Flip", "Edit subject", "Edit note", "Dock bar to bottom",
+      "Copy format", "Paste format", "Save to library", "Flip", "Edit subject", "Edit note", "Dock bar to bottom",
       "Group", "Lock", "Align", "Arrange",
     ]);
     expect(rows.filter((row) => !row.querySelector("svg")).map((row) => row.textContent)).toEqual([]);

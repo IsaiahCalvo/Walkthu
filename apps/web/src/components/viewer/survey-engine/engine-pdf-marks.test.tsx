@@ -56,6 +56,7 @@ function open(textSelect = false) {
         pageNumber={1}
         pageKey="f1:0"
         floorId="f1"
+        assetId="a1"
         pageIndex={0}
         sourcePageIndex={0}
         pageRotation={0}

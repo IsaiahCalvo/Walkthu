@@ -1,5 +1,6 @@
 "use client";
 
+import { ClearSearch } from "@/components/clear-search";
 import { useEffect, useMemo, useState } from "react";
 import type { SheetEntry } from "./floor-rail-model";
 import { OWN_AUTHOR } from "@/lib/walkthrough-read-model/types";
@@ -196,6 +197,20 @@ export function MarkupsPanel({
               placeholder="Search annotations"
               aria-label="Search annotations"
             />
+            {query ? (
+              <button
+                type="button"
+                className="markups-panel__search-clear"
+                aria-label="Clear search"
+                onClick={(event) => {
+                  setQuery("");
+                  event.currentTarget.parentElement?.querySelector("input")?.focus();
+                }}
+                {...tip("Clear search", "below")}
+              >
+                <PanelIcon name="close" size={14} />
+              </button>
+            ) : null}
           </div>
           <button
             type="button"
@@ -329,6 +344,11 @@ export function MarkupsPanel({
           // Survey's still panel rows while the first annotations are read (KAL-850).
           <div role="listitem" className="px-1">
             <PanelRowsSkeleton label="Loading annotations…" />
+          </div>
+        ) : null}
+        {rows.length > 0 && shown.length === 0 ? (
+          <div role="listitem" className="px-2 py-3 text-[12px] text-[var(--text-2)]">
+            <ClearSearch query={query} onClear={() => setQuery("")} />
           </div>
         ) : null}
         {groups.map((group) => {

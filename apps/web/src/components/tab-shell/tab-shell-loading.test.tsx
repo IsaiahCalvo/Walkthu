@@ -11,6 +11,7 @@ const registryMock = vi.hoisted(() => ({
     string,
     { stage: "initial" | "full"; message: string }
   >(),
+  goneWalkthroughs: new Map<string, "not-found" | "archived" | "wrong-account">(),
   warmingWalkthroughIds: new Set(["walk-1"]),
   mountedViewerEntries: [] as Array<[string, WalkthroughDetails]>,
   warmWalkthrough: vi.fn(),
@@ -25,6 +26,7 @@ const activationMocks = vi.hoisted(() => ({
   activateWalkthrough: vi.fn(),
 }));
 
+const pathMock = vi.hoisted(() => ({ at: "/walkthroughs/walk-1" }));
 const phoneMock = vi.hoisted(() => ({ on: false }));
 vi.mock("@/lib/phone-layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/phone-layout")>()),
@@ -41,7 +43,7 @@ const tabs = [
 ];
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/walkthroughs/walk-1",
+  usePathname: () => pathMock.at,
   useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }),
 }));
 
@@ -87,6 +89,8 @@ vi.mock("./deferred-walkthrough-viewer", () => ({
 beforeEach(() => {
   phoneMock.on = false;
   registryMock.viewerRegistry = new Map();
+  registryMock.goneWalkthroughs = new Map();
+  pathMock.at = "/walkthroughs/walk-1";
   registryMock.viewerLoadErrors = new Map();
   registryMock.warmingWalkthroughIds = new Set(["walk-1"]);
   registryMock.mountedViewerEntries = [];
@@ -130,6 +134,30 @@ describe("TabShell viewer loading state", () => {
     const route = container.querySelector('[data-tab-layer="__route__"]') as HTMLElement;
     expect(route.contains(shell)).toBe(false);
     expect(route.style.visibility).toBe("hidden");
+  });
+
+  it("says why when a tab's walk is in Archive, and never shows Home under it", () => {
+    pathMock.at = "/";
+    registryMock.warmingWalkthroughIds = new Set();
+    const hide = vi.fn();
+    vi.stubGlobal("railPaint", { show: vi.fn(), hide });
+    const { rerender } = render(
+      <TabShell user={user}>
+        <div data-testid="stale-route-content">Home</div>
+      </TabShell>,
+    );
+    expect(screen.getByLabelText("Loading walkthrough")).toBeTruthy();
+    expect(screen.queryByTestId("stale-route-content")).toBeNull();
+
+    registryMock.goneWalkthroughs = new Map([["walk-1", "archived"]]);
+    rerender(
+      <TabShell user={{ ...user }}>
+        <div data-testid="stale-route-content">Home</div>
+      </TabShell>,
+    );
+    expect(screen.getByText("This walkthrough is in Archive")).toBeTruthy();
+    expect(hide).toHaveBeenCalled();
+    expect(screen.queryByTestId("stale-route-content")).toBeNull();
   });
 
   it("replaces stale route content with a retryable warm failure", () => {

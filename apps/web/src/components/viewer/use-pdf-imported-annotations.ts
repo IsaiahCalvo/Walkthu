@@ -16,6 +16,7 @@ import {
 } from "./pdf-imported-annotations";
 import {
   isControlledImportedPdfAnnotation,
+  isWaitingRedaction,
   renderImportedPdfAnnotationAppearances,
   type PdfAnnotationAppearancePage,
   type PdfImportedAnnotationAppearance,
@@ -326,7 +327,7 @@ export function usePdfImportedAnnotations({
       const promise = (async () => {
         // Cross-sheet copies paint from their saved style. They have no
         // appearance stream in this page's PDF.js operator list.
-        const mapped = (await loadAnnotations(page)).filter(mark => !mark.copyOrigin);
+        const mapped = (await loadAnnotations(page)).filter(mark => !mark.copyOrigin && !isWaitingRedaction(mark.subtype));
         if (
           controller.signal.aborted ||
           !shouldRetainThisLoad() ||

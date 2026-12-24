@@ -98,5 +98,6 @@ describe("keyboard shortcuts", () => {
     window.removeEventListener("keydown", onKey);
     // Keys the app owns can't be changed.
     expect(screen.queryByRole("textbox", { name: "Shortcut for Nudge" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Shortcut for Drag a copy" })).toBeNull();
   });
 });

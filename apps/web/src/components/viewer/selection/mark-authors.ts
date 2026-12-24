@@ -5,6 +5,7 @@ import { OWN_AUTHOR, type AnnotationRecord } from "@/lib/walkthrough-read-model/
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useComments } from "../comments/comments-store";
 import { useLayers } from "../layers/layers-store";
+import { useViewerMode } from "../viewer-mode";
 import { authorLabel, formatMarkDate } from "../properties-panel/properties-panel-model";
 
 export type AuthorGroup = { authorId: string; label: string; marks: { at: number; date: string; layer: string }[] };
@@ -45,13 +46,15 @@ export function authorChipText(groups: readonly AuthorGroup[]): string {
   return only.marks.length === 1 && only.marks[0].date ? `${only.label} · ${only.marks[0].date}` : only.label;
 }
 
+/** None on a file kept on this device: with no account, Survey names nobody. */
 export function useMarkAuthors(walkthroughId: string, marks: readonly AuthoredMark[]): AuthorGroup[] {
+  const { deviceFile } = useViewerMode();
   const others = marks.some(({ authorId }) => authorId && authorId !== OWN_AUTHOR);
   const { people, userId } = useComments(walkthroughId, others);
   const layersOn = useWebFeatureOn("layers");
   const { layers } = useLayers(walkthroughId, layersOn);
   return useMemo(
-    () => authorGroups(marks, { viewerId: userId, people, layers: layersOn ? layers : null }),
-    [layers, layersOn, marks, people, userId],
+    () => deviceFile ? [] : authorGroups(marks, { viewerId: userId, people, layers: layersOn ? layers : null }),
+    [deviceFile, layers, layersOn, marks, people, userId],
   );
 }

@@ -144,7 +144,7 @@ describe("the open project's head (KAL-907)", () => {
     expectClasses(head, DETAIL_HEAD);
     expect(classes(DETAIL_HEAD)).toEqual(expect.arrayContaining(["min-h-16", "py-3.5", "px-[18px]", "border-b", "gap-x-3.5"]));
     expectClasses(title, DETAIL_TITLE);
-    expect(classes(DETAIL_TITLE)).toEqual(expect.arrayContaining(["text-[22px]", "font-bold", "leading-[35px]", "truncate"]));
+    expect(classes(DETAIL_TITLE)).toEqual(expect.arrayContaining(["text-[22px]", "font-bold", "leading-[34.8px]", "truncate"]));
     const details = within(head).getByRole("button", { name: "Project settings" });
     expectClasses(details, ICON_BUTTON);
     expect(classes(ICON_BUTTON)).toEqual(expect.arrayContaining(["h-6", "w-6"]));

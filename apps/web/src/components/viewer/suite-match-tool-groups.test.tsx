@@ -61,21 +61,21 @@ describe("tool groups (Nightly suite-match)", () => {
     flags.add("laser-pointer");
     flags.add("ruler");
     await renderHarness({ withRail: true });
-    expect(setRowNames()).toEqual(["Pen tool", "Highlighter tool", "Eraser tool"]);
+    expect(setRowNames()).toEqual(["Pen", "Highlighter", "Eraser"]);
     const rail = screen.getByTestId("left-rail");
     expect(within(rail).getByRole("button", { name: "Laser pointer" })).toBeTruthy();
     expect(within(rail).getByRole("button", { name: "Ruler" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     expect(setRowNames()).toEqual([
-      "Measure length tool",
-      "Measure area tool",
-      "Measure perimeter tool",
-      "Measure angle tool",
-      "Measure polylength tool",
-      "Measure wall area tool",
-      "Measure volume tool",
-      "Counter tool",
+      "Length",
+      "Area",
+      "Perimeter",
+      "Angle",
+      "Polylength",
+      "Wall area",
+      "Volume",
+      "Counter",
       "Page scale",
     ]);
   });
@@ -85,24 +85,24 @@ describe("tool groups (Nightly suite-match)", () => {
     flags.add("laser-pointer");
     flags.add("ruler");
     await renderHarness({ withRail: true });
-    expect(setRowNames()).toEqual(["Pen tool", "Highlighter tool", "Eraser tool", "Laser pointer"]);
+    expect(setRowNames()).toEqual(["Pen", "Highlighter", "Eraser", "Laser pointer"]);
 
     // The switches moved off the rail; nothing is drawn twice.
     const rail = screen.getByTestId("left-rail");
     expect(within(rail).queryByRole("button")).toBeNull();
     expect(screen.getAllByRole("button", { name: "Laser pointer" })).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     expect(setRowNames()).toEqual([
       "Page scale",
-      "Measure length tool",
-      "Measure polylength tool",
-      "Measure perimeter tool",
-      "Measure area tool",
-      "Measure wall area tool",
-      "Measure volume tool",
-      "Measure angle tool",
-      "Counter tool",
+      "Length",
+      "Polylength",
+      "Perimeter",
+      "Area",
+      "Wall area",
+      "Volume",
+      "Angle",
+      "Counter",
       "Ruler",
     ]);
     expect(screen.getAllByRole("button", { name: "Ruler" })).toHaveLength(1);
@@ -120,7 +120,7 @@ describe("tool groups (Nightly suite-match)", () => {
     expect(laser.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("viewer-viewport").getAttribute("data-laser-pointer")).toBe("true");
     // Only the laser lights while it is on, as in Survey.
-    const pen = screen.getByRole("button", { name: "Pen tool" });
+    const pen = screen.getByRole("button", { name: "Pen" });
     expect(pen.getAttribute("aria-pressed")).toBe("false");
 
     fireEvent.keyDown(window, { key: "Escape" });
@@ -130,18 +130,18 @@ describe("tool groups (Nightly suite-match)", () => {
     expect(pen.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByTestId("viewer-viewport").hasAttribute("data-laser-pointer")).toBe(false);
 
-    fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     fireEvent.click(screen.getByRole("button", { name: "Ruler" }));
     expect(isRulerOn()).toBe(true);
     expect(screen.getByRole("group", { name: /Ruler, 0 degrees/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Measure length tool" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Length" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("flag on: a switch whose own flag is off does not show", async () => {
     flags.add("suite-match");
     await renderHarness();
-    expect(setRowNames()).toEqual(["Pen tool", "Highlighter tool", "Eraser tool"]);
-    fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
+    expect(setRowNames()).toEqual(["Pen", "Highlighter", "Eraser"]);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     expect(setRowNames()).not.toContain("Ruler");
   });
 });

@@ -28,6 +28,7 @@ import {
   type OptimisticAnnotationPatch,
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast.js";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { noteMarksShown } from "@/lib/desktop/marks-shown";
 import { retryWhileOnline } from "@/lib/retry-while-online";
@@ -446,7 +447,9 @@ export function useStrokeAnnotationActions({
         if (changes.length === 0) {
           if (wanted.length === 0) return;
           retryRef.current = null;
-          setMutationError({ message: "That annotation is locked. Unlock it first.", retryable: false });
+          setMutationError(null);
+          // Nothing failed: Survey's calm note, not the red one.
+          showToast("That annotation is locked. Unlock it first.", "info");
           return;
         }
       }

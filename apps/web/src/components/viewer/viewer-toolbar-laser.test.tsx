@@ -34,20 +34,20 @@ afterEach(() => {
 describe("ViewerToolbar laser pointer", () => {
   it("is the one lit tool while on, and any tool picked puts it down", () => {
     render(<ToolbarHarness />);
-    expect(lit("Pen tool")).toBe(true);
+    expect(lit("Pen")).toBe(true);
 
     fireEvent.click(button("Laser pointer"));
     expect(lit("Laser pointer")).toBe(true);
-    expect(lit("Pen tool")).toBe(false);
+    expect(lit("Pen")).toBe(false);
 
     // The tool that was in use before.
-    fireEvent.click(button("Pen tool"));
+    fireEvent.click(button("Pen"));
     expect(isLaserOn()).toBe(false);
-    expect(lit("Pen tool")).toBe(true);
+    expect(lit("Pen")).toBe(true);
 
     // Another one, and one picked by its key or from a pin.
     fireEvent.click(button("Laser pointer"));
-    fireEvent.click(button("Highlighter tool"));
+    fireEvent.click(button("Highlighter"));
     expect(isLaserOn()).toBe(false);
     fireEvent.click(button("Laser pointer"));
     act(() => pickTool("eraser"));

@@ -11,6 +11,7 @@ import {
   type AnnotationMutationResult,
   type CanonicalAnnotationStroke,
 } from "@/lib/annotation-mutation";
+import type { FormValueRow } from "@/lib/form-values";
 import { normalizeLayerState, type AnnotationLayerState } from "@/lib/annotation-layers";
 import { pageOrderKey, parsePageOrder, type PageOrderReference } from "@/lib/page-order";
 import {
@@ -85,6 +86,8 @@ export type DeviceWalkthrough = {
   layers: AnnotationLayerState | null;
   layersRevision: number;
   importedEdits: DeviceImportedEdit[];
+  /** What was typed into the PDF's own form fields. */
+  formValues?: FormValueRow[];
   move?: DeviceMove;
 };
 

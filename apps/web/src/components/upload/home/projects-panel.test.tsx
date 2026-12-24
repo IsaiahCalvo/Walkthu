@@ -283,3 +283,25 @@ describe("project name search", () => {
     expect(fetch.mock.calls.filter(([path]) => path.includes("offset="))).toHaveLength(1);
   });
 });
+
+describe("A kept copy without its lists (KAL-1001)", () => {
+  const user = "00000000-0000-4000-8000-0000000000c3";
+  const keep = (path: string, value: string) => window.localStorage.setItem(`walkthru.home.projects.v1:${user}:${path}`, value);
+  afterEach(() => window.localStorage.clear());
+
+  it("is passed over, and the fresh answer shows", async () => {
+    keep("/api/suite/projects?offset=0&survey=1", "{}");
+    keep(`/api/suite/projects?project=${projectA.id}`, "{}");
+    vi.stubGlobal("fetch", routeFetch());
+    render(<ProjectsPanel userId={user} onFile={vi.fn()} />);
+    expect(await screen.findByRole("button", { name: "Level one walk" })).toBeTruthy();
+  });
+
+  it("an answer with no lists reads as a failed one", async () => {
+    const good = routeFetch();
+    vi.stubGlobal("fetch", vi.fn((path: string) => (path.includes("project=") ? Promise.resolve(Response.json({})) : good(path))));
+    render(<ProjectsPanel userId={user} onFile={vi.fn()} />);
+    const detail = await screen.findByTestId("project-detail");
+    expect((await within(detail).findAllByRole("alert"))[0].textContent).toContain("Try again");
+  });
+});

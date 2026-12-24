@@ -13,8 +13,8 @@ import {
 } from "@/lib/walkthrough-open-warmup";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import {
+  WalkthroughGone,
   WalkthroughLoadFailure,
-  WalkthroughWrongAccount,
 } from "./walkthrough-load-failure";
 import {
   selectedBootstrapPreview,
@@ -192,26 +192,12 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
     };
   }, [effectivePreviewState, readyDetails, restoredPageKey]);
 
-  if (currentLoadState.status === "not-found") {
-    return (
-      <WalkthroughLoadFailure
-        title="Walkthrough not found"
-        message="It may have been deleted, or you may not have access."
-        homeLink
-      />
-    );
-  }
-  if (currentLoadState.status === "archived") {
-    return (
-      <WalkthroughLoadFailure
-        title="This walkthrough is in Archive"
-        message="Restore it from Archive to open it again. Only its owner can."
-        homeLink
-      />
-    );
-  }
-  if (currentLoadState.status === "wrong-account") {
-    return <WalkthroughWrongAccount walkthroughId={walkthroughId} />;
+  if (
+    currentLoadState.status === "not-found" ||
+    currentLoadState.status === "archived" ||
+    currentLoadState.status === "wrong-account"
+  ) {
+    return <WalkthroughGone reason={currentLoadState.status} walkthroughId={walkthroughId} />;
   }
   if (currentLoadState.status === "error") {
     return (

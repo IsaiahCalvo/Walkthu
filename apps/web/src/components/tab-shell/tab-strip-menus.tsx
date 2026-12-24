@@ -30,14 +30,14 @@ export type TabMenuPoint = {
   returnFocus: HTMLElement | null;
 };
 
-export type TabMenuAction = "close" | "closeOthers" | "closeAll" | "export" | "rename";
+export type TabMenuAction = "close" | "closeOthers" | "closeAll" | "download" | "rename";
 
 const TAB_MENU_ITEMS: ReadonlyArray<{ action: TabMenuAction; label: string } | null> = [
   { action: "close", label: "Close tab" },
   { action: "closeOthers", label: "Close other tabs" },
   { action: "closeAll", label: "Close all tabs" },
   null,
-  { action: "export", label: "Export" },
+  { action: "download", label: "Download" },
   { action: "rename", label: "Rename document" },
 ];
 

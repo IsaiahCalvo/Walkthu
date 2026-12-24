@@ -405,6 +405,22 @@ describe("select all", () => {
       annotationIds: ["mark-here"],
     });
   });
+
+  it("does nothing while words are picked or a tool is in hand, as in Survey (KAL-1000)", () => {
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    const marks = { current: ["mark"] };
+    function Harness() {
+      useSelectAllHotkey({ dispatch, effectiveNodes: [], availableAnnotationIdsRef: marks, canPick: false });
+      return null;
+    }
+    render(<ViewerActiveStateProvider value={{ walkthroughId: "walk-a", isActive: true }}><Harness /></ViewerActiveStateProvider>);
+    const press = new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true, cancelable: true });
+    act(() => { window.dispatchEvent(press); });
+
+    expect(dispatch).not.toHaveBeenCalled();
+    // The browser's own select-all would paint the side panels blue.
+    expect(press.defaultPrevented).toBe(true);
+  });
 });
 
 describe("Escape", () => {

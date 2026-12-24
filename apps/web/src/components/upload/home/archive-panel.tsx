@@ -7,6 +7,7 @@ import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
 import { deleteTemplatesAction } from "@/app/actions/template-actions";
 import { deleteTemplateForeverAction, listArchivedTemplatesAction, restoreTemplatesAction } from "@/app/actions/template-archive-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { archiveSuiteProject, listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
 import {
   BUTTON_PRIMARY,
@@ -47,7 +48,7 @@ import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
 import type { Walkthrough } from "./home-types";
-import { announceDocumentsRestored } from "./use-document-actions";
+import { announceDocumentsArchived, announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
 import { planLimitWords } from "@/lib/purchase-ui";
@@ -300,6 +301,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
         ? await archiveSuiteProject(row.id).then(() => true, () => false)
         : (await setDocumentArchived(row.id, true).catch(() => ({ ok: false as const }))).ok;
       if (!ok) failed += 1;
+      else if (row.kind === "document") announceDocumentsArchived([row.id]);
     }
     onRestore();
     reload();
@@ -340,6 +342,10 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
           if (result.ok) gone.add(row.id);
         }
         done.push(...rows.filter(({ id }) => gone.has(id)));
+        // An open tab of a document that is gone has nothing left to show.
+        for (const row of done) {
+          if (row.kind === "document") dispatchWalkthroughEvent("walkthrough.close", { walkthroughId: row.id });
+        }
         failed = rows.length - done.length;
       } else {
         for (const row of rows) {

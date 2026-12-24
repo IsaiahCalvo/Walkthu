@@ -50,3 +50,13 @@ html[data-tool-bar-size="compact"] :is([data-chrome-tool-bar], [data-chrome-tool
   .rail-history-round:hover > .rail-history-plate { background: var(--hover); }
 }
 .rail-history-round:active > .rail-history-plate { background: var(--pressed); transition-duration: 0s; }
+
+/* Save with no layout name is off: the off ink and cursor of every button
+   that can't be used now (docs/suite/SUITE-RULES.md, The states). */
+.toolbars-card .toolbars-card__workspace-save button:disabled {
+  opacity: 1;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

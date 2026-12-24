@@ -9,6 +9,7 @@ import {
 import type { ExportAnnotationsByPage } from "./export-annotation";
 import { PDF_EXPORT_LIMITS } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import type { FormValueRow } from "@/lib/form-values";
 import type { ExportPageLayout } from "./page-layout-export";
 import { nativeShellSavesFiles, saveFileThroughNativeShell } from "@/lib/native-shell-window";
 
@@ -21,6 +22,8 @@ export type ExportPdfRequest = {
   pageLayout?: ExportPageLayout;
   /** The walk's own note, printed before the Node notes (KAL-960). */
   walkNote?: string;
+  /** What was typed into the PDF's own form fields. */
+  formValues?: readonly FormValueRow[];
   fileName: string;
   signal?: AbortSignal;
 };
@@ -50,6 +53,7 @@ export type BakePdfLike = (
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
   pageLayout?: ExportPageLayout,
   walkNote?: string,
+  formValues?: readonly FormValueRow[],
 ) => Promise<BakeResult>;
 
 async function bakePdfOnMainThread(
@@ -59,6 +63,7 @@ async function bakePdfOnMainThread(
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
   pageLayout?: ExportPageLayout,
   walkNote?: string,
+  formValues?: readonly FormValueRow[],
 ): Promise<BakeResult> {
   throwIfPdfExportAborted(signal);
   const { bakeAnnotationsIntoPdf } = await import("./bake-annotations");
@@ -69,6 +74,7 @@ async function bakePdfOnMainThread(
     importedEdits,
     pageLayout,
     walkNote,
+    formValues,
   })) as BakeResult;
 }
 
@@ -92,13 +98,16 @@ export async function bakePdfWithWorkerFallback(
       edits?: readonly ConfirmedImportedPdfAnnotationEdit[],
       layout?: ExportPageLayout,
       note?: string,
-    ) => bakePdfInWorker(bytes, annotations, bakeSignal, undefined, edits, layout, note),
+      fields?: readonly FormValueRow[],
+    ) => bakePdfInWorker(bytes, annotations, bakeSignal, undefined, edits, layout, note, fields),
     runMainThread = bakePdfOnMainThread,
     walkNote,
+    formValues,
   }: {
     runWorker?: BakePdfLike;
     runMainThread?: BakePdfLike;
     walkNote?: string;
+    formValues?: readonly FormValueRow[];
   } = {},
 ): Promise<BakeResult> {
   let lastWorkerError: PdfExportWorkerUnavailableError | null = null;
@@ -114,6 +123,7 @@ export async function bakePdfWithWorkerFallback(
         importedEdits,
         pageLayout,
         walkNote,
+        formValues,
       );
     } catch (error) {
       if (!(error instanceof PdfExportWorkerUnavailableError) || signal?.aborted) {
@@ -136,6 +146,7 @@ export async function bakePdfWithWorkerFallback(
       importedEdits,
       pageLayout,
       walkNote,
+      formValues,
     );
   } catch (fallbackError) {
     if (
@@ -159,6 +170,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
   importedEdits,
   pageLayout,
   walkNote,
+  formValues,
 ) =>
   bakePdfWithWorkerFallback(
     sourceBytes,
@@ -166,7 +178,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
     signal,
     importedEdits,
     pageLayout,
-    { walkNote },
+    { walkNote, formValues },
   );
 
 const OBJECT_URL_REVOKE_DELAY_MS = 1_000;
@@ -306,6 +318,7 @@ export async function buildAnnotatedPdfBlob(
     request.importedEdits,
     request.pageLayout,
     request.walkNote,
+    request.formValues,
   );
   throwIfPdfExportAborted(request.signal);
   const blobBytes =
