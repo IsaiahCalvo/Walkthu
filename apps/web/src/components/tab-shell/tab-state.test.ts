@@ -146,3 +146,18 @@ describe("loadTabsFromStorage — owner", () => {
     expect(loadTabsFromStorage("user-b")).toEqual(saved);
   });
 });
+
+it("a window reads its own tabs back, not the ones another window saved last (#1074)", () => {
+  const store = (id: string) => ({
+    getItem: (key: string) => key === STORAGE_KEY
+      ? JSON.stringify([{ kind: "walkthrough", walkthroughId: id, name: id }]) : null,
+  });
+  vi.stubGlobal("window", { sessionStorage: store("mine"), localStorage: store("theirs") });
+  try {
+    expect(loadTabsFromStorage()[1]).toMatchObject({ walkthroughId: "mine" });
+    vi.stubGlobal("window", { sessionStorage: { getItem: () => null }, localStorage: store("theirs") });
+    expect(loadTabsFromStorage()[1]).toMatchObject({ walkthroughId: "theirs" });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

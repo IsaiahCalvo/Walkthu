@@ -4,6 +4,7 @@ import { TURNSTILE_FIELD, TurnstileWidget, turnstileSiteKey } from "@/components
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PHONE_WEB_SHELL_GUEST_PATH, SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
 import { ServerActionError } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
 import {
@@ -180,6 +181,10 @@ export function HomeRoute({
       cancelled = true;
     };
   }, [attempt, bootstrapped, user, refreshNonce]);
+
+  // Not a router refresh: that asks who is signed in again, and a bad line
+  // right after sleep would draw the signed-out page.
+  useReadAgainOnReturn(() => setAttempt((value) => value + 1), Boolean(user));
 
   // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
   if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;

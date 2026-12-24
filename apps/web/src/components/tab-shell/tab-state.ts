@@ -46,10 +46,13 @@ export function renameTabs(tabs: TabId[], names: ReadonlyMap<string, string>): T
 export function loadTabsFromStorage(ownerId?: string | null): TabId[] {
   if (typeof window === "undefined") return [...HOME_ONLY];
   try {
+    // This window's own tabs first: another window's open walks must not show
+    // up here on a reload (#1074). A new window starts from the last saved set.
+    const store = window.sessionStorage?.getItem(STORAGE_KEY) ? window.sessionStorage : window.localStorage;
     // Tabs saved before the owner was stamped have none; keep those.
-    const owner = window.localStorage.getItem(STORAGE_OWNER_KEY);
+    const owner = store.getItem(STORAGE_OWNER_KEY);
     if (ownerId && owner && owner !== ownerId) return [...HOME_ONLY];
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = store.getItem(STORAGE_KEY);
     if (!raw) return [...HOME_ONLY];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [...HOME_ONLY];
@@ -95,8 +98,11 @@ export function loadTabsFromStorage(ownerId?: string | null): TabId[] {
 function persist(tabs: TabId[], ownerId?: string | null) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tabs));
-    if (ownerId) window.localStorage.setItem(STORAGE_OWNER_KEY, ownerId);
+    for (const store of [window.sessionStorage, window.localStorage]) {
+      if (!store) continue;
+      store.setItem(STORAGE_KEY, JSON.stringify(tabs));
+      if (ownerId) store.setItem(STORAGE_OWNER_KEY, ownerId);
+    }
   } catch {
     // private mode / quota — ignore
   }

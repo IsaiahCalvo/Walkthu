@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { useBackLayer } from "@/lib/back-layer";
+import { useReadAgainOnReturn } from "@/lib/read-again-on-return";
 import { LOOSE_SURVEY_DOCUMENTS, isLooseSurveyDocuments, type ProjectAsset, type ProjectAssets, type ProjectEntry, type ProjectList } from "@/lib/suite/project-types";
 import { listSuiteTransfers } from "@/lib/suite/suite-transfer";
 import { createClient } from "@/utils/supabase/client";
@@ -36,6 +37,19 @@ import { matchesSearch } from "@/lib/search-match";
 
 type Transfers = Awaited<ReturnType<typeof listSuiteTransfers>>["transfers"];
 type Loaded<T> = { path: string; data: T } | { path: string; error: true; status?: number };
+
+/** The open project rides on the page's own history entry, so Back from Survey ("Open in Survey") returns to it (Survey #2236). */
+function keepProjectForBack(entry: ProjectEntry | null) {
+  window.history.replaceState({ ...window.history.state, homeProject: entry }, "");
+}
+
+let askedForProject = false;
+/** The project that was open when the person left this page; asked once a page load. */
+function projectBeforeLeaving(): ProjectEntry | null {
+  if (askedForProject || typeof window === "undefined") return null;
+  askedForProject = true;
+  return (window.history.state as { homeProject?: ProjectEntry } | null)?.homeProject ?? null;
+}
 
 /**
  * Home's Projects, built as Survey's (ProjectsFolderTree): on a desktop the
@@ -98,8 +112,8 @@ function ProjectsPanelBody({
   const [offset, setOffset] = useState(0);
   const [listAttempt, setListAttempt] = useState(0);
   const [detailAttempt, setDetailAttempt] = useState(0);
-  const [picked, setPicked] = useState<ProjectEntry | null>(null);
-  const [drilled, setDrilled] = useState(false);
+  const [picked, setPicked] = useState<ProjectEntry | null>(() => (initialProjectId ? null : projectBeforeLeaving()));
+  const [drilled, setDrilled] = useState(picked !== null);
   const [query, setQuery] = useState("");
   const [documentQuery, setDocumentQuery] = useState("");
   const [listResult, setListResult] = useState<Loaded<ProjectList> | null>(null);
@@ -141,7 +155,10 @@ function ProjectsPanelBody({
   // A link opens its project; else the desktop opens on the first project and the phone waits for a tap.
   const linkedEntry = linkedDetail && linkedProjectId ? linkedDetail.project ?? { id: linkedProjectId, name: "Project" } : null;
   const firstProject = matches?.[0] ?? null;
-  const pickedShown = picked && !projectActions.hiddenIds.has(picked.id) ? projectActions.shownEntry(picked) : null;
+  // The list's own entry when it has one: a name changed in another app shows in the open project too.
+  const pickedShown = picked && !projectActions.hiddenIds.has(picked.id)
+    ? projectActions.shownEntry(list?.projects.find(({ id }) => id === picked.id) ?? picked)
+    : null;
   const project = pickedShown ?? linkedEntry ?? (linkedProjectId ? null : twoPane ? firstProject : null);
   const detailPath = linkedPath ?? (project ? `/api/suite/projects?project=${encodeURIComponent(project.id)}` : null);
 
@@ -153,6 +170,10 @@ function ProjectsPanelBody({
     return () => { clearTimeout(timer); cancel?.(); };
   }, [listPath, listAttempt, userId, remoteQuery]);
   useEffect(() => (detailPath ? load(detailPath, setDetailResult, userId) : undefined), [detailPath, detailAttempt, userId]);
+  useReadAgainOnReturn(() => {
+    setListAttempt((value) => value + 1);
+    setDetailAttempt((value) => value + 1);
+  });
   useEffect(() => {
     if (!project || project.role === "viewer" || isLooseSurveyDocuments(project.id)) return;
     let live = true;
@@ -211,6 +232,7 @@ function ProjectsPanelBody({
   const emptyText = noMatch ? "No projects match your search." : null;
 
   function pick(entry: ProjectEntry) {
+    keepProjectForBack(entry);
     setPicked(entry);
     setDrilled(true);
     setDocumentQuery("");
@@ -237,6 +259,7 @@ function ProjectsPanelBody({
   /** A link back to Projects clears the project and document from the address. */
   function showAllProjects() {
     setDrilled(false);
+    keepProjectForBack(null);
     setPicked(null);
     setDocumentQuery("");
     setSharedProjectId(null);
