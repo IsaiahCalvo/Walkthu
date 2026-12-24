@@ -3,7 +3,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
-import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
 
 describe("useWalkthroughViewerRegistry", () => {
@@ -152,6 +152,44 @@ describe("useWalkthroughViewerRegistry", () => {
     rerender({ active: null });
     await act(async () => rerender({ active: "walk-1" }));
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("puts away an open page when its document moves to Archive, and opens it again once restored", async () => {
+    let archived = false;
+    const fetchMock = vi.fn(async () =>
+      archived
+        ? Response.json({ reason: "archived" }, { status: 404 })
+        : Response.json({ details: makeDetails("walk-1") }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const closed = vi.fn();
+    const removeClose = addWalkthroughEventListener("walkthrough.close", closed);
+    const { result, rerender } = renderHook(
+      ({ active }: { active: string | null }) =>
+        useWalkthroughViewerRegistry({ tabs: [], activeWalkthroughId: active }),
+      { initialProps: { active: null as string | null } },
+    );
+    await act(async () => {
+      await result.current.warmWalkthrough("walk-1");
+    });
+    expect(result.current.viewerRegistry.has("walk-1")).toBe(true);
+
+    archived = true;
+    act(() => dispatchWalkthroughEvent("walkthrough.archived", { walkthroughId: "walk-1" }));
+    expect(result.current.viewerRegistry.has("walk-1")).toBe(false);
+    expect(result.current.goneWalkthroughs.get("walk-1")).toBe("archived");
+    // The background warm leaves it alone, so the tab stays for an Undo.
+    await act(async () => {
+      await result.current.warmWalkthrough("walk-1");
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(closed).not.toHaveBeenCalled();
+
+    archived = false;
+    await act(async () => rerender({ active: "walk-1" }));
+    expect(result.current.goneWalkthroughs.has("walk-1")).toBe(false);
+    expect(result.current.viewerRegistry.has("walk-1")).toBe(true);
+    removeClose();
   });
 
   it("does not resurrect a viewer when a pending warm resolves after close", async () => {
