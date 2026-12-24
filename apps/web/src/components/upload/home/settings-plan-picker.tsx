@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import type {
   AccountPlan,
   BillingPlanId,
   ProCloudTier,
 } from "@/lib/account-plan";
-import { SettingsBlock } from "./settings-controls";
+import { Segment, SettingsBlock } from "./settings-controls";
 import { SETTINGS_BUTTON_SM } from "./settings-row-primitives";
 import {
   EnterpriseCheckoutPanel,
@@ -13,10 +14,12 @@ import {
 import {
   planPickerSubtitle,
   planPickerTitle,
+  type BillingCycle,
   type PlanPickerView,
+  type SuiteOffer,
 } from "./settings-plan-picker-model";
 
-export type { PlanPickerView, VisiblePlan } from "./settings-plan-picker-model";
+export type { BillingCycle, PlanPickerView, SuiteOffer, VisiblePlan } from "./settings-plan-picker-model";
 export {
   PLAN_ORDER,
   planPickerSubtitle,
@@ -34,6 +37,21 @@ export {
   ProTierCards,
 } from "./settings-plan-picker-cards";
 
+const BILLING_CYCLES: ReadonlyArray<{ id: BillingCycle; label: ReactNode }> = [
+  { id: "monthly", label: "Monthly" },
+  {
+    id: "yearly",
+    label: (
+      <span className="inline-flex items-center gap-1.5">
+        Annual{" "}
+        <span className="rounded-[4px] bg-[var(--accent-bg)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+          Save 17%
+        </span>
+      </span>
+    ),
+  },
+];
+
 export function PlanPickerSection({
   view,
   accountPlan,
@@ -41,6 +59,10 @@ export function PlanPickerSection({
   pending,
   companyName,
   hasWorkspace,
+  cycle = "monthly",
+  suiteCheckout = false,
+  onCycleChange,
+  onStartTrial,
   onViewChange,
   onCompanyNameChange,
   onSelectProTier,
@@ -52,17 +74,26 @@ export function PlanPickerSection({
   pending: boolean;
   companyName: string;
   hasWorkspace: boolean;
+  cycle?: BillingCycle;
+  /** Whether Pro is sold by the month or the year with the trial; null while
+   * the server hasn't said, when the period row's place is kept empty. */
+  suiteCheckout?: boolean | null;
+  onCycleChange?: (cycle: BillingCycle) => void;
+  onStartTrial?: () => void;
   onViewChange: (view: PlanPickerView) => void;
   onCompanyNameChange: (value: string) => void;
   onSelectProTier: (billingPlanId: ProCloudTier["id"]) => void;
   onStartEnterprise: () => void;
 }) {
   const isDeveloper = accountPlan === "developer";
+  const free = accountPlan === "free";
+  const offer: SuiteOffer = free && suiteCheckout ? { cycle } : null;
 
   return (
     <SettingsBlock
       title={planPickerTitle(view)}
-      sub={planPickerSubtitle(view)}
+      sub={view === "tiers" ? undefined : planPickerSubtitle(view)}
+      quietTitle={view === "tiers"}
       showTopBorder={false}
     >
       {view !== "tiers" ? (
@@ -75,12 +106,38 @@ export function PlanPickerSection({
         </button>
       ) : null}
       {view === "tiers" ? (
-        <PlanTierCards
-          accountPlan={accountPlan}
-          isDeveloper={isDeveloper}
-          pending={pending}
-          onChoosePlan={onViewChange}
-        />
+        <>
+          {free && suiteCheckout === null ? (
+            <div aria-hidden="true" className="mb-9 h-[34px] pointer-coarse:h-[46px]" />
+          ) : null}
+          {offer ? (
+            <div className="mb-9 flex justify-center">
+              <Segment
+                label="Billing period"
+                value={cycle}
+                onChange={(next) => onCycleChange?.(next)}
+                disabled={pending}
+                options={BILLING_CYCLES}
+              />
+            </div>
+          ) : null}
+          <PlanTierCards
+            accountPlan={accountPlan}
+            isDeveloper={isDeveloper}
+            pending={pending}
+            offer={offer}
+            onChoosePlan={onViewChange}
+            onStartTrial={onStartTrial}
+          />
+          {offer ? (
+            // The card sells one Pro; the larger ones keep their own page.
+            <div className="mt-4 text-center">
+              <button type="button" disabled={pending} onClick={() => onViewChange("pro")} className={SETTINGS_BUTTON_SM}>
+                See all Pro plans
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : view === "pro" ? (
         <ProTierCards
           billingPlanId={billingPlanId}

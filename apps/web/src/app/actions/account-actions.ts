@@ -6,7 +6,9 @@ import { getDailyCloudTranscriptionQuota, type PaidAiGuardSupabase } from "@/lib
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { canUseCloudTranscription } from "@/lib/account-plan";
+import { canUseCloudTranscription, planConfigFor } from "@/lib/account-plan";
+import { parseUsageBytes } from "@/lib/storage-quota";
+import type { AccountUsage } from "@/lib/account-usage";
 import {
   canManageWorkspace,
   canRemoveMember,
@@ -40,6 +42,43 @@ export async function getDailyCloudTranscriptionQuotaAction() {
     ownerId: user.id,
   });
   return quota.ok ? { remainingSeconds: Math.max(0, quota.availableSeconds), limitSeconds: quota.limitSeconds } : null;
+}
+
+/** What the account has used of its plan, counted the way the upload, template
+ * and storage checks count it, so Usage never says other than they do. */
+export async function getAccountUsageAction(): Promise<AccountUsage | null> {
+  const user = await requireUser();
+  const plan = user.accountPlan ?? "free";
+  const limits = planConfigFor(plan);
+  const supabase = await createClient();
+  const [documents, templates, storage] = await Promise.all([
+    supabase
+      .from("walkthroughs")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", user.id)
+      .is("deleted_at", null)
+      .is("archived_at", null),
+    supabase
+      .from("templates")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", user.id)
+      .is("deleted_at", null),
+    supabase.rpc("get_walkthrough_storage_usage_bytes"),
+  ]);
+  const error = documents.error ?? templates.error ?? storage.error;
+  if (error) {
+    console.error("[usage] count failed", { message: error.message });
+    return null;
+  }
+  return {
+    plan,
+    documents: { used: documents.count ?? 0, limit: limits.activeWalkthroughLimit },
+    templates: { used: templates.count ?? 0, limit: limits.templateLimit },
+    storageBytes: {
+      used: parseUsageBytes(storage.data),
+      limit: limits.storageGb === null ? null : limits.storageGb * 1024 ** 3,
+    },
+  };
 }
 
 export type UpdateDisplayNameResult =
