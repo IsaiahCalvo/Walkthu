@@ -1,0 +1,57 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { FloorRecord } from "@/lib/walkthroughs";
+import { PrintRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
+import { usePdfExport } from "./use-pdf-export";
+
+/** Print…: the browser's print window on the marked-up PDF, not on the app round it. */
+export function PdfPrintItem({ walkthroughId, floors, activeFloorId, title, onDone, startNow = false }: {
+  walkthroughId: string;
+  floors: ReadonlyArray<FloorRecord>;
+  activeFloorId: string | null;
+  title: string;
+  /** Called once the file is sent to print (the menu closes). A failure keeps
+   * the menu open so its message shows. */
+  onDone?: () => void;
+  /** Runs as soon as it is drawn, as if pressed (Ctrl+P opens the menu so). */
+  startNow?: boolean;
+}) {
+  const { status, error, canExport, exportActiveFloor } = usePdfExport({ walkthroughId, floors, activeFloorId, title });
+  const run = () => {
+    void exportActiveFloor("print").then((built) => {
+      if (built) onDone?.();
+    });
+  };
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  });
+  useEffect(() => {
+    if (startNow && canExport) runRef.current();
+  }, [startNow, canExport]);
+  if (!canExport) return null;
+  const working = status === "working";
+
+  return (
+    <>
+      <button
+        type="button"
+        role="menuitem"
+        data-testid="pdf-print-button"
+        onClick={run}
+        disabled={working}
+        aria-busy={working}
+        className={SHARE_MENU_ROW}
+      >
+        <PrintRowIcon />
+        {working ? "Preparing to print…" : "Print…"}
+      </button>
+      {status === "error" && error ? (
+        <p data-testid="pdf-export-error" role="alert" className="whitespace-normal break-words px-2.5 pb-1 text-xs text-[var(--danger-text)]">
+          {error}
+        </p>
+      ) : null}
+    </>
+  );
+}

@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 // On a phone the menu grew taller than the space under the header, which is
-// drawn over it, so "Share…" and "Download PDF" were out of reach.
+// drawn over it, so "Share…" and "Export PDF…" were out of reach.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 
-vi.mock("./pdf-export-button", () => ({
-  PdfExportButton: () => <button type="button" role="menuitem">Download PDF</button>,
-}));
+vi.mock("./pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 vi.mock("./share-modal", () => ({ ShareModal: () => null }));
 
 afterEach(() => {

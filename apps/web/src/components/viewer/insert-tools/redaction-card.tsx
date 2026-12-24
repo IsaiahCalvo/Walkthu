@@ -65,7 +65,7 @@ export function RedactionCard({ walkthroughId, isActive, floors, title }: {
       ]);
       const files: { name: string; blob: Blob }[] = [];
       for (const [floorId, boxes] of boxesByPlan(marks)) {
-        const marked = await exportActiveFloor("redact", floorId, boxes);
+        const marked = await exportActiveFloor("redact", floorId, undefined, boxes);
         if (!marked) throw new Error("Only a PDF can be redacted.");
         const bytes = await permanentlyRedact(new Uint8Array(await marked.blob.arrayBuffer()), boxes, setProgress);
         files.push({

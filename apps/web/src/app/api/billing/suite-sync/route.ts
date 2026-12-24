@@ -10,6 +10,12 @@ import { reconcileUserPlan, walkthruStripeStanding } from "@/lib/walkthru-stripe
 
 export const runtime = "nodejs";
 
+/** Every answer past the key check says the Kal Voe checkout is on, so
+ * Settings offers Monthly or Annual and the trial only where it can sell them. */
+function answer(body: Record<string, unknown>, init?: ResponseInit) {
+  return NextResponse.json({ ...body, configured: true }, init);
+}
+
 // Turns a Kal Voe plan (Walkthru Pro or the Suite, KAL-856) on or off for the
 // signed-in user. The plan is matched by email, so only a confirmed email
 // counts: nobody gets a paid plan by signing up with someone else's address.
@@ -27,10 +33,10 @@ export async function POST() {
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin.auth.admin.getUserById(user.id);
   if (error || !data.user) {
-    return NextResponse.json({ ok: false, reason: "Could not read your account." }, { status: 500 });
+    return answer({ ok: false, reason: "Could not read your account." }, { status: 500 });
   }
   if (!data.user.email_confirmed_at || !data.user.email) {
-    return NextResponse.json({ ok: true, changed: false });
+    return answer({ ok: true, changed: false });
   }
 
   let status;
@@ -38,7 +44,7 @@ export async function POST() {
     status = await fetchSuiteStatus(data.user.email.toLowerCase());
   } catch (cause) {
     console.error("suite-sync: could not reach Kal Voe billing", cause);
-    return NextResponse.json({ ok: false, reason: "Billing is not reachable right now." }, { status: 503 });
+    return answer({ ok: false, reason: "Billing is not reachable right now." }, { status: 503 });
   }
 
   // Read the account again: the Kal Voe call can take seconds, and a Stripe
@@ -46,12 +52,12 @@ export async function POST() {
   // read could send that paying account to Free (#545).
   const fresh = await admin.auth.admin.getUserById(user.id);
   if (fresh.error || !fresh.data.user) {
-    return NextResponse.json({ ok: false, reason: "Could not read your account." }, { status: 500 });
+    return answer({ ok: false, reason: "Could not read your account." }, { status: 500 });
   }
   const current = (fresh.data.user.app_metadata ?? {}) as Record<string, unknown>;
   const decision = suitePlanPatch(current, status);
   if (decision.kind === "none") {
-    return NextResponse.json({ ok: true, changed: false, apps: status.apps });
+    return answer({ ok: true, changed: false, apps: status.apps });
   }
 
   // Supabase can't write "only if unchanged", so Walkthru's own Stripe is
@@ -65,15 +71,15 @@ export async function POST() {
   if (decision.kind === "revoke") {
     const before = await standing();
     if (before === "unknown") {
-      return NextResponse.json({ ok: true, changed: false, apps: status.apps });
+      return answer({ ok: true, changed: false, apps: status.apps });
     }
     if (before === "paid") {
       try {
         const result = await reconcileUserPlan(user.id);
-        return NextResponse.json({ ok: true, changed: result.changed, plan: "walkthru", apps: status.apps });
+        return answer({ ok: true, changed: result.changed, plan: "walkthru", apps: status.apps });
       } catch (cause) {
         console.error("suite-sync: could not set the Walkthru plan from Stripe", cause);
-        return NextResponse.json({ ok: true, changed: false, apps: status.apps });
+        return answer({ ok: true, changed: false, apps: status.apps });
       }
     }
   }
@@ -85,14 +91,14 @@ export async function POST() {
     app_metadata: decision.patch,
   });
   if (updateError) {
-    return NextResponse.json({ ok: false, reason: "Could not update your plan." }, { status: 500 });
+    return answer({ ok: false, reason: "Could not update your plan." }, { status: 500 });
   }
 
   const after = await standing();
   if (after === "paid") {
     try {
       await reconcileUserPlan(user.id);
-      return NextResponse.json({ ok: true, changed: true, plan: "walkthru", apps: status.apps });
+      return answer({ ok: true, changed: true, plan: "walkthru", apps: status.apps });
     } catch (cause) {
       console.error("suite-sync: could not set the Walkthru plan from Stripe", cause);
       if (decision.kind === "revoke") {
@@ -102,7 +108,7 @@ export async function POST() {
         // for. The webhook or the next sync saves the exact plan.
         await undoRevoke(admin, user.id, current, { paidOnWalkthru: true });
       }
-      return NextResponse.json(
+      return answer(
         { ok: false, changed: false, reason: "Could not save your plan. Try again shortly." },
         { status: 503 },
       );
@@ -113,9 +119,9 @@ export async function POST() {
     // doubt. Put the Kal Voe plan back, unless something else has written
     // since; the next sync tries again.
     await undoRevoke(admin, user.id, current);
-    return NextResponse.json({ ok: true, changed: false, apps: status.apps });
+    return answer({ ok: true, changed: false, apps: status.apps });
   }
-  return NextResponse.json({ ok: true, changed: true, plan: decision.kind, apps: status.apps });
+  return answer({ ok: true, changed: true, plan: decision.kind, apps: status.apps });
 }
 
 const PLAN_KEYS = [

@@ -20,6 +20,7 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import { ViewerTopBar } from "../viewer-top-bar";
 import { PhoneRailFoot } from "../phone-rail-foot";
 import { ViewerSaveBackProvider } from "../viewer-save-back";
+import { usePublishExportPages } from "../export-pages";
 import { PageOrderDisplayProvider } from "../page-order-display";
 import { PageOrderHistoryHandler } from "../page-order-history";
 import { usePageRasterBackfill } from "../use-page-raster-backfill";
@@ -274,6 +275,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   useEffect(() => (sheet ? registerPlanSnap(sheetSnapLookup(sheet)) : undefined), [sheet]);
 
   usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
+  usePublishExportPages(initialData.id, sheetEntries, activePageKey);
 
   const walkthroughId = initialData.id;
   const handleOpenMarkup = useCallback(
@@ -342,8 +344,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   useMarksHiddenGuard(suiteMatch && isActive);
 
   const viewerMode = useMemo(
-    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite, locked }),
-    [deviceFile, editInvite, locked, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
+    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite, locked, sharedLink: modeProp === "readonly" ? initialData : undefined }),
+    [deviceFile, editInvite, initialData, locked, mode, modeProp, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
   // Survey's displayed zoom: 100% = 1 px per point. (Walkthru's old 100% was
   // 96/72 px per point, so the same view reads 4/3 higher here.)
@@ -478,16 +480,14 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               footerAction={mode === "edit" ? <ViewerRailActions /> : null}
               onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
-                mode !== "edit" && !locked ? undefined : (
-                  <PhoneRailFoot
-                    walkthroughId={initialData.id}
-                    title={name}
-                    floors={initialData.floors}
-                    activeFloorId={activeSheetEntry?.floorId ?? null}
-                    canShare
-                    canDraw={mode === "edit"}
-                  />
-                )
+                <PhoneRailFoot
+                  walkthroughId={initialData.id}
+                  title={name}
+                  floors={initialData.floors}
+                  activeFloorId={activeSheetEntry?.floorId ?? null}
+                  canShare
+                  canDraw={mode === "edit"}
+                />
               }
             />
 

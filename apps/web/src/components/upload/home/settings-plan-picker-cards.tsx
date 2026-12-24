@@ -16,6 +16,7 @@ import {
   proTierDisplayName,
   proTierFeatures,
   type PlanPickerView,
+  type SuiteOffer,
   type VisiblePlan,
 } from "./settings-plan-picker-model";
 
@@ -23,11 +24,15 @@ export function PlanTierCards({
   accountPlan,
   isDeveloper,
   pending,
+  offer = null,
   onChoosePlan,
+  onStartTrial,
 }: {
   accountPlan: AccountPlan;
   isDeveloper: boolean;
   pending: boolean;
+  offer?: SuiteOffer;
+  onStartTrial?: () => void;
   onChoosePlan: (view: Extract<PlanPickerView, "pro" | "enterprise">) => void;
 }) {
   return (
@@ -44,7 +49,9 @@ export function PlanTierCards({
           {...planTierCardState({ accountPlan, isDeveloper, plan })}
           pending={pending}
           isDeveloper={isDeveloper}
+          offer={plan === "pro" && accountPlan === "free" ? offer : null}
           onChoosePlan={onChoosePlan}
+          onStartTrial={onStartTrial}
         />
       ))}
     </div>
@@ -59,7 +66,9 @@ export function PlanTierCard({
   dimmed,
   pending,
   isDeveloper,
+  offer = null,
   onChoosePlan,
+  onStartTrial,
 }: {
   plan: VisiblePlan;
   current: boolean;
@@ -68,10 +77,13 @@ export function PlanTierCard({
   dimmed: boolean;
   pending: boolean;
   isDeveloper: boolean;
+  offer?: SuiteOffer;
+  onStartTrial?: () => void;
   onChoosePlan: (view: Extract<PlanPickerView, "pro" | "enterprise">) => void;
 }) {
   const name = PLAN_CONFIGS[plan].name;
-  const { amount, period, note } = planTierPrice(plan);
+  const { amount, period, note, was } = planTierPrice(plan, offer);
+  const trial = offer && onStartTrial ? onStartTrial : null;
   const opens = canUpgrade && !isDeveloper;
 
   return (
@@ -86,7 +98,12 @@ export function PlanTierCard({
           ) : null}
         </div>
         <PlanPrice amount={amount} period={period} />
-        {note ? <p className="mt-1 text-[12px] text-[var(--text-3)]">{note}</p> : null}
+        {note ? (
+          <p className="mt-1 text-[12px] text-[var(--text-3)]">
+            {was ? <><s>{was}</s>{" "}</> : null}
+            {note}
+          </p>
+        ) : null}
       </div>
       <FeatureList features={planTierFeatures(plan)} />
       <div className="flex flex-col gap-2">
@@ -94,7 +111,7 @@ export function PlanTierCard({
         {opens ? (
           <button
             type="button"
-            onClick={() => onChoosePlan(plan === "enterprise" ? "enterprise" : "pro")}
+            onClick={() => (trial ? trial() : onChoosePlan(plan === "enterprise" ? "enterprise" : "pro"))}
             disabled={pending}
             className={plan === "pro" && !current ? PLAN_PRIMARY : PLAN_SECONDARY}
           >
@@ -102,7 +119,9 @@ export function PlanTierCard({
               ? "Opening…"
               : plan === "enterprise"
                 ? current ? "Manage Enterprise" : "Start Enterprise"
-                : current ? "Adjust Pro" : "Upgrade to Pro"}
+                : trial
+                  ? offer?.cycle === "yearly" ? "Start annual trial" : "Start 7-day trial"
+                  : current ? "Adjust Pro" : "Upgrade to Pro"}
           </button>
         ) : current && !isDeveloper ? null : (
           <button type="button" disabled className={PLAN_SECONDARY}>

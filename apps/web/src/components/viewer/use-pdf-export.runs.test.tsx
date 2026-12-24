@@ -4,8 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
-import { PdfExportButton } from "./pdf-export-button";
-import { resolveActivePdfFloor } from "./use-pdf-export";
+import { PdfPrintItem } from "./pdf-print-item";
+import { resolveActivePdfFloor, usePdfExport } from "./use-pdf-export";
 import { PDF_EXPORT_LIMITS } from "@/lib/pdf-export/limits";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 
@@ -132,7 +132,21 @@ beforeEach(() => {
   mocks.createTransport.mockResolvedValue(mocks.transport);
 });
 
-describe("PdfExportButton", () => {
+/** The export as Export PDF's dialog runs it, with its state on screen. */
+function PdfExportButton(props: Parameters<typeof usePdfExport>[0]) {
+  const { status, error, canExport, exportActiveFloor } = usePdfExport(props);
+  if (!canExport) return null;
+  return (
+    <>
+      <button type="button" data-testid="pdf-export-button" disabled={status === "working"} onClick={() => void exportActiveFloor()}>
+        {status === "working" ? "Exporting..." : "Export PDF"}
+      </button>
+      {status === "error" && error ? <span data-testid="pdf-export-error" role="alert">{error}</span> : null}
+    </>
+  );
+}
+
+describe("usePdfExport", () => {
   it("uses the active asset id as canonical source identity when source_asset_id is null", () => {
     expect(
       resolveActivePdfFloor(
@@ -149,16 +163,16 @@ describe("PdfExportButton", () => {
     singlePlan.floor_assets[0]!.original_filename = "Pass14 Delete QA.pdf";
     expect(
       resolveActivePdfFloor([singlePlan], floorA, "Zorvel Renamed Walk"),
-    ).toMatchObject({ fileName: "Zorvel Renamed Walk (annotated)" });
+    ).toMatchObject({ fileName: "Zorvel Renamed Walk" });
 
     const secondPlan = pdfFloor(floorB, "asset-b");
     secondPlan.name = "Quokka Roof";
     expect(
       resolveActivePdfFloor([singlePlan, secondPlan], floorB, "Zorvel Renamed Walk"),
-    ).toMatchObject({ fileName: "Zorvel Renamed Walk - Quokka Roof (annotated)" });
+    ).toMatchObject({ fileName: "Zorvel Renamed Walk - Quokka Roof" });
   });
 
-  it("includes confirmed floor Nodes as pin and text annotations in Download PDF (#369)", async () => {
+  it("includes confirmed floor Nodes as pin and text annotations in Export PDF (#369)", async () => {
     mocks.snapshot.mockResolvedValue([]);
     mocks.nodeSnapshot.mockResolvedValue([
       {
@@ -179,7 +193,7 @@ describe("PdfExportButton", () => {
     ]);
     mocks.exportPdf.mockResolvedValue({
       blob: new Blob(),
-      fileName: "Walk (annotated).pdf",
+      fileName: "Walk-annotated.pdf",
       written: 2,
       removed: 0,
       updated: 0,
@@ -212,10 +226,10 @@ describe("PdfExportButton", () => {
   it("is a shared menu row in the share menu, with the shared hover and no fill of its own", () => {
     render(
       <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
-        <PdfExportButton walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a")]} activeFloorId={floorA} title="Walk" inMenu />
+        <PdfPrintItem walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a")]} activeFloorId={floorA} title="Walk" />
       </ViewerActiveStateProvider>,
     );
-    const row = screen.getByRole("menuitem", { name: "Download PDF" });
+    const row = screen.getByRole("menuitem", { name: "Print…" });
     // Survey's menu row (13px, 10px inset), hovering like the share menu's other rows.
     expect(row.className).toContain("menu-row");
     expect(row.className).not.toContain("hover:bg-");
@@ -281,10 +295,10 @@ describe("PdfExportButton", () => {
     });
     render(
       <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
-        <PdfExportButton walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")]} activeFloorId={floorB} title="Walk" mode="print" />
+        <PdfPrintItem walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")]} activeFloorId={floorB} title="Walk" />
       </ViewerActiveStateProvider>,
     );
-    expect(screen.getByRole("button", { name: "Print" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Print…" })).toBeTruthy();
     fireEvent.click(screen.getByTestId("pdf-print-button"));
     await waitFor(() => expect(mocks.printPdf).toHaveBeenCalledTimes(1));
     expect(mocks.exportPdf).not.toHaveBeenCalled();
@@ -380,7 +394,7 @@ describe("PdfExportButton", () => {
     expect((floorASignal as AbortSignal | null)?.aborted).toBe(true);
     expect(mocks.exportPdf).not.toHaveBeenCalled();
     expect(screen.getByTestId("pdf-export-button").textContent).toContain(
-      "Download PDF",
+      "Export PDF",
     );
 
     fireEvent.click(screen.getByTestId("pdf-export-button"));
@@ -435,7 +449,7 @@ describe("PdfExportButton", () => {
     });
 
     expect((signal as AbortSignal | null)?.aborted).toBe(true);
-    expect(screen.getByTestId("pdf-export-button").textContent).toContain("Download PDF");
+    expect(screen.getByTestId("pdf-export-button").textContent).toContain("Export PDF");
     expect(screen.getByTestId("pdf-export-error").textContent).toContain("timed out");
     expect(mocks.exportPdf).not.toHaveBeenCalled();
   });

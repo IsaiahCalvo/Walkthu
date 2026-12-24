@@ -27,7 +27,7 @@ describe("Settings on a phone (M10)", () => {
   it("fades out as every dialog does, and Back closes it on a phone", () => {
     // It stays while it fades (SettingsView's leaving); Back only while it is open.
     expect(host).toMatch(
-      /<DialogExitHost onBack=\{homeSection === "settings" \? \(\) => selectHomeSection\(listSection\) : undefined\}>\s*<SettingsView\s+leaving=\{homeSection !== "settings"\}/,
+      /<DialogExitHost onBack=\{settingsOpen \? closeSettings : undefined\}>\s*<SettingsView\s+leaving=\{!settingsOpen\}/,
     );
   });
 });

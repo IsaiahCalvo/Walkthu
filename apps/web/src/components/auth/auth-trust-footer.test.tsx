@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthTrustFooter } from "./auth-trust-footer";
 import DeleteAccountPage, { metadata as deleteMetadata } from "@/app/delete-account/page";
@@ -139,25 +139,16 @@ describe("Walkthru landing and auth trust links (#365)", () => {
     expect(metadata.twitter).toBeDefined();
   });
 
-  it("renders trust footer and preserves Try it with no account on signed-out Home", async () => {
+  it("opens signed-out Home under the sign-in dialog, with the trust links and a way on with no account", async () => {
     const { default: Home } = await import("@/app/page");
     const element = await Home();
     render(element);
 
-    expect(
-      screen.getByRole("link", { name: "Try it with no account" }),
-    ).toHaveAttribute("href", "/try");
-    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
-      "href",
-      "/privacy",
-    );
-    expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute(
-      "href",
-      "/terms",
-    );
-    expect(
-      screen.getByText(new RegExp(LEGAL_COMPANY_NAME)),
-    ).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Welcome back" });
+    expect(within(dialog).getByRole("button", { name: "Continue without an account" })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("link", { name: "Create an account" }));
+    expect(within(dialog).getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", expect.stringMatching(/\/privacy$/));
+    expect(within(dialog).getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", expect.stringMatching(/\/terms$/));
   });
 
   it("exports metadata and renders trust footer and legal links on /auth", async () => {

@@ -26,7 +26,7 @@ it("lifts the side column above the panel beside it, so its account menu shows w
   const classes = nav.className.split(/\s+/);
   expect(classes).toContain("sticky");
   expect(classes).toContain("z-10");
-  fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
   // Survey's 270px card (globals.css .home-account-menu, KAL-907 round 5).
   const menu = screen.getByTestId("account-menu");
   expect(menu.className).toContain("home-account-menu");

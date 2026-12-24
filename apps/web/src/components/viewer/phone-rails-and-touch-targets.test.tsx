@@ -18,7 +18,8 @@ afterEach(() => {
 
 const markupChromeCss = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
 const viewerToolbarSrc = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
-const deviceTrySrc = readFileSync(join(__dirname, "../device/device-try.tsx"), "utf8");
+const guestHomeSrc = readFileSync(join(__dirname, "../device/guest-home.tsx"), "utf8");
+const tabStripSrc = readFileSync(join(__dirname, "../tab-shell/tab-strip.tsx"), "utf8");
 
 describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)", () => {
   it("gives top-bar, rail, Start, and zoom controls 44px phone/coarse targets (#411)", () => {
@@ -60,14 +61,11 @@ describe("Phone viewer 44px touch targets and collapsed side rails (#411, #372)"
     expect(screen.getByRole("button", { name: "Zoom out" }).className).toContain("phone:h-11");
   });
 
-  it("gives the /try viewer top Files button and bar >=44px phone/coarse sizing (#411)", () => {
-    const filesButtonBlock = deviceTrySrc.match(/onClick=\{closeFile\}[\s\S]{0,300}Files/);
-    expect(filesButtonBlock?.[0]).toContain("max-sm:h-11");
-    expect(filesButtonBlock?.[0]).toContain("max-sm:min-w-[44px]");
-    expect(filesButtonBlock?.[0]).toContain("pointer-coarse:h-11");
-    expect(filesButtonBlock?.[0]).toContain("pointer-coarse:min-w-[44px]");
-    expect(deviceTrySrc).toContain("max-sm:h-12");
-    expect(deviceTrySrc).toContain("pointer-coarse:h-12");
+  it("gives an open file's tab strip 44px touch targets with no account too (#411, KAL-1001)", () => {
+    // The Files button is gone: a file on this device opens as a tab, in the
+    // strip a signed-in walk has, and its pills wear one touch size.
+    expect(guestHomeSrc).toContain("<TabStrip");
+    expect(tabStripSrc).toMatch(/pointer-coarse:h-11[^"]*max-md:h-11/);
   });
 
   it("gives colour swatches and Width / Style / Endings pickers >=44px phone/coarse targets (#411)", () => {

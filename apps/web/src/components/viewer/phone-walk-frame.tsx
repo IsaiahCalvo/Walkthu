@@ -49,21 +49,22 @@ export function usePhoneWalkFrame(): PhoneWalkFrame | null {
 }
 
 export type WalkAccount = {
-  user: NonNullable<PhoneWalkFrame["user"]>;
+  /** Null for a file kept on this device: the Guest face. */
+  user: PhoneWalkFrame["user"];
   onOpenHome: (query: string) => void;
 };
 
 /**
  * On a desk: whose picture stands at the foot of the left rail
- * (floor-rail-foot.tsx). A public link and a file kept on this device have none.
+ * (floor-rail-foot.tsx). A public link has none.
  */
 export function useWalkAccount(): WalkAccount | null {
   const frame = useContext(FrameContext);
   const phone = usePhoneLayout();
-  const user = frame?.user;
+  const user = frame?.user ?? null;
   const onOpenHome = frame?.onOpenHome;
   return useMemo(
-    () => (!phone && user && onOpenHome ? { user, onOpenHome } : null),
+    () => (!phone && onOpenHome ? { user, onOpenHome } : null),
     [phone, user, onOpenHome],
   );
 }

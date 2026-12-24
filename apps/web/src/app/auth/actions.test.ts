@@ -254,6 +254,9 @@ describe("auth actions", () => {
     const error = await captureRedirect(updatePasswordAction(form));
 
     expect(updateUserMock).toHaveBeenCalledWith({ password: STRONG });
+    // Survey's database refuses a new password nobody asked for (begin_auth_change).
+    expect(rpcMock).toHaveBeenCalledWith("begin_auth_change", { p_action: "password" });
+    expect(rpcMock.mock.invocationCallOrder[0]).toBeLessThan(updateUserMock.mock.invocationCallOrder[0]!);
     expect(error.url).toBe("/");
   });
 

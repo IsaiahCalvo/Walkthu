@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { saveBlob } from "./export-download";
 
-vi.mock("./pdf-export-button", () => ({ PdfExportButton: () => null }));
+vi.mock("./pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 vi.mock("./share-modal", () => ({ ShareModal: () => null }));
 vi.mock("./export-download", async (load) => ({
   ...(await load<typeof import("./export-download")>()),
@@ -29,10 +29,10 @@ const csvResponse = () => new Response("Name,Notes\r\n", {
 
 function open() {
   fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-  return screen.getByRole("menuitem", { name: "Download node list" });
+  return screen.getByRole("menuitem", { name: "Export node list (.csv)" });
 }
 
-describe("Download node list (#657)", () => {
+describe("Export node list (.csv) (#657)", () => {
   it("uses one request and one download for rapid clicks, even if the menu is closed and reopened", async () => {
     let finish!: (response: Response) => void;
     fetchCsv.mockReturnValueOnce(new Promise<Response>((resolve) => { finish = resolve; }));

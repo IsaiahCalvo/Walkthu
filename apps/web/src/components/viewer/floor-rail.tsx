@@ -545,7 +545,7 @@ export function FloorRail({
               nodes={nodes}
               deviceFile={Boolean(deviceFile)}
               phone={isPhone}
-              userId={account?.user.id ?? null}
+              userId={account?.user?.id ?? null}
               isActive={!isCollapsed && onScreen}
               onJump={jump}
               onOpenMark={(row) => {

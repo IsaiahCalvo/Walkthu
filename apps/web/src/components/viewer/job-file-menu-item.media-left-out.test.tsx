@@ -2,7 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SendToPlotMenuItem } from "./send-to-plot-menu-item";
+import { JobFileMenuItem } from "./job-file-menu-item";
 import { mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
 
 const suiteOn = vi.fn(() => true);
@@ -29,7 +29,7 @@ afterEach(() => {
 async function send(headers: Record<string, string>) {
   const onDone = vi.fn();
   fetchMock.mockResolvedValue(new Response("zip", { headers }));
-  render(<SendToPlotMenuItem walkthroughId="w1" title="Collier NYC" onDone={onDone} />);
+  render(<JobFileMenuItem walkthroughId="w1" title="Collier NYC" onDone={onDone} />);
   await act(async () => {});
   await act(async () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Download job file (.kvjob)" }));
@@ -38,7 +38,7 @@ async function send(headers: Record<string, string>) {
 }
 
 // #607: photos or videos left out of the job file were only named inside it.
-describe("Send to Plot warns on screen when photos or videos are left out", () => {
+describe("The job file warns on screen when photos or videos are left out", () => {
   it("saves the file and keeps the menu open with a warning when some are left out", async () => {
     const onDone = await send({ "X-Kvjob-Media-Left-Out": "2" });
 

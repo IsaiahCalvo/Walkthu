@@ -1,0 +1,51 @@
+import JSZip from "jszip";
+import { expect, it } from "vitest";
+import { joinJobFiles } from "./project-job-file";
+
+const jobFile = async (id: string, name: string, over: Record<string, unknown> = {}) => {
+  const zip = new JSZip();
+  zip.file("package.json", JSON.stringify({
+    format: "kalvoe.job", version: 1, sourceApp: "walkthru", job: { suiteJobId: id, name },
+    pages: [{ pageId: "P01", file: "pages/P01.pdf", pageIndex: 0, title: "Floor 1" }, { pageId: "P02", file: "pages/P02.png", pageIndex: 0, title: "Floor 2" }],
+    items: [{ suiteId: "cam", tag: "C-1", pageId: "P02", library: { categoryName: "Camera" }, mediaIds: [`m-${id}`], source: { app: "walkthru", nativeId: `node-${id}` } }],
+    annotations: [{ kind: "markup", id: `mark-${id}`, pageId: "P01" }],
+    media: [{ mediaId: `m-${id}`, kind: "photo", file: `media/m-${id}.jpg`, suiteId: "cam" }],
+    ...over,
+  }));
+  zip.file("library.json", JSON.stringify([{ entryId: "camera", kind: "category", name: "Camera", scope: "mine" }]));
+  zip.file("pages/P01.pdf", `${name} one`);
+  zip.file("pages/P02.png", `${name} two`);
+  zip.file(`media/m-${id}.jpg`, `${name} photo`);
+  return new Blob([await zip.generateAsync({ type: "arraybuffer" })]);
+};
+
+it("joins a project's documents into one job, each page naming the document it came from", async () => {
+  const blob = await joinJobFiles([await jobFile("w1", "East"), await jobFile("w2", "West")], { id: "project", name: "Harbor Tower" });
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  const pkg = JSON.parse(await zip.file("package.json")!.async("string"));
+  expect(pkg.job).toMatchObject({ suiteJobId: "project", name: "Harbor Tower" });
+  expect(pkg.pages.map((page: { pageId: string; file: string; job: { name: string } }) => [page.pageId, page.file, page.job.name])).toEqual([
+    ["P01", "pages/P01.pdf", "East"], ["P02", "pages/P02.png", "East"], ["P03", "pages/P03.pdf", "West"], ["P04", "pages/P04.png", "West"],
+  ]);
+  expect(await zip.file("pages/P03.pdf")!.async("string")).toBe("West one");
+  expect(await zip.file("media/m-w2.jpg")!.async("string")).toBe("West photo");
+  // The same device in both documents: no two items share an id, and each photo stays with its own.
+  expect(pkg.items.map((item: { suiteId: string; pageId: string }) => [item.suiteId, item.pageId])).toEqual([["cam", "P02"], ["node-w2", "P04"]]);
+  expect(pkg.media.map((entry: { suiteId: string }) => entry.suiteId)).toEqual(["cam", "node-w2"]);
+  expect(pkg.annotations.map((mark: { pageId: string }) => mark.pageId)).toEqual(["P01", "P03"]);
+  expect(JSON.parse(await zip.file("library.json")!.async("string"))).toHaveLength(1);
+});
+
+it("keeps each walk's own note with the job, apart from what was left out", async () => {
+  const blob = await joinJobFiles([
+    await jobFile("w1", "East", { job: { suiteJobId: "w1", name: "East", note: "Gate code at the desk" }, notes: ["1 page left out"] }),
+    await jobFile("w2", "West", { job: { suiteJobId: "w2", name: "West", note: "Ask for Sam" } }),
+  ], { id: "project", name: "Harbor Tower" });
+  const pkg = JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file("package.json")!.async("string"));
+  expect(pkg.job.note).toBe("East: Gate code at the desk\nWest: Ask for Sam");
+  expect(pkg.notes).toEqual(["East: 1 page left out"]);
+});
+
+it("says so when a document's file can't be read", async () => {
+  await expect(joinJobFiles([new Blob(["nope"])], { id: "p", name: "P" })).rejects.toThrow("One of the project's documents could not be read.");
+});

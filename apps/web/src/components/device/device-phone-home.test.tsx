@@ -35,7 +35,7 @@ function show(files: DeviceWalkthrough[]) {
   const onDelete = vi.fn();
   const onOpen = vi.fn();
   render(
-    <DevicePhoneHome files={files} busy={false} error={null} missing={false}
+    <DevicePhoneHome files={files} busy={false}
       onOpen={onOpen} onAddFile={() => {}} onRename={() => {}} onDelete={onDelete} />,
   );
   return { onDelete, onOpen };

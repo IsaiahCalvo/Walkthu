@@ -103,9 +103,10 @@ describe("the words on the sign-in card", () => {
 
   it("names on Home only the ways Sign in offers (#736)", () => {
     const home = render(<HomeRoute user={null} oauthProviders={["google", "azure"]} />);
-    expect(home.container.textContent).toContain("with Google, Microsoft or your email.");
+    const dialog = screen.getByRole("dialog", { name: "Welcome back" });
+    expect(dialog.textContent).toMatch(/Google[\s\S]*Microsoft/);
     home.rerender(<HomeRoute user={null} oauthProviders={[]} />);
-    expect(home.container.textContent).toContain("Sign in to your Kal Voe account with your email.");
+    expect(screen.getByRole("dialog", { name: "Welcome back" }).textContent).not.toMatch(/Google|Microsoft/);
   });
 });
 

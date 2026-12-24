@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
@@ -9,6 +9,8 @@ import { AccountSection } from "./settings-account-section";
 const replace = vi.fn();
 const refresh = vi.fn();
 const deleteAccountAction = vi.fn();
+const changePasswordAction = vi.fn();
+const sendOwnPasswordResetAction = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, refresh }),
@@ -18,6 +20,11 @@ vi.mock("@/app/actions/account-actions", () => ({
   updateAccountSettingsAction: vi.fn(),
   updateDisplayNameAction: vi.fn(),
   deleteAccountAction: (...args: unknown[]) => deleteAccountAction(...args),
+}));
+
+vi.mock("@/app/actions/password-actions", () => ({
+  changePasswordAction: (...args: unknown[]) => changePasswordAction(...args),
+  sendOwnPasswordResetAction: (...args: unknown[]) => sendOwnPasswordResetAction(...args),
 }));
 
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
@@ -59,60 +66,55 @@ describe("AccountSection account deletion", () => {
     expect(watermark.getAttribute("aria-checked")).toBe(String(next.watermark));
   });
 
-  it("requires the exact email and explains what happens to shared Company content", () => {
-    render(<AccountSection user={user} />);
-
+  /** Both questions: DELETE typed, Continue, then Delete account. */
+  async function confirmDeletion() {
     fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Type DELETE to continue" }), { target: { value: "DELETE" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    const last = await screen.findByRole("alertdialog", { name: "Delete account?" });
+    expect(last.textContent).toContain("This can’t be undone.");
+    expect(deleteAccountAction).not.toHaveBeenCalled();
+    await act(async () => fireEvent.click(within(last).getByRole("button", { name: "Delete account" })));
+  }
 
-    expect(
-      screen.getByText(/shared Company content passes to another member/i),
-    ).toBeTruthy();
-    const confirmation = screen.getByRole("textbox", {
-      name: /type owner@example\.com to confirm/i,
-    });
-    const submit = screen.getByRole("button", { name: "Permanently delete account" });
-    expect((submit as HTMLButtonElement).disabled).toBe(true);
-
-    fireEvent.change(confirmation, { target: { value: "wrong@example.com" } });
-    expect((submit as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(confirmation, { target: { value: " OWNER@EXAMPLE.COM " } });
-    expect((submit as HTMLButtonElement).disabled).toBe(false);
+  it("asks for DELETE, says all three apps lose the account, then asks once more", async () => {
+    deleteAccountAction.mockResolvedValue({ ok: true });
+    render(<AccountSection user={user} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    expect(screen.getByText(/one account for\s+Survey, Walkthru and Plot, so it is removed from all three/)).toBeTruthy();
+    const next = screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement;
+    const typed = screen.getByRole("textbox", { name: "Type DELETE to continue" });
+    expect(next.disabled).toBe(true);
+    fireEvent.change(typed, { target: { value: "delete" } });
+    expect(next.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await confirmDeletion();
+    expect(deleteAccountAction).toHaveBeenCalledWith({ confirmation: "DELETE" });
   });
 
-  it("disables deletion when the remote Auth email is unavailable", () => {
-    render(
-      <AccountSection user={{ ...user, verifiedDeletionEmail: null }} />,
-    );
-
-    const button = screen.getByRole("button", { name: "Delete account" });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
-    expect(button.getAttribute("aria-describedby")).toBe(
-      "delete-account-verification-unavailable",
-    );
-    expect(
-      screen.getByText(/verified email.*unavailable.*refresh.*retry/i),
-    ).toBeTruthy();
+  it("deletes nothing when the last question is cancelled", async () => {
+    render(<AccountSection user={user} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Type DELETE to continue" }), { target: { value: "DELETE" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    const last = await screen.findByRole("alertdialog", { name: "Delete account?" });
+    await act(async () => fireEvent.click(within(last).getByRole("button", { name: "Cancel" })));
+    expect(deleteAccountAction).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Delete account" }));
   });
 
-  it("shows a safe failure and keeps the user on the confirmation flow", async () => {
+  it("shows a safe failure under the row and lets the person try again", async () => {
     deleteAccountAction.mockResolvedValue({
       ok: false,
       reason: "Couldn’t delete account. Try again or contact support.",
     });
     render(<AccountSection user={user} />);
-    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
-    fireEvent.change(
-      screen.getByRole("textbox", { name: /type owner@example\.com to confirm/i }),
-      { target: { value: "owner@example.com" } },
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Permanently delete account" }),
-    );
-
+    await confirmDeletion();
     expect((await screen.findByRole("alert")).textContent).toContain(
       "Couldn’t delete account. Try again or contact support.",
     );
     expect(replace).not.toHaveBeenCalled();
+    expect((screen.getByRole("button", { name: "Delete account" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("surfaces a retry path when the Server Action transport fails", async () => {
@@ -120,22 +122,14 @@ describe("AccountSection account deletion", () => {
       new Error("Failed to find Server Action: deployment rotated"),
     );
     render(<AccountSection user={user} />);
-    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
-    fireEvent.change(
-      screen.getByRole("textbox", { name: /type owner@example\.com to confirm/i }),
-      { target: { value: "owner@example.com" } },
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Permanently delete account" }),
-    );
-
+    await confirmDeletion();
     expect((await screen.findByRole("alert")).textContent).toContain(
       "Couldn’t delete account. Refresh and try again.",
     );
     expect(screen.queryByText(/deployment rotated/i)).toBeNull();
   });
 
-  it("disables controls while pending and replaces the deleted session with auth", async () => {
+  it("disables the button while pending and replaces the deleted session with auth", async () => {
     let resolveDeletion: ((result: { ok: true }) => void) | undefined;
     deleteAccountAction.mockReturnValue(
       new Promise<{ ok: true }>((resolve) => {
@@ -143,15 +137,7 @@ describe("AccountSection account deletion", () => {
       }),
     );
     render(<AccountSection user={user} />);
-    fireEvent.click(screen.getByRole("button", { name: "Delete account" }));
-    fireEvent.change(
-      screen.getByRole("textbox", { name: /type owner@example\.com to confirm/i }),
-      { target: { value: "owner@example.com" } },
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Permanently delete account" }),
-    );
-
+    await confirmDeletion();
     expect(
       (screen.getByRole("button", {
         name: "Deleting account…",
@@ -160,6 +146,66 @@ describe("AccountSection account deletion", () => {
     resolveDeletion?.({ ok: true });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/auth"));
     expect(refresh).toHaveBeenCalled();
+  });
+});
+
+describe("AccountSection Change password (Survey's block, KAL-1001)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const save = () => screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
+  const STRONG = "Cider-Cloud-62-Mittens!";
+
+  function open() {
+    render(<AccountSection user={user} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
+  }
+
+  it("says what is missing before it asks the server", () => {
+    open();
+    expect(save().disabled).toBe(true);
+    type("New password", STRONG);
+    fireEvent.click(save());
+    expect(screen.getByRole("alert").textContent).toBe("Please enter your current password to change your password");
+    type("Current password", "Old-Password-1!");
+    type("Confirm new password", "other");
+    fireEvent.click(save());
+    expect(screen.getByRole("alert").textContent).toBe("New passwords do not match");
+    type("New password", "weak");
+    type("Confirm new password", "weak");
+    fireEvent.click(save());
+    expect(screen.getByRole("alert").textContent).toBe("Password does not meet requirements");
+    expect(changePasswordAction).not.toHaveBeenCalled();
+  });
+
+  it("keeps the form open on a wrong current password, then saves and says so", async () => {
+    changePasswordAction.mockResolvedValueOnce({ ok: false, reason: "Current password is incorrect" });
+    open();
+    type("Current password", "Old-Password-1!");
+    type("New password", STRONG);
+    type("Confirm new password", STRONG);
+    fireEvent.click(save());
+    expect((await screen.findByRole("alert")).textContent).toBe("Current password is incorrect");
+    changePasswordAction.mockResolvedValueOnce({ ok: true, emailed: true });
+    fireEvent.click(save());
+    expect((await screen.findByRole("status")).textContent).toBe(
+      "Your password has been updated successfully. A confirmation email has been sent.",
+    );
+    expect(screen.queryByLabelText("Current password")).toBeNull();
+    expect(changePasswordAction).toHaveBeenLastCalledWith({
+      currentPassword: "Old-Password-1!", newPassword: STRONG, confirmPassword: STRONG, captchaToken: null,
+    });
+  });
+
+  it("emails a reset link to the account's own address", async () => {
+    sendOwnPasswordResetAction.mockResolvedValueOnce({ ok: true });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Forgot your current password? Email me a reset link" }));
+    expect((await screen.findByRole("status")).textContent).toBe(
+      "A password reset link has been sent to owner@example.com. Check your inbox and follow the link to set a new password.",
+    );
   });
 });
 
@@ -179,7 +225,7 @@ describe("AccountSection Your data (Survey's Download my data, KAL-907)", () => 
     expect(rowTitles()).toEqual(["your-data", "sign-out", "delete-account"]);
     expect(screen.getByText("Your data")).toBeTruthy();
     expect(
-      screen.getByText("One ZIP file with your walkthroughs, plans, notes, photos and audio, your Survey documents, your Plot jobs, and account details."),
+      screen.getByText("One ZIP file with your Survey documents, Plot jobs and Walkthru walks, with their marks, photos and audio, and your account details."),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
   });

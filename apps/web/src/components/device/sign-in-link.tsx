@@ -1,9 +1,14 @@
 "use client";
 
+import { signInDialog } from "@/components/auth/sign-in-dialog-host";
 import { askShellToSignIn } from "@/lib/native-shell-session";
+import { fileIdFromLocation } from "./file-address";
 
+/** This page, to come back to. A file kept on this device comes back at /try,
+ * the page that moves it into the account. */
 function hereAddress(): string {
-  return `${window.location.pathname}${window.location.search}`;
+  const file = fileIdFromLocation();
+  return file ? `/try?file=${file}` : `${window.location.pathname}${window.location.search}`;
 }
 
 /** The sign-in page's address, with the way back to the page open now. */
@@ -18,6 +23,10 @@ export function signInHref(view?: "create"): string {
 export function goSignIn() {
   // The phone app has its own sign-in screen.
   if (askShellToSignIn(hereAddress())) return;
+  if (signInDialog.open) {
+    signInDialog.open();
+    return;
+  }
   window.location.assign(signInHref());
 }
 
@@ -43,6 +52,12 @@ export function SignInLink({
       onClick={(event) => {
         if (askShellToSignIn(hereAddress())) {
           event.preventDefault();
+          return;
+        }
+        // Over Home, unless asked for a new tab.
+        if (signInDialog.open && !(event.metaKey || event.ctrlKey || event.shiftKey)) {
+          event.preventDefault();
+          signInDialog.open(view);
           return;
         }
         event.currentTarget.href = signInHref(view);

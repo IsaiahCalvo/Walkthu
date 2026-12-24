@@ -8,6 +8,14 @@ import {
 export type PlanPickerView = "tiers" | "pro" | "enterprise";
 export type VisiblePlan = Extract<AccountPlan, "free" | "pro" | "enterprise">;
 
+export type BillingCycle = "monthly" | "yearly";
+/** Pro bought through the Kal Voe checkout: one price a month or a year, with
+ * the trial. null where this server can't sell it that way. */
+export type SuiteOffer = { cycle: BillingCycle } | null;
+
+// Walkthru Pro for a year, the price kalvoe.com sells (KAL-856): two months free.
+const PRO_YEAR = { amount: "$120", was: "$144", save: "Save $24" };
+
 export const PLAN_ORDER: VisiblePlan[] = ["free", "pro", "enterprise"];
 
 export type PlanTierCardDetails = {
@@ -79,8 +87,14 @@ export function planTierCardDetails(plan: VisiblePlan): PlanTierCardDetails {
 }
 
 /** The price as Survey's cards set it: the amount large, the rest small. Pro
- * has more than one size, so its card names the first one. */
-export function planTierPrice(plan: VisiblePlan): { amount: string; period: string; note?: string } {
+ * has more than one size, so without one offer its card names the first one. */
+export function planTierPrice(
+  plan: VisiblePlan,
+  offer: SuiteOffer = null,
+): { amount: string; period: string; note?: string; was?: string } {
+  if (plan === "pro" && offer?.cycle === "yearly")
+    return { amount: PRO_YEAR.amount, period: "/year", was: PRO_YEAR.was, note: PRO_YEAR.save };
+  if (plan === "pro" && offer) return { amount: PRO_CLOUD_TIERS[0].priceLabel.split("/")[0], period: "/month" };
   if (plan === "pro") return { amount: PRO_CLOUD_TIERS[0].priceLabel.split("/")[0], period: "/month and up" };
   if (plan === "enterprise") return { amount: "$20", period: "/user/mo", note: PLAN_CONFIGS.enterprise.audience };
   return { amount: "$0", period: "/month" };

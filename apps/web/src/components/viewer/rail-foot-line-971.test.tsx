@@ -85,7 +85,7 @@ describe("the rail's foot (#971, KAL-999)", () => {
     );
     await act(async () => {});
     const foot = document.querySelector("[data-presence-footer='collapsed']") as HTMLElement;
-    const picture = screen.getByRole("button", { name: "Account menu" });
+    const picture = screen.getByRole("button", { name: "Open account menu" });
     expect(foot.contains(picture)).toBe(true);
     const history = screen.getByRole("button", { name: "History" });
     expect(history.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

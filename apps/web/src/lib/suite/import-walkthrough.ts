@@ -23,10 +23,11 @@ async function requireProjectEditor(projectId: string) {
   if (roleError || allowed !== true) throw new Error("You need edit access to import into this project.");
 }
 
+/** With no projectId the document was sent on its own, and lands in no project. */
 export async function importSuiteWalkthrough(projectId: string, transferId: string, userId: string, onLeftOut?: OnLeftOut) {
-  await requireProjectEditor(projectId);
+  if (projectId) await requireProjectEditor(projectId);
   const { blob } = await downloadSuiteTransfer(projectId, transferId);
-  return importLocalWalkthrough(blob, userId, projectId, onLeftOut);
+  return importLocalWalkthrough(blob, userId, projectId || undefined, onLeftOut);
 }
 
 export async function importPlotWalkthrough(projectId: string, jobId: string, userId: string, onLeftOut?: OnLeftOut) {

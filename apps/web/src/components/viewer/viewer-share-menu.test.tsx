@@ -27,11 +27,7 @@ vi.mock("./use-node-sheet-sync", async (importOriginal) => {
   };
 });
 
-vi.mock("./pdf-export-button", () => ({
-  PdfExportButton: ({ mode }: { mode?: "download" | "print" }) => (
-    <button type="button">{mode === "print" ? "Print" : "Download PDF"}</button>
-  ),
-}));
+vi.mock("./pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
 
 vi.mock("./share-modal", () => ({
   ShareModal: ({ open }: { open: boolean }) =>
@@ -129,8 +125,8 @@ describe("ViewerShareMenu", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-    expect(screen.getByRole("button", { name: "Download PDF" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Print" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Print…" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Export Excel (.xlsx)" })).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole("menuitem", { name: "Share…" }),
@@ -148,7 +144,7 @@ describe("ViewerShareMenu", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
-    const link = screen.getByRole("menuitem", { name: "Download node list" });
+    const link = screen.getByRole("menuitem", { name: "Export node list (.csv)" });
     expect(link.getAttribute("href")).toBe("/api/walkthroughs/w%201/node-list");
     expect(link.hasAttribute("download")).toBe(true);
   });

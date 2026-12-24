@@ -23,8 +23,10 @@ export type HomeToastInput = {
   many?: boolean;
   /** One link of your own (Retry, See plans); it runs once and closes the toast. */
   action?: { label: string; onClick: () => void };
-  /** Stays this long instead of its kind's time. */
+  /** Stays this long instead of its kind's time; 0 stays until it is replaced or clicked. */
   duration?: number;
+  /** One job, one toast: a new toast with the same key takes the last one's place. */
+  replaces?: string;
 };
 
 /** An Undo stays 5s for one thing and 6s for several (Survey's useUndoToast). */
@@ -105,7 +107,9 @@ function useHomeToastStack(active: boolean): HomeToast {
     seq.current += 1;
     const id = seq.current;
     setEntries((prev) => {
-      const list = [...prev, { ...next, id, closing: false }];
+      const entry = { ...next, id, closing: false };
+      const same = next.replaces ? prev.findIndex((each) => !each.closing && each.replaces === next.replaces) : -1;
+      const list = same < 0 ? [...prev, entry] : prev.map((each, at) => (at === same ? entry : each));
       const close = new Set(toastsToClose(list));
       return close.size ? list.map((entry) => (close.has(entry.id) ? { ...entry, closing: true } : entry)) : list;
     });
@@ -140,14 +144,14 @@ function HomeToastRow({
 
   // Counts down only while nothing rests on it; a pause keeps the time left.
   useEffect(() => {
-    if (entry.closing || paused) return;
+    if (entry.closing || paused || entry.duration === 0) return;
     const started = Date.now();
     const timer = window.setTimeout(() => onClose(entry.id), left.current);
     return () => {
       window.clearTimeout(timer);
       left.current = Math.max(0, left.current - (Date.now() - started));
     };
-  }, [entry.closing, entry.id, onClose, paused]);
+  }, [entry.closing, entry.duration, entry.id, onClose, paused]);
 
   // Gone from the list once its exit has played.
   useEffect(() => {

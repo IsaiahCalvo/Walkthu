@@ -68,7 +68,8 @@ async function transferRequest<T>(body: Record<string, unknown>): Promise<T> {
 export async function uploadSuiteTransfer({
   projectId, targetApp, title, blob, sourceId,
 }: {
-  projectId: string;
+  /** None: the document goes on its own, to this person (KAL-1001). */
+  projectId: string | null;
   targetApp: Exclude<SuiteApp, "walkthru">;
   title: string;
   blob: Blob;
@@ -76,7 +77,7 @@ export async function uploadSuiteTransfer({
 }) {
   if (!blob.size || blob.size > MAX_BYTES) throw new Error("The job package must be 150 MB or less.");
   const { transferId, uploadUrl } = await transferRequest<{ transferId: string; uploadUrl: string }>({
-    op: "upload", projectId, sourceApp: "walkthru", targetApp, kind: "kvjob", title,
+    op: "upload", ...(projectId ? { projectId } : {}), sourceApp: "walkthru", targetApp, kind: "kvjob", title,
     bytes: blob.size, metadata: { sourceId },
   });
   if (!SUITE_UUID.test(transferId)) throw new Error("Invalid transfer response.");
@@ -96,7 +97,7 @@ export async function uploadSuiteTransfer({
 
 type Transfer = {
   transferId: string;
-  projectId: string;
+  projectId: string | null;
   sourceApp: SuiteApp;
   targetApp: SuiteApp;
   title: string;
@@ -107,7 +108,7 @@ type Transfer = {
 
 export async function downloadSuiteTransfer(projectId: string, transferId: string) {
   const item = await transferRequest<Transfer & { downloadUrl: string }>({ op: "download", transferId });
-  if (item.transferId !== transferId || item.projectId !== projectId || item.targetApp !== "walkthru" ||
+  if (item.transferId !== transferId || (item.projectId ?? "") !== projectId || item.targetApp !== "walkthru" ||
       !["plot", "survey"].includes(item.sourceApp) || item.kind !== "kvjob" ||
       !Number.isSafeInteger(item.bytes) || item.bytes <= 0 || item.bytes > MAX_BYTES) {
     throw new Error("This transfer is not a job package for this project.");
@@ -155,7 +156,7 @@ export async function listSuiteTransfers(projectId: string) {
 
 export function suiteTransferUrl(
   app: SuiteApp,
-  projectId: string,
+  projectId: string | null,
   transferId: string,
   channel: ReleaseChannel = webReleaseChannel(),
 ) {
@@ -163,7 +164,7 @@ export function suiteTransferUrl(
     ? "https://walkthru.kalvoe.com/import"
     : app === "survey" ? surveyAppUrl(channel) : plotAppUrl(channel);
   const url = new URL(baseUrl);
-  url.searchParams.set("project", projectId);
+  if (projectId) url.searchParams.set("project", projectId);
   url.searchParams.set("transfer", transferId);
   return url.toString();
 }

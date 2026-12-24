@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { SettingsUser } from "./home-types";
-import { ConnectedServices } from "./connected-services";
+import { ConnectedServices, GuestServices } from "./connected-services";
 import { AccountSection } from "./settings-account-section";
 import { AnnotationsSection } from "./settings-annotations-section";
-import { AppearanceSection } from "./settings-appearance-section";
+import { AppearanceBlock, AppearanceSection } from "./settings-appearance-section";
+import { SETTINGS_BUTTON_SM, SettingsSection as SettingsBlock } from "./settings-row-primitives";
 import { CaptureAudioSection } from "./settings-capture-section";
+import { CrashReportsSection } from "./settings-crash-section";
+import { EnterpriseWorkspaceSection } from "./settings-enterprise-workspace-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
+import { PrivacySection } from "./settings-privacy-section";
 import { useDialogFocus } from "@/lib/dialog-focus";
 import { HomeIcon } from "./home-icons";
 
@@ -24,10 +28,15 @@ import { HomeIcon } from "./home-icons";
 // Appearance, then the account itself), the app's own tool settings next,
 // Subscription after them.
 // Connected services sits where Survey has it, before Subscription (KAL-917).
-export type SettingsSection = "general" | "annotations" | "nodes" | "capture" | "connected" | "subscription";
+// Company, Crash reports and Privacy follow it as in Survey (KAL-1001);
+// Company shows only to someone in one.
+export type SettingsSection =
+  | "general" | "annotations" | "nodes" | "capture" | "connected"
+  | "subscription" | "company" | "crash-reports" | "privacy";
 
 export function SettingsView({
   user: openedUser,
+  onSignIn,
   workspace,
   section: controlledSection,
   onSectionChange,
@@ -37,7 +46,9 @@ export function SettingsView({
 }: {
   /** Closing: it fades out over the dialog exit time (Survey's). */
   leaving?: boolean;
-  user: SettingsUser;
+  /** Null with no account: what this device keeps, and Sign in (KAL-1001). */
+  user: SettingsUser | null;
+  onSignIn?: () => void;
   workspace: OrganizationWorkspace | null;
   section?: SettingsSection;
   onSectionChange?: (section: SettingsSection) => void;
@@ -47,9 +58,11 @@ export function SettingsView({
 }) {
   // What was picked since Settings opened, so a section you come back to shows it.
   const [savedPreferences, setSavedPreferences] = useState<UserPreferences | null>(null);
-  const user = savedPreferences ? { ...openedUser, preferences: savedPreferences } : openedUser;
+  const user = savedPreferences && openedUser ? { ...openedUser, preferences: savedPreferences } : openedUser;
   const [internalSection, setInternalSection] = useState<SettingsSection>("general");
-  const section = controlledSection ?? internalSection;
+  const asked = controlledSection ?? internalSection;
+  // Removed from the Company while its page was open: back to Subscription.
+  const section = asked === "company" && !workspace ? "subscription" : asked;
   const setSection = (next: SettingsSection) => {
     setInternalSection(next);
     onSectionChange?.(next);
@@ -58,10 +71,16 @@ export function SettingsView({
   const sections: Array<{ id: SettingsSection; label: string }> = [
     { id: "general", label: "General" },
     { id: "annotations", label: "Annotations" },
-    { id: "nodes", label: "Nodes" },
-    { id: "capture", label: "Capture & Audio" },
+    // Nodes, Capture & Audio and Subscription are kept with an account.
+    ...(user ? [
+      { id: "nodes" as const, label: "Nodes" },
+      { id: "capture" as const, label: "Capture & Audio" },
+    ] : []),
     { id: "connected", label: "Connected services" },
-    { id: "subscription", label: "Subscription" },
+    ...(user ? [{ id: "subscription" as const, label: "Subscription" }] : []),
+    ...(workspace ? [{ id: "company" as const, label: "Company" }] : []),
+    { id: "crash-reports", label: "Crash reports" },
+    { id: "privacy", label: "Privacy" },
   ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
@@ -92,7 +111,7 @@ export function SettingsView({
       // so a StrictMode re-run (the dialog still up) leaves it on the ×.
       const active = document.activeElement;
       if (active && active !== document.body && !card?.contains(active)) return;
-      document.querySelector<HTMLElement>('button[aria-label="Account menu"]')?.focus({ preventScroll: true });
+      document.querySelector<HTMLElement>('button[aria-label="Open account menu"]')?.focus({ preventScroll: true });
     };
   }, [hasClose]);
   const pressedScrim = useRef(false);
@@ -184,7 +203,9 @@ export function SettingsView({
           data-surface-current=""
         >
           <h2 className="sr-only">{currentLabel}</h2>
-          {section === "general" ? (
+          {!user ? (
+            <GuestSection section={section} onSignIn={onSignIn} />
+          ) : section === "general" ? (
             <AccountSection user={user} onPreferences={setSavedPreferences} />
           ) : section === "annotations" ? (
             <AnnotationsSection />
@@ -196,8 +217,13 @@ export function SettingsView({
             <ManageAccountSection
               user={user}
               workspace={workspace}
-              onWorkspaceChanged={onWorkspaceChanged}
             />
+          ) : section === "company" && workspace ? (
+            <EnterpriseWorkspaceSection workspace={workspace} onWorkspaceChanged={onWorkspaceChanged} />
+          ) : section === "crash-reports" ? (
+            <CrashReportsSection />
+          ) : section === "privacy" ? (
+            <PrivacySection />
           ) : (
             <CaptureAudioSection user={user} onPreferences={setSavedPreferences} />
           )}
@@ -205,5 +231,30 @@ export function SettingsView({
       </div>
       </div>
     </div>
+  );
+}
+
+/** Survey's Settings with no account: General asks to sign in and keeps
+ * Appearance, and the rest is what this device keeps by itself. */
+function GuestSection({ section, onSignIn }: { section: SettingsSection; onSignIn?: () => void }) {
+  if (section === "annotations") return <AnnotationsSection />;
+  if (section === "connected") return <GuestServices onSignIn={onSignIn} />;
+  if (section === "crash-reports") return <CrashReportsSection />;
+  if (section === "privacy") return <PrivacySection />;
+  return (
+    <>
+      <SettingsBlock title="Profile" labelId="settings-guest-profile-heading">
+        <div className="flex items-center justify-between gap-4 py-1">
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold text-[var(--ink)]">Not signed in</span>
+            <span className="mt-0.5 block text-[12px] leading-[1.45] text-[var(--text-3)]">
+              Sign in with your Kal Voe account to keep your work online and share it.
+            </span>
+          </span>
+          <button type="button" className={`${SETTINGS_BUTTON_SM} shrink-0`} onClick={onSignIn}>Sign in</button>
+        </div>
+      </SettingsBlock>
+      <AppearanceBlock />
+    </>
   );
 }

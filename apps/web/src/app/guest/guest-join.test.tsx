@@ -41,7 +41,43 @@ describe("GuestJoin", () => {
     expect(supabase.auth.signInAnonymously).toHaveBeenCalledWith({
       options: { data: { display_name: "Gus", guest: true } },
     });
-    expect(supabase.rpc).toHaveBeenCalledWith("redeem_walkthrough_guest_link", { p_token: token, p_name: "Gus" });
+    expect(supabase.rpc).toHaveBeenCalledWith("redeem_walkthrough_guest_link_checked", { p_token: token, p_name: "Gus", p_password: null });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+  });
+
+  it("asks for the link's password, and says when it is wrong", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    supabase.auth.signInAnonymously.mockResolvedValue({ error: null });
+    supabase.rpc.mockImplementation(async (_name: string, args: { p_password: string | null }) => ({
+      data: args.p_password === null
+        ? { status: "password" }
+        : args.p_password === "open sesame" ? { status: "ok", walkthrough_id: "w-1" } : { status: "wrong" },
+      error: null,
+    }));
+    render(<GuestJoin />);
+    fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "Gus" } });
+    fireEvent.click(screen.getByText("Open walkthrough"));
+    expect((await screen.findByRole("heading")).textContent).toBe("Join a walkthrough as a guest");
+    const field = await screen.findByLabelText("Password");
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.change(field, { target: { value: "nope" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("That password is not right. Try again.");
+    expect(replace).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: "open sesame" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+    expect(supabase.auth.signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(supabase.rpc).toHaveBeenLastCalledWith("redeem_walkthrough_guest_link_checked", { p_token: token, p_name: "Gus", p_password: "open sesame" });
+  });
+
+  it("still joins while the database has no passwords yet", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: { user: { user_metadata: { display_name: "Ann" } } } } });
+    supabase.rpc.mockImplementation(async (name: string) => name.endsWith("_checked")
+      ? { data: null, error: { code: "PGRST202", message: "Could not find the function" } }
+      : { data: [{ walkthrough_id: "w-1" }], error: null });
+    render(<GuestJoin />);
+    fireEvent.click(await screen.findByText("Open walkthrough"));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
   });
 

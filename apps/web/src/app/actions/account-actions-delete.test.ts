@@ -43,9 +43,9 @@ describe("deleteAccountAction", () => {
     mocks.signOut.mockResolvedValue({ error: null });
   });
 
-  it("derives identity from the verified session and accepts exact email confirmation", async () => {
+  it("derives identity from the verified session and accepts the typed DELETE", async () => {
     await expect(
-      deleteAccountAction({ confirmation: " OWNER@EXAMPLE.COM " }),
+      deleteAccountAction({ confirmation: " DELETE " }),
     ).resolves.toEqual({ ok: true });
 
     expect(mocks.deleteSuite).toHaveBeenCalledWith("person-token");
@@ -54,10 +54,10 @@ describe("deleteAccountAction", () => {
 
   it("rejects a confirmation mismatch before deleting anything", async () => {
     await expect(
-      deleteAccountAction({ confirmation: "other@example.com" }),
+      deleteAccountAction({ confirmation: "delete" }),
     ).resolves.toEqual({
       ok: false,
-      reason: "Confirm account deletion with your full email address.",
+      reason: "Type DELETE to confirm account deletion.",
     });
 
     expect(mocks.deleteSuite).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ describe("deleteAccountAction", () => {
       }),
     ).resolves.toEqual({
       ok: false,
-      reason: "Confirm account deletion with your full email address.",
+      reason: "Type DELETE to confirm account deletion.",
     });
     expect(mocks.deleteSuite).not.toHaveBeenCalled();
   });
@@ -90,10 +90,10 @@ describe("deleteAccountAction", () => {
     });
 
     await expect(
-      deleteAccountAction({ confirmation: "owner@example.com" }),
+      deleteAccountAction({ confirmation: "DELETE" }),
     ).resolves.toEqual({
       ok: false,
-      reason: "Confirm account deletion with your full email address.",
+      reason: "Sign in again, then delete your account.",
     });
     expect(mocks.deleteSuite).not.toHaveBeenCalled();
   });

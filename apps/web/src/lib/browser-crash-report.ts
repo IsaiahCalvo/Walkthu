@@ -4,6 +4,8 @@ import {
   toReportClientErrorArgs,
   type CrashKind,
 } from "@walkthrough/shared";
+import { recordCrash } from "@/lib/crash-log";
+import { usageStatsOn } from "@/lib/usage-stats";
 
 type RpcClient = {
   rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<unknown>;
@@ -47,6 +49,10 @@ export function reportBrowserCrash(
     platform: browserPlatform(win),
     browser: browserOf(win?.navigator?.userAgent),
   });
+  // Settings > Crash reports lists it on this device; the copy to us only goes
+  // while "Send usage statistics" is on.
+  recordCrash(args);
+  if (!usageStatsOn()) return;
   if (!gate(args)) return;
   void resolveClient(client)
     .then((resolved) => resolved.rpc("report_client_error", args))

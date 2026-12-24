@@ -200,6 +200,22 @@ describe("Guest links", () => {
     expect(screen.getAllByTestId("guest-link-row")).toHaveLength(3);
   });
 
+  it("locks a link with a password, and says to send it separately", async () => {
+    actions.createShareLinkAction.mockResolvedValue({ ok: true, link: viewLink({ id: "v2", url: "https://x.test/shared/t", viewCount: 0, hasPassword: true }) });
+    await openShare();
+    const field = screen.getByLabelText<HTMLInputElement>("Password for the link (optional)");
+    fireEvent.change(field, { target: { value: "abc" } });
+    fireEvent.click(screen.getByRole("button", { name: "Make link" }));
+    expect(screen.getByRole("alert").textContent).toBe("Use a password of at least 4 characters, or leave it empty.");
+    expect(actions.createShareLinkAction).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: "open sesame" } });
+    fireEvent.click(screen.getByRole("button", { name: "Make link" }));
+    expect(await screen.findByText("Copied. This is the only time it shows. Send the password separately.")).toBeTruthy();
+    expect(actions.createShareLinkAction).toHaveBeenCalledWith({ walkthroughId: "w-1", expiryPolicy: "7d", password: "open sesame" });
+    expect(field.value).toBe("");
+    expect(screen.getByText("View, password")).toBeTruthy();
+  });
+
   it("offers an edit link longer times, and drops back to a month for a view link", async () => {
     await openShare();
     const times = () => {

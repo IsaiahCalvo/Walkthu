@@ -23,6 +23,7 @@ import type {
   ExportAnnotationsByPage,
 } from "./export-annotation";
 import { createNodeLabelLayout } from "./node-label-layout";
+import { stripSourceMarks } from "./strip-source-marks";
 import { appendNodeNotes, type NodeKeyEntry, type NodeReportNote } from "./node-notes-appendix";
 import { removeNativePdfAnnotationsByExactNames } from "./native-annotation-dedupe";
 import { PdfExportError, UnsupportedPdfExportError, throwIfPdfExportAborted } from "./errors";
@@ -328,6 +329,7 @@ export async function bakeAnnotationsIntoPdf(
     updated: 0,
     bySubtype: {},
   };
+  if (options.pageLayout?.plain) audit.removed += stripSourceMarks(pdfDoc);
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
     placeImportedEditsOnCopies(pdfDoc, importedEdits, addedPages),

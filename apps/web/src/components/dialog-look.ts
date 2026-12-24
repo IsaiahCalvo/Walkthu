@@ -1,6 +1,6 @@
 // One look for every Walkthru dialog, Survey's DialogCard (KAL-789, KAL-851):
-// a plain dark scrim, no blur; a panel card with a line border, 10px corners
-// and the dialog shadow; a head padded 18px 18px 14px with a 16px bold title
+// a plain dark scrim with no blur (SUITE-RULES, Dialogs); a panel card with a
+// line border, 10px corners and the dialog shadow; a head padded 18px 18px 14px with a 16px bold title
 // and its message 8px under it; a body padded 0 18px 16px; a footer on the
 // well grey under a line, padded 12px 16px, with 8px between its buttons.
 export { buttonClass } from "./upload/home/home-control-classes";

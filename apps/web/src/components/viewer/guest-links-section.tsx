@@ -11,6 +11,7 @@ import { listShareLinksAction, revokeShareLinkAction } from "@/app/actions/share
 import { ValueSelect } from "@/components/ui/value-select";
 import { isGuestLinkLive, type GuestLinkExpiry } from "@/lib/guest-links";
 import { useGuestNeedsAccount } from "@/lib/guest-sign-in";
+import { LINK_PASSWORD_MAX, LINK_PASSWORD_MIN, typedLinkPassword } from "@/lib/link-password";
 import { orUnreachable } from "@/lib/server-reach";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { DIALOG_INPUT, buttonClass } from "../dialog-look";
@@ -41,7 +42,9 @@ export function GuestLinksSection({
   const [links, setLinks] = useState<LiveLink[]>([]);
   const [role, setRole] = useState<LinkRole>("viewer");
   const [expiresIn, setExpiresIn] = useState<GuestLinkExpiry>("1 week");
-  const [made, setMade] = useState<{ id: string; url: string; copied: boolean } | null>(null);
+  // An optional password the guest types after opening the link, as Survey's.
+  const [password, setPassword] = useState("");
+  const [made, setMade] = useState<{ id: string; url: string; copied: boolean; hasPassword: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The new link shows once, so it never lands out of sight below the fold.
@@ -79,15 +82,21 @@ export function GuestLinksSection({
   useEffect(() => onLiveCount?.(count), [onLiveCount, count]);
 
   async function make() {
+    const lock = typedLinkPassword(password);
+    if (lock && lock.length < LINK_PASSWORD_MIN) {
+      setError(`Use a password of at least ${LINK_PASSWORD_MIN} characters, or leave it empty.`);
+      return;
+    }
     setBusy(true);
     setError(null);
-    const result = await makeShareLink({ walkthroughId, role, expiresIn: clampLinkExpiry(role, expiresIn) });
+    const result = await makeShareLink({ walkthroughId, role, expiresIn: clampLinkExpiry(role, expiresIn), password: lock });
     setBusy(false);
     if (!result.ok) {
       setError(result.reason);
       return;
     }
-    setMade({ id: result.link.id, url: result.url, copied: result.copied });
+    setPassword("");
+    setMade({ id: result.link.id, url: result.url, copied: result.copied, hasPassword: Boolean(lock) });
     setLinks((prev) => [result.link, ...prev]);
   }
 
@@ -125,7 +134,7 @@ export function GuestLinksSection({
               : "No account needed. Guests can change this document only. Their files count against your storage."}
         </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2 phone:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-2 phone:grid-cols-1">
         <ValueSelect
           size="sm"
           label="Guests"
@@ -143,6 +152,16 @@ export function GuestLinksSection({
           options={linkExpiryChoices(role).map((choice) => ({ value: choice, label: `For ${choice}` }))}
           onChange={setExpiresIn}
         />
+        <input
+          type="password"
+          aria-label="Password for the link (optional)"
+          placeholder="Password (optional)"
+          autoComplete="new-password"
+          maxLength={LINK_PASSWORD_MAX}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          className={field}
+        />
         <button type="button" onClick={() => void make()} disabled={busy} data-tone="accent" className={buttonClass("primary")}>
           Make link
         </button>
@@ -150,7 +169,7 @@ export function GuestLinksSection({
       {made ? (
         <div ref={madeRef} role="status" data-testid="guest-link-fresh" className="grid gap-1 text-[12px] text-[var(--ink-soft)]">
           <input readOnly aria-label="Guest link" value={made.url} onFocus={(event) => event.currentTarget.select()} className={field} />
-          <span>{made.copied ? "Copied. This is the only time it shows." : "Copy it now: this is the only time it shows."}</span>
+          <span>{made.copied ? "Copied. This is the only time it shows." : "Copy it now: this is the only time it shows."}{made.hasPassword ? " Send the password separately." : ""}</span>
         </div>
       ) : null}
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
@@ -162,7 +181,7 @@ export function GuestLinksSection({
               data-testid="guest-link-row"
               className="grid min-h-[34px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2.5 text-[12px] phone:grid-cols-1"
             >
-              <span className="font-medium text-[var(--ink)]">{link.role === "editor" ? "Edit" : "View"}</span>
+              <span className="font-medium text-[var(--ink)]">{link.role === "editor" ? "Edit" : "View"}{link.hasPassword ? ", password" : ""}</span>
               <span className="text-[var(--ink-muted)]">{linkEnds(link.expiresAt)}</span>
               <span className="truncate text-[var(--ink-muted)]">{link.who}</span>
               <button type="button" onClick={() => void turnOff(link)} disabled={busy} className={buttonClass("ghost")}>

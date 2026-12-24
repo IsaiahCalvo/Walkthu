@@ -7,7 +7,8 @@ import { accountMenuFooter } from "@/components/upload/home/account-menu-footer"
 import { HelpSupportDialog } from "@/components/upload/home/help-support-dialog";
 import { HomeIcon } from "@/components/upload/home/home-icons";
 import { leavingProps, useExitPresence } from "@/components/viewer/use-exit-presence";
-import { accountFace, accountName } from "@/lib/account-face";
+import { goSignIn } from "@/components/device/sign-in-link";
+import { accountFace, accountName, GUEST } from "@/lib/account-face";
 import { useBackLayer } from "@/lib/back-layer";
 import { offersDesktopApp } from "@/lib/desktop/desktop-app";
 import { useMenuKeyboard } from "@/lib/menu-keyboard";
@@ -39,10 +40,11 @@ function besideSpot(button: HTMLElement, beside: AccountMenuBeside): CSSProperti
  * in place; the version and build at the foot. A transparent scrim takes the
  * first press outside it, so that press only closes the menu. Keyboard:
  * focus goes to the first row, the arrows move, Escape or Tab out close it
- * with focus back on the button.
+ * with focus back on the button. With no account (`user: null`) it is the same
+ * menu for "Guest", with Sign in where Sign out stands (KAL-1001).
  */
-export function AccountMenu({ user, renderFace, beside, status, onSettings, onArchive, onStorage, onShortcuts }: {
-  user: { id: string; email: string | null; displayName: string | null };
+export function AccountMenu({ user: account, renderFace, beside, status, onSettings, onArchive, onStorage, onShortcuts }: {
+  user: { id: string; email: string | null; displayName: string | null } | null;
   /** The button that opens it: your picture. */
   renderFace: (props: FaceProps) => ReactNode;
   beside?: AccountMenuBeside;
@@ -54,6 +56,7 @@ export function AccountMenu({ user, renderFace, beside, status, onSettings, onAr
   onStorage?: () => void;
   onShortcuts: () => void;
 }) {
+  const user = account ?? GUEST;
   const [open, setOpen] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -123,7 +126,7 @@ export function AccountMenu({ user, renderFace, beside, status, onSettings, onAr
             style={{ background: face.fill, color: face.ink }}>{face.initials}</span>
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-semibold leading-[1.4]">{name}</span>
-            {user.email && user.email !== name ? <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{user.email}</span> : null}
+            {!account || (user.email && user.email !== name) ? <span className="block truncate text-[11px] leading-[1.4] text-[var(--ink-muted)]">{account ? user.email : "Not signed in"}</span> : null}
           </span>
         </div>
         {status}
@@ -159,7 +162,11 @@ export function AccountMenu({ user, renderFace, beside, status, onSettings, onAr
             onClick={go(() => setHelpOpen(true))}>
             <HomeIcon name="infoCircle" /> Help &amp; support
           </button>
-          {confirmSignOut ? (
+          {!account ? (
+            <button type="button" role="menuitem" data-plain-states="" className="hub-menu-row" onClick={go(goSignIn)}>
+              <HomeIcon name="login" /> Sign in
+            </button>
+          ) : confirmSignOut ? (
             <div className="home-signout-confirm" role="group" aria-label="Sign out of Walkthru?" data-testid="sign-out-confirm">
               <div className="home-signout-confirm__copy">Sign out of Walkthru?</div>
               <form action={signOutAction} onSubmit={forgetKeptHome} className="home-signout-confirm__buttons">

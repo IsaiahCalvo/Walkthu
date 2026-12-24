@@ -54,7 +54,10 @@ describe("the rails on the first frame", () => {
   it("draws the page for no account from its own rails, and keeps them signed out", () => {
     const own = { "kalvoe.railPaint.v1:walkthru:try:dark": "{}", "kalvoe.railPaint.v1:walkthru:home:dark": "{}" };
     expect(start("", own, "/try")).toEqual(["kalvoe.railPaint.v1:walkthru:try:dark"]);
-    expect(attrs).toEqual({ "data-boot-page": "try" });
+    expect(attrs).toEqual({ "data-boot-frame": "shell", "data-boot-page": "try" });
+    // The first page is the same Home over this device's files.
+    start("", {}, "/");
+    expect(attrs).toEqual({ "data-boot-frame": "shell", "data-boot-page": "try" });
     // An open file is not that page, and someone signed in moves their files there.
     start("", {}, "/try", "?file=abc");
     expect(attrs).toEqual({});

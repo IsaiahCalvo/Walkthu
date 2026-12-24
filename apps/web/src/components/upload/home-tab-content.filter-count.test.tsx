@@ -136,7 +136,7 @@ describe("HomeTabContent sidebar Documents badge filter count (#380)", () => {
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 
     // Navigating away to Settings resets the sidebar badge back to total
-    fireEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Settings / Account" }));
     expect(screen.getByTestId("sidebar-home-count").textContent).toBe("3");
 

@@ -310,6 +310,10 @@ type NewTextBox = {
   format?: TextFormat;
   /** The width the box was dragged to, if it was. */
   widthPx?: number;
+  /** "Fit text boxes to their text" is off: it keeps the width it opened at. */
+  keepSize?: boolean;
+  /** With keepSize, the height it was dragged to: it is never less tall. */
+  heightPx?: number;
 };
 
 /** The box a new text box or callout is typed in: a set width, as tall as its words. */
@@ -320,7 +324,7 @@ export function newTextBoxSizePx(options: NewTextBox): { width: number; height: 
     kind === "callout" ? NEW_CALLOUT_WIDTH_PX : Math.max(24, options.widthPx ?? NEW_TEXT_WIDTH_PX),
   );
   const height = Math.max(
-    kind === "callout" ? NEW_CALLOUT_HEIGHT_PX : 0,
+    kind === "callout" ? NEW_CALLOUT_HEIGHT_PX : options.keepSize ? options.heightPx ?? 0 : 0,
     measureTextBoxHeightPx({ ...options, boxWidthPx: width }),
   );
   return { width, height: Math.min(pageHeight * TEXT_BOX_MAX_HEIGHT_PCT, height) };
@@ -329,7 +333,7 @@ export function newTextBoxSizePx(options: NewTextBox): { width: number; height: 
 /** The box a text box keeps once typing ends, as Survey's: one line is drawn in around, more keep the width they were typed at. */
 export function huggedTextBoxSizePx(options: NewTextBox): { width: number; height: number } {
   const typed = newTextBoxSizePx(options);
-  if (options.kind === "callout") return typed;
+  if (options.kind === "callout" || options.keepSize) return typed;
   const { value, fontSizePx, kind, format } = options;
   const pad = textBoxPaddingPx(kind, format);
   const inner = Math.max(1, typed.width - pad * 2 - 2);

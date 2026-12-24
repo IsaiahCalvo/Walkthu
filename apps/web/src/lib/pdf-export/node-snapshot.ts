@@ -98,7 +98,7 @@ function isNearWhiteHex(hex: string): boolean {
   return rgb[0] >= 240 && rgb[1] >= 240 && rgb[2] >= 240;
 }
 
-function normalizeColor(stroke: unknown, fill: unknown): string {
+export function normalizeColor(stroke: unknown, fill: unknown): string {
   // node_types.color holds the visible category hue; fill_color is often
   // #ffffff (white interior of the badge). Prefer a non-white hue so exported
   // pins are never baked white-on-white against the floor plan (#435).
