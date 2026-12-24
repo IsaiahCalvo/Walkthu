@@ -110,7 +110,7 @@ export async function GET(request: Request) {
       failed: 1,
     }));
     // Files of photos/videos/audio deleted over a day ago (kept for undo).
-    const deletedMedia = await purgeDeletedMediaFiles(admin).catch(() => ({
+    const deletedMedia = await purgeDeletedMediaFiles(admin, 200).catch(() => ({
       claimed: 0,
       purged: 0,
       failed: 1,

@@ -58,7 +58,7 @@ function isTyping(target: EventTarget | null): boolean {
 
 /** An open modal (a dialog card, the shortcut list) owns the keys, as in
  * Survey (#1730): the page behind it does not refit. */
-function modalOpen(): boolean {
+export function modalOpen(): boolean {
   if (typeof document === "undefined") return false;
   const modals = document.querySelectorAll<HTMLElement>(
     '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]',

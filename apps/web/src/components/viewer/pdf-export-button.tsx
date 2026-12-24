@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { usePdfExport } from "./use-pdf-export";
 
@@ -12,6 +13,7 @@ export function PdfExportButton({
   mode = "download",
   inMenu = false,
   onDone,
+  startNow = false,
 }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
@@ -25,6 +27,8 @@ export function PdfExportButton({
   /** Called once the file is downloaded or sent to print (a menu closes). A
    * failure keeps the menu open so its message shows. */
   onDone?: () => void;
+  /** Runs as soon as it is drawn, as if pressed (Ctrl+P opens the menu so). */
+  startNow?: boolean;
 }) {
   const { status, error, canExport, exportActiveFloor } = usePdfExport({
     walkthroughId,
@@ -32,6 +36,18 @@ export function PdfExportButton({
     activeFloorId,
     title,
   });
+  const run = () => {
+    void exportActiveFloor(mode).then((built) => {
+      if (built) onDone?.();
+    });
+  };
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  });
+  useEffect(() => {
+    if (startNow && canExport) runRef.current();
+  }, [startNow, canExport]);
   if (!canExport) return null;
   const working = status === "working";
   const printing = mode === "print";
@@ -55,11 +71,7 @@ export function PdfExportButton({
         type="button"
         role={inMenu ? "menuitem" : undefined}
         data-testid={printing ? "pdf-print-button" : "pdf-export-button"}
-        onClick={() => {
-          void exportActiveFloor(mode).then((built) => {
-            if (built) onDone?.();
-          });
-        }}
+        onClick={run}
         disabled={working}
         aria-busy={working}
         aria-label={label}
