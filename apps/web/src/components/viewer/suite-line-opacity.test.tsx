@@ -53,6 +53,8 @@ describe("line and arrow opacity rules", () => {
       "shape-cloud",
       "measure-area",
       "measure-perimeter",
+      "measure-wall-area",
+      "measure-volume",
     ]);
     expect(DRAWN_OPACITY_TOOLS.has("shape-polyline")).toBe(false);
     expect(DRAWN_OPACITY_TOOLS.has("measure-length")).toBe(false);

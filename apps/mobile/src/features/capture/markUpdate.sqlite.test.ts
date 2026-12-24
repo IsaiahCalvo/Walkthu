@@ -318,7 +318,7 @@ it("rejects linked, locked, invalid or structurally changed marks", async () => 
 });
 
 it("rejects an operation over the web byte limit without leaving any partial local write", async () => {
-  const longPath = Array.from({ length: 6000 }, (_, i) => markPoint(i / 6001, (i + 1) / 6001));
+  const longPath = Array.from({ length: 9998 }, (_, i) => markPoint(i / 14001, (i + 1) / 14001));
   const large = { ...source, stroke: makeStroke("pen", longPath) };
   await storePlanMarks("me", [large]);
   const proposed = { ...large, version: 5, stroke: { ...large.stroke, color: "#005599" } };
