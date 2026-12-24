@@ -419,6 +419,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
       {confirmDialog}
       <nav
         aria-label="Walkthru"
+        data-testid="try-rail"
         className="flex w-[168px] shrink-0 flex-col gap-0.5 border-r border-[var(--rule)] px-2.5 py-4 max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-b max-sm:border-r-0 max-sm:px-2 max-sm:py-1.5"
       >
         <Link
@@ -447,7 +448,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
       </nav>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
-        <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:px-3">
+        <header data-testid="try-head" className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:px-3">
           <div className="min-w-0">
             <h1 className={PAGE_TITLE}>
               {signedIn ? "Move your PDFs into your account" : "Mark up a PDF"}
@@ -489,6 +490,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             setDropping(false);
             void addFile(event.dataTransfer.files?.[0]);
           }}
+          data-files={files ? (files.length ? "some" : "none") : "loading"}
           className={`mx-2 mb-2 flex min-h-[320px] flex-1 flex-col overflow-hidden ${PAGE_CARD} ${
             dropping ? "bg-[var(--accent-bg)] outline outline-2 outline-[var(--accent)]" : ""
           }`}
