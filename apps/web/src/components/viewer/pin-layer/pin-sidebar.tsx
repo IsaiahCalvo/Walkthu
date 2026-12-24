@@ -21,6 +21,7 @@ import {
   getNoteConflict,
   resolveNoteBaseVersion,
 } from "./note-conflict-store";
+import type { DropMoment } from "./node-drop-moment";
 import { NoteConflictBanner } from "./note-conflict-banner";
 import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
@@ -71,6 +72,7 @@ export type PinSidebarProps = {
   latestCompletedRecording?: AudioRecordingRecord | null;
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   audioLoaded?: boolean;
+  dropMoment?: DropMoment | null;
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   portalRootId?: string;
   /** Category and Location rows, the same ones the pop-up shows. */
@@ -94,6 +96,7 @@ export function PinSidebar({
   latestCompletedRecording = null,
   audioRanges = [],
   audioLoaded = true,
+  dropMoment = null,
   playbackSeekRef,
   portalRootId = "viewer-pin-sidebar-root",
   fields = null,
@@ -532,6 +535,7 @@ export function PinSidebar({
       latestCompletedRecording={latestCompletedRecording}
       audioRanges={audioRanges}
       audioLoaded={audioLoaded}
+      dropMoment={dropMoment}
       playbackSeekRef={playbackSeekRef}
       toolbarLoadout={toolbarLoadout}
       toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}

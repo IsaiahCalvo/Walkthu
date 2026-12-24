@@ -3,6 +3,7 @@
 import type { ReactNode, RefObject } from "react";
 import { AudioRangeControls } from "./audio-range-controls";
 import { AudioCarousel, type AudioCarouselProps } from "./audio-carousel";
+import type { DropMoment } from "./node-drop-moment";
 import { MediaCarousel } from "./media-carousel";
 import type { MediaRecord, AudioRangeRecord, AudioRecordingRecord } from "@/lib/walkthroughs";
 import type { PendingMediaUpload } from "./pin-state";
@@ -73,6 +74,7 @@ export type PopupAudioTabPanelProps = {
   audioRecording: boolean;
   audioUploading: boolean;
   clearPendingAudioPreview: () => void;
+  dropMoment?: DropMoment | null;
   hasAudio: boolean;
   latestCompletedRecording: AudioRecordingRecord | null;
   nodeAudio: MediaRecord[];
@@ -94,6 +96,7 @@ export function PopupAudioTabPanel({
   audioRecording,
   audioUploading,
   clearPendingAudioPreview,
+  dropMoment,
   hasAudio,
   latestCompletedRecording,
   nodeAudio,
@@ -132,16 +135,6 @@ export function PopupAudioTabPanel({
         >
           Upload
         </button>
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          title="Available after Phase 5 — link to walkthrough audio timestamps"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] opacity-40 cursor-not-allowed"
-          data-testid="popup-audio-timestamp"
-        >
-          Timestamp
-        </button>
       </div>}
       {audioError && !audioRecording && (
         <div
@@ -176,6 +169,7 @@ export function PopupAudioTabPanel({
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
         audioLoaded={audioLoaded}
+        dropMoment={dropMoment}
         onSeekToMs={onSeekToNode}
       />
     </section>

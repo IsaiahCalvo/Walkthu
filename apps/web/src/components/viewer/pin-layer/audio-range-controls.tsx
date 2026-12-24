@@ -18,8 +18,11 @@
 //    chips: "0:42 → 1:15 ✕". Tapping the chip calls `onSeekToMs`. The ✕
 //    soft-deletes via `deleteAudioRangeAction`.
 //
-// 3. When neither active nor completed recording exists, show a small
-//    disabled hint: "Start a walkthrough to attach audio to this node."
+// 3. A Node dropped during a recording says when ("Dropped at 3:04") and
+//    plays from there once that recording has ended.
+//
+// 4. With none of these, show a small hint: "Start a walkthrough to attach
+//    audio to this node."
 //
 // All meaningful state changes emit `[audio-range:*]` console seams per
 // `feedback_debug_when_asking_test.md` so the next Ctrl+Shift+L dump can
@@ -35,6 +38,7 @@ import type {
   AudioRangeRecord,
   AudioRecordingRecord,
 } from "@/lib/walkthroughs";
+import { NodeDropMoment, type DropMoment } from "./node-drop-moment";
 import { recordingOffsetMs } from "../live-take-clock";
 import { useViewerActiveState } from "../viewer-active-state";
 import { useIsReadonly } from "../viewer-mode";
@@ -60,6 +64,8 @@ export type AudioRangeControlsProps = {
   audioRanges: ReadonlyArray<AudioRangeRecord>;
   /** False while full walkthrough audio details are still hydrating after reload (#395). */
   audioLoaded?: boolean;
+  /** Where in the walkthrough's audio this Node was dropped. */
+  dropMoment?: DropMoment | null;
   /** Optional seek hook — chip click forwards the start_ms here. */
   onSeekToMs?: (ms: number) => void;
 };
@@ -70,6 +76,7 @@ export function AudioRangeControls({
   latestCompletedRecording,
   audioRanges,
   audioLoaded = true,
+  dropMoment = null,
   onSeekToMs,
 }: AudioRangeControlsProps) {
   // Local "open range" — held in component state because a range that's open
@@ -175,8 +182,12 @@ export function AudioRangeControls({
     onSeekToMs?.(range.start_ms);
   }
 
+  const emptyWords = readonly
+    ? "No walkthrough audio for this node."
+    : "Start a walkthrough to attach audio to this node.";
+
   // ── Empty state — no recording at all ───────────────────────────────────
-  if (!activeRecording && !latestCompletedRecording) {
+  if (!activeRecording && !latestCompletedRecording && !dropMoment) {
     if (!audioLoaded) {
       return (
         <div
@@ -193,7 +204,7 @@ export function AudioRangeControls({
         data-testid="audio-range-controls-empty"
         className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
       >
-        Start a walkthrough to attach audio to this node.
+        {emptyWords}
       </div>
     );
   }
@@ -203,6 +214,10 @@ export function AudioRangeControls({
       data-testid="audio-range-controls"
       className="flex flex-col gap-1 px-1 py-1"
     >
+      {dropMoment ? (
+        <NodeDropMoment walkthroughId={walkthroughId} moment={dropMoment} />
+      ) : null}
+
       {recordingId && !readonly ? (
         <button
           type="button"
@@ -261,12 +276,12 @@ export function AudioRangeControls({
 
       {/* Between walks with no range on this Node, the section said nothing
           under its heading. */}
-      {!recordingId && !(pinRanges.length > 0 && recordingForRanges) ? (
+      {!recordingId && !dropMoment && !(pinRanges.length > 0 && recordingForRanges) ? (
         <span
           data-testid="audio-range-controls-none"
           className="text-[11px] text-[var(--text-secondary)]"
         >
-          Start a walkthrough to attach audio to this node.
+          {emptyWords}
         </span>
       ) : null}
 

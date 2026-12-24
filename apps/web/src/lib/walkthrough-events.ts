@@ -182,6 +182,12 @@ export type WalkthroughBrowserEventPayloads = {
     range: AudioRangeRecord;
     deleted: boolean;
   };
+  /** Open the Audio panel at this recording and play it from here. */
+  "walkthrough.recording.play": {
+    walkthroughId: string;
+    recordingId: string;
+    ms: number;
+  };
   "walkthrough.global-media.open": {
     walkthroughId?: string;
     nodeId?: string;

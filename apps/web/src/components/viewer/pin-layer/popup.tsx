@@ -58,6 +58,7 @@ export {
   type PopupTab,
 } from "./popup-model";
 import { escapeAlreadyHandled } from "./editor-escape";
+import type { DropMoment } from "./node-drop-moment";
 
 export type PopupProps = {
   walkthroughId: string;
@@ -105,6 +106,7 @@ export type PopupProps = {
   latestCompletedRecording?: AudioRecordingRecord | null;
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   audioLoaded?: boolean;
+  dropMoment?: DropMoment | null;
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   /** Template node types the user can switch this node to. */
   nodeTypes?: readonly NodeTypeRecord[];
@@ -130,6 +132,7 @@ export function Popup({
   latestCompletedRecording = null,
   audioRanges = [],
   audioLoaded = true,
+  dropMoment = null,
   playbackSeekRef,
   nodeTypes = [],
   templates,
@@ -425,11 +428,10 @@ export function Popup({
                   />
                 )}
 
-                {/* ── AUDIO tab — single-row header with three actions
-                    (Record / Upload / Timestamp). Mirrors the Notes tab's
-                    rich-text toolbar shape: one line of controls at the
-                    top, content below. Timestamp stays disabled until
-                    Phase 5 ships walkthrough-master audio sync. */}
+                {/* ── AUDIO tab — single-row header with two actions
+                    (Record / Upload). Mirrors the Notes tab's rich-text
+                    toolbar shape: one line of controls at the top, content
+                    below. */}
                 {effectiveTab === "audio" && (
                   <PopupAudioTabPanel
                     nodeId={node.id}
@@ -440,6 +442,7 @@ export function Popup({
                     audioFileInputRef={audioFileInputRef}
                     audioRanges={audioRanges}
                     audioLoaded={audioLoaded}
+                    dropMoment={dropMoment}
                     audioRecording={audioRecording}
                     audioUploading={audioUploading}
                     pendingAudioPreview={pendingAudioPreview}

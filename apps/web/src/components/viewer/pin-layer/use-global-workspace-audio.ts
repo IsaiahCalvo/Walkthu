@@ -160,6 +160,8 @@ type UseGlobalWorkspaceAudioArgs = {
   transcriptCues: TranscriptCueRecord[];
   transcriptInsights: TranscriptInsightRecord[];
   actionItems: ActionItemRecord[];
+  /** Turn to this recording and stay on it until it is null again. */
+  showRecordingId?: string | null;
   onDeleteRecording?: (recordingId: string) => void;
   onRestoreRecording?: (recordingId: string) => void;
 };
@@ -176,6 +178,7 @@ export function useGlobalWorkspaceAudio({
   transcriptCues,
   transcriptInsights,
   actionItems,
+  showRecordingId = null,
   onDeleteRecording,
   onRestoreRecording,
 }: UseGlobalWorkspaceAudioArgs): GlobalWorkspaceAudioState {
@@ -585,6 +588,14 @@ export function useGlobalWorkspaceAudio({
     }
     prevCompletedCountRef.current = next;
   }, [completedRecordings.length, recordingIndex, workspaceAudioActive]);
+
+  // After the effect above, so a list that grows meanwhile can't turn away.
+  useEffect(() => {
+    if (!workspaceAudioActive || !showRecordingId) return;
+    const wanted = completedRecordings.findIndex((item) => item.id === showRecordingId);
+    if (wanted < 0 || wanted === recordingIndex) return;
+    queueMicrotask(() => setRecordingIndex(wanted));
+  }, [completedRecordings, recordingIndex, showRecordingId, workspaceAudioActive]);
 
   useEffect(() => {
     if (!workspaceAudioActive) return;

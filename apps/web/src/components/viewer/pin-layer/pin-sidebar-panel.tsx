@@ -12,6 +12,7 @@ import { canGlide } from "@/lib/layout-glide";
 import { MOTION_MS } from "@/lib/motion";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
+import type { DropMoment } from "./node-drop-moment";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
 import { NodeTitleInput } from "./node-title-input";
@@ -57,6 +58,7 @@ type PinSidebarPanelProps = {
   latestCompletedRecording: AudioRecordingRecord | null;
   audioRanges: ReadonlyArray<AudioRangeRecord>;
   audioLoaded?: boolean;
+  dropMoment?: DropMoment | null;
   playbackSeekRef?: MutableRefObject<((nodeId: string) => void) | null>;
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
@@ -89,6 +91,7 @@ export function PinSidebarPanel({
   latestCompletedRecording,
   audioRanges,
   audioLoaded = true,
+  dropMoment = null,
   playbackSeekRef,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
@@ -273,6 +276,7 @@ export function PinSidebarPanel({
             latestCompletedRecording={latestCompletedRecording}
             audioRanges={audioRanges}
             audioLoaded={audioLoaded}
+            dropMoment={dropMoment}
             onSeekToMs={() => playbackSeekRef?.current?.(node.id)}
           />
         </section>

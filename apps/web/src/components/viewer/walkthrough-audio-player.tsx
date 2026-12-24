@@ -20,6 +20,10 @@ export type WalkthroughAudioPlayerProps = {
   // A request from outside (a transcript line) to move playback. A new object
   // each time, so the same line clicked twice still seeks.
   seekRequest?: { ms: number } | null;
+  // A request from outside (a Node's "Dropped at") to play from here. It may
+  // come before the file has loaded; onPlayFromStarted says it was used.
+  playFrom?: { ms: number } | null;
+  onPlayFromStarted?: () => void;
 };
 
 export function WalkthroughAudioPlayer({
@@ -30,11 +34,14 @@ export function WalkthroughAudioPlayer({
   seedKey,
   onTimeUpdateMs,
   seekRequest,
+  playFrom,
+  onPlayFromStarted,
 }: WalkthroughAudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const rafRef = useRef<number | null>(null);
   const rateRef = useRef<HTMLDivElement>(null);
   const attempt = useRef(0);
+  const waitingMs = useRef<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -56,6 +63,7 @@ export function WalkthroughAudioPlayer({
       audio.removeEventListener("durationchange", onSeek);
       audio.currentTime = 0;
       setDurationMs(Math.floor((audio.duration || 0) * 1000));
+      playWaiting();
     };
     audio.addEventListener("durationchange", onSeek);
     audio.currentTime = 1e9;
@@ -174,6 +182,22 @@ export function WalkthroughAudioPlayer({
       return;
     }
     setDurationMs(Math.floor(audio.duration * 1000));
+    playWaiting();
+  }
+
+  function playWaiting() {
+    const audio = audioRef.current;
+    const ms = waitingMs.current;
+    if (!audio || ms === null || !isFinite(audio.duration)) return;
+    waitingMs.current = null;
+    seekToMs(ms);
+    const request = ++attempt.current;
+    // A browser may refuse to start sound this long after the press. The
+    // player then waits at the right spot for Play.
+    void audio.play().catch(() => {
+      if (audio === audioRef.current && request === attempt.current) stopPlaying();
+    });
+    onPlayFromStarted?.();
   }
 
   function seekToMs(ms: number) {
@@ -195,6 +219,16 @@ export function WalkthroughAudioPlayer({
   useEffect(() => {
     if (seekRequest) seekRef.current(seekRequest.ms);
   }, [seekRequest]);
+
+  const playWaitingRef = useRef(playWaiting);
+  useEffect(() => {
+    playWaitingRef.current = playWaiting;
+  });
+  useEffect(() => {
+    if (!playFrom) return;
+    waitingMs.current = playFrom.ms;
+    playWaitingRef.current();
+  }, [playFrom]);
 
   const scrubber = useAudioScrubber(audioRef, seekToMs);
 

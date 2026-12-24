@@ -11,6 +11,7 @@ import { PinSidebar } from "./pin-sidebar";
 import { SelectedNodeToolbar } from "./selected-node-toolbar";
 import { NodeTypePicker } from "./node-type-picker";
 import { NodeSuiteRow } from "./node-suite-row";
+import { dropMomentOf } from "./node-drop-moment";
 import { isPanelsOverlay } from "@/lib/phone-layout";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isWebFeatureOn } from "@/lib/release-channel";
@@ -470,6 +471,7 @@ export function PinLayer({
             latestCompletedRecording={latestCompletedRecording}
             audioRanges={audioRanges}
             audioLoaded={notesLoaded}
+            dropMoment={dropMomentOf(node, audioRecordings, activeRecording?.id ?? null)}
             playbackSeekRef={playbackSeekRef}
             nodeTypes={nodeTypes}
             templates={templates}
@@ -554,6 +556,7 @@ export function PinLayer({
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
         audioLoaded={notesLoaded}
+        dropMoment={dropMomentOf(sidebarNode, audioRecordings, activeRecording?.id ?? null)}
         playbackSeekRef={playbackSeekRef}
         portalRootId={pinSidebarRootId}
       />
