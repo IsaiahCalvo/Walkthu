@@ -41,18 +41,25 @@ export type NodePhotoDecode = (blob: Blob, storagePath: string) => Promise<Expor
 
 const BUCKET = "walkthrough-assets";
 export const NODE_PHOTO_LIMITS = {
-  perNode: 4,
-  total: 60,
-  maxPx: 1400,
+  /** Every photo of a device is wanted; the limits below are the file's. */
+  perNode: 200,
+  total: 200,
+  /** Over 300 dots an inch at the size a page or slide shows them. */
+  maxPx: 1200,
   /**
    * Past this, the export goes on without the photos still loading. The PDF
-   * has 30 s in all (pdf-export/limits.ts) and most of it is the plan's.
+   * has 60 s in all (pdf-export/limits.ts); the rest is the plan's.
    */
-  maxMs: 8_000,
+  maxMs: 30_000,
   concurrency: 4,
-  /** JPEG bytes in all, so photos never push a file over its size limit. */
-  maxBytes: 16 * 1024 * 1024,
+  /**
+   * JPEG bytes in all. With the largest source PDF (40 MB) this stays under
+   * the 80 MB an export may be.
+   */
+  maxBytes: 32 * 1024 * 1024,
 } as const;
+// When not all fit, every device gets this many before any device gets more.
+const FAIR_SHARE = 4;
 const JPEG_QUALITY = 0.8;
 // Small enough that one batch's photos stay under PostgREST's row cap.
 const ID_BATCH = 25;
@@ -139,11 +146,12 @@ export async function loadNodeExportPhotos({
 }): Promise<NodePhotoExport> {
   const photos = new Map<string, ExportNodePhoto[]>();
   const leftOut = new Map<string, number>();
+  const leaveOut = (id: string) => leftOut.set(id, (leftOut.get(id) ?? 0) + 1);
   const ids = [...new Set(nodeIds)];
   if (ids.length === 0) return { photos, leftOut };
   const started = now();
 
-  const wanted: { nodeId: string; path: string; slot: number }[] = [];
+  const listed: { nodeId: string; path: string; slot: number }[] = [];
   const perNode = new Map<string, number>();
   for (let start = 0; start < ids.length; start += ID_BATCH) {
     if (signal?.aborted) throw signal.reason ?? new DOMException("Export canceled.", "AbortError");
@@ -164,13 +172,13 @@ export async function loadNodeExportPhotos({
       if (!row.node_id || !row.storage_path) continue;
       const count = perNode.get(row.node_id) ?? 0;
       perNode.set(row.node_id, count + 1);
-      if (count >= limits.perNode || wanted.length >= limits.total) {
-        leftOut.set(row.node_id, (leftOut.get(row.node_id) ?? 0) + 1);
-        continue;
-      }
-      wanted.push({ nodeId: row.node_id, path: row.storage_path, slot: count });
+      if (count >= limits.perNode) leaveOut(row.node_id);
+      else listed.push({ nodeId: row.node_id, path: row.storage_path, slot: count });
     }
   }
+  listed.sort((a, b) => Math.floor(a.slot / FAIR_SHARE) - Math.floor(b.slot / FAIR_SHARE));
+  const wanted = listed.slice(0, limits.total);
+  for (const { nodeId } of listed.slice(limits.total)) leaveOut(nodeId);
 
   const loaded: (ExportNodePhoto | null)[] = new Array(wanted.length).fill(null);
   const maxBytes = limits.maxBytes ?? Number.POSITIVE_INFINITY;
@@ -203,7 +211,7 @@ export async function loadNodeExportPhotos({
   wanted.forEach((entry, index) => {
     const photo = loaded[index];
     if (!photo) {
-      leftOut.set(entry.nodeId, (leftOut.get(entry.nodeId) ?? 0) + 1);
+      leaveOut(entry.nodeId);
       return;
     }
     const list = photos.get(entry.nodeId) ?? [];
