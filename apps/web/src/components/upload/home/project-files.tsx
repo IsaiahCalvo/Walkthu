@@ -28,6 +28,7 @@ import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage } from "./document-drag
 import { SELECT_ICONS, SelectCheckbox, SelectModeBar, SelectToggle, type SelectAction } from "./select-mode-bar";
 import { SwipeActionsRow, type SwipeAction } from "./swipe-actions-row";
 import { useDocumentActions, type DocumentRef } from "./use-document-actions";
+import { RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -42,7 +43,7 @@ export function ownerOf(entry: ProjectAsset, documentsById?: ReadonlyMap<string,
 }
 
 const FILE_GRID =
-  "grid grid-cols-[40px_minmax(0,1fr)_90px_90px_28px] items-center gap-3 px-2.5 phone:grid-cols-[40px_minmax(0,1fr)_44px]";
+  "grid grid-cols-[24px_40px_minmax(0,1fr)_90px_90px_28px] items-center gap-3 px-2.5 phone:grid-cols-[40px_minmax(0,1fr)_44px]";
 
 /**
  * The picked project's Walkthru documents, as Survey lists a project's files
@@ -275,16 +276,23 @@ export function ProjectFiles({
 
   return (
     <section ref={sectionRef} aria-label="Files" className="min-w-0">
-      <div className="flex min-h-7 flex-wrap items-center gap-1.5">
+      <div className="flex min-h-7 flex-wrap items-center gap-1.5 desk:mb-1">
         <h3 className={`flex h-7 items-center gap-1.5 ${LABEL}`}>
           Files
           <span className="font-normal tabular-nums">{shown.length}</span>
         </h3>
         {shown.length ? (
-          <div className={`ml-auto flex min-w-0 items-center gap-1 ${phone && selectMode ? "w-full flex-row-reverse justify-end" : ""}`}>
+          <div className={`ml-auto flex min-w-0 items-center gap-0.5 ${phone && selectMode ? "w-full" : ""}`}>
+            <SelectToggle
+              look="icon"
+              testId="project-files-select"
+              active={selectMode}
+              onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())}
+            />
             {holding ? (
               <SelectModeBar
                 label="Document actions"
+                section={!phone}
                 phone={phone}
                 count={picked.length}
                 total={shownIds.length}
@@ -294,12 +302,6 @@ export function ProjectFiles({
                 onExplain={explain}
               />
             ) : null}
-            <SelectToggle
-              look="icon"
-              testId="project-files-select"
-              active={selectMode}
-              onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())}
-            />
           </div>
         ) : null}
       </div>
@@ -350,6 +352,7 @@ export function ProjectFiles({
         <div className="min-w-0">
           <div role="presentation" className={`${FILE_GRID} pb-1.5 text-[11px] leading-[1.4] text-[var(--ink-muted)] phone:hidden!`} data-testid="project-documents-head">
             <span />
+            <span />
             <span>Name</span>
             <span>Owner</span>
             <span>Edited</span>
@@ -386,8 +389,14 @@ export function ProjectFiles({
                         className={`${FILE_GRID} h-[42px] w-full cursor-pointer rounded-[6px] text-left text-[12px] text-[var(--ink)] transition-[background-color,opacity] duration-[var(--motion-state)] ease-[var(--ease-state)] phone:h-auto phone:min-h-[52px] [&_img]:pointer-events-none`}
                         style={{ background: isPicked ? "var(--bg-elev-3)" : undefined, opacity: dragging ? 0.5 : undefined }}
                       >
+                        {/* Survey's handle column, so the names here and in the other apps' files below line up. */}
+                        <span aria-hidden="true" className="phone:hidden" />
                         <span className="flex h-[26px] min-w-0 items-center justify-center overflow-hidden">
-                          <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
+                          <RowPictureHeight.Provider value={26}>
+                            <RowPictureMaxWidth.Provider value={40}>
+                              <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={doc?.thumbnail} variant="row" />
+                            </RowPictureMaxWidth.Provider>
+                          </RowPictureHeight.Provider>
                         </span>
                         <span className="min-w-0">
                           <span className="block truncate leading-[16px] phone:text-[13px] phone:font-semibold">{name}</span>
@@ -400,7 +409,7 @@ export function ProjectFiles({
                             <>
                               <span
                                 aria-hidden="true"
-                                className="grid h-[18px] w-[18px] flex-none place-items-center rounded-full text-[8px] font-semibold"
+                                className="grid h-[18px] w-[18px] flex-none place-items-center rounded-full text-[7.6px] font-semibold"
                                 style={{ background: owner.fill, color: owner.ink }}
                               >{owner.initials}</span>
                               <span className="truncate text-[11px] text-[var(--ink-muted)]">{owner.first}</span>
@@ -413,7 +422,7 @@ export function ProjectFiles({
                         </span>
                       </button>
                       {selectMode ? null : (
-                        <span className="absolute right-3 top-1/2 z-10 -translate-y-1/2">
+                        <span className="absolute right-3.5 top-1/2 z-10 -translate-y-1/2 phone:right-3">
                           <RowMoreButton name={name} onOpen={(at) => rowMenu.open(entry, at)} />
                         </span>
                       )}

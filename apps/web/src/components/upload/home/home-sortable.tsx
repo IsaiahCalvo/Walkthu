@@ -64,11 +64,11 @@ export function SortableRow({ id, name, disabled = false, children }: {
           data-tip-side="below"
           data-no-swipe=""
           data-plain-states=""
-          className={`home-icon-btn grid h-7 w-6 shrink-0 touch-none place-items-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-8 ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
+          className={`home-icon-btn grid h-7 w-6 shrink-0 touch-none place-items-center rounded-[6px] text-[var(--ink-soft)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-8 ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
           onClick={(event) => event.stopPropagation()}
           {...attributes}
           {...listeners}
-        ><HomeIcon name="grip" size={12} /></button>
+        ><HomeIcon name="grip" size={11} /></button>
       ))}
     </div>
   );

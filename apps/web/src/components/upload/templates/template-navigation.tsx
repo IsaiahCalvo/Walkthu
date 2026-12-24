@@ -670,11 +670,11 @@ function TemplateListItem({
         // Survey's template row (KAL-907): a full-width row, 50px or as tall as its three lines, with a line
         // under it, the picked one filled edge to edge; the 13px/600 name on
         // top and the 14px swatches 3px under it, each line cut with "…".
-        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${phone ? "" : "pl-[52px]!"} ${showMenu || selectMode ? (phone ? "pr-12" : "pr-9 pointer-coarse:pr-12") : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
+        className={`${LIST_CARD_ROW} h-auto! min-h-[51px] py-1.5 relative ${phone ? "" : "pl-[52px]!"} ${showMenu || selectMode ? "pr-12" : ""} ${highlighted ? PICK_ON : PICK_OFF}`}
       >
         {selectMode ? (
           // Where the ⋯ was, so ticking on moves nothing (Survey).
-          <span className={`absolute top-1/2 flex -translate-y-1/2 ${phone ? "right-[15px]" : "right-[11px] pointer-coarse:right-[15px]"} ${shared ? "opacity-40" : ""}`}>
+          <span className={`absolute top-1/2 flex -translate-y-1/2 ${phone ? "right-[15px]" : "right-[21px] pointer-coarse:right-[15px]"} ${shared ? "opacity-40" : ""}`}>
             <SelectCheckbox checked={selected} />
           </span>
         ) : null}
@@ -721,7 +721,7 @@ function TemplateListItem({
           </span>
         </div>
       </button>
-      {handle ? <span className="absolute left-[17px] top-1/2 flex -translate-y-1/2 pointer-coarse:left-2">{handle}</span> : null}
+      {handle ? <span className="absolute left-[18px] top-1/2 flex -translate-y-1/2 pointer-coarse:left-2">{handle}</span> : null}
       {showMenu ? (
         // Always there, as Survey's; in the middle of the 50px row.
         <MoreButton
@@ -729,7 +729,7 @@ function TemplateListItem({
           label={`More actions for ${template.name}`}
           open={menuOpen}
           onOpen={(event) => onOpenMenu?.(event)}
-          className="absolute right-1 top-1/2 -translate-y-1/2"
+          className={`absolute top-1/2 -translate-y-1/2 ${phone ? "right-1" : "right-4 pointer-coarse:right-1"}`}
         />
       ) : null}
     </div>
