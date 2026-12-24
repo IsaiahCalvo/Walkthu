@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import type { FloorRecord } from "@/lib/walkthroughs";
@@ -63,7 +63,7 @@ export function PowerPointMenuItems({ walkthroughId, title, floors, activeFloorI
   activeFloorId: string | null;
   onDone: () => void;
 }) {
-  const cloud = useWebFeatureOn("onedrive");
+  const cloud = useCloudFilesOn();
   const pdf = usePdfExport({ walkthroughId, title, floors, activeFloorId, finishWhenClosed: true });
   // Closing the menu unmounts this; the deck still arrives, and a menu opened
   // again finds it still being made.

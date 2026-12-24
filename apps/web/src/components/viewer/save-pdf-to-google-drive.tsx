@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
 import type { FloorRecord } from "@/lib/walkthroughs";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import { createClient } from "@/utils/supabase/client";
 import { GOOGLE_SAVE_FOLDER, GoogleDriveSaveError, saveToGoogleDrive } from "@/lib/google-drive";
 import { connectDrive, driveConnectionStatus, isDriveError } from "@/lib/microsoft-drive";
@@ -34,7 +34,7 @@ export function SavePdfToGoogleDrive({
   activeFloorId: string | null;
   title: string;
 }) {
-  const on = useWebFeatureOn("onedrive");
+  const on = useCloudFilesOn();
   const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
   const [state, setState] = useState<State>({ kind: "idle" });
   const connected = useRef<boolean | null>(null);

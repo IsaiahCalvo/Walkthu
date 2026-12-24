@@ -4,7 +4,7 @@ import { safeHttpsUrl } from "@/lib/safe-https-url";
 import { useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import dynamic from "next/dynamic";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import { usePdfExport } from "./use-pdf-export";
 
 // Loaded on first use: it brings the Microsoft and database clients.
@@ -34,7 +34,7 @@ export function SavePdfToOneDrive({
   activeFloorId: string | null;
   title: string;
 }) {
-  const on = useWebFeatureOn("onedrive");
+  const on = useCloudFilesOn();
   const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
   const [state, setState] = useState<State>({ kind: "idle" });
   if (!on || !pdf.canExport) return null;

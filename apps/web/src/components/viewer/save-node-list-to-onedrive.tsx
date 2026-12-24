@@ -5,7 +5,7 @@ import { useState } from "react";
 import { fileNameFrom } from "./export-download";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import dynamic from "next/dynamic";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 
 // Loaded on first use: it brings the Microsoft and database clients.
 const OneDriveSaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((m) => m.OneDriveSaveDialog), { ssr: false });
@@ -18,7 +18,7 @@ type State =
   | { kind: "error"; text: string };
 
 export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: string }) {
-  const on = useWebFeatureOn("onedrive");
+  const on = useCloudFilesOn();
   const [state, setState] = useState<State>({ kind: "idle" });
   if (!on) return null;
 
