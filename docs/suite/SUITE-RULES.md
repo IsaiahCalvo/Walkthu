@@ -168,6 +168,13 @@ slide is the one exception: it copies the iPhone, where back is slower.
   shows on the first paint, before the app's code runs. A list that is
   still loading shows grey placeholder rows of the real rows' size, never a
   blank space that the rows pop into.
+- **The rails never load.** (Owner 2026-12-24, KAL-999: "built into the app".)
+  The rails, the tab strip and the tool bar stand in the first frame of a start
+  and of a document that opens, as they last looked on this device, until the
+  real ones are up. `public/rail-paint.js` draws them; the page's tag names the
+  parts. Survey holds the source, Walkthru and Plot carry it byte for byte. A
+  part that moves or takes a new selector is changed in the tag too. Signing out
+  empties what is kept.
 - **Keyboard focus always shows.** Every control reached with Tab shows the
   2px ring. A field whose input draws no outline puts the ring on the box
   around it.
@@ -476,24 +483,26 @@ alone.
 ### Light and dark
 
 - Owner, 2026-12-17 (KAL-907): the theme choices match across all three
-  apps. Survey, Walkthru and Plot each have one setting, **Appearance**, in
-  Settings → General: Light, Dark, or Match system, as a segmented control
-  styled like the Settings shell's other controls.
-- It is saved on the device, not on the account, under the one
-  localStorage key `kalvoe.appearance` (`"light"`, `"dark"` or `"system"`).
-  Until the user picks, every app opens dark.
+  apps. Each has one setting, **Appearance**, in Settings > General: Light,
+  Dark, or Match system, as a segmented control.
+- It is saved on the device, not on the account, under the one localStorage
+  key `kalvoe.appearance` (`"light"`, `"dark"` or `"system"`). Until the user
+  picks, every app opens dark. Plot reads its older `plot.appearance` once
+  and moves it to the shared key.
 - The choice sits on `<html>` as `data-theme="light"` or
   `data-theme="dark"`, with `color-scheme` set to match. Colour names take
   their values from that one attribute. A component never asks which mode
   it is in.
 - The mode is set before the first paint, so the app never flashes the
-  wrong one. Match system follows `prefers-color-scheme` live.
+  wrong one. Match system follows `prefers-color-scheme` while the app is
+  open, not only at launch.
 - Light uses the Light column above and each app's light accent row, so the
   three apps look the same in Light, each with its own accent.
 - Shadows are lighter in light mode. A floating thing in light mode also
   takes a `line` hairline, since a shadow alone is weak on white.
 - A control that rests on ground hovers to `ground-hover` and presses to
   `ground-pressed`: in light, `raised` is too close to ground to see.
+- Every screen is checked on screen in both modes before it ships.
 
 ### One font
 
@@ -527,17 +536,21 @@ fills a "to add" cell, or its theme ships, write it here.
 
 Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
 `one-look`, and wears gold there (green from 2026-11-23, gold again from
-2026-11-24), dark only. The tab icon, public pages
+2026-11-24). The tab icon, public pages
 and emails still wear coral for everyone (PR 1510); they turn gold in one
 step when the look leaves Nightly (`docs/suite/survey-gold-flip.md`).
+Light mode and the Appearance setting came back on 2026-12-17 (KAL-907):
+`src/appearance.js`, the light values in `src/styles/tokens.css` under
+`html[data-theme="light"]`, dark until the user picks.
 
 Walkthru: built (KAL-663, PR 218). Light mode came back on 2026-12-17
-(KAL-907), on the web and the phone, with no flag: Appearance in Settings →
+(KAL-907), on the web and the phone, with no flag: Appearance in Settings >
 General, key `kalvoe.appearance`, values in `apps/web/src/app/globals.css`
 under `html[data-theme="light"]` and `apps/mobile/src/theme.ts`.
 
-Plot: built and shipped, no flag (KAL-663, PR 420). Plot opens light until
-the user picks. Its accent went back to blue on 2026-11-23, tab icon too.
+Plot: built and shipped, no flag (KAL-663, PR 420). It opens dark until the
+user picks (light until 2026-12-16). Its accent went back to blue on
+2026-11-23, tab icon too.
 
 ## Where things sit
 
