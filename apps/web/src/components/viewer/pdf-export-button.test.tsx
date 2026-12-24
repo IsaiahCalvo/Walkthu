@@ -22,7 +22,11 @@ const mocks = vi.hoisted(() => ({
     accessToken: "access-token",
   },
   createTransport: vi.fn(),
+  photos: vi.fn(async () => ({ photos: new Map(), leftOut: new Map() })),
 }));
+
+vi.mock("@/lib/walk-note", () => ({ loadWalkNote: async () => "Bring a ladder" }));
+vi.mock("@/lib/node-photo-export", () => ({ loadNodeExportPhotos: mocks.photos }));
 
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => mocks.client }));
 vi.mock("@/lib/pdf-export/annotation-snapshot", () => ({
@@ -125,6 +129,7 @@ afterEach(() => {
   mocks.exportPdf.mockReset();
   mocks.printPdf.mockReset();
   mocks.createTransport.mockReset();
+  mocks.photos.mockClear();
 });
 
 beforeEach(() => {
@@ -448,6 +453,27 @@ describe("PdfExportButton", () => {
       await act(async () => void (await result.current.exportActiveFloor(mode)));
     }
     expect(mocks.nodeSnapshot.mock.calls.map(([request]) => request.includeNotes)).toEqual([true, false]);
+  });
+
+  // KAL-1005: the PDF saved to OneDrive or Google Drive had no Node photos and no walk note.
+  it("puts in a PDF saved to a cloud folder what Download PDF puts in", async () => {
+    mocks.snapshot.mockResolvedValue([]);
+    mocks.nodeSnapshot.mockImplementation(async () => [{ id: "node-1" }]);
+    mocks.exportPdf.mockResolvedValue({ blob: new Blob(), fileName: "a.pdf", written: 0, removed: 0, updated: 0 });
+    const { result } = renderHook(
+      () => usePdfExport({ walkthroughId, floors: [pdfFloor(floorA, "asset-a")], activeFloorId: floorA, title: "Walk" }),
+      { wrapper: ({ children }) => (
+        <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>{children}</ViewerActiveStateProvider>
+      ) },
+    );
+    for (const mode of ["download", "save", "build"] as const) {
+      await act(async () => void (await result.current.exportActiveFloor(mode)));
+    }
+    const [download, save, build] = mocks.exportPdf.mock.calls.map(([request]) => request);
+    expect(download.walkNote).toBe("Bring a ladder");
+    expect(save.walkNote).toBe("Bring a ladder");
+    expect(build.walkNote).toBeUndefined();
+    expect(mocks.photos).toHaveBeenCalledTimes(2);
   });
 
   it("does not expose provider details on unexpected failure", async () => {

@@ -42,7 +42,7 @@ export function SavePdfToOneDrive({
   async function save() {
     setState({ kind: "busy", text: "Making the PDF…" });
     try {
-      const built = await pdf.exportActiveFloor("build");
+      const built = await pdf.exportActiveFloor("save");
       if (!built) {
         // The export shows its own error, or the page changed under it.
         setState({ kind: "idle" });

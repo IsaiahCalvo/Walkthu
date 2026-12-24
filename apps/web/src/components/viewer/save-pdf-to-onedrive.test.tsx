@@ -64,7 +64,7 @@ describe("SavePdfToOneDrive", () => {
     expect(link.getAttribute("href")).toBe("https://od.example/p");
     expect(screen.getByText(/Saved in Collier as/)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(exportActiveFloor).toHaveBeenCalledWith("build");
+    expect(exportActiveFloor).toHaveBeenCalledWith("save");
     const [, request] = saveToOneDrive.mock.calls[0] as [unknown, { name: string; bytes: Uint8Array; folder: string }];
     expect(request).toMatchObject({ name: "Level 2 (annotated).pdf", folder: "Walkthru/Collier" });
     expect(Array.from(request.bytes)).toEqual([37, 80, 68, 70]);
