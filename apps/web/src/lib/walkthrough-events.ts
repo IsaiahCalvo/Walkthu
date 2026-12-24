@@ -149,6 +149,8 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.open": { walkthroughId: string; name: string };
   "walkthrough.renamed": { walkthroughId: string; name: string };
   "walkthrough.close": { walkthroughId: string };
+  /** Moved to Archive while its tab may be open: the tab stays and says so. */
+  "walkthrough.archived": { walkthroughId: string };
   "walkthrough.preferences.updated": { preferences: UserPreferences };
   "walkthrough.tab.activated": WalkthroughTabActivatedPayload;
   "walkthrough.payload": WalkthroughDetails;

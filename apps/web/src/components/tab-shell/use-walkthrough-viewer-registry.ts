@@ -475,6 +475,21 @@ export function useWalkthroughViewerRegistry({
     });
   }, [forgetGone]);
 
+  // Moved to Archive with its tab open: the tab must not go on showing a page
+  // you can mark up. It stays, and says the document is in Archive. Pressing
+  // it asks the server again, so a restored document opens as before.
+  useEffect(
+    () =>
+      addWalkthroughEventListener("walkthrough.archived", (event) => {
+        const walkthroughId = event.detail?.walkthroughId;
+        if (!walkthroughId) return;
+        closeWalkthroughViewer(walkthroughId);
+        goneWalkthroughIdsRef.current.add(walkthroughId);
+        setGoneWalkthroughs((previous) => new Map(previous).set(walkthroughId, "archived"));
+      }),
+    [closeWalkthroughViewer],
+  );
+
   useEffect(() => {
     if (!activeWalkthroughId || !viewerRegistry.has(activeWalkthroughId)) return;
     const nextTab = tabs.find(

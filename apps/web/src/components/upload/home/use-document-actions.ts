@@ -7,6 +7,7 @@ import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-a
 import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { linkProjectWalk, moveProjectWalk, readProjectRoles, unlinkProjectWalk } from "@/lib/suite/project-client";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ProjectEntry } from "@/lib/suite/project-types";
 import { archivedMessage, batchResultMessage, projectChangeMessage } from "./document-selection";
 import type { HomeToastInput } from "./home-toast";
@@ -33,6 +34,11 @@ export const DOCUMENTS_RESTORED_EVENT = "walkthru:documents-restored";
 export function announceDocumentsRestored(ids: readonly string[]) {
   if (typeof window === "undefined" || !ids.length) return;
   window.dispatchEvent(new CustomEvent(DOCUMENTS_RESTORED_EVENT, { detail: { ids: [...ids] } }));
+}
+
+/** Tells an open tab that its document is in Archive now. */
+export function announceDocumentsArchived(ids: readonly string[]) {
+  for (const walkthroughId of ids) dispatchWalkthroughEvent("walkthrough.archived", { walkthroughId });
 }
 
 /** Runs `work` on each item, one after another, and counts what worked. */
@@ -169,6 +175,7 @@ export function useDocumentActions({
     if (!docs.length) return;
     hide(docs.map(({ id }) => id), true);
     const { done, failed } = await eachOf(docs, async (doc) => (await setDocumentArchived(doc.id, true)).ok);
+    announceDocumentsArchived(done.map(({ id }) => id));
     const doneIds = new Set(done.map(({ id }) => id));
     hide(docs.filter(({ id }) => !doneIds.has(id)).map(({ id }) => id), false);
     if (done.length) onChanged?.();

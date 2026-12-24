@@ -35,6 +35,7 @@ import {
 } from "./limits";
 import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
+import { sanitizeUnappliedRedactionsForExport } from "@/vendor/survey-viewer/src/utils/pdfRedactionSafety.js";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 import {
   appendAddedExportPages,
@@ -344,6 +345,9 @@ export async function bakeAnnotationsIntoPdf(
   if (options.formValues?.length) {
     (await import("./form-values-export")).writeFormValues(pdfDoc, options.formValues);
   }
+  // A place another app marked for redaction goes out as Survey's red outline:
+  // its own black box would hide words that the file still holds.
+  sanitizeUnappliedRedactionsForExport(pdfDoc);
   const images = await embedImages(pdfDoc, allAnnotations);
   throwIfPdfExportAborted(options.signal);
   const pageLayout = resolveExportPageLayout(options.pageLayout, pageCount);

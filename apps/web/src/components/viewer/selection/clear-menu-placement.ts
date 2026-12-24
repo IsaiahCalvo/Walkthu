@@ -120,3 +120,20 @@ export function placeSelectionMenu(frame: Element, size: Size, desired: Point, o
     ?? clearPosition(windowBox, size, desired, options.extra ?? [])
     ?? (options.scrollable ? clearPosition(windowBox, size, desired, options.extra ?? [], true) : null);
 }
+
+/**
+ * Where a card hung from the strip at the top stands while a mark is picked:
+ * the nearest place on the plan that covers neither the mark nor the button
+ * that opened it, so the mark shows its new paint while you choose (Survey).
+ * Null with no mark picked, or no such place.
+ */
+export function placeClearOfPicked(anchor: Element, size: Size, desired: Point): Point | null {
+  for (const bar of document.querySelectorAll("[data-selection-quick-bar]")) {
+    const frame = frameByToolbar.get(bar);
+    if (!frame?.isConnected) continue;
+    const bounds = viewerBounds(frame);
+    const mark = protectedSelection(frame, bounds);
+    if (mark) return clearPosition(bounds, size, desired, [anchor.getBoundingClientRect(), mark]);
+  }
+  return null;
+}
