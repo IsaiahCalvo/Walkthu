@@ -50,6 +50,7 @@ import { useViewerToolState } from "../use-viewer-tool-state";
 import { PhoneHeaderPages } from "../phone-header-pages";
 import { MarksHiddenChip } from "../marks-hidden-chip";
 import { useMarksHiddenGuard } from "../marks-hidden";
+import { useDocumentKeys } from "../document-keys";
 import { useFitShortcutKeys } from "../fit-shortcut-keys";
 import { NodeSearchProvider } from "../floor-rail-node-search";
 import { SelectionModeProvider } from "../selection/selection-mode";
@@ -216,6 +217,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     onFitPage,
     onFitWidth,
     onFitHeight,
+    onKeepZoom,
   } = nav;
 
   const pageLayout = usePageOrderLayout(initialData.floors, pdfPageCounts, pageOrder.order);
@@ -317,6 +319,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
 
   const suiteMatch = useWebFeatureOn("suite-match");
   useFitShortcutKeys({ enabled: suiteMatch && isActive, onFitPage, onFitWidth, onFitHeight, onZoomIn, onZoomOut });
+  useDocumentKeys({ enabled: isActive, onKeepZoom });
   useMarksHiddenGuard(suiteMatch && isActive);
 
   const viewerMode = useMemo(

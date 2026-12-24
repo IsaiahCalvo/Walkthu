@@ -1,11 +1,18 @@
 import { useSyncExternalStore } from "react";
+import {
+  LASSO_CHORD,
+  PARTIAL_ERASE_CHORD,
+  TEXT_SELECT_CHORD,
+  changedShortcut,
+  chordProblem,
+  eventChord,
+} from "./shortcut-remap";
 import type { ToolId } from "./viewer-toolbar";
 
 // Tool keys the person picked, as in Survey's shortcut remapping: any
-// toolbar tool can take a letter or digit in the keyboard shortcuts list.
-// Saved on this device. Survey forwards every remapped key event; Walkthru
-// changes only tool keys, read straight by the key handler, so nothing else
-// can be caught by a remap.
+// toolbar tool can take a key or a key combination in the keyboard shortcuts
+// list. Saved on this device and read straight by the key handler. Every
+// other key the person can change is in shortcut-remap.ts.
 
 /** Tool keys out of the box. */
 export const DEFAULT_TOOL_KEYS = {
@@ -28,13 +35,13 @@ export const DEFAULT_TOOL_KEYS = {
 const STORAGE_KEY = "walkthrough.toolKeys";
 export const TOOL_KEYS_EVENT = "walkthrough:tool-keys";
 
-/** tool -> key, or "" for a default key the person removed. */
+/** tool -> key ("p") or chord ("mod+k"), or "" for a default key the person removed. */
 type Overrides = Partial<Record<ToolId, string>>;
 
 let overrides: Overrides | null = null;
 
 function isToolKey(key: string): boolean {
-  return /^[a-z0-9]$/.test(key);
+  return !chordProblem(key);
 }
 
 function loadOverrides(): Overrides {
@@ -67,7 +74,7 @@ function saveOverrides(next: Overrides) {
   window.dispatchEvent(new CustomEvent(TOOL_KEYS_EVENT));
 }
 
-function defaultKeyFor(tool: ToolId): string | null {
+export function defaultKeyFor(tool: ToolId): string | null {
   for (const [key, defaultTool] of Object.entries(DEFAULT_TOOL_KEYS)) {
     if (defaultTool === tool) return key;
   }
@@ -95,6 +102,49 @@ export function toolKeyFor(tool: ToolId): string | null {
   return null;
 }
 
+/** The tool a pressed key or combination picks, or null. */
+export function toolForKeyEvent(event: KeyboardEvent): ToolId | null {
+  const chord = eventChord(event);
+  return chord ? toolKeyTable()[chord] ?? null : null;
+}
+
+/**
+ * The Select and Eraser keys do more with Alt or Shift (Lasso Select, Text
+ * Select, Partial erase). Those follow the tool's own key until they are
+ * changed too.
+ */
+export function variantChord(chord: string): string {
+  const changed = changedShortcut(chord);
+  if (changed) return changed;
+  const key = toolKeyFor(chord === PARTIAL_ERASE_CHORD ? "eraser" : "select");
+  return key && key.length === 1 ? `${chord.split("+")[0]}+${key}` : chord;
+}
+
+/** Which way to select a pressed key asks for, or null. */
+export function selectModeForKeyEvent(event: KeyboardEvent): "rectangle" | "lasso" | "text" | null {
+  const chord = eventChord(event);
+  if (!chord) return null;
+  if (chord === variantChord(LASSO_CHORD)) return "lasso";
+  if (chord === variantChord(TEXT_SELECT_CHORD)) return "text";
+  return toolKeyTable()[chord] === "select" ? "rectangle" : null;
+}
+
+export function isPartialEraseKey(event: KeyboardEvent): boolean {
+  return eventChord(event) === variantChord(PARTIAL_ERASE_CHORD);
+}
+
+/** "p" is "P"; "alt+shift+p" is "Alt+Shift+P". */
+function keyWords(chord: string): string {
+  return chord
+    .split("+")
+    .map((part) =>
+      part === "mod"
+        ? /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "\u2318" : "Ctrl"
+        : part.length === 1 ? part.toUpperCase() : part[0]!.toUpperCase() + part.slice(1),
+    )
+    .join("+");
+}
+
 /** A tool button's hint: its name, two spaces, its key now ("Pen  P"), as Survey's. */
 export function useToolHint(label: string, tool: ToolId): string {
   const key = useSyncExternalStore(
@@ -105,58 +155,21 @@ export function useToolHint(label: string, tool: ToolId): string {
     () => toolKeyFor(tool),
     () => null,
   );
-  return key ? `${label}  ${key.toUpperCase()}` : label;
+  return key ? `${label}  ${keyWords(key)}` : label;
 }
 
-export function isDefaultToolKey(tool: ToolId): boolean {
-  return toolKeyFor(tool) === defaultKeyFor(tool);
-}
-
-/**
- * Gives `tool` the pressed key. Returns null when saved, else a short reason
- * to show. A key another tool uses is refused, so one key never means two
- * tools.
- */
-export function assignToolKey(
-  tool: ToolId,
-  pressed: string,
-  toolLabel: (tool: ToolId) => string = (id) => id,
-): string | null {
-  const key = pressed.toLowerCase();
-  if (!isToolKey(key)) return "Press a letter or a number.";
-  const owner = toolKeyTable()[key];
-  if (owner === tool) return null;
-  if (owner) return `${key.toUpperCase()} is already ${toolLabel(owner)}.`;
+/** Gives a tool a key or a combination. The list checks that it is free first. */
+export function saveToolKey(tool: ToolId, chord: string) {
   const next = { ...loadOverrides() };
-  if (key === defaultKeyFor(tool)) delete next[tool];
-  else next[tool] = key;
+  if (chord === defaultKeyFor(tool)) delete next[tool];
+  else next[tool] = chord;
   saveOverrides(next);
-  return null;
 }
 
-/** Puts a tool's default key back, unless another tool now has it. */
-export function resetToolKey(
-  tool: ToolId,
-  toolLabel: (tool: ToolId) => string = (id) => id,
-): string | null {
-  const key = defaultKeyFor(tool);
-  if (key) {
-    const owner = toolKeyTable()[key];
-    if (owner && owner !== tool) {
-      return `${key.toUpperCase()} is now ${toolLabel(owner)}. Change that first.`;
-    }
-  }
+/** Puts a tool's default key back, or takes its key away when it had none. */
+export function resetToolKey(tool: ToolId) {
   const next = { ...loadOverrides() };
   delete next[tool];
-  saveOverrides(next);
-  return null;
-}
-
-/** Removes a tool's key. */
-export function clearToolKey(tool: ToolId) {
-  const next = { ...loadOverrides() };
-  if (defaultKeyFor(tool)) next[tool] = "";
-  else delete next[tool];
   saveOverrides(next);
 }
 

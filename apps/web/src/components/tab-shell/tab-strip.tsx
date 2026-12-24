@@ -39,6 +39,8 @@ import {
 } from "./tab-strip-flip";
 import { NightlyTabBadge } from "@/components/nightly/nightly-brand";
 import { webReleaseChannel } from "@/lib/release-channel";
+import { modalOpen } from "@/components/viewer/fit-shortcut-keys";
+import { shouldIgnoreViewerHotkeyTarget } from "@/components/viewer/viewer-hotkeys";
 import { usePhoneLayout } from "@/lib/phone-layout";
 
 type Props = {
@@ -124,6 +126,12 @@ export function TabStrip({
       },
     }),
   );
+  function showWalkthrough(walkthroughId: string) {
+    const index = state.tabs.findIndex((tab) => tab.kind === "walkthrough" && tab.walkthroughId === walkthroughId);
+    if (index === -1) return;
+    actions.setActive(index);
+    onActivateWalkthrough(walkthroughId, index);
+  }
   const drawings = state.tabs.flatMap((tab) =>
     tab.kind === "walkthrough" ? [tab.walkthroughId] : [],
   );
@@ -186,6 +194,31 @@ export function TabStrip({
     };
   }, []);
 
+  // Survey's keys (its utils/tabKeys.js): Alt + Shift + ] shows the next open
+  // document, Alt + Shift + [ the one before, wrapping round. By key code,
+  // since Alt and Shift change what these keys type on a Mac.
+  const step = useRef<(by: 1 | -1) => boolean>(() => false);
+  useEffect(() => {
+    step.current = (by) => {
+      if (drawings.length === 0) return false;
+      const at = activeWalkthroughId ? drawings.indexOf(activeWalkthroughId) : -1;
+      const next = drawings[at === -1 ? (by > 0 ? 0 : drawings.length - 1) : (at + by + drawings.length) % drawings.length]!;
+      if (next === activeWalkthroughId) return false;
+      showWalkthrough(next);
+      return true;
+    };
+  });
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || !event.shiftKey || event.metaKey || event.ctrlKey) return;
+      const by = event.code === "BracketRight" ? 1 : event.code === "BracketLeft" ? -1 : 0;
+      if (!by || shouldIgnoreViewerHotkeyTarget(event.target) || modalOpen()) return;
+      if (step.current(by)) event.preventDefault();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   function finishReorder({ active, over }: DragEndEvent) {
     if (over && active.id !== over.id) {
       flushSync(() => actions.reorderTabs(String(active.id), String(over.id)));
@@ -233,10 +266,7 @@ export function TabStrip({
                       key={tab.walkthroughId}
                       tab={tab}
                       isActive={index === state.activeIndex}
-                      onActivate={() => {
-                        actions.setActive(index);
-                        onActivateWalkthrough(tab.walkthroughId, index);
-                      }}
+                      onActivate={() => showWalkthrough(tab.walkthroughId)}
                       onClose={() => actions.closeTab(index)}
                       onRename={() =>
                         setRenaming({ walkthroughId: tab.walkthroughId, name: tab.name })

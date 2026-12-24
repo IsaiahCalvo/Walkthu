@@ -2476,18 +2476,22 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 .value-select-menu > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (pointer: coarse) { .value-select-menu > button { min-height: 44px; } }
 
-/* A tool's key in the shortcuts list (Survey's .shortcut-key-field): as wide
-   as its key, resting on raised; while it listens, a 2px accent edge. */
+/* A key in the shortcuts list (Survey's .shortcut-key-field): as wide as its
+   keys, resting on raised. Listening for the new keys is its focus: a 2px
+   accent edge, for a mouse as for Tab. */
 .shortcut-key-field {
-  box-sizing: border-box; min-width: 44px; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px;
-  background: var(--hover); color: var(--text-1); font-size: 12px; line-height: 24px; text-align: center; white-space: nowrap;
-  cursor: pointer; outline: none;
+  field-sizing: content;
+  box-sizing: border-box; width: auto; min-width: 44px; max-width: 160px; height: 26px; padding: 0 8px;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--hover); color: var(--text-1); font-family: var(--font-ui); font-size: 12px; line-height: 24px;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none;
+  cursor: pointer; caret-color: transparent; outline: none;
   transition: background-color var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state);
 }
-@media (hover: hover) { .shortcut-key-field:hover:not([aria-pressed="true"]) { background: var(--surface-3); } }
+.shortcut-key-field[data-empty] { color: var(--text-3); }
+@media (hover: hover) { .shortcut-key-field:hover:not(:focus, :active) { background: var(--surface-3); } }
 .shortcut-key-field:active { background: var(--pressed-2); transition: none; }
-.shortcut-key-field:is([aria-pressed="true"], :focus-visible):not(:active) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.shortcut-key-field[aria-pressed="true"]:not(:active) { background: var(--surface-2); color: var(--text-2); }
+.shortcut-key-field:focus:not(:active) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--surface-2); color: var(--text-2); }
 @media (pointer: coarse) { .shortcut-key-field { min-height: 44px; } }
 
 /* A dialog's row of picks, Survey's .paper-template-choice. */

@@ -477,6 +477,15 @@ export function useEngineNavigation({
     engineRef.current?.magnificationModule.fitToHeight();
     setZoomMode("fit-height");
   }, [engineRef]);
+  /** Holds this zoom through a resize or an opening panel, which a fit would follow. */
+  const onKeepZoom = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    // The engine drops its fit once the zoom is no longer the one it fitted:
+    // a tenth of a percent, too small to see, does it.
+    engine.magnificationModule.zoomTo(engine.getZoomValue() + 0.12);
+    setZoomMode("custom");
+  }, [engineRef]);
 
   return {
     // page model (useViewerPageNavigation's shape)
@@ -510,6 +519,7 @@ export function useEngineNavigation({
     onFitPage,
     onFitWidth,
     onFitHeight,
+    onKeepZoom,
     // engine callbacks
     keepView,
     onEnginePageChanged,
