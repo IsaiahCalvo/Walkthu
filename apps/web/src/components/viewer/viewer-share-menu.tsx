@@ -12,6 +12,8 @@ import { Spinner } from "@/components/spinner";
 import { fileNameFrom, saveBlob } from "./export-download";
 import { PowerPointMenuItems } from "./powerpoint-menu-items";
 import { PdfExportButton } from "./pdf-export-button";
+import { modalOpen } from "./fit-shortcut-keys";
+import { resolveActivePdfFloor } from "./use-pdf-export";
 import { ShareModal } from "./share-modal";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
@@ -105,6 +107,31 @@ export function ViewerShareMenu({
   const menuRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // Ctrl+P (Cmd+P on a Mac) is Print here, as in Survey: the marked-up plan,
+  // not the browser's picture of the app round it (#1059). It opens this menu
+  // with Print running, so its progress and any error show where they always
+  // do. A page with no PDF keeps the browser's own print.
+  const [printNow, setPrintNow] = useState(false);
+  const canPrint = !rail && resolveActivePdfFloor(floors, activeFloorId, title) !== null;
+  useEffect(() => {
+    if (!canPrint) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "p" || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      const root = rootRef.current;
+      // Another open walk stays mounted behind this one.
+      if (!root || root.closest("[hidden], [inert]")) return;
+      if (typeof root.checkVisibility === "function" && !root.checkVisibility({ visibilityProperty: true })) return;
+      event.preventDefault();
+      if (event.repeat || modalOpen()) return;
+      setPrintNow(true);
+      setMenuOpen(true);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [canPrint]);
+  useEffect(() => {
+    if (!menuOpen) setPrintNow(false);
+  }, [menuOpen]);
   const menuKeys = useMenuKeyboard({ open: menuOpen, menuRef, triggerRef, onClose: closeMenu });
   // On a short screen (a phone held sideways) the menu scrolls; a fade at its
   // foot says there are more rows, as no scrollbar shows (#729).
@@ -220,6 +247,7 @@ export function ViewerShareMenu({
               activeFloorId={activeFloorId}
               title={title}
               mode="print"
+              startNow={printNow}
               inMenu
               onDone={() => setMenuOpen(false)}
             />

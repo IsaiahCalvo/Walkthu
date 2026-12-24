@@ -71,6 +71,19 @@ describe("walkthrough details API", () => {
     expect((await ask()).status).toBe(404);
   });
 
+  it("does not open a walk that is in Archive (#1079)", async () => {
+    getWalkthroughDetailsMock.mockResolvedValueOnce({
+      id: "walkthrough-1",
+      archivedAt: "2026-12-20T00:00:00Z",
+    } as unknown as Awaited<ReturnType<typeof getWalkthroughDetails>>);
+    const response = await GET(
+      new Request("http://localhost/api/walkthroughs/walkthrough-1/details?level=initial"),
+      { params: Promise.resolve({ id: "walkthrough-1" }) },
+    );
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toMatchObject({ reason: "archived" });
+  });
+
   it("returns 503 instead of empty floors when the floors query fails (#417)", async () => {
     getWalkthroughDetailsMock.mockRejectedValueOnce(
       new WalkthroughFloorsLoadError("walkthrough-1", { message: "502" }),

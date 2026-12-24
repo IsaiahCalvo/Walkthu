@@ -56,6 +56,8 @@ export type WalkthroughDetails = WalkthroughSummary & {
   detailLevel?: "initial" | "full";
   /** "view" when the signed-in person reaches the walk through a Viewer invite (#645). */
   viewerAccess?: "view" | "edit";
+  /** Set while the walk is in Archive. It opens again once restored (#1079). */
+  archivedAt?: string;
   /** Page display order and deleted pages (lib/page-order.ts). */
   pageOrder?: PageOrderReference[];
   pageOrderRevision?: number;

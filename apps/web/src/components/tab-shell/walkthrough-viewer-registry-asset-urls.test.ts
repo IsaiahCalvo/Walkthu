@@ -15,6 +15,32 @@ import {
 } from "./walkthrough-viewer-registry-asset-urls";
 
 describe("walkthrough viewer registry asset URLs", () => {
+  it("renews more than 100 links in several requests, and keeps what came back when one fails (#814)", async () => {
+    const paths = Array.from({ length: 250 }, (_, index) => `media/${index}.jpg`);
+    const sizes: number[] = [];
+    const answer = (failAt: number) => vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const { storagePaths } = JSON.parse(String(init?.body)) as { storagePaths: string[] };
+      sizes.push(storagePaths.length);
+      if (sizes.length === failAt) return new Response(null, { status: 503 });
+      return Response.json({
+        urls: storagePaths.map((storagePath) => ({
+          storagePath,
+          signedUrl: `https://signed.test/${storagePath}`,
+          signedUrlExpiresAt: "2026-05-30T13:00:00.000Z",
+        })),
+      });
+    }) as unknown as typeof fetch;
+
+    expect(await refreshWalkthroughViewerAssetUrls("walk-1", paths, answer(0))).toHaveLength(250);
+    expect(sizes).toEqual([100, 100, 50]);
+
+    sizes.length = 0;
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(await refreshWalkthroughViewerAssetUrls("walk-1", paths, answer(2))).toHaveLength(100);
+    sizes.length = 0;
+    await expect(refreshWalkthroughViewerAssetUrls("walk-1", paths, answer(1))).rejects.toThrow("503");
+  });
+
   it("collects storage-backed asset URLs that are expired or near expiry", () => {
     const nowMs = Date.parse("2026-05-30T12:00:00.000Z");
     const details = makeDetails({
