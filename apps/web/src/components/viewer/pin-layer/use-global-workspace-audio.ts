@@ -44,6 +44,7 @@ import {
   type TranscriptView,
 } from "./global-workspace-model";
 import type { DeletedRecording } from "@/lib/deleted-recordings";
+import { useViewerMode } from "../viewer-mode";
 import { useGlobalWorkspaceAudioUrl } from "./use-global-workspace-audio-url";
 import { useGlobalWorkspaceDeletedRecordings } from "./use-global-workspace-deleted-recordings";
 import { useGlobalWorkspaceRecordingDelete } from "./use-global-workspace-recording-delete";
@@ -182,8 +183,10 @@ export function useGlobalWorkspaceAudio({
   const workspaceAudioActive = activeTab !== null;
   const audioTabActive = activeTab === "audio";
   const transcriptTextLoadEnabled = workspaceAudioActive;
+  const viewer = useViewerMode();
   const deletedRecordingsState = useGlobalWorkspaceDeletedRecordings({
-    enabled: workspaceAudioActive,
+    // Signed-in only: a guest on a view link has no deleted list.
+    enabled: workspaceAudioActive && !(viewer.mode === "readonly" && viewer.invite !== true),
     walkthroughId,
     onRestored: (restoredId) => {
       onRestoreRecording?.(restoredId);

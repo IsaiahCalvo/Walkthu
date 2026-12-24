@@ -47,6 +47,12 @@ export function isSessionCheckOutageRedirect(dest: string): boolean {
 
 const SIGNED_OUT_MESSAGE = "Your sign-in expired. Sign in again to keep saving.";
 
+const VIEW_LINK_MESSAGE = "This link is for viewing only.";
+
+function onViewLink(): boolean {
+  return window.location.pathname.startsWith("/shared/");
+}
+
 function isSignInRedirect(dest: string): boolean {
   return dest === "/auth" || dest.startsWith("/auth?");
 }
@@ -128,6 +134,11 @@ async function callServerAction<T>(
         status: 503,
         isTransportError: true,
       });
+    }
+    // A view link needs no account, so nothing there may send its guest to sign
+    // in: a call that wants one fails quietly.
+    if (typeof window !== "undefined" && moduleId !== AUTH_ACTIONS_MODULE && isSignInRedirect(dest) && onViewLink()) {
+      throw new ServerActionError(VIEW_LINK_MESSAGE, { status: 401 });
     }
     // Signed out in the middle of something: sign in, then back to this page.
     // The call fails like a lost connection, so what it was saving (a photo, a

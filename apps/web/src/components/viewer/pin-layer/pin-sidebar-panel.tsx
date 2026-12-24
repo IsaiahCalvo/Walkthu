@@ -15,6 +15,7 @@ import { AudioRangeControls } from "./audio-range-controls";
 import { MediaCarousel } from "./media-carousel";
 import { MediaLightbox } from "./media-lightbox";
 import { NodeTitleInput } from "./node-title-input";
+import { useIsReadonly } from "../viewer-mode";
 import {
   SIDEBAR_BODY_CLASS,
   SIDEBAR_CLOSED_CLASS,
@@ -105,6 +106,7 @@ export function PinSidebarPanel({
   onDeleteMedia,
   onNotesChange,
 }: PinSidebarPanelProps) {
+  const readonly = useIsReadonly();
   const showInner = open && node !== null;
   const nodeId = node?.id ?? null;
   const asideRef = useRef<HTMLElement>(null);
@@ -212,7 +214,7 @@ export function PinSidebarPanel({
       <div className={SIDEBAR_BODY_CLASS}>
         {/* Two plain buttons in a row, not loose lines of text that read
             as labels. */}
-        <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
+        {readonly ? null : <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
           <button
             type="button"
             className={SIDEBAR_ADD_BTN_CLASS}
@@ -227,7 +229,7 @@ export function PinSidebarPanel({
           >
             Add audio
           </button>
-        </div>
+        </div>}
         <MediaFileInput inputRef={fileInputRef} onChange={onFilesSelected} />
 
         {(nodeMedia.length > 0 || pendingMediaUploads.length > 0) && (

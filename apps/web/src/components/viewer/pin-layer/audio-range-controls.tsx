@@ -37,6 +37,7 @@ import type {
 } from "@/lib/walkthroughs";
 import { recordingOffsetMs } from "../live-take-clock";
 import { useViewerActiveState } from "../viewer-active-state";
+import { useIsReadonly } from "../viewer-mode";
 import {
   showAudioRangeLocally,
   useRecordAudioRangeHistory,
@@ -80,6 +81,7 @@ export function AudioRangeControls({
   const [, startTransition] = useTransition();
   const walkthroughId = useViewerActiveState().walkthroughId;
   const recordRangeHistory = useRecordAudioRangeHistory();
+  const readonly = useIsReadonly();
 
   const recordingForRanges =
     latestCompletedRecording ?? activeRecording ?? null;
@@ -201,7 +203,7 @@ export function AudioRangeControls({
       data-testid="audio-range-controls"
       className="flex flex-col gap-1 px-1 py-1"
     >
-      {recordingId ? (
+      {recordingId && !readonly ? (
         <button
           type="button"
           onClick={handleMarkOrEnd}
@@ -243,7 +245,7 @@ export function AudioRangeControls({
                 {formatMmSs(r.start_ms)} →{" "}
                 {r.end_ms === null ? "…" : formatMmSs(r.end_ms)}
               </button>
-              <button
+              {readonly ? null : <button
                 type="button"
                 aria-label="Delete range"
                 onClick={() => handleDeleteRange(r)}
@@ -251,7 +253,7 @@ export function AudioRangeControls({
                 className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
               >
                 <CloseIcon size={10} />
-              </button>
+              </button>}
             </span>
           ))}
         </div>

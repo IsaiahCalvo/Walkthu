@@ -10,6 +10,7 @@ import { POPUP_SECTION_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
 import type { TipTapEditorProps } from "./tiptap-editor";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
+import { useIsReadonly } from "../viewer-mode";
 import type { PendingPopupAudioPreview } from "./use-popup-audio-upload";
 
 export function PopupNotesTabPanel({
@@ -103,13 +104,14 @@ export function PopupAudioTabPanel({
   startRecording,
   stopRecording,
 }: PopupAudioTabPanelProps) {
+  const readonly = useIsReadonly();
   return (
     <section
       role="tabpanel"
       aria-labelledby="popup-tab-audio"
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-hidden`}
     >
-      <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
+      {readonly ? null : <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
         <button
           type="button"
           className={`flex-1 rounded px-2 py-1 text-[11px] hover:bg-[var(--bg-elev-2)] ${
@@ -140,7 +142,7 @@ export function PopupAudioTabPanel({
         >
           Timestamp
         </button>
-      </div>
+      </div>}
       {audioError && !audioRecording && (
         <div
           className="flex min-h-[24px] items-center justify-center px-1 text-[11px] text-[var(--danger-text)]"
@@ -201,13 +203,14 @@ export function PopupMediaTabPanel({
   onRetryMediaUpload,
   pendingMediaUploads,
 }: PopupMediaTabPanelProps) {
+  const readonly = useIsReadonly();
   return (
     <section
       role="tabpanel"
       aria-labelledby="popup-tab-media"
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto overscroll-contain`}
     >
-      <div className="grid grid-cols-2 gap-1">
+      {readonly ? null : <div className="grid grid-cols-2 gap-1">
         <button
           type="button"
           className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
@@ -222,7 +225,7 @@ export function PopupMediaTabPanel({
         >
           Link
         </button>
-      </div>
+      </div>}
       {/* A short pop-up (a phone, landscape) has less room than the photo
           and its pager. Centre only while it fits, else start under Upload
           and Link and let the tab scroll: centring an item taller than its
