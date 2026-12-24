@@ -39,6 +39,7 @@ vi.mock("./use-walkthrough-viewer-registry", () => ({
   useWalkthroughViewerRegistry: () => ({
     viewerRegistry: state.viewerRegistry as Map<string, WalkthroughDetails>,
     viewerLoadErrors: new Map(),
+    goneWalkthroughs: new Map(),
     warmingWalkthroughIds: new Set(),
     mountedViewerEntries: [],
     warmWalkthrough: vi.fn(),

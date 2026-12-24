@@ -13,10 +13,13 @@ export type PhoneDockWorkspace = {
   setOpen: (open: boolean) => void;
 };
 
+/** The hub sheet, and History in it: the rail foot's button opens that. */
+export type PhoneDockHub = PhoneDockWorkspace & { showHistory?: () => void };
+
 type Entry = {
   workspace: PhoneDockWorkspace | null;
   /** The hub sheet (Pages, Search, Bookmarks...), published on a phone. */
-  hub: PhoneDockWorkspace | null;
+  hub: PhoneDockHub | null;
   /** The dock's left place, where Recording stands on a phone. */
   start: HTMLElement | null;
   docks: number;
@@ -53,11 +56,11 @@ export function publishPhoneDockWorkspace(walkthroughId: string, workspace: Phon
  * The left rail publishes its phone hub sheet (null when it goes), so a
  * workspace opened from elsewhere can shut it: one sheet at a time.
  */
-export function publishPhoneDockHub(walkthroughId: string, hub: PhoneDockWorkspace | null) {
+export function publishPhoneDockHub(walkthroughId: string, hub: PhoneDockHub | null) {
   update(walkthroughId, (entry) => ({ ...entry, hub }));
 }
 
-export function readPhoneDockHub(walkthroughId: string | null | undefined): PhoneDockWorkspace | null {
+export function readPhoneDockHub(walkthroughId: string | null | undefined): PhoneDockHub | null {
   return walkthroughId ? entries.get(walkthroughId)?.hub ?? null : null;
 }
 

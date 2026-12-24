@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTabState } from "./tab-state";
 import { TabStrip } from "./tab-strip";
@@ -14,9 +14,10 @@ import { useTabActivation } from "./use-tab-activation";
 import { useTabShellHydration } from "./use-tab-shell-hydration";
 import { useTabShellPreferences } from "./use-tab-shell-preferences";
 import { setCustomStamps } from "@/components/viewer/stroke-layer/stamp-tool";
+import { takePaintedRailsDown } from "@/lib/painted-rails";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
 import { OpeningNameProvider, WalkthroughLoading } from "./walkthrough-loading";
-import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
+import { WalkthroughGone, WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import { SharedWalkAccess } from "./shared-walk-access";
 import { closeTabAndActivateFallback, closeTabsAndActivateFallback } from "./tab-shell-close";
 import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
@@ -60,6 +61,7 @@ export function TabShell({ user, isNightly, children }: Props) {
   const {
     viewerRegistry,
     viewerLoadErrors,
+    goneWalkthroughs,
     warmingWalkthroughIds,
     mountedViewerEntries,
     warmWalkthrough,
@@ -210,6 +212,14 @@ export function TabShell({ user, isNightly, children }: Props) {
     [userId, email, displayName],
   );
 
+  // Home pressed while a walk was still opening: its drawn rails come off now
+  // (public/rail-paint.js), not when they time out.
+  const walkWasUp = useRef(false);
+  useLayoutEffect(() => {
+    if (walkWasUp.current && !activeWalkthroughId) takePaintedRailsDown();
+    walkWasUp.current = Boolean(activeWalkthroughId);
+  }, [activeWalkthroughId]);
+
   return (
     <PhoneWalkFrameProvider value={phoneFrame}>
     <div
@@ -255,6 +265,17 @@ export function TabShell({ user, isNightly, children }: Props) {
               {...loadFailureWords(activeWalkthroughLoadError.noAnswer, LOAD_FAILED)}
               onRetry={() => void retryWalkthrough(activeWalkthroughId)}
             />
+          ) : activeWalkthroughId && pathname === "/" ? (
+            // Home and the tabs open a walk with no route change, so the route
+            // still holds Home: never show Home's list under a walk's tab.
+            goneWalkthroughs.has(activeWalkthroughId) ? (
+              <WalkthroughGone
+                reason={goneWalkthroughs.get(activeWalkthroughId)!}
+                walkthroughId={activeWalkthroughId}
+              />
+            ) : (
+              <WalkthroughLoading name={openingName} />
+            )
           ) : (
             <OpeningNameProvider value={openingName}>{children}</OpeningNameProvider>
           )}

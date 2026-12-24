@@ -181,6 +181,10 @@ export function FloorRail({
   });
   const [isCollapsed, setIsCollapsed] = useState(!startLayout.open);
   const [activeTab, setActiveTab] = useState<RailTabId>(startLayout.tab);
+  // A phone's History is a sheet of its own, as Survey's: the dock's pill
+  // keeps the hub's last tab and opens that.
+  const [hubTab, setHubTab] = useState<RailTabId>("sheets");
+  if (activeTab !== "history" && hubTab !== activeTab) setHubTab(activeTab);
   // A panel that comes back with the walk is there from the start: only one
   // opened by hand slides in.
   const [asLoaded, setAsLoaded] = useState(startLayout.open);
@@ -275,7 +279,15 @@ export function FloorRail({
   // opened from elsewhere (a node's media), can shut it first.
   useEffect(() => {
     if (!isPhone) return;
-    publishPhoneDockHub(walkthroughId, { open: hubOpen, setOpen: (next) => setIsCollapsed(!next) });
+    publishPhoneDockHub(walkthroughId, {
+      open: hubOpen,
+      setOpen: (next) => setIsCollapsed(!next),
+      showHistory: () => {
+        readPhoneDockWorkspace(walkthroughId)?.setOpen(false);
+        setActiveTab("history");
+        setIsCollapsed(false);
+      },
+    });
   }, [hubOpen, isPhone, walkthroughId]);
   useEffect(() => {
     if (!isPhone) return;
@@ -358,6 +370,7 @@ export function FloorRail({
   // A phone sheet has no head row: a panel's own actions stay at its top.
   const actionsFor = (id: RailTabId) => (isPhone ? undefined : activeTab === id ? headActions : null);
   const activeRailTab = railTabs.find((tab) => tab.id === activeTab);
+  const hubRailTab = railTabs.find((tab) => tab.id === hubTab);
   const activeLabel = activeTab === "history" ? "History" : activeRailTab?.label ?? "";
   const pickTab = (id: RailTabId) => {
     // Survey's strip: a tap on the open tab's icon closes its panel.
@@ -531,6 +544,7 @@ export function FloorRail({
               entries={entries}
               nodes={nodes}
               deviceFile={Boolean(deviceFile)}
+              phone={isPhone}
               userId={account?.user.id ?? null}
               isActive={!isCollapsed && onScreen}
               onJump={jump}
@@ -717,13 +731,14 @@ export function FloorRail({
             keepMounted
             expandable
             flush
-            head={
+            // Survey's History names itself in its first row, and a swipe closes it.
+            head={activeTab === "history" ? <></> : (
               <PhoneHubTabs
                 tabs={railTabs}
                 activeTab={activeTab}
                 onPick={(id) => setActiveTab(id)}
               />
-            }
+            )}
           >
             {panelBodies}
           </PhoneSheet>,
@@ -735,12 +750,15 @@ export function FloorRail({
     {isPhone && hasPages && onScreen ? (
       <PhoneViewerDock
         walkthroughId={walkthroughId}
-        hubLabel={activeRailTab?.label ?? "Pages"}
-        hubIcon={activeRailTab?.icon ?? "pages"}
+        hubLabel={hubRailTab?.label ?? "Pages"}
+        hubIcon={hubRailTab?.icon ?? "pages"}
         hubOpen={hubOpen}
         // Survey's togglePanel: open, it shuts; shut, it opens on the tab
         // used last.
-        onToggleHub={() => setIsCollapsed(hubOpen)}
+        onToggleHub={() => {
+          setActiveTab(hubTab);
+          setIsCollapsed(hubOpen && activeTab !== "history");
+        }}
         onCloseHub={closeSheet}
       />
     ) : null}

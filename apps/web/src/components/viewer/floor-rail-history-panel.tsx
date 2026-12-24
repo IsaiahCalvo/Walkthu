@@ -47,6 +47,7 @@ export function HistoryPanel({
   entries,
   nodes,
   deviceFile,
+  phone = false,
   userId,
   isActive,
   onJump,
@@ -57,6 +58,8 @@ export function HistoryPanel({
   entries: SheetEntry[];
   nodes: readonly NodeRecord[];
   deviceFile: boolean;
+  /** The phone's own History sheet: Survey's touch sizes, and its title. */
+  phone?: boolean;
   userId: string | null;
   isActive: boolean;
   onJump: (floorId: string, pageIndex: number) => void;
@@ -258,7 +261,7 @@ export function HistoryPanel({
 
   if (deviceFile) {
     return (
-      <div className="dh-panel" data-testid="history-panel">
+      <div className={`dh-panel${phone ? " dh-panel--phone" : ""}`} data-testid="history-panel">
         <AccountNeededNote name="history">
           History starts once this file is in an account. Until then, Undo and Redo step through your changes.
         </AccountNeededNote>
@@ -291,7 +294,10 @@ export function HistoryPanel({
           }}
         />
       ) : (
-        <span className="dh-count">{feed.groupCount === 1 ? "1 entry" : `${feed.groupCount} entries`}</span>
+        <span className="dh-count">
+          {headHost ? null : <span className="dh-title">History</span>}
+          <span>{feed.groupCount === 1 ? "1 entry" : `${feed.groupCount} entries`}</span>
+        </span>
       )}
       <button
         type="button"
@@ -304,7 +310,7 @@ export function HistoryPanel({
           setSearchOpen(!searchOpen);
         }}
       >
-        <span><Icon name="search" size={16} /></span>
+        <span><Icon name={searchOpen && !headHost ? "close" : "search"} size={phone ? 20 : 16} /></span>
       </button>
     </div>
   );
@@ -320,9 +326,10 @@ export function HistoryPanel({
           : "No changes yet.";
 
   return (
-    <div className="dh-panel" data-testid="history-panel">
-      {headHost ? createPortal(head, headHost) : head}
+    <div className={`dh-panel${phone ? " dh-panel--phone" : ""}`} data-testid="history-panel">
+      {headHost ? createPortal(head, headHost) : null}
       <div className="dh-head">
+        {headHost ? null : head}
         <div className="dh-chips" role="group" aria-label="Show">
           {HISTORY_FILTERS.map((option) => (
             <button
