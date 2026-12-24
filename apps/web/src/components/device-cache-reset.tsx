@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { clearDeviceCache } from "@/lib/device-cache/device-cache-db";
+import { pageThumbStore } from "@/vendor/survey-viewer/src/services/pageThumbStore.js";
 
 /**
  * Rendered on the sign-in page. Reaching it means nobody is signed in on this
@@ -11,6 +12,7 @@ import { clearDeviceCache } from "@/lib/device-cache/device-cache-db";
 export function DeviceCacheReset() {
   useEffect(() => {
     void clearDeviceCache().catch(() => {});
+    void pageThumbStore().clear().catch(() => {});
   }, []);
   return null;
 }

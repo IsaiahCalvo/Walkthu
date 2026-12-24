@@ -1,9 +1,10 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "1292c0290b0cba8e2a17139125ba9bc61c6efc34",
+  "surveyCommit": "186855e7520a6ed3c8be607aa6a673b7937db565",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
+    "src/components/CounterSeriesMenu.jsx",
     "src/components/DismissBarrier.jsx",
     "src/components/PdfjsLinkLayer.jsx",
     "src/components/MeasureEditPopover.jsx",
@@ -24,6 +25,9 @@
     "src/sidebar/searchTextPanel.css",
     "src/sidebar/MarkupsPanel.css",
     "src/utils/selectModes.js",
+    "src/utils/pageFarDraws.js",
+    "src/services/pageThumbStore.js",
+    "src/utils/viewerMotion.js",
     "src/mobile/sheetMotionMath.js",
     "src/mobile/keyboardViewport.js",
     "src/hooks/useLoadoutTransition.js",
@@ -39,6 +43,8 @@
     "src/utils/toolbarColourGroup.js",
     "src/utils/boxDragMove.js",
     "src/utils/calloutGeometry.js",
+    "src/utils/counterGeometry.js",
+    "src/utils/counterNumbering.js",
     "src/utils/drawSnap.js",
     "src/utils/eraserLook.js",
     "src/utils/focusRingSource.js",
@@ -83,6 +89,8 @@
     "src/components/ButtonGroup.jsx": "104bbb49c8fb0008fa5d35df5780a26575e29c044c713ac98f77950edc49d1b3",
     "src/components/Callout/types.js": "f82f71659edfbd0d904483dde3e42423bf9848545aa217803f401db8695afdfc",
     "src/components/CompactColorPicker.jsx": "2ab5a2875703c108c6e8776fe632203cab06b0523c288c6a299a5f606210b990",
+    "src/components/CounterSeriesMenu.css": "5e18d213e14557bdfedb792c69ce7df355684c567826b13c4ff2898aaae71d92",
+    "src/components/CounterSeriesMenu.jsx": "b5e10b7679fbb8b6f2d162611df69506c853a517e520dde9d198a1a5c4b98b0b",
     "src/components/DismissBarrier.jsx": "6ec3945e91d06bf3bb0d0241ec99bd03f1d68277ee0761fbb9c19e60dc34ec31",
     "src/components/ListItemContextMenu.jsx": "83b94bec541052f98e276f2cadd5639cb81fe948b1337d5c774440907f48ad8c",
     "src/components/MeasureEditPopover.jsx": "b5c0933d2868293221201fb6cdcb418b971db00cb8e01fb60cd05e278147b72b",
@@ -124,8 +132,12 @@
     "src/pinnedTools/pinnedTools.js": "14567787e3f8009b9501e040e1b9c5afaa14bcb88edaed3e517fd695ebe8c57b",
     "src/pinnedTools/pinnedToolsShared.jsx": "e3bd827cb0db056b05cc0a675f2452def687a9b0421f3cf86a2cab9c6b1953fa",
     "src/pinnedTools/surveyPins.js": "a9bd809327558c18f212f1bd889ed18cfa03164e6b0002487a81d5f725e51917",
+    "src/reorder/DragRearrangeHandle.jsx": "3b28d045c8efd101d005bb617d85461cc95ba80c38c5363cb272dd428931a1b8",
+    "src/reorder/SortableRearrangeList.jsx": "c35653b64de49b088a3ce2e9cb0bb967aeda8e4a91567b2178dc5f7a2be8e4a8",
+    "src/reorder/axisLock.js": "9b3d45aeba29b84c210b345c700705dacc35f37e3159f234605d6e9cd353a771",
     "src/reorder/dragAutoScroll.js": "5e9adaefc2de22fd94823f16b00f41a878168c110cd00a244db808ea68066363",
     "src/reorder/dragMotion.js": "be133c6032debf2d51d9c368fbd4283c011e2a4a83c2363d37b4f9fc1c3fa05b",
+    "src/reorder/flatReorderUtils.js": "1e97aa91408005b70fc07b6a2bbe51f9592e1dac4c5b5b072d5a02a5c33f28d7",
     "src/reorder/useDropSettle.js": "e4672fe9a1598d0e1a35916ef89698e6c3083e0fb583b9e4533f919efc8f4a4c",
     "src/services/pageThumbStore.js": "382aff4f2b2279db875629faea9b58769bec4ac189a5c0acc42744ab7beef173",
     "src/sidebar/BookmarkFolderDialog.jsx": "43873808723293e848b973806e7659e2f5d18778e9641b012429128e3fb1cf38",
@@ -162,6 +174,8 @@
     "src/utils/bookmarkOutline.js": "2ae13734b5b907eb9f7f5d842685593fd50c7590775f05ac58858ba9a20e1227",
     "src/utils/boxDragMove.js": "1e851df7412c3ae32f94c7bfbe6061af7f18024b64323f866cd0d331674188e3",
     "src/utils/calloutGeometry.js": "82cf78bfe204d3a329ed588cde0769eefd5a94be337a2b911acbf712391cd61b",
+    "src/utils/counterGeometry.js": "ac06159aa10071058c90c081a517dcb814c93592b860c32f74882c5985b77e25",
+    "src/utils/counterNumbering.js": "366d9ff6e8c3a99bd489e227d1a3b9e839b3bbd7d6a43447289fcc1381bfc9d4",
     "src/utils/deepClone.js": "3ab67d2ade4a91d09466b4941097f91e311dab70fa2385e24c1c02094c7ac790",
     "src/utils/destroyPdfDocument.js": "f2305bf4cf2b1902c4eb05d7a5291a77d19d9c0ab3769e06a986f5e4d7db8ff5",
     "src/utils/disabledActions.js": "3cacaa43ccdc94f5f573fb399ae2624563be71934e43e797429e36b01b5efbd5",
@@ -253,6 +267,7 @@
     "src/utils/quietFocus.js": "029f01028217df7869131cc13f76a418546d8c04183a5df45076e00250750838",
     "src/utils/radioGroupKeys.js": "300f5a3cf956aeda7d9509e32f8d788e666b8c94347162b882d9581fb3aa175d",
     "src/utils/recentColors.js": "66c6d6ac0c6445d32bf6c908f35c220361cdad7727d5df013eb0f02fadf456d0",
+    "src/utils/revealInOwnScroller.js": "b16934a750278cbc185a4e30ba6c53e87e905886210f90f7e61072f6e0eb35d5",
     "src/utils/rotateGrabberRoom.js": "931d9af774deac307cebb4a360d53ce42421fa7a6c68f8030158353ce87c5bd2",
     "src/utils/rotationInputHelpers.js": "8e2e19ed20ff641b599d752cff16024f638583f8bc42b5ee146017f76e05d199",
     "src/utils/ruler.js": "e08e7e4d24076e386eefa61754cc053200909694fd00477c6d7dd81c3e4f0dac",
@@ -293,6 +308,7 @@
     "src/utils/zoomToArea.js": "690e985b2c8beb87ab721cfd9ade67db3ab0cfe878e4440727d129bda8592308",
     "src/workers/pageThumbWorker.js": "78f993634f9816a14e34bf6a5150d0bbe8daad32ceb174854fecf850d79e3c40",
     "supabase/functions/_shared/annotationToolCatalog.js": "de063d8f3ab94dab1e2fb6d44810398bcd2f6d597d7437cb28247e2592b75911",
+    "supabase/functions/_shared/utils/counterGeometry.js": "f4bd1343fce6a370f30929b2b05aa44a528e05261f4a0816727413ae96b7528c",
     "supabase/functions/_shared/utils/deepClone.js": "fa1cac8a3f8ca2d953c7bcc0d09f256f263f86acb97ca0be8a62c7fc962935ac",
     "supabase/functions/_shared/utils/inkGeometryTransform.js": "ba457c9638c34ef7ce4470f060bff1ae5b7bc123f84e5a851cd14fc621ef6ebe",
     "supabase/functions/_shared/utils/inkPathNormalization.js": "9e0110de42cffdd22c1b51278083b4eae5618f7ec0611f45f6827b0c09ac418a",
@@ -304,6 +320,9 @@
   "shims": {
     "src/agent/webmcp.js": [
       "registerAgentViewer"
+    ],
+    "src/components/AnnotationDropdown.jsx": [
+      "default"
     ],
     "src/components/DialogCard.jsx": [
       "DIALOG_FIELD_STYLE",
@@ -326,6 +345,7 @@
       "isFeatureOn"
     ],
     "src/Icons.jsx": [
+      "CHEVRON_DOWN_PATH",
       "default"
     ],
     "src/services/annotationSpotlight.js": [
@@ -362,6 +382,7 @@
     "react-dom"
   ],
   "flagKeys": [
+    "counter-list",
     "drawboard-keys",
     "insert-image",
     "layer-focus",
@@ -385,6 +406,7 @@
     "src/hooks/usePenEraserFlip.d.ts",
     "src/mobile/keyboardViewport.d.ts",
     "src/mobile/sheetMotionMath.d.ts",
+    "src/services/pageThumbStore.d.ts",
     "src/survey/snapContentIndex.d.ts",
     "src/tabs/tabStripGlide.d.ts",
     "src/utils/alignMarks.d.ts",
@@ -393,6 +415,8 @@
     "src/utils/autoSelectAfterCommit.d.ts",
     "src/utils/boxDragMove.d.ts",
     "src/utils/calloutGeometry.d.ts",
+    "src/utils/counterGeometry.d.ts",
+    "src/utils/counterNumbering.d.ts",
     "src/utils/drawSnap.d.ts",
     "src/utils/elasticEdges.d.ts",
     "src/utils/eraserLook.d.ts",
@@ -422,6 +446,7 @@
     "src/utils/moveGripRoom.d.ts",
     "src/utils/moveModifier.d.ts",
     "src/utils/pageAnchoredControls.d.ts",
+    "src/utils/pageFarDraws.d.ts",
     "src/utils/panAxisRules.d.ts",
     "src/utils/panMomentum.d.ts",
     "src/utils/paperOverlays.d.ts",
@@ -439,6 +464,7 @@
     "src/utils/snapGuides.d.ts",
     "src/utils/swipeActions.d.ts",
     "src/utils/toolBarVisibility.d.ts",
+    "src/utils/viewerMotion.d.ts",
     "src/utils/viewerTopOverlay.d.ts",
     "src/utils/zoomGlide.d.ts"
   ]

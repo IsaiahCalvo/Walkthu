@@ -125,6 +125,7 @@ const PIN_KINDS = [
   { id: "polyline", tool: "shape-polyline", label: "Polyline", iconName: "polyline", group: "Shapes" },
   { id: "line", tool: "shape-line", label: "Line", iconName: "line", group: "Shapes" },
   { id: "arrow", tool: "shape-arrow", label: "Arrow", iconName: "arrow", group: "Shapes" },
+  { id: "counter", tool: "counter", label: "Counter", iconName: "counter", group: "Shapes" },
   { id: "text", tool: "text", label: "Text box", iconName: "textBox", group: "Text" },
   { id: "callout", tool: "callout", label: "Callout", iconName: "callout", group: "Text" },
   NODE_KIND,

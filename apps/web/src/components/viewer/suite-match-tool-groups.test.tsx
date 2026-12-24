@@ -75,6 +75,7 @@ describe("tool groups (Nightly suite-match)", () => {
       "Measure polylength tool",
       "Measure wall area tool",
       "Measure volume tool",
+      "Counter tool",
       "Page scale",
     ]);
   });
@@ -101,6 +102,7 @@ describe("tool groups (Nightly suite-match)", () => {
       "Measure wall area tool",
       "Measure volume tool",
       "Measure angle tool",
+      "Counter tool",
       "Ruler",
     ]);
     expect(screen.getAllByRole("button", { name: "Ruler" })).toHaveLength(1);

@@ -15,6 +15,7 @@ import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { MarkWords } from "@/lib/mark-words";
+import type { MarkCounter } from "@/lib/survey-tool-marks";
 
 export type ExportLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
 
@@ -226,10 +227,22 @@ export type ExportImage = {
   opacity: number;
 };
 
+/** A Counter pin: a filled drop with its number, as counter-pin.tsx draws it. */
+export type ExportCounter = {
+  type: "counter";
+  id: string;
+  points: PctPoint[];
+  counter: MarkCounter;
+  pinColor: string;
+  pinOpacity: number;
+  numberColor: string;
+};
+
 export type ExportAnnotation = (
   | ExportInk
   | ExportImage
   | ExportStamp
+  | ExportCounter
   | ExportMeasureLabel
   | ExportDimension
   | ExportPolygon

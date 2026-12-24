@@ -21,6 +21,7 @@ export const DEFAULT_TOOL_KEYS = {
   k: "shape-polyline",
   l: "shape-line",
   a: "shape-arrow",
+  c: "counter",
   t: "text",
   q: "callout",
 } as const satisfies Record<string, ToolId>;

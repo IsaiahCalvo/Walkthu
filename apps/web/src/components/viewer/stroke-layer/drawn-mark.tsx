@@ -27,6 +27,7 @@ import {
   textBoxCloudFillSvgPath,
   textBoxCloudSvgPath,
 } from "./shape-decor";
+import { CounterPin } from "../counter/counter-pin";
 import { ellipseSvgPath, rectSvgPath, segmentsToSvgPath } from "./stroke-path";
 import { TEXT_BOX_LINE_HEIGHT, textBoxRingFrame, withFittedTextBoxHeight } from "./text-box-layout";
 
@@ -268,6 +269,22 @@ export function DrawnMark({
           </div>
         </foreignObject>
         </g>
+      </g>
+    );
+  }
+  if (stroke.counter && geometry?.type === "centerline") {
+    return (
+      <g data-mark-layer={markLayer} data-picked-ink={pickedInk}>
+        <CounterPin stroke={stroke} width={pageRect.w} height={pageRect.h} annotationId={id} />
+        <path
+          data-annotation-id={id}
+          data-annotation-points={strokePointsDataAttribute(stroke.points)}
+          data-annotation-stroke-width={stroke.widthPx}
+          d={segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)}
+          stroke="none"
+          fill="none"
+          style={{ pointerEvents: "none" }}
+        />
       </g>
     );
   }

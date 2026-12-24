@@ -1,3 +1,4 @@
+import { counterDrawing, counterOutline } from "@/lib/counter-marks";
 import { calloutHeadParts, pathArrowheads, type ArrowheadPart } from "@/lib/markup-geometry/arrowheads";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { variableWidthPreviewD } from "@/lib/markup-geometry/pen-types";
@@ -107,6 +108,12 @@ function buildHitPaths(stroke: CanonicalAnnotationStroke, w: number, h: number, 
         }
       }
     }
+    return paths;
+  }
+  const pin = stroke.counter ? counterDrawing(stroke, { width: w, height: h }) : null;
+  if (pin) {
+    // The whole drop, tail and all.
+    addChain(counterOutline(pin), 0, true, "nonzero");
     return paths;
   }
   stroke = withFittedTextBoxHeight(stroke, w, h);

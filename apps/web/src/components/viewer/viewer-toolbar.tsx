@@ -47,6 +47,7 @@ import {
   HatchControl,
   StyleControl,
 } from "./annotation-tool-dock";
+import { CounterSettings } from "./counter/counter-settings";
 import { TextToolSettings } from "./text-tool-settings";
 import { MoreDots, PhoneSelectStrip, PhoneToolStrip } from "./phone-tool-strip";
 import { useTextTyping } from "./text-typing-store";
@@ -86,6 +87,7 @@ export type ToolId =
   | "text"
   | "callout"
   | "stamp"
+  | "counter"
   | "text-highlight"
   | ShapeToolId
   | PathToolId
@@ -103,6 +105,7 @@ export const VIEWER_TOOLS: Array<{
     | "survey-text"
     | "survey-callout"
     | "stamp"
+    | "counter"
     | "text-highlight"
     | ShapeToolId
     | PathToolId
@@ -195,6 +198,7 @@ export const VIEWER_TOOLS: Array<{
   { id: "measure-polylength", icon: "measure-polylength", label: "Polylength", ariaLabel: "Measure polylength tool" },
   { id: "measure-wall-area", icon: "measure-wall-area", label: "Wall area", ariaLabel: "Measure wall area tool" },
   { id: "measure-volume", icon: "measure-volume", label: "Volume", ariaLabel: "Measure volume tool" },
+  { id: "counter", icon: "counter", label: "Counter", ariaLabel: "Counter tool" },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -266,6 +270,7 @@ const SURVEY_TOOL_ICON: Partial<Record<IconName | GroupIconName, string>> = {
   "measure-polylength": "measure-polylength",
   "measure-wall-area": "measure-wall-area",
   "measure-volume": "measure-volume",
+  counter: "counter",
   "survey-text": "text-box",
   "survey-callout": "callout",
   stamp: "stamp",
@@ -324,8 +329,11 @@ const MEASURE_ROW: readonly ToolId[] = [
   "measure-wall-area",
   "measure-volume",
   "measure-angle",
+  "counter",
 ];
-const MEASURE_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureTool(tool.id));
+/** The Counter sits in the Measure row, as Survey's. */
+const isMeasureGroupTool = (tool: ToolId) => isMeasureTool(tool) || tool === "counter";
+const MEASURE_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureGroupTool(tool.id));
 const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["stamp"] as ToolId[]).includes(tool.id),
 );
@@ -515,7 +523,7 @@ export function ViewerToolbar({
     : Object.values(markups.annotationsByPage).flat().filter((mark) => markups.selectedIds.has(mark.id)),
   [markups.annotationsByPage, markups.selectedIds, suiteMatch]);
   const opacityMarks = pickedMarks.filter(({ id, stroke }) =>
-    !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image);
+    !id.startsWith("optimistic-") && !stroke.locked && (!stroke.measure || stroke.shape?.kind === "polygon") && !stroke.text && !stroke.textMarkup && !stroke.image && !stroke.counter);
   // The PDF's own marks take the row's settings too, alone or with yours, as in
   // Survey: on a phone too, on its strip and in the "…" sheet.
   const pickedPdf = usePickedPdfMarks(activeViewer.walkthroughId ?? "");
@@ -535,7 +543,9 @@ export function ViewerToolbar({
   // tool on: that box is what the user sees Bold on.
   const editingText = Boolean(selectedStrokeStyle?.editing);
   const textTyping = useTextTyping();
-  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || several !== null)) || editingText;
+  const pickedCounter = pickedMarks.length === 1 && pickedPdf.count === 0 && pickedMarks[0]!.stroke.counter && !pickedMarks[0]!.stroke.locked
+    ? pickedMarks[0]! : null;
+  const strokePicked = (selecting && (Boolean(selectedStrokeStyle) || several !== null || pickedCounter !== null)) || editingText;
   const nodePicked = selecting && hasPickedNode && !strokePicked;
   const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
@@ -546,13 +556,15 @@ export function ViewerToolbar({
           "text"
         : selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
           ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
-    : pickCount > 1
+    : pickedCounter && selecting
+      ? "counter"
+      : pickCount > 1
       ? (selecting && !railColumn ? sharedPickTool(pickedMarks, pdfPaint) : null)
       : importedShapeTool;
   // A pick opens its own tools' row; on the phone's rail it opens none, as Survey's.
   const contextTool = (railColumn ? undefined : VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id) ?? activeTool;
   const rowHeld = contextTool === "pan" ? heldRow : null;
-  const activeGroup = isMeasureTool(contextTool) || rowHeld === "measure"
+  const activeGroup = isMeasureGroupTool(contextTool) || rowHeld === "measure"
     ? "measure"
     : INSERT_TOOLS.some((tool) => tool.id === contextTool) || rowHeld === "insert"
       ? "insert"
@@ -589,7 +601,7 @@ export function ViewerToolbar({
     if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
     if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
-    if (isMeasureTool(toolId)) setLastMeasureTool(toolId);
+    if (isMeasureGroupTool(toolId)) setLastMeasureTool(toolId);
     // The Stamp card closes on a second press of its button, back to its row.
     if (toolId === "stamp" && activeTool === "stamp") {
       openInsertRow();
@@ -663,7 +675,7 @@ export function ViewerToolbar({
     activeTool === "callout" ||
     activeTool === "text-highlight" ||
     isShapeGroupTool(activeTool) ||
-    isMeasureTool(activeTool)
+    isMeasureGroupTool(activeTool)
   );
   // Marks of more than one kind borrow no group's tools: Select's own stay (Survey).
   // So does a PDF's own mark on the page's words, which no tool here draws.
@@ -765,7 +777,8 @@ export function ViewerToolbar({
   };
   const groupSheet = useGroupSheetBinding(isPhone && strokePicked && !selectedStrokeStyle ? several : null, requestGroupStyle);
   const phonePickedOn = isPhone && strokePicked && Boolean(selectedStrokeStyle || groupSheet) && !annotationToolOn;
-  const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn);
+  // The Counter's strip holds all it has, so it needs no sheet.
+  const phoneMoreOn = isPhone && (annotationToolOn || phonePickedOn) && activeTool !== "counter";
   const sheetTool = phonePickedOn ? groupSheet?.values.tool ?? pickedTool ?? "pen" : activeTool;
   const [moreFor, setMoreFor] = useState<string | null>(null);
   const [sheetTab, setSheetTab] = useState<ToolSheetTab>("shape");
@@ -1079,6 +1092,13 @@ export function ViewerToolbar({
         {nodePicked ? <div ref={setToolbarSlot} /> : null}
         {phoneMoreOn ? (
           <PhoneToolStrip key={sheetTool} binding={sheetBinding} picked={phonePickedOn} editing={typingBox} />
+        ) : (activeTool === "counter" || (strokePicked && pickedCounter)) && activeViewer.walkthroughId ? (
+          <CounterSettings
+            walkthroughId={activeViewer.walkthroughId}
+            picked={pickedCounter}
+            armed={activeTool === "counter"}
+            onArm={() => handleClick("counter")}
+          />
         ) : annotationToolOn ? (
           <AnnotationToolDock activeTool={dockTool} placement="command-bar" />
         ) : null}

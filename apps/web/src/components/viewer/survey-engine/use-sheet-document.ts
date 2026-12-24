@@ -148,6 +148,7 @@ export function useSheetDocument({
   engine,
   layout,
   onPagesLoaded,
+  keepPreviews = true,
 }: {
   floors: readonly FloorRecord[];
   /** The engine's pdf.js, loaded with the engine (null until then). */
@@ -160,6 +161,8 @@ export function useSheetDocument({
     addedPages: readonly AddedPage[];
   };
   onPagesLoaded: (floorId: string, pageCount: number) => void;
+  /** False keeps no small pictures of the pages on this device. */
+  keepPreviews?: boolean;
 }): { document: SheetDocument | null; states: Readonly<Record<string, FloorOpenState>> } {
   const files = useMemo(() => floorFiles(floors), [floors]);
   const [docs, setDocs] = useState<ReadonlyMap<string, PdfDocLike>>(() => new Map());
@@ -303,8 +306,8 @@ export function useSheetDocument({
     const fingerprint = pages
       .map((spec) => `${spec.key}@${spec.turn ?? 0}`)
       .join("|");
-    return createSheetDocument({ pages, floorDocs: docs, floorImages: images, fingerprint });
-  }, [docs, images, specs, states]);
+    return createSheetDocument({ pages, floorDocs: docs, floorImages: images, fingerprint, keepPreviews });
+  }, [docs, images, keepPreviews, specs, states]);
 
   return { document, states };
 }

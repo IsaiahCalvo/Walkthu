@@ -65,6 +65,7 @@ import { refuseNodeTool } from "../viewer-interaction";
 import { EngineCanvasLayer } from "./engine-canvas-layer";
 import { useEngineNavigation } from "./use-engine-navigation";
 import { useInitialEngineSession, usePersistEngineSession } from "./engine-session";
+import { registerOpenSheet } from "./open-sheets";
 import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
 import type { SheetDocument } from "./sheet-document";
@@ -222,7 +223,10 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     engine: ENGINE_MODULE,
     layout: pageLayout,
     onPagesLoaded: handlePagesLoaded,
+    // Nothing of a shared link stays on the visitor's device.
+    keepPreviews: modeProp !== "readonly",
   });
+  useEffect(() => (sheet ? registerOpenSheet(sheet) : undefined), [sheet]);
   const { keepView } = nav;
   useLayoutEffect(() => {
     if (sheetRef.current && sheetRef.current !== sheet) keepView();
