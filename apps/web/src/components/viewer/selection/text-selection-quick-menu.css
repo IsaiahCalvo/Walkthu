@@ -5,7 +5,7 @@
  */
 .text-selection-quick-menu {
   position: fixed;
-  z-index: 900;
+  z-index: 100;
   display: flex;
   align-items: center;
   gap: 2px;

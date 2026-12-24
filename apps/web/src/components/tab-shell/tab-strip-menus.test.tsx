@@ -43,7 +43,7 @@ describe("the tab right click menu", () => {
       "Close tab",
       "Close other tabs",
       "Close all tabs",
-      "Export",
+      "Download",
       "Rename document",
     ]);
   });
@@ -62,10 +62,10 @@ describe("the tab right click menu", () => {
     expect(screen.getByRole("menuitem", { name: "Close other tabs" })).toHaveProperty("disabled", true);
   });
 
-  it("brings the document forward and asks for its export menu", () => {
+  it("brings the document forward and asks for its download", () => {
     const { onActivateWalkthrough } = renderStrip();
     openMenu("Roof");
-    fireEvent.click(screen.getByRole("menuitem", { name: "Export" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Download" }));
     expect(onActivateWalkthrough).toHaveBeenCalledWith("b", 2);
     expect(takeWalkExportAsk("a")).toBe(false);
     expect(takeWalkExportAsk("b")).toBe(true);

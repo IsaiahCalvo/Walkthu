@@ -5,7 +5,7 @@
 // opened the dialog, Tab wraps inside it, and the View card comes after its
 // button, so Tab from View goes into it.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPortal } from "react-dom";
 import { useDialogFocus, useModalTrap } from "./dialog-focus";
@@ -111,6 +111,27 @@ describe("a native modal dialog (#951, tester on 956)", () => {
       HTMLDialogElement.prototype.close = close;
       opener.remove();
     }
+  });
+});
+
+describe("where focus lands in a modal dialog (KAL-1001)", () => {
+  function Modal({ children }: { children: ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useModalTrap(ref);
+    return <div ref={ref} role="dialog"><button type="button">Close</button>{children}</div>;
+  }
+
+  it("goes to the first field, so a Rename box can be typed in at once", () => {
+    render(<Modal><input aria-label="Name" /></Modal>);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Name" }));
+  });
+
+  it("goes to the marked control when there is one, else to the first button", () => {
+    const { unmount } = render(<Modal><input aria-label="Name" /><button type="button" data-autofocus="">Save</button></Modal>);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save" }));
+    unmount();
+    render(<Modal><button type="button">OK</button></Modal>);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
   });
 });
 

@@ -97,10 +97,11 @@ export function openDialogCount(): number {
  * The whole focus contract of a modal dialog, as Survey's useFocusTrap gives
  * DialogCard: while it is up, Tab and Shift+Tab wrap inside `containerRef`
  * (only the topmost dialog answers, so a dialog over a dialog keeps Tab); if
- * nothing inside has focus once it is shown, the first control (or
- * `[data-autofocus]`) takes it; when it goes, focus goes back to what had it
- * before it opened, unless focus has already moved on to something else that
- * is still on the page (a dialog that hands over to the next one).
+ * nothing inside has focus once it is shown, `[data-autofocus]` takes it, else
+ * the first field to type in, else the first control; when it goes, focus goes
+ * back to what had it before it opened, unless focus has already moved on to
+ * something else that is still on the page (a dialog that hands over to the
+ * next one).
  *
  * The opener is noted in the first render, before any effect of the dialog's
  * own (a field it focuses on mount) has moved focus in.
@@ -114,7 +115,11 @@ export function useModalTrap(containerRef: RefObject<HTMLElement | null>) {
     const moveIn = () => {
       const container = containerRef.current;
       if (!container || container.contains(document.activeElement)) return;
-      const target = container.querySelector<HTMLElement>("[data-autofocus]") ?? tabStops(container)[0];
+      const stops = tabStops(container);
+      const target =
+        container.querySelector<HTMLElement>("[data-autofocus]") ??
+        stops.find((stop) => /^(INPUT|TEXTAREA|SELECT)$/.test(stop.tagName)) ??
+        stops[0];
       target?.focus({ preventScroll: true });
     };
     // What a leaving dialog held is not where focus goes back to.

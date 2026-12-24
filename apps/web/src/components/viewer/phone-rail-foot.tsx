@@ -11,6 +11,8 @@ import { leavingProps, useExitPresence } from "./use-exit-presence";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { ACTION_ICONS } from "@/components/ui/action-icons";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
+import { HistoryGlyph } from "./floor-rail-foot";
+import { readPhoneDockHub } from "./phone-dock-store";
 import { PhoneRailAccount, usePhoneWalkFrame } from "./phone-walk-frame";
 import { MarksEye } from "./view-tool-buttons";
 import { useViewerMode } from "./viewer-mode";
@@ -27,7 +29,7 @@ import { toolIconMask } from "./survey-tool-icons";
  * with (Pencil or Touch, or Stylus only) and Hold to shape. Under them, as
  * Survey's: Hide marks, and Rename (a phone has no tab to rename). A file kept
  * on this device says so first; an open walk's save status is the dot on your
- * picture, under More.
+ * picture, under More and History.
  */
 export function PhoneRailFoot({
   walkthroughId,
@@ -59,6 +61,20 @@ export function PhoneRailFoot({
         />
       ) : null}
       {canDraw ? <PhoneMoreMenu walkthroughId={walkthroughId} title={title} /> : null}
+      {canDraw ? (
+        <span className="inline-flex" data-tip="History" data-tip-side="right">
+          <button
+            type="button"
+            data-testid="phone-rail-history"
+            aria-label="History"
+            disabled={!activeFloorId}
+            onClick={() => readPhoneDockHub(walkthroughId)?.showHistory?.()}
+            className={PHONE_RAIL_BUTTON}
+          >
+            <HistoryGlyph size={20} />
+          </button>
+        </span>
+      ) : null}
       <PhoneRailAccount walkthroughId={walkthroughId} />
     </div>
   );

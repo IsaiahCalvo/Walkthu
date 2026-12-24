@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetBackLayersForTests } from "@/lib/back-layer";
 import { FloorRail } from "./floor-rail";
-import { PhoneMoreMenu } from "./phone-rail-foot";
+import { PhoneMoreMenu, PhoneRailFoot } from "./phone-rail-foot";
 import { PHONE_RAIL_WIDTH, railMenuBottom, railMenuMaxHeight } from "./phone-rail-look";
 import { setDrawInputSetting } from "./stroke-layer/draw-input-settings";
 
@@ -90,6 +90,22 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     expect(screen.getByTestId("phone-dock-hub")).toBeTruthy();
     expect(screen.getByTestId("foot")).toBeTruthy();
     expect(screen.queryByTestId("phone-left-rail-toggle")).toBeNull();
+  });
+
+  it("opens History in the sheet from the rail's foot, under More, as Survey's", () => {
+    setPhone(true);
+    render(rail(<PhoneRailFoot walkthroughId="w" title="W" floors={[]} activeFloorId="f" canShare={false} canDraw />));
+    const names = within(screen.getByTestId("phone-rail-foot")).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(names.slice(0, 2)).toEqual(["More document options", "History"]);
+    fireEvent.click(screen.getByTestId("phone-rail-history"));
+    expect(screen.getByTestId("phone-dock-hub").getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("floor-rail-sheet").getAttribute("aria-label")).toBe("History");
+    // Its own sheet: no hub tabs, and the pill still names the hub's last tab.
+    expect(screen.queryByTestId("phone-hub-tabs")).toBeNull();
+    expect(screen.getByTestId("phone-dock-hub").textContent).toBe("Pages");
+    fireEvent.click(screen.getByTestId("phone-dock-hub"));
+    expect(screen.getByTestId("floor-rail-sheet").getAttribute("aria-label")).toBe("Pages");
+    expect(screen.getByTestId("phone-dock-hub").getAttribute("aria-expanded")).toBe("true");
   });
 
   it("keeps Share and More on a phone while the walk has no pages yet, with no panel tabs", () => {

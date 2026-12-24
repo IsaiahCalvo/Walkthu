@@ -7,7 +7,8 @@
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 900;
+  /* Over the drawing's own bars (96), under every window (120 and up). */
+  z-index: 100;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -117,7 +118,7 @@ body:has(.phone-sheet:not([hidden])) .selection-quick-bar,
 
 .selection-quick-bar__popover {
   position: fixed;
-  z-index: 1000;
+  z-index: 101;
   left: 50%;
   translate: -50% 0;
   display: flex;

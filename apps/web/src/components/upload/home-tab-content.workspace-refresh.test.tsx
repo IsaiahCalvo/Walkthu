@@ -175,7 +175,11 @@ describe("HomeTabContent Workspace team list refresh (#594)", () => {
     });
 
     // Remove teammate
-    const removeButton = screen.getByRole("button", { name: "Remove" });
+    const removeButton = screen.getByRole("button", { name: "Remove" }) as HTMLButtonElement;
+    // The button is off until the role change has settled, and a click on it then does nothing.
+    await waitFor(() => {
+      expect(removeButton.disabled).toBe(false);
+    });
     fireEvent.click(removeButton);
     // It asks first, as Survey's does.
     const ask = (await screen.findByText("Remove teammate@company.test?")).closest("dialog, [role=dialog], [role=alertdialog]") as HTMLElement;

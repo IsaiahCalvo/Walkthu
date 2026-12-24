@@ -574,6 +574,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
               onPageLocationSaved={rememberPageLocation}
               pageOrder={pageOrder.order}
               walkthroughId={initialData.id}
+              walkName={initialData.name}
               floors={initialData.floors}
               nodes={initialData.nodes}
               nodeTypes={initialData.nodeTypes}
@@ -609,7 +610,8 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-            <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+            {/* An open card of the right rail stands over the left panel (z-91), as Survey's. */}
+            <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip has-[[data-testid=fit-menu]]:z-[92] has-[[data-testid=fit-menu]]:overflow-x-visible">
               <DocumentLockedNote lock={lock} />
               <div
                 ref={setSubRowPortalTarget}

@@ -241,4 +241,14 @@ describe("page order in exported PDFs", () => {
     expect(duplicate.lookup(PDFName.of("BS"), PDFDict).lookup(PDFName.of("D"))?.toString()).toBe("[ 11 4 2 4 ]");
     expect(result.audit.removed).toBe(1);
   });
+
+  it("prints a template page's lines, and leaves a plain blank page empty", async () => {
+    const added = (n: number, more: object) => ({ floorId, assetId, pageIndex: 1_000_000 + n, sourcePageIndex: 0, blank: true as const, ...more });
+    const bytes = await bakeAnnotationsIntoPdf(await threePagePdf(), {}, {
+      pageLayout: { floorId, assetId, order: [{ floorId, assetId, pageIndex: 0 }, added(1, { paper: "notebook" }), added(2, {}), added(3, { paper: "a-paper-from-later" })] },
+    });
+    const pages = (await PDFDocument.load(bytes as Uint8Array)).getPages();
+    expect(pages.map((page) => page.getSize())).toEqual([205, 205, 205, 205, 205, 207].map((width) => ({ width, height: 300 })));
+    expect(pages.slice(1, 4).map((page) => Boolean(page.node.Contents()))).toEqual([true, false, false]);
+  });
 });

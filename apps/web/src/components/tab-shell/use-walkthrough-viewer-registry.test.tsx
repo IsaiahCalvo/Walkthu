@@ -135,6 +135,25 @@ describe("useWalkthroughViewerRegistry", () => {
     removeClose();
   });
 
+  it("says at once that a walk is in Archive, and asks again when its tab is pressed again", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ reason: "archived" }, { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { result, rerender } = renderHook(
+      ({ active }: { active: string | null }) =>
+        useWalkthroughViewerRegistry({ tabs: [], activeWalkthroughId: active }),
+      { initialProps: { active: "walk-1" as string | null } },
+    );
+    await act(async () => {
+      await result.current.warmWalkthrough("walk-1");
+    });
+    expect(result.current.goneWalkthroughs.get("walk-1")).toBe("archived");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    rerender({ active: null });
+    await act(async () => rerender({ active: "walk-1" }));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("does not resurrect a viewer when a pending warm resolves after close", async () => {
     let resolveFetch: (response: Response) => void = () => {
       throw new Error("warm request was not started");

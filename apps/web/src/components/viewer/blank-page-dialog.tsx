@@ -1,39 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { DialogScrim } from "@/components/dialog-presence";
+import { ValueSelect } from "@/components/ui/value-select";
+import { PAGE_SIZE_PRESETS, presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
 import { DialogCloseButton } from "../dialog-close-button";
 import {
   DIALOG_BODY,
   DIALOG_CARD,
   DIALOG_FOOT,
   DIALOG_HEAD,
-  DIALOG_INPUT,
   DIALOG_LABEL,
-  DIALOG_SUB,
   DIALOG_TITLE,
   buttonClass,
 } from "../dialog-look";
-import { DialogScrim } from "@/components/dialog-presence";
-import { PICK_OFF, PICK_ON } from "../upload/home/home-control-classes";
-import { createPortal } from "react-dom";
-import { PAGE_SIZE_PRESETS, presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
+import { ChoiceRow, ORIENTATIONS } from "../upload/home/new-document-dialog";
 
-const FONT_FAMILY =
-  "var(--font-geist-sans), system-ui, sans-serif";
 const SAME = "same";
+const SIZE_OPTIONS = [
+  { value: SAME, label: "Same as this page" },
+  ...PAGE_SIZE_PRESETS.map((preset) => ({ value: preset.id, label: `${preset.label} (${preset.note})` })),
+];
+const PLACES = [
+  { id: "before", label: "Above" },
+  { id: "after", label: "Below" },
+] as const;
 
 /**
- * Survey's Insert blank page picker: a paper size (or this page's size), an
- * orientation and a side. The page is added when the user presses Add.
+ * Survey's Add blank page window (BlankPageDialog.jsx): a paper size (or this
+ * page's size), which way up, and above or below the page the menu acted on.
  */
 export function BlankPageDialog({
-  pageLabel,
   defaultPosition = "after",
   onAdd,
   onClose,
 }: {
-  /** e.g. "Page 3", for the title. */
-  pageLabel: string;
   defaultPosition?: "before" | "after";
   onAdd: (
     position: "before" | "after",
@@ -44,19 +46,9 @@ export function BlankPageDialog({
   const [sizeId, setSizeId] = useState(SAME);
   const [orientation, setOrientation] = useState<PageOrientation>("portrait");
   const [position, setPosition] = useState(defaultPosition);
-  const ref = useRef<HTMLDivElement | null>(null);
-  // Escape, Tab and the hand-back of focus are the dialog shell's (DialogScrim).
-  useEffect(() => {
-    ref.current?.querySelector<HTMLSelectElement>("select")?.focus();
-  }, []);
-
   const same = sizeId === SAME;
-  // A segmented pick, as Settings and Survey draw them.
-  const choice = (selected: boolean) =>
-    `h-7 flex-1 px-2.5 text-[12px] disabled:cursor-not-allowed disabled:text-[var(--text-off)] [&+&]:border-l [&+&]:border-[var(--rule-strong)] ${
-      selected ? `${PICK_ON} font-semibold` : PICK_OFF
-    }`;
-  const group = "mb-3 flex overflow-hidden rounded-[6px] border border-[var(--rule-strong)] bg-[var(--paper-deep)]";
+
+  // Escape, Tab and the focus are the dialog shell's (DialogScrim).
   return createPortal(
     <DialogScrim
       onClose={onClose}
@@ -65,93 +57,35 @@ export function BlankPageDialog({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div
-        ref={ref}
+      <form
         role="dialog"
         aria-modal="true"
         aria-label="Add blank page"
         data-blank-page-dialog=""
         className={`${DIALOG_CARD} max-w-[340px]`}
-        style={{ fontFamily: FONT_FAMILY }}
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          onClose();
+          onAdd(position, same ? undefined : presetPageSizePt(sizeId, orientation) ?? undefined);
+        }}
       >
         <div className={DIALOG_HEAD}>
-          <div className="min-w-0">
-            <div className={DIALOG_TITLE}>Add blank page</div>
-            <div className={DIALOG_SUB}>Next to {pageLabel}</div>
+          <h2 className={DIALOG_TITLE}>Add blank page</h2>
+          <DialogCloseButton onClick={onClose} touchTarget />
+        </div>
+        <div className={`${DIALOG_BODY} grid gap-3.5`}>
+          <div>
+            <span className={`${DIALOG_LABEL} mb-1.5 block`} aria-hidden="true">Size</span>
+            <ValueSelect label="Size" value={sizeId} options={SIZE_OPTIONS} onChange={setSizeId} />
           </div>
-          <DialogCloseButton onClick={onClose} />
-        </div>
-        <div className={DIALOG_BODY}>
-        <label className={`${DIALOG_LABEL} mb-1.5 block`} htmlFor="blank-page-size">
-          Size
-        </label>
-        <select
-          id="blank-page-size"
-          value={sizeId}
-          onChange={(event) => setSizeId(event.target.value)}
-          className={`${DIALOG_INPUT} mb-3 cursor-pointer`}
-        >
-          <option value={SAME}>Same as this page</option>
-          {PAGE_SIZE_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.label} ({preset.note})
-            </option>
-          ))}
-        </select>
-        <div className={`${DIALOG_LABEL} mb-1.5`}>Orientation</div>
-        <div role="radiogroup" aria-label="Orientation" className={group}>
-          {(["portrait", "landscape"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={!same && orientation === value}
-              disabled={same}
-              data-active={!same && orientation === value}
-              className={choice(!same && orientation === value)}
-              onClick={() => setOrientation(value)}
-            >
-              {value === "portrait" ? "Portrait" : "Landscape"}
-            </button>
-          ))}
-        </div>
-        <div className={`${DIALOG_LABEL} mb-1.5`}>Where</div>
-        <div role="radiogroup" aria-label="Where" className={group.replace("mb-3 ", "")}>
-          {(["before", "after"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={position === value}
-              data-active={position === value}
-              className={choice(position === value)}
-              onClick={() => setPosition(value)}
-            >
-              {value === "before" ? "Above" : "Below"}
-            </button>
-          ))}
-        </div>
+          <ChoiceRow label="Orientation" options={ORIENTATIONS} value={same ? null : orientation} onChange={setOrientation} disabled={same} />
+          <ChoiceRow label="Where" options={PLACES} value={position} onChange={setPosition} />
         </div>
         <div className={DIALOG_FOOT}>
-          <button
-            type="button"
-            className={buttonClass("ghost")}
-            onClick={onClose}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={buttonClass("primary")}
-            onClick={() => {
-              onClose();
-              onAdd(position, same ? undefined : presetPageSizePt(sizeId, orientation) ?? undefined);
-            }}
-          >
-            Add page
-          </button>
+          <button type="button" className={buttonClass("ghost")} onClick={onClose}>Cancel</button>
+          <button type="submit" className={buttonClass("primary")}>Add page</button>
         </div>
-      </div>
+      </form>
     </DialogScrim>,
     document.body,
   );

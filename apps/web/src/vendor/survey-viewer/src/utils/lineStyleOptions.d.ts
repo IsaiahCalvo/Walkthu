@@ -3,3 +3,5 @@
 export function dashForLineStyle(style: string | undefined): number[] | null;
 /** One of the styles' own runs, grown for a line this many points wide. Null for no dash. */
 export function growDash(dash: readonly number[] | null | undefined, strokeWidth: number): number[] | null;
+/** The line style a stored dash run is, as Survey reads it back. */
+export function lineStyleForDash(dash: readonly number[] | null | undefined, strokeWidth?: number): string;

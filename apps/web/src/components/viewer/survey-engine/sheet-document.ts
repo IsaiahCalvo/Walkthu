@@ -8,11 +8,12 @@
 // floor can be a photo, so this builds that document object:
 //   - a page of a floor's PDF is that file's own page (nothing parsed twice),
 //     turned by the page's view turn;
-//   - a blank page draws white at its picked size;
+//   - a blank page draws white at its picked size, with its paper's lines;
 //   - a photo floor is one page that draws the photo.
 // A new object is made whenever the pages, their order or their turns change,
 // and the engine lays the new one out (its raster cache keys on the object).
 
+import { composeTransforms, drawPaperOnCanvas, pagePaperMarks } from "@/vendor/survey-viewer/src/utils/blankPagePaper.js";
 import { normalizeQuarterTurn, type QuarterTurn } from "./coords";
 
 /** The part of a pdf.js document this uses. */
@@ -54,6 +55,8 @@ export type SheetPageSpec =
       /** The picked size; without one the page takes its source page's size. */
       widthPt?: number;
       heightPt?: number;
+      /** The paper whose lines it shows (Survey's Template page). */
+      paper?: string;
       sourcePageIndex?: number;
       turn?: number;
     }
@@ -194,7 +197,9 @@ function makeDrawnPage(
   height: number,
   turn: QuarterTurn,
   image: SheetImage | null,
+  paper?: string,
 ): PdfPageLike {
+  const lines = paper ? pagePaperMarks(paper, { width, height }) : [];
   const page: PdfPageLike = {
     pageNumber,
     rotate: turn,
@@ -211,6 +216,10 @@ function makeDrawnPage(
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+          if (lines.length) {
+            const own = Array.isArray(transform) && transform.length === 6 ? transform : [1, 0, 0, 1, 0, 0];
+            drawPaperOnCanvas(ctx, lines, composeTransforms(own, viewport.transform));
+          }
           if (image) {
             if (Array.isArray(transform) && transform.length === 6) {
               ctx.transform(transform[0], transform[1], transform[2], transform[3], transform[4], transform[5]);
@@ -278,13 +287,13 @@ export function createSheetDocument({
     const turn = normalizeQuarterTurn(spec.turn ?? 0);
     if (spec.kind === "blank") {
       if (spec.widthPt && spec.heightPt) {
-        return Promise.resolve(makeDrawnPage(pageNumber, spec.widthPt, spec.heightPt, turn, null));
+        return Promise.resolve(makeDrawnPage(pageNumber, spec.widthPt, spec.heightPt, turn, null, spec.paper));
       }
       const source = floorDocs.get(spec.floorId);
-      if (!source) return Promise.resolve(makeDrawnPage(pageNumber, 612, 792, turn, null));
+      if (!source) return Promise.resolve(makeDrawnPage(pageNumber, 612, 792, turn, null, spec.paper));
       return source.getPage((spec.sourcePageIndex ?? 0) + 1).then((page) => {
         const size = page.getViewport({ scale: 1 });
-        return makeDrawnPage(pageNumber, size.width, size.height, turn, null);
+        return makeDrawnPage(pageNumber, size.width, size.height, turn, null, spec.paper);
       });
     }
     if (spec.kind === "image") {

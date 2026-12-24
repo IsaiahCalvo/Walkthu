@@ -42,6 +42,7 @@ import { usePageOrderDisplay } from "../page-order-display";
 import { useCanvasPageActions } from "../canvas-page-actions";
 import { CanvasContextMenu, type CanvasMenuAction, type CanvasMenuItem } from "../canvas-context-menu";
 import { BlankPageDialog } from "../blank-page-dialog";
+import { TemplatePageDialog, addTemplatePage } from "../template-page-dialog";
 import type { SheetPageActions } from "../floor-rail-sheets-panel";
 import { useImportedPaste } from "./use-imported-paste";
 import { TOAST, TOAST_ACTION, TOAST_ERROR } from "@/components/toast-look";
@@ -52,7 +53,6 @@ import { hasPassedShapeDragThreshold } from "@/vendor/survey-viewer/src/utils/dr
 import { groupResizeMinimumScale } from "@/vendor/survey-viewer/src/utils/groupResize.js";
 import { MIN_RESIZE_PAGE_UNITS } from "@/vendor/survey-viewer/src/utils/resizeMinimum.js";
 import { isSelectionBarDocked, setSelectionBarDocked } from "@/vendor/survey-viewer/src/utils/selectionBarDock.js";
-import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { focusPanelBox } from "../properties-panel/focus-panel-box";
 import { canFlipMark, flipMarks } from "../selection/flip-marks";
 import { ApplyToPagesDialog } from "./apply-to-pages-dialog";
@@ -399,7 +399,10 @@ import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { withStampFormat } from "@/lib/stamp-layout";
 import { stampBoxPx } from "./text-box-layout";
 import { PLACE_STAMP_EVENT, stampStroke, type PlaceStampRequest } from "./stamp-tool";
-import { holdImage, libraryMark, type HeldMark, type LibraryItem } from "./held-mark";
+import { holdImage, libraryMark, type HeldMark, type LibraryItem, type SavedItem } from "./held-mark";
+import { placeSavedItem, savedItemSize, savedMarks } from "../library/library-on-page";
+import MarkLibrarySaveDialog from "@/vendor/survey-viewer/src/markLibrary/MarkLibrarySaveDialog.jsx";
+import type { LibraryPayload } from "../library/marks-to-library";
 import { HeldMarkLayer, type HeldMarkSize } from "./held-mark-layer";
 import { registerLibraryPlacer } from "@/vendor/survey-viewer/src/markLibrary/markLibraryPlacement.js";
 import { getPlayingAudioNote, subscribePlayingAudioNote } from "@/vendor/survey-viewer/src/utils/audioNote.js";
@@ -578,6 +581,11 @@ export type StrokeLayerProps = {
   /** Server-rendered annotations grouped by `${floorId}:${pageIndex}`. */
   annotationsByPage: Record<string, AnnotationRecord[]>;
 };
+
+/** A page's size in points; Letter's width for one not measured yet. */
+function pageSizeAt(spot: { page: { pageKey: string }; width: number; height: number }) {
+  return getMarkupPageSize(spot.page.pageKey) ?? { width: 612, height: (612 * spot.height) / spot.width };
+}
 
 export function StrokeLayer({
   viewportRef,
@@ -1748,13 +1756,11 @@ export function StrokeLayer({
 
   type PageSpot = NonNullable<ReturnType<typeof pageSpotAt>>;
   const heldStroke = useCallback((held: HeldMark, spot: PageSpot): AnnotationStroke | null => {
+    if (held.kind === "library") return null;
     if (held.kind === "stamp") {
       return stampStroke({ text: held.text, center: spot.center, pageWidth: spot.width, pageHeight: spot.height });
     }
-    const pageSizePt = getMarkupPageSize(spot.page.pageKey) ?? {
-      width: 612,
-      height: (612 * spot.height) / spot.width,
-    };
+    const pageSizePt = pageSizeAt(spot);
     const stroke = imageStroke({ image: held.image, center: spot.center, pageSizePt }) as AnnotationStroke | null;
     return (
       stroke && {
@@ -1796,12 +1802,25 @@ export function StrokeLayer({
     },
     update: handleStrokeUpdated,
   });
+  // What a library item needs of the page it lands on, read when it lands.
+  const landingScaleRef = useRef<(pageKey: string) => MeasureScale | null>(() => null);
   const placeHeldMark = useCallback(
     (held: HeldMark, spot: PageSpot) => {
+      if (held.kind === "library") {
+        const { pageKey } = spot.page;
+        void placeSavedItem(held.item, {
+          center: spot.center,
+          page: pageSizeAt(spot),
+          scale: landingScaleRef.current(pageKey),
+          pageNumber: pages.findIndex((page) => page.pageKey === pageKey) + 1,
+          place: (marks) => runMarkCommand("place-copies", [], { pageKey }, marks),
+        });
+        return;
+      }
       const stroke = heldStroke(held, spot);
       if (stroke) placeMark(spot.page, stroke);
     },
-    [heldStroke, placeMark],
+    [heldStroke, pages, placeMark, runMarkCommand],
   );
   const placeHeldMarkAt = useCallback(
     (held: HeldMark, clientX: number, clientY: number) => {
@@ -1816,6 +1835,16 @@ export function StrokeLayer({
   const heldMarkSizeAt = useCallback(
     (held: HeldMark, clientX: number, clientY: number): HeldMarkSize | null => {
       const spot = pageSpotAt(clientX, clientY);
+      if (spot && held.kind === "library") {
+        const matrix = svgScreenTransform(spot.svg) ?? { a: 1, b: 0, c: 0, d: 1 };
+        const page = pageSizeAt(spot);
+        const size = savedItemSize(held.item);
+        return {
+          width: (size.width / page.width) * spot.width * Math.hypot(matrix.a, matrix.b),
+          height: (size.height / page.height) * spot.height * Math.hypot(matrix.c, matrix.d),
+          angle: Math.round((Math.atan2(matrix.b, matrix.a) * 180) / Math.PI),
+        };
+      }
       const ring = spot && heldStroke(held, spot)?.points;
       const [p0, p1, , p3] = ring || [];
       if (!spot || !p0 || !p1 || !p3) return null;
@@ -1835,6 +1864,17 @@ export function StrokeLayer({
     },
     [heldStroke, pageSpotAt],
   );
+
+  /** The middle of the page being read: where Survey's library puts a tapped item. */
+  const middleOfPageInView = useCallback((): PageSpot | null => {
+    const page = pages.find((candidate) => candidate.pageKey === activePageKey) ?? pages[0];
+    const svg = page && document.querySelector<SVGSVGElement>(`svg[data-stroke-layer-page="${CSS.escape(page.pageKey)}"]`);
+    if (!page || !svg) return null;
+    const box = svg.getBoundingClientRect();
+    const width = svg.clientWidth || box.width;
+    const height = svg.clientHeight || box.height;
+    return width > 0 && height > 0 ? { page, svg, center: { xPct: 0.5, yPct: 0.5 }, width, height } : null;
+  }, [activePageKey, pages]);
 
   // A stamp tapped with a finger lands mid-view and is the pick, as in Survey.
   useEffect(() => {
@@ -1856,16 +1896,18 @@ export function StrokeLayer({
   // An audio note, or a signature tapped with a finger, lands mid-view the same way.
   useEffect(() => {
     if (!ownsActiveViewer) return;
-    return registerLibraryPlacer((item: LibraryItem, where: { center?: true; clientX?: number; clientY?: number }) => {
-      const spot = where.center
-        ? pageSpotAt(window.innerWidth / 2, window.innerHeight / 2)
-        : pageSpotAt(where.clientX ?? 0, where.clientY ?? 0);
+    return registerLibraryPlacer((item: LibraryItem | SavedItem, where: { center?: true; clientX?: number; clientY?: number }) => {
       const held = libraryMark(item);
+      const spot = where.center
+        ? held?.kind === "library"
+          ? middleOfPageInView()
+          : pageSpotAt(window.innerWidth / 2, window.innerHeight / 2)
+        : pageSpotAt(where.clientX ?? 0, where.clientY ?? 0);
       if (!spot || !held) return false;
       placeHeldMark(held, spot);
       return true;
     });
-  }, [ownsActiveViewer, pageSpotAt, placeHeldMark]);
+  }, [middleOfPageInView, ownsActiveViewer, pageSpotAt, placeHeldMark]);
 
   // Images on a page: the toolbar's picture waits on the pointer when it can
   // aim. A pasted one lands where the pointer is over a page, else mid-view.
@@ -1970,6 +2012,9 @@ export function StrokeLayer({
   }
   const scaleOfPage = (pageKey: string | null) =>
     (pageKey ? scaleRecords[pageKey]?.stroke.pageScale ?? pageMeasureScale(effectiveByPage[pageKey] ?? []) : null) ?? defaultScale;
+  useEffect(() => {
+    landingScaleRef.current = scaleOfPage;
+  });
   const [scaleStep, setScaleStep] = useState<{
     scale: MeasureScale;
     resetOwn: boolean;
@@ -2828,8 +2873,12 @@ function PageStrokeOverlay({
   const closeCanvasMenu = useCallback(() => setCanvasMenu(null), []);
   const [blankPicker, setBlankPicker] = useState(false);
   const closeBlankPicker = useCallback(() => setBlankPicker(false), []);
+  const [templatePicker, setTemplatePicker] = useState(false);
+  const closeTemplatePicker = useCallback(() => setTemplatePicker(false), []);
   // The marks waiting in the Apply to pages dialog.
   const [applyMarks, setApplyMarks] = useState<readonly AnnotationRecord[] | null>(null);
+  // The marks waiting in Survey's Save to library card.
+  const [librarySave, setLibrarySave] = useState<LibraryPayload | null>(null);
 
   const [pathDraft, setPathDraftState] = useState<PathDraft | null>(null);
   // Mirrors pathDraft for the tool-switch cleanup, which runs after the
@@ -6070,6 +6119,14 @@ function PageStrokeOverlay({
             }
           },
         },
+        {
+          label: "Save to library",
+          icon: "library",
+          onSelect: () => {
+            const payload = savedMarks(menuTargets, getMarkupPageSize(pageKey) ?? { width: 612, height: 792 });
+            if (payload) setLibrarySave(payload);
+          },
+        },
         ...(pagesShown > 1 && copies.length > 0
           ? [{ label: "Apply to pages…", icon: "pages" as const, onSelect: () => setApplyMarks(copies) }]
           : []),
@@ -6170,6 +6227,7 @@ function PageStrokeOverlay({
       onUnlockAll: whileShown(() => onMarkCommand("unlock", locked)),
       onSetScale: () => setScalePrompt({ draft: null, armLength: () => armTool("measure-length") }),
       onPickBlankSize: () => setBlankPicker(true),
+      onPickTemplate: () => setTemplatePicker(true),
     });
   }, [
     annotations,
@@ -7979,9 +8037,15 @@ function PageStrokeOverlay({
       ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (
         <BlankPageDialog
-          pageLabel="this page"
           onClose={closeBlankPicker}
           onAdd={(position, size) => pageActions.onInsertBlankPage?.(pageKey, position, size)}
+        />
+      ) : null}
+      {librarySave ? <MarkLibrarySaveDialog open payload={librarySave} onClose={() => setLibrarySave(null)} /> : null}
+      {templatePicker && pageActions?.canInsertTemplatePage ? (
+        <TemplatePageDialog
+          onClose={closeTemplatePicker}
+          onPick={(paper) => void addTemplatePage(pageActions, pageKey, paper)}
         />
       ) : null}
       {applyMarks ? (
@@ -8087,9 +8151,9 @@ function bigEnoughShape(
 
 function openMarkComment(annotation: AnnotationRecord): (() => void) | undefined {
   const floorId = annotation.floor_id;
-  // With no account the button is there and says what it needs, as Nodes do.
-  if (isDeviceWalkthrough(annotation.walkthrough_id)) return () => askForAccount("comments");
-  if (!floorId || annotation.id.startsWith("optimistic-")) return undefined;
+  if (!floorId) return undefined;
+  // With no account the Comments panel opens and says what it needs, as Survey's.
+  if (annotation.id.startsWith("optimistic-") && !isDeviceWalkthrough(annotation.walkthrough_id)) return undefined;
   return () => requestOpenComments({
     walkthroughId: annotation.walkthrough_id,
     annotationId: annotation.id,

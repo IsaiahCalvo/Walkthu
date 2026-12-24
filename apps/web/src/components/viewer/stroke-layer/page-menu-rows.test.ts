@@ -18,6 +18,7 @@ const base = {
   onUnlockAll: noop,
   onSetScale: noop,
   onPickBlankSize: noop,
+  onPickTemplate: noop,
 };
 const actions = (over: Partial<SheetPageActions> = {}): SheetPageActions => ({
   onMovePage: noop,
@@ -68,6 +69,16 @@ describe("the page's right-click menu", () => {
       "-",
       "Delete page",
     ]);
+  });
+
+  it("offers a template page where its lines can be saved", () => {
+    const onPickTemplate = vi.fn();
+    const rows = pageMenuRows({ ...base, onPickTemplate, pageActions: actions({ canInsertTemplatePage: true }) });
+    expect(words([find(rows, "Insert page")!])).toEqual([
+      { "Insert page": ["Blank page above", "Blank page below", "Blank page, pick size…", "Template page below"] },
+    ]);
+    press(rows, "Template page below");
+    expect(onPickTemplate).toHaveBeenCalledOnce();
   });
 
   it("shows Paste only when something is copied", () => {

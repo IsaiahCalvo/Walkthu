@@ -154,6 +154,7 @@ export function sheetPageSpecs({
         floorId,
         widthPt: extra.widthPt,
         heightPt: extra.heightPt,
+        paper: extra.paper,
         sourcePageIndex: extra.sourcePageIndex,
         turn,
       });
@@ -288,6 +289,7 @@ export function useSheetDocument({
             return;
           }
           setDocs((prev) => new Map(prev).set(file.floorId, doc));
+          setFailures((prev) => dropKey(prev, file.floorId));
           setStates((prev) => ({ ...prev, [file.floorId]: "open" }));
           onPagesLoadedRef.current(file.floorId, doc.numPages);
         },
@@ -318,7 +320,8 @@ export function useSheetDocument({
     session?.cancel();
     session?.destroy();
     openRef.current.delete(identity);
-    setFailures((prev) => dropKey(prev, floorId));
+    // A locked file's card stays up while its password is tried, as Survey's.
+    if (password === undefined) setFailures((prev) => dropKey(prev, floorId));
     setAttempt((value) => value + 1);
   }, []);
 
