@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { WalkthroughWave } from "../walkthrough-wave";
 import { formatDuration } from "./audio-recorder";
@@ -8,6 +8,7 @@ import {
 } from "./audio-carousel-model";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
 import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
+import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
 
 export function UploadingPlayer() {
   const barAmps = useMemo(() => deterministicEnvelope("uploading-recording", WAVE_BARS), []);
@@ -117,13 +118,23 @@ export function AudioPlayer({
   onSourceUnavailable?: () => void;
 }) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  // A recording that isn't saved yet has no path, and its own link lasts.
+  const saved = Boolean(item.storage_path);
+  const atMs = useRef(0);
+  const [seek, setSeek] = useState<{ ms: number } | null>(null);
   return (
     <div className="relative">
       <WalkthroughAudioPlayer
-        src={item.signedUrl ?? ""}
+        src={(saved ? steadyMediaLink(item) : item.signedUrl) ?? ""}
         seedKey={item.id}
         barCount={WAVE_BARS}
-        onSourceUnavailable={onSourceUnavailable}
+        onTimeUpdateMs={(ms) => { atMs.current = ms; }}
+        seekRequest={seek}
+        onSourceUnavailable={() => {
+          // The kept link ran out: the newest takes over, at the same second.
+          if (saved && dropSteadyMediaLink(item)) setSeek({ ms: atMs.current });
+          else onSourceUnavailable?.();
+        }}
         header={
           <div className="flex min-h-5 items-center justify-end">
             <WalkthroughSessionBadge startedAt={item.createdDuringRecordingStartedAt} className="mr-auto" />

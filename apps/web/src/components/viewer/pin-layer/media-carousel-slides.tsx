@@ -5,6 +5,7 @@ import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { CAROUSEL_THUMB_DELETE_X_CLASS } from "./carousel-styles";
 import type { PendingMediaUpload } from "./pin-state";
+import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
 import { WalkthroughSessionBadge } from "./walkthrough-session-badge";
 
 export function RealMediaSlide({
@@ -22,13 +23,19 @@ export function RealMediaSlide({
 }) {
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
+  const [, showNewerLink] = useState(0);
+  const link = steadyMediaLink(item) ?? "";
+  const onLinkFailed = () => {
+    if (dropSteadyMediaLink(item)) showNewerLink((n) => n + 1);
+  };
 
   const mediaNode = (
     <>
       {isImage && (
         <img
           key={item.id}
-          src={item.signedUrl ?? ""}
+          src={link}
+          onError={onLinkFailed}
           alt=""
           className={thumbClass}
           loading="eager"
@@ -37,7 +44,8 @@ export function RealMediaSlide({
       )}
       {isVideo && (
         <video
-          src={item.signedUrl ?? ""}
+          src={link}
+          onError={onLinkFailed}
           className={thumbClass}
           muted
           playsInline

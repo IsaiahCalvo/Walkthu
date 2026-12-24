@@ -6,6 +6,7 @@ import {
   type ViewRotation,
 } from "../page-view-rotation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
+import { nodeForClick } from "./nodes-here";
 import { usePinDrag } from "./pin-drag";
 import { isStrokeLayerTool } from "../stroke-layer/stroke-layer-model";
 import {
@@ -330,7 +331,7 @@ export function Pin({
     }
   }
 
-  function activatePin() {
+  function activatePin(at?: { x: number; y: number }) {
     // D-13: eraser tool — route to smart-delete handler; parent decides silent vs confirm.
     if (activeTool === "eraser") {
       onEraserClick?.(pinId);
@@ -340,8 +341,13 @@ export function Pin({
     // Phase 5 Plan 02 — also fire the playback seek hook on every click so a
     // pin click during playback jumps the playhead to that pin's audio_ranges
     // start. The parent decides whether the seek is a no-op (no range bound).
-    onPlaybackSeek?.(pinId);
+    const picked = at ? nodeForClick(pinId, at) : pinId;
+    onPlaybackSeek?.(picked);
     clearImportedSelection();
+    if (picked !== pinId) {
+      dispatch({ type: "POPUP_OPENED", pinId: picked });
+      return;
+    }
 
     if (isPopupOpen) {
       // D-02: single-click on a pin whose popup is already open closes it.
@@ -378,7 +384,7 @@ export function Pin({
       togglePinSelection(e.currentTarget, { shiftKey: e.shiftKey, altKey: e.altKey });
       return;
     }
-    activatePin();
+    activatePin({ x: e.clientX, y: e.clientY });
   }
 
   function onDoubleClick(e: React.MouseEvent) {

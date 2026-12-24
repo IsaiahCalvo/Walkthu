@@ -148,7 +148,7 @@ describe("the phone's slim left rail (Survey's mobile rail)", () => {
     render(rail());
     expect(screen.getByTestId("floor-rail-strip").className).toContain("phone:overflow-hidden");
     const tools = screen.getByTestId("phone-tool-rail");
-    expect(tools.className).toContain("min-h-0");
+    expect(tools.className).toContain("min-h-[112px]");
     expect(tools.className).toContain("flex-1");
     expect(tools.contains(screen.getByTestId("foot"))).toBe(false);
   });

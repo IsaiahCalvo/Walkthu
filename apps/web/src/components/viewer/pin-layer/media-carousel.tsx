@@ -20,6 +20,7 @@ import {
 } from "./media-carousel-model";
 import { PendingMediaSlide, RealMediaSlide } from "./media-carousel-slides";
 import type { PendingMediaUpload } from "./pin-state";
+import { steadyMediaLink } from "./steady-media-link";
 
 export type MediaCarouselProps = {
   items: MediaRecord[];
@@ -110,10 +111,12 @@ export function MediaCarousel({
   useEffect(() => {
     for (const preloadIndex of [safeIndex - 1, safeIndex, safeIndex + 1]) {
       const media = visibleItems[preloadIndex];
-      if (!media?.signedUrl || media.kind !== "photo") continue;
+      if (!media || media.kind !== "photo") continue;
+      const link = steadyMediaLink(media);
+      if (!link) continue;
       const img = new Image();
       img.decoding = "async";
-      img.src = media.signedUrl;
+      img.src = link;
     }
   }, [visibleItems, safeIndex]);
 

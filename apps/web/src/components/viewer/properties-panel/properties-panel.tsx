@@ -162,6 +162,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
                   label={label}
                   title={title}
                   value={read[field]}
+                  suffix="pt"
                   onCommit={(value) => apply(field, value)}
                 />
               ))}
