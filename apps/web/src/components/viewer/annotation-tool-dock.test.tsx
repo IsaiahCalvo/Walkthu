@@ -73,14 +73,14 @@ describe("AnnotationToolDock", () => {
     // A callout fits its words, so there is no top, middle or bottom.
     expect(screen.queryByRole("button", { name: "Align to the middle" })).toBeNull();
     act(() => setTextFormattingShown(false));
-    expect(screen.getByRole("button", { name: /^Style: / })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
     store.setCalloutStyle({ textFormat: undefined });
   });
 
   it("uses pen settings for shapes", () => {
     render(<AnnotationToolDock activeTool="shape-arrow" />);
     expect(screen.getByRole("group", { name: "Color" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Style: Solid" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
   });
 });
 

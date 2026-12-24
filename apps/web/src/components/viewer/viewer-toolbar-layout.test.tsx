@@ -82,12 +82,12 @@ describe("ViewerToolbar Survey layout", () => {
       fireEvent.click(arrow);
       fireEvent.click(screen.getByRole("button", { name: "Back to tool groups" }));
       expect(row.scrollLeft).toBe(0);
-      expect(document.activeElement?.getAttribute("aria-label")).toBe("Pan tool");
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("Pan");
       fireEvent.click(shapes);
       await nextFrame();
       expect(row.scrollLeft).toBe(530);
       expect(document.activeElement).toBe(arrow);
-      fireEvent.click(screen.getByRole("button", { name: "Pan tool" }));
+      fireEvent.click(screen.getByRole("button", { name: "Pan" }));
       expect(row.scrollLeft).toBe(0);
     } finally {
       vi.unstubAllGlobals();
@@ -165,7 +165,7 @@ describe("ViewerToolbar Survey layout", () => {
       .getByRole("button", { name: "Select tool" })
       .querySelector<HTMLElement>("span[aria-hidden='true']");
     const panIcon = screen
-      .getByRole("button", { name: "Pan tool" })
+      .getByRole("button", { name: "Pan" })
       .querySelector<HTMLElement>("span[aria-hidden='true']");
     expect(selectIcon?.style.mask).toBe(glyph("/survey-icons/tools/select.svg"));
     expect(panIcon?.style.mask).toBe(glyph("/survey-icons/tools/pan.svg"));
@@ -191,7 +191,7 @@ describe("ViewerToolbar Survey layout", () => {
     render(<ToolbarHarness />);
     const toolbar = screen.getByTestId("viewer-toolbar");
     const orderedLabels = [
-      "Pan tool",
+      "Pan",
       "Select tool",
       "Node tool",
       "Draw tools",

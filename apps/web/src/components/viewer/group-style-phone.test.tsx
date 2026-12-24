@@ -44,11 +44,14 @@ it("an opacity drag leaves each mark's own colour alone", () => {
   ]);
 });
 
-it("offers line ends only when every mark has them", () => {
+it("offers line ends when any mark has them", () => {
   render(<Strip marks={[shape("line"), shape("arrow", {}, { arrowheadStyle: "open" })]} />);
   expect(binding.values).toMatchObject({ endArrowhead: "none", measure: false });
   cleanup();
   render(<Strip marks={[shape("line"), shape("rect")]} />);
+  expect(binding.values.endArrowhead).toBe("none");
+  cleanup();
+  render(<Strip marks={[shape("rect"), shape("rect")]} />);
   expect(binding.values.endArrowhead).toBeUndefined();
 });
 

@@ -14,10 +14,8 @@ export type PageTextPick = { pageKey: string; text: string; rects: PctRect[] };
 /** Every page that holds part of the live text selection, in page order. */
 export function pickedTextByPage(range: Range, owner: string): PageTextPick[] {
   const picks: PageTextPick[] = [];
-  for (const layer of document.querySelectorAll<HTMLElement>(
-    `[data-pdf-text-selection-layer="${CSS.escape(owner)}"]`,
-  )) {
-    if (!range.intersectsNode(layer)) continue;
+  for (const layer of document.querySelectorAll<HTMLElement>("[data-pdf-text-selection-layer]")) {
+    if (layer.dataset.pdfTextSelectionLayer !== owner || !range.intersectsNode(layer)) continue;
     const frame = layer.closest<HTMLElement>("[data-walkthru-page-key]");
     const pageKey = frame?.dataset.walkthruPageKey;
     const page = frame?.querySelector<HTMLElement>("[data-page-key]")?.getBoundingClientRect();

@@ -3500,7 +3500,7 @@ function PageStrokeOverlay({
       });
       setTransformPreview(null);
     },
-    [annotations, canMutate, eventToPercent, pageKey, pageRect, pdfPick, selectedAnnotationIds, suiteMatch, walkthroughId],
+    [annotations, canMutate, eventToPercent, pageKey, pageRect, pageSizePt, pdfPick, selectedAnnotationIds, suiteMatch, walkthroughId],
   );
 
   const measuredMark = useCallback(
@@ -5782,6 +5782,7 @@ function PageStrokeOverlay({
     pageActions,
     pageKey,
     pageNumber,
+    pagesShown,
     pasteAtMenu,
     phoneLook,
     selectedAnnotationIds,
