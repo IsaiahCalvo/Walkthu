@@ -80,6 +80,25 @@ export async function invokeServerAction<T = unknown>(
   return desktopHooks.action ? desktopHooks.action(exportName, args, call) : call();
 }
 
+/** Browsers refuse a larger body on a request that outlives its page. */
+const KEEPALIVE_MAX_CHARS = 16_000;
+
+let pageLeaving = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    pageLeaving = true;
+  }, true);
+  window.addEventListener("pageshow", () => {
+    pageLeaving = false;
+  }, true);
+}
+
+/** What is typed last goes out as the page closes, which would cut it off. */
+function outlivesPage(body: BodyInit): boolean {
+  if (typeof body !== "string" || body.length > KEEPALIVE_MAX_CHARS) return false;
+  return pageLeaving || (typeof document !== "undefined" && document.visibilityState === "hidden");
+}
+
 async function callServerAction<T>(
   moduleId: string,
   exportName: string,
@@ -90,13 +109,15 @@ async function callServerAction<T>(
   const isSingleFormData =
     args.length === 1 && typeof FormData !== "undefined" && args[0] instanceof FormData;
 
+  const body = isSingleFormData ? (args[0] as FormData) : JSON.stringify({ args });
   let response: Response;
   try {
     response = await fetch(url, {
       method: "POST",
       credentials: "same-origin",
       headers: isSingleFormData ? undefined : { "content-type": "application/json" },
-      body: isSingleFormData ? (args[0] as FormData) : JSON.stringify({ args }),
+      body,
+      ...(outlivesPage(body) ? { keepalive: true } : {}),
       ...(signal ? { signal } : {}),
     });
   } catch (error) {

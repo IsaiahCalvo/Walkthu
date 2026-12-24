@@ -9,9 +9,9 @@ import {
   type KeyboardEvent,
 } from "react";
 import { isUnreachable } from "@/lib/server-reach";
-import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
+import { useTagSaves } from "./use-tag-saves";
 import { useKeepTagSelected, useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
@@ -43,6 +43,7 @@ export function PopupPillHead({
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
   const trackNodeStep = useTrackNodeStep();
   const titleBaseline = useTitleEditBaseline(initialTitle, nodeId);
+  const tagSaves = useTagSaves(walkthroughId, nodeId, titleBaseline);
   useKeepTagSelected(inputRef, titleKey);
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => ({
@@ -78,6 +79,7 @@ export function PopupPillHead({
       focusedPreviousTitle: null,
     }));
     writeDraft(titleKey, value);
+    tagSaves.typed(value);
     dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: value });
   }
 
@@ -93,10 +95,12 @@ export function PopupPillHead({
         name: initialTitle,
         focusedPreviousTitle: null,
       }));
+      tagSaves.forget();
       clearDraft(titleKey);
       return;
     }
     if (trimmed === baseline.trim()) {
+      tagSaves.takeBack(baseline);
       if (initialTitle !== baseline) {
         dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
       }
@@ -104,6 +108,7 @@ export function PopupPillHead({
       return;
     }
     if (trimmed.length === 0) {
+      tagSaves.takeBack(baseline);
       setTitleState((current) => ({
         ...current,
         name: baseline,
@@ -121,9 +126,7 @@ export function PopupPillHead({
     startTransition(() => trackNodeStep(async () => {
       // Through the Node outbox (KAL-684 / #377): keeps offline renames on
       // this device and sends them automatically once back online.
-      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }, { title: savedTitle }).catch(
-        () => null,
-      );
+      const result = await tagSaves.finish(trimmed, savedTitle).catch(() => null);
       if (!result || isUnreachable(result)) return null;
       if (result.ok) {
         clearDraft(titleKey);

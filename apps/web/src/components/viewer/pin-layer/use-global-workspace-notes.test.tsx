@@ -80,10 +80,12 @@ describe("useGlobalWorkspaceNotes", () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
-    vi.clearAllMocks();
+    // Closing sends what was typed: let that go before the mocks are cleared.
     vi.useRealTimers();
+    await new Promise((resolve) => setTimeout(resolve));
+    vi.clearAllMocks();
     window.localStorage.clear();
   });
 
@@ -212,17 +214,21 @@ describe("useGlobalWorkspaceNotes", () => {
     expect(window.localStorage.getItem(walkthroughKey)).toBeNull();
   });
 
-  it("cleans up the pending debounced save on unmount", () => {
+  // KAL-1005: closing used to drop the waiting save, and the note reached
+  // the server only with the next resend.
+  it("sends the pending debounced save at once on unmount, and only once", async () => {
     vi.useFakeTimers();
 
     const { unmount } = render(<HookHarness />);
     fireEvent.click(screen.getByRole("button", { name: "Write" }));
     unmount();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(upsertWalkthroughNotesMock).toHaveBeenCalledWith({ walkthroughId: "walkthrough-1", text: NON_EMPTY_DOC });
 
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS);
     });
 
-    expect(upsertWalkthroughNotesMock).not.toHaveBeenCalled();
+    expect(upsertWalkthroughNotesMock).toHaveBeenCalledTimes(1);
   });
 });

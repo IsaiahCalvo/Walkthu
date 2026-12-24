@@ -26,13 +26,14 @@ import { NoteConflictBanner } from "./note-conflict-banner";
 import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { isUnreachable } from "@/lib/server-reach";
-import { saveNodeChange } from "./node-change-outbox";
 import { uploadOrKeepMedia } from "./media-upload-or-keep";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { savedNodeId } from "./saved-node-ids";
 import { isNotesEmpty, isUnsavedNodeId } from "./smart-delete-behavior";
 import { nodeUpdateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
+import { dropTyped, sendTypedNow, sendTypedSoon } from "./typed-saves";
+import { useTagSaves } from "./use-tag-saves";
 import { useTitleEditBaseline } from "./use-title-edit-baseline";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type {
@@ -42,8 +43,6 @@ import type {
   AudioRangeRecord,
   AudioRecordingRecord,
 } from "@/lib/walkthroughs";
-
-const NOTES_DEBOUNCE_MS = 750;
 
 export type PinSidebarProps = {
   walkthroughId: string;
@@ -105,6 +104,7 @@ export function PinSidebar({
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
   const trackNodeStep = useTrackNodeStep();
   const titleBaseline = useTitleEditBaseline(node?.title ?? "", node?.id ?? "");
+  const tagSaves = useTagSaves(walkthroughId, node?.id ?? "", titleBaseline);
   const titleEdited = useRef(false);
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
@@ -180,30 +180,16 @@ export function PinSidebar({
 
   const [, startTitleSave] = useTransition();
 
-  // Notes auto-save with 750ms debounce (D-38 / UI-SPEC auto-save debounce).
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingNotesSave = useRef<(() => void) | null>(null);
-
+  // A conflict's answer takes the place of the waiting save (typed-saves.ts).
   const cancelPendingDebounce = useCallback(() => {
-    if (debounceTimer.current) {
-      clearTimeout(debounceTimer.current);
-      debounceTimer.current = null;
-    }
-    pendingNotesSave.current = null;
-  }, []);
+    if (notesKey) dropTyped(notesKey);
+  }, [notesKey]);
 
-  // The panel can move to another Node mid-debounce. Send the last Node's
-  // waiting save now, or the next keystroke would cancel it.
-  const notesNodeIdRef = useRef(currentNodeId);
+  // The panel moved to another Node, or closed, before the pause was over.
   useEffect(() => {
-    if (notesNodeIdRef.current === currentNodeId) return;
-    notesNodeIdRef.current = currentNodeId;
-    const save = pendingNotesSave.current;
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    debounceTimer.current = null;
-    pendingNotesSave.current = null;
-    save?.();
-  }, [currentNodeId]);
+    if (!notesKey) return;
+    return () => sendTypedNow(notesKey);
+  }, [notesKey]);
 
   const setSidebarNotesContent = useCallback((next: string | null) => {
     setSidebarState((current) => ({
@@ -288,6 +274,7 @@ export function PinSidebar({
     const trimmed = titleVal.trim();
     const nodeId = node.id;
     if (trimmed === baseline.trim()) {
+      tagSaves.takeBack(baseline);
       clearDraft(titleKey);
       if (node.title !== baseline) {
         dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
@@ -295,6 +282,7 @@ export function PinSidebar({
       return;
     }
     if (trimmed.length === 0) {
+      tagSaves.takeBack(baseline);
       setSidebarState((current) => ({ ...current, titleVal: baseline }));
       clearDraft(titleKey);
       dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
@@ -306,9 +294,7 @@ export function PinSidebar({
     startTitleSave(() => trackNodeStep(async () => {
       // Through the Node outbox (KAL-684 / #377): keeps offline renames on
       // this device and sends them automatically once back online.
-      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }, { title: baseline }).catch(
-        () => null,
-      );
+      const result = await tagSaves.finish(trimmed, baseline).catch(() => null);
       if (!result || isUnreachable(result)) return null;
       if (result.ok) {
         clearDraft(titleKey);
@@ -356,11 +342,11 @@ export function PinSidebar({
       baseVersion !== undefined ? { baseVersion } : undefined,
     );
     dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
-    cancelPendingDebounce();
-    if (getNoteConflict(notesKey)) return;
-    const save = () => {
-      debounceTimer.current = null;
-      pendingNotesSave.current = null;
+    if (getNoteConflict(notesKey)) {
+      dropTyped(notesKey);
+      return;
+    }
+    sendTypedSoon(notesKey, () => {
       // Its Node may have been saved since: the draft moved to the saved id.
       const savedId = savedNodeId(nodeId);
       // Not saved yet: the note goes up after its Node (confirm-placed-node).
@@ -400,9 +386,7 @@ export function PinSidebar({
           // Keep the local draft and base version for reconnect resend.
         }
       });
-    };
-    pendingNotesSave.current = save;
-    debounceTimer.current = setTimeout(save, NOTES_DEBOUNCE_MS);
+    });
   }
 
   function handleTitleChange(value: string) {
@@ -412,6 +396,7 @@ export function PinSidebar({
     if (titleKey) {
       if (value === titleBaseline.peek()) clearDraft(titleKey);
       else writeDraft(titleKey, value);
+      tagSaves.typed(value);
     }
     if (node) dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: node.id, title: value });
   }
@@ -461,11 +446,6 @@ export function PinSidebar({
       startUpload(localId, file, kind);
     }
   }
-
-  // Cleanup debounce timer on unmount.
-  useEffect(() => () => {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-  }, []);
 
   // 03.5-09 polish: portal to #viewer-pin-sidebar-root (sibling of the canvas
   // viewport, NOT document.body) so the sidebar inherits the canvas viewport's

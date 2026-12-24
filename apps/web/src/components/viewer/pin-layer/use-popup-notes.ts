@@ -16,6 +16,7 @@ import {
   writeDraft,
 } from "./pin-draft-persistence";
 import { enqueueNoteSave } from "./note-save-queue";
+import { TYPING_PAUSE_MS, dropTyped, sendTypedNow, sendTypedSoon } from "./typed-saves";
 import {
   applyNoteSaveResult,
   getNoteConflict,
@@ -26,7 +27,7 @@ import type { PinLayerAction } from "./pin-state";
 import { savedNodeId } from "./saved-node-ids";
 import { isNotesEmpty, isUnsavedNodeId } from "./smart-delete-behavior";
 
-export const POPUP_NOTES_DEBOUNCE_MS = 750;
+export const POPUP_NOTES_DEBOUNCE_MS = TYPING_PAUSE_MS;
 
 type NodeNotesSource = {
   text: string | null;
@@ -71,20 +72,11 @@ export function usePopupNotes({
   const notesLoadedRef = useRef(notesLoaded);
   notesLoadedRef.current = notesLoaded;
   const [focusRequestId, setFocusRequestId] = useState(0);
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A conflict's answer takes the place of the waiting save (typed-saves.ts).
+  const cancelPendingDebounce = useCallback(() => dropTyped(notesKey), [notesKey]);
 
-  const cancelPendingDebounce = useCallback(() => {
-    if (debounceTimer.current) {
-      clearTimeout(debounceTimer.current);
-      debounceTimer.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      cancelPendingDebounce();
-    };
-  }, [cancelPendingDebounce]);
+  // Closed, or on to another, before the pause was over: send what is typed.
+  useEffect(() => () => sendTypedNow(notesKey), [notesKey]);
 
   const requestFocus = useCallback(() => {
     setFocusRequestId((value) => value + 1);
@@ -160,11 +152,11 @@ export function usePopupNotes({
         baseVersion !== undefined ? { baseVersion } : undefined,
       );
       dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
-      cancelPendingDebounce();
+      dropTyped(notesKey);
       if (getNoteConflict(notesKey)) {
         return;
       }
-      debounceTimer.current = setTimeout(() => {
+      sendTypedSoon(notesKey, () => {
         // Its Node may have been saved since: the draft moved to the saved id.
         const savedId = savedNodeId(nodeId);
         // Not saved yet: the note goes up after its Node (confirm-placed-node).
@@ -200,10 +192,9 @@ export function usePopupNotes({
             // Keep the local draft and base version for reconnect resend.
           }
         });
-      }, POPUP_NOTES_DEBOUNCE_MS);
+      });
     },
     [
-      cancelPendingDebounce,
       dispatch,
       emitSaved,
       nodeId,

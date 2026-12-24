@@ -94,10 +94,12 @@ describe("usePopupNotes", () => {
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     cleanup();
-    vi.clearAllMocks();
+    // Closing sends what was typed: let that go before the mocks are cleared.
     vi.useRealTimers();
+    await new Promise((resolve) => setTimeout(resolve));
+    vi.clearAllMocks();
     window.localStorage.clear();
   });
 
@@ -272,17 +274,21 @@ describe("usePopupNotes", () => {
     expect(window.localStorage.getItem(notesKey)).toBeNull();
   });
 
-  it("cleans up the pending debounced save on unmount", () => {
+  // KAL-1005: closing used to drop the waiting save, and the note reached
+  // the server only with the next resend.
+  it("sends the pending debounced save at once on unmount, and only once", async () => {
     vi.useFakeTimers();
 
     const { unmount } = render(<HookHarness />);
     fireEvent.click(screen.getByRole("button", { name: "Write" }));
     unmount();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(upsertNodeNotesMock).toHaveBeenCalledWith({ nodeId: "node-1", text: NON_EMPTY_DOC });
 
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(POPUP_NOTES_DEBOUNCE_MS);
     });
 
-    expect(upsertNodeNotesMock).not.toHaveBeenCalled();
+    expect(upsertNodeNotesMock).toHaveBeenCalledTimes(1);
   });
 });
