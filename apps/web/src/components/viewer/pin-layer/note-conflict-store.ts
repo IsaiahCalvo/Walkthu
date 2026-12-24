@@ -11,7 +11,7 @@ import {
   writeDraftBaseVersion,
 } from "./pin-draft-persistence";
 import { announceNodeChangeRefused } from "./node-change-refusals";
-import { isNotesEmpty } from "./smart-delete-behavior";
+import { UNSAVED_NODE_ID_PREFIX, isNotesEmpty } from "./smart-delete-behavior";
 
 export type NoteConflictState = {
   key: string;
@@ -164,7 +164,9 @@ export function applyNoteSaveResult(args: {
   }
 
   const node = /^walkthrough:([^:]+):node:([^:]+):notes$/.exec(key);
-  if (node && result.reason === NODE_NOT_FOUND_REASON) {
+  // The server can't know a Node that waits to be saved: it isn't deleted, and
+  // its note goes up after it.
+  if (node && !node[2]!.startsWith(UNSAVED_NODE_ID_PREFIX) && result.reason === NODE_NOT_FOUND_REASON) {
     announceNodeChangeRefused({
       walkthroughId: node[1]!,
       change: { nodeId: node[2]!, fields: {} },

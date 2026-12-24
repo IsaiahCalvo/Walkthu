@@ -258,6 +258,116 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
     });
   });
 
+  describe("with ids of the desktop app's own (KAL-997)", () => {
+    const ids = {
+      walkthroughId: "00000000-0000-4000-8000-000000000001",
+      floorId: "00000000-0000-4000-8000-000000000002",
+      assetId: "00000000-0000-4000-8000-000000000003",
+      previewAssetId: "00000000-0000-4000-8000-000000000004",
+    };
+    type Rows = { walk?: object | null; floor?: object | null; assets?: object[] };
+    function known({ walk = null, floor = null, assets = [] }: Rows) {
+      adminMocks.from.mockImplementation((table: string) => {
+        const query = {
+          select: () => query,
+          eq: () => query,
+          in: async () => ({ data: assets, error: null }),
+          or: async () => ({ data: [], error: null }),
+          maybeSingle: async () => ({ data: table === "floors" ? floor : walk, error: null }),
+        };
+        return query;
+      });
+    }
+    const sign = vi.fn();
+    const send = (given: object = {}) =>
+      createSignedUploadUrlAction({
+        fileName: "Plan.pdf", fileSize: 10, fileType: "application/pdf", ids,
+        preview: { fileSize: 5, fileType: "image/jpeg", width: 1, height: 2 }, ...given,
+      });
+    const assets = [{ id: ids.assetId, storage_path: "a/plan.pdf" }, { id: ids.previewAssetId, storage_path: "a/first.jpg" }];
+
+    beforeEach(() => {
+      sign.mockReset();
+      adminMocks.rpc.mockResolvedValue({ data: true, error: null });
+      const none = { eq: () => none, limit: () => none, maybeSingle: async () => ({ data: null, error: null }) };
+      createClientMock.mockResolvedValue({
+        rpc: vi.fn().mockResolvedValue({ data: 0, error: null }),
+        from: vi.fn((table: string) =>
+          table === "walkthroughs"
+            ? { select: () => ({ eq: () => walkthroughCountFilters(async () => ({ count: 0, error: null })) }) }
+            : { select: () => none },
+        ),
+        storage: { from: () => ({ createSignedUploadUrl: sign }) },
+      } as never);
+    });
+
+    it("makes the walk under them, and leaves it when a link can't be made", async () => {
+      known({});
+      sign.mockResolvedValue({ data: null, error: { message: "down" } });
+      expect((await send()).ok).toBe(false);
+      const names = adminMocks.rpc.mock.calls.map(([name]) => name);
+      expect(names).toEqual(["create_walkthrough_pdf_upload_scaffold"]);
+      expect(adminMocks.rpc.mock.calls[0][1]).toMatchObject({ p_walkthrough_id: ids.walkthroughId, p_floor_id: ids.floorId, p_asset_id: ids.assetId });
+    });
+
+    it("goes on when the same request came in twice at once", async () => {
+      known({});
+      adminMocks.rpc.mockImplementation(async () => {
+        known({ walk: { owner_id: "user-1", deleted_at: null }, floor: { active_asset_id: null }, assets });
+        return { data: null, error: { message: "duplicate key" } };
+      });
+      sign.mockResolvedValue({ data: { signedUrl: "https://storage.example/again" }, error: null });
+      expect(await send()).toMatchObject({ ok: true, uploadUrl: "https://storage.example/again" });
+    });
+
+    it("takes a second register of a whole walk for done, and only then", async () => {
+      const register = (activeAssetId: string | null, keepWhenRefused?: boolean) => {
+        const row = (table: string) => (table === "floors" ? { active_asset_id: activeAssetId } : null);
+        const from = (table: string) => {
+          const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: row(table), error: null }) };
+          return query;
+        };
+        createClientMock.mockResolvedValue({ from } as never);
+        return registerFloorAssetAction({ ...ids, ...(keepWhenRefused ? { keepWhenRefused } : {}) });
+      };
+      expect(await register(ids.assetId, true)).toEqual({ ok: true });
+      expect((await register(null, true)).ok).toBe(false);
+      expect((await register(ids.assetId)).ok).toBe(false);
+    });
+
+    it("goes on with a started walk, without the file that got through", async () => {
+      known({ walk: { owner_id: "user-1", deleted_at: null }, floor: { active_asset_id: null }, assets });
+      sign.mockImplementation(async (path: string) =>
+        path.endsWith(".jpg")
+          ? { data: { signedUrl: "https://storage.example/first" }, error: null }
+          : { data: null, error: { message: "The resource already exists" } },
+      );
+      expect(await send()).toMatchObject({
+        ok: true, walkthroughId: ids.walkthroughId, uploadUrl: "", storagePath: "a/plan.pdf",
+        previewUpload: { uploadUrl: "https://storage.example/first" },
+      });
+      expect(adminMocks.rpc).not.toHaveBeenCalled();
+    });
+
+    it("says a whole walk is made already, and a deleted one is gone", async () => {
+      known({ walk: { owner_id: "user-1", deleted_at: null }, floor: { active_asset_id: ids.assetId }, assets });
+      expect(await send()).toMatchObject({ ok: true, alreadyMade: true });
+      known({ walk: { owner_id: "user-1", deleted_at: "2026-12-24" } });
+      expect(await send()).toMatchObject({ ok: false, gone: true });
+      expect(sign).not.toHaveBeenCalled();
+    });
+
+    it("takes no other person's walk, and no made-up ids", async () => {
+      known({ walk: { owner_id: "user-2", deleted_at: null }, floor: { active_asset_id: null }, assets });
+      expect((await send()).ok).toBe(false);
+      known({});
+      expect((await send({ ids: { ...ids, floorId: "../x" } })).ok).toBe(false);
+      expect((await send({ ids: { ...ids, floorId: ids.assetId } })).ok).toBe(false);
+      expect(sign).not.toHaveBeenCalled();
+      expect(adminMocks.rpc).not.toHaveBeenCalled();
+    });
+  });
+
   it("persists the object path returned by Supabase signed upload creation", async () => {
     adminMocks.rpc.mockImplementation((functionName: string) => {
       if (

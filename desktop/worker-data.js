@@ -87,6 +87,13 @@ async function answered(event, url) {
   const key = answerKey(url);
   const kept = await (walk ? keptDetails(cache, walk[1], url.searchParams.get("level") ?? "full")
     : url.pathname.endsWith("/annotations") ? keptMarks(cache, url) : cache.match(key));
+  // A walk started here that the server doesn't have yet (new-walks.ts): asked
+  // about it, the server would only say there is no such walk.
+  const id = /^\/api\/walkthroughs\/([^/]+)\/./.exec(url.pathname)?.[1];
+  if (id && await cache.match(`/__kept/new/${id}`)) {
+    if (walk) await tellPage(event, "walkthru:kept-shown", id);
+    return kept ?? Response.error();
+  }
   let answer;
   try {
     answer = await fromServer(request, Boolean(kept));

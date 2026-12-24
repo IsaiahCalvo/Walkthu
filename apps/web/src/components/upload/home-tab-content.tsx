@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
 } from "react";
 import dynamic from "next/dynamic";
@@ -16,7 +17,16 @@ import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-bounda
 import { ShareModal } from "@/components/viewer/share-modal";
 import { planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
-import { newWalkFailureReason } from "@/lib/desktop/desktop-app";
+import { desktopHooks, newWalkFailureReason, type StartedWalk } from "@/lib/desktop/desktop-app";
+import {
+  NEW_WALK_REFUSED_EVENT,
+  isNewWalk,
+  listNewWalks,
+  noNewWalks,
+  subscribeNewWalks,
+  withNewWalks,
+  type NewWalkRefusal,
+} from "@/lib/desktop/new-walk-list";
 import { driveSourceOf } from "@/lib/drive-source";
 import {
   applyWalkthroughStatDeltas,
@@ -188,7 +198,7 @@ function HomeTab({
   const [uploading, setUploading] = useState(false);
   const [, startTransition] = useTransition();
   const [visibleWalkthroughs, setVisibleWalkthroughs] = useState(() =>
-    shownOnHome(walkthroughs),
+    shownOnHome(withNewWalks(walkthroughs)),
   );
   const [walkthroughPageInfo, setWalkthroughPageInfo] = useState(
     initialWalkthroughPageInfo,
@@ -390,7 +400,7 @@ function HomeTab({
     return deferStateSync(() => {
       const deltas = consumeWalkthroughStatDeltas(initialUpdatedAtReferenceTimeMs);
       setVisibleWalkthroughs(
-        shownOnHome(walkthroughs).map((walkthrough) => ({
+        shownOnHome(withNewWalks(walkthroughs)).map((walkthrough) => ({
           ...walkthrough,
           stats: walkthrough.stats
             ? applyWalkthroughStatDeltas(walkthrough.stats, deltas[walkthrough.id])
@@ -513,6 +523,28 @@ function HomeTab({
     [],
   );
 
+  // Walks started in the desktop app that the server doesn't have yet
+  // (KAL-997). Once it has one, the list is read again for its real row.
+  const newWalks = useSyncExternalStore(subscribeNewWalks, listNewWalks, noNewWalks);
+  const newWalksBefore = useRef(newWalks.length);
+  useEffect(() => {
+    const sent = newWalks.length < newWalksBefore.current;
+    newWalksBefore.current = newWalks.length;
+    if (sent) router.refresh();
+    if (newWalks.length === 0) return;
+    return deferStateSync(() => setVisibleWalkthroughs((prev) => shownOnHome(withNewWalks(prev))));
+  }, [newWalks, router]);
+
+  useEffect(() => {
+    const onRefused = (event: Event) => {
+      const { name, reason } = (event as CustomEvent<NewWalkRefusal>).detail;
+      if (PLAN_LIMIT_REASON.test(reason)) reportUploadFailure(reason);
+      else showToast({ kind: "error", text: `\u201c${name}\u201d: ${reason}` });
+    };
+    window.addEventListener(NEW_WALK_REFUSED_EVENT, onRefused);
+    return () => window.removeEventListener(NEW_WALK_REFUSED_EVENT, onRefused);
+  });
+
   useEffect(() => {
     // A rename kept offline that the server turned down once it went up.
     const onRefused = (event: Event) => {
@@ -617,7 +649,10 @@ function HomeTab({
       }
     }
 
-    const result = await uploadAndCreateWalkthrough({ file: plan }).catch(() => ({
+    // The desktop app keeps the walk on the computer when the server can't be reached.
+    const driveSource = driveSourceOf(file);
+    const start = desktopHooks.startWalk ?? ((file: File): Promise<StartedWalk> => uploadAndCreateWalkthrough({ file }));
+    const result: StartedWalk = await start(plan, { projectId, drive: driveSource }).catch(() => ({
       ok: false as const,
       reason: newWalkFailureReason("Couldn\u2019t upload this plan. Check your connection and try again."),
       code: "network" as const,
@@ -634,6 +669,13 @@ function HomeTab({
       return;
     }
 
+    const name = deriveWalkthroughName({ fileName: file.name });
+    if (result.waiting) {
+      showToast({ text: `\u201c${name}\u201d is on this computer. It uploads when you\u2019re back online.` });
+      if (!wanted || wanted()) openWalkthroughTab(result.walkthroughId, name);
+      return;
+    }
+
     if (projectId) {
       try {
         await linkProjectWalk(projectId, result.walkthroughId);
@@ -642,7 +684,6 @@ function HomeTab({
       }
     }
 
-    const driveSource = driveSourceOf(file);
     if (driveSource) {
       // A plan picked from OneDrive remembers its file, for Save back to
       // OneDrive. The walkthrough opens either way.
@@ -654,7 +695,6 @@ function HomeTab({
     // Home's list and count come from the server: read them again when Home
     // is shown next, not now, so the refresh can't race the new walk's tab
     // opening (Walkthu #359).
-    const name = deriveWalkthroughName({ fileName: file.name });
     if (wanted && !wanted()) {
       showToast({ text: `“${name}” was made. It is in your documents.` });
       router.refresh();
@@ -711,7 +751,13 @@ function HomeTab({
    */
   async function runDelete(ids: string[], busyText: string): Promise<boolean> {
     showToast({ text: busyText });
-    const { deleted, failed, reason } = await deleteWalkthroughsInChunks(ids);
+    const here = ids.filter(isNewWalk);
+    const { deleted, failed, reason } = await deleteWalkthroughsInChunks(ids.filter((id) => !here.includes(id)));
+    // A walk the server doesn't have yet goes from this computer.
+    for (const id of here) {
+      const gone = await desktopHooks.dropNewWalk?.(id).then(() => true, () => false);
+      (gone ? deleted : failed).push(id);
+    }
     for (const id of deleted) {
       deletedThisSession.add(id);
       dispatchWalkthroughEvent("walkthrough.close", { walkthroughId: id });

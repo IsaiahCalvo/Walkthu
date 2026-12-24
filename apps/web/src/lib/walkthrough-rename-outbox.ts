@@ -2,6 +2,7 @@ import {
   renameWalkthroughAction,
   type RenameWalkthroughResult,
 } from "@/app/actions/walkthrough-management-actions";
+import { isNewWalk } from "@/lib/desktop/new-walk-list";
 import { isUnreachable, orUnreachable, UNREACHABLE } from "@/lib/server-reach";
 import { announceWalkthroughRename } from "@/lib/walkthrough-rename-sync";
 
@@ -232,7 +233,8 @@ async function sendAll() {
   const tries = new Map<string, number>();
   for (;;) {
     if (browserOffline()) return;
-    const row = readAll().find(({ walkthroughId }) => (tries.get(walkthroughId) ?? 0) < 3);
+    // The desktop app sends a walk started offline first, and its name after.
+    const row = readAll().find(({ walkthroughId }) => !isNewWalk(walkthroughId) && (tries.get(walkthroughId) ?? 0) < 3);
     if (!row) return;
     tries.set(row.walkthroughId, (tries.get(row.walkthroughId) ?? 0) + 1);
     const outcome = await sendOne(row);
