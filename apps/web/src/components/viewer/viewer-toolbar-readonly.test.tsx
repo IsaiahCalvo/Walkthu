@@ -24,7 +24,7 @@ describe("ViewerToolbar — readonly mode contract", () => {
     render(<ViewerToolbar activeTool="select" onToolChange={() => {}} />);
     // Default mode is edit — all tools visible.
     expect(screen.getByRole("button", { name: "Select tool" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Pan tool" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Node tool" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Draw tools" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Shape tools" })).toBeTruthy();
@@ -38,7 +38,7 @@ describe("ViewerToolbar — readonly mode contract", () => {
       </ViewerModeProvider>,
     );
     expect(screen.getByRole("button", { name: "Select tool" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Pan tool" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pan" })).toBeTruthy();
     // Mutation tools must be ABSENT.
     expect(screen.queryByRole("button", { name: "Node tool" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Notes tool" })).toBeNull();

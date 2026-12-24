@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 
-import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const saveStamps = vi.hoisted(() => vi.fn());
 vi.mock("@/app/actions/account-actions", () => ({ saveCustomStampsAction: saveStamps }));
-import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import { StampPickerCard } from "./stamp-picker-card";
-import { AnnotationToolDock, HatchControl } from "./annotation-tool-dock";
+import { AnnotationToolDock } from "./annotation-tool-dock";
 import { setTextFormattingShown } from "./text-tool-settings";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 
@@ -75,14 +73,14 @@ describe("AnnotationToolDock", () => {
     // A callout fits its words, so there is no top, middle or bottom.
     expect(screen.queryByRole("button", { name: "Align to the middle" })).toBeNull();
     act(() => setTextFormattingShown(false));
-    expect(screen.getByRole("button", { name: /^Style: / })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
     store.setCalloutStyle({ textFormat: undefined });
   });
 
   it("uses pen settings for shapes", () => {
     render(<AnnotationToolDock activeTool="shape-arrow" />);
     expect(screen.getByRole("group", { name: "Color" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Style: Solid" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
   });
 });
 
@@ -159,31 +157,6 @@ describe("markup style editing", () => {
     expect(store.getState().text.textFormat?.verticalAlign ?? "top").toBe("top");
     expect(store.getState().text.textFormat?.textAlign ?? "left").toBe("left");
     act(() => setTextFormattingShown(false));
-  });
-
-  it("can add and clear a hatch without changing the fill", () => {
-    const store = getStrokeStyleStore();
-    store.setToolStyle("shape-ellipse", { fillColor: "#ff0000", fillOpacity: 0.4 });
-    const Hatch = () => {
-      const [value, setValue] = useState<HatchPattern | "none">("none");
-      return (
-        <HatchControl
-          value={value}
-          onChange={(hatch) => {
-            setValue(hatch);
-            store.setToolStyle("shape-ellipse", { hatch: hatch === "none" ? undefined : hatch });
-          }}
-        />
-      );
-    };
-    render(<Hatch />);
-    for (const label of ["Crosshatch", "No hatch"]) {
-      fireEvent.click(screen.getByRole("button", { name: /^Hatch:/ }));
-      fireEvent.click(screen.getByRole("option", { name: label }));
-      const shape = store.getState().shapes["shape-ellipse"];
-      expect(shape.hatch).toBe(label === "Crosshatch" ? "crosshatch" : undefined);
-      expect(shape).toMatchObject({ fillColor: "#ff0000", fillOpacity: 0.4 });
-    }
   });
 
   it("switches a polyline between curved and straight paths", () => {

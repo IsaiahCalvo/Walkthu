@@ -7,6 +7,7 @@ import {
   type CanonicalStrokeGeometry,
 } from "../stroke-layer/geometry-eraser";
 import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
+import { isSideways, mirroredMemberAngle } from "@/vendor/survey-viewer/src/utils/groupResize.js";
 
 export const MAX_TRANSFORM_POINTS = 10_000;
 
@@ -86,7 +87,13 @@ export function transformStroke(
   const tip = calloutTip({ ...stroke, geometry });
   if (tip && geometry.type === "centerline") {
     const box = transformGeometry(
-      { type: "centerline", segments: [geometry.segments[0]!] },
+      uprightThroughFlip(
+        { type: "centerline", segments: [geometry.segments[0]!] },
+        transform,
+        0,
+        pageWidth,
+        pageHeight,
+      ),
       transform,
       pageWidth,
       pageHeight,
@@ -101,7 +108,9 @@ export function transformStroke(
     );
   }
   const nextGeometry = transformGeometry(
-    geometry,
+    stroke.image || stroke.text
+      ? uprightThroughFlip(geometry, transform, stroke.rotationDeg ?? 0, pageWidth, pageHeight)
+      : geometry,
     transform,
     pageWidth,
     pageHeight,
@@ -112,7 +121,11 @@ export function transformStroke(
       ? nextGeometry.segments[0]
       : nextGeometry.polygons[0]?.[0];
   if (!mirror) return null;
-  const rotationDeg = transform.kind === "rotate" ? (((stroke.rotationDeg ?? 0) + transform.angleDeg) % 360 + 360) % 360 : stroke.rotationDeg;
+  const flippedTurn =
+    transform.kind === "resize" && stroke.rotationDeg !== undefined && flips(transform)
+      ? mirroredMemberAngle(stroke.rotationDeg, transform.scaleX, transform.scaleY, transform.frameAngle ?? 0)
+      : stroke.rotationDeg;
+  const rotationDeg = transform.kind === "rotate" ? (((stroke.rotationDeg ?? 0) + transform.angleDeg) % 360 + 360) % 360 : flippedTurn;
   let shape = stroke.shape;
   if (shape?.midpoint) {
     const moved = applyTransform({x: shape.midpoint.xPct * pageWidth, y: shape.midpoint.yPct * pageHeight}, transform);
@@ -121,6 +134,45 @@ export function transformStroke(
     shape = { ...shape, midpoint };
   }
   return { ...stroke, ...(shape ? {shape} : {}), ...(rotationDeg === undefined ? {} : {rotationDeg}), points: mirror, geometry: nextGeometry };
+}
+
+function flips(transform: StrokeTransform): boolean {
+  return transform.kind === "resize" && (transform.scaleX < 0 || transform.scaleY < 0);
+}
+
+/**
+ * Words and pictures pass through a flip the right way round, as in Survey
+ * (resizeMinimum.js): their box is mirrored in its own turn first, so the
+ * resize's mirror puts its corners back in order on the other side.
+ */
+function uprightThroughFlip(
+  geometry: CanonicalStrokeGeometry,
+  transform: StrokeTransform,
+  turn: number,
+  pageWidth: number,
+  pageHeight: number,
+): CanonicalStrokeGeometry {
+  if (transform.kind !== "resize" || !flips(transform) || geometry.type !== "centerline") return geometry;
+  const ring = geometry.segments[0];
+  if (!ring?.length) return geometry;
+  const sideways = isSideways(turn - (transform.frameAngle ?? 0));
+  const mirrorX = (sideways ? transform.scaleY : transform.scaleX) < 0;
+  const mirrorY = (sideways ? transform.scaleX : transform.scaleY) < 0;
+  const own = ring.map((point) =>
+    turnPoint({ x: point.xPct * pageWidth, y: point.yPct * pageHeight }, { x: 0, y: 0 }, -turn));
+  const xs = own.map((point) => point.x);
+  const ys = own.map((point) => point.y);
+  const sumX = Math.min(...xs) + Math.max(...xs);
+  const sumY = Math.min(...ys) + Math.max(...ys);
+  const mirrored = own.map((point) => {
+    const back = turnPoint(
+      { x: mirrorX ? sumX - point.x : point.x, y: mirrorY ? sumY - point.y : point.y },
+      { x: 0, y: 0 },
+      turn,
+    );
+    return { xPct: back.x / pageWidth, yPct: back.y / pageHeight };
+  });
+  return { type: "centerline", segments: [mirrored, ...geometry.segments.slice(1)] };
 }
 
 export function transformGeometry(

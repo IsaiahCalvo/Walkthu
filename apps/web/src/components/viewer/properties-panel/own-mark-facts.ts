@@ -16,9 +16,13 @@ const isCallout = (stroke: CanonicalAnnotationStroke) => stroke.text?.kind === "
 const isSizable = ({ image, measure, shape, text }: CanonicalAnnotationStroke) =>
   Boolean(image || (text && text.kind !== "callout") || (!measure && (shape?.kind === "rect" || shape?.kind === "ellipse")));
 
+/** Pen and highlighter ink, whose width is part of its size: a flat stroke is not 0 tall. */
+const isInk = ({ image, measure, shape, text, textMarkup }: CanonicalAnnotationStroke) =>
+  !image && !measure && !shape && !text && !textMarkup;
+
 /** The mark before its turn, in page px. */
 function ownBox(stroke: CanonicalAnnotationStroke, page: PageSizePt) {
-  return selectionBBox(stroke, ptToPagePx(page.width), ptToPagePx(page.height), 1, { halfWidth: false });
+  return selectionBBox(stroke, ptToPagePx(page.width), ptToPagePx(page.height), 1, { halfWidth: isInk(stroke) });
 }
 
 function coloursOf(stroke: CanonicalAnnotationStroke): string[] {
@@ -30,8 +34,16 @@ function coloursOf(stroke: CanonicalAnnotationStroke): string[] {
 export function ownMarkFacts(annotation: AnnotationRecord, page: PageSizePt | undefined): PickedMarkFacts | null {
   if (!page || !(page.width > 0) || !(page.height > 0)) return null;
   const stroke = annotation.stroke as CanonicalAnnotationStroke;
-  const outer = markBounds(stroke);
-  if (!outer) return null;
+  const line = markBounds(stroke);
+  if (!line) return null;
+  const reach = isInk(stroke) && stroke.geometry?.type !== "outline" ? stroke.widthPx / 2 : 0;
+  const [acrossPct, downPct] = [reach / ptToPagePx(page.width), reach / ptToPagePx(page.height)];
+  const outer = {
+    left: line.left - acrossPct,
+    right: line.right + acrossPct,
+    top: line.top - downPct,
+    bottom: line.bottom + downPct,
+  };
   const own = isCallout(stroke) ? null : ownBox(stroke, page);
   const locked = Boolean(stroke.locked);
   const movable = !locked && !stroke.textMarkup;
