@@ -2233,13 +2233,12 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
   overflow: hidden;
   visibility: hidden;
   white-space: pre;
-  padding-inline: 2px;
 }
 .home-rename-field > input {
   grid-area: 1 / 1;
   width: 100%;
   min-width: 3ch;
-  padding: 0 2px;
+  padding: 0;
   color: inherit;
   font: inherit;
   letter-spacing: inherit;

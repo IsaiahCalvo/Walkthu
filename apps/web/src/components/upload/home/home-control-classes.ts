@@ -180,13 +180,13 @@ export const LIST_CARD_NAME = "block min-w-0 truncate text-[13px] font-semibold 
 /**
  * The open project's head (Survey's .projects-open-head): 14px above and
  * below, 18px at the sides, a 1px line under it, the 22px/700 name and the
- * 28px buttons 14px apart on one line: 64px with its line. The name's box is
- * Survey's rename field's height (35px), so a name alone keeps that height.
+ * 28px buttons 14px apart, beside it or under it. The name's box is
+ * Survey's rename field's height (36.8px), so a name alone keeps that height.
  */
 export const DETAIL_HEAD =
-  "flex min-h-16 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-2.5 border-b border-[var(--rule)] px-[18px] py-3.5 phone:px-2.5 phone:py-3";
+  "flex min-h-16 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-3.5 border-b border-[var(--rule)] px-[18px] py-3.5 phone:px-2.5 phone:py-3";
 export const DETAIL_TITLE =
-  "min-w-0 truncate text-[22px] font-bold leading-[35px] tracking-[-0.015em] text-[var(--ink)] phone:text-[16px] phone:leading-[24px] phone:tracking-normal";
+  "min-h-[36.8px] min-w-0 truncate text-[22px] font-bold leading-[34.8px] tracking-[-0.015em] text-[var(--ink)] phone:min-h-0 phone:text-[16px] phone:leading-[24px] phone:tracking-normal";
 /** Survey's 24px square icon button (.hub-icon-btn) with its 14px glyph. */
 export const ICON_BUTTON =
   "inline-grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] [&_svg]:h-[14px] [&_svg]:w-[14px] pointer-coarse:h-11 pointer-coarse:w-11 phone:h-11 phone:w-11";

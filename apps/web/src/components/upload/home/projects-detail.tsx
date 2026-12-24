@@ -106,7 +106,7 @@ export function ProjectDetailBody({
     onExplain: (reason: string) => toast.show({ text: reason }),
   };
   return (
-    <div className="flex flex-1 flex-col gap-5">
+    <div className="flex flex-1 flex-col gap-4">
       {loose ? null : (
         <ProjectFiles
           project={project}
