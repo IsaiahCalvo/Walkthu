@@ -184,6 +184,13 @@ describe("AccountSection Your data (Survey's Download my data, KAL-907)", () => 
     expect(screen.getByRole("button", { name: "Download my data" })).toBeTruthy();
   });
 
+  it("links the privacy policy, which the App Store wants inside the app", () => {
+    render(<AccountSection user={user} exportData={vi.fn()} />);
+    const link = screen.getByRole("link", { name: "Privacy policy" });
+    expect(link.getAttribute("href")).toBe("https://kalvoe.com/privacy");
+    expect(link.getAttribute("target")).toBe("_blank");
+  });
+
   it("shows gathering, then file progress, then says the ZIP was saved", async () => {
     let report: ((p: { done: number; total: number }) => void) | undefined;
     let finish: ((r: { parts: number; fileCount: number; failures: string[] }) => void) | undefined;
