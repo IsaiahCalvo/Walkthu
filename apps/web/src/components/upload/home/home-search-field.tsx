@@ -26,6 +26,7 @@ export function HomeSearchField({
   controlKey,
   shortcut = false,
   compact = false,
+  narrow = false,
 }: {
   label: string;
   /** Words in the empty field, when they differ from its label (Survey's
@@ -40,6 +41,8 @@ export function HomeSearchField({
    * the hint. One per page. */
   shortcut?: boolean;
   compact?: boolean;
+  /** 200px, as Survey's in an open project's head. */
+  narrow?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -61,7 +64,7 @@ export function HomeSearchField({
   // The words stop 8px short of the hint, as Survey's do.
   const hintRoom = hint === "Ctrl K" ? "desk:pr-[70px]!" : "desk:pr-[44px]!";
   return (
-    <label className={`relative block w-[240px] min-w-[140px] shrink max-[420px]:min-w-0 phone:w-full pointer-coarse:py-2 pointer-coarse:-my-2 phone:py-2 phone:-my-2 phone:min-w-0! phone:flex-1`} data-home-control={controlKey}>
+    <label className={`relative block ${narrow ? "w-[200px]" : "w-[240px]"} min-w-[140px] shrink max-[420px]:min-w-0 phone:w-full pointer-coarse:py-2 pointer-coarse:-my-2 phone:py-2 phone:-my-2 phone:min-w-0! phone:flex-1`} data-home-control={controlKey}>
       <span className="sr-only">{label}</span>
       <HomeIcon
         name="search"

@@ -55,7 +55,7 @@ export function PlaceholderRows({ count, rowClass, label }: { count: number; row
 export function DetailHeadPlaceholder() {
   return (
     <div className={DETAIL_HEAD} data-testid="project-detail-head-placeholder" aria-hidden="true">
-      <Skeleton label="Loading project…" className="flex h-[35px] min-w-[160px] flex-1 items-center">
+      <Skeleton label="Loading project…" className="flex h-[36.8px] min-w-[160px] flex-1 items-center">
         <SkeletonBlock w="38%" h={14} />
       </Skeleton>
     </div>
@@ -184,20 +184,20 @@ export function ProjectListPane({
                         aria-current={picked && !selectMode ? "true" : undefined}
                         aria-pressed={selectMode ? checked : undefined}
                         onClick={(event) => (onRowClick ? onRowClick(entry, event) : onPick(entry))}
-                        className={`${LIST_CARD_ROW} shrink-0 pl-[42px]! ${actions.length ? "pr-9 phone:pr-12" : ""} ${selectMode && !loose ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked && !selectMode ? PICK_ON : "cursor-pointer"}`}
+                        className={`${LIST_CARD_ROW} shrink-0 pl-[52px]! phone:pl-[42px]! ${actions.length ? "pr-12" : ""} ${selectMode && !loose ? `cursor-pointer ${checked ? "bg-[var(--bg-elev-3)]" : ""}` : picked && !selectMode ? PICK_ON : "cursor-pointer"}`}
                       >
                         <span className={LIST_CARD_NAME} data-tip={entry.name} data-tip-side="right">{entry.name}</span>
-                        {loose ? looseCount ? <span className="mt-[3px] block h-[15px] truncate text-[11px] tabular-nums leading-[1.3] text-[var(--ink-muted)]">{countLabel(looseCount, "file")}</span> : null : <ProjectTeamSummary team={teamOf?.(entry.id) ?? null} />}
+                        {loose ? looseCount ? <span className="mt-[3px] block h-[18px] truncate text-[11px] tabular-nums leading-[1.3] text-[var(--ink-muted)]">{countLabel(looseCount, "file")}</span> : null : <ProjectTeamSummary team={teamOf?.(entry.id) ?? null} />}
                       </button>
                       {/* Survey's 28px handle column; only it drags. */}
-                      {handle ? <span className="absolute left-[10px] top-1/2 grid w-7 -translate-y-1/2 place-items-center">{handle}</span> : null}
+                      {handle ? <span className="absolute left-4 top-1/2 grid w-7 phone:left-[10px] -translate-y-1/2 place-items-center">{handle}</span> : null}
                       {menu ? (
-                        <span className="absolute right-1 top-1/2 -translate-y-1/2">
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 pointer-coarse:right-1 phone:right-1">
                           <RowMoreButton name={entry.name} onOpen={(at) => menu(entry, at)} />
                         </span>
                       ) : selectMode && actions.length ? (
                         // Where the ⋮ was, as Survey's, so the name never moves.
-                        <span className="pointer-events-none absolute right-[9px] top-1/2 grid -translate-y-1/2 place-items-center">
+                        <span className="pointer-events-none absolute right-[21px] top-1/2 grid pointer-coarse:right-[19px] phone:right-[9px] -translate-y-1/2 place-items-center">
                           <SelectCheckbox checked={checked} />
                         </span>
                       ) : null}

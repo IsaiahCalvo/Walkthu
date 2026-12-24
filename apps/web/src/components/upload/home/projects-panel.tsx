@@ -518,7 +518,7 @@ function ProjectsPanelBody({
     <button type="button" className={BUTTON} onClick={showAllProjects}>All projects</button>
   );
   const documentSearch = (
-    <HomeSearchField label="Search documents" compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
+    <HomeSearchField label="Search documents" narrow compact={countInHeader} value={documentQuery} onChange={setDocumentQuery} />
   );
   const newInProject = project && !loose && project.role !== "viewer" && onFile ? (
     <button type="button" className={`${BUTTON_PRIMARY} ${countInHeader ? PHONE_CONTROL : ""}`} aria-label={uploading ? "Uploading…" : "New / Import in project"}
