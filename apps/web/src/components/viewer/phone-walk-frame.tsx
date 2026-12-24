@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
 import { PhoneSheet } from "@/components/phone-sheet";
@@ -10,7 +10,8 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 import { useSyncTracked } from "@/lib/sync-badge-target";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { PHONE_RAIL_BUTTON } from "./phone-rail-look";
-import { RetryIcon, syncSignInHref } from "./sync-status-rail";
+import { signInHereHref } from "@/lib/sign-in-here";
+import { RetryIcon } from "./sync-status-rail";
 import { useSyncStatus } from "./use-sync-status";
 
 // Survey's phone has no tab strip over an open document (AppShell: "The phone
@@ -27,6 +28,8 @@ type PhoneWalkFrame = {
   onRename: (walkthroughId: string, name: string) => void;
   /** Whose picture stands on the rail. None for a file kept on this device. */
   user: { id: string; email: string | null; displayName: string | null } | null;
+  /** Home, opened at an address of its own: Settings, or Connected Storage. */
+  onOpenHome?: (query: string) => void;
 };
 
 const FrameContext = createContext<PhoneWalkFrame | null>(null);
@@ -43,6 +46,26 @@ export function usePhoneWalkFrame(): PhoneWalkFrame | null {
   const frame = useContext(FrameContext);
   const phone = usePhoneLayout();
   return phone ? frame : null;
+}
+
+export type WalkAccount = {
+  user: NonNullable<PhoneWalkFrame["user"]>;
+  onOpenHome: (query: string) => void;
+};
+
+/**
+ * On a desk: whose picture stands at the foot of the left rail
+ * (floor-rail-foot.tsx). A public link and a file kept on this device have none.
+ */
+export function useWalkAccount(): WalkAccount | null {
+  const frame = useContext(FrameContext);
+  const phone = usePhoneLayout();
+  const user = frame?.user;
+  const onOpenHome = frame?.onOpenHome;
+  return useMemo(
+    () => (!phone && user && onOpenHome ? { user, onOpenHome } : null),
+    [phone, user, onOpenHome],
+  );
 }
 
 /** Survey's header Back: a 17px chevron on a 44px target. */
@@ -141,7 +164,7 @@ function RailAccount({ walkthroughId, user }: { walkthroughId: string; user: Non
               {status.state === "synced" ? null : <span className="block">{status.message}</span>}
             </p>
             {status.signIn ? (
-              <a href={syncSignInHref()} className={BUTTON_PRIMARY} data-state-control>
+              <a href={signInHereHref()} className={BUTTON_PRIMARY} data-state-control>
                 Sign in
               </a>
             ) : status.state === "synced" ? null : (

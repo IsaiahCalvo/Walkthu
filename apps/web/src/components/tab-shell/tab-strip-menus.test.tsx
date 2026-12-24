@@ -20,7 +20,6 @@ function renderStrip(list = tabs) {
       state={{ tabs: list, activeIndex: 1 }}
       actions={{ openWalkthrough: vi.fn(), closeTab: vi.fn(), setActive: vi.fn(), reorderTabs: vi.fn() }}
       onCloseTabs={onCloseTabs}
-      user={{ id: "u", email: "t@example.com", displayName: "Tester" }}
       isNightly={false}
       onActivateHome={vi.fn()}
       onActivateWalkthrough={onActivateWalkthrough}

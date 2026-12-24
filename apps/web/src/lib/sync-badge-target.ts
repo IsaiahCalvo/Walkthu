@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 // Owner 2026-12-08: the sync status left the rail foot. The dot on your
-// picture (the tab strip's avatar) carries it, as Survey's does. Only an open
+// picture (at the left rail's foot since KAL-999) carries it, as Survey's does. Only an open
 // walk the viewer edits from the account (not a PDF kept on this device, not a
 // read-only view) has anything to sync, so the viewer says which walks those are.
 
@@ -36,7 +36,7 @@ export function useSyncBadgeTarget(walkthroughId: string, shown: boolean) {
   }, [walkthroughId, shown]);
 }
 
-/** The avatar: does the open walk sync to the account? */
+/** Your picture: does the open walk sync to the account? */
 export function useSyncTracked(walkthroughId: string | null): boolean {
   return useSyncExternalStore(
     subscribe,

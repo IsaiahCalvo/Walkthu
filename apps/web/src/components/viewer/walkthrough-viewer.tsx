@@ -545,7 +545,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
           />
 
           <div
-            data-popup-portal
+            data-popup-portal data-chrome-work-area={isActive ? "true" : undefined}
             // A phone's bottom dock takes the foot of the screen; the rails
             // and the plan stop at its top edge (phone-viewer-dock.css).
             data-phone-dock-room=""
@@ -607,6 +607,8 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
+                data-chrome-tool-row={mode === "edit" ? "" : undefined}
+                id={isActive && mode === "edit" ? "chrome-sub-toolbar-host" : undefined}
                 // A panel opening takes the row's room at once; the row's
                 // fill runs on past its right end (under the panels, so
                 // never seen at rest) to fill the strip the sliding panel

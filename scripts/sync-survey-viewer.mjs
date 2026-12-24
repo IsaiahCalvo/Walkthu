@@ -36,15 +36,18 @@ export const CONFIG = Object.freeze({
     "src/components/PaperOverlayMenu.jsx",
     "src/components/PinnedToolsDock.jsx",
     "src/components/pins/PinGlyphs.jsx",
+    "src/components/ToolbarsMenu.jsx",
     "src/components/SelectionPropertiesPanel.css",
     "src/components/QuickStyleControls.jsx",
     "src/components/ThinLinesMenu.jsx",
     "src/components/dismissRules.js",
+    "src/components/revisions/historyPanelStyle.js",
     "src/sidebar/BookmarksPanel.jsx",
     "src/sidebar/CommentsPanel.css",
     "src/sidebar/LayersPanel.jsx",
     "src/TabBar.css",
     "src/styles/pageGrid.css",
+    "src/sidebar/RailFootFlip.jsx",
     "src/styles/swatches.css",
     "src/utils/alignMarks.js",
     "src/utils/applyToPages.js",
@@ -83,6 +86,7 @@ export const CONFIG = Object.freeze({
     "src/utils/groupResize.js",
     "src/utils/handleCursors.js",
     "src/utils/heldShapeAdjust.js",
+    "src/utils/historyFeed.js",
     "src/utils/holdToShape.js",
     "src/utils/inkSmoothing.js",
     "src/utils/keepOnScreen.js",
@@ -125,6 +129,7 @@ export const CONFIG = Object.freeze({
     "src/components/InsertImage.jsx",
     "src/components/Tooltip.jsx",
     "src/components/ValueSelect.jsx",
+    "src/utils/propertiesPanelStore.js",
     "src/utils/surveyAnalytics.js",
     "src/featureFlags.js",
     "src/services/annotationSpotlight.js",
@@ -161,7 +166,7 @@ export const CONFIG = Object.freeze({
 
 const SCANNED = /\.(m?jsx?)$/;
 const IMPORT_RE =
-  /(?:^|[^.\w$])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?(['"])([^'"\n]+)\1|(?:^|[^.\w$])import\(\s*(['"])([^'"\n]+)\3\s*\)|new URL\(\s*(['"])([^'"\n]+)\5\s*,\s*import\.meta\.url/g;
+  /(?:^|[^.\w$-])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?(['"])([^'"\n]+)\1|(?:^|[^.\w$])import\(\s*(['"])([^'"\n]+)\3\s*\)|new URL\(\s*(['"])([^'"\n]+)\5\s*,\s*import\.meta\.url/g;
 const FLAG_RE = /isFeatureOn\(\s*(['"])([\w-]+)\1/g;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");

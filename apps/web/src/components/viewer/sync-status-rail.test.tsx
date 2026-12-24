@@ -55,12 +55,12 @@ describe("syncStatusView words (Survey's syncStatusViewModel)", () => {
 describe("SyncStatusControl", () => {
   it("opens its card by itself to ask for a new sign-in, and closes it once signed in", () => {
     window.history.replaceState(null, "", "/walkthroughs/w1?page=2");
-    const { rerender } = render(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} badge />);
+    const { rerender } = render(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} badge="right" />);
     expect(screen.queryByRole("dialog")).toBeNull();
-    rerender(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0, signedOut: true })} badge />);
+    rerender(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0, signedOut: true })} badge="right" />);
     expect(screen.getByRole("dialog").textContent).toContain("Your sign-in expired");
     expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/auth?next=%2Fwalkthroughs%2Fw1%3Fpage%3D2");
-    rerender(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} badge />);
+    rerender(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} badge="right" />);
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
   });
 
@@ -181,29 +181,32 @@ describe("countWaitingChanges", () => {
 
 // Owner 2026-12-08: the sync status is the dot on your picture, not a chip.
 describe("SyncStatusControl as the avatar's dot", () => {
-  it("is an 8px dot with a ring on a 20px target, amber while saving (no spinner)", () => {
+  it("is an 8px dot with a ring on a 14px target, amber while saving (no spinner)", () => {
     const status = syncStatusView({ online: true, waiting: 1 });
-    render(<SyncStatusControl status={status} badge />);
+    render(<SyncStatusControl status={status} badge="right" />);
     const button = screen.getByRole("button", { name: /^Saving\./ });
     expect(button.getAttribute("data-sync-badge")).toBe("syncing");
-    expect(button.className).toContain("h-5 w-5");
+    expect(button.className).toContain("h-3.5 w-3.5");
     const dot = button.querySelector("span[aria-hidden='true']") as HTMLElement;
     expect(dot.className).toContain("h-2 w-2");
     expect(dot.className).toContain("border-2");
     expect(dot.style.background).toBe("var(--warn)");
   });
 
-  it("opens the same details card below it", () => {
-    render(<SyncStatusControl status={syncStatusView({ online: false, waiting: 2 })} badge />);
+  it.each([
+    ["right", "wt-card-in-left"],
+    ["up", "wt-card-in-up"],
+  ] as const)("opens the same details card %s of it, sliding from it", (side, motion) => {
+    render(<SyncStatusControl status={syncStatusView({ online: false, waiting: 2 })} badge={side} />);
     fireEvent.click(screen.getByRole("button", { name: /^Offline/ }));
     const card = screen.getByRole("dialog", { name: "Sync status details" });
-    expect(card.className).toContain("wt-menu-in");
+    expect(card.className).toContain(motion);
   });
 
   it("draws its card at the page's top level, above the viewer's toolbar and rail", () => {
     const onRetry = vi.fn();
     const { container } = render(
-      <SyncStatusControl status={syncStatusView({ online: false, waiting: 2 })} onRetry={onRetry} badge />,
+      <SyncStatusControl status={syncStatusView({ online: false, waiting: 2 })} onRetry={onRetry} badge="right" />,
     );
     fireEvent.click(screen.getByRole("button", { name: /^Offline/ }));
     const card = screen.getByRole("dialog", { name: "Sync status details" });

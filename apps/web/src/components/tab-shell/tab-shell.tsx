@@ -183,6 +183,7 @@ export function TabShell({ user, isNightly, children }: Props) {
   const [renameAsked, setRenameAsked] = useState<{ walkthroughId: string; name: string } | null>(null);
   const goHomeRef = useRef(() => {});
   const closeWalkRef = useRef<(walkthroughId: string) => void>(() => {});
+  const openHomeRef = useRef((_query: string) => {});
   useEffect(() => {
     closeWalkRef.current = (walkthroughId) => {
       const index = tab.tabs.findIndex((open) => open.kind === "walkthrough" && open.walkthroughId === walkthroughId);
@@ -192,6 +193,10 @@ export function TabShell({ user, isNightly, children }: Props) {
       tab.setActive(0);
       activateHome();
     };
+    openHomeRef.current = (query) => {
+      tab.setActive(0);
+      router.push(`/?${query}`);
+    };
   });
   const { id: userId, email, displayName } = user;
   const phoneFrame = useMemo(
@@ -200,6 +205,7 @@ export function TabShell({ user, isNightly, children }: Props) {
       onBack: () => goHomeRef.current(),
       onCloseWalk: (walkthroughId: string) => closeWalkRef.current(walkthroughId),
       onRename: (walkthroughId: string, name: string) => setRenameAsked({ walkthroughId, name }),
+      onOpenHome: (query: string) => openHomeRef.current(query),
     }),
     [userId, email, displayName],
   );
@@ -219,7 +225,6 @@ export function TabShell({ user, isNightly, children }: Props) {
           reorderTabs: tab.reorderTabs,
         }}
         onCloseTabs={closeTabsWithViewerCleanup}
-        user={user}
         renameAsked={renameAsked}
         isNightly={isNightly}
         onActivateHome={activateHome}

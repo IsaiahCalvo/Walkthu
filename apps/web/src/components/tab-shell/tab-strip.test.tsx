@@ -5,12 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TabStrip } from "./tab-strip";
 import type { TabActions, TabId } from "./tab-state";
 
-const TEST_USER = {
-  id: "user-1",
-  email: "tester@example.com",
-  displayName: "QA Tester",
-};
-
 function makeTabs(count: number): TabId[] {
   return [
     { kind: "home" },
@@ -57,7 +51,6 @@ function renderStrip(overrides?: {
       state={{ tabs: makeTabs(tabCount), activeIndex }}
       actions={actions}
       onCloseTabs={vi.fn()}
-      user={TEST_USER}
       isNightly={overrides?.isNightly ?? true}
       onActivateHome={onActivateHome}
       onActivateWalkthrough={onActivateWalkthrough}
@@ -77,9 +70,10 @@ describe("TabStrip touch swipe and desktop wheel scrolling (#554)", () => {
   it("allows horizontal touch swipes and vertical scroll chaining on the scroller and idle tabs while keeping the Nightly badge fixed outside", () => {
     const { strip, scroller } = renderStrip({ tabCount: 4, activeIndex: 1, isNightly: true });
     const badge = screen.getByTestId("nightly-tab-badge");
-    const avatar = screen.getByTestId("avatar-menu");
 
-    expect(Array.from(strip.children)).toEqual([scroller, badge, avatar]);
+    expect(Array.from(strip.children)).toEqual([scroller, badge]);
+    // Owner 2026-12-24 (KAL-999): your picture is never at the top right.
+    expect(screen.queryByRole("button", { name: /account menu|user menu/i })).toBeNull();
     expect(scroller.contains(badge)).toBe(false);
     expect(badge.className).toContain("shrink-0");
 

@@ -28,7 +28,6 @@ import {
   announceWalkthroughRename,
   listenForWalkthroughRenamesInOtherTabs,
 } from "@/lib/walkthrough-rename-sync";
-import { AvatarMenu } from "./avatar-menu";
 import { TabPill } from "./tab-pill";
 import { OpenDocumentsButton, TabContextMenu, type TabMenuAction, type TabMenuPoint } from "./tab-strip-menus";
 import { useConfirmDialog } from "@/components/confirm-dialog";
@@ -44,14 +43,12 @@ import { NightlyTabBadge } from "@/components/nightly/nightly-brand";
 import { webReleaseChannel } from "@/lib/release-channel";
 import { modalOpen } from "@/components/viewer/fit-shortcut-keys";
 import { shouldIgnoreViewerHotkeyTarget } from "@/components/viewer/viewer-hotkeys";
-import { usePhoneLayout } from "@/lib/phone-layout";
 
 type Props = {
   state: TabState;
   actions: TabActions;
   /** Closes several at once, and shows the tab that is left. */
   onCloseTabs: (walkthroughIds: readonly string[]) => void;
-  user: { id: string; email: string | null; displayName: string | null };
   /** A walk the phone's More menu asks to rename; the strip owns the dialog. */
   renameAsked?: { walkthroughId: string; name: string } | null;
   isNightly?: boolean;
@@ -78,7 +75,6 @@ export function TabStrip({
   state,
   actions,
   onCloseTabs,
-  user,
   renameAsked = null,
   isNightly,
   onActivateHome,
@@ -98,7 +94,6 @@ export function TabStrip({
     setLastAsked(renameAsked);
     setRenaming(renameAsked);
   }
-  const phone = usePhoneLayout();
   async function saveRename(
     walkthroughId: string,
     name: string,
@@ -324,13 +319,6 @@ export function TabStrip({
         />
       ) : null}
       {showNightlyBadge ? <NightlyTabBadge /> : null}
-      {state.activeIndex !== 0 && !phone && <AvatarMenu
-        user={user}
-        walkthroughId={activeWalkthroughId}
-        onOpenSettings={() => {
-          actions.setActive(0);
-        }}
-      />}
     </div>
       {menu && menuTab ? (
         <TabContextMenu
