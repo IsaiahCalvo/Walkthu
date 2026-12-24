@@ -11,7 +11,7 @@ import { MAX_PDF_PREVIEW_EDGE_PX, validatePdfPreviewUpload } from "@/lib/pdf-pre
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { mimeMatchesBytes } from "@/lib/uploaded-object-validation";
 import { AgentError, type AgentActor } from "./auth";
-import { authorizedWalk, checkDatabaseError, data, type FloorRow } from "./data";
+import { checkDatabaseError, data, writableWalk, type FloorRow } from "./data";
 import { MAX_AGENT_PLAN_BYTES, MAX_AGENT_PREVIEW_BYTES, type ToolInput } from "./tools";
 
 const bucketName = "walkthrough-assets";
@@ -115,7 +115,7 @@ export async function addFloor(
   preview?: File,
 ) {
   if (!actor.canWrite) throw new AgentError(403, "This token has read access only.");
-  const walk = await authorizedWalk(actor, input.walkthroughId);
+  const walk = await writableWalk(actor, input.walkthroughId);
   if (!file.name.trim() || file.name.length > 255) throw new AgentError(400, "Provide a file name of up to 255 characters.");
   if (!file.size) throw new AgentError(400, "The floor plan is empty.");
   if (file.size > MAX_AGENT_PLAN_BYTES) throw new AgentError(413, "Floor plans can be at most 10 MiB.");

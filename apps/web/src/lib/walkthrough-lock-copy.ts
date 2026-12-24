@@ -1,0 +1,32 @@
+/** A document's lock (KAL-1001), as Survey's (KAL-49): read-only for everyone
+ * until its owner unlocks it. Null when it is open for editing. */
+export type WalkthroughLock = {
+  lockedAt: string;
+  /** Who locked it; only the owner can. */
+  lockedBy: string | null;
+  label: string | null;
+};
+
+/** What the app and the database say when someone changes a locked document. */
+export const WALKTHROUGH_LOCKED = "This document is locked.";
+export const LOCK_OWNER_ONLY = "Only the document owner can lock or unlock this document.";
+export const LOCKED_NO_RENAME = "This document is locked. Unlock it to rename it.";
+export const LOCKED_NO_DELETE = "This document is locked. Unlock it to delete it.";
+
+/** The database refused because the document is locked. */
+export function isLockedError(error: unknown): boolean {
+  return Boolean(error) && typeof error === "object" && "message" in error! &&
+    typeof error.message === "string" && error.message.includes(WALKTHROUGH_LOCKED);
+}
+
+/** A lock from a database row, or null when it has none. */
+export function lockFromRow(row: unknown): WalkthroughLock | null {
+  if (!row || typeof row !== "object") return null;
+  const { locked_at: at, locked_by: by, locked_label: label } = row as Record<string, unknown>;
+  if (typeof at !== "string" || !at) return null;
+  return {
+    lockedAt: at,
+    lockedBy: typeof by === "string" ? by : null,
+    label: typeof label === "string" && label ? label : null,
+  };
+}

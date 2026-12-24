@@ -3,7 +3,7 @@ import "server-only";
 import { planConfigFor } from "@/lib/account-plan";
 import { AgentError, type AgentActor } from "./auth";
 import {
-  authorizedWalk, checkCreationQuota, checkDatabaseError, companyFilter, companyIds, data, floor, found, node, pageResult, supplied, walk,
+  authorizedWalk, checkCreationQuota, checkDatabaseError, companyFilter, companyIds, data, floor, found, node, pageResult, supplied, walk, writableWalk,
   FLOOR_COLUMNS, NODE_COLUMNS, WALK_COLUMNS, type FloorRow, type NodeRow, type WalkRow,
 } from "./data";
 import type { ToolInput } from "./tools";
@@ -81,7 +81,7 @@ async function getCreatedNode(actor: AgentActor, walkthroughId: string, clientId
 }
 
 export async function createNode(actor: AgentActor, input: ToolInput<"walkthru_create_node">) {
-  const row = await authorizedWalk(actor, input.walkthroughId);
+  const row = await writableWalk(actor, input.walkthroughId);
   const clientId = input.clientId ?? crypto.randomUUID();
   if (input.clientId) {
     const existing = await getCreatedNode(actor, row.id, clientId);
@@ -116,7 +116,7 @@ export async function createNode(actor: AgentActor, input: ToolInput<"walkthru_c
 }
 
 export async function updateNode(actor: AgentActor, input: ToolInput<"walkthru_update_node">) {
-  const row = await authorizedWalk(actor, input.walkthroughId);
+  const row = await writableWalk(actor, input.walkthroughId);
   const patch = supplied({
     floor_id: input.floorId, node_type_id: input.nodeTypeId,
     page_index: input.pageIndex, title: input.title, x_pct: input.xPct, y_pct: input.yPct,
@@ -130,7 +130,7 @@ export async function updateNode(actor: AgentActor, input: ToolInput<"walkthru_u
 }
 
 export async function deleteNode(actor: AgentActor, input: ToolInput<"walkthru_delete_node">) {
-  const row = await authorizedWalk(actor, input.walkthroughId);
+  const row = await writableWalk(actor, input.walkthroughId);
   const result = data(await actor.db.rpc("agent_delete_node", {
     p_actor_id: actor.userId, p_walkthrough_id: row.id, p_node_id: input.nodeId,
   }));
@@ -139,7 +139,7 @@ export async function deleteNode(actor: AgentActor, input: ToolInput<"walkthru_d
 }
 
 export async function upsertNodeNote(actor: AgentActor, input: ToolInput<"walkthru_upsert_node_note">) {
-  const row = await authorizedWalk(actor, input.walkthroughId);
+  const row = await writableWalk(actor, input.walkthroughId);
   const query = actor.db.from("nodes").select("id").eq("id", input.nodeId)
     .eq("walkthrough_id", row.id).is("deleted_at", null);
   const ownerPinned = actor.credential === "shared";

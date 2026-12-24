@@ -1,6 +1,8 @@
 import "server-only";
 
 import type { Floor, Node, NodeType, SyncableEntity, Template, Walkthrough } from "@walkthrough/shared";
+import { isWalkthroughLocked } from "@/lib/walkthrough-lock-columns";
+import { WALKTHROUGH_LOCKED } from "@/lib/walkthrough-lock-copy";
 import { AgentError, type AgentActor } from "./auth";
 
 export const SYNC_COLUMNS = "id,owner_id,client_id,version,created_at,updated_at,deleted_at";
@@ -153,6 +155,20 @@ export async function authorizedWalk(actor: AgentActor, walkthroughId: string) {
   const result = await query.or(companyFilter(actor, await companyIds(actor), ownerPinned ? "owned" : "member"))
     .maybeSingle<WalkRow>();
   return found(data(result), "Walkthrough");
+}
+
+/** A locked document takes no change from an agent either (KAL-1001). */
+export async function refuseLocked(actor: AgentActor, walkthroughId: string) {
+  const locked = await isWalkthroughLocked(actor.db, walkthroughId).catch(() => {
+    throw new AgentError(503, "Could not check the document. Try again.");
+  });
+  if (locked) throw new AgentError(409, WALKTHROUGH_LOCKED);
+}
+
+export async function writableWalk(actor: AgentActor, walkthroughId: string) {
+  const walk = await authorizedWalk(actor, walkthroughId);
+  await refuseLocked(actor, walk.id);
+  return walk;
 }
 
 export function pageResult<T>(values: T[], limit: number, offset: number) {

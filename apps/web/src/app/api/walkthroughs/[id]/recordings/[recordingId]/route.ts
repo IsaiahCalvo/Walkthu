@@ -5,6 +5,8 @@ import {
   emitObservabilityEvent,
 } from "@/lib/observability";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { isWalkthroughLocked } from "@/lib/walkthrough-lock-columns";
+import { WALKTHROUGH_LOCKED } from "@/lib/walkthrough-lock-copy";
 
 type RecordingRouteContext = {
   params: Promise<{ id: string; recordingId: string }>;
@@ -37,6 +39,15 @@ export async function DELETE(request: Request, context: RecordingRouteContext) {
   const admin = createSupabaseAdminClient();
   const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
   if (authError || !auth.user) return unauthorizedResponse();
+  const locked = await isWalkthroughLocked(admin, walkthroughId).catch(() => null);
+  if (locked !== false) {
+    return Response.json(
+      locked
+        ? { ok: false, code: "locked", reason: WALKTHROUGH_LOCKED }
+        : { ok: false, code: "schedule_failed", reason: "Could not delete the recording. Try again." },
+      { status: locked ? 409 : 503 },
+    );
+  }
 
   const { data: scheduled, error } = await admin.rpc(
     "schedule_audio_recording_deletion_for_walkthrough",
