@@ -387,7 +387,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             phoneToolRail={phoneToolRail}
           />
 
-          <div data-popup-portal data-phone-dock-room="" className="relative flex flex-1 min-h-0 overflow-clip">
+          <div data-popup-portal data-chrome-work-area={isActive ? "true" : undefined} data-phone-dock-room="" className="relative flex flex-1 min-h-0 overflow-clip">
             {/* Phone: the tool's strip spans the screen edge to edge over the
                 top of the rail, as Survey's (mobilePdfViewer.css
                 .mobile-pdf-properties, owner 2026-09-30); the rail keeps
@@ -459,6 +459,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 <div
                   ref={subRowSlotRef}
                   data-testid="viewer-tool-subrow-slot"
+                  data-chrome-tool-row={mode === "edit" ? "" : undefined}
+                  id={isActive && mode === "edit" ? "chrome-sub-toolbar-host" : undefined}
                   data-panel-glide="move"
                   className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
                 />

@@ -863,6 +863,32 @@ export function StrokeLayer({
     return () => reportHistoryBusy("annotation", false);
   }, [mutationBusy, ownsActiveViewer, reportHistoryBusy]);
 
+  // Brought back from the History panel. Saved already: show it, and let one
+  // Undo take it off again.
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return addWalkthroughEventListener("walkthrough.annotations.restored", ({ detail }) => {
+      if (detail.walkthroughId !== walkthroughId) return;
+      for (const annotation of detail.annotations) {
+        addOptimisticAnnotation(annotation);
+        restoreAnnotationDeleted(annotation.id);
+        setAnnotationPatch(annotation.id, {
+          stroke: annotation.stroke,
+          revision: annotation.revision,
+          updated_at: annotation.updated_at,
+        });
+        recordCreateHistory(annotation);
+      }
+    });
+  }, [
+    addOptimisticAnnotation,
+    ownsActiveViewer,
+    recordCreateHistory,
+    restoreAnnotationDeleted,
+    setAnnotationPatch,
+    walkthroughId,
+  ]);
+
   const { patchCount, nextCounterPin } = useCounterEdits({
     walkthroughId,
     active: ownsActiveViewer,

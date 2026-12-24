@@ -1,0 +1,52 @@
+/* The desk's left rail foot (floor-rail-foot.tsx): Survey's toolbars switch
+   and the band under an open panel. Survey's own rules for the switch are
+   src/vendor/survey-viewer/src/styles/toolBarVisibility.css; these say the
+   same for this app's bar. */
+
+/* Tool bar off: every open walk's bar goes, not only the one on screen, so a
+   walk fading out behind it never shows its bar again for a moment. */
+html[data-tool-bar="hidden"] [data-chrome-tool-bar],
+html[data-tool-bar="hidden"] [data-chrome-tool-row],
+html[data-tool-bar="hidden"] [data-viewer-top-reserve] {
+  display: none !important;
+}
+
+/* Compact: a 28px bar and settings row with 22px buttons and 14px glyphs. */
+html[data-tool-bar-size="compact"] :is([data-chrome-tool-bar], [data-chrome-tool-row]) {
+  --chrome-bar-h: 28px;
+  --chrome-control: 22px;
+  --chrome-glyph: 14px;
+  --chrome-gap: 4px;
+  --chrome-colour-btn: 18px;
+  --chrome-field-h: 18px;
+  --chrome-field-radius: 9px;
+}
+
+/* In a very short window (a page zoomed to 400%) the whole rail scrolls, so
+   the card stands on the window instead of inside the scroller. */
+@media (max-height: 400px) {
+  .toolbars-menu .rail-flyout.toolbars-card {
+    position: fixed;
+    left: 56px;
+    bottom: 4px;
+    max-height: calc(100vh - 8px);
+    overflow-y: auto;
+  }
+}
+
+/* History's round plate in the band under an open panel. */
+.rail-history-plate {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  transition: background-color var(--motion-state) var(--ease-state);
+}
+@media (hover: hover) {
+  .rail-history-round:hover > .rail-history-plate { background: var(--hover); }
+}
+.rail-history-round:active > .rail-history-plate { background: var(--pressed); transition-duration: 0s; }

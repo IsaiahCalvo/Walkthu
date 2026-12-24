@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type Dispatch } from "react";
 import { listenToRowNotes } from "@/lib/row-notes";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
 import { LIVE_NODE_COLUMNS, liveNodeFromRow, type LiveNodeRow } from "./live-nodes";
@@ -44,6 +45,14 @@ export function useLiveNodes({
   useEffect(() => {
     nodesRef.current = nodes;
   }, [nodes]);
+
+  useEffect(
+    () =>
+      addWalkthroughEventListener("walkthrough.node.restored", ({ detail }) => {
+        if (detail.walkthroughId === walkthroughId) dispatch({ type: "NODE_RESTORED", nodeId: detail.nodeId });
+      }),
+    [dispatch, walkthroughId],
+  );
 
   useEffect(() => {
     if (!enabled) return;

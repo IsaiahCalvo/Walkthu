@@ -2,6 +2,7 @@
 
 import { getPinnedToolsStore, usePinnedTools, type PinnedToolsStore } from "./pinned-tools";
 import { PinIcon } from "./pinned-tools-toggle";
+import { SIDE_STRIP_BUTTON } from "./side-rail-look";
 import { usePhoneWidth } from "./use-phone-width";
 
 // Hidden, the pinned tools bar leaves its pin in the left rail, so it is one
@@ -17,17 +18,17 @@ export function PinnedToolsRailButton({
   const isPhone = usePhoneWidth();
   if (visible || isPhone) return null;
   return (
-    <div data-rail-extra className="flex justify-center">
       <button
         type="button"
         data-testid="pinned-tools-rail-show"
         aria-label="Show pinned tools"
-        title="Show pinned tools"
+        data-rail-flip="pins"
+        data-tip="Show pinned tools"
+        data-tip-side="right"
         onClick={() => store.setVisible(true)}
-        className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:bg-[var(--pressed)] active:transition-none hover:text-[var(--text-primary)]"
+        className={SIDE_STRIP_BUTTON}
       >
-        <PinIcon className="h-5 w-5" />
+        <PinIcon className="h-[18px] w-[18px]" />
       </button>
-    </div>
   );
 }

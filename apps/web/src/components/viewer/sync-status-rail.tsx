@@ -4,6 +4,7 @@ import { autoUpdate, FloatingPortal, offset, shift, useFloating } from "@floatin
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { SyncStatusView } from "@/lib/sync-status";
+import { signInHereHref } from "@/lib/sign-in-here";
 import { BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
 import { Spinner } from "@/components/spinner";
 import { SIDE_STRIP_BUTTON } from "./side-rail-look";
@@ -21,37 +22,69 @@ import { watchLightPopover } from "@/lib/dismiss-rules";
 // action (SUITE-RULES, "Menu text and save status", issue #414).
 
 // Owner 2026-12-08: the rail foot no longer shows it. The dot sits on your
-// picture in the tab strip (AvatarMenu), as Survey's sits on its avatar; the
-// viewer only says which open walk syncs (lib/sync-badge-target).
+// picture at the foot of the left rail (floor-rail-foot.tsx, KAL-999), as
+// Survey's does; the viewer only says which open walk syncs
+// (lib/sync-badge-target).
+
+/** Where the badge's card opens: beside the closed rail, or over the band under an open panel. */
+export type BadgeSide = "right" | "up";
 
 /** Gated wrapper for the avatar: the flag, and a walk the viewer edits from the account. */
-export function SyncStatusAvatarBadge({ walkthroughId }: { walkthroughId: string | null }) {
+export function SyncStatusAvatarBadge({ walkthroughId, side }: { walkthroughId: string | null; side: BadgeSide }) {
   const flagOn = useWebFeatureOn("sync-status");
   const tracked = useSyncTracked(walkthroughId);
   const shown = flagOn && tracked && Boolean(walkthroughId);
   const { status, retry } = useSyncStatus(walkthroughId ?? "", shown);
   if (!shown) return null;
-  return <SyncStatusControl status={status} onRetry={retry} badge />;
+  return <SyncStatusControl status={status} onRetry={retry} badge={side} />;
+}
+
+/** The save status in words, in the account menu: a finger can't hit the dot. */
+export function SyncStatusMenuRow({ walkthroughId }: { walkthroughId: string }) {
+  const flagOn = useWebFeatureOn("sync-status");
+  const shown = useSyncTracked(walkthroughId) && flagOn;
+  const { status, retry } = useSyncStatus(walkthroughId, shown);
+  if (!shown) return null;
+  return (
+    <div data-testid="account-sync-row" className="hidden items-center gap-2 border-b border-[var(--rule)] px-3 py-2 text-[12px] leading-[1.3] pointer-coarse:flex">
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-[var(--text-1)]">{status.label}</span>
+        <span className="block text-[var(--text-2)]">{status.message}</span>
+      </span>
+      {status.signIn ? (
+        <a href={signInHereHref()} className={BUTTON_PRIMARY} data-state-control>Sign in</a>
+      ) : status.state === "synced" ? null : (
+        <button
+          type="button"
+          aria-label="Retry now"
+          onClick={retry}
+          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full p-0 text-[var(--text-2)]"
+        >
+          <RetryIcon />
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function SyncStatusControl({
   status,
   onRetry,
-  badge = false,
+  badge,
 }: {
   status: SyncStatusView;
   onRetry?: () => void;
-  /** The small dot on your picture, its card opening below it. */
-  badge?: boolean;
+  /** The small dot on your picture, and where its card opens. */
+  badge?: BadgeSide;
 }) {
   const [open, setOpen] = useState(false);
   const [shown, leaving] = useExitPresence(open);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const { refs, floatingStyles } = useFloating<HTMLButtonElement>({
-    placement: badge ? "bottom-end" : "right-end",
+    placement: badge === "up" ? "top-start" : "right-end",
     strategy: "fixed",
     transform: false,
-    middleware: [offset(badge ? 8 : 13), shift({ padding: 8 })],
+    middleware: [offset(badge === "up" ? 14 : badge ? 18 : 13), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
 
@@ -94,7 +127,7 @@ export function SyncStatusControl({
         aria-expanded={open}
         aria-controls={open ? "sync-status-details" : undefined}
         data-tip={open ? "" : status.label}
-        data-tip-side={badge ? "below" : "right"}
+        data-tip-side={badge === "up" ? "above" : "right"}
         data-sync-badge={badge ? status.state : undefined}
         onClick={activate}
         className={badge ? BADGE_BUTTON : SIDE_STRIP_BUTTON}
@@ -107,8 +140,8 @@ export function SyncStatusControl({
       </span>
       {shown ? (
         badge ? (
-          // The tab strip's avatar sits in a lower layer than the viewer's
-          // toolbar and right rail, so a card left inside it draws under them.
+          // The rail sits in a lower layer than the viewer's toolbar and
+          // dock, so a card left inside it draws under them.
           <FloatingPortal>
             <DetailsCard
               status={status}
@@ -117,7 +150,7 @@ export function SyncStatusControl({
               onClose={() => setOpen(false)}
               position={floatingStyles}
               setCard={refs.setFloating}
-              below
+              up={badge === "up"}
             />
           </FloatingPortal>
         ) : (
@@ -135,11 +168,6 @@ export function SyncStatusControl({
   );
 }
 
-/** Sign in, then back to this very page. */
-export function syncSignInHref() {
-  return `/auth?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`;
-}
-
 /** Survey's details card: status summary that wraps, and a round Retry now button. */
 function DetailsCard({
   status,
@@ -148,7 +176,7 @@ function DetailsCard({
   onClose,
   position,
   setCard,
-  below = false,
+  up = false,
 }: {
   status: SyncStatusView;
   leaving: boolean;
@@ -156,8 +184,8 @@ function DetailsCard({
   onClose: () => void;
   position: CSSProperties;
   setCard: (node: HTMLDivElement | null) => void;
-  /** Opens under the avatar, sliding down like the menus. */
-  below?: boolean;
+  /** Opens over your picture, sliding up like the menus there. */
+  up?: boolean;
 }) {
   return (
     <div
@@ -168,11 +196,11 @@ function DetailsCard({
       aria-label="Sync status details"
       className={`z-[200] flex w-[min(320px,calc(100vw-32px))] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-1)] py-[7px] pl-[10px] pr-2 text-[12px] text-[var(--text-1)] shadow-[var(--shadow-popover)] ${
         leaving
-          ? below
-            ? "pointer-events-none [animation:wt-menu-out_var(--motion-menu-exit)_var(--ease-in)_forwards]"
+          ? up
+            ? "pointer-events-none [animation:wt-card-out-up_var(--motion-menu-exit)_var(--ease-in)_forwards]"
             : "pointer-events-none [animation:wt-card-out-left_var(--motion-menu-exit)_var(--ease-in)_forwards]"
-          : below
-            ? "[animation:wt-menu-in_var(--motion-menu)_var(--ease-out)]"
+          : up
+            ? "[animation:wt-card-in-up_var(--motion-menu)_var(--ease-out)]"
             : "[animation:wt-card-in-left_var(--motion-menu)_var(--ease-out)]"
       }`}
     >
@@ -181,7 +209,7 @@ function DetailsCard({
         <span className="block text-[var(--text-2)]">{status.message}</span>
       </span>
       {status.signIn ? (
-        <a href={syncSignInHref()} className={BUTTON_PRIMARY} data-state-control>
+        <a href={signInHereHref()} className={BUTTON_PRIMARY} data-state-control>
           Sign in
         </a>
       ) : onRetry ? (
@@ -203,10 +231,10 @@ function DetailsCard({
   );
 }
 
-// A 20px target round an 8px dot with a 2px ring of the tab strip's own fill,
+// A 14px target round an 8px dot with a 2px ring of the rail's own fill,
 // as Survey's avatar badge (SyncStatusChip.jsx, BadgeSyncStatusDot).
 const BADGE_BUTTON =
-  "grid h-5 w-5 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0";
+  "grid h-3.5 w-3.5 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0";
 
 /** The avatar's dot. No spinner here: Saving shows as the amber dot. */
 function BadgeDot({ status }: { status: SyncStatusView }) {
