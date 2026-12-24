@@ -145,7 +145,7 @@ export function resizeEdgePoints(
 
 /** Pictures, stamps and text keep their proportions on a corner drag. */
 export function cornerKeepsProportions(stroke: AnnotationStroke) {
-  return Boolean(stroke.image || stroke.text);
+  return Boolean(stroke.image || stroke.counter || stroke.text);
 }
 
 function isResizeEdge(handle: ResizeHandle): handle is ResizeEdge {

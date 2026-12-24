@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
+import { withShownNumbers } from "./counter/counter-store";
 import { assembleFloorExportAnnotations } from "@/lib/pdf-export/assemble-floor-export";
 import { fetchConfirmedFloorAnnotationSnapshot } from "@/lib/pdf-export/annotation-snapshot";
 import { fetchConfirmedImportedPdfAnnotationEditSnapshot } from "@/lib/pdf-export/imported-edit-snapshot";
@@ -384,7 +385,7 @@ export function usePdfExport({
         const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
         const hidden = layers ? hiddenLayerIds(layers) : null;
         const strokeAnnotationsByPage = assembleFloorExportAnnotations(
-          snapshot,
+          withShownNumbers(snapshot),
           target.floorId,
           layers && hidden
             ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)

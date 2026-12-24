@@ -1,3 +1,4 @@
+import { inMarksTurn } from "./pdf-marks-turn";
 import { readOriginalBoxPaint, type BoxPaint } from "./pdf-imported-shape-source-paint";
 import { traceOperations } from "@/lib/appearance-paths";
 import { importedPathKind, readImportedMark, type MarkReading } from "@/lib/imported-mark-shape";
@@ -300,17 +301,25 @@ function boundedRasterScale(viewport: PdfAnnotationAppearanceViewport) {
   );
 }
 
-export async function renderImportedPdfAnnotationAppearances({
-  page,
-  annotations,
-  signal,
-  now = () => performance.now(),
-}: {
+type AppearanceRequest = {
   page: PdfAnnotationAppearancePage;
   annotations: AnnotationBox[];
   signal?: AbortSignal;
   now?: () => number;
-}): Promise<PdfImportedAnnotationAppearanceResult> {
+};
+
+export function renderImportedPdfAnnotationAppearances(
+  request: AppearanceRequest,
+): Promise<PdfImportedAnnotationAppearanceResult> {
+  return inMarksTurn(() => renderAppearancesNow(request), request.signal);
+}
+
+async function renderAppearancesNow({
+  page,
+  annotations,
+  signal,
+  now = () => performance.now(),
+}: AppearanceRequest): Promise<PdfImportedAnnotationAppearanceResult> {
   throwIfAborted(signal);
   const startedAt = now();
   const boundedAnnotations = annotations.slice(

@@ -15,6 +15,8 @@ import type { SheetThumbnailRecord } from "./floor-rail-sheets-panel";
 import { drawEditedPdfPage } from "./floor-rail-edited-page";
 import type { PdfEditsByPage } from "./markups/markups-store";
 import type { PageSizePt } from "./stroke-layer/measure-tool";
+import { canDrawPagePicture, drawPagePicture, keptPagePicture } from "./survey-engine/open-sheets";
+import { pagePreviewScale } from "./use-pdf-page-preview";
 import { snapshotViewerPage } from "./viewer-page-snapshot";
 
 type ThumbnailRenderer = (
@@ -40,6 +42,25 @@ export type PreviewCache = {
 const DEVICE_PREVIEW_CACHE: PreviewCache = {
   load: loadCachedPagePreview,
   store: storePagePreview,
+};
+
+/** The open viewer's pictures of its pages; none of its work is on this thread. */
+export type ViewerPictures = {
+  kept: (entry: SheetEntry) => SheetThumbnailRecord | null;
+  /** Null when no open viewer can draw this page. */
+  draw: (entry: SheetEntry, isFirst: boolean) => Promise<SheetThumbnailRecord | null> | null;
+};
+
+const VIEWER_PICTURES: ViewerPictures = {
+  kept: (entry) => keptPagePicture(entry.key) ?? snapshotViewerPage(entry),
+  draw: (entry, isFirst) =>
+    canDrawPagePicture(entry.key)
+      ? drawPagePicture(entry.key, {
+          scaleFor: pagePreviewScale,
+          dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+          isFirst,
+        }).catch(() => null)
+      : null,
 };
 
 export function deviceKeyFor(entry: SheetEntry) {
@@ -93,6 +114,7 @@ export function useFloorRailThumbnails({
   renderThumbnail = renderPdfThumbnail,
   drawEditedPage = drawEditedPdfPage,
   previewCache = DEVICE_PREVIEW_CACHE,
+  viewerPictures = VIEWER_PICTURES,
 }: {
   floors: FloorRecord[];
   /** The changes made to the PDF's own marks: those pages are drawn again with the marks as they are now. */
@@ -100,6 +122,7 @@ export function useFloorRailThumbnails({
   renderThumbnail?: ThumbnailRenderer;
   drawEditedPage?: typeof drawEditedPdfPage;
   previewCache?: PreviewCache;
+  viewerPictures?: ViewerPictures;
 }) {
   const [thumbnails, setThumbnails] = useState<
     Record<string, SheetThumbnailRecord>
@@ -151,18 +174,22 @@ export function useFloorRailThumbnails({
       }
       loadingThumbsRef.current.add(entry.key);
       const deviceKey = deviceKeyFor(entry);
+      // Shown at once, so the panel slides out filled, and never kept: the
+      // device's picture or the draw below takes its place.
+      const drawn = shown.sourcePageIndex === undefined ? viewerPictures.kept(entry) : null;
+      if (drawn) {
+        setThumbnails((current) => (current[entry.key] ? current : { ...current, [entry.key]: drawn }));
+      }
       const loadThumbnail = async () => {
         const railKey = deviceKey && { ...deviceKey, rail: true };
         const cached = railKey && (await previewCache.load(railKey, entry.pageIndex));
         if (cached) return cached;
-        const drawn =
-          (shown.sourcePageIndex === undefined ? snapshotViewerPage(entry) : null) ??
-          (deviceKey && (await previewCache.load(deviceKey, entry.pageIndex)));
-        // Shown at once, never kept: the render below takes its place.
-        if (drawn) {
-          setThumbnails((current) => (current[entry.key] ? current : { ...current, [entry.key]: drawn }));
+        const small = !drawn && deviceKey ? await previewCache.load(deviceKey, entry.pageIndex) : null;
+        if (small) {
+          setThumbnails((current) => (current[entry.key] ? current : { ...current, [entry.key]: small }));
         }
-        const rendered = await renderThumbnail(entry, caches.pdf);
+        const fromViewer = viewerPictures.draw(entry, !drawn && !small);
+        const rendered = (fromViewer && (await fromViewer)) ?? (await renderThumbnail(entry, caches.pdf));
         if (rendered && railKey) {
           void previewCache.store(railKey, entry.pageIndex, rendered);
         }
@@ -184,7 +211,7 @@ export function useFloorRailThumbnails({
           loadingThumbsRef.current.delete(entry.key);
         });
     },
-    [caches.pdf, previewCache, renderThumbnail],
+    [caches.pdf, previewCache, renderThumbnail, viewerPictures],
   );
 
   // A page whose own marks were changed is drawn again without them, and the

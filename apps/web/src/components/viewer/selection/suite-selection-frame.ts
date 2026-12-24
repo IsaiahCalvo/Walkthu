@@ -38,8 +38,10 @@ export type SuiteFrameRule = {
 };
 
 export function suiteSelectionFrame(
-  stroke: Pick<CanonicalAnnotationStroke, "shape" | "text" | "lineStyle" | "textMarkup"> & { image?: unknown },
+  stroke: Pick<CanonicalAnnotationStroke, "shape" | "text" | "lineStyle" | "textMarkup"> & { image?: unknown; counter?: unknown },
 ): SuiteFrameRule {
+  // Survey shows no box round a Counter pin, only its turn dot.
+  if (stroke.counter) return { edgeOnly: true, padPt: 0, frame: false };
   if (stroke.textMarkup || stroke.image) return { edgeOnly: true, padPt: 2, frame: true };
   const cloud = stroke.lineStyle === "cloud";
   const kind = stroke.shape?.kind;

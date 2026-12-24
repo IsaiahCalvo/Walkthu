@@ -70,6 +70,7 @@ import { EngineCanvasLayer } from "./engine-canvas-layer";
 import { useEngineNavigation } from "./use-engine-navigation";
 import { useInitialEngineSession, usePersistEngineSession } from "./engine-session";
 import { resolveActiveFloorAsset } from "../floor-rail-model";
+import { registerOpenSheet } from "./open-sheets";
 import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
 import type { SheetDocument } from "./sheet-document";
@@ -243,6 +244,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     engine: ENGINE_MODULE,
     layout: shownLayout,
     onPagesLoaded: handlePagesLoaded,
+    // Nothing of a shared link stays on the visitor's device.
+    keepPreviews: modeProp !== "readonly",
   });
   const failedKey = Object.keys(failures).join("\n");
   if (failedKey !== failedFloorIds) setFailedFloorIds(failedKey);
@@ -254,6 +257,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     return { floorId: floor.id, name: fileName || "this document", why: failures[floor.id]! };
   }, [failures, initialData.floors, name]);
   const nothingOpened = failedPdf !== null && openFloors.length === 0;
+  useEffect(() => (sheet ? registerOpenSheet(sheet) : undefined), [sheet]);
   const { keepView } = nav;
   useLayoutEffect(() => {
     if (sheetRef.current && sheetRef.current !== sheet) keepView();

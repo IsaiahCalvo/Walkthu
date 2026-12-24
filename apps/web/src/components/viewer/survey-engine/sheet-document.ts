@@ -65,6 +65,8 @@ export type SheetDocumentInput = {
   floorImages?: ReadonlyMap<string, SheetImage>;
   /** Names what the pages are, for the engine's caches. */
   fingerprint: string;
+  /** False keeps no small pictures of the pages on this device. */
+  keepPreviews?: boolean;
 };
 
 export type SheetDocument = PdfDocLike & {
@@ -77,6 +79,14 @@ export type SheetDocument = PdfDocLike & {
   turnAt: (pageNumber: number) => QuarterTurn;
   /** The file page n (1-based) comes from; null for a blank page or a photo. */
   sourceDocAt: (pageNumber: number) => PdfDocLike | null;
+  /**
+   * The file, page of it and view turn the engine's drawing workers draw page
+   * n (1-based) from (Survey's utils/pagePreviewSource.js); null for a blank
+   * page or a photo.
+   */
+  previewSourceAt: (pageNumber: number) => { doc: PdfDocLike; page: number; rot: QuarterTurn } | null;
+  /** Read by the engine: false keeps no page previews on this device. */
+  keepPreviews: boolean;
   specs: readonly SheetPageSpec[];
   getOutline: () => Promise<null>;
   getDestination: () => Promise<null>;
@@ -254,6 +264,7 @@ export function createSheetDocument({
   floorDocs,
   floorImages = new Map(),
   fingerprint,
+  keepPreviews = true,
 }: SheetDocumentInput): SheetDocument {
   const specs = pages.slice();
   const cache = new Map<number, Promise<PdfPageLike>>();
@@ -290,6 +301,7 @@ export function createSheetDocument({
   return {
     numPages: specs.length,
     fingerprints: [fingerprint, null],
+    keepPreviews,
     specs,
     getPage(pageNumber: number) {
       const n = Number(pageNumber);
@@ -306,6 +318,13 @@ export function createSheetDocument({
     sourceDocAt: (pageNumber) => {
       const spec = specs[pageNumber - 1];
       return spec?.kind === "pdf" ? (floorDocs.get(spec.floorId) ?? null) : null;
+    },
+    previewSourceAt: (pageNumber) => {
+      const spec = specs[pageNumber - 1];
+      const doc = spec?.kind === "pdf" ? floorDocs.get(spec.floorId) : null;
+      return spec?.kind === "pdf" && doc
+        ? { doc, page: spec.sourcePageIndex + 1, rot: normalizeQuarterTurn(spec.turn ?? 0) }
+        : null;
     },
     // No bookmarks: Walkthru's floors have their own rail.
     getOutline: async () => null,

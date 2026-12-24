@@ -1,4 +1,5 @@
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { counterPinColor } from "@/lib/counter-marks";
 
 /**
  * A walk as the suite's job package (KAL-616): the `package.json` and
@@ -271,7 +272,7 @@ function packageMarkup(mark: WalkPackageMark, pageId: string): KvjobMarkup | und
     shape,
     points: points.map(({ xPct, yPct }) => ({ x: clamp(xPct), y: clamp(yPct) })),
     text: words,
-    color: stroke.color,
+    color: stroke.counter ? counterPinColor(stroke) : stroke.color,
     author: mark.author,
     createdAt: mark.created_at,
   };

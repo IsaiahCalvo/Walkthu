@@ -29,6 +29,7 @@ export const MARKUP_KINDS = [
   ["line", "Line", "Lines"],
   ["arrow", "Arrow", "Arrows"],
   ["measure", "Measurement", "Measurements"],
+  ["counter", "Counter", "Counters"],
   ["pen", "Pen", "Pen strokes"],
   ["highlighter", "Highlighter", "Highlighter strokes"],
 ] as const;
@@ -52,6 +53,7 @@ const KIND_ICON: Record<MarkupKind, string> = {
   line: "line",
   arrow: "arrow",
   measure: "measureLength",
+  counter: "counter",
   pen: "pen",
   highlighter: "highlighter",
 };
@@ -169,6 +171,7 @@ function rawMarkupKind(annotation: AnnotationRecord): string {
   }
   // A picture is drawn on a rect frame, but it is listed as what it is.
   if (stroke.image) return "image";
+  if (stroke.counter) return "counter";
   if (stroke.shape && typeof stroke.shape === "object") {
     // The Arrow tool draws a line whose end wears a head (as in Survey), so
     // a line with a head on either end is listed as the Arrow it looks like.

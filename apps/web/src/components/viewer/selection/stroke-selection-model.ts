@@ -1,3 +1,4 @@
+import { counterBoxStroke, counterFromBox } from "@/lib/counter-marks";
 import { turnPoint } from "./rotation";
 import { calloutKnee, calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
 import {
@@ -79,6 +80,12 @@ export function transformStroke(
   pageWidth: number,
   pageHeight: number,
 ): CanonicalAnnotationStroke | null {
+  if (stroke.counter && transform.kind !== "move") {
+    // A pin turns its tail and stays round, so its own box is what is changed.
+    const page = { width: pageWidth, height: pageHeight };
+    const box = transformStroke(counterBoxStroke(stroke, page), transform, pageWidth, pageHeight);
+    return box && counterFromBox(stroke, box, page);
+  }
   const points = pixelPoints(stroke, pageWidth, pageHeight);
   if (!points || !validTransform(transform)) return null;
   const geometry = canonicalGeometry(stroke);

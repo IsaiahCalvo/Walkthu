@@ -12,6 +12,7 @@ import {
   type ArrowheadStyle,
 } from "@/lib/annotation-mutation";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
+import { COUNTER_PIN_COLOR } from "@/lib/counter-marks";
 import { canHoldHatch } from "@/lib/markup-geometry/hatch";
 import { patchTextFormat, textBoxFrame, textFont, type TextFormatPatch } from "@/lib/text-format";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
@@ -62,6 +63,23 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
       locked,
     };
   }
+  if (stroke.counter) {
+    // Survey's bar for a pin: its two colours, no line and no fill card.
+    return {
+      tool: "counter",
+      color: stroke.color,
+      opacity: 1,
+      widthPx: stroke.widthPx,
+      lineStyle: "solid",
+      fillable: true,
+      fillEach: false,
+      lineCard: false,
+      fillColor: stroke.shape?.fillColor ?? COUNTER_PIN_COLOR,
+      fillOpacity: stroke.shape?.fillOpacity ?? 1,
+      lineStyles: [],
+      locked,
+    };
+  }
   const shape = stroke.shape;
   const plain = shape && !stroke.measure;
   return {
@@ -106,7 +124,10 @@ export function quickBarPick(
 ): QuickBarMark | undefined {
   if (pdf && pdf.paint.length < pdf.count) return undefined;
   const marks: QuickBarMark[] = [];
+  const several = picked.length + (pdf?.count ?? 0) > 1;
   for (const mark of picked) {
+    // Pins take no paint with other marks, as in Survey: each count has its own.
+    if (several && mark.stroke.counter) continue;
     const bar = quickBarMark(mark);
     if (!bar) return undefined;
     marks.push(bar);

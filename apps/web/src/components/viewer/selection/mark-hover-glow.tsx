@@ -1,3 +1,4 @@
+import { counterDrawing } from "@/lib/counter-marks";
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { measurePill, pillUnit } from "../stroke-layer/measure-marks";
@@ -187,6 +188,20 @@ export function MarkHoverGlow({
             />
           );
         })}
+      </g>
+    );
+  }
+  const pin = stroke.counter ? counterDrawing(stroke, { width: pageWidth, height: pageHeight }) : null;
+  if (pin) {
+    return (
+      <g data-mark-hover-glow="" data-hover-glow="counter" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
+        <path
+          d={pin.pathD}
+          fill="none"
+          stroke={HOVER_GLOW_COLOR}
+          strokeWidth={Math.max(GLOW_MIN_PX, GLOW_EXTRA_PX)}
+          strokeLinejoin="round"
+        />
       </g>
     );
   }

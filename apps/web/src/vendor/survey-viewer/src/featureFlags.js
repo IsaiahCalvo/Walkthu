@@ -29,6 +29,8 @@ export const PINNED_FLAGS = Object.freeze({
   'drawboard-keys': true,
   // Survey's Polylength, dimension line and per-measurement scale.
   'measure-plus': true,
+  // The Counter's list of counts, on for everyone in Survey.
+  'counter-list': true,
   // The pinned tools dock: Survey mode's own pins stay Survey's; an Image pin
   // works in both.
   'survey-mode-tools': false,

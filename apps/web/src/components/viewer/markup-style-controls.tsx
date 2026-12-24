@@ -79,6 +79,7 @@ export const QuickColourDots = QuickColourDotsJs as unknown as ComponentType<{
   names?: Readonly<Record<string, string>>;
 }>;
 const QuickPaintSwatch = QuickPaintSwatchJs as unknown as ComponentType<{
+  variant?: "shape" | "counter";
   ring: string;
   center?: string;
   label?: string;
@@ -941,6 +942,7 @@ export function SheetColourPicker({
   fillOpacity,
   hasFill = false,
   startTab = "border",
+  inkLabel = "Border",
   minOpacity,
   onChange,
 }: {
@@ -950,6 +952,8 @@ export function SheetColourPicker({
   fillOpacity?: number;
   hasFill?: boolean;
   startTab?: "fill" | "border";
+  /** The second tab's name: what the mark's own colour paints. */
+  inkLabel?: string;
   minOpacity?: number;
   onChange: (change: ColourChange, meta?: ColourChangeMeta) => void;
 }) {
@@ -969,7 +973,7 @@ export function SheetColourPicker({
           ? {
               items: [
                 { id: "fill", label: "Fill" },
-                { id: "border", label: "Border" },
+                { id: "border", label: inkLabel },
               ],
               active: tab,
               onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
@@ -1072,6 +1076,8 @@ export function ColourCluster({
   const pickerAnchorRef = useRef<HTMLElement | null>(null);
   const filled = Boolean(fillColor && fillColor !== "none");
   const onFillTab = hasFill && tab === "fill";
+  // A Counter pin: its fill is the pin's colour and its ink is the number's.
+  const isCounter = tool === "counter";
   const { colours, names } = quickColoursForTool(tool, true);
 
   const pickerColour = onFillTab ? (filled ? fillColor! : "#ffffff") : color;
@@ -1084,10 +1090,11 @@ export function ColourCluster({
     <span ref={anchorRef} className="inline-flex items-center" data-survey-part="" data-markup-colour="">
       {swatch ? (
         <QuickPaintSwatch
+          {...(isCounter ? { variant: "counter" as const } : null)}
           // A phone strip's swatch shows how see-through each paint is, as Survey's.
-          ring={phone ? swatchPaint(color, opacity) : color}
-          center={hasFill ? (filled ? (phone ? swatchPaint(fillColor!, fillOpacity ?? 1) : fillColor) : "transparent") : color}
-          label={hasFill ? "Border and fill colors" : "Color"}
+          ring={isCounter ? fillColor ?? color : phone ? swatchPaint(color, opacity) : color}
+          center={isCounter ? color : hasFill ? (filled ? (phone ? swatchPaint(fillColor!, fillOpacity ?? 1) : fillColor) : "transparent") : color}
+          label={isCounter ? "Pin and number colors" : hasFill ? "Border and fill colors" : "Color"}
           mixed={mixed}
           onOpen={() => {
             pickerAnchorRef.current = anchorRef.current;
@@ -1120,6 +1127,7 @@ export function ColourCluster({
               fillColor={hasFill ? fillColor ?? "none" : undefined}
               fillOpacity={hasFill ? fillOpacity : undefined}
               hasFill={hasFill}
+              {...(isCounter ? { startTab: "fill" as const, inkLabel: "Number" } : null)}
               minOpacity={minOpacity}
               onChange={onChange}
             />,
@@ -1160,7 +1168,7 @@ export function ColourCluster({
                     ? {
                         items: [
                           { id: "fill", label: "Fill" },
-                          { id: "border", label: "Border" },
+                          { id: "border", label: isCounter ? "Number" : "Border" },
                         ],
                         active: tab,
                         onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
