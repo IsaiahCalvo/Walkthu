@@ -11,11 +11,11 @@ import {
 } from "@/lib/blank-pdf";
 import { presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
 
-const ORIENTATIONS = [
+export const ORIENTATIONS = [
   { id: "portrait", label: "Portrait" },
   { id: "landscape", label: "Landscape" },
 ] as const;
-const SIZE_OPTIONS = BLANK_PAGE_SIZES.map((size) => ({ value: size.id, label: `${size.label} (${size.note})` }));
+export const SIZE_OPTIONS = BLANK_PAGE_SIZES.map((size) => ({ value: size.id, label: `${size.label} (${size.note})` }));
 const LABEL = `${DIALOG_LABEL} mb-1.5 block`;
 
 // The sketch's paper, drawn with CSS so nothing heavy runs per keystroke.
@@ -27,7 +27,7 @@ const SKETCH: Record<BlankPaper, { backgroundImage?: string; backgroundSize?: st
   dots: { backgroundImage: `radial-gradient(${INK} 0.8px, transparent 1px)`, backgroundSize: "5px 5px" },
 };
 
-function ChoiceRow<T extends string>({ label, options, value, onChange, disabled }: {
+export function ChoiceRow<T extends string>({ label, options, value, onChange, disabled }: {
   label: string;
   options: readonly { id: T; label: string }[];
   value: T;
