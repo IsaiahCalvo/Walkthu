@@ -120,9 +120,13 @@ describe.each([["public", "private"], ["walkthru", "walkthru_private"]])("a gues
     expect(await join("open sesame")).toMatchObject({ status: "ok", walkthrough_id: W1, walkthrough_name: "W1", role: "editor" });
     expect((await join()).status).toBe("ok");
     expect((await db.query(`select * from ${S}.redeem_walkthrough_guest_link($1, 'Gus')`, [edit.token])).rows).toHaveLength(1);
-    // The link still lets in one guest only, and an unknown one is an error.
+    // "Anyone with this link": a second person joins too, up to the link's limit (50).
     await as(STRANGER);
+    expect(await value<number>(`select max_guests from ${S}.walkthrough_guest_links where id = '${edit.id}'`)).toBe(50);
+    await db.exec(`update ${S}.walkthrough_guest_links set max_guests = 1`);
     await expect(join("open sesame")).rejects.toThrow("full");
+    await db.exec(`update ${S}.walkthrough_guest_links set max_guests = 50`);
+    expect((await join("open sesame")).status).toBe("ok");
     await expect(db.query(`select ${S}.redeem_walkthrough_guest_link_checked('nope', 'Sam', null)`)).rejects.toThrow("has ended");
   });
 
