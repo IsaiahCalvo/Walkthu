@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
+import Icon from "@/vendor/survey-viewer/src/Icons";
 import { buildSearchSnippet } from "@/vendor/survey-viewer/src/utils/searchMatchNavigation";
 import "@/vendor/survey-viewer/src/sidebar/searchTextPanel.css";
 import { calculateSearchBounds, type RailSearchResult, type SheetEntry } from "./floor-rail-model";
@@ -12,7 +13,6 @@ import {
   type PageTextData,
   type PdfDocumentLike,
 } from "./floor-rail-pdf";
-import { RailIcon } from "./floor-rail-icons";
 import { searchMatchLength, searchMatchStarts } from "./search-match-options";
 import "./survey-panels.css";
 import { usePhoneWidth } from "./use-phone-width";
@@ -342,7 +342,7 @@ export function SearchPanel({
       <div className={`search-text-panel__bar shrink-0 ${phone ? "mobile-search-panel__bar" : ""}`}>
         <div className="relative flex items-center">
           <span className="pointer-events-none absolute left-[10px]">
-            <RailIcon name="search" size={16} color="var(--text-3)" />
+            <Icon name="search" size={16} color="var(--text-3)" className={undefined} style={undefined} />
           </span>
           <input
             ref={inputRef}
@@ -374,7 +374,7 @@ export function SearchPanel({
               aria-label="Clear search"
               data-tip="Clear search"
             >
-              <RailIcon name="close" size={14} color="var(--text-3)" />
+              <Icon name="close" size={14} color="var(--text-3)" className={undefined} style={undefined} />
             </button>
           ) : null}
         </div>
@@ -413,7 +413,7 @@ export function SearchPanel({
               aria-label="Previous match (Shift+Enter)"
               data-tip="Previous match (Shift+Enter)"
             >
-              <RailIcon name="chevronUp" size={14} color="currentColor" />
+              <Icon name="chevronUp" size={14} color="currentColor" className={undefined} style={undefined} />
             </button>
             <button
               type="button"
@@ -423,7 +423,7 @@ export function SearchPanel({
               aria-label="Next match (Enter)"
               data-tip="Next match (Enter)"
             >
-              <RailIcon name="chevronDown" size={14} color="currentColor" />
+              <Icon name="chevronDown" size={14} color="currentColor" className={undefined} style={undefined} />
             </button>
           </span>
         </div>

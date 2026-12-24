@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { PhoneSheet } from "@/components/phone-sheet";
+import { PanelRightIcon } from "@/components/ui/action-icons";
 import Icon from "@/vendor/survey-viewer/src/Icons";
 import "@/vendor/survey-viewer/src/components/SelectionPropertiesPanel.css";
 import { glidePanelChange } from "@/lib/panel-glide";
@@ -388,15 +389,5 @@ function NumberBox({
       />
       {suffix ? <span className="text-[var(--text-muted)]">{suffix}</span> : null}
     </label>
-  );
-}
-
-/** Survey's panelRight glyph (src/Icons.jsx): a box with its right column ruled off. */
-function PanelRightIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
-      <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M14 4.5V19.5" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
   );
 }

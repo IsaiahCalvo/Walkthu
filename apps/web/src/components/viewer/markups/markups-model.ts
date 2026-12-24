@@ -8,9 +8,8 @@ import { formatMeasurement, measuredValuePt, type PageSizePt } from "../stroke-l
 
 /**
  * The Markups list, after Survey's (src/utils/markupList.js): every mark in
- * the walkthrough in one list, grouped by kind, with a search, kind chips,
- * measurement totals and a CSV copy. Pure part: annotations in, rows out.
- * Walkthru has no author on a mark, so that filter is left out.
+ * the walkthrough in one list, grouped by kind, page or person, with a search,
+ * filters, measurement totals and a CSV copy. Pure part: annotations in, rows out.
  */
 export const MARKUP_KINDS = [
   ["cloud", "Cloud", "Clouds"],
@@ -92,6 +91,8 @@ export type MarkupRow = {
   text: string;
   color: string | null;
   updatedAt: string;
+  /** Who drew it: an account id, or OWN_AUTHOR. Empty when the mark doesn't say. */
+  authorId: string;
   /** Null until the sheet's paper size is known (its page has loaded). */
   measure: MarkupMeasure | null;
   /** Where the mark sits, as a fraction of the page, to centre on it. */
@@ -261,6 +262,7 @@ export function buildMarkupRows(
         // default), so its dot stays the quiet grey, as in Survey.
         color: kind === "image" ? null : annotation.stroke.color || null,
         updatedAt: annotation.updated_at,
+        authorId: annotation.authorId ?? "",
         measure: markupMeasure(annotation, size),
         center: place?.center ?? null,
         box: place?.box ?? null,
@@ -273,21 +275,32 @@ export function buildMarkupRows(
 }
 
 /**
- * Rows that match every search word (kind, subject, note, text, reading, "p3" / "page 3")
- * and the picked kinds. Empty filters keep everything.
+ * Rows that match every search word (kind, subject, note, text, reading, person,
+ * "p3" / "page 3") and the picked filters. Empty filters keep everything.
  */
 export function filterMarkupRows(
   rows: ReadonlyArray<MarkupRow>,
   {
     query = "",
     kinds,
+    author = null,
     layer = "",
     measuresOnly = false,
-  }: { query?: string; kinds?: ReadonlySet<MarkupKind>; layer?: string; measuresOnly?: boolean },
+    labelFor,
+  }: {
+    query?: string;
+    kinds?: ReadonlySet<MarkupKind>;
+    /** An author id; "" is the marks that name no one, null is everyone. */
+    author?: string | null;
+    layer?: string;
+    measuresOnly?: boolean;
+    labelFor?: (authorId: string) => string;
+  },
 ): MarkupRow[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return rows.filter((row) => {
     if (kinds && kinds.size > 0 && !kinds.has(row.kind)) return false;
+    if (author !== null && row.authorId !== author) return false;
     if (layer && row.layerId !== layer) return false;
     if (measuresOnly && !row.measure) return false;
     if (words.length === 0) return true;
@@ -299,6 +312,7 @@ export function filterMarkupRows(
       row.measure?.name,
       row.measure?.text,
       row.measure?.unit,
+      labelFor?.(row.authorId),
       `p${row.sheetNumber}`,
       `page ${row.sheetNumber}`,
     ]
@@ -308,22 +322,37 @@ export function filterMarkupRows(
   });
 }
 
-export type MarkupGroup = { kind: MarkupKind; label: string; rows: MarkupRow[] };
+export const MARKUP_GROUPINGS = [
+  { value: "kind", label: "Kind" },
+  { value: "page", label: "Page" },
+  { value: "author", label: "Person" },
+] as const;
+export type MarkupGrouping = (typeof MARKUP_GROUPINGS)[number]["value"];
 
-export function groupMarkupRows(rows: ReadonlyArray<MarkupRow>): MarkupGroup[] {
-  const groups = new Map<MarkupKind, MarkupRow[]>();
+export type MarkupGroup = { key: string; label: string; rows: MarkupRow[] };
+
+/** The rows in groups: by kind in kind order, by page in page order, or by person by name. */
+export function groupMarkupRows(
+  rows: ReadonlyArray<MarkupRow>,
+  { by = "kind", labelFor = () => "Someone" }: { by?: MarkupGrouping; labelFor?: (authorId: string) => string } = {},
+): MarkupGroup[] {
+  const groups = new Map<string, MarkupRow[]>();
   for (const row of rows) {
-    const list = groups.get(row.kind) ?? [];
-    list.push(row);
-    groups.set(row.kind, list);
+    const key = by === "page" ? `page:${row.sheetNumber}` : by === "author" ? `author:${row.authorId}` : row.kind;
+    const list = groups.get(key);
+    if (list) list.push(row);
+    else groups.set(key, [row]);
   }
-  return [...groups.entries()]
-    .sort((a, b) => KIND_ORDER[a[0]] - KIND_ORDER[b[0]])
-    .map(([kind, list]) => ({
-      kind,
-      label: MARKUP_KINDS.find(([key]) => key === kind)![2],
-      rows: list,
-    }));
+  const labelOf = (row: MarkupRow) =>
+    by === "page" ? `Page ${row.sheetNumber}` : by === "author" ? labelFor(row.authorId) : MARKUP_KINDS[KIND_ORDER[row.kind]]![2];
+  return [...groups]
+    .map(([key, list]) => ({ key, label: labelOf(list[0]!), rows: list }))
+    .sort((a, b) => {
+      const [x, y] = [a.rows[0]!, b.rows[0]!];
+      if (by === "page") return x.sheetNumber - y.sheetNumber;
+      if (by === "author") return a.label.localeCompare(b.label);
+      return KIND_ORDER[x.kind] - KIND_ORDER[y.kind];
+    });
 }
 
 export type MarkupTotal = { kind: MeasureKind; name: string; unit: string; quantity: number; count: number };
@@ -360,8 +389,8 @@ function csvCell(value: string | number | null | undefined) {
 }
 
 /** Header plus one line per mark; Quantity is a plain number in Unit. */
-export function markupRowsToCsv(rows: ReadonlyArray<MarkupRow>): string {
-  const lines = [["Page", "Kind", "Subject", "Text", "Note", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
+export function markupRowsToCsv(rows: ReadonlyArray<MarkupRow>, labelFor: (authorId: string) => string): string {
+  const lines = [["Page", "Kind", "Subject", "Text", "Note", "Colour", "Author", "Updated", "Reading", "Quantity", "Unit"].join(",")];
   for (const row of rows) {
     lines.push(
       [
@@ -371,6 +400,7 @@ export function markupRowsToCsv(rows: ReadonlyArray<MarkupRow>): string {
         row.text,
         row.note,
         row.color ?? "",
+        labelFor(row.authorId),
         row.updatedAt,
         row.measure?.text ?? "",
         row.measure?.quantity ?? "",

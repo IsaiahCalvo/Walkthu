@@ -748,11 +748,15 @@ export async function loadPageTextData(
   return promise;
 }
 
+/** The rail's own copy of an entry's file, or null when the entry isn't a PDF's. */
+export async function loadRailPdf(entry: SheetEntry, pdfCache: Map<string, Promise<PdfDocumentLike>>) {
+  return entry.assetFormat === "pdf" && entry.signedUrl ? loadPdfDocument(entry, pdfCache) : null;
+}
+
 /** The rail's own copy of a file's page, or null when the entry isn't a PDF's. */
 export async function loadRailPdfPage(entry: SheetEntry, pdfCache: Map<string, Promise<PdfDocumentLike>>) {
-  if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
-  const doc = await loadPdfDocument(entry, pdfCache);
-  return doc.getPage(entry.pageIndex + 1);
+  const doc = await loadRailPdf(entry, pdfCache);
+  return doc && doc.getPage(entry.pageIndex + 1);
 }
 
 /** The longest side a page is shown at in the Pages panel, in CSS px (Survey's sidebar/pageThumbnailBox.js). */

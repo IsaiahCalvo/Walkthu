@@ -369,6 +369,8 @@ export function FloorRail({
             walkthroughId={walkthroughId}
             entries={entries}
             activePageKey={activePageKey}
+            isActive={!isCollapsed && activeTab === "bookmarks"}
+            pdfCache={caches.pdf}
             onJump={jump}
           />
         </SidePanelActionsProvider>

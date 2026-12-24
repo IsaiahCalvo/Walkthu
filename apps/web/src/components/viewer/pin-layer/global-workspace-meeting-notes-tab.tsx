@@ -7,6 +7,7 @@ import type {
   ActionItemRecord,
   TranscriptInsightRecord,
 } from "@/lib/walkthroughs";
+import { PanelEmptyLine } from "./panel-empty-line";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
@@ -278,9 +279,7 @@ export function GlobalWorkspaceMeetingNotesTab({
           )}
         </>
       ) : summaryRetry?.needed ? null : (
-        <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3 text-[13px] text-[var(--text-secondary)]">
-          Transcribe the audio to generate a Summary.
-        </div>
+        <PanelEmptyLine>Transcribe the audio to generate a Summary.</PanelEmptyLine>
       )}
     </div>
   );
