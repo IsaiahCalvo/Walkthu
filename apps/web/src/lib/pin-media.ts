@@ -11,6 +11,7 @@ import {
 } from "@/app/actions/media-actions";
 import { drawablePhoto } from "@/lib/heic-photo";
 import { photoWithoutLocation } from "@/lib/photo-location";
+import { photoWithinLimit } from "@/lib/photo-size";
 
 const SUPPORTED_IMAGE_EXT = ["png", "jpg", "jpeg", "heic", "webp", "gif"];
 const SUPPORTED_VIDEO_EXT = ["mp4", "mov", "webm", "m4v"];
@@ -305,7 +306,7 @@ export async function uploadPinMedia(args: {
   // retry requests a fresh pair (the previous one is soft-deleted inside
   // prepAndUpload before this returns). Cap retries at 1 to avoid looping
   // on a real outage.
-  const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
+  const upload = kind === "photo" ? await photoWithoutLocation(await photoWithinLimit(await drawablePhoto(file))) : file;
   let attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient && !attempt.leftAssetId) {
     attempt = await prepAndUpload({ nodeId, kind, file: upload, onProgress });
@@ -369,7 +370,7 @@ export async function uploadWalkthroughMedia(args: {
     if (finish.state === "no answer") return leftBehind(resumeAssetId);
   }
 
-  const upload = kind === "photo" ? await photoWithoutLocation(await drawablePhoto(file)) : file;
+  const upload = kind === "photo" ? await photoWithoutLocation(await photoWithinLimit(await drawablePhoto(file))) : file;
   let attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
   if (!attempt.ok && attempt.transient && !attempt.leftAssetId) {
     attempt = await prepAndUploadWalkthrough({ walkthroughId, kind, file: upload, onProgress });
