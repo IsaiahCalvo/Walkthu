@@ -36,6 +36,16 @@ it("joins a project's documents into one job, each page naming the document it c
   expect(JSON.parse(await zip.file("library.json")!.async("string"))).toHaveLength(1);
 });
 
+it("keeps each walk's own note with the job, apart from what was left out", async () => {
+  const blob = await joinJobFiles([
+    await jobFile("w1", "East", { job: { suiteJobId: "w1", name: "East", note: "Gate code at the desk" }, notes: ["1 page left out"] }),
+    await jobFile("w2", "West", { job: { suiteJobId: "w2", name: "West", note: "Ask for Sam" } }),
+  ], { id: "project", name: "Harbor Tower" });
+  const pkg = JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file("package.json")!.async("string"));
+  expect(pkg.job.note).toBe("East: Gate code at the desk\nWest: Ask for Sam");
+  expect(pkg.notes).toEqual(["East: 1 page left out"]);
+});
+
 it("says so when a document's file can't be read", async () => {
   await expect(joinJobFiles([new Blob(["nope"])], { id: "p", name: "P" })).rejects.toThrow("One of the project's documents could not be read.");
 });
