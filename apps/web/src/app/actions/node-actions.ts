@@ -196,16 +196,25 @@ export async function createNodeAction(
     }
   }
 
-  const { data, error } = await supabase.rpc("create_node_with_auto_name", {
-    p_walkthrough_id: access.walkthroughId,
-    p_floor_id: input.floorId,
-    p_owner_id: user.id,
-    p_client_id: clientId ?? randomUUID(),
-    p_page_index: input.pageIndex,
-    p_x_pct: input.xPct,
-    p_y_pct: input.yPct,
-    p_node_type_id: input.nodeTypeId ?? null,
-  });
+  const nodeClientId = clientId ?? randomUUID();
+  const create = (nodeTypeId: string | null) =>
+    supabase.rpc("create_node_with_auto_name", {
+      p_walkthrough_id: access.walkthroughId,
+      p_floor_id: input.floorId,
+      p_owner_id: user.id,
+      p_client_id: nodeClientId,
+      p_page_index: input.pageIndex,
+      p_x_pct: input.xPct,
+      p_y_pct: input.yPct,
+      p_node_type_id: nodeTypeId,
+    });
+  let { data, error } = await create(input.nodeTypeId ?? null);
+  // The database function takes only the placer's own Categories, or the
+  // Company's. Someone else's was checked above, so the Node is made without
+  // it and gets it right after: a refusal here would take the Node off the
+  // plan (KAL-1005).
+  const categoryAfter = Boolean(input.nodeTypeId) && /node type not found/i.test(error?.message ?? "");
+  if (categoryAfter) ({ data, error } = await create(null));
   if (error?.code === "23505" && clientId !== null) {
     // Another send of this Node saved first.
     const earlier = await findNodeByClientId(supabase, access.walkthroughId, clientId);
@@ -216,6 +225,17 @@ export async function createNodeAction(
     return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   }
   const row = Array.isArray(data) ? data[0] : data;
+  if (categoryAfter) {
+    const { data: withCategory } = await supabase
+      .from("nodes")
+      .update({ node_type_id: input.nodeTypeId })
+      .eq("id", row.id)
+      .eq("walkthrough_id", access.walkthroughId)
+      .select("node_type_id,updated_at")
+      .maybeSingle();
+    // Refused after all: the Node stays, shown with no Category.
+    if (withCategory) Object.assign(row, withCategory);
+  }
   const drop = await saveNodeDrop({
     supabase,
     userId: user.id,
