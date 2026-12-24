@@ -23,6 +23,7 @@ import { layerPresence, useLayerFadeOver } from "./use-layer-fade-over";
 import { usePhoneLayout } from "@/lib/phone-layout";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { loadFailureWords } from "@/lib/desktop/desktop-app";
+import { markWalkthroughOpened } from "@/lib/walkthrough-opened";
 
 type Props = {
   user: {
@@ -115,6 +116,23 @@ export function TabShell({ user, isNightly, children }: Props) {
     closeWalkthroughViewer,
   });
   const viewerOnScreen = Boolean(activeWalkthroughId && hasActiveWalkthroughViewer);
+
+  // Home's Last opened (KAL-907 round 4): once the walkthrough is on screen,
+  // so a failed or wrong-account load writes nothing. Here and not in the
+  // route, because Home and the tabs open a walkthrough with no route change
+  // (KAL-998). Going between open tabs is not a new opening; going back
+  // Home and opening one again is.
+  const openedSinceHomeRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (activeWalkthroughId === null) {
+      openedSinceHomeRef.current.clear();
+      return;
+    }
+    if (!viewerOnScreen || openedSinceHomeRef.current.has(activeWalkthroughId)) return;
+    openedSinceHomeRef.current.add(activeWalkthroughId);
+    void markWalkthroughOpened(user.id, activeWalkthroughId);
+  }, [activeWalkthroughId, viewerOnScreen, user.id]);
+
   const phone = usePhoneLayout();
   const openingOnItsOwn = phone && !viewerOnScreen && isActiveWalkthroughWarming;
   const activeLayerKey =
