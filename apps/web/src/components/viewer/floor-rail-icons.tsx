@@ -37,7 +37,9 @@ export type RailIconName =
   | "alignLeft"
   | "copyFormat"
   | "pasteFormat"
-  | "expandMenu";
+  | "expandMenu"
+  | "reset"
+  | "link";
 
 export function RailIcon({
   name,
@@ -206,6 +208,23 @@ export function RailIcon({
           <path d="M15 12V18M12 15H18" />
           <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
           <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </svg>
+      );
+    case "reset":
+      return (
+        <svg {...common}>
+          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3a9.75 9.75 0 0 0-6.74 2.74" />
+            <path d="M5.26 5.74 3 8" />
+            <path d="M3 8V3" />
+            <path d="M16.5 19.794c6-3.464 6-12.124 0-15.588" />
+            <path d="M16.5 4.206A9 9 0 0 0 12 3" />
+            <path d="M12 7v5l4 2" />
+            <path d="M10 20.775A9 9 0 0 0 12 21" />
+            <path d="M5 17.656a9 9 0 0 0 1.5 1.456" />
+            <path d="M3 12a9 9 0 0 0 .228 2" />
+            <path d="M3 8h5" />
+          </g>
         </svg>
       );
     case "copy":

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSheetDocument } from "./sheet-document";
-import { nearestPageLeft, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
+import { nearestPageLeft, sameSpot, turnedOffset, type KeptSheetView } from "./sheet-view-keeper";
 
 const sheet = (keys: string[], turns: Record<string, number> = {}) =>
   createSheetDocument({
@@ -27,5 +27,12 @@ describe("the view kept when pages change (#723)", () => {
     expect(sameSpot(kept("b"), sheet(["b", "a", "c"]), "b")).toBe(true);
     expect(sameSpot(kept("b"), sheet(["a", "b", "c"], { b: 90 }), "b")).toBe(false);
     expect(sameSpot(kept("b"), sheet(["a", "c"]), "c")).toBe(false);
+  });
+
+  it("keeps a turned page on the same line, with its top where it was", () => {
+    const view = { ...kept("b"), offset: { x: 100, y: 20 }, size: { width: 400, height: 200 } };
+    expect(turnedOffset(view, sheet(["a", "b", "c"], { b: 90 }), "b")).toEqual({ x: 200, y: 20 });
+    expect(turnedOffset(view, sheet(["a", "b", "c"], { b: 180 }), "b")).toEqual({ x: 100, y: 20 });
+    expect(turnedOffset(view, sheet(["a", "b", "c"]), "b")).toBeNull();
   });
 });

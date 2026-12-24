@@ -35,7 +35,7 @@ import { zoomGlideOn, zoomStepFactor } from "../use-viewer-zoom-controls";
 import type { ZoomMode } from "../zoom-controls-model";
 import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint } from "./coords";
 import type { SheetDocument } from "./sheet-document";
-import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
+import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, turnedOffset, type KeptSheetView } from "./sheet-view-keeper";
 
 /** How Survey goes to a Survey Marker or a mark (PDFViewer SURVEY_LOCATE_*): a fifth of the view, at most 3x the page fit. */
 const LOCATE_FOCUS = { fill: 0.2, maxFitMultiple: 3 };
@@ -170,9 +170,12 @@ export function useEngineNavigation({
       setActivePageKey(key);
       const n = doc.pageNumberOf(key);
       const zoom = engine.magnificationModule;
+      // A page that turned keeps its zoom, not its fit, as Survey does.
+      const turned = turnedOffset(kept, doc, key);
+      const zoomMode = turned ? "custom" : kept.zoomMode;
       // The engine lays its pages out over the next frames, then the zoom.
       let tries = 0;
-      const zooming = () => kept.zoomMode === "custom" && Math.abs(engine.getZoomValue() - kept.zoomPct) > 1;
+      const zooming = () => zoomMode === "custom" && Math.abs(engine.getZoomValue() - kept.zoomPct) > 1;
       const step = (run: () => boolean) => {
         requestAnimationFrame(() => {
           if (sheetRef.current !== doc) return;
@@ -182,15 +185,15 @@ export function useEngineNavigation({
       };
       step(() => {
         if (engine.goToPage(n) === false) return false;
-        if (kept.zoomMode === "custom") zoom.zoomTo(kept.zoomPct);
-        else if (kept.zoomMode === "fit-width") zoom.fitToWidth();
-        else if (kept.zoomMode === "fit-height") zoom.fitToHeight();
+        if (zoomMode === "custom") zoom.zoomTo(kept.zoomPct);
+        else if (zoomMode === "fit-width") zoom.fitToWidth();
+        else if (zoomMode === "fit-height") zoom.fitToHeight();
         else zoom.fitToPage();
-        setZoomMode(kept.zoomMode);
+        setZoomMode(zoomMode);
         step(() => {
           if (zooming() && tries < 59) return false;
           engine.goToPage(n);
-          const offset = sameSpot(kept, doc, key) ? kept.offset : null;
+          const offset = turned ?? (sameSpot(kept, doc, key) ? kept.offset : null);
           if (!offset) {
             keptViewRef.current = null;
             return true;

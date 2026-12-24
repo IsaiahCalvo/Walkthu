@@ -15,6 +15,8 @@ export type KeptSheetView = {
   zoomMode: ZoomMode;
   /** The page's corner on screen, from the scroller's own, in px. */
   offset: { x: number; y: number } | null;
+  /** The page's drawn size on screen then, in px. */
+  size?: { width: number; height: number } | null;
 };
 
 /** Whether a jump to a page can scroll yet: a page has its place and size. */
@@ -41,6 +43,7 @@ export function keepSheetView(engine: SurveyEngineHandle, doc: SheetDocument, pa
     zoomPct: engine.getZoomValue(),
     zoomMode,
     offset: pageNumber ? pageOffset(engine, pageNumber) : null,
+    size: pageNumber ? pageDrawnSize(engine, pageNumber) : null,
   };
 }
 
@@ -60,6 +63,26 @@ export function sameSpot(kept: KeptSheetView, next: SheetDocument, pageKey: stri
     kept.offset !== null &&
     kept.doc.turnAt(kept.doc.pageNumberOf(pageKey)) === next.turnAt(next.pageNumberOf(pageKey))
   );
+}
+
+/**
+ * Where the page's corner goes when the page was turned: the turned page
+ * stays centred on the same line with its top where it was, and keeps the zoom
+ * it had, as in Survey.
+ */
+export function turnedOffset(kept: KeptSheetView, next: SheetDocument, pageKey: string): { x: number; y: number } | null {
+  if (pageKey !== kept.pageKey || !kept.offset || !kept.size) return null;
+  const turn = next.turnAt(next.pageNumberOf(pageKey)) - kept.doc.turnAt(kept.doc.pageNumberOf(pageKey));
+  if (!turn) return null;
+  if (turn % 180 === 0) return kept.offset;
+  const shift = (kept.size.width - kept.size.height) / 2;
+  return { x: kept.offset.x + shift, y: kept.offset.y };
+}
+
+function pageDrawnSize(engine: SurveyEngineHandle, pageNumber: number) {
+  const page = engine.element?.querySelector<HTMLElement>(`.survey-pdfjs-page-div[data-page-number="${pageNumber}"]`);
+  const box = page?.getBoundingClientRect();
+  return box ? { width: box.width, height: box.height } : null;
 }
 
 /** The page's drawn width on screen, which changes when a new zoom is laid out. */

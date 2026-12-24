@@ -152,18 +152,19 @@ export function useFloorRailThumbnails({
       loadingThumbsRef.current.add(entry.key);
       const deviceKey = deviceKeyFor(entry);
       const loadThumbnail = async () => {
-        if (deviceKey) {
-          const cached = await previewCache.load(deviceKey, entry.pageIndex);
-          if (cached) return cached;
-        }
-        const drawn = shown.sourcePageIndex === undefined ? snapshotViewerPage(entry) : null;
+        const railKey = deviceKey && { ...deviceKey, rail: true };
+        const cached = railKey && (await previewCache.load(railKey, entry.pageIndex));
+        if (cached) return cached;
+        const drawn =
+          (shown.sourcePageIndex === undefined ? snapshotViewerPage(entry) : null) ??
+          (deviceKey && (await previewCache.load(deviceKey, entry.pageIndex)));
         // Shown at once, never kept: the render below takes its place.
         if (drawn) {
           setThumbnails((current) => (current[entry.key] ? current : { ...current, [entry.key]: drawn }));
         }
         const rendered = await renderThumbnail(entry, caches.pdf);
-        if (rendered && deviceKey) {
-          void previewCache.store(deviceKey, entry.pageIndex, rendered);
+        if (rendered && railKey) {
+          void previewCache.store(railKey, entry.pageIndex, rendered);
         }
         return rendered;
       };

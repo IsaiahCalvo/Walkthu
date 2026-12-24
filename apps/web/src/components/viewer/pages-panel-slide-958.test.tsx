@@ -58,30 +58,22 @@ function leftRail() {
   );
 }
 
-describe("the Pages panel slides on translate, in step with the drawing (#958)", () => {
-  it("opens from under the strip with its contents held still", async () => {
+describe("the Pages panel slides as one sheet, in step with the drawing (#958, KAL-1001)", () => {
+  it("slides in from under the strip, its contents riding with it", async () => {
     render(leftRail());
     await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "Pages" }));
     const panel = screen.getByTestId("floor-rail-panel");
-    const contents = panel.firstElementChild as HTMLElement;
-    expect(panel.className).toContain("transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]");
-    expect(panel.className).toContain("[translate:0px_0px]");
-    expect(panel.className).toContain("starting:[translate:-100%_0px]");
-    expect(contents.className).toContain("transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]");
-    expect(contents.className).toContain("starting:[translate:100%_0px]");
-    expect(panel.className).not.toContain("clip-path");
+    expect(panel.getAttribute("data-panel-slide")).toBe("left-in");
+    expect(panel.className + (panel.firstElementChild as HTMLElement).className).not.toContain("translate");
   });
 
-  it("slides back under the strip on close, its contents still held", async () => {
+  it("slides back under the strip on close", async () => {
     render(leftRail());
     await act(async () => {});
     fireEvent.click(screen.getByRole("button", { name: "Pages" }));
     fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
-    const panel = screen.getByTestId("floor-rail-panel");
-    expect(panel.className).toContain("[translate:-100%_0px]");
-    expect(panel.className).not.toContain("[translate:0px_0px]");
-    expect((panel.firstElementChild as HTMLElement).className).toContain("[translate:100%_0px]");
+    expect(screen.getByTestId("floor-rail-panel").getAttribute("data-panel-slide")).toBe("left-out");
   });
 
   it("keeps the strip above the panel and cuts the panel off at the rail's left edge", async () => {

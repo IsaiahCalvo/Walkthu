@@ -1,6 +1,5 @@
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
 import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
-import { pagePreviewScale } from "./use-pdf-page-preview";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
 
 type PdfjsModule = (typeof import("react-pdf"))["pdfjs"];
@@ -756,6 +755,15 @@ export async function loadRailPdfPage(entry: SheetEntry, pdfCache: Map<string, P
   return doc.getPage(entry.pageIndex + 1);
 }
 
+/** The longest side a page is shown at in the Pages panel, in CSS px (Survey's sidebar/pageThumbnailBox.js). */
+export const THUMBNAIL_LONGEST_SIDE = 200;
+const THUMBNAIL_MAX_DPR = 3;
+
+/**
+ * Draws a page at the very size its thumbnail is shown: pdf.js keeps a thin
+ * plan line one pixel wide, and a bigger picture shrunk by the browser fades
+ * it to pale grey (B11).
+ */
 export async function renderPdfThumbnail(
   entry: SheetEntry,
   pdfCache: Map<string, Promise<PdfDocumentLike>>,
@@ -765,18 +773,18 @@ export async function renderPdfThumbnail(
   const page = await loadRailPdfPage(entry, pdfCache);
   if (!page) return null;
   const operationsFilter = await stepsFor?.(page);
+  const paper = page.getViewport({ scale: 1 });
+  const dpr = Math.min(window.devicePixelRatio || 1, THUMBNAIL_MAX_DPR);
   const viewport = page.getViewport({
-    scale: pagePreviewScale(page.getViewport({ scale: 1 }).width),
+    scale: (THUMBNAIL_LONGEST_SIDE * dpr) / Math.max(1, paper.width, paper.height),
   });
   const canvas = document.createElement("canvas");
   try {
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) return null;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = viewport.width * dpr;
-    canvas.height = viewport.height * dpr;
-    context.scale(dpr, dpr);
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
     context.fillStyle = "#fff";
     context.fillRect(0, 0, viewport.width, viewport.height);
 
@@ -789,8 +797,8 @@ export async function renderPdfThumbnail(
 
     return {
       src: canvas.toDataURL("image/jpeg", THUMBNAIL_JPEG_QUALITY),
-      width: viewport.width,
-      height: viewport.height,
+      width: viewport.width / dpr,
+      height: viewport.height / dpr,
     };
   } finally {
     canvas.width = 0;
