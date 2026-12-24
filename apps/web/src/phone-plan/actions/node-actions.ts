@@ -69,3 +69,7 @@ export const restoreNodeAction: typeof Server.restoreNodeAction = async (input) 
   const node = reply.value as Partial<BridgeNode> | null;
   return { ok: true, updatedAt: node?.updatedAt ?? new Date().toISOString() };
 };
+
+// Notes are typed in native's Node sheet and Audio screen, never on this page.
+export const upsertNodeNotesAction: typeof Server.upsertNodeNotesAction = async () => notOnPhonePlan();
+export const upsertWalkthroughNotesAction: typeof Server.upsertWalkthroughNotesAction = async () => notOnPhonePlan();
