@@ -8,6 +8,7 @@ import { useViewerMode } from "./viewer-mode";
 import { formatExpiryLabel } from "@/lib/share-links";
 import type { AudioRecordingRecord, FloorRecord } from "@/lib/walkthroughs";
 import { PinnedToolsToggle } from "./pinned-tools-toggle";
+import { TabDownload } from "./tab-download";
 import { ViewerShareMenu } from "./viewer-share-menu";
 import { usePhoneWidth } from "./use-phone-width";
 import { PhoneBackButton } from "./phone-walk-frame";
@@ -99,6 +100,9 @@ export function ViewerTopBar({
           {locked ? null : <PinnedToolsToggle />}
           {/* On a phone Share sits at the foot of the left rail, above More
               (phone-rail-foot.tsx). Mounted once, so saving back runs once. */}
+          {isPhone ? null : (
+            <TabDownload walkthroughId={walkthroughId} title={title} floors={floors} activeFloorId={activeFloorId} />
+          )}
           {isPhone ? null : (
             <ViewerShareMenu
               walkthroughId={walkthroughId}
