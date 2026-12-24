@@ -35,8 +35,9 @@ export function ViewerTopBar({
   onActiveRecordingPausedChange,
   onRecordingCompleted,
 }: Props) {
-  const { mode, shareCreatedAt, shareExpiresAt, invite } = useViewerMode();
-  const isReadonly = mode === "readonly";
+  const { mode, shareCreatedAt, shareExpiresAt, invite, locked = false } = useViewerMode();
+  // A locked document keeps Share; the strip under the bars says it is locked.
+  const isReadonly = mode === "readonly" && !locked;
   const isPhone = usePhoneWidth();
   // Inside Walkthru's phone app the phone records (KAL-966), so a take keeps
   // going with the screen off. Fixed for the page's life: the shell is.
@@ -95,7 +96,7 @@ export function ViewerTopBar({
           {/* Survey's right-hand cluster (SUITE-RULES, "Where things sit"):
               pinned tools, then Share with export inside. Start, Walkthru's
               own main action, stays last. */}
-          <PinnedToolsToggle />
+          {locked ? null : <PinnedToolsToggle />}
           {/* On a phone Share sits at the foot of the left rail, above More
               (phone-rail-foot.tsx). Mounted once, so saving back runs once. */}
           {isPhone ? null : (
@@ -106,8 +107,10 @@ export function ViewerTopBar({
               activeFloorId={activeFloorId}
             />
           )}
-          <span className="chrome-divider phone:hidden" aria-hidden="true" />
-          {phoneRecords ? (
+          {/* A take already running when the document was locked can still be
+              stopped and kept. */}
+          {locked && !activeRecordingId ? null : <span className="chrome-divider phone:hidden" aria-hidden="true" />}
+          {locked && !activeRecordingId ? null : phoneRecords ? (
             <NativeShellRecordingToggle walkthroughId={walkthroughId} onRecordingCompleted={onRecordingCompleted} />
           ) : (
             <RecordingToggle

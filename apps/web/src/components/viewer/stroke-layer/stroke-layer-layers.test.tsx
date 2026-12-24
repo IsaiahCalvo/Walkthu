@@ -2,6 +2,7 @@
 
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ViewerModeProvider } from "../viewer-mode";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
 import { resetLayersStore } from "../layers/layers-store";
@@ -116,5 +117,31 @@ describe("StrokeLayer layers", () => {
     expect(document.querySelector(`[data-annotation-id="${shown}"]`)).not.toBeNull();
     // A mark whose layer was deleted falls back to the default layer.
     expect(document.querySelector(`[data-annotation-id="${orphan}"]`)).not.toBeNull();
+  });
+
+  it("loads the saved marks of a locked document, and keeps a hidden layer hidden (KAL-1001)", async () => {
+    const shown = "11111111-1111-4111-8111-111111111111";
+    const hidden = "22222222-2222-4222-8222-222222222222";
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ annotations: [mark(shown), mark(hidden, "layer-1")] })));
+    render(
+      <ViewerModeProvider value={{ mode: "readonly", locked: true }}>
+        <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+          <div data-testid="viewer-viewport">
+            <div data-page-key="floor-1:0" />
+            <StrokeLayer
+              walkthroughId="walkthrough-1"
+              floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+              pageCount={{ "floor-1": 1 }}
+              activeTool="select"
+              annotationsByPage={{}}
+            />
+          </div>
+        </ViewerActiveStateProvider>
+      </ViewerModeProvider>,
+    );
+    await waitFor(() => {
+      expect(document.querySelector(`[data-annotation-id="${shown}"]`)).not.toBeNull();
+      expect(document.querySelector(`[data-annotation-id="${hidden}"]`)).toBeNull();
+    });
   });
 });

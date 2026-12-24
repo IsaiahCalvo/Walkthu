@@ -1,18 +1,20 @@
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
 import { retryWaitingChanges } from "@/components/viewer/use-sync-status";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { DESKTOP_SAVED_EVENT, desktopHooks } from "./desktop-app";
+import { DESKTOP_SAVED_EVENT, desktopHooks, isDesktopApp } from "./desktop-app";
 import { callOffActions, desktopAction, type SavedDetail } from "./kept-actions";
 import { tellWorker } from "./kept-store";
 import { createKeptWalks, type KeptWalks, type WalkPart } from "./kept-walks";
 import { isViewerOpen } from "./marks-shown";
 import { isNewWalk, setNewWalks } from "./new-walk-list";
+import { setKeptCopies } from "./offline-copies";
 import { createNewWalks, type NewWalks } from "./new-walks";
 import { countUnsent, sendWaiting } from "./send-waiting";
 import { serverAnswers } from "./server-answers";
 
-// Runs the desktop app's offline side for the signed-in account: keeps each
-// opened walk on this computer, reads it again after saves, and once the
+// Runs the offline side for the signed-in account: keeps walks on this
+// computer (each one opened in the desktop app; in a browser only those made
+// available offline), reads it again after saves, and once the
 // server answers again sends what waits and brings the open walks up to date.
 // While nothing is kept back it asks the server for nothing.
 
@@ -35,6 +37,8 @@ export type DesktopOfflineEnv = {
   count: (walkthroughId: string) => Promise<number>;
   send: (walkthroughId: string) => Promise<number>;
   isOpen: (walkthroughId: string) => boolean;
+  /** Keep every walk that is opened: the desktop app does, a browser doesn't. */
+  keepsOpened: boolean;
 };
 
 async function recordingLink(recordingId: string): Promise<string | null> {
@@ -53,17 +57,47 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     count: countUnsent,
     send: sendWaiting,
     isOpen: isViewerOpen,
+    keepsOpened: isDesktopApp(),
     ...given,
   };
   const { newWalks } = env;
   desktopHooks.action = desktopAction;
   // The list of waiting walks is known before anything is sent or added.
   const started = newWalks.start().catch((error) => console.warn("[desktop] couldn’t read the new walks", error));
-  desktopHooks.startWalk = async (plan, later) => {
-    await started;
-    return newWalks.add(plan, later);
+  if (env.keepsOpened) {
+    desktopHooks.startWalk = async (plan, later) => {
+      await started;
+      return newWalks.add(plan, later);
+    };
+    desktopHooks.dropNewWalk = newWalks.drop;
+  }
+  desktopHooks.copies = {
+    async keep(id) {
+      const since = Date.now();
+      await kept.opened(id);
+      readAt.set(id, since);
+      const whole = await kept.keep(id, since, () => stopped).catch(() => false);
+      // Marked only once it is whole, so a try that was cut off never says
+      // the walk is available.
+      if (whole) {
+        await kept.upToDate(id);
+        await kept.pin(id);
+      } else if (!env.keepsOpened) await kept.drop(id);
+      return whole;
+    },
+    async remove(id) {
+      if (isNewWalk(id) || (await env.count(id)) > 0) return false;
+      await kept.drop(id);
+      return true;
+    },
   };
-  desktopHooks.dropNewWalk = newWalks.drop;
+  void kept.list().then(async ({ walks }) => {
+    if (stopped) return;
+    setKeptCopies(Object.keys(walks).filter((id) => walks[id].pinned));
+    if (env.keepsOpened) return;
+    // Left over from a try that was cut off.
+    for (const id of Object.keys(walks)) if (!walks[id].pinned && (await env.count(id)) === 0) await kept.drop(id);
+  }).catch(() => {});
   let stopped = false;
   let shown: string | null = null;
   let showTimer = 0;
@@ -89,6 +123,14 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
     window.clearTimeout(showTimer);
     if (!id) return;
     const since = Date.now();
+    if (!env.keepsOpened) {
+      void isKept(id).then((is) => is && !stopped && shown === id && keepShown(id, since), () => {});
+      return;
+    }
+    keepShown(id, since);
+  }
+
+  function keepShown(id: string, since: number) {
     const look = () => {
       if (stopped || shown !== id) return;
       if (!env.isOpen(id)) {
@@ -256,6 +298,7 @@ export function startDesktopOffline(userId: string, given: Partial<DesktopOfflin
       delete desktopHooks.action;
       delete desktopHooks.startWalk;
       delete desktopHooks.dropNewWalk;
+      delete desktopHooks.copies;
       setNewWalks([]);
       window.clearTimeout(showTimer);
       window.clearTimeout(firstLook);

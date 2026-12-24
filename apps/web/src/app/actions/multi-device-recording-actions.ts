@@ -198,6 +198,7 @@ export async function saveRecordingDeviceTraceAction(
     userId: user.id,
     walkthroughId: row.walkthrough_id,
     permission: "write",
+    allowLocked: true,
   });
   if (!access) return { ok: false, reason: "Recording not found." };
 

@@ -65,6 +65,8 @@ import { NodeSearchProvider } from "./floor-rail-node-search";
 import { SelectionModeProvider } from "./selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar-context";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
+import { DocumentLockedNote } from "./document-locked-note";
+import { useWalkthroughLock } from "@/lib/walkthrough-lock-changes";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
@@ -137,7 +139,10 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 }: Props) {
   // A walk shared with a Viewer invite (#645) opens read-only.
   const viewOnlyInvite = initialData.viewerAccess === "view";
-  const mode: ViewerMode = viewOnlyInvite ? "readonly" : modeProp;
+  const lock = useWalkthroughLock(initialData.id, initialData.lock);
+  const mode: ViewerMode = viewOnlyInvite || lock ? "readonly" : modeProp;
+  // Locked, not view only: it still shares and exports.
+  const locked = lock !== null && !viewOnlyInvite && modeProp === "edit";
   const editInvite = initialData.viewerAccess === "edit";
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
@@ -450,8 +455,9 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
       deviceFile,
       invite: viewOnlyInvite,
       editInvite,
+      locked,
     }),
-    [deviceFile, editInvite, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
+    [deviceFile, editInvite, locked, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
 
   return (
@@ -591,12 +597,12 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
               }
               onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
-                mode !== "edit" ? undefined : <PhoneRailFoot
+                mode !== "edit" && !locked ? undefined : <PhoneRailFoot
                   walkthroughId={initialData.id}
                   title={name}
                   floors={initialData.floors}
                   activeFloorId={activeSheetEntry?.floorId ?? null}
-                  canShare={mode === "edit"}
+                  canShare
                   canDraw={mode === "edit"}
                 />
               }
@@ -604,6 +610,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
             <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+              <DocumentLockedNote lock={lock} />
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"

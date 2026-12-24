@@ -138,8 +138,8 @@ export function FloorRail({
   const layersOn = useWebFeatureOn("layers");
   // Comments live in an account; on a PDF kept on this device the button
   // stays, as in Survey, and its panel says what an account brings (KAL-1001).
-  const { deviceFile, mode } = useViewerMode();
-  const commentsOn = mode === "edit";
+  const { deviceFile, mode, locked } = useViewerMode();
+  const commentsOn = mode === "edit" || locked === true;
   // Owner 2026-12-08: the sync status shows as the dot on your picture
   // (floor-rail-foot.tsx). Here the rail says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
@@ -461,7 +461,7 @@ export function FloorRail({
             walkthroughId={walkthroughId}
             entries={entries}
             activePageKey={activePageKey}
-            canWrite={Boolean(pageActions)}
+            canWrite={Boolean(pageActions) && !locked}
             isActive={!isCollapsed && activeTab === "comments"}
             onOpenMarkup={(row) => {
               if (onOpenMarkup) onOpenMarkup(row, [row.id]);

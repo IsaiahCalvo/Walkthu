@@ -10,6 +10,7 @@ import {
   type AlreadyDeletedClient,
 } from "@/lib/walkthrough-already-deleted";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
+import { LOCKED_NO_DELETE, LOCKED_NO_RENAME, isLockedError } from "@/lib/walkthrough-lock-copy";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
@@ -48,8 +49,10 @@ export async function renameWalkthroughAction(input: {
     userId: user.id,
     walkthroughId: input.walkthroughId,
     permission: "write",
+    allowLocked: true,
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
+  if (access.lock) return { ok: false, reason: LOCKED_NO_RENAME };
 
   const expectedName = typeof input.expectedName === "string" ? input.expectedName : null;
   let update = supabase
@@ -58,6 +61,7 @@ export async function renameWalkthroughAction(input: {
     .eq("id", access.walkthroughId);
   if (expectedName !== null) update = update.eq("name", expectedName);
   const { data, error } = await update.select("updated_at").maybeSingle();
+  if (isLockedError(error)) return { ok: false, reason: LOCKED_NO_RENAME };
   if (error) {
     return { ok: false, reason: dbErrorReason(error, "Couldn’t save the walkthrough. Try again.") };
   }
@@ -113,6 +117,7 @@ export async function deleteWalkthroughsAction(
   ).catch(() => null);
   // Not "not allowed": the desktop app takes that as final (KAL-997).
   if (!access) return { ok: false, reason: "Walkthrough deletion could not be scheduled." };
+  if (access.some((entry) => entry?.lock)) return { ok: false, reason: LOCKED_NO_DELETE };
   // A walkthrough that is already deleted no longer passes the access check.
   // When this person could have deleted it, a second Delete (a reload while
   // the first one was still running, a second tab) is done, not "not

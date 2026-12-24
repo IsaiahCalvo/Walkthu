@@ -1,6 +1,8 @@
 import "server-only";
 
 import { WALKTHROUGH_ACCESS_UNRESOLVED } from "@/lib/server-trouble";
+import { lockFromRow, type WalkthroughLock } from "@/lib/walkthrough-lock-copy";
+import { readWithLock } from "@/lib/walkthrough-lock-columns";
 import type { createClient } from "@/utils/supabase/server";
 
 // "guest": a live guest edit link (reads and writes, never manages).
@@ -24,6 +26,9 @@ export type WalkthroughAccess = {
   canRead: boolean;
   canWrite: boolean;
   canManage: boolean;
+  /** Set while the walkthrough is locked: it can be read, never changed. The
+   * "can" answers above stay what they would be without the lock. */
+  lock?: WalkthroughLock;
 };
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -47,6 +52,7 @@ export type WalkthroughAccessSupabase = {
 };
 
 type QueryError = {
+  code?: string;
   message?: string;
 };
 
@@ -84,16 +90,17 @@ export async function resolveWalkthroughAccess(input: {
   const actorId = session.data?.claims?.sub;
   if (session.error || typeof actorId !== "string" || !actorId) return null;
 
-  const walkthroughQuery = input.supabase
-    .from("walkthroughs")
-    .select("id,owner_id,organization_id") as FilterBuilder<WalkthroughRow>;
-  const { data: walkthrough, error } = await walkthroughQuery
-    .eq("id", input.walkthroughId)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const { answer: { data: walkthrough, error } } = await readWithLock((lockColumns) =>
+    (input.supabase
+      .from("walkthroughs")
+      .select(`id,owner_id,organization_id${lockColumns}`) as FilterBuilder<WalkthroughRow>)
+      .eq("id", input.walkthroughId)
+      .is("deleted_at", null)
+      .maybeSingle());
 
   if (error) throw new Error(WALKTHROUGH_ACCESS_UNRESOLVED);
   if (!walkthrough) return null;
+  const lock = lockFromRow(walkthrough);
 
   if (walkthrough.organization_id) {
     const membershipQuery = input.supabase
@@ -122,6 +129,7 @@ export async function resolveWalkthroughAccess(input: {
       canRead: actorRole !== null,
       canWrite: actorRole !== null && actorRole !== "viewer",
       canManage: actorRole === "owner" || actorRole === "admin",
+      ...(lock ? { lock } : {}),
     };
   }
 
@@ -141,6 +149,7 @@ export async function resolveWalkthroughAccess(input: {
     canRead: actorRole !== null,
     canWrite: actorRole !== null && actorRole !== "viewer",
     canManage: isPersonalOwner,
+    ...(lock ? { lock } : {}),
   };
 }
 

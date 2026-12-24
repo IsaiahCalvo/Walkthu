@@ -1,14 +1,14 @@
 "use client";
 
 import { useBackLayer } from "@/lib/back-layer";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 import { listArchivedDocuments, setDocumentArchived } from "@/app/actions/document-archive-actions";
-import { listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
+import { archiveSuiteProject, listArchivedSuiteProjects, restoreSuiteProject } from "@/lib/suite/project-client";
 import {
-  BUTTON,
   BUTTON_PRIMARY,
+  DOCUMENT_EXPORT,
   LEDGER_HEAD,
   LEDGER_ROW,
   SORT_HEAD,
@@ -20,7 +20,6 @@ import {
   PAGE_TITLE,
   PHONE_HEAD,
   PHONE_HEAD_ACTIONS,
-  buttonClass,
 } from "./home-control-classes";
 import { fmtLongDate } from "./home-formatters";
 import { HomeSearchField } from "./home-search-field";
@@ -40,7 +39,12 @@ import {
   toggleAll,
 } from "./document-selection";
 import { SELECT_ICONS, SelectAllBox, SelectCheckbox, SelectModeBar, SelectToggle } from "./select-mode-bar";
-import { Segment } from "./settings-controls-primitives";
+import { HomeRowMenu, menuAtButton, RowMoreButton, useRowMenu, type RowMenuAt } from "./home-row-menu";
+import { ArchivePreviewPane, ArchivePreviewSkeleton } from "./archive-preview-pane";
+import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
+import { RowPictureHeight, RowPictureMaxWidth } from "../row-picture-height";
+import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
+import type { Walkthrough } from "./home-types";
 import { announceDocumentsRestored } from "./use-document-actions";
 import { deleteWalkthroughsInChunks } from "./delete-in-chunks";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
@@ -61,12 +65,25 @@ export type ArchiveEntry = {
   expiresAt?: string | null;
   /** The Survey documents that went with a project. */
   documentCount?: number;
+  updatedAt?: string | null;
+  pages?: number;
+  thumbnail?: Walkthrough["thumbnail"];
 };
 
 export type ArchiveSort = { key: "archived" | "name"; dir: "asc" | "desc" };
 export type ArchiveFilter = "all" | "document" | "project";
 
 export const PROJECT_FOREVER_IN_SURVEY = "Delete a project forever in Survey";
+/** Walkthru deletes nothing by a clock. */
+export const KEPT_UNTIL_DELETED = "Kept until you delete it";
+
+const FILTERS: ReadonlyArray<{ id: ArchiveFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "document", label: "Documents" },
+  { id: "project", label: "Projects" },
+];
+
+const FILTER_MENU_WIDTH = 168;
 
 const time = (iso: string | null | undefined) => Date.parse(iso ?? "") || 0;
 
@@ -92,17 +109,20 @@ export function deletesInLabel(expiresAt: string | null | undefined, now = Date.
   return `Deletes in ${countLabel(days, "day")}`;
 }
 
-/** The Days remaining column: "12 days", red in the last three. A Walkthru
- * document has no last day, so it shows a dash. */
-function DaysLeft({ expiresAt }: { expiresAt: string | null | undefined }) {
+/** Whole days until Survey deletes it, or null for a thing with no last day. */
+function daysLeft(expiresAt: string | null | undefined, now = Date.now()): number | null {
   const at = time(expiresAt);
-  const days = at ? Math.max(0, Math.ceil((at - Date.now()) / 86_400_000)) : null;
-  return (
-    <span className="text-[11px] tabular-nums" style={{ color: days !== null && days <= 3 ? "var(--danger-text)" : undefined }}>
-      {days === null ? "\u2014" : countLabel(days, "day")}
-    </span>
-  );
+  return at ? Math.max(0, Math.ceil((at - now) / 86_400_000)) : null;
 }
+
+/** The Days remaining column: "12 days", or that it stays until you delete it. */
+export const keptFor = (entry: Pick<ArchiveEntry, "expiresAt">): string => {
+  const days = daysLeft(entry.expiresAt);
+  return days === null ? KEPT_UNTIL_DELETED : countLabel(days, "day");
+};
+
+/** Three days or fewer: the days turn red, as Survey's. */
+const isUrgent = (entry: ArchiveEntry) => (daysLeft(entry.expiresAt) ?? Infinity) <= 3;
 
 /** The line under a row's name: kind, date archived, and the countdown. */
 export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
@@ -113,13 +133,13 @@ export function archiveRowMeta(entry: ArchiveEntry, now = Date.now()): string {
   return [kind, archived ? `Archived ${archived}` : "", deletesInLabel(entry.expiresAt, now)].filter(Boolean).join(" · ");
 }
 
-/** Survey's grey-edged button with red words (.hub-btn.is-danger). */
-const DELETE_FOREVER = `${BUTTON} text-[var(--danger-text)]!`;
 const PHONE_ROW = "flex min-h-11 flex-wrap items-center gap-2 px-3 py-1 text-[13px] pointer-coarse:min-h-[52px]";
 /** Survey's Archive columns: tick, picture, Name, Type, Archived, Days
- * remaining, then the row's own two buttons. The tick has its place whether
- * or not Select is on, so starting it moves nothing. */
-const GRID = "grid grid-cols-[32px_54px_minmax(150px,1fr)_110px_124px_110px_198px] items-center";
+ * remaining, More (globals.css). The tick has its place whether or not
+ * Select is on, so starting it moves nothing. */
+const GRID = "archive-ledger-grid";
+/** A picture's box in Survey's 51px row. */
+const ROW_THUMB = 44;
 
 /**
  * Home's Archive, built as Survey's (ArchiveScreen, KAL-932): your own
@@ -129,9 +149,11 @@ const GRID = "grid grid-cols-[32px_54px_minmax(150px,1fr)_110px_124px_110px_198p
  * own documents wait until you delete them). Documents also delete forever
  * here; a project is deleted forever in Survey.
  *
- * On a desktop a click picks rows as Documents does (Shift-click a range,
- * Cmd/Ctrl-click one more) and the bar acts on them; Select mode adds the
- * checkboxes. On a phone a tap starts Select mode with that row picked.
+ * On a desktop a click shows the row in the preview pane, as Documents does;
+ * More and a right-click hold Restore and Delete forever, and so does the
+ * pane. Shift-click and Cmd/Ctrl-click pick several, and the bar acts on
+ * them; Select mode adds the checkboxes. On a phone a tap starts Select mode
+ * with that row picked.
  */
 export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = null }: {
   onRestore: () => void;
@@ -180,6 +202,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     ? [
       ...documents.map((row): ArchiveEntry => ({
         key: `document:${row.id}`, id: row.id, kind: "document", name: row.name, archivedAt: row.archived_at ?? null,
+        updatedAt: row.updated_at, pages: row.floors, thumbnail: row.thumbnail,
       })),
       ...projects,
     ]
@@ -193,7 +216,8 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   );
   const visibleKeys = useMemo(() => visible.map(({ key }) => key), [visible]);
   const picked = visible.filter(({ key }) => selected.has(key));
-  const holding = selectMode || picked.length > 0;
+  // One row picked is the previewed one; two or more bring the bar.
+  const holding = selectMode || picked.length > 1;
   // On a phone, Back leaves Select mode before it leaves the page (KAL-931 P4).
   useBackLayer(phone && selectMode, exitSelectMode);
 
@@ -232,6 +256,38 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [holding]);
+
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(true);
+  // The first row until one is picked, as Documents.
+  const preview = visible.find(({ key }) => key === previewKey) ?? visible[0] ?? null;
+  const showPreview = !phone && previewOpen && preview !== null;
+  // While it loads the pane keeps its place, so the list never changes width.
+  const holdsPane = !phone && previewOpen && !entries && !error;
+  const [paneShown, paneLeaving] = useExitPresence(showPreview, PANEL_EXIT_MS);
+  const [lastPreview, setLastPreview] = useState<ArchiveEntry | null>(null);
+  if (showPreview && lastPreview !== preview) setLastPreview(preview);
+  const rowMenu = useRowMenu<ArchiveEntry>();
+  const menuRow = rowMenu.menu ? visible.find(({ key }) => key === rowMenu.menu?.row.key) ?? null : null;
+  const menuRows = !menuRow ? [] : picked.length > 1 && selected.has(menuRow.key) ? picked : [menuRow];
+  const [filterAt, setFilterAt] = useState<RowMenuAt | null>(null);
+  const filterTouch = useRef(false);
+
+  const reload = useCallback(() => setAttempt((value) => value + 1), []);
+
+  /** Puts restored things back in Archive (the toast's Undo). */
+  async function archiveAgain(rows: ArchiveEntry[]) {
+    let failed = 0;
+    for (const row of rows) {
+      const ok = row.kind === "project"
+        ? await archiveSuiteProject(row.id).then(() => true, () => false)
+        : (await setDocumentArchived(row.id, true).catch(() => ({ ok: false as const }))).ok;
+      if (!ok) failed += 1;
+    }
+    onRestore();
+    reload();
+    if (failed) toast.show({ kind: "error", text: `Couldn’t put ${rows.length === 1 ? `“${rows[0].name}”` : countLabel(failed, "item")} back in Archive. Try again.` });
+  }
 
   /** Restores, or deletes forever after a confirm, one row or many. */
   async function change(rows: ArchiveEntry[], remove: boolean) {
@@ -282,6 +338,8 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     const noun = rows.every(({ kind }) => kind === "project") ? "project" : rows.every(({ kind }) => kind === "document") ? "document" : "item";
     toast.show({
       kind: failed ? "error" : "ok",
+      undo: !remove && done.length ? () => { void archiveAgain(done); } : undefined,
+      many: done.length > 1,
       text: one && !failed
         ? `${remove ? "Deleted" : "Restored"} “${rows[0].name}”`
         : batchResultMessage(done.length, failed, remove
@@ -310,6 +368,31 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     });
     anchor.current = next.anchor;
     setSelected(next.selected);
+    if (!selectMode && next.selected.has(entry.key)) {
+      setPreviewKey(entry.key);
+      setPreviewOpen(true);
+    }
+  };
+  /** A right-click shows its row, unless it is one of several picks. */
+  const onRowMenu = (entry: ArchiveEntry) => (event: MouseEvent<HTMLButtonElement>) => {
+    if (phone || selectMode) return;
+    event.preventDefault();
+    if (!(picked.length > 1 && selected.has(entry.key))) {
+      setSelected(new Set([entry.key]));
+      anchor.current = entry.key;
+      setPreviewKey(entry.key);
+      setPreviewOpen(true);
+    }
+    const row = event.currentTarget;
+    const box = row.getBoundingClientRect();
+    // The keyboard's menu key comes with no pointer place.
+    const byKey = event.button !== 2 && event.clientX === 0 && event.clientY === 0;
+    rowMenu.open(entry, {
+      ...(byKey ? { x: box.left + 280, y: box.top + box.height / 2 } : { x: event.clientX + 2, y: event.clientY + 2 }),
+      touch: false,
+      fromPointer: !byKey,
+      // No trigger, so a second right-click on the row moves the menu.
+    });
   };
 
   const everyPicked = allPicked(selected, visibleKeys);
@@ -321,35 +404,11 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
   const selectToggle = entries ? (
     <SelectToggle look="count" active={selectMode} disabled={!visible.length} onChange={(on) => (on ? setSelectMode(true) : exitSelectMode())} />
   ) : null;
-  const docCount = documents?.length ?? 0;
-  const projectCount = projects.length;
-  const countText = !entries
-    ? " "
-    : [
-      docCount || projectCount ? countLabel(docCount, "document") : "0 items",
-      projectCount ? countLabel(projectCount, "project") : "",
-    ].filter(Boolean).join(", ");
-  const headCount = selectMode ? `${picked.length} selected` : countText;
+  const headCount = holding
+    ? `${picked.length} selected`
+    : entries ? countLabel(visible.length, "item") : " ";
   const phoneHead = phone && phoneHeaderSlot !== null;
-  const selectBar = holding && !phone ? (
-    // Survey's Archive says its two actions in words.
-    <div role="toolbar" aria-label="Selection actions" data-testid="select-mode-bar" className="ml-2 inline-flex items-center gap-1">
-      <button type="button" aria-label={everyPicked ? "Select none" : "Select all"} data-testid="select-all-toggle" onClick={onToggleAll} className={buttonClass("word")}>
-        {everyPicked ? "None" : "All"}
-      </button>
-      <button type="button" disabled={busy || !picked.length} onClick={() => void change(picked, false)} className={BUTTON}>Restore</button>
-      <button
-        type="button"
-        disabled={busy || !picked.length}
-        aria-disabled={foreverCan !== true || undefined}
-        data-tip={foreverCan === true ? undefined : foreverCan}
-        onClick={() => void change(picked, true)}
-        className={DELETE_FOREVER}
-      >
-        Delete forever
-      </button>
-    </div>
-  ) : holding ? (
+  const selectBar = holding ? (
     <SelectModeBar
       phone={phone}
       rowBar={phoneHead}
@@ -365,22 +424,43 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
     />
   ) : null;
 
-  // Survey's Archive filter: everything, or one kind. In the page's head, so
-  // the list never moves when the projects come in.
-  const filterPicks = (
-    <div data-testid="archive-filter">
-      <Segment<ArchiveFilter>
-        label="Show"
-        size={phone ? "md" : "sm"}
-        value={filter}
-        onChange={setFilter}
-        options={[{ id: "all", label: "All" }, { id: "document", label: "Documents" }, { id: "project", label: "Projects" }]}
-      />
-    </div>
+  // Survey's type filter: a button that names what shows, and its Show menu.
+  const filterButton = entries?.length ? (
+    <button
+      type="button"
+      data-testid="archive-filter"
+      aria-haspopup="menu"
+      aria-expanded={filterAt !== null}
+      onPointerDown={(event) => { filterTouch.current = event.pointerType === "touch"; }}
+      onClick={(event) => {
+        const button = event.currentTarget;
+        const box = button.getBoundingClientRect();
+        setFilterAt((open) => (open ? null : { ...menuAtButton(button, filterTouch.current || phone, FILTER_MENU_WIDTH), endX: undefined, x: box.left }));
+      }}
+      className={`${DOCUMENT_EXPORT} min-w-[92px] justify-start! gap-1.5`}
+    >
+      <HomeIcon name="filter" size={12} style={{ width: 12, height: 12 }} />
+      <span className="truncate">{filter === "all" ? "All types" : FILTERS.find(({ id }) => id === filter)?.label}</span>
+    </button>
+  ) : null;
+
+  const pane = (entry: ArchiveEntry, leaving = false) => (
+    <ArchivePreviewPane
+      entry={entry}
+      kept={keptFor(entry)}
+      urgent={isUrgent(entry)}
+      busy={busy}
+      leaving={leaving}
+      deleteReason={entry.kind === "project" ? PROJECT_FOREVER_IN_SURVEY : null}
+      onClose={() => setPreviewOpen(false)}
+      onRestore={() => void change([entry], false)}
+      onDelete={() => void change([entry], true)}
+      onExplain={(reason) => toast.show({ text: reason })}
+    />
   );
 
   return (
-    <main ref={mainRef} className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
+    <main ref={mainRef} data-home-docs="" className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--paper-deep)]"
       data-surface="home" data-surface-current="">
       {/* Survey's page head, the same on every Home page (KAL-907). */}
       {phoneHead && phoneHeaderSlot ? (
@@ -403,18 +483,25 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
         )}
         {/* Nothing to search: a phone's head is the title's row alone (Survey). */}
         <div className={`${PAGE_HEAD_ACTIONS} ${phoneHead && entries?.length === 0 ? "hidden" : ""} ${phoneHead ? PHONE_HEAD_ACTIONS : "phone:w-full phone:flex-wrap"}`}>
-          {projectCount && !phone ? filterPicks : null}
+          {phoneHead && selectMode ? null : filterButton}
           {/* On a phone the Select-mode actions take the search field's row. */}
           {phoneHead && selectMode ? selectBar : entries?.length === 0 ? null : <HomeSearchField shortcut label="Search archive" value={query} onChange={setQuery} />}
         </div>
       </header>
-      {projectCount && phone ? <div className="px-2.5 pt-2">{filterPicks}</div> : null}
       <div
         className="flex min-h-0 flex-1 flex-col px-2 pb-2 phone:px-2.5 phone:pb-2.5 phone:pt-2"
         onPointerDownCapture={(event) => { lastPointerType.current = event.pointerType; }}
       >
-        {/* One card down to the foot of the page, its rows scrolling inside. */}
-        <div className={`${PAGE_CARD} min-h-0 flex-1 overflow-y-auto`} data-testid="archive-card">
+        {/* One card down to the foot of the page: the list, its rows
+            scrolling inside, and the preview pane, as Documents' card. */}
+        <div
+          className={`home-card-glide relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD}`}
+          data-testid="archive-card"
+          data-home-card=""
+          data-preview={showPreview ? "open" : "closed"}
+          style={phone ? undefined : { gridTemplateColumns: showPreview || holdsPane ? "minmax(0, 2.2fr) minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 0fr)" }}
+        >
+        <div className={`home-ledger-scroll min-h-0 min-w-0 overflow-y-auto ${paneShown || holdsPane ? "border-r border-r-[var(--rule)]" : ""}`}>
           {!entries ? (
             error ? (
               <div role="alert" className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
@@ -430,7 +517,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                 top={96}
                 icon="clock"
                 line="Nothing in Archive"
-                description="Documents and projects you delete wait here, so you can restore them."
+                description="Documents you delete wait here until you restore them or delete them forever. Projects wait 30 days."
                 actionIcon="document"
                 actionLabel={onOpenDocuments ? "Go to documents" : undefined}
                 onAction={onOpenDocuments}
@@ -460,12 +547,13 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                   <SortHead label="Name" active={sort.key === "name"} dir={sort.dir}
                     onClick={() => setSort((now) => ({ key: "name", dir: now.key === "name" && now.dir === "asc" ? "desc" : "asc" }))} />
                 </span>
-                {phone ? null : <span>Type</span>}
+                {phone ? null : <span className="archive-col-type">Type</span>}
                 <span className={phone ? "ml-auto" : ""}>
                   <SortHead label="Archived" active={sort.key === "archived"} dir={sort.dir}
                     onClick={() => setSort((now) => ({ key: "archived", dir: now.key === "archived" && now.dir === "desc" ? "asc" : "desc" }))} />
                 </span>
                 {phone ? null : <span>Days remaining</span>}
+                {phone ? null : <span />}
               </div>
               <ul className={phone ? "divide-y divide-[var(--rule)]" : ""} aria-label="Archived documents and projects">
                 {visible.map((entry) => {
@@ -477,6 +565,7 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                     "data-archive-kind": entry.kind,
                     "aria-pressed": isPicked,
                     onClick: onRowClick(entry),
+                    onContextMenu: onRowMenu(entry),
                     onMouseDown: (event: MouseEvent) => { if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault(); },
                   };
                   if (phone) {
@@ -492,39 +581,32 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
                       </li>
                     );
                   }
+                  // The pane's row keeps its fill while no other is picked.
+                  const filled = isPicked || (!selectMode && selected.size === 0 && entry.key === preview?.key);
                   return (
-                    <li key={entry.key} className={`${LEDGER_ROW} ${GRID} group relative h-[51px] ${isPicked ? "bg-[var(--bg-elev-3)]" : ""}`}>
-                      {/* The whole row picks; its two buttons sit above it. */}
+                    <li key={entry.key} data-filled={filled ? "true" : undefined} data-home-row="" className={`${LEDGER_ROW} ${GRID} group relative h-[51px] ${filled ? "bg-[var(--bg-elev-3)]" : ""}`}>
+                      {/* The whole row picks; its More sits above it. */}
                       <button {...pick} aria-label={entry.name} className="absolute inset-0 cursor-pointer" />
                       <span className="pointer-events-none relative flex justify-center">{selectMode ? <SelectCheckbox checked={isPicked} /> : null}</span>
-                      <span className="pointer-events-none relative flex justify-center text-[var(--ink-muted)] [&_svg]:h-6 [&_svg]:w-6">
-                        <HomeIcon name={project ? "folder" : "document"} />
+                      <span className="pointer-events-none relative flex justify-center text-[var(--ink-muted)]">
+                        {project ? <HomeIcon name="folder" size={24} style={{ width: 24, height: 24 }} /> : (
+                          <RowPictureHeight.Provider value={ROW_THUMB}>
+                            <RowPictureMaxWidth.Provider value={46}>
+                              <WalkthroughThumbnail walkthroughId={entry.id} thumbnail={entry.thumbnail} variant="row" />
+                            </RowPictureMaxWidth.Provider>
+                          </RowPictureHeight.Provider>
+                        )}
                       </span>
                       <span className="pointer-events-none relative flex min-w-0 items-center px-[14px]">
                         <span className="truncate text-[13px] font-semibold text-[var(--ink)]" data-archive-name="">{entry.name}</span>
                         {entry.documentCount ? <span className="ml-2 shrink-0 text-[11px] text-[var(--ink-muted)]">{countLabel(entry.documentCount, "Survey document")}</span> : null}
                       </span>
-                      <span className="pointer-events-none relative text-[12px] text-[var(--ink-muted)]">{project ? "Project" : "Document"}</span>
+                      <span className="archive-col-type pointer-events-none relative text-[12px] text-[var(--ink-muted)]">{project ? "Project" : "Document"}</span>
                       <span className="pointer-events-none relative text-[11px] tabular-nums text-[var(--ink)]">{fmtLongDate(entry.archivedAt) || "\u2014"}</span>
-                      <span className="pointer-events-none relative text-[var(--ink)]"><DaysLeft expiresAt={entry.expiresAt} /></span>
-                      {selectMode ? null : (
-                        <span className="pointer-events-none relative flex justify-end gap-1.5 pr-3 [&>button]:pointer-events-auto">
-                          <button type="button" className={BUTTON} disabled={busy} onClick={() => void change([entry], false)}>Restore</button>
-                          <button
-                            type="button"
-                            className={project ? `${BUTTON} border-[var(--border-1)]! text-[var(--disabled-ink)]! cursor-not-allowed!` : DELETE_FOREVER}
-                            disabled={busy && !project}
-                            aria-disabled={project || undefined}
-                            data-tip={project ? PROJECT_FOREVER_IN_SURVEY : undefined}
-                            onClick={() => {
-                              if (project) toast.show({ text: PROJECT_FOREVER_IN_SURVEY });
-                              else void change([entry], true);
-                            }}
-                          >
-                            Delete forever
-                          </button>
-                        </span>
-                      )}
+                      <span className="pointer-events-none relative text-[11px] tabular-nums" style={{ color: isUrgent(entry) ? "var(--danger-text)" : "var(--ink)" }}>{keptFor(entry)}</span>
+                      <span className="relative flex justify-center">
+                        <RowMoreButton name={entry.name} menuId={entry.key} open={rowMenu.menu?.row.key === entry.key} onOpen={(at) => rowMenu.open(entry, at)} />
+                      </span>
                     </li>
                   );
                 })}
@@ -532,7 +614,44 @@ export function ArchivePanel({ onRestore, onOpenDocuments, phoneHeaderSlot = nul
             </>
           )}
         </div>
+        {showPreview ? pane(preview) : paneLeaving && lastPreview ? (
+          <div inert aria-hidden="true" data-home-pane="" data-pane-leaving="" className="min-w-0 overflow-hidden">{pane(lastPreview, true)}</div>
+        ) : holdsPane ? <ArchivePreviewSkeleton /> : null}
+        </div>
       </div>
+      <HomeRowMenu
+        at={menuRow ? rowMenu.menu?.at ?? null : null}
+        label={menuRows.length > 1 ? `Actions for ${menuRows.length} items` : `Actions for ${menuRow?.name ?? "item"}`}
+        testId="archive-row-menu"
+        items={[
+          { key: "restore", label: "Restore", icon: SELECT_ICONS.restore, reason: busy ? "Working…" : null },
+          {
+            key: "delete",
+            label: "Delete forever",
+            icon: SELECT_ICONS.delete,
+            danger: true,
+            reason: busy ? "Working…" : menuRows.some(({ kind }) => kind === "project") ? PROJECT_FOREVER_IN_SURVEY : null,
+          },
+        ]}
+        onClose={rowMenu.close}
+        onExplain={(reason) => toast.show({ text: reason })}
+        onPick={(key) => void change(menuRows, key === "delete")}
+      />
+      <HomeRowMenu
+        at={filterAt}
+        label="Show"
+        width={FILTER_MENU_WIDTH}
+        testId="archive-filter-menu"
+        items={FILTERS.map(({ id, label }, index) => ({
+          key: id,
+          label,
+          heading: index === 0 ? "Show" : undefined,
+          icon: filter === id ? <HomeIcon name="check" /> : undefined,
+          checked: filter === id,
+        }))}
+        onClose={() => setFilterAt(null)}
+        onPick={(key) => setFilter(key as ArchiveFilter)}
+      />
       {dialog}
       {toast.node}
     </main>

@@ -16,13 +16,15 @@ export type WalkthroughCardAction =
   | "labels"
   | "move"
   | "copy"
+  | "lock"
+  | "offline"
   | "delete"
   | "send-survey"
   | "send-plot";
 
 /** Rows that show only when Home can run them (Details on a phone,
- * Download, Add label…, Copy and Paste). */
-const OPTIONAL_ACTIONS: readonly WalkthroughCardAction[] = ["details", "download", "labels", "clipboard-copy", "paste"];
+ * Download, Add label…, Copy and Paste, Lock, the offline copy). */
+const OPTIONAL_ACTIONS: readonly WalkthroughCardAction[] = ["details", "download", "labels", "clipboard-copy", "paste", "lock", "offline"];
 
 export type WalkthroughCardMenuState = {
   walkthroughId: string;
@@ -43,18 +45,28 @@ export const SHARE_ONE_AT_A_TIME = "Share one document at a time";
 
 type Item = { action: WalkthroughCardAction; label: string; danger?: boolean; icon?: HomeIconName };
 
+/** Whether a document's plan and records are kept on this device. */
+export type OfflineCopy = "none" | "saving" | "kept";
+
+const OFFLINE_LABEL: Record<OfflineCopy, string> = {
+  none: "Make available offline",
+  saving: "Making available offline…",
+  kept: "Remove offline copy",
+};
+
 /**
- * One document's rows, in Survey's order and words (DocumentsLedger.jsx,
- * KAL-907 round 5): Details (a phone), Rename, Copy, Paste, Add label… /
- * Edit labels…, Download, Send to Survey, Send to Plot, Share, then
- * Walkthru's Move and Copy to project where Survey has Lock, and Delete
- * last behind a line. A cloud document has no Open: a click or a tap opens
- * it (Survey's rule, decision 5). Each glyph is Survey's menuIconFor's; the
+ * One document's rows, in the one order all three apps use (KAL-1001):
+ * Open, Details (a phone), Rename, Duplicate, Copy, Paste, Add label… / Edit
+ * labels…, Download, Send to Survey, Send to Plot, Share, Move and Copy to
+ * project, Lock, Make available offline, and Delete last behind a line. Each
+ * glyph is Survey's menuIconFor's; the
  * Send rows wear the app they go to (SUITE-RULES, "One icon for one thing").
  */
 const ONE: Item[] = [
+  { action: "open", label: "Open", icon: "document" },
   { action: "details", label: "Details", icon: "infoCircle" },
   { action: "rename", label: "Rename", icon: "edit" },
+  { action: "duplicate", label: "Duplicate", icon: "duplicate" },
   { action: "clipboard-copy", label: "Copy", icon: "copy" },
   { action: "paste", label: "Paste", icon: "paste" },
   { action: "labels", label: "Add label…", icon: "tag" },
@@ -64,17 +76,19 @@ const ONE: Item[] = [
   { action: "share", label: "Share", icon: "share" },
   { action: "move", label: "Move to project…", icon: "moveTo" },
   { action: "copy", label: "Copy to project…", icon: "moveTo" },
+  { action: "lock", label: "Lock document", icon: "lock" },
+  { action: "offline", label: OFFLINE_LABEL.none, icon: "availableOffline" },
   { action: "delete", label: "Delete", danger: true, icon: "trash" },
 ];
 
-/** A right-click in a pick of two or more: Survey's bulk rows, in its order. */
+/** A right-click in a pick of two or more: the same order, less what takes one document. */
 const MANY: Item[] = [
-  { action: "download", label: "Download", icon: "download" },
-  { action: "move", label: "Move to project…", icon: "moveTo" },
-  { action: "copy", label: "Copy to project…", icon: "moveTo" },
   { action: "duplicate", label: "Duplicate", icon: "duplicate" },
   { action: "labels", label: "Add labels…", icon: "tag" },
+  { action: "download", label: "Download", icon: "download" },
   { action: "share", label: "Share", icon: "share" },
+  { action: "move", label: "Move to project…", icon: "moveTo" },
+  { action: "copy", label: "Copy to project…", icon: "moveTo" },
   { action: "delete", label: "Delete", danger: true, icon: "trash" },
 ];
 
@@ -93,6 +107,11 @@ export function WalkthroughCardMenu({
   extras = [],
   hasLabels = false,
   pasteReason = null,
+  renameReason = null,
+  moveReason = null,
+  locked = false,
+  lockReason = null,
+  offline = "none",
   onAction,
   onClose,
   onExplain,
@@ -118,6 +137,15 @@ export function WalkthroughCardMenu({
   hasLabels?: boolean;
   /** Why Paste is off (nothing copied yet). */
   pasteReason?: string | null;
+  /** Why Rename is off (the document is locked). */
+  renameReason?: string | null;
+  /** Why Move is off (the document is locked). */
+  moveReason?: string | null;
+  /** The document is locked: "Unlock document". */
+  locked?: boolean;
+  /** Why this person can't lock or unlock it. */
+  lockReason?: string | null;
+  offline?: OfflineCopy;
   onAction: (action: WalkthroughCardAction, walkthroughId: string) => void;
   onClose: () => void;
   /** Says why a tapped row is off (a finger sees no tooltip). */
@@ -136,8 +164,10 @@ export function WalkthroughCardMenu({
           : (deleteLabel ?? (deleteArchives ? "Delete" : "Delete forever…")))
         : item.action === "labels" && !bulk && hasLabels
           ? "Edit labels…"
-          : item.label,
-      icon: item.icon ? <HomeIcon name={item.icon} /> : undefined,
+          : item.action === "lock" && locked
+            ? "Unlock document"
+            : item.action === "offline" ? OFFLINE_LABEL[offline] : item.label,
+      icon: item.icon ? <HomeIcon name={item.action === "lock" && locked ? "lockOpen" : item.icon} /> : undefined,
       danger: item.danger,
       // A walkthrough this person can't delete keeps its Delete row, dimmed
       // with no hover or press (suite rules, Disabled), and says why, so the
@@ -146,6 +176,10 @@ export function WalkthroughCardMenu({
         ? deleteReason
         : item.action === "paste"
           ? pasteReason
+          : item.action === "rename" ? renameReason
+          : item.action === "move" ? moveReason
+          : item.action === "lock" ? lockReason
+          : item.action === "offline" && offline === "saving" ? "It is being kept on this device now"
           : bulk && item.action === "share" ? SHARE_ONE_AT_A_TIME : null,
     }));
   return (

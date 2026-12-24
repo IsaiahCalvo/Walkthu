@@ -134,13 +134,14 @@ function DrawingTab({
           <svg
             width="11"
             height="11"
-            viewBox="0 0 16 16"
+            viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.5"
+            strokeLinecap="round"
             aria-hidden="true"
           >
-            <path d="m3 3 10 10M13 3 3 13" />
+            <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
       )}
@@ -159,7 +160,7 @@ export function TabPill(props: Props) {
       onClick={props.onActivate}
       aria-label="Home tab"
       aria-current={props.isActive ? "page" : undefined}
-      data-tip={props.compactHome ? "Home" : ""}
+      data-tip="Home"
       data-tip-side="below"
       // Pinned at the strip's left edge, so a phone that scrolls the strip to
       // a later walk still shows the way back to Home (#714). Its fill is

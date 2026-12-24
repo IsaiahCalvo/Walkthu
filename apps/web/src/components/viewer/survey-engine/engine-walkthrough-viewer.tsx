@@ -58,6 +58,8 @@ import { NodeSearchProvider } from "../floor-rail-node-search";
 import { SelectionModeProvider } from "../selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "../pin-layer/node-selection-toolbar-context";
 import { ViewerModeProvider, type ViewerMode } from "../viewer-mode";
+import { DocumentLockedNote } from "../document-locked-note";
+import { useWalkthroughLock } from "@/lib/walkthrough-lock-changes";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { KeyboardShortcutsSheet } from "../keyboard-shortcuts-sheet";
 import { PdfOpenFailure, type FailedPdf } from "../pdf-open-failure";
@@ -109,7 +111,10 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   shareExpiresAt = null,
 }: Props) {
   const viewOnlyInvite = initialData.viewerAccess === "view";
-  const mode: ViewerMode = viewOnlyInvite ? "readonly" : modeProp;
+  const lock = useWalkthroughLock(initialData.id, initialData.lock);
+  const mode: ViewerMode = viewOnlyInvite || lock ? "readonly" : modeProp;
+  // Locked, not view only: it still shares and exports.
+  const locked = lock !== null && !viewOnlyInvite && modeProp === "edit";
   const editInvite = initialData.viewerAccess === "edit";
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
@@ -335,8 +340,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   useMarksHiddenGuard(suiteMatch && isActive);
 
   const viewerMode = useMemo(
-    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite }),
-    [deviceFile, editInvite, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
+    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite, locked }),
+    [deviceFile, editInvite, locked, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
   // Survey's displayed zoom: 100% = 1 px per point. (Walkthru's old 100% was
   // 96/72 px per point, so the same view reads 4/3 higher here.)
@@ -470,13 +475,13 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               footerAction={mode === "edit" ? <ViewerRailActions /> : null}
               onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
-                mode !== "edit" ? undefined : (
+                mode !== "edit" && !locked ? undefined : (
                   <PhoneRailFoot
                     walkthroughId={initialData.id}
                     title={name}
                     floors={initialData.floors}
                     activeFloorId={activeSheetEntry?.floorId ?? null}
-                    canShare={mode === "edit"}
+                    canShare
                     canDraw={mode === "edit"}
                   />
                 )
@@ -484,6 +489,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             />
 
             <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+              <DocumentLockedNote lock={lock} />
               <div
                 ref={subRowReserveRef}
                 aria-hidden="true"

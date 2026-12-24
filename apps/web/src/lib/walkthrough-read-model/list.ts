@@ -5,8 +5,9 @@ import { pgrErrorFields } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { loadHomeExtras } from "./home-extras";
 import { readHomeWalkthroughRows, type HomeWalkthroughRows } from "./home-walkthrough-rows";
-import { createStorageUrlSigner } from "./storage-urls";
+import { createStorageUrlSigner, type StorageUrlSigner } from "./storage-urls";
 import type { FloorAssetRecord, WalkthroughSummary } from "./types";
+import { lockFromRow, type WalkthroughLock } from "@/lib/walkthrough-lock-copy";
 import { matchesSearch } from "@/lib/search-match";
 
 export const DEFAULT_WALKTHROUGH_PAGE_SIZE = 50;
@@ -133,7 +134,7 @@ export async function getWalkthroughsPage(
     supabase,
     pageRows.map(({ id }) => id),
   );
-  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations, extras] =
+  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations, extras, locks] =
     await Promise.all([
       loadPdfRasterThumbnails(supabase, pageRows),
       loadWalkthroughDeletePermissions(supabase, pageRows, walkthroughRows),
@@ -145,6 +146,7 @@ export async function getWalkthroughsPage(
         new Map(pageRows.map(({ id, owner_id }) => [id, owner_id])),
         walkthroughRows,
       ),
+      loadLocks(walkthroughRows),
     ]);
 
   const walkthroughs = await Promise.all(
@@ -168,31 +170,12 @@ export async function getWalkthroughsPage(
         ...(extras.sharedByMe?.has(w.id) ? { shared_by_me: true } : {}),
         ...(extras.labels?.get(w.id)?.length ? { labels: extras.labels.get(w.id) } : {}),
         ...(extras.openedAt?.has(w.id) ? { opened_at: extras.openedAt.get(w.id) } : {}),
+        // null: open for editing. Left out: the database can't lock yet.
+        ...(locks ? { lock: locks.get(w.id) ?? null } : {}),
         ...(deletePermissions?.has(w.id)
           ? { can_delete: deletePermissions.get(w.id) }
           : {}),
-        thumbnail: rasterThumbnail
-          ? {
-              format: rasterThumbnail.format,
-              signedUrl: floorAssetPreviewProxyUrl(
-                rasterThumbnail.source_asset_id,
-              ),
-              originalFilename: rasterThumbnail.original_filename,
-              width: rasterThumbnail.width,
-              height: rasterThumbnail.height,
-              ...(rotation ? { rotation } : {}),
-            }
-          : thumbnailAsset
-            ? {
-                format: thumbnailAsset.format,
-                signedUrl:
-                  await storageUrlSigner.signedAssetUrl(thumbnailAsset),
-                originalFilename: w.thumbnail_asset_original_filename,
-                width: w.thumbnail_asset_width,
-                height: w.thumbnail_asset_height,
-                ...(rotation ? { rotation } : {}),
-              }
-            : undefined,
+        thumbnail: await thumbnailFrom(w, thumbnailAsset, rasterThumbnail, storageUrlSigner, rotation),
         stats: {
           floors: numberOrZero(w.floors_count),
           nodes: numberOrZero(w.nodes_count),
@@ -288,6 +271,48 @@ type WalkthroughHomeSummaryRow = {
   thumbnail_asset_height: number | null;
 };
 
+/** The plan file a list's picture is made from. */
+export type ThumbnailAssetRow = Pick<
+  WalkthroughHomeSummaryRow,
+  | "file_format"
+  | "thumbnail_asset_id"
+  | "thumbnail_asset_kind"
+  | "thumbnail_asset_format"
+  | "thumbnail_asset_storage_path"
+  | "thumbnail_asset_original_filename"
+  | "thumbnail_asset_width"
+  | "thumbnail_asset_height"
+>;
+
+/** The picture's address: the small first page made at upload, else the file. */
+export async function thumbnailFrom(
+  row: ThumbnailAssetRow,
+  asset: FloorAssetRecord | null,
+  raster: PdfRasterThumbnail | undefined,
+  signer: Pick<StorageUrlSigner, "signedAssetUrl">,
+  rotation?: PageRotationDegrees,
+): Promise<WalkthroughSummary["thumbnail"]> {
+  if (raster) {
+    return {
+      format: raster.format,
+      signedUrl: floorAssetPreviewProxyUrl(raster.source_asset_id),
+      originalFilename: raster.original_filename,
+      width: raster.width,
+      height: raster.height,
+      ...(rotation ? { rotation } : {}),
+    };
+  }
+  if (!asset) return undefined;
+  return {
+    format: asset.format,
+    signedUrl: await signer.signedAssetUrl(asset),
+    originalFilename: row.thumbnail_asset_original_filename,
+    width: row.thumbnail_asset_width,
+    height: row.thumbnail_asset_height,
+    ...(rotation ? { rotation } : {}),
+  };
+}
+
 type PdfRasterThumbnail = {
   id: string;
   source_asset_id: string;
@@ -299,9 +324,9 @@ type PdfRasterThumbnail = {
   height: number;
 };
 
-async function loadPdfRasterThumbnails(
+export async function loadPdfRasterThumbnails(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  rows: WalkthroughHomeSummaryRow[],
+  rows: readonly ThumbnailAssetRow[],
 ) {
   const sourceAssetIds = [
     ...new Set(
@@ -342,6 +367,19 @@ async function loadPdfRasterThumbnails(
     bySourceAssetId.set(raw.source_asset_id, raw);
   }
   return bySourceAssetId;
+}
+
+async function loadLocks(
+  walkthroughRows: Promise<HomeWalkthroughRows>,
+): Promise<Map<string, WalkthroughLock> | null> {
+  const { data, error, hasLock } = await walkthroughRows;
+  if (error || !hasLock || !Array.isArray(data)) return null;
+  const locks = new Map<string, WalkthroughLock>();
+  for (const row of data as { id?: unknown }[]) {
+    const lock = lockFromRow(row);
+    if (lock && typeof row.id === "string") locks.set(row.id, lock);
+  }
+  return locks;
 }
 
 async function loadThumbnailRotations(
@@ -398,8 +436,8 @@ function isPdfRasterThumbnail(value: unknown): value is PdfRasterThumbnail {
   );
 }
 
-function thumbnailAssetFromRow(
-  row: WalkthroughHomeSummaryRow,
+export function thumbnailAssetFromRow(
+  row: ThumbnailAssetRow,
 ): FloorAssetRecord | null {
   if (
     !row.thumbnail_asset_id ||
