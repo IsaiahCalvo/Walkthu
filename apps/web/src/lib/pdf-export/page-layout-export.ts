@@ -16,6 +16,10 @@ export type ExportPageLayout = {
   floorId: string;
   assetId: string;
   order: readonly PageOrderReference[];
+  /** Only these pages (1-based, as Walkthru shows them); missing is every page. */
+  pages?: readonly number[];
+  /** No marks at all, not even the ones the PDF came with. */
+  plain?: boolean;
 };
 
 /** Source pages (0-based) in output order, or null to keep the file as it is. */
@@ -24,10 +28,13 @@ export function resolveExportPageLayout(
   pageCount: number,
 ): number[] | null {
   if (!layout) return null;
-  const pages = floorExportPageLayout(layout.floorId, layout.assetId, pageCount, layout.order);
-  if (pages.length === 0) {
+  const shown = floorExportPageLayout(layout.floorId, layout.assetId, pageCount, layout.order);
+  if (shown.length === 0) {
     throw new PdfExportError("Every page of this file is deleted, so there is nothing to export.");
   }
+  const picked = layout.pages ? new Set(layout.pages) : null;
+  const pages = picked ? shown.filter((_, index) => picked.has(index + 1)) : shown;
+  if (pages.length === 0) throw new PdfExportError("None of the pages you picked are in this PDF.");
   const unchanged = pages.length === pageCount && pages.every((page, index) => page === index);
   return unchanged ? null : pages;
 }
