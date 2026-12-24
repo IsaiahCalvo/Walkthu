@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { setDocumentArchived } from "@/app/actions/document-archive-actions";
 import { duplicateWalkthrough } from "./duplicate-walkthrough";
 import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
+import { lockedReason } from "@/lib/walkthrough-lock-copy";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { linkProjectWalk, moveProjectWalk, readProjectRoles, unlinkProjectWalk } from "@/lib/suite/project-client";
 import type { ProjectEntry } from "@/lib/suite/project-types";
@@ -21,6 +22,8 @@ export type DocumentRef = {
    * project's own list, that project.
    */
   projectIds?: readonly string[];
+  /** A locked document stays in its project until it is unlocked. */
+  locked?: boolean;
 };
 
 /** Fired when documents come back from Archive anywhere on Home, so a list
@@ -221,6 +224,8 @@ export function useDocumentActions({
       let blocked = 0;
       let todo = docs;
       if (mode === "move") {
+        const locked = lockedReason(docs.map((doc) => ({ lock: doc.locked })), "move");
+        if (locked) throw new Error(locked);
         const sources = [...new Set(docs.flatMap((doc) => doc.projectIds ?? []))].filter((id) => id !== project.id);
         if (sources.length) {
           const roles = await readProjectRoles(sources);

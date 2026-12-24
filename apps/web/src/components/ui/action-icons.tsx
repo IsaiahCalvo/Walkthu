@@ -172,3 +172,14 @@ export function CloseIcon({ size = 13 }: { size?: number }) {
     </svg>
   );
 }
+
+/** Survey's panelRight glyph (src/Icons.jsx): a box with its right column ruled off. It is
+ * the icon of "Collapse menu" on every side panel; an X only ever means Close. */
+export function PanelRightIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M14 4.5V19.5" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}

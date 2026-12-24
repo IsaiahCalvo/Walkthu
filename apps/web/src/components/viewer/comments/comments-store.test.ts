@@ -64,6 +64,31 @@ describe("comments store", () => {
     expect(getCommentsForTest(W).comments[0]!.pending).toBeUndefined();
   });
 
+  it("keeps a page comment's spot, and still posts its words on a database that can't", async () => {
+    startComments(W);
+    await flush();
+    const pin = { x: 0.25, y: 0.5 };
+    rpc.mockImplementationOnce(async (_fn, args) => ({
+      data: { id: args.p_id, walkthrough_id: W, floor_id: "f", page_index: 0, body: args.p_body, author_id: "me", created_at: "2026-11-16T00:00:00Z", pin_x: args.p_pin_x, pin_y: args.p_pin_y },
+      error: null,
+    }));
+    expect(await postComment({ ...input, pin })).toBeNull();
+    expect(rpc).toHaveBeenLastCalledWith("add_page_comment_pin", expect.objectContaining({ p_pin_x: 0.25, p_pin_y: 0.5, p_body: "Hi" }));
+    expect(getCommentsForTest(W).comments[0]).toMatchObject({ body: "Hi", pin });
+
+    rpc.mockImplementationOnce(async () => ({ data: null, error: { code: "PGRST202", message: "no such function" } }));
+    expect(await postComment({ ...input, body: "Second", pin })).toBeNull();
+    expect(rpc).toHaveBeenLastCalledWith("add_annotation_comment", expect.objectContaining({ p_body: "Second" }));
+    expect(getCommentsForTest(W).comments.find((c) => c.body === "Second")).toMatchObject({ pin: null });
+  });
+
+  it("knows a database without spots by the rows it sends", async () => {
+    rows.push({ id: "a", walkthrough_id: W, floor_id: "f", page_index: 0, body: "Old", author_id: "me", created_at: "2026-11-16T00:00:00Z" });
+    startComments(W);
+    await flush();
+    expect(getCommentsForTest(W).keepsPins).toBe(false);
+  });
+
   it("keeps a comment made offline and sends the same one when back online", async () => {
     startComments(W);
     await flush();

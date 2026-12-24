@@ -32,7 +32,9 @@ import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import type { MarkupRow } from "../markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "../node-dock";
-import { ViewerToolbar } from "../viewer-toolbar";
+import { ViewerToolbar, type ToolId } from "../viewer-toolbar";
+import { PagePins } from "../comments/page-pins";
+import { putPageCommentDown } from "../comments/page-pins-store";
 import { usePhoneWidth } from "../use-phone-width";
 import { PinnedToolsDock } from "../pinned-tools-dock";
 import { ViewerRailActions } from "../viewer-rail-actions";
@@ -50,13 +52,17 @@ import { useViewerToolState } from "../use-viewer-tool-state";
 import { PhoneHeaderPages } from "../phone-header-pages";
 import { MarksHiddenChip } from "../marks-hidden-chip";
 import { useMarksHiddenGuard } from "../marks-hidden";
+import { useDocumentKeys } from "../document-keys";
 import { useFitShortcutKeys } from "../fit-shortcut-keys";
 import { NodeSearchProvider } from "../floor-rail-node-search";
 import { SelectionModeProvider } from "../selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "../pin-layer/node-selection-toolbar-context";
 import { ViewerModeProvider, type ViewerMode } from "../viewer-mode";
+import { DocumentLockedNote } from "../document-locked-note";
+import { useWalkthroughLock } from "@/lib/walkthrough-lock-changes";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { KeyboardShortcutsSheet } from "../keyboard-shortcuts-sheet";
+import { PdfOpenFailure, type FailedPdf } from "../pdf-open-failure";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useResendDraftsWhenOnline } from "../pin-layer/draft-resend";
 import { useInitialViewerSession } from "../use-viewer-transform-session";
@@ -65,6 +71,7 @@ import { refuseNodeTool } from "../viewer-interaction";
 import { EngineCanvasLayer } from "./engine-canvas-layer";
 import { useEngineNavigation } from "./use-engine-navigation";
 import { useInitialEngineSession, usePersistEngineSession } from "./engine-session";
+import { resolveActiveFloorAsset } from "../floor-rail-model";
 import { registerOpenSheet } from "./open-sheets";
 import { useSheetDocument, type SheetEngineModule } from "./use-sheet-document";
 import { useEngineSettingsBridge } from "./engine-settings-bridge";
@@ -104,19 +111,28 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   shareExpiresAt = null,
 }: Props) {
   const viewOnlyInvite = initialData.viewerAccess === "view";
-  const mode: ViewerMode = viewOnlyInvite ? "readonly" : modeProp;
+  const lock = useWalkthroughLock(initialData.id, initialData.lock);
+  const mode: ViewerMode = viewOnlyInvite || lock ? "readonly" : modeProp;
+  // Locked, not view only: it still shares and exports.
+  const locked = lock !== null && !viewOnlyInvite && modeProp === "edit";
   const editInvite = initialData.viewerAccess === "edit";
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
   const deviceFile = isDeviceWalkthrough(initialData.id);
   useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
-  const { activeTool: armedTool, setActiveTool } = useViewerToolState({
+  const { activeTool: armedTool, setActiveTool: setTool } = useViewerToolState({
     // Every open starts on Pan, as in Survey.
     initialTool: "pan",
     readonly: mode === "readonly",
     isActive,
     refuseTool: deviceFile ? refuseNodeTool : undefined,
   });
+  // Picking a tool, Pan too, puts the page comment down (comments/page-pins.tsx).
+  const setActiveTool = useCallback((tool: ToolId) => {
+    putPageCommentDown();
+    setTool(tool);
+  }, [setTool]);
+  const armPageComment = useCallback(() => setTool("pan"), [setTool]);
   const activeTool = useStampPageTool(armedTool);
   const { selectedTemplateId, selectedNodeTypeId, setSelectedTemplateId, setSelectedNodeTypeId } =
     useNodeDockSelection({
@@ -215,17 +231,37 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
     onFitPage,
     onFitWidth,
     onFitHeight,
+    onKeepZoom,
   } = nav;
 
   const pageLayout = usePageOrderLayout(initialData.floors, pdfPageCounts, pageOrder.order);
-  const { document: sheet, states: floorStates } = useSheetDocument({
+  // A PDF that did not open has no page count, so the page order above is never
+  // ready and can't be saved over. The plan shows the pages that did open.
+  const [failedFloorIds, setFailedFloorIds] = useState("");
+  const openFloors = useMemo(() => {
+    if (!failedFloorIds) return initialData.floors;
+    const failed = new Set(failedFloorIds.split("\n"));
+    return initialData.floors.filter((floor) => !failed.has(floor.id));
+  }, [failedFloorIds, initialData.floors]);
+  const shownLayout = usePageOrderLayout(openFloors, pdfPageCounts, pageOrder.order);
+  const { document: sheet, states: floorStates, failures, retry: retryPdf } = useSheetDocument({
     floors: initialData.floors,
     engine: ENGINE_MODULE,
-    layout: pageLayout,
+    layout: shownLayout,
     onPagesLoaded: handlePagesLoaded,
     // Nothing of a shared link stays on the visitor's device.
     keepPreviews: modeProp !== "readonly",
   });
+  const failedKey = Object.keys(failures).join("\n");
+  if (failedKey !== failedFloorIds) setFailedFloorIds(failedKey);
+  const failedPdf = useMemo<FailedPdf | null>(() => {
+    const floor = initialData.floors.find((candidate) => failures[candidate.id]);
+    if (!floor) return null;
+    // A walk of one file goes by the walk's name, as its tab does.
+    const fileName = initialData.floors.length > 1 ? resolveActiveFloorAsset(floor)?.original_filename || floor.name : name;
+    return { floorId: floor.id, name: fileName || "this document", why: failures[floor.id]! };
+  }, [failures, initialData.floors, name]);
+  const nothingOpened = failedPdf !== null && openFloors.length === 0;
   useEffect(() => (sheet ? registerOpenSheet(sheet) : undefined), [sheet]);
   const { keepView } = nav;
   useLayoutEffect(() => {
@@ -292,15 +328,20 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
   });
   useEngineSettingsBridge();
 
-  const opening = !isEmpty && !sheet && Object.values(floorStates).some((state) => state === "opening");
+  const filesOpening = !isEmpty && !sheet && Object.values(floorStates).some((state) => state === "opening");
+  // One caption with the walk's name from the first frame until the engine has
+  // laid the pages out; its own nameless "Opening…" is hidden meanwhile.
+  const [pagesLaidOut, setPagesLaidOut] = useState(false);
+  const opening = !isEmpty && !nothingOpened && !pagesLaidOut;
 
   const suiteMatch = useWebFeatureOn("suite-match");
   useFitShortcutKeys({ enabled: suiteMatch && isActive, onFitPage, onFitWidth, onFitHeight, onZoomIn, onZoomOut });
+  useDocumentKeys({ enabled: isActive, onKeepZoom });
   useMarksHiddenGuard(suiteMatch && isActive);
 
   const viewerMode = useMemo(
-    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite }),
-    [deviceFile, editInvite, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
+    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile, invite: viewOnlyInvite, editInvite, locked }),
+    [deviceFile, editInvite, locked, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
   // Survey's displayed zoom: 100% = 1 px per point. (Walkthru's old 100% was
   // 96/72 px per point, so the same view reads 4/3 higher here.)
@@ -387,7 +428,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             phoneToolRail={phoneToolRail}
           />
 
-          <div data-popup-portal data-phone-dock-room="" className="relative flex flex-1 min-h-0 overflow-clip">
+          <div data-popup-portal data-chrome-work-area={isActive ? "true" : undefined} data-phone-dock-room="" className="relative flex flex-1 min-h-0 overflow-clip">
             {/* Phone: the tool's strip spans the screen edge to edge over the
                 top of the rail, as Survey's (mobilePdfViewer.css
                 .mobile-pdf-properties, owner 2026-09-30); the rail keeps
@@ -434,13 +475,13 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
               footerAction={mode === "edit" ? <ViewerRailActions /> : null}
               onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
-                mode !== "edit" ? undefined : (
+                mode !== "edit" && !locked ? undefined : (
                   <PhoneRailFoot
                     walkthroughId={initialData.id}
                     title={name}
                     floors={initialData.floors}
                     activeFloorId={activeSheetEntry?.floorId ?? null}
-                    canShare={mode === "edit"}
+                    canShare
                     canDraw={mode === "edit"}
                   />
                 )
@@ -448,6 +489,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
             />
 
             <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+              <DocumentLockedNote lock={lock} />
               <div
                 ref={subRowReserveRef}
                 aria-hidden="true"
@@ -459,6 +501,8 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 <div
                   ref={subRowSlotRef}
                   data-testid="viewer-tool-subrow-slot"
+                  data-chrome-tool-row={mode === "edit" ? "" : undefined}
+                  id={isActive && mode === "edit" ? "chrome-sub-toolbar-host" : undefined}
                   data-panel-glide="move"
                   className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] empty:hidden after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-screen after:border-b after:border-[var(--border-1)] after:bg-[var(--bg-chrome)]"
                 />
@@ -467,6 +511,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  data-engine-opening={pagesLaidOut ? undefined : ""}
                   // Lifted over the phone keyboard while a box low on the
                   // page is typed in and the page can't scroll (one page
                   // that fits), as the phone plan page's room (KAL-959).
@@ -475,7 +520,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                   data-mobile-pdf-surface=""
                   data-interaction-mode={activeTool === "pan" ? "Pan" : activeTool}
                   data-panel-glide="clip"
-                  data-panel-glide-over="left"
+                  data-panel-glide-over="left right"
                   style={{ touchAction: "none" }}
                   className="absolute top-0 bottom-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] cursor-default"
                 >
@@ -485,8 +530,17 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       entries={sheetEntries}
                       floors={initialData.floors}
                       counts={pdfPageCounts}
-                      fitting={opening}
+                      fitting={filesOpening}
                       jump={handleJump}
+                    />
+                  ) : null}
+                  {failedPdf ? (
+                    <PdfOpenFailure
+                      key={failedPdf.floorId}
+                      walkthroughId={walkthroughId}
+                      failed={failedPdf}
+                      corner={!nothingOpened}
+                      onRetry={retryPdf}
                     />
                   ) : null}
                   {opening ? (
@@ -500,12 +554,14 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
                       pageLocations={pageLocations}
                       isActive={isActive}
                       activeTool={activeTool}
+                      onToolChange={setActiveTool}
                       viewportRef={viewportRef}
                       engineRef={engineRef}
                       sheet={sheet}
-                      pageLayout={pageLayout}
+                      pageLayout={shownLayout}
                       engineScale={engineScale}
                       nav={nav}
+                      onFirstLayout={() => setPagesLaidOut(true)}
                       pdfPageCounts={pdfPageCounts}
                       selectedNodeTypeId={selectedNodeTypeId}
                       accountPlan={accountPlan}
@@ -575,8 +631,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
 
               <div
                 id={notesRailRootId}
-                data-panel-glide="clip"
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] [background:linear-gradient(var(--bg-canvas),var(--bg-canvas))_right/48px_100%_no-repeat] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
               />
               <div
                 id={pinSidebarRootId}
@@ -587,6 +642,13 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
           </div>
         </div>
         {isActive ? <KeyboardShortcutsSheet /> : null}
+        <PagePins
+          walkthroughId={initialData.id}
+          live={isActive && mode === "edit" && !deviceFile && !isEmpty}
+          canWrite={canEditPages}
+          activeTool={activeTool}
+          onArm={armPageComment}
+        />
         {suiteMatch && isActive && !isEmpty ? <MarksHiddenChip /> : null}
       </NodeSelectionToolbarProvider>
       </NodeSearchProvider>

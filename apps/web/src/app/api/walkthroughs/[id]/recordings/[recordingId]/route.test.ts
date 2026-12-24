@@ -5,12 +5,14 @@ vi.mock("server-only", () => ({}));
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
   rpc: vi.fn(),
+  lock: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(() => ({
     auth: { getUser: mocks.getUser },
     rpc: mocks.rpc,
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.lock }) }) }),
   })),
 }));
 
@@ -29,6 +31,7 @@ beforeEach(() => {
     error: null,
   });
   mocks.rpc.mockResolvedValue({ data: true, error: null });
+  mocks.lock.mockResolvedValue({ data: { id: walkthroughId, locked_at: null }, error: null });
 });
 
 describe("mobile audio deletion route", () => {
@@ -57,6 +60,15 @@ describe("mobile audio deletion route", () => {
         p_walkthrough_id: walkthroughId,
       },
     );
+  });
+
+  it("keeps the recordings of a locked document", async () => {
+    mocks.lock.mockResolvedValue({ data: { id: walkthroughId, locked_at: "2026-12-24T12:00:00Z" }, error: null });
+    const response = await DELETE(request(), context);
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({ ok: false, code: "locked" });
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it("passes the audio-only choice through", async () => {

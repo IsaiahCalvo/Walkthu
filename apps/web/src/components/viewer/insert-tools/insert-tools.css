@@ -1,0 +1,68 @@
+/* Survey's recorder bar in the New audio note card (surveyMarkerNotes.css). */
+.survey-media-recorder {
+  min-height: 40px;
+  padding: 4px 4px 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel-well);
+  border-radius: 8px;
+}
+
+.survey-media-recorder__dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  background: var(--text-3);
+  border-radius: 50%;
+}
+
+.survey-media-recorder__dot.is-live {
+  background: var(--danger);
+  animation: audio-note-recording 1.2s ease-in-out infinite;
+}
+
+@keyframes audio-note-recording {
+  50% { opacity: 0.35; }
+}
+
+.survey-media-recorder__time {
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.survey-media-recorder__label {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.survey-media-recorder__cancel,
+.survey-media-recorder__stop {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.survey-media-recorder__cancel {
+  color: var(--text-1);
+  background: transparent;
+}
+.survey-media-recorder__stop:disabled { background: var(--surface-2); }
+
+/* Survey's index.html: a phone's field never drops under 16px, where iOS
+   zooms the page. */
+@media (pointer: coarse), screen and (max-device-width: 599px) {
+  [data-signature-title],
+  [data-signature-name] {
+    font-size: 16px !important;
+  }
+}

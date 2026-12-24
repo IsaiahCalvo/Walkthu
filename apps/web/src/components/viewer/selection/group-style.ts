@@ -27,7 +27,7 @@ export type GroupStyle = {
   cloudIntensity: number | null;
   /** Free pen strokes only; null type = they differ. */
   penType: { value: PenType | null } | null;
-  /** Lines and arrows only. */
+  /** From the lines and arrows of the pick; the other marks have none. */
   ends: { start: ArrowheadStyle; end: ArrowheadStyle; mixed: boolean } | null;
   /** All text boxes, or all callouts: the words' own row, from the first one. */
   words: { kind: "text" | "callout"; color: string; opacity: number; fontSizePx: number; format: TextFormat | undefined } | null;
@@ -64,7 +64,7 @@ export function groupStyle(
   const pens = pdf.length === 0 && marks.every(({ kind, stroke }) =>
     kind === "pen" && !stroke.shape && !stroke.text && !stroke.textMarkup && stroke.geometry?.type !== "outline");
   const penTypes = strokes.map((stroke) => stroke.penType ?? "basic");
-  const ends = bars.map(({ bar, measure }) => (measure ? undefined : bar.ends));
+  const ends = bars.flatMap(({ bar, measure }) => (measure || !bar.ends ? [] : [bar.ends]));
   const firstEnds = ends[0];
   const firstText = pdf.length === 0 ? strokes[0]!.text : undefined;
   const oneTool = !differ(bars.map(({ bar }) => bar.tool));
@@ -86,8 +86,8 @@ export function groupStyle(
         : null,
     penType: pens ? { value: differ(penTypes) ? null : penTypes[0]! } : null,
     ends:
-      firstEnds && ends.every(Boolean)
-        ? { ...firstEnds, mixed: differ(ends.map((end) => end!.start)) || differ(ends.map((end) => end!.end)) }
+      firstEnds
+        ? { ...firstEnds, mixed: differ(ends.map((end) => end.start)) || differ(ends.map((end) => end.end)) }
         : null,
     words:
       oneTool && firstText && firstText.kind !== "stamp"

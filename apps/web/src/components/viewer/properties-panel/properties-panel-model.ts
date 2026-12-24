@@ -19,15 +19,17 @@ import { transformStroke, type StrokeTransform } from "../selection/stroke-selec
 import type { PageSizePt } from "../stroke-layer/measure-tool";
 
 export const MIN_TYPED_SIZE = 1;
+const WHOLE_WITHIN = 0.05;
 
 export type TransformField = "x" | "y" | "w" | "h" | "turn";
 export type TransformRead = { x: number; y: number; w: number; h: number };
 export type PlannedChange = { annotationId: string; stroke: CanonicalAnnotationStroke };
 
-/** Up to 2 decimals, no trailing zeros ("300.71", "72", "0.5"). */
+/** Up to 2 decimals, no trailing zeros ("300.71", "72", "0.5"). A hair off a whole number reads as it. */
 export function formatPt(value: number): string {
   if (!Number.isFinite(value)) return "";
-  const rounded = Math.round(value * 100) / 100;
+  const whole = Math.round(value);
+  const rounded = Math.abs(value - whole) <= WHOLE_WITHIN ? whole : Math.round(value * 100) / 100;
   return String(Object.is(rounded, -0) ? 0 : rounded);
 }
 

@@ -35,10 +35,11 @@ const SURVEY_TOOL: Readonly<Record<string, string>> = {
 
 const surveyTool = (tool: string) => SURVEY_TOOL[tool] ?? tool;
 
-type Mark = { stroke: Pick<CanonicalAnnotationStroke, "text" | "textMarkup" | "image" | "shape" | "measure"> };
+type Mark = { stroke: Pick<CanonicalAnnotationStroke, "text" | "textMarkup" | "image" | "shape" | "measure" | "link"> };
 
 /** The tool group that makes a mark; null when no group's tool does (a stamp, a picture, a text highlight). */
-export function markGroup({ stroke }: Mark): "draw" | "shape" | "review" | null {
+export function markGroup({ stroke }: Mark): "draw" | "shape" | "review" | "link" | null {
+  if (stroke.link) return "link";
   if (stroke.textMarkup || stroke.image) return null;
   if (stroke.text) return stroke.text.kind === "stamp" ? null : "review";
   return stroke.shape || stroke.measure ? "shape" : "draw";
@@ -69,6 +70,15 @@ export function toolPress(
 
 /** A new shape comes up picked, so its grabbers are there at once. Ink does not. */
 export const picksWhenDrawn = (tool: string) => shouldAutoSelectAfterCommit(surveyTool(tool));
+
+/**
+ * The tool on after marks are pasted or placed, and so picked: one that may
+ * not hold them goes down to Select, as Survey's resolveToolAfterPaste.
+ */
+export const toolAfterPlacing = (tool: string, placed: readonly Mark[]) =>
+  tool === "pan" || tool === "select" || placed.length === 0 || (picksOwnGroup(tool) && placed.every((mark) => canPickMark(tool, mark)))
+    ? tool
+    : "select";
 
 /** Pan, Select and Text Select keep the pick; every other tool drops it. */
 export const toolSwitchDropsPick = (from: string, to: string) =>

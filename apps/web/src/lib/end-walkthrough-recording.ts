@@ -104,6 +104,7 @@ export async function endWalkthroughRecording(args: {
     userId,
     walkthroughId: row.walkthrough_id,
     permission: "write",
+    allowLocked: true,
   });
   if (!access) return { ok: false, reason: "Recording not found." };
 

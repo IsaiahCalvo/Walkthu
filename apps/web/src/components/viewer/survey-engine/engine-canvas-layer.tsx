@@ -19,7 +19,10 @@ import { PinLayer } from "../pin-layer";
 import type { PinLayerAction } from "../pin-layer/pin-state";
 import { ImportedPdfAnnotationEditProvider } from "../pdf-imported-annotation-overlay-edit-context";
 import { useSelectionMode } from "../selection/selection-mode";
+import { InsertTools } from "../insert-tools/insert-tools";
+import { getMarkupPageSize } from "../markups/markups-store";
 import { StrokeLayer } from "../stroke-layer/stroke-layer";
+import { useIsReadonly } from "../viewer-mode";
 import type { ToolId } from "../viewer-toolbar";
 import { engineScaleToWalkthruScale } from "./coords";
 import { EngineViewer, type SheetPageInfo } from "./engine-viewer";
@@ -27,6 +30,8 @@ import type { SheetDocument } from "./sheet-document";
 import type { useEngineNavigation } from "./use-engine-navigation";
 
 type Nav = ReturnType<typeof useEngineNavigation>;
+
+const pageSizeOf = (pageKey: string) => getMarkupPageSize(pageKey) ?? null;
 
 export function sheetPageInfos(
   sheet: SheetDocument | null,
@@ -61,12 +66,14 @@ export function EngineCanvasLayer({
   pageLocations,
   isActive,
   activeTool,
+  onToolChange,
   viewportRef,
   engineRef,
   sheet,
   pageLayout,
   engineScale,
   nav,
+  onFirstLayout,
   pdfPageCounts,
   selectedNodeTypeId,
   accountPlan,
@@ -89,12 +96,15 @@ export function EngineCanvasLayer({
   pageLocations?: WalkthroughDetails["pageLocations"];
   isActive: boolean;
   activeTool: ToolId;
+  onToolChange: (tool: ToolId) => void;
   viewportRef: RefObject<HTMLDivElement | null>;
   engineRef: MutableRefObject<SurveyEngineHandle | null>;
   sheet: SheetDocument | null;
   pageLayout: { addedPages: readonly AddedPage[] };
   engineScale: number;
   nav: Nav;
+  /** The engine has the pages laid out (each time a sheet opens). */
+  onFirstLayout?: () => void;
   pdfPageCounts: Record<string, number>;
   selectedNodeTypeId: string | null;
   accountPlan: AccountPlan;
@@ -120,6 +130,7 @@ export function EngineCanvasLayer({
     [initialData.floors, pageLayout.addedPages, sheet],
   );
   const { onEngineLiveZoom } = nav;
+  const readonly = useIsReadonly();
 
   // The zoom chip follows the engine's live zoom (a pinch, a wheel, a glide).
   useEffect(() => {
@@ -155,7 +166,10 @@ export function EngineCanvasLayer({
         engineRef={engineRef}
         searchResultsByPage={searchResultsByPage}
         activeSearchResultId={activeSearchResultId}
-        onDocumentLoaded={nav.onEngineDocumentLoaded}
+        onDocumentLoaded={() => {
+          onFirstLayout?.();
+          nav.onEngineDocumentLoaded();
+        }}
         onPageChanged={nav.onEnginePageChanged}
         onZoomChanged={nav.onEngineZoomChanged}
         onZoomPhase={nav.onEngineZoomPhase}
@@ -207,6 +221,18 @@ export function EngineCanvasLayer({
         activeTool={activeTool}
         annotationsByPage={initialData.annotationsByPage}
       />
+      {readonly ? null : (
+        <InsertTools
+          walkthroughId={initialData.id}
+          isActive={isActive}
+          activeTool={activeTool}
+          onToolChange={onToolChange}
+          sheet={sheet}
+          pageSizeOf={pageSizeOf}
+          viewportRef={viewportRef}
+          nav={nav}
+        />
+      )}
     </ImportedPdfAnnotationEditProvider>
   );
 }

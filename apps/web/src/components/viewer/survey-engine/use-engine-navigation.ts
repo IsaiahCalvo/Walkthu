@@ -21,7 +21,7 @@ import {
 import { VIEWER_OCCLUDER_SELECTOR } from "@/lib/keep-on-screen";
 import { isPhoneLayout } from "@/lib/phone-layout";
 import { deriveSheetEntries, type RailSearchResult } from "../floor-rail-model";
-import { spreadIndex, spreadStart, usePageSpread } from "../page-spread";
+import { spreadIndex, spreadStart, useGridColumnsSetting, usePageScroll, usePageSpread } from "../page-spread";
 import { pinJumpCenter } from "../pin-layer/pin-coords";
 import { createLiveScale } from "../viewer-live-scale";
 import {
@@ -35,7 +35,7 @@ import { zoomGlideOn, zoomStepFactor } from "../use-viewer-zoom-controls";
 import type { ZoomMode } from "../zoom-controls-model";
 import { ENGINE_PT_PER_CSS_PX, fractionToEnginePoint } from "./coords";
 import type { SheetDocument } from "./sheet-document";
-import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, type KeptSheetView } from "./sheet-view-keeper";
+import { hasPagesLaidOut, keepSheetView, nearestPageLeft, pageDrawnWidth, restorePageOffset, sameSpot, turnedOffset, type KeptSheetView } from "./sheet-view-keeper";
 
 /** How Survey goes to a Survey Marker or a mark (PDFViewer SURVEY_LOCATE_*): a fifth of the view, at most 3x the page fit. */
 const LOCATE_FOCUS = { fill: 0.2, maxFitMultiple: 3 };
@@ -170,9 +170,12 @@ export function useEngineNavigation({
       setActivePageKey(key);
       const n = doc.pageNumberOf(key);
       const zoom = engine.magnificationModule;
+      // A page that turned keeps its zoom, not its fit, as Survey does.
+      const turned = turnedOffset(kept, doc, key);
+      const zoomMode = turned ? "custom" : kept.zoomMode;
       // The engine lays its pages out over the next frames, then the zoom.
       let tries = 0;
-      const zooming = () => kept.zoomMode === "custom" && Math.abs(engine.getZoomValue() - kept.zoomPct) > 1;
+      const zooming = () => zoomMode === "custom" && Math.abs(engine.getZoomValue() - kept.zoomPct) > 1;
       const step = (run: () => boolean) => {
         requestAnimationFrame(() => {
           if (sheetRef.current !== doc) return;
@@ -182,15 +185,15 @@ export function useEngineNavigation({
       };
       step(() => {
         if (engine.goToPage(n) === false) return false;
-        if (kept.zoomMode === "custom") zoom.zoomTo(kept.zoomPct);
-        else if (kept.zoomMode === "fit-width") zoom.fitToWidth();
-        else if (kept.zoomMode === "fit-height") zoom.fitToHeight();
+        if (zoomMode === "custom") zoom.zoomTo(kept.zoomPct);
+        else if (zoomMode === "fit-width") zoom.fitToWidth();
+        else if (zoomMode === "fit-height") zoom.fitToHeight();
         else zoom.fitToPage();
-        setZoomMode(kept.zoomMode);
+        setZoomMode(zoomMode);
         step(() => {
           if (zooming() && tries < 59) return false;
           engine.goToPage(n);
-          const offset = sameSpot(kept, doc, key) ? kept.offset : null;
+          const offset = turned ?? (sameSpot(kept, doc, key) ? kept.offset : null);
           if (!offset) {
             keptViewRef.current = null;
             return true;
@@ -249,19 +252,29 @@ export function useEngineNavigation({
       }, 0);
     }
     const n = activePageKeyRef.current ? doc.pageNumberOf(activePageKeyRef.current) : 0;
-    if (n > 1) {
-      engine.goToPage(n);
-      // The engine lays its pages out over the next frames. Until then there
-      // is nothing to scroll: the jump above only names the page, and the plan
-      // stayed on page 1 under a counter that said another.
-      let tries = 0;
-      const land = () => {
-        if (sheetRef.current !== doc || (tries += 1) > 120) return;
-        if (hasPagesLaidOut(engine)) engine.goToPage(n);
-        else requestAnimationFrame(land);
-      };
-      requestAnimationFrame(land);
-    } else if (doc.pageKeyAt(1)) setActivePageKey(doc.pageKeyAt(1));
+    if (n < 1) {
+      if (!doc.pageKeyAt(1)) return;
+      setActivePageKey(doc.pageKeyAt(1));
+    }
+    const landing = Math.max(1, n);
+    if (landing > 1) engine.goToPage(landing);
+    // The engine lays its pages out over the next frames. Until then there
+    // is nothing to scroll: the jump above only names the page, and the plan
+    // stayed on page 1 under a counter that said another. Page 1 lands here
+    // too: when the opening fit ran before the pages were laid out, it sat
+    // 19px too low, and half an open side panel's width too far over.
+    let tries = 0;
+    const land = () => {
+      if (sheetRef.current !== doc || (tries += 1) > 120) return;
+      if (!hasPagesLaidOut(engine)) {
+        requestAnimationFrame(land);
+        return;
+      }
+      // Asked again now that there is a page to centre between the panels.
+      if (zoomModeRef.current === "fit-page") engine.magnificationModule.fitToPage();
+      engine.goToPage(landing);
+    };
+    requestAnimationFrame(land);
   }, [engineRef, liveScale, returnToView, sheetRef]);
 
   // ---- Walkthru -> engine -------------------------------------------------
@@ -304,6 +317,7 @@ export function useEngineNavigation({
       floorId: string,
       pageIndex: number,
       mark: { xPct: number; yPct: number; wPct: number; hPct: number },
+      options: { fill: number; maxFitMultiple?: number } = LOCATE_FOCUS,
     ) => {
       const key = `${floorId}:${pageIndex}`;
       const n = pageNumberOf(floorId, pageIndex);
@@ -323,7 +337,7 @@ export function useEngineNavigation({
         y: Math.min(from.y, to.y),
         width: Math.abs(to.x - from.x),
         height: Math.abs(to.y - from.y),
-      }, LOCATE_FOCUS);
+      }, options);
     },
     [focusRect, handleJump, pageNumberOf, sheetRef],
   );
@@ -477,6 +491,34 @@ export function useEngineNavigation({
     engineRef.current?.magnificationModule.fitToHeight();
     setZoomMode("fit-height");
   }, [engineRef]);
+  // A new row of pages (Pages, Columns or Scroll in the View card) is fitted
+  // again when the zoom is a fit, two frames later, once the engine has laid
+  // the pages out (Survey's AppShell, viewCardBody's refit).
+  const columns = useGridColumnsSetting();
+  const scroll = usePageScroll();
+  const layout = `${spread}/${spread === "grid" ? columns : ""}/${scroll}`;
+  const fittedLayoutRef = useRef(layout);
+  useEffect(() => {
+    if (fittedLayoutRef.current === layout) return undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        fittedLayoutRef.current = layout;
+        if (zoomModeRef.current === "fit-page") onFitPage();
+        else if (zoomModeRef.current === "fit-width") onFitWidth();
+        else if (zoomModeRef.current === "fit-height") onFitHeight();
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [layout, onFitHeight, onFitPage, onFitWidth]);
+  /** Holds this zoom through a resize or an opening panel, which a fit would follow. */
+  const onKeepZoom = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    // The engine drops its fit once the zoom is no longer the one it fitted:
+    // a tenth of a percent, too small to see, does it.
+    engine.magnificationModule.zoomTo(engine.getZoomValue() + 0.12);
+    setZoomMode("custom");
+  }, [engineRef]);
 
   return {
     // page model (useViewerPageNavigation's shape)
@@ -510,6 +552,7 @@ export function useEngineNavigation({
     onFitPage,
     onFitWidth,
     onFitHeight,
+    onKeepZoom,
     // engine callbacks
     keepView,
     onEnginePageChanged,

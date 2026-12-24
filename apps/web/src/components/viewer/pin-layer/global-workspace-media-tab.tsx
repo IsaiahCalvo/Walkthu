@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelEmptyLine } from "./panel-empty-line";
 import { MediaFileInput } from "./media-file-input";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
@@ -216,9 +217,7 @@ export function GlobalWorkspaceMediaTab({
             />
           </section>
         ) : nodesHaveMedia ? null : (
-          <div className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3 text-[12px] text-[var(--text-secondary)]">
-            No photos or videos for the whole walkthrough yet.
-          </div>
+          <PanelEmptyLine>No photos or videos for the whole walkthrough yet.</PanelEmptyLine>
         )}
         {onNodes ? <NodeMediaList {...onNodes} /> : null}
       </div>

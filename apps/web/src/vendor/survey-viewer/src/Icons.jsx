@@ -27,14 +27,54 @@ const TOOL_FILES = {
   counter: 'counter',
   select: 'select',
   pan: 'pan',
+  textUnderline: 'text-underline',
+  textStrikeout: 'text-strikeout',
+  textSquiggly: 'text-squiggly',
+  formatHyperlink: 'text-hyperlink',
+  // The names Survey's History gives the same tools.
+  highlighterTool: 'highlighter',
+  tapeMeasure: 'measure-length',
+  textHighlightTool: 'highlight-text',
+  textUnderlineTool: 'text-underline',
+  textStrikeTool: 'text-strikeout',
+  textSquiggleTool: 'text-squiggly',
+  shapes: 'shapes-group',
 };
 
 export const CHEVRON_DOWN_PATH = 'M6 9L12 15L18 9';
 
 const PATHS = {
+  // Drawn on a 24 by 19 box in Survey, so it sits 2.5 lower on this one.
+  pages: (
+    <g transform="translate(0 2.5)">
+      <rect x="3" y="3" width="9" height="13" rx="1" />
+      <rect x="12" y="3" width="9" height="13" rx="1" />
+    </g>
+  ),
+  undo: (
+    <g transform="matrix(1 0 0 -1 0.5 22.5)">
+      <path d="M9 14H14C17.3137 14 20 11.3137 20 8C20 4.68629 17.3137 2 14 2H9" />
+      <path d="M9 14V19L3 14L9 9V14Z" fill="currentColor" />
+    </g>
+  ),
   plus: <path d="M12 5V19M5 12H19" />,
+  mic: <path d="M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11ZM5.5 11A6.5 6.5 0 0 0 18.5 11M12 17.5V21" />,
+  paperclip: <path d="M20 11.5L12 19.5A5 5 0 0 1 4.9 12.4L13.4 3.9A3.3 3.3 0 0 1 18.1 8.6L9.7 17A1.7 1.7 0 0 1 7.3 14.6L15 6.9" />,
+  comment: (
+    <>
+      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.4a.5.5 0 0 1-.8-.4V16h0a1 1 0 0 1-1-1V5.5Z" />
+      <path d="M8 8.5h8M8 11.5h5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </>
+  ),
   close: <path d="M18 6L6 18M6 6L18 18" />,
   check: <path d="M20 6L9 17L4 12" />,
+  chevronUp: <path d="M18 15L12 9L6 15" />,
   chevronDown: <path d={CHEVRON_DOWN_PATH} />,
   chevronRight: <path d="M9 18L15 12L9 6" />,
   search: (
@@ -115,6 +155,43 @@ const PATHS = {
       <path d="M12 13v7" />
     </>
   ),
+  stickyNote: (
+    <>
+      <path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" />
+      <path d="M15 3v5a1 1 0 0 0 1 1h5" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H7.5L9 4.5H15L16.5 7H19.5A1.5 1.5 0 0 1 21 8.5V18A1.5 1.5 0 0 1 19.5 19.5H4.5A1.5 1.5 0 0 1 3 18Z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  play: <path d="M8 5.5V18.5L18.5 12Z" fill="currentColor" />,
+  mic: (
+    <>
+      <path d="M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11Z" />
+      <path d="M5.5 11A6.5 6.5 0 0 0 18.5 11M12 17.5V21" />
+    </>
+  ),
+  undo: (
+    <g transform="rotate(180 12 12) matrix(-1 0 0 1 24 0) translate(0.5 1.5)">
+      <path d="M9 14H14C17.3137 14 20 11.3137 20 8C20 4.68629 17.3137 2 14 2H9" />
+      <path d="M9 14V19L3 14L9 9V14Z" fill="currentColor" />
+    </g>
+  ),
+  redo: (
+    <g transform="rotate(180 12 12) matrix(-1 0 0 1 24 0) translate(-0.5 1.5)">
+      <path d="M15 14H10C6.68629 14 4 11.3137 4 8C4 4.68629 6.68629 2 10 2H15" />
+      <path d="M15 14V19L21 14L15 9V14Z" fill="currentColor" />
+    </g>
+  ),
+  rotateCcw: (
+    <>
+      <path d="M4 12A8 8 0 1 0 6.4 6.3" />
+      <path d="M3 3V8H8" />
+    </>
+  ),
   // Walkthru's Node tool (viewer-toolbar.tsx "record-node").
   node: (
     <>
@@ -124,6 +201,7 @@ const PATHS = {
   ),
 };
 
+/** @param {{ name: string, size?: number, color?: string, className?: string, style?: import('react').CSSProperties }} props */
 export default function Icon({ name, size = 16, color = 'currentColor', className, style }) {
   const file = TOOL_FILES[name];
   if (file) {

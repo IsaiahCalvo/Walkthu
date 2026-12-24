@@ -8,6 +8,7 @@ import type {
 } from "@walkthrough/shared";
 import type { AiOutputFreshness } from "../ai-job-lifecycle";
 import type { PageOrderReference } from "../page-order";
+import type { WalkthroughLock } from "../walkthrough-lock-copy";
 
 export type WalkthroughSummary = {
   id: string;
@@ -31,6 +32,9 @@ export type WalkthroughSummary = {
   labels?: string[];
   /** When this person last opened it (KAL-907 round 4). */
   opened_at?: string;
+  /** Read-only for everyone until its owner unlocks it (KAL-1001). In Home's
+   * list null says it is open; left out, the database can't lock yet. */
+  lock?: WalkthroughLock | null;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

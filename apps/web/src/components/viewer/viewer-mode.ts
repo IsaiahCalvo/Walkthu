@@ -39,6 +39,8 @@ export type ViewerModeContextValue = {
   deviceFile?: boolean;
   /** Read-only because a Viewer invite shared the walk (#645), not a public link. */
   invite?: boolean;
+  /** Read-only because the document is locked (KAL-1001): it still shares. */
+  locked?: boolean;
   /** Here through an Editor invite (#645): edits, but only the owner shares. */
   editInvite?: boolean;
 };

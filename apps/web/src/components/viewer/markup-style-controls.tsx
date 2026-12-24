@@ -214,6 +214,7 @@ export function ChromePill({
   disabled,
   testId,
   popup = "listbox",
+  spoken,
 }: {
   buttonRef: RefObject<HTMLButtonElement | null>;
   label: string;
@@ -225,6 +226,8 @@ export function ChromePill({
   disabled?: boolean;
   testId?: string;
   popup?: "listbox" | "dialog";
+  /** What a screen reader hears, when not "label: value". */
+  spoken?: string;
 }) {
   return (
     <button
@@ -233,7 +236,7 @@ export function ChromePill({
       className="chrome-pill"
       data-state={open ? "open" : "closed"}
       data-testid={testId}
-      aria-label={typeof value === "string" ? `${label}: ${value}` : label}
+      aria-label={spoken ?? (typeof value === "string" ? `${label}: ${value}` : label)}
       aria-haspopup={popup}
       aria-expanded={open}
       data-tip={label}
@@ -262,6 +265,7 @@ export function PillMenu({
   strip = false,
   disabled,
   testId,
+  spoken,
   children,
 }: {
   label: string;
@@ -277,6 +281,7 @@ export function PillMenu({
   strip?: boolean;
   disabled?: boolean;
   testId?: string;
+  spoken?: string;
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -297,6 +302,7 @@ export function PillMenu({
         width={width}
         disabled={disabled}
         testId={testId}
+        spoken={spoken}
         onToggle={() => {
           setPillWidth(buttonRef.current?.offsetWidth ?? 0);
           setOpen((next) => !next);
@@ -694,6 +700,7 @@ export function LineStylePill({
   return (
     <PillMenu
       label="Style"
+      spoken="Style"
       value={mixed ? "Mixed" : LINE_STYLE_LABELS[shown]}
       preview={<PillLineSample style={shown} />}
       width="var(--chrome-field-w-style)"
@@ -1065,6 +1072,8 @@ export function ColourCluster({
   const [pickerShown, pickerLeaving] = useExitPresence(open);
   const [tab, setTab] = useState<"fill" | "border">(() => (hasFill ? "fill" : "border"));
   const anchorRef = useRef<HTMLSpanElement | null>(null);
+  // The picker hangs under the disc that opens it, as Survey's.
+  const pickerAnchorRef = useRef<HTMLElement | null>(null);
   const filled = Boolean(fillColor && fillColor !== "none");
   const onFillTab = hasFill && tab === "fill";
   // A Counter pin: its fill is the pin's colour and its ink is the number's.
@@ -1076,6 +1085,7 @@ export function ColourCluster({
 
   // A phone opens the picker as a bottom sheet, as Survey's strip does.
   const phone = usePhoneWidth();
+  const seeThroughFill = phone || tool === "hyperlink";
 
   return (
     <span ref={anchorRef} className="inline-flex items-center" data-survey-part="" data-markup-colour="">
@@ -1084,10 +1094,11 @@ export function ColourCluster({
           {...(isCounter ? { variant: "counter" as const } : null)}
           // A phone strip's swatch shows how see-through each paint is, as Survey's.
           ring={isCounter ? fillColor ?? color : phone ? swatchPaint(color, opacity) : color}
-          center={isCounter ? color : hasFill ? (filled ? (phone ? swatchPaint(fillColor!, fillOpacity ?? 1) : fillColor) : "transparent") : color}
+          center={isCounter ? color : hasFill ? (filled ? (seeThroughFill ? swatchPaint(fillColor!, fillOpacity ?? 1) : fillColor) : "transparent") : color}
           label={isCounter ? "Pin and number colors" : hasFill ? "Border and fill colors" : "Color"}
           mixed={mixed}
           onOpen={() => {
+            pickerAnchorRef.current = anchorRef.current;
             setTab(hasFill ? "fill" : "border");
             setOpen((next) => !next);
           }}
@@ -1100,6 +1111,7 @@ export function ColourCluster({
           names={names}
           onPick={(hex: string) => onChange({ color: hex, opacity: Math.max(opacity, minOpacity ?? MIN_STROKE_OPACITY) })}
           onOpenPicker={() => {
+            pickerAnchorRef.current = anchorRef.current?.querySelector<HTMLElement>("[data-quick-colour-custom]") ?? anchorRef.current;
             setTab(hasFill ? "fill" : "border");
             setOpen((next) => !next);
           }}
@@ -1125,7 +1137,7 @@ export function ColourCluster({
         : null}
       {pickerShown && !phone ? (
         <AnchoredLayer
-          anchorRef={anchorRef}
+          anchorRef={pickerAnchorRef}
           align="center"
           gap={10}
           dataAttrs={{

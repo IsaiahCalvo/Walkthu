@@ -251,6 +251,45 @@ function drawPin(
   }
 }
 
+/** Turns the canvas so the page's own upright frame lands on a turned `outW` by `outH` picture. */
+function turnTo(ctx: CanvasRenderingContext2D, rotation: ViewRotation, outW: number, outH: number) {
+  if (rotation === 90) {
+    ctx.translate(outW, 0);
+    ctx.rotate(Math.PI / 2);
+  } else if (rotation === 180) {
+    ctx.translate(outW, outH);
+    ctx.rotate(Math.PI);
+  } else if (rotation === 270) {
+    ctx.translate(0, outH);
+    ctx.rotate((Math.PI * 3) / 2);
+  }
+}
+
+/** The page's marks and Nodes, `w` by `h` px, over what the canvas holds. */
+async function paintMarks(ctx: CanvasRenderingContext2D, parts: PageThumbnailParts, w: number, h: number) {
+  // Before the first wait: the viewer lets the marks' pictures go as it closes.
+  for (const page of [parts.pdfMarks?.marks, parts.pdfMarks?.fixed]) {
+    if (page) paintPagePdfMarks(ctx, page, w, h);
+  }
+  if (parts.strokesSvg) {
+    const strokes = await loadSvgImage(parts.strokesSvg);
+    if (strokes) ctx.drawImage(strokes, 0, 0, w, h);
+  }
+  for (const pin of parts.pins) drawPin(ctx, pin, w, h, parts.rotation ?? 0);
+}
+
+/** Paints a page's marks and Nodes over its picture, which fills the canvas as the viewer turns it. */
+export async function paintLivePageMarks(ctx: CanvasRenderingContext2D, pageKey: string) {
+  const parts = findPageThumbnailParts(pageKey);
+  if (!parts) return;
+  const { width, height } = ctx.canvas;
+  const quarter = isQuarterTurn(parts.rotation ?? 0);
+  ctx.save();
+  turnTo(ctx, parts.rotation ?? 0, width, height);
+  await paintMarks(ctx, parts, quarter ? height : width, quarter ? width : height);
+  ctx.restore();
+}
+
 /** Returns a WebP (or JPEG) data URL, or null when the page is not drawable. */
 export async function drawPageThumbnail(parts: PageThumbnailParts) {
   if (!parts.base) return null;
@@ -270,26 +309,9 @@ export async function drawPageThumbnail(parts: PageThumbnailParts) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, outW, outH);
     ctx.save();
-    if (rotation === 90) {
-      ctx.translate(outW, 0);
-      ctx.rotate(Math.PI / 2);
-    } else if (rotation === 180) {
-      ctx.translate(outW, outH);
-      ctx.rotate(Math.PI);
-    } else if (rotation === 270) {
-      ctx.translate(0, outH);
-      ctx.rotate((Math.PI * 3) / 2);
-    }
+    turnTo(ctx, rotation, outW, outH);
     ctx.drawImage(parts.base, 0, 0, rawW, rawH);
-    // Before the first wait: the viewer lets the marks' pictures go as it closes.
-    for (const page of [parts.pdfMarks?.marks, parts.pdfMarks?.fixed]) {
-      if (page) paintPagePdfMarks(ctx, page, rawW, rawH);
-    }
-    if (parts.strokesSvg) {
-      const strokes = await loadSvgImage(parts.strokesSvg);
-      if (strokes) ctx.drawImage(strokes, 0, 0, rawW, rawH);
-    }
-    for (const pin of parts.pins) drawPin(ctx, pin, rawW, rawH, rotation);
+    await paintMarks(ctx, parts, rawW, rawH);
     ctx.restore();
     let src = canvas.toDataURL("image/webp", WEBP_QUALITY);
     if (!src.startsWith("data:image/webp")) {

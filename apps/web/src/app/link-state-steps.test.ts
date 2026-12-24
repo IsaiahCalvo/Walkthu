@@ -35,8 +35,9 @@ describe("links drawn as buttons take the button steps (#945)", () => {
   it("the Home rail has no app links (KAL-917); its menu rows are menu items, so they take the menu's hover and press", () => {
     expect(homeSidebar).not.toMatch(/Open Survey|Open Plot|APP_LINK/);
     expect(homeSidebar).toContain('aria-label="Account menu"');
-    expect(homeSidebar).toContain('role={leaving ? undefined : "menu"}');
-    expect(homeSidebar).toContain('role="menuitem" data-plain-states="" className="hub-menu-row');
+    const accountMenu = read("../components/account-menu.tsx");
+    expect(accountMenu).toContain('role={leaving ? undefined : "menu"}');
+    expect(accountMenu).toContain('role="menuitem" data-plain-states="" className="hub-menu-row');
   });
 });
 
@@ -53,10 +54,10 @@ describe("the Home search field shows its focus ring (#946)", () => {
 // tints sat under it and press measured the same as hover (polish pass,
 // Dec 8). The picture wears your own colour, so the steps are a ring round it.
 describe("the account picture's press is not its hover (#948)", () => {
-  const avatar = read("../components/tab-shell/avatar-menu.tsx");
+  const avatar = read("../components/viewer/floor-rail-foot.tsx");
   it("hovers to one ring and presses to another, at once", () => {
-    expect(avatar).toContain("group-hover:shadow-[0_0_0_2px_var(--bg-elev-3)]");
-    expect(avatar).toContain("group-active:shadow-[0_0_0_2px_var(--edge)]");
-    expect(avatar).toContain("group-active:duration-0");
+    expect(avatar).toContain("hover:shadow-[0_0_0_2px_var(--bg-elev-3)]");
+    expect(avatar).toContain("active:shadow-[0_0_0_2px_var(--edge)]");
+    expect(avatar).toContain("active:duration-0");
   });
 });

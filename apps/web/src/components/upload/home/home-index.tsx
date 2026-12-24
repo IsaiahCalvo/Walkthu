@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type
 import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
-import type { Walkthrough } from "./home-types";
+import type { SettingsUser, Walkthrough } from "./home-types";
 import { LinkedDocumentActions } from "./linked-document-actions";
 import { homeLedgerColumns, DENSITY_ROW, useContentWidth, useHomeColumns, useHomeDensity, useHomeSort } from "./home-columns";
 import { allLabels, hasLabel, useHomeLabels, type HomeLabels } from "./home-labels";
@@ -40,7 +40,9 @@ import {
   selectionToggles,
   toggleAll,
 } from "./document-selection";
-import { deleteModeFor, useDocumentsBulk } from "./documents-bulk";
+import { deleteModeFor, deleteReasonFor, useDocumentsBulk } from "./documents-bulk";
+import { useDocumentLock } from "./use-document-lock";
+import { useOfflineCopy } from "./use-offline-copy";
 import { DOCUMENT_DRAG_TYPE, documentDrag, makeDragImage, type RowDrag } from "./document-drag";
 import type { RowMenuAt } from "./home-row-menu";
 import { SelectModeBar, SelectToggle } from "./select-mode-bar";
@@ -71,6 +73,7 @@ import { HomeEmptyState } from "./home-empty-state";
 import { PhoneDetailsSheet } from "./phone-details-sheet";
 import { PANEL_EXIT_MS, useExitPresence } from "@/components/viewer/use-exit-presence";
 import { searchedFor } from "@/components/clear-search";
+import { LOCKED_NO_RENAME, LOCK_OWNER_ONLY, lockedReason } from "@/lib/walkthrough-lock-copy";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -83,6 +86,7 @@ export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
   phoneHeaderSlot,
   userId,
+  account,
   view: controlledView,
   onViewChange,
   filter: controlledFilter,
@@ -121,6 +125,8 @@ export function HomeIndex({
    * Select go, between the title and the avatar, as Survey's phone has. */
   phoneHeaderSlot?: HTMLElement | null;
   userId?: string;
+  /** You, for Team in the preview pane. */
+  account?: Pick<SettingsUser, "id" | "displayName" | "email">;
   /** The side menu's Documents fold: All files, Shared by me or with me. */
   view?: HomeView;
   /** Back to All files, from a shared view's empty state, or Filter's Show. */
@@ -284,9 +290,12 @@ export function HomeIndex({
     },
   });
   labelErrorRef.current = bulk.explain;
+  const locking = useDocumentLock({ showToast: bulk.showToast, onChanged });
+  const offline = useOfflineCopy(userId, bulk.showToast);
   // Rows sent to Archive leave at once; Undo or a failure brings them back.
   const hiddenIds = bulk.hiddenIds;
-  const allSource = searchResults ?? walkthroughs;
+  const { withLocks } = locking;
+  const allSource = useMemo(() => withLocks(searchResults ?? walkthroughs), [searchResults, walkthroughs, withLocks]);
   const sourceWalkthroughs = useMemo(
     () => (hiddenIds.size ? allSource.filter((item) => !hiddenIds.has(item.id)) : allSource),
     [allSource, hiddenIds],
@@ -626,6 +635,7 @@ export function HomeIndex({
             labels={labels.of(previewWalkthrough.id)}
             onLabels={(rect, opener) => openLabels([previewWalkthrough], rect, opener)}
             nowMs={updatedAtReferenceTimeMs}
+            account={account}
           />
         ) : null;
   // While the pane glides out it shows what it last showed, taking no
@@ -639,6 +649,7 @@ export function HomeIndex({
       onOpen={() => {}}
       labels={labels.of(lastPreview.id)}
       nowMs={updatedAtReferenceTimeMs}
+      account={account}
     />
   ) : null;
 
@@ -886,6 +897,7 @@ export function HomeIndex({
                     nowMs={updatedAtReferenceTimeMs}
                     sortKey={sort.key}
                     nameSiblings={phone ? listedNames : undefined}
+                    offline={offline.stateOf(w.id) === "kept"}
                     selectMode={selectMode}
                     selected={selectedIds.has(w.id)}
                     picked={w.id === pickedId}
@@ -937,11 +949,22 @@ export function HomeIndex({
         <WalkthroughCardMenu
           menu={cardMenu && menuDocs.length ? cardMenu : null}
           count={Math.max(1, menuDocs.length)}
-          extras={phone ? ["details", "download", "labels", "clipboard-copy", "paste"] : ["download", "labels", "clipboard-copy", "paste"]}
+          extras={[
+            ...(phone ? ["details" as const] : []),
+            "download", "labels", "clipboard-copy", "paste",
+            ...(menuRow?.lock !== undefined ? ["lock" as const] : []),
+            ...(menuRow && offline.canKeep(menuRow.id) ? ["offline" as const] : []),
+          ]}
+          renameReason={menuRow?.lock ? LOCKED_NO_RENAME : null}
+          moveReason={lockedReason(menuDocs, "move")}
+          locked={Boolean(menuRow?.lock)}
+          lockReason={menuRow && menuRow.owner_id !== userId ? LOCK_OWNER_ONLY : null}
+          offline={menuRow ? offline.stateOf(menuRow.id) : "none"}
+          deleteReason={deleteReasonFor(menuDocs)}
           hasLabels={menuRow ? labels.of(menuRow.id).length > 0 : false}
           pasteReason={clipboard ? null : "Copy a document first"}
           canDelete={menuDeleteMode !== "off"}
-          deleteArchives={menuDeleteMode === "archive"}
+          deleteArchives={menuDeleteMode === "archive" || menuDocs.some((doc) => doc.lock)}
           deleteLabel={menuDeleteMode === "mixed" ? "Delete…" : undefined}
           onClose={closeCardMenu}
           onExplain={bulk.explain}
@@ -963,6 +986,14 @@ export function HomeIndex({
             }
             if (action === "paste") {
               if (clipboard) bulk.runMenuAction("duplicate", [clipboard]);
+              return;
+            }
+            if (action === "lock") {
+              if (menuRow) locking.ask(menuRow);
+              return;
+            }
+            if (action === "offline") {
+              if (menuRow) void offline.toggle(menuRow);
               return;
             }
             if (action === "details") {
@@ -1004,6 +1035,7 @@ export function HomeIndex({
           onDownload={(w) => bulk.download([w])}
         />
       ) : null}
+      {locking.node}
       {bulk.nodes}
     </main>
   );

@@ -13,6 +13,7 @@ import {
 } from "./floor-rail-model";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
 import { LayersPanel } from "./floor-rail-layers-panel";
+import { AccountNeededNote } from "./account-needed-note";
 import { CommentsPanel } from "./floor-rail-comments-panel";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
@@ -34,18 +35,29 @@ import { PhoneViewerDock } from "./phone-viewer-dock";
 import { publishPhoneDockHub, readPhoneDockWorkspace } from "./phone-dock-store";
 import { phoneKeepsSheetOpen } from "./floor-rail-model";
 import { useViewerMode } from "./viewer-mode";
+import { isCommandKey } from "./document-keys";
+import { modalOpen } from "./fit-shortcut-keys";
+import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
 import { useSyncBadgeTarget } from "@/lib/sync-badge-target";
+import { HistoryPanel } from "./floor-rail-history-panel";
+import { RailFootAccount, RailFootButtons, useToolBarSwitches, type RailPanelState } from "./floor-rail-foot";
+import { useWalkAccount } from "./phone-walk-frame";
+import RailFootFlip from "@/vendor/survey-viewer/src/sidebar/RailFootFlip.jsx";
+import { usePinnedTools } from "./pinned-tools";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import { SurveyToasts } from "./survey-toasts";
 import { readRailLayout, takeRailToReopen, writeRailLayout } from "./viewer-session";
 import { PANEL_EXIT_MS, useExitPresence } from "./use-exit-presence";
-import { railHoldsOpenWidth } from "./use-rail-edge-glide";
+import { railHoldsOpenWidth } from "./rail-open-width";
 import { viewerScopeFor } from "./viewer-scope";
+import "./side-panel-slide.css";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
   SIDE_STRIP_SHORT_SCREEN,
+  SIDE_STRIP_SHORT_TABS,
   SIDE_STRIP_TABS,
+  SIDE_STRIP_VERY_SHORT,
   SIDE_STRIP_WIDTH,
 } from "./side-rail-look";
 
@@ -80,7 +92,9 @@ type Props = {
   pageActions?: SheetPageActions;
 };
 
-type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments";
+const SEARCH_FIELD = ".search-text-panel__input";
+
+type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments" | "history";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -95,28 +109,6 @@ const commentsTab = { id: "comments" as const, label: "Comments", icon: "comment
 const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as const };
 
 
-/**
- * The panel opens and shuts by sliding out from under the strip while its
- * contents hold still, so only its right edge moves (SUITE-RULES Motion:
- * transform, not width or clip). Both moves are translates, which the
- * browser runs off the main thread like the drawing's glide beside it, so
- * the edge and the drawing keep in step even while the panel's pages
- * mount (#958). A clip-path glide waited on the main thread and fell a
- * frame or two behind. It starts shut each time it is drawn
- * (@starting-style) and glides on the panel time, which Reduce motion sets
- * to 0. The travel is the panel's own width (100%, SIDE_PANEL_WIDTH). A
- * phone has no side panel: its panels rise in the hub sheet (KAL-946).
- */
-const PANEL_SLIDE = {
-  still: "[translate:0px_0px]",
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:-100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:-100%_0px]",
-};
-const PANEL_CONTENTS_HOLD = {
-  still: "[translate:0px_0px]",
-  open: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:0px_0px] starting:[translate:100%_0px]",
-  shut: "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)] [translate:100%_0px]",
-};
 export function FloorRail({
   walkthroughId,
   floors,
@@ -145,11 +137,12 @@ export function FloorRail({
     [floors, nodes, pdfPageCounts, pageOrder],
   );
   const layersOn = useWebFeatureOn("layers");
-  // Comments live in an account; a PDF kept on this device has none.
-  const { deviceFile, mode } = useViewerMode();
-  const commentsOn = !deviceFile && mode === "edit";
-  // Owner 2026-12-08: the sync status shows as the dot on your picture in the
-  // tab strip, not at this rail's foot. The rail only says this walk syncs.
+  // Comments live in an account; on a PDF kept on this device the button
+  // stays, as in Survey, and its panel says what an account brings (KAL-1001).
+  const { deviceFile, mode, locked } = useViewerMode();
+  const commentsOn = mode === "edit" || locked === true;
+  // Owner 2026-12-08: the sync status shows as the dot on your picture
+  // (floor-rail-foot.tsx). Here the rail says this walk syncs.
   const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
   useSyncBadgeTarget(walkthroughId, syncStatusOn);
   const [searchNodes, setSearchNodes] = useState(false);
@@ -185,7 +178,10 @@ export function FloorRail({
   // cover the drawing (a phone, a narrow window) starts shut.
   const [startLayout] = useState(() => {
     const stored = isPhone || isPanelsOverlay() ? null : readRailLayout(walkthroughId);
-    const tab = railTabs.find((one) => one.id === stored?.tab)?.id ?? "sheets";
+    const tab: RailTabId =
+      stored?.tab === "history" && mode === "edit"
+        ? "history"
+        : railTabs.find((one) => one.id === stored?.tab)?.id ?? "sheets";
     return { tab, open: stored?.open === true };
   });
   const [isCollapsed, setIsCollapsed] = useState(!startLayout.open);
@@ -240,11 +236,13 @@ export function FloorRail({
   // The panel's contents stay drawn (and inert) while it closes, so the rail
   // folds shut over them instead of cutting to an empty frame.
   const [panelShown, panelLeaving] = useExitPresence(!isCollapsed, PANEL_EXIT_MS);
-  const panelMotion = panelLeaving ? "shut" : asLoaded ? "still" : "open";
+  // The panel slides out from under the strip as one sheet and back under it,
+  // on Survey's own keyframes (side-panel-slide.css). One that came back with
+  // the walk is simply there.
+  const panelSlide = panelLeaving ? "left-out" : asLoaded || !panelShown ? undefined : "left-in";
   // Neither the slot nor the rail animates its width (SUITE-RULES Motion).
   // The slot takes its new width at once and the drawing column beside it
-  // glides over from its old place (lib/panel-glide.ts); the panel's right
-  // edge slides out from under the strip (PANEL_SLIDE).
+  // glides over from its old place (lib/panel-glide.ts).
   const slotRef = useRef<HTMLDivElement | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
   const closeSheet = useCallback(() => setIsCollapsed(true), [setIsCollapsed]);
@@ -284,6 +282,47 @@ export function FloorRail({
     if (!isPhone || onScreen) return;
     queueMicrotask(() => setIsCollapsed(true));
   }, [isPhone, onScreen]);
+  // How much room the open panel takes, for the page engine that runs on
+  // under it (survey-engine/engine-side-room.tsx). None where it covers the
+  // drawing instead of pushing it.
+  const panelRoom = isCollapsed || overlay || isPhone ? "" : `${SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH}px`;
+  useLayoutEffect(() => {
+    const scope = slotRef.current ? viewerScopeFor(slotRef.current) : null;
+    if (!scope) return;
+    if (panelRoom) scope.style.setProperty("--left-panel-width", panelRoom);
+    else scope.style.removeProperty("--left-panel-width");
+    return () => {
+      scope.style.removeProperty("--left-panel-width");
+    };
+  }, [panelRoom]);
+  // Ctrl/⌘ + F searches the drawing's words, not the browser's page (Survey's
+  // openSearchPanel): the panel opens with its field focused and its words picked.
+  useEffect(() => {
+    if (!onScreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isCommandKey(event, "f") || modalOpen()) return;
+      const inField = event.target instanceof Element && event.target.matches(SEARCH_FIELD);
+      if (!inField && shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      event.preventDefault();
+      setSearchNodes(false);
+      setActiveTab("search");
+      setIsCollapsed(false);
+      let tries = 0;
+      const focusField = () => {
+        // A walk kept open in another tab has its own field, out of sight.
+        const input = [...document.querySelectorAll<HTMLInputElement>(SEARCH_FIELD)].find((one) =>
+          one.checkVisibility({ visibilityProperty: true }),
+        );
+        if (input) {
+          input.focus({ preventScroll: true });
+          input.select();
+        } else if ((tries += 1) < 20) requestAnimationFrame(focusField);
+      };
+      requestAnimationFrame(focusField);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onScreen]);
   const slotWasCollapsed = useRef(isCollapsed);
   useLayoutEffect(() => {
     const wasCollapsed = slotWasCollapsed.current;
@@ -300,16 +339,19 @@ export function FloorRail({
     glide?.play();
   }, [isCollapsed, overlay, isPhone]);
 
-  // A walk with no pages yet has no panels to open. A desk shows no rail
-  // then; a phone keeps its rail for the tools and the foot (Share, More),
-  // which live nowhere else on a phone.
+  useToolBarSwitches(onScreen, !isPhone && mode === "edit");
+  const account = useWalkAccount();
+  const pinnedVisible = usePinnedTools().visible;
+
+  // The rail always stands, so nothing beside it shifts when the pages come
+  // (KAL-999). A walk with no pages yet has no panels to open: its tabs are
+  // dimmed.
   const hasPages = entries.length > 0;
-  if (!hasPages && !isPhone) return null;
 
   // A phone sheet has no head row: a panel's own actions stay at its top.
   const actionsFor = (id: RailTabId) => (isPhone ? undefined : activeTab === id ? headActions : null);
   const activeRailTab = railTabs.find((tab) => tab.id === activeTab);
-  const activeLabel = activeRailTab?.label ?? "";
+  const activeLabel = activeTab === "history" ? "History" : activeRailTab?.label ?? "";
   const pickTab = (id: RailTabId) => {
     // Survey's strip: a tap on the open tab's icon closes its panel.
     if (!isCollapsed && activeTab === id) {
@@ -319,6 +361,21 @@ export function FloorRail({
     setActiveTab(id);
     setIsCollapsed(false);
   };
+
+  const applyPanel = (next: RailPanelState) => {
+    const id = next.panel === "history" ? next.panel : railTabs.find((tab) => tab.id === next.panel)?.id;
+    if (next.open && id) setActiveTab(id);
+    setIsCollapsed(!next.open);
+  };
+  const footAccount = (band: boolean) => (
+    <RailFootAccount
+      account={account}
+      walkthroughId={walkthroughId}
+      band={band}
+      history={mode === "edit" ? { active: !isCollapsed && activeTab === "history", onClick: () => pickTab("history") } : null}
+    />
+  );
+  const hasFootAccount = !isPhone && (Boolean(account) || mode === "edit");
 
   // The panels: beside the strip on a desk, in the hub sheet on a phone.
   // Every one stays mounted while hidden (and the sheet stays in the page
@@ -394,6 +451,8 @@ export function FloorRail({
             walkthroughId={walkthroughId}
             entries={entries}
             activePageKey={activePageKey}
+            isActive={!isCollapsed && activeTab === "bookmarks"}
+            pdfCache={caches.pdf}
             onJump={jump}
           />
         </SidePanelActionsProvider>
@@ -413,11 +472,15 @@ export function FloorRail({
       {commentsOn ? (
         <div className={activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
           <SidePanelActionsProvider value={actionsFor("comments")}>
-          <CommentsPanel
+          {deviceFile ? (
+            <AccountNeededNote name="comments">
+              Comments are for files in an account, where other people can read and answer them.
+            </AccountNeededNote>
+          ) : <CommentsPanel
             walkthroughId={walkthroughId}
             entries={entries}
             activePageKey={activePageKey}
-            canWrite={Boolean(pageActions)}
+            canWrite={Boolean(pageActions) && !locked}
             isActive={!isCollapsed && activeTab === "comments"}
             onOpenMarkup={(row) => {
               if (onOpenMarkup) onOpenMarkup(row, [row.id]);
@@ -431,7 +494,8 @@ export function FloorRail({
             }}
             onJump={jump}
             onRequestShow={showComments}
-          />
+            onLeaveForPage={closeOnPhone}
+          />}
           </SidePanelActionsProvider>
         </div>
       ) : null}
@@ -439,6 +503,26 @@ export function FloorRail({
         <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
           <SidePanelActionsProvider value={actionsFor("layers")}>
             <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} shown={onScreen} />
+          </SidePanelActionsProvider>
+        </div>
+      ) : null}
+      {activeTab === "history" ? (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <SidePanelActionsProvider value={actionsFor("history")}>
+            <HistoryPanel
+              walkthroughId={walkthroughId}
+              entries={entries}
+              nodes={nodes}
+              deviceFile={Boolean(deviceFile)}
+              userId={account?.user.id ?? null}
+              isActive={!isCollapsed && onScreen}
+              onJump={jump}
+              onOpenMark={(row) => {
+                if (onOpenMarkup) onOpenMarkup(row, [row.id]);
+                else if (row.floorId) onJump(row.floorId, row.pageIndex);
+              }}
+              onOpenNode={onJumpToNode}
+            />
           </SidePanelActionsProvider>
         </div>
       ) : null}
@@ -457,7 +541,7 @@ export function FloorRail({
     <div
       ref={slotRef}
       data-testid="floor-rail-slot"
-      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 ${
+      className={`relative z-50 has-[[data-rail-menu]]:z-[80] has-[[data-toolbars-menu]]:z-[80] h-full shrink-0 ${
         isCollapsed || overlay ? "w-12 phone:w-9" : "w-[368px] phone:w-9"
       }`}
       style={overlay && !isPhone && panelShown ? { zIndex: 91 } : undefined}
@@ -476,10 +560,10 @@ export function FloorRail({
       // territory and be visually covered).
       // No fill of its own above a phone: the strip and the panel bring
       // theirs. Its left edge cuts off the panel while it waits under the
-      // strip (PANEL_SLIDE); the other three sides reach far out, so menus
+      // strip; the other three sides reach far out, so menus
       // are never cut. None on a phone, which has no sliding panel: Safari
       // doesn't draw the strip's Share and More menus inside a clip.
-      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] phone:bg-[var(--bg-chrome)] [clip-path:inset(-9999px_-9999px_-9999px_0px)] phone:[clip-path:none] ${
+      className={`absolute inset-y-0 left-0 flex h-full flex-col max-w-[100vw] phone:bg-[var(--bg-chrome)] [clip-path:inset(-9999px_-9999px_-9999px_0px)] phone:[clip-path:none] ${
         overlay && !isPhone && (!isCollapsed || panelLeaving) ? "shadow-[var(--shadow-float)]" : ""
       }`}
       style={{
@@ -491,12 +575,17 @@ export function FloorRail({
         fontFamily: FONT_FAMILY,
       }}
     >
+      {/* Desk: the foot glides into the band as a panel opens (Survey). */}
+      {isPhone ? null : (
+        <RailFootFlip watch={isCollapsed} also={pinnedVisible} enabled={onScreen} rootRef={railRef} railWidth={SIDE_STRIP_WIDTH} />
+      )}
+      <div className="flex min-h-0 w-full flex-1">
       <div
         data-testid="floor-rail-strip"
-        // On a phone the foot (Share, More) stays pinned and only the tabs
-        // scroll, so a phone held sideways keeps both in reach (Survey's
-        // short-screen rail); a desk's short screen scrolls the whole strip.
-        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-9 ${SIDE_STRIP_SHORT_SCREEN} phone:overflow-hidden`}
+        // The foot stays pinned and only the tabs scroll, so a phone held
+        // sideways or a short window keeps both in reach (Survey's
+        // short-screen rail).
+        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] phone:w-9 ${isPhone ? SIDE_STRIP_SHORT_SCREEN : SIDE_STRIP_VERY_SHORT} phone:overflow-hidden`}
       >
         {/* Phone: the tools, as Survey's rail (Pan, Select, the groups and
             the open group's tools); the panels rise from the dock's pill.
@@ -512,9 +601,9 @@ export function FloorRail({
         ) : (
         <div
           data-testid="floor-rail-tabs"
-          className={`${SIDE_STRIP_TABS} shrink-0`}
+          className={`${SIDE_STRIP_TABS} ${SIDE_STRIP_SHORT_TABS}`}
         >
-          {(hasPages ? railTabs : []).map((tab) => {
+          {railTabs.map((tab) => {
             const isOpen = !isCollapsed && activeTab === tab.id;
             return (
               <button
@@ -524,6 +613,7 @@ export function FloorRail({
                 onClick={() => pickTab(tab.id)}
                 aria-label={tab.label}
                 aria-pressed={isOpen}
+                disabled={!hasPages && !isOpen}
                 data-tip={tab.label}
                 data-tip-side="right"
                 className={SIDE_STRIP_BUTTON}
@@ -534,7 +624,18 @@ export function FloorRail({
           })}
         </div>
         )}
-        {footerAction || (isPhone && phoneFoot) ? (
+        {isPhone ? null : (
+          <RailFootButtons
+            toolbars={mode === "edit"}
+            pinnedTools
+            panelState={{ open: !isCollapsed, panel: activeTab }}
+            onApplyPanel={applyPanel}
+          >
+            {footerAction}
+          </RailFootButtons>
+        )}
+        {hasFootAccount && isCollapsed ? footAccount(false) : null}
+        {isPhone && (footerAction || phoneFoot) ? (
           <div className="mt-auto shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1 phone:border-t-0 phone:px-0 phone:pt-[7px] phone:pb-[18px]">
             {footerAction ? <div data-rail-foot-actions="">{footerAction}</div> : null}
             {/* Survey's phone rail foot: Share above More, beside their menus, with
@@ -556,17 +657,11 @@ export function FloorRail({
             // quick bar keeps clear of it.
             data-viewer-occluder={overlay && panelShown ? "" : undefined}
             data-panel-glide-sync=""
+            data-panel-slide={panelSlide}
             inert={panelLeaving || undefined}
-            className={`${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${
-              PANEL_SLIDE[panelMotion]
-            }`}
+            className={`left-rail__panel ${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}
           >
-          <div
-            data-panel-glide-sync=""
-            className={`flex min-h-0 w-full flex-1 flex-col desk:w-[319px] desk:shrink-0 ${
-              PANEL_CONTENTS_HOLD[panelMotion]
-            }`}
-          >
+          <div className="flex min-h-0 w-full flex-1 flex-col desk:w-[319px] desk:shrink-0">
             <SidePanelHead
               title={activeLabel}
               onClose={() => setIsCollapsed(true)}
@@ -577,6 +672,19 @@ export function FloorRail({
           </div>
           </div>
           )}
+      </div>
+      {hasFootAccount && !isCollapsed ? footAccount(true) : null}
+      {/* An empty copy of the band carries it away while the panel closes
+          (RailFootFlip draws it). */}
+      {hasFootAccount && isCollapsed && panelLeaving ? (
+        <div
+          data-presence-footer="leaving"
+          aria-hidden="true"
+          inert
+          className="relative z-[1] shrink-0 border-t border-[var(--rule)] bg-[var(--bg-chrome)]"
+          style={{ display: "none" }}
+        />
+      ) : null}
     </aside>
     {/* Phone: Survey's hub (PDFSidebar.jsx, mobilePdfViewer.css
         .mobile-pdf-sheet), on the shared phone sheet. It lives on document

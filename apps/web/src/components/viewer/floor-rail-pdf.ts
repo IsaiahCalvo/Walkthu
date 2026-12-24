@@ -1,6 +1,6 @@
 import { pdfjsFontOptions, pdfWorkerUrl } from "@/lib/pdfjs-assets";
+import { pdfPasswordFor } from "@/lib/pdf-passwords";
 import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
-import { pagePreviewScale } from "./use-pdf-page-preview";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
 
 type PdfjsModule = (typeof import("react-pdf"))["pdfjs"];
@@ -525,9 +525,10 @@ async function loadPdfDocument(
             )
           : Promise.resolve(null),
       ]);
+      const options = { ...pdfjsFontOptions, password: pdfPasswordFor(entry.assetId) };
       const task = cached
-        ? pdfjs.getDocument({ ...pdfjsFontOptions, data: cached })
-        : pdfjs.getDocument({ ...pdfjsFontOptions, url: signedUrl });
+        ? pdfjs.getDocument({ ...options, data: cached })
+        : pdfjs.getDocument({ ...options, url: signedUrl });
       return task.promise as unknown as PdfDocumentLike;
     })();
     cache.set(cacheKey, promise);
@@ -749,13 +750,26 @@ export async function loadPageTextData(
   return promise;
 }
 
-/** The rail's own copy of a file's page, or null when the entry isn't a PDF's. */
-export async function loadRailPdfPage(entry: SheetEntry, pdfCache: Map<string, Promise<PdfDocumentLike>>) {
-  if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
-  const doc = await loadPdfDocument(entry, pdfCache);
-  return doc.getPage(entry.pageIndex + 1);
+/** The rail's own copy of an entry's file, or null when the entry isn't a PDF's. */
+export async function loadRailPdf(entry: SheetEntry, pdfCache: Map<string, Promise<PdfDocumentLike>>) {
+  return entry.assetFormat === "pdf" && entry.signedUrl ? loadPdfDocument(entry, pdfCache) : null;
 }
 
+/** The rail's own copy of a file's page, or null when the entry isn't a PDF's. */
+export async function loadRailPdfPage(entry: SheetEntry, pdfCache: Map<string, Promise<PdfDocumentLike>>) {
+  const doc = await loadRailPdf(entry, pdfCache);
+  return doc && doc.getPage(entry.pageIndex + 1);
+}
+
+/** The longest side a page is shown at in the Pages panel, in CSS px (Survey's sidebar/pageThumbnailBox.js). */
+export const THUMBNAIL_LONGEST_SIDE = 200;
+const THUMBNAIL_MAX_DPR = 3;
+
+/**
+ * Draws a page at the very size its thumbnail is shown: pdf.js keeps a thin
+ * plan line one pixel wide, and a bigger picture shrunk by the browser fades
+ * it to pale grey (B11).
+ */
 export async function renderPdfThumbnail(
   entry: SheetEntry,
   pdfCache: Map<string, Promise<PdfDocumentLike>>,
@@ -765,18 +779,18 @@ export async function renderPdfThumbnail(
   const page = await loadRailPdfPage(entry, pdfCache);
   if (!page) return null;
   const operationsFilter = await stepsFor?.(page);
+  const paper = page.getViewport({ scale: 1 });
+  const dpr = Math.min(window.devicePixelRatio || 1, THUMBNAIL_MAX_DPR);
   const viewport = page.getViewport({
-    scale: pagePreviewScale(page.getViewport({ scale: 1 }).width),
+    scale: (THUMBNAIL_LONGEST_SIDE * dpr) / Math.max(1, paper.width, paper.height),
   });
   const canvas = document.createElement("canvas");
   try {
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) return null;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = viewport.width * dpr;
-    canvas.height = viewport.height * dpr;
-    context.scale(dpr, dpr);
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
     context.fillStyle = "#fff";
     context.fillRect(0, 0, viewport.width, viewport.height);
 
@@ -789,8 +803,8 @@ export async function renderPdfThumbnail(
 
     return {
       src: canvas.toDataURL("image/jpeg", THUMBNAIL_JPEG_QUALITY),
-      width: viewport.width,
-      height: viewport.height,
+      width: viewport.width / dpr,
+      height: viewport.height / dpr,
     };
   } finally {
     canvas.width = 0;

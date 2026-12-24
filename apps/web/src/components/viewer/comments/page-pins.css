@@ -1,0 +1,126 @@
+/* The next press on a page puts a comment there (Survey's PagePinsLayer). */
+html[data-page-comment-armed] [data-testid="viewer-viewport"] :is([data-page-key], [data-page-key] *) {
+  cursor: crosshair !important;
+}
+.page-pin {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 13px 13px 13px 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transform-origin: 0 100%;
+  touch-action: none;
+}
+.page-pin[aria-expanded="true"] { box-shadow: 0 0 0 2px #87abf8, 0 1px 3px rgba(0, 0, 0, 0.35); }
+.page-pin:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.pin-face {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.pin-card {
+  position: fixed;
+  z-index: 5800;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  padding: 10px;
+  border: 1px solid var(--surface-3);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  font: 13px/normal var(--font-ui);
+}
+.pin-card__row { display: flex; align-items: center; gap: 8px; }
+.pin-card__quiet { color: var(--text-3); font-size: 12px; }
+.pin-card__words { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pin-card__replies {
+  max-height: 220px;
+  margin-bottom: 6px;
+  padding-top: 6px;
+  overflow-y: auto;
+  border-top: 1px solid var(--surface-3);
+}
+
+.pin-icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 16px;
+  cursor: pointer;
+}
+.pin-send-btn { border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.pin-send-btn:disabled { background: var(--surface-3); color: var(--text-off); cursor: not-allowed; }
+.pin-text-btn {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+.pin-text-btn--strong { color: var(--text-1); }
+@media (hover: hover) {
+  :is(.pin-icon-btn:not(.pin-send-btn), .pin-text-btn, .pin-menu button):hover { background: var(--hover); color: var(--text-1); }
+  .pin-send-btn:not(:disabled):hover { background: var(--accent-hover); }
+}
+:is(.pin-icon-btn:not(.pin-send-btn), .pin-text-btn, .pin-menu button):active { background: var(--pressed); }
+.pin-send-btn:not(:disabled):active { background: var(--accent-pressed); }
+.pin-card :is(button, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
+
+.pin-menu { position: absolute; z-index: 2; padding: 4px; }
+.pin-menu button {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-1);
+  font: var(--menu-font);
+  text-align: left;
+  cursor: pointer;
+}
+.pin-menu button[aria-selected="true"] { background: var(--surface-3); }
+.pin-menu .is-danger { color: var(--danger-text); }
+
+.pin-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 200px;
+  padding: 8px 10px;
+  resize: none;
+  border: 1px solid var(--surface-3);
+  border-radius: 8px;
+  outline: 0;
+  background: var(--surface-1);
+  color: var(--text-1);
+  font: 13px/1.4 var(--font-ui);
+}
+@media (pointer: coarse) {
+  .pin-input { font-size: 16px; }
+  .pin-card .pin-icon-btn { width: 44px; height: 44px; }
+  .pin-menu button { min-height: 44px; }
+}

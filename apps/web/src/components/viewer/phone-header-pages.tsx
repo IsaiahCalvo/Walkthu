@@ -8,7 +8,8 @@ import { usePageScroll, usePageSpread, spreadIndex } from "./page-spread";
 import { ViewCardBody } from "./view-card";
 import { useDarkPages } from "./dark-pages";
 import { setMarksHidden, useMarksHidden } from "./marks-hidden";
-import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
+import { PageGridSettingsPanel } from "@/vendor/survey-viewer/src/components/PageGridSettings.jsx";
+import { usePageGrid } from "./page-grid";
 import { usePhoneWidth } from "./use-phone-width";
 import { leavingProps } from "./use-exit-presence";
 import { useViewerMode } from "./viewer-mode";
@@ -133,7 +134,7 @@ function PhoneHeaderPagesBody({
   const { mode } = useViewerMode();
   // The view tools, as on the View card: edit mode only, as there.
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
-  const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
+  const [pageGridEnabled, pageGridOn, togglePageGrid] = usePageGrid();
   const showViewTools = mode === "edit";
   const viewStrip = useWebFeatureOn("view-strip");
   const spreadsEnabled = useWebFeatureOn("page-spreads");
@@ -310,28 +311,14 @@ function PhoneHeaderPagesBody({
               <div className="phone-header-pages__rows">
                 <button
                   type="button"
-                  aria-pressed={pageGridSize !== "off"}
-                  data-active={pageGridSize !== "off" ? "true" : undefined}
-                  onClick={() => choosePageGrid(pageGridSize === "off" ? "normal" : "off")}
+                  aria-pressed={pageGridOn}
+                  data-active={pageGridOn ? "true" : undefined}
+                  onClick={togglePageGrid}
                 >
                   <span>Page grid</span>
-                  {pageGridSize !== "off" ? <Check /> : null}
+                  {pageGridOn ? <Check /> : null}
                 </button>
-                {pageGridSize !== "off" ? (
-                  <div role="radiogroup" aria-label="Grid size" className="phone-header-pages__sizes">
-                    {PAGE_GRID_SIZES.map((size) => (
-                      <button
-                        key={size.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={pageGridSize === size.id}
-                        onClick={() => choosePageGrid(size.id)}
-                      >
-                        {size.label}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
+                {pageGridOn ? <PageGridSettingsPanel on toggle={togglePageGrid} phone showSwitch={false} /> : null}
               </div>
             ) : null}
             {showViewTools && darkPagesEnabled ? (

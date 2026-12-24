@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="h-full antialiased">
+<html lang="en" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <!-- A phone's browser is sent to get-app.html (KAL-991). Off until the
@@ -177,6 +177,21 @@
       }
     </style>
     <script src="/boot-frame.js"></script>
+    <!-- The rails, tabs and tool bar as they last stood, drawn over that frame
+         in the first paint until the real ones are up (KAL-999). Survey's file. -->
+    <script
+      src="/rail-paint.js"
+      data-app="walkthru"
+      data-regions='[
+        {"page":"home","name":"side","at":"[data-testid=home-rail]","only":true,"foot":".mt-auto"},
+        {"page":"home","name":"tabs","at":"[data-testid=tab-strip]"},
+        {"page":"home","name":"head","at":"main[data-home-docs] > header"},
+        {"page":"walk","name":"tabs","at":"[data-testid=tab-strip]"},
+        {"page":"walk","name":"left","at":"[data-testid=floor-rail]","only":true,"foot":"[data-rail-foot-actions], [data-presence-footer]","skip":".left-rail__panel"},
+        {"page":"walk","name":"right","at":"[data-testid=global-workspace-panel]","mute":true},
+        {"page":"walk","name":"bar","at":"[data-testid=viewer-toolbar]"}
+      ]'
+    ></script>
   </head>
   <body class="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
     <div id="boot-frame" aria-hidden="true">

@@ -44,8 +44,10 @@ describe("selection menu placement", () => {
     const bar = { left: 93, top: 506, right: 336, bottom: 554 };
     const menu = { width: 220, height: 333 };
     const desired = { left: 289, top: 556 };
-    const spilled = placeSelectionMenu(frame, menu, desired, { scrollable: true, bounds: plan, protectedBox: mark, extra: [bar] });
-    expect(spilled!.top).toBeLessThan(plan.top);
+    const over = placeSelectionMenu(frame, menu, desired, { scrollable: true, bounds: plan, protectedBox: mark, extra: [bar] });
+    // Whole, on the mark, and never over the bars at the top.
+    expect(over).toMatchObject({ height: 333 });
+    expect(over!.top).toBeGreaterThanOrEqual(plan.top);
     const kept = placeSelectionMenu(frame, menu, desired,
       { scrollable: true, stayInBounds: true, bounds: plan, protectedBox: mark, extra: [bar] });
     expect(kept!.top).toBeGreaterThanOrEqual(plan.top);

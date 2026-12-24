@@ -281,6 +281,17 @@ function HomeTab({
     });
   }, [requestedHomeSection, searchParams]);
 
+  // An open walk's account menu asks for Connected Storage by the address
+  // (?storage=1); the address drops it, so a reload doesn't ask again.
+  const storageAsked = Boolean(searchParams?.has("storage"));
+  useEffect(() => {
+    if (!storageAsked) return;
+    return deferStateSync(() => {
+      setPicker("storage");
+      router.replace("/");
+    });
+  }, [router, storageAsked]);
+
   function selectHomeSection(next: HomeSection) {
     // Sections switch at once, as Survey's do (KAL-907 round 5: no fade).
     const apply = () => {
@@ -1072,6 +1083,7 @@ function HomeTab({
         }}
         onNewDocument={() => setMaking("document")}
         onNewProject={() => setMaking("project")}
+        existingNames={visibleWalkthroughs.map(({ name }) => name)}
       />}
       {making === "document" ? <NewDocumentDialog
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
@@ -1139,6 +1151,7 @@ function HomeTab({
           // shared header row (Projects and Templates showed "10 files").
           phoneHeaderSlot={shownSection === "home" ? phoneHeaderSlot : null}
           userId={user.id}
+          account={user}
           view={homeView}
           onViewChange={setHomeView}
           filter={homeFilter}

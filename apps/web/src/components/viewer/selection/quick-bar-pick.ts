@@ -81,17 +81,18 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
     };
   }
   const shape = stroke.shape;
-  const plain = shape && !stroke.measure;
+  const plain = shape && !stroke.measure && !stroke.link;
   return {
-    tool: kind === "highlighter" ? "highlighter" : shape ? `shape-${shape.kind}` : "pen",
+    tool: kind === "highlighter" ? "highlighter" : stroke.link ? "hyperlink" : shape ? `shape-${shape.kind}` : "pen",
     color: stroke.color,
     opacity: stroke.opacity,
     widthPx: stroke.widthPx,
     lineStyle: stroke.lineStyle ?? "solid",
     // A measurement's bar holds its colour and its own card, as Survey's: no
     // Line, no Fill, no ends. A closed one keeps the Border and fill swatch.
+    // A hyperlink's line is on its own card.
     fillable: Boolean(shape && holds(FILL_SHAPE_KINDS, shape.kind)),
-    ...(stroke.measure ? { lineCard: false, fillEach: false } : {}),
+    ...(stroke.measure || stroke.link ? { lineCard: false, fillEach: false } : {}),
     fillColor: shape?.fillColor ?? "none",
     fillOpacity: shape?.fillOpacity,
     ...(plain && canHoldHatch(shape.kind) ? { hatch: shape.hatch ?? ("none" as const) } : {}),

@@ -32,7 +32,7 @@ function pressGoesThrough(event: PointerEvent) {
   });
 }
 
-const onStampCard = (event: Event) => event.target instanceof Element && Boolean(event.target.closest(".stamp-card"));
+const onCard = (event: Event) => event.target instanceof Element && Boolean(event.target.closest(".stamp-card, [data-mark-library-panel]"));
 
 /** A page's place under the pointer; a page scrolled under the bars doesn't count. */
 function overPage(event: { clientX: number; clientY: number }) {
@@ -82,7 +82,7 @@ export function HeldMarkLayer({
       setGhost(size ? { ...size, x, y, held } : null);
     };
     const onDown = (event: PointerEvent) => {
-      if (getDraggedMark() || onStampCard(event)) return;
+      if (getDraggedMark() || onCard(event)) return;
       const onPage = overPage(event) && callbacks.current.sizeAt(held, event.clientX, event.clientY) !== null;
       if (event.pointerType === "touch") {
         // The press itself goes on, so a drag or a pinch still moves the page.
@@ -103,14 +103,14 @@ export function HeldMarkLayer({
       placeAt(event.clientX, event.clientY);
     };
     const swallow = (event: Event) => {
-      if (onStampCard(event) || Date.now() >= swallowUntil) return;
+      if (onCard(event) || Date.now() >= swallowUntil) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
     const onLift = (event: PointerEvent) => {
       const dragged = getDraggedMark();
       if (dragged) {
-        const dropped = event.type === "pointerup" && !onStampCard(event) && overPage(event);
+        const dropped = event.type === "pointerup" && !onCard(event) && overPage(event);
         endMarkDrag();
         if (dropped) callbacks.current.place(dragged, event.clientX, event.clientY);
         return;

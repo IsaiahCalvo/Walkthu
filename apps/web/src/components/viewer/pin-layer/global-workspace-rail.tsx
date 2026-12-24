@@ -1,12 +1,13 @@
 "use client";
 
-import { cloneElement, useCallback, useRef, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useCallback, useState, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { PhoneSheet } from "@/components/phone-sheet";
 import { MediaIcon } from "./popup-icon-row";
 import { SidePanelHead } from "../side-panel-head";
 import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
-import { railHoldsOpenWidth, useRailEdgeGlide } from "../use-rail-edge-glide";
+import { railHoldsOpenWidth } from "../rail-open-width";
+import "../side-panel-slide.css";
 import { usePhoneWidth } from "../use-phone-width";
 import { PHONE_HUB_TAB_BUTTON, PHONE_HUB_TAB_ROW } from "../phone-hub-tabs";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -118,14 +119,16 @@ export function GlobalWorkspaceRail({
 }) {
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? "";
   // The open tab's body stays drawn (and inert) while the panel closes, so
-  // the rail folds shut over it instead of cutting to an empty frame. The
+  // it slides back under the strip instead of cutting to an empty frame. The
   // phone toggle stays under the rail while the rail slides in over it.
   const [bodyShown, leaving] = useExitPresence(open, PANEL_EXIT_MS);
   const [toggleShown] = useExitPresence(!open, PANEL_EXIT_MS);
-  // The width never animates: it changes at once (closing, once the fold
-  // ends) and the rail's left edge glides on a clip (use-rail-edge-glide).
-  const asideRef = useRef<HTMLElement | null>(null);
-  useRailEdgeGlide(asideRef, open, leaving, "left", SIDE_OPEN_WIDTH - SIDE_STRIP_WIDTH);
+  // The width never animates: it changes at once (closing, once the panel is
+  // back under the strip). The panel slides out from under the strip as one
+  // sheet, on Survey's own keyframes (side-panel-slide.css). One that was open
+  // from the start is simply there.
+  const [asLoaded, setAsLoaded] = useState(open);
+  if (asLoaded && !open) setAsLoaded(false);
   const closeSheet = useCallback(() => onOpenChange(false), [onOpenChange]);
   const isPhone = usePhoneWidth();
   // A walk kept open in another tab never shows its sheet (as the hub).
@@ -191,7 +194,6 @@ export function GlobalWorkspaceRail({
     <>
       {opener}
       <aside
-        ref={asideRef}
         data-testid="global-workspace-panel"
         data-open={open}
         // Phone: the rail slides in from the right and back out (globals.css,
@@ -201,7 +203,7 @@ export function GlobalWorkspaceRail({
         // Survey's right rail: the strip of icons stays on the right edge and
         // the open panel sits to its left. On a phone (lib/phone-layout.ts) the closed strip
         // hides behind the floating toggle so the plan gets full width (#372).
-        className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] ${
+        className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible text-[var(--text-primary)] ${
           open || leaving ? "" : "phone:hidden"
         }`}
         // A screen as narrow as the open rail keeps the left tool strip in
@@ -216,7 +218,7 @@ export function GlobalWorkspaceRail({
           less height than the strip's icons and zoom controls: there the
           strip scrolls. */}
       <div
-        className={`relative flex h-full w-12 shrink-0 flex-col bg-[var(--bg-chrome)] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-px before:bg-[var(--rule)] ${SIDE_STRIP_SHORT_SCREEN}`}
+        className={`relative z-[1] flex h-full w-12 shrink-0 flex-col bg-[var(--bg-chrome)] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-px before:bg-[var(--rule)] ${SIDE_STRIP_SHORT_SCREEN}`}
       >
         <div className={`${SIDE_STRIP_TABS} shrink-0`}>
           {TABS.map((tab) => {
@@ -254,6 +256,8 @@ export function GlobalWorkspaceRail({
         // nothing rewraps mid-glide; the outer box clips it.
         <div
           data-testid="global-workspace-body"
+          data-panel-glide-sync=""
+          data-panel-slide={leaving ? "right-out" : asLoaded ? undefined : "right-in"}
           inert={leaving || undefined}
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-[var(--rule)] bg-[var(--bg-chrome)]"
         >

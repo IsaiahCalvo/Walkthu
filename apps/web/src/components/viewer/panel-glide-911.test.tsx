@@ -10,7 +10,7 @@ import { EASE_OUT, MOTION_MS } from "@/lib/motion";
 // #911: the Notes slot, the pin sidebar slot and the Properties panel take
 // their new size or place at once when the right rail opens or closes, and
 // the panel glide plays the move on the panel time, the same time and curve
-// as the rail's own edge (use-rail-edge-glide.ts). jsdom lays nothing out, so
+// as the panel's own slide (side-panel-slide.css). jsdom lays nothing out, so
 // each box reports where the rail's width puts it, as the real CSS does:
 //  - the Notes slot: right-0, rail wide;
 //  - the pin sidebar slot: its right edge on the rail's left edge;
@@ -92,36 +92,13 @@ function moveRail(scope: HTMLElement, to: number) {
 const glides = (node: Element) => fake.on(node).filter((anim) => anim.id === PANEL_GLIDE_ID);
 
 describe("the right rail's neighbours glide on the panel time, never width or right (#911)", () => {
-  it("the real Notes slot clips, the pin sidebar slot and Properties move, and none transitions width or right", () => {
-    expect(markOf(REAL.slot)).toBe("clip");
+  it("the real Notes slot holds still under its sliding panel, the pin sidebar slot and Properties move, and none transitions width or right", () => {
+    expect(markOf(REAL.slot)).toBeNull();
     expect(markOf(REAL.sidebar)).toBe("move");
     expect(markOf(REAL.properties)).toBe("move");
     for (const tag of Object.values(REAL)) {
       expect(tag).not.toMatch(/transition-\[[^\]]*\b(width|right)\b[^\]]*\]|transition-all/);
     }
-  });
-
-  it("closing: the Notes slot keeps painting the strip it gave up and folds its clip to its new edge", () => {
-    const { scope, slot } = viewer();
-    moveRail(scope, 48);
-    const [clip] = glides(slot);
-    expect(clip.keyframes).toEqual([
-      { clipPath: "inset(0px 0px 0px -272px)" },
-      { clipPath: "inset(0px 0px 0px 0px)" },
-    ]);
-    expect(clip.options).toMatchObject({ duration: MOTION_MS.panel, easing: EASE_OUT });
-  });
-
-  it("opening: the Notes slot hides the strip it gained until the rail uncovers it", () => {
-    rail = 48;
-    const { scope, slot } = viewer();
-    moveRail(scope, 320);
-    const [clip] = glides(slot);
-    expect(clip.keyframes).toEqual([
-      { clipPath: "inset(0px 0px 0px 272px)" },
-      { clipPath: "inset(0px 0px 0px 0px)" },
-    ]);
-    expect(clip.options).toMatchObject({ duration: MOTION_MS.panel, easing: EASE_OUT });
   });
 
   it("the pin sidebar slot and Properties slide from their old places with translate", () => {
@@ -132,12 +109,6 @@ describe("the right rail's neighbours glide on the panel time, never width or ri
       expect(move.keyframes).toEqual([{ translate: "-272px 0px" }, { translate: "0px 0px" }]);
       expect(move.options).toMatchObject({ duration: MOTION_MS.panel, easing: EASE_OUT });
     }
-  });
-
-  it("rides the rail's own edge glide: the same time and the same curve", () => {
-    const edge = readFileSync(path.resolve(__dirname, "use-rail-edge-glide.ts"), "utf8");
-    expect(edge).toMatch(/duration: MOTION_MS\.panel,\s*easing: EASE_OUT,\s*id: PANEL_GLIDE_ID/);
-    expect(MOTION_MS.panel).toBe(200);
   });
 
   it("lands at once under Reduce motion", () => {

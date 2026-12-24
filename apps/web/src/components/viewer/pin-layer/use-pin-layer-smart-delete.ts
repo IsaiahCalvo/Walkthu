@@ -19,6 +19,7 @@ import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-l
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import { nodeDeleteCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
+import { readMarkups } from "../markups/markups-store";
 import { removePickedPdfMarks } from "../selection/pick-move";
 import { randomUuid } from "../stroke-layer/annotation-history-mutation";
 
@@ -131,8 +132,13 @@ export function usePinLayerSmartDelete({
   const deleteAnnotationsNow = useCallback(
     (annotationIds: string[], historyGroupId: string | null = null) => {
       if (annotationIds.length === 0) return;
-      for (const annotationId of annotationIds) {
-        dispatch({ type: "ANNOTATION_DELETED", annotationId });
+      // Locked marks stay on the page, so a pick of nothing else stays picked.
+      const picked = new Set(annotationIds);
+      const goes = Object.values(readMarkups(walkthroughId).annotationsByPage)
+        .flat()
+        .filter((annotation) => picked.has(annotation.id));
+      if (goes.length === 0 || goes.some((annotation) => !annotation.stroke.locked)) {
+        for (const annotationId of annotationIds) dispatch({ type: "ANNOTATION_DELETED", annotationId });
       }
       // The stroke layer saves the delete so it can be undone.
       dispatchWalkthroughEvent("walkthrough.annotations.delete.requested", {

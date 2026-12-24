@@ -53,12 +53,12 @@ describe("the left panel comes back as it was left", () => {
     const first = open("a");
     expect(pressed("Layers")).toBe("false");
     fireEvent.click(screen.getByRole("button", { name: "Layers" }));
-    expect(panel().className).toContain("starting:");
+    expect(panel().dataset.panelSlide).toBe("left-in");
     first.unmount();
 
     open("a");
     expect(pressed("Layers")).toBe("true");
-    expect(panel().className).not.toContain("starting:");
+    expect(panel().dataset.panelSlide).toBeUndefined();
   });
 
   it("slides again once it has been shut", () => {
@@ -67,7 +67,7 @@ describe("the left panel comes back as it was left", () => {
     open("a");
     fireEvent.click(screen.getByRole("button", { name: "Layers" }));
     fireEvent.click(screen.getByRole("button", { name: "Bookmarks" }));
-    expect(panel().className).toContain("starting:");
+    expect(panel().dataset.panelSlide).toBe("left-in");
   });
 
   it("stays shut when it was left shut, and in another walk", () => {

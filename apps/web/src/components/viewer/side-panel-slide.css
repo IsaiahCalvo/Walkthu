@@ -1,0 +1,29 @@
+/* A desk side panel slides out from under its strip of icons as one sheet, and
+   back under it when it closes: Survey's own keyframes, by name (its
+   src/styles.css). Survey's page engine looks for these names to move the page
+   on the panel's own clock (PdfjsViewerContainer.jsx, engine-side-room.tsx). */
+@keyframes leftRailPanelIn {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes leftRailPanelOut {
+  from { transform: none; }
+  to { transform: translateX(-100%); }
+}
+@keyframes surveyRailExpand {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes surveyRailCollapse {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+
+[data-panel-slide="left-in"] { animation: leftRailPanelIn var(--motion-panel) var(--ease-out); }
+[data-panel-slide="left-out"] { animation: leftRailPanelOut var(--motion-panel) var(--ease-out) forwards; }
+[data-panel-slide="right-in"] { animation: surveyRailExpand var(--motion-panel) var(--ease-out); }
+[data-panel-slide="right-out"] { animation: surveyRailCollapse var(--motion-panel) var(--ease-out) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-panel-slide] { animation: none; }
+}

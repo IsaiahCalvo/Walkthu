@@ -10,6 +10,8 @@ type SurveyToast = {
   message: string;
   type?: "info" | "success" | "warn" | "error";
   action?: { label: string; onClick: () => void; id?: string };
+  /** A prompt that points at the page lets presses through to it. */
+  passThrough?: boolean;
 };
 type Shown = SurveyToast & { open: boolean };
 
@@ -51,7 +53,7 @@ export function SurveyToasts() {
     setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, open: false } : toast)));
   return toasts.map((toast) => (
     <StackedToast key={toast.id} show={toast.open} kind={KIND[toast.type ?? "error"]} onDone={() => close(toast.id)}>
-      <div role={toast.type === "error" ? "alert" : "status"} className={toast.type === "error" ? TOAST_ERROR : TOAST}>
+      <div role={toast.type === "error" ? "alert" : "status"} className={`${toast.type === "error" ? TOAST_ERROR : TOAST}${toast.passThrough ? " pointer-events-none!" : ""}`}>
         <span>{toast.message}</span>
         {toast.action ? (
           <button

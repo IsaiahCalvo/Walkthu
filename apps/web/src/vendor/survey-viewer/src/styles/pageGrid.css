@@ -1,0 +1,42 @@
+/*
+ * Page grid overlay (Drawboard gap #10). Drawn as a pseudo-element on each
+ * pdf.js page's deep-zoom detail-tile host (the inset-0 div rendered right
+ * after the page canvas), so it paints over the page image — base canvas and
+ * the crisp tile — but beneath the text layer and every markup overlay, which
+ * come later in the page div in the same stacking context (like Drawboard).
+ * Pinned to the page div's own pseudo-element it painted over the markup.
+ * Sized in PDF points times the page's own --survey-page-scale,
+ * so it follows zoom with no JavaScript and is never part of an export or the
+ * saved PDF. 36pt (half-inch) cells unless the grid settings say otherwise; pointer-events off so it never takes input.
+ */
+html[data-page-grid="on"] .survey-pdfjs-page-div > .survey-pdfjs-page-canvas + div::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* Cell size in PDF points: the page's own drawing-size step, else the
+       shared step (src/utils/pageGrid.js), else the half inch. */
+    --page-grid-step: calc(var(--survey-page-scale, 1) * var(--page-grid-pt, var(--page-grid-base-pt, 36)) * 1px);
+    background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.16) 1px, transparent 1px);
+    background-size: var(--page-grid-step) var(--page-grid-step);
+}
+
+@media print {
+    html[data-page-grid="on"] .survey-pdfjs-page-div > .survey-pdfjs-page-canvas + div::after { display: none; }
+}
+
+/* Fine / Normal / Wide glide (owner 2026-11-09): registered step variables
+   can transition, so the grid grows or shrinks to its new size. Only while
+   <html data-page-grid-animate> is on (a preset press), so a slider drag
+   follows the thumb with no lag. Only the shared step is registered: the
+   presets are paper sizes, and the per-page step (--page-grid-pt) must stay
+   unregistered so its var() fallback to the shared step still works. */
+@property --page-grid-base-pt { syntax: '<number>'; inherits: true; initial-value: 36; }
+html[data-page-grid-animate] {
+    transition: --page-grid-base-pt 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-page-grid-animate] { transition: none; }
+}

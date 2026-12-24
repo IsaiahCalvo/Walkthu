@@ -34,6 +34,7 @@ vi.mock("@/app/actions/node-actions", () => ({
   deleteNodeAction: vi.fn(),
   updateNodeAction: vi.fn(async () => ({ ok: true })),
   upsertNodeNotesAction: vi.fn(async () => ({ ok: true })),
+  upsertWalkthroughNotesAction: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock("@/app/actions/media-actions", () => ({
   getSignedReadUrlForMediaAssetAction: vi.fn(async () => ({ ok: true, signedReadUrl: "/m" })),
@@ -44,10 +45,9 @@ import { FloorRail } from "./floor-rail";
 import { GlobalWorkspaceRail } from "./pin-layer/global-workspace-rail";
 import { PinSidebar } from "./pin-layer/pin-sidebar";
 import { PANEL_EXIT_MS } from "./use-exit-presence";
-import { railHoldsOpenWidth } from "./use-rail-edge-glide";
+import { railHoldsOpenWidth } from "./rail-open-width";
 
 const source = (file: string) => readFileSync(path.resolve(__dirname, file), "utf8");
-const PANEL_SLIDE_TIMING = "transition-[translate] duration-[var(--motion-panel)] ease-[var(--ease-out)]";
 
 /** jsdom lays nothing out: the node reports the box `place()` gives it now. */
 function placed(node: HTMLElement, place: () => { left: number; width: number }) {
@@ -82,33 +82,37 @@ function workspaceRail(open: boolean) {
 }
 
 describe("the right rail never animates its width (#907)", () => {
-  it("opens at its full width at once and slides its left edge in on a clip", () => {
+  it("opens at its full width at once and slides the panel out from under the strip as one sheet, as Survey's", () => {
     const { rerender } = render(workspaceRail(false));
     rerender(workspaceRail(true));
     const aside = screen.getByTestId("global-workspace-panel");
     expect(aside.className).not.toMatch(/transition-\[width\]/);
     expect(aside.style.width).toBe("368px");
-    const [glide] = fake.on(aside);
-    expect(glide.keyframes).toEqual([
-      { clipPath: "inset(-9999px -9999px -9999px 320px)" },
-      { clipPath: "inset(-9999px -9999px -9999px 0px)" },
-    ]);
-    expect(glide.options).toMatchObject({ duration: 200, id: PANEL_GLIDE_ID });
+    expect(screen.getByTestId("global-workspace-body").dataset.panelSlide).toBe("right-in");
   });
 
-  it("closing, keeps its width under a clip that folds shut, then takes the strip's width", () => {
+  it("closing, slides the panel back under the strip, then takes the strip's width", () => {
     const { rerender } = render(workspaceRail(true));
+    // One that was open from the start is simply there.
+    expect(screen.getByTestId("global-workspace-body").dataset.panelSlide).toBeUndefined();
     rerender(workspaceRail(false));
     const aside = screen.getByTestId("global-workspace-panel");
     expect(aside.style.width).toBe("368px");
-    const [glide] = fake.on(aside);
-    expect(glide.keyframes.at(-1)).toEqual({ clipPath: "inset(-9999px -9999px -9999px 320px)" });
-    expect(glide.options.fill).toBe("forwards");
+    expect(screen.getByTestId("global-workspace-body").dataset.panelSlide).toBe("right-out");
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });
     expect(aside.style.width).toBe("48px");
-    expect(glide.cancelled).toBe(true);
+  });
+
+  it("slides on Survey's own keyframes, by the names its page engine looks for", () => {
+    const css = source("side-panel-slide.css");
+    const survey = source("../../vendor/survey-viewer/src/components/PdfjsViewerContainer.jsx");
+    for (const name of ["leftRailPanelIn", "leftRailPanelOut", "surveyRailExpand", "surveyRailCollapse"]) {
+      expect(css).toContain(`@keyframes ${name} {`);
+      expect(css).toContain(`animation: ${name} var(--motion-panel) var(--ease-out)`);
+      expect(survey).toContain(`'${name}'`);
+    }
   });
 
   it("closes at once under Reduce motion", () => {
@@ -166,20 +170,13 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     // The drawing glides on the panel time and curve, the same ones the
     // panel's slide below takes (#958).
     expect(fake.on(dock)[0].options).toMatchObject({ duration: 200, easing: "cubic-bezier(0.33, 1, 0.68, 1)", id: PANEL_GLIDE_ID });
-    // The panel slides out from under the strip, never a width change, and
-    // its contents slide back the same amount, so only its edge moves.
+    // The panel slides out from under the strip as one sheet, never a width change.
     const rail = screen.getByTestId("floor-rail");
     expect(rail.className).not.toMatch(/transition-\[width\]/);
     expect(rail.style.width).toBe("368px");
-    const panel = screen.getByTestId("floor-rail-panel");
-    const contents = panel.firstElementChild as HTMLElement;
-    expect(panel.className).toContain(PANEL_SLIDE_TIMING);
-    expect(panel.className).toContain("[translate:0px_0px]");
-    expect(panel.className).toContain("starting:[translate:-100%_0px]");
-    expect(panel.className).not.toContain("clip-path");
-    expect(contents.className).toContain(PANEL_SLIDE_TIMING);
-    expect(contents.className).toContain("[translate:0px_0px]");
-    expect(contents.className).toContain("starting:[translate:100%_0px]");
+    expect(screen.getByTestId("floor-rail-panel").dataset.panelSlide).toBe("left-in");
+    // The page engine runs on under the open panel by this much.
+    expect(document.querySelector<HTMLElement>("[data-viewer-scope]")!.style.getPropertyValue("--left-panel-width")).toBe("320px");
   });
 
   it("closing, slides the panel back under the strip while the rail keeps its width", async () => {
@@ -189,17 +186,12 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close Pages" }));
     const rail = screen.getByTestId("floor-rail");
     const panel = screen.getByTestId("floor-rail-panel");
-    const contents = panel.firstElementChild as HTMLElement;
     expect(rail.style.width).toBe("368px");
     const back = fake.on(dock).at(-1)!;
     expect(back.keyframes).toEqual([{ translate: "320px 0px" }, { translate: "0px 0px" }]);
     expect(back.options).toMatchObject({ duration: 200, easing: "cubic-bezier(0.33, 1, 0.68, 1)", id: PANEL_GLIDE_ID });
-    expect(panel.className).toContain(PANEL_SLIDE_TIMING);
-    expect(panel.className).toContain("[translate:-100%_0px]");
-    expect(panel.className).not.toContain("[translate:0px_0px]");
-    expect(contents.className).toContain(PANEL_SLIDE_TIMING);
-    expect(contents.className).toContain("[translate:100%_0px]");
-    expect(contents.className).not.toContain("[translate:0px_0px]");
+    expect(panel.dataset.panelSlide).toBe("left-out");
+    expect(document.querySelector<HTMLElement>("[data-viewer-scope]")!.style.getPropertyValue("--left-panel-width")).toBe("");
     act(() => {
       vi.advanceTimersByTime(PANEL_EXIT_MS);
     });
@@ -216,8 +208,8 @@ describe("the left rail pushes the drawing over in one glide (#907)", () => {
     expect(rail.style.width).toBe("368px");
     expect(fake.on(dock)).toHaveLength(0);
     // The slide's time is the panel time, which Reduce motion sets to 0.
-    expect(panel.className).toContain(PANEL_SLIDE_TIMING);
-    expect((panel.firstElementChild as HTMLElement).className).toContain(PANEL_SLIDE_TIMING);
+    expect(panel.dataset.panelSlide).toBe("left-in");
+    expect(source("side-panel-slide.css")).toMatch(/prefers-reduced-motion: reduce\) \{\s*\[data-panel-slide\] \{ animation: none; \}/);
     const reduce = source("../../app/globals.css").match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{[^}]*\}/)?.[0] ?? "";
     expect(reduce).toContain("--motion-panel: 0ms;");
 

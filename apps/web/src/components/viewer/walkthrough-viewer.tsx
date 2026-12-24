@@ -65,6 +65,8 @@ import { NodeSearchProvider } from "./floor-rail-node-search";
 import { SelectionModeProvider } from "./selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar-context";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
+import { DocumentLockedNote } from "./document-locked-note";
+import { useWalkthroughLock } from "@/lib/walkthrough-lock-changes";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
@@ -72,7 +74,7 @@ import { useResendDraftsWhenOnline } from "./pin-layer/draft-resend";
 import { notifyViewerInteraction, refuseNodeTool } from "./viewer-interaction";
 import { FloorRailWithPageActions } from "./floor-rail-with-page-actions";
 import dynamic from "next/dynamic";
-import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
+import { OpeningNameProvider, WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 
 // Survey's page engine and its pdf.js 6.4 load only when the flag is on.
 const EngineWalkthroughViewer = dynamic(
@@ -115,7 +117,11 @@ const viewerEditorialStyle = {
  */
 export const WalkthroughViewer = memo(function WalkthroughViewer(props: Props) {
   const surveyEngine = useWebFeatureOn("survey-page-engine");
-  return surveyEngine ? <EngineWalkthroughViewer {...props} /> : <LegacyWalkthroughViewer {...props} />;
+  return (
+    <OpeningNameProvider value={props.initialData.name}>
+      {surveyEngine ? <EngineWalkthroughViewer {...props} /> : <LegacyWalkthroughViewer {...props} />}
+    </OpeningNameProvider>
+  );
 });
 
 WalkthroughViewer.displayName = "WalkthroughViewer";
@@ -133,7 +139,10 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 }: Props) {
   // A walk shared with a Viewer invite (#645) opens read-only.
   const viewOnlyInvite = initialData.viewerAccess === "view";
-  const mode: ViewerMode = viewOnlyInvite ? "readonly" : modeProp;
+  const lock = useWalkthroughLock(initialData.id, initialData.lock);
+  const mode: ViewerMode = viewOnlyInvite || lock ? "readonly" : modeProp;
+  // Locked, not view only: it still shares and exports.
+  const locked = lock !== null && !viewOnlyInvite && modeProp === "edit";
   const editInvite = initialData.viewerAccess === "edit";
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
@@ -446,8 +455,9 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
       deviceFile,
       invite: viewOnlyInvite,
       editInvite,
+      locked,
     }),
-    [deviceFile, editInvite, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
+    [deviceFile, editInvite, locked, mode, shareCreatedAt, shareExpiresAt, viewOnlyInvite],
   );
 
   return (
@@ -541,7 +551,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
           />
 
           <div
-            data-popup-portal
+            data-popup-portal data-chrome-work-area={isActive ? "true" : undefined}
             // A phone's bottom dock takes the foot of the screen; the rails
             // and the plan stop at its top edge (phone-viewer-dock.css).
             data-phone-dock-room=""
@@ -587,12 +597,12 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
               }
               onPhoneToolRail={setPhoneToolRail}
               phoneFoot={
-                mode !== "edit" ? undefined : <PhoneRailFoot
+                mode !== "edit" && !locked ? undefined : <PhoneRailFoot
                   walkthroughId={initialData.id}
                   title={name}
                   floors={initialData.floors}
                   activeFloorId={activeSheetEntry?.floorId ?? null}
-                  canShare={mode === "edit"}
+                  canShare
                   canDraw={mode === "edit"}
                 />
               }
@@ -600,9 +610,12 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
             <div data-panel-glide-host className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
+              <DocumentLockedNote lock={lock} />
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
+                data-chrome-tool-row={mode === "edit" ? "" : undefined}
+                id={isActive && mode === "edit" ? "chrome-sub-toolbar-host" : undefined}
                 // A panel opening takes the row's room at once; the row's
                 // fill runs on past its right end (under the panels, so
                 // never seen at rest) to fill the strip the sliding panel
@@ -632,7 +645,7 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
                   // the panel slides over it (lib/panel-glide.ts). The left
                   // rail draws over it, so it never hides its left strip.
                   data-panel-glide="clip"
-                  data-panel-glide-over="left"
+                  data-panel-glide-over="left right"
                   style={{ touchAction: "none" }}
                   className={`absolute top-0 bottom-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+var(--properties-dock-width,0px))] [clip-path:inset(0)] ${
                     activeTool === "pan"
@@ -737,20 +750,15 @@ const LegacyWalkthroughViewer = memo(function LegacyWalkthroughViewer({
 
               {/* On a phone the slot stays rail-wide and the open panel floats
                   left over the drawing, so the slot must not clip it there.
-                  The slot takes its new width at once and its clip glides
-                  its left edge on the panel time (lib/panel-glide.ts), with
-                  the rail's own edge (use-rail-edge-glide.ts): closing, the
-                  clip keeps painting the strip it gave up, so the closing
-                  panel is never cut off at once. It clips with clip-path,
-                  never overflow, so it can paint past its own edge. At rest
-                  it clips only its right side (#970): a clip-path clips
+                  The slot takes its new width at once; the panel slides out
+                  from under the strip on its own (side-panel-slide.css), so
+                  the slot paints only the strip's place. It clips only its
+                  right side, where the sliding panel starts (#970): a clip-path clips
                   fixed children too, and the View card and other popovers
-                  open left of the rail, out of this slot. The rail's aside
-                  clips its own left edge, so nothing else shows there. */}
+                  open left of the rail, out of this slot. */}
               <div
                 id={notesRailRootId}
-                data-panel-glide="clip"
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] bg-[var(--bg-canvas)] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] [background:linear-gradient(var(--bg-canvas),var(--bg-canvas))_right/48px_100%_no-repeat] [clip-path:inset(-9999px_0px_-9999px_-9999px)] phone:[clip-path:none]"
               />
               {/* Portal target for the per-pin sidebar. It sits left of the
                   right rail: under the rail its close button could not be

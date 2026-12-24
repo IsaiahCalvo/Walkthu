@@ -168,6 +168,13 @@ slide is the one exception: it copies the iPhone, where back is slower.
   shows on the first paint, before the app's code runs. A list that is
   still loading shows grey placeholder rows of the real rows' size, never a
   blank space that the rows pop into.
+- **The rails never load.** (Owner 2026-12-24, KAL-999: "built into the app".)
+  The rails, the tab strip and the tool bar stand in the first frame of a start
+  and of a document that opens, as they last looked on this device, until the
+  real ones are up. `public/rail-paint.js` draws them; the page's tag names the
+  parts. Survey holds the source, Walkthru and Plot carry it byte for byte. A
+  part that moves or takes a new selector is changed in the tag too. Signing out
+  empties what is kept.
 - **Keyboard focus always shows.** Every control reached with Tab shows the
   2px ring. A field whose input draws no outline puts the ring on the box
   around it.
@@ -476,24 +483,26 @@ alone.
 ### Light and dark
 
 - Owner, 2026-12-17 (KAL-907): the theme choices match across all three
-  apps. Survey, Walkthru and Plot each have one setting, **Appearance**, in
-  Settings → General: Light, Dark, or Match system, as a segmented control
-  styled like the Settings shell's other controls.
-- It is saved on the device, not on the account, under the one
-  localStorage key `kalvoe.appearance` (`"light"`, `"dark"` or `"system"`).
-  Until the user picks, every app opens dark.
+  apps. Each has one setting, **Appearance**, in Settings > General: Light,
+  Dark, or Match system, as a segmented control.
+- It is saved on the device, not on the account, under the one localStorage
+  key `kalvoe.appearance` (`"light"`, `"dark"` or `"system"`). Until the user
+  picks, every app opens dark. Plot reads its older `plot.appearance` once
+  and moves it to the shared key.
 - The choice sits on `<html>` as `data-theme="light"` or
   `data-theme="dark"`, with `color-scheme` set to match. Colour names take
   their values from that one attribute. A component never asks which mode
   it is in.
 - The mode is set before the first paint, so the app never flashes the
-  wrong one. Match system follows `prefers-color-scheme` live.
+  wrong one. Match system follows `prefers-color-scheme` while the app is
+  open, not only at launch.
 - Light uses the Light column above and each app's light accent row, so the
   three apps look the same in Light, each with its own accent.
 - Shadows are lighter in light mode. A floating thing in light mode also
   takes a `line` hairline, since a shadow alone is weak on white.
 - A control that rests on ground hovers to `ground-hover` and presses to
   `ground-pressed`: in light, `raised` is too close to ground to see.
+- Every screen is checked on screen in both modes before it ships.
 
 ### One font
 
@@ -527,17 +536,21 @@ fills a "to add" cell, or its theme ships, write it here.
 
 Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
 `one-look`, and wears gold there (green from 2026-11-23, gold again from
-2026-11-24), dark only. The tab icon, public pages
+2026-11-24). The tab icon, public pages
 and emails still wear coral for everyone (PR 1510); they turn gold in one
 step when the look leaves Nightly (`docs/suite/survey-gold-flip.md`).
+Light mode and the Appearance setting came back on 2026-12-17 (KAL-907):
+`src/appearance.js`, the light values in `src/styles/tokens.css` under
+`html[data-theme="light"]`, dark until the user picks.
 
 Walkthru: built (KAL-663, PR 218). Light mode came back on 2026-12-17
-(KAL-907), on the web and the phone, with no flag: Appearance in Settings →
+(KAL-907), on the web and the phone, with no flag: Appearance in Settings >
 General, key `kalvoe.appearance`, values in `apps/web/src/app/globals.css`
 under `html[data-theme="light"]` and `apps/mobile/src/theme.ts`.
 
-Plot: built and shipped, no flag (KAL-663, PR 420). Plot opens light until
-the user picks. Its accent went back to blue on 2026-11-23, tab icon too.
+Plot: built and shipped, no flag (KAL-663, PR 420). It opens dark until the
+user picks (light until 2026-12-16). Its accent went back to blue on
+2026-11-23, tab icon too.
 
 ## Where things sit
 
@@ -550,14 +563,16 @@ first, in all three repos.
 | Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built: one Share button, sharing first, then every export (Plot audit, 2026-12-07). At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: Survey's own bar and picker (KAL-990), with Walkthru's Node tool in the list | No pinned tools |
-| Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the tab strip across the top, after Issue (KAL-908). |
+| Your picture and account menu | Only at the bottom left: the foot of Home's rail and the foot of an open document's left rail. Never at the top right, in any app (owner 2026-12-24, KAL-999). | Built | Built | Built |
+| Toolbars: show or hide the tool bar, make it compact, Workspaces | Left rail, at the foot, over Keyboard shortcuts (owner 2026-12-24, KAL-999) | Built (`ToolbarsMenu.jsx`) | Built: Survey's own card | Built (`src/shell/rail-foot.ts`) |
+| Keyboard shortcuts | Left rail, at the foot, under Toolbars | Built | Built | Built |
 | Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected Storage, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
 | Get the desktop app (KAL-993) | The account menu, after Connected Storage, in a computer's browser only. It opens `/desktop-app.html`. | Built | Built | Built |
 | Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
 | App switch (Survey / Walkthru / Plot tabs) | None, in any app (owner 2026-12-08, KAL-917). An app's own links to another app stay where the work goes there (Send to Survey). | None | None | None |
-| Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button, the panel's Collapse and the selection bar's Expand menu open and shut it; a pick never does. Shut, only the strip shows and the plan takes the room. |
-| Sync status | The dot on your picture (see "Save status" above). No chip of its own. | On the face at the left rail foot; phone: the face at the rail foot | On your picture in the tab strip | On your picture at the right end of the tab strip |
-| History | Left rail, at the foot | Built | No History yet: the `drawing_history_events` table has no writer. | A left rail panel |
+| Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button opens and shuts it, and is the only Collapse button (owner 2026-12-24: never two); the selection bar's Expand menu opens it; a pick never does. Shut, only the strip shows and the plan takes the room. |
+| Sync status | The dot on your picture (see "Save status" above). No chip of its own. | On the face at the left rail foot; phone: the face at the rail foot | On the face at the left rail foot; phone: the face at the rail foot | On the face at the left rail foot |
+| History | Left rail, at the foot, over your picture. With a panel open, one band across the rail and the panel holds the picture at its left and History at its right. | Built | Built (KAL-999): database triggers write `drawing_history_events` | Built: the steps of this visit, each one a press to go back to |
 | View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. No Full screen. | No view tools |
 
 ### Settings
@@ -592,7 +607,9 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Nightly | Built | `share` in `src/shell/icons.ts` |
-| Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button and the panel's Collapse are `panelRight` |
+| Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button is `panelRight` |
+| Toolbars | A window with its bar at the top | `ToolbarsGlyph` in `src/components/ToolbarsMenu.jsx` | Survey's own | `toolbars` in `src/shell/icons.ts` |
+| Pages | An open book | `pages` in `src/Icons.jsx` | Survey's own | `pages` in `src/shell/icons.ts` |
 | Get the desktop app | Lucide `monitor-down`: a screen with an arrow down | `monitorDown` in `src/Icons.jsx` | `monitorDown` in `home-icons.tsx` | `sMonitorDown` in `src/shell/icons.ts` |
 | Send to Survey, Send to Walkthru, Send to Plot | The app it goes to: Lucide `clipboard-check` (Survey), `footprints` (Walkthru), `drafting-compass` (Plot) | Words only where its menus show no icons | `walkthrough-card-menu.tsx` (Home card menu), `share-menu-icons.tsx` (Share menu) | To change: Send to Survey and Send to Walkthru in `src/shell/head-menus.ts` still use `share` |
 

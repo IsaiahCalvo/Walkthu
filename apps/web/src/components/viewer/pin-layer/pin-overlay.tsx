@@ -399,11 +399,17 @@ function PinOverlayComponent({
     return () => { window.removeEventListener("keydown", key, true); cancel(); };
   }, [selection.mode, overlayState.activeTool, ownsActiveViewer]);
 
+  // Text select: the drag goes through to the page's words. Nodes still open.
+  const textSelect = overlayState.activeTool === "select" && selection.mode === "text";
+  const lassoArmed = overlayState.activeTool === "select" && selection.mode === "lasso";
+
   // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.
   const cursorClass = isPlaceMode
     ? PIN_OVERLAY_PLACE_CURSOR_CLASS                   // cursor-crosshair pointer-events-auto
     : isEraserMode
       ? "cursor-pointer pointer-events-auto"           // D-13: eraser clicks pins
+      : textSelect
+        ? "pointer-events-none [&>[data-pin-id]]:pointer-events-auto"
       : overlayState.activeTool === "select"
         ? "cursor-default pointer-events-auto"
       : "pointer-events-none";                         // other tools: pass through
@@ -1094,8 +1100,8 @@ function PinOverlayComponent({
       data-no-pan={selectByFinger ? "" : undefined}
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
-        pointerEvents: ownsActiveViewer ? "auto" : "none",
-        cursor: isMarqueeActive
+        pointerEvents: ownsActiveViewer && !textSelect ? "auto" : "none",
+        cursor: isMarqueeActive || lassoArmed
           ? "crosshair"
           : isPlaceMode
             ? "crosshair"
