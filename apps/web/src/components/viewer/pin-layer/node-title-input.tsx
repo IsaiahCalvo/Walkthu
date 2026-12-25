@@ -9,6 +9,7 @@ import {
   type Ref,
 } from "react";
 import { focusAfterFingerUp } from "@/lib/focus-after-finger-up";
+import { useIsReadonly } from "../viewer-mode";
 
 const MAX_NODE_TITLE_LENGTH = 200;
 
@@ -26,6 +27,7 @@ export function NodeTitleInput({
   orderClassName?: string;
 }) {
   const limitId = useId();
+  const readonly = useIsReadonly();
   const atLimit = value.length >= MAX_NODE_TITLE_LENGTH;
   const own = useRef<HTMLInputElement | null>(null);
   const setRef = useCallback(
@@ -50,6 +52,7 @@ export function NodeTitleInput({
         ref={setRef}
         className={className}
         value={value}
+        readOnly={readonly || props.readOnly}
         maxLength={MAX_NODE_TITLE_LENGTH}
         aria-describedby={atLimit ? limitId : undefined}
         onChange={(event) => {

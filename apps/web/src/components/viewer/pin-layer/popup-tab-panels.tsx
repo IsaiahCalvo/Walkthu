@@ -3,6 +3,7 @@
 import type { ReactNode, RefObject } from "react";
 import { AudioRangeControls } from "./audio-range-controls";
 import { AudioCarousel, type AudioCarouselProps } from "./audio-carousel";
+import type { DropMoment } from "./node-drop-moment";
 import { MediaCarousel } from "./media-carousel";
 import type { MediaRecord, AudioRangeRecord, AudioRecordingRecord } from "@/lib/walkthroughs";
 import type { PendingMediaUpload } from "./pin-state";
@@ -10,6 +11,7 @@ import { POPUP_SECTION_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
 import type { TipTapEditorProps } from "./tiptap-editor";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
+import { useIsReadonly } from "../viewer-mode";
 import type { PendingPopupAudioPreview } from "./use-popup-audio-upload";
 
 export function PopupNotesTabPanel({
@@ -72,12 +74,12 @@ export type PopupAudioTabPanelProps = {
   audioRecording: boolean;
   audioUploading: boolean;
   clearPendingAudioPreview: () => void;
+  dropMoment?: DropMoment | null;
   hasAudio: boolean;
   latestCompletedRecording: AudioRecordingRecord | null;
   nodeAudio: MediaRecord[];
   nodeId: string;
   onAudioDeleted: (audioId: string) => void;
-  onSeekToNode: () => void;
   pendingAudioPreview: PendingPopupAudioPreview | null;
   startRecording: () => void;
   stopRecording: () => void;
@@ -93,23 +95,24 @@ export function PopupAudioTabPanel({
   audioRecording,
   audioUploading,
   clearPendingAudioPreview,
+  dropMoment,
   hasAudio,
   latestCompletedRecording,
   nodeAudio,
   nodeId,
   onAudioDeleted,
-  onSeekToNode,
   pendingAudioPreview,
   startRecording,
   stopRecording,
 }: PopupAudioTabPanelProps) {
+  const readonly = useIsReadonly();
   return (
     <section
       role="tabpanel"
       aria-labelledby="popup-tab-audio"
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-hidden`}
     >
-      <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
+      {readonly ? null : <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
         <button
           type="button"
           className={`flex-1 rounded px-2 py-1 text-[11px] hover:bg-[var(--bg-elev-2)] ${
@@ -130,17 +133,7 @@ export function PopupAudioTabPanel({
         >
           Upload
         </button>
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          title="Available after Phase 5 — link to walkthrough audio timestamps"
-          className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] opacity-40 cursor-not-allowed"
-          data-testid="popup-audio-timestamp"
-        >
-          Timestamp
-        </button>
-      </div>
+      </div>}
       {audioError && !audioRecording && (
         <div
           className="flex min-h-[24px] items-center justify-center px-1 text-[11px] text-[var(--danger-text)]"
@@ -174,7 +167,7 @@ export function PopupAudioTabPanel({
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
         audioLoaded={audioLoaded}
-        onSeekToMs={onSeekToNode}
+        dropMoment={dropMoment}
       />
     </section>
   );
@@ -201,13 +194,14 @@ export function PopupMediaTabPanel({
   onRetryMediaUpload,
   pendingMediaUploads,
 }: PopupMediaTabPanelProps) {
+  const readonly = useIsReadonly();
   return (
     <section
       role="tabpanel"
       aria-labelledby="popup-tab-media"
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-y-auto overscroll-contain`}
     >
-      <div className="grid grid-cols-2 gap-1">
+      {readonly ? null : <div className="grid grid-cols-2 gap-1">
         <button
           type="button"
           className="flex-1 rounded px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
@@ -222,7 +216,7 @@ export function PopupMediaTabPanel({
         >
           Link
         </button>
-      </div>
+      </div>}
       {/* A short pop-up (a phone, landscape) has less room than the photo
           and its pager. Centre only while it fits, else start under Upload
           and Link and let the tab scroll: centring an item taller than its

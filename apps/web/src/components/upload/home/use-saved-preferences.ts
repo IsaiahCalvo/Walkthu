@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
+import { refreshSavedSettings } from "@/lib/account-settings-sync";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { SettingsUser } from "./home-types";
@@ -33,6 +34,7 @@ export function useSavedPreferences(user: SettingsUser, onSaved?: (preferences: 
         saved.current = result.preferences;
         onSaved?.(result.preferences);
         dispatchWalkthroughEvent("walkthrough.preferences.updated", { preferences: result.preferences });
+        await refreshSavedSettings();
         router.refresh();
       } else {
         setError(result.reason);

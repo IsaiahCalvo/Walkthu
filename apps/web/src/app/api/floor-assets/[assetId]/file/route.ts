@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/auth";
+import { contentDisposition } from "@/lib/content-disposition";
 import { PRIVATE_PDF_CACHE } from "@/lib/http-cache";
 import {
   createServerTiming,
@@ -33,7 +34,7 @@ function pdfHeaders(
   headers.set("Vary", "Cookie");
   headers.set(
     "Content-Disposition",
-    `inline; filename="${(row.original_filename ?? "floor-plan.pdf").replace(/"/g, "")}"`,
+    contentDisposition("inline", row.original_filename || "floor-plan.pdf"),
   );
   return headers;
 }

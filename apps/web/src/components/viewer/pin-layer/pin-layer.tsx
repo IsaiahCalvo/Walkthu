@@ -11,6 +11,9 @@ import { PinSidebar } from "./pin-sidebar";
 import { SelectedNodeToolbar } from "./selected-node-toolbar";
 import { NodeTypePicker } from "./node-type-picker";
 import { NodeSuiteRow } from "./node-suite-row";
+import { dropMomentOf } from "./node-drop-moment";
+import { isPanelsOverlay } from "@/lib/phone-layout";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
@@ -277,6 +280,24 @@ export function PinLayer({
     [nodeMedia, state.confirmedMedia, state.deletedMediaIds],
   );
 
+  const optimisticPositions = state.optimisticPositions;
+  const onNodes = useMemo(
+    () => ({
+      nodes: effectiveNodes,
+      nodeMedia: effectiveNodeMedia,
+      onShowNode: (node: NodeRecord) => {
+        // On a phone the panel covers the plan.
+        if (isPanelsOverlay()) dispatch({ type: "DRAWER_TOGGLED", force: false });
+        dispatchWalkthroughEvent("walkthrough.node.show", {
+          walkthroughId,
+          node: { ...node, ...optimisticPositions.get(node.id) },
+        });
+        dispatch({ type: "POPUP_OPENED", pinId: node.id });
+      },
+    }),
+    [dispatch, effectiveNodeMedia, effectiveNodes, optimisticPositions, walkthroughId],
+  );
+
   const effectiveNodeAudio = useMemo(
     () =>
       mergeEffectiveNodeMedia({
@@ -416,7 +437,12 @@ export function PinLayer({
       {Array.from(state.openPopupIds).map((pinId) => {
         const node = nodeById.get(pinId);
         if (!node) return null;
-        const pinElement = pinElements.get(pinId) ?? null;
+        // A placed Node that was just saved is drawn as a new pin under its
+        // saved id, registered one draw later. Its stand-in's pin holds the
+        // card for that draw: unmounting it lost the cursor and the letters
+        // typed next.
+        const popupKey = state.popupKeys?.get(pinId) ?? pinId;
+        const pinElement = pinElements.get(pinId) ?? pinElements.get(popupKey) ?? null;
         // Don't mount the popup until the pin's DOM element has been registered.
         // useFloating with a null reference renders the popup at the viewport's
         // top-left for one frame before the pin mounts and re-anchors — visible
@@ -432,7 +458,7 @@ export function PinLayer({
         const recentText = state.recentNoteText.get(pinId);
         return (
           <Popup
-            key={state.popupKeys?.get(pinId) ?? pinId}
+            key={popupKey}
             walkthroughId={walkthroughId}
             node={node}
             pinElement={pinElement}
@@ -452,7 +478,7 @@ export function PinLayer({
             latestCompletedRecording={latestCompletedRecording}
             audioRanges={audioRanges}
             audioLoaded={notesLoaded}
-            playbackSeekRef={playbackSeekRef}
+            dropMoment={dropMomentOf(node, audioRecordings, activeRecording?.id ?? null)}
             nodeTypes={nodeTypes}
             templates={templates}
           />
@@ -506,7 +532,15 @@ export function PinLayer({
                 templates={templates}
                 dispatch={dispatch}
               />
-              {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={sidebarNode} /> : null}
+              {suiteOn ? (
+                // Keyed so one Node's Location never shows on the next, but
+                // stays put when a new Node gets its saved id.
+                <NodeSuiteRow
+                  key={state.popupKeys?.get(sidebarNode.id) ?? sidebarNode.id}
+                  walkthroughId={walkthroughId}
+                  node={sidebarNode}
+                />
+              ) : null}
             </>
           ) : null
         }
@@ -528,7 +562,7 @@ export function PinLayer({
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
         audioLoaded={notesLoaded}
-        playbackSeekRef={playbackSeekRef}
+        dropMoment={dropMomentOf(sidebarNode, audioRecordings, activeRecording?.id ?? null)}
         portalRootId={pinSidebarRootId}
       />
 
@@ -539,6 +573,7 @@ export function PinLayer({
         notes={walkthroughNotes}
         notesLoaded={notesLoaded}
         globalMedia={globalMedia}
+        onNodes={onNodes}
         recentText={state.recentWalkthroughNoteText}
         dispatch={dispatch}
         toolbarLoadout={state.toolbarLoadout}

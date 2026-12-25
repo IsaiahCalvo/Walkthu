@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { afterAll, describe, expect, it } from "vitest";
-import { copySite } from "./copy-site.mjs";
+import { copySite, copySiteWhenStill } from "./copy-site.mjs";
 import { makeWorker, siteFiles } from "./make-worker.mjs";
 import policy from "./policy.cjs";
 
@@ -192,5 +192,21 @@ describe("the copy of the site inside the installer", () => {
     let asked = 0;
     const moving = () => new Response(asked++ ? `${text}// next build` : text);
     await expect(copySite(APP, target(), answering(dir, { "/desktop-sw.js": moving }))).rejects.toThrow("changed");
+  });
+  it("starts over when a release lands in the middle, and gives up on a real gap", async () => {
+    const { dir } = build(SITE);
+    const file = answering(dir);
+    const missing = () => new Response("", { status: 404 });
+    let waits = 0;
+    const wait = async () => { waits += 1; };
+    let asked = 0;
+    const late = (url, init) => (url.endsWith("/assets/a-1.js") && asked++ < 2 ? missing() : file(url, init));
+    const copy = target();
+    expect(await copySiteWhenStill(APP, copy, { get: late, wait })).toBe(3);
+    expect(readFileSync(path.join(copy, "assets/a-1.js"), "utf8")).toBe("a1");
+    expect(waits).toBe(2);
+    waits = 0;
+    await expect(copySiteWhenStill(APP, target(), { get: answering(dir, { "/favicon.svg": missing }), wait, tries: 3 })).rejects.toThrow("404");
+    expect(waits).toBe(2);
   });
 });

@@ -3,8 +3,33 @@ import PowerPoint from "pptxgenjs";
 export { PPTX_FILE_TYPE as PPTX_CONTENT_TYPE } from "./walk-file-formats";
 
 export type PlanSlide = { title: string; data: string; width: number; height: number };
-export type NodeSlide = { id?: string; name: string; category: string; plan: string; page: string; notes: string };
+export type NodeSlide = {
+  id?: string; name: string; category: string; plan: string; page: string; notes: string;
+  building?: string; wing?: string; floor?: string; location?: string;
+};
 export type NodeSlidePhoto = { data: string; width: number; height: number };
+
+const PHOTOS_PER_SLIDE = 4;
+// Inches down a slide, and lines of 12 pt text.
+const SLIDE_BOTTOM = 7.1;
+const NOTE_LINE = 0.2;
+const LINE_CHARS = 135;
+const WALK_NOTE_LINES = 28;
+
+/** Text cut into lines a slide's width holds, so a long note can go on to the next slide. */
+function textLines(text: string) {
+  return text.split(/\r\n|\r|\n/).flatMap((paragraph) => {
+    const lines: string[] = [];
+    let rest = paragraph;
+    while (rest.length > LINE_CHARS) {
+      const space = rest.lastIndexOf(" ", LINE_CHARS);
+      const cut = space > 0 ? space : LINE_CHARS;
+      lines.push(rest.slice(0, cut));
+      rest = rest.slice(cut).trimStart();
+    }
+    return [...lines, rest];
+  });
+}
 
 function xmlText(value: string) {
   // eslint-disable-next-line no-control-regex -- Apply the XML 1.0 character range.
@@ -17,6 +42,7 @@ export async function buildPowerPoint(
   nodes: NodeSlide[],
   photos: ReadonlyMap<string, NodeSlidePhoto[]> = new Map(),
   photosLeftOut: ReadonlyMap<string, number> = new Map(),
+  walkNote = "",
 ) {
   const deck = new PowerPoint();
   deck.layout = "LAYOUT_WIDE";
@@ -34,39 +60,67 @@ export async function buildPowerPoint(
     const h = plan.height * scale;
     slide.addImage({ data: plan.data, x: (13.33 - w) / 2, y: 1, w, h, altText: xmlText(plan.title) });
   }
-  for (let start = 0; start < nodes.length; start += 5) {
-    const slide = heading(`${title} — Node summary`);
-    nodes.slice(start, start + 5).forEach((node, index) => {
-      const y = 1 + index * 1.2;
-      slide.addText(xmlText([node.name, node.category, node.plan, node.page && `Page ${node.page}`].filter(Boolean).join(" · ")),
-        { x: 0.5, y, w: 12.33, h: 0.32, fontSize: 15, bold: true, fit: "shrink" });
-      slide.addText(xmlText(node.notes), { x: 0.5, y: y + 0.33, w: 12.33, h: 0.78, fontSize: 12, fit: "shrink" });
-    });
+  // The walk's own note comes before the Nodes, as in the PDF (KAL-960).
+  const noteLines = walkNote.trim() ? textLines(walkNote.trim()) : [];
+  for (let start = 0; start < noteLines.length; start += WALK_NOTE_LINES) {
+    heading(start === 0 ? `${title} — Walk notes` : `${title} — Walk notes, continued`)
+      .addText(xmlText(noteLines.slice(start, start + WALK_NOTE_LINES).join("\n")),
+        { x: 0.5, y: 1, w: 12.33, h: 6, fontSize: 12, valign: "top" });
   }
-  // Each Node with photos gets a slide of them, after the summary (#844).
+  // Each Node takes the room its note needs. The plan slides carry no notes,
+  // so this is the one place to read them.
+  let slide: ReturnType<typeof heading> | null = null;
+  let y = SLIDE_BOTTOM;
+  for (const node of nodes) {
+    const name = [node.name, node.category, node.plan, node.page && `Page ${node.page}`].filter(Boolean).join(" · ");
+    const place = [node.building, node.wing, node.floor, node.location].filter(Boolean).join(" · ");
+    const lines = [...(place ? [place] : []), ...(node.notes ? textLines(node.notes) : [])];
+    for (let first = true; first || lines.length; first = false) {
+      const least = 0.33 + Math.min(lines.length, 3) * NOTE_LINE;
+      if (!slide || y + least > SLIDE_BOTTOM) {
+        slide = heading(`${title} — Node summary`);
+        y = 1;
+      }
+      const here = lines.splice(0, Math.max(1, Math.floor((SLIDE_BOTTOM - y - 0.33) / NOTE_LINE)));
+      slide.addText(xmlText(first ? name : `${node.name}, continued`),
+        { x: 0.5, y, w: 12.33, h: 0.32, fontSize: 15, bold: true, fit: "shrink" });
+      if (here.length) {
+        slide.addText(xmlText(here.join("\n")),
+          { x: 0.5, y: y + 0.33, w: 12.33, h: here.length * NOTE_LINE, fontSize: 12, valign: "top" });
+      }
+      y += 0.33 + here.length * NOTE_LINE + 0.2;
+      if (lines.length) y = SLIDE_BOTTOM;
+    }
+  }
+  // Each Node with photos gets slides of them, after the summary (#844).
   for (const node of nodes) {
     const shown = node.id ? photos.get(node.id) ?? [] : [];
     const missing = node.id ? photosLeftOut.get(node.id) ?? 0 : 0;
     if (shown.length === 0 && missing === 0) continue;
-    const slide = heading(`${node.name} — Photos`);
-    const columns = shown.length === 1 ? 1 : 2;
-    const rows = Math.max(1, Math.ceil(shown.length / columns));
-    const cellW = (12.33 - (columns - 1) * 0.25) / columns;
-    const cellH = (missing ? 5.6 : 6.1) / rows - (rows - 1) * 0.125;
-    shown.forEach((photo, index) => {
-      const scale = Math.min(cellW / photo.width, cellH / photo.height);
-      const w = photo.width * scale;
-      const h = photo.height * scale;
-      const x = 0.5 + (index % columns) * (cellW + 0.25) + (cellW - w) / 2;
-      const y = 1 + Math.floor(index / columns) * (cellH + 0.25) + (cellH - h) / 2;
-      slide.addImage({ data: photo.data, x, y, w, h, altText: xmlText(`${node.name} photo ${index + 1}`) });
-    });
+    let slide = heading(`${node.name} — Photos`);
+    for (let start = 0; start < shown.length; start += PHOTOS_PER_SLIDE) {
+      if (start > 0) slide = heading(`${node.name}, continued — Photos`);
+      const here = shown.slice(start, start + PHOTOS_PER_SLIDE);
+      const last = start + PHOTOS_PER_SLIDE >= shown.length;
+      const columns = here.length === 1 ? 1 : 2;
+      const rows = Math.max(1, Math.ceil(here.length / columns));
+      const cellW = (12.33 - (columns - 1) * 0.25) / columns;
+      const cellH = (missing && last ? 5.6 : 6.1) / rows - (rows - 1) * 0.125;
+      here.forEach((photo, index) => {
+        const scale = Math.min(cellW / photo.width, cellH / photo.height);
+        const w = photo.width * scale;
+        const h = photo.height * scale;
+        const x = 0.5 + (index % columns) * (cellW + 0.25) + (cellW - w) / 2;
+        const y = 1 + Math.floor(index / columns) * (cellH + 0.25) + (cellH - h) / 2;
+        slide.addImage({ data: photo.data, x, y, w, h, altText: xmlText(`${node.name} photo ${start + index + 1}`) });
+      });
+    }
     if (missing) {
       slide.addText(xmlText(missing === 1 ? "1 more photo is not in this file." : `${missing} more photos are not in this file.`),
         { x: 0.5, y: 6.75, w: 12.33, h: 0.4, fontSize: 12 });
     }
   }
-  if (!plans.length && !nodes.length) heading(title);
+  if (!plans.length && !nodes.length && !noteLines.length) heading(title);
   const output = await deck.write({ outputType: "arraybuffer", compression: true });
   return new Uint8Array(output as ArrayBuffer);
 }

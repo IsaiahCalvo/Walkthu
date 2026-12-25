@@ -50,7 +50,6 @@ export function sharedLinkExportSource(
   const nodes = data.nodes
     .filter((node) => node.floor_id === target.floorId)
     .map((node): FloorExportNodeRecord => {
-      // A share link does not send Categories, so its page and its file draw every Node in the plain colour.
       const type = node.nodeTypeId ? types.get(node.nodeTypeId) : undefined;
       const note = noteToPlainText(data.nodeNotes[node.id]);
       return {

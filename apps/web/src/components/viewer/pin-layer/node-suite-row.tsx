@@ -6,7 +6,6 @@ import { saveNodeChange } from "./node-change-outbox";
 import { currentLocation, rememberSavedLocation } from "./node-location-overrides";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
-import { isUnsavedNodeId } from "./smart-delete-behavior";
 import { useIsReadonly } from "../viewer-mode";
 
 const ROW_CLASS =
@@ -34,7 +33,6 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
   const dropping = useRef(false);
   const [pending, startTransition] = useTransition();
   const readonly = useIsReadonly();
-  const unsaved = isUnsavedNodeId(node.id);
   const fromPage = formatSuiteLocation({
     building: node.building,
     wing: node.wing,
@@ -87,7 +85,7 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
             event.currentTarget.blur();
           }
         }}
-        disabled={pending || unsaved || readonly}
+        disabled={pending || readonly}
         className={INPUT_CLASS}
       />
       {/* Blank until the page has a place, as the phone app does. */}

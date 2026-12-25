@@ -14,6 +14,7 @@ import {
 } from "@/lib/uploaded-object-validation";
 import {
   duplicateCategoryNameReason,
+  duplicateWalkCategoryReason,
   normalizeCategoryName,
   validateTemplateOrCategoryName,
 } from "@/lib/template-name-validation";
@@ -30,6 +31,7 @@ import {
 
 /** Shown when the database refuses for a reason only we can read. */
 const TEMPLATE_SAVE_FAILED = "Couldn’t save the template. Try again.";
+const CATEGORY_SAVE_FAILED = "Couldn’t save the Category. Try again.";
 
 export type CreateTemplateResult =
   { ok: true; templateId: string } | { ok: false; reason: string };
@@ -732,6 +734,65 @@ export async function createTemplateNodeTypeAction(input: {
   }
 
   revalidatePath("/");
+  return { ok: true, nodeTypeId: data.id };
+}
+
+/** A new Category made on the walk itself: it lives in that walk only, and no
+ * Template changes. */
+export async function createWalkthroughNodeTypeAction(input: {
+  walkthroughId: string;
+  name: string;
+  color?: string | null;
+  fillColor?: string | null;
+}): Promise<CreateTemplateNodeTypeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const name = cleanName(input.name, "Category name");
+  if (typeof name !== "string") return { ok: false, reason: name.reason };
+  const color = cleanOptionalColor(input.color);
+  if (color && typeof color !== "string") return { ok: false, reason: color.reason };
+  const fillColor = cleanOptionalColor(input.fillColor);
+  if (fillColor && typeof fillColor !== "string") return { ok: false, reason: fillColor.reason };
+
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Walkthrough not found." };
+
+  const { data: existing, error: existingErr } = await supabase
+    .from("node_types")
+    .select("name,sort_order")
+    .eq("walkthrough_id", access.walkthroughId)
+    .is("deleted_at", null);
+  if (existingErr) return { ok: false, reason: dbErrorReason(existingErr, CATEGORY_SAVE_FAILED) };
+  const rows = (existing as Array<{ name: string | null; sort_order: number | null }> | null) ?? [];
+  if (rows.some((row) => normalizeCategoryName(row.name ?? "") === normalizeCategoryName(name))) {
+    return { ok: false, reason: duplicateWalkCategoryReason(name) };
+  }
+
+  const { data, error } = await supabase
+    .from("node_types")
+    .insert({
+      owner_id: user.id,
+      template_id: null,
+      walkthrough_id: access.walkthroughId,
+      client_id: randomUUID(),
+      name,
+      color,
+      fill_color: fillColor ?? "#ffffff",
+      sort_order: Math.max(-1, ...rows.map((row) => row.sort_order ?? 0)) + 1,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, reason: dbErrorReason(error, CATEGORY_SAVE_FAILED) };
+
+  if (isWebFeatureOn("suite")) {
+    await linkCategoryToLibrary(supabase as never, { nodeTypeId: data.id, name, userId: user.id });
+  }
   return { ok: true, nodeTypeId: data.id };
 }
 

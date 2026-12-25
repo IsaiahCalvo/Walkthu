@@ -5,7 +5,6 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useIsReadonly } from "../viewer-mode";
 import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
-import { isUnsavedNodeId } from "./smart-delete-behavior";
 import { useTrackNodeStep } from "./use-node-history";
 import type { NodeTypePickerProps } from "./node-type-picker";
 
@@ -27,7 +26,7 @@ export function useNodeCategoryChange({
   const pending = useSyncExternalStore(subscribe, () => saving.has(nodeId), () => false);
   const currentId = nodeTypeId ?? null;
   const readonly = useIsReadonly();
-  const disabled = pending || isUnsavedNodeId(nodeId) || readonly;
+  const disabled = pending || readonly;
   const trackNodeStep = useTrackNodeStep();
 
   async function changeCategory(nextId: string | null) {

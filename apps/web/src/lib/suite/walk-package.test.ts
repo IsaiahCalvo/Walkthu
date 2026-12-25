@@ -90,6 +90,25 @@ describe("buildWalkPackage", () => {
     });
   });
 
+  it("says what each measurement reads, at the size of the page as it shows (KAL-1000)", () => {
+    const scale = { ptPerUnit: 18, unit: "ft" as const, label: "1/4\" = 1'-0\"" };
+    const line = (points: { xPct: number; yPct: number }[]) => ({ points, geometry: { type: "centerline" as const, segments: [points] }, color: "#ff0000", opacity: 1, widthPx: 2 });
+    const across = [{ xPct: 0.25, yPct: 0.5 }, { xPct: 0.75, yPct: 0.5 }];
+    const square = [{ xPct: 0.25, yPct: 0.25 }, { xPct: 0.75, yPct: 0.25 }, { xPct: 0.75, yPct: 0.75 }, { xPct: 0.25, yPct: 0.75 }, { xPct: 0.25, yPct: 0.25 }];
+    const base = { floor_id: "f1", page_index: 0, created_at: "2026-11-17T12:00:00Z", deleted_at: null };
+    const read = (rotationDeg: number) => {
+      const input = sampleWalk({ marks: [
+        { ...base, id: "length", stroke: { ...line(across), shape: { kind: "line" }, measure: { kind: "length", scale } } },
+        { ...base, id: "area", stroke: { ...line(square), shape: { kind: "polygon" }, measure: { kind: "area", scale } } },
+        { ...base, id: "plain", stroke: { ...line(across), shape: { kind: "line" } } },
+      ] });
+      const pages = input.pages.map((page) => (page.floorId === "f1" && page.pageIndex === 0 ? { ...page, widthPt: 576, heightPt: 288, rotationDeg } : page));
+      return buildWalkPackage({ ...input, pages }).package.annotations.map((mark) => (mark as { reading?: string }).reading);
+    };
+    expect(read(0)).toEqual(["16' 0\"", "128.00 sq ft", undefined]);
+    expect(read(90)).toEqual(["8' 0\"", "128.00 sq ft", undefined]);
+  });
+
   it("writes the kalvoe.job v1 header and the job", () => {
     const { package: pkg } = buildWalkPackage(sampleWalk());
     expect(pkg).toMatchObject({

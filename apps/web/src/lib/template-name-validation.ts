@@ -22,3 +22,7 @@ export function normalizeCategoryName(value: string): string {
 export function duplicateCategoryNameReason(name: string): string {
   return `A category named "${name.trim()}" already exists in this template.`;
 }
+
+export function duplicateWalkCategoryReason(name: string): string {
+  return `This walkthrough already has a Category named "${name.trim()}".`;
+}

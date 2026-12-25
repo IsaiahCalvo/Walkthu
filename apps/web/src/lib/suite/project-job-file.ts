@@ -58,7 +58,10 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
       suiteIds.set(item.suiteId, suiteId);
       items.push({ ...item, suiteId, pageId: pageIds.get(item.pageId) ?? item.pageId });
     }
-    for (const mark of pkg.annotations) annotations.push({ ...mark, pageId: pageIds.get(mark.pageId) ?? mark.pageId });
+    for (const mark of pkg.annotations) {
+      const to = mark.link && "pageId" in mark.link ? { link: { ...mark.link, pageId: pageIds.get(mark.link.pageId) ?? mark.link.pageId } } : null;
+      annotations.push({ ...mark, pageId: pageIds.get(mark.pageId) ?? mark.pageId, ...to });
+    }
     for (const entry of pkg.media) {
       const bytes = zip.file(entry.file);
       if (!bytes) continue;

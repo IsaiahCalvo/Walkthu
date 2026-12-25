@@ -77,6 +77,7 @@ export const CONFIG = Object.freeze({
     "src/markLibrary/MarkLibraryPanel.jsx",
     "src/markLibrary/MarkLibrarySaveDialog.jsx",
     "src/tabs/tabStripGlide.js",
+    "src/suite/walkMarkup.js",
     "src/survey/snapContentIndex.js",
     "src/utils/ruler.js",
     "src/utils/annotationSize.js",
@@ -90,6 +91,7 @@ export const CONFIG = Object.freeze({
     "src/utils/toolbarColourGroup.js",
     "src/utils/boxDragMove.js",
     "src/utils/calloutGeometry.js",
+    "src/utils/cutRedactions.js",
     "src/utils/dragThreshold.js",
     "src/utils/counterGeometry.js",
     "src/utils/counterNumbering.js",
@@ -165,6 +167,7 @@ export const CONFIG = Object.freeze({
   // them too. They import nothing but each other, and are copied like the rest.
   shared: [
     "supabase/functions/_shared/annotationToolCatalog.js",
+    "supabase/functions/_shared/suite/walkMarkup.js",
     "supabase/functions/_shared/utils/arrayExtrema.js",
     "supabase/functions/_shared/utils/cloudAnnotationGeometry.js",
     "supabase/functions/_shared/utils/counterGeometry.js",

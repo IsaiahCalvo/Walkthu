@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 
 const save = vi.hoisted(() => vi.fn());
-vi.mock("./node-change-outbox", () => ({ saveNodeChange: save }));
+vi.mock("./node-change-outbox", () => ({ saveNodeChange: save, getPendingNodeChange: () => undefined }));
 vi.mock("../viewer-mode", () => ({ useIsReadonly: () => false }));
 
 import { NodeSuiteRow } from "./node-suite-row";

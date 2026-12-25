@@ -15,6 +15,7 @@ import {
   syncRouterLocation,
   type SpaNavEventDetail,
 } from "@/lib/web-runtime/navigation";
+import { lastHomeAddress } from "@/lib/last-home-page";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 import type { UseTabStateReturn } from "./tab-state";
 
@@ -51,7 +52,7 @@ export function activateHomeRoute({
   };
 
   if (cached) {
-    historyPush("/");
+    historyPush(lastHomeAddress());
     logActivated?.(payload);
     dispatchActivated(payload);
     return;
@@ -59,7 +60,7 @@ export function activateHomeRoute({
 
   logActivated?.(payload);
   dispatchActivated(payload);
-  routerPush("/");
+  routerPush(lastHomeAddress());
 }
 
 export function activateWalkthroughRoute({

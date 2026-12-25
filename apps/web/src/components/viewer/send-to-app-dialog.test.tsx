@@ -17,6 +17,9 @@ vi.mock("@/lib/suite/suite-transfer", async (load) => ({
   uploadSuiteTransfer: upload,
 }));
 
+const first = vi.hoisted(() => ({ sendWorkFirst: vi.fn(async () => "") }));
+vi.mock("@/lib/send-work-first", () => first);
+
 const fetchMock = vi.fn();
 
 beforeEach(() => {
@@ -127,6 +130,22 @@ it("says what was left out, and gives the link when the browser stopped the new 
   expect((screen.getByRole("link", { name: "Open Plot" }) as HTMLAnchorElement).href).toContain("project=a&transfer=t1");
   expect(screen.getByTestId("send-to-app-warning").textContent).toMatch(/2/);
   expect(onClose).not.toHaveBeenCalled();
+  open.mockRestore();
+});
+
+it("sends only after this device's work has gone up, and says what didn't (KAL-1005)", async () => {
+  const open = vi.spyOn(window, "open").mockReturnValue(null);
+  let gone!: (warning: string) => void;
+  first.sendWorkFirst.mockImplementationOnce(() => new Promise<string>((resolve) => (gone = resolve)));
+  fetchMock.mockResolvedValueOnce(page([])).mockResolvedValueOnce(new Response("ZIP"));
+  upload.mockResolvedValueOnce("t2");
+  show();
+  await waitFor(() => expect(sendButton().disabled).toBe(false));
+  fireEvent.click(sendButton());
+  expect(sendButton().textContent).toBe("Sending…");
+  expect(fetchMock).toHaveBeenCalledOnce();
+  await act(async () => gone("2 changes on this device are left out."));
+  expect((await screen.findByTestId("send-to-app-warning")).textContent).toContain("2 changes on this device");
   open.mockRestore();
 });
 

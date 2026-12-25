@@ -21,6 +21,7 @@ import {
   type PublicShareBundleRow,
   type PublicShareLinkMeta,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
+import { withCategoriesAndPlaces } from "@/lib/walkthrough-read-model/public-share-categories";
 import { createStorageUrlSigner } from "@/lib/walkthrough-read-model/storage-urls";
 
 type Params = Promise<{ projectId: string; walkthroughId: string }>;
@@ -105,9 +106,13 @@ async function fetchProjectWalk(
 
   // Files sit behind walk-only storage rules this person may not pass, so the
   // server signs them once the Project check above has let them in.
-  const signer = createStorageUrlSigner(createSupabaseAdminClient(), {
+  const admin = createSupabaseAdminClient();
+  const signer = createStorageUrlSigner(admin, {
     signedUrlTtlSeconds: PROJECT_WALK_URL_TTL_SECONDS,
   });
-  const details = await assemblePublicShareDetails({ rows: bundle.rows, signer });
+  const details = await assemblePublicShareDetails({
+    rows: await withCategoriesAndPlaces(admin, bundle.rows),
+    signer,
+  });
   return { details, linkMeta: bundle.linkMeta };
 }

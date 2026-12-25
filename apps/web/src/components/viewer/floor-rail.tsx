@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { beginPanelGlide } from "@/lib/panel-glide";
 import { NodeSearchPanel } from "./floor-rail-node-search";
 import { setMarksHidden } from "./marks-hidden";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { FloorRecord, NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -160,6 +161,24 @@ export function FloorRail({
   useSyncBadgeTarget(walkthroughId, syncStatusOn);
   const [searchNodes, setSearchNodes] = useState(false);
   const showNodes = Boolean(searchNodes && !deviceFile && nodeTypes && onJumpToNode);
+  const showNodeRef = useRef<((node: NodeRecord) => void) | null>(null);
+  useEffect(() => {
+    showNodeRef.current = onJumpToNode
+      ? (node) => {
+          // Asked for by name, so never one you cannot see (#851).
+          setMarksHidden(false);
+          onJumpToNode(node);
+        }
+      : null;
+  });
+  // A photo in the Media panel goes to its Node.
+  useEffect(
+    () =>
+      addWalkthroughEventListener("walkthrough.node.show", ({ detail }) => {
+        if (detail.walkthroughId === walkthroughId) showNodeRef.current?.(detail.node);
+      }),
+    [walkthroughId],
+  );
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
   // The desk's strip runs in Survey's order. The phone's sheet has its own.

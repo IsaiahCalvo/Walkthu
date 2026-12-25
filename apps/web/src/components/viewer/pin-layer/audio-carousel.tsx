@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { deleteAudioAction } from "@/app/actions/media-actions";
 import { orUnreachable } from "@/lib/server-reach";
+import { useIsReadonly } from "../viewer-mode";
 import { useRecordMediaDelete } from "./use-media-history";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import {
@@ -62,6 +63,7 @@ export function AudioCarousel({
   const [index, setIndex] = useState(() => Math.max(0, visibleItems.length - 1));
   const [, startDelete] = useTransition();
   const recordMediaDelete = useRecordMediaDelete();
+  const isReadonly = useIsReadonly();
   const pendingSlide = hasAudioCarouselPendingSlide({ recording, uploading, pendingAudio });
   const totalCount = getAudioCarouselTotalCount(visibleItems.length, pendingSlide);
   const pendingKey = getAudioCarouselPendingKey({ recording, uploading, pendingAudio });
@@ -130,7 +132,7 @@ export function AudioCarousel({
           <UploadingPlayer />
         )
       ) : (
-        <AudioPlayer key={item.id} item={item} onDelete={handleDelete} />
+        <AudioPlayer key={item.id} item={item} onDelete={isReadonly ? undefined : handleDelete} />
       )}
 
       <div className="mt-2 flex items-center justify-between">

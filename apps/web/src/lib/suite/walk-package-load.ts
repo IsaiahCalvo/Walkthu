@@ -153,7 +153,7 @@ async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: s
   const pageSize = 500;
   for (let offset = 0; ; offset += pageSize) {
     const query = supabase.from("annotations")
-      .select("id,floor_id,page_index,stroke,created_at,deleted_at")
+      .select("id,floor_id,page_index,kind,stroke,created_at,deleted_at")
       .eq("walkthrough_id", walkthroughId).is("deleted_at", null)
       .order("created_at").order("id").range(offset, offset + pageSize - 1);
     if (ownerId) query.eq("owner_id", ownerId);

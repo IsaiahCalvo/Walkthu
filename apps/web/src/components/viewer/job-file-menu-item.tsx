@@ -1,28 +1,26 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Spinner } from "@/components/spinner";
-import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
-import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "@/lib/suite/kvjob-nodes-left-out";
-import { fileNameFrom, saveBlob } from "./export-download";
+import { sendWorkFirst } from "@/lib/send-work-first";
+import { fetchJobFile } from "@/lib/suite/job-file";
+import { saveBlob } from "./export-download";
 import { PackageRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 export type JobFile = { blob: Blob; name: string; warning: string };
 
-/** The walk's job file (.kvjob), as the server makes it now, and what it left out. */
+/**
+ * The walk's job file (.kvjob), made from what the server has once this
+ * device's own work has gone up, and what it left out.
+ */
 export async function makeJobFile(walkthroughId: string, title: string): Promise<JobFile> {
-  const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/kvjob`, { cache: "no-store" });
-  if (!response.ok) throw new Error(response.status === 401 ? "Sign in, then try again." : "Could not make the job file.");
+  const notSent = await sendWorkFirst(walkthroughId);
+  const { blob, name, left } = await fetchJobFile(walkthroughId);
   return {
-    // Rebuild the bytes as this realm's Blob: some runtimes (Node 22 under
-    // jsdom) hand back a Blob from another realm that fails Blob checks.
-    blob: new Blob([await response.arrayBuffer()], { type: response.headers.get("content-type") ?? "" }),
-    name: fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`,
-    warning: [
-      nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
-      mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER)),
-    ].filter(Boolean).join(" "),
+    blob,
+    name: name ?? `${title.trim() || "Walkthrough"}.kvjob`,
+    warning: [notSent, left].filter(Boolean).join(" "),
   };
 }
 
@@ -35,18 +33,16 @@ export function JobFileMenuItem({ walkthroughId, title, onDone }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [warning, setWarning] = useState("");
-  // Made once while the menu is open: a second press saves the same file again.
-  const made = useRef<JobFile | null>(null);
 
   async function download() {
     setBusy(true);
     setError("");
     setWarning("");
     try {
-      made.current ??= await makeJobFile(walkthroughId, title);
-      saveBlob(made.current.blob, made.current.name);
-      setWarning(made.current.warning);
-      if (!made.current.warning) onDone?.();
+      const made = await makeJobFile(walkthroughId, title);
+      saveBlob(made.blob, made.name);
+      setWarning(made.warning);
+      if (!made.warning) onDone?.();
     } catch (caught) {
       setError(failureWords("Could not make the job file.", caught));
     } finally {

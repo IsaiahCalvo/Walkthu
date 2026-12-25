@@ -7,6 +7,7 @@ import {
 } from "./import-kvjob";
 import { strokeFromMarkup, type ImportMarkup } from "./import-marks";
 import { SUITE_UUID } from "./suite-transfer";
+import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 
 const underlay = z.object({
   kind: z.enum(["pdf", "image"]),
@@ -130,23 +131,19 @@ async function underlayPdf(source: z.infer<typeof underlay>, files: Record<strin
     page.drawImage(image);
   }
   const page = plan.getPage(0);
-  return { bytes: await plan.save(), size: page.getCropBox(), turn: ((page.getRotation().angle % 360) + 360) % 360 };
+  const { width, height } = page.getCropBox();
+  const turn = ((page.getRotation().angle % 360) + 360) % 360;
+  return { bytes: await plan.save(), size: turn % 180 ? { width: height, height: width } : { width, height }, turn };
 }
 
 const share = (at: number, start: number, size: number) => Math.min(1, Math.max(0, (at - start) / size));
 
 /**
  * A spot on Plot's sheet, in inches, as a share of the plan page. Plot places
- * the page as it shows; Walkthru measures on the page before its own turn, so
- * a turned page is turned back (Plot walk-page.ts `shownSpot`, reversed).
+ * the page as it shows, and Walkthru saves a drawn mark that way too.
  */
-function spotOn(plan: z.infer<typeof placement>, turn: number, at: { xIn: number; yIn: number }) {
-  const x = share(at.xIn, plan.xIn, plan.widthIn);
-  const y = share(at.yIn, plan.yIn, plan.heightIn);
-  if (turn === 90) return { x: y, y: 1 - x };
-  if (turn === 180) return { x: 1 - x, y: 1 - y };
-  if (turn === 270) return { x: 1 - y, y: x };
-  return { x, y };
+function spotOn(plan: z.infer<typeof placement>, at: { xIn: number; yIn: number }) {
+  return { x: share(at.xIn, plan.xIn, plan.widthIn), y: share(at.yIn, plan.yIn, plan.heightIn) };
 }
 
 /** Plot's floor numbers as Plot prints them (floor-label.ts). */
@@ -215,7 +212,8 @@ function plotPins(job: PlotJob, turns: ReadonlyMap<string, number>, leftOut: Imp
         floor: (area && floorName(device.buildingFloor)) ?? own.floor,
       }),
       tag: device.name.slice(0, 250),
-      position: spotOn(plan, turns.get(sheetId) ?? 0, device.placement),
+      // Walkthru saves a Node from the page before its own turn (pin-coords.ts).
+      position: uprightSpot(spotOn(plan, device.placement), turns.get(sheetId) ?? 0),
       suiteId: categoryName && SUITE_UUID.test(suiteId) ? suiteId : undefined,
       categoryName,
       location: clean(device.fields?.location, NODE_LOCATION_MAX),
@@ -236,7 +234,7 @@ function markupOf(geom: z.infer<typeof fieldMark>["geom"]): { shape: ImportMarku
   }
 }
 
-function plotMarks(sheet: PlotSheet, page: { width: number; height: number }, turn: number, leftOut: ImportLeftOut) {
+function plotMarks(sheet: PlotSheet, page: { width: number; height: number }, leftOut: ImportLeftOut) {
   const plan = sheet.viewport?.underlay?.placement;
   return (sheet.shapes ?? []).flatMap((entry) => {
     // Plot's own drawing stays in Plot; only a field mark travels.
@@ -245,7 +243,7 @@ function plotMarks(sheet: PlotSheet, page: { width: number; height: number }, tu
     const drawn = mark && markupOf(mark.geom);
     const stroke = drawn && plan && drawn.points.length ? strokeFromMarkup({
       kind: "markup", pageId: sheet.id ?? "", shape: drawn.shape, text: drawn.text, color: mark.stroke?.color,
-      points: drawn.points.map((at) => spotOn(plan, turn, at)),
+      points: drawn.points.map((at) => spotOn(plan, at)),
     }, page) : null;
     if (stroke) return [stroke];
     leftOut.marks += 1;
@@ -282,7 +280,7 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<ImportJob
     if (sheet.id) turns.set(sheet.id, turn);
     pages.push({
       title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), place: sheetPlace(sheet),
-      pins: [], marks: plotMarks(sheet, size, turn, leftOut),
+      pins: [], marks: plotMarks(sheet, size, leftOut),
     });
   }
   const pins = plotPins(job.data, turns, leftOut);

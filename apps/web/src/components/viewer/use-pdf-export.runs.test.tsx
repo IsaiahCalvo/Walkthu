@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { PdfPrintItem } from "./pdf-print-item";
@@ -22,7 +22,11 @@ const mocks = vi.hoisted(() => ({
     accessToken: "access-token",
   },
   createTransport: vi.fn(),
+  photos: vi.fn(async () => ({ photos: new Map(), leftOut: new Map() })),
 }));
+
+vi.mock("@/lib/walk-note", () => ({ loadWalkNote: async () => "Bring a ladder" }));
+vi.mock("@/lib/node-photo-export", () => ({ loadNodeExportPhotos: mocks.photos }));
 
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => mocks.client }));
 vi.mock("@/lib/pdf-export/annotation-snapshot", () => ({
@@ -42,6 +46,7 @@ vi.mock("@/lib/pdf-export/node-snapshot", async (importOriginal) => {
 vi.mock("@/lib/pdf-export/download-export", () => ({
   exportAndDownloadPdf: (...args: unknown[]) => mocks.exportPdf(...args),
   exportAndPrintPdf: (...args: unknown[]) => mocks.printPdf(...args),
+  buildAnnotatedPdfBlob: (...args: unknown[]) => mocks.exportPdf(...args),
 }));
 vi.mock("@/lib/pdf-export/snapshot-stream", () => ({
   createPdfExportSnapshotTransport: (...args: unknown[]) =>
@@ -87,6 +92,14 @@ function view(isActive: boolean, activeFloorId: string | null) {
   );
 }
 
+function printView() {
+  return (
+    <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
+      <PdfPrintItem walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a")]} activeFloorId={floorA} title="Walk" />
+    </ViewerActiveStateProvider>
+  );
+}
+
 function cachedViews(active: "a" | "b") {
   const floors = [pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")];
   return (
@@ -124,6 +137,13 @@ afterEach(() => {
   mocks.exportPdf.mockReset();
   mocks.printPdf.mockReset();
   mocks.createTransport.mockReset();
+  mocks.photos.mockClear();
+});
+
+// Loaded on first use. Loaded here, so the first test's wait doesn't depend on
+// how fast this machine imports it.
+beforeAll(async () => {
+  await import("@/lib/send-waiting-work");
 });
 
 beforeEach(() => {
@@ -407,6 +427,81 @@ describe("usePdfExport", () => {
         }),
       }),
     );
+  });
+
+  // KAL-1005: closing the Share menu, or the first file's end closing it,
+  // dropped the export without a word.
+  it("finishes a print whose menu closed, and says it is still going when opened again", async () => {
+    let answer!: (records: unknown[]) => void;
+    let signal: AbortSignal | null = null;
+    mocks.snapshot.mockImplementation((request: { signal: AbortSignal }) => {
+      signal = request.signal;
+      return new Promise((resolve) => { answer = resolve; });
+    });
+    mocks.printPdf.mockResolvedValue({ blob: new Blob(), fileName: "a.pdf", written: 1, removed: 0, updated: 0 });
+
+    const first = render(printView());
+    fireEvent.click(screen.getByTestId("pdf-print-button"));
+    await waitFor(() => expect(signal).not.toBeNull());
+    first.unmount();
+    expect((signal as AbortSignal | null)?.aborted).toBe(false);
+
+    render(printView());
+    expect(screen.getByTestId("pdf-print-button").textContent).toContain("Preparing to print");
+    await act(async () => answer([confirmedRecord(floorA)]));
+    await waitFor(() => expect(mocks.printPdf).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("pdf-print-button").textContent).toBe("Print…"));
+  });
+
+  it("says why when the file fails after its menu closed", async () => {
+    const toasts: string[] = [];
+    const onToast = (event: Event) => toasts.push((event as CustomEvent<{ message: string }>).detail.message);
+    window.addEventListener("app-toast", onToast);
+    let fail!: (error: Error) => void;
+    mocks.snapshot.mockImplementation(() => new Promise((_resolve, reject) => { fail = reject; }));
+    const { unmount } = render(printView());
+    fireEvent.click(screen.getByTestId("pdf-print-button"));
+    await waitFor(() => expect(mocks.snapshot).toHaveBeenCalled());
+    unmount();
+    await act(async () => fail(new Error("no")));
+    await waitFor(() => expect(toasts).toEqual(["Could not export this PDF. Try again."]));
+    window.removeEventListener("app-toast", onToast);
+  });
+
+  // KAL-1005: PowerPoint has slides for the notes, so its plan pages carry none.
+  it("leaves the Node notes pages out of PowerPoint's plan", async () => {
+    mocks.snapshot.mockResolvedValue([]);
+    const { result } = renderHook(
+      () => usePdfExport({ walkthroughId, floors: [pdfFloor(floorA, "asset-a")], activeFloorId: floorA, title: "Walk" }),
+      { wrapper: ({ children }) => (
+        <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>{children}</ViewerActiveStateProvider>
+      ) },
+    );
+    for (const mode of ["build", "slides"] as const) {
+      await act(async () => void (await result.current.exportActiveFloor(mode)));
+    }
+    expect(mocks.nodeSnapshot.mock.calls.map(([request]) => request.includeNotes)).toEqual([true, false]);
+  });
+
+  // KAL-1005: the PDF saved to OneDrive or Google Drive had no Node photos and no walk note.
+  it("puts in a PDF saved to a cloud folder what Download PDF puts in", async () => {
+    mocks.snapshot.mockResolvedValue([]);
+    mocks.nodeSnapshot.mockImplementation(async () => [{ id: "node-1" }]);
+    mocks.exportPdf.mockResolvedValue({ blob: new Blob(), fileName: "a.pdf", written: 0, removed: 0, updated: 0 });
+    const { result } = renderHook(
+      () => usePdfExport({ walkthroughId, floors: [pdfFloor(floorA, "asset-a")], activeFloorId: floorA, title: "Walk" }),
+      { wrapper: ({ children }) => (
+        <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>{children}</ViewerActiveStateProvider>
+      ) },
+    );
+    for (const mode of ["download", "save", "build"] as const) {
+      await act(async () => void (await result.current.exportActiveFloor(mode)));
+    }
+    const [download, save, build] = mocks.exportPdf.mock.calls.map(([request]) => request);
+    expect(download.walkNote).toBe("Bring a ladder");
+    expect(save.walkNote).toBe("Bring a ladder");
+    expect(build.walkNote).toBeUndefined();
+    expect(mocks.photos).toHaveBeenCalledTimes(2);
   });
 
   it("does not expose provider details on unexpected failure", async () => {

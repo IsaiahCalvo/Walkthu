@@ -81,6 +81,32 @@ describe("Download PDF Node photos (#844)", () => {
     expect(doc.getPageCount()).toBeGreaterThan(2);
   });
 
+  // KAL-1005: a photo with no room went to the next page with no name on it.
+  it("names the Node on every page its photos are on, and keeps a name with its first photo", async () => {
+    const photo = { jpeg: JPEG, width: 40, height: 30 };
+    const nodes = [9, 2, 1].map((count, index) =>
+      node({
+        id: `00000000-0000-4000-8000-0000000003${String(index).padStart(2, "0")}`,
+        title: `Door ${index + 1}`,
+        note: "Check the lens",
+        photos: Array.from({ length: count }, () => photo),
+      }));
+    const doc = await bake(nodes);
+    const pages = Array.from({ length: doc.getPageCount() - 1 }, (_, index) => ({
+      text: paintedText(doc, index + 1),
+      photos: jpegImagesOn(doc, index + 1),
+    }));
+    expect(pages.length).toBeGreaterThan(2);
+    for (const page of pages) {
+      expect(page.photos).toBeGreaterThan(0);
+      // Under the page's heading, the first line is a name.
+      expect(page.text[1]).toMatch(/Door \d/);
+      expect(page.text.at(-1)).not.toMatch(/Door \d$/);
+    }
+    expect(pages.flatMap((page) => page.text)).toContain("Door 1, continued");
+    expect(pages.flatMap((page) => page.text)).not.toContain("Door 2, continued");
+  });
+
   it("does not count photo bytes against the snapshot size limit", () => {
     const big = { jpeg: new Uint8Array(3 * 1024 * 1024), width: 1400, height: 1000 };
     const nodes = Array.from({ length: 4 }, (_, index) =>

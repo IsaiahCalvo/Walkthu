@@ -1,3 +1,4 @@
+import { failureWords } from "@/vendor/survey-home/failureWords.js";
 import type { ArchivedProject, ProjectEntry } from "./project-types";
 
 async function changeProject(op: string, fields: Record<string, string>) {
@@ -9,7 +10,8 @@ async function changeProject(op: string, fields: Record<string, string>) {
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
     throw new Error(detail?.error ?? (response.status === 403
-      ? "You need edit access to this project." : "Could not save to the project. Try again."), { cause: response.status });
+      ? "You need edit access to this project."
+      : failureWords("Could not save to the project.", { status: response.status })), { cause: response.status });
   }
   return response.status === 204 ? null : response.json();
 }

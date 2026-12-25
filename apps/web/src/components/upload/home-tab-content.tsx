@@ -28,6 +28,7 @@ import {
   type NewWalkRefusal,
 } from "@/lib/desktop/new-walk-list";
 import { driveSourceOf } from "@/lib/drive-source";
+import { keepHomePage } from "@/lib/last-home-page";
 import {
   applyWalkthroughStatDeltas,
   applyWalkthroughStatEvent,
@@ -264,6 +265,8 @@ function HomeTab({
     requestedHomeSection === "settings" ? "home" : requestedHomeSection);
   useEffect(() => {
     if (homeSection !== "settings") setListSection(homeSection);
+    // Home stays mounted behind an open walk, whose address names no page.
+    if (window.location.pathname === "/") keepHomePage(homeSection);
   }, [homeSection]);
   const shownSection = homeSection === "settings" ? listSection : homeSection;
   // Asked for from an open walk: drawn over the walk, not over Home.

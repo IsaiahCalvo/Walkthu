@@ -4,6 +4,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ViewerShareMenu } from "./viewer-share-menu";
 
 vi.mock("./pdf-print-item", () => ({ PdfPrintItem: () => <button type="button" role="menuitem"><svg aria-hidden="true" />Print…</button> }));
+// Nothing waits on this device here (job-file-menu-item.waits.test.tsx).
+vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
 vi.mock("./share-modal", () => ({ ShareModal: () => null }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -25,6 +27,7 @@ it.each(["Export Excel (.xlsx)", "Export node list (.csv)"])("guards both format
     fireEvent.click(row, { detail: 0 });
   }
   expect(screen.getByRole("menuitem", { name }).getAttribute("aria-busy")).toBe("true");
+  await act(async () => {});
   expect(request).toHaveBeenCalledOnce();
   await act(async () => resolve(new Response(null, { status: 500 })));
   expect(screen.getByRole("alert").textContent).toContain("Try again");

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { NodeSheetLink, NodeSheetSyncResult } from "@/app/actions/node-sheet-actions";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { openSignInTab } from "@/lib/sign-in-tab";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import { useViewerActiveState } from "./viewer-active-state";
 
 // The live Excel node list (flag `onedrive`). KAL-644 syncs it on a
@@ -104,7 +104,7 @@ export type NodeSheetSync = {
 };
 
 export function useNodeSheetSync({ walkthroughId, enabled }: { walkthroughId: string; enabled: boolean }): NodeSheetSync {
-  const on = useWebFeatureOn("onedrive") && enabled;
+  const on = useCloudFilesOn() && enabled;
   const activeViewer = useViewerActiveState();
   const ownsViewer = activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const [link, setLink] = useState<NodeSheetLink | null | undefined>(undefined);

@@ -2,10 +2,13 @@
 // We keep the shape thin and serializable — Supabase stores user_metadata as
 // JSON, so anything not on this whitelist is dropped on read.
 
+import { isGuestLinkExpiry, type GuestLinkExpiry } from "./guest-links";
+
 export type UserPreferences = {
-  shareExpiry: "24h" | "3d" | "7d" | "30d" | "never";
-  watermark: boolean;
-  download: "off" | "pdf" | "pdf+img";
+  /** How long a new guest link works unless changed when it is made. Saved on
+   * the account beside `preferences`, under Survey's own name for it, so one
+   * choice holds in both apps. */
+  shareExpiry: GuestLinkExpiry;
   audioQuality: "low" | "std" | "high";
   autoPause: boolean;
   photoSize: "orig" | "2400" | "1200";
@@ -37,9 +40,7 @@ export function normalizeCustomStamps(raw: unknown): string[] {
 }
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
-  shareExpiry: "7d",
-  watermark: true,
-  download: "pdf",
+  shareExpiry: "1 week",
   audioQuality: "std",
   autoPause: true,
   photoSize: "2400",
@@ -50,8 +51,6 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   customStamps: [],
 };
 
-const SHARE_EXPIRY = new Set(["24h", "3d", "7d", "30d", "never"] as const);
-const DOWNLOAD = new Set(["off", "pdf", "pdf+img"] as const);
 const AUDIO_QUALITY = new Set(["low", "std", "high"] as const);
 const PHOTO_SIZE = new Set(["orig", "2400", "1200"] as const);
 const TRANSCRIPTION_MODE = new Set(["auto", "offline", "cloud"] as const);
@@ -63,12 +62,7 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
   if (!raw || typeof raw !== "object") return { ...DEFAULT_USER_PREFERENCES };
   const r = raw as Record<string, unknown>;
 
-  const shareExpiry = SHARE_EXPIRY.has(r.shareExpiry as never)
-    ? (r.shareExpiry as UserPreferences["shareExpiry"])
-    : DEFAULT_USER_PREFERENCES.shareExpiry;
-  const download = DOWNLOAD.has(r.download as never)
-    ? (r.download as UserPreferences["download"])
-    : DEFAULT_USER_PREFERENCES.download;
+  const shareExpiry = isGuestLinkExpiry(r.shareExpiry) ? r.shareExpiry : DEFAULT_USER_PREFERENCES.shareExpiry;
   const audioQuality = AUDIO_QUALITY.has(r.audioQuality as never)
     ? (r.audioQuality as UserPreferences["audioQuality"])
     : DEFAULT_USER_PREFERENCES.audioQuality;
@@ -81,10 +75,6 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
   const offlineTranscriptionPack = OFFLINE_PACK.has(r.offlineTranscriptionPack as never)
     ? (r.offlineTranscriptionPack as UserPreferences["offlineTranscriptionPack"])
     : DEFAULT_USER_PREFERENCES.offlineTranscriptionPack;
-  const watermark =
-    typeof r.watermark === "boolean"
-      ? r.watermark
-      : DEFAULT_USER_PREFERENCES.watermark;
   const autoPause =
     typeof r.autoPause === "boolean"
       ? r.autoPause
@@ -101,8 +91,6 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
 
   return {
     shareExpiry,
-    watermark,
-    download,
     audioQuality,
     autoPause,
     photoSize,
@@ -112,4 +100,20 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
     nodeToolbarVisibleCount,
     customStamps: normalizeCustomStamps(r.customStamps),
   };
+}
+
+/** The preferences on an account's metadata: Walkthru's own, and the link
+ * time it shares with Survey (`guest_link_expiry`). */
+export function preferencesFromMetadata(meta: Record<string, unknown> | null | undefined): UserPreferences {
+  const own = parseUserPreferences(meta?.preferences);
+  const expiry = meta?.guest_link_expiry;
+  return { ...own, shareExpiry: isGuestLinkExpiry(expiry) ? expiry : DEFAULT_USER_PREFERENCES.shareExpiry };
+}
+
+// The time a new guest link starts from. The tab shell keeps it in step with
+// the account, so Document access needs no request of its own.
+let linkExpiry: GuestLinkExpiry = DEFAULT_USER_PREFERENCES.shareExpiry;
+export const defaultLinkExpiry = (): GuestLinkExpiry => linkExpiry;
+export function setDefaultLinkExpiry(expiry: GuestLinkExpiry) {
+  linkExpiry = expiry;
 }

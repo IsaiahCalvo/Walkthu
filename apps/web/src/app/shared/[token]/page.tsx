@@ -17,6 +17,7 @@ import {
   type PublicShareBundleRow,
   type PublicShareLinkMeta,
 } from "@/lib/walkthrough-read-model/public-share-assembler";
+import { withCategoriesAndPlaces } from "@/lib/walkthrough-read-model/public-share-categories";
 import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/public-share-asset-urls";
 
 type Params = Promise<{ token: string }>;
@@ -102,7 +103,7 @@ async function fetchWalkthroughForShare(
   if (!bundle) return null;
 
   const details = await assemblePublicShareDetails({
-    rows: bundle.rows,
+    rows: await withCategoriesAndPlaces(supabase, bundle.rows),
     signer: createPublicShareStorageUrlSigner(token),
   });
 

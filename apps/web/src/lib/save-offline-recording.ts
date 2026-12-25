@@ -1,4 +1,5 @@
 import { computeRecordingDurationMs } from "@walkthrough/shared";
+import { linkNodesToOfflineTake } from "@/lib/node-drop";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import type { createClient } from "@/utils/supabase/server";
 
@@ -94,5 +95,13 @@ export async function saveOfflineRecording(args: {
     }
     return { ok: false, reason: "Could not save the recording." };
   }
+  await linkNodesToOfflineTake({
+    supabase,
+    userId,
+    walkthroughId: access.walkthroughId,
+    recordingId: input.recordingId,
+    startedAt,
+    endedAt: endedAt.toISOString(),
+  });
   return { ok: true, durationMs };
 }

@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fileNameFrom } from "./export-download";
 import { JobFileMenuItem } from "./job-file-menu-item";
 
+// Nothing waits on this device here (job-file-menu-item.waits.test.tsx).
+vi.mock("@/lib/send-work-first", () => ({ sendWorkFirst: async () => "" }));
+
 const fetchMock = vi.fn();
 const row = () => screen.getByRole("menuitem", { name: "Download job file (.kvjob)" });
 
@@ -35,7 +38,7 @@ describe("JobFileMenuItem", () => {
     await act(async () => {
       fireEvent.click(row());
     });
-    expect(fetchMock).toHaveBeenCalledWith("/api/walkthroughs/w%201/kvjob", { cache: "no-store" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/walkthroughs/w%201/kvjob?redactions=list", { cache: "no-store" });
     expect(clicks).toEqual(["Collier NYC.kvjob"]);
     click.mockRestore();
   });

@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/dialog-look";
 import { Spinner } from "@/components/spinner";
-import { KVJOB_MEDIA_LEFT_OUT_HEADER, mediaLeftOutWarning } from "@/lib/suite/kvjob-media-left-out";
-import { KVJOB_NODES_LEFT_OUT_HEADER, nodesLeftOutWarning } from "@/lib/suite/kvjob-nodes-left-out";
+import { fetchJobFile } from "@/lib/suite/job-file";
 import type { ProjectAsset, ProjectEntry } from "@/lib/suite/project-types";
 import { suiteTransferUrl, uploadSuiteTransfer } from "@/lib/suite/suite-transfer";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
@@ -26,17 +25,11 @@ export async function sendWalkTo(app: SendApp, projectId: string, walk: Pick<Pro
   if (tab) tab.opener = null;
   const name = APP_NAMES[app];
   try {
-    const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walk.id)}/kvjob`, { cache: "no-store" });
-    if (!response.ok) throw new Error(response.status === 401 ? "Sign in, then try again." : "Could not make the job file.");
+    const { blob, left } = await fetchJobFile(walk.id);
     const transfer = await uploadSuiteTransfer({
-      projectId, targetApp: app, sourceId: walk.id, title: walk.name.trim().slice(0, 200) || "Walkthrough",
-      blob: new Blob([await response.arrayBuffer()], { type: response.headers.get("content-type") ?? "" }),
+      projectId, targetApp: app, sourceId: walk.id, title: walk.name.trim().slice(0, 200) || "Walkthrough", blob,
     });
     const url = suiteTransferUrl(app, projectId, transfer);
-    const left = [
-      nodesLeftOutWarning(response.headers.get(KVJOB_NODES_LEFT_OUT_HEADER)),
-      mediaLeftOutWarning(response.headers.get(KVJOB_MEDIA_LEFT_OUT_HEADER)),
-    ].filter(Boolean).join(" ");
     if (tab && !tab.closed) {
       tab.location.href = url;
       toast({ kind: left ? "warn" : "ok", text: left || `Sent to ${name}` });

@@ -16,6 +16,7 @@ export function confirmOptimisticNode(
   state: OptimisticNodeConfirmation,
   tempId: string,
   node: NodeRecord,
+  sidebarPinId: string | null = null,
 ): OptimisticNodeConfirmation {
   const pendingTitle = state.optimisticTitles.get(tempId);
   const popupWasTemp = state.openPopupIds.has(tempId);
@@ -35,7 +36,7 @@ export function confirmOptimisticNode(
   if (pendingTitle !== undefined) optimisticTitles.set(node.id, pendingTitle);
 
   let popupKeys = state.popupKeys;
-  if (popupWasTemp) {
+  if (popupWasTemp || sidebarPinId === tempId) {
     const keys = new Map(popupKeys ?? []);
     keys.set(node.id, popupKeys?.get(tempId) ?? tempId);
     keys.delete(tempId);

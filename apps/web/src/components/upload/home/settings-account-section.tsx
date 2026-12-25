@@ -18,6 +18,8 @@ import {
   type ExportProgress,
 } from "@/lib/account-export";
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { refreshSavedSettings } from "@/lib/account-settings-sync";
+import { GUEST_LINK_EXPIRY_CHOICES, type GuestLinkExpiry } from "@/lib/guest-links";
 import { KAL_VOE_SUITE_URL } from "@/lib/legal-info";
 import { HUMAN_CHECK_NEEDED, passwordChangeProblem, type PasswordChangeInput } from "@/lib/password-change";
 import { passwordMeetsRules } from "@/lib/password-rules";
@@ -36,7 +38,6 @@ import { useSavedPreferences } from "./use-saved-preferences";
 import {
   PrefError,
   PrefRow,
-  PrefSwitch,
   ProfileRow,
   SETTINGS_BUTTON,
   SETTINGS_BUTTON_PRIMARY,
@@ -62,6 +63,10 @@ export function joinDisplayName(first: string, last: string): string {
 }
 
 const bringIntoView = (node: HTMLElement | null) => node?.scrollIntoView?.({ block: "nearest" });
+/** Survey's short words for each time; the full ones name the picks. */
+const SHORT_EXPIRY: Record<GuestLinkExpiry, string> = {
+  "4 hours": "4h", "1 day": "1d", "1 week": "1w", "1 month": "1mo", "2 months": "2mo", "6 months": "6mo",
+};
 const NO_PASSWORD: PasswordChangeInput = { currentPassword: "", newPassword: "", confirmPassword: "" };
 const PASSWORD_NOT_SENT = { ok: false, reason: "We couldn’t reach the server. Check your connection and try again." } as const;
 
@@ -201,6 +206,7 @@ export function AccountSection({
           return;
         }
         setSavedName(result.displayName);
+        await refreshSavedSettings();
       }
       if (passwordTouched) {
         setProfileNote(
@@ -365,44 +371,14 @@ export function AccountSection({
         <PrefRow
           title="Default expiry"
           titleId="settings-pref-expiry"
-          description="How long a new share link works, unless you change it when you send."
+          description="How long a new guest link works, unless you change it."
         >
           <Segment
             size="sm"
             labelledBy="settings-pref-expiry"
             value={prefs.shareExpiry}
             onChange={(shareExpiry) => save({ shareExpiry })}
-            options={[
-              { id: "24h", label: "24h" },
-              { id: "3d", label: "3d" },
-              { id: "7d", label: "7d" },
-              { id: "30d", label: "30d" },
-              { id: "never", label: "Never" },
-            ]}
-          />
-        </PrefRow>
-        <PrefRow
-          title="Watermark"
-          titleId="settings-pref-watermark"
-          description="Show the recipient’s email and the document name on the shared plan."
-        >
-          <PrefSwitch checked={prefs.watermark} onChange={(watermark) => save({ watermark })} labelledBy="settings-pref-watermark" />
-        </PrefRow>
-        <PrefRow
-          title="Download"
-          titleId="settings-pref-download"
-          description="What a recipient may download from a new share link."
-        >
-          <Segment
-            size="sm"
-            labelledBy="settings-pref-download"
-            value={prefs.download}
-            onChange={(download) => save({ download })}
-            options={[
-              { id: "off", label: "Off" },
-              { id: "pdf", label: "PDF only" },
-              { id: "pdf+img", label: "PDF + images" },
-            ]}
+            options={GUEST_LINK_EXPIRY_CHOICES.map((id) => ({ id, label: SHORT_EXPIRY[id], ariaLabel: id }))}
           />
         </PrefRow>
         {saveError ? <PrefError>{saveError}</PrefError> : null}
