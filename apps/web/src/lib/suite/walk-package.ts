@@ -1,5 +1,13 @@
-import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
-import { counterPinColor } from "@/lib/counter-marks";
+import { sortByStackOrder, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { withCounterNumbers } from "@/lib/counter-marks";
+import { withStampFormat } from "@/lib/stamp-layout";
+import { stampBoxPx } from "@/components/viewer/stroke-layer/text-box-layout";
+import {
+  takeRedactions,
+  walkMarkups,
+  type MarkupBox,
+  type WalkMarkup,
+} from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 
 /**
  * A walk as the suite's job package (KAL-616): the `package.json` and
@@ -11,8 +19,11 @@ import { counterPinColor } from "@/lib/counter-marks";
  *   each in its own file (`pages/<pageId>.pdf`, pageIndex 0).
  * - Each node WITH a Category is an item with its shared id, Tag (the node's
  *   name), Category and spot. A node with no Category stays in Walkthru.
- * - `position` is the node's own x/y: 0 to 1 from the page's top left, the
- *   page as drawn before any page turn (Walkthru's x_pct / y_pct).
+ * - `position` is 0 to 1 from the top left of the page with no turn at all.
+ *   Walkthru keeps x_pct / y_pct on the page as its PDF shows it, so on a sheet
+ *   saved sideways (/Rotate) the spot is turned back here (KAL-1000).
+ * - A drawn mark goes with its real kind and look (`walkMarkups`). A redaction
+ *   never goes as a mark: what it covers is cut out of the page's file.
  * - Each photo, video and recording on an item's node goes in `media/<mediaId>.<ext>`,
  *   listed in `media` and named by the item's `mediaIds` (#585). A plain
  *   node's media stays in Walkthru with the node.
@@ -27,6 +38,8 @@ export type WalkPackagePageInput = {
   pageIndex: number;
   widthPt: number;
   heightPt: number;
+  /** The turn saved in the page's own PDF (/Rotate), before any turn made in the walk. */
+  rotationDeg?: number;
   /** The page's file in the package: "pdf", or an image kept as it is. */
   fileExtension: string;
 };
@@ -75,22 +88,12 @@ export type WalkPackageMark = {
   id: string;
   floor_id: string | null;
   page_index: number;
+  /** "pen" or "highlighter". */
+  kind?: string;
   stroke: CanonicalAnnotationStroke;
   created_at: string;
   deleted_at: string | null;
   author?: string;
-};
-
-type KvjobMarkup = {
-  kind: "markup";
-  id: string;
-  pageId: string;
-  shape: "line" | "arrow" | "polyline" | "polygon" | "pen" | "rectangle" | "ellipse" | "cloud" | "text" | "callout";
-  points: { x: number; y: number }[];
-  text?: string;
-  color?: string;
-  author?: string;
-  createdAt: string;
 };
 
 export type WalkPackageInput = {
@@ -180,7 +183,7 @@ export type KvjobPackage = {
   };
   readonly pages: readonly KvjobPage[];
   readonly items: readonly KvjobItem[];
-  readonly annotations: readonly KvjobMarkup[];
+  readonly annotations: readonly WalkMarkup[];
   readonly media: readonly KvjobMedia[];
   readonly notes?: readonly string[];
 };
@@ -239,43 +242,31 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
   });
 }
 
-function packageMarkup(mark: WalkPackageMark, pageId: string): KvjobMarkup | undefined {
-  const stroke = mark.stroke;
-  if (!stroke || !Array.isArray(stroke.points) || stroke.pageScale || stroke.image) return;
-  let shape: KvjobMarkup["shape"] = "pen";
-  let points = stroke.points;
-  const words = stroke.text?.value?.trim();
-  if (stroke.text) {
-    if (!words) return;
-    const origin = points[0];
-    if (!origin) return;
-    const leader = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[1] : undefined;
-    if (stroke.text.kind === "callout" && leader && leader.length >= 2) {
-      shape = "callout";
-      points = [...leader.slice(0, 2), origin];
-    } else {
-      shape = "text";
-      points = [origin];
-    }
-  } else if (stroke.shape) {
-    const kind = stroke.shape.kind;
-    shape = kind === "rect" ? "rectangle" : kind;
-    if (stroke.lineStyle === "cloud") shape = "cloud";
+/** A stamp is stored as its words; the sizes it is drawn at depend on its box on the page. */
+function drawnStroke(stroke: CanonicalAnnotationStroke, page: WalkPackagePageInput): CanonicalAnnotationStroke {
+  if (stroke.text?.kind !== "stamp") return stroke;
+  const sideways = (page.rotationDeg ?? 0) % 180 !== 0;
+  const [width, height] = sideways ? [page.heightPt, page.widthPt] : [page.widthPt, page.heightPt];
+  return withStampFormat(stroke, stampBoxPx(stroke, (width * 4) / 3, (height * 4) / 3));
+}
+
+/** The marks as the file carries them, bottom first, and the parts of each page to cut out. */
+function packageMarks(input: WalkPackageInput, pageByKey: ReadonlyMap<string, KvjobPage>, turnOf: (pageId: string) => number) {
+  const pageInputs = new Map(input.pages.map((page) => [pageKey(page.floorId, page.pageIndex), page]));
+  const byPage: Record<string, WalkPackageMark[]> = {};
+  for (const mark of input.marks ?? []) {
+    if (mark.deleted_at || !mark.floor_id || !Array.isArray(mark.stroke?.points)) continue;
+    // A count runs on over every page, those left out of the walk too.
+    (byPage[pageKey(mark.floor_id, mark.page_index)] ??= []).push(mark);
   }
-  if (points.length < (shape === "text" ? 1 : shape === "polygon" ? 3 : 2)) return;
-  if (points.some((point) => !Number.isFinite(point?.xPct) || !Number.isFinite(point?.yPct))) return;
-  const clamp = (value: number) => Math.max(0, Math.min(1, value));
-  return {
-    kind: "markup",
-    id: mark.id,
-    pageId,
-    shape,
-    points: points.map(({ xPct, yPct }) => ({ x: clamp(xPct), y: clamp(yPct) })),
-    text: words,
-    color: stroke.counter ? counterPinColor(stroke) : stroke.color,
-    author: mark.author,
-    createdAt: mark.created_at,
-  };
+  return takeRedactions(Object.entries(withCounterNumbers(byPage)).flatMap(([key, marks]) => {
+    const page = pageByKey.get(key);
+    if (!page) return [];
+    return sortByStackOrder(marks).flatMap((mark) => walkMarkups(
+      { ...mark, stroke: drawnStroke(mark.stroke, pageInputs.get(key)!) },
+      { pageId: page.pageId, pageIdOf: (floorId, pageIndex) => pageByKey.get(pageKey(floorId, pageIndex))?.pageId, turnOf },
+    ));
+  }));
 }
 
 /** The package, its library and what it left out (plain nodes, nodes on deleted pages). */
@@ -283,11 +274,16 @@ export function buildWalkPackage(input: WalkPackageInput): {
   package: KvjobPackage;
   library: KvjobLibraryEntry[];
   left: { plainNodes: number; noPage: number };
+  /** The parts to cut out of each page's file before it is sent on. */
+  redactions: { pageId: string; boxes: MarkupBox[] }[];
 } {
   const pages = pagesOf(input);
   const pageByKey = new Map(
     input.pages.map((page, position) => [pageKey(page.floorId, page.pageIndex), pages[position]!]),
   );
+  const turns = new Map(input.pages.map((page, position) => [pages[position]!.pageId, page.rotationDeg ?? 0]));
+  const turnOf = (pageId: string) => turns.get(pageId) ?? 0;
+  const marks = packageMarks(input, pageByKey, turnOf);
   const categoryById = new Map(input.categories.map((category) => [category.id, category]));
   const pageOrderById = new Map<string, number>(pages.map((page, index) => [page.pageId, index]));
   const eligible: Array<{
@@ -340,6 +336,9 @@ export function buildWalkPackage(input: WalkPackageInput): {
   const address = text(input.walk.address);
   const walkNote = text(input.walk.note);
   const notes = (input.notes ?? []).map((note) => note.trim()).filter(Boolean);
+  if (marks.covered) {
+    notes.push(`${marks.covered} ${marks.covered === 1 ? "mark is" : "marks are"} under a redaction, so ${marks.covered === 1 ? "it is" : "they are"} left out.`);
+  }
   const pkg: KvjobPackage = {
     format: KVJOB_FORMAT,
     version: KVJOB_VERSION,
@@ -354,16 +353,16 @@ export function buildWalkPackage(input: WalkPackageInput): {
     },
     pages,
     items,
-    annotations: (input.marks ?? []).flatMap((mark) => {
-      if (mark.deleted_at || !mark.floor_id) return [];
-      const page = pageByKey.get(pageKey(mark.floor_id, mark.page_index));
-      const annotation = page && packageMarkup(mark, page.pageId);
-      return annotation ? [annotation] : [];
-    }),
+    annotations: marks.kept,
     media: media.map(({ nodeId: _nodeId, ...entry }) => entry),
     ...(notes.length ? { notes } : {}),
   };
-  return { package: pkg, library: walkPackageLibrary(items), left: { plainNodes, noPage } };
+  return {
+    package: pkg,
+    library: walkPackageLibrary(items),
+    left: { plainNodes, noPage },
+    redactions: [...marks.boxes].map(([pageId, boxes]) => ({ pageId, boxes })),
+  };
 }
 
 /**

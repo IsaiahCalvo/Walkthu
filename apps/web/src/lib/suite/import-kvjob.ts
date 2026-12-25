@@ -3,6 +3,7 @@ import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
 import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX, MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
 import { SUITE_UUID } from "./suite-transfer";
 
@@ -162,6 +163,11 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
   const data = manifest.parse(JSON.parse(new TextDecoder().decode(await boundedBytes(entry, 12 * MB))));
   const pages = new Map<string, ImportPage>();
   const sizes = new Map<string, { width: number; height: number }>();
+  // A job file counts from the page with no turn, as Walkthru saves a Node. A
+  // drawn mark is saved from the page as it shows, so on a sheet saved sideways
+  // each of its points is turned with the page.
+  const turns = new Map<string, number>();
+  const shown = (pageId: string, spot: { x: number; y: number }) => uprightSpot(spot, 360 - (turns.get(pageId) ?? 0));
   const skipped = new Set<string>();
   const leftOut: ImportLeftOut = { pages: 0, media: 0, marks: 0 };
   let remaining = 200 * MB;
@@ -222,7 +228,11 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       bytes = new Uint8Array(await single.save());
       title = `${title.slice(0, 184)} · Page ${pageIndex + 1}`;
     }
-    sizes.set(sheet.pageId, pdf.document.getPage(pageIndex).getCropBox());
+    const sheetPage = pdf.document.getPage(pageIndex);
+    const { width, height } = sheetPage.getCropBox();
+    const turn = ((sheetPage.getRotation().angle % 360) + 360) % 360;
+    turns.set(sheet.pageId, turn);
+    sizes.set(sheet.pageId, turn % 180 ? { width: height, height: width } : { width, height });
     pages.set(sheet.pageId, {
       title, place: placeOf(sheet), pins: [], marks: [],
       file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.pdf`, { type: "application/pdf" }),
@@ -235,7 +245,9 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     const mark = importMarkup.safeParse(annotation).data;
     if (mark) {
       const sheet = pages.get(mark.pageId);
-      const stroke = sheet && strokeFromMarkup(mark, sizes.get(mark.pageId)!, data.sourceApp);
+      const stroke = sheet && strokeFromMarkup(
+        { ...mark, points: mark.points.map((spot) => shown(mark.pageId, spot)) }, sizes.get(mark.pageId)!, data.sourceApp,
+      );
       if (stroke) sheet.marks.push(stroke);
       else leftOut.marks += 1;
       continue;

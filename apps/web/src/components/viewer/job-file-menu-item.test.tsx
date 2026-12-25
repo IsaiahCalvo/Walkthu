@@ -38,7 +38,7 @@ describe("JobFileMenuItem", () => {
     await act(async () => {
       fireEvent.click(row());
     });
-    expect(fetchMock).toHaveBeenCalledWith("/api/walkthroughs/w%201/kvjob", { cache: "no-store" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/walkthroughs/w%201/kvjob?redactions=list", { cache: "no-store" });
     expect(clicks).toEqual(["Collier NYC.kvjob"]);
     click.mockRestore();
   });

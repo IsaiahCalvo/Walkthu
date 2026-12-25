@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth";
 import { walkPackageResponse } from "@/lib/suite/walk-package-response";
+import { REDACTIONS_PARAM } from "@/lib/suite/kvjob-redactions";
 import { plotTransferClient, plotTransferHeaders } from "@/lib/suite/plot-transfer";
 import { createClient } from "@/utils/supabase/server";
 
@@ -36,7 +37,8 @@ async function transferToPlot(request: Request, projectId: string, walkId: strin
  * Stream the walkthrough as a suite job package.
  */
 export async function GET(request: Request, ctx: { params: Params }): Promise<Response> {
-  const plotProject = new URL(request.url).searchParams.get("plotProject");
+  const { searchParams } = new URL(request.url);
+  const plotProject = searchParams.get("plotProject");
   const { id } = await ctx.params;
   if (plotProject !== null) return transferToPlot(request, plotProject, id);
   // A download must not save the sign-in page as a .kvjob file.
@@ -46,7 +48,9 @@ export async function GET(request: Request, ctx: { params: Params }): Promise<Re
   }
   const supabase = await createClient();
   try {
-    return (await walkPackageResponse(supabase, id, PRIVATE)) ??
+    return (await walkPackageResponse(supabase, id, PRIVATE, undefined, {
+      listRedactions: searchParams.get(REDACTIONS_PARAM) === "list",
+    })) ??
       new Response("Walkthrough not found", { status: 404, headers: PRIVATE });
   } catch (error) {
     console.error("[kvjob] could not write the job file", { walkthroughId: id, error });

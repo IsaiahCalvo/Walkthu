@@ -628,7 +628,7 @@ describe("Pages agent API", () => {
     expect(await zip.file(`media/${FOREIGN}.jpg`)!.async("uint8array")).toEqual(photo);
     expect(manifest.annotations).toEqual([{
       kind: "markup", id: "mark-1", pageId: "P01", shape: "pen", color: "#112233",
-      points: [{ x: 0.25, y: 0.5 }, { x: 0.5, y: 0.75 }], createdAt: "2026-12-01T00:00:00Z",
+      points: [{ x: 0.25, y: 0.5 }, { x: 0.5, y: 0.75 }], createdAt: "2026-12-01T00:00:00Z", style: { opacity: 1 },
     }]);
     expect(query("annotations").url.searchParams.get("owner_id")).toBe(`eq.${ACTOR}`);
     expect(query("annotations").url.searchParams.get("walkthrough_id")).toBe(`eq.${WALK}`);

@@ -115,6 +115,7 @@ describe("Send to Plot download", () => {
       expect(pkg.annotations).toEqual([{
         kind: "markup", id: mark.id, pageId: "P01", shape: "arrow", color: "#112233",
         createdAt: mark.created_at, points: [{ x: 0.123456, y: 0.25 }, { x: 1, y: 0.75 }],
+        style: { opacity: 1 },
       }]);
     } finally {
       delete tables.annotations;

@@ -49,3 +49,17 @@ it("keeps each walk's own note with the job, apart from what was left out", asyn
 it("says so when a document's file can't be read", async () => {
   await expect(joinJobFiles([new Blob(["nope"])], { id: "p", name: "P" })).rejects.toThrow("One of the project's documents could not be read.");
 });
+
+it("a link to a page still goes to that page once its document is joined to others", async () => {
+  const rect = { x: 0.1, y: 0.1, width: 0.2, height: 0.2 };
+  const annotations = [
+    { kind: "markup", id: "page", pageId: "P01", link: { kind: "page", pageId: "P02" } },
+    { kind: "markup", id: "spot", pageId: "P02", link: { kind: "area", pageId: "P01", rect } },
+    { kind: "markup", id: "web", pageId: "P01", link: { kind: "url", href: "https://example.com" } },
+  ];
+  const blob = await joinJobFiles([await jobFile("w1", "East"), await jobFile("w2", "West", { annotations })], { id: "project", name: "Harbor Tower" });
+  const pkg = JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file("package.json")!.async("string"));
+  expect(pkg.annotations.slice(1).map((mark: { link: unknown }) => mark.link)).toEqual([
+    { kind: "page", pageId: "P04" }, { kind: "area", pageId: "P03", rect }, { kind: "url", href: "https://example.com" },
+  ]);
+});

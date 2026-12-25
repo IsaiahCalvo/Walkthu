@@ -28,7 +28,10 @@ async function drawing() {
           { id: "s3", layerId: "layer-field-marks", geom: { kind: "bezier" } },
         ],
       },
-      { id: "b02", name: "Site", importedFloorLabel: "Ground", buildingFloor: 1, viewport: plan(2) },
+      {
+        id: "b02", name: "Site", importedFloorLabel: "Ground", buildingFloor: 1, viewport: plan(2),
+        shapes: [{ id: "s4", layerId: "layer-field-marks", geom: { kind: "line", a: { xIn: 7, yIn: 9 }, b: { xIn: 12, yIn: 6 } } }],
+      },
     ] }],
     stencil: { blocks: [{ id: "dome", categoryId: "camera" }], categories: [{ id: "camera", name: "Camera" }] },
     devices: [
@@ -65,13 +68,16 @@ it("brings each device's notes, place, photos and field marks (#1004)", async ()
   expect(leftOut).toEqual({ pages: 0, media: 1, marks: 1 });
 });
 
-it("puts a device on the right spot of a turned page (#1004)", async () => {
+it("puts a device and a mark on the right spot of a turned page (#1004)", async () => {
   const { pages } = await parsePlotJob(await drawing(), "x");
   expect(pages[1].place.floor).toBe("Ground");
   expect((await PDFDocument.load(await pages[1].file.arrayBuffer())).getPage(0).getRotation().angle).toBe(90);
-  // A quarter across and 80% down the page as it shows.
+  // A quarter across and 80% down the page as it shows. Walkthru saves a Node
+  // from the page before its turn, and a drawn mark from the page as it shows.
   expect(pages[1].pins[0].position.x).toBeCloseTo(0.8);
   expect(pages[1].pins[0].position.y).toBeCloseTo(0.75);
+  expect(pages[1].marks[0].points[0].xPct).toBeCloseTo(0.25);
+  expect(pages[1].marks[0].points[0].yPct).toBeCloseTo(0.8);
 });
 
 it("reads a PDF that many sheets share once (#1007)", async () => {
