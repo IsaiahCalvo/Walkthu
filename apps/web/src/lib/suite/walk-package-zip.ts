@@ -19,6 +19,7 @@ import {
   type WalkPackagePageInput,
   type WalkPackagePageLocation,
 } from "./walk-package";
+import { isRedactionStroke } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { planDisplayName } from "@/lib/plan-display-name";
 
 /**
@@ -29,6 +30,11 @@ import { planDisplayName } from "@/lib/plan-display-name";
  * picture; any other picture (HEIC, WebP) goes as it is. Either way the file
  * says so in `notes`. The photos, videos and recordings of the nodes that travel
  * go in `media/` (#585, #742).
+ *
+ * A page with redactions never goes out as it is (KAL-1000). The server can't
+ * cut a PDF, so the app asks for the file with the boxes to cut listed in
+ * `package.json` (`redactions`) and cuts them before it sends or saves it
+ * (job-file.ts). Everyone else gets a blank page and a note that says why.
  */
 
 /** A saved photo, video or recording on a node. */
@@ -73,6 +79,8 @@ export type WalkPackageZipInput = {
   /** A floor or media file's bytes by its storage path, or null when it can't be read. */
   download: (storagePath: string) => Promise<Uint8Array | null>;
   exportedAt?: string;
+  /** Lists the boxes to cut in the file, for the app that cuts them. */
+  listRedactions?: boolean;
 };
 
 /** One floor's file, ready to cut into pages. */
@@ -132,6 +140,12 @@ function pageSize(doc: PDFDocument, index: number): { widthPt: number; heightPt:
   if (!page) return null;
   const box = page.getCropBox();
   return { widthPt: box.width, heightPt: box.height };
+}
+
+/** The turn saved in the page's own PDF. */
+function ownTurn(page: PlannedPage): number {
+  if (page.blank || page.source.kind !== "pdf") return 0;
+  return ((((page.source.doc.getPages()[page.sourceIndex]?.getRotation().angle ?? 0) % 360) + 360) % 360);
 }
 
 type PlannedPage = {
@@ -237,10 +251,10 @@ function mediaExtension(storagePath: string, kind: WalkPackageZipMedia["kind"]):
 /** The `.kvjob` file's bytes and its package. */
 export async function writeWalkPackageZip(
   input: WalkPackageZipInput,
-): Promise<{ bytes: Uint8Array; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut }> {
+): Promise<{ bytes: Uint8Array; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut; toCut: number }> {
   const built = await buildWalkPackageZip(input);
   const bytes = await built.zip.generateAsync(ZIP_OPTIONS);
-  return { bytes, package: built.package, left: built.left, mediaLeftOut: built.mediaLeftOut };
+  return { bytes, package: built.package, left: built.left, mediaLeftOut: built.mediaLeftOut, toCut: built.toCut };
 }
 
 /**
@@ -249,7 +263,7 @@ export async function writeWalkPackageZip(
  */
 export async function streamWalkPackageZip(
   input: WalkPackageZipInput,
-): Promise<{ stream: ReadableStream<Uint8Array>; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut }> {
+): Promise<{ stream: ReadableStream<Uint8Array>; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut; toCut: number }> {
   const built = await buildWalkPackageZip(input);
   const source = built.zip.generateInternalStream(ZIP_OPTIONS);
   const stream = new ReadableStream<Uint8Array>({
@@ -264,29 +278,42 @@ export async function streamWalkPackageZip(
       source.pause();
     },
   });
-  return { stream, package: built.package, left: built.left, mediaLeftOut: built.mediaLeftOut };
+  return { stream, package: built.package, left: built.left, mediaLeftOut: built.mediaLeftOut, toCut: built.toCut };
 }
 
 const ZIP_OPTIONS = { type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } } as const;
 
 async function buildWalkPackageZip(
   input: WalkPackageZipInput,
-): Promise<{ zip: JSZip; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut }> {
+): Promise<{ zip: JSZip; package: KvjobPackage; left: Left; mediaLeftOut: MediaLeftOut; toCut: number }> {
   const notes: string[] = [];
   const planned = await planPages(input, notes);
   const turns = pageRotations(planned, input.pageOrder ?? []);
   const pages: WalkPackagePageInput[] = [];
   const files: Array<{ path: string; bytes: Uint8Array }> = [];
+  const redacted = new Set(
+    (input.marks ?? []).flatMap((mark) => (!mark.deleted_at && isRedactionStroke(mark.stroke) ? [`${mark.floor_id}:${mark.page_index}`] : [])),
+  );
   for (const [position, page] of planned.entries()) {
     const pageId = walkPageId(position, planned.length);
     const turn = turns[`${page.floorId}:${page.pageIndex}`] ?? 0;
-    const raw = page.source.kind === "raw" && !page.blank ? page.source : null;
+    const cut = redacted.has(`${page.floorId}:${page.pageIndex}`) && !page.blank;
+    const raw = page.source.kind === "raw" && !page.blank && !cut ? page.source : null;
     const extension = raw ? raw.extension : "pdf";
     const size = sizeOf(page);
-    pages.push({ floorId: page.floorId, floorName: page.floorName, pageIndex: page.pageIndex, ...size, fileExtension: extension });
+    const own = ownTurn(page);
+    pages.push({
+      floorId: page.floorId, floorName: page.floorName, pageIndex: page.pageIndex, ...size,
+      ...(own ? { rotationDeg: own } : {}), fileExtension: extension,
+    });
     if (raw) {
       files.push({ path: `pages/${pageId}.${extension}`, bytes: raw.bytes });
       notes.push(`${pageId} ("${page.floorName}") is a ${PICTURE_NAMES[extension] ?? extension.toUpperCase()} picture, not a PDF. It is saved as it is: pages/${pageId}.${extension}.`);
+      continue;
+    }
+    if (cut && !(input.listRedactions && page.source.kind === "pdf")) {
+      files.push({ path: `pages/${pageId}.pdf`, bytes: await onePagePdf(null, size, own + turn) });
+      notes.push(`${pageId} ("${page.floorName}") has redactions, so its drawing is left out and the page is blank. Send the walk from Walkthru to get the drawing with the redactions cut out.`);
       continue;
     }
     const from = page.blank || page.source.kind !== "pdf" ? null : { doc: page.source.doc, index: page.sourceIndex };
@@ -341,7 +368,10 @@ async function buildWalkPackageZip(
   }
   const built = buildWalkPackage({ ...base, media, notes });
   const zip = new JSZip();
-  zip.file("package.json", JSON.stringify(built.package, null, 1));
+  const redactions = input.listRedactions
+    ? built.redactions.map(({ pageId, boxes }) => ({ file: `pages/${pageId}.pdf`, boxes }))
+    : [];
+  zip.file("package.json", JSON.stringify(redactions.length ? { ...built.package, redactions } : built.package, null, 1));
   zip.file("library.json", JSON.stringify(built.library, null, 1));
   // No folder entries: the zip holds only the files, as Plot writes it.
   for (const file of files) zip.file(file.path, file.bytes, { createFolders: false });
@@ -350,5 +380,6 @@ async function buildWalkPackageZip(
     package: built.package,
     left: built.left,
     mediaLeftOut: input.mediaUnreadable ? "all" : unreadMedia + largeAudio,
+    toCut: redactions.length,
   };
 }
