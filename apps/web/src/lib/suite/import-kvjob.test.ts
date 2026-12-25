@@ -143,6 +143,21 @@ it("keeps a turned page's own turn, so its spots still fit (#743)", async () => 
   expect(pages[0].pins[0].position).toEqual({ x: 0.1, y: 0.2 });
 });
 
+it.each([
+  [0, [0.0746, 0.6583]],
+  [90, [0.6583, 0.9254]],
+  [180, [0.9254, 0.3417]],
+  [270, [0.3417, 0.0746]],
+])("puts a mark back where it shows on a page turned %i degrees (KAL-1005)", async (turn, [x, y]) => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([200, 400]).setRotation(degrees(turn));
+  const { pages } = await parseImportKvjob(await job({ "pages/one.pdf": await pdf.save() }, {
+    sourceApp: "walkthru", pages: [{ pageId: "P1", file: "pages/one.pdf", title: "One" }],
+    annotations: [{ kind: "markup", pageId: "P1", shape: "pen", points: [{ x, y }, { x: 0.5, y: 0.5 }] }],
+  }));
+  expect(pages[0].marks[0].points).toEqual([{ xPct: 0.0746, yPct: 0.6583 }, { xPct: 0.5, yPct: 0.5 }]);
+});
+
 it("names the page that is over 50 MB, and leaves out a photo that is (#1078)", async () => {
   const big = new Uint8Array(50 * 1024 * 1024 + 1);
   await expect(parseImportKvjob(await job({ "pages/one.pdf": big }, {

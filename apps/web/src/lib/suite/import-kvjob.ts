@@ -4,6 +4,7 @@ import { z } from "zod";
 import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX, MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
+import { spotFromJobFile } from "./mark-page-turn";
 import { SUITE_UUID } from "./suite-transfer";
 
 const MB = 1024 * 1024;
@@ -161,7 +162,8 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
   if (!entry) throw new Error("The job package has no manifest.");
   const data = manifest.parse(JSON.parse(new TextDecoder().decode(await boundedBytes(entry, 12 * MB))));
   const pages = new Map<string, ImportPage>();
-  const sizes = new Map<string, { width: number; height: number }>();
+  /** Each page as it shows, and the /Rotate that turned it so. */
+  const sizes = new Map<string, { width: number; height: number; rotation: number }>();
   const skipped = new Set<string>();
   const leftOut: ImportLeftOut = { pages: 0, media: 0, marks: 0 };
   let remaining = 200 * MB;
@@ -197,7 +199,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       remaining -= bytes.length;
       if (!isPdf) {
         const extension = sheet.file.split(".").pop()!.toLowerCase();
-        sizes.set(sheet.pageId, { width: sheet.widthPt ?? 612, height: sheet.heightPt ?? 792 });
+        sizes.set(sheet.pageId, { width: sheet.widthPt ?? 612, height: sheet.heightPt ?? 792, rotation: 0 });
         pages.set(sheet.pageId, {
           title, place: placeOf(sheet), pins: [], marks: [],
           file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.${extension}`, { type: PICTURE_TYPES[extension] }),
@@ -222,7 +224,10 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
       bytes = new Uint8Array(await single.save());
       title = `${title.slice(0, 184)} · Page ${pageIndex + 1}`;
     }
-    sizes.set(sheet.pageId, pdf.document.getPage(pageIndex).getCropBox());
+    const drawing = pdf.document.getPage(pageIndex);
+    const { width, height } = drawing.getCropBox();
+    const rotation = drawing.getRotation().angle;
+    sizes.set(sheet.pageId, rotation % 180 ? { width: height, height: width, rotation } : { width, height, rotation });
     pages.set(sheet.pageId, {
       title, place: placeOf(sheet), pins: [], marks: [],
       file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.pdf`, { type: "application/pdf" }),
@@ -235,7 +240,10 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     const mark = importMarkup.safeParse(annotation).data;
     if (mark) {
       const sheet = pages.get(mark.pageId);
-      const stroke = sheet && strokeFromMarkup(mark, sizes.get(mark.pageId)!, data.sourceApp);
+      const size = sizes.get(mark.pageId);
+      const stroke = sheet && size && strokeFromMarkup(
+        { ...mark, points: mark.points.map((point) => spotFromJobFile(point, size.rotation)) }, size, data.sourceApp,
+      );
       if (stroke) sheet.marks.push(stroke);
       else leftOut.marks += 1;
       continue;

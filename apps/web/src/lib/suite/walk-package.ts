@@ -1,4 +1,5 @@
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { spotForJobFile } from "./mark-page-turn";
 import { counterPinColor } from "@/lib/counter-marks";
 
 /**
@@ -27,6 +28,8 @@ export type WalkPackagePageInput = {
   pageIndex: number;
   widthPt: number;
   heightPt: number;
+  /** The file page's own /Rotate, without the walk's own turn. Absent is 0. */
+  rotation?: number;
   /** The page's file in the package: "pdf", or an image kept as it is. */
   fileExtension: string;
 };
@@ -239,7 +242,7 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
   });
 }
 
-function packageMarkup(mark: WalkPackageMark, pageId: string): KvjobMarkup | undefined {
+function packageMarkup(mark: WalkPackageMark, pageId: string, rotation: number): KvjobMarkup | undefined {
   const stroke = mark.stroke;
   if (!stroke || !Array.isArray(stroke.points) || stroke.pageScale || stroke.image) return;
   let shape: KvjobMarkup["shape"] = "pen";
@@ -270,7 +273,7 @@ function packageMarkup(mark: WalkPackageMark, pageId: string): KvjobMarkup | und
     id: mark.id,
     pageId,
     shape,
-    points: points.map(({ xPct, yPct }) => ({ x: clamp(xPct), y: clamp(yPct) })),
+    points: points.map(({ xPct, yPct }) => spotForJobFile({ x: clamp(xPct), y: clamp(yPct) }, rotation)),
     text: words,
     color: stroke.counter ? counterPinColor(stroke) : stroke.color,
     author: mark.author,
@@ -288,6 +291,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
   const pageByKey = new Map(
     input.pages.map((page, position) => [pageKey(page.floorId, page.pageIndex), pages[position]!]),
   );
+  const rotationByKey = new Map(input.pages.map((page) => [pageKey(page.floorId, page.pageIndex), page.rotation ?? 0]));
   const categoryById = new Map(input.categories.map((category) => [category.id, category]));
   const pageOrderById = new Map<string, number>(pages.map((page, index) => [page.pageId, index]));
   const eligible: Array<{
@@ -356,8 +360,9 @@ export function buildWalkPackage(input: WalkPackageInput): {
     items,
     annotations: (input.marks ?? []).flatMap((mark) => {
       if (mark.deleted_at || !mark.floor_id) return [];
-      const page = pageByKey.get(pageKey(mark.floor_id, mark.page_index));
-      const annotation = page && packageMarkup(mark, page.pageId);
+      const key = pageKey(mark.floor_id, mark.page_index);
+      const page = pageByKey.get(key);
+      const annotation = page && packageMarkup(mark, page.pageId, rotationByKey.get(key) ?? 0);
       return annotation ? [annotation] : [];
     }),
     media: media.map(({ nodeId: _nodeId, ...entry }) => entry),

@@ -104,6 +104,34 @@ describe("writeWalkPackageZip", () => {
     expect(turned.getPage(0).getRotation().angle).toBe(180);
   });
 
+  it("writes a mark on a page with its own /Rotate as Plot and Survey read it (KAL-1005)", async () => {
+    // A mark is saved on the page as it shows; Plot and Survey turn every spot by the file page's /Rotate.
+    const asShown = [{ xPct: 0.0746, yPct: 0.6583 }, { xPct: 0.1564, yPct: 0.7442 }];
+    const mark = (id: string, page_index: number) => ({
+      id, floor_id: "f1", page_index, created_at: "2026-12-25T12:00:00Z", deleted_at: null,
+      stroke: { points: asShown, geometry: { type: "centerline" as const, segments: [asShown] }, color: "#ff0000", opacity: 1, widthPx: 2, shape: { kind: "line" as const } },
+    });
+    const shown = (p: { x: number; y: number }, turn: number) =>
+      turn === 90 ? [1 - p.y, p.x] : turn === 180 ? [1 - p.x, 1 - p.y] : turn === 270 ? [p.y, 1 - p.x] : [p.x, p.y];
+    const read = async (pageOrder: PageOrderReference[] | null) =>
+      open((await writeWalkPackageZip(await input({ pageOrder, marks: [mark("flat", 0), mark("turned", 1)] }))).bytes);
+    const { pkg } = await read(null);
+    const spots = (id: string) => pkg.annotations.find((a: { id: string }) => a.id === id).points as { x: number; y: number }[];
+    expect(spots("flat")).toEqual([{ x: 0.0746, y: 0.6583 }, { x: 0.1564, y: 0.7442 }]);
+    expect(spots("turned")).toEqual([{ x: 0.6583, y: 0.9254 }, { x: 0.7442, y: 0.8436 }]);
+    for (const [index, point] of spots("turned").entries()) {
+      const [x, y] = shown(point, 90);
+      expect(x).toBeCloseTo(asShown[index]!.xPct, 6);
+      expect(y).toBeCloseTo(asShown[index]!.yPct, 6);
+    }
+    // The walk's own turn of a page is in the page file's /Rotate, so it does not change the spots.
+    const order: PageOrderReference[] = [
+      { floorId: "f1", assetId: ASSET_A, pageIndex: 0 },
+      { floorId: "f1", assetId: ASSET_A, pageIndex: 1, rotation: 90 },
+    ];
+    expect((await read(order)).pkg.annotations).toEqual(pkg.annotations);
+  });
+
   it("still writes the package when a drawing can't be read", async () => {
     const { pkg } = await open((await writeWalkPackageZip(await input({ download: async () => null }))).bytes);
     expect(pkg.pages).toEqual([]);

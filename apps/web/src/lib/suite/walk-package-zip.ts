@@ -194,6 +194,12 @@ function sizeOf(page: PlannedPage): { widthPt: number; heightPt: number } {
   return size && size.widthPt > 0 && size.heightPt > 0 ? size : LETTER;
 }
 
+/** The file page's own /Rotate: 0 for a blank page or a picture. */
+function ownRotation(page: PlannedPage): number {
+  if (page.blank || page.source.kind !== "pdf") return 0;
+  return page.source.doc.getPages()[page.sourceIndex]?.getRotation().angle ?? 0;
+}
+
 /** One page as its own PDF, turned the way the walk shows it. A blank page has no source. */
 async function onePagePdf(
   source: { doc: PDFDocument; index: number } | null,
@@ -283,7 +289,7 @@ async function buildWalkPackageZip(
     const raw = page.source.kind === "raw" && !page.blank ? page.source : null;
     const extension = raw ? raw.extension : "pdf";
     const size = sizeOf(page);
-    pages.push({ floorId: page.floorId, floorName: page.floorName, pageIndex: page.pageIndex, ...size, fileExtension: extension });
+    pages.push({ floorId: page.floorId, floorName: page.floorName, pageIndex: page.pageIndex, ...size, rotation: ownRotation(page), fileExtension: extension });
     if (raw) {
       files.push({ path: `pages/${pageId}.${extension}`, bytes: raw.bytes });
       notes.push(`${pageId} ("${page.floorName}") is a ${PICTURE_NAMES[extension] ?? extension.toUpperCase()} picture, not a PDF. It is saved as it is: pages/${pageId}.${extension}.`);
