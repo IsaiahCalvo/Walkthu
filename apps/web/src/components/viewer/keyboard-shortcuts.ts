@@ -62,7 +62,7 @@ function toolRows(tool: ToolId, label: string): ShortcutRow[] {
       { keys: chordKeycaps(TEXT_SELECT_CHORD), label: "Text Select" },
     ];
   }
-  if (tool === "eraser") return [row, { keys: chordKeycaps(PARTIAL_ERASE_CHORD), label: "Partial erase" }];
+  if (tool === "eraser") return [row, { keys: chordKeycaps(PARTIAL_ERASE_CHORD), label: "Partial Eraser" }];
   return [row];
 }
 
