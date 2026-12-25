@@ -87,6 +87,9 @@ export async function appendNodeNotes(
 
   // The walk's own note (KAL-960) comes first, under its own heading.
   let heading = "";
+  // The Node being printed. A page it runs on to names it again, so no photo
+  // sits on a page with nothing to say whose it is.
+  let running = "";
 
   function startSection(title: string) {
     heading = title;
@@ -102,17 +105,25 @@ export async function appendNodeNotes(
     page.drawText(heading, { x: MARGIN, y: PAGE_HEIGHT - MARGIN, size: 18, font: bold });
     y = PAGE_HEIGHT - MARGIN - 30;
     added += 1;
+    if (running) printLines(`${running}, continued`, true);
   }
+
+  function lineMeasure(heading: boolean) {
+    const nativeWidth = heading ? boldWidth : regularWidth;
+    return (text: string) => {
+      if (isNative(text)) return nativeWidth(text);
+      browserMeasure ??= createNodeTextMeasurer();
+      return browserMeasure?.(text, heading ? 12 : 10, heading) ?? nativeWidth(safeText(text));
+    };
+  }
+
+  const heightOf = (value: string, heading: boolean) =>
+    [...wrapLines(value, lineMeasure(heading))].length * LINE_HEIGHT;
 
   function printLines(value: string, heading: boolean) {
     const size = heading ? 12 : 10;
     const font = heading ? bold : regular;
-    const nativeWidth = heading ? boldWidth : regularWidth;
-    const measure = (text: string) => {
-      if (isNative(text)) return nativeWidth(text);
-      browserMeasure ??= createNodeTextMeasurer();
-      return browserMeasure?.(text, size, heading) ?? nativeWidth(safeText(text));
-    };
+    const measure = lineMeasure(heading);
     for (const line of wrapLines(value, measure)) {
       if (y < MARGIN) nextPage();
       if (line) {
@@ -138,35 +149,35 @@ export async function appendNodeNotes(
     }
   }
 
-  async function printPhotos(photos: ReadonlyArray<NodeReportPhoto>) {
-    for (let start = 0; start < photos.length; start += 2) {
-      const row: { image: Awaited<ReturnType<PDFDocument["embedJpg"]>>; w: number; h: number }[] = [];
-      for (const photo of photos.slice(start, start + 2)) {
-        throwIfPdfExportAborted(signal);
-        let image;
-        try {
-          image = await doc.embedJpg(photo.jpeg);
-        } catch {
-          continue;
-        }
+  async function photoRow(photos: ReadonlyArray<NodeReportPhoto>, start: number) {
+    const row: { image: Awaited<ReturnType<PDFDocument["embedJpg"]>>; w: number; h: number }[] = [];
+    for (const photo of photos.slice(start, start + 2)) {
+      throwIfPdfExportAborted(signal);
+      try {
+        const image = await doc.embedJpg(photo.jpeg);
         const fit = Math.min(PHOTO_WIDTH / image.width, PHOTO_MAX_HEIGHT / image.height);
         row.push({ image, w: image.width * fit, h: image.height * fit });
+      } catch {
+        // Not a picture this file can hold.
       }
-      if (row.length === 0) continue;
-      const height = Math.max(...row.map((entry) => entry.h));
-      // The line above leaves `y` at the next baseline; a photo starts just under it.
-      if (y + LINE_HEIGHT * 0.7 - PHOTO_TOP_GAP - height < MARGIN) nextPage();
-      const top = y + LINE_HEIGHT * 0.7 - PHOTO_TOP_GAP;
-      row.forEach((entry, index) => {
-        page.drawImage(entry.image, {
-          x: MARGIN + index * (PHOTO_WIDTH + PHOTO_GAP),
-          y: top - entry.h,
-          width: entry.w,
-          height: entry.h,
-        });
-      });
-      y = top - height - PHOTO_GAP;
     }
+    return { row, height: Math.max(0, ...row.map((entry) => entry.h)) };
+  }
+
+  function printPhotoRow({ row, height }: Awaited<ReturnType<typeof photoRow>>) {
+    if (row.length === 0) return;
+    // The line above leaves `y` at the next baseline; a photo starts just under it.
+    if (y + LINE_HEIGHT * 0.7 - PHOTO_TOP_GAP - height < MARGIN) nextPage();
+    const top = y + LINE_HEIGHT * 0.7 - PHOTO_TOP_GAP;
+    row.forEach((entry, index) => {
+      page.drawImage(entry.image, {
+        x: MARGIN + index * (PHOTO_WIDTH + PHOTO_GAP),
+        y: top - entry.h,
+        width: entry.w,
+        height: entry.h,
+      });
+    });
+    y = top - height - PHOTO_GAP;
   }
 
   if (walkText) {
@@ -188,10 +199,21 @@ export async function appendNodeNotes(
   if (ordered.length) startSection("Node notes");
   for (const note of ordered) {
     throwIfPdfExportAborted(signal);
-    if (y < MARGIN + LINE_HEIGHT * 2) nextPage();
-    printLines(`Page ${pageNumbers.get(note.planPage)} | ${note.title}`, true);
+    const title = `Page ${pageNumbers.get(note.planPage)} | ${note.title}`;
+    const photos = note.photos ?? [];
+    const firstRow = await photoRow(photos, 0);
+    // The name, the note and the first photos stay on one page when one page
+    // can hold them.
+    const block = firstRow.row.length
+      ? heightOf(title, true) + (note.text ? heightOf(note.text, false) : 0) + firstRow.height
+      : 0;
+    const fresh = PAGE_HEIGHT - MARGIN - 30;
+    if (y < MARGIN + LINE_HEIGHT * 2 || (y < fresh && y - block < MARGIN && fresh - block >= MARGIN)) nextPage();
+    printLines(title, true);
+    running = note.title;
     if (note.text) printLines(note.text, false);
-    if (note.photos?.length) await printPhotos(note.photos);
+    printPhotoRow(firstRow);
+    for (let start = 2; start < photos.length; start += 2) printPhotoRow(await photoRow(photos, start));
     if (note.photosLeftOut) {
       printLines(
         note.photosLeftOut === 1
@@ -200,6 +222,7 @@ export async function appendNodeNotes(
         false,
       );
     }
+    running = "";
     y -= LINE_HEIGHT;
   }
 }

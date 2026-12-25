@@ -54,6 +54,12 @@ export const authRedirect: { inPlace: ((dest: string) => boolean) | null } = { i
 
 const SIGNED_OUT_MESSAGE = "Your sign-in expired. Sign in again to keep saving.";
 
+const VIEW_LINK_MESSAGE = "This link is for viewing only.";
+
+function onViewLink(): boolean {
+  return window.location.pathname.startsWith("/shared/");
+}
+
 function isSignInRedirect(dest: string): boolean {
   return dest === "/auth" || dest.startsWith("/auth?");
 }
@@ -81,6 +87,25 @@ export async function invokeServerAction<T = unknown>(
   return desktopHooks.action ? desktopHooks.action(exportName, args, call) : call();
 }
 
+/** Browsers refuse a larger body on a request that outlives its page. */
+const KEEPALIVE_MAX_CHARS = 16_000;
+
+let pageLeaving = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    pageLeaving = true;
+  }, true);
+  window.addEventListener("pageshow", () => {
+    pageLeaving = false;
+  }, true);
+}
+
+/** What is typed last goes out as the page closes, which would cut it off. */
+function outlivesPage(body: BodyInit): boolean {
+  if (typeof body !== "string" || body.length > KEEPALIVE_MAX_CHARS) return false;
+  return pageLeaving || (typeof document !== "undefined" && document.visibilityState === "hidden");
+}
+
 async function callServerAction<T>(
   moduleId: string,
   exportName: string,
@@ -91,13 +116,15 @@ async function callServerAction<T>(
   const isSingleFormData =
     args.length === 1 && typeof FormData !== "undefined" && args[0] instanceof FormData;
 
+  const body = isSingleFormData ? (args[0] as FormData) : JSON.stringify({ args });
   let response: Response;
   try {
     response = await fetch(url, {
       method: "POST",
       credentials: "same-origin",
       headers: isSingleFormData ? undefined : { "content-type": "application/json" },
-      body: isSingleFormData ? (args[0] as FormData) : JSON.stringify({ args }),
+      body,
+      ...(outlivesPage(body) ? { keepalive: true } : {}),
       ...(signal ? { signal } : {}),
     });
   } catch (error) {
@@ -135,6 +162,11 @@ async function callServerAction<T>(
         status: 503,
         isTransportError: true,
       });
+    }
+    // A view link needs no account, so nothing there may send its guest to sign
+    // in: a call that wants one fails quietly.
+    if (typeof window !== "undefined" && moduleId !== AUTH_ACTIONS_MODULE && isSignInRedirect(dest) && onViewLink()) {
+      throw new ServerActionError(VIEW_LINK_MESSAGE, { status: 401 });
     }
     // Signed out in the middle of something: sign in, then back to this page.
     // The call fails like a lost connection, so what it was saving (a photo, a

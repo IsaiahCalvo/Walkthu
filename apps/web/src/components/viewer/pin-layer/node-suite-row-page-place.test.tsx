@@ -5,7 +5,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("./node-change-outbox", () => ({ saveNodeChange: vi.fn() }));
+vi.mock("./node-change-outbox", () => ({ saveNodeChange: vi.fn(), getPendingNodeChange: () => undefined }));
 vi.mock("../viewer-mode", () => ({ useIsReadonly: () => false }));
 
 import { NodeSuiteRow } from "./node-suite-row";

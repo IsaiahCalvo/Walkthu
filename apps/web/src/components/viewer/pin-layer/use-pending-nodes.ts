@@ -44,7 +44,8 @@ export function usePendingNodes({
           xPct: pending.xPct,
           yPct: pending.yPct,
           updated_at: pending.placedAt,
-          created_during_recording_id: null,
+          created_during_recording_id: pending.recordingId ?? null,
+          droppedAtMs: pending.recordingOffsetMs ?? null,
         },
       });
     }

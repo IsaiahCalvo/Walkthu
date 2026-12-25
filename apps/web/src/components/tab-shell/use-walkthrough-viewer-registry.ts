@@ -10,6 +10,7 @@ import {
 import type { WalkthroughDetails, WalkthroughRest } from "@/lib/walkthroughs";
 import {
   addWalkthroughRest,
+  addNodeTypeToRegistry,
   applyNodeTypePatchToRegistry,
   mergeWalkthroughPayload,
   replaceWalkthroughContent,
@@ -537,6 +538,24 @@ export function useWalkthroughViewerRegistry({
       "walkthrough.nodeType.updated",
       onNodeTypeUpdated,
     );
+    const removeNodeTypeCreated = addWalkthroughEventListener(
+      "walkthrough.nodeType.created",
+      (event) => {
+        const { walkthroughId, nodeType } = event.detail;
+        // The payload kept for later loads gets it too, or the next load
+        // step would drop it again.
+        const cached = window.__walkthroughPayloadRegistry;
+        if (cached) {
+          const next = addNodeTypeToRegistry(cached, walkthroughId, nodeType).get(walkthroughId);
+          if (next) cached.set(walkthroughId, next);
+        }
+        setViewerRegistry((previous) => {
+          const next = addNodeTypeToRegistry(previous, walkthroughId, nodeType);
+          viewerRegistryRef.current = next;
+          return next;
+        });
+      },
+    );
     async function reloadContent(walkthroughId: string | undefined) {
       if (!walkthroughId || !viewerRegistryRef.current.has(walkthroughId)) return;
       try {
@@ -599,6 +618,7 @@ export function useWalkthroughViewerRegistry({
     return () => {
       removePayload();
       removeNodeType();
+      removeNodeTypeCreated();
       removeContentReload();
       removeTemplatesChanged();
       removeRenamed();

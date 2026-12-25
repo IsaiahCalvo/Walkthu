@@ -184,6 +184,23 @@ it("refuses a project name already in use, whatever its case or spaces, in Surve
   expect(mocks.filter.insert).not.toHaveBeenCalled();
 });
 
+it("says so when the plan's project limit is why a new project is refused (KAL-1005)", async () => {
+  const refused = { data: null, error: { code: "42501", message: "new row violates row-level security policy" } };
+  const tryWith = async (count: number) => {
+    mocks.rpc.mockReturnValueOnce(mocks.filter)
+      .mockResolvedValueOnce({ data: 1, error: null })
+      .mockResolvedValueOnce({ data: count, error: null });
+    mocks.filter.limit.mockResolvedValueOnce({ data: [], error: null });
+    mocks.filter.single.mockResolvedValueOnce(refused);
+    return POST(createRequest("Second"));
+  };
+  const response = await tryWith(1);
+  expect(response.status).toBe(409);
+  await expect(response.json()).resolves.toEqual({ error: "Your plan allows 1 active project." });
+  // Refused for another reason: no guess.
+  expect((await tryWith(0)).status).toBe(502);
+});
+
 it("takes a project name of up to 255 characters, as Survey does (#1072)", async () => {
   const name = "n".repeat(255);
   mocks.rpc.mockReturnValueOnce(mocks.filter);

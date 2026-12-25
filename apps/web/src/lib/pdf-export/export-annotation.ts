@@ -99,7 +99,7 @@ export type ExportCircle = {
   fill: string | null;
   strokeWidthPx: number;
   opacity: number;
-  /** Point-sized circular Node pin anchored in displayed-page percent space. */
+  /** Point-sized circular Node pin. The centre is as the Node is saved: before the page's /Rotate. */
   pinMarker?: {
     center: PctPoint;
     /** Optional single-character category initial centered inside the circle. */
@@ -161,6 +161,7 @@ export type ExportText = {
   format?: TextFormat;
   /** Point-sized compact Node label anchored beside its pin, with a baked /AP stream. */
   nodeLabel?: {
+    /** The Node's spot as it is saved: before the page's /Rotate. */
     anchor: PctPoint;
     note?: {
       title: string;

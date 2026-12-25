@@ -21,7 +21,13 @@ const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
   failed: "Failed",
 };
 
-export type GlobalWorkspaceAudioTabProps = GlobalWorkspaceAudioTabState;
+export type AudioPlayRequest = { recordingId: string; ms: number };
+
+export type GlobalWorkspaceAudioTabProps = GlobalWorkspaceAudioTabState & {
+  /** Play this recording from here, once it is the one shown. */
+  playRequest?: AudioPlayRequest | null;
+  onPlayRequestStarted?: () => void;
+};
 
 export function GlobalWorkspaceAudioTab({
   audioCurrentMs,
@@ -79,6 +85,8 @@ export function GlobalWorkspaceAudioTab({
   onStartTranscriptEdit,
   onTranscriptCuesChange,
   onTranscriptViewChange,
+  playRequest = null,
+  onPlayRequestStarted,
 }: GlobalWorkspaceAudioTabProps) {
   // A clicked transcript line moves the player to it (#567).
   const [seekRequest, setSeekRequest] = useState<{ ms: number } | null>(null);
@@ -184,6 +192,8 @@ export function GlobalWorkspaceAudioTab({
             seedKey={recordingId}
             onTimeUpdateMs={onAudioTimeUpdate}
             seekRequest={seekRequest}
+            playFrom={playRequest?.recordingId === recordingId ? playRequest : null}
+            onPlayFromStarted={onPlayRequestStarted}
           />
         ) : (
           // Plain words, not a box: a framed box here read as a text field.

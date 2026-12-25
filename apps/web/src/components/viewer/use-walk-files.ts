@@ -5,6 +5,9 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { ExportNodePhoto, NodePhotoClient } from "@/lib/node-photo-export";
 import { PDF_CONTENT_TYPE, PPTX_FILE_TYPE, WALK_FILE_FORMATS, type WalkFileFormat } from "@/lib/walk-file-formats";
+import { sendWorkFirst } from "@/lib/send-work-first";
+import type { WalkNoteClient } from "@/lib/walk-note";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 import { XLSX_CONTENT_TYPE } from "@/lib/xlsx-content-type";
 import { fileNameFrom } from "./export-download";
 import { officeFileName } from "./walk-file-names";
@@ -38,17 +41,33 @@ async function loadSlidePhotos<T>(
   }
 }
 
+/** The walk's own note. A note that can't be read is left out, as in the PDF. */
+async function loadSlideWalkNote(walkthroughId: string) {
+  try {
+    const [{ loadWalkNote }, { createClient }] = await Promise.all([
+      import("@/lib/walk-note"),
+      import("@/utils/supabase/client"),
+    ]);
+    return await loadWalkNote(createClient() as unknown as WalkNoteClient, walkthroughId);
+  } catch (caught) {
+    console.warn("[pptx-export] Walk note left out:", caught);
+    return "";
+  }
+}
+
 async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
   walkthroughId: string;
   title: string;
   floors: ReadonlyArray<FloorRecord>;
   buildFloor: (floorId: string) => Promise<BuiltPdf | null>;
 }): Promise<WalkFile> {
+  const notSent = await sendWorkFirst(walkthroughId);
   const { buildPowerPoint, renderPowerPointPlan, renderPowerPointImage, photoSlideImage } = await import("@/lib/pptx-export");
   const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=summary`, { cache: "no-store" });
   if (!response.ok) throw new Error("Could not load the node summary.");
   const nodes: Parameters<typeof buildPowerPoint>[2] = await response.json();
   const nodePhotos = await loadSlidePhotos(walkthroughId, nodes.flatMap((node) => (node.id ? [node.id] : [])), photoSlideImage);
+  const walkNote = await loadSlideWalkNote(walkthroughId);
   const plans: Awaited<ReturnType<typeof renderPowerPointPlan>> = [];
   for (const floor of floors) {
     const asset = floor.floor_assets.find((candidate) => candidate.id === floor.active_asset_id);
@@ -63,15 +82,18 @@ async function makePowerPoint({ walkthroughId, title, floors, buildFloor }: {
       plans.push(await renderPowerPointImage(floorAssetFileProxyUrl(asset), planName, heic));
     }
   }
-  const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut);
+  const bytes = await buildPowerPoint(title, plans, nodes, nodePhotos.photos, nodePhotos.leftOut, walkNote);
+  if (notSent) showToast(notSent, "warn");
   return { bytes, name: officeFileName(title, ".pptx"), contentType: PPTX_FILE_TYPE };
 }
 
 async function makeWorkbook(walkthroughId: string): Promise<WalkFile> {
+  const notSent = await sendWorkFirst(walkthroughId);
   const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list?format=xlsx`);
   if (!response.ok || !response.headers.get("Content-Type")?.startsWith(XLSX_CONTENT_TYPE)) {
     throw new Error("Could not make the Excel file. Try again.");
   }
+  if (notSent) showToast(notSent, "warn");
   return {
     bytes: new Uint8Array(await response.arrayBuffer()),
     name: fileNameFrom(response.headers.get("Content-Disposition")) ?? "Node list.xlsx",
@@ -83,20 +105,22 @@ async function makeWorkbook(walkthroughId: string): Promise<WalkFile> {
  * Makes the open walk's files, for Export and for the two cloud saves: the
  * marked-up PDF, the PowerPoint and the Excel node list.
  */
-export function useWalkFiles({ walkthroughId, title, floors, activeFloorId }: {
+export function useWalkFiles({ walkthroughId, title, floors, activeFloorId, finishWhenClosed }: {
   walkthroughId: string;
   title: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
+  /** The file still arrives after the menu that asked for it has closed. */
+  finishWhenClosed?: boolean;
 }) {
-  const pdf = usePdfExport({ walkthroughId, title, floors, activeFloorId });
+  const pdf = usePdfExport({ walkthroughId, title, floors, activeFloorId, finishWhenClosed });
 
   async function make(format: WalkFileFormat): Promise<WalkFile> {
     if (format === "xlsx") return makeWorkbook(walkthroughId);
     if (format === "pptx") {
-      return makePowerPoint({ walkthroughId, title, floors, buildFloor: (floorId) => pdf.exportActiveFloor("build", floorId) });
+      return makePowerPoint({ walkthroughId, title, floors, buildFloor: (floorId) => pdf.exportActiveFloor("slides", floorId) });
     }
-    const built = await pdf.exportActiveFloor("build", undefined, { marks: "annotated", pages: null });
+    const built = await pdf.exportActiveFloor("save", undefined, { marks: "annotated", pages: null });
     if (!built) throw new Error(pdf.lastFailure() ?? "Could not make the PDF. Try again.");
     return { bytes: new Uint8Array(await built.blob.arrayBuffer()), name: built.fileName, contentType: PDF_CONTENT_TYPE };
   }

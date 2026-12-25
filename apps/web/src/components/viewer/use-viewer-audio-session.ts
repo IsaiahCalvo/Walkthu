@@ -60,6 +60,12 @@ export function useViewerAudioSession({
   const [activeRecordingPausedAt, setActiveRecordingPausedAt] = useState<
     string | null
   >(initialActiveRecording?.paused_at ?? null);
+  // When a recording started on this screen; see live-take-clock for its time.
+  const [activeStartedAt, setActiveStartedAt] = useState<string | null>(null);
+  const changeActiveRecordingId = useCallback((recordingId: string | null) => {
+    setActiveRecordingId(recordingId);
+    setActiveStartedAt(recordingId === null ? null : new Date().toISOString());
+  }, []);
   const activeRecordingIdAtLoad = useRef(initialActiveRecording?.id ?? null);
   // Several devices on one walk (flag multi-device-recording): a
   // recording another device is making is not this device's to pause or
@@ -111,14 +117,18 @@ export function useViewerAudioSession({
     activeRecordingId === null
       ? null
       : {
-          ...(initialActiveRecording ?? {
-            id: activeRecordingId,
-            duration_ms: null,
-            storage_path: null,
-            started_at: "",
-            ended_at: null,
-            paused_duration_ms: 0,
-          }),
+          // Only the recording that is live now: a walk opened during an
+          // older one kept that one's id and start here.
+          ...(initialActiveRecording?.id === activeRecordingId
+            ? initialActiveRecording
+            : {
+                id: activeRecordingId,
+                duration_ms: null,
+                storage_path: null,
+                started_at: activeStartedAt ?? "",
+                ended_at: null,
+                paused_duration_ms: 0,
+              }),
           paused_at: activeRecordingPausedAt,
         };
 
@@ -175,7 +185,7 @@ export function useViewerAudioSession({
     hasActiveRecording: activeRecordingId !== null,
     mergedAudioRecordings,
     latestCompletedRecording,
-    setActiveRecordingId,
+    setActiveRecordingId: changeActiveRecordingId,
     handleActiveRecordingPausedChange,
     handleRecordingCompleted,
     handleDeleteRecording,

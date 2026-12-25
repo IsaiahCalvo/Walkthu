@@ -44,6 +44,7 @@ import { usePhoneDockStart } from "./phone-dock-store";
 import { recordingRoom } from "@walkthrough/shared";
 import { recordingBitsPerSecond } from "@/lib/recording-quality";
 import { useDeviceRecording } from "./use-device-recording";
+import { clearLiveTake, setLiveTake } from "./live-take-clock";
 import { createPortal } from "react-dom";
 
 // A server action that can't reach the server rejects. Inside a transition
@@ -272,6 +273,26 @@ export function RecordingToggle({
     return () => window.removeEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
   }, []);
 
+  // A crash leaves its take open on the server, so this screen first shows it
+  // as another screen's. Once this device has saved that take it is over:
+  // Start comes back without a press on End it (KAL-1005).
+  const clearSavedTakeRef = useRef<(recordingId: string) => void>(() => {});
+  useEffect(() => {
+    clearSavedTakeRef.current = (recordingId) => {
+      if (!elsewhere || recordingId !== activeRecordingId) return;
+      onActiveRecordingChange(null);
+      onActiveRecordingPausedChange(false);
+    };
+  });
+  useEffect(() => {
+    function onUploaded(event: Event) {
+      const id = (event as CustomEvent<PendingRecordingUploadedDetail>).detail?.recordingId;
+      if (id) clearSavedTakeRef.current(id);
+    }
+    window.addEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+    return () => window.removeEventListener(PENDING_RECORDING_UPLOADED_EVENT, onUploaded);
+  }, []);
+
   const syncServerStepsRef = useRef(syncServerSteps);
   useEffect(() => {
     syncServerStepsRef.current = syncServerSteps;
@@ -297,6 +318,7 @@ export function RecordingToggle({
       const recordingId = liveRecordingIdRef.current;
       if (!handle || !recordingId) return;
       recorderRef.current = null;
+      clearLiveTake(recordingId);
       const walkthrough = walkthroughIdRef.current;
       const endedAt = new Date().toISOString();
       const offlineTake = offlineTakeRef.current;
@@ -567,6 +589,17 @@ export function RecordingToggle({
       startedAtMsRef.current = nowMs;
       pausedAccumMsRef.current = 0;
       pauseStartedAtMsRef.current = null;
+      setLiveTake({
+        walkthroughId,
+        recordingId: result.recordingId,
+        elapsedMs: () =>
+          elapsedRecordingMs({
+            startedAtMs: startedAtMsRef.current,
+            pausedAccumMs: pausedAccumMsRef.current,
+            pauseStartedAtMs: pauseStartedAtMsRef.current,
+            nowMs: Date.now(),
+          }),
+      });
       setElapsedMs(0);
       setOwnTakeId(result.recordingId);
       onActiveRecordingChange(result.recordingId);
@@ -614,6 +647,7 @@ export function RecordingToggle({
     setError(null);
     setErrorTone("danger");
     const completedRecordingId = activeRecordingId;
+    clearLiveTake(completedRecordingId);
     const startedAt = startedAtRef.current;
     startedAtRef.current = null;
     // Stop capture at the press, not when the server answers (#573): a slow

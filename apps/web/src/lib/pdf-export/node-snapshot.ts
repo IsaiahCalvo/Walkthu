@@ -154,6 +154,7 @@ export async function fetchConfirmedFloorNodeSnapshot({
   signal,
   byteBudget,
   includeNotes = false,
+  knownCategories = [],
 }: {
   transport: PdfExportSnapshotTransport;
   walkthroughId: string;
@@ -161,6 +162,8 @@ export async function fetchConfirmedFloorNodeSnapshot({
   signal: AbortSignal;
   byteBudget?: PdfExportSnapshotByteBudget;
   includeNotes?: boolean;
+  /** The open walk's Categories: a guest can't read the owner's from the database. */
+  knownCategories?: readonly RawNodeTypeRow[];
 }): Promise<FloorExportNodeRecord[]> {
   if (!isUuid(walkthroughId) || !isUuid(floorId)) {
     throw new PdfExportError("The active PDF identity is invalid.");
@@ -236,7 +239,7 @@ export async function fetchConfirmedFloorNodeSnapshot({
   throwIfPdfExportAborted(signal);
 
   const nodeTypeById = new Map<string, { name: string | null; color: string }>();
-  for (const row of nodeTypeRows) {
+  for (const row of [...knownCategories, ...nodeTypeRows]) {
     if (!isRecord(row)) continue;
     const typed = row as RawNodeTypeRow;
     if (typeof typed.id !== "string") continue;

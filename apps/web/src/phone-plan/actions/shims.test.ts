@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { bridgeReply, parseWebToNative } from "@walkthrough/shared";
 import { createPhonePlanBridge, setPhonePlanBridgeForTests } from "../bridge";
 import { createAnnotationAction, mutateSavedAnnotationsAction } from "./annotation-actions";
-import { createNodeAction, deleteNodeAction, restoreNodeAction, updateNodeAction } from "./node-actions";
+import {
+  createNodeAction,
+  deleteNodeAction,
+  restoreNodeAction,
+  updateNodeAction,
+  upsertNodeNotesAction,
+  upsertWalkthroughNotesAction,
+} from "./node-actions";
 import { attachMediaAction } from "./media-actions";
 import { createClient } from "./supabase-client";
 import { NODE_KEPT, NOT_ON_PHONE_PLAN } from "./shim-result";
@@ -58,6 +65,12 @@ describe("the phone page's server stand-ins", () => {
     await expect(restoreNodeAction({ nodeId: "n" })).resolves.toEqual({ ok: true, updatedAt: "u" });
     expect(seen.map((m) => m.type)).toEqual(["node.move", "node.delete", "node.restore"]);
     await expect(updateNodeAction({ nodeId: "n", title: "x" })).resolves.toEqual({ ok: false, reason: NOT_ON_PHONE_PLAN });
+    // The page's Node code carries the note resend, so the page needs these too (KAL-1005).
+    await expect(upsertNodeNotesAction({ nodeId: "n", text: "x" })).resolves.toEqual({ ok: false, reason: NOT_ON_PHONE_PLAN });
+    await expect(upsertWalkthroughNotesAction({ walkthroughId: "w", text: "x" })).resolves.toEqual({
+      ok: false,
+      reason: NOT_ON_PHONE_PLAN,
+    });
   });
 
   it("waits on native's question for a Node delete, and takes Keep as no error", async () => {

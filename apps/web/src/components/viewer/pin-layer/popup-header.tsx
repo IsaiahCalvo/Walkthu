@@ -16,10 +16,10 @@ import {
   writeDraft,
 } from "./pin-draft-persistence";
 import { isUnreachable } from "@/lib/server-reach";
-import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
 import { useTrackNodeStep } from "./use-node-history";
-import { useTitleEditBaseline } from "./use-title-edit-baseline";
+import { useTagSaves } from "./use-tag-saves";
+import { useKeepTagSelected, useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 
@@ -48,7 +48,9 @@ export function PopupHeader({
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
   const trackNodeStep = useTrackNodeStep();
-  const titleBaseline = useTitleEditBaseline(initialTitle);
+  const titleBaseline = useTitleEditBaseline(initialTitle, nodeId);
+  const tagSaves = useTagSaves(walkthroughId, nodeId, titleBaseline);
+  useKeepTagSelected(inputRef, titleKey);
 
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => {
@@ -68,17 +70,15 @@ export function PopupHeader({
     titleKey !== titleState.titleKey
   ) {
     const sameTitleDraft = titleKey === titleState.titleKey;
-    if (!sameTitleDraft && titleFocused) {
-      writeDraft(titleKey, titleState.name);
-      clearDraft(titleState.titleKey);
-    }
     const draft = readDraft(titleKey);
+    // Focused but not typed in yet: the name the save gave the Node shows.
+    const typing = titleFocused && (sameTitleDraft || draft !== null);
     setTitleState({
       titleKey,
       lastSeenInitial: initialTitle,
       // A new Node gets its real id while its Tag is being typed: keep what
-      // is in the box, as the stand-in's draft holds it, not the new id's.
-      name: titleFocused ? titleState.name : sameTitleDraft ? initialTitle : draft ?? initialTitle,
+      // is in the box (confirm-placed-node.ts moved its draft along).
+      name: typing ? titleState.name : sameTitleDraft ? initialTitle : draft ?? initialTitle,
       focusedPreviousTitle:
         titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
       showDraftIndicator: !sameTitleDraft && draft !== null && isRestoredDraft(titleKey),
@@ -107,10 +107,11 @@ export function PopupHeader({
       focusedPreviousTitle: null,
     }));
     writeDraft(titleKey, v);
+    tagSaves.typed(v);
     // 03.5-09 polish: optimistic title update on every keystroke so popup
     // close/expand + reopen, and sidebar swap, all reflect the latest typed
-    // title before the server round-trip completes. Server save still
-    // fires on blur via saveNodeChange below.
+    // title before the server round-trip completes. The server gets it on a
+    // pause in typing and on blur (tag-saves.ts).
     dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: v });
   }
 
@@ -126,10 +127,12 @@ export function PopupHeader({
         name: initialTitle,
         focusedPreviousTitle: null,
       }));
+      tagSaves.forget();
       clearDraft(titleKey);
       return;
     }
     if (trimmed === baseline.trim()) {
+      tagSaves.takeBack(baseline);
       if (initialTitle !== baseline) {
         dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
       }
@@ -138,6 +141,7 @@ export function PopupHeader({
       return;
     }
     if (trimmed.length === 0) {
+      tagSaves.takeBack(baseline);
       // Don't allow untitled nodes. Revert to the server auto-name.
       setTitleState((current) => ({
         ...current,
@@ -156,9 +160,7 @@ export function PopupHeader({
       // the server dropped it ("Node not found"). The outbox holds it until
       // the Node has its real id, and keeps it while offline (KAL-684). (A
       // rejection left to the transition would close the viewer.)
-      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }, { title: savedTitle }).catch(
-        () => null,
-      );
+      const result = await tagSaves.finish(trimmed, savedTitle).catch(() => null);
       // Unreachable and not kept by the outbox: keep the typed title and its
       // draft; draft-resend.ts sends it once the connection is back.
       if (!result || isUnreachable(result)) return null;

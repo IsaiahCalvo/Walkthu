@@ -34,6 +34,7 @@ export const NODE_LIST_COLUMNS = [
   "Audio clips",
   "Talked about at",
   "What was said",
+  "Updated",
 ] as const;
 
 const MAX_CELL_CHARS = 4_000;
@@ -47,6 +48,8 @@ export type NodeListInput = Pick<
   /** Current walkthrough name; used for the Plan column on single-plan walks after rename (#376). */
   walkthroughName?: string;
   transcriptCues: Pick<TranscriptCueRecord, "start_ms" | "end_ms" | "text">[];
+  /** Whose clock Updated is told in; UTC, and marked so, when it is not known. */
+  timeZone?: string | null;
 };
 
 function tipTapText(node: unknown): string {
@@ -135,6 +138,20 @@ export function nodeListPageNumbers(
 // "Node 2" before "Node 10", and C-1-02 before C-1-10.
 const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
+/** 2026-12-24 02:37: reads at a glance, sorts, and Excel takes it as a date. */
+export function readableTime(iso: string, timeZone?: string | null) {
+  const time = new Date(iso);
+  if (Number.isNaN(time.getTime())) return "";
+  const written = (zone: string) =>
+    new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeStyle: "short", timeZone: zone }).format(time);
+  try {
+    if (timeZone) return written(timeZone);
+  } catch {
+    // Not a time zone.
+  }
+  return `${written("UTC")} UTC`;
+}
+
 export function buildNodeListRows(
   input: NodeListInput,
   mapRow: (node: NodeListInput["nodes"][number], row: string[], index: number) => string[] = (_, row) => row,
@@ -204,6 +221,7 @@ export function buildNodeListRows(
         .map((range) => `${formatClock(range.start_ms)}–${formatClock(rangeEnd(range))}`)
         .join("; "),
       clip(said),
+      readableTime(node.updated_at, input.timeZone),
     ], index);
   });
 }

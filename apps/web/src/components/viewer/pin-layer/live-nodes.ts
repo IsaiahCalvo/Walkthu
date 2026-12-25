@@ -108,7 +108,9 @@ export function applyLiveNodes<S extends LiveState>(state: S, rows: readonly Liv
     // Two reads can cross: the older one never wins.
     if (before && Date.parse(before.node.updated_at) > Date.parse(node.updated_at)) continue;
     changed = true;
-    liveNodes.set(node.id, row);
+    // The spot in the recording comes with the drop or the walk, not this read.
+    const droppedAtMs = optimisticNodes.get(node.id)?.droppedAtMs ?? before?.node.droppedAtMs;
+    liveNodes.set(node.id, droppedAtMs == null ? row : { ...row, node: { ...node, droppedAtMs } });
     // A Node placed on this page now has its row.
     optimisticNodes.delete(node.id);
     if (deleted) {

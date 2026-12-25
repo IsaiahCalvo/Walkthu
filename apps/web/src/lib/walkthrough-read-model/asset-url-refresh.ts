@@ -4,6 +4,7 @@ import {
   missingSignedStorageUrl,
   type SignedStorageUrl,
 } from "./storage-urls";
+import { signOwnerCategoryIcons } from "./owner-categories";
 import type { FloorAssetRecord } from "./types";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -84,10 +85,17 @@ export async function refreshWalkthroughAssetUrls({
     ),
   );
 
+  // Icons of the owner's own Categories, which a guest can't read.
+  const ownerIcons = await signOwnerCategoryIcons({
+    supabase,
+    walkthroughId,
+    storagePaths: requestedPaths.filter((path) => !allowedPaths.has(path)),
+  });
+
   return {
     urls: requestedPaths.map((storagePath) => ({
       storagePath,
-      ...(signedUrls.get(storagePath) ?? missingSignedStorageUrl()),
+      ...(signedUrls.get(storagePath) ?? ownerIcons.get(storagePath) ?? missingSignedStorageUrl()),
     })),
   };
 }

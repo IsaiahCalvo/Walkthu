@@ -254,6 +254,22 @@ async function looseSurveyDocuments(userId: string, columns: string, head = fals
     .order("id");
 }
 
+/**
+ * Why the database refused a new project, when the plan is the reason. Its
+ * row rule holds the limit (one project on Free) and says only "refused".
+ */
+async function projectLimitReason(
+  db: ReturnType<Awaited<ReturnType<typeof createClient>>["schema"]>,
+  userId: string,
+): Promise<string | null> {
+  const [limit, count] = await Promise.all([
+    db.rpc("get_project_limit", { p_user_id: userId }),
+    db.rpc("get_active_project_count", { p_user_id: userId }),
+  ]);
+  if (limit.error || count.error || typeof limit.data !== "number" || Number(count.data) < limit.data) return null;
+  return `Your plan allows ${limit.data} active ${limit.data === 1 ? "project" : "projects"}.`;
+}
+
 export async function POST(request: Request): Promise<Response> {
   const user = await signedInUser();
   if (user instanceof Response) return user;
@@ -272,11 +288,10 @@ export async function POST(request: Request): Promise<Response> {
     if (taken.data?.length) return NextResponse.json({ error: PROJECT_NAME_TAKEN }, { status: 409, headers });
     const { data, error } = await db.from("projects").insert({ name, user_id: user.id })
       .select("id,name").single();
-    // The row rule on projects counts them against the plan.
-    if (error?.code === "42501") {
-      return NextResponse.json({ error: "You've reached the limit of projects on your plan." }, { status: 403, headers });
+    if (error) {
+      const reason = error.code === "42501" ? await projectLimitReason(db, user.id) : null;
+      return reason ? NextResponse.json({ error: reason }, { status: 409, headers }) : fail(502);
     }
-    if (error) return fail(502);
     return NextResponse.json({ ...data, role: "owner" }, { headers });
   }
 

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { safeHttpsUrl } from "@/lib/safe-https-url";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useCloudFilesOn } from "@/lib/use-cloud-files";
 import type { WalkFileFormat } from "@/lib/walk-file-formats";
 import { CloudUploadRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { useWalkFiles } from "./use-walk-files";
@@ -24,7 +24,7 @@ export function SaveToOneDriveItem({ walkthroughId, floors, activeFloorId, title
   activeFloorId: string | null;
   title: string;
 }) {
-  const on = useWebFeatureOn("onedrive");
+  const on = useCloudFilesOn();
   const files = useWalkFiles({ walkthroughId, title, floors, activeFloorId });
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<{ name: string; webUrl: string | null; place: string } | null>(null);

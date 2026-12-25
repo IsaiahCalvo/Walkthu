@@ -1,37 +1,48 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { saveBlob } from "./export-download";
+import { isExportRunning, startRunningExport, tellExportFailed, useIsExportRunning } from "./running-exports";
 import { PresentationRowIcon, SHARE_MENU_ROW } from "./share-menu-icons";
 import { useWalkFiles } from "./use-walk-files";
 import { failureWords } from "@/vendor/survey-home/failureWords.js";
+import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
 
 export function ExportPowerPointItem({ walkthroughId, title, floors, activeFloorId, onDone }: {
   walkthroughId: string;
   title: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
-  onDone: (fileName: string) => void;
+  /** Closes the menu. The deck still arrives when the menu was closed before it was made. */
+  onDone: () => void;
 }) {
-  const files = useWalkFiles({ walkthroughId, title, floors, activeFloorId });
-  const pending = useRef(false);
-  const [busy, setBusy] = useState(false);
+  const files = useWalkFiles({ walkthroughId, title, floors, activeFloorId, finishWhenClosed: true });
+  const runningKey = `pptx:${walkthroughId}`;
+  const busy = useIsExportRunning(runningKey);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const [error, setError] = useState("");
 
   async function run() {
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
+    if (isExportRunning(runningKey)) return;
+    const over = startRunningExport(runningKey);
     setError("");
     try {
       const { bytes, name, contentType } = await files.make("pptx");
       saveBlob(new Blob([new Uint8Array(bytes)], { type: contentType }), name);
-      onDone(name);
+      showToast(`Exported ${name}`, "success");
+      if (mounted.current) onDone();
     } catch (caught) {
-      setError(failureWords("Could not export PowerPoint.", caught));
+      const words = failureWords("Could not export PowerPoint.", caught);
+      if (mounted.current) setError(words);
+      else tellExportFailed(words);
     } finally {
-      pending.current = false;
-      setBusy(false);
+      over();
     }
   }
 

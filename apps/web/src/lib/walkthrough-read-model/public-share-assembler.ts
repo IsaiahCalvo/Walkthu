@@ -18,6 +18,7 @@ import {
   type RawNode,
   type RawNote,
 } from "./details-mappers";
+import type { PublicShareCategoryRow } from "./public-share-categories";
 import type { StorageUrlSigner } from "./storage-urls";
 import {
   mapImportedPdfAnnotationEditsByAssetPage,
@@ -29,6 +30,7 @@ import type {
   AudioRecordingRecord,
   FloorAssetRecord,
   FloorRecord,
+  NodeTypeRecord,
   TranscriptRecord,
   WalkthroughDetails,
 } from "./types";
@@ -65,6 +67,11 @@ export type PublicShareNodeRow = {
   updated_at: string;
   node_type_id?: string | null;
   created_during_recording_id?: string | null;
+  /** Added by withCategoriesAndPlaces; the share function doesn't return them. */
+  building?: string | null;
+  wing?: string | null;
+  floor_label?: string | null;
+  location?: string | null;
 };
 
 export type PublicShareMediaRow = {
@@ -104,6 +111,8 @@ export type PublicShareRows = {
   actionItems: ActionItemRecord[] | null;
   importedPdfAnnotationEdits?: RawImportedPdfAnnotationEdit[];
   annotations?: RawAnnotation[];
+  /** The Categories these Nodes use; added by withCategoriesAndPlaces. */
+  categories?: PublicShareCategoryRow[];
 };
 
 export type PublicShareBundleRow = {
@@ -200,9 +209,20 @@ export async function assemblePublicShareDetails({
   const rows = withoutHiddenPages(bundleRows);
   const recordingsList: AudioRecordingRecord[] = [];
   const recordingStartedAtById = recordingStartedAtMap(recordingsList);
-  const nodes = mapNodes(toRawNodes(rows.nodes), recordingStartedAtById);
-  const [floors, mediaAssets] = await Promise.all([
+  const placeById = new Map((rows.nodes ?? []).map((row) => [row.id, row]));
+  const nodes = mapNodes(toRawNodes(rows.nodes), recordingStartedAtById).map((node) => {
+    const place = placeById.get(node.id);
+    return {
+      ...node,
+      building: place?.building ?? null,
+      wing: place?.wing ?? null,
+      floorLabel: place?.floor_label ?? null,
+      location: place?.location ?? null,
+    };
+  });
+  const [floors, nodeTypes, mediaAssets] = await Promise.all([
     signPublicShareFloors(rows.floors, signer),
+    signPublicShareCategories(rows, signer),
     mapMedia(
       toRawMedia(rows.mediaAssets),
       recordingStartedAtById,
@@ -240,7 +260,7 @@ export async function assemblePublicShareDetails({
     floors,
     shares: [],
     nodes,
-    nodeTypes: [],
+    nodeTypes,
     templates: [],
     mediaAssets,
     notes,
@@ -311,6 +331,32 @@ function mapPublicShareAnnotationsByPage(
     if (shown.length > 0) filtered[pageKey] = shown;
   }
   return filtered;
+}
+
+/** The icon goes out as a link only, so its stored path stays on the server. */
+async function signPublicShareCategories(
+  rows: PublicShareRows,
+  signer: Pick<StorageUrlSigner, "signedMediaUrl">,
+): Promise<NodeTypeRecord[]> {
+  return Promise.all(
+    (rows.categories ?? []).map(async (row) => ({
+      id: row.id,
+      template_id: null,
+      walkthrough_id: rows.walkthrough.id,
+      name: row.name,
+      color: row.color,
+      fill_color: row.fill_color,
+      text_color: row.text_color,
+      glyph: row.glyph,
+      icon_storage_path: null,
+      icon_mode: row.icon_mode,
+      icon_offset_x: row.icon_offset_x,
+      icon_offset_y: row.icon_offset_y,
+      icon_scale: row.icon_scale,
+      sort_order: row.sort_order,
+      iconSignedUrl: row.icon_storage_path ? await signer.signedMediaUrl(row.icon_storage_path) : null,
+    })),
+  );
 }
 
 async function signPublicShareFloors(

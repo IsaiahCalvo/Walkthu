@@ -487,7 +487,7 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "OPTIMISTIC_NODE_CONFIRMED": {
       return {
         ...state,
-        ...confirmOptimisticNode(state, action.tempId, action.node),
+        ...confirmOptimisticNode(state, action.tempId, action.node, state.sidebarPinId),
         ...carryStandInWork(state, action.tempId, action.node.id),
       };
     }

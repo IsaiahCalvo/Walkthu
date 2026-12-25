@@ -77,7 +77,7 @@ export async function GET(
   }
   // The read model leaves places out while the `suite` flag is off, though they
   // are saved all the same, so a file that has columns for them reads them here.
-  const nodes = details.pageLocations || format === "summary" ? details.nodes : withSuiteFields(
+  const nodes = details.pageLocations ? details.nodes : withSuiteFields(
     details.nodes,
     (await loadSuiteFields({ supabase: await createClient(), walkthroughId: id })).nodeFields,
   );
@@ -92,11 +92,13 @@ export async function GET(
     nodeNotes: details.nodeNotes,
     audioRanges: details.audioRanges,
     transcriptCues,
+    // The clock of the person downloading, as the host reads it from their network.
+    timeZone: request.headers.get("x-vercel-ip-timezone"),
   };
   if (format === "summary") {
     const summaries = buildNodeListRows(input, (node, row) => [node.id, ...row])
-      .map(([id, name, category, plan, page, , , , , , , notes]) => ({
-        id, name, category, plan, page, notes,
+      .map(([id, name, category, plan, page, building, wing, floor, location, , , notes]) => ({
+        id, name, category, plan, page, building, wing, floor, location, notes,
       }));
     return Response.json(summaries, { headers: { "Cache-Control": "private, no-store" } });
   }

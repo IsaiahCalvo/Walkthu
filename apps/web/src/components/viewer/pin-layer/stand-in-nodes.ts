@@ -6,24 +6,17 @@ import {
   type PendingNodeChange,
 } from "./node-change-outbox";
 import { getPendingNode, keepPendingNode, removePendingNodeRecord, type PendingNode } from "./node-outbox";
+import { noteSavedNode, savedNodeId } from "./saved-node-ids";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
+
+export { noteSavedNode, savedNodeId };
 
 /**
  * A Node has a stand-in id until the server has saved it, which offline can
  * take hours. Undo steps made meanwhile name the stand-in, so they need its
  * saved id later, and a stand-in that was deleted has to be able to come back.
  */
-const savedIds = new Map<string, string>();
 const setAside = new Map<string, { node?: PendingNode; change?: PendingNodeChange }>();
-
-export function noteSavedNode(tempId: string, nodeId: string) {
-  savedIds.set(tempId, nodeId);
-}
-
-/** The id the server knows a Node by, or its stand-in id while it has none. */
-export function savedNodeId(nodeId: string): string {
-  return savedIds.get(nodeId) ?? nodeId;
-}
 
 /** Deletes a Node. One not saved yet is only set aside, never sent. */
 export async function deleteNodeOrStandIn(walkthroughId: string, nodeId: string): Promise<boolean> {

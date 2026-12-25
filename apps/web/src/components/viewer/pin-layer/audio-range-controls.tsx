@@ -6,19 +6,24 @@
 // affordances:
 //
 // 1. While `activeRecording !== null`, expose a "Mark Audio Range" toggle.
-//    First click captures the current `(now - started_at)` ms as the open
-//    range's start_ms (held in local state). Second click captures end_ms
+//    First click captures how far into the recording it is now (pauses left
+//    out, see live-take-clock) as the open range's start_ms (held in local
+//    state). Second click captures end_ms
 //    and writes the range via `attachNodeAudioRangeAction`. While the
 //    range is open the button reads "End Audio Range" with a small red
 //    recording dot.
 //
 // 2. When `latestCompletedRecording` exists OR `activeRecording` exists with
 //    closed ranges, render the existing `audio_ranges` rows for this pin as
-//    chips: "0:42 → 1:15 ✕". Tapping the chip calls `onSeekToMs`. The ✕
+//    chips: "0:42 → 1:15 ✕". Pressing the chip plays
+//    that recording from the start of the range, once it has ended. The ✕
 //    soft-deletes via `deleteAudioRangeAction`.
 //
-// 3. When neither active nor completed recording exists, show a small
-//    disabled hint: "Start a walkthrough to attach audio to this node."
+// 3. A Node dropped during a recording says when ("Dropped at 3:04") and
+//    plays from there once that recording has ended.
+//
+// 4. With none of these, show a small hint: "Start a walkthrough to attach
+//    audio to this node."
 //
 // All meaningful state changes emit `[audio-range:*]` console seams per
 // `feedback_debug_when_asking_test.md` so the next Ctrl+Shift+L dump can
@@ -34,7 +39,11 @@ import type {
   AudioRangeRecord,
   AudioRecordingRecord,
 } from "@/lib/walkthroughs";
+import { NodeDropMoment, type DropMoment } from "./node-drop-moment";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { recordingOffsetMs } from "../live-take-clock";
 import { useViewerActiveState } from "../viewer-active-state";
+import { useIsReadonly } from "../viewer-mode";
 import {
   showAudioRangeLocally,
   useRecordAudioRangeHistory,
@@ -57,8 +66,8 @@ export type AudioRangeControlsProps = {
   audioRanges: ReadonlyArray<AudioRangeRecord>;
   /** False while full walkthrough audio details are still hydrating after reload (#395). */
   audioLoaded?: boolean;
-  /** Optional seek hook — chip click forwards the start_ms here. */
-  onSeekToMs?: (ms: number) => void;
+  /** Where in the walkthrough's audio this Node was dropped. */
+  dropMoment?: DropMoment | null;
 };
 
 export function AudioRangeControls({
@@ -67,7 +76,7 @@ export function AudioRangeControls({
   latestCompletedRecording,
   audioRanges,
   audioLoaded = true,
-  onSeekToMs,
+  dropMoment = null,
 }: AudioRangeControlsProps) {
   // Local "open range" — held in component state because a range that's open
   // but not yet ended has NO row in audio_ranges yet (we only insert on
@@ -78,33 +87,31 @@ export function AudioRangeControls({
   const [, startTransition] = useTransition();
   const walkthroughId = useViewerActiveState().walkthroughId;
   const recordRangeHistory = useRecordAudioRangeHistory();
+  const readonly = useIsReadonly();
 
   const recordingForRanges =
     latestCompletedRecording ?? activeRecording ?? null;
   const pinRanges = audioRanges.filter((r) => r.node_id === nodeId);
 
-  const startedAt = activeRecording?.started_at;
   const recordingId = activeRecording?.id;
-
-  function nowOffsetMs(): number {
-    if (!startedAt) return 0;
-    const t = Date.parse(startedAt);
-    if (!Number.isFinite(t)) return 0;
-    return Math.max(0, Date.now() - t);
-  }
 
   function handleMarkOrEnd() {
     setError(null);
-    if (!recordingId) return;
+    if (!activeRecording || !recordingId) return;
+    const nowMs = recordingOffsetMs(activeRecording);
+    if (nowMs === null) {
+      setError("The recording is still starting. Try again in a moment.");
+      return;
+    }
 
     if (openRangeStartMs === null) {
-      const startMs = nowOffsetMs();
+      const startMs = nowMs;
       setOpenRangeStartMs(startMs);
       console.log("[audio-range:open]", { nodeId, recordingId, startMs });
       return;
     }
 
-    const endMs = nowOffsetMs();
+    const endMs = nowMs;
     const startMs = openRangeStartMs;
     console.log("[audio-range:close]", { nodeId, recordingId, startMs, endMs });
     setOpenRangeStartMs(null);
@@ -171,11 +178,20 @@ export function AudioRangeControls({
       rangeId: range.id,
       startMs: range.start_ms,
     });
-    onSeekToMs?.(range.start_ms);
+    if (!walkthroughId) return;
+    dispatchWalkthroughEvent("walkthrough.recording.play", {
+      walkthroughId,
+      recordingId: range.recording_id,
+      ms: range.start_ms,
+    });
   }
 
+  const emptyWords = readonly
+    ? "No walkthrough audio for this node."
+    : "Start a walkthrough to attach audio to this node.";
+
   // ── Empty state — no recording at all ───────────────────────────────────
-  if (!activeRecording && !latestCompletedRecording) {
+  if (!activeRecording && !latestCompletedRecording && !dropMoment) {
     if (!audioLoaded) {
       return (
         <div
@@ -192,7 +208,7 @@ export function AudioRangeControls({
         data-testid="audio-range-controls-empty"
         className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
       >
-        Start a walkthrough to attach audio to this node.
+        {emptyWords}
       </div>
     );
   }
@@ -202,7 +218,11 @@ export function AudioRangeControls({
       data-testid="audio-range-controls"
       className="flex flex-col gap-1 px-1 py-1"
     >
-      {recordingId ? (
+      {dropMoment ? (
+        <NodeDropMoment walkthroughId={walkthroughId} moment={dropMoment} />
+      ) : null}
+
+      {recordingId && !readonly ? (
         <button
           type="button"
           onClick={handleMarkOrEnd}
@@ -238,21 +258,29 @@ export function AudioRangeControls({
               <button
                 type="button"
                 onClick={() => handleChipClick(r)}
-                className="inline-flex items-center gap-1 hover:text-[var(--accent)]"
+                // Still recording: there is no file to play yet.
+                disabled={r.recording_id === recordingId}
+                aria-label={`Play ${formatMmSs(r.start_ms)}${r.end_ms === null ? "" : ` to ${formatMmSs(r.end_ms)}`}`}
+                className="inline-flex items-center gap-1 enabled:hover:text-[var(--accent)] pointer-coarse:min-h-11"
                 data-testid="audio-range-chip-seek"
               >
+                {r.recording_id === recordingId ? null : (
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden>
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                )}
                 {formatMmSs(r.start_ms)} →{" "}
                 {r.end_ms === null ? "…" : formatMmSs(r.end_ms)}
               </button>
-              <button
+              {readonly ? null : <button
                 type="button"
                 aria-label="Delete range"
                 onClick={() => handleDeleteRange(r)}
                 data-testid="audio-range-chip-delete"
-                className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] pointer-coarse:h-11 pointer-coarse:w-11"
               >
                 <CloseIcon size={10} />
-              </button>
+              </button>}
             </span>
           ))}
         </div>
@@ -260,12 +288,12 @@ export function AudioRangeControls({
 
       {/* Between walks with no range on this Node, the section said nothing
           under its heading. */}
-      {!recordingId && !(pinRanges.length > 0 && recordingForRanges) ? (
+      {!recordingId && !dropMoment && !(pinRanges.length > 0 && recordingForRanges) ? (
         <span
           data-testid="audio-range-controls-none"
           className="text-[11px] text-[var(--text-secondary)]"
         >
-          Start a walkthrough to attach audio to this node.
+          {emptyWords}
         </span>
       ) : null}
 

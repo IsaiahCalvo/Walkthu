@@ -27,10 +27,11 @@ import {
   RAIL_OPEN_WIDTH,
   type WorkspaceTab,
 } from "./global-workspace-rail";
-import { GlobalWorkspaceAudioTab } from "./global-workspace-audio-tab";
+import { GlobalWorkspaceAudioTab, type AudioPlayRequest } from "./global-workspace-audio-tab";
 import { GlobalWorkspaceMediaTab } from "./global-workspace-media-tab";
 import { GlobalWorkspaceMeetingNotesTab } from "./global-workspace-meeting-notes-tab";
 import { GlobalWorkspacePendingRecordings } from "./global-workspace-pending-recordings";
+import type { NodeMediaListProps } from "./node-media-list";
 import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
 import { useGlobalWorkspaceNotes } from "./use-global-workspace-notes";
 import { NoteConflictBanner } from "./note-conflict-banner";
@@ -45,6 +46,7 @@ export type GlobalWorkspacePanelProps = {
   notes: NoteRecord | null;
   notesLoaded?: boolean;
   globalMedia: MediaRecord[];
+  onNodes?: NodeMediaListProps;
   recentText?: string | null;
   dispatch: Dispatch<PinLayerAction>;
   toolbarLoadout?: ToolbarLoadout;
@@ -72,6 +74,7 @@ export function GlobalWorkspacePanel({
   notes,
   notesLoaded,
   globalMedia,
+  onNodes,
   recentText,
   dispatch,
   toolbarLoadout,
@@ -110,6 +113,7 @@ export function GlobalWorkspacePanel({
   });
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
+  const [playRequest, setPlayRequest] = useState<AudioPlayRequest | null>(null);
   const activeAudioWorkspaceTab =
     open && (activeTab === "audio" || activeTab === "actions") ? activeTab : null;
   const audioWorkspace = useGlobalWorkspaceAudio({
@@ -124,6 +128,7 @@ export function GlobalWorkspacePanel({
     transcriptCues,
     transcriptInsights,
     actionItems,
+    showRecordingId: playRequest?.recordingId ?? null,
     onDeleteRecording,
     onRestoreRecording,
   });
@@ -142,6 +147,17 @@ export function GlobalWorkspacePanel({
       // shuts as the workspace rises.
       readPhoneDockHub(walkthroughId)?.setOpen(false);
       setActiveTab("media");
+      dispatch({ type: "DRAWER_TOGGLED", force: true });
+    });
+  }, [dispatch, walkthroughId]);
+
+  // "Dropped at 3:04" on a Node: show that recording and play from there.
+  useEffect(() => {
+    return addWalkthroughEventListener("walkthrough.recording.play", ({ detail }) => {
+      if (detail.walkthroughId !== walkthroughId) return;
+      readPhoneDockHub(walkthroughId)?.setOpen(false);
+      setPlayRequest({ recordingId: detail.recordingId, ms: detail.ms });
+      setActiveTab("audio");
       dispatch({ type: "DRAWER_TOGGLED", force: true });
     });
   }, [dispatch, walkthroughId]);
@@ -207,9 +223,11 @@ export function GlobalWorkspacePanel({
       phoneDockShown={dockShown}
       railControls={railControls}
       onOpenChange={(nextOpen) => {
+        setPlayRequest(null);
         dispatch({ type: "DRAWER_TOGGLED", force: nextOpen });
       }}
       onSelectTab={(tabId) => {
+        setPlayRequest(null);
         if (open) {
           setActiveTab(tabId);
         } else {
@@ -257,6 +275,7 @@ export function GlobalWorkspacePanel({
           <GlobalWorkspaceMediaTab
             walkthroughId={walkthroughId}
             globalMedia={globalMedia}
+            onNodes={onNodes}
           />
         ) : null}
 
@@ -265,7 +284,11 @@ export function GlobalWorkspacePanel({
             <div className="px-3 pt-3 empty:hidden">
               <GlobalWorkspacePendingRecordings walkthroughId={walkthroughId} />
             </div>
-            <GlobalWorkspaceAudioTab {...audioWorkspace.audioTab} />
+            <GlobalWorkspaceAudioTab
+              {...audioWorkspace.audioTab}
+              playRequest={playRequest}
+              onPlayRequestStarted={() => setPlayRequest(null)}
+            />
           </>
         ) : null}
 

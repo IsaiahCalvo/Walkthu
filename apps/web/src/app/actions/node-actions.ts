@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
+import { saveNodeDrop, type NodeDrop } from "@/lib/node-drop";
 import {
   NODE_CHANGED_SINCE_DELETE_REASON,
   NODE_MOVED_ELSEWHERE_REASON,
@@ -17,6 +18,7 @@ import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 import { throwOnServerTrouble } from "@/lib/server-trouble";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
+import { isWalkOwnersCategory } from "@/lib/walkthrough-read-model/owner-categories";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/utils/supabase/server";
 import { dbErrorReason } from "@/lib/db-error-reason";
@@ -37,7 +39,7 @@ export type CreateNodeInput = {
    * first send made instead of making a second one.
    */
   clientId?: string;
-};
+} & NodeDrop;
 export type CreateNodeResult =
   | {
       ok: true;
@@ -52,6 +54,8 @@ export type CreateNodeResult =
         nodeTypeId: string | null;
         updatedAt: string;
         createdDuringRecordingId: string | null;
+        /** Where in that recording it was dropped, when the device knew. */
+        droppedAtMs?: number | null;
         // Left out when they could not be read back; see the select below.
       } & Partial<NodeSuiteFields>;
     }
@@ -184,24 +188,33 @@ export async function createNodeAction(
     throwOnServerTrouble(nodeTypeErr);
     if (
       nodeTypeErr ||
-      !nodeType ||
-      (nodeType.walkthrough_id !== null &&
-        nodeType.walkthrough_id !== access.walkthroughId)
+      (nodeType
+        ? nodeType.walkthrough_id !== null && nodeType.walkthrough_id !== access.walkthroughId
+        : !(await isWalkOwnersCategory(access.walkthroughId, input.nodeTypeId)))
     ) {
       return { ok: false, reason: "Category not found." };
     }
   }
 
-  const { data, error } = await supabase.rpc("create_node_with_auto_name", {
-    p_walkthrough_id: access.walkthroughId,
-    p_floor_id: input.floorId,
-    p_owner_id: user.id,
-    p_client_id: clientId ?? randomUUID(),
-    p_page_index: input.pageIndex,
-    p_x_pct: input.xPct,
-    p_y_pct: input.yPct,
-    p_node_type_id: input.nodeTypeId ?? null,
-  });
+  const nodeClientId = clientId ?? randomUUID();
+  const create = (nodeTypeId: string | null) =>
+    supabase.rpc("create_node_with_auto_name", {
+      p_walkthrough_id: access.walkthroughId,
+      p_floor_id: input.floorId,
+      p_owner_id: user.id,
+      p_client_id: nodeClientId,
+      p_page_index: input.pageIndex,
+      p_x_pct: input.xPct,
+      p_y_pct: input.yPct,
+      p_node_type_id: nodeTypeId,
+    });
+  let { data, error } = await create(input.nodeTypeId ?? null);
+  // The database function takes only the placer's own Categories, or the
+  // Company's. Someone else's was checked above, so the Node is made without
+  // it and gets it right after: a refusal here would take the Node off the
+  // plan (KAL-1005).
+  const categoryAfter = Boolean(input.nodeTypeId) && /node type not found/i.test(error?.message ?? "");
+  if (categoryAfter) ({ data, error } = await create(null));
   if (error?.code === "23505" && clientId !== null) {
     // Another send of this Node saved first.
     const earlier = await findNodeByClientId(supabase, access.walkthroughId, clientId);
@@ -212,17 +225,24 @@ export async function createNodeAction(
     return { ok: false, reason: dbErrorReason(error, NODE_SAVE_FAILED) };
   }
   const row = Array.isArray(data) ? data[0] : data;
-  const activeRecording = await findActiveWalkthroughRecording(
-    supabase,
-    row.walkthrough_id,
-  );
-  if (activeRecording) {
-    await supabase
+  if (categoryAfter) {
+    const { data: withCategory } = await supabase
       .from("nodes")
-      .update({ created_during_recording_id: activeRecording.id })
+      .update({ node_type_id: input.nodeTypeId })
       .eq("id", row.id)
-      .eq("walkthrough_id", access.walkthroughId);
+      .eq("walkthrough_id", access.walkthroughId)
+      .select("node_type_id,updated_at")
+      .maybeSingle();
+    // Refused after all: the Node stays, shown with no Category.
+    if (withCategory) Object.assign(row, withCategory);
   }
+  const drop = await saveNodeDrop({
+    supabase,
+    userId: user.id,
+    walkthroughId: access.walkthroughId,
+    nodeId: row.id,
+    drop: input,
+  });
 
   // Best effort: the Node is saved, and a reload shows the values anyway.
   let suiteRow: NodeSuiteRow | null = null;
@@ -252,7 +272,8 @@ export async function createNodeAction(
       walkthroughId: row.walkthrough_id,
       nodeTypeId: row.node_type_id ?? null,
       updatedAt: row.updated_at,
-      createdDuringRecordingId: activeRecording?.id ?? null,
+      createdDuringRecordingId: drop.recordingId,
+      droppedAtMs: drop.droppedAtMs,
       // Unread values are left out, not sent as empty: the placing device
       // keeps the page's values it already showed (#362).
       ...(suiteRow ? nodeSuiteFields(suiteRow) : {}),
@@ -378,9 +399,9 @@ export async function updateNodeAction(
       throwOnServerTrouble(nodeTypeErr);
       if (
         nodeTypeErr ||
-        !nodeType ||
-        (nodeType.walkthrough_id !== null &&
-          nodeType.walkthrough_id !== access.walkthroughId)
+        (nodeType
+          ? nodeType.walkthrough_id !== null && nodeType.walkthrough_id !== access.walkthroughId
+          : !(await isWalkOwnersCategory(access.walkthroughId, input.nodeTypeId)))
       ) {
         return { ok: false, reason: "Category not found." };
       }
