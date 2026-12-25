@@ -1,6 +1,8 @@
 import { sortByStackOrder, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { withCounterNumbers } from "@/lib/counter-marks";
 import { withStampFormat } from "@/lib/stamp-layout";
+import { measureReading } from "@/lib/measure/survey-measure";
+import { strokeMeasureMark } from "@/components/viewer/stroke-layer/measure-tool";
 import { stampBoxPx } from "@/components/viewer/stroke-layer/text-box-layout";
 import {
   takeRedactions,
@@ -250,6 +252,16 @@ function drawnStroke(stroke: CanonicalAnnotationStroke, page: WalkPackagePageInp
   return withStampFormat(stroke, stampBoxPx(stroke, (width * 4) / 3, (height * 4) / 3));
 }
 
+/** What a measurement says on the page ("12'-6\""): Plot has no measuring code of its own to work it out again. */
+function readingOf(stroke: CanonicalAnnotationStroke, page: WalkPackagePageInput): string | null {
+  if (!stroke.measure) return null;
+  const sideways = (page.rotationDeg ?? 0) % 180 !== 0;
+  const [width, height] = sideways ? [page.heightPt, page.widthPt] : [page.widthPt, page.heightPt];
+  const label = strokeMeasureMark(stroke, stroke.points, { width, height }, 4 / 3);
+  const reading = label && measureReading(label);
+  return reading ? reading.reading ?? reading.text : null;
+}
+
 /** The marks as the file carries them, bottom first, and the parts of each page to cut out. */
 function packageMarks(input: WalkPackageInput, pageByKey: ReadonlyMap<string, KvjobPage>, turnOf: (pageId: string) => number) {
   const pageInputs = new Map(input.pages.map((page) => [pageKey(page.floorId, page.pageIndex), page]));
@@ -262,10 +274,14 @@ function packageMarks(input: WalkPackageInput, pageByKey: ReadonlyMap<string, Kv
   return takeRedactions(Object.entries(withCounterNumbers(byPage)).flatMap(([key, marks]) => {
     const page = pageByKey.get(key);
     if (!page) return [];
-    return sortByStackOrder(marks).flatMap((mark) => walkMarkups(
-      { ...mark, stroke: drawnStroke(mark.stroke, pageInputs.get(key)!) },
-      { pageId: page.pageId, pageIdOf: (floorId, pageIndex) => pageByKey.get(pageKey(floorId, pageIndex))?.pageId, turnOf },
-    ));
+    const pageInput = pageInputs.get(key)!;
+    return sortByStackOrder(marks).flatMap((mark) => {
+      const reading = readingOf(mark.stroke, pageInput);
+      return walkMarkups(
+        { ...mark, stroke: drawnStroke(mark.stroke, pageInput) },
+        { pageId: page.pageId, pageIdOf: (floorId, pageIndex) => pageByKey.get(pageKey(floorId, pageIndex))?.pageId, turnOf },
+      ).map((markup) => (reading ? { ...markup, reading } : markup));
+    });
   }));
 }
 
