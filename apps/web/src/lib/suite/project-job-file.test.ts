@@ -63,3 +63,10 @@ it("a link to a page still goes to that page once its document is joined to othe
     { kind: "page", pageId: "P04" }, { kind: "area", pageId: "P03", rect }, { kind: "url", href: "https://example.com" },
   ]);
 });
+
+it("keeps each document's IT closets on their own pages", async () => {
+  const closets = [{ closetId: "n1", name: "MDF", pageId: "P02", position: { x: 0.5, y: 0.5 } }];
+  const blob = await joinJobFiles([await jobFile("w1", "East"), await jobFile("w2", "West", { closets })], { id: "project", name: "Harbor Tower" });
+  const pkg = JSON.parse(await (await JSZip.loadAsync(await blob.arrayBuffer())).file("package.json")!.async("string"));
+  expect(pkg.closets).toEqual([{ ...closets[0], pageId: "P04" }]);
+});

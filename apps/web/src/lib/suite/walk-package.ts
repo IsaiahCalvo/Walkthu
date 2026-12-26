@@ -1,3 +1,4 @@
+import { isClosetName } from "@/lib/suite/closet-names";
 import { sortByStackOrder, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { withCounterNumbers } from "@/lib/counter-marks";
 import { withStampFormat } from "@/lib/stamp-layout";
@@ -20,7 +21,9 @@ import {
  * - Each page shown in the walk is one page of the package, in display order,
  *   each in its own file (`pages/<pageId>.pdf`, pageIndex 0).
  * - Each node WITH a Category is an item with its shared id, Tag (the node's
- *   name), Category and spot. A node with no Category stays in Walkthru.
+ *   name), Category and spot. A node with no Category stays in Walkthru, but
+ *   for one named as an IT closet ("MDF", "IDF 2"): it goes in `closets`, a
+ *   list Plot reads and Survey skips (KAL-1010).
  * - `position` is 0 to 1 from the top left of the page with no turn at all.
  *   Walkthru keeps x_pct / y_pct on the page as its PDF shows it, so on a sheet
  *   saved sideways (/Rotate) the spot is turned back here (KAL-1000).
@@ -152,6 +155,15 @@ export type KvjobItem = {
   readonly source: Source & { readonly version: 1 };
 };
 
+/** An IT closet: a node with a closet's name and no Category. */
+export type KvjobCloset = {
+  readonly closetId: string;
+  readonly name: string;
+  readonly pageId: string;
+  readonly position: { readonly x: number; readonly y: number };
+  readonly location?: string;
+};
+
 export type KvjobMedia = {
   readonly mediaId: string;
   readonly kind: "photo" | "video" | "audio";
@@ -185,6 +197,7 @@ export type KvjobPackage = {
   };
   readonly pages: readonly KvjobPage[];
   readonly items: readonly KvjobItem[];
+  readonly closets?: readonly KvjobCloset[];
   readonly annotations: readonly WalkMarkup[];
   readonly media: readonly KvjobMedia[];
   readonly notes?: readonly string[];
@@ -309,13 +322,16 @@ export function buildWalkPackage(input: WalkPackageInput): {
     categoryName: string;
     categoryEntryId: string | undefined;
   }> = [];
+  const closets: KvjobCloset[] = [];
   let plainNodes = 0;
   let noPage = 0;
   for (const node of input.nodes) {
     const category = node.nodeTypeId ? categoryById.get(node.nodeTypeId) : undefined;
     const categoryName = packageCategoryName(category);
     if (!category || !categoryName) {
-      plainNodes += 1;
+      const on = isClosetName(node.title) ? pageByKey.get(pageKey(node.floorId, node.pageIndex)) : undefined;
+      if (on) closets.push(closetOf(node, on));
+      else plainNodes += 1;
       continue;
     }
     const page = pageByKey.get(pageKey(node.floorId, node.pageIndex));
@@ -369,6 +385,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
     },
     pages,
     items,
+    ...(closets.length ? { closets } : {}),
     annotations: marks.kept,
     media: media.map(({ nodeId: _nodeId, ...entry }) => entry),
     ...(notes.length ? { notes } : {}),
@@ -449,6 +466,17 @@ function mediaOf(
     });
   }
   return out;
+}
+
+function closetOf(node: WalkPackageNodeInput, page: KvjobPage): KvjobCloset {
+  const location = text(node.location);
+  return {
+    closetId: node.id,
+    name: node.title.trim(),
+    pageId: page.pageId,
+    position: { x: unit(node.xPct), y: unit(node.yPct) },
+    ...(location ? { location } : {}),
+  };
 }
 
 function itemOf(
