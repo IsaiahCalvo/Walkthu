@@ -37,7 +37,12 @@ function userClient(rpcResult: { data: unknown; error: unknown }, documents: { a
   const from = (table: string) => {
     const builder: Record<string, unknown> = {};
     let activeOnly = false;
-    for (const name of ["select", "eq", "in", "not"]) builder[name] = () => builder;
+    for (const name of ["select", "eq", "in", "not", "order", "ilike", "limit"]) builder[name] = () => builder;
+    let page: [number, number] | null = null;
+    builder.range = (start: number, end: number) => {
+      page = [start, end];
+      return builder;
+    };
     builder.is = (column: string, value: unknown) => {
       if (column === "archived_at" && value === null) activeOnly = true;
       return builder;
@@ -48,7 +53,7 @@ function userClient(rpcResult: { data: unknown; error: unknown }, documents: { a
       return { error: null };
     };
     builder.then = (resolve: (value: unknown) => unknown) =>
-      resolve({ data: tables[table], error: null, count: activeOnly ? documents.filter((row) => !row.archived_at).length : documents.length });
+      resolve({ data: page ? (tables[table] as unknown[]).slice(page[0], page[1] + 1) : tables[table], error: null, count: activeOnly ? documents.filter((row) => !row.archived_at).length : documents.length });
     return builder;
   };
   return { client: { from, rpc }, inserts, rpc };
@@ -78,7 +83,7 @@ function adminClient(floorRows: unknown[] = []) {
       const builder: Record<string, unknown> = {};
       for (const name of ["select", "is"]) builder[name] = () => builder;
       builder.limit = async () => ({ data: table === "floors" ? floorRows : [], error: null });
-      builder.maybeSingle = async () => ({ data: { id: "copy" }, error: null });
+      builder.maybeSingle = async () => ({ data: { name: "Collier NYC (Copy)" }, error: null });
       let deleting = false;
       builder.delete = () => {
         deleting = true;
@@ -120,6 +125,25 @@ describe("duplicateWalkthroughAction", () => {
     expect(user.rpc).toHaveBeenCalledWith("duplicate_walkthrough", expect.objectContaining({ p_source_walkthrough_id: sourceId }));
     expect(assertWalkthroughStorageAvailable).toHaveBeenCalledWith(expect.objectContaining({ additionalBytes: 1000 }));
     expect(admin.removed).toEqual([]);
+  });
+
+  it("copies every Node of a walk with more than 1,000", async () => {
+    const few = tables.nodes;
+    tables.nodes = [
+      ...Array.from({ length: 1200 }, (_, n) => ({ id: `n${n}`, floor_id: "f1" })),
+      { id: "on-a-deleted-page", floor_id: "gone" },
+    ];
+    const user = userClient({ data: "ECHO", error: null });
+    vi.mocked(createClient).mockResolvedValue(user.client as never);
+    vi.mocked(createSupabaseAdminClient).mockReturnValue(adminClient().client as never);
+    try {
+      expect(await duplicateWalkthroughAction({ walkthroughId: sourceId })).toMatchObject({ ok: true });
+    } finally {
+      tables.nodes = few;
+    }
+    const plan = user.rpc.mock.calls[0][1].p_plan as unknown as { nodes: Record<string, string> };
+    expect(Object.keys(plan.nodes)).toHaveLength(1200);
+    expect(plan.nodes).not.toHaveProperty("on-a-deleted-page");
   });
 
   it("refuses a Viewer before it makes anything (#1065)", async () => {

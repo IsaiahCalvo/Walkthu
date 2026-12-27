@@ -7,6 +7,8 @@ import {
   pageRotations,
   type PageOrderReference,
 } from "@/lib/page-order";
+import type { FormValueRow } from "@/lib/form-values";
+import { writeFormValues } from "@/lib/pdf-export/form-values-export";
 import { drawPagePaper } from "@/lib/pdf-export/page-layout-export";
 import {
   buildWalkPackage,
@@ -25,7 +27,8 @@ import { planDisplayName } from "@/lib/plan-display-name";
 /**
  * Writes a walk's `.kvjob` file (KAL-616): `package.json`, `library.json` and
  * each page shown in the walk as its own one-page PDF, in display order. The
- * drawing goes as uploaded (the walk's marks are not drawn on it); the nodes
+ * drawing goes as uploaded, with what was typed into its form fields (the
+ * walk's marks are not drawn on it); the nodes
  * travel as items. A PNG or JPEG plan becomes a one-page PDF the size of the
  * picture; any other picture (HEIC, WebP) goes as it is. Either way the file
  * says so in `notes`. The photos, videos and recordings of the nodes that travel
@@ -70,6 +73,8 @@ export type WalkPackageZipInput = {
   pageOrder: readonly PageOrderReference[] | null;
   nodes: readonly WalkPackageNodeInput[];
   marks?: readonly WalkPackageMark[];
+  /** What people typed into the PDFs' own form fields. */
+  formValues?: readonly FormValueRow[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations: readonly WalkPackagePageLocation[];
   /** Node photos, videos and recordings, oldest first. */
@@ -174,6 +179,14 @@ async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<P
     if (!source) {
       notes.push(`The drawing for "${floor.name}" could not be read, so its pages are left out.`);
       continue;
+    }
+    const typed = (input.formValues ?? []).filter((row) => row.assetId === asset.id);
+    if (typed.length && source.kind === "pdf") {
+      try {
+        writeFormValues(source.doc, typed);
+      } catch {
+        notes.push(`What was typed into the form in "${floor.name}" could not be added. It stays in Walkthru.`);
+      }
     }
     const count = source.kind === "pdf" ? source.doc.getPageCount() : 1;
     // A walk with one plan names its pages after the walk, so a rename shows (#376).

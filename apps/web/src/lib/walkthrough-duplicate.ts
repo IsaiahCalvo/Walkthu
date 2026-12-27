@@ -36,11 +36,25 @@ export type DuplicatePlan = {
 export const MAX_DUPLICATE_FILES = 1000;
 const MAX_NAME = 200;
 
-/** "Collier NYC" -> "Collier NYC (Copy)", kept within the name limit. */
-export function duplicateName(name: string): string {
-  const suffix = " (Copy)";
-  const base = name.trim() || "Untitled walkthrough";
-  return `${base.slice(0, MAX_NAME - suffix.length).trimEnd()}${suffix}`;
+/** A name without its "(Copy)" endings, so a copy of a copy counts on. */
+export function duplicateStem(name: string): string {
+  const whole = name.trim() || "Untitled walkthrough";
+  return whole.replace(/(?: \(copy(?: \d+)?\))+$/i, "") || whole;
+}
+
+/**
+ * "Collier NYC" -> "Collier NYC (Copy)", or the first free "Collier NYC
+ * (Copy 2)" when that name is taken. Survey's own rule (its
+ * home/cloneDocument.js, copyNameFor). Kept within the name limit.
+ */
+export function duplicateName(name: string, takenNames: readonly string[] = []): string {
+  const stem = duplicateStem(name);
+  const taken = new Set(takenNames.map((entry) => entry.toLowerCase()));
+  for (let n = 1; ; n += 1) {
+    const suffix = n === 1 ? " (Copy)" : ` (Copy ${n})`;
+    const candidate = `${stem.slice(0, MAX_NAME - suffix.length).trimEnd()}${suffix}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
 }
 
 /** New ids that come out the same each time for one seed (a random uuid). */

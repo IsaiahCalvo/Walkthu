@@ -43,6 +43,11 @@ describe("duplicateName", () => {
     expect(long).toHaveLength(200);
     expect(long.endsWith(" (Copy)")).toBe(true);
   });
+
+  it("counts on when the name is taken, and never nests (Copy)", () => {
+    expect(duplicateName("Collier NYC", ["Collier NYC (copy)"])).toBe("Collier NYC (Copy 2)");
+    expect(duplicateName("Collier NYC (Copy)", ["Collier NYC (Copy)", "Collier NYC (Copy 2)"])).toBe("Collier NYC (Copy 3)");
+  });
 });
 
 describe("buildDuplicatePlan", () => {

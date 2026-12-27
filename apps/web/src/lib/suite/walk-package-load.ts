@@ -1,8 +1,10 @@
 import "server-only";
 
+import { isFormValueRow, type FormValueRow } from "@/lib/form-values";
 import { noteToPlainText } from "@/lib/node-list-export";
 import { parsePageOrder } from "@/lib/page-order";
 import { createStorageBlobReader, validStoragePath } from "@/lib/r2/r2-reads";
+import { readCuePages } from "@/lib/transcript-cue-pages";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
@@ -10,6 +12,14 @@ import { packageCategoryName, type WalkPackageMark } from "./walk-package";
 import { activeAsset, type WalkPackageFloor, type WalkPackageZipInput } from "./walk-package-zip";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
+
+type PackageMediaRow = {
+  id: string;
+  node_id: string | null;
+  kind: "photo" | "video" | "audio";
+  captured_at_ms: number;
+  storage_path: string;
+};
 
 const BUCKET = "walkthrough-assets";
 // The same floor read the viewer makes (details.ts); the explicit FK avoids
@@ -39,26 +49,37 @@ export async function loadWalkPackageInput(
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .order("level_index");
-  const nodesQuery = supabase
+  // Read in pages: Supabase cuts each answer at 1,000 rows without an error,
+  // and a big walk's file would leave Nodes and photos out in silence.
+  const readNodes = readCuePages<RawNode>((start, end) => {
+    const query = supabase
       .from("nodes")
       .select(NODE_SELECT)
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
-      .order("updated_at", { ascending: true }).order("id");
-  const notesQuery = supabase.from("notes").select("id,node_id,text")
-    .eq("walkthrough_id", walkthroughId).is("deleted_at", null).not("node_id", "is", null)
-    .order("updated_at", { ascending: true }).order("id");
+      .order("updated_at", { ascending: true }).order("id").range(start, end);
+    return ownerId ? query.eq("owner_id", ownerId) : query;
+  });
+  const readNotes = readCuePages<{ id: string; node_id: string; text: string }>((start, end) => {
+    const query = supabase.from("notes").select("id,node_id,text")
+      .eq("walkthrough_id", walkthroughId).is("deleted_at", null).not("node_id", "is", null)
+      .order("updated_at", { ascending: true }).order("id").range(start, end);
+    return ownerId ? query.eq("owner_id", ownerId) : query;
+  });
   // The walk's own note: the one with no node and no floor (KAL-960).
   const walkNoteQuery = supabase.from("notes").select("text")
     .eq("walkthrough_id", walkthroughId).is("deleted_at", null).is("node_id", null).is("floor_id", null)
     .order("updated_at", { ascending: false });
-  const mediaQuery = supabase
+  const readMedia = readCuePages<PackageMediaRow>((start, end) => {
+    const query = supabase
       .from("media_assets")
       .select("id,node_id,kind,captured_at_ms,storage_path")
       .eq("walkthrough_id", walkthroughId)
       .is("deleted_at", null)
       .in("kind", ["photo", "video", "audio"])
-      .order("captured_at_ms", { ascending: true });
+      .order("captured_at_ms", { ascending: true }).order("id").range(start, end);
+    return ownerId ? query.eq("owner_id", ownerId) : query;
+  });
   // Shared agent tokens use the service role. Scope every query and the
   // referenced Storage paths before allowing privileged reads.
   if (ownerId) {
@@ -66,14 +87,11 @@ export async function loadWalkPackageInput(
     floorsQuery.eq("owner_id", ownerId)
       .eq("floor_assets.owner_id", ownerId)
       .eq("floor_assets.walkthrough_id", walkthroughId);
-    nodesQuery.eq("owner_id", ownerId);
-    mediaQuery.eq("owner_id", ownerId);
-    notesQuery.eq("owner_id", ownerId);
     walkNoteQuery.eq("owner_id", ownerId);
   }
   const [walkResult, floorsResult, nodesResult, suite, mediaResult, notesResult, walkNoteResult] = await Promise.all([
-    walkQuery.maybeSingle(), floorsQuery, nodesQuery,
-    loadSuiteFields({ supabase, walkthroughId, ownerId }), mediaQuery, notesQuery, walkNoteQuery,
+    walkQuery.maybeSingle(), floorsQuery, readNodes,
+    loadSuiteFields({ supabase, walkthroughId, ownerId }), readMedia, readNotes, walkNoteQuery,
   ]);
   const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown } | null;
   if (walkResult.error || !walk) return null;
@@ -89,14 +107,15 @@ export async function loadWalkPackageInput(
     notes.push(note);
     notesByNodeId.set(row.node_id, notes);
   }
-  const nodes = withSuiteFields(mapNodes((nodesResult.data as RawNode[] | null) ?? [], new Map()), suite.nodeFields);
-  const [categories, marks] = await Promise.all([
+  const nodes = withSuiteFields(mapNodes(nodesResult.data ?? [], new Map()), suite.nodeFields);
+  const [categories, marks, formValues] = await Promise.all([
     loadCategories(
       supabase,
       [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
       ownerId,
     ),
     loadPackageMarks(supabase, walkthroughId, ownerId),
+    loadFormValues(supabase, walkthroughId),
   ]);
   const floors = (floorsResult.data as WalkPackageFloor[] | null) ?? [];
   const mayRead = (storagePath: string) =>
@@ -105,7 +124,7 @@ export async function loadWalkPackageInput(
     bucket: supabase.storage.from(BUCKET),
     storagePaths: [
       ...floors.flatMap((floor) => activeAsset(floor)?.storage_path ?? []),
-      ...((mediaResult.data as { node_id: string | null; storage_path: string }[] | null) ?? [])
+      ...(mediaResult.data ?? [])
         .flatMap((row) => (row.node_id ? [row.storage_path] : [])),
     ].filter(mayRead),
   });
@@ -123,17 +142,14 @@ export async function loadWalkPackageInput(
     })),
     categories,
     marks,
+    formValues,
     pageLocations: suite.pageLocations,
     // A walk whose media can't be read still sends its pages and devices,
     // and the file says its photos, videos and recordings are missing.
     mediaUnreadable: Boolean(mediaResult.error),
     media: mediaResult.error
       ? []
-      : (
-          (mediaResult.data as
-            | { id: string; node_id: string | null; kind: "photo" | "video" | "audio"; captured_at_ms: number; storage_path: string }[]
-            | null) ?? []
-        ).flatMap((row) => row.node_id ? [{
+      : (mediaResult.data ?? []).flatMap((row) => row.node_id ? [{
           id: row.id,
           nodeId: row.node_id,
           kind: row.kind,
@@ -162,6 +178,26 @@ async function loadPackageMarks(supabase: SupabaseServerClient, walkthroughId: s
     const rows = (data ?? []) as WalkPackageMark[];
     marks.push(...rows);
     if (rows.length < pageSize) return marks;
+  }
+}
+
+/** What people typed into the walk's PDF forms. The walk itself is checked first (RLS, or its owner). */
+async function loadFormValues(supabase: SupabaseServerClient, walkthroughId: string): Promise<FormValueRow[]> {
+  const values: FormValueRow[] = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase.from("pdf_form_values")
+      .select("asset_id,field_id,field_name,field_type,value")
+      .eq("walkthrough_id", walkthroughId)
+      .order("asset_id").order("field_id").range(offset, offset + pageSize - 1);
+    // A database without the table has nothing typed in it.
+    if (error && /^(PGRST205|42P01)$/.test(error.code)) return [];
+    if (error) throw new Error("What was typed into the walk's forms could not be read.");
+    for (const row of data ?? []) {
+      const value = { assetId: row.asset_id, fieldId: row.field_id, fieldName: row.field_name, fieldType: row.field_type, value: row.value };
+      if (isFormValueRow(value)) values.push(value);
+    }
+    if ((data ?? []).length < pageSize) return values;
   }
 }
 

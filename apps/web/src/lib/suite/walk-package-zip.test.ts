@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { PDFDocument, degrees } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFHexString, PDFName, degrees } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { PageOrderReference } from "@/lib/page-order";
 import { writeWalkPackageZip, type WalkPackageZipInput } from "./walk-package-zip";
@@ -102,6 +102,23 @@ describe("writeWalkPackageZip", () => {
     expect(result.left).toEqual({ plainNodes: 0, noPage: 1 });
     const turned = await PDFDocument.load(await zip.file("pages/P02.pdf")!.async("uint8array"));
     expect(turned.getPage(0).getRotation().angle).toBe(180);
+  });
+
+  it("carries what was typed into a PDF's form fields", async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([400, 400]);
+    doc.getForm().createTextField("name").addToPage(page, { x: 20, y: 340, width: 200, height: 20 });
+    const file = await doc.save();
+    const read = await PDFDocument.load(file);
+    const field = read.getForm().getTextField("name").acroField.getWidgets()[0]!;
+    const formValues = [
+      { assetId: ASSET_A, fieldId: `${read.context.getObjectRef(field.dict)!.objectNumber}R`, fieldName: "name", fieldType: "Tx", value: "Ana Ruiz" },
+    ];
+    const { zip } = await open((await writeWalkPackageZip(await input({ formValues, download: async () => file }))).bytes);
+    const out = await PDFDocument.load(await zip.file("pages/P01.pdf")!.async("uint8array"));
+    const widget = out.getPage(0).node.Annots()!.lookup(0, PDFDict);
+    const filled = widget.lookupMaybe(PDFName.of("Parent"), PDFDict) ?? widget;
+    expect(filled.lookup(PDFName.of("V"), PDFHexString).decodeText()).toBe("Ana Ruiz");
   });
 
   it("still writes the package when a drawing can't be read", async () => {
