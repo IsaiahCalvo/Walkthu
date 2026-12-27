@@ -112,7 +112,7 @@ export async function createSignedUploadUrlForPinMediaAction(
     // "audio/webm;codecs=opus" and clients may forward it without normalizing.
     const bareType = (input.fileType ?? "").split(";")[0].trim().toLowerCase();
     if (!ALLOWED_AUDIO_MIME.has(bareType)) {
-      return { ok: false, reason: "Audio must be mp3, mp4/m4a, wav, or webm." };
+      return { ok: false, reason: "Audio must be an MP3, M4A, MP4, WAV or WebM file." };
     }
   } else {
     return { ok: false, reason: "Unsupported media kind." };

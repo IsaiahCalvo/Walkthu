@@ -714,7 +714,7 @@ export function FloorRail({
             data-panel-glide-sync=""
             data-panel-slide={panelSlide}
             inert={panelLeaving || undefined}
-            className={`left-rail__panel ${panelShown ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}
+            className={`left-rail__panel ${panelShown ? "flex" : "hidden"} isolate min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}
           >
           <div className="flex min-h-0 w-full flex-1 flex-col desk:w-[319px] desk:shrink-0">
             <SidePanelHead

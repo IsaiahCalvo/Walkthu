@@ -1,5 +1,6 @@
 import { LineCapStyle, PDFArray, PDFDict, PDFName, PDFRef, degrees, rgb } from "pdf-lib";
 import type { PDFDocument, PDFPage } from "pdf-lib";
+import { clearCutPages, dropPointersToCutPages } from "@/vendor/survey-viewer/src/utils/pdfCutPages.js";
 import { drawPaperOnPdfPage, pagePaperMarks } from "@/vendor/survey-viewer/src/utils/blankPagePaper.js";
 import {
   addedPages,
@@ -204,6 +205,8 @@ export function applyExportPageLayout(pdfDoc: PDFDocument, layout: readonly numb
   });
   const dropped = pages.filter((_, index) => !keep.has(index));
 
+  // Bookmarks, links and form fields of a dropped page go with it, as in Survey.
+  const cut = dropPointersToCutPages(pdfDoc, kept);
   for (let index = pages.length - 1; index >= 0; index -= 1) pdfDoc.removePage(index);
   kept.forEach((page, index) => pdfDoc.insertPage(index, page));
 
@@ -232,4 +235,5 @@ export function applyExportPageLayout(pdfDoc: PDFDocument, layout: readonly numb
       if (!keptRefs.has(ref.toString())) pdfDoc.context.delete(ref);
     }
   }
+  clearCutPages(pdfDoc, cut);
 }

@@ -6,6 +6,7 @@ import "./app/project-page.css";
 import { SpaApp } from "./SpaApp";
 import { installInputKindTracker } from "./lib/input-kind";
 import { restoreHomePage } from "./lib/last-home-page";
+import { installStrayFileDropGuard } from "./vendor/survey-viewer/src/utils/fileDrop.js";
 import { redirectLegacySpa } from "./lib/legacy-domain-redirect";
 import { adoptNativeShellSession, inNativeShell } from "./lib/native-shell-session";
 import { installNativeShellWindow } from "./lib/native-shell-window";
@@ -23,6 +24,7 @@ function render() {
 
 if (!redirectLegacySpa(window)) {
   installInputKindTracker();
+  installStrayFileDropGuard(window);
   restoreHomePage(window);
 
   if (inNativeShell(window)) {

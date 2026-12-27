@@ -9,7 +9,7 @@ import { writeWalkPackageZip } from "./walk-package-zip";
 
 const mocks = vi.hoisted(() => ({
   insert: vi.fn(), first: vi.fn(), next: vi.fn(), remove: vi.fn(),
-  media: vi.fn(), audio: vi.fn(), note: vi.fn(), walkNote: vi.fn(), marks: vi.fn(),
+  media: vi.fn(), audio: vi.fn(), note: vi.fn(), walkNote: vi.fn(), marks: vi.fn(), rename: vi.fn(),
 }));
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
@@ -21,7 +21,7 @@ vi.mock("@/utils/supabase/client", () => ({
 }));
 vi.mock("@/lib/upload-flow", () => ({ uploadAndCreateWalkthrough: mocks.first, uploadFloorPlanToWalkthrough: mocks.next }));
 vi.mock("@/app/actions/walkthrough-management-actions", () => ({
-  deleteWalkthroughsAction: mocks.remove, renameWalkthroughAction: async () => ({ ok: true }),
+  deleteWalkthroughsAction: mocks.remove, renameWalkthroughAction: mocks.rename,
 }));
 vi.mock("@/lib/pin-media", () => ({ uploadPinMedia: mocks.media }));
 vi.mock("@/lib/pin-audio", async (load) => ({ ...await load<typeof import("@/lib/pin-audio")>(), uploadPinAudio: mocks.audio }));
@@ -39,7 +39,7 @@ beforeEach(() => {
   mocks.first.mockResolvedValue({ ok: true, walkthroughId: WALK, floorId: FLOOR });
   mocks.next.mockImplementation(async ({ levelIndex }) => ({ ok: true, floorId: `floor-${levelIndex}` }));
   mocks.remove.mockResolvedValue({ ok: true });
-  for (const save of [mocks.media, mocks.audio, mocks.note, mocks.walkNote, mocks.marks]) save.mockResolvedValue({ ok: true });
+  for (const save of [mocks.media, mocks.audio, mocks.note, mocks.walkNote, mocks.marks, mocks.rename]) save.mockResolvedValue({ ok: true });
 });
 
 const point = (xPct: number, yPct: number) => ({ xPct, yPct });
@@ -217,4 +217,17 @@ it("refuses a page over 50 MB before anything is sent (#1078)", async () => {
   await expect(importLocalWalkthrough(blob, "user")).rejects.toThrow("Sheet 0 is over 50 MB, the most Walkthru can take.");
   size.mockRestore();
   expect(mocks.first).not.toHaveBeenCalled();
+});
+
+it("keeps an import that is cut short plain to see, and says how far it has got (KAL-1017)", async () => {
+  const said: string[] = [];
+  await importLocalWalkthrough(await pagesPackage(6), "user", undefined, undefined, (words) => said.push(words));
+  const names = mocks.rename.mock.calls.map(([{ name }]) => name as string);
+  expect(names).toHaveLength(2);
+  expect(names[0]).toBe(`${names[1]} (importing)`);
+  // The real name comes after everything that can be lost on the way.
+  expect(mocks.rename.mock.invocationCallOrder[1]).toBeGreaterThan(Math.max(...mocks.next.mock.invocationCallOrder, ...mocks.insert.mock.invocationCallOrder));
+  expect(said[0]).toBe("Adding page 1 of 6…");
+  expect(said).toContain("Adding page 6 of 6…");
+  expect(said.at(-1)).toBe("Adding photos, notes and marks…");
 });

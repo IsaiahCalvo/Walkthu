@@ -2,7 +2,7 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ColourCluster } from "./markup-style-controls";
+import { ColourCluster, layerOver } from "./markup-style-controls";
 
 afterEach(() => {
   cleanup();
@@ -35,5 +35,14 @@ describe("ColourCluster (#444)", () => {
     expect(preview).toBeTruthy();
     const rect = preview!.querySelector("rect");
     expect(rect?.getAttribute("stroke")).toBe("#ef4444");
+  });
+});
+
+describe("a list opened from inside a menu", () => {
+  it("stands one layer above that menu", () => {
+    document.body.innerHTML = '<div style="position:fixed;z-index:6000"><button>Choose a bar</button></div><button>Plain</button>';
+    const [inside, plain] = [...document.querySelectorAll("button")];
+    expect(layerOver(inside!)).toBe(6001);
+    expect(layerOver(plain!)).toBe(1000);
   });
 });

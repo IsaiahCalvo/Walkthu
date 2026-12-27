@@ -86,12 +86,6 @@
   font: 500 13px/normal var(--font-ui);
 }
 
-/* Its saved-bars list opens over the bar's own menu. */
-.chrome-menu.pinned-dock-presets__menu {
-  position: relative;
-  z-index: 6001;
-}
-
 /* Survey moves the bar clear of an open side panel, which there lies over the
    page area. Here the area itself ends at the panels, so the bar stays put
    (survey-engine/engine-side-room.tsx carries Survey's panel class). */

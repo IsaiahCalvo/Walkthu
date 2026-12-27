@@ -12,7 +12,7 @@ type Imported = { id: string; leftOut?: string };
 
 const inFlight = new Map<string, Promise<Imported>>();
 
-function startImport(projectId: string, sourceId: string, userId: string, fromPlot: boolean) {
+function startImport(projectId: string, sourceId: string, userId: string, fromPlot: boolean, onProgress: (words: string) => void) {
   const key = `walkthru-import:${userId}:${projectId}:${fromPlot ? "plot:" : ""}${sourceId}`;
   const copy = inFlight.get(key);
   if (copy) return copy;
@@ -26,12 +26,12 @@ function startImport(projectId: string, sourceId: string, userId: string, fromPl
     }
     const { importSuiteWalkthrough, importPlotWalkthrough } = await import("@/lib/suite/import-walkthrough");
     let leftOut: string | undefined;
-    const hear = (sentence: string) => { leftOut = sentence; };
+    const hear = (sentence: string) => { leftOut = leftOut ? `${leftOut} ${sentence}` : sentence; };
     if (fromPlot) {
-      const id = await importPlotWalkthrough(projectId, sourceId, userId, hear);
+      const id = await importPlotWalkthrough(projectId, sourceId, userId, hear, onProgress);
       return { id, leftOut };
     }
-    const id = await importSuiteWalkthrough(projectId, sourceId, userId, hear);
+    const id = await importSuiteWalkthrough(projectId, sourceId, userId, hear, onProgress);
     try {
       sessionStorage.setItem(key, id);
     } catch { /* The import has already been saved. */ }
@@ -51,6 +51,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState("");
+  const [progress, setProgress] = useState("");
   const [done, setDone] = useState<Imported | null>(null);
   const sourceId = transferId || plotJobId;
   const fromPlot = !transferId && Boolean(plotJobId);
@@ -59,7 +60,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
   useEffect(() => {
     if (!valid) return;
     let active = true;
-    startImport(projectId, sourceId, userId, fromPlot).then(
+    startImport(projectId, sourceId, userId, fromPlot, setProgress).then(
       (imported) => {
         if (!active) return;
         // The page moves on by itself, unless there is something to read first.
@@ -100,7 +101,7 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
       </ImportPage>
     );
   }
-  return <ImportPage title="Importing document" words="Bringing in its pages and Nodes. Keep this tab open." busy />;
+  return <ImportPage title="Importing document" words={`${progress || "Bringing in its pages and Nodes."} Keep this tab open.`} busy />;
 }
 
 /** The same middle-of-the-window message as a walk that will not open. */

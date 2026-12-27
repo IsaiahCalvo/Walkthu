@@ -51,6 +51,31 @@ describe("WalkthroughAudioPlayer seeking", () => {
     expect(onTime).toHaveBeenLastCalledWith(5_000);
   });
 
+  it("stops at the end of a marked range, then plays on when Play is pressed", () => {
+    const { container, rerender } = render(<WalkthroughAudioPlayer src="a.webm" seedKey="r1" />);
+    const media = fakeMedia(container);
+    const audio = container.querySelector("audio")!;
+    let paused = true;
+    Object.defineProperty(audio, "paused", { configurable: true, get: () => paused });
+    audio.play = vi.fn(async () => void (paused = false));
+    audio.pause = vi.fn(() => void (paused = true));
+
+    rerender(<WalkthroughAudioPlayer src="a.webm" seedKey="r1" playFrom={{ ms: 4_000, untilMs: 7_000 }} />);
+    expect(media.time()).toBe(4);
+    expect(paused).toBe(false);
+    audio.currentTime = 6.9;
+    fireEvent.timeUpdate(audio);
+    expect(paused).toBe(false);
+    audio.currentTime = 7.1;
+    fireEvent.timeUpdate(audio);
+    expect(paused).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    audio.currentTime = 9;
+    fireEvent.timeUpdate(audio);
+    expect(paused).toBe(false);
+  });
+
   it("closes the speed choices on a press elsewhere, and on Escape", () => {
     render(<WalkthroughAudioPlayer src="a.webm" seedKey="r1" />);
     const speed = screen.getByRole("button", { name: "Playback speed 1x" });

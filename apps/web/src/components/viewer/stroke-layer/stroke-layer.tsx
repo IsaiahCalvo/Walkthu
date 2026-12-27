@@ -3210,8 +3210,6 @@ function PageStrokeOverlay({
       clearHover();
       if (event.button !== 0 || commentTakesPress()) return;
       if ((event.target as Element | null)?.closest?.(INTERACTIVE_UI)) return;
-      // The press puts a page comment down: it picks no mark under it.
-      if (getPagePins().armedFor === walkthroughId) return;
       downAt = {
         x: event.clientX,
         y: event.clientY,

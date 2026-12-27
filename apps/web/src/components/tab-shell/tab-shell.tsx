@@ -26,6 +26,9 @@ import { usePhoneLayout } from "@/lib/phone-layout";
 import { PhoneWalkFrameProvider } from "@/components/viewer/phone-walk-frame";
 import { loadFailureWords } from "@/lib/desktop/desktop-app";
 import { markWalkthroughOpened } from "@/lib/walkthrough-opened";
+import { SurveyToasts, ToastsShownAboveProvider } from "@/components/viewer/survey-toasts";
+import { FileDropOverlay } from "@/components/upload/home/file-drop-overlay";
+import { useWalkFileDrop } from "./use-walk-file-drop";
 
 type Props = {
   user: {
@@ -145,6 +148,7 @@ export function TabShell({ user, isNightly, children }: Props) {
         ? OPENING_LAYER
         : ROUTE_LAYER;
   const layersRef = useRef<HTMLDivElement>(null);
+  const fileDrop = useWalkFileDrop({ userId: user.id, enabled: viewerOnScreen, areaRef: layersRef });
   const leavingLayerKey = useLayerFadeOver(
     activeLayerKey,
     layersRef,
@@ -225,7 +229,11 @@ export function TabShell({ user, isNightly, children }: Props) {
 
   return (
     <PhoneWalkFrameProvider value={phoneFrame}>
+    <SurveyToasts />
+    <FileDropOverlay overlay={fileDrop.overlay} />
+    <ToastsShownAboveProvider value>
     <div
+      {...fileDrop.dropProps}
       data-testid="tab-shell"
       className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--bg-canvas-deep)]"
     >
@@ -352,6 +360,7 @@ export function TabShell({ user, isNightly, children }: Props) {
         })}
       </div>
     </div>
+    </ToastsShownAboveProvider>
     </PhoneWalkFrameProvider>
   );
 }

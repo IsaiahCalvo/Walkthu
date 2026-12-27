@@ -16,7 +16,7 @@
 // 2. When `latestCompletedRecording` exists OR `activeRecording` exists with
 //    closed ranges, render the existing `audio_ranges` rows for this pin as
 //    chips: "0:42 → 1:15 ✕". Pressing the chip plays
-//    that recording from the start of the range, once it has ended. The ✕
+//    that range of the recording, once it has ended. The ✕
 //    soft-deletes via `deleteAudioRangeAction`.
 //
 // 3. A Node dropped during a recording says when ("Dropped at 3:04") and
@@ -183,6 +183,7 @@ export function AudioRangeControls({
       walkthroughId,
       recordingId: range.recording_id,
       ms: range.start_ms,
+      ...(range.end_ms === null ? {} : { untilMs: range.end_ms }),
     });
   }
 

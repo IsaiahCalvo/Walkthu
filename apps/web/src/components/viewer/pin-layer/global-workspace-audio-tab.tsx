@@ -21,7 +21,7 @@ const STATUS_LABEL: Record<AudioTranscriptionStatus, string> = {
   failed: "Failed",
 };
 
-export type AudioPlayRequest = { recordingId: string; ms: number };
+export type AudioPlayRequest = { recordingId: string; ms: number; untilMs?: number };
 
 export type GlobalWorkspaceAudioTabProps = GlobalWorkspaceAudioTabState & {
   /** Play this recording from here, once it is the one shown. */

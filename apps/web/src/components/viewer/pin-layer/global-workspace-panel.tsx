@@ -156,7 +156,7 @@ export function GlobalWorkspacePanel({
     return addWalkthroughEventListener("walkthrough.recording.play", ({ detail }) => {
       if (detail.walkthroughId !== walkthroughId) return;
       readPhoneDockHub(walkthroughId)?.setOpen(false);
-      setPlayRequest({ recordingId: detail.recordingId, ms: detail.ms });
+      setPlayRequest({ recordingId: detail.recordingId, ms: detail.ms, untilMs: detail.untilMs });
       setActiveTab("audio");
       dispatch({ type: "DRAWER_TOGGLED", force: true });
     });

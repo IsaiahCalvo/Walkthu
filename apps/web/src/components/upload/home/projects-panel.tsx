@@ -15,6 +15,9 @@ import { HomeSearchField } from "./home-search-field";
 import { NewImportWords } from "./new-import-words";
 import { useHomePhone, useHomeTwoPane } from "./home-pointer";
 import { HomeToastProvider, useHomeToast } from "./home-toast";
+import { FileDropOverlay } from "./file-drop-overlay";
+import useFileDropZone from "@/vendor/survey-viewer/src/hooks/useFileDropZone.js";
+import { resolveProjectDropTarget } from "@/vendor/survey-viewer/src/utils/fileDrop.js";
 import { useKeptWhileLeaving } from "./home-popover";
 import { HomeRowMenu, useRowMenu, type RowMenuItem } from "./home-row-menu";
 import { allPicked, nextSelection, pruneSelection, selectionModeFromEvent, toggleAll } from "./document-selection";
@@ -132,7 +135,8 @@ function ProjectsPanelBody({
   initialProjectId?: string | null;
   /** A link's ?doc=: that Survey document is marked in it. */
   initialDocumentId?: string | null;
-  onFile?: (file: File, projectId?: string, wanted?: () => boolean) => Promise<void> | void;
+  /** Resolves true once the document is made. `oneOfMany`: this page says how many went in. */
+  onFile?: (file: File, projectId?: string, wanted?: () => boolean, oneOfMany?: boolean) => Promise<boolean>;
   /** A file is going up: New / Import says so and waits. */
   uploading?: boolean;
 }) {
@@ -304,13 +308,13 @@ function ProjectsPanelBody({
     if (!await atProjectLimit()) await projectActions.duplicate(entries, (list?.projects ?? []).map(({ name }) => name));
   }
 
-  /** The PDFs picked in Create project go in one after another. */
-  async function addFirstFiles(entry: ProjectEntry, files: File[]) {
-    toast.show({ text: `Created ${entry.name}` });
-    if (!onFile) return;
+  /** Files go into a project one after another, and none of them opens. */
+  async function addFiles(entry: Pick<ProjectEntry, "id" | "name">, files: File[]) {
+    if (!onFile || !files.length) return;
+    let added = 0;
     // Each upload says itself when it fails.
-    for (const file of files) await onFile(file, entry.id, () => false);
-    if (!files.length) return;
+    for (const file of files) if (await onFile(file, entry.id, () => false, true)) added += 1;
+    if (added) toast.show({ text: `Added ${countLabel(added, "file")} to ${entry.name}` });
     setDetailAttempt((value) => value + 1);
     setListAttempt((value) => value + 1);
   }
@@ -539,15 +543,41 @@ function ProjectsPanelBody({
   const canRename = project !== null && !loose && projectActionReason(project, "rename") === null;
   const nameDraft = useProjectNameDraft(canRename ? project : null, projectActions.renameTo);
 
+  // Files from the computer: over a project's row they go into that project,
+  // anywhere else on the page into the open one (Survey's Projects).
+  const { dropProps, overlay: dropOverlay } = useFileDropZone({
+    enabled: Boolean(onFile),
+    resolveTarget: (event) => {
+      const row = (event.target as Element | null)?.closest?.("[data-project-id]") ?? null;
+      const target = resolveProjectDropTarget({
+        rowProjectId: row?.getAttribute("data-project-id") ?? null,
+        openProject: loose ? null : project,
+        projects: matches ?? [],
+        canAdd: ({ role }) => role !== "viewer",
+      });
+      return target && { ...target, el: target.kind === "project-row" ? row : detailRef.current };
+    },
+    onDropFiles: (files, { projectId, projectName }) => {
+      if (projectId) void addFiles({ id: projectId, name: projectName ?? "" }, files);
+    },
+  });
+  // Survey's words are about PDFs; Walkthru takes pictures, Visio, Excel and job files too.
+  const shownDrop = dropOverlay && {
+    ...dropOverlay,
+    hint: dropOverlay.accept ? "" : dropOverlay.kind ? dropOverlay.hint : "Then drop files on it to add them",
+  };
+
   return (
     // Home's section crossfade (lib/surface-swap.ts) fades this surface too;
     // it only renders while Projects is the section on screen.
     <main
+      {...dropProps}
       className="flex min-h-0 w-full min-w-0 flex-1 flex-col"
       style={{ background: "var(--paper-deep)" }}
       data-surface="home"
       data-surface-current=""
     >
+      <FileDropOverlay overlay={shownDrop} />
       {countInHeader && phoneHeaderSlot ? (
         <PhoneHeaderRow
           slot={phoneHeaderSlot}
@@ -600,7 +630,8 @@ function ProjectsPanelBody({
             setOffset(0);
             setListAttempt((value) => value + 1);
             pick({ ...entry, creator: true });
-            void addFirstFiles(entry, files);
+            toast.show({ text: `Created ${entry.name}` });
+            void addFiles(entry, files);
           }}
         />
       ) : null}
@@ -615,7 +646,7 @@ function ProjectsPanelBody({
       {makingIn && onFile ? <NewDocumentDialog
         existingNames={(documents ?? []).map(({ name }) => name)}
         onClose={() => setMakingIn(null)}
-        onCreate={(file, wanted) => onFile(file, makingIn, wanted)}
+        onCreate={async (file, wanted) => { await onFile(file, makingIn, wanted); }}
       /> : null}
       <div className={`grid min-h-0 flex-1 gap-2 px-2 pb-2 ${twoPane ? "desk:grid-cols-[260px_minmax(0,1fr)]" : ""} phone:px-2.5 phone:pb-2.5 phone:pt-2`}>
         <ProjectListPane

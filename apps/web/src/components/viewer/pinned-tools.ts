@@ -7,6 +7,7 @@ import {
 } from "@/vendor/survey-viewer/src/pinnedTools/pinnedTools";
 import { usePinnedTools as usePinnedToolsJs } from "@/vendor/survey-viewer/src/pinnedTools/pinnedToolsShared";
 import { patchTextFormat } from "@/lib/text-format";
+import { getCounterTool, setCounterTool } from "./counter/counter-store";
 import { pagePxToPt, ptToPagePx } from "./markup-units";
 import {
   DEFAULT_STROKE_STYLE_STATE,
@@ -173,12 +174,35 @@ export function pinStyleFromTool(tool: string, style: StrokeToolStyle): PinStyle
 
 export function readPinStyle(state: StrokeStyleState, tool: string): PinStyle {
   if (tool === "eraser") return { strokeWidth: state.eraser.radiusPx * 2 };
+  // A Counter keeps its look in its own store: the pin is its fill, the number
+  // its line colour, and its size stands where other tools have a width.
+  if (tool === "counter") {
+    const counter = getCounterTool();
+    return {
+      strokeColor: counter.numberColor,
+      strokeOpacity: 100,
+      strokeWidth: counter.sizePt,
+      fillColor: counter.pinColor,
+      fillOpacity: Math.round(counter.pinOpacity * 100),
+    };
+  }
   return pinStyleFromTool(tool, styleForTool(state, tool));
 }
 
 export function writePinStyle(store: StrokeStyleStore, tool: string, pin: PinStyle) {
   if (tool === "eraser") {
     if (pin.strokeWidth !== undefined) store.setEraserSettings({ radiusPx: pin.strokeWidth / 2 });
+    return;
+  }
+  if (tool === "counter") {
+    // Pins saved before Dec 27 held the pen's settings, with no fill.
+    if (!pin.fillColor || !((pin.fillOpacity ?? 100) > 0)) return;
+    setCounterTool({
+      pinColor: pin.fillColor,
+      pinOpacity: (pin.fillOpacity ?? 100) / 100,
+      ...(pin.strokeColor !== undefined ? { numberColor: pin.strokeColor } : {}),
+      ...(pin.strokeWidth !== undefined ? { sizePt: pin.strokeWidth } : {}),
+    });
     return;
   }
   const current = styleForTool(store.getState(), tool);

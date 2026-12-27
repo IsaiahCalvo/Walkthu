@@ -95,6 +95,16 @@ type Side = "bottom" | "top";
  * as it must to stay in the window, and turns upward when there is no room
  * below. It sits on the page so a bar that scrolls sideways can't clip it.
  */
+/** One above the menu or card the button stands in, so its list is never behind it. */
+export function layerOver(anchor: HTMLElement): number {
+  let top = 999;
+  for (let element: HTMLElement | null = anchor; element; element = element.parentElement) {
+    const own = Number.parseInt(getComputedStyle(element).zIndex, 10);
+    if (own > top) top = own;
+  }
+  return top + 1;
+}
+
 export function AnchoredLayer({
   anchorRef,
   children,
@@ -117,8 +127,10 @@ export function AnchoredLayer({
 }) {
   const layerRef = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{ left: number; top: number; side: Side; maxHeight: number | null } | null>(null);
+  const [zIndex, setZIndex] = useState(1000);
 
   useLayoutEffect(() => {
+    if (anchorRef.current) setZIndex(layerOver(anchorRef.current));
     const update = () => {
       const anchor = anchorRef.current;
       const layer = layerRef.current;
@@ -184,7 +196,7 @@ export function AnchoredLayer({
       className={className}
       style={{
         position: "fixed",
-        zIndex: 1000,
+        zIndex,
         left: place?.left ?? 0,
         top: place?.top ?? 0,
         visibility: place ? "visible" : "hidden",

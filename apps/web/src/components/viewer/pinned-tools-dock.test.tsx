@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getCounterTool, setCounterTool } from "./counter/counter-store";
 import { PinnedToolsDock } from "./pinned-tools-dock";
 import { createWalkthruPinnedToolsStore, readPinStyle, writePinStyle, type PinnedToolsStore } from "./pinned-tools";
 import {
@@ -120,6 +121,21 @@ describe("a pin's settings", () => {
       expect(readPinStyle(store.getState(), tool)).toEqual(pin);
     },
   );
+});
+
+describe("a pinned Counter", () => {
+  it("shows and keeps the Counter's own colours and size, not the pen's", () => {
+    const strokes = createStrokeStyleStore();
+    setCounterTool({ pinColor: "#22c55e", numberColor: "#111111", sizePt: 20, pinOpacity: 1 });
+    const pin = readPinStyle(strokes.getState(), "counter");
+    expect(pin).toEqual({ fillColor: "#22c55e", fillOpacity: 100, strokeColor: "#111111", strokeOpacity: 100, strokeWidth: 20 });
+    setCounterTool({ pinColor: "#ef4444", numberColor: "#ffffff", sizePt: 14 });
+    writePinStyle(strokes, "counter", pin);
+    expect(getCounterTool()).toMatchObject({ pinColor: "#22c55e", numberColor: "#111111", sizePt: 20 });
+    // A pin saved before it had the Counter's own look changes nothing.
+    writePinStyle(strokes, "counter", { strokeColor: "#ff0000", strokeWidth: 3, fillColor: "#ffffff", fillOpacity: 0 });
+    expect(getCounterTool()).toMatchObject({ pinColor: "#22c55e", sizePt: 20 });
+  });
 });
 
 describe("pins saved by the earlier bar", () => {

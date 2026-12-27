@@ -15,8 +15,12 @@ vi.mock("./export-pages", () => ({
   pagesWithSourceMarks: async () => new Set(["f:3"]),
 }));
 vi.mock("./floor-rail-sheet-marks", () => ({ useSheetMarks: () => ({ marksOf: () => undefined }) }));
+const saveBlob = vi.hoisted(() => vi.fn());
+vi.mock("./export-download", () => ({ saveBlob }));
+const said = vi.hoisted(() => ({ comments: [] as unknown[], people: [{ id: "u", name: "Ann", email: null }] }));
+vi.mock("./comments/comments-store", () => ({ useComments: () => said }));
 
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => { said.comments = []; cleanup(); vi.clearAllMocks(); });
 
 function open(props: Partial<Parameters<typeof ExportPdfDialog>[0]> = {}) {
   const onExport = vi.fn(async () => ({ blob: new Blob(), fileName: "Plan-annotated.pdf" }));
@@ -73,4 +77,29 @@ it("stays open with the reason when the export fails, and can't close while it r
   fireEvent.keyDown(document, { key: "Escape" });
   expect(busy.onClose).not.toHaveBeenCalled();
   expect((screen.getByRole("button", { name: "Cancel" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it("saves the comments as a CSV beside the PDF when asked, as Survey does", async () => {
+  const comment = { threadId: null, floorId: "f", authorId: "u", createdAt: "2026-12-27T01:00:00Z", editedAt: null, deletedAt: null };
+  said.comments = [
+    { ...comment, id: "a", pageIndex: 2, body: "Move this, please" },
+    { ...comment, id: "b", pageIndex: 2, threadId: "a", body: "Done" },
+    { ...comment, id: "gone", pageIndex: 0, body: "x", deletedAt: "2026-12-27T02:00:00Z" },
+    { ...comment, id: "off", pageIndex: 9, body: "on a deleted page" },
+  ];
+  const { onClose } = open();
+  const box = screen.getByRole("checkbox", { name: /Save comments as a separate CSV/ });
+  expect(box.textContent).toContain("2");
+  fireEvent.click(box);
+  expect(screen.getByText("4 pages · editable marks · comments CSV")).toBeTruthy();
+  press("Export", "button");
+  await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+  const [blob, name] = saveBlob.mock.calls[0] as [Blob, string];
+  expect(name).toBe("Plan comments.csv");
+  expect((await blob.text()).replace("\uFEFF", "").split("\r\n")).toEqual([
+    "Document,Page,Thread,Reply,Author,Date,Edited,Comment",
+    'Plan,3,1,,Ann,2026-12-27T01:00:00Z,,"Move this, please"',
+    "Plan,3,1,1,Ann,2026-12-27T01:00:00Z,,Done",
+    "",
+  ]);
 });

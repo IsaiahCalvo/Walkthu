@@ -106,12 +106,12 @@ async function sendPinAudio(args: UploadPinAudioArgs): Promise<UploadPinAudioRes
   if (!ALLOWED_AUDIO_MIME.has(normalizedType)) {
     return {
       ok: false,
-      reason: "Audio must be mp3, mp4/m4a, wav, or webm.",
+      reason: "Audio must be an MP3, M4A, MP4, WAV or WebM file.",
       code: "unsupported_format",
     };
   }
   if (blob.size <= 0) {
-    return { ok: false, reason: "Empty audio blob.", code: "empty" };
+    return { ok: false, reason: "This audio is empty. Try again.", code: "empty" };
   }
   if (blob.size > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
