@@ -6,7 +6,7 @@ name: Copy Survey's page engine
 # Survey's newest engine in, runs Walkthru's full verify, and opens (or
 # refreshes) one pull request on the `sync/survey-engine` branch, so a fix
 # made in Survey reaches Walkthru the next day without being done twice.
-# The same pull request carries Survey's suite colour and motion file
+# The same pull request carries Survey's suite files of colours, motion, sizes and icons
 # (apps/web/src/vendor/survey-look, scripts/sync-survey-look.mjs) and Home's
 # shared rules (apps/web/src/vendor/survey-home, scripts/sync-survey-home.mjs).
 #
@@ -92,7 +92,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add apps/web/src/vendor/survey-viewer apps/web/src/vendor/survey-look apps/web/src/vendor/survey-home
+          git add apps/web/src/vendor/survey-viewer apps/web/src/vendor/survey-look apps/web/src/vendor/survey-home apps/web/public/survey-icons/tools
           git commit -m "KAL-966: copy Survey's page engine at $short"
           git push --force origin "$BRANCH"
 

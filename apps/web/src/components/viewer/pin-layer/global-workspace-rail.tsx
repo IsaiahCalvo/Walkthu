@@ -80,7 +80,7 @@ export function WorkspaceIcon({
     case "audio":
       return (
         <svg {...common}>
-          <path d="M4 13v-2M8 17V7M12 20V4M16 17V7M20 13v-2" stroke={color} strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M4 13v-2M8 17V7M12 20V4M16 17V7M20 13v-2" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       );
     case "media":
@@ -220,7 +220,8 @@ export function GlobalWorkspaceRail({
       <div
         className={`relative z-[1] flex h-full w-12 shrink-0 flex-col bg-[var(--bg-chrome)] before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-[1] before:w-px before:bg-[var(--rule)] ${SIDE_STRIP_SHORT_SCREEN}`}
       >
-        <div className={`${SIDE_STRIP_TABS} shrink-0`}>
+        {/* One pixel more on the page's side, where the strip draws its line. */}
+        <div className={`${SIDE_STRIP_TABS} shrink-0 pl-[9px]`}>
           {TABS.map((tab) => {
             const isOpen = open && activeTab === tab.id;
             return (
