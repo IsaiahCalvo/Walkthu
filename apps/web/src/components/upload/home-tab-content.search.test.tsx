@@ -88,6 +88,8 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
             { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
+        // The list reads the older documents by itself; here that read fails.
+        if (!params.get("q")) return new Response("", { status: 503 });
       }
       return new Response(
         JSON.stringify({
@@ -148,5 +150,49 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
     fireEvent.change(searchInput, { target: { value: "NoSuchWalk999" } });
     expect(await screen.findByText("No documents match your search")).toBeTruthy();
     expect(screen.queryByTestId("home-first-walkthrough")).toBeNull();
+  });
+
+  it("reads the older documents by itself, and a refresh of the first page keeps them", async () => {
+    const firstPage = Array.from({ length: 50 }, (_, idx) => walkthrough(idx + 1));
+    const older = Array.from({ length: 130 }, (_, idx) => walkthrough(idx + 51));
+    const pageAfter = (id: string | null) => {
+      const start = older.findIndex((row) => row.id === id) + 1;
+      const rows = older.slice(start, start + 100);
+      const last = rows.at(-1)!;
+      const hasNextPage = start + 100 < older.length;
+      return { walkthroughs: rows, pageInfo: { hasNextPage, nextCursor: hasNextPage ? { updatedAt: last.updated_at, id: last.id } : null } };
+    };
+    const reads: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const params = new URL(url, "http://localhost").searchParams;
+      if (url.startsWith("/api/walkthroughs/home?")) reads.push(url);
+      const body = url.startsWith("/api/walkthroughs/home?")
+        ? pageAfter(params.get("beforeId"))
+        : { ok: true, workspace: null };
+      return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as unknown as typeof fetch;
+
+    const home = (rows: Walkthrough[]) => (
+      <HomeTabContent
+        initialUpdatedAtReferenceTimeMs={Date.parse("2026-11-29T12:00:00Z")}
+        user={{ id: "user-1", email: "tester@example.com", verifiedDeletionEmail: "tester@example.com", displayName: "Tester", preferences: DEFAULT_USER_PREFERENCES, accountPlan: "pro", billingPlanId: "pro_50" }}
+        walkthroughs={rows}
+        initialWalkthroughPageInfo={{ hasNextPage: true, nextCursor: { updatedAt: rows.at(-1)!.updated_at, id: rows.at(-1)!.id } }}
+        templates={[]}
+        initialWorkspace={null}
+      />
+    );
+    const { rerender } = render(home(firstPage));
+    await waitFor(() => expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("180 files"));
+    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("180");
+    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+    expect(reads).toHaveLength(2);
+
+    // The first page comes again, one row renamed: nothing drops off, nothing is read twice.
+    rerender(home(firstPage.map((row, idx) => (idx ? row : { ...row, name: "Renamed" }))));
+    expect((await screen.findAllByText("Renamed")).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("180 files");
+    expect(reads).toHaveLength(2);
   });
 });
