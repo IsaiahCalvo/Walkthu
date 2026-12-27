@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
-import { linkCategoryToLibrary } from "@/lib/library-link";
+import { linkCategoryToLibrary, withLibraryLinks } from "@/lib/library-link";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
@@ -638,7 +638,7 @@ export async function duplicateTemplatesAction(
   if (copiedNodeTypes.length > 0) {
     const { error: insertNodeTypesErr } = await supabase
       .from("node_types")
-      .insert(copiedNodeTypes);
+      .insert(await withLibraryLinks(supabase, copiedNodeTypes, user.id));
     if (insertNodeTypesErr) {
       return { ok: false, reason: dbErrorReason(insertNodeTypesErr, TEMPLATE_SAVE_FAILED) };
     }
@@ -1187,7 +1187,7 @@ export async function copyTemplateNodeTypesAction(input: {
   );
   const { error: insertErr } = await supabase
     .from("node_types")
-    .insert(copiedNodeTypes);
+    .insert(await withLibraryLinks(supabase, copiedNodeTypes, user.id));
   if (insertErr) return { ok: false, reason: dbErrorReason(insertErr, TEMPLATE_SAVE_FAILED) };
   await copyCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({ from: sourceNodeTypes[index]!.id, to: row.id })));
 
@@ -1508,7 +1508,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     if (copiedNodeTypes.length > 0) {
       const { error: nodeTypeErr } = await supabase
         .from("node_types")
-        .insert(copiedNodeTypes);
+        .insert(await withLibraryLinks(supabase, copiedNodeTypes, user.id));
       if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
       await writeCategoryTypes(supabase, copiedNodeTypes.map((row, index) => ({
         id: row.id,
@@ -1560,7 +1560,7 @@ export async function acceptTemplateLibraryShareAction(input: {
     copiedNodeType.id = copiedNodeTypeId;
     const { error: nodeTypeErr } = await supabase
       .from("node_types")
-      .insert(copiedNodeType);
+      .insert(await withLibraryLinks(supabase, [copiedNodeType], user.id));
     if (nodeTypeErr) return { ok: false, reason: dbErrorReason(nodeTypeErr, TEMPLATE_SAVE_FAILED) };
     await writeCategoryTypes(supabase, [{ id: copiedNodeTypeId, types: categoryTypesOf(payload.nodeType.category_types) }]);
   }
