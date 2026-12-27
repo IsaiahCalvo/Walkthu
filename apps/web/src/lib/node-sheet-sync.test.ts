@@ -176,6 +176,19 @@ describe("notes", () => {
   });
 });
 
+it("numbers an added page by its spot and leaves out a Node on a deleted page", () => {
+  const node = (id: string, pageIndex: number) => ({ id, floor_id: "f", title: id, pageIndex, xPct: 0, yPct: 0, updated_at: "" });
+  const page = (pageIndex: number, hidden?: true) => ({ floorId: "f", assetId: "a", pageIndex, ...(hidden ? { hidden } : {}) });
+  const rows = appSheetRows({
+    floors: [{ id: "f", name: "Level 1", level_index: 0, active_asset_id: "a", floor_assets: [] }],
+    nodeTypes: [],
+    nodes: [node("last", 1), node("gone", 2), node("added", 1000001), node("first", 0)],
+    nodeNotes: {},
+    pageOrder: [page(0), page(1000001), page(2, true), page(1)],
+  });
+  expect(rows.map((row) => [row.id, row.page])).toEqual([["first", "1"], ["added", "2"], ["last", "3"]]);
+});
+
 describe("sheetMatches", () => {
   const header = [...SHEET_COLUMNS];
   const row = ["n1", "Camera 1", "", "Level 1", "1", "", "", "", "", ""];
@@ -185,7 +198,8 @@ describe("sheetMatches", () => {
     expect(sheetMatches([header, [...row.slice(0, 1), "C-1-01", ...row.slice(2)]], [row])).toBe(false);
     expect(sheetMatches([header], [row])).toBe(false);
     expect(sheetMatches([[...header].reverse(), row], [row])).toBe(false);
-    expect(sheetMatches([[...header, "Mine"], row], [row])).toBe(false);
+    // Someone's own columns after Walkthru's are theirs.
+    expect(sheetMatches([[...header, "Mine"], [...row, "125"]], [row])).toBe(true);
     expect(sheetMatches(null, [row])).toBe(false);
   });
 });

@@ -130,13 +130,16 @@ export async function googleAppFolderId(accessToken: string, folderName: string,
 /** Upload `bytes` as a new file in the app's Google Drive folder, in one resumable upload. */
 export async function saveToGoogleDrive(
   client: FunctionsClient,
-  { bytes, name, contentType, folderName = GOOGLE_SAVE_FOLDER }: { bytes: Uint8Array; name: string; contentType: string; folderName?: string },
+  { bytes, name, contentType, folderName = GOOGLE_SAVE_FOLDER, signal }: { bytes: Uint8Array; name: string; contentType: string; folderName?: string; signal?: AbortSignal },
   fetchImpl: typeof fetch = fetch,
 ): Promise<GoogleSaved> {
   const token = await googleDriveToken(client);
+  // Cancelled: nothing more is sent. An upload cut short leaves no file.
+  signal?.throwIfAborted();
   if (isDriveError(token)) throw new GoogleDriveSaveError(token.error, signInCode(token.code));
   const folder = await googleAppFolderId(token.accessToken, folderName, fetchImpl);
   const free = await freeName(token.accessToken, folder, name, fetchImpl);
+  signal?.throwIfAborted();
   const start = await google(fetchImpl, `${UPLOAD}?uploadType=resumable&fields=id,name,webViewLink`, {
     method: "POST",
     headers: {
@@ -151,7 +154,8 @@ export async function saveToGoogleDrive(
   if (!uploadUrl || !uploadUrl.startsWith("https://www.googleapis.com/")) {
     throw new GoogleDriveSaveError("Google Drive did not start the upload. Try again in a moment.");
   }
-  const sent = await google(fetchImpl, uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: bytes as BodyInit }, "Google Drive did not take the file.");
+  signal?.throwIfAborted();
+  const sent = await google(fetchImpl, uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: bytes as BodyInit, ...(signal ? { signal } : {}) }, "Google Drive did not take the file.");
   const saved = (await sent.json()) as { id?: string; name?: string; webViewLink?: string };
   return { id: saved.id ?? null, name: saved.name || free, webViewLink: saved.webViewLink ?? null, folder: folderName };
 }

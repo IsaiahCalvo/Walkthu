@@ -305,9 +305,12 @@ export function ViewerShareMenu({
                 {csvError ? <p role="alert" className="px-2.5 pb-1 text-xs text-[var(--danger-text)]">{csvError}</p> : null}
                 {/* Empty with the clouds off: its line goes with it. */}
                 <ShareMenuSeparator />
-                <div data-share-menu-group="">
-                  <SaveToOneDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
-                  <SaveToGoogleDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title} />
+                {/* As wide as its longest row can be, so the menu holds still when a row's words change. */}
+                <div data-share-menu-group="" className="min-w-[234px]">
+                  <SaveToOneDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
+                    onDone={() => setMenuOpen(false)} />
+                  <SaveToGoogleDriveItem walkthroughId={walkthroughId} floors={floors} activeFloorId={activeFloorId} title={title}
+                    onDone={() => setMenuOpen(false)} />
                   {viewOnly ? null : <SaveBackToOneDrive saveBack={saveBack} />}
                   {viewOnly ? null : <SyncNodeListWithExcel sheet={sheet} title={title} />}
                 </div>

@@ -24,6 +24,9 @@ const BUTTON = `${buttonClass("ghost")} aria-disabled:cursor-not-allowed aria-di
  * also when there are none. Survey and Plot draw the same rows, so a size
  * changed here changes there too.
  */
+/** Survey keeps marks and comments apart from the PDF, so an import here has none. */
+export const SURVEY_PDF_ONLY = "This brings the PDF without its Survey marks and comments. To bring marks too, use Send to Walkthru in Survey.";
+
 export function ProjectAppFiles({
   app, title, files, total, searching = false, project, importing, importError, onImport, onExplain, selectedId = null, nothing,
 }: {
@@ -51,6 +54,7 @@ export function ProjectAppFiles({
         {title}
         <span className="font-normal tabular-nums">{files.length}</span>
       </h3>
+      {onImport && project.role !== "viewer" && files.some(({ sent }) => !sent) ? <p className="mb-1 text-[12px] leading-[1.4] text-[var(--ink-soft)]">{SURVEY_PDF_ONLY}</p> : null}
       {files.length ? (
         <ul>
           {files.map((file) => (

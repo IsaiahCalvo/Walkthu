@@ -4,6 +4,10 @@
  * Survey and Send to Plot wear the app they go to (SUITE-RULES, "One icon for
  * one thing": Lucide clipboard-check and drafting-compass).
  */
+/** Lines under a row: they start under its words, and never widen the menu. */
+export const SHARE_MENU_DETAIL =
+  "w-0 min-w-full pr-2.5 pb-1 pl-[calc(var(--menu-item-pad-x)_+_14px_+_var(--menu-item-gap))]";
+
 /** A row of the Share menu. */
 export const SHARE_MENU_ROW =
   "menu-row flex h-[var(--menu-item-h)] w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60";

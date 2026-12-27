@@ -110,7 +110,7 @@ describe("node sheet actions", () => {
     const lines = table.slice(1).map((row) => row.map(String));
     lines[0][1] = "C-1-01";
     lines.push(["", "Spare camera"]);
-    workbook = await writeNodeSheet(lines, toBuffer(workbook));
+    workbook = await writeNodeSheet(lines, { bytes: toBuffer(workbook), from: lines.map((_, index) => index + 2) });
     // Meanwhile Camera 2 is renamed in Walkthru.
     vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }, { id: "n2", title: "Lobby camera" }]) as never);
 
@@ -128,7 +128,7 @@ describe("node sheet actions", () => {
     await linkNodeSheetAction(walkthroughId);
     const lines = (await readNodeSheet(toBuffer(workbook)))!.slice(1).map((row) => row.map(String));
     lines[0][1] = "x".repeat(300);
-    workbook = await writeNodeSheet(lines, toBuffer(workbook));
+    workbook = await writeNodeSheet(lines, { bytes: toBuffer(workbook), from: lines.map((_, index) => index + 2) });
 
     const synced = await syncNodeSheetAction(walkthroughId);
     expect(synced).toMatchObject({ ok: true, broughtIn: 0, refused: [{ node: "Camera 1", field: "Node", reason: "Title too long (max 200)." }] });
@@ -142,7 +142,7 @@ describe("node sheet actions", () => {
     await linkNodeSheetAction(walkthroughId);
     const lines = (await readNodeSheet(toBuffer(workbook)))!.slice(1).map((row) => row.map(String));
     for (const line of lines) line[1] = `New ${line[1]}`;
-    workbook = await writeNodeSheet(lines, toBuffer(workbook));
+    workbook = await writeNodeSheet(lines, { bytes: toBuffer(workbook), from: lines.map((_, index) => index + 2) });
     invoke.mockClear();
 
     const left: unknown[] = [];

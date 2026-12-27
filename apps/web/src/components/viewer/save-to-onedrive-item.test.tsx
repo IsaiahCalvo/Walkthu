@@ -4,12 +4,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const exportWalk = vi.fn();
+const showToast = vi.fn();
 const saveToOneDrive = vi.fn();
 const connectMicrosoft = vi.fn();
 const browseDrive = vi.fn();
 let flagOn = true;
 let failure: string | null = null;
 
+vi.mock("@/vendor/survey-viewer/src/utils/toast", () => ({ showToast: (...args: unknown[]) => showToast(...args) }));
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({}) }));
 vi.mock("@/components/upload/microsoft-code-box", () => ({ MicrosoftCodeBox: () => null }));
 vi.mock("@/lib/use-cloud-files", () => ({ useCloudFilesOn: () => flagOn }));
@@ -42,6 +44,7 @@ describe("SaveToOneDriveItem", () => {
   afterEach(() => {
     cleanup();
     exportWalk.mockReset();
+    showToast.mockReset();
     saveToOneDrive.mockReset();
     connectMicrosoft.mockReset();
     flagOn = true;
@@ -61,7 +64,8 @@ describe("SaveToOneDriveItem", () => {
       request.folder === "Walkthru" ? { folders: ["Collier"], places: [], files: [] } : { folders: [], places: [], files: [] },
     );
     saveToOneDrive.mockResolvedValue({ name: "Collier-annotated 1.pdf", webUrl: "https://od.example/p" });
-    render(<SaveToOneDriveItem {...props} />);
+    const onDone = vi.fn();
+    render(<SaveToOneDriveItem {...props} onDone={onDone} />);
 
     await openWindow();
     expect((screen.getByLabelText("File name") as HTMLInputElement).value).toBe("Collier-annotated.pdf");
@@ -70,9 +74,11 @@ describe("SaveToOneDriveItem", () => {
     expect(exportWalk).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Save here" }));
 
-    const link = await screen.findByRole("link", { name: "Collier-annotated 1.pdf" });
-    expect(link.getAttribute("href")).toBe("https://od.example/p");
-    expect(screen.getByText(/Saved in Collier as/)).toBeTruthy();
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith(
+      "Saved Collier-annotated 1.pdf to OneDrive, in the Collier folder.", "success",
+      { action: { label: "Open in OneDrive", onClick: expect.any(Function) } },
+    ));
+    expect(onDone).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(exportWalk.mock.calls[0]![0]).toBe("save");
     const [, request] = saveToOneDrive.mock.calls[0] as [unknown, { name: string; bytes: Uint8Array; folder: string }];
@@ -93,7 +99,7 @@ describe("SaveToOneDriveItem", () => {
     fireEvent.click(screen.getByRole("option", { name: "Excel (.xlsx)" }));
     expect((screen.getByLabelText("File name") as HTMLInputElement).value).toBe("Collier - nodes.xlsx");
     fireEvent.click(await screen.findByRole("button", { name: "Save here" }));
-    expect(await screen.findByText("Collier - nodes.xlsx")).toBeTruthy();
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith("Saved Collier - nodes.xlsx to OneDrive, in the Walkthru folder.", "success", {}));
     expect(exportWalk).not.toHaveBeenCalled();
     expect(saveToOneDrive.mock.calls[0]![1]).toMatchObject({ name: "Collier - nodes.xlsx" });
   });
@@ -115,7 +121,7 @@ describe("SaveToOneDriveItem", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back to the folder" }));
     await waitFor(() => expect(save.disabled).toBe(false));
     fireEvent.click(save);
-    expect(await screen.findByText("Collier-annotated.pdf")).toBeTruthy();
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith("Saved Collier-annotated.pdf to OneDrive, in the Walkthru folder.", "success", {}));
   });
 
   it("stays hidden without the OneDrive flag", () => {

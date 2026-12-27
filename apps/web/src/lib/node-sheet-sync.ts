@@ -16,7 +16,8 @@
  * - A node deleted in Walkthru leaves the workbook.
  */
 
-import { noteToPlainText } from "@/lib/node-list-export";
+import { nodeListPageNumbers, noteToPlainText } from "@/lib/node-list-export";
+import { pageOrderKey } from "@/lib/page-order";
 import { planDisplayName } from "@/lib/plan-display-name";
 import type { NoteRecord, WalkthroughDetails } from "@/lib/walkthrough-read-model/types";
 
@@ -74,8 +75,8 @@ export type AppSheetRow = EditableValues & {
 export type ReadSheetRow = {
   id: string | null;
   cells: Partial<Record<SheetColumn, string>>;
-  /** The row as it was, in the workbook's own column order, for rows kept as they are. */
-  raw: string[];
+  /** Its row number in the workbook, so its other cells and its looks go along with it. */
+  at: number;
 };
 
 export type Baseline = Record<string, EditableValues>;
@@ -92,6 +93,10 @@ export type SyncPlan = {
   rows: string[][];
   /** Rows with no Walkthru id, kept below the nodes. */
   keptRows: string[][];
+  /** The workbook row each of `rows`, then each of `keptRows`, came from. */
+  from: (number | null)[];
+  /** Notes changed in Excel that only Walkthru can change (SheetWrite.value is Excel's). */
+  locked: SheetWrite[];
   /** What each node's editable cells hold after the sync, if every write saves. */
   nextBaseline: Baseline;
 };
@@ -136,12 +141,12 @@ export function readSheetRows(table: unknown[][]): ReadSheetRow[] | null {
   const idAt = indexOf.get("Walkthru id");
   if (idAt === undefined) return null;
   const rows: ReadSheetRow[] = [];
-  for (const line of table.slice(1)) {
+  for (const [index, line] of table.slice(1).entries()) {
     const raw = (line ?? []).map(cleanCell);
     if (!raw.some(Boolean)) continue;
     const cells: Partial<Record<SheetColumn, string>> = {};
     for (const [column, at] of indexOf) cells[column] = raw[at] ?? "";
-    rows.push({ id: raw[idAt] || null, cells, raw });
+    rows.push({ id: raw[idAt] || null, cells, at: index + 2 });
   }
   return rows;
 }
@@ -167,29 +172,37 @@ export function planSheetSync({
   const appIds = new Set(app.map((row) => row.id));
   const sheetById = new Map<string, ReadSheetRow>();
   const keptRows: string[][] = [];
+  const keptFrom: number[] = [];
+  const keep = (row: ReadSheetRow) => {
+    keptRows.push(keptRow(row));
+    keptFrom.push(row.at);
+  };
   for (const row of sheet ?? []) {
     // The first row with an id is that node's; a copy of it is kept as typed.
     if (row.id && appIds.has(row.id) && !sheetById.has(row.id)) sheetById.set(row.id, row);
-    else if (!row.id) keptRows.push(keptRow(row));
-    else if (!appIds.has(row.id) && !(row.id in baseline)) keptRows.push(keptRow(row));
-    else if (appIds.has(row.id)) keptRows.push(keptRow({ ...row, cells: { ...row.cells, "Walkthru id": "" } }));
+    else if (!row.id) keep(row);
+    else if (!appIds.has(row.id) && !(row.id in baseline)) keep(row);
+    else if (appIds.has(row.id)) keep({ ...row, cells: { ...row.cells, "Walkthru id": "" } });
     // Else: a node Walkthru deleted since the last sync. Its row goes.
   }
 
   const writes: SheetWrite[] = [];
   const clashes: SheetClash[] = [];
+  const locked: SheetWrite[] = [];
   const nextBaseline: Baseline = {};
   const rows = app.map((appRow) => {
     const out: AppSheetRow = { ...appRow };
     const was = baseline[appRow.id];
     const inSheet = sheetById.get(appRow.id);
     for (const field of EDITABLE_FIELDS) {
-      if (!inSheet || !was || was[field] === undefined || inSheet.cells[COLUMN_OF[field]] === undefined || !editable.includes(field) || appRow.locked?.includes(field)) continue;
+      if (!inSheet || !was || was[field] === undefined || inSheet.cells[COLUMN_OF[field]] === undefined || !editable.includes(field)) continue;
       const excel = cleanCell(inSheet.cells[COLUMN_OF[field]]);
       const walkthru = cleanCell(appRow[field]);
       const before = cleanCell(was[field]);
       if (excel === walkthru || excel === before) continue;
-      if (walkthru === before) {
+      if (appRow.locked?.includes(field)) {
+        locked.push({ nodeId: appRow.id, field, value: excel });
+      } else if (walkthru === before) {
         writes.push({ nodeId: appRow.id, field, value: excel });
         out[field] = excel;
       } else {
@@ -199,26 +212,27 @@ export function planSheetSync({
     nextBaseline[appRow.id] = editableOf(out);
     return rowCells(out);
   });
-  return { writes, clashes, rows, keptRows, nextBaseline };
+  const from = [...app.map((row) => sheetById.get(row.id)?.at ?? null), ...keptFrom];
+  return { writes, clashes, locked, rows, keptRows, from, nextBaseline };
 }
 
 /**
  * True when the workbook already holds exactly what a sync would write: the
  * header in Walkthru's order and the same rows. Then a sync writes nothing,
- * so OneDrive keeps no new version and the next check sees no change.
+ * so OneDrive keeps no new version and the next check sees no change. Columns
+ * someone added after Walkthru's are theirs and don't count.
  */
 export function sheetMatches(table: unknown[][] | null, rows: string[][]): boolean {
   if (!table) return false;
   const width = SHEET_COLUMNS.length;
   const header = (table[0] ?? []).map(cleanCell);
-  if (header.slice(0, width).join("\u0000") !== SHEET_COLUMNS.join("\u0000") || header.slice(width).some(Boolean)) return false;
+  if (header.slice(0, width).join("\u0000") !== SHEET_COLUMNS.join("\u0000")) return false;
   const lines = table
     .slice(1)
     .map((line) => (line ?? []).map(cleanCell))
     .filter((line) => line.some(Boolean));
   if (lines.length !== rows.length) return false;
   return lines.every((line, index) => {
-    if (line.slice(width).some(Boolean)) return false;
     const want = rows[index]!;
     return SHEET_COLUMNS.every((_, at) => (line[at] ?? "") === cleanCell(want[at]));
   });
@@ -264,7 +278,7 @@ const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 /** Each node as one workbook row, in plan, page and name order. */
 export function appSheetRows(
-  details: Pick<WalkthroughDetails, "floors" | "nodes" | "nodeTypes" | "nodeNotes"> & { name?: string },
+  details: Pick<WalkthroughDetails, "floors" | "nodes" | "nodeTypes" | "nodeNotes"> & { name?: string; pageOrder?: WalkthroughDetails["pageOrder"] },
 ): AppSheetRow[] {
   const floorOrder = new Map(
     [...details.floors]
@@ -272,19 +286,26 @@ export function appSheetRows(
       .map((floor, index) => [floor.id, { index, name: planDisplayName(details.name, details.floors, floor) }]),
   );
   const typeNames = new Map(details.nodeTypes.map((type) => [type.id, type.name]));
+  // The page as the walk numbers it, as in the exported list: added pages
+  // count where they sit, and a Node on a deleted page is left out.
+  const pageNumbers = nodeListPageNumbers(details.floors, details.pageOrder);
   return details.nodes
-    .map((node, order) => ({ node, order }))
+    .map((node, order) => {
+      const listed = pageNumbers.get(pageOrderKey({ floorId: node.floor_id.toLowerCase(), pageIndex: node.pageIndex }));
+      return { node, order, page: listed === undefined ? node.pageIndex + 1 : listed };
+    })
+    .filter((entry): entry is typeof entry & { page: number } => entry.page !== null)
     .sort((a, b) => {
       const floorA = floorOrder.get(a.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
       const floorB = floorOrder.get(b.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
       return (
         floorA - floorB ||
-        a.node.pageIndex - b.node.pageIndex ||
+        a.page - b.page ||
         byName.compare(a.node.title, b.node.title) ||
         a.order - b.order
       );
     })
-    .map(({ node }) => {
+    .map(({ node, page }) => {
       const note = details.nodeNotes[node.id];
       const text = noteToPlainText(note);
       const locked: EditableField[] = [];
@@ -294,7 +315,7 @@ export function appSheetRows(
         title: cleanCell(node.title),
         category: (node.nodeTypeId && typeNames.get(node.nodeTypeId)) || "",
         plan: floorOrder.get(node.floor_id)?.name ?? "",
-        page: String(node.pageIndex + 1),
+        page: String(page),
         building: node.building ?? "",
         wing: node.wing ?? "",
         floor: node.floorLabel ?? "",

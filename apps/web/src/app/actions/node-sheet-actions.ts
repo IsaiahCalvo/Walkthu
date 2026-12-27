@@ -241,6 +241,9 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
 
   const failed: SheetWrite[] = [];
   const refused: { node: string; field: string; reason: string }[] = [];
+  for (const cell of plan.locked) {
+    refused.push({ node: titleOf.get(cell.nodeId) ?? "A node", field: FIELD_LABEL[cell.field], reason: "This note has formatting. Change it in Walkthru." });
+  }
   const byNode = new Map<string, SheetWrite[]>();
   for (const write of plan.writes) byNode.set(write.nodeId, [...(byNode.get(write.nodeId) ?? []), write]);
   const saveNote = sheetNoteSaver({ supabase, userId: user.id, walkthroughId });
@@ -307,7 +310,7 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
   }
 
   if (!opened.eTag) return { ok: false, reason: "Microsoft did not provide a workbook version. Sync again.", code: "conflict" };
-  const bytes = await writeNodeSheet([...plan.rows, ...plan.keptRows], existing);
+  const bytes = await writeNodeSheet([...plan.rows, ...plan.keptRows], { bytes: existing, from: plan.from });
   const session = await driveCall<{ uploadUrl?: string }>(supabase, "driveReplace", {
     driveId: link.drive_id,
     itemId: link.item_id,

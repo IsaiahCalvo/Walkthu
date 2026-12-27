@@ -342,7 +342,8 @@ export function useFloorSaveBack({
   const setAutoOff = useCallback(
     async (off: boolean) => {
       await settings({ syncOff: off });
-      if (off && state.kind === "conflict") setState({ kind: "idle" });
+      // What a save said about saving on its own no longer holds.
+      if (state.kind === "done" || (off && state.kind === "conflict")) setState({ kind: "idle" });
       setAuto(false);
     },
     [settings, state.kind],

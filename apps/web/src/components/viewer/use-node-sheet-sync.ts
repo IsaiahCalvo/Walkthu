@@ -54,7 +54,7 @@ export function syncSummaryLines(result: Extract<NodeSheetSyncResult, { ok: true
       ? "Synced. Nothing new came in from Excel."
       : `Synced. ${result.broughtIn} ${result.broughtIn === 1 ? "change" : "changes"} came in from Excel.`,
   ];
-  if (result.idColumnMissing) lines.push("The hidden Walkthru id column is gone from the workbook, so nothing came in. Walkthru wrote it again.");
+  if (result.idColumnMissing) lines.push("The hidden Walkthru id column is gone from the workbook, so nothing came in. Walkthru wrote the list again and kept yours on the sheet Nodes (old).");
   for (const clash of result.clashes.slice(0, 5)) {
     lines.push(`${clash.node}: ${clash.field} changed in both. Walkthru's kept.`);
   }
