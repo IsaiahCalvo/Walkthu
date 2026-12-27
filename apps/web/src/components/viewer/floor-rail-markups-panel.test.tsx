@@ -163,4 +163,17 @@ describe("MarkupsPanel", () => {
     show();
     expect(heads()).toEqual(["Ana1", "You2"]);
   });
+
+  it("says when some pages didn't load, and loads them on Try again", async () => {
+    const loader = vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error("HTTP 401")).mockResolvedValue();
+    registerMarkupsLoader("w", loader);
+    render(<MarkupsPanel walkthroughId="w" entries={[sheet("floor-1:0", 1)]} isActive onOpenMarkup={() => {}} />);
+    act(() => publishMarkups("w", { "floor-1:0": [mark("a", {})] }, new Set()));
+    await act(async () => {});
+    expect(screen.getByTestId("markups-summary").textContent).toBe("1 annotation");
+    expect(screen.getByRole("alert").textContent).toContain("Couldn’t load every page’s annotations.");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Try again" })));
+    expect(loader).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

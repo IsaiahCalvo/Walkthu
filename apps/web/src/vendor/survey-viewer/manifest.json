@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "fe9485ec558afadc738b67e172c39922bd1c345e",
+  "surveyCommit": "1aa452fca9e26b805e12d27fe9066ebd0147d48c",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -201,7 +201,7 @@
     "src/mobile/sheetMotionMath.js": "9325cb56ec4a9403a1f8bc1e605629ab3fcd4a6dd17f171b6f5dbd5b8e76845d",
     "src/pinnedTools/pinSession.js": "df6df74b7280dc700dc27c1218a70db1a9dfd4cde8dc19af082b44c0c8d17509",
     "src/pinnedTools/pinnedTools.js": "14567787e3f8009b9501e040e1b9c5afaa14bcb88edaed3e517fd695ebe8c57b",
-    "src/pinnedTools/pinnedToolsShared.jsx": "e3bd827cb0db056b05cc0a675f2452def687a9b0421f3cf86a2cab9c6b1953fa",
+    "src/pinnedTools/pinnedToolsShared.jsx": "18ef8390e6310ec3fd0296044ac17a1695dce38f7678855cdaf757483e05cec8",
     "src/pinnedTools/surveyPins.js": "a9bd809327558c18f212f1bd889ed18cfa03164e6b0002487a81d5f725e51917",
     "src/reorder/DragRearrangeHandle.jsx": "3b28d045c8efd101d005bb617d85461cc95ba80c38c5363cb272dd428931a1b8",
     "src/reorder/SortableRearrangeList.jsx": "c35653b64de49b088a3ce2e9cb0bb967aeda8e4a91567b2178dc5f7a2be8e4a8",
@@ -217,7 +217,7 @@
     "src/sidebar/CommentsPanel.css": "db86b5cf39bafdbd13e535f583c7150c77c24ea745f0587cd0e0abba27c520fb",
     "src/sidebar/LayersPanel.css": "691ed8085ad251dadae21aefcc11a1349b744d725d0e3fa96b7a3178e9e9f5cf",
     "src/sidebar/LayersPanel.jsx": "17ee035a4b963fa46afe54eeedf0df457a0a300756a2073aa7e192f9a752a17d",
-    "src/sidebar/MarkupsPanel.css": "e71091ebb9d3f4fee6ad10ffa19564c4219c487047f3125a4354703c248921ef",
+    "src/sidebar/MarkupsPanel.css": "ff4ed76f6c38f39702c9b334b527571e9e042eda17436028082858c8617401e4",
     "src/sidebar/RailFootFlip.jsx": "c065b85b2dce124fa4c19edd5eb88436eed1aa06c637be3518cf68ff4130bc85",
     "src/sidebar/bookmarkDrafts.js": "eb2280345aa9e49b7d63725a6e6591d492e27ba9a1e68b3d1430eee3b7d61fcc",
     "src/sidebar/bookmarkEditUtils.js": "4cca70b420ea70ff52346f8257cbb9a67f1d3b11994359a6a650e7d898024dbf",

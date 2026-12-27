@@ -737,15 +737,18 @@ export async function loadPageTextData(
   pdfCache: Map<string, Promise<PdfDocumentLike>>,
   pageCache: Map<string, Promise<PageTextData | null>>,
 ) {
-  if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
+  // An added blank page has no words of the file's, only its source's size.
+  if (entry.assetFormat !== "pdf" || !entry.signedUrl || entry.blank) return null;
   let promise = pageCache.get(entry.key);
   if (!promise) {
     promise = (async () => {
       const doc = await loadPdfDocument(entry, pdfCache);
-      const page = await doc.getPage(entry.pageIndex + 1);
+      const page = await doc.getPage((entry.sourcePageIndex ?? entry.pageIndex) + 1);
       return buildPageTextData(page);
     })();
     pageCache.set(entry.key, promise);
+    // The next search reads the page again.
+    promise.catch(() => pageCache.delete(entry.key));
   }
   return promise;
 }

@@ -31,7 +31,6 @@ import type { ImportedCommentTarget } from "@/lib/annotation-comments";
 import { useGroundTapClears } from "../selection/use-ground-tap-clears";
 import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import type { MarkupRow } from "../markups/markups-model";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "../node-dock";
 import { ViewerToolbar, type ToolId } from "../viewer-toolbar";
 import { PagePins } from "../comments/page-pins";
@@ -288,10 +287,9 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
         await handleJump(row.floorId, row.pageIndex);
       }
       if (mode === "edit") {
-        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
-          walkthroughId,
-          annotationIds: pickedIds,
-        });
+        // A pick of its own: Delete and the rest must act on these marks, not
+        // on what was picked on the page before.
+        replaceMarkSelection(walkthroughId, { nativeIds: pickedIds });
       }
     },
     [handleJump, handleJumpToMark, mode, setActiveTool, walkthroughId],

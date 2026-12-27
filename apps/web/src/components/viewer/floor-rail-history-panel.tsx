@@ -15,6 +15,8 @@ import {
   historyShortVerb,
 } from "@/vendor/survey-viewer/src/utils/historyFeed.js";
 import type { SheetEntry } from "./floor-rail-model";
+import { ClearSearch } from "../clear-search";
+import { buttonClass } from "../dialog-look";
 import { bringBack, canBringBack } from "./history/restore-from-history";
 import { useWalkHistory } from "./history/use-walk-history";
 import { historyPageNumbers, newestLifeLines, nodeIdOf, toFeedRow, type FeedRow, type WalkHistoryRow } from "./history/walk-history";
@@ -107,20 +109,36 @@ export function HistoryPanel({
     return list;
   }, [feed, openFolds]);
 
-  const show = (row: WalkHistoryRow) => {
-    if (!row.floor_id || row.page_index === null) return;
+  /** The row's mark or Node, picked where it is. False when it isn't on the page. */
+  const showThing = (row: WalkHistoryRow) => {
+    if (!row.floor_id || row.page_index === null) return false;
     const nodeId = nodeIdOf(row);
     const node = nodeId ? nodes.find((one) => one.id === nodeId) : undefined;
-    if (node && onOpenNode && life.get(node.id)?.action_type !== "delete") return onOpenNode(node);
+    if (node && onOpenNode && life.get(node.id)?.action_type !== "delete") {
+      onOpenNode(node);
+      return true;
+    }
     const pageKey = `${row.floor_id}:${row.page_index}`;
     const mark = annotationsByPage[pageKey]?.find((one) => row.mark_ids?.includes(one.id));
     const found = mark
       ? buildMarkupRows({ [pageKey]: [mark] }, { sheetNumbers: pageNumbers })[0]
       : undefined;
     if (found) onOpenMark(found);
-    else onJump(row.floor_id, row.page_index);
+    return Boolean(found);
   };
+  const show = (row: WalkHistoryRow) => {
+    if (!row.floor_id || row.page_index === null) return;
+    if (!showThing(row)) onJump(row.floor_id, row.page_index);
+  };
+  // What Restore just put back is shown as soon as the page has it (Survey).
+  const [broughtBack, setBroughtBack] = useState<WalkHistoryRow | null>(null);
+  useEffect(() => {
+    if (broughtBack && showThing(broughtBack)) setBroughtBack(null);
+    // `showThing` reads only what is listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [broughtBack, annotationsByPage, nodes, life]);
   const select = (key: string, entry: Entry) => {
+    setBroughtBack(null);
     setSelectedKey(key);
     setTrouble(null);
     show(entry.row.walk);
@@ -156,6 +174,11 @@ export function HistoryPanel({
     setTrouble(problem);
     await refresh();
     setBusy(false);
+    if (problem) return;
+    // Back to the whole list, with the restored thing picked where it is.
+    setFilter((now) => (now === "deleted" ? "all" : now));
+    setSelectedKey(null);
+    setBroughtBack(row);
   };
 
   // What the picked line says under itself: Restore on something that is
@@ -384,7 +407,17 @@ export function HistoryPanel({
             {failed ? "Couldn’t reach the server. History will try again in a few seconds." : "Loading…"}
           </div>
         ) : feed.items.length === 0 ? (
-          <div className="dh-empty">{emptyText}</div>
+          <div className="dh-empty">
+            {emptyText}
+            <ClearSearch query={query} onClear={() => setQuery("")} center />
+            {statuses.length > 0 && !query.trim() ? (
+              <div className="mt-2">
+                <button type="button" className={buttonClass("ghost", "xs")} onClick={() => setStatuses([])}>
+                  Clear filter
+                </button>
+              </div>
+            ) : null}
+          </div>
         ) : null}
         {feed.items.map((item) => {
           if (item.type === "day") return <div key={item.key} className="dh-day">{item.label}</div>;

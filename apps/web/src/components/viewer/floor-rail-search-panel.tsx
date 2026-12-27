@@ -108,6 +108,7 @@ export function SearchPanel({
   const [query, setQuery] = useState(restored?.query ?? "");
   const [options, setOptions] = useState(restored?.options ?? defaultOptions);
   const [isSearching, setIsSearching] = useState(false);
+  const [unread, setUnread] = useState(0);
   /** The words the results on screen belong to. */
   const [searchedQuery, setSearchedQuery] = useState(searchResults.length ? (restored?.searchedQuery ?? "") : "");
   const pendingFirstMatch = useRef(false);
@@ -159,6 +160,7 @@ export function SearchPanel({
         activeIdRef.current = null;
       };
       setSearchedQuery(words);
+      setUnread(0);
       if (words.length < SEARCH_MIN_QUERY_LENGTH) {
         doneKeyRef.current = key;
         publish([]);
@@ -171,6 +173,7 @@ export function SearchPanel({
       dropActive();
       const length = searchMatchLength(words, matching);
       const results: RailSearchResult[] = [];
+      let missed = 0;
       let published = 0;
       let publishedAt = 0;
       let sliceStart = performance.now();
@@ -184,7 +187,13 @@ export function SearchPanel({
           if (searchRunRef.current !== runId) return;
         }
         if (entry.assetFormat !== "pdf" || !entry.signedUrl) continue;
-        const page = await loadPageTextData(entry, pdfCache, pageTextCache);
+        let page: Awaited<ReturnType<typeof loadPageTextData>> = null;
+        try {
+          page = await loadPageTextData(entry, pdfCache, pageTextCache);
+        } catch {
+          // One page that can't be read never stops the search of the others.
+          missed += 1;
+        }
         if (searchRunRef.current !== runId) return;
         if (!page?.text) continue;
         for (const at of searchMatchStarts(page.text, words, matching)) {
@@ -225,6 +234,7 @@ export function SearchPanel({
       if (published === 0) dropActive();
       if (published !== results.length || !results.length) publish(results);
       doneKeyRef.current = key;
+      setUnread(missed);
       setIsSearching(false);
     },
     [pageTextCache, pdfCache],
@@ -413,6 +423,9 @@ export function SearchPanel({
             {statusText}
           </span>
           {hasResults && searchPending ? <span className="search-text-panel__pending">Searching…</span> : null}
+          {unread > 0 && !searchPending ? (
+            <span className="search-text-panel__pending">Couldn’t read {unread} {unread === 1 ? "page" : "pages"}</span>
+          ) : null}
           <span className="search-text-panel__steps">
             <button
               type="button"
