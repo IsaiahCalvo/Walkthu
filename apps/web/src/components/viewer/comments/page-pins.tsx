@@ -25,6 +25,7 @@ import { PinSendGlyph } from "@/vendor/survey-viewer/src/components/pins/PinGlyp
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
 import { PIN_BODY, PIN_FACE, PIN_NO_AUTHOR, PIN_SIZE, placePinCard } from "@/vendor/survey-viewer/src/utils/pagePins";
 import { showToast } from "@/vendor/survey-viewer/src/utils/toast";
+import { useExitCopyRef } from "@/lib/exit-copy";
 import { clientPointToLocalFraction, viewRotationOf } from "../page-view-rotation";
 import { pageRotation, parsePageKey, pinScreenStyle, toCanonical } from "../pin-layer/pin-coords";
 import { PortalToPageWrapper } from "../pin-layer/page-wrapper-portal";
@@ -159,6 +160,8 @@ const visibleRects = (selector: string) =>
 function useBesidePin(anchor: string, width: number) {
   const [place, setPlace] = useState<{ left: number; top: number; width: number } | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  // The card fades out as every pop-up does; it used to vanish in one frame (KAL-1018).
+  const setCard = useExitCopyRef("menu", cardRef);
   useLayoutEffect(() => {
     let frame = 0;
     const tick = () => {
@@ -181,7 +184,7 @@ function useBesidePin(anchor: string, width: number) {
     return () => cancelAnimationFrame(frame);
   }, [anchor, width]);
   const style: CSSProperties = { left: place?.left ?? -9999, top: place?.top ?? -9999, width: place?.width ?? width };
-  return { cardRef, style };
+  return { cardRef, setCard, style };
 }
 
 type BoxHandle = { submit: () => void; focus: () => void; startMention: () => void };
@@ -324,7 +327,7 @@ function PinComposer({ people, onSave }: {
   onSave: (body: string, mentions: string[]) => Promise<boolean>;
 }) {
   const tip = useTooltip();
-  const { cardRef, style } = useBesidePin("draft", 320);
+  const { cardRef, setCard, style } = useBesidePin("draft", 320);
   const box = useRef<BoxHandle | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -353,7 +356,7 @@ function PinComposer({ people, onSave }: {
     return saved;
   };
   return createPortal(
-    <div ref={cardRef} role="dialog" aria-label="New comment" data-pin-card="new" className="pin-card" style={style}>
+    <div ref={setCard} role="dialog" aria-label="New comment" data-pin-card="new" className="pin-card" style={style}>
       <PinTextBox handle={box} people={people} placeholder="Add a comment" autoFocus onSubmit={save} onText={setText} />
       <div className="pin-card__row" style={{ marginTop: 8, gap: 4 }}>
         <button type="button" className="pin-icon-btn" aria-label="Mention someone" {...tip("Mention someone", "below")} onClick={() => box.current?.startMention()}>
@@ -399,7 +402,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
 }) {
   const tip = useTooltip();
   const { walkthroughId } = comment;
-  const { cardRef, style } = useBesidePin(comment.id, 360);
+  const { cardRef, setCard, style } = useBesidePin(comment.id, 360);
   const { confirm, dialog } = useConfirmDialog();
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -438,7 +441,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
 
   return createPortal(
     <>
-      <div ref={cardRef} role="dialog" aria-label="Comment" data-pin-card={comment.id} className="pin-card" style={style}>
+      <div ref={setCard} role="dialog" aria-label="Comment" data-pin-card={comment.id} className="pin-card" style={style}>
         <div className="pin-card__row" style={{ marginBottom: 8 }}>
           <strong>Comment</strong>
           <span style={{ flex: 1 }} />
