@@ -1,3 +1,5 @@
+const lockName = (walkthroughId: string) => `walkthru-recording:${walkthroughId}`;
+
 /**
  * One recording per walk per device (#597). Two tabs share a device, so the
  * server can't tell them apart: the tab that records holds a browser lock
@@ -16,7 +18,7 @@ export async function claimRecordingTab(walkthroughId: string): Promise<(() => v
       release = done;
     });
     locks
-      .request(`walkthru-recording:${walkthroughId}`, { ifAvailable: true }, async (lock) => {
+      .request(lockName(walkthroughId), { ifAvailable: true }, async (lock) => {
         if (!lock) {
           resolve(null);
           return;
@@ -26,4 +28,19 @@ export async function claimRecordingTab(walkthroughId: string): Promise<(() => v
       })
       .catch(() => resolve(() => {}));
   });
+}
+
+/**
+ * Whether a tab of this browser is recording the walk now, this one included.
+ * Null when the browser can't tell.
+ */
+export async function recordingTabBusy(walkthroughId: string): Promise<boolean | null> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks || typeof locks.query !== "function") return null;
+  try {
+    const { held = [] } = await locks.query();
+    return held.some((lock) => lock.name === lockName(walkthroughId));
+  } catch {
+    return null;
+  }
 }

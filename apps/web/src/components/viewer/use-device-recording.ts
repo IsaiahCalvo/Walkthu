@@ -26,7 +26,7 @@ import {
   type ChunkTake,
 } from "@/lib/recording-chunk-store";
 import { recordingDevice, type RecordingDevice } from "@/lib/recording-device";
-import { claimRecordingTab } from "@/lib/recording-tab-lock";
+import { claimRecordingTab, recordingTabBusy } from "@/lib/recording-tab-lock";
 import { isWebFeatureOn } from "@/lib/release-channel";
 
 // Offline takes are backed up as they record on both release channels.
@@ -187,7 +187,14 @@ export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolea
       const takes = stored.filter((take) =>
         take.recordingId !== liveRecordingId && (enabled || take.offline),
       );
-      const abandoned = abandonedTakes(takes, { liveRecordingId, now: Date.now() });
+      if (takes.length === 0) return;
+      // Every take holds its tab's lock. With no tab holding it, nobody is
+      // recording these, so a reload brings its sound back at once and not
+      // after the wait below.
+      const busy = await recordingTabBusy(walkthroughId);
+      if (cancelled) return;
+      const abandoned =
+        busy === false ? takes : abandonedTakes(takes, { liveRecordingId, now: Date.now() });
       if (allowRetry && abandoned.length < takes.length) {
         // A quick reopen can happen before the last chunk is old enough.
         retry = window.setTimeout(() => void recover(false), LIVE_TAKE_GRACE_MS + 1);
