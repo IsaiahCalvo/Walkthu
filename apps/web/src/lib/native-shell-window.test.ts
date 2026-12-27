@@ -100,6 +100,21 @@ describe("the phone app's downloads and tabs", () => {
     expect(posted).toHaveLength(1);
   });
 
+  it("hands http, mail and phone links to the shell as loads it stops", () => {
+    const loads: string[] = [];
+    const win = {
+      __walkthruNativeShell: { v: 1, session: null, files: true },
+      ReactNativeWebView: { postMessage: (raw: string) => posted.push(JSON.parse(raw) as Posted) },
+      location: { href: "https://walkthru.kalvoe.com/", origin: "https://walkthru.kalvoe.com", assign: (url: string) => loads.push(url) },
+      addEventListener() {},
+      removeEventListener() {},
+    } as unknown as Window;
+    installNativeShellWindow(win);
+    for (const address of ["http://example.com/a", "mailto:a@b.co", "tel:+15550100", "javascript:alert(1)"]) win.open(address, "_blank");
+    expect(loads).toEqual(["http://example.com/a", "mailto:a@b.co", "tel:+15550100"]);
+    expect(posted).toEqual([]);
+  });
+
   it("signs in through the phone's sheet", async () => {
     enterShell();
     const signIn = nativeShellSignIn(window)!;

@@ -140,6 +140,10 @@ function openAddress(win: Window, address: string) {
     win.location.assign(url.href);
   } else if (url.protocol === "https:") {
     post(win, { v: 1, type: "open-external", url: url.href });
+  } else if (/^(http|mailto|tel):$/.test(url.protocol)) {
+    // The message takes https only. The shell stops these loads and hands them
+    // to the browser, Mail or Phone, so the page stays.
+    win.location.assign(url.href);
   }
 }
 
@@ -193,7 +197,7 @@ export function installNativeShellWindow(win: Window = window): () => void {
       if (!nativeShellSavesFiles(win)) return;
       event.preventDefault();
       void saveAddress(win, link.href, link.download);
-    } else if (link.target === "_blank" && /^(https?|blob):/.test(link.href)) {
+    } else if (link.target === "_blank" && /^(https?:|blob:|mailto:|tel:)/.test(link.href)) {
       event.preventDefault();
       openAddress(win, link.href);
     }
