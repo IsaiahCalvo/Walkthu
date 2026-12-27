@@ -1,5 +1,18 @@
 "use client";
 
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import {
+  iconFitHeight,
+  iconFitPage,
+  iconFitWidth,
+  iconPagesCover,
+  iconPagesDouble,
+  iconPagesGrid,
+  iconPagesSingle,
+  iconScrollAcross,
+  iconScrollDown,
+  iconScrollPageByPage,
+} from "@/vendor/survey-look/suiteIcons";
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
@@ -245,91 +258,22 @@ function CalmCell({
   );
 }
 
-// Survey's pictures for the calm card's choices (Survey: src/Icons.jsx,
-// fitPage / fitWidth / fitHeight and pagesSingle / pagesDouble / pagesCover),
-// drawn at 18px. Owner, in Survey's AppShell viewCardBody(): "The choices
+// The calm card's choices, drawn at 18px. Owner, in Survey's AppShell viewCardBody(): "The choices
 // are pictures; each one's name is its tooltip."
 function CalmFitGlyph({ mode }: { mode: FitMode }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      {mode === "fit-width" ? (
-        <>
-          <rect x="4" y="5" width="16" height="14" rx="1.56" />
-          <path d="M7 12H17M7 12L10 9M7 12L10 15M17 12L14 9M17 12L14 15" />
-        </>
-      ) : mode === "fit-height" ? (
-        <>
-          <rect x="5" y="4" width="14" height="16" rx="1.56" />
-          <path d="M12 7V17M12 7L9 10M12 7L15 10M12 17L9 14M12 17L15 14" />
-        </>
-      ) : (
-        <>
-          <rect x="6" y="3" width="12" height="18" rx="1.33" />
-          <path d="M9 7H15M9 11H15M9 15H13" />
-        </>
-      )}
-    </svg>
-  );
+  return <SuiteIcon icon={mode === "fit-width" ? iconFitWidth : mode === "fit-height" ? iconFitHeight : iconFitPage} />;
 }
 
 function CalmSpreadGlyph({ spread }: { spread: PageSpread }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      {spread === "double" ? (
-        <>
-          <rect x="3.5" y="5" width="7.75" height="14" rx="0.86" />
-          <rect x="12.75" y="5" width="7.75" height="14" rx="0.86" />
-        </>
-      ) : spread === "cover" ? (
-        <>
-          <rect x="3.5" y="5" width="7.75" height="14" rx="0.86" strokeDasharray="2 2" opacity="0.5" />
-          <rect x="12.75" y="5" width="7.75" height="14" rx="0.86" />
-        </>
-      ) : spread === "grid" ? (
-        <>
-          <rect x="4" y="4" width="6.75" height="6.75" rx="0.75" />
-          <rect x="13.25" y="4" width="6.75" height="6.75" rx="0.75" />
-          <rect x="4" y="13.25" width="6.75" height="6.75" rx="0.75" />
-          <rect x="13.25" y="13.25" width="6.75" height="6.75" rx="0.75" />
-        </>
-      ) : (
-        <rect x="7" y="4" width="10" height="16" rx="1.11" />
-      )}
-    </svg>
+    <SuiteIcon
+      icon={spread === "double" ? iconPagesDouble : spread === "cover" ? iconPagesCover : spread === "grid" ? iconPagesGrid : iconPagesSingle}
+    />
   );
 }
 
 function CalmScrollGlyph({ scroll }: { scroll: PageScroll }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {scroll === "paged" ? (
-        <>
-          <rect x="8" y="4" width="8" height="16" rx="0.89" />
-          <path d="M5 9.5L2.5 12L5 14.5M19 9.5L21.5 12L19 14.5" />
-        </>
-      ) : scroll === "across" ? (
-        <>
-          <rect x="3" y="3" width="8" height="10" rx="0.89" />
-          <rect x="13" y="3" width="8" height="10" rx="0.89" />
-          <path d="M6 19H18M18 19L15.75 16.75M18 19L15.75 21.25" />
-        </>
-      ) : (
-        <>
-          <rect x="4" y="3" width="10" height="8" rx="0.89" />
-          <rect x="4" y="13" width="10" height="8" rx="0.89" />
-          <path d="M19 6V18M19 18L16.75 15.75M19 18L21.25 15.75" />
-        </>
-      )}
-    </svg>
-  );
+  return <SuiteIcon icon={scroll === "paged" ? iconScrollPageByPage : scroll === "across" ? iconScrollAcross : iconScrollDown} />;
 }
 
 const COLUMN_CHOICES: readonly GridColumns[] = ["auto", ...GRID_COLUMN_CHOICES];

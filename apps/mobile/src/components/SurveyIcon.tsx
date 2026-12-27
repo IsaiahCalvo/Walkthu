@@ -296,7 +296,7 @@ export function SurveyIcon({ name, size = 17, color = "#d2d1cc", strokeWidth = 1
       return (
         <Svg width={size} height={size} accessible={false} viewBox="0 0 24 24" fill="none">
           <Circle cx="11" cy="11" r="8" stroke={color} strokeWidth={strokeWidth} fill="none" />
-          <Path d="M20 20L16 16" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M21 21L16.66 16.66" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       );
     case "bookmarks":
