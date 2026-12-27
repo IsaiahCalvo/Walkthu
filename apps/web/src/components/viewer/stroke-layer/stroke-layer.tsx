@@ -597,8 +597,10 @@ export function StrokeLayer({
   annotationsByPage,
 }: StrokeLayerProps) {
   const isReadonly = useIsReadonly();
-  // A locked document takes no edits, but its saved marks and layers still load.
-  const locked = useViewerMode().locked === true;
+  // A locked document, or one a Viewer invite shared, takes no edits, but its
+  // saved marks and layers still load. A public link brings its marks along.
+  const { locked, invite } = useViewerMode();
+  const loadsSavedMarks = !isReadonly || locked === true || invite === true;
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
     !isReadonly &&
@@ -652,7 +654,7 @@ export function StrokeLayer({
   } = useStrokeAnnotationState(annotationsByPage, {
     walkthroughId,
     // A no-account file opens with every mark it has; there is no server copy.
-    lazyLoad: (!isReadonly || locked) && !isDeviceWalkthrough(walkthroughId),
+    lazyLoad: loadsSavedMarks && !isDeviceWalkthrough(walkthroughId),
   });
   const effectiveByPage = useNumberedCounters({
     walkthroughId,
@@ -728,7 +730,7 @@ export function StrokeLayer({
 
   // Layers (Nightly): marks on hidden layers are not drawn and can't be
   // picked; new marks go on the active layer; the page picture fades.
-  const layersOn = useWebFeatureOn("layers") && (!isReadonly || locked);
+  const layersOn = useWebFeatureOn("layers") && loadsSavedMarks;
   const layerSnapshot = useLayers(walkthroughId, layersOn);
   const hiddenLayers = useMemo(
     () => (layersOn ? hiddenLayerIds(layerSnapshot.layers) : null),
