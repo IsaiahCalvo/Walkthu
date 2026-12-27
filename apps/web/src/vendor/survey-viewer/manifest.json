@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "d19a1ffe87b6f6e5012f71f90b5b542b4575dbc3",
+  "surveyCommit": "77486d73f7b1992c72f958ee885c4278b5ee5c19",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -583,6 +583,7 @@
   "types": [
     "src/components/TextAlignGrid.d.ts",
     "src/components/ToolbarsMenu.d.ts",
+    "src/hooks/useFileDropZone.d.ts",
     "src/hooks/useLoadoutTransition.d.ts",
     "src/hooks/usePenEraserFlip.d.ts",
     "src/mobile/keyboardViewport.d.ts",
@@ -605,6 +606,7 @@
     "src/utils/drawSnap.d.ts",
     "src/utils/elasticEdges.d.ts",
     "src/utils/eraserLook.d.ts",
+    "src/utils/fileDrop.d.ts",
     "src/utils/focusRingSource.d.ts",
     "src/utils/groupResize.d.ts",
     "src/utils/handleCursors.d.ts",
@@ -637,6 +639,7 @@
     "src/utils/panMomentum.d.ts",
     "src/utils/paperOverlays.d.ts",
     "src/utils/pdfAnnotationAppearance.d.ts",
+    "src/utils/pdfCutPages.d.ts",
     "src/utils/pdfTextMarkup.d.ts",
     "src/utils/pdfZoomMath.d.ts",
     "src/utils/penEraserEnd.d.ts",
@@ -654,6 +657,7 @@
     "src/utils/swipeActions.d.ts",
     "src/utils/textMarkupRenderSpec.d.ts",
     "src/utils/textSelectionQuickMenu.d.ts",
+    "src/utils/toast.d.ts",
     "src/utils/toolBarVisibility.d.ts",
     "src/utils/viewerMotion.d.ts",
     "src/utils/viewerTopOverlay.d.ts",

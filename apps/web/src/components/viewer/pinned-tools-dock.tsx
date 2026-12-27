@@ -6,6 +6,7 @@ import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { setImagePicker } from "@/vendor/survey-viewer/src/components/InsertImage";
 import SurveyPinnedToolsDock from "@/vendor/survey-viewer/src/components/PinnedToolsDock";
 import { useTooltip } from "@/vendor/survey-viewer/src/components/Tooltip";
+import { useCounterTool } from "./counter/counter-store";
 import { setLaserOn, useLaserOn } from "./laser-switch";
 import {
   getPinnedToolsStore,
@@ -55,6 +56,7 @@ export function PinnedToolsDock({
   const tip = useTooltip();
   const laserOn = useLaserOn();
   const strokeStyles = useStrokeStyles();
+  const counter = useCounterTool();
   const { placement, visible } = usePinnedTools(store);
   const [ownerToken] = useState(() => ({}));
   const areaRef = useRef<HTMLDivElement | null>(null);
@@ -76,7 +78,8 @@ export function PinnedToolsDock({
       node: nodePinRef(selectedNodeTypeId),
       pickNodeType: onNodeTypeChange,
     };
-  }, [activeTool, laserOn, nodeTypes, onNodeTypeChange, onToolChange, ownerToken, selectedNodeTypeId, strokeStyles, templates]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- readToolStyle reads the Counter's store; a change must tell the bar.
+  }, [activeTool, counter, laserOn, nodeTypes, onNodeTypeChange, onToolChange, ownerToken, selectedNodeTypeId, strokeStyles, templates]);
 
   useEffect(() => {
     if (!walkthroughId) return undefined;
