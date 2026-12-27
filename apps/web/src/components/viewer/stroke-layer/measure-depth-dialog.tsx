@@ -15,7 +15,7 @@ import { lengthHint } from "@/vendor/survey-viewer/src/utils/measure/realLength"
 import "./measure-scale-dialog.css";
 
 const WORDS: Record<DepthMeasureKind, { title: string; sum: string; field: string }> = {
-  wallArea: { title: "Wall area", sum: "Outline length × depth", field: "Wall height" },
+  wallArea: { title: "Wall area", sum: "Outline length × height", field: "Wall height" },
   volume: { title: "Volume", sum: "Area × depth", field: "Depth" },
 };
 
