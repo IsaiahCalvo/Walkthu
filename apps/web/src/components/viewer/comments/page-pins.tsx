@@ -402,7 +402,7 @@ function PinCard({ comment, replies, people, userId, canWrite }: {
 }) {
   const tip = useTooltip();
   const { walkthroughId } = comment;
-  const { cardRef, setCard, style } = useBesidePin(comment.id, 360);
+  const { setCard, style } = useBesidePin(comment.id, 360);
   const { confirm, dialog } = useConfirmDialog();
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
