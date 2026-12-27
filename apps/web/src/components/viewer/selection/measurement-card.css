@@ -82,7 +82,6 @@
   font: inherit;
 }
 
-.measure-edit__input:focus-visible,
 .measure-edit__tick input:focus-visible,
 .measure-edit__size:focus-visible {
   outline: 2px solid var(--focus);

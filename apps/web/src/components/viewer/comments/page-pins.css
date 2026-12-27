@@ -89,7 +89,7 @@ html[data-page-comment-armed] [data-testid="viewer-viewport"] :is([data-page-key
 }
 :is(.pin-icon-btn:not(.pin-send-btn), .pin-text-btn, .pin-menu button):active { background: var(--pressed); }
 .pin-send-btn:not(:disabled):active { background: var(--accent-pressed); }
-.pin-card :is(button, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
+.pin-card button:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
 
 .pin-menu { position: absolute; z-index: 2; padding: 4px; }
 .pin-menu button {
