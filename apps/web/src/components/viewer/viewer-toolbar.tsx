@@ -922,7 +922,11 @@ export function ViewerToolbar({
       const strip = toolSlot.querySelector<HTMLElement>("[data-chrome-strip]");
       const active = strip?.querySelector<HTMLElement>('button[aria-pressed="true"]') ?? strip?.querySelector("button");
       if (!row || !strip || !active) return;
-      if (toolsInRail) revealRailTools(row, toolSlot, active);
+      if (toolsInRail) {
+        // In a short window the whole rail scrolls, not the tools' column (phone-rail.css).
+        const column = getComputedStyle(row).overflowY === "visible" ? row.closest<HTMLElement>('[data-testid="floor-rail-strip"]') : null;
+        revealRailTools(column ?? row, toolSlot, active);
+      }
       else revealToolStrip(row, toolSlot, active);
       if (keyboard) active.focus({ preventScroll: true });
     });

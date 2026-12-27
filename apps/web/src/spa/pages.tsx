@@ -198,19 +198,12 @@ export function HomeRoute({
 
   if (state.kind === "error") {
     return (
-      <main className="flex h-full flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)] px-5 text-center text-[13px] text-[var(--text-muted)]">
-        <p role="alert">Could not load your documents.</p>
-        <button
-          type="button"
-          className={BUTTON}
-          onClick={() => {
-            setState(null);
-            setAttempt((value) => value + 1);
-          }}
-        >
-          Try again
-        </button>
-      </main>
+      <HomeSkeleton
+        onRetry={() => {
+          setState(null);
+          setAttempt((value) => value + 1);
+        }}
+      />
     );
   }
 

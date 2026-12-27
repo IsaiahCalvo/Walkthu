@@ -11,6 +11,7 @@ import {
   useFloating,
   type Middleware,
   type Placement,
+  type RootBoundary,
 } from "@floating-ui/react";
 import {
   followPanelGlides,
@@ -234,6 +235,12 @@ export function computePopupBoundaryPadding({
   return { top, right, bottom, left };
 }
 
+/** The window with the phone keyboard's part of it included. */
+function wholeWindow(): RootBoundary {
+  if (typeof window === "undefined") return "viewport";
+  return { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+}
+
 export function popupPlacementMiddleware({
   gap,
   boundary,
@@ -270,11 +277,16 @@ export function popupPlacementMiddleware({
     return rect ? { x: rect.left, y: rect.top, width: rect.width, height: rect.height } : boundary;
   };
 
+  // The phone keyboard lies over the app and never takes room from the card.
+  // Placed for the strip above the keys, the card moved, and gave up its height
+  // until the note being typed was one line high (KAL-1018). It keeps its place
+  // and size, and lib/keyboard-reveal.ts raises it above the keys.
   return [
     offset(gap),
     flip((state) => ({
       padding: resolvePadding(state.rects.floating),
       boundary: boundaryNow(),
+      rootBoundary: wholeWindow(),
       fallbackPlacements: POPUP_FALLBACK_PLACEMENTS,
       // Judge a side by the room out from the node only; shift() below keeps
       // the card inside along that side, as Survey clamps its bar.
@@ -289,6 +301,7 @@ export function popupPlacementMiddleware({
     shift((state) => ({
       padding: resolvePadding(state.rects.floating),
       boundary: boundaryNow(),
+      rootBoundary: wholeWindow(),
     })),
     // On a short screen (a phone held sideways, a small phone) no side had
     // room for the full card: its head slid under the tool options row and
@@ -297,6 +310,7 @@ export function popupPlacementMiddleware({
     size((state) => ({
       padding: resolvePadding(state.rects.floating, false),
       boundary: boundaryNow(),
+      rootBoundary: wholeWindow(),
       apply({ availableHeight, availableWidth, elements }) {
         const style = (elements.floating as HTMLElement | undefined)?.style;
         if (!style || typeof style.setProperty !== "function") return;

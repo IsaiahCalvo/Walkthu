@@ -229,7 +229,7 @@ describe("GlobalWorkspaceAudioTab", () => {
       durationMs: 60_000,
       deletedAt: new Date().toISOString(),
       mode: "audio_only" as const,
-      restorableUntil: new Date(Date.now() + 29.5 * 86_400_000).toISOString(),
+      restorableUntil: new Date(Date.now() + 29.2 * 86_400_000).toISOString(),
       restorable: true,
     };
 

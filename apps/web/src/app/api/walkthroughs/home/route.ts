@@ -4,6 +4,7 @@ import {
   getWalkthroughsPage,
   parseWalkthroughListSearchParams,
 } from "@/lib/walkthroughs";
+import { ListReadError } from "@/lib/walkthrough-read-model/errors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,10 @@ export async function GET(request: Request): Promise<Response> {
     return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   }
 
-  const page = await getWalkthroughsPage(parsed.options);
-  return NextResponse.json(page);
+  try {
+    return NextResponse.json(await getWalkthroughsPage(parsed.options));
+  } catch (error) {
+    if (!(error instanceof ListReadError)) throw error;
+    return NextResponse.json({ error: "Couldn’t load your documents." }, { status: 503 });
+  }
 }

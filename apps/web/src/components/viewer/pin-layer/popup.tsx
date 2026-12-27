@@ -313,6 +313,7 @@ export function Popup({
           transformOrigin,
         }}
         data-testid="pin-popup"
+        data-keyboard-lifts=""
         data-pin-id={node.id}
         data-popup-stage={stage}
         className={`${POPUP_CARD_CLASS} ${POPUP_CARD_STAGE_CLASS[stage]}`}
