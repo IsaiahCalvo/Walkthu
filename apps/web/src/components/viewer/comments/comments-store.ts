@@ -10,6 +10,7 @@ import { notifyCommentMentionsAction } from "@/app/actions/annotation-comment-ac
 import {
   COMMENT_COLUMNS,
   mapCommentRow,
+  mapPeopleRows,
   mergeComment,
   rowsKeepPins,
   type CommentPin,
@@ -285,11 +286,7 @@ async function load(walkthroughId: string, entry: Entry) {
     ]);
     if (!current()) return;
     if (list.error) throw list.error;
-    const people = ((who.data as Array<Record<string, unknown>> | null) ?? []).map((row) => ({
-      id: String(row.user_id),
-      name: typeof row.name === "string" ? row.name : null,
-      email: typeof row.email === "string" ? row.email : null,
-    }));
+    const people = mapPeopleRows(who.data);
     const listed = list.data as unknown as Array<Record<string, unknown>>;
     const loaded = listed.map(mapCommentRow);
     const waiting = readOutbox(walkthroughId)

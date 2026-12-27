@@ -158,6 +158,15 @@ export function splitResolvedThreads(threads: readonly CommentThread[]) {
   };
 }
 
+/** The answer of the annotation_comment_people call: everyone on the walk. */
+export function mapPeopleRows(data: unknown): CommentPerson[] {
+  return (Array.isArray(data) ? (data as Array<Record<string, unknown>>) : []).map((row) => ({
+    id: String(row.user_id),
+    name: typeof row.name === "string" ? row.name : null,
+    email: typeof row.email === "string" ? row.email : null,
+  }));
+}
+
 export function personLabel(person: CommentPerson | null | undefined): string {
   if (!person) return "Former member";
   return person.name || (person.email ? person.email.split("@")[0]! : "Someone");

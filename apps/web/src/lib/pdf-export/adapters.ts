@@ -26,6 +26,7 @@ import type { CloudCommand } from "@/vendor/survey-viewer/src/utils/pdfAnnotatio
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFDict, PDFHexString, PDFName } from "pdf-lib";
+import { writeMarkMade } from "./mark-made";
 import { createNodeLabelLayout, ellipsizeNodeLabel, measureStandardPdfText, nodePinDiameterPt } from "./node-label-layout";
 import {
   getStandardTextFont,
@@ -111,6 +112,8 @@ export type AdapterContext = {
   placeNodeLabel?: ReturnType<typeof createNodeLabelLayout>;
   /** Puts a label that has no room on the plan in the Node key, and gives its number there. */
   listNodeLabel?: (label: string) => number;
+  /** When this file is written: the change date of its marks. */
+  writtenAt?: string | null;
 };
 
 type Adapter<T extends ExportAnnotation> = (
@@ -2049,6 +2052,7 @@ export function writeAndAttach(
   const ref = writeAnnotation(annotation, context);
   if (!ref) return false;
   if (annotation.words) writeMarkWords(context.pdfDoc.context.lookup(ref, PDFDict), annotation.words);
+  if (annotation.made) writeMarkMade(context.pdfDoc.context.lookup(ref, PDFDict), annotation.made, context.writtenAt ?? null);
   attachAnnotationToPage(context.pdfDoc, context.page, ref);
   return true;
 }

@@ -44,7 +44,7 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
   const url = new URL("/rest/v1/annotations", transport.supabaseUrl);
   url.searchParams.set(
     "select",
-    "id,walkthrough_id,floor_id,page_index,kind,stroke,version,updated_at",
+    "id,walkthrough_id,floor_id,page_index,kind,stroke,version,updated_at,owner_id,created_at",
   );
   url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
   url.searchParams.set("floor_id", `eq.${floorId}`);
@@ -102,6 +102,8 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
       kind: row.kind,
       stroke: normalized.value,
       revision: Number(row.version),
+      ...(typeof row.owner_id === "string" ? { ownerId: row.owner_id } : {}),
+      ...(typeof row.created_at === "string" ? { createdAt: row.created_at } : {}),
     });
   }
   // Bring to front / Send to back: later entries draw on top.

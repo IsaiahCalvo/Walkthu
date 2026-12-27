@@ -24,6 +24,7 @@ import type {
   ExportAnnotation,
   ExportAnnotationsByPage,
 } from "./export-annotation";
+import { pdfDate } from "./mark-made";
 import { createNodeLabelLayout } from "./node-label-layout";
 import { stripSourceMarks } from "./strip-source-marks";
 import { appendNodeNotes, type NodeKeyEntry, type NodeReportNote } from "./node-notes-appendix";
@@ -357,6 +358,7 @@ export async function bakeAnnotationsIntoPdf(
   audit.updated += importedAudit.updated;
   // Preserve ordinary source-native annotations. Only a saved annotation's
   // exact deterministic /NM is replaced immediately before its rewrite.
+  const writtenAt = pdfDate(new Date());
   const nodeNotes: NodeReportNote[] = [];
   const nodeKey: NodeKeyEntry[] = [];
   for (const [pageKey, savedAnnotations] of Object.entries(annotationsByPage)) {
@@ -399,6 +401,7 @@ export async function bakeAnnotationsIntoPdf(
         return { page: opened, media: pageBoxSize(opened), rotation: pageRotation(opened) };
       },
       walkPageNumber: (floorId, index) => options.pageLayout?.walkPages?.[`${floorId}:${index}`] ?? null,
+      writtenAt,
       placeNodeLabel,
       listNodeLabel: (label) => nodeKey.push({ label, planPage: page }),
     };

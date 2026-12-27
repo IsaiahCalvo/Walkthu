@@ -129,14 +129,14 @@ export type MarkupRow = {
 // A stroke saved by an older or a broken client can name a shape or kind this
 // list doesn't know (or carry a shape that isn't an object). It is listed as
 // a Pen stroke rather than taking the whole viewer down.
-export function markupKind(annotation: AnnotationRecord): MarkupKind {
+export function markupKind(annotation: Pick<AnnotationRecord, "kind" | "stroke">): MarkupKind {
   const kind = rawMarkupKind(annotation);
   if (isMarkupKind(kind)) return kind;
   return isMarkupKind(annotation.kind) ? annotation.kind : "pen";
 }
 
 /** What one mark is called, such as "Rectangle" or "Image". */
-export function markupKindLabel(annotation: AnnotationRecord): string {
+export function markupKindLabel(annotation: Pick<AnnotationRecord, "kind" | "stroke">): string {
   return KIND_WORD[markupKind(annotation)];
 }
 
@@ -164,7 +164,7 @@ function isMarkupKind(kind: unknown): kind is MarkupKind {
   return typeof kind === "string" && Object.prototype.hasOwnProperty.call(KIND_ORDER, kind);
 }
 
-function rawMarkupKind(annotation: AnnotationRecord): string {
+function rawMarkupKind(annotation: Pick<AnnotationRecord, "kind" | "stroke">): string {
   const stroke = annotation.stroke;
   if (stroke.measure) return "measure";
   if (stroke.textMarkup) {
