@@ -163,7 +163,7 @@ export function SaveToGoogleDriveItem({ walkthroughId, floors, activeFloorId, ti
             </div>
             <div className={DIALOG_BODY}>
               <span className={`${DIALOG_LABEL} mb-1.5 block`}>Format</span>
-              <ValueSelect label="Format" value={format} options={files.formats} disabled={busy} onChange={setFormat} className="w-full" />
+              <ValueSelect label="Format" value={format} options={files.formats} disabled={busy} onChange={(next) => { setFormat(next); setState({ kind: "idle" }); }} className="w-full" />
               {state.kind === "error" ? (
                 <p role="alert" className="mt-3 text-[13px] text-[var(--danger-text)]">{state.text}</p>
               ) : null}
