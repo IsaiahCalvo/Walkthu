@@ -1,5 +1,5 @@
 import { PROJECT_NAME_MAX, type ProjectAssets, type ProjectEntry } from "./project-types";
-import { walkPageId, type KvjobItem, type KvjobLibraryEntry, type KvjobMedia, type KvjobPackage, type KvjobPage } from "./walk-package";
+import { walkPageId, type KvjobCloset, type KvjobItem, type KvjobLibraryEntry, type KvjobMedia, type KvjobPackage, type KvjobPage } from "./walk-package";
 
 /**
  * A whole project as one job file (KAL-1001), for "Send to Plot" and "Send to
@@ -28,6 +28,7 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
   const pageCount = opened.reduce((sum, { pkg }) => sum + pkg.pages.length, 0);
   const pages: JoinedPage[] = [];
   const items: KvjobItem[] = [];
+  const closets: KvjobCloset[] = [];
   const annotations: KvjobPackage["annotations"][number][] = [];
   const media: KvjobMedia[] = [];
   const library = new Map<string, KvjobLibraryEntry>();
@@ -58,6 +59,7 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
       suiteIds.set(item.suiteId, suiteId);
       items.push({ ...item, suiteId, pageId: pageIds.get(item.pageId) ?? item.pageId });
     }
+    for (const closet of pkg.closets ?? []) closets.push({ ...closet, pageId: pageIds.get(closet.pageId) ?? closet.pageId });
     for (const mark of pkg.annotations) {
       const to = mark.link && "pageId" in mark.link ? { link: { ...mark.link, pageId: pageIds.get(mark.link.pageId) ?? mark.link.pageId } } : null;
       annotations.push({ ...mark, pageId: pageIds.get(mark.pageId) ?? mark.pageId, ...to });
@@ -82,7 +84,7 @@ export async function joinJobFiles(files: readonly Blob[], project: { id: string
       ...(walkNotes.length ? { note: walkNotes.join("\n") } : {}),
       source: { app: "walkthru", nativeId: project.id },
     },
-    pages, items, annotations, media, ...(notes.length ? { notes } : {}),
+    pages, items, ...(closets.length ? { closets } : {}), annotations, media, ...(notes.length ? { notes } : {}),
   };
   out.file("package.json", JSON.stringify(joined));
   out.file("library.json", JSON.stringify([...library.values()]));

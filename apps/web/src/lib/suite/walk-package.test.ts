@@ -165,6 +165,26 @@ describe("buildWalkPackage", () => {
     expect(left).toEqual({ plainNodes: 2, noPage: 1 });
   });
 
+  it("sends a node named as an IT closet, with no Category, as a closet on its page", () => {
+    const node = { floorId: "f2", nodeTypeId: null, pageIndex: 1, xPct: 0.4, yPct: 1.3 };
+    const walk = sampleWalk();
+    const { package: pkg, left } = buildWalkPackage({ ...walk, nodes: [
+      ...walk.nodes,
+      { ...node, id: "idf", title: " IDF 2 ", location: "Room 210" },
+      { ...node, id: "mdf", floorId: "f1", pageIndex: 0, title: "MDF" },
+      { ...node, id: "typed", nodeTypeId: "cam", title: "MDF" },
+      { ...node, id: "lost", pageIndex: 9, title: "IDF 3" },
+    ] });
+    expect(pkg.closets).toEqual([
+      { closetId: "idf", name: "IDF 2", pageId: "P02", position: { x: 0.4, y: 1 }, location: "Room 210" },
+      { closetId: "mdf", name: "MDF", pageId: "P01", position: { x: 0.4, y: 1 } },
+    ]);
+    // One with a Category is an item, as before. One on a page that is gone stays.
+    expect(pkg.items.map((item) => item.source.nativeId)).toContain("typed");
+    expect(left.plainNodes).toBe(3);
+    expect(buildWalkPackage(walk).package).not.toHaveProperty("closets");
+  });
+
   it("lets the node's own place win, clamps the spot and falls back to the node id", () => {
     const item = buildWalkPackage(sampleWalk()).package.items[1]!;
     expect(item).toMatchObject({
