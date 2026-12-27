@@ -1,39 +1,26 @@
+import { SuiteIcon } from "@/components/ui/suite-icon";
+import {
+  iconChevronDown,
+  iconChevronLeft,
+  iconChevronRight,
+  iconChevronUp,
+  iconFitHeight,
+  iconFitPage,
+  iconFitWidth,
+  iconMinus,
+  iconPlus,
+} from "@/vendor/survey-look/suiteIcons";
 import type { ReactNode } from "react";
 import type { FitMode } from "./zoom-controls-model";
 
+export const FIT_ICONS = {
+  "fit-page": iconFitPage,
+  "fit-width": iconFitWidth,
+  "fit-height": iconFitHeight,
+} as const;
+
 export function FitIcon({ mode }: { mode: FitMode }) {
-  const stroke = {
-    fill: "none",
-    stroke: "currentColor",
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    strokeWidth: 1.5,
-  };
-
-  if (mode === "fit-width") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
-        <rect x="4" y="5" width="16" height="14" rx="1.5" {...stroke} />
-        <path d="M7 12h10M7 12l3-3M7 12l3 3M17 12l-3-3M17 12l-3 3" {...stroke} />
-      </svg>
-    );
-  }
-
-  if (mode === "fit-height") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
-        <rect x="5" y="4" width="14" height="16" rx="1.5" {...stroke} />
-        <path d="M12 7v10M12 7l-3 3M12 7l3 3M12 17l-3-3M12 17l3-3" {...stroke} />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5">
-      <rect x="6" y="3" width="12" height="18" rx="1.5" {...stroke} />
-      <path d="M9 7h6M9 11h6M9 15h4" {...stroke} />
-    </svg>
-  );
+  return <SuiteIcon icon={FIT_ICONS[mode as keyof typeof FIT_ICONS] ?? iconFitPage} className="h-3.5 w-3.5" />;
 }
 
 /** A button at the foot of the right rail: Survey's 24px box, 6px corners. */
@@ -57,21 +44,17 @@ export function FooterSlot({ widest, children }: { widest: string; children: Rea
   );
 }
 
-const CHEVRONS = {
-  up: "M18 15L12 9L6 15",
-  down: "M6 9L12 15L18 9",
-  left: "M15 18L9 12L15 6",
-  right: "M9 18L15 12L9 6",
-  plus: "M12 5V19M5 12H19",
-  minus: "M5 12H19",
+const RAIL_GLYPHS = {
+  up: iconChevronUp,
+  down: iconChevronDown,
+  left: iconChevronLeft,
+  right: iconChevronRight,
+  plus: iconPlus,
+  minus: iconMinus,
 } as const;
 
-export function RailGlyph({ name, size = 14 }: { name: keyof typeof CHEVRONS; size?: number }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d={CHEVRONS[name]} />
-    </svg>
-  );
+export function RailGlyph({ name, size = 14 }: { name: keyof typeof RAIL_GLYPHS; size?: number }) {
+  return <SuiteIcon icon={RAIL_GLYPHS[name]} size={size} />;
 }
 
 export function RailDivider({ railOpen }: { railOpen: boolean }) {

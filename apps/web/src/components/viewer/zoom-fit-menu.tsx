@@ -10,7 +10,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { FitIcon } from "./zoom-control-primitives";
+import { FitIcon, RailGlyph } from "./zoom-control-primitives";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerMode } from "./viewer-mode";
@@ -167,28 +167,9 @@ export function ZoomFitMenu({
             <span>{viewCard ? "View" : getFitLabel(zoomMode)}</span>
           </>
         ) : null}
-        <svg
-          viewBox="0 0 12 12"
-          aria-hidden="true"
-          className={
-            railOpen
-              ? "h-3 w-3"
-              : "absolute left-0.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2"
-          }
-          fill="none"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={railOpen ? 1.5 : 0.75}
-        >
-          {!railOpen ? (
-            <path d="M7.5 2.5 4 6l3.5 3.5" />
-          ) : fitOpen ? (
-            <path d="M2.5 4.5 6 8 9.5 4.5" />
-          ) : (
-            <path d="M2.5 7.5 6 4 9.5 7.5" />
-          )}
-        </svg>
+        <span className={railOpen ? "flex" : "absolute left-0.5 top-1/2 flex -translate-y-1/2"}>
+          <RailGlyph name={!railOpen ? "left" : fitOpen ? "down" : "up"} size={railOpen ? 12 : 10} />
+        </span>
         {!railOpen ? (
           <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
             <FitIcon mode={selectedFitMode} />

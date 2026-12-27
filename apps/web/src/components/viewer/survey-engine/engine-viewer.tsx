@@ -202,6 +202,7 @@ export type EngineViewerProps = {
   onZoomChanged?: (scale: number, fitMode: SurveyEngineZoomChange["fitMode"]) => void;
   onZoomPhase?: (phase: "gesture-start" | "settle", source?: string) => void;
   onPageRendered?: (pageNumber: number) => void;
+  onSpaceTap?: () => void;
 };
 
 export function EngineViewer({
@@ -221,6 +222,7 @@ export function EngineViewer({
   onZoomChanged,
   onZoomPhase,
   onPageRendered,
+  onSpaceTap,
 }: EngineViewerProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const editCancelRef = useRef<ReturnType<typeof installEditCancelOnPinch> | null>(null);
@@ -436,6 +438,7 @@ export function EngineViewer({
         onZoomChanged={handleZoomChanged}
         onZoomPhase={handleZoomPhase}
         onPageRendered={handleRendered}
+        onSpaceTap={onSpaceTap}
         onPageContainersChange={handlePageContainers}
       />
       {portals}
