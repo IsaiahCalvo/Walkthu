@@ -389,7 +389,13 @@ export function CommentsPanel({
   const { comments, people, status, userId } = useComments(walkthroughId, isActive || Boolean(linkedId));
   const markups = useMarkupsSnapshot(walkthroughId);
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
-  const threads = useMemo(() => groupThreads(comments), [comments]);
+  const sheetByKey = useMemo(() => new Map(entries.map((entry) => [entry.key, entry])), [entries]);
+  // A deleted page takes its comments with it, as in Survey; bringing the page
+  // back brings them back.
+  const threads = useMemo(
+    () => groupThreads(comments).filter((thread) => sheetByKey.size === 0 || sheetByKey.has(`${thread.floorId}:${thread.pageIndex}`)),
+    [comments, sheetByKey],
+  );
   const lists = useMemo(() => splitResolvedThreads(threads), [threads]);
   const [view, setView] = useState<"open" | "resolved">("open");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -400,7 +406,6 @@ export function CommentsPanel({
   const [pendingRequest, setPendingRequest] = useState<OpenCommentsRequest | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const shown = view === "resolved" ? lists.resolved : lists.open;
-  const sheetByKey = useMemo(() => new Map(entries.map((entry) => [entry.key, entry])), [entries]);
   const activeEntry = (activePageKey ? sheetByKey.get(activePageKey) : null) ?? entries[0] ?? null;
 
   useEffect(() => {
@@ -485,7 +490,7 @@ export function CommentsPanel({
   /** What a thread hangs off: its words and the glyph of that kind of mark. */
   const targetOf = ({ annotationId, floorId, pageIndex, importedMark, pinned }: Draft & { pinned?: boolean }) => {
     const number = sheetByKey.get(`${floorId}:${pageIndex}`)?.sheetNumber;
-    const page = number ? `page ${number}` : "a deleted page";
+    const page = number ? `page ${number}` : "page";
     if (importedMark) return { label: `${IMPORTED_COMMENT_KINDS[importedMark.subtype]} · ${page}`, icon: importedIcon(importedMark) };
     if (annotationId) {
       const row = markFor(annotationId, floorId, pageIndex);

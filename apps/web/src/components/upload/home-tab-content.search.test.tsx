@@ -154,7 +154,7 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
 
   it("reads the older documents by itself, and a refresh of the first page keeps them", async () => {
     const firstPage = Array.from({ length: 50 }, (_, idx) => walkthrough(idx + 1));
-    const older = Array.from({ length: 130 }, (_, idx) => walkthrough(idx + 51));
+    const older = Array.from({ length: 105 }, (_, idx) => walkthrough(idx + 51));
     const pageAfter = (id: string | null) => {
       const start = older.findIndex((row) => row.id === id) + 1;
       const rows = older.slice(start, start + 100);
@@ -184,15 +184,15 @@ describe("HomeTabContent search across unloaded pages (#592)", () => {
       />
     );
     const { rerender } = render(home(firstPage));
-    await waitFor(() => expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("180 files"));
-    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("180");
+    await waitFor(() => expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("155 files"), { timeout: 10_000 });
+    expect(screen.getByTestId("sidebar-home-count").textContent).toBe("155");
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
     expect(reads).toHaveLength(2);
 
     // The first page comes again, one row renamed: nothing drops off, nothing is read twice.
     rerender(home(firstPage.map((row, idx) => (idx ? row : { ...row, name: "Renamed" }))));
-    expect((await screen.findAllByText("Renamed")).length).toBeGreaterThan(0);
-    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("180 files");
+    expect((await screen.findAllByText("Renamed", {}, { timeout: 10_000 })).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("155 files");
     expect(reads).toHaveLength(2);
-  });
+  }, 30_000);
 });

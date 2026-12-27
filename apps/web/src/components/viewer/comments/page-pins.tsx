@@ -336,7 +336,9 @@ function PinTextBox({ people, placeholder, initial = "", initialMentions = [], e
 }
 
 /** The small box beside a new pin. */
-function PinComposer({ people, onSave }: {
+function PinComposer({ spot, people, onSave }: {
+  /** Where the new comment goes. */
+  spot: string;
   people: CommentPerson[];
   onSave: (body: string, mentions: string[]) => Promise<boolean>;
 }) {
@@ -360,6 +362,10 @@ function PinComposer({ people, onSave }: {
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [cardRef]);
+  // The words stay when the comment gets another spot: keep typing there.
+  useEffect(() => {
+    box.current?.focus();
+  }, [spot]);
   const save = async (body: string, mentions: string[]) => {
     if (sending.current) return false;
     sending.current = true;
@@ -867,7 +873,7 @@ export function PagePins({ walkthroughId, live, canWrite, activeTool, onArm }: {
       ))}
       {draft ? (
         <PinComposer
-          key={`${draft.floorId}:${draft.pageIndex}:${draft.x}:${draft.y}`}
+          spot={`${draft.floorId}:${draft.pageIndex}:${draft.x}:${draft.y}`}
           people={people}
           onSave={async (body, mentions) => {
             const { floorId, pageIndex, x, y } = draft;
