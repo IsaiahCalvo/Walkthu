@@ -20,7 +20,7 @@ export function jpegNameFor(fileName: string): string {
 
 // heic-decode (libheif) applies the image's own rotation and mirror, so the
 // JPEG keeps the photo's orientation.
-export async function heicPhotoToJpeg(file: File): Promise<File> {
+export async function heicPhotoToJpeg(file: File, quality = JPEG_QUALITY): Promise<File> {
   const heicMod = await import("heic-decode");
   const decoded = await heicMod.default({
     buffer: new Uint8Array(await file.arrayBuffer()),
@@ -37,7 +37,7 @@ export async function heicPhotoToJpeg(file: File): Promise<File> {
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error("toBlob failed"))),
       "image/jpeg",
-      JPEG_QUALITY,
+      quality,
     ),
   );
   return new File([blob], jpegNameFor(file.name), { type: "image/jpeg" });

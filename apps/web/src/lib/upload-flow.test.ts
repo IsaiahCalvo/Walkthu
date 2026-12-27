@@ -9,6 +9,12 @@ vi.mock("@/app/actions/walkthrough-upload-actions", () => ({
   registerFloorAssetAction: vi.fn(),
 }));
 
+vi.mock("./heic-photo", async (load) => ({
+  ...(await load<typeof import("./heic-photo")>()),
+  heicPhotoToJpeg: async (file: File) =>
+    new File(["jpeg"], file.name.replace(/\.heic$/, ".jpg"), { type: "image/jpeg" }),
+}));
+
 vi.mock("./pdf-first-page-preview", () => ({
   createPdfFirstPagePreview: vi.fn(),
 }));
@@ -146,14 +152,16 @@ describe("uploadAndCreateWalkthrough — SVG prefix sniff", () => {
     expect(createSignedUploadUrlAction).toHaveBeenCalledTimes(1);
   });
 
-  it("accepts a real HEIC (ftyp box at offset 4) and reaches the server action", async () => {
+  it("accepts a real HEIC (ftyp box at offset 4) and sends it as a JPEG", async () => {
     const heic = new Uint8Array(64);
     // bytes 0-3: box size (irrelevant for sniff); bytes 4-11: 'ftypheic'
     const ftyp = new TextEncoder().encode("ftypheic");
     heic.set(ftyp, 4);
     const file = makeFile(heic, "legit.heic", "image/heic");
     await uploadAndCreateWalkthrough({ file, onProgress: () => {} });
-    expect(createSignedUploadUrlAction).toHaveBeenCalledTimes(1);
+    expect(createSignedUploadUrlAction).toHaveBeenCalledWith(
+      expect.objectContaining({ fileName: "legit.jpg", fileType: "image/jpeg" }),
+    );
   });
 });
 

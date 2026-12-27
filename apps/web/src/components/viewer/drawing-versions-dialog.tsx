@@ -23,7 +23,7 @@ import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
-export const DRAWING_FILE_ACCEPT = "application/pdf,image/png,image/jpeg,image/webp,.pdf,.png,.jpg,.jpeg,.webp";
+export const DRAWING_FILE_ACCEPT = "application/pdf,image/png,image/jpeg,image/webp,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.webp,.heic,.heif";
 
 function shortDate(iso: string) {
   const date = new Date(iso);

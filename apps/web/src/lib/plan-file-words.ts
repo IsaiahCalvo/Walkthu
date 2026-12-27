@@ -9,6 +9,8 @@ export const DAMAGED_PDF =
   "Walkthru can’t read that PDF. It may be damaged. Open it in a PDF viewer, save it again, and try that copy.";
 export const UNREADABLE_VISIO =
   "Walkthru can’t read that Visio drawing. Open it in Visio, save it again as .vsdx, and try that copy.";
+export const UNREADABLE_PICTURE =
+  "Walkthru can’t read that picture. Save it again as a JPG and try that copy.";
 export const UNREADABLE_EXCEL =
   "Walkthru can’t read that workbook. Open it in Excel, save it again, and try that copy.";
 /** Home takes more kinds of file than a walk that is open. */
