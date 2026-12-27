@@ -175,17 +175,17 @@ export function GuestLinksSection({
       ) : null}
       {error ? <p role="alert" className="text-[12px] text-[var(--danger-text)]">{error}</p> : null}
       {links.length ? (
-        <ul className="grid gap-1">
+        <ul className="grid gap-1 phone:gap-4">
           {links.map((link) => (
             <li
               key={link.id}
               data-testid="guest-link-row"
-              className="grid min-h-[34px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2.5 text-[12px] phone:grid-cols-1"
+              className="grid min-h-[34px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2.5 text-[12px] phone:grid-cols-[minmax(0,1fr)_auto] phone:gap-x-3 phone:gap-y-1"
             >
               <span className="font-medium text-[var(--ink)]">{link.role === "editor" ? "Edit" : "View"}{link.hasPassword ? ", password" : ""}</span>
               <span className="text-[var(--ink-muted)]">{linkEnds(link.expiresAt)}</span>
               <span className="truncate text-[var(--ink-muted)]">{link.who}</span>
-              <button type="button" onClick={() => void turnOff(link)} disabled={busy} className={buttonClass("ghost")}>
+              <button type="button" onClick={() => void turnOff(link)} disabled={busy} className={`${buttonClass("ghost")} phone:col-start-2 phone:row-span-3 phone:row-start-1`}>
                 Turn off
               </button>
             </li>
