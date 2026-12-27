@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import { createClient } from "@/utils/supabase/client";
 import { countLabel } from "@/vendor/survey-home/countLabel.js";
@@ -25,7 +25,12 @@ const ROW = "group/row flex min-h-10 items-center gap-2 border-b border-[var(--r
  * rules, so a Category added in one app shows in all three. A change made
  * offline waits on this device and is sent when there is a connection.
  */
-export function LibraryPanel({ userId, phoneHeaderSlot = null }: { userId: string; phoneHeaderSlot?: HTMLElement | null }) {
+export function LibraryPanel({ userId, phoneHeaderSlot = null, onPhoneTitle }: {
+  userId: string;
+  phoneHeaderSlot?: HTMLElement | null;
+  /** The phone's header row is outside this page, so it is told the title. */
+  onPhoneTitle?: (title: string | null) => void;
+}) {
   const store = useMemo(() => libraryStoreFor({ client: createClient().schema("public"), userId, loadCompany: readMyCompany }), [userId]);
   const state = useSyncExternalStore(
     (listener) => store?.subscribe(listener) ?? (() => {}),
@@ -57,6 +62,11 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null }: { userId: strin
   const scope = company ? view : LIBRARY_SCOPE.MINE;
   const outline = libraryOutline(state.entries, scope === LIBRARY_SCOPE.COMPANY ? { scope, companyId: company?.id } : { scope, userId });
   const status = libraryStatusLine(state);
+  const title = company ? "Library" : LIBRARY_WORDS.mine;
+  useLayoutEffect(() => {
+    onPhoneTitle?.(title);
+    return () => onPhoneTitle?.(null);
+  }, [onPhoneTitle, title]);
 
   const report = (change: LibraryChange | undefined) => {
     if (change && !change.ok && change.reason) show({ kind: "warn", text: change.reason });
@@ -134,7 +144,7 @@ export function LibraryPanel({ userId, phoneHeaderSlot = null }: { userId: strin
         <header data-toast-chrome="" className={`${PAGE_HEAD} phone:px-3`}>
           {phoneHead ? null : (
             <div className={PAGE_HEAD_TITLE}>
-              <h1 className={PAGE_TITLE}>{company ? "Library" : LIBRARY_WORDS.mine}</h1>
+              <h1 className={PAGE_TITLE}>{title}</h1>
               <div className={PAGE_HEAD_COUNT}><span role="status" data-testid="library-status">{status}</span></div>
             </div>
           )}
