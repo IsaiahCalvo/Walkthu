@@ -119,7 +119,7 @@
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  padding: 0 4px 8px 16px;
+  padding: 0 16px 8px;
   border-bottom: 1px solid var(--rule);
   touch-action: none;
 }
@@ -147,6 +147,15 @@
   color: var(--text-muted);
   font-size: 12px;
   line-height: 16px;
+}
+
+/* No cross on a phone sheet (owner 2026-09-30): a tap outside it, a swipe
+   down or Back closes it. The button stays for a screen reader and for Tab,
+   which brings it into sight. */
+.phone-sheet__close:not(:focus-visible) {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .phone-sheet__close {

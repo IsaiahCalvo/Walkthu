@@ -18,19 +18,19 @@ export const POPUP_CARD_CLASS =
 
 // Per-stage width and corners. The card stages share one width so typing
 // never reflows it; only the empty pill is narrower and fully round. On touch
-// the head's three buttons are 44px, so the card is wider to leave the Tag
-// room ("CAM-77" read "CAM-").
+// the head's three buttons are 44px and its words are 16px, so the card is
+// wider to leave the Tag room ("Lobby camera" read "Lobby camer").
 export const POPUP_CARD_STAGE_CLASS: Record<
   "compact-pill" | "compact-mid" | "full",
   string
 > = {
   "compact-pill": "w-[160px] rounded-full",
   // Both narrow to the room on the node's side on a small screen (#1097).
-  "compact-mid": "w-[220px] pointer-coarse:w-[264px] max-w-[var(--popup-max-w,none)] rounded-[8px]",
+  "compact-mid": "w-[220px] pointer-coarse:w-[288px] max-w-[var(--popup-max-w,none)] rounded-[8px]",
   // Capped to the room on the card's side (use-popup-floating-position.ts).
   // On a short screen (a phone held sideways) the cap leaves no room for the
   // notes editor, so the card scrolls instead (#692).
-  "full": "w-[220px] pointer-coarse:w-[264px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
+  "full": "w-[220px] pointer-coarse:w-[288px] max-w-[var(--popup-max-w,none)] rounded-[8px] flex flex-col max-h-[var(--popup-max-h,none)] [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overscroll-contain",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so
@@ -49,7 +49,7 @@ export const POPUP_HEAD_CLASS =
 
 // 03.5-09 polish round 5: 15px → 13px to match the tighter card width.
 export const POPUP_TITLE_INPUT_CLASS =
-  "flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
+  "flex-1 min-w-0 text-ellipsis bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
 // Survey's quick bar button: 32px, 5px corners. Hover and press come from
 // the shared state tints in globals.css, so no own hover fill here.
