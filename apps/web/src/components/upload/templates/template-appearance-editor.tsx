@@ -302,7 +302,7 @@ export function TemplateAppearanceEditor({
                     color: "var(--ink)",
                   }}
                 >
-                  Adjust icon · {iconMode === "fullbleed" ? "no ring" : "inset"}
+                  Adjust icon · {iconMode === "fullbleed" ? "no ring" : "with ring"}
                 </button>
                 <p
                   className="flex items-center justify-between gap-2 text-[11px] font-semibold"
