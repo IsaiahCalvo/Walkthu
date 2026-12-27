@@ -1674,7 +1674,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelectionChange).toHaveBeenCalledWith(["note-1"]);
   });
 
-  it("closes Line on the first Escape and clears the picked shape on the second", () => {
+  it("closes Line on the first Escape and clears the picked shape on the second", async () => {
     const onSelect = vi.fn();
     renderEditable(
       <PdfImportedAnnotationOverlay
@@ -1690,9 +1690,11 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(row).toBeTruthy();
     row.focus();
     fireEvent.keyDown(row, { key: "Escape" });
-    expect(document.querySelector('[role="dialog"][aria-label="Line"]')).toBeNull();
+    // The closed card plays its exit, dead to clicks and keys, and then goes.
+    expect(document.querySelector('[role="dialog"][aria-label="Line"]:not([data-leaving][inert])')).toBeNull();
     expect(onSelect).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(trigger);
+    await waitFor(() => expect(document.querySelector('[role="dialog"][aria-label="Line"]')).toBeNull());
     fireEvent.keyDown(trigger, { key: "Escape" });
     expect(onSelect).toHaveBeenCalledWith(null);
   });
