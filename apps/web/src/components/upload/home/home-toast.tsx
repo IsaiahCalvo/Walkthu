@@ -107,6 +107,10 @@ function useHomeToastStack(active: boolean): HomeToast {
     seq.current += 1;
     const id = seq.current;
     setEntries((prev) => {
+      // The same words are never on screen twice (Survey's toastQueue.js).
+      // With a link, they may stand for another file, so both stay.
+      if (!next.replaces && !next.undo && !next.action
+        && prev.some((each) => !each.closing && !each.undo && !each.action && each.text === next.text)) return prev;
       const entry = { ...next, id, closing: false };
       const same = next.replaces ? prev.findIndex((each) => !each.closing && each.replaces === next.replaces) : -1;
       const list = same < 0 ? [...prev, entry] : prev.map((each, at) => (at === same ? entry : each));

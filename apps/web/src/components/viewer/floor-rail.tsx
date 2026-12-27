@@ -181,10 +181,8 @@ export function FloorRail({
   );
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
   const isPhone = usePhoneWidth();
-  // The desk's strip runs in Survey's order. The phone's sheet has its own.
-  const extraTabs = isPhone
-    ? [markupsTab, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : [])]
-    : [...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
+  // Survey's order, on the desk's strip and in the phone's sheet.
+  const extraTabs = [...(layersOn ? [layersTab] : []), ...(libraryOn ? [libraryTab] : []), ...(commentsOn ? [commentsTab] : []), markupsTab];
   const railTabs = [...tabs, ...extraTabs].map((tab) =>
     isPhone && tab.id === "search" ? { ...tab, label: "Search" } : tab,
   );
