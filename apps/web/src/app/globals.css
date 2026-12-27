@@ -2021,8 +2021,24 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
 /* Phone: the full-screen page clears the notch and the home bar itself, its
    24px close gets a 44px pad for a finger, and the sections are Survey's
    48px strip under a hairline: every name on one line, the strip scrolling
-   sideways when they don't fit (Survey under 640px), the chosen one with a
-   2px accent underline and no fill. */
+   sideways when they don't fit (Survey under 640px) and fading at an edge that
+   has more past it, the chosen one filled with a 2px accent underline. */
+@property --settings-tabs-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --settings-tabs-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes wt-settings-tabs-fade {
+  0% { --settings-tabs-fade-start: 0px; --settings-tabs-fade-end: 64px; }
+  8% { --settings-tabs-fade-start: 64px; }
+  92% { --settings-tabs-fade-end: 64px; }
+  100% { --settings-tabs-fade-start: 64px; --settings-tabs-fade-end: 0px; }
+}
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   [role="dialog"][aria-labelledby="settings-dialog-title"] {
     height: 100dvh;
@@ -2049,7 +2065,16 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     height: 48px;
     padding: 0;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  }
+  @supports (animation-timeline: scroll()) {
+    aside[aria-label="Settings navigation"] > div {
+      mask-image: linear-gradient(to right, transparent 0, #000 var(--settings-tabs-fade-start), #000 calc(100% - var(--settings-tabs-fade-end)), transparent 100%);
+      animation: wt-settings-tabs-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
   aside[aria-label="Settings navigation"] > div > button {
     flex: 1 0 auto;
@@ -2063,7 +2088,7 @@ html[data-surface-swap]::view-transition-new(wt-surface) {
     white-space: nowrap;
   }
   aside[aria-label="Settings navigation"] > div > button[aria-current="page"] {
-    background: transparent;
+    background: var(--surface-3);
     color: var(--text-primary);
     box-shadow: inset 0 -2px var(--accent);
   }
