@@ -5,7 +5,6 @@ import { NODE_LOCATION_MAX, PAGE_LOCATION_FIELD_MAX, MAX_UPLOAD_BYTES } from "@w
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { uprightSpot } from "@/vendor/survey-viewer/src/suite/walkMarkup.js";
 import { importMarkup, strokeFromMarkup } from "./import-marks";
-import { markOfPiece, paintedMarkup, strokeFromPaintedMarkup, type PaintedMarkup } from "./import-walk-marks";
 import { SUITE_UUID } from "./suite-transfer";
 
 const MB = 1024 * 1024;
@@ -69,16 +68,12 @@ export type ImportPin = ImportPlace & {
   note?: string;
   media: ImportMedia[];
 };
-/** A drawn mark, and which of Walkthru's two inks it is. */
-export type ImportMark = { stroke: CanonicalAnnotationStroke; kind: "pen" | "highlighter" };
 export type ImportPage = {
-  /** Stands for the page until it is saved: a link to it names this id. */
-  id: string;
   title: string;
   file: File;
   place: ImportPlace;
   pins: ImportPin[];
-  marks: ImportMark[];
+  marks: CanonicalAnnotationStroke[];
 };
 /** What a job brings that Walkthru can't keep, counted. */
 export type ImportLeftOut = { pages: number; media: number; marks: number };
@@ -210,7 +205,7 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
         const extension = sheet.file.split(".").pop()!.toLowerCase();
         sizes.set(sheet.pageId, { width: sheet.widthPt ?? 612, height: sheet.heightPt ?? 792 });
         pages.set(sheet.pageId, {
-          id: crypto.randomUUID(), title, place: placeOf(sheet), pins: [], marks: [],
+          title, place: placeOf(sheet), pins: [], marks: [],
           file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.${extension}`, { type: PICTURE_TYPES[extension] }),
         });
         continue;
@@ -239,49 +234,21 @@ export async function parseImportKvjob(blob: Blob): Promise<ImportJob> {
     turns.set(sheet.pageId, turn);
     sizes.set(sheet.pageId, turn % 180 ? { width: height, height: width } : { width, height });
     pages.set(sheet.pageId, {
-      id: crypto.randomUUID(), title, place: placeOf(sheet), pins: [], marks: [],
+      title, place: placeOf(sheet), pins: [], marks: [],
       file: new File([bytes], `${title.replace(/[\\/]/g, "_")}.pdf`, { type: "application/pdf" }),
     });
   }
   if (!pages.size) throw new Error("None of the pages in this job package can be opened in Walkthru.");
 
-  const linkPage = (pageId: string) => {
-    const target = pages.get(pageId);
-    return target ? { floorId: target.id, turn: turns.get(pageId) ?? 0 } : null;
-  };
-  const read = new Set<unknown>();
-  /** What the eraser cut a mark into comes as several markups; they go back as one. */
-  const pieces = new Map<string, PaintedMarkup[]>();
-  const painted = new Map<unknown, PaintedMarkup>();
-  for (const annotation of data.annotations) {
-    const mark = paintedMarkup.safeParse(annotation).data;
-    if (!mark) continue;
-    painted.set(annotation, mark);
-    if (mark.id) pieces.set(markOfPiece(mark.id), [...(pieces.get(markOfPiece(mark.id)) ?? []), mark]);
-  }
-
   const plain: z.infer<typeof pin>[] = [];
   for (const annotation of data.annotations) {
-    // A mark that says how it was painted comes back as it was.
-    const look = painted.get(annotation);
-    if (look && read.has(look)) continue;
-    const target = look && pages.get(look.pageId);
-    if (look && target) {
-      const parts = (look.id && pieces.get(markOfPiece(look.id))?.filter(({ pageId, shape }) => pageId === look.pageId && shape === look.shape)) || [look];
-      const stroke = strokeFromPaintedMarkup(parts, { ...sizes.get(look.pageId)!, turn: turns.get(look.pageId) ?? 0, linkPage });
-      if (stroke) {
-        for (const part of parts) read.add(part);
-        target.marks.push({ stroke, kind: look.style.highlighter ? "highlighter" : "pen" });
-        continue;
-      }
-    }
     const mark = importMarkup.safeParse(annotation).data;
     if (mark) {
       const sheet = pages.get(mark.pageId);
       const stroke = sheet && strokeFromMarkup(
         { ...mark, points: mark.points.map((spot) => shown(mark.pageId, spot)) }, sizes.get(mark.pageId)!, data.sourceApp,
       );
-      if (stroke) sheet.marks.push({ stroke, kind: "pen" });
+      if (stroke) sheet.marks.push(stroke);
       else leftOut.marks += 1;
       continue;
     }

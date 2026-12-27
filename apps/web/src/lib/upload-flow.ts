@@ -190,7 +190,7 @@ export async function readyPlan(file: File): Promise<ReadyPlan | Refused> {
     };
   }
   if (file.size <= 0) {
-    return { ok: false, reason: "This file is empty.", code: "empty" };
+    return { ok: false, reason: "Empty file", code: "empty" };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return {
@@ -360,7 +360,7 @@ export async function uploadFloorPlanToWalkthrough({
     };
   }
   if (file.size <= 0) {
-    return { ok: false, reason: "This file is empty.", code: "empty" };
+    return { ok: false, reason: "Empty file", code: "empty" };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return {

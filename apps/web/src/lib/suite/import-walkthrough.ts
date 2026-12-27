@@ -1,7 +1,7 @@
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
 import { upsertNodeNotesAction, upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { deleteWalkthroughsAction, renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
-import { ANNOTATION_MUTATION_LIMITS, type AnnotationMutationOperation, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import { ANNOTATION_MUTATION_LIMITS, type AnnotationMutationOperation } from "@/lib/annotation-mutation";
 import { plainTextToTipTapDoc } from "@/lib/note-content";
 import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { uploadPinMedia } from "@/lib/pin-media";
@@ -226,15 +226,8 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     // One after the other: the order they go up is the order they show in.
     for (const media of pin.media) if (!(await sendMedia(id, media))) left.media += 1;
   });
-  // A link to a page of the same job goes to the page as it was just saved.
-  const savedPage = new Map(job.pages.map(({ id }, index) => [id, floorIds[index]]));
-  const linked = (stroke: CanonicalAnnotationStroke): CanonicalAnnotationStroke => {
-    if (!stroke.link || stroke.link.kind === "url") return stroke;
-    const floorId = savedPage.get(stroke.link.floorId);
-    return { ...stroke, link: floorId ? { ...stroke.link, floorId } : undefined };
-  };
-  const marks = job.pages.flatMap((page, index) => page.marks.map(({ stroke, kind }): AnnotationMutationOperation => ({
-    type: "create", annotationId: crypto.randomUUID(), floorId: floorIds[index], pageIndex: 0, kind, stroke: linked(stroke),
+  const marks = job.pages.flatMap((page, index) => page.marks.map((stroke): AnnotationMutationOperation => ({
+    type: "create", annotationId: crypto.randomUUID(), floorId: floorIds[index], pageIndex: 0, kind: "pen", stroke,
   })));
   for (const operations of markBatches(marks)) {
     if (!(await saved(mutateSavedAnnotationsAction({ walkthroughId, mutationId: crypto.randomUUID(), operations })))) {

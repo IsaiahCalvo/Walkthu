@@ -62,8 +62,8 @@ it("brings each device's notes, place, photos and field marks (#1004)", async ()
   ]);
   expect(pages[0].pins[0].media.map(({ kind, file }) => [kind, file.name, file.type, file.size])).toEqual([["photo", "door.jpg", "image/jpeg", 3]]);
   expect(pages[0].marks).toHaveLength(1);
-  expect(pages[0].marks[0].stroke).toMatchObject({ color: "#d32f2f", shape: { kind: "rect" } });
-  expect(pages[0].marks[0].stroke.points[2]).toEqual({ xPct: 0.5, yPct: 0.5 });
+  expect(pages[0].marks[0]).toMatchObject({ color: "#d32f2f", shape: { kind: "rect" } });
+  expect(pages[0].marks[0].points[2]).toEqual({ xPct: 0.5, yPct: 0.5 });
   // One photo Plot never had the file of, one mark of a kind Walkthru can't draw.
   expect(leftOut).toEqual({ pages: 0, media: 1, marks: 1 });
 });
@@ -76,8 +76,8 @@ it("puts a device and a mark on the right spot of a turned page (#1004)", async 
   // from the page before its turn, and a drawn mark from the page as it shows.
   expect(pages[1].pins[0].position.x).toBeCloseTo(0.8);
   expect(pages[1].pins[0].position.y).toBeCloseTo(0.75);
-  expect(pages[1].marks[0].stroke.points[0].xPct).toBeCloseTo(0.25);
-  expect(pages[1].marks[0].stroke.points[0].yPct).toBeCloseTo(0.8);
+  expect(pages[1].marks[0].points[0].xPct).toBeCloseTo(0.25);
+  expect(pages[1].marks[0].points[0].yPct).toBeCloseTo(0.8);
 });
 
 it("reads a PDF that many sheets share once (#1007)", async () => {
