@@ -70,7 +70,7 @@ describe("keyboard shortcuts", () => {
     act(() => penKey.focus());
     expect(penKey.value).toBe("Press keys…");
     fireEvent.keyDown(penKey, { key: "h" });
-    expect(screen.getByRole("alert").textContent).toBe("This key is already used (H).");
+    expect(screen.getByRole("alert").textContent).toBe("This key is already used by Highlighter.");
     fireEvent.keyDown(penKey, { key: "j" });
     window.removeEventListener("keydown", onWindowKey);
     expect(toolKeysSeenByWindow).toBe(0);
@@ -89,15 +89,17 @@ describe("keyboard shortcuts", () => {
     render(<KeyboardShortcutsSheet initialOpen />);
     const undo = screen.getByRole<HTMLInputElement>("textbox", { name: "Shortcut for Undo" });
     expect(undo.value).toBe("Ctrl + Z");
+    // Keys the app owns can't be changed.
+    expect(screen.queryByRole("textbox", { name: "Shortcut for Nudge" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Shortcut for Drag a copy" })).toBeNull();
     act(() => undo.focus());
     fireEvent.keyDown(undo, { key: "u", ctrlKey: true });
     expect(undo.value).toBe("Ctrl + U");
+    // Keys work on the page once the window is shut, not behind it.
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.keyDown(document.body, { key: "u", code: "KeyU", ctrlKey: true });
     fireEvent.keyDown(document.body, { key: "z", code: "KeyZ", ctrlKey: true });
     expect(seen).toEqual(["ctrl+z"]);
     window.removeEventListener("keydown", onKey);
-    // Keys the app owns can't be changed.
-    expect(screen.queryByRole("textbox", { name: "Shortcut for Nudge" })).toBeNull();
-    expect(screen.queryByRole("textbox", { name: "Shortcut for Drag a copy" })).toBeNull();
   });
 });

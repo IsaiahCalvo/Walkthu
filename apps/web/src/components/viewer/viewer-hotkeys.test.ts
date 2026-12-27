@@ -44,6 +44,32 @@ describe("annotation history hotkeys", () => {
     editor.remove();
   });
 
+  it("keeps every key from the page while a dialog is open over it", () => {
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    const button = document.createElement("button");
+    dialog.append(button);
+    document.body.append(dialog);
+    expect(shouldIgnoreViewerHotkeyTarget(button)).toBe(true);
+    expect(shouldIgnoreViewerHotkeyTarget(document.body)).toBe(true);
+    // On its way out it no longer holds the keys.
+    dialog.setAttribute("inert", "");
+    expect(shouldIgnoreViewerHotkeyTarget(document.body)).toBe(false);
+    dialog.remove();
+  });
+
+  it("keeps the keys of an open menu from the page, as Survey does", () => {
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    const row = document.createElement("button");
+    menu.append(row);
+    document.body.append(menu);
+    expect(shouldIgnoreViewerHotkeyTarget(row)).toBe(true);
+    expect(shouldIgnoreViewerHotkeyTarget(document.body)).toBe(false);
+    menu.remove();
+  });
+
   it("ignores viewer hotkeys while a text draft textarea is focused even if target is body (#491)", () => {
     const draft = document.createElement("textarea");
     draft.setAttribute("data-text-draft", "");

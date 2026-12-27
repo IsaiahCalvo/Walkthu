@@ -231,21 +231,29 @@ function allSlots(): ShortcutSlot[] {
 
 const sameSlot = (a: ShortcutSlot, b: ShortcutSlot) => (a.tool ? a.tool === b.tool : !b.tool && a.chord === b.chord);
 
+/** What the list calls a slot, for "already used by Pen". */
+function slotLabel(slot: ShortcutSlot): string {
+  const rows = keyboardShortcutSections({ fitKeys: true }).flatMap((section) => section.rows);
+  return rows.find((row) => shortcutSlots(row).some((one) => sameSlot(one, slot)))?.label ?? "another shortcut";
+}
+
 /** The slot, other than this one, that answers to a chord now. */
 function slotFor(chord: string, but: ShortcutSlot): ShortcutSlot | undefined {
   return allSlots().find((slot) => !sameSlot(slot, but) && slotChord(slot) === chord);
 }
 
 /** Gives a box the pressed chord. Null when saved, else why not, in Survey's words. */
-export function assignShortcut(slot: ShortcutSlot, pressed: string | null, apple: boolean): string | null {
+export function assignShortcut(slot: ShortcutSlot, pressed: string | null): string | null {
   const problem = chordProblem(pressed);
   if (problem) return problem;
   const chord = pressed!;
   if (chord === slotChord(slot)) return null;
   // Select's and Eraser's Alt and Shift keys move with the tool's own key.
   const moved = slot.tool === "select" ? ["alt", "shift"] : slot.tool === "eraser" ? ["shift"] : [];
-  const taken = [chord, ...(chord.length === 1 ? moved.map((mod) => `${mod}+${chord}`) : [])].find((one) => slotFor(one, slot));
-  if (taken) return `This key is already used (${chordKeycaps(taken).map((key) => keycapText(key, apple)).join(" + ")}).`;
+  const taken = [chord, ...(chord.length === 1 ? moved.map((mod) => `${mod}+${chord}`) : [])]
+    .map((one) => slotFor(one, slot))
+    .find(Boolean);
+  if (taken) return `This key is already used by ${slotLabel(taken)}.`;
   if (slot.tool) saveToolKey(slot.tool, chord);
   else saveShortcut(slot.chord, chord);
   return null;

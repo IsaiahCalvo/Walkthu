@@ -83,6 +83,10 @@ export function isModalDialogOpen(): boolean {
 export function shouldIgnoreViewerHotkeyTarget(
   target: EventTarget | null,
 ): boolean {
+  // Behind an open dialog the page takes no keys at all: P there picked the
+  // Pen, and Delete deleted the picked mark, with nothing to see it by.
+  if (isModalDialogOpen()) return true;
+
   const element = target as HTMLElement | null;
   if (element) {
     if (element.isContentEditable) return true;
@@ -94,7 +98,7 @@ export function shouldIgnoreViewerHotkeyTarget(
 
     if (
       element.closest?.(
-        "[contenteditable='true'], [data-testid='global-workspace-panel'][data-open='true'], [data-testid='global-workspace-sheet']",
+        "[contenteditable='true'], [data-testid='global-workspace-panel'][data-open='true'], [data-testid='global-workspace-sheet'], [role='menu']",
       )
     ) {
       return true;

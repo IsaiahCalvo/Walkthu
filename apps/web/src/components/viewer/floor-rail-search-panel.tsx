@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ClearSearch } from "@/components/clear-search";
 import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
 import Icon from "@/vendor/survey-viewer/src/Icons";
 import { buildSearchSnippet } from "@/vendor/survey-viewer/src/utils/searchMatchNavigation";
@@ -354,7 +355,7 @@ export function SearchPanel({
   else if (trimmedQuery) statusText = searchPending ? "Searching…" : "No matches";
   let emptyText = "";
   if (!trimmedQuery) emptyText = "Type a word to search";
-  else if (!searchPending && !tooShort && !hasResults) emptyText = `No matches for “${trimmedQuery}”`;
+  const noMatches = Boolean(trimmedQuery) && !searchPending && !tooShort && !hasResults;
 
   return (
     <div className={`survey-panel search-text-panel flex h-full flex-col ${phone ? "mobile-search-panel" : ""}`}>
@@ -461,6 +462,11 @@ export function SearchPanel({
         {emptyText ? (
           <div className={phone ? "mobile-search-empty" : "search-text-panel__empty"}>
             {phone ? <span>{emptyText}</span> : emptyText}
+          </div>
+        ) : null}
+        {noMatches ? (
+          <div className={phone ? "mobile-search-empty" : "search-text-panel__empty"}>
+            <ClearSearch query={trimmedQuery} onClear={clearSearch} center />
           </div>
         ) : null}
         {hasResults && trimmedQuery && !tooShort

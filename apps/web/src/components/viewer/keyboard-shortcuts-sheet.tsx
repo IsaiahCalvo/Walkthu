@@ -80,15 +80,18 @@ function KeyBox({
           // Keeps the key from also switching tools or closing the list.
           event.preventDefault();
           event.stopPropagation();
+          // Done with the field: focus stays in the window, as in Survey, so the
+          // next key never reaches the page behind it.
+          const card = event.currentTarget.closest<HTMLDivElement>('[role="dialog"]');
           if (event.key === "Escape") {
-            event.currentTarget.blur();
+            focusCard(card);
             return;
           }
           const pressed = eventChord(event.nativeEvent);
           if (!pressed) return;
-          const error = assignShortcut(slot, pressed, apple);
+          const error = assignShortcut(slot, pressed);
           onError(error ?? "");
-          if (!error) event.currentTarget.blur();
+          if (!error) focusCard(card);
         }}
         className="shortcut-key-field"
       />
@@ -115,6 +118,7 @@ function Row({ row, onError }: { row: ShortcutRow; onError: (message: string) =>
       <span className="flex flex-wrap items-center justify-end gap-1">
         {shortcutSlots(row).map((slot, index) => (
           <Fragment key={slot.tool ?? slot.chord}>
+            {index > 0 ? <span className="select-none text-[12px] text-[var(--text-muted)]">or</span> : null}
             <KeyBox slot={slot} label={row.label} keys={caps[index] ?? []} onError={onError} />
           </Fragment>
         ))}
@@ -200,6 +204,14 @@ export function KeyboardShortcutsSheet({
           </h2>
           <DialogCloseButton onClick={() => setOpen(false)} touchTarget />
         </div>
+        {/* Above the rows, not among them: the reason a key was refused shows
+            wherever the list is scrolled to, and nothing moves to make room. */}
+        <p
+          role={keyError ? "alert" : undefined}
+          className={`px-[clamp(14px,4vw,24px)] pb-4 text-[13px] leading-[1.2] ${keyError ? "text-[var(--danger-text)]" : "select-none text-[var(--text-muted)]"}`}
+        >
+          {keyError || "To change a shortcut, click it, then press the new keys."}
+        </p>
         <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           aria-hidden="true"
@@ -208,10 +220,6 @@ export function KeyboardShortcutsSheet({
           className={`pointer-events-none absolute inset-x-0 top-0 z-[1] h-6 bg-gradient-to-b from-[var(--paper)] to-transparent transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${edges.above ? "opacity-100" : "opacity-0"}`}
         />
         <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-[clamp(14px,4vw,24px)] pb-[clamp(14px,4vw,24px)]">
-          <p className="mb-4 select-none text-[13px] leading-[1.2] text-[var(--text-muted)]">
-            To change a shortcut, click it, then press the new keys.
-          </p>
-          {keyError ? <p role="alert" className="mb-4 text-[13px] text-[var(--danger-text)]">{keyError}</p> : null}
           <div className="flex flex-col gap-5">
           {keyboardShortcutSections({ fitKeys: suiteMatch }).map((section) => (
             <section key={section.title}>
