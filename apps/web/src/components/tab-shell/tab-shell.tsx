@@ -243,7 +243,7 @@ export function TabShell({ user, isNightly, children }: Props) {
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}
       />
-      <div ref={layersRef} className="relative flex-1 min-h-0 overflow-hidden">
+      <div ref={layersRef} className="relative flex-1 min-h-0 overflow-clip">
         {/* Route-rendered content (Home page when active, the
             `<WalkthroughMount>` trigger which renders null when a
             walkthrough is the active route). Hidden whenever a walkthrough

@@ -129,8 +129,8 @@ it("brings a device and a mark back to the same spot when the file is opened in 
   const { pages: [page] } = await parseImportKvjob(new Blob([bytes as Uint8Array<ArrayBuffer>]));
   expect(page.pins[0].position.x).toBeCloseTo(0.1);
   expect(page.pins[0].position.y).toBeCloseTo(0.75);
-  const xs = page.marks[0].points.map((point) => point.xPct);
-  const ys = page.marks[0].points.map((point) => point.yPct);
+  const xs = page.marks[0].stroke.points.map((point) => point.xPct);
+  const ys = page.marks[0].stroke.points.map((point) => point.yPct);
   expect([Math.min(...xs), Math.max(...xs)]).toEqual([expect.closeTo(0.1), expect.closeTo(0.3)]);
   expect([Math.min(...ys), Math.max(...ys)]).toEqual([expect.closeTo(0.2), expect.closeTo(0.6)]);
 });

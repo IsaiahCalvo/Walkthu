@@ -245,7 +245,7 @@ function plotMarks(sheet: PlotSheet, page: { width: number; height: number }, le
       kind: "markup", pageId: sheet.id ?? "", shape: drawn.shape, text: drawn.text, color: mark.stroke?.color,
       points: drawn.points.map((at) => spotOn(plan, at)),
     }, page) : null;
-    if (stroke) return [stroke];
+    if (stroke) return [{ stroke, kind: "pen" as const }];
     leftOut.marks += 1;
     return [];
   });
@@ -260,7 +260,7 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<ImportJob
   if (new TextDecoder().decode(signature) === "%PDF-") {
     const pdf = await PDFDocument.load(await blob.arrayBuffer());
     if (!pdf.getPageCount()) throw new Error("The Plot PDF has no pages.");
-    return { title, pages: [{ title, file: pdfFile(blob, title), place: {}, pins: [], marks: [] }], leftOut };
+    return { title, pages: [{ id: crypto.randomUUID(), title, file: pdfFile(blob, title), place: {}, pins: [], marks: [] }], leftOut };
   }
 
   const job = plot.safeParse(await blob.text().then((text) => JSON.parse(text)).catch(() => null));
@@ -279,7 +279,7 @@ export async function parsePlotJob(blob: Blob, title: string): Promise<ImportJob
     });
     if (sheet.id) turns.set(sheet.id, turn);
     pages.push({
-      title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), place: sheetPlace(sheet),
+      id: crypto.randomUUID(), title: sheetTitle, file: pdfFile(new Uint8Array(bytes), sheetTitle), place: sheetPlace(sheet),
       pins: [], marks: plotMarks(sheet, size, leftOut),
     });
   }
