@@ -64,9 +64,14 @@ export function useScrollEdgeFade(axis: ScrollAxis = "x") {
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
     observer?.observe(el);
     if (el.firstElementChild) observer?.observe(el.firstElementChild);
+    // A leaving tool strip lies past the row's end until it is gone, and its
+    // going resizes nothing: without this the last button stayed half faded.
+    const content = typeof MutationObserver === "undefined" ? null : new MutationObserver(update);
+    content?.observe(el, { childList: true, subtree: true });
     return () => {
       el.removeEventListener("scroll", update);
       observer?.disconnect();
+      content?.disconnect();
     };
   }, [el, axis]);
 
