@@ -143,6 +143,11 @@ body:has(.phone-sheet:not([hidden])) .selection-quick-bar,
   animation-name: selection-quick-bar-pop-up;
 }
 
+.selection-quick-bar__popover[data-leaving] {
+  animation: chrome-menu-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+
 .selection-quick-bar__popover[data-side="below"] {
   top: calc(100% + 6px);
 }
@@ -379,16 +384,17 @@ button.selection-quick-bar__fill:focus-visible {
   gap: 2px;
 }
 .selection-quick-bar__text-colour-letter {
-  font: 600 14px/1 var(--font-ui, -apple-system, system-ui, sans-serif);
+  font: 600 13px/1 var(--font-ui, -apple-system, system-ui, sans-serif);
 }
 .selection-quick-bar__text-colour-bar {
-  width: 16px;
+  width: 14px;
   height: 3px;
   border-radius: var(--radius-xs);
   /* The user's own colour; a hairline keeps a white or black bar visible. */
   box-shadow: 0 0 0 1px var(--border);
 }
-.selection-quick-bar__popover[data-card="Text color"] {
+.selection-quick-bar__popover[data-card="Text color"],
+.selection-quick-bar__popover[data-card="Text alignment"] {
   min-width: 0;
 }
 /* "Go to example.com" on a picked hyperlink, as Survey's. */

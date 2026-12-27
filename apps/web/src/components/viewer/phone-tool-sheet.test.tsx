@@ -14,6 +14,7 @@ import {
   previewDash,
 } from "./phone-tool-sheet-controls";
 import {
+  TextAlignRows,
   pickedToolSheetBinding,
   pickerChange,
   sheetPreviewFor,
@@ -179,5 +180,36 @@ describe("a picked mark's sheet", () => {
     expect(rect.values.penType).toBeUndefined();
     rect.set({ widthPx: 6 });
     expect(apply).toHaveBeenLastCalledWith({ widthPx: 6 }, undefined);
+  });
+});
+
+describe("where the words sit, on the phone", () => {
+  const rows = (style: object) => {
+    const onStyle = vi.fn();
+    const binding = pickedToolSheetBinding(
+      { kind: "pen", color: "#000000", widthPx: 1, textKind: "callout", fontSizePx: 16, ...style },
+      "callout",
+      onStyle,
+      true,
+    );
+    render(<TextAlignRows binding={binding} />);
+    return onStyle;
+  };
+  const button = (name: string) => screen.getByLabelText<HTMLButtonElement>(name);
+
+  it("a callout has both rows, and a snug one can't move up or down", () => {
+    const onStyle = rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: false });
+    expect(button("Align to the top").disabled).toBe(true);
+    expect(button("Align to the middle").disabled).toBe(false);
+    expect(button("Align to the bottom").disabled).toBe(true);
+    fireEvent.click(button("Align right"));
+    expect(onStyle).toHaveBeenCalledTimes(1);
+    expect(onStyle.mock.calls[0]![0]).toEqual({ textFormat: { textAlign: "right" } });
+  });
+
+  it("a taller one takes every spot", () => {
+    const onStyle = rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: true });
+    fireEvent.click(button("Align to the top"));
+    expect(onStyle.mock.calls[0]![0]).toEqual({ textFormat: { verticalAlign: "top" } });
   });
 });

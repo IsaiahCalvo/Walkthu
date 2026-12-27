@@ -23,6 +23,8 @@ import {
   ptToPagePx,
   type LineStyleOption,
 } from "./markup-style-controls";
+import TextAlignGrid, { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
+import { textAlignButtonLabel } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { StrokeSample } from "@/vendor/survey-viewer/src/components/StrokeStyleCards";
 import { MaskedToolIcon } from "./masked-tool-icon";
 
@@ -131,13 +133,15 @@ function FormatToggle({
   );
 }
 
-export function AlignGlyph({ d, size = 14 }: { d: string; size?: number }) {
+export function AlignGlyph({ d, size }: { d: string; size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
+
+const cellTip = (label: string, side: string) => ({ "data-tip": label, "data-tip-side": side });
 
 type TextToolSettingsProps = {
   kind: "text" | "callout";
@@ -146,6 +150,10 @@ type TextToolSettingsProps = {
   opacity: number;
   fontSizePx: number;
   format: TextFormat | undefined;
+  /** The picked boxes don't agree on where their words sit. */
+  alignMixed?: boolean;
+  /** False when a picked box is no taller than its words. */
+  canMoveUpDown?: boolean;
   onInk: (patch: { color?: string; opacity?: number }, meta?: ColourChangeMeta) => void;
   onFontSize: (fontSizePx: number) => void;
   onFormat: (patch: TextFormatPatch, meta?: ColourChangeMeta) => void;
@@ -274,7 +282,7 @@ function BoxSettings({ kind, color, format, onFormat }: TextToolSettingsProps) {
   );
 }
 
-function WordSettings({ kind, color, opacity, fontSizePx, format, onInk, onFontSize, onFormat }: TextToolSettingsProps) {
+function WordSettings({ kind, color, opacity, fontSizePx, format, alignMixed, canMoveUpDown, onInk, onFontSize, onFormat }: TextToolSettingsProps) {
   const font = textFont(format);
   const size = pagePxToPt(fontSizePx);
   const sizes: readonly number[] = (FONT_SIZES as readonly number[]).includes(size) ? FONT_SIZES : [size, ...FONT_SIZES];
@@ -346,32 +354,31 @@ function WordSettings({ kind, color, opacity, fontSizePx, format, onInk, onFontS
         </FormatToggle>
       ))}
       <Divider />
-      {ALIGNS.map((option) => (
-        <FormatToggle
-          key={option.value}
-          label={option.label}
-          on={(format?.textAlign ?? "left") === option.value}
-          onClick={() => onFormat({ textAlign: option.value })}
-        >
-          <AlignGlyph d={option.d} />
-        </FormatToggle>
-      ))}
-      {/* A callout's words always sit in the middle of its box. */}
-      {kind === "text" ? (
-        <>
-          <Divider />
-          {VERTICAL_ALIGNS.map((option) => (
-            <FormatToggle
-              key={option.value}
-              label={option.label}
-              on={(format?.verticalAlign ?? "top") === option.value}
-              onClick={() => onFormat({ verticalAlign: option.value })}
-            >
-              <AlignGlyph d={option.d} />
-            </FormatToggle>
-          ))}
-        </>
-      ) : null}
+      <PillMenu
+        card
+        label="Text alignment"
+        spoken={textAlignButtonLabel(format?.textAlign, format?.verticalAlign, alignMixed)}
+        value=""
+        preview={<TextAlignGlyph textAlign={format?.textAlign} verticalAlign={format?.verticalAlign} mixed={alignMixed} />}
+        width="45px"
+        menuWidth="0px"
+        menuClassName="chrome-menu--align"
+        testId="markup-text-align-pill"
+      >
+        {(close) => (
+          <TextAlignGrid
+            textAlign={format?.textAlign}
+            verticalAlign={format?.verticalAlign}
+            mixed={alignMixed}
+            canMoveUpDown={canMoveUpDown}
+            tip={cellTip}
+            onPick={(align) => {
+              onFormat(align);
+              close();
+            }}
+          />
+        )}
+      </PillMenu>
     </div>
   );
 }

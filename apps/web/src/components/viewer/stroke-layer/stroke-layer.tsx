@@ -163,7 +163,7 @@ import { SelectionQuickBar, type QuickBarStylePatch } from "../selection/selecti
 import { useMarkAuthors } from "../selection/mark-authors";
 import type { ColourChangeMeta } from "../markup-style-controls";
 import { groupPaintChange, takesStyle } from "../selection/group-style";
-import { quickBarMark, quickBarPick, restyledByBar, restyledMark } from "../selection/quick-bar-pick";
+import { hasRoomUpDown, quickBarMark, quickBarPick, restyledByBar, restyledMark } from "../selection/quick-bar-pick";
 import {
   clampHandleScale,
   HANDLE_RING,
@@ -1146,6 +1146,7 @@ export function StrokeLayer({
                     textKind: words.kind === "callout" ? "callout" : "text",
                     fontSizePx: words.fontSizePx,
                     textFormat: words.format ?? {},
+                    canMoveUpDown: hasRoomUpDown(annotation),
                     ...(annotation.id === editingTextId ? { editing: true } : {}),
                   }
                 : {}),

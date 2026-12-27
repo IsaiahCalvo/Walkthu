@@ -10,6 +10,7 @@ import {
   CLOUD_SHAPE_KINDS,
   FILL_SHAPE_KINDS,
   type ArrowheadStyle,
+  type CanonicalAnnotationStroke,
 } from "@/lib/annotation-mutation";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { COUNTER_PIN_COLOR } from "@/lib/counter-marks";
@@ -18,12 +19,20 @@ import { withStampFormat } from "@/lib/stamp-layout";
 import { patchTextFormat, textBoxFrame, textFont, type TextFormatPatch } from "@/lib/text-format";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
-import { stampBoxPx } from "../stroke-layer/text-box-layout";
+import { getMarkupPageSize } from "../markups/markups-store";
+import { pageKeyFor } from "../stroke-layer/stroke-layer-model";
+import { stampBoxPx, textCanMoveUpDown, withRefittedTextBox } from "../stroke-layer/text-box-layout";
 import { restyledStroke } from "../stroke-layer/shape-geometry";
 import type { QuickBarMark, QuickBarStylePatch } from "./selection-quick-bar";
 
 type LineStyle = NonNullable<WalkthroughStrokeStylePatch["lineStyle"]>;
-export type PickedMark = { kind: "pen" | "highlighter"; stroke: AnnotationStroke };
+export type PickedMark = {
+  kind: "pen" | "highlighter";
+  stroke: AnnotationStroke;
+  /** The page it is on. */
+  floor_id?: string | null;
+  pageIndex?: number;
+};
 
 const LINE_STYLES: readonly LineStyle[] = ["solid", "dashed", "dotted", "longDash", "dashDot"];
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -36,8 +45,15 @@ function boxedText(stroke: AnnotationStroke) {
   return text ? { ...text, kind: text.kind === "callout" ? ("callout" as const) : ("text" as const) } : null;
 }
 
+/** False when the box is no taller than its words, so they can't sit higher or lower in it. */
+export function hasRoomUpDown({ stroke, floor_id, pageIndex }: PickedMark): boolean {
+  const page = pageIndex === undefined ? undefined : getMarkupPageSize(pageKeyFor(floor_id ?? null, pageIndex));
+  return !page || textCanMoveUpDown(withStampFormat(stroke), ptToPagePx(page.width), ptToPagePx(page.height));
+}
+
 /** The bar for one picked mark. A picture has no paint to set. */
-export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undefined {
+export function quickBarMark(mark: PickedMark): QuickBarMark | undefined {
+  const { kind, stroke } = mark;
   if (stroke.image) return undefined;
   const locked = Boolean(stroke.locked);
   const text = boxedText(stroke);
@@ -63,7 +79,9 @@ export function quickBarMark({ kind, stroke }: PickedMark): QuickBarMark | undef
           sizePt: pagePxToPt(text.fontSizePx),
           fontFamily: textFont(text.format).value,
           bold: Boolean(text.format?.bold),
-          align: text.format?.textAlign ?? "left",
+          textAlign: text.format?.textAlign ?? "left",
+          verticalAlign: text.format?.verticalAlign ?? "top",
+          canMoveUpDown: hasRoomUpDown(mark),
         },
       }),
       locked,
@@ -184,7 +202,10 @@ export function quickBarPick(
       styled.length === marks.length ? [...LINE_STYLES, ...(cloud ? (["cloud"] as const) : [])] : [],
     // Survey names the two ends of one line only.
     ends: undefined,
-    text: marks.every((mark) => mark.text) ? first.text : undefined,
+    text:
+      first.text && marks.every((mark) => mark.text)
+        ? { ...first.text, canMoveUpDown: marks.some((mark) => mark.text?.canMoveUpDown) }
+        : undefined,
     minOpacity: marks.every((mark) => mark.minOpacity === 0) ? 0 : undefined,
     mixed: {
       color: !allSame(marks.map((mark) => mark.color.toLowerCase())),
@@ -193,6 +214,7 @@ export function quickBarPick(
       lineStyle: !allSame(styled.map((mark) => mark.lineStyle ?? "solid")),
       fill: !allSame(filled.map(fillOf)),
       hatch: (hatched && !allSame(marks.map((mark) => mark.hatch))) || undefined,
+      align: !allSame(marks.map((mark) => mark.text && `${mark.text.verticalAlign} ${mark.text.textAlign}`)) || undefined,
     },
     colourOnly: marks.some((mark) => mark.colourOnly) || undefined,
     locked: marks.some((mark) => mark.locked),
@@ -262,7 +284,18 @@ export function restyledMark(
     const kept = nextFormat ?? (text.kind === "stamp" ? ({ textAlign: "left" } as const) : undefined);
     nextText = { ...rest, ...(kept ? { format: kept } : {}) };
   }
-  return nextText === text ? next : { ...next, text: nextText };
+  if (nextText === text) return next;
+  const restyled = { ...next, text: nextText };
+  const { fontFamily, bold, italic } = patch.textFormat ?? {};
+  const refont = [patch.fontSizePx, fontFamily, bold, italic].some((value) => value !== undefined);
+  return refont && pageSize
+    ? withRefittedTextBox(
+        stroke as CanonicalAnnotationStroke,
+        restyled as CanonicalAnnotationStroke,
+        ptToPagePx(pageSize.width),
+        ptToPagePx(pageSize.height),
+      )
+    : restyled;
 }
 
 /** A mark with a change from the bar on it. */

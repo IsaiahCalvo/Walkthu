@@ -75,6 +75,7 @@ import {
 import type { WalkthroughStrokeSelectionStyle, WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { DEFAULT_FILL_OPACITY, takesEndings } from "./stroke-layer/shape-geometry";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
+import { textAlignColumn, textAlignRowIsLive } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { ALIGNS, AlignGlyph, CALLOUT_LINE_STYLES, FLAGS, VERTICAL_ALIGNS } from "./text-tool-settings";
 
 /** What the sheet shows for a tool or a picked mark. */
@@ -105,7 +106,9 @@ export type ToolSheetValues = {
   /** A picked measurement that takes endings (Polylength, Angle). */
   measureEnds?: boolean;
   /** Set on a pick of several: what the marks don't agree on (width says it with null). */
-  mixed?: { paint?: boolean; lineStyle?: boolean };
+  mixed?: { paint?: boolean; lineStyle?: boolean; align?: boolean };
+  /** False when a picked box is no taller than its words. */
+  canMoveUpDown?: boolean;
 };
 
 export type ToolSheetPatch = {
@@ -243,7 +246,7 @@ export function TextAlignRows({ binding }: { binding: ToolSheetBinding }) {
       <SheetRow label="Align">
         <SheetSegmented
           ariaLabel="Text alignment"
-          value={(format?.textAlign === "center" || format?.textAlign === "right" ? format.textAlign : "left") as "left" | "center" | "right"}
+          value={values.mixed?.align ? null : (textAlignColumn(format?.textAlign) as "left" | "center" | "right")}
           options={ALIGNS.map((option) => ({
             value: option.value,
             ariaLabel: option.label,
@@ -252,21 +255,22 @@ export function TextAlignRows({ binding }: { binding: ToolSheetBinding }) {
           onChange={(textAlign) => setText({ textAlign })}
         />
       </SheetRow>
-      {/* A callout's words always sit in the middle of its box. */}
-      {values.tool === "text" ? (
-        <SheetRow label="Vertical">
-          <SheetSegmented
-            ariaLabel="Vertical text alignment"
-            value={format?.verticalAlign ?? "top"}
-            options={VERTICAL_ALIGNS.map((option) => ({
-              value: option.value,
-              ariaLabel: option.label,
-              preview: <AlignGlyph d={option.d} size={22} />,
-            }))}
-            onChange={(verticalAlign) => setText({ verticalAlign })}
-          />
-        </SheetRow>
-      ) : null}
+      <SheetRow label="Vertical">
+        <SheetSegmented
+          ariaLabel="Vertical text alignment"
+          value={values.mixed?.align ? null : (format?.verticalAlign ?? "top")}
+          options={VERTICAL_ALIGNS.map((option) => ({
+            value: option.value,
+            ariaLabel: option.label,
+            disabled: !textAlignRowIsLive(option.value, {
+              verticalAlign: format?.verticalAlign,
+              canMoveUpDown: values.canMoveUpDown,
+            }),
+            preview: <AlignGlyph d={option.d} size={22} />,
+          }))}
+          onChange={(verticalAlign) => setText({ verticalAlign })}
+        />
+      </SheetRow>
     </>
   );
 }
@@ -961,6 +965,8 @@ export function pickedToolSheetBinding(
       endArrowhead: style.endArrowhead,
       penType: style.kind === "pen" && !style.shapeKind && !isText ? style.penType ?? undefined : undefined,
       textFormat: style.textFormat,
+      canMoveUpDown: style.canMoveUpDown,
+      ...(style.alignMixed ? { mixed: { align: true } } : {}),
       measure: style.measure,
       measureEnds: Boolean(style.measure) && takesEndings(style.shapeKind, style.measureKind),
       showOpacity,

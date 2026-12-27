@@ -144,7 +144,12 @@ describe("markup style editing", () => {
     render(<AnnotationToolDock activeTool="text" />);
     fireEvent.click(screen.getByRole("button", { name: "Edit text" }));
     const toggle = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-    for (const name of ["Bold", "Italic", "Underline", "Strikethrough", "Align center", "Align to the bottom"]) toggle(name);
+    for (const name of ["Bold", "Italic", "Underline", "Strikethrough"]) toggle(name);
+    const align = (now: string, spot: string) => {
+      toggle(`Text alignment, ${now}`);
+      fireEvent.click(screen.getByRole("menuitemradio", { name: spot }));
+    };
+    align("top left", "Bottom center");
     expect(store.getState().text).toMatchObject({
       widthPx: 16,
       textFormat: { bold: true, italic: true, underline: true, strike: true, textAlign: "center", verticalAlign: "bottom" },
@@ -152,9 +157,8 @@ describe("markup style editing", () => {
     toggle("Italic");
     expect(store.getState().text.textFormat?.italic).toBeFalsy();
     expect(store.getState().text.textFormat?.bold).toBe(true);
-    toggle("Align left");
-    toggle("Align to the top");
-    expect(store.getState().text.textFormat?.verticalAlign ?? "top").toBe("top");
+    align("bottom center", "Top left");
+    expect(store.getState().text.textFormat?.verticalAlign).toBe("top");
     expect(store.getState().text.textFormat?.textAlign ?? "left").toBe("left");
     act(() => setTextFormattingShown(false));
   });

@@ -14,7 +14,7 @@ import type { PenType } from "@/lib/markup-geometry/pen-types";
 import { showsFillOpacity } from "../suite-opacity";
 import type { ColourChange, ColourChangeMeta } from "../markup-style-controls";
 import { takesEndings } from "../stroke-layer/shape-geometry";
-import { quickBarPick, type PickedMark } from "./quick-bar-pick";
+import { hasRoomUpDown, quickBarPick, type PickedMark } from "./quick-bar-pick";
 import type { QuickBarMark } from "./selection-quick-bar";
 
 export type GroupStyle = {
@@ -32,7 +32,7 @@ export type GroupStyle = {
   /** From the lines and arrows of the pick; the other marks have none. */
   ends: { start: ArrowheadStyle; end: ArrowheadStyle; mixed: boolean } | null;
   /** All text boxes, or all callouts: the words' own row, from the first one. */
-  words: { kind: "text" | "callout"; color: string; opacity: number; fontSizePx: number; format: TextFormat | undefined } | null;
+  words: { kind: "text" | "callout"; color: string; opacity: number; fontSizePx: number; format: TextFormat | undefined; alignMixed: boolean; canMoveUpDown: boolean } | null;
 };
 
 /** The marks of a pick that take a style change. */
@@ -104,6 +104,8 @@ export function groupStyle(
             opacity: strokes[0]!.opacity,
             fontSizePx: firstText.fontSizePx,
             format: firstText.format,
+            alignMixed: differ(strokes.map(({ text }) => `${text?.format?.verticalAlign ?? "top"} ${text?.format?.textAlign ?? "left"}`)),
+            canMoveUpDown: marks.some(hasRoomUpDown),
           }
         : null,
   };
