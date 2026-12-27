@@ -12,7 +12,6 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
-import { getPagePins } from "../comments/page-pins-store";
 import { usePageGridStep } from "../page-grid";
 import { CloseIcon } from "@/components/ui/action-icons";
 import { watchPageWrappers } from "../pin-layer/page-wrapper-targets";
@@ -3211,8 +3210,6 @@ function PageStrokeOverlay({
       clearHover();
       if (event.button !== 0 || commentTakesPress()) return;
       if ((event.target as Element | null)?.closest?.(INTERACTIVE_UI)) return;
-      // The press puts a page comment down: it picks no mark under it.
-      if (getPagePins().armedFor === walkthroughId) return;
       downAt = {
         x: event.clientX,
         y: event.clientY,
