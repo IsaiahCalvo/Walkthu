@@ -36,15 +36,16 @@ export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:shadow-[inset_0_0_0_100
 // action; the red one deletes. globals.css gives each its hover and press.
 // Disabled, as Survey: the words fade to --disabled-ink, and a filled
 // button drops its fill for the panel's (KAL-810).
-// A phone keeps the 11px words and 8px sides in a 44px box, as Survey's.
+// A phone draws the sm button at its 28px too, as Survey's: 11px words in a
+// 44px box read as a square. .touch-hit gives a finger its 44px (globals.css).
 // Each size is one class list, so no two heights or paddings ever fight.
 type ButtonKind = "ghost" | "word" | "primary" | "danger" | "danger-outline" | "accent-outline";
 type ButtonSize = "xs" | "sm" | "md";
 const BUTTON_SHAPE =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[11px] [&_svg]:w-[11px]";
+  "touch-hit relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[11px] [&_svg]:w-[11px]";
 const BUTTON_SIZE: Record<ButtonSize, string> = {
   xs: "h-6 min-w-6 px-1.5 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-2.5 pointer-coarse:text-[12px] phone:h-auto phone:min-h-[44px] phone:min-w-[44px] phone:px-2 phone:text-[11px]",
-  sm: "h-7 px-2 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[13px] phone:h-auto phone:min-h-[44px] phone:px-2 phone:text-[11px]",
+  sm: "h-7 px-2 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[13px] phone:h-7 phone:min-h-0 phone:px-2 phone:text-[11px]",
   md: "h-8 px-3 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[13px] phone:h-auto phone:min-h-[44px] phone:text-[13px]",
 };
 const BUTTON_KIND: Record<ButtonKind, string> = {
