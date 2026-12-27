@@ -379,7 +379,7 @@ describe("meeting notes save guard and lost-reply retry reconciliation (#582)", 
 
     expect(result).toEqual({
       ok: false,
-      reason: "Meeting notes not found.",
+      reason: "Summary not found.",
     });
   });
 
@@ -396,7 +396,7 @@ describe("meeting notes save guard and lost-reply retry reconciliation (#582)", 
 
     expect(result).toEqual({
       ok: false,
-      reason: "Invalid meeting notes version.",
+      reason: "This Summary couldn’t be read. Refresh and try again.",
     });
     expect(supabase.updateAttempts).toHaveLength(0);
   });

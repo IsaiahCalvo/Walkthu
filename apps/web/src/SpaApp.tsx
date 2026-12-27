@@ -3,7 +3,7 @@
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { SharePasswordGate } from "@/components/viewer/share-password-gate";
 import { browserAuthCookies, usesSharedAuth, watchSharedAccount } from "@/lib/supabase/kalvoe-shared-auth-storage";
-import React, { useEffect, useLayoutEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useState } from "react";
 import { bootFrameShown, markFrameReady } from "@/lib/boot-frame";
 import { AppViewport } from "@/components/app-viewport";
 import type { TranscriptionReady } from "@/lib/transcription-ready";
@@ -47,6 +47,8 @@ import {
   UpdatePasswordRoute,
   WalkthroughDetailRoute,
 } from "@/spa/pages";
+
+const PhoneSignRoute = lazy(() => import("@/spa/phone-sign-route"));
 
 type BootstrapPayload = {
   user: CurrentUser | null;
@@ -260,11 +262,19 @@ function SpaShell() {
 }
 
 export function SpaApp() {
+  // The phone's signature page stands alone: no account, no tabs.
+  const [phoneSign] = useState(() => /^\/sign\/[^/]+\/?$/.test(window.location.pathname));
   return (
     <AppCrashBoundary>
-      <SpaRouterProvider>
-        <SpaShell />
-      </SpaRouterProvider>
+      {phoneSign ? (
+        <Suspense fallback={null}>
+          <PhoneSignRoute />
+        </Suspense>
+      ) : (
+        <SpaRouterProvider>
+          <SpaShell />
+        </SpaRouterProvider>
+      )}
     </AppCrashBoundary>
   );
 }

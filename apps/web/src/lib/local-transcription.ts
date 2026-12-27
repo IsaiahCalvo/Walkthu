@@ -3,9 +3,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
+import { localTranscriptionConfigured } from "./transcription-ready";
 
 const MISSING_PACK_REASON =
-  "Offline Transcription Pack is not installed. Set WALKTHROUGH_WHISPER_BIN and WALKTHROUGH_WHISPER_MODEL to enable local transcription.";
+  "Offline transcription isn’t set up here. Your recording is saved.";
 
 type SpawnProcessInput = {
   command: string;
@@ -41,6 +42,9 @@ export type TranscribeAudioBlobInput = {
 export async function transcribeAudioBlobWithLocalWhisper(
   input: TranscribeAudioBlobInput,
 ): Promise<LocalTranscriptionResult> {
+  // Checked before the temporary file: Cloudflare has none to give, and the
+  // crash hid why the cloud engine had failed.
+  if (!localTranscriptionConfigured(process.env)) return { ok: false, reason: MISSING_PACK_REASON };
   const tempDir = await mkdtemp(
     join(/* turbopackIgnore: true */ tmpdir(), "walkthrough-transcription-"),
   );

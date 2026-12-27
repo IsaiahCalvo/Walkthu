@@ -90,6 +90,25 @@ describe("annotation history mutation commands", () => {
     ).toBeNull();
   });
 
+  it("says 0 when an undo puts back a mark that had no order", () => {
+    const row = {
+      id: annotationId,
+      revision: 2,
+      updatedAt: "2026-07-14T00:00:01.000Z",
+      deletedAt: null,
+      stroke: { ...stroke, stackOrder: -1 },
+    };
+    const command = historyCommandForSavedMutation({
+      walkthroughId,
+      changes: [{ annotation, stroke: { ...stroke, stackOrder: -1 } }],
+      rows: [row],
+    });
+    expect(command?.undo.changes[0]?.operation).toMatchObject({ type: "update", stroke: { stackOrder: 0 } });
+    // The 0 is still there after the server cleans the mark up.
+    const undo = command!.undo.changes[0]!.operation as { stroke: unknown };
+    expect(normalizeAnnotationStroke(undo.stroke)).toMatchObject({ ok: true, value: { stackOrder: 0 } });
+  });
+
   it("rejects unconfirmed create identities and revisions", () => {
     expect(historyCommandForCreate({ ...annotation, id: "temp" })).toBeNull();
     expect(historyCommandForCreate({ ...annotation, revision: undefined })).toBeNull();

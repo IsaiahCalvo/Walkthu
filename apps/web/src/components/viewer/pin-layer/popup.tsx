@@ -250,8 +250,8 @@ export function Popup({
   // (toolbar click or FileHandler paste/drop), avoiding the lifecycle race
   // around useEditor({ immediatelyRender: false }).
   const imageUploadHandler = useMemo(
-    () => createImageUploadHandler({ walkthroughId, nodeId: node.id }),
-    [node.id, walkthroughId],
+    () => createImageUploadHandler({ walkthroughId, nodeId: node.id, dispatch }),
+    [node.id, walkthroughId, dispatch],
   );
 
   // ── Phase 03.5-06 (D-01, D-03): three-stage rendering ────────────────────

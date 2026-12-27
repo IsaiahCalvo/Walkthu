@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatRestoreTimeLeft } from "@walkthrough/shared";
+import { formatCueTime } from "./global-workspace-model";
 import type { DeletedRecording } from "@/lib/deleted-recordings";
 
 type Props = {
@@ -84,9 +85,7 @@ function formatRecordingLabel(item: DeletedRecording) {
           minute: "2-digit",
         })
       : "Recording";
-  const minutes =
-    item.durationMs && item.durationMs > 0
-      ? ` · ${Math.max(1, Math.round(item.durationMs / 60000))} min`
-      : "";
-  return `${when}${minutes}`;
+  const length =
+    item.durationMs && item.durationMs > 0 ? ` · ${formatCueTime(item.durationMs)}` : "";
+  return `${when}${length}`;
 }

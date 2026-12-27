@@ -97,7 +97,12 @@ export function historyCommandForSavedMutation({
           type: "update",
           annotationId: row.id,
           expectedRevision: row.revision,
-          stroke: previousStroke.value,
+          // The database keeps a mark's order when a save leaves it out, so
+          // putting back a mark that had none says 0.
+          stroke:
+            row.stroke.stackOrder !== undefined && previousStroke.value.stackOrder === undefined
+              ? { ...previousStroke.value, stackOrder: 0 }
+              : previousStroke.value,
         },
       });
       redo.push({

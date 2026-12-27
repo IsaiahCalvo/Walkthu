@@ -49,7 +49,7 @@ describe("useGlobalWorkspaceTranscription", () => {
           status: "failed",
           error: {
             code: "provider_timeout",
-            message: "The provider timed out. Retry in a moment.",
+            message: "This took too long on our side. Try again in a moment.",
           },
           presentation: {
             state: "failed",
@@ -68,7 +68,7 @@ describe("useGlobalWorkspaceTranscription", () => {
     );
     expect(screen.getByRole("button", { name: "Transcribe" })).not.toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "The provider timed out. Retry in a moment.",
+      "This took too long on our side. Try again in a moment.",
     );
   });
 

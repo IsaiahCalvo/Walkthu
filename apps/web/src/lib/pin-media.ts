@@ -7,7 +7,6 @@ import {
   attachMediaAction,
   deleteMediaAction,
   finalizeWalkthroughMediaAction,
-  getSignedReadUrlForMediaAssetAction,
 } from "@/app/actions/media-actions";
 import { drawablePhoto } from "@/lib/heic-photo";
 import { photoWithoutLocation } from "@/lib/photo-location";
@@ -26,6 +25,8 @@ export type UploadPinMediaResult =
   | {
       ok: true;
       mediaAssetId: string;
+      /** The moment the server gave the photo. Missing after a finished retry. */
+      capturedAtMs?: number;
       createdDuringRecordingId: string | null;
       createdDuringRecordingStartedAt: string | null;
     }
@@ -118,11 +119,11 @@ const NO_ANSWER = "Upload failed — check your connection.";
  * request never came back, or the sign-in ended: the file may be up there.
  */
 async function askToFinish(
-  ask: () => Promise<{ ok: true } | { ok: false; reason: string }>,
-): Promise<{ state: "done" } | { state: "refused"; reason: string } | { state: "no answer" }> {
+  ask: () => Promise<{ ok: true; capturedAtMs?: number } | { ok: false; reason: string }>,
+): Promise<{ state: "done"; capturedAtMs?: number } | { state: "refused"; reason: string } | { state: "no answer" }> {
   try {
     const result = await ask();
-    return result.ok ? { state: "done" } : { state: "refused", reason: result.reason };
+    return result.ok ? { state: "done", capturedAtMs: result.capturedAtMs } : { state: "refused", reason: result.reason };
   } catch {
     return { state: "no answer" };
   }
@@ -328,6 +329,7 @@ export async function uploadPinMedia(args: {
   return {
     ok: true,
     mediaAssetId: attempt.mediaAssetId,
+    ...(finish.capturedAtMs ? { capturedAtMs: finish.capturedAtMs } : {}),
     createdDuringRecordingId: attempt.createdDuringRecordingId,
     createdDuringRecordingStartedAt: attempt.createdDuringRecordingStartedAt,
   };
@@ -385,62 +387,5 @@ export async function uploadWalkthroughMedia(args: {
     mediaAssetId: attempt.mediaAssetId,
     createdDuringRecordingId: attempt.createdDuringRecordingId,
     createdDuringRecordingStartedAt: attempt.createdDuringRecordingStartedAt,
-  };
-}
-
-// ============================================================================
-// Phase 03.5-04 (D-14) — Editor-flavor upload helper.
-//
-// The TipTap image NodeView (`tiptap-image-node.tsx`) inserts a block-level
-// image with an optimistic `blob:` URL and then must swap to a signed-read URL
-// once the upload completes. The base `uploadPinMedia` only returns
-// `mediaAssetId` — the editor needs the URL too. Rather than mutate the
-// existing helper signature (which `popup.tsx` / `pin-sidebar.tsx` carousels
-// already call), we expose a NEW helper that wraps the same flow and tacks
-// on a post-finalize `getSignedReadUrlForMediaAssetAction` round-trip.
-//
-// Diagnostic seams (`[image-resize:upload-*]`) per D-19 / Plan 04 spec; Plan 10
-// strips them at phase close.
-// ============================================================================
-
-export type UploadPinMediaForEditorResult =
-  | { ok: true; mediaAssetId: string; signedReadUrl: string }
-  | {
-      ok: false;
-      reason: string;
-      code:
-        | "unsupported_format"
-        | "too_large"
-        | "empty"
-        | "server"
-        | "transport"
-        | "no_signed_url";
-    };
-
-export async function uploadPinMediaForEditor(args: {
-  nodeId: string;
-  file: File;
-  onProgress?: (p: UploadProgress) => void;
-}): Promise<UploadPinMediaForEditorResult> {
-  const { nodeId, file, onProgress } = args;
-
-  const result = await uploadPinMedia({ nodeId, file, onProgress });
-  if (!result.ok) {
-    return { ok: false, reason: result.reason, code: result.code };
-  }
-
-  // Post-finalize: derive the signed read URL for the just-uploaded asset so
-  // the editor can swap from the blob: URL to a real URL the <img> can read.
-  const urlRes = await getSignedReadUrlForMediaAssetAction({
-    mediaAssetId: result.mediaAssetId,
-  });
-  if (!urlRes.ok) {
-    return { ok: false, reason: urlRes.reason, code: "no_signed_url" };
-  }
-
-  return {
-    ok: true,
-    mediaAssetId: result.mediaAssetId,
-    signedReadUrl: urlRes.signedReadUrl,
   };
 }

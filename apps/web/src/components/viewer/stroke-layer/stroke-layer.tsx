@@ -483,7 +483,7 @@ import { useDrawInputSettings } from "./draw-input-settings";
 import { isPalmContact } from "./stylus-palm-rejection";
 import { drawReadout } from "@/vendor/survey-viewer/src/utils/measure/drawReadout";
 import {
-  convertMeasureDepth,
+  carryMeasureDepth,
   loadMeasureDepth,
   rememberMeasureDepth,
 } from "@/vendor/survey-viewer/src/utils/measure/measureScale";
@@ -2032,7 +2032,7 @@ export function StrokeLayer({
     async (pageKey: string, scale: MeasureScale, { allPages, setDefault, resetOwn }: ApplyScaleOptions, line: LiveStroke | null) => {
       const before = scaleOfPageRef.current(pageKey);
       // The depth the tool draws with stays the same real size.
-      setMeasureDepth((depth) => convertMeasureDepth(depth, before, scale));
+      setMeasureDepth((depth) => carryMeasureDepth(depth, before, scale));
       const groupId = crypto.randomUUID();
       if (setDefault) {
         saveDefaultMeasureScale(scale);

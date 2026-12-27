@@ -37,7 +37,7 @@ describe("ai job read model", () => {
           source: { table: "audio_recordings", id: "recording-1" },
           error: {
             code: "provider_timeout",
-            message: "The provider timed out. Retry in a moment.",
+            message: "This took too long on our side. Try again in a moment.",
           },
           resultIds: {
             rawTranscriptId: "raw-1",
@@ -83,7 +83,7 @@ describe("ai job read model", () => {
     if (!result.ok) return;
     expect(result.jobs[0]?.error).toEqual({
       code: "unknown",
-      message: "The job failed. Retry or contact support if it continues.",
+      message: "Something went wrong on our side. Try again.",
     });
   });
 

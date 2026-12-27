@@ -363,7 +363,11 @@ export function GlobalWorkspaceAudioTab({
             onSeek={canSeek ? (ms) => setSeekRequest({ ms }) : undefined}
           />
         ) : (
-          <PanelEmptyLine>Transcribe the audio to see the transcript here.</PanelEmptyLine>
+          <PanelEmptyLine>
+            {status === "transcribing" || status === "cleaning"
+              ? "Writing the transcript. It shows here when it’s done."
+              : "Transcribe the audio to see the transcript here."}
+          </PanelEmptyLine>
         )}
         {transcriptEditError ? (
           <div className="mt-2 flex items-center justify-between gap-2">
@@ -423,7 +427,7 @@ export function GlobalWorkspaceAudioTab({
               ? "Copied"
               : copyState === "failed"
                 ? "Copy failed"
-                : "Copy meeting notes"}
+                : "Copy Summary"}
           </button>
         </section>
       ) : null}

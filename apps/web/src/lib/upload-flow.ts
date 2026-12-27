@@ -13,6 +13,7 @@ import {
 } from "@/app/actions/walkthrough-upload-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
 import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
+import { blamesTheFile, EMPTY_FILE, TOO_LARGE_FILE, UNSUPPORTED_FILE, unreadablePdfReason } from "./plan-file-words";
 
 export type UploadProgress = {
   percent: number;
@@ -176,7 +177,7 @@ export async function readyPlan(file: File): Promise<ReadyPlan | Refused> {
   if (ext === "svg") {
     return {
       ok: false,
-      reason: "SVG isn't supported yet — try PDF, PNG, JPG, or HEIC",
+      reason: UNSUPPORTED_FILE,
       code: "unsupported_format",
     };
   }
@@ -185,17 +186,17 @@ export async function readyPlan(file: File): Promise<ReadyPlan | Refused> {
   ) {
     return {
       ok: false,
-      reason: "That file type isn't supported — try PDF, PNG, JPG, or HEIC.",
+      reason: UNSUPPORTED_FILE,
       code: "unsupported_format",
     };
   }
   if (file.size <= 0) {
-    return { ok: false, reason: "Empty file", code: "empty" };
+    return { ok: false, reason: EMPTY_FILE, code: "empty" };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return {
       ok: false,
-      reason: "File too large — 50 MB max.",
+      reason: TOO_LARGE_FILE,
       code: "too_large",
     };
   }
@@ -205,8 +206,7 @@ export async function readyPlan(file: File): Promise<ReadyPlan | Refused> {
   if (await sniffSvgPrefix(file)) {
     return {
       ok: false,
-      reason:
-        "SVG files aren't supported. Please upload a PDF, PNG, JPG, or HEIC.",
+      reason: UNSUPPORTED_FILE,
       code: "unsupported_format",
     };
   }
@@ -218,12 +218,9 @@ export async function readyPlan(file: File): Promise<ReadyPlan | Refused> {
         "./pdf-first-page-preview"
       );
       pdfPreview = await createPdfFirstPagePreview(file);
-    } catch {
-      return {
-        ok: false,
-        reason: "Couldn\u2019t prepare the PDF preview. Try the file again.",
-        code: "server",
-      };
+    } catch (error) {
+      const reason = await unreadablePdfReason(file, error);
+      return { ok: false, reason, code: blamesTheFile(reason) ? "unsupported_format" : "server" };
     }
   }
 
@@ -355,25 +352,24 @@ export async function uploadFloorPlanToWalkthrough({
   ) {
     return {
       ok: false,
-      reason: "That file type isn't supported — try PDF, PNG, JPG, or HEIC.",
+      reason: UNSUPPORTED_FILE,
       code: "unsupported_format",
     };
   }
   if (file.size <= 0) {
-    return { ok: false, reason: "Empty file", code: "empty" };
+    return { ok: false, reason: EMPTY_FILE, code: "empty" };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return {
       ok: false,
-      reason: "File too large — 50 MB max.",
+      reason: TOO_LARGE_FILE,
       code: "too_large",
     };
   }
   if (await sniffSvgPrefix(file)) {
     return {
       ok: false,
-      reason:
-        "SVG files aren't supported. Please upload a PDF, PNG, JPG, or HEIC.",
+      reason: UNSUPPORTED_FILE,
       code: "unsupported_format",
     };
   }
@@ -385,12 +381,9 @@ export async function uploadFloorPlanToWalkthrough({
         "./pdf-first-page-preview"
       );
       pdfPreview = await createPdfFirstPagePreview(file);
-    } catch {
-      return {
-        ok: false,
-        reason: "Couldn’t prepare the PDF preview. Try the file again.",
-        code: "server",
-      };
+    } catch (error) {
+      const reason = await unreadablePdfReason(file, error);
+      return { ok: false, reason, code: blamesTheFile(reason) ? "unsupported_format" : "server" };
     }
   }
 

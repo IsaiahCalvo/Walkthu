@@ -1,5 +1,6 @@
 "use server";
 
+import { EMPTY_FILE, TOO_LARGE_FILE, UNSUPPORTED_FILE } from "@/lib/plan-file-words";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -204,18 +205,18 @@ export async function createSignedUploadUrlAction(
 
   // Reject empty uploads before creating any metadata.
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
-    return { ok: false, reason: "Empty file" };
+    return { ok: false, reason: EMPTY_FILE };
   }
   // Keep floor uploads within the same 50 MB server cap used at validation.
   if (input.fileSize > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 50 MB max." };
+    return { ok: false, reason: TOO_LARGE_FILE };
   }
   // Re-derive format server-side; request MIME data is not trusted for routing.
   const lowerName = input.fileName.toLowerCase();
   if (lowerName.endsWith(".svg") || input.fileType === "image/svg+xml") {
     return {
       ok: false,
-      reason: "SVG isn't supported yet — try PDF, PNG, JPG, or HEIC",
+      reason: UNSUPPORTED_FILE,
     };
   }
   let format: ReturnType<typeof floorAssetFormatForFile>;
@@ -228,7 +229,7 @@ export async function createSignedUploadUrlAction(
     const reason =
       err instanceof Error
         ? err.message
-        : "Unsupported format — try PDF, PNG, JPG, or HEIC.";
+        : UNSUPPORTED_FILE;
     return { ok: false, reason };
   }
   const preview = input.preview;
@@ -547,10 +548,10 @@ export async function createExistingFloorUploadUrlAction(
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
-    return { ok: false, reason: "Empty file" };
+    return { ok: false, reason: EMPTY_FILE };
   }
   if (input.fileSize > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 50 MB max." };
+    return { ok: false, reason: TOO_LARGE_FILE };
   }
   if (
     input.fileName.toLowerCase().endsWith(".svg") ||
@@ -558,7 +559,7 @@ export async function createExistingFloorUploadUrlAction(
   ) {
     return {
       ok: false,
-      reason: "SVG isn't supported yet — try PDF, PNG, JPG, or HEIC",
+      reason: UNSUPPORTED_FILE,
     };
   }
 
@@ -574,7 +575,7 @@ export async function createExistingFloorUploadUrlAction(
       reason:
         err instanceof Error
           ? err.message
-          : "Unsupported format — try PDF, PNG, JPG, or HEIC.",
+          : UNSUPPORTED_FILE,
     };
   }
   const preview = input.preview;

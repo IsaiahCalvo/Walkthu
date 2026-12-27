@@ -1,5 +1,6 @@
 "use server";
 
+import { EMPTY_FILE, TOO_LARGE_FILE } from "@/lib/plan-file-words";
 import { MAX_UPLOAD_BYTES } from "@walkthrough/shared";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -73,10 +74,10 @@ export async function startDrawingRevisionAction(
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
-    return { ok: false, reason: "Empty file" };
+    return { ok: false, reason: EMPTY_FILE };
   }
   if (input.fileSize > MAX_UPLOAD_BYTES) {
-    return { ok: false, reason: "File too large — 50 MB max." };
+    return { ok: false, reason: TOO_LARGE_FILE };
   }
 
   let format: string;

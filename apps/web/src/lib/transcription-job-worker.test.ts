@@ -135,6 +135,34 @@ describe("executeTranscriptionJob", () => {
     });
   });
 
+  it("ends the job as failed when the engine crashes, so the walk doesn't stay on Transcribing", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      jobResult: makeJobRow({ status: "failed" }),
+      attemptResult: makeAttempt({ status: "failed" }),
+    });
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined);
+    const result = await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ status: "running", attempts: 1 }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: { id: "recording-1", storage_path: "audio/source.webm", duration_ms: 600_000 },
+        effectiveMode: "auto",
+        estimatedSeconds: 600,
+      },
+      {
+        now: () => new Date("2026-05-30T00:00:00Z"),
+        transcribeAudio: vi.fn(async () => {
+          throw new Error("[unenv] fs.mkdtemp is not implemented yet!");
+        }),
+      },
+    );
+    expect(result).toMatchObject({ ok: false, reason: expect.stringContaining("Try transcribing again") });
+    expect(JSON.stringify(result)).not.toContain("mkdtemp");
+  });
+
   it("keeps the engine's real line times on the transcript cues", async () => {
     const supabase = createTranscriptionSupabaseMock({
       jobResult: makeJobRow({ status: "succeeded" }),
@@ -686,12 +714,12 @@ describe("executeTranscriptionJob", () => {
       jobResult: makeJobRow({
         status: "failed",
         errorCode: "unknown",
-        errorMessage: "The job failed. Retry or contact support if it continues.",
+        errorMessage: "Something went wrong on our side. Try again.",
       }),
       attemptResult: makeAttempt({
         status: "failed",
         errorCode: "unknown",
-        errorMessage: "The job failed. Retry or contact support if it continues.",
+        errorMessage: "Something went wrong on our side. Try again.",
       }),
     });
 
@@ -723,7 +751,7 @@ describe("executeTranscriptionJob", () => {
     expect(supabase.updates.ai_job_attempts?.[0]).toMatchObject({
       status: "failed",
       error_code: "unknown",
-      error_message: "The job failed. Retry or contact support if it continues.",
+      error_message: "Something went wrong on our side. Try again.",
     });
     expect(supabase.updates.ai_jobs?.[0]).toMatchObject({
       status: "failed",
@@ -736,9 +764,9 @@ describe("executeTranscriptionJob", () => {
   // #836: a named line in the Audio tab, also after a reload, and no second
   // paid call by itself: the job ends, so the person can press Retry at once.
   it.each([
-    ["provider_timeout", "The provider timed out. Retry in a moment."],
-    ["provider_rate_limited", "The provider is busy. Retry in a moment."],
-    ["provider_5xx", "The provider is temporarily unavailable."],
+    ["provider_timeout", "This took too long on our side. Try again in a moment."],
+    ["provider_rate_limited", "Our AI service is busy. Try again in a moment."],
+    ["provider_5xx", "Our AI service is down right now. Try again in a few minutes."],
   ])("keeps the named cause %s, and lets the person retry at once", async (errorCode, errorMessage) => {
     const supabase = createTranscriptionSupabaseMock({
       jobResult: makeJobRow({ status: "failed", errorCode, errorMessage }),

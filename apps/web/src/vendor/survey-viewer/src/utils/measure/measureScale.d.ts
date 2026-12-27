@@ -60,6 +60,13 @@ export function convertMeasureDepth(
   fromScale: MeasureScale | null | undefined,
   toScale: MeasureScale | null | undefined,
 ): number;
+export function carryMeasureDepth(
+  depth: number,
+  fromScale: MeasureScale | null | undefined,
+  toScale: MeasureScale | null | undefined,
+  storage?: Storage,
+): number;
+export function measureDepthText(depth: number): string;
 export function normalizeMeasureDepth(value: unknown): number | null;
 export function parseMeasureDepth(text: string, scale: MeasureScale | null | undefined): number | null;
 export function loadMeasureDepth(storage?: Storage): number;

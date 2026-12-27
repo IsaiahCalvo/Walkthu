@@ -198,7 +198,7 @@ describe("AI job presentation state", () => {
     });
 
     expect(presentation.state).toBe("stale");
-    expect(presentation.label).toBe("Meeting notes may be out of date");
+    expect(presentation.label).toBe("Summary may be out of date");
     expect(presentation.canRetry).toBe(false);
   });
 
@@ -263,7 +263,7 @@ describe("normalizeProviderFailure", () => {
       }),
     ).toEqual({
       errorCode: "provider_rate_limited",
-      errorMessage: "The provider is busy. Retry in a moment.",
+      errorMessage: "Our AI service is busy. Try again in a moment.",
       retryable: true,
       automaticRetryable: true,
       providerName: "deepgram",
@@ -282,7 +282,7 @@ describe("normalizeProviderFailure", () => {
     });
     expect(invalidOutput.retryable).toBe(false);
     expect(invalidOutput.errorMessage).toBe(
-      "The provider returned output we could not use.",
+      "Our AI service sent back something we couldn’t use. Try again.",
     );
   });
 
@@ -308,7 +308,7 @@ describe("normalizeProviderFailure", () => {
 
       expect(normalized).toMatchObject({
         errorCode: "unknown",
-        errorMessage: "The job failed. Retry or contact support if it continues.",
+        errorMessage: "Something went wrong on our side. Try again.",
       });
       expect(typeof normalized.errorMessage).toBe("string");
     },

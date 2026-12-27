@@ -15,6 +15,7 @@ import Youtube from "@tiptap/extension-youtube";
 import { TipTapToolbar } from "./tiptap-toolbar";
 import { CustomBulletList, CustomOrderedList } from "./tiptap-list-styles";
 import { CustomTableCell, CustomTableHeader } from "./tiptap-table-styles";
+import { savableNote } from "./note-pictures";
 import { ResizableImage } from "./tiptap-image-node";
 import { DrawingCanvas } from "./tiptap-drawing-node";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
@@ -238,7 +239,7 @@ export function TipTapEditor({
       },
     },
     onUpdate: ({ editor: e }) => {
-      onChange(JSON.stringify(e.getJSON()));
+      onChange(JSON.stringify(savableNote(e.getJSON())));
     },
     onFocus: () => {
       onFocus?.();
@@ -250,7 +251,7 @@ export function TipTapEditor({
   // popup's content prop is refreshed), update the editor without emitting onUpdate.
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    const current = JSON.stringify(editor.getJSON());
+    const current = JSON.stringify(savableNote(editor.getJSON()));
     if (current !== content) {
       editor.commands.setContent(parseNoteContent(content), { emitUpdate: false });
     }

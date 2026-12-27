@@ -281,8 +281,8 @@ describe("GlobalWorkspaceAudioTab", () => {
           canRunTranscription: false,
           transcriptionButtonLabel: "Retrying transcription",
           transcriptionJobMessage:
-            "Retrying transcription: The provider timed out. Retry in a moment.",
-          transcriptionError: "The provider timed out. Retry in a moment.",
+            "Retrying transcription: This took too long on our side. Try again in a moment.",
+          transcriptionError: "This took too long on our side. Try again in a moment.",
         })}
       />,
     );
@@ -290,11 +290,11 @@ describe("GlobalWorkspaceAudioTab", () => {
     expect(screen.getByRole("button", { name: "Retrying transcription" })).toBeDisabled();
     expect(
       screen.getByText(
-        "Retrying transcription: The provider timed out. Retry in a moment.",
+        "Retrying transcription: This took too long on our side. Try again in a moment.",
       ),
     ).toBeTruthy();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "The provider timed out. Retry in a moment.",
+      "This took too long on our side. Try again in a moment.",
     );
   });
 

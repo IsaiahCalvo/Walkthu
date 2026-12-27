@@ -408,7 +408,7 @@ async function validateMediaAssetUpload(input: {
 }
 
 export type AttachMediaInput = { nodeId: string; mediaAssetId: string };
-export type AttachMediaResult = { ok: true } | { ok: false; reason: string };
+export type AttachMediaResult = { ok: true; capturedAtMs: number } | { ok: false; reason: string };
 
 export type FinalizeWalkthroughMediaInput = { mediaAssetId: string };
 export type FinalizeWalkthroughMediaResult =
@@ -446,9 +446,10 @@ export async function attachMediaAction(
     return { ok: false, reason: "Media asset not found." };
   }
 
+  const capturedAtMs = Date.now();
   const { error } = await supabase
     .from("media_assets")
-    .update({ captured_at_ms: Date.now() })
+    .update({ captured_at_ms: capturedAtMs })
     .eq("id", input.mediaAssetId)
     .eq("node_id", input.nodeId)
     .eq("walkthrough_id", node.walkthrough_id);
@@ -456,7 +457,7 @@ export async function attachMediaAction(
   if (error) return { ok: false, reason: dbErrorReason(error, "Couldn’t save the file. Try again.") };
 
   // Client state adds the confirmed media without remounting the viewer.
-  return { ok: true };
+  return { ok: true, capturedAtMs };
 }
 
 export async function finalizeWalkthroughMediaAction(

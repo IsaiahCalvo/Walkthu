@@ -34,7 +34,9 @@ import {
   NodeViewWrapper,
   type NodeViewProps,
 } from "@tiptap/react";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useReducer, useRef, useState } from "react";
+import { NotePhotosContext, findNotePicture, isNotePictureSrc } from "./note-pictures";
+import { dropSteadyMediaLink, steadyMediaLink } from "./steady-media-link";
 
 function clampWidthPct(v: number): number {
   return Math.max(5, Math.min(100, v));
@@ -59,6 +61,10 @@ function ImageWithWidthInputView({
   const width = (node.attrs.width as number | null) ?? null;
   const [editing, setEditing] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [, tryNewLink] = useReducer((n: number) => n + 1, 0);
+  const src = (node.attrs.src as string | undefined) ?? "";
+  const photo = findNotePicture(src, useContext(NotePhotosContext));
+  const shownSrc = photo ? steadyMediaLink(photo) : isNotePictureSrc(src) ? null : src;
 
   // ── Drag-derive effect (Plan 04 Task 2 step 2 path b) ───────────────────
   // ResizableNodeView's onCommit writes `attrs.width` (pixel value). When we
@@ -93,13 +99,20 @@ function ImageWithWidthInputView({
       data-type="block-image"
       data-selected={selected ? "true" : "false"}
     >
-      <img
-        src={(node.attrs.src as string | undefined) ?? ""}
-        alt={(node.attrs.alt as string | undefined) ?? ""}
-        // STRICT: only widthPct drives style. Never fall back to attrs.width.
-        style={widthPct != null ? { width: `${widthPct}%` } : undefined}
-        draggable={false}
-      />
+      {shownSrc ? (
+        <img
+          src={shownSrc}
+          alt={(node.attrs.alt as string | undefined) ?? ""}
+          // STRICT: only widthPct drives style. Never fall back to attrs.width.
+          style={widthPct != null ? { width: `${widthPct}%` } : undefined}
+          draggable={false}
+          onError={() => {
+            if (photo && dropSteadyMediaLink(photo)) tryNewLink();
+          }}
+        />
+      ) : (
+        <span className="note-picture-missing">This picture was deleted</span>
+      )}
       {selected && (
         <div className="image-width-input">
           {editing ? (
@@ -142,6 +155,11 @@ function ImageWithWidthInputView({
  * the inline style — widthPct is the strict single source of truth.
  */
 export const ResizableImage = Image.extend({
+  // Pasted web text brings pictures that live on other sites. The server
+  // refuses a note that holds one, so nothing typed after it would save.
+  parseHTML() {
+    return [{ tag: 'img[src^="/api/media/"]' }];
+  },
   addAttributes() {
     return {
       ...this.parent?.(),

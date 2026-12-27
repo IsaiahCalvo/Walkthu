@@ -4,6 +4,8 @@ import { isValidYoutubeUrl } from "@tiptap/extension-youtube";
 import type { Editor } from "@tiptap/react";
 import { Video } from "lucide";
 import { MorphIcon } from "morphicons/react";
+import { insertAfterSelection } from "./tiptap-insert-after";
+import { AnchoredLayer, DismissBarrier } from "../markup-style-controls";
 import {
   TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS,
   TIPTAP_TOOLBAR_BTN_CLASS,
@@ -18,11 +20,15 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
   const [videoUrl, setVideoUrl] = useState("");
   const [videoError, setVideoError] = useState<string | null>(null);
   const videoUrlInputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (popoverOpen) {
-      videoUrlInputRef.current?.focus();
-    }
+    if (!popoverOpen) return;
+    // The card is hidden until it has its place, one commit later, and a
+    // hidden field takes no focus. Focus alone would scroll what holds it.
+    const frame = requestAnimationFrame(() => videoUrlInputRef.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
   }, [popoverOpen]);
 
   function handleInsert() {
@@ -32,7 +38,7 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
       return;
     }
 
-    const ok = editor.chain().focus().setYoutubeVideo({ src: url }).run();
+    const ok = insertAfterSelection(editor, { type: "youtube", attrs: { src: url } });
     if (!ok) {
       setVideoError("Could not insert video. Try a different URL.");
       return;
@@ -50,8 +56,9 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
   }
 
   return (
-    <span className="relative inline-flex">
+    <>
       <button
+        ref={buttonRef}
         type="button"
         data-tiptap-slot="video"
         aria-label="Insert video"
@@ -69,11 +76,18 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
         <MorphIcon icon={Video} size={14} strokeWidth={1.8} reducedMotion="user" />
       </button>
       {popoverOpen && (
+        <>
+        <DismissBarrier active insideRefs={[cardRef, buttonRef]} onDismiss={handleCancel} />
+        {/* Hung from the button on the window, not inside the panel: the panel
+            cut the card off at its edge and slid sideways to show the field. */}
+        <AnchoredLayer anchorRef={buttonRef} align="center">
+        {() => (
         <div
+          ref={cardRef}
           role="dialog"
           aria-label="Insert YouTube video"
           data-testid="tiptap-video-popover"
-          className="absolute left-0 top-full z-50 mt-1 flex w-64 flex-col gap-1 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface-section)] p-2 shadow-lg"
+          className="flex w-64 flex-col gap-1 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface-section)] p-2 shadow-lg"
         >
           <input
             ref={videoUrlInputRef}
@@ -117,7 +131,10 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
             </button>
           </div>
         </div>
+        )}
+        </AnchoredLayer>
+        </>
       )}
-    </span>
+    </>
   );
 }

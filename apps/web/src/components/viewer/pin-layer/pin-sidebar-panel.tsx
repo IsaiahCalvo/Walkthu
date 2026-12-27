@@ -69,6 +69,8 @@ type PinSidebarPanelProps = {
   onTitleBlur: () => void;
   onTitleFocus?: () => void;
   onFilesSelected: (event: ChangeEvent<HTMLInputElement>) => void;
+  onRetryMediaUpload: (localId: string) => void;
+  onDismissMediaUpload: (localId: string) => void;
   onCloseSidebar: () => void;
   onMediaItemClick: (index: number) => void;
   onCloseLightbox: () => void;
@@ -101,6 +103,8 @@ export function PinSidebarPanel({
   onTitleBlur,
   onTitleFocus,
   onFilesSelected,
+  onRetryMediaUpload,
+  onDismissMediaUpload,
   onCloseSidebar,
   onMediaItemClick,
   onCloseLightbox,
@@ -242,6 +246,8 @@ export function PinSidebarPanel({
               pendingUploads={pendingMediaUploads}
               onItemClick={onMediaItemClick}
               onDeleted={onDeleteMedia}
+              onRetryUpload={onRetryMediaUpload}
+              onDismissUpload={onDismissMediaUpload}
             />
           </section>
         )}

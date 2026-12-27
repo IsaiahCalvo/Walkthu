@@ -134,7 +134,7 @@ export function useGlobalWorkspaceTranscriptEdit({
         retryingFailedSaveRef.current = false;
         if (!result.ok) {
           setTranscriptEditError(result.reason);
-          setTranscriptEditCanRetry(true);
+          setTranscriptEditCanRetry(!("canRetry" in result) || result.canRetry !== false);
           return;
         }
         onTranscriptSaved({

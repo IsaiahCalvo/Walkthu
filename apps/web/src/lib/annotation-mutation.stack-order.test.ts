@@ -15,11 +15,11 @@ const line = {
 const mark = (id: string, stackOrder?: number) => ({ id, stroke: { stackOrder } });
 
 describe("stack order", () => {
-  it("keeps a valid stack order and drops 0", () => {
+  it("keeps a valid stack order, 0 too, since the database keeps the old one when none is sent", () => {
     const kept = normalizeAnnotationStroke({ ...line, stackOrder: -3.5 });
     expect(kept.ok && kept.value.stackOrder).toBe(-3.5);
     const zero = normalizeAnnotationStroke({ ...line, stackOrder: 0 });
-    expect(zero.ok && "stackOrder" in zero.value).toBe(false);
+    expect(zero.ok && zero.value.stackOrder).toBe(0);
     expect(normalizeAnnotationStroke({ ...line, stackOrder: "1" }).ok).toBe(false);
     expect(normalizeAnnotationStroke({ ...line, stackOrder: MAX_STACK_ORDER + 1 }).ok).toBe(false);
   });

@@ -39,7 +39,7 @@ async function tryUpload(nodeId: string, file: File, kind: Kind, resumeAssetId?:
       id: result.mediaAssetId,
       kind,
       node_id: nodeId,
-      captured_at_ms: Date.now(),
+      captured_at_ms: result.capturedAtMs ?? Date.now(),
       storage_path: "",
       created_during_recording_id: result.createdDuringRecordingId,
       createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
@@ -87,6 +87,7 @@ function fail(
 /**
  * Uploads a picked photo or video. With no connection it is kept on this
  * device and shown as waiting (KAL-688); usePendingMedia sends it later.
+ * Gives back the photo once it is up, else null.
  */
 export async function uploadOrKeepMedia({
   dispatch,
@@ -102,11 +103,11 @@ export async function uploadOrKeepMedia({
   localId: string;
   file: File;
   kind: Kind;
-}) {
+}): Promise<MediaRecord | null> {
   const outcome = await tryUpload(nodeId, file, kind);
   if (outcome.state === "uploaded") {
     confirm(dispatch, walkthroughId, nodeId, localId, outcome.record);
-    return;
+    return outcome.record;
   }
   if (
     outcome.state === "offline" &&
@@ -114,7 +115,7 @@ export async function uploadOrKeepMedia({
     (await keepPendingMedia({ localId, walkthroughId, nodeId, kind, file, leftAssetId: outcome.leftAssetId }))
   ) {
     dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId });
-    return;
+    return null;
   }
   fail(
     dispatch,
@@ -124,6 +125,7 @@ export async function uploadOrKeepMedia({
     kind,
     outcome.state === "refused" ? outcome.reason : "Upload failed — check your connection.",
   );
+  return null;
 }
 
 const running = new Map<string, Promise<number>>();

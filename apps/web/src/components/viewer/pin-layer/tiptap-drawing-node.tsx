@@ -28,7 +28,7 @@
 // Done button (Plan 07 supersedes Plan 03's placeholder controls — see
 // PLAN-CHECK note 3).
 //
-// Defaults (D-17): tool=pen, color=#fde047 (yellow), opacity=40.
+// Defaults: tool=pen in the plan pen's color; highlighter #fde047 (yellow) at 40.
 //
 // DoS gate: `MAX_DATAURL_BYTES = 200_000` (~200KB). A 480x240 raster fits
 // comfortably under this cap; pathologically huge bakes get rejected with a
@@ -56,6 +56,7 @@ import {
   applyStrokeAt,
   HIGHLIGHTER_DEFAULT_COLOR,
   HIGHLIGHTER_DEFAULT_OPACITY_PCT,
+  PEN_DEFAULT_COLOR,
 } from "./tiptap-drawing-canvas-tools";
 import {
   DRAWING_WRAPPER_CLASS,
@@ -89,11 +90,23 @@ export function DrawingCanvasView({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Per-NodeView local tool state (RESEARCH A3). Defaults locked from D-17.
   const [tool, setTool] = useState<DrawTool>("pen");
-  const [color, setColor] = useState<string>(HIGHLIGHTER_DEFAULT_COLOR);
+  // Each tool keeps its own color: the highlighter's yellow can't be read as a
+  // thin pen line on white paper.
+  const [penColor, setPenColor] = useState<string>(PEN_DEFAULT_COLOR);
+  const [highlighterColor, setHighlighterColor] = useState<string>(HIGHLIGHTER_DEFAULT_COLOR);
+  const color = tool === "highlighter" ? highlighterColor : penColor;
+  const setColor = tool === "highlighter" ? setHighlighterColor : setPenColor;
   const [opacity, setOpacity] = useState<number>(HIGHLIGHTER_DEFAULT_OPACITY_PCT);
   // Stroke counter for the DoS gate. Doesn't trigger re-render — kept in a
   // ref so it survives effect re-runs without resetting.
   const strokeCountRef = useRef(0);
+  // The last picture this canvas saved itself: it is on the canvas already, so
+  // painting it again would wipe a stroke begun since.
+  const ownDataUrlRef = useRef<string | null>(null);
+  const saveRef = useRef(updateAttributes);
+  useEffect(() => {
+    saveRef.current = updateAttributes;
+  }, [updateAttributes]);
 
   const width = (node.attrs.width as number | null) ?? 480;
   const height = (node.attrs.height as number | null) ?? 240;
@@ -105,6 +118,8 @@ export function DrawingCanvasView({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (persistedDataUrl && persistedDataUrl === ownDataUrlRef.current) return;
+    ownDataUrlRef.current = null;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     if (!persistedDataUrl) {
@@ -120,9 +135,8 @@ export function DrawingCanvasView({
   }, [persistedDataUrl]);
 
   // Pointer event wiring. Re-wires whenever tool/color/opacity changes so the
-  // closure captures the freshest config. The `bake()` debounce timer is
-  // also scoped per effect-run; on tool change the in-flight timer is
-  // cleared and a fresh one starts on the next pointerup.
+  // closure captures the freshest config. A save still waiting when that
+  // happens, or when the canvas goes, runs at once.
   useEffect(() => {
     const canvasMaybe = canvasRef.current;
     if (!canvasMaybe) return;
@@ -136,34 +150,56 @@ export function DrawingCanvasView({
 
     let drawing = false;
     let bakeTimer: ReturnType<typeof setTimeout> | null = null;
+    let before: ImageData | null = null;
+
+    // The canvas shrinks to fit a narrow panel, its picture doesn't.
+    function spot(e: PointerEvent): [number, number] {
+      const shown = canvas.clientWidth || canvas.width;
+      const scale = canvas.width / shown;
+      return [e.offsetX * scale, e.offsetY * scale];
+    }
 
     function bake() {
+      bakeTimer = null;
       const dataUrl = canvas.toDataURL("image/png");
       if (dataUrl.length > MAX_DATAURL_BYTES) {
         return;
       }
-      updateAttributes({ dataUrl });
+      ownDataUrlRef.current = dataUrl;
+      saveRef.current({ dataUrl });
     }
 
     function down(e: PointerEvent) {
       if (strokeCountRef.current >= MAX_STROKE_COUNT) {
         return;
       }
+      // A save in the middle of a stroke would keep half of it.
+      if (bakeTimer) clearTimeout(bakeTimer);
+      bakeTimer = null;
       drawing = true;
       configureContext(ctx, tool, color, opacity);
-      beginStrokeAt(ctx, e.offsetX, e.offsetY);
+      // The whole path is painted again on every move. See-through ink would
+      // pile up to solid, so the highlighter starts each time from the picture
+      // before this stroke.
+      before = tool === "highlighter" ? ctx.getImageData?.(0, 0, canvas.width, canvas.height) ?? null : null;
+      const [x, y] = spot(e);
+      beginStrokeAt(ctx, x, y);
+      // A tap leaves a dot.
+      // A path with no length paints nothing, and a tap has none.
+      applyStrokeAt(ctx, x + 0.01, y);
     }
 
     function move(e: PointerEvent) {
       if (!drawing) return;
-      applyStrokeAt(ctx, e.offsetX, e.offsetY);
+      if (before) ctx.putImageData(before, 0, 0);
+      applyStrokeAt(ctx, ...spot(e));
     }
 
     function up() {
       if (!drawing) return;
       drawing = false;
+      before = null;
       strokeCountRef.current += 1;
-      if (bakeTimer) clearTimeout(bakeTimer);
       // Pitfall 4: bake on pointerup AFTER a 250ms idle settle. Pointermove
       // never bakes — it only paints to the visible canvas (cheap).
       bakeTimer = setTimeout(bake, 250);
@@ -182,9 +218,12 @@ export function DrawingCanvasView({
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointerleave", up);
-      if (bakeTimer) clearTimeout(bakeTimer);
+      if (bakeTimer) {
+        clearTimeout(bakeTimer);
+        bake();
+      }
     };
-  }, [tool, color, opacity, updateAttributes]);
+  }, [tool, color, opacity]);
 
   function handleToolChange(next: DrawTool) {
     setTool(next);
@@ -244,20 +283,24 @@ export function DrawingCanvasView({
           onChange={(e) => setColor(e.target.value)}
           className={DRAWING_COLOR_INPUT_CLASS}
         />
-        <input
-          type="range"
-          data-tool-input="opacity"
-          aria-label="Stroke opacity"
-          title="Stroke opacity (highlighter)"
-          min={10}
-          max={100}
-          value={opacity}
-          onChange={(e) => setOpacity(Number(e.target.value))}
-          className={DRAWING_OPACITY_INPUT_CLASS}
-        />
-        <span className="text-[10px] text-[var(--text-on-surface-quiet)]">
-          {opacity}%
-        </span>
+        {tool === "highlighter" ? (
+          <>
+            <input
+              type="range"
+              data-tool-input="opacity"
+              aria-label="Stroke opacity"
+              title="Stroke opacity (highlighter)"
+              min={10}
+              max={100}
+              value={opacity}
+              onChange={(e) => setOpacity(Number(e.target.value))}
+              className={DRAWING_OPACITY_INPUT_CLASS}
+            />
+            <span className="text-[10px] text-[var(--text-on-surface-quiet)]">
+              {opacity}%
+            </span>
+          </>
+        ) : null}
       </div>
       <canvas
         ref={canvasRef}
@@ -268,18 +311,6 @@ export function DrawingCanvasView({
       />
     </NodeViewWrapper>
   );
-}
-
-// TipTap commands extension — declare the `insertDrawingCanvas` command so
-// the toolbar can call `editor.chain().focus().insertDrawingCanvas().run()`
-// without handcrafting the insertContent payload.
-declare module "@tiptap/core" {
-  interface Commands<ReturnType> {
-    drawingCanvas: {
-      /** Insert a fresh empty drawing canvas at the current cursor. */
-      insertDrawingCanvas: () => ReturnType;
-    };
-  }
 }
 
 export const DrawingCanvas = Node.create({
@@ -303,13 +334,5 @@ export const DrawingCanvas = Node.create({
   },
   addNodeView() {
     return ReactNodeViewRenderer(DrawingCanvasView);
-  },
-  addCommands() {
-    return {
-      insertDrawingCanvas:
-        () =>
-        ({ chain }) =>
-          chain().focus().insertContent({ type: this.name }).run(),
-    };
   },
 });

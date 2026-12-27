@@ -31,7 +31,8 @@ export function formatRestoreTimeLeft(
   const leftMs = until.getTime() - now.getTime();
   if (!Number.isFinite(leftMs) || leftMs <= 0) return null;
   if (leftMs >= DAY_MS) {
-    const days = Math.floor(leftMs / DAY_MS);
+    // To the nearest day: right after a delete the full 30 days are left.
+    const days = Math.round(leftMs / DAY_MS);
     return `${days} ${days === 1 ? "day" : "days"} left to undo`;
   }
   const hours = Math.floor(leftMs / (60 * 60 * 1000));

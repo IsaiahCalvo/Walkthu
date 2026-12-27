@@ -223,3 +223,18 @@ export function occludedViewerBounds(target?: Element | null): Box {
     bottom: area.bottom - insets.bottom,
   };
 }
+
+/**
+ * `area` less the side panels open over the page, as Survey's bar beside a
+ * mark: near a panel it ran over the panel's own rows. Too little room left
+ * for `width` gives the whole area: over the panel is better than no bar.
+ */
+export function besideSidePanels(area: Box, width: number): Box {
+  const boxes = Array.from(document.querySelectorAll('[data-viewer-occluder="side"], .properties-panel'))
+    .filter((node) => node.getClientRects().length > 0)
+    .map((node) => node.getBoundingClientRect());
+  if (!boxes.length) return area;
+  const { left, right } = occlusionInsets(area, boxes);
+  const clear = { ...area, left: area.left + left, right: area.right - right };
+  return clear.right - clear.left < width ? area : clear;
+}

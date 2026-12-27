@@ -288,7 +288,7 @@ function textLimitsForFeature(
         env.WALKTHROUGH_AI_MAX_MEETING_NOTES_CHARS_PER_DAY,
         DEFAULT_MAX_MEETING_NOTES_CHARS_PER_DAY,
       ),
-      perRequestReason: "Transcript is too long for cloud meeting notes.",
+      perRequestReason: "This transcript is too long for a Summary.",
       dailyReason: "Daily meeting-notes AI safety limit reached. Try again later.",
     };
   }

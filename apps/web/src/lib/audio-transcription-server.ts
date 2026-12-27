@@ -73,6 +73,6 @@ export async function transcribeAudioBlob(input: {
   return {
     ok: false,
     reason:
-      "No transcription engine is available. Install the Offline Transcription Pack or configure cloud transcription.",
+      "Transcription isn’t turned on yet. Your recording is saved.",
   };
 }

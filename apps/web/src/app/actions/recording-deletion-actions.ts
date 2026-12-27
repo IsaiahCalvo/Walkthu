@@ -9,6 +9,7 @@ import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
 } from "@/lib/observability";
+import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
@@ -51,7 +52,8 @@ export async function listDeletedWalkthroughRecordingsAction(input: {
 }
 
 export type RestoreRecordingResult =
-  | { ok: true }
+  // The row, for a walk that was opened while the recording was deleted.
+  | { ok: true; recording: AudioRecordingRecord | null }
   | { ok: false; reason: string };
 
 const NOT_RESTORABLE = "This recording can no longer be restored.";
@@ -108,5 +110,12 @@ export async function restoreWalkthroughRecordingAction(input: {
       walkthroughId: input.walkthroughId,
     },
   });
-  return { ok: true };
+  const { data: recording } = await supabase
+    .from("audio_recordings")
+    .select("id,duration_ms,storage_path,started_at,ended_at,paused_at,paused_duration_ms")
+    .eq("id", input.recordingId)
+    .eq("walkthrough_id", access.walkthroughId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  return { ok: true, recording: recording ?? null };
 }

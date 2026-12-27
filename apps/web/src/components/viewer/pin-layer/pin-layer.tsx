@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type 
 import { usePublishSearchNodes } from "../floor-rail-node-search";
 import { nextDefaultNodeTitle } from "./node-default-title";
 import { NotesLoadedContext } from "./notes-loaded-context";
+import { NotePhotosContext } from "./note-pictures";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
@@ -144,7 +145,7 @@ export type PinLayerProps = {
   /** Forwarded to the global Audio panel — fires after a successful soft-delete
    * so the viewer can drop the recording from its merged list. */
   onDeleteRecording?: (recordingId: string) => void;
-  onRestoreRecording?: (recordingId: string) => void;
+  onRestoreRecording?: (recordingId: string, recording?: AudioRecordingRecord | null) => void;
 };
 
 const EMPTY_AUDIO_RANGES: ReadonlyArray<AudioRangeRecord> = [];
@@ -386,6 +387,7 @@ export function PinLayer({
   // wrapper found in the DOM.
   return (
     <NotesLoadedContext.Provider value={notesLoaded}>
+    <NotePhotosContext.Provider value={effectiveNodeMedia}>
       {!readonly && !isDeviceWalkthrough(walkthroughId) ? (
         <NodeChangeNotice
           walkthroughId={walkthroughId}
@@ -601,6 +603,7 @@ export function PinLayer({
         onAttached={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
         dispatch={dispatch}
       />
+    </NotePhotosContext.Provider>
     </NotesLoadedContext.Provider>
   );
 }
