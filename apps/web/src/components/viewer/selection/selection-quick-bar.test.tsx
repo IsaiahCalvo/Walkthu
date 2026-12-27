@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { useRef, type ReactNode } from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetPropertiesPanelForTests, setPropertiesPanelOpen } from "../properties-panel/properties-panel-store";
 import { SelectionQuickBar, type QuickBarMark } from "./selection-quick-bar";
@@ -440,21 +440,54 @@ describe("SelectionQuickBar by the kind of mark, as Survey's bar", () => {
           tool: "text",
           fillable: true,
           fillColor: "none",
-          text: { color: "#000000", sizePt: 16, fontFamily: "Helvetica", bold: false, align: "left" },
+          text: { color: "#000000", sizePt: 16, fontFamily: "Helvetica", bold: false, textAlign: "left", verticalAlign: "top" },
         }}
         onStyle={onStyle}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Bold" }));
     expect(onStyle).toHaveBeenLastCalledWith({ textFormat: { bold: true } });
-    fireEvent.click(screen.getByRole("button", { name: "Align left" }));
-    expect(onStyle).toHaveBeenLastCalledWith({ textFormat: { textAlign: "center" } });
     fireEvent.click(screen.getByRole("button", { name: "Larger text" }));
     expect(onStyle.mock.lastCall![0].fontSizePx).toBeGreaterThan(16);
     fireEvent.click(screen.getByRole("button", { name: "Text color" }));
     const card = openCard("Text color");
     fireEvent.click(card.querySelector('button[aria-label*="Red" i]')!);
     expect(Object.keys(onStyle.mock.lastCall![0])).toEqual(["textColor"]);
+  });
+
+  const words = { color: "#000000", sizePt: 16, fontFamily: "Helvetica", bold: false, textAlign: "center", verticalAlign: "middle" } as const;
+
+  it("one button sets where the words sit, both ways in one write, and its card goes", () => {
+    const onStyle = vi.fn();
+    render(<Harness mark={{ ...penMark, tool: "callout", text: words }} onStyle={onStyle} />);
+    expect(screen.queryByRole("button", { name: /^Align/ })).toBeNull();
+    const button = screen.getByRole("button", { name: "Text alignment, middle center" });
+    expect(button.getAttribute("data-tip")).toBe("Text alignment");
+    expect(button.querySelectorAll("circle.is-current")).toHaveLength(1);
+    fireEvent.click(button);
+    const spots = Array.from(openCard("Text alignment").querySelectorAll<HTMLElement>("[data-text-align-cell]"));
+    expect(spots).toHaveLength(9);
+    expect(spots.filter((spot) => spot.getAttribute("aria-checked") === "true").map((spot) => spot.dataset.textAlignCell)).toEqual(["middle-center"]);
+    fireEvent.click(within(openCard("Text alignment")).getByLabelText("Bottom right"));
+    expect(onStyle.mock.calls).toEqual([[{ textFormat: { textAlign: "right", verticalAlign: "bottom" } }]]);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(openCard("Text alignment").hasAttribute("data-leaving")).toBe(true);
+  });
+
+  it("dims the rows a snug box has no room for, and lights no spot for boxes that differ", () => {
+    const onStyle = vi.fn();
+    render(<Harness mark={{ ...penMark, tool: "text", text: { ...words, canMoveUpDown: false }, mixed: { align: true } }} onStyle={onStyle} />);
+    const button = screen.getByRole("button", { name: "Text alignment, mixed" });
+    expect(button.querySelector(".is-current")).toBeNull();
+    fireEvent.click(button);
+    const top = within(openCard("Text alignment")).getByLabelText("Top left");
+    expect(top.getAttribute("aria-disabled")).toBe("true");
+    expect(top.getAttribute("data-tip")).toBe("Make the box taller to move text up or down");
+    fireEvent.click(top);
+    expect(onStyle).not.toHaveBeenCalled();
+    expect(openCard("Text alignment").querySelector('[aria-checked="true"]')).toBeNull();
+    fireEvent.click(within(openCard("Text alignment")).getByLabelText("Middle left"));
+    expect(onStyle).toHaveBeenCalledWith({ textFormat: { textAlign: "left", verticalAlign: "middle" } });
   });
 
   it("leads with the count for several marks", () => {

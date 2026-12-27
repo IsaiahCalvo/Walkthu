@@ -119,6 +119,10 @@ export type WalkthroughStrokeSelectionStyle = {
   /** Text box or callout font size in page px (converted to pt in the bar). */
   fontSizePx?: number;
   textFormat?: TextFormat;
+  /** False when the box is no taller than its words, so they can't sit higher or lower in it. */
+  canMoveUpDown?: boolean;
+  /** The picked boxes don't agree on where their words sit. */
+  alignMixed?: boolean;
   /** Its words are open for typing, so the style row works on it whatever the tool. */
   editing?: boolean;
 };
