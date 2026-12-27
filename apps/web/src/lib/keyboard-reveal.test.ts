@@ -204,6 +204,28 @@ describe("revealFocusedField", () => {
     dialog.remove();
   });
 
+  it("raises a Node's pop-up with its note, and leaves the note's own box at its size (KAL-1018)", () => {
+    vi.stubGlobal("innerHeight", 793);
+    vi.stubGlobal("visualViewport", { height: 457, offsetTop: 0 });
+    const card = document.createElement("div");
+    card.setAttribute("data-keyboard-lifts", "");
+    card.getBoundingClientRect = () => ({ top: 148, bottom: 470, left: 0, right: 100, width: 100, height: 322, x: 0, y: 148, toJSON() {} }) as DOMRect;
+    const box = scroller(40, 30);
+    box.getBoundingClientRect = () => ({ top: 430, bottom: 466, left: 0, right: 100, width: 100, height: 36, x: 0, y: 430, toJSON() {} }) as DOMRect;
+    const note = field(440, 464);
+    box.appendChild(note);
+    card.appendChild(box);
+    document.body.appendChild(card);
+    note.focus();
+    revealFocusedField();
+    expect(card.style.translate).toBe("0 -23px");
+    expect(box.style.maxHeight).toBe("");
+    releaseKeyboardRoom();
+    expect(card.style.translate).toBe("");
+    vi.unstubAllGlobals();
+    card.remove();
+  });
+
   it("leaves buttons and checkboxes alone", () => {
     const button = document.createElement("button");
     document.body.appendChild(button);

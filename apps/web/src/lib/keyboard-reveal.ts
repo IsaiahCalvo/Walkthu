@@ -197,7 +197,9 @@ export function revealAboveKeyboard(
 // Survey's liftHolders does (src/mobile/keyboardViewport.js), whole when it
 // fits above the keyboard, so its buttons stay in sight. A sheet stands on the
 // keyboard by itself, and a comment's card moves with the plan it hangs on.
-const DIALOG = '[role="dialog"], [role="alertdialog"]';
+// A Node's pop-up lies over the plan, not in it, so panning can't reach it
+// either: it asks to be raised with data-keyboard-lifts (KAL-1018).
+const DIALOG = '[role="dialog"], [role="alertdialog"], [data-keyboard-lifts]';
 const MOVES_ITSELF = ".phone-sheet, [data-pin-card]";
 const DIALOG_LABEL_PX = 32;
 const DIALOG_GAP_PX = 8;
@@ -304,8 +306,8 @@ function glideList(el: Element, to: number, done?: () => void) {
 }
 
 function giveListRooms(field: HTMLElement, win: RevealWindow) {
-  // A sheet stands on the keyboard by itself.
-  if (field.closest(".phone-sheet")) return;
+  // A sheet stands on the keyboard by itself; a Node's pop-up is raised whole.
+  if (field.closest(".phone-sheet, [data-keyboard-lifts]")) return;
   const clear = visibleBottomPx(win);
   if (!(clear < win.innerHeight - 1)) return;
   for (let el = field.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
