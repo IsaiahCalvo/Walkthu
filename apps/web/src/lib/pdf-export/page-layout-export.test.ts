@@ -51,6 +51,36 @@ describe("page order in exported PDFs", () => {
     for (const ref of contentRefs(2)) expect(doc.context.lookup(ref)).toBeDefined();
   });
 
+  it("takes out the bookmarks and links that open a left-out page (KAL-1017)", async () => {
+    const doc = await PDFDocument.create();
+    const pages = [doc.addPage(), doc.addPage()];
+    const root = doc.context.nextRef();
+    const items = pages.map((page, index) => doc.context.register(doc.context.obj({
+      Title: PDFHexString.fromText(`Level ${index + 1}`), Parent: root, Dest: [page.ref, "Fit"],
+    })));
+    doc.context.lookup(items[0], PDFDict).set(PDFName.of("Next"), items[1]!);
+    doc.context.lookup(items[1], PDFDict).set(PDFName.of("Prev"), items[0]!);
+    doc.context.assign(root, doc.context.obj({ Type: "Outlines", First: items[0], Last: items[1], Count: 2 }));
+    doc.catalog.set(PDFName.of("Outlines"), root);
+    pages[1]!.node.set(PDFName.of("Annots"), doc.context.obj([doc.context.register(doc.context.obj({
+      Type: "Annot", Subtype: "Link", Rect: [0, 0, 10, 10], Dest: [pages[0]!.ref, "Fit"],
+    }))]));
+    const bytes = (await bakeAnnotationsIntoPdf(await doc.save(), {}, {
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [{ floorId, assetId, pageIndex: 0, hidden: true }, { floorId, assetId, pageIndex: 1 }],
+      },
+    })) as Uint8Array;
+    const out = await PDFDocument.load(bytes);
+    const outlines = out.catalog.lookup(PDFName.of("Outlines"), PDFDict);
+    const first = outlines.lookup(PDFName.of("First"), PDFDict);
+    expect(first.lookup(PDFName.of("Title"), PDFHexString).decodeText()).toBe("Level 2");
+    expect(first.has(PDFName.of("Next"))).toBe(false);
+    expect(first.lookup(PDFName.of("Dest"), PDFArray).get(0)).toBe(out.getPage(0).ref);
+    expect(out.getPage(0).node.Annots()?.size() ?? 0).toBe(0);
+  });
+
   it("keeps the file as it is when nothing moved", async () => {
     const source = await threePagePdf();
     const result = (await bakeAnnotationsIntoPdf(source, {}, {

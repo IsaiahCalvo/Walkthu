@@ -139,6 +139,8 @@ export function useToastClock(
   onDone?: () => void,
   /** A new value starts the clock again (the same toast shown anew). */
   clockKey?: unknown,
+  /** Its own time instead of its kind's. */
+  ms?: number,
 ) {
   const doneRef = useRef(onDone);
   useEffect(() => {
@@ -154,7 +156,7 @@ export function useToastClock(
     // A toast shown anew (or of another kind) gets its full time again.
     if (!shownAs.current || shownAs.current.kind !== kind || shownAs.current.key !== clockKey) {
       shownAs.current = { kind, key: clockKey };
-      left.current = TOAST_DURATION_MS[kind];
+      left.current = ms ?? TOAST_DURATION_MS[kind];
     }
     if (paused || !doneRef.current) return;
     const started = Date.now();
@@ -163,7 +165,7 @@ export function useToastClock(
       window.clearTimeout(timer);
       left.current -= Date.now() - started;
     };
-  }, [active, kind, paused, clockKey]);
+  }, [active, kind, paused, clockKey, ms]);
 }
 
 /**
@@ -176,6 +178,7 @@ export function StackedToast({
   kind,
   onDone,
   clockKey,
+  ms,
   children,
 }: {
   show: boolean;
@@ -185,6 +188,8 @@ export function StackedToast({
   onDone?: () => void;
   /** A new value starts the clock again (the same toast shown anew). */
   clockKey?: unknown;
+  /** Its own time instead of its kind's. */
+  ms?: number;
   children: ReactElement<Record<string, unknown>>;
 }) {
   const [shown, leaving] = useExitPresence(show, MOTION_MS.toastExit);
@@ -193,7 +198,7 @@ export function StackedToast({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
-  useToastClock(show, kind, hovered || focused || pressed, onDone, clockKey);
+  useToastClock(show, kind, hovered || focused || pressed, onDone, clockKey, ms);
   const held = useRef(children);
   useLayoutEffect(() => {
     if (show) held.current = children;

@@ -373,7 +373,7 @@ export function ViewerShareMenu({
           walkthroughId={walkthroughId}
           title={title}
           target={sendTo}
-          onLateNews={showToast}
+          onLateNews={(words, kind) => showToast(words, kind === "warning" ? "warn" : kind)}
           onClose={() => {
             setSendTo(null);
             triggerRef.current?.focus({ preventScroll: true });

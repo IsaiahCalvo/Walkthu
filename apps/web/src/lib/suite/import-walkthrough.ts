@@ -17,6 +17,8 @@ import { downloadSuiteTransfer } from "./suite-transfer";
 
 /** Hears one plain sentence when part of the job couldn't come along. */
 type OnLeftOut = (sentence: string) => void;
+/** Hears how far a long import has got, such as "Adding page 9 of 18…". */
+type OnProgress = (words: string) => void;
 
 async function requireProjectEditor(projectId: string) {
   const { data: allowed, error: roleError } = await createClient().schema("public").rpc("user_can_access_project", {
@@ -26,24 +28,24 @@ async function requireProjectEditor(projectId: string) {
 }
 
 /** With no projectId the document was sent on its own, and lands in no project. */
-export async function importSuiteWalkthrough(projectId: string, transferId: string, userId: string, onLeftOut?: OnLeftOut) {
+export async function importSuiteWalkthrough(projectId: string, transferId: string, userId: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   if (projectId) await requireProjectEditor(projectId);
   const { blob } = await downloadSuiteTransfer(projectId, transferId);
-  return importLocalWalkthrough(blob, userId, projectId || undefined, onLeftOut);
+  return importLocalWalkthrough(blob, userId, projectId || undefined, onLeftOut, onProgress);
 }
 
-export async function importPlotWalkthrough(projectId: string, jobId: string, userId: string, onLeftOut?: OnLeftOut) {
+export async function importPlotWalkthrough(projectId: string, jobId: string, userId: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   await requireProjectEditor(projectId);
   const { blob, title } = await downloadPlotJob(projectId, jobId);
-  return saveImportedWalkthrough(await parsePlotJob(blob, title), userId, projectId, onLeftOut);
+  return saveImportedWalkthrough(await parsePlotJob(blob, title), userId, projectId, onLeftOut, onProgress);
 }
 
-export async function importLocalWalkthrough(blob: Blob, userId: string, projectId?: string, onLeftOut?: OnLeftOut) {
+export async function importLocalWalkthrough(blob: Blob, userId: string, projectId?: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   const job = await parseImportKvjob(blob).catch((error: unknown) => {
     if (error instanceof Error && error.name !== "ZodError" && !(error instanceof SyntaxError)) throw error;
     throw new Error("The job package has an invalid manifest.");
   });
-  return saveImportedWalkthrough(job, userId, projectId, onLeftOut);
+  return saveImportedWalkthrough(job, userId, projectId, onLeftOut, onProgress);
 }
 
 /** Uploads at once: enough to be quick, few enough for a weak connection. */
@@ -153,10 +155,18 @@ export function markBatches(operations: readonly AnnotationMutationOperation[]) 
   return batches;
 }
 
-async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId?: string, onLeftOut?: OnLeftOut) {
+/** What a walk is called until all of it is in: the page may close on the way. */
+export const importingName = (title: string) => `${title.slice(0, 180)} (importing)`;
+
+async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId?: string, onLeftOut?: OnLeftOut, onProgress?: OnProgress) {
   const tooLarge = job.pages.find(({ file }) => file.size > MAX_IMPORT_FILE_BYTES);
   if (tooLarge) throw new Error(`${tooLarge.title} is over 50 MB, the most Walkthru can take.`);
   const db = createClient();
+  let pagesIn = 0;
+  const nextPage = () => {
+    if (job.pages.length > 1) onProgress?.(`Adding page ${Math.min(pagesIn + 1, job.pages.length)} of ${job.pages.length}…`);
+  };
+  nextPage();
   const first = await uploadAndCreateWalkthrough({ file: job.pages[0].file, onProgress: () => {} });
   if (!first.ok) throw new Error(first.reason);
   const walkthroughId = first.walkthroughId;
@@ -165,7 +175,10 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
   let floorIds: string[];
 
   try {
-    const renamed = await renameWalkthroughAction({ walkthroughId, name: job.title });
+    pagesIn = 1;
+    nextPage();
+    // Its own name comes last, so a walk whose import was cut short says so.
+    const renamed = await renameWalkthroughAction({ walkthroughId, name: importingName(job.title) });
     if (!renamed.ok) throw new Error(renamed.reason);
     const { error: nameError } = await db.from("floors").update({ name: job.pages[0].title }).eq("id", first.floorId);
     if (nameError) throw new Error("Could not name the first sheet.");
@@ -174,10 +187,13 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
         walkthroughId, floorName: page.title, levelIndex: index + 1, file: page.file, onProgress: () => {},
       });
       if (!plan.ok) throw new Error(plan.reason);
+      pagesIn += 1;
+      nextPage();
       return plan.floorId;
     });
     floorIds = [first.floorId, ...others];
 
+    onProgress?.("Adding Nodes…");
     // Before the nodes: the database gives each new node its page's place.
     const locations = places.flatMap(({ place }, index) => PLACE_FIELDS.some((field) => place[field]) ? [{
       owner_id: userId, walkthrough_id: walkthroughId, floor_id: floorIds[index], page_index: 0,
@@ -231,6 +247,7 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     throw error;
   }
 
+  onProgress?.("Adding photos, notes and marks…");
   // The drawing and its devices are in. One lost photo, mark or note is said, not a reason to undo them.
   const left: LeftOut = { ...job.leftOut, notes: 0, places: places.reduce((sum, { differ }) => sum + differ, 0) };
   const noteText = (text: string) => JSON.stringify(plainTextToTipTapDoc(text));
@@ -253,6 +270,10 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     if (!(await saved(mutateSavedAnnotationsAction({ walkthroughId, mutationId: crypto.randomUUID(), operations })))) {
       left.marks += operations.length;
     }
+  }
+  // Everything is in, so the walk stays even when its name can't be saved.
+  if (!(await saved(renameWalkthroughAction({ walkthroughId, name: job.title.slice(0, 200) })))) {
+    onLeftOut?.("The document is in, but its name could not be saved. Rename it on Home.");
   }
   const sentence = leftOutSentence(left);
   if (sentence) onLeftOut?.(sentence);

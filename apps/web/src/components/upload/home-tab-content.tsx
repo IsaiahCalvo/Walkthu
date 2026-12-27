@@ -12,13 +12,11 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import { deriveWalkthroughName } from "@walkthrough/shared";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { ShareModal } from "@/components/viewer/share-modal";
 import { isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
-import { shownReason, uploadAndCreateWalkthrough } from "@/lib/upload-flow";
-import { UNSUPPORTED_AT_HOME, UNSUPPORTED_FILE } from "@/lib/plan-file-words";
-import { desktopHooks, newWalkFailureReason, type StartedWalk } from "@/lib/desktop/desktop-app";
+import { homeList, startDocument, waitingWords } from "@/lib/start-document";
+import { desktopHooks } from "@/lib/desktop/desktop-app";
 import {
   NEW_WALK_REFUSED_EVENT,
   isNewWalk,
@@ -28,7 +26,6 @@ import {
   withNewWalks,
   type NewWalkRefusal,
 } from "@/lib/desktop/new-walk-list";
-import { driveSourceOf } from "@/lib/drive-source";
 import { keepHomePage } from "@/lib/last-home-page";
 import {
   applyWalkthroughStatDeltas,
@@ -79,7 +76,6 @@ import { DIALOG_EXIT_MS } from "@/components/dialog-look";
 import { homeViewCounts, type HomeView } from "./home/home-views";
 import { labelCounts, useHomeLabels } from "./home/home-labels";
 import { EMPTY_HOME_FILTER, pickRailLabel, railLabel, type HomeFilter } from "./home/home-filter-model";
-import { linkProjectWalk } from "@/lib/suite/project-client";
 import { ArchivePanel } from "./home/archive-panel";
 import { SendToAppDialog } from "@/components/viewer/send-to-app-dialog";
 import { LibraryPanel } from "./home/library-panel";
@@ -97,7 +93,6 @@ import { useSuitePlanSync } from "./home/use-suite-plan-sync";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
-import { failureWords } from "@/vendor/survey-home/failureWords.js";
 
 // Walkthroughs deleted from Home in this session. A Home list that arrives
 // later from a cache (the router's or the tab shell's) can still name one;
@@ -611,12 +606,11 @@ function HomeTab({
     };
   }, []);
 
-  const homeStaleRef = useRef(false);
   useEffect(
     () =>
       addWalkthroughEventListener("walkthrough.tab.activated", (event) => {
-        if (event.detail?.kind !== "home" || !homeStaleRef.current) return;
-        homeStaleRef.current = false;
+        if (event.detail?.kind !== "home" || !homeList.stale) return;
+        homeList.stale = false;
         router.refresh();
       }),
     [router],
@@ -652,101 +646,47 @@ function HomeTab({
 
   // The upload runs behind Home, as Survey's does: New / Import says
   // "Uploading…" while it does, and the document opens when it is ready.
-  async function handleUpload(file: File, projectId?: string, wanted?: () => boolean) {
+  async function handleUpload(file: File, projectId?: string, wanted?: () => boolean, oneOfMany = false): Promise<boolean> {
     console.log("[home] upload:start", { name: file.name, size: file.size });
     setUploading(true);
     try {
-      await runUpload(file, projectId, wanted);
+      return await runUpload(file, projectId, wanted, oneOfMany);
     } finally {
       setUploading(false);
     }
   }
 
-  /** `wanted` false once the upload is done: it stays in the list, and says so, instead of opening. */
-  async function runUpload(file: File, projectId?: string, wanted?: () => boolean) {
-    const retry = () => { void handleUpload(file, projectId, wanted); };
-
-    if (/\.kvjob$/i.test(file.name)) {
-      try {
-        const { importLocalWalkthrough } = await import("@/lib/suite/import-walkthrough");
-        const id = await importLocalWalkthrough(file, user.id, projectId, (text) => {
-          showToast({ text, kind: "error" });
-        });
-        homeStaleRef.current = true;
-        openWalkthroughTab(id, deriveWalkthroughName({ fileName: file.name }));
-      } catch (error) {
-        reportUploadFailure(failureWords("Could not import the job package.", error), retry);
-      }
-      return;
+  /** `wanted` false once the upload is done: it stays in the list, and says so, instead of opening. `oneOfMany`: the caller says how many went in, and a failure names its file. True when the document was made. */
+  async function runUpload(file: File, projectId?: string, wanted?: () => boolean, oneOfMany = false): Promise<boolean> {
+    const retry = () => { void handleUpload(file, projectId, wanted, oneOfMany); };
+    const started = await startDocument(file, {
+      userId: user.id,
+      projectId,
+      onNote: (text) => showToast({ text, kind: "error" }),
+    });
+    if (!started.ok) {
+      const named = oneOfMany && !isPlanLimit(started.reason) ? `\u201c${file.name}\u201d: ${started.reason}` : started.reason;
+      reportUploadFailure(named, started.retry ? retry : undefined);
+      return false;
     }
-
-    let plan = file;
-    if (/\.xls[xm]$/i.test(file.name)) {
-      try {
-        const { excelReferencePdf } = await import("@/lib/excel-reference-pdf");
-        plan = await excelReferencePdf(file);
-      } catch (error) {
-        // Its own words are about the file, which Retry can't change.
-        const aboutTheFile = error instanceof Error && /workbook/i.test(error.message);
-        if (aboutTheFile) reportUploadFailure(error.message);
-        else reportUploadFailure(failureWords("Could not open the Excel workbook.", error), retry);
-        return;
-      }
-    }
-
-    // The desktop app keeps the walk on the computer when the server can't be reached.
-    const driveSource = driveSourceOf(file);
-    const start = desktopHooks.startWalk ?? ((file: File): Promise<StartedWalk> => uploadAndCreateWalkthrough({ file }));
-    const result: StartedWalk = await start(plan, { projectId, drive: driveSource }).catch(() => ({
-      ok: false as const,
-      reason: newWalkFailureReason("Couldn\u2019t upload this plan. Check your connection and try again."),
-      code: "network" as const,
-    }));
-
-    if (!result.ok) {
-      console.error("[home] upload:failed", {
-        reason: result.reason,
-        code: result.code,
-      });
-      // A file Walkthru can't read stays unreadable: no Retry for it.
-      const hopeless = result.code === "unsupported_format" || result.code === "empty" || result.code === "too_large";
-      reportUploadFailure(result.reason === UNSUPPORTED_FILE ? UNSUPPORTED_AT_HOME : shownReason(result.reason), hopeless ? undefined : retry);
-      return;
-    }
-
-    const name = deriveWalkthroughName({ fileName: file.name });
-    if (result.waiting) {
-      showToast({ text: `\u201c${name}\u201d is on this computer. It uploads when you\u2019re back online.` });
-      if (!wanted || wanted()) openWalkthroughTab(result.walkthroughId, name);
-      return;
-    }
-
-    if (projectId) {
-      try {
-        await linkProjectWalk(projectId, result.walkthroughId);
-      } catch {
-        showToast({ kind: "error", text: "The document was uploaded to Home. Could not link it to this project." });
-      }
-    }
-
-    if (driveSource) {
-      // A plan picked from OneDrive remembers its file, for Save back to
-      // OneDrive. The walkthrough opens either way.
-      void import("@/app/actions/floor-drive-actions")
-        .then(({ linkFloorDriveAction }) => linkFloorDriveAction(result.walkthroughId, result.floorId, driveSource))
-        .catch(() => undefined);
+    const { walkthroughId, name } = started;
+    if (started.waiting) {
+      showToast({ text: waitingWords(name) });
+      if (!wanted || wanted()) openWalkthroughTab(walkthroughId, name);
+      return true;
     }
 
     // Home's list and count come from the server: read them again when Home
     // is shown next, not now, so the refresh can't race the new walk's tab
     // opening (Walkthu #359).
     if (wanted && !wanted()) {
-      showToast({ text: `“${name}” was made. It is in your documents.` });
+      if (!oneOfMany) showToast({ text: `“${name}” was made. It is in your documents.` });
       router.refresh();
-      return;
+      return true;
     }
-    homeStaleRef.current = true;
-    openWalkthroughTab(result.walkthroughId, name);
+    homeList.stale = true;
+    openWalkthroughTab(walkthroughId, name);
+    return true;
   }
 
   function toggleSelected(id: string) {
@@ -1128,7 +1068,7 @@ function HomeTab({
       {making === "document" ? <NewDocumentDialog
         existingNames={visibleWalkthroughs.map(({ name }) => name)}
         onClose={() => setMaking(null)}
-        onCreate={(file, wanted) => handleUpload(file, undefined, wanted)}
+        onCreate={async (file, wanted) => { await handleUpload(file, undefined, wanted); }}
       /> : null}
       {making === "project" ? <NewProjectDialog
         onClose={() => setMaking(null)}
@@ -1137,7 +1077,7 @@ function HomeTab({
           router.push(`/survey-projects/${project.id}`);
           showToast({ text: `Created ${project.name}` });
           void (async () => {
-            for (const file of files) await handleUpload(file, project.id, () => false);
+            for (const file of files) await handleUpload(file, project.id, () => false, files.length > 1);
           })();
         }}
       /> : null}
@@ -1246,7 +1186,7 @@ function HomeTab({
             // One after another, so each finishes before the next starts.
             startTransition(() => {
               void (async () => {
-                for (const f of files) await handleUpload(f);
+                for (const f of files) await handleUpload(f, undefined, undefined, files.length > 1);
               })();
             });
           }}
