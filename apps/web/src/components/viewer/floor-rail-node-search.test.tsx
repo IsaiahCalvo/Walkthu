@@ -185,3 +185,11 @@ it("shows hidden Nodes again when one is picked from the list (#851)", () => {
   fireEvent.click(screen.getByRole("button", { name: /^A2 Page 1/ }));
   expect(marksHidden()).toBe(false);
 });
+
+it.each([
+  ["someone invited to view", { invite: true }, 1],
+  ["a public link", {}, 0],
+])("Comments tab for %s (KAL-1018)", (_who, why, count) => {
+  render(<ViewerModeProvider value={{ mode: "readonly", ...why }}>{rail(nodes).props.children}</ViewerModeProvider>);
+  expect(screen.queryAllByRole("button", { name: "Comments" })).toHaveLength(count);
+});

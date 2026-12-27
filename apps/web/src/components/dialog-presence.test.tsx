@@ -124,6 +124,15 @@ describe("menus leave the same way (M4)", () => {
     expect(css).toMatch(/:where\(\[data-popover\]\) \{\s*animation: wt-pop-in var\(--motion-menu\) var\(--ease-out\);/);
     expect(css).toMatch(/\[data-exit-copy="menu"\]\[data-leaving\] \{\s*animation: wt-menu-out var\(--motion-menu-exit\) var\(--ease-in\) forwards;/);
   });
+
+  it("gives a page comment's card the same way in and out (KAL-1018)", () => {
+    const comments = path.resolve(__dirname, "viewer/comments");
+    const css = readFileSync(path.join(comments, "page-pins.css"), "utf8");
+    expect(css).toMatch(/\.pin-card \{[^}]*animation: wt-menu-in var\(--motion-menu\) var\(--ease-out\);/);
+    const pins = readFileSync(path.join(comments, "page-pins.tsx"), "utf8");
+    expect(pins).toContain('useExitCopyRef("menu", cardRef)');
+    expect(pins.match(/<div ref=\{setCard\} role="dialog"/g)).toHaveLength(2);
+  });
 });
 
 /** Every scrim-and-card dialog goes through DialogScrim (Survey's dialogConsistency guard). */

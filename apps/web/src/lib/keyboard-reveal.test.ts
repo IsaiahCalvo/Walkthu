@@ -138,7 +138,7 @@ describe("keyboard room", () => {
 });
 
 describe("revealFocusedField", () => {
-  it("keeps a form's submit button above the keyboard with its field", () => {
+  it("keeps a form's submit button above the keyboard with its field", async () => {
     const page = scroller(3000, 800);
     const form = document.createElement("form");
     form.getBoundingClientRect = () => ({ top: 300, bottom: 520, left: 0, right: 100, width: 100, height: 220, x: 0, y: 300, toJSON() {} }) as DOMRect;
@@ -152,9 +152,56 @@ describe("revealFocusedField", () => {
     input.focus();
     // The form's foot (520) moves to 16px above the keyboard (440).
     expect(revealFocusedField()).toBe(520 + 16 - 440);
-    expect(page.scrollTop).toBe(96);
+    // It glides there on the keyboard's clock, not in one jump.
+    expect(page.scrollTop).toBeLessThan(96);
+    await vi.waitFor(() => expect(page.scrollTop).toBe(96));
     vi.unstubAllGlobals();
     page.remove();
+  });
+
+  // The Invite window's message and the Export window's page range sat wholly
+  // under the keys (KAL-1018): their list ended there, with no more to scroll.
+  it("gives a list that ends under the keyboard room to bring its last field up, and takes it back", async () => {
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("visualViewport", { height: 440, offsetTop: 0 });
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    const list = document.createElement("div");
+    const room = () => Number.parseFloat(list.style.paddingBottom) || 0;
+    Object.defineProperty(list, "clientHeight", { value: 500 });
+    Object.defineProperty(list, "scrollHeight", { get: () => 500 + room() });
+    list.style.overflowY = "auto";
+    list.getBoundingClientRect = () => ({ top: 200, bottom: 700, left: 0, right: 100, width: 100, height: 500, x: 0, y: 200, toJSON() {} }) as DOMRect;
+    const message = field(600, 680);
+    list.appendChild(message);
+    document.body.appendChild(list);
+    message.focus();
+    revealFocusedField();
+    expect(room()).toBe(700 - 440);
+    expect(list.scrollTop).toBe(680 + 16 - 440);
+    releaseKeyboardRoom();
+    expect(list.scrollTop).toBe(0);
+    expect(list.style.paddingBottom).toBe("");
+    expect(list.style.maxHeight).toBe("");
+    vi.unstubAllGlobals();
+    list.remove();
+  });
+
+  it("raises a dialog in the middle of the screen whole, so its buttons stay in sight", () => {
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("visualViewport", { height: 440, offsetTop: 0 });
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getBoundingClientRect = () => ({ top: 200, bottom: 600, left: 0, right: 100, width: 100, height: 400, x: 0, y: 200, toJSON() {} }) as DOMRect;
+    const name = field(300, 340);
+    dialog.appendChild(name);
+    document.body.appendChild(dialog);
+    name.focus();
+    revealFocusedField();
+    expect(dialog.style.translate).toBe("0 -168px");
+    releaseKeyboardRoom();
+    expect(dialog.style.translate).toBe("");
+    vi.unstubAllGlobals();
+    dialog.remove();
   });
 
   it("leaves buttons and checkboxes alone", () => {

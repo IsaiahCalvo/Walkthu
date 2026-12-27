@@ -12,6 +12,8 @@ type WalkthroughViewerComponent =
   (typeof import("@/components/viewer/walkthrough-viewer"))["WalkthroughViewer"];
 type Props = ComponentProps<WalkthroughViewerComponent>;
 const PREVIEW_HANDOFF_TIMEOUT_MS = 10_000;
+/** --motion-state. */
+const COVER_FADE_MS = 150;
 
 const LazyWalkthroughViewer = dynamic<Props>(
   () =>
@@ -24,6 +26,14 @@ const LazyWalkthroughViewer = dynamic<Props>(
 export function DeferredWalkthroughViewer(props: Props) {
   const previewUrl = firstActivePreviewUrl(props.initialData);
   const [handoffReady, setHandoffReady] = useState(previewUrl === null);
+  // The picture fades into the drawn page: a file with more pages, or one
+  // opened where it was left, has its first page somewhere else.
+  const [coverGone, setCoverGone] = useState(previewUrl === null);
+  useEffect(() => {
+    if (!handoffReady || coverGone) return;
+    const timeoutId = window.setTimeout(() => setCoverGone(true), COVER_FADE_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, [coverGone, handoffReady]);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -87,10 +97,10 @@ export function DeferredWalkthroughViewer(props: Props) {
           <LazyWalkthroughViewer {...props} />
         </DynamicLoadErrorBoundary>
       </div>
-      {previewUrl && !handoffReady ? (
+      {previewUrl && !coverGone ? (
         <div
           data-bootstrap-preview-shell
-          className="absolute inset-0 z-10 bg-[var(--bg-canvas-deep)]"
+          className={`absolute inset-0 z-10 bg-[var(--bg-canvas-deep)] transition-opacity duration-[var(--motion-state)] ease-[var(--ease-state)] ${handoffReady ? "pointer-events-none opacity-0" : ""}`}
         >
           <WalkthroughLoading
             previewUrl={previewUrl}

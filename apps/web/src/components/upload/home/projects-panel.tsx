@@ -582,7 +582,7 @@ function ProjectsPanelBody({
         <PhoneHeaderRow
           slot={phoneHeaderSlot}
           count={showDetailOnPhone
-            ? detail ? countLabel(detail.walks.length + detail.documents.length + (detail.drawings?.length ?? 0), "file") : " "
+            ? detail ? countLabel(loose ? detail.documents.length : detail.walks.length, "file") : " "
             : listSelectMode ? `${pickedProjects.length} selected` : count}
           countTestId="projects-count"
         >

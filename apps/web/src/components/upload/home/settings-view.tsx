@@ -34,6 +34,9 @@ export type SettingsSection =
   | "general" | "annotations" | "nodes" | "capture" | "connected"
   | "subscription" | "company" | "crash-reports" | "privacy";
 
+// The strip's edge fade (globals.css, Settings): a picked section stays clear of it.
+const TAB_STRIP_FADE_PX = 36;
+
 export function SettingsView({
   user: openedUser,
   onSignIn,
@@ -116,6 +119,27 @@ export function SettingsView({
   }, [hasClose]);
   const pressedScrim = useRef(false);
 
+  // On a phone the sections scroll sideways, and the picked one may sit past
+  // the edge: it slides into view (Survey's settingsTabStrip.js).
+  const stripRef = useRef<HTMLDivElement>(null);
+  const shownRef = useRef<string | null>(null);
+  useEffect(() => {
+    const strip = stripRef.current;
+    const picked = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
+    const glide = shownRef.current !== null && shownRef.current !== section;
+    shownRef.current = section;
+    if (!strip || !picked || strip.scrollWidth <= strip.clientWidth) return;
+    const from = picked.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
+    const max = strip.scrollWidth - strip.clientWidth;
+    const first = from - TAB_STRIP_FADE_PX;
+    const last = from + picked.offsetWidth + TAB_STRIP_FADE_PX - strip.clientWidth;
+    const to = Math.min(max, Math.max(0, first < strip.scrollLeft ? first : Math.max(last, strip.scrollLeft)));
+    if (to === strip.scrollLeft) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (glide && !still) strip.scrollTo({ left: to, behavior: "smooth" });
+    else strip.scrollLeft = to;
+  }, [section]);
+
   // Survey's Settings shell (AccountSettings.css, KAL-907 round 5): the dim
   // with no blur, a 900px card on --surface-1 at min(760px, 90vh) that grows
   // in from 0.98 and fades back to it when it closes; a 14px 18px head on
@@ -166,7 +190,7 @@ export function SettingsView({
         >
           {/* On a phone, and in a window too narrow for the side column (Walkthru
               #1094), the sections scroll sideways in one row, as Home's menu does. */}
-          <div role="tablist" aria-orientation="vertical" aria-label="Settings sections" className="sticky top-0 grid gap-0.5 px-2 py-3 compact:static compact:flex compact:overflow-x-auto compact:[scrollbar-width:none]">
+          <div ref={stripRef} role="tablist" aria-orientation="vertical" aria-label="Settings sections" className="sticky top-0 grid gap-0.5 px-2 py-3 compact:static compact:flex compact:overflow-x-auto compact:[scrollbar-width:none]">
             {sections.map((s) => {
               const active = section === s.id;
               return (

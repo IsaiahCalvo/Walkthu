@@ -93,6 +93,22 @@ function rectBoxFromDomRect(rect: DOMRect | DOMRectReadOnly): RectBox {
   };
 }
 
+/**
+ * Where a row that slides in comes to rest. It drops in as the card opens, and
+ * nothing places the card again once the row stops: measured part way, it left
+ * the card's head under the row (KAL-1018).
+ */
+function restingRect(element: Element): RectBox {
+  const rect = rectBoxFromDomRect(element.getBoundingClientRect());
+  // The row slides on the `translate` property (markup-chrome.css), as a share
+  // of its own height on a phone and in pixels on a desk.
+  const down = getComputedStyle(element).translate?.split(" ")[1] ?? "";
+  const amount = Number.parseFloat(down);
+  if (!Number.isFinite(amount)) return rect;
+  const slide = down.endsWith("%") ? (amount / 100) * rect.height : amount;
+  return { ...rect, top: rect.top - slide, bottom: rect.bottom - slide };
+}
+
 function rectsOverlap(a: RectBox, b: RectBox): boolean {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
@@ -116,9 +132,9 @@ export function getPopupObstacleRects(root?: ParentNode | null): PopupObstacle[]
   // lies over the top of the plan, so the card keeps clear below it (#526).
   const optionsRows = root.querySelectorAll<HTMLElement>('[data-testid="viewer-tool-subrow"]');
   for (const row of optionsRows) {
-    const rect = row.getBoundingClientRect();
+    const rect = restingRect(row);
     if (rect.width <= 0 || rect.height <= 0) continue;
-    obstacles.push({ ...rectBoxFromDomRect(rect), side: "top" });
+    obstacles.push({ ...rect, side: "top" });
   }
   // On a phone the notes and workspace button floats over the plan's top
   // right corner, above the card, so the card keeps clear below it and its

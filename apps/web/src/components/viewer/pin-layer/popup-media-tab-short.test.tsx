@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, type ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./media-carousel", () => ({ MediaCarousel: () => <div data-testid="media-carousel" /> }));
 
-import { PopupMediaTabPanel } from "./popup-tab-panels";
+import { PopupAudioTabPanel, PopupMediaTabPanel } from "./popup-tab-panels";
 
 // KAL-966: in Walkthru's phone app a short Node pop-up drew the photo over
 // Upload and Link. jsdom has no layout, so this pins the two rules that
@@ -38,5 +38,34 @@ describe("Node pop-up Media tab in a short pop-up", () => {
     expect(slot.className).toContain("pt-[10px]");
     expect(slot.contains(screen.getByTestId("media-carousel"))).toBe(true);
     expect(screen.getByRole("button", { name: "Upload" })).toBeTruthy();
+  });
+});
+
+describe("Node pop-up Audio tab in a short pop-up (KAL-1018)", () => {
+  afterEach(cleanup);
+
+  it("scrolls to Play instead of cutting it off", () => {
+    const props = {
+      activeRecording: null,
+      audioCarouselRecording: undefined,
+      audioError: null,
+      audioFileInputRef: createRef<HTMLInputElement>(),
+      audioRanges: [],
+      audioRecording: false,
+      audioUploading: false,
+      clearPendingAudioPreview: () => {},
+      hasAudio: false,
+      latestCompletedRecording: null,
+      nodeAudio: [],
+      nodeId: "node-1",
+      onAudioDeleted: () => {},
+      pendingAudioPreview: null,
+      startRecording: () => {},
+      stopRecording: () => {},
+    } satisfies ComponentProps<typeof PopupAudioTabPanel>;
+    render(<PopupAudioTabPanel {...props} />);
+    const classes = screen.getByRole("tabpanel").className.split(/\s+/);
+    expect(classes).toContain("overflow-y-auto");
+    expect(classes).not.toContain("overflow-hidden");
   });
 });

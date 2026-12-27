@@ -8,8 +8,11 @@
 .project-page__panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
 .project-page-team { min-width: 0; background: var(--bg-canvas-deep); min-height: 0; overflow-y: auto; padding: 12px; border-left: 1px solid var(--border); }
 @container project-page (max-width: 600px) {
-  .project-page__body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .project-page-team { max-height: 240px; border-left: 0; border-top: 1px solid var(--border); }
+  /* One column: the page scrolls as a whole. With a scroll of its own per
+     part, a phone cut the files off over the team (KAL-1018). */
+  .project-page__body { display: flex; flex-direction: column; overflow-y: auto; }
+  .project-page__panel { flex: 1 0 auto; overflow-y: visible; }
+  .project-page-team { flex: none; overflow-y: visible; border-left: 0; border-top: 1px solid var(--border); }
 }
 
 .project-photos { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }

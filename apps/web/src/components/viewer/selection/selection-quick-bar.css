@@ -473,6 +473,12 @@ button.selection-quick-bar__fill:focus-visible {
   .selection-quick-bar__style { height: 44px; }
 }
 
+/* On a phone the "No scale set" chip rests where this bar can stand: it steps
+   up to 8px over the bar, as Survey's does (phone-bar-chip.ts). */
+body:has(.selection-quick-bar[data-visible="true"][data-over-chip="true"]) [data-measure-scale-chip] {
+  bottom: var(--over-phone-bar);
+}
+
 /* Survey's phone bar: 44px tall, 40px buttons. */
 .selection-quick-bar[data-phone="true"] {
   height: 44px;

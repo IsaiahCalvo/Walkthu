@@ -135,7 +135,7 @@ function setLift(room: HTMLElement, lift: number) {
  */
 export function revealAboveKeyboard(
   field: Element,
-  options: { win?: RevealWindow; marginPx?: number; nativeInset?: number } = {},
+  options: { win?: RevealWindow; marginPx?: number; nativeInset?: number; glide?: boolean } = {},
 ): number {
   const win = options.win ?? (typeof window !== "undefined" ? window : null);
   if (!win) return 0;
@@ -160,6 +160,7 @@ export function revealAboveKeyboard(
   for (let el = field.parentElement; el; el = el.parentElement) {
     const pan = keyboardPans.get(el);
     if (pan) gliding += pan.pending();
+    else if (listGlides.has(el)) gliding += scrollGoal(el) - el.scrollTop;
   }
   let needed = rect.bottom - gliding + lifted + margin - bottom;
   // Never push the field's top out of the strip above the keyboard.
@@ -176,10 +177,11 @@ export function revealAboveKeyboard(
       continue;
     }
     if (!scrollsY(el, win)) continue;
-    const scrollRoom = el.scrollHeight - el.clientHeight - el.scrollTop;
-    const step = Math.min(needed, scrollRoom);
+    const at = scrollGoal(el);
+    const step = Math.min(needed, el.scrollHeight - el.clientHeight - at);
     if (step <= 0) continue;
-    el.scrollTop += step;
+    if (options.glide) glideList(el, at + step);
+    else el.scrollTop = at + step;
     moved += step;
     needed -= step;
   }
@@ -191,6 +193,151 @@ export function revealAboveKeyboard(
   return moved;
 }
 
+// A dialog in the middle of the screen has nothing to scroll: it is raised as
+// Survey's liftHolders does (src/mobile/keyboardViewport.js), whole when it
+// fits above the keyboard, so its buttons stay in sight. A sheet stands on the
+// keyboard by itself, and a comment's card moves with the plan it hangs on.
+const DIALOG = '[role="dialog"], [role="alertdialog"]';
+const MOVES_ITSELF = ".phone-sheet, [data-pin-card]";
+const DIALOG_LABEL_PX = 32;
+const DIALOG_GAP_PX = 8;
+const DIALOG_MAX_SHARE = 0.7;
+const dialogLifts = new Map<HTMLElement, number>();
+
+function shownTranslateY(el: HTMLElement, win: RevealWindow): number {
+  const value = win.getComputedStyle(el).translate;
+  if (!value || value === "none") return 0;
+  return Number.parseFloat(value.split(" ")[1] ?? "") || 0;
+}
+
+function moveDialog(dialog: HTMLElement, win: RevealWindow, to: number) {
+  const from = shownTranslateY(dialog, win);
+  dialog.style.translate = to ? `0 ${to}px` : "";
+  if (Math.abs(from - to) < 0.5 || typeof dialog.animate !== "function") return;
+  if (reducedMotion()) return;
+  dialog.animate([{ translate: `0 ${from}px` }, { translate: `0 ${to}px` }], {
+    duration: KEYBOARD_MOTION_MS,
+    easing: KEYBOARD_MOTION_EASING,
+  });
+}
+
+function dropDialogLifts(win: RevealWindow, keep: HTMLElement | null = null) {
+  for (const dialog of [...dialogLifts.keys()]) {
+    if (dialog === keep) continue;
+    dialogLifts.delete(dialog);
+    moveDialog(dialog, win, 0);
+  }
+}
+
+function liftDialog(field: HTMLElement, win: RevealWindow): number {
+  const dialog = field.closest(MOVES_ITSELF) ? null : field.closest<HTMLElement>(DIALOG);
+  dropDialogLifts(win, dialog);
+  if (!dialog) return 0;
+  const box = dialog.getBoundingClientRect();
+  const shown = shownTranslateY(dialog, win);
+  // A window that fills the screen scrolls inside; one something else already
+  // moves with `translate` is left to it.
+  if (!(box.height > 0) || box.height > win.innerHeight * DIALOG_MAX_SHARE) return 0;
+  if (shown && !dialogLifts.has(dialog)) return 0;
+  const clear = visibleBottomPx(win);
+  const want = Math.max(box.bottom - shown + DIALOG_GAP_PX, field.getBoundingClientRect().bottom - shown + 16) - clear;
+  // Too tall for the room left (a small phone): the title may leave by the top
+  // when that keeps the field and the button under it both in sight.
+  const fits = want <= field.getBoundingClientRect().top - shown - DIALOG_LABEL_PX;
+  const lift = Math.round(Math.max(0, fits ? want : Math.min(want, box.top - shown - DIALOG_GAP_PX)));
+  if (lift === (dialogLifts.get(dialog) ?? 0)) return 0;
+  if (lift) dialogLifts.set(dialog, lift);
+  else dialogLifts.delete(dialog);
+  moveDialog(dialog, win, -lift);
+  return lift;
+}
+
+// A list that ends under the keyboard can't scroll its last fields above it.
+// It gets the covered part as spare room at its end (Survey's applyFieldRooms),
+// and gives it back when the typing ends.
+type ListRoom = { px: number; padding: string; maxHeight: string; from: number };
+const listRooms = new Map<HTMLElement, ListRoom>();
+const listGlides = new Map<Element, { to: number; stop: () => void }>();
+
+function scrollGoal(el: Element): number {
+  return listGlides.get(el)?.to ?? el.scrollTop;
+}
+
+function reducedMotion(): boolean {
+  return typeof window === "undefined" || Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+}
+
+/** Scrolls a list on the keyboard's clock. A finger that drags it takes over; a
+ * tap (on the field that is on its way) does not. */
+function glideList(el: Element, to: number, done?: () => void) {
+  listGlides.get(el)?.stop();
+  const from = el.scrollTop;
+  if (reducedMotion() || Math.abs(to - from) < 1) {
+    el.scrollTop = to;
+    done?.();
+    return;
+  }
+  const start = performance.now();
+  let frame = 0;
+  const stop = () => {
+    window.cancelAnimationFrame(frame);
+    el.removeEventListener("touchmove", finger);
+    listGlides.delete(el);
+  };
+  const finger = () => {
+    stop();
+    done?.();
+  };
+  const step = () => {
+    const t = (performance.now() - start) / KEYBOARD_MOTION_MS;
+    el.scrollTop = from + (to - from) * keyboardEase(t);
+    if (t < 1) {
+      frame = window.requestAnimationFrame(step);
+      return;
+    }
+    stop();
+    done?.();
+  };
+  el.addEventListener("touchmove", finger, { passive: true });
+  listGlides.set(el, { to, stop });
+  frame = window.requestAnimationFrame(step);
+}
+
+function giveListRooms(field: HTMLElement, win: RevealWindow) {
+  // A sheet stands on the keyboard by itself.
+  if (field.closest(".phone-sheet")) return;
+  const clear = visibleBottomPx(win);
+  if (!(clear < win.innerHeight - 1)) return;
+  for (let el = field.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
+    if (keyboardPans.has(el)) return;
+    const style = win.getComputedStyle(el);
+    if (!/auto|scroll|overlay/.test(style.overflowY)) continue;
+    const box = el.getBoundingClientRect();
+    const held = listRooms.get(el);
+    const px = Math.ceil(box.bottom - clear);
+    if (px <= (held?.px ?? 0)) continue;
+    const room = held ?? { px: 0, padding: el.style.paddingBottom, maxHeight: el.style.maxHeight, from: el.scrollTop };
+    const own = (Number.parseFloat(style.paddingBottom) || 0) - room.px;
+    // The list keeps its size: only what it can scroll grows.
+    el.style.maxHeight = `${box.height}px`;
+    el.style.paddingBottom = `${own + px}px`;
+    listRooms.set(el, { ...room, px });
+  }
+}
+
+function dropListRooms() {
+  for (const [el, room] of [...listRooms]) {
+    listRooms.delete(el);
+    const giveBack = () => {
+      if (listRooms.has(el)) return;
+      el.style.paddingBottom = room.padding;
+      el.style.maxHeight = room.maxHeight;
+    };
+    const end = Math.max(0, el.scrollHeight - room.px - el.clientHeight);
+    glideList(el, Math.min(room.from, end), giveBack);
+  }
+}
+
 /** Lowers every lifted keyboard room and pans back what the reveal took
  * (typing ended), on the keyboard's clock. */
 export function releaseKeyboardRoom(doc: Document | null = typeof document !== "undefined" ? document : null) {
@@ -198,6 +345,8 @@ export function releaseKeyboardRoom(doc: Document | null = typeof document !== "
     keyboardPans.get(holder)?.panBy(-taken);
   }
   panTaken.clear();
+  if (typeof window !== "undefined") dropDialogLifts(window);
+  dropListRooms();
   if (!doc) return;
   for (const room of doc.querySelectorAll<HTMLElement>(`[${KEYBOARD_ROOM_ATTR}]`)) setLift(room, 0);
 }
@@ -227,13 +376,19 @@ function isTypingField(el: Element | null): el is HTMLElement {
 export function revealFocusedField(doc: Document | null = typeof document !== "undefined" ? document : null): number {
   const field = doc?.activeElement ?? null;
   if (!isTypingField(field)) return 0;
+  if (doc?.defaultView) giveListRooms(field, doc.defaultView);
+  const moved = revealFieldOrHolder(field, doc);
+  return moved + (doc?.defaultView ? liftDialog(field, doc.defaultView) : 0);
+}
+
+function revealFieldOrHolder(field: HTMLElement, doc: Document | null): number {
   const holder = field.closest(`[${KEYBOARD_REVEAL_TARGET_ATTR}]`) ?? field.closest("form");
   if (holder && doc?.defaultView) {
     // Only when the holder fits above the keyboard; a long form keeps the
     // field itself in view instead.
     const win = doc.defaultView;
     const strip = visibleBottomPx(win) - (win.visualViewport?.offsetTop ?? 0);
-    if (holder.getBoundingClientRect().height <= strip - 32) return revealAboveKeyboard(holder);
+    if (holder.getBoundingClientRect().height <= strip - 32) return revealAboveKeyboard(holder, { glide: true });
   }
-  return revealAboveKeyboard(field);
+  return revealAboveKeyboard(field, { glide: true });
 }

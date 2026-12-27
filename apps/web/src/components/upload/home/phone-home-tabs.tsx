@@ -4,6 +4,7 @@ import { useState } from "react";
 import { inNativeShell } from "@/lib/native-shell-session";
 import { HomeIcon } from "./home-icons";
 import { useHomePhone } from "./home-pointer";
+import { HOME_TAB_AGAIN_EVENT } from "../templates/use-edge-swipe-back";
 import { PHONE_SECTIONS } from "./phone-section-menu";
 import type { HomeSection } from "./home-types";
 
@@ -50,7 +51,8 @@ export function PhoneHomeTabs({
             data-home-tab={item.key}
             aria-current={active ? "page" : undefined}
             onClick={() => {
-              if (!active) onChange(item.key);
+              if (active) window.dispatchEvent(new Event(HOME_TAB_AGAIN_EVENT));
+              else onChange(item.key);
             }}
             className={`flex h-12 min-w-0 flex-col items-center justify-center gap-[3px] rounded-[10px] text-[11px] leading-[15.4px] transition-[background-color,color] duration-[var(--motion-state)] ease-[var(--ease-state)] active:duration-0 ${
               active

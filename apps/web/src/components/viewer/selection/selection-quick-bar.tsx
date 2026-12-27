@@ -56,6 +56,7 @@ import { leavingProps, useExitPresence } from "../use-exit-presence";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
+import { liftScaleChipOverBar } from "./phone-bar-chip";
 import { MeasurementCard, type MeasureChanges, type PickedMeasure } from "./measurement-card";
 import { ACTION_GLYPHS } from "@/components/ui/action-icons";
 
@@ -395,6 +396,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
             const x = clear.left + "px", y = clear.top + "px";
             if (bar.style.left !== x) bar.style.left = x;
             if (bar.style.top !== y) bar.style.top = y;
+            if (phoneRef.current) liftScaleChipOverBar(bar, clear.top);
           }
           setPlace((previous) => !clear ? null :
             previous && previous.left === clear.left && previous.top === clear.top && previous.side === side

@@ -243,7 +243,16 @@ export function installTooltipHost(win: Window = window): () => void {
     if (current && from === current && to !== current) hide();
   };
 
+  // A finger, and the phone's own keyboard: its return key counts as a key,
+  // so focus handed back to a button after typing raised a chip nobody could
+  // point away. As in Survey (utils/quietFocus.js), only Tab raises one then.
+  let lastPointer = "";
+  let lastKey = "";
+  const isTouchFocus = () => lastPointer === "touch" && lastKey !== "Tab";
+
   const onPointerDown = (event: PointerEvent) => {
+    lastPointer = event.pointerType;
+    lastKey = "";
     pointerHeld = true;
     pressed = tipTarget(event.target);
     hide();
@@ -255,7 +264,7 @@ export function installTooltipHost(win: Window = window): () => void {
 
   const onFocusIn = (event: FocusEvent) => {
     // Only a keyboard move raises a chip; a click's focus does not.
-    if (doc.documentElement.getAttribute("data-focus-ring") !== "keyboard") return;
+    if (doc.documentElement.getAttribute("data-focus-ring") !== "keyboard" || isTouchFocus()) return;
     const target = tipTarget(event.target);
     if (target) schedule(target, true);
   };
@@ -265,6 +274,7 @@ export function installTooltipHost(win: Window = window): () => void {
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    lastKey = event.key;
     if (event.key === "Escape" && current) hide();
   };
 

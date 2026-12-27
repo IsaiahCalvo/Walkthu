@@ -44,7 +44,7 @@ export function PopupNotesTabPanel({
       <div
         className={`${TIPTAP_EDITOR_COMPACT_MIN_H} ${
           conflictBanner ? "flex flex-col" : "h-full"
-        } w-[215px] pointer-coarse:w-[259px] px-0 -mx-[10px]`}
+        } -mx-2`}
       >
         {conflictBanner}
         <DeferredTipTapEditor
@@ -110,7 +110,9 @@ export function PopupAudioTabPanel({
     <section
       role="tabpanel"
       aria-labelledby="popup-tab-audio"
-      className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-hidden`}
+      // A short pop-up has less room than the player: it scrolls, as the
+      // Media tab does. It cut off Play with no way to reach it (KAL-1018).
+      className={`${POPUP_SECTION_CLASS} flex-1 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain`}
     >
       {readonly ? null : <div className="flex items-stretch gap-1 border-b border-[var(--divider-on-surface)] pb-1">
         <button
