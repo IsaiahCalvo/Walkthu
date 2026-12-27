@@ -41,11 +41,14 @@ const entry = (id: string, name: string, more: Record<string, unknown> = {}) => 
   created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z", removed_at: null, ...more,
 });
 let person = 0;
+const titles: (string | null)[] = [];
+const told = (title: string | null) => { titles.push(title); };
 const open = async () => {
   // Each test is its own person: the list is kept once per person.
   const userId = `me-${person += 1}`;
   db.rows = db.rows.map((row) => ({ ...row, created_by: row.created_by === "me" ? userId : row.created_by }));
-  render(<LibraryPanel userId={userId} />);
+  titles.length = 0;
+  render(<LibraryPanel userId={userId} onPhoneTitle={told} />);
   await act(async () => { await new Promise((done) => setTimeout(done, 60)); });
 };
 
@@ -62,6 +65,8 @@ it("lists Categories with their Category Types under them", async () => {
   db.rows = [entry("a", "Camera"), entry("b", "PTZ", { kind: "categoryType", parent_id: "a" }), entry("c", "Gone", { removed_at: "2026-12-02T00:00:00Z" })];
   await open();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("My library");
+  // The phone's header row shows the same title.
+  expect(titles.at(-1)).toBe("My library");
   expect(screen.getByTestId("library-status").textContent).toBe("Synced");
   expect(within(screen.getByRole("list", { name: "Camera Category Types" })).getByText("PTZ")).toBeTruthy();
   expect(screen.getByText("1 type")).toBeTruthy();
@@ -116,6 +121,7 @@ it("shows the Company library to a member, who may add but not rename others' en
   db.rows = [entry("k", "Intercom", { scope: "company", company_id: "org", created_by: "someone" })];
   await open();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Library");
+  expect(titles.at(-1)).toBe("Library");
   fireEvent.click(screen.getByRole("tab", { name: "Company library" }));
   fireEvent.click(screen.getByRole("button", { name: "More actions for Intercom" }));
   expect(screen.getByRole("menuitem", { name: "Add Category Type" }).getAttribute("aria-disabled")).not.toBe("true");
