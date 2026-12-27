@@ -26,6 +26,7 @@ import {
 import TextAlignGrid, { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
 import { textAlignButtonLabel } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { StrokeSample } from "@/vendor/survey-viewer/src/components/StrokeStyleCards";
+import { useTypedBoxRoom } from "./text-typing-store";
 import { MaskedToolIcon } from "./masked-tool-icon";
 
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72] as const;
@@ -283,6 +284,7 @@ function BoxSettings({ kind, color, format, onFormat }: TextToolSettingsProps) {
 }
 
 function WordSettings({ kind, color, opacity, fontSizePx, format, alignMixed, canMoveUpDown, onInk, onFontSize, onFormat }: TextToolSettingsProps) {
+  const typedRoom = useTypedBoxRoom();
   const font = textFont(format);
   const size = pagePxToPt(fontSizePx);
   const sizes: readonly number[] = (FONT_SIZES as readonly number[]).includes(size) ? FONT_SIZES : [size, ...FONT_SIZES];
@@ -370,7 +372,7 @@ function WordSettings({ kind, color, opacity, fontSizePx, format, alignMixed, ca
             textAlign={format?.textAlign}
             verticalAlign={format?.verticalAlign}
             mixed={alignMixed}
-            canMoveUpDown={canMoveUpDown}
+            canMoveUpDown={typedRoom ?? canMoveUpDown}
             tip={cellTip}
             onPick={(align) => {
               onFormat(align);

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SHEET_COLORS,
@@ -22,6 +22,7 @@ import {
   toolSheetKind,
   toolSheetLineStyles,
 } from "./phone-tool-sheet";
+import { useMarkTextTyping } from "./text-typing-store";
 
 afterEach(cleanup);
 
@@ -205,6 +206,15 @@ describe("where the words sit, on the phone", () => {
     fireEvent.click(button("Align right"));
     expect(onStyle).toHaveBeenCalledTimes(1);
     expect(onStyle.mock.calls[0]![0]).toEqual({ textFormat: { textAlign: "right" } });
+  });
+
+  it("goes by the box open for typing while there is one", () => {
+    const Pair = () => (useMarkTextTyping(false), null);
+    const { unmount } = render(<Pair />);
+    rows({ textFormat: { verticalAlign: "middle" }, canMoveUpDown: true });
+    expect(button("Align to the top").disabled).toBe(true);
+    act(unmount);
+    expect(button("Align to the top").disabled).toBe(false);
   });
 
   it("a taller one takes every spot", () => {

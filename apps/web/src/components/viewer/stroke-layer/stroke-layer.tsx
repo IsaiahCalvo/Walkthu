@@ -356,6 +356,7 @@ import {
   newTextBoxSizePx,
   typedTextPadding,
   withHuggedTextBox,
+  boxHasRoomUpDown,
   textBoxRingFrame,
   withFittedTextBoxHeight,
 } from "./text-box-layout";
@@ -5726,6 +5727,11 @@ function PageStrokeOverlay({
     : null;
   const draftFrame = textDraft ? textBoxFrame(textDraft.kind, textStyle.color, textStyle.textFormat) : null;
   const typedBox = draftBox ?? (textEdit && editRing && onPage ? editRing : null);
+  const typedText = textDraft
+    ? { kind: textDraft.kind, value: textDraft.value, fontSizePx: textStyle.widthPx, format: textStyle.textFormat }
+    : textEdit && editedAnnotation?.stroke.text
+      ? { ...editedAnnotation.stroke.text, value: textEdit.value }
+      : null;
   const typedLeader = textDraft?.tip && draftBox
     ? newCalloutLeaderPx(textDraft.tip, textDraft.knee, draftBox, pageRect)
     : textEdit && editedAnnotation
@@ -7380,7 +7386,8 @@ function PageStrokeOverlay({
         <TextEditActions
           box={typedBox}
           leader={typedLeader}
-          fontSizePx={textDraft ? textStyle.widthPx : (editedAnnotation?.stroke.text?.fontSizePx ?? 0)}
+          fontSizePx={typedText?.fontSizePx}
+          canMoveUpDown={typedText ? boxHasRoomUpDown(typedText, typedBox) : undefined}
           scale={visualScreenToLocalScale}
           onCancel={() => {
             setTextDraft(null);

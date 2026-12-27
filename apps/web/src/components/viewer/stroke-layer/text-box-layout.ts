@@ -263,16 +263,21 @@ export function measureTextBoxHeightPx(options: {
  * Measured with the room words at the top or the bottom keep, so no spot makes
  * the box grow.
  */
+export function boxHasRoomUpDown(
+  { kind, value, fontSizePx, format }: { kind: "text" | "callout" | "stamp"; value: string; fontSizePx: number; format?: TextFormat },
+  box: { w: number; h: number },
+): boolean {
+  const pad = textBoxPaddingPx(kind, format);
+  const lines = drawnLines(value, Math.max(1, box.w - pad * 2), fontSizePx, format).length;
+  const words = (lines * textLineHeight(kind) + (kind === "callout" ? CALLOUT_DESCENDER_ROOM : 0)) * fontSizePx;
+  return hasTextAlignRoom({ outerHeight: box.h * 0.75, textHeight: words * 0.75, pad: pad * 0.75 });
+}
+
+/** The same, for a saved box. */
 export function textCanMoveUpDown(stroke: CanonicalAnnotationStroke, pageWidth: number, pageHeight: number): boolean {
-  const text = stroke.text;
   const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : stroke.points;
   const frame = ring && textBoxRingFrame(ring, pageWidth, pageHeight);
-  if (!text || !frame) return true;
-  const { kind, value, fontSizePx, format } = text;
-  const pad = textBoxPaddingPx(kind, format);
-  const lines = drawnLines(value, Math.max(1, frame.w - pad * 2), fontSizePx, format).length;
-  const words = (lines * textLineHeight(kind) + (kind === "callout" ? CALLOUT_DESCENDER_ROOM : 0)) * fontSizePx;
-  return hasTextAlignRoom({ outerHeight: frame.h * 0.75, textHeight: words * 0.75, pad: pad * 0.75 });
+  return !stroke.text || !frame || boxHasRoomUpDown(stroke.text, frame);
 }
 
 /** The padding that holds words where they are drawn while they are typed: a textarea has no middle or foot of its own. */

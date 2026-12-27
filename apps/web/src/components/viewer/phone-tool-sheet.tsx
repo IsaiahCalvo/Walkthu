@@ -76,6 +76,7 @@ import type { WalkthroughStrokeSelectionStyle, WalkthroughStrokeStylePatch } fro
 import { DEFAULT_FILL_OPACITY, takesEndings } from "./stroke-layer/shape-geometry";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
 import { textAlignColumn, textAlignRowIsLive } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
+import { useTypedBoxRoom } from "./text-typing-store";
 import { ALIGNS, AlignGlyph, CALLOUT_LINE_STYLES, FLAGS, VERTICAL_ALIGNS } from "./text-tool-settings";
 
 /** What the sheet shows for a tool or a picked mark. */
@@ -239,6 +240,7 @@ export function boxBorderWidthPatch(values: ToolSheetValues, pt: number): TextFo
 
 /** The Align and Vertical rows, on the Text side and the typing strip's sheet. */
 export function TextAlignRows({ binding }: { binding: ToolSheetBinding }) {
+  const typedRoom = useTypedBoxRoom();
   const { values, setText } = binding;
   const format = values.textFormat;
   return (
@@ -264,7 +266,7 @@ export function TextAlignRows({ binding }: { binding: ToolSheetBinding }) {
             ariaLabel: option.label,
             disabled: !textAlignRowIsLive(option.value, {
               verticalAlign: format?.verticalAlign,
-              canMoveUpDown: values.canMoveUpDown,
+              canMoveUpDown: typedRoom ?? values.canMoveUpDown,
             }),
             preview: <AlignGlyph d={option.d} size={22} />,
           }))}
