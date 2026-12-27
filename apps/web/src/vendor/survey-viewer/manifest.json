@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "cf655e8ebde2da873bdbc88001ba520c49aa6ade",
+  "surveyCommit": "37269cdbc307204a26c71d07f90937d2536715fa",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -201,7 +201,7 @@
     "src/mobile/sheetMotionMath.js": "9325cb56ec4a9403a1f8bc1e605629ab3fcd4a6dd17f171b6f5dbd5b8e76845d",
     "src/pinnedTools/pinSession.js": "df6df74b7280dc700dc27c1218a70db1a9dfd4cde8dc19af082b44c0c8d17509",
     "src/pinnedTools/pinnedTools.js": "14567787e3f8009b9501e040e1b9c5afaa14bcb88edaed3e517fd695ebe8c57b",
-    "src/pinnedTools/pinnedToolsShared.jsx": "e3bd827cb0db056b05cc0a675f2452def687a9b0421f3cf86a2cab9c6b1953fa",
+    "src/pinnedTools/pinnedToolsShared.jsx": "18ef8390e6310ec3fd0296044ac17a1695dce38f7678855cdaf757483e05cec8",
     "src/pinnedTools/surveyPins.js": "a9bd809327558c18f212f1bd889ed18cfa03164e6b0002487a81d5f725e51917",
     "src/reorder/DragRearrangeHandle.jsx": "3b28d045c8efd101d005bb617d85461cc95ba80c38c5363cb272dd428931a1b8",
     "src/reorder/SortableRearrangeList.jsx": "c35653b64de49b088a3ce2e9cb0bb967aeda8e4a91567b2178dc5f7a2be8e4a8",
@@ -434,7 +434,7 @@
     "src/utils/viewerSideOverlay.js": "985ca4c17cf32b3cb513669f5958e63233dc34cdd605f6f9d4bef88ac44def84",
     "src/utils/viewerTopOverlay.js": "d98ba4e612ef200b213d960d26283b68e7fabb1884eb999dc46b4e27df143805",
     "src/utils/visiblePageLayout.js": "e8b1dae04b089b82f615536eb4935a18fc184c3af8171b9cacd0bbe54c8728e2",
-    "src/utils/wheelTail.js": "fe21aef5a25659b8295bba8252eeda6f95cf5c83e756ff5538508bb0ac21c619",
+    "src/utils/wheelTail.js": "ce8d7a957ed29c86305b7a54b59897f566dd21f45cbd742433d9ce5d9063ba3c",
     "src/utils/workspaces.js": "e4fc6bf77fd039bc0b6f07ecd0f8a016666631d0abfd959deceb248856d3f46e",
     "src/utils/zoomGlide.js": "f0cea81f2c57585ef0925e5a695bfa9ab6048aceec2efea5a7a4c913cac9814a",
     "src/utils/zoomToArea.js": "690e985b2c8beb87ab721cfd9ade67db3ab0cfe878e4440727d129bda8592308",
