@@ -151,8 +151,9 @@ export function FloorRail({
   const layersOn = useWebFeatureOn("layers");
   // Comments live in an account; on a PDF kept on this device the button
   // stays, as in Survey, and its panel says what an account brings (KAL-1001).
-  const { deviceFile, mode, locked } = useViewerMode();
-  const commentsOn = mode === "edit" || locked === true;
+  // Someone who can only view reads them, as in Survey; a public link has none.
+  const { deviceFile, mode, locked, invite } = useViewerMode();
+  const commentsOn = mode === "edit" || locked === true || invite === true;
   // Saved marks are for a walk you can draw on.
   const libraryOn = mode === "edit";
   // Owner 2026-12-08: the sync status shows as the dot on your picture

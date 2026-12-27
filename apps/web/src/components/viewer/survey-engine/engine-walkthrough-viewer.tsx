@@ -649,7 +649,7 @@ export const EngineWalkthroughViewer = memo(function EngineWalkthroughViewer({
         {isActive ? <KeyboardShortcutsSheet /> : null}
         <PagePins
           walkthroughId={initialData.id}
-          live={isActive && mode === "edit" && !deviceFile && !isEmpty}
+          live={isActive && (mode === "edit" || locked || viewOnlyInvite) && !deviceFile && !isEmpty}
           canWrite={canEditPages}
           activeTool={activeTool}
           onArm={armPageComment}
