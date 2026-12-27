@@ -1,7 +1,9 @@
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import { DEFAULT_FILL, pickUniqueRingColor } from "@/components/upload/templates/template-node-appearance";
+import { pageScaleStroke } from "@/components/viewer/stroke-layer/measure-tool";
 import { upsertNodeNotesAction, upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { deleteWalkthroughsAction, renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
-import { ANNOTATION_MUTATION_LIMITS, type AnnotationMutationOperation } from "@/lib/annotation-mutation";
+import { ANNOTATION_MUTATION_LIMITS, type AnnotationMutationOperation, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { plainTextToTipTapDoc } from "@/lib/note-content";
 import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import { uploadPinMedia } from "@/lib/pin-media";
@@ -119,6 +121,12 @@ async function saved(action: Promise<{ ok: boolean }>): Promise<boolean> {
   return action.then(({ ok }) => ok, () => false);
 }
 
+/** A link to a page of the job goes to the page that was made for it. */
+function withLinkTo(stroke: CanonicalAnnotationStroke, floorOf: ReadonlyMap<string | undefined, string>): CanonicalAnnotationStroke {
+  if (!stroke.link || stroke.link.kind === "url") return stroke;
+  return { ...stroke, link: { ...stroke.link, floorId: floorOf.get(stroke.link.floorId) ?? stroke.link.floorId } };
+}
+
 /** Marks in as few saves as the server takes at once. */
 export function markBatches(operations: readonly AnnotationMutationOperation[]) {
   const batches: AnnotationMutationOperation[][] = [];
@@ -181,6 +189,8 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     }
 
     const categories = new Map<string, string>();
+    // A Category with no color draws its Nodes with no circle, so each gets one, as a new Category does.
+    const drawn: { color: string }[] = [];
     for (const [index, page] of job.pages.entries()) {
       const rows = [];
       for (const pin of page.pins) {
@@ -188,8 +198,12 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
         let categoryId = category ? categories.get(category) : undefined;
         if (category && !categoryId) {
           const id = crypto.randomUUID();
+          const look = job.looks?.get(category);
+          const color = look?.color ?? pickUniqueRingColor(drawn);
+          drawn.push({ color });
           const { error } = await db.from("node_types").insert({
             id, owner_id: userId, walkthrough_id: walkthroughId, client_id: id, name: category,
+            color, fill_color: look?.fillColor ?? DEFAULT_FILL, text_color: look?.textColor ?? null, glyph: look?.glyph ?? null,
           });
           if (error) throw new Error("Could not create an imported node category.");
           categories.set(category, id);
@@ -226,10 +240,16 @@ async function saveImportedWalkthrough(job: ImportJob, userId: string, projectId
     // One after the other: the order they go up is the order they show in.
     for (const media of pin.media) if (!(await sendMedia(id, media))) left.media += 1;
   });
-  const marks = job.pages.flatMap((page, index) => page.marks.map((stroke): AnnotationMutationOperation => ({
-    type: "create", annotationId: crypto.randomUUID(), floorId: floorIds[index], pageIndex: 0, kind: "pen", stroke,
+  const floorOf = new Map(job.pages.map(({ id }, index) => [id, floorIds[index]!]));
+  const marks = job.pages.flatMap((page, index) => page.marks.map(({ kind, stroke }, at): AnnotationMutationOperation => ({
+    type: "create", annotationId: crypto.randomUUID(), floorId: floorIds[index], pageIndex: 0, kind,
+    // Marks saved together have the same time, so their order is said. The top one is 0: the next mark drawn goes over it.
+    stroke: withLinkTo({ ...stroke, stackOrder: at + 1 - page.marks.length }, floorOf),
   })));
-  for (const operations of markBatches(marks)) {
+  const scales = job.pages.flatMap(({ scale }, index): AnnotationMutationOperation[] => (scale ? [{
+    type: "create", annotationId: crypto.randomUUID(), floorId: floorIds[index], pageIndex: 0, kind: "pen", stroke: pageScaleStroke(scale) as CanonicalAnnotationStroke,
+  }] : []));
+  for (const operations of markBatches([...scales, ...marks])) {
     if (!(await saved(mutateSavedAnnotationsAction({ walkthroughId, mutationId: crypto.randomUUID(), operations })))) {
       left.marks += operations.length;
     }

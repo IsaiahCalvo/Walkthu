@@ -206,7 +206,7 @@ async function loadCategories(
   ownerId?: string,
 ): Promise<WalkPackageZipInput["categories"]> {
   if (!ids.length) return [];
-  const names = supabase.from("node_types").select("id,name").in("id", ids).is("deleted_at", null);
+  const names = supabase.from("node_types").select("id,name,color,fill_color,text_color,glyph").in("id", ids).is("deleted_at", null);
   const links = supabase.from("node_types").select("id,library_entry_id").in("id", ids);
   if (ownerId) {
     names.eq("owner_id", ownerId);
@@ -221,11 +221,23 @@ async function loadCategories(
           (row) => [row.id, row.library_entry_id] as const,
         ),
   );
-  return ((named.data as { id: string; name: string }[] | null) ?? []).map((row) => ({
+  type Row = { id: string; name: string; color: string | null; fill_color: string | null; text_color: string | null; glyph: string | null };
+  return ((named.data as Row[] | null) ?? []).map((row) => ({
     id: row.id,
     name: row.name,
     libraryEntryId: entryIds.get(row.id) ?? null,
+    ...lookOf(row),
   }));
+}
+
+function lookOf(row: { color: string | null; fill_color: string | null; text_color: string | null; glyph: string | null }) {
+  const look = {
+    ...(row.color ? { color: row.color } : {}),
+    ...(row.fill_color ? { fillColor: row.fill_color } : {}),
+    ...(row.text_color ? { textColor: row.text_color } : {}),
+    ...(row.glyph?.trim() ? { glyph: row.glyph.trim() } : {}),
+  };
+  return Object.keys(look).length ? { look } : {};
 }
 
 export function isOwnedPackageStoragePath(path: string, ownerId: string, walkthroughId: string) {

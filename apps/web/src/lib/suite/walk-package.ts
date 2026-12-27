@@ -2,6 +2,7 @@ import { isClosetName } from "@/lib/suite/closet-names";
 import { sortByStackOrder, type CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import { withCounterNumbers } from "@/lib/counter-marks";
 import { withStampFormat } from "@/lib/stamp-layout";
+import { copyMeasureScale, isValidMeasureScale, paperInchesPerRealInch, type MeasureScale } from "@/lib/measure/measure-scale";
 import { measureReading } from "@/lib/measure/survey-measure";
 import { strokeMeasureMark } from "@/components/viewer/stroke-layer/measure-tool";
 import { stampBoxPx } from "@/components/viewer/stroke-layer/text-box-layout";
@@ -69,6 +70,7 @@ export type WalkPackageCategoryInput = {
   id: string;
   name: string;
   libraryEntryId?: string | null;
+  look?: KvjobCategoryLook;
 };
 
 export type WalkPackagePageLocation = {
@@ -129,6 +131,9 @@ export type KvjobPage = {
   readonly wing?: string;
   readonly floor?: string;
   readonly title: string;
+  /** The page's scale as set in Walkthru, and as inches on the paper for each real inch. */
+  readonly scale?: MeasureScale;
+  readonly inPerRealIn?: number;
   readonly source: Source;
 };
 
@@ -174,12 +179,21 @@ export type KvjobMedia = {
   readonly source: Source;
 };
 
+/** How a Category's Nodes are drawn. Its own picture is not carried. */
+export type KvjobCategoryLook = {
+  readonly color?: string;
+  readonly fillColor?: string;
+  readonly textColor?: string;
+  readonly glyph?: string;
+};
+
 export type KvjobLibraryEntry = {
   readonly entryId: string;
   readonly kind: "category" | "categoryType";
   readonly name: string;
   readonly parentEntryId?: string;
   readonly scope: "mine";
+  readonly look?: KvjobCategoryLook;
 };
 
 export type KvjobPackage = {
@@ -228,6 +242,11 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
   const locations = new Map(
     (input.pageLocations ?? []).map((row) => [pageKey(row.floorId, row.pageIndex), row]),
   );
+  const scales = new Map<string, MeasureScale>();
+  for (const mark of input.marks ?? []) {
+    const scale = mark.stroke?.pageScale;
+    if (scale && mark.floor_id && !mark.deleted_at && isValidMeasureScale(scale)) scales.set(pageKey(mark.floor_id, mark.page_index), scale);
+  }
   const perFloor = new Map<string, number>();
   for (const page of input.pages) perFloor.set(page.floorId, (perFloor.get(page.floorId) ?? 0) + 1);
   const seenOnFloor = new Map<string, number>();
@@ -238,6 +257,7 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
     const name = text(page.floorName) ?? "Page";
     const title = (perFloor.get(page.floorId) ?? 1) > 1 ? `${name}, page ${nth}` : name;
     const where = locations.get(pageKey(page.floorId, page.pageIndex));
+    const scale = scales.get(pageKey(page.floorId, page.pageIndex));
     const building = text(where?.building);
     const wing = text(where?.wing);
     const floor = text(where?.floorLabel);
@@ -252,6 +272,7 @@ function pagesOf(input: WalkPackageInput): KvjobPage[] {
       ...(wing ? { wing } : {}),
       ...(floor ? { floor } : {}),
       title,
+      ...(scale ? { scale: copyMeasureScale(scale), inPerRealIn: paperInchesPerRealInch(scale) } : {}),
       source: { app: "walkthru", nativeId: pageKey(page.floorId, page.pageIndex) },
     };
   });
@@ -392,7 +413,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
   };
   return {
     package: pkg,
-    library: walkPackageLibrary(items),
+    library: walkPackageLibrary(items, input.categories),
     left: { plainNodes, noPage },
     redactions: [...marks.boxes].map(([pageId, boxes]) => ({ pageId, boxes })),
   };
@@ -512,12 +533,16 @@ function itemOf(
 }
 
 /** The Categories the items name. Walkthru has no Category Types yet. */
-export function walkPackageLibrary(items: readonly KvjobItem[]): KvjobLibraryEntry[] {
+export function walkPackageLibrary(
+  items: readonly KvjobItem[],
+  categories: readonly WalkPackageCategoryInput[] = [],
+): KvjobLibraryEntry[] {
   const out = new Map<string, KvjobLibraryEntry>();
   for (const item of items) {
     const entryId = item.library.categoryEntryId ?? `walkthru-category:${item.library.categoryName}`;
     if (!out.has(entryId)) {
-      out.set(entryId, { entryId, kind: "category", name: item.library.categoryName, scope: "mine" });
+      const { look } = categories.find((category) => packageCategoryName(category) === item.library.categoryName) ?? {};
+      out.set(entryId, { entryId, kind: "category", name: item.library.categoryName, scope: "mine", ...(look ? { look } : {}) });
     }
   }
   return [...out.values()];

@@ -12,7 +12,10 @@ import {
   polygonAreaPt,
   polylineLengthPt,
   polylineMidpoint,
+  MEASURE_PRESETS,
+  paperInchesPerRealInch,
   scaleFromCalibration,
+  scaleFromPaperInches,
   scaleFromPreset,
 } from "./measure-scale";
 
@@ -103,4 +106,18 @@ describe("measure scale", () => {
     expect(isValidAnnotationMeasure({ kind: "length", scale }, undefined)).toBe(false);
     expect(isValidAnnotationMeasure({ kind: "length", scale, x: 1 }, "line")).toBe(false);
   });
+});
+
+it("reads a job file's page scale in the words of the scale list", () => {
+  const labelOf = (perRealInch: number) => scaleFromPaperInches(perRealInch)?.label;
+  expect(labelOf(1 / 96)).toBe(`1/8" = 1'`);
+  expect(labelOf(1 / 240)).toBe(`1" = 20'`);
+  expect(labelOf(1 / 128)).toBe(`3/32" = 1'`);
+  expect(labelOf(1 / 100)).toBe(`0.12" = 1'`);
+  expect(labelOf(0)).toBeUndefined();
+  for (const { id } of MEASURE_PRESETS) {
+    const scale = scaleFromPreset(id)!;
+    const back = scaleFromPaperInches(paperInchesPerRealInch(scale))!;
+    expect(paperInchesPerRealInch(back)).toBeCloseTo(paperInchesPerRealInch(scale), 8);
+  }
 });
