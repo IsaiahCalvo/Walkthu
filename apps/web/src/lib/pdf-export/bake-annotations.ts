@@ -362,7 +362,7 @@ export async function bakeAnnotationsIntoPdf(
     updated: 0,
     bySubtype: {},
   };
-  if (options.pageLayout?.plain) audit.removed += stripSourceMarks(pdfDoc);
+  if (options.pageLayout?.plain || options.pageLayout?.noFileMarks) audit.removed += stripSourceMarks(pdfDoc);
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
     placeImportedEditsOnCopies(pdfDoc, importedEdits, addedPages),

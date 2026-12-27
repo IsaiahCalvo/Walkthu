@@ -169,6 +169,8 @@ export function viewerBounds(
 /** Chrome laid over the page on a phone (the tool rail, the pinned bar, a
  * sheet) marks itself with this, so floating bars can keep clear of it. */
 export const VIEWER_OCCLUDER_SELECTOR = "[data-viewer-occluder]";
+/** Every open tab keeps its viewer: a panel in a tab behind covers nothing here. */
+export const inFrontTab = (node: Element) => !node.closest("[data-tab-behind]");
 type Box = { left: number; top: number; right: number; bottom: number };
 
 /**
@@ -213,7 +215,7 @@ export function occlusionInsets(area: Box, boxes: readonly Box[]): Box {
 export function occludedViewerBounds(target?: Element | null): Box {
   const area = viewerBounds(target);
   const boxes = Array.from(document.querySelectorAll(VIEWER_OCCLUDER_SELECTOR))
-    .filter((node) => node.getClientRects().length > 0)
+    .filter((node) => inFrontTab(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
   const insets = occlusionInsets(area, boxes);
   return {
@@ -231,7 +233,7 @@ export function occludedViewerBounds(target?: Element | null): Box {
  */
 export function besideSidePanels(area: Box, width: number): Box {
   const boxes = Array.from(document.querySelectorAll('[data-viewer-occluder="side"], .properties-panel'))
-    .filter((node) => node.getClientRects().length > 0)
+    .filter((node) => inFrontTab(node) && node.getClientRects().length > 0)
     .map((node) => node.getBoundingClientRect());
   if (!boxes.length) return area;
   const { left, right } = occlusionInsets(area, boxes);

@@ -21,6 +21,8 @@ export type ExportPageLayout = {
   pages?: readonly number[];
   /** No marks at all, not even the ones the PDF came with. */
   plain?: boolean;
+  /** The marks the PDF came with stay out: their layer is hidden. */
+  noFileMarks?: boolean;
 };
 
 /** Source pages (0-based) in output order, or null to keep the file as it is. */

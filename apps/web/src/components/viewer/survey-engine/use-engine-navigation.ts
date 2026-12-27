@@ -18,7 +18,7 @@ import {
   resolveReadableSearchScale,
   resolveViewerOcclusionInsets,
 } from "@/vendor/survey-viewer/src/utils/searchMatchNavigation";
-import { VIEWER_OCCLUDER_SELECTOR } from "@/lib/keep-on-screen";
+import { VIEWER_OCCLUDER_SELECTOR, inFrontTab } from "@/lib/keep-on-screen";
 import { isPhoneLayout } from "@/lib/phone-layout";
 import { deriveSheetEntries, type RailSearchResult } from "../floor-rail-model";
 import { spreadIndex, spreadStart, useGridColumnsSetting, usePageScroll, usePageSpread } from "../page-spread";
@@ -392,7 +392,7 @@ export function useEngineNavigation({
             view.getBoundingClientRect(),
             Array.from(document.querySelectorAll(VIEWER_OCCLUDER_SELECTOR))
               // A sheet that closes on this pick covers nothing once it is gone.
-              .filter((node) => !(sheetCloses && node.matches(".phone-sheet")))
+              .filter((node) => inFrontTab(node) && !(sheetCloses && node.matches(".phone-sheet")))
               .map((node) => node.getBoundingClientRect()),
           )
         : { left: 0, right: 0, top: 0, bottom: 0 };

@@ -144,4 +144,21 @@ describe("besideSidePanels", () => {
     expect(besideSidePanels(area, 300)).toEqual(area);
     wide.remove();
   });
+
+  it("passes over a panel left open in a tab behind", () => {
+    const layer = document.createElement("div");
+    layer.setAttribute("data-tab-behind", "");
+    const panel = document.createElement("div");
+    panel.setAttribute("data-viewer-occluder", "side");
+    const rect = { left: 1120, top: 0, right: 1440, bottom: 900, width: 320, height: 900 } as DOMRect;
+    panel.getClientRects = () => [rect] as unknown as DOMRectList;
+    panel.getBoundingClientRect = () => rect;
+    layer.append(panel);
+    document.body.append(layer);
+    const area = { left: 0, top: 0, right: 1440, bottom: 900 };
+    expect(besideSidePanels(area, 300)).toEqual(area);
+    layer.removeAttribute("data-tab-behind");
+    expect(besideSidePanels(area, 300)).toEqual({ ...area, right: 1120 });
+    layer.remove();
+  });
 });

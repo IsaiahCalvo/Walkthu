@@ -1,6 +1,6 @@
 {
   "source": "Survey (Kal Voe). Copied byte for byte by scripts/sync-survey-viewer.mjs; never edit src/ here.",
-  "surveyCommit": "2594bd3d162e35a09e4efdd43ee639a0a2126c2c",
+  "surveyCommit": "fe9485ec558afadc738b67e172c39922bd1c345e",
   "entries": [
     "src/components/PdfjsViewerContainer.jsx",
     "src/components/CompactColorPicker.jsx",
@@ -144,7 +144,7 @@
     "src/components/PdfjsFormLayer.jsx": "ce79c4e847759bfa2e97f7b883c121b311de6da09e318d2d3175b403883a6d95",
     "src/components/PdfjsLinkLayer.jsx": "34999a3807fc286b2d69ff8c12f4cfbee74f979ef630aaae595089a119928f75",
     "src/components/PdfjsTextLayer.jsx": "b1e44e985d8be6a1e5496f030824310267e3c41b3f033396a75cdb8399568424",
-    "src/components/PdfjsViewerContainer.jsx": "6d56a06928101a115a3def59581ab120c003c07a9b5cd700896776f0f9c63548",
+    "src/components/PdfjsViewerContainer.jsx": "904a1a3497847d875664e84fa42434d8b22bf380c9e111e6c6c18348e1a1c5a5",
     "src/components/PhoneSignPanel.jsx": "dc0f42f823182d75a5cf13a41a86c03339c0eea69e7ee6829d821ef70adec495",
     "src/components/PinnedToolsDock.css": "ee97b98e2c125715fa56e4e9cb60cabd634155929c224d07a6a6f06608758d2f",
     "src/components/PinnedToolsDock.jsx": "f8ca920b545aebf0160f43a1487a987286ed3d29bc031403181a7d83cb6595c9",

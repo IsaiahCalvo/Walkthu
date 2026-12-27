@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BUTTON, PAGE_COUNT, PAGE_TITLE } from "@/components/upload/home/home-control-classes";
+import { BUTTON, BUTTON_PRIMARY } from "@/components/upload/home/home-control-classes";
+import { PLANS_HREF, isPlanLimit, planLimitWords, purchaseUiHidden } from "@/lib/purchase-ui";
 import { SUITE_UUID } from "@/lib/suite/suite-transfer";
 
 /** `leftOut`: one sentence when part of the job couldn't come along. */
@@ -70,29 +71,54 @@ export function ImportTransfer({ projectId, transferId, plotJobId = "", userId }
     return () => { active = false; };
   }, [attempt, fromPlot, projectId, router, sourceId, userId, valid]);
 
-  return (
-    <main className="mx-auto max-w-lg space-y-4 p-6">
-      <h1 className={PAGE_TITLE}>Import document</h1>
-      {!valid ? (
-        // A bad link has nothing to retry: offer the way back (#965).
-        <>
-          <p role="alert">This import link is invalid.</p>
-          <Link href="/" className={BUTTON} data-state-control>Go to Home</Link>
-        </>
-      ) : done ? (
-        <>
-          <p role="status">{done.leftOut}</p>
-          <Link href={`/walkthroughs/${done.id}`} className={BUTTON} data-state-control>Open document</Link>
-        </>
-      ) : error ? (
-        <>
-          <p role="alert" className="text-[var(--danger-text)]">{error}</p>
-          <button type="button" className={BUTTON} onClick={() => {
+  const limit = Boolean(error) && isPlanLimit(error);
+  const home = <Link href="/" className={BUTTON} data-state-control>Go to Home</Link>;
+  if (!valid) {
+    // A bad link has nothing to retry: offer the way back (#965).
+    return <ImportPage title="This import link is invalid" words="Send the document again from the app it came from." alert>{home}</ImportPage>;
+  }
+  if (done) {
+    return (
+      <ImportPage title="Document imported" words={done.leftOut ?? ""}>
+        <Link href={`/walkthroughs/${done.id}`} className={BUTTON_PRIMARY} data-state-control>Open document</Link>
+      </ImportPage>
+    );
+  }
+  if (error) {
+    return (
+      <ImportPage title="Could not import the document" words={limit ? planLimitWords(error) : error} alert>
+        {home}
+        {/* At the plan's limit, trying again never helps: the plans do. */}
+        {limit ? purchaseUiHidden() ? null : (
+          <Link href={PLANS_HREF} className={BUTTON_PRIMARY} data-state-control>See plans</Link>
+        ) : (
+          <button type="button" className={BUTTON_PRIMARY} onClick={() => {
             setError("");
             setAttempt((value) => value + 1);
           }}>Try again</button>
-        </>
-      ) : <p role="status" className={PAGE_COUNT}>Importing sheets and nodes…</p>}
+        )}
+      </ImportPage>
+    );
+  }
+  return <ImportPage title="Importing document" words="Bringing in its pages and Nodes. Keep this tab open." busy />;
+}
+
+/** The same middle-of-the-window message as a walk that will not open. */
+function ImportPage({ title, words, alert = false, busy = false, children }: {
+  title: string;
+  words: string;
+  alert?: boolean;
+  busy?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <main className="flex h-dvh items-center justify-center bg-[var(--bg-canvas)] px-6">
+      <div role={alert ? "alert" : "status"} className="max-w-md text-center">
+        {busy ? <span className="app-spinner mx-auto mb-3 block" aria-hidden /> : null}
+        <h1 className="text-lg font-semibold text-[var(--text-primary)]">{title}</h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">{words}</p>
+        {children ? <div className="mt-4 flex items-center justify-center gap-2">{children}</div> : null}
+      </div>
     </main>
   );
 }

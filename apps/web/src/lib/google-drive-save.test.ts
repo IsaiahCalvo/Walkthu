@@ -96,5 +96,6 @@ it("says offline, full and busy in plain words, with no status number", async ()
   expect(await save((async () => { throw new TypeError("Failed to fetch"); }) as unknown as typeof fetch)).toBe("Could not reach Google Drive. Check your connection.");
   expect(await save(refuse(403, "storageQuotaExceeded"))).toBe("Your Google Drive is full. Free some space and try again.");
   expect(await save(refuse(403, "userRateLimitExceeded"))).toBe("Google Drive is busy. Try again in a moment.");
+  expect(await save(refuse(403, "insufficientFilePermissions"))).toBe("Google Drive doesn't let you do that. Ask the file's owner for access, or connect another Google account.");
   expect(await save(refuse(500, ""))).toBe("Google Drive did not answer. Try again in a moment.");
 });

@@ -3,8 +3,11 @@
 // draws bare: marks, highlights, filled form fields and links.
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_LAYER_ID, setLayerVisible } from "@/lib/annotation-layers";
+import { changeLayers, resetLayersStore } from "../layers/layers-store";
+import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { EnginePdfMarks } from "./engine-pdf-marks";
 import { createSheetDocument, sheetViewport, type PdfDocLike, type PdfPageLike } from "./sheet-document";
 import { uprightPdfPage } from "./upright-pdf-page";
@@ -13,6 +16,7 @@ const SECOND_PAGE = { num: 9, gen: 0 };
 const MARKS = [
   { id: "square", subtype: "Square", rect: [72, 72, 144, 144] },
   { id: "words", subtype: "Highlight", rect: [72, 200, 172, 220] },
+  { id: "note", subtype: "Text", rect: [300, 72, 320, 92] },
   { id: "field", subtype: "Widget", rect: [72, 300, 222, 330] },
   { id: "outside", subtype: "Link", rect: [72, 400, 172, 420], url: "https://example.com/spec" },
   { id: "inside", subtype: "Link", rect: [272, 400, 372, 420], dest: [SECOND_PAGE, { name: "Fit" }] },
@@ -50,6 +54,7 @@ function open(textSelect = false) {
   });
   const onOpenPage = vi.fn();
   render(
+    <ViewerActiveStateProvider value={{ walkthroughId: "walk", isActive: true }}>
     <div className="survey-pdfjs-page-div" data-testid="page">
       <EnginePdfMarks
         sheet={sheet}
@@ -69,7 +74,8 @@ function open(textSelect = false) {
         links
         onOpenPage={onOpenPage}
       />
-    </div>,
+    </div>
+    </ViewerActiveStateProvider>,
   );
   return onOpenPage;
 }
@@ -92,6 +98,7 @@ describe("what came with the PDF, on the engine's pages", () => {
   });
   afterEach(() => {
     cleanup();
+    resetLayersStore();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -109,6 +116,20 @@ describe("what came with the PDF, on the engine's pages", () => {
     // A highlight can only tint the words from a box laid straight on the page.
     expect(document.querySelector("[data-pdf-highlights]")!.parentElement).toBe(screen.getByTestId("page"));
     expect(document.querySelectorAll('[data-pdf-imported-annotation-appearance-id="words"]')).toHaveLength(0);
+  });
+
+  it("hides the file's marks with the default layer, and keeps its form fields", async () => {
+    open();
+    await waitFor(() => expect(document.querySelector('[data-pdf-fixed-mark="Text"]')).not.toBeNull());
+    // Focus on another layer fades them all: they are on the default layer.
+    expect(document.querySelector('[data-pdf-highlight="words"]')).toHaveAttribute("data-mark-layer", "default");
+    expect(document.querySelector('[data-pdf-fixed-mark="Text"]')).toHaveAttribute("data-mark-layer", "default");
+    expect(document.querySelector('[data-pdf-fixed-mark="Widget"]')).not.toHaveAttribute("data-mark-layer");
+    act(() => changeLayers("walk", (layers) => setLayerVisible(layers, DEFAULT_LAYER_ID, false)));
+    expect(document.querySelector('[data-pdf-imported-annotation-id="square"]')).toBeNull();
+    expect(document.querySelector('[data-pdf-highlight="words"]')).toBeNull();
+    expect(document.querySelector('[data-pdf-fixed-mark="Text"]')).toBeNull();
+    expect(document.querySelector('[data-pdf-fixed-mark="Widget"]')).not.toBeNull();
   });
 
   it("opens the file's own links", async () => {

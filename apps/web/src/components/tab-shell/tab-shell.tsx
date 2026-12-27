@@ -308,6 +308,8 @@ export function TabShell({ user, isNightly, children }: Props) {
             <div
               key={id}
               data-tab-layer={id}
+              // The page engine passes over a tab behind: its open panel takes no room here.
+              data-tab-behind={id === activeWalkthroughId ? undefined : ""}
               className="absolute inset-0 min-h-0 flex flex-col"
               style={layer.style}
               aria-hidden={layer.ariaHidden}

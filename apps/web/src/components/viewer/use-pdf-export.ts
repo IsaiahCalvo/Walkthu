@@ -31,6 +31,7 @@ import { tellExportFailed } from "./running-exports";
 import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
+import { areFileMarksHidden } from "./layers/file-marks-hidden";
 import { formValuesForExport } from "./form-fields/form-values-store";
 import { getLayersSnapshot } from "./layers/layers-store";
 import { sendWorkFirst } from "@/lib/send-work-first";
@@ -456,6 +457,9 @@ export function usePdfExport({
             ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)
             : undefined,
         );
+        // The PDF's own marks are on the default layer: hidden with it, they stay
+        // out too. A save back over the plan's file keeps them, or they'd be lost.
+        const noFileMarks = mode !== "redact" && mode !== "build" && layers !== null && areFileMarksHidden(layers);
         const strokeAnnotationsByPage = mode === "redact"
           ? (await import("@/lib/pdf-export/redacted-copy")).withOnlyTheseRedactions(allStrokesByPage, redactions)
           : allStrokesByPage;
@@ -485,7 +489,7 @@ export function usePdfExport({
             }),
           ...(deviceSource?.sourceBytes ? { sourceBytes: deviceSource.sourceBytes } : {}),
           annotationsByPage,
-          importedEdits,
+          importedEdits: noFileMarks ? [] : importedEdits,
           pageLayout: {
             floorId: target.floorId,
             assetId: target.assetId,
@@ -494,6 +498,7 @@ export function usePdfExport({
             ),
             ...(choice?.pages ? { pages: choice.pages } : {}),
             ...(plain ? { plain } : {}),
+            ...(noFileMarks ? { noFileMarks } : {}),
           },
           ...(walkNote ? { walkNote } : {}),
           ...(formValues.length ? { formValues } : {}),
