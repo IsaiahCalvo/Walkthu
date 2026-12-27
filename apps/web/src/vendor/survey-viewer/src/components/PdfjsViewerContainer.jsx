@@ -97,6 +97,7 @@ import { getViewportScrollbarAxis } from '../utils/pdfViewportScrollbar';
 import { computeDetailTileBox, resolveDetailTileStyle } from '../utils/pdfDetailTileGeometry.js';
 import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
+import { dropSwipe } from '../utils/wheelTail.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
 import { pairedTiming } from '../utils/pageScrollGlide.js';
@@ -6239,6 +6240,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // open) — see refitAfterLayoutChange below. Only a fit YOU pick (menu,
     // button, space jump, first open) lands the current page.
     const auto = isFit && options?.auto === true;
+    // KAL-1022: a trackpad swipe still running must not drag the page off a fit you ask for.
+    if (isFit && !auto) dropSwipe(el);
     // A re-fit to the band between the side panels (refitForBand above): it
     // re-sizes even though the viewer itself did not change, and centres the
     // page in the band, keeping the vertical position.
@@ -6281,7 +6284,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         pageH: d.h,
         pageIndex,
         bandW,
-        bandDriven: band,
+        // A panel took room from this fit, whoever asked for it (a document
+        // reopened with its panel open too), so closing the panel gives the
+        // page its full fit back.
+        bandDriven: band || bandW < el.clientWidth - 1,
       };
       // Opening or closing a panel does not change the viewer's own size
       // (panels float over it), so an automatic re-fit then has nothing to do
@@ -7336,6 +7342,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         zoomTo: (pct, options) => {
           const s = Number(pct) / 100;
           if (!Number.isFinite(s)) return;
+          if (options?.animate) dropSwipe(scrollerRef.current);
           if (options?.animate && glideZoomTo(s)) return;
           zoomToScale(s);
         },

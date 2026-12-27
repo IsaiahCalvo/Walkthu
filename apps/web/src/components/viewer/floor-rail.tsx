@@ -680,6 +680,7 @@ export function FloorRail({
             pinnedTools
             panelState={{ open: !isCollapsed, panel: activeTab }}
             onApplyPanel={applyPanel}
+            bandBelow={hasFootAccount && !isCollapsed}
           >
             {footerAction}
           </RailFootButtons>

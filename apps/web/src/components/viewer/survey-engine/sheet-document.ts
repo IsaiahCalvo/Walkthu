@@ -70,6 +70,8 @@ export type SheetDocumentInput = {
   fingerprint: string;
   /** False keeps no small pictures of the pages on this device. */
   keepPreviews?: boolean;
+  /** Told a file page's size, its own /Rotate applied, when the page is read. */
+  onFilePageSize?: (floorId: string, sourcePageIndex: number, size: { width: number; height: number }) => void;
 };
 
 export type SheetDocument = PdfDocLike & {
@@ -274,6 +276,7 @@ export function createSheetDocument({
   floorImages = new Map(),
   fingerprint,
   keepPreviews = true,
+  onFilePageSize,
 }: SheetDocumentInput): SheetDocument {
   const specs = pages.slice();
   const cache = new Map<number, Promise<PdfPageLike>>();
@@ -300,11 +303,18 @@ export function createSheetDocument({
       const image = floorImages.get(spec.floorId) ?? null;
       const width = (image?.width ?? 816) * IMAGE_PT_PER_PX;
       const height = (image?.height ?? 1056) * IMAGE_PT_PER_PX;
+      if (image) onFilePageSize?.(spec.floorId, 0, { width, height });
       return Promise.resolve(makeDrawnPage(pageNumber, width, height, turn, image));
     }
     const doc = floorDocs.get(spec.floorId);
     if (!doc) return Promise.reject(new Error(`Floor ${spec.floorId} is not open`));
-    return doc.getPage(spec.sourcePageIndex + 1).then((page) => wrapPdfPage(page, pageNumber, turn));
+    return doc.getPage(spec.sourcePageIndex + 1).then((page) => {
+      if (onFilePageSize) {
+        const { width, height } = page.getViewport({ scale: 1 });
+        onFilePageSize(spec.floorId, spec.sourcePageIndex, { width, height });
+      }
+      return wrapPdfPage(page, pageNumber, turn);
+    });
   };
 
   return {

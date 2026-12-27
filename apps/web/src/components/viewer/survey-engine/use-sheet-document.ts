@@ -15,6 +15,7 @@ import { forgetPdfPassword, isPdfPasswordError, pdfPasswordFor, rememberPdfPassw
 import type { FloorAssetRecord, FloorRecord } from "@/lib/walkthroughs";
 import { resolveActiveFloorAsset } from "../floor-rail-model";
 import type { AddedPage } from "../page-order-display";
+import { noteRailPageShape } from "../rail-page-shapes";
 import { isAddedPageIndex } from "@/lib/page-order";
 import { openFloorPdf } from "./pdf-source";
 import {
@@ -368,7 +369,7 @@ export function useSheetDocument({
     const fingerprint = pages
       .map((spec) => `${spec.key}@${spec.turn ?? 0}`)
       .join("|");
-    return createSheetDocument({ pages, floorDocs: docs, floorImages: images, fingerprint, keepPreviews });
+    return createSheetDocument({ pages, floorDocs: docs, floorImages: images, fingerprint, keepPreviews, onFilePageSize: noteRailPageShape });
   }, [docs, images, keepPreviews, specs, states]);
 
   return { document, states, failures, retry };

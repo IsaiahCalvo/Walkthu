@@ -21,7 +21,8 @@ import "./rail-foot.css";
 // The foot of the desk's left rail, as Survey's (PDFSidebar.jsx, KAL-999):
 // Toolbars and Keyboard shortcuts, then, under a line, History and your
 // picture with the save dot. With a panel open, History and the picture sit in
-// one band across the rail and the panel; RailFootFlip glides them there.
+// one band across the rail and the panel: RailFootFlip glides History there, and
+// everything else holds still.
 
 export type RailPanelState = { open: boolean; panel: string };
 
@@ -57,6 +58,7 @@ export function RailFootButtons({
   pinnedTools,
   panelState,
   onApplyPanel,
+  bandBelow,
   children,
 }: {
   /** The walk has a tool bar to hide (not a read-only link). */
@@ -64,10 +66,13 @@ export function RailFootButtons({
   pinnedTools: boolean;
   panelState: RailPanelState;
   onApplyPanel: (next: RailPanelState) => void;
+  /** A panel is open, so the picture and History below are one row, not a stack. */
+  bandBelow: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div data-rail-foot-actions="" className="shrink-0 bg-[var(--bg-chrome)] px-2 pb-2">
+    // The rail keeps the stack's room (RailFootFlip), so these buttons hold still.
+    <div data-rail-foot-actions="" className={`shrink-0 bg-[var(--bg-chrome)] px-2 ${bandBelow ? "pb-[calc(8px+var(--rail-foot-hold,40px))]" : "pb-2"}`}>
       {toolbars ? (
         <ToolbarsMenu
           pinnedToolsOn={pinnedTools}
@@ -220,7 +225,7 @@ export function RailFootAccount({
   ) : (
     <div
       data-presence-footer="collapsed"
-      className="flex shrink-0 flex-col items-center gap-2.5 border-t border-[var(--rule)] bg-[var(--bg-chrome)] px-1.5 py-2.5"
+      className="flex shrink-0 flex-col items-center gap-2.5 border-t border-[var(--rule)] bg-[var(--bg-chrome)] px-1.5 pt-2.5 pb-2"
     >
       {historyButton}
       {picture}
