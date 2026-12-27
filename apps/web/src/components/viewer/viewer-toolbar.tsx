@@ -1319,7 +1319,8 @@ export function ViewerToolbar({
       // Phone with the tools in the left rail: the bar is one row, as
       // Survey's phone header (markup-chrome.css).
       data-tools-in-rail={toolsInRail ? "" : undefined}
-      className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
+      // mobile-pdf-header: Survey's own cards (RailFlyout.jsx) stay below it.
+      className={`viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]${activeViewer.isActive ? " mobile-pdf-header" : ""}`}
     >
       {/* On a computer the two sides share the room, so the tools stand in the
           middle and hold still when the recording buttons come and go. */}

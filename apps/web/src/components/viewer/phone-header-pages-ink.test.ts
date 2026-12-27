@@ -17,3 +17,21 @@ describe("the phone header's page chevrons (Survey mobilePdfViewer.css .mobile-p
     expect(css).toMatch(/@media \(max-width: 353px\)\s*\{\s*\.phone-header-pages:not\(:has\(\.phone-header-pages__nav:enabled\)\) \.phone-header-pages__nav\s*\{\s*display: none;/);
   });
 });
+
+describe("the phone's View card", () => {
+  it("never clips the Paper, Lines and Grid cards it opens", () => {
+    const at = css.indexOf(".phone-header-pages__menu[data-view] {");
+    const view = css.slice(at, css.indexOf("\n}", at));
+    expect(view).toContain("transform: none;");
+    expect(view).toContain("margin-inline: auto;");
+  });
+
+  it("gives Survey's cards the bars they stop at", () => {
+    const read = (name: string) => readFileSync(path.resolve(__dirname, name), "utf8");
+    const card = readFileSync(path.resolve(__dirname, "../../vendor/survey-viewer/src/components/RailFlyout.jsx"), "utf8");
+    expect(card).toContain("querySelector('.mobile-pdf-dock')");
+    expect(card).toContain("querySelector('.mobile-pdf-header')");
+    expect(read("phone-viewer-dock.tsx")).toContain('className="phone-viewer-dock mobile-pdf-dock"');
+    expect(read("viewer-toolbar.tsx")).toContain(" mobile-pdf-header");
+  });
+});
