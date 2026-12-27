@@ -1205,7 +1205,9 @@ export function StrokeLayer({
     [addedPages, floors, pageCount],
   );
   const pageNumberOf = useCallback(
-    (pageKey: string) => (pagePositions?.get(pageKey) ?? pages.findIndex((page) => page.pageKey === pageKey)) + 1,
+    // A deleted page is still in the file, so it has a key but no number.
+    (pageKey: string) =>
+      (pagePositions ? pagePositions.get(pageKey) ?? -1 : pages.findIndex((page) => page.pageKey === pageKey)) + 1,
     [pagePositions, pages],
   );
   // One "No scale set" chip on screen, for the current page (#678).
@@ -1385,8 +1387,8 @@ export function StrokeLayer({
           .filter((annotation) => annotationPageKey(annotation) === source && markCanCopy(annotation.stroke))
           .map((annotation) => ({ kind: annotation.kind, stroke: annotation.stroke as CanonicalAnnotationStroke }));
         if (!source || marks.length === 0) return;
-        const landing = pages.filter(({ pageKey }, index) =>
-          pageKey !== source && pageNumbers.has((pagePositions?.get(pageKey) ?? index) + 1));
+        const landing = pages.filter(({ pageKey }) =>
+          pageKey !== source && pageNumbers.has(pageNumberOf(pageKey)));
         // The pick stays where it is; one undo takes every copy away.
         void createAll(
           landing.flatMap(({ pageKey }) =>
@@ -1513,7 +1515,7 @@ export function StrokeLayer({
       handlePartialErase,
       handleStrokeFinalized,
       handleStrokeUpdated,
-      pagePositions,
+      pageNumberOf,
       pages,
       pickNewMarks,
       settleTool,
@@ -2057,9 +2059,10 @@ export function StrokeLayer({
         }
       }
       // A step of its own, so it reads the marks that just loaded.
-      setScaleStep({ scale, resetOwn, pageKeys: new Set(everyPage ? pages.map((page) => page.pageKey) : [pageKey]), line, groupId });
+      const shown = pages.map((page) => page.pageKey).filter((key) => pageNumberOf(key) > 0);
+      setScaleStep({ scale, resetOwn, pageKeys: new Set(everyPage ? shown : [pageKey]), line, groupId });
     },
-    [commitViewerHistory, defaultScale, loadAllAnnotations, pages, setHistoryError, walkthroughId],
+    [commitViewerHistory, defaultScale, loadAllAnnotations, pageNumberOf, pages, setHistoryError, walkthroughId],
   );
   useEffect(() => {
     if (!scaleStep || appliedScaleStepRef.current === scaleStep) return;
