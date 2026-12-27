@@ -37,6 +37,8 @@ import {
   ptToPagePx,
   type LineStyleOption,
 } from "./markup-style-controls";
+import { TextAlignGlyph } from "@/vendor/survey-viewer/src/components/TextAlignGrid";
+import { textAlignButtonLabel } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { MaskedToolIcon } from "./masked-tool-icon";
 import {
   ERASER_SIZES,
@@ -53,7 +55,7 @@ import { SheetSection } from "./phone-tool-sheet-controls";
 import type { useSelectionMode } from "./selection/selection-mode";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { MIN_STROKE_OPACITY } from "./suite-opacity";
-import { ALIGNS, AlignGlyph, FLAGS } from "./text-tool-settings";
+import { FLAGS } from "./text-tool-settings";
 import { useExitPresence, leavingProps } from "./use-exit-presence";
 
 function Divider() {
@@ -211,7 +213,6 @@ function TypingStrip({ binding }: { binding: ToolSheetBinding }) {
   const [aligning, setAligning] = useState(false);
   const format = values.textFormat;
   const sizePt = values.widthPx === null ? null : pagePxToPt(values.widthPx);
-  const align = ALIGNS.find((option) => option.value === format?.textAlign) ?? ALIGNS[0];
   return (
     <>
       <button
@@ -256,12 +257,12 @@ function TypingStrip({ binding }: { binding: ToolSheetBinding }) {
       <button
         type="button"
         className="phone-strip__align"
-        aria-label="Text alignment"
+        aria-label={textAlignButtonLabel(format?.textAlign, format?.verticalAlign, values.mixed?.align)}
         aria-haspopup="dialog"
         aria-expanded={aligning}
         onClick={() => setAligning((open) => !open)}
       >
-        <AlignGlyph d={align.d} size={12} />
+        <TextAlignGlyph textAlign={format?.textAlign} verticalAlign={format?.verticalAlign} mixed={values.mixed?.align} size={12} />
       </button>
       {typeof document !== "undefined"
         ? createPortal(

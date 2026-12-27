@@ -49,7 +49,7 @@ export function useGroupSheetBinding(group: GroupStyle | null, onStyle: OnStyle)
   const { look, words, ends } = group;
   if (words) {
     return pickedToolSheetBinding(
-      { kind: "pen", color: words.color, opacity: words.opacity, widthPx: words.fontSizePx, fontSizePx: words.fontSizePx, textKind: words.kind, textFormat: words.format },
+      { kind: "pen", color: words.color, opacity: words.opacity, widthPx: words.fontSizePx, fontSizePx: words.fontSizePx, textKind: words.kind, textFormat: words.format, alignMixed: words.alignMixed, canMoveUpDown: words.canMoveUpDown },
       words.kind,
       (patch, meta) => onStyle(patch, { phase: meta?.phase, several: "words" }),
       true,

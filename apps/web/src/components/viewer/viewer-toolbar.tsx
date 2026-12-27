@@ -1475,6 +1475,7 @@ function StrokeStyleFlyout({
           opacity={selectedStyle.opacity ?? 1}
           fontSizePx={selectedStyle.fontSizePx ?? selectedStyle.widthPx}
           format={selectedStyle.textFormat}
+          canMoveUpDown={selectedStyle.canMoveUpDown}
           onInk={applyInk}
           onFontSize={(fontSizePx) => applyInk({ fontSizePx })}
           onFormat={(textFormat, meta) => applyInk({ textFormat }, meta)}

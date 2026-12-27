@@ -15,8 +15,10 @@ import {
   newTextBoxSizePx,
   textBoxRingFrame,
   textBoxSizeForContent,
+  textCanMoveUpDown,
   withFittedTextBoxHeight,
   withHuggedTextBox,
+  withRefittedTextBox,
 } from "./text-box-layout";
 
 describe("text-box-layout (#507)", () => {
@@ -356,5 +358,43 @@ describe("Survey's line steps", () => {
     expect(typed({})).toMatch(/^18\.7\d*px 8px 0px$/);
     expect(typed({ format: { borderColor: "#ff0000" } })).toBe("8px 8px 8px");
     expect(parseFloat(typed({ format: { borderColor: "#ff0000", verticalAlign: "bottom" } }))).toBeCloseTo(60 - 8 - 22.6);
+  });
+});
+
+describe("where the words sit in their box", () => {
+  const boxed = (kind: "text" | "callout", height: number, options: { value?: string; fontSizePx?: number; verticalAlign?: "top" | "middle" | "bottom" } = {}) => {
+    const { value = "A\nB\nC", fontSizePx = 20, verticalAlign } = options;
+    const points = boxRing(100, 100, 200, height, 1000, 800);
+    return {
+      points, geometry: { type: "centerline" as const, segments: [points] }, color: "#000000", opacity: 1, widthPx: 1,
+      text: { kind, value, fontSizePx, format: verticalAlign && { verticalAlign } },
+    } satisfies CanonicalAnnotationStroke;
+  };
+  const snug = (kind: "text" | "callout", options: Parameters<typeof boxed>[2] = {}) => {
+    const { value, fontSizePx, format } = boxed(kind, 1, options).text;
+    return measureTextBoxHeightPx({ kind, value, fontSizePx, format, boxWidthPx: 200 });
+  };
+  const heightOf = (stroke: CanonicalAnnotationStroke) => {
+    if (stroke.geometry?.type !== "centerline") throw new Error("not a box");
+    return textBoxRingFrame(stroke.geometry.segments[0]!, 1000, 800)!.h;
+  };
+
+  it.each([["text", "top"], ["text", "middle"], ["text", "bottom"], ["callout", "middle"], ["callout", "top"]] as const)(
+    "a %s box snug at the %s has no room, a taller one has",
+    (kind, verticalAlign) => {
+      const height = snug(kind, { verticalAlign });
+      expect(textCanMoveUpDown(boxed(kind, height, { verticalAlign }), 1000, 800)).toBe(false);
+      expect(textCanMoveUpDown(boxed(kind, height + 60, { verticalAlign }), 1000, 800)).toBe(true);
+    },
+  );
+
+  it("a new font size keeps a snug box snug and never draws in a taller one", () => {
+    const [small, large] = [snug("text"), snug("text", { fontSizePx: 30 })];
+    const sized = (height: number, from: number, to: number) =>
+      heightOf(withRefittedTextBox(boxed("text", height, { fontSizePx: from }), boxed("text", height, { fontSizePx: to }), 1000, 800));
+    expect(sized(small, 20, 30)).toBeCloseTo(large);
+    expect(sized(large, 30, 20)).toBeCloseTo(small);
+    expect(sized(large + 50, 30, 20)).toBeCloseTo(large + 50);
+    expect(sized(small + 5, 20, 30)).toBeCloseTo(large);
   });
 });

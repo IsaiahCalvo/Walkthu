@@ -135,7 +135,7 @@ export type TextFormatPatch = Partial<
   cloudIntensity?: number | null;
 };
 
-/** Applies a change and drops defaults; undefined when nothing is left. */
+/** Applies a change and drops defaults (all but "top"); undefined when nothing is left. */
 export function patchTextFormat(
   current: TextFormat | undefined,
   patch: TextFormatPatch,
@@ -151,10 +151,8 @@ export function patchTextFormat(
     else if ((TEXT_ALIGNS as readonly string[]).includes(patch.textAlign)) next.textAlign = patch.textAlign;
   }
   if (patch.verticalAlign !== undefined) {
-    if (patch.verticalAlign === "top") delete next.verticalAlign;
-    else if (patch.verticalAlign === "middle" || patch.verticalAlign === "bottom") {
-      next.verticalAlign = patch.verticalAlign;
-    }
+    // "top" is kept: a callout with no value means the middle in Survey and in the Callout tool's own style.
+    if (["top", "middle", "bottom"].includes(patch.verticalAlign)) next.verticalAlign = patch.verticalAlign;
   }
   if (patch.fontFamily !== undefined) {
     const resolved = LEGACY_FONT_ALIASES[patch.fontFamily] ?? patch.fontFamily;

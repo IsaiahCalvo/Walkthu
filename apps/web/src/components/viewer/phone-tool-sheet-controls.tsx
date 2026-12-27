@@ -498,6 +498,7 @@ export type SegmentOption<T extends string> = {
   ariaLabel?: string;
   preview?: ReactNode;
   style?: CSSProperties;
+  disabled?: boolean;
 };
 
 /**
@@ -540,6 +541,7 @@ export function SheetSegmented<T extends string>({
             aria-label={option.ariaLabel}
             className={on ? "is-active" : ""}
             style={option.style}
+            disabled={option.disabled}
             onClick={() => onChange(option.value)}
           >
             {option.preview}
