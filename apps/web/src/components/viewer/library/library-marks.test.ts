@@ -127,6 +127,12 @@ describe("a mark in the library", () => {
     if (was.counter) expect(counter).toMatchObject({ seriesId: "series-1", displayNumber: 4, seriesName: "Doors", pointerAngle: 225 });
   });
 
+  it.each(["top", "middle", "bottom"] as const)("keeps a callout's words at the %s", async (verticalAlign) => {
+    const box = mark(boxRing(200, 200, 100, 80), { text: { kind: "callout", value: "See", fontSizePx: 16, format: { verticalAlign } } });
+    const { placed } = await there([{ kind: "pen", stroke: withCalloutLeader(box.stroke, at(100, 120), page.width, page.height, at(160, 170)) }]);
+    expect(placed.marks[0]!.stroke.text!.format).toMatchObject({ verticalAlign });
+  });
+
   it("keeps a callout's box, bend and tip", async () => {
     const box = mark(boxRing(200, 200, 100, 40), {
       widthPx: 1, opacity: 1,
@@ -136,7 +142,8 @@ describe("a mark in the library", () => {
     const { payload, placed } = await there([{ kind: "pen", stroke }]);
     expect(payload.items[0]!.kind).toBe("callout");
     const back = placed.marks[0]!.stroke;
-    expect(back.text).toEqual(stroke.text);
+    // It is drawn at the top, and comes back saying so.
+    expect(back.text).toEqual({ ...stroke.text, format: { ...stroke.text!.format, verticalAlign: "top" } });
     if (back.geometry?.type !== "centerline" || stroke.geometry?.type !== "centerline") throw new Error("not a callout");
     near(back.geometry.segments[0]!, stroke.geometry.segments[0]!);
     near(back.geometry.segments[1]!, stroke.geometry.segments[1]!, 0.5);

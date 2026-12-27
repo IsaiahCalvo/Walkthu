@@ -375,6 +375,7 @@ function calloutItem(stroke: CanonicalAnnotationStroke, points: Point[], page: P
         underline: Boolean(format?.underline),
         strikethrough: Boolean(format?.strike),
         textAlign: format?.textAlign ?? "left",
+        verticalAlign: format?.verticalAlign ?? "top",
         wrapWords: true,
       },
     },

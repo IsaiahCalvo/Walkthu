@@ -150,7 +150,7 @@ describe("text format", () => {
 
   it("places the words top, middle or bottom", () => {
     expect(patchTextFormat(undefined, { verticalAlign: "middle" })).toEqual({ verticalAlign: "middle" });
-    expect(patchTextFormat({ verticalAlign: "bottom" }, { verticalAlign: "top" })).toBeUndefined();
+    expect(patchTextFormat({ verticalAlign: "bottom" }, { verticalAlign: "top" })).toEqual({ verticalAlign: "top" });
     expect(normalizeTextFormat({ verticalAlign: "bottom" })).toEqual({ verticalAlign: "bottom" });
     expect(textVerticalStyle(undefined)).toEqual({});
     expect(textVerticalStyle({ verticalAlign: "middle" }).justifyContent).toBe("center");

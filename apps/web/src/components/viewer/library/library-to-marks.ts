@@ -13,6 +13,7 @@ import {
 } from "@/lib/annotation-mutation";
 import { planLibraryPlacement } from "@/vendor/survey-viewer/src/markLibrary/markLibraryModel.js";
 import { lineStyleForDash } from "@/vendor/survey-viewer/src/utils/lineStyleOptions.js";
+import { textAlignRow } from "@/vendor/survey-viewer/src/utils/textAlignGrid";
 import { getLineEndpoints } from "@/vendor/survey-viewer/src/utils/svgBoundingBox.js";
 import { ptToPagePx } from "../markup-units";
 import { withCalloutLeader } from "../stroke-layer/callout-leader";
@@ -394,6 +395,8 @@ function calloutStroke(callout: Record<string, unknown>, page: PageSizePt, dx: n
     ...(style.strikethrough ? { strike: true } : {}),
     ...fontOf(style.fontFamily ?? "Arial"),
     ...alignOf(style.textAlign),
+    // Survey: a callout with no value has its words in the middle.
+    verticalAlign: textAlignRow(style.verticalAlign, "middle"),
     ...(arrowhead(style.arrowheadStyle) && style.arrowheadStyle !== "solidTriangle" ? { arrowheadStyle: text(style.arrowheadStyle) } : {}),
     borderColor: border?.hex ?? words.hex,
     borderOpacity: border ? Math.min(1, Math.max(0.2, number(style.borderOpacity, 1))) : 0,
