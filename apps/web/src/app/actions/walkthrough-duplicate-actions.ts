@@ -68,12 +68,18 @@ async function readSourceRows(
         .order("id")
         .range(start, end),
     ),
-    supabase
-      .from("notes")
-      .select("node_id,floor_id,drawing_path,created_during_recording_id")
-      .eq("walkthrough_id", walkthroughId)
-      .is("deleted_at", null)
-      .not("drawing_path", "is", null),
+    readCuePages<{
+      node_id: string | null; floor_id: string | null; drawing_path: string; created_during_recording_id: string | null;
+    }>((start, end) =>
+      supabase
+        .from("notes")
+        .select("node_id,floor_id,drawing_path,created_during_recording_id")
+        .eq("walkthrough_id", walkthroughId)
+        .is("deleted_at", null)
+        .not("drawing_path", "is", null)
+        .order("id")
+        .range(start, end),
+    ),
     supabase
       .from("node_types")
       .select("id,icon_storage_path")

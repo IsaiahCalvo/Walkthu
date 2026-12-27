@@ -372,6 +372,7 @@ import {
   toPtPoints,
   measureKindForTool,
   openToolRow,
+  measureOnLandingScale,
   measuredValuePt,
   measurementStroke,
   pageMeasureScale,
@@ -1252,11 +1253,18 @@ export function StrokeLayer({
     },
     [activeTool, armViewerTool],
   );
+  // The scale of the page a copy or a library item lands on, read when it lands.
+  const landingScaleRef = useRef<(pageKey: string) => MeasureScale | null>(() => null);
+  const [pagesCopy, setPagesCopy] = useState<{
+    targets: readonly AnnotationRecord[];
+    target: { pageKey: string; pageNumbers?: readonly number[] };
+  } | null>(null);
+  const appliedPagesCopyRef = useRef<typeof pagesCopy>(null);
   const runMarkCommand = useCallback(
     (
       command: MarkCommand,
       targets: readonly AnnotationRecord[],
-      target?: { pageKey: string; at?: StrokePoint | null; pageNumbers?: readonly number[] },
+      target?: { pageKey: string; at?: StrokePoint | null; pageNumbers?: readonly number[]; loaded?: boolean },
       copies?: readonly CopiedMark[],
     ) => {
       const pageOf = (pageKey: string | undefined) =>
@@ -1282,7 +1290,10 @@ export function StrokeLayer({
               points: mark.stroke.points,
               pointerId: -1,
               // A copy of a locked mark is free to move.
-              shapeStroke: { ...mark.stroke, locked: undefined } as AnnotationStroke,
+              shapeStroke: {
+                ...measureOnLandingScale(mark.stroke, landingScaleRef.current(page.pageKey)),
+                locked: undefined,
+              } as AnnotationStroke,
             },
             { historyGroupId, onShown: (id) => shown.push(id) },
           ));
@@ -1386,7 +1397,16 @@ export function StrokeLayer({
         const marks = saved
           .filter((annotation) => annotationPageKey(annotation) === source && markCanCopy(annotation.stroke))
           .map((annotation) => ({ kind: annotation.kind, stroke: annotation.stroke as CanonicalAnnotationStroke }));
-        if (!source || marks.length === 0) return;
+        if (!source || !target || marks.length === 0) return;
+        // A measurement reads in the scale of the page it lands on, and a page
+        // not seen yet has not told its scale.
+        if (!target.loaded && marks.some((mark) => mark.stroke.measure && !mark.stroke.measure.ownScale)) {
+          void loadAllAnnotations().then(
+            () => setPagesCopy({ targets, target }),
+            () => setHistoryError({ message: "Couldn’t reach the other pages. Nothing was copied.", retryable: false }),
+          );
+          return;
+        }
         const landing = pages.filter(({ pageKey }) =>
           pageKey !== source && pageNumbers.has(pageNumberOf(pageKey)));
         // The pick stays where it is; one undo takes every copy away.
@@ -1513,6 +1533,7 @@ export function StrokeLayer({
       effectiveByPage,
       handleDeleteAnnotations,
       handlePartialErase,
+      loadAllAnnotations,
       handleStrokeFinalized,
       handleStrokeUpdated,
       pageNumberOf,
@@ -1810,8 +1831,6 @@ export function StrokeLayer({
     },
     update: handleStrokeUpdated,
   });
-  // What a library item needs of the page it lands on, read when it lands.
-  const landingScaleRef = useRef<(pageKey: string) => MeasureScale | null>(() => null);
   const placeHeldMark = useCallback(
     (held: HeldMark, spot: PageSpot) => {
       if (held.kind === "library") {
@@ -2023,6 +2042,12 @@ export function StrokeLayer({
   useEffect(() => {
     landingScaleRef.current = scaleOfPage;
   });
+  useEffect(() => {
+    // A step of its own, so it reads the scales that just loaded.
+    if (!pagesCopy || appliedPagesCopyRef.current === pagesCopy) return;
+    appliedPagesCopyRef.current = pagesCopy;
+    runMarkCommand("apply-to-pages", pagesCopy.targets, { ...pagesCopy.target, loaded: true });
+  }, [pagesCopy, runMarkCommand]);
   const [scaleStep, setScaleStep] = useState<{
     scale: MeasureScale;
     resetOwn: boolean;

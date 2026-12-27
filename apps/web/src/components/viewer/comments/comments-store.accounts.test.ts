@@ -33,7 +33,7 @@ vi.mock("@/utils/supabase/client", () => ({
     },
     from: () => ({
       select() { return this; }, eq() { return this; }, order() { return this; },
-      limit() { return list(user); },
+      range() { return list(user); },
       in(_column: string, ids: string[]) { return changedRows(user, ids); },
     }),
     rpc(fn: string, args: Record<string, unknown>) {

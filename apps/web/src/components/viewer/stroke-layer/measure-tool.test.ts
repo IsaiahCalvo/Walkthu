@@ -3,6 +3,7 @@ import { measureReading } from "@/lib/measure/survey-measure";
 import { scaleFromPreset } from "@/lib/measure/measure-scale";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import {
+  measureOnLandingScale,
   measuredValuePt,
   measurementStroke,
   pageMeasureScale,
@@ -157,5 +158,18 @@ describe("measure tool", () => {
     expect(changes[0]!.stroke.measure!.depth).toBeCloseTo(3.048, 3);
     const all = restampMeasurements([own, page], metric, { resetOwn: true });
     expect(all.map((change) => change.stroke.measure!.ownScale)).toEqual([undefined, undefined]);
+  });
+
+  it("reads a copy in the scale of the page it lands on, unless it has its own", () => {
+    const metric = scaleFromPreset("1:100")!;
+    const ring = [{ xPct: 0, yPct: 0 }, { xPct: 0.5, yPct: 0 }, { xPct: 0.5, yPct: 0.5 }];
+    const wall = measurementStroke({ kind: "wallArea", corners: ring, scale: quarter, depth: 10, ...style })!;
+    const landed = measureOnLandingScale(wall, metric);
+    expect(landed.measure!.scale).toEqual(metric);
+    expect(landed.measure!.depth).toBeCloseTo(3.048, 3);
+    const own = { ...wall, measure: { ...wall.measure!, ownScale: true } };
+    expect(measureOnLandingScale(own, metric)).toBe(own);
+    // A page with no scale of its own leaves the measurement as it reads.
+    expect(measureOnLandingScale(wall, null)).toBe(wall);
   });
 });

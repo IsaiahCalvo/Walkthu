@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   importedPdfAnnotationEditPageKey,
+  loadAnnotationsByPage,
   loadAnnotationsForPage,
   loadImportedPdfAnnotationEditsByAssetPage,
   mapImportedPdfAnnotationEditsByAssetPage,
@@ -39,6 +40,17 @@ describe("walkthrough detail annotations", () => {
     expect(query.eq).toHaveBeenCalledWith("floor_id", "floor-1");
     expect(query.is).toHaveBeenCalledWith("deleted_at", null);
     expect(query.order).toHaveBeenCalledWith("created_at", { ascending: true });
+  });
+
+  it("reads every mark of a page that holds more than Supabase answers at once", async () => {
+    const rows = Array.from({ length: 1_203 }, (_, i) => annotationRow({ id: `ann-${i}`, floor_id: "floor-1", page_index: 2 }));
+    const { supabase, query } = mockSupabase({ rows });
+    const page = { supabase, walkthroughId: "walkthrough-1", floorId: "floor-1", pageIndex: 2 };
+    expect(await loadAnnotationsForPage(page)).toHaveLength(1_203);
+    // Marks saved at the same moment keep one order, so none falls between two reads.
+    expect(query.order).toHaveBeenCalledWith("id", { ascending: true });
+    const byPage = await loadAnnotationsByPage({ supabase, walkthroughId: "walkthrough-1" });
+    expect(Object.values(byPage).flat()).toHaveLength(1_203);
   });
 
   it("supports the legacy all-floor page key without broadening the query", async () => {
@@ -174,7 +186,7 @@ describe("walkthrough detail annotations", () => {
       "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, copy_origin, revision, updated_at",
     );
     expect(query.eq).toHaveBeenCalledWith("walkthrough_id", WALKTHROUGH);
-    expect(query.limit).toHaveBeenCalledWith(10_001);
+    expect(query.range).toHaveBeenCalledWith(0, 999);
   });
 
   it("rejects the entire imported-edit snapshot on malformed or duplicate rows", () => {
@@ -263,14 +275,19 @@ function mockSupabase({
   rows: unknown[] | null;
   error?: unknown;
 }) {
-  const result = { data: rows, error };
-  const query: Record<string, unknown> & PromiseLike<typeof result> = {
+  // Supabase answers at most 1,000 rows, whatever is asked.
+  let at: [number, number] = [0, 1_000];
+  const result = () => ({ data: rows?.slice(...at).slice(0, 1_000) ?? null, error });
+  const query: Record<string, unknown> & PromiseLike<ReturnType<typeof result>> = {
     select: vi.fn(() => query),
     eq: vi.fn(() => query),
     is: vi.fn(() => query),
     order: vi.fn(() => query),
-    limit: vi.fn(() => query),
-    then: (resolve, reject) => Promise.resolve(result).then(resolve, reject),
+    range: vi.fn((from: number, to: number) => {
+      at = [from, to + 1];
+      return query;
+    }),
+    then: (resolve, reject) => Promise.resolve(result()).then(resolve, reject),
   };
   const supabase = {
     from: vi.fn(() => query),
