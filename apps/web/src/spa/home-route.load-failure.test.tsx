@@ -16,7 +16,7 @@ it("offers Try again when Home can't load, and loads again on a tap", async () =
   vi.stubGlobal("fetch", fetch);
   render(<HomeRoute user={{ id: "u1" } as CurrentUser} />);
 
-  expect((await screen.findByRole("alert")).textContent).toBe("Could not load your documents.");
+  expect((await screen.findByRole("alert")).textContent).toBe("Couldn’t load your documents.");
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("heading", { name: "Your guest link has ended" })).toBeTruthy();
   expect(fetch).toHaveBeenCalledTimes(2);

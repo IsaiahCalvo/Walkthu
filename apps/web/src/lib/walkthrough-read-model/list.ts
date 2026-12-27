@@ -1,7 +1,7 @@
 import { parsePageOrder, type PageRotationDegrees } from "@/lib/page-order";
 import { createClient } from "@/utils/supabase/server";
 import { loadWalkthroughDeletePermissions } from "./delete-permissions";
-import { pgrErrorFields } from "./errors";
+import { ListReadError, pgrErrorFields, readOnceSignedIn } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { loadHomeExtras } from "./home-extras";
 import { loadPageCounts } from "./page-counts";
@@ -55,18 +55,18 @@ export async function getWalkthroughsPage(
 
   let rows: WalkthroughHomeSummaryRow[];
   if (!trimmedQuery && !statusFilter) {
-    const { data: summaries, error } = await supabase.rpc(
+    const { data: summaries, error } = await readOnceSignedIn(() => supabase.rpc(
       "get_walkthrough_home_summary",
       {
         p_limit: rpcLimit,
         p_before_updated_at: cursor?.updatedAt ?? null,
         p_before_id: cursor?.id ?? null,
       },
-    );
+    ));
 
     if (error) {
       console.error("[getWalkthroughs:summary]", pgrErrorFields(error));
-      return emptyWalkthroughPage();
+      throw new ListReadError("documents");
     }
 
     rows = (summaries as WalkthroughHomeSummaryRow[] | null) ?? [];
@@ -87,7 +87,7 @@ export async function getWalkthroughsPage(
 
       if (error) {
         console.error("[getWalkthroughs:summary]", pgrErrorFields(error));
-        return emptyWalkthroughPage();
+        throw new ListReadError("documents");
       }
 
       const batchRows = (summaries as WalkthroughHomeSummaryRow[] | null) ?? [];

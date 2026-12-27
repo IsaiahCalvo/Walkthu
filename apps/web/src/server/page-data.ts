@@ -12,6 +12,7 @@ import {
 } from "@/lib/sign-in-email-cookie";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
+import { ListReadError } from "@/lib/walkthrough-read-model/errors";
 import {
   assemblePublicShareDetails,
   rowsFromPublicShareBundle,
@@ -36,6 +37,13 @@ export function sessionCheckUnavailable(): Response {
   return Response.json(
     { error: "session_check_unavailable" },
     { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "5" } },
+  );
+}
+
+export function listUnavailable(): Response {
+  return Response.json(
+    { error: "Couldn’t load your documents." },
+    { status: 503, headers: { "Cache-Control": "no-store" } },
   );
 }
 
@@ -110,11 +118,17 @@ export async function handleHomePageDataRequest(): Promise<Response> {
     return Response.json({ kind: "guest-ended" });
   }
 
-  const [verifiedUser, walkthroughPage, templates] = await Promise.all([
+  // Not an answer Home may show or keep: it stays on the last one (spa/pages.tsx).
+  const lists = await Promise.all([
     getCurrentUserProfile(),
     getWalkthroughsPage(),
     getTemplates(),
-  ]);
+  ]).catch((error: unknown) => {
+    if (error instanceof ListReadError) return null;
+    throw error;
+  });
+  if (!lists) return listUnavailable();
+  const [verifiedUser, walkthroughPage, templates] = lists;
   const user = verifiedUser ?? quickUser;
 
   return Response.json({

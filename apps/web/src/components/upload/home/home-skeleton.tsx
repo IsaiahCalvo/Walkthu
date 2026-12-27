@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { QUIET_LOADING_CONTINUITY_MS, resolveQuietLoadingDelay } from "@/components/skeleton/quiet-loading";
 import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 import {
+  BUTTON,
   DOCUMENT_EXPORT,
   LEDGER_HEAD,
   PHONE_PANEL,
@@ -72,12 +73,14 @@ function useSkeletonDelay(): { animationDelay: string } | undefined {
   return delay === null ? undefined : { animationDelay: `${delay}ms` };
 }
 
-export function HomeSkeleton({ preview: previewWanted = true }: { preview?: boolean }) {
+/** With `onRetry` the list could not be read: the menu and the title stay, as
+ * in Survey, and only the list's box says so (KAL-1018). */
+export function HomeSkeleton({ preview: previewWanted = true, onRetry }: { preview?: boolean; onRetry?: () => void }) {
   const wait = useSkeletonDelay();
   // The Preview shows beside the list on a desktop, as on the loaded
   // screen, and the rows take the columns they will have; a card too narrow
   // for it drops it by the same container query (globals.css home-docs).
-  const preview = !useHomePhone() && previewWanted;
+  const preview = !useHomePhone() && previewWanted && !onRetry;
   // The saved list size and columns (KAL-907 round 4), measured on the same
   // scroll box as the loaded list, so the rows land where these stand.
   const [density] = useHomeDensity();
@@ -91,7 +94,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
     <div className="flex h-full min-h-0 phone:flex-col" data-testid="home-skeleton">
       <EditorialSidebar
         section="home"
-        onChange={() => {}}
+        onChange={onRetry ?? noop}
         templateCount={0}
         walkthroughCount={0}
         loading
@@ -107,7 +110,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           {/* On a phone the header row above has the title and count. */}
           <div className={`${DOCUMENT_TITLE_ROW} phone:hidden`}>
             <h1 className={PAGE_TITLE}>Documents</h1>
-            <div className={DOCUMENT_COUNT} data-testid="home-skeleton-count">
+            <div className={`${DOCUMENT_COUNT} ${onRetry ? "invisible" : ""}`} data-testid="home-skeleton-count">
               <Skeleton label="Loading documents…" className="flex items-center" style={wait}>
                 <SkeletonBlock w={46} h={9} />
               </Skeleton>
@@ -131,7 +134,7 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           </div>
         </header>
         <section
-          aria-hidden="true"
+          aria-hidden={onRetry ? undefined : true}
           className={`home-card-glide relative mx-2 mb-2 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden ${PAGE_CARD} ${PHONE_PANEL} ${
             preview ? "desk:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]" : ""
           }`}
@@ -139,9 +142,14 @@ export function HomeSkeleton({ preview: previewWanted = true }: { preview?: bool
           data-testid="home-skeleton-card"
         >
           <div ref={listRef} className={`home-ledger-scroll min-h-0 min-w-0 overflow-hidden ${preview ? "border-r border-r-[var(--rule)] phone:border-r-0" : ""}`}>
-            <Skeleton label="Loading documents…" style={wait}>
+            {onRetry ? (
+              <div className="flex h-full flex-col items-center justify-center gap-3 px-5 text-center text-[13px] text-[var(--text-secondary)]">
+                <p role="alert">Couldn’t load your documents.</p>
+                <button type="button" className={BUTTON} onClick={onRetry}>Try again</button>
+              </div>
+            ) : <Skeleton label="Loading documents…" style={wait}>
               {density === "tiles" ? <SkeletonTiles /> : <SkeletonList columns={columns} density={rowDensity} />}
-            </Skeleton>
+            </Skeleton>}
           </div>
           {preview ? (
             <aside

@@ -309,7 +309,7 @@ describe("getWalkthroughs", () => {
     });
   });
 
-  it("returns an empty list when the summary RPC fails", async () => {
+  it("says it failed, never an empty list, when the summary RPC fails (KAL-1018)", async () => {
     mockSupabaseClient(null, {
       code: "PGRST202",
       message: "Could not find the function",
@@ -320,7 +320,7 @@ describe("getWalkthroughs", () => {
       .spyOn(console, "error")
       .mockImplementation(() => {});
 
-    await expect(getWalkthroughs()).resolves.toEqual([]);
+    await expect(getWalkthroughs()).rejects.toThrow("Could not read documents.");
 
     expect(createStorageUrlSigner).not.toHaveBeenCalled();
     expect(consoleError).toHaveBeenCalledWith(
