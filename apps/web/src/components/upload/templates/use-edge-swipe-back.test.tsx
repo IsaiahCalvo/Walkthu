@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   edgeSwipeCommitDistance,
   edgeSwipeSettleDuration,
+  HOME_TAB_AGAIN_EVENT,
   isEdgeSwipeClaim,
   shouldCompleteEdgeSwipe,
   useEdgeSwipeBack,
@@ -64,6 +65,16 @@ describe("edge swipe back (Survey's useMobileEdgeSwipeBack, KAL-933)", () => {
     touch("touchmove", 160, 305, 300);
     touch("touchend", 160, 305, 320);
     vi.runAllTimers();
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back when the tab it is on is pressed again (KAL-1018)", () => {
+    const onBack = vi.fn();
+    const { unmount } = render(<Screen onBack={onBack} />);
+    window.dispatchEvent(new Event(HOME_TAB_AGAIN_EVENT));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    unmount();
+    window.dispatchEvent(new Event(HOME_TAB_AGAIN_EVENT));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
