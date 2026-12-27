@@ -144,7 +144,8 @@ describe("on a phone", () => {
     expect(hubOpen()).toBe(true);
     expect(hub().hidden).toBe(false);
     expect(pill().getAttribute("aria-expanded")).toBe("true");
-    expect(pill().hasAttribute("data-open")).toBe(true);
+    // No highlight, as Survey's dock (owner 2026-10-01).
+    expect(pill().hasAttribute("data-open")).toBe(false);
     await press(pill());
     expect(hubOpen()).toBe(false);
     expect(pill().getAttribute("aria-expanded")).toBe("false");

@@ -15,6 +15,11 @@ export const EDGE_SWIPE_CLAIM_PX = 12;
 export const EDGE_SWIPE_MAX_SETTLE_MS = 540;
 export const EDGE_SWIPE_EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
 
+// Pressing the bar's tab you are already on goes back to its list, as an
+// iPhone's own tab bars do and as Survey (home/useMobileEdgeSwipeBack.js).
+// PhoneHomeTabs sends this; the open screen hears it.
+export const HOME_TAB_AGAIN_EVENT = "walkthru:home-tab-again";
+
 type Gesture = { startX: number; startY: number; x: number; y: number };
 
 export function edgeSwipeCommitDistance(viewportWidth: number): number {
@@ -87,6 +92,13 @@ export function useEdgeSwipeBack({
   useEffect(() => {
     onBackRef.current = onBack;
   }, [onBack]);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const back = () => onBackRef.current();
+    window.addEventListener(HOME_TAB_AGAIN_EVENT, back);
+    return () => window.removeEventListener(HOME_TAB_AGAIN_EVENT, back);
+  }, [enabled]);
 
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return;

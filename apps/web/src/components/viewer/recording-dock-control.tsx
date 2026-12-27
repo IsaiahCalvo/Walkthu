@@ -87,9 +87,11 @@ export function RecordingDockControl({
   if (isRecording) state = isPaused ? "paused" : "recording";
   else if (recordingElsewhere) state = "elsewhere";
 
+  // The phone app records without a pause: say only what the menu offers.
+  const canPause = Boolean(onPause && onResume);
   const label =
-    state === "recording" ? "Recording. Pause or stop"
-      : state === "paused" ? "Recording paused. Resume or stop"
+    state === "recording" ? (canPause ? "Recording. Pause or stop" : "Recording. Stop")
+      : state === "paused" ? (canPause ? "Recording paused. Resume or stop" : "Recording paused. Stop")
         : state === "elsewhere" ? "Recording on another screen"
           : isUploading ? "Saving the recording"
             : otherDevices.length > 0 ? "Start recording here too" : "Start recording";

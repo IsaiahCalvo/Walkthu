@@ -119,12 +119,15 @@ describe("StrokeLayer layers", () => {
     expect(document.querySelector(`[data-annotation-id="${orphan}"]`)).not.toBeNull();
   });
 
-  it("loads the saved marks of a locked document, and keeps a hidden layer hidden (KAL-1001)", async () => {
+  it.each([
+    ["a locked document (KAL-1001)", { locked: true }],
+    ["a document a Viewer invite shared (KAL-1018)", { invite: true }],
+  ])("loads the saved marks of %s, and keeps a hidden layer hidden", async (_name, why) => {
     const shown = "11111111-1111-4111-8111-111111111111";
     const hidden = "22222222-2222-4222-8222-222222222222";
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ annotations: [mark(shown), mark(hidden, "layer-1")] })));
     render(
-      <ViewerModeProvider value={{ mode: "readonly", locked: true }}>
+      <ViewerModeProvider value={{ mode: "readonly", ...why }}>
         <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
           <div data-testid="viewer-viewport">
             <div data-page-key="floor-1:0" />

@@ -73,4 +73,18 @@ describe("tooltip host on a device with no hover", () => {
     home.focus();
     expect(chipOpen()).toBe(true);
   });
+
+  it("shows none when typing on a phone hands focus back to a button", () => {
+    setHover(false);
+    pointer("pointerdown", document.body, "touch");
+    pointer("pointerup", document.body, "touch");
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    document.documentElement.setAttribute("data-focus-ring", "keyboard");
+    home.focus();
+    expect(chipOpen()).toBe(false);
+    home.blur();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    home.focus();
+    expect(chipOpen()).toBe(true);
+  });
 });

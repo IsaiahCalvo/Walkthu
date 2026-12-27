@@ -136,7 +136,9 @@ export function AudioPlayer({
           else onSourceUnavailable?.();
         }}
         header={
-          <div className="flex min-h-5 items-center justify-end">
+          // On touch the 44px cross reaches down over the end of the wave, so
+          // its row takes no more height and Play stays in a short pop-up.
+          <div className="relative z-[1] flex min-h-5 items-center justify-end phone:-mb-4 pointer-coarse:-mb-4">
             <WalkthroughSessionBadge startedAt={item.createdDuringRecordingStartedAt} className="mr-auto" />
             {onDelete ? (
               <button

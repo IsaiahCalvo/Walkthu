@@ -274,6 +274,7 @@ import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { hiddenLayerIds, isOnHiddenLayer, resolveLayerId, setLayerVisible } from "@/lib/annotation-layers";
 import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
+import { getPagePins } from "../comments/page-pins-store";
 import { styleForTool, textLineKind, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import { turnPoint } from "../selection/rotation";
 import { RotationHandle } from "../selection/rotation-handle";
@@ -599,8 +600,10 @@ export function StrokeLayer({
   annotationsByPage,
 }: StrokeLayerProps) {
   const isReadonly = useIsReadonly();
-  // A locked document takes no edits, but its saved marks and layers still load.
-  const locked = useViewerMode().locked === true;
+  // A locked document, or one a Viewer invite shared, takes no edits, but its
+  // saved marks and layers still load. A public link brings its marks along.
+  const { locked, invite } = useViewerMode();
+  const loadsSavedMarks = !isReadonly || locked === true || invite === true;
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
     !isReadonly &&
@@ -654,7 +657,7 @@ export function StrokeLayer({
   } = useStrokeAnnotationState(annotationsByPage, {
     walkthroughId,
     // A no-account file opens with every mark it has; there is no server copy.
-    lazyLoad: (!isReadonly || locked) && !isDeviceWalkthrough(walkthroughId),
+    lazyLoad: loadsSavedMarks && !isDeviceWalkthrough(walkthroughId),
   });
   const effectiveByPage = useNumberedCounters({
     walkthroughId,
@@ -730,7 +733,7 @@ export function StrokeLayer({
 
   // Layers (Nightly): marks on hidden layers are not drawn and can't be
   // picked; new marks go on the active layer; the page picture fades.
-  const layersOn = useWebFeatureOn("layers") && (!isReadonly || locked);
+  const layersOn = useWebFeatureOn("layers") && loadsSavedMarks;
   const layerSnapshot = useLayers(walkthroughId, layersOn);
   const hiddenLayers = useMemo(
     () => (layersOn ? hiddenLayerIds(layerSnapshot.layers) : null),
@@ -3208,6 +3211,8 @@ function PageStrokeOverlay({
       clearHover();
       if (event.button !== 0 || commentTakesPress()) return;
       if ((event.target as Element | null)?.closest?.(INTERACTIVE_UI)) return;
+      // The press puts a page comment down: it picks no mark under it.
+      if (getPagePins().armedFor === walkthroughId) return;
       downAt = {
         x: event.clientX,
         y: event.clientY,
@@ -3286,6 +3291,7 @@ function PageStrokeOverlay({
     pageRect.w,
     selectedAnnotationIds.size,
     shouldPaintAnnotations,
+    walkthroughId,
   ]);
 
   useEffect(() => {

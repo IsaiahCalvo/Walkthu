@@ -141,12 +141,6 @@ html[data-phone-dock] {
   transition-duration: 0s;
 }
 
-/* Open: the glyph and words take the accent, as Survey's dock. */
-.phone-viewer-dock__pill[data-open],
-.phone-viewer-dock__button[data-open] {
-  color: var(--accent);
-}
-
 .phone-viewer-dock__pill:focus-visible,
 .phone-viewer-dock__button:focus-visible {
   outline: 2px solid var(--focus);

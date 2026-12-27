@@ -73,9 +73,11 @@ describe("Phone 44px touch targets (#411)", () => {
       const cls = buttonClass(kind, size);
       expect(cls).toContain("pointer-coarse:min-h-[44px]");
       expect(cls).toContain("pointer-coarse:h-auto");
-      expect(cls).toContain("phone:min-h-[44px]");
-      expect(cls).toContain("phone:h-auto");
       expect(cls).not.toMatch(/pointer-coarse:h-(8|9|10)\b/);
+      // On a phone the small button is drawn at 28px, as Survey's dialog
+      // buttons are, and .touch-hit gives the finger its 44px.
+      expect(cls).toContain(size === "sm" ? "phone:h-7" : "phone:min-h-[44px]");
+      expect(cls).toContain("touch-hit relative");
     }
     expect(buttonClass("ghost", "xs")).toContain("pointer-coarse:min-w-[44px]");
     expect(buttonClass("ghost", "xs")).toContain("phone:min-w-[44px]");

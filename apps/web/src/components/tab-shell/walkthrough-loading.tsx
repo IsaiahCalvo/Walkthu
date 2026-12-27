@@ -65,7 +65,9 @@ export function WalkthroughLoading({
               data-pdf-first-page-preview="true"
               fetchPriority="high"
               decoding="async"
-              className="absolute inset-6 h-[60vh] w-[calc(100%-3rem)] bg-[var(--bg-canvas)] object-contain"
+              // On a phone a page sits 14px from each side, in the middle of the
+              // free height (MOBILE_PAD_X), so a one-page plan never moves.
+              className="absolute inset-6 h-[60vh] w-[calc(100%-3rem)] bg-[var(--bg-canvas)] object-contain phone:inset-3.5 phone:h-[calc(100%-1.75rem)] phone:w-[calc(100%-1.75rem)] phone:bg-transparent"
               onError={(event) => {
                 event.currentTarget.hidden = true;
                 onPreviewError?.();

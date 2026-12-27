@@ -1173,7 +1173,9 @@ export function ViewerToolbar({
   const subRow = hasSubRow || leaving ? (
     <div
       ref={setSettingsRowRef}
-      style={settingsFadeStyle}
+      // No fade on a phone: the bar paints to the screen's edge, as Survey's.
+      // A mask here also fades the bar's own fill and shows the page behind it.
+      style={isPhone ? undefined : settingsFadeStyle}
       inert={textActionsOnStrip}
       // Its tools glide to the row's new middle when a side panel opens;
       // while they fit, the row lets them show past its new end meanwhile.

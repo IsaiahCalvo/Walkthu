@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { registerAreaSelect } from "../selection/area-select-press";
+import { setPagePins } from "../comments/page-pins-store";
 import { StrokeLayer } from "./stroke-layer";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 
@@ -270,6 +271,26 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     fireEvent.pointerMove(svg, { pointerId: 3, clientX: 250, clientY: 80 });
     fireEvent.pointerUp(svg, { pointerId: 3, clientX: 250, clientY: 80 });
     await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+  });
+
+  it("picks no mark with the press that puts a page comment on it (KAL-1018)", async () => {
+    vi.stubGlobal("Path2D", class {});
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      isPointInPath: () => false,
+      isPointInStroke: () => true,
+    } as unknown as CanvasRenderingContext2D);
+    render(layer([penMark(A)], "pan"));
+    const svg = await waitFor(() => {
+      const found = document.querySelector("[data-stroke-layer-page]");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    act(() => setPagePins({ armedFor: "walkthrough-1" }));
+    click(svg.parentElement!, { clientX: 150, clientY: 80, pointerType: "touch" });
+    expect(document.querySelector("[data-stroke-selection]")).toBeNull();
+    act(() => setPagePins({ armedFor: null }));
+    click(svg.parentElement!, { clientX: 150, clientY: 80, pointerType: "touch" });
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
   });
 
   it("hands a drag from a mark that was not picked to the selection box (KAL-987)", async () => {

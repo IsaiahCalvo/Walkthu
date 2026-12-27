@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, type ReactNode } from "react";
 import { releaseKeyboardRoom, revealFocusedField } from "@/lib/keyboard-reveal";
-import { installFocusWithoutPan, isAppleTouchWebKit } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
+import { installFocusWithoutPan, isAppleTouchWebKit, startKeyboardClock } from "@/vendor/survey-viewer/src/mobile/keyboardViewport";
 
 const properties = ["--app-viewport-width", "--app-viewport-height", "--app-viewport-left", "--app-viewport-top", "--app-shell-height", "--keyboard-inset"] as const;
 
@@ -59,6 +59,8 @@ export function AppViewport({ children }: { children: ReactNode }) {
       // moves above it, by as little as it must. It went down: give back
       // any pan the reveal took.
       if (keyboard !== keyboardWas) {
+        // Survey's clock: what rides on the keyboard's edge (a comment's card) reads it.
+        startKeyboardClock(keyboard > 0 ? "show" : "hide", keyboardWas, keyboard, performance.now());
         if (keyboard > 0) revealFocusedField();
         else releaseKeyboardRoom();
       }

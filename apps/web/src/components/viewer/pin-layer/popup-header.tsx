@@ -259,7 +259,7 @@ export function PopupHeader({
           disabled={pending}
           aria-label="Tag"
           orderClassName="order-[1]"
-          className={`${POPUP_TITLE_INPUT_CLASS} pl-2`}
+          className={`${POPUP_TITLE_INPUT_CLASS} pl-1.5`}
         />
       </header>
       {showDraftIndicator && (

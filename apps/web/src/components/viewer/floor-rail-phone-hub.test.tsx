@@ -136,9 +136,9 @@ describe("on a phone", () => {
     expect(within(sheet).queryByRole("heading")).toBeNull();
     expect(within(sheet).queryByRole("button", { name: /close/i })).toBeNull();
     const tabs = within(sheet).getByRole("group", { name: "Document panels" });
-    // Every panel, in the desk strip's order (Layers only where its flag is on).
+    // Every panel, in the desk strip's order.
     expect(within(tabs).getAllByRole("button").map((tab) => tab.getAttribute("aria-label")).slice(0, 5))
-      .toEqual(["Pages", "Search", "Bookmarks", "Annotations", "Comments"]);
+      .toEqual(["Pages", "Search", "Bookmarks", "Layers", "Library"]);
     // The rail carries no panel tabs on a phone: the dock's pill is the way in.
     expect(screen.queryByTestId("floor-rail-tabs")).toBeNull();
     expect(within(tabs).getByRole("button", { name: "Pages" }).getAttribute("aria-pressed")).toBe("true");
