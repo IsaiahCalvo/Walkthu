@@ -73,7 +73,7 @@ export async function startDrawingRevisionAction(
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
-    return { ok: false, reason: "Empty file" };
+    return { ok: false, reason: "This file is empty." };
   }
   if (input.fileSize > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 50 MB max." };

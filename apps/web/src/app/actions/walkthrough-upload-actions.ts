@@ -204,7 +204,7 @@ export async function createSignedUploadUrlAction(
 
   // Reject empty uploads before creating any metadata.
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
-    return { ok: false, reason: "Empty file" };
+    return { ok: false, reason: "This file is empty." };
   }
   // Keep floor uploads within the same 50 MB server cap used at validation.
   if (input.fileSize > MAX_UPLOAD_BYTES) {
@@ -547,7 +547,7 @@ export async function createExistingFloorUploadUrlAction(
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
   if (!Number.isFinite(input.fileSize) || input.fileSize <= 0) {
-    return { ok: false, reason: "Empty file" };
+    return { ok: false, reason: "This file is empty." };
   }
   if (input.fileSize > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 50 MB max." };

@@ -35,7 +35,7 @@ export async function uploadDrawingRevision({
   if (!SUPPORTED.includes(ext)) {
     return { ok: false, reason: "That file type isn’t supported — try PDF, PNG or JPG." };
   }
-  if (file.size <= 0) return { ok: false, reason: "Empty file" };
+  if (file.size <= 0) return { ok: false, reason: "This file is empty." };
   if (file.size > MAX_UPLOAD_BYTES) return { ok: false, reason: "File too large — 50 MB max." };
   if (await sniffSvgPrefix(file)) {
     return { ok: false, reason: "SVG files aren’t supported. Try PDF, PNG or JPG." };

@@ -287,7 +287,7 @@ export async function uploadPinMedia(args: {
     };
   }
   if (file.size <= 0) {
-    return { ok: false, reason: "Empty file.", code: "empty" };
+    return { ok: false, reason: "This file is empty.", code: "empty" };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
@@ -359,7 +359,7 @@ export async function uploadWalkthroughMedia(args: {
       code: "unsupported_format",
     };
   }
-  if (file.size <= 0) return { ok: false, reason: "Empty file.", code: "empty" };
+  if (file.size <= 0) return { ok: false, reason: "This file is empty.", code: "empty" };
   if (file.size > MAX_UPLOAD_BYTES) {
     return { ok: false, reason: "File too large — 50 MB max.", code: "too_large" };
   }
