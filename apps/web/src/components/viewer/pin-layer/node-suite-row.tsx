@@ -11,7 +11,7 @@ import { useIsReadonly } from "../viewer-mode";
 const ROW_CLASS =
   "flex flex-col gap-0.5 px-2 py-1 border-b-[1px] border-[var(--divider-on-surface)] text-[11px] text-[var(--text-on-surface-muted)]";
 const INPUT_CLASS =
-  "min-w-0 w-full rounded-sm bg-transparent py-0.5 pointer-coarse:min-h-11 text-[12px] text-[var(--text-on-surface)] outline-none placeholder:text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] focus-visible:ring-1 focus-visible:ring-[var(--accent)] disabled:cursor-default disabled:opacity-60";
+  "min-w-0 w-full rounded-sm bg-transparent py-0.5 pointer-coarse:min-h-11 text-[12px] text-[var(--text-on-surface)] outline-none placeholder:text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] disabled:cursor-default disabled:opacity-60";
 
 export type NodeSuiteRowProps = {
   walkthroughId: string;

@@ -994,6 +994,16 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
     outline-offset: 1px;
   }
 
+  /* A browser rings a text field on a click or a tap too. Those show the caret
+     only, as in Survey; the Tab ring is below, and a field's own look wins. */
+  :where(
+      textarea,
+      [contenteditable],
+      input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="color"], [type="file"])
+    ):focus {
+    outline: none;
+  }
+
   /* Chrome rings an SVG on any focus, a mouse click too, so a PDF mark kept
      a box round it after the pick was dropped. Keyboard focus only. */
   svg:focus:not(:focus-visible) {

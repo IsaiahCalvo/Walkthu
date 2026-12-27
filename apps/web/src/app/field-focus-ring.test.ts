@@ -33,4 +33,11 @@ describe("text fields show the 2px ring from the keyboard", () => {
       expect(rule).toContain(`[type="${type}"]`);
     }
   });
+
+  it("a click or a tap shows the caret only, not the browser's ring", () => {
+    const at = css.indexOf("only, as in Survey; the Tab ring is below");
+    const tapped = css.slice(at, css.indexOf("}", at) + 1);
+    expect(at).toBeGreaterThan(-1);
+    expect(tapped).toMatch(/textarea,[\s\S]*input:not\(\[type="checkbox"\], \[type="radio"\], \[type="range"\][\s\S]*:focus \{\s*outline: none;/);
+  });
 });
